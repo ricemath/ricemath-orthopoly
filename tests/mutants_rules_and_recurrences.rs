@@ -92,7 +92,10 @@ fn legendre_lobatto_radau_are_exact_and_ordered() {
     assert!((x[1] - 1.0 / 3.0).abs() < 1e-16 && (w[1] - 1.5).abs() < 1e-16);
     assert_eq!(w[0], 0.5);
     let (x, w) = rule(gauss_lobatto_legendre, 3);
-    assert_eq!((x, w), (vec![-1.0, 0.0, 1.0], vec![1.0 / 3.0, 4.0 / 3.0, 1.0 / 3.0]));
+    assert_eq!(
+        (x, w),
+        (vec![-1.0, 0.0, 1.0], vec![1.0 / 3.0, 4.0 / 3.0, 1.0 / 3.0])
+    );
 }
 
 #[test]
@@ -110,7 +113,14 @@ fn family_support_per_family() {
     assert_eq!(Family::<f64>::HermiteHe.support(), (-inf, inf));
     assert_eq!(Family::Laguerre { alpha: 0.5_f64 }.support(), (0.0, inf));
     assert_eq!(Family::<f64>::Legendre.support(), (-1.0, 1.0));
-    assert_eq!(Family::Jacobi { alpha: 0.5_f64, beta: 1.5 }.support(), (-1.0, 1.0));
+    assert_eq!(
+        Family::Jacobi {
+            alpha: 0.5_f64,
+            beta: 1.5
+        }
+        .support(),
+        (-1.0, 1.0)
+    );
 }
 
 #[test]
@@ -125,12 +135,22 @@ fn lanczos_matches_stieltjes_on_uneven_measure() {
     let nodes = [-2.0, -0.3, 0.1, 0.9, 1.7, 3.1];
     let weights = [0.5, 1.5, 0.25, 2.0, 0.75, 1.0];
     let n = nodes.len();
-    let (mut a1, mut b1, mut w1) = (vec![0.0; n], vec![0.0; n], vec![0.0; 2 * n]);
-    let (mut a2, mut b2, mut w2) = (vec![0.0; n], vec![0.0; n], vec![0.0; 2 * n]);
+    let (mut a1, mut b1, mut w1) = (vec![0.0_f64; n], vec![0.0; n], vec![0.0; 2 * n]);
+    let (mut a2, mut b2, mut w2) = (vec![0.0_f64; n], vec![0.0; n], vec![0.0; 2 * n]);
     stieltjes(&nodes, &weights, &mut a1, &mut b1, &mut w1).unwrap();
     lanczos(&nodes, &weights, &mut a2, &mut b2, &mut w2).unwrap();
     for k in 0..n {
-        assert!((a1[k] - a2[k]).abs() < 1e-12, "alpha {k}: {} {}", a1[k], a2[k]);
-        assert!((b1[k] - b2[k]).abs() < 1e-12, "beta {k}: {} {}", b1[k], b2[k]);
+        assert!(
+            (a1[k] - a2[k]).abs() < 1e-12,
+            "alpha {k}: {} {}",
+            a1[k],
+            a2[k]
+        );
+        assert!(
+            (b1[k] - b2[k]).abs() < 1e-12,
+            "beta {k}: {} {}",
+            b1[k],
+            b2[k]
+        );
     }
 }
