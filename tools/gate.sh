@@ -60,4 +60,12 @@ else
   echo "SKIPPED: c++ is not installed; C library header check (C++11)"
 fi
 
+step "C library: C99 smoke test"
+if command -v cc >/dev/null 2>&1; then
+  cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_orthopoly_capi.a -ldl -lpthread -lm -o target/capi/smoke
+  target/capi/smoke
+else
+  echo "SKIPPED: cc is not installed; C library smoke test"
+fi
+
 printf '\nGATE GREEN\n'
