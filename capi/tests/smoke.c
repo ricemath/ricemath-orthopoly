@@ -33,7 +33,7 @@ static void check(int ok, const char *expression) {
     if (strcmp(#F, "legendre_p") == 0) { CLOSE(d, 0.375); } \
     if (strcmp(#F, "hermite_he") == 0) { CLOSE(d, -2.25); } \
     CHECK(FN(CAT(F, _all), S)(P (T)0.5, out, 4, &detail) == 0); \
-    CHECK(out[0] == 1); CLOSE(out[3], value); \
+    CHECK(out[0] == 1); CLOSE(out[3], value); eval_values[eval_index++] = value; \
 } while (0)
 #define RULE(T, S, F, P, WORK, FAMILY, A, B) do { \
     T sum = 0, mass = 0, alpha = 0; \
@@ -47,12 +47,12 @@ static void check(int ok, const char *expression) {
     CHECK(fabs((double)sum - mass) <= 8 * tol * fmax(1, fabs(mass))); \
 } while (0)
 #define WORK work,
-#define HALF (T)0.5,
-#define LAMBDA (T)0.75,
-#define JACOBI (T)0.5, (T)-0.25,
+#define HALF 0.5,
+#define LAMBDA 0.75,
+#define JACOBI 0.5, -0.25,
 #define DISCRETE(T, S, F) do { \
     context = #F #S; \
-    CHECK(FN(F, S)(dn, dw, 2, a, b, 2, work, &detail) == 0); \
+    CHECK(FN(F, S)(dn, dw, 2, a, b, 2, discrete_work, &detail) == 0); \
     CLOSE(a[0], 0); CLOSE(a[1], 0); CLOSE(b[0], 2); CLOSE(b[1], 1); \
 } while (0)
 #define RUN(T, S, TOL) static void CAT(run, S)(void) { \
@@ -61,8 +61,8 @@ static void check(int ok, const char *expression) {
     T nodes[5] = {0}, weights[5] = {0}, work[5] = {0}; \
     T a[5] = {0}, b[5] = {0}, rn[5] = {0}, rw[5] = {0}; \
     T dn[2] = {-1, 1}, dw[2] = {1, 1}, coeffs[3] = {1, 2, 3}; \
-    T out = 0, lo = 0, hi = 0; \
-    int32_t symmetric = -1; size_t i; \
+    T out = 0, lo = 0, hi = 0, discrete_work[4] = {0}, eval_values[9] = {0}; \
+    int32_t symmetric = -1; size_t i, eval_index = 0; \
     int32_t (*typed_value)(size_t, T, T *, rm_orthopoly_error *) = FN(legendre_p, S); \
     EVAL(T, S, legendre_p, NONE, -0.4375); \
     EVAL(T, S, chebyshev_t, NONE, -1); \
@@ -73,6 +73,9 @@ static void check(int ok, const char *expression) {
     EVAL(T, S, gen_laguerre_l, ZERO, -0.875 / 6); \
     EVAL(T, S, gegenbauer_c, ONE, -1); \
     EVAL(T, S, jacobi_p, TWO_ZERO, -0.4375); \
+    context = "family identities" #S; \
+    CLOSE(eval_values[6], eval_values[5]); CLOSE(eval_values[7], eval_values[2]); \
+    CLOSE(eval_values[8], eval_values[0]); \
     context = "family/recurrence/series" #S; \
     CHECK(typed_value(3, (T)0.5, &out, &detail) == 0); \
     for (i = 0; i < 8; ++i) { CHECK(FN(family_check, S)((int32_t)i, (T)0.5, (T)0.5, &detail) == 0); } \
@@ -122,7 +125,7 @@ static void check(int ok, const char *expression) {
     CHECK(FN(legendre_p_all, S)((T)0.5, a, 0, &detail) == 4); \
     CHECK(FN(family_check, S)(99, 0, 0, &detail) == 9); \
     CHECK(FN(gauss_lobatto_legendre, S)(nodes, weights, 1, &detail) == 1); \
-    CHECK(FN(stieltjes, S)(dn, dw, 2, a, b, 3, work, &detail) == 3); \
+    CHECK(FN(stieltjes, S)(dn, dw, 2, a, b, 3, discrete_work, &detail) == 3); \
     CHECK(detail.value == 3); CHECK(detail.limit == 2); \
     CHECK(FN(legendre_p, S)(3, (T)NAN, &out, NULL) == 1); \
 }
