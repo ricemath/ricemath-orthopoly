@@ -1,0 +1,4 @@
+Implement the C Gauss-rule and discrete-measure wrappers in capi/src/lib.rs.
+Read the repository plan and boundary conventions, then add tests before implementation.
+Verify bit equality and boundary errors for f64 and f32, then run the declared gate.
+Only the authorized C source and this required progress record will change.
