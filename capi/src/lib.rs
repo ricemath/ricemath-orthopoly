@@ -537,6 +537,15 @@ mod tests {
                         assert_eq!((a, b), ([17.0; 4], [19.0; 4]));
                         assert_eq!((v, d, sym), (17.0, 19.0, 23));
                     }
+                    for code in 0..5 {
+                        assert_eq!($fc(code, <$t>::NAN, <$t>::INFINITY, null_mut()), 0);
+                    }
+                    v = 17.0; d = 19.0;
+                    assert_eq!($fc(6, 0.0, 0.0, &mut detail), 1);
+                    assert_eq!(detail.name, text_bytes("lambda"));
+                    assert_eq!($rc(7, 0.5, -1.0, 0, &mut v, &mut d, &mut detail), 1);
+                    assert_eq!(detail.name, text_bytes("beta"));
+                    assert_eq!((v, d), (17.0, 19.0));
                     assert_eq!($fs(5, <$t>::NAN, 0.0, &mut v, &mut d), 0);
                     assert_eq!((v, d), (0.0, <$t>::INFINITY));
                     assert_eq!($fy(7, 2.0, 2.0, &mut sym), 0); assert_eq!(sym, 1);
@@ -577,7 +586,7 @@ mod tests {
         );
         #[test]
         fn parameter_errors() {
-            let (mut v, mut detail) = (17.0 as f64, blank(99));
+            let (mut v, mut detail) = (17.0_f64, blank(99));
             // SAFETY: pointers refer to distinct live local storage.
             unsafe {
                 assert_eq!(
@@ -616,7 +625,7 @@ mod tests {
         );
         #[test]
         fn parameter_errors() {
-            let (mut v, mut detail) = (17.0 as f32, blank(99));
+            let (mut v, mut detail) = (17.0_f32, blank(99));
             // SAFETY: pointers refer to distinct live local storage.
             unsafe {
                 assert_eq!(
