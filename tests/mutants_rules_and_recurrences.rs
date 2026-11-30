@@ -51,12 +51,20 @@ fn chebyshev_rules_are_symmetric_in_closed_form() {
 }
 
 fn moment(k: usize) -> f64 {
-    if k % 2 == 1 { 0.0 } else { 2.0 / (k + 1) as f64 }
+    if k % 2 == 1 {
+        0.0
+    } else {
+        2.0 / (k + 1) as f64
+    }
 }
 
 fn exact_through(x: &[f64], w: &[f64], degree: usize) {
     for k in 0..=degree {
-        let q: f64 = x.iter().zip(w).map(|(x, w)| w * libm::pow(*x, k as f64)).sum();
+        let q: f64 = x
+            .iter()
+            .zip(w)
+            .map(|(x, w)| w * libm::pow(*x, k as f64))
+            .sum();
         assert!((q - moment(k)).abs() < 1e-14, "n={} k={k}: {q}", x.len());
     }
 }
