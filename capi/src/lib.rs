@@ -354,6 +354,102 @@ family_exports!(f64; rm_orthopoly_family_check, rm_orthopoly_family_support, rm_
 family_exports!(f32; rm_orthopoly_family_check_f32, rm_orthopoly_family_support_f32, rm_orthopoly_family_is_symmetric_f32, rm_orthopoly_recurrence_coefficients_f32, rm_orthopoly_recurrence_table_f32;
     chebyshev_series => rm_orthopoly_chebyshev_series_f32; legendre_series => rm_orthopoly_legendre_series_f32;
 );
+unsafe fn input_slice<'a, T>(input: *const T, len: usize) -> &'a [T] {
+    if len == 0 {
+        return &[];
+    }
+    // SAFETY: caller guarantees aligned readable storage valid for len items.
+    unsafe { core::slice::from_raw_parts(input, len) }
+}
+macro_rules! rule_exports {
+    ($t:ty; $($module:ident, $core:ident, $c:ident, ($($param:ident),*), ($($work:ident)?);)*) => {$(
+        /// Writes a Gauss rule into caller arrays; follows the crate's status and output rules.
+        /// Zero n reads no array pointer; positive n with a null array returns 6.
+        /// # Safety
+        /// Non-null arrays must be aligned and valid for n writable items and must not overlap.
+        /// Non-null detail must be valid for one exclusive item, separate from all arrays.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $c($($param: $t,)* nodes: *mut $t, weights: *mut $t, $($work: *mut $t,)? n: usize, detail: *mut RmOrthopolyError) -> i32 {
+            // SAFETY: pointers satisfy the documented C boundary contract; empty arrays use no pointer.
+            unsafe { guarded(detail, n > 0 && (nodes.is_null() || weights.is_null() $(|| $work.is_null())?), || {
+                ricemath_orthopoly::$module::$core($($param,)* output_slice(nodes, n), output_slice(weights, n) $(, output_slice($work, n))?)
+            }) }
+        }
+    )*};
+}
+macro_rules! measure_exports {
+    ($t:ty; $from:ident; $($method:ident => $c:ident;)*) => {
+        /// Writes a Gauss rule from n monic recurrence coefficients, following crate status rules.
+        /// Zero n reads no array pointer; positive n with a null array returns 6.
+        /// # Safety
+        /// Arrays must be aligned, valid for n items, and must not overlap.
+        /// Alpha and beta are readable; nodes, weights and work are writable.
+        /// Non-null detail must be valid for one exclusive item, separate from all arrays.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $from(alpha: *const $t, beta: *const $t, nodes: *mut $t, weights: *mut $t, work: *mut $t, n: usize, detail: *mut RmOrthopolyError) -> i32 {
+            // SAFETY: pointers satisfy the documented C boundary contract; empty arrays use no pointer.
+            unsafe { guarded(detail, n > 0 && (alpha.is_null() || beta.is_null() || nodes.is_null() || weights.is_null() || work.is_null()), || {
+                ricemath_orthopoly::golub_welsch::gauss_from_recurrence(input_slice(alpha, n), input_slice(beta, n), output_slice(nodes, n), output_slice(weights, n), output_slice(work, n))
+            }) }
+        }
+        $(
+        /// Writes m discrete-measure recurrence coefficients, following crate status and output rules.
+        /// Zero lengths use empty slices; a positive length with a null array returns 6.
+        /// Workspace length overflow returns 2 before accessing any array.
+        /// # Safety
+        /// Arrays must be aligned and must not overlap: nodes and weights are readable for n
+        /// items, alpha and beta writable for m items, and work writable for 2*n items.
+        /// Non-null detail must be valid for one exclusive item, separate from all arrays.
+        /// On workspace length overflow, no array storage is required.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $c(nodes: *const $t, weights: *const $t, n: usize, alpha: *mut $t, beta: *mut $t, m: usize, work: *mut $t, detail: *mut RmOrthopolyError) -> i32 {
+            let Some(work_len) = n.checked_mul(2) else {
+                let error = Error::OrderTooLarge { name: "nodes", value: n, max: ricemath_orthopoly::MAX_ORDER };
+                // SAFETY: detail satisfies the documented C boundary contract; arrays are not accessed.
+                return unsafe { finish(detail, error_detail(error)) };
+            };
+            let null_array = (n > 0 && (nodes.is_null() || weights.is_null() || work.is_null()))
+                || (m > 0 && (alpha.is_null() || beta.is_null()));
+            // SAFETY: pointers satisfy the documented C boundary contract; empty arrays use no pointer.
+            unsafe { guarded(detail, null_array, || {
+                ricemath_orthopoly::discrete::$method(input_slice(nodes, n), input_slice(weights, n), output_slice(alpha, m), output_slice(beta, m), output_slice(work, work_len))
+            }) }
+        }
+        )*
+    };
+}
+rule_exports!(f64;
+    gauss_legendre, gauss_legendre, rm_orthopoly_gauss_legendre, (), ();
+    gauss_chebyshev, gauss_chebyshev_t, rm_orthopoly_gauss_chebyshev_t, (), ();
+    gauss_chebyshev, gauss_chebyshev_u, rm_orthopoly_gauss_chebyshev_u, (), ();
+    gauss_lobatto, gauss_lobatto_legendre, rm_orthopoly_gauss_lobatto_legendre, (), ();
+    gauss_lobatto, gauss_radau_legendre, rm_orthopoly_gauss_radau_legendre, (), ();
+    gauss_classical, gauss_hermite, rm_orthopoly_gauss_hermite, (), (work);
+    gauss_classical, gauss_hermite_e, rm_orthopoly_gauss_hermite_e, (), (work);
+    gauss_classical, gauss_laguerre, rm_orthopoly_gauss_laguerre, (), (work);
+    gauss_classical, gauss_gen_laguerre, rm_orthopoly_gauss_gen_laguerre, (alpha), (work);
+    gauss_classical, gauss_gegenbauer, rm_orthopoly_gauss_gegenbauer, (lambda), (work);
+    gauss_classical, gauss_jacobi, rm_orthopoly_gauss_jacobi, (alpha, beta), (work);
+);
+measure_exports!(f64; rm_orthopoly_gauss_from_recurrence;
+    stieltjes => rm_orthopoly_stieltjes; lanczos => rm_orthopoly_lanczos;
+);
+rule_exports!(f32;
+    gauss_legendre, gauss_legendre, rm_orthopoly_gauss_legendre_f32, (), ();
+    gauss_chebyshev, gauss_chebyshev_t, rm_orthopoly_gauss_chebyshev_t_f32, (), ();
+    gauss_chebyshev, gauss_chebyshev_u, rm_orthopoly_gauss_chebyshev_u_f32, (), ();
+    gauss_lobatto, gauss_lobatto_legendre, rm_orthopoly_gauss_lobatto_legendre_f32, (), ();
+    gauss_lobatto, gauss_radau_legendre, rm_orthopoly_gauss_radau_legendre_f32, (), ();
+    gauss_classical, gauss_hermite, rm_orthopoly_gauss_hermite_f32, (), (work);
+    gauss_classical, gauss_hermite_e, rm_orthopoly_gauss_hermite_e_f32, (), (work);
+    gauss_classical, gauss_laguerre, rm_orthopoly_gauss_laguerre_f32, (), (work);
+    gauss_classical, gauss_gen_laguerre, rm_orthopoly_gauss_gen_laguerre_f32, (alpha), (work);
+    gauss_classical, gauss_gegenbauer, rm_orthopoly_gauss_gegenbauer_f32, (lambda), (work);
+    gauss_classical, gauss_jacobi, rm_orthopoly_gauss_jacobi_f32, (alpha, beta), (work);
+);
+measure_exports!(f32; rm_orthopoly_gauss_from_recurrence_f32;
+    stieltjes => rm_orthopoly_stieltjes_f32; lanczos => rm_orthopoly_lanczos_f32;
+);
 /// Returns a static, zero-terminated status name.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_orthopoly_status_name(status: i32) -> *const c_char {
@@ -398,6 +494,124 @@ mod tests {
     use super::*;
     use ricemath_orthopoly::MAX_ORDER;
     use std::{ffi::CStr, ptr::null_mut};
+    macro_rules! check_rules {
+        ($test:ident, $t:ty, $from:ident, $lobatto:ident, $laguerre:ident;
+         $($method:ident => $discrete:ident;)* @rules
+         $($module:ident, $core:ident, $c:ident, ($($param:expr),*), ($($work:ident)?);)*) => {
+            #[test]
+            fn $test() {
+                type Core = fn(&mut [$t], &mut [$t], &mut [$t]) -> Result<(), Error>;
+                type CRule = unsafe fn(*mut $t, *mut $t, *mut $t, usize, *mut RmOrthopolyError) -> i32;
+                let rules: &[(Core, CRule, bool, bool)] = &[$((
+                    |x, w, _work| ricemath_orthopoly::$module::$core($($param,)* x, w $(, { let $work = _work; $work })?),
+                    // SAFETY: the table caller provides distinct valid arrays or null pointers.
+                    |x, w, _work, n, d| unsafe { $c($($param,)* x, w $(, { let $work = _work; $work })?, n, d) },
+                    stringify!($core) == "gauss_lobatto_legendre",
+                    !stringify!($($work)?).is_empty(),
+                ),)*];
+                let mut detail = blank(99);
+                // Given valid arrays, when any rule runs, then status and output bits match the core.
+                // SAFETY: arrays are distinct and sufficiently sized; null pointers test boundary rejection.
+                unsafe {
+                    for &(core, c, lobatto, has_work) in rules {
+                        for n in if lobatto { [2, 3, 5, 16] } else { [1, 2, 5, 16] } {
+                            let (mut x, mut w, mut work) = ([0.0 as $t; 16], [0.0 as $t; 16], [0.0 as $t; 16]);
+                            let (mut ex, mut ew, mut scratch) = (x, w, work);
+                            assert_eq!(c(x.as_mut_ptr(), w.as_mut_ptr(), work.as_mut_ptr(), n, &mut detail), 0);
+                            assert_eq!(detail, blank(0));
+                            core(&mut ex[..n], &mut ew[..n], &mut scratch[..n]).unwrap();
+                            for k in 0..n { assert_eq!((x[k].to_bits(), w[k].to_bits()), (ex[k].to_bits(), ew[k].to_bits())); }
+                            assert_eq!(c(x.as_mut_ptr(), w.as_mut_ptr(), work.as_mut_ptr(), n, null_mut()), 0);
+                        }
+                        assert_eq!(c(null_mut(), null_mut(), null_mut(), 0, &mut detail), 4);
+                        assert_eq!(detail.name, text_bytes("nodes"));
+                        let (mut x, mut w, mut work) = ([0.0 as $t; 3], [0.0 as $t; 3], [0.0 as $t; 3]);
+                        assert_eq!(c(null_mut(), w.as_mut_ptr(), work.as_mut_ptr(), 3, &mut detail), 6);
+                        assert_eq!(detail, blank(6));
+                        assert_eq!(c(x.as_mut_ptr(), null_mut(), work.as_mut_ptr(), 3, &mut detail), 6);
+                        if has_work { assert_eq!(c(x.as_mut_ptr(), w.as_mut_ptr(), null_mut(), 3, &mut detail), 6); }
+                    }
+                    let (mut x, mut w, mut work) = ([0.0 as $t; 5], [0.0 as $t; 5], [0.0 as $t; 5]);
+                    let (mut a, mut b) = ([0.0 as $t; 5], [0.0 as $t; 5]);
+                    ricemath_orthopoly::recurrence::recurrence_table(Family::Legendre, &mut a, &mut b).unwrap();
+                    let (mut ex, mut ew, mut scratch) = (x, w, work);
+                    assert_eq!($from(a.as_ptr(), b.as_ptr(), x.as_mut_ptr(), w.as_mut_ptr(), work.as_mut_ptr(), 5, &mut detail), 0);
+                    ricemath_orthopoly::golub_welsch::gauss_from_recurrence(&a, &b, &mut ex, &mut ew, &mut scratch).unwrap();
+                    for k in 0..5 { assert_eq!((x[k].to_bits(), w[k].to_bits()), (ex[k].to_bits(), ew[k].to_bits())); }
+                    b[1] = 0.0;
+                    assert_eq!($from(a.as_ptr(), b.as_ptr(), x.as_mut_ptr(), w.as_mut_ptr(), work.as_mut_ptr(), 5, &mut detail), 1);
+                    assert_eq!(detail.name, text_bytes("beta"));
+                    assert_eq!($from(core::ptr::null(), core::ptr::null(), null_mut(), null_mut(), null_mut(), 0, &mut detail), 4);
+                    assert_eq!(detail.name, text_bytes("nodes"));
+                    assert_eq!($from(a.as_ptr(), b.as_ptr(), null_mut(), w.as_mut_ptr(), work.as_mut_ptr(), 3, &mut detail), 6);
+                    for missing in 0..5 {
+                        let inputs = [a.as_ptr(), b.as_ptr()];
+                        let outputs = [x.as_mut_ptr(), w.as_mut_ptr(), work.as_mut_ptr()];
+                        assert_eq!($from(if missing == 0 { core::ptr::null() } else { inputs[0] }, if missing == 1 { core::ptr::null() } else { inputs[1] }, if missing == 2 { null_mut() } else { outputs[0] }, if missing == 3 { null_mut() } else { outputs[1] }, if missing == 4 { null_mut() } else { outputs[2] }, 3, &mut detail), 6);
+                        assert_eq!(detail, blank(6));
+                    }
+                    assert_eq!($lobatto(x.as_mut_ptr(), w.as_mut_ptr(), 1, &mut detail), 1);
+                    assert_eq!(detail.name, text_bytes("nodes"));
+                    assert_eq!($laguerre(-1.0, x.as_mut_ptr(), w.as_mut_ptr(), work.as_mut_ptr(), 5, &mut detail), 1);
+                    assert_eq!(detail.name, text_bytes("alpha"));
+                    $(
+                        let nodes = [-1.0 as $t, 1.0];
+                        let mut weights = [1.0 as $t; 2];
+                        let (mut a, mut b, mut work) = ([0.0 as $t; 3], [0.0 as $t; 3], [0.0 as $t; 4]);
+                        let (mut ea, mut eb, mut scratch) = (a, b, work);
+                        assert_eq!($discrete(nodes.as_ptr(), weights.as_ptr(), 2, a.as_mut_ptr(), b.as_mut_ptr(), 2, work.as_mut_ptr(), &mut detail), 0);
+                        ricemath_orthopoly::discrete::$method(&nodes, &weights, &mut ea[..2], &mut eb[..2], &mut scratch).unwrap();
+                        for k in 0..2 { assert_eq!((a[k].to_bits(), b[k].to_bits()), (ea[k].to_bits(), eb[k].to_bits())); }
+                        for m in [0, 3] {
+                            assert_eq!($discrete(nodes.as_ptr(), weights.as_ptr(), 2, a.as_mut_ptr(), b.as_mut_ptr(), m, work.as_mut_ptr(), &mut detail), 3);
+                            assert_eq!((detail.name, detail.value, detail.limit), (text_bytes("alpha"), m as u64, 2));
+                        }
+                        assert_eq!($discrete(nodes.as_ptr(), weights.as_ptr(), 2, a.as_mut_ptr(), b.as_mut_ptr(), 2, work.as_mut_ptr(), null_mut()), 0);
+                        assert_eq!($discrete(core::ptr::null(), core::ptr::null(), 0, null_mut(), null_mut(), 0, null_mut(), &mut detail), 4);
+                        assert_eq!(detail.name, text_bytes("nodes"));
+                        assert_eq!($discrete(nodes.as_ptr(), weights.as_ptr(), 2, null_mut(), null_mut(), 0, work.as_mut_ptr(), &mut detail), 3);
+                        for missing in 0..5 {
+                            assert_eq!($discrete(if missing == 0 { core::ptr::null() } else { nodes.as_ptr() }, if missing == 1 { core::ptr::null() } else { weights.as_ptr() }, 2, if missing == 2 { null_mut() } else { a.as_mut_ptr() }, if missing == 3 { null_mut() } else { b.as_mut_ptr() }, 2, if missing == 4 { null_mut() } else { work.as_mut_ptr() }, &mut detail), 6);
+                            assert_eq!(detail, blank(6));
+                        }
+                        weights[0] = 0.0;
+                        assert_eq!($discrete(nodes.as_ptr(), weights.as_ptr(), 2, a.as_mut_ptr(), b.as_mut_ptr(), 2, work.as_mut_ptr(), &mut detail), 1);
+                        assert_eq!(detail.name, text_bytes("weights"));
+                        assert_eq!($discrete(core::ptr::null(), core::ptr::null(), usize::MAX, null_mut(), null_mut(), 1, null_mut(), &mut detail), 2);
+                        assert_eq!((detail.name, detail.value, detail.limit), (text_bytes("nodes"), usize::MAX as u64, MAX_ORDER as u64));
+                    )*
+                }
+            }
+        };
+    }
+    check_rules!(rules_f64, f64, rm_orthopoly_gauss_from_recurrence, rm_orthopoly_gauss_lobatto_legendre, rm_orthopoly_gauss_gen_laguerre;
+        stieltjes => rm_orthopoly_stieltjes; lanczos => rm_orthopoly_lanczos; @rules
+        gauss_legendre, gauss_legendre, rm_orthopoly_gauss_legendre, (), ();
+        gauss_chebyshev, gauss_chebyshev_t, rm_orthopoly_gauss_chebyshev_t, (), ();
+        gauss_chebyshev, gauss_chebyshev_u, rm_orthopoly_gauss_chebyshev_u, (), ();
+        gauss_lobatto, gauss_lobatto_legendre, rm_orthopoly_gauss_lobatto_legendre, (), ();
+        gauss_lobatto, gauss_radau_legendre, rm_orthopoly_gauss_radau_legendre, (), ();
+        gauss_classical, gauss_hermite, rm_orthopoly_gauss_hermite, (), (work);
+        gauss_classical, gauss_hermite_e, rm_orthopoly_gauss_hermite_e, (), (work);
+        gauss_classical, gauss_laguerre, rm_orthopoly_gauss_laguerre, (), (work);
+        gauss_classical, gauss_gen_laguerre, rm_orthopoly_gauss_gen_laguerre, (0.5), (work);
+        gauss_classical, gauss_gegenbauer, rm_orthopoly_gauss_gegenbauer, (0.75), (work);
+        gauss_classical, gauss_jacobi, rm_orthopoly_gauss_jacobi, (0.5, -0.25), (work);
+    );
+    check_rules!(rules_f32, f32, rm_orthopoly_gauss_from_recurrence_f32, rm_orthopoly_gauss_lobatto_legendre_f32, rm_orthopoly_gauss_gen_laguerre_f32;
+        stieltjes => rm_orthopoly_stieltjes_f32; lanczos => rm_orthopoly_lanczos_f32; @rules
+        gauss_legendre, gauss_legendre, rm_orthopoly_gauss_legendre_f32, (), ();
+        gauss_chebyshev, gauss_chebyshev_t, rm_orthopoly_gauss_chebyshev_t_f32, (), ();
+        gauss_chebyshev, gauss_chebyshev_u, rm_orthopoly_gauss_chebyshev_u_f32, (), ();
+        gauss_lobatto, gauss_lobatto_legendre, rm_orthopoly_gauss_lobatto_legendre_f32, (), ();
+        gauss_lobatto, gauss_radau_legendre, rm_orthopoly_gauss_radau_legendre_f32, (), ();
+        gauss_classical, gauss_hermite, rm_orthopoly_gauss_hermite_f32, (), (work);
+        gauss_classical, gauss_hermite_e, rm_orthopoly_gauss_hermite_e_f32, (), (work);
+        gauss_classical, gauss_laguerre, rm_orthopoly_gauss_laguerre_f32, (), (work);
+        gauss_classical, gauss_gen_laguerre, rm_orthopoly_gauss_gen_laguerre_f32, (0.5), (work);
+        gauss_classical, gauss_gegenbauer, rm_orthopoly_gauss_gegenbauer_f32, (0.75), (work);
+        gauss_classical, gauss_jacobi, rm_orthopoly_gauss_jacobi_f32, (0.5, -0.25), (work);
+    );
     macro_rules! check {
         ($t:ty; $($module:ident, $p:ident, $d:ident, $a:ident => $fp:ident, $fd:ident, $fa:ident;)*) => {
             #[test]
