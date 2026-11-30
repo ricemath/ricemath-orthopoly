@@ -75,16 +75,25 @@ pub use chebyshev::{
 };
 pub use legendre::{legendre_p, legendre_p_all, legendre_p_with_derivative};
 
-pub use discrete::{stieltjes, lanczos};
+pub use discrete::{lanczos, stieltjes};
 pub use gauss_chebyshev::{gauss_chebyshev_t, gauss_chebyshev_u};
-pub use gauss_classical::{gauss_hermite, gauss_hermite_e, gauss_laguerre, gauss_gen_laguerre, gauss_gegenbauer, gauss_jacobi};
-pub use gauss_legendre::{gauss_legendre};
+pub use gauss_classical::{
+    gauss_gegenbauer, gauss_gen_laguerre, gauss_hermite, gauss_hermite_e, gauss_jacobi,
+    gauss_laguerre,
+};
+pub use gauss_legendre::gauss_legendre;
 pub use gauss_lobatto::{gauss_lobatto_legendre, gauss_radau_legendre};
-pub use gegenbauer::{gegenbauer_c, gegenbauer_c_with_derivative, gegenbauer_c_all};
-pub use golub_welsch::{gauss_from_recurrence};
-pub use hermite::{hermite_h, hermite_h_with_derivative, hermite_h_all, hermite_he, hermite_he_with_derivative, hermite_he_all};
-pub use jacobi::{jacobi_p, jacobi_p_with_derivative, jacobi_p_all};
-pub use laguerre::{laguerre_l, laguerre_l_with_derivative, laguerre_l_all, gen_laguerre_l, gen_laguerre_l_with_derivative, gen_laguerre_l_all};
+pub use gegenbauer::{gegenbauer_c, gegenbauer_c_all, gegenbauer_c_with_derivative};
+pub use golub_welsch::gauss_from_recurrence;
+pub use hermite::{
+    hermite_h, hermite_h_all, hermite_h_with_derivative, hermite_he, hermite_he_all,
+    hermite_he_with_derivative,
+};
+pub use jacobi::{jacobi_p, jacobi_p_all, jacobi_p_with_derivative};
+pub use laguerre::{
+    gen_laguerre_l, gen_laguerre_l_all, gen_laguerre_l_with_derivative, laguerre_l, laguerre_l_all,
+    laguerre_l_with_derivative,
+};
 pub use recurrence::{recurrence_coefficients, recurrence_table};
 pub use series::{chebyshev_series, legendre_series};
 
