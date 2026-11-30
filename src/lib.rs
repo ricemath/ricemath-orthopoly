@@ -68,13 +68,25 @@ pub use error::{Error, MAX_ORDER};
 pub use family::Family;
 pub use float::Float;
 
-// Root-level re-exports of the routines. A function row adds nothing here: the report row of
-// release 0.1 adds the re-exports of the routines that the other rows wrote.
+// Root-level re-exports of the public routines.
 pub use chebyshev::{
     chebyshev_t, chebyshev_t_all, chebyshev_t_with_derivative, chebyshev_u, chebyshev_u_all,
     chebyshev_u_with_derivative,
 };
 pub use legendre::{legendre_p, legendre_p_all, legendre_p_with_derivative};
+
+pub use discrete::{stieltjes, lanczos};
+pub use gauss_chebyshev::{gauss_chebyshev_t, gauss_chebyshev_u};
+pub use gauss_classical::{gauss_hermite, gauss_hermite_e, gauss_laguerre, gauss_gen_laguerre, gauss_gegenbauer, gauss_jacobi};
+pub use gauss_legendre::{gauss_legendre};
+pub use gauss_lobatto::{gauss_lobatto_legendre, gauss_radau_legendre};
+pub use gegenbauer::{gegenbauer_c, gegenbauer_c_with_derivative, gegenbauer_c_all};
+pub use golub_welsch::{gauss_from_recurrence};
+pub use hermite::{hermite_h, hermite_h_with_derivative, hermite_h_all, hermite_he, hermite_he_with_derivative, hermite_he_all};
+pub use jacobi::{jacobi_p, jacobi_p_with_derivative, jacobi_p_all};
+pub use laguerre::{laguerre_l, laguerre_l_with_derivative, laguerre_l_all, gen_laguerre_l, gen_laguerre_l_with_derivative, gen_laguerre_l_all};
+pub use recurrence::{recurrence_coefficients, recurrence_table};
+pub use series::{chebyshev_series, legendre_series};
 
 /// The crate version, from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
