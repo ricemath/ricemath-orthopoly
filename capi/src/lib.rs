@@ -109,7 +109,15 @@ unsafe fn finish(detail: *mut RmOrthopolyError, result: RmOrthopolyError) -> i32
     }
     result.status
 }
-unsafe fn guarded(detail: *mut RmOrthopolyError, call: impl FnOnce() -> Result<(), Error>) -> i32 {
+unsafe fn guarded(
+    detail: *mut RmOrthopolyError,
+    null_output: bool,
+    call: impl FnOnce() -> Result<(), Error>,
+) -> i32 {
+    if null_output {
+        // SAFETY: detail satisfies the caller's C boundary contract.
+        return unsafe { finish(detail, blank(RM_ORTHOPOLY_NULL_POINTER)) };
+    }
     let result = match catch_unwind(AssertUnwindSafe(call)) {
         Ok(Ok(())) => blank(RM_ORTHOPOLY_OK),
         Ok(Err(error)) => error_detail(error),
@@ -118,70 +126,13 @@ unsafe fn guarded(detail: *mut RmOrthopolyError, call: impl FnOnce() -> Result<(
     // SAFETY: detail satisfies the caller's C boundary contract.
     unsafe { finish(detail, result) }
 }
-macro_rules! boundary_helpers {
-    () => {
-        unsafe fn scalar<T>(
-            out: *mut T,
-            detail: *mut RmOrthopolyError,
-            call: impl FnOnce() -> Result<T, Error>,
-        ) -> i32 {
-            if out.is_null() {
-                // SAFETY: detail satisfies the C boundary contract.
-                return unsafe { finish(detail, blank(RM_ORTHOPOLY_NULL_POINTER)) };
-            }
-            // SAFETY: out and detail are aligned, valid, and do not overlap.
-            unsafe {
-                guarded(detail, || {
-                    let v = call()?;
-                    out.write(v);
-                    Ok(())
-                })
-            }
-        }
-        unsafe fn pair<T>(
-            value: *mut T,
-            derivative: *mut T,
-            detail: *mut RmOrthopolyError,
-            call: impl FnOnce() -> Result<(T, T), Error>,
-        ) -> i32 {
-            if value.is_null() || derivative.is_null() {
-                // SAFETY: detail satisfies the C boundary contract.
-                return unsafe { finish(detail, blank(RM_ORTHOPOLY_NULL_POINTER)) };
-            }
-            // SAFETY: outputs and detail are aligned, valid, and do not overlap.
-            unsafe {
-                guarded(detail, || {
-                    let (v, d) = call()?;
-                    value.write(v);
-                    derivative.write(d);
-                    Ok(())
-                })
-            }
-        }
-        unsafe fn array<T>(
-            out: *mut T,
-            len: usize,
-            detail: *mut RmOrthopolyError,
-            call: impl FnOnce(&mut [T]) -> Result<(), Error>,
-        ) -> i32 {
-            if len > 0 && out.is_null() {
-                // SAFETY: detail satisfies the C boundary contract.
-                return unsafe { finish(detail, blank(RM_ORTHOPOLY_NULL_POINTER)) };
-            }
-            // SAFETY: nonempty out is aligned, valid for len items, and exclusive; zero length uses no pointer.
-            unsafe {
-                guarded(detail, || {
-                    call(if len == 0 {
-                        &mut []
-                    } else {
-                        core::slice::from_raw_parts_mut(out, len)
-                    })
-                })
-            }
-        }
-    };
+unsafe fn output_slice<'a, T>(out: *mut T, len: usize) -> &'a mut [T] {
+    if len == 0 {
+        return &mut [];
+    }
+    // SAFETY: caller guarantees aligned, exclusive storage valid for len items.
+    unsafe { core::slice::from_raw_parts_mut(out, len) }
 }
-boundary_helpers!();
 macro_rules! exports {
     ($t:ty; $($module:ident, $p:ident, $d:ident, $a:ident => $fp:ident, $fd:ident, $fa:ident;)*) => {$(
         /// Evaluates a polynomial value.
@@ -190,7 +141,11 @@ macro_rules! exports {
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $fp(n: usize, x: $t, out: *mut $t, detail: *mut RmOrthopolyError) -> i32 {
             // SAFETY: pointers satisfy the documented C boundary contract.
-            unsafe { scalar(out, detail, || ricemath_orthopoly::$module::$p(n, x)) }
+            unsafe { guarded(detail, out.is_null(), || {
+                let result = ricemath_orthopoly::$module::$p(n, x)?;
+                out.write(result);
+                Ok(())
+            }) }
         }
         /// Evaluates a polynomial value and first derivative.
         /// # Safety
@@ -198,7 +153,12 @@ macro_rules! exports {
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $fd(n: usize, x: $t, value: *mut $t, derivative: *mut $t, detail: *mut RmOrthopolyError) -> i32 {
             // SAFETY: pointers satisfy the documented C boundary contract.
-            unsafe { pair(value, derivative, detail, || ricemath_orthopoly::$module::$d(n, x)) }
+            unsafe { guarded(detail, value.is_null() || derivative.is_null(), || {
+                let (v, d) = ricemath_orthopoly::$module::$d(n, x)?;
+                value.write(v);
+                derivative.write(d);
+                Ok(())
+            }) }
         }
         /// Evaluates orders zero through len minus one into an array.
         /// # Safety
@@ -207,7 +167,9 @@ macro_rules! exports {
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $fa(x: $t, out: *mut $t, len: usize, detail: *mut RmOrthopolyError) -> i32 {
             // SAFETY: pointers satisfy the documented C boundary contract.
-            unsafe { array(out, len, detail, |out| ricemath_orthopoly::$module::$a(x, out)) }
+            unsafe { guarded(detail, len > 0 && out.is_null(), || {
+                ricemath_orthopoly::$module::$a(x, output_slice(out, len))
+            }) }
         }
     )*};
 }
