@@ -1,3 +1,5 @@
+//! Replay of recurrence-derived Gauss rules and checks of solver inputs.
+
 mod common;
 
 use ricemath_orthopoly::golub_welsch::gauss_from_recurrence;
