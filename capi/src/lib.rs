@@ -287,8 +287,139 @@ mod tests {
             }
         };
     }
+    macro_rules! check_parameterized {
+        ($t:ty; $fc:ident, $fs:ident, $fy:ident, $rc:ident, $rt:ident;
+         $($module:ident, $p:ident, $d:ident, $a:ident, ($($param:expr),+) => $fp:ident, $fd:ident, $fa:ident;)*
+         @series: $($series:ident => $sum:ident;)*) => {
+            #[test]
+            fn parameterized_evaluations() {
+                let (mut v, mut d, mut detail) = (17.0 as $t, 19.0 as $t, blank(99));
+                // SAFETY: pointers are null or refer to distinct live storage of the stated length.
+                unsafe { $(
+                    for n in [0, 1, 5, 20] {
+                        for x in [-0.75 as $t, 0.3 as $t, 2.5 as $t] {
+                            assert_eq!($fp(n, $($param,)+ x, &mut v, &mut detail), 0);
+                            assert_eq!(v.to_bits(), ricemath_orthopoly::$module::$p(n, $($param,)+ x).unwrap().to_bits());
+                            assert_eq!(detail, blank(0));
+                            assert_eq!($fd(n, $($param,)+ x, &mut v, &mut d, null_mut()), 0);
+                            let (ev, ed) = ricemath_orthopoly::$module::$d(n, $($param,)+ x).unwrap();
+                            assert_eq!((v.to_bits(), d.to_bits()), (ev.to_bits(), ed.to_bits()));
+                            let (mut out, mut expected) = ([0.0 as $t; 21], [0.0 as $t; 21]);
+                            assert_eq!($fa($($param,)+ x, out.as_mut_ptr(), n + 1, &mut detail), 0);
+                            ricemath_orthopoly::$module::$a($($param,)+ x, &mut expected[..=n]).unwrap();
+                            for k in 0..=n { assert_eq!(out[k].to_bits(), expected[k].to_bits()); }
+                        }
+                    }
+                    assert_eq!($fp(1, $($param,)+ 0.3, null_mut(), &mut detail), 6);
+                    assert_eq!(detail, blank(6));
+                    assert_eq!($fd(1, $($param,)+ 0.3, null_mut(), &mut d, &mut detail), 6);
+                    assert_eq!($fd(1, $($param,)+ 0.3, &mut v, null_mut(), &mut detail), 6);
+                    assert_eq!($fa($($param,)+ 0.3, null_mut(), 0, &mut detail), 4);
+                    assert_eq!(detail.name, text_bytes("out"));
+                    assert_eq!($fa($($param,)+ 0.3, null_mut(), 3, &mut detail), 6);
+                    v = 17.0; d = 19.0;
+                    assert_eq!($fd(1, $($param,)+ <$t>::NAN, &mut v, &mut d, &mut detail), 1);
+                    assert_eq!((v, d), (17.0, 19.0));
+                )* }
+            }
+            #[test]
+            fn family_recurrence_and_series() {
+                use ricemath_orthopoly::{Family, recurrence::{recurrence_coefficients, recurrence_table}, series};
+                let (mut v, mut d, mut sym, mut detail) = (17.0 as $t, 19.0 as $t, 23, blank(99));
+                let families = [Family::Legendre, Family::ChebyshevT, Family::ChebyshevU,
+                    Family::HermiteH, Family::HermiteHe, Family::Laguerre { alpha: 0.5 as $t },
+                    Family::Gegenbauer { lambda: 0.5 as $t }, Family::Jacobi { alpha: 0.5 as $t, beta: -0.25 as $t }];
+                let codes = [RM_ORTHOPOLY_FAMILY_LEGENDRE, RM_ORTHOPOLY_FAMILY_CHEBYSHEV_T,
+                    RM_ORTHOPOLY_FAMILY_CHEBYSHEV_U, RM_ORTHOPOLY_FAMILY_HERMITE_H, RM_ORTHOPOLY_FAMILY_HERMITE_HE,
+                    RM_ORTHOPOLY_FAMILY_LAGUERRE, RM_ORTHOPOLY_FAMILY_GEGENBAUER, RM_ORTHOPOLY_FAMILY_JACOBI];
+                // SAFETY: pointers are null or refer to distinct live storage of the stated length.
+                unsafe {
+                    for (code, f) in families.into_iter().enumerate() {
+                        assert_eq!(codes[code], code as i32);
+                        let code = code as i32;
+                        assert_eq!($fc(code, 0.5, -0.25, &mut detail), 0);
+                        assert_eq!(f.check(), Ok(()));
+                        assert_eq!(detail, blank(0));
+                        assert_eq!($fs(code, 0.5, -0.25, &mut v, &mut d), 0);
+                        let (lo, hi) = f.support();
+                        assert_eq!((v.to_bits(), d.to_bits()), (lo.to_bits(), hi.to_bits()));
+                        assert_eq!($fy(code, 0.5, -0.25, &mut sym), 0);
+                        assert_eq!(sym, i32::from(f.is_symmetric()));
+                        for k in [0, 1, 2, 10] {
+                            assert_eq!($rc(code, 0.5, -0.25, k, &mut v, &mut d, &mut detail), 0);
+                            let (a, b) = recurrence_coefficients(f, k).unwrap();
+                            assert_eq!((v.to_bits(), d.to_bits()), (a.to_bits(), b.to_bits()));
+                        }
+                        let (mut a, mut b, mut ea, mut eb) = ([0.0 as $t; 8], [0.0 as $t; 8], [0.0 as $t; 8], [0.0 as $t; 8]);
+                        assert_eq!($rt(code, 0.5, -0.25, a.as_mut_ptr(), b.as_mut_ptr(), 8, &mut detail), 0);
+                        recurrence_table(f, &mut ea, &mut eb).unwrap();
+                        for k in 0..8 { assert_eq!((a[k].to_bits(), b[k].to_bits()), (ea[k].to_bits(), eb[k].to_bits())); }
+                    }
+                    for code in [8, -1] {
+                        v = 17.0; d = 19.0; sym = 23;
+                        assert_eq!($fc(code, 0.5, -0.25, &mut detail), 9);
+                        assert_eq!(detail, blank(9));
+                        assert_eq!($fs(code, 0.5, -0.25, &mut v, &mut d), 9);
+                        assert_eq!($fy(code, 0.5, -0.25, &mut sym), 9);
+                        assert_eq!($rc(code, 0.5, -0.25, 0, &mut v, &mut d, &mut detail), 9);
+                        assert_eq!(detail, blank(9));
+                        let (mut a, mut b) = ([17.0 as $t; 4], [19.0 as $t; 4]);
+                        assert_eq!($rt(code, 0.5, -0.25, a.as_mut_ptr(), b.as_mut_ptr(), 4, &mut detail), 9);
+                        assert_eq!(detail, blank(9));
+                        assert_eq!((a, b), ([17.0; 4], [19.0; 4]));
+                        assert_eq!((v, d, sym), (17.0, 19.0, 23));
+                    }
+                    assert_eq!($fs(5, <$t>::NAN, 0.0, &mut v, &mut d), 0);
+                    assert_eq!((v, d), (0.0, <$t>::INFINITY));
+                    assert_eq!($fy(7, 2.0, 2.0, &mut sym), 0); assert_eq!(sym, 1);
+                    assert_eq!($fy(7, 0.5, -0.5, &mut sym), 0); assert_eq!(sym, 0);
+                    assert_eq!($fs(0, 0.0, 0.0, null_mut(), &mut d), 6);
+                    assert_eq!($fs(0, 0.0, 0.0, &mut v, null_mut()), 6);
+                    assert_eq!($fy(0, 0.0, 0.0, null_mut()), 6);
+                    assert_eq!($rc(0, 0.0, 0.0, 0, null_mut(), &mut d, &mut detail), 6);
+                    assert_eq!($rc(0, 0.0, 0.0, 0, &mut v, null_mut(), &mut detail), 6);
+                    let mut array = [0.0 as $t; 4];
+                    assert_eq!($rt(0, 0.0, 0.0, null_mut(), array.as_mut_ptr(), 4, &mut detail), 6);
+                    assert_eq!($rt(0, 0.0, 0.0, array.as_mut_ptr(), null_mut(), 4, &mut detail), 6);
+                    assert_eq!($rt(0, 0.0, 0.0, null_mut(), null_mut(), 0, &mut detail), 4);
+                    assert_eq!(detail.name, text_bytes("alpha"));
+                    $(
+                        let coeffs = [1.0 as $t, 2.0, 3.0];
+                        assert_eq!($sum(coeffs.as_ptr(), 3, 0.5, &mut v, &mut detail), 0);
+                        assert_eq!(v.to_bits(), series::$series(&coeffs, 0.5).unwrap().to_bits());
+                        assert_eq!($sum(core::ptr::null(), 0, 0.5, &mut v, &mut detail), 4);
+                        assert_eq!(detail.name, text_bytes("coeffs"));
+                        assert_eq!($sum(core::ptr::null(), 3, 0.5, &mut v, &mut detail), 6);
+                        assert_eq!($sum(coeffs.as_ptr(), 3, 0.5, null_mut(), &mut detail), 6);
+                        v = 17.0;
+                        assert_eq!($sum(coeffs.as_ptr(), 3, <$t>::NAN, &mut v, &mut detail), 1);
+                        assert_eq!(v, 17.0);
+                    )*
+                }
+            }
+        };
+    }
     mod f64_tests {
         use super::*;
+        check_parameterized!(f64; rm_orthopoly_family_check, rm_orthopoly_family_support, rm_orthopoly_family_is_symmetric, rm_orthopoly_recurrence_coefficients, rm_orthopoly_recurrence_table;
+            laguerre, gen_laguerre_l, gen_laguerre_l_with_derivative, gen_laguerre_l_all, (0.5) => rm_orthopoly_gen_laguerre_l, rm_orthopoly_gen_laguerre_l_with_derivative, rm_orthopoly_gen_laguerre_l_all;
+            gegenbauer, gegenbauer_c, gegenbauer_c_with_derivative, gegenbauer_c_all, (0.75) => rm_orthopoly_gegenbauer_c, rm_orthopoly_gegenbauer_c_with_derivative, rm_orthopoly_gegenbauer_c_all;
+            jacobi, jacobi_p, jacobi_p_with_derivative, jacobi_p_all, (0.5, -0.25) => rm_orthopoly_jacobi_p, rm_orthopoly_jacobi_p_with_derivative, rm_orthopoly_jacobi_p_all;
+            @series: chebyshev_series => rm_orthopoly_chebyshev_series; legendre_series => rm_orthopoly_legendre_series;
+        );
+        #[test]
+        fn parameter_errors() {
+            let (mut v, mut detail) = (17.0 as f64, blank(99));
+            // SAFETY: pointers refer to distinct live local storage.
+            unsafe {
+                assert_eq!(rm_orthopoly_gegenbauer_c(1, 0.0, 0.3, &mut v, &mut detail), 1);
+                assert_eq!(detail.name, text_bytes("lambda"));
+                assert_eq!(detail.reason, text_bytes("must be finite, greater than -1/2 and not 0"));
+                assert_eq!(rm_orthopoly_jacobi_p(1, 0.5, -1.0, 0.3, &mut v, &mut detail), 1);
+                assert_eq!(detail.name, text_bytes("beta"));
+            }
+            assert_eq!(v, 17.0);
+        }
         check!(f64;
             legendre, legendre_p, legendre_p_with_derivative, legendre_p_all => rm_orthopoly_legendre_p, rm_orthopoly_legendre_p_with_derivative, rm_orthopoly_legendre_p_all;
             chebyshev, chebyshev_t, chebyshev_t_with_derivative, chebyshev_t_all => rm_orthopoly_chebyshev_t, rm_orthopoly_chebyshev_t_with_derivative, rm_orthopoly_chebyshev_t_all;
@@ -300,6 +431,25 @@ mod tests {
     }
     mod f32_tests {
         use super::*;
+        check_parameterized!(f32; rm_orthopoly_family_check_f32, rm_orthopoly_family_support_f32, rm_orthopoly_family_is_symmetric_f32, rm_orthopoly_recurrence_coefficients_f32, rm_orthopoly_recurrence_table_f32;
+            laguerre, gen_laguerre_l, gen_laguerre_l_with_derivative, gen_laguerre_l_all, (0.5) => rm_orthopoly_gen_laguerre_l_f32, rm_orthopoly_gen_laguerre_l_with_derivative_f32, rm_orthopoly_gen_laguerre_l_all_f32;
+            gegenbauer, gegenbauer_c, gegenbauer_c_with_derivative, gegenbauer_c_all, (0.75) => rm_orthopoly_gegenbauer_c_f32, rm_orthopoly_gegenbauer_c_with_derivative_f32, rm_orthopoly_gegenbauer_c_all_f32;
+            jacobi, jacobi_p, jacobi_p_with_derivative, jacobi_p_all, (0.5, -0.25) => rm_orthopoly_jacobi_p_f32, rm_orthopoly_jacobi_p_with_derivative_f32, rm_orthopoly_jacobi_p_all_f32;
+            @series: chebyshev_series => rm_orthopoly_chebyshev_series_f32; legendre_series => rm_orthopoly_legendre_series_f32;
+        );
+        #[test]
+        fn parameter_errors() {
+            let (mut v, mut detail) = (17.0 as f32, blank(99));
+            // SAFETY: pointers refer to distinct live local storage.
+            unsafe {
+                assert_eq!(rm_orthopoly_gegenbauer_c_f32(1, 0.0, 0.3, &mut v, &mut detail), 1);
+                assert_eq!(detail.name, text_bytes("lambda"));
+                assert_eq!(detail.reason, text_bytes("must be finite, greater than -1/2 and not 0"));
+                assert_eq!(rm_orthopoly_jacobi_p_f32(1, 0.5, -1.0, 0.3, &mut v, &mut detail), 1);
+                assert_eq!(detail.name, text_bytes("beta"));
+            }
+            assert_eq!(v, 17.0);
+        }
         check!(f32;
             legendre, legendre_p, legendre_p_with_derivative, legendre_p_all => rm_orthopoly_legendre_p_f32, rm_orthopoly_legendre_p_with_derivative_f32, rm_orthopoly_legendre_p_all_f32;
             chebyshev, chebyshev_t, chebyshev_t_with_derivative, chebyshev_t_all => rm_orthopoly_chebyshev_t_f32, rm_orthopoly_chebyshev_t_with_derivative_f32, rm_orthopoly_chebyshev_t_all_f32;
