@@ -103,6 +103,14 @@ macro_rules! evaluate {
         }
     }};
 }
+macro_rules! evaluations {
+    ($name:expr, $t:ty, $count:ident, $n:ident, $x:ident; $($p:ident, $der:ident, $all:ident $(, $param:expr)*;)*) => {
+        match $name {
+            $(stringify!($p) => evaluate!($t, $count, $n, $x; $p, $der, $all $(, $param)*),)*
+            name => panic!("unknown evaluation {name}"),
+        }
+    };
+}
 fn replay<T: Float>(count: &mut usize) {
     let table = Fixture::read::<T>("eval");
     for row in &table.rows {
@@ -110,36 +118,17 @@ fn replay<T: Float>(count: &mut usize) {
         let a = T::from_f64(common::opt(table.field(row, "a")).unwrap_or(0.0));
         let b = T::from_f64(common::opt(table.field(row, "b")).unwrap_or(0.0));
         let x = T::from_f64(common::num(table.field(row, "x")));
-        match table.field(row, "function") {
-            "legendre_p" => {
-                evaluate!(T, count, n, x; legendre_p, legendre_p_with_derivative, legendre_p_all)
-            }
-            "chebyshev_t" => {
-                evaluate!(T, count, n, x; chebyshev_t, chebyshev_t_with_derivative, chebyshev_t_all)
-            }
-            "chebyshev_u" => {
-                evaluate!(T, count, n, x; chebyshev_u, chebyshev_u_with_derivative, chebyshev_u_all)
-            }
-            "hermite_h" => {
-                evaluate!(T, count, n, x; hermite_h, hermite_h_with_derivative, hermite_h_all)
-            }
-            "hermite_he" => {
-                evaluate!(T, count, n, x; hermite_he, hermite_he_with_derivative, hermite_he_all)
-            }
-            "laguerre_l" => {
-                evaluate!(T, count, n, x; laguerre_l, laguerre_l_with_derivative, laguerre_l_all)
-            }
-            "gen_laguerre_l" => {
-                evaluate!(T, count, n, x; gen_laguerre_l, gen_laguerre_l_with_derivative, gen_laguerre_l_all, a)
-            }
-            "gegenbauer_c" => {
-                evaluate!(T, count, n, x; gegenbauer_c, gegenbauer_c_with_derivative, gegenbauer_c_all, a)
-            }
-            "jacobi_p" => {
-                evaluate!(T, count, n, x; jacobi_p, jacobi_p_with_derivative, jacobi_p_all, a, b)
-            }
-            name => panic!("unknown evaluation {name}"),
-        }
+        evaluations!(table.field(row, "function"), T, count, n, x;
+            legendre_p, legendre_p_with_derivative, legendre_p_all;
+            chebyshev_t, chebyshev_t_with_derivative, chebyshev_t_all;
+            chebyshev_u, chebyshev_u_with_derivative, chebyshev_u_all;
+            hermite_h, hermite_h_with_derivative, hermite_h_all;
+            hermite_he, hermite_he_with_derivative, hermite_he_all;
+            laguerre_l, laguerre_l_with_derivative, laguerre_l_all;
+            gen_laguerre_l, gen_laguerre_l_with_derivative, gen_laguerre_l_all, a;
+            gegenbauer_c, gegenbauer_c_with_derivative, gegenbauer_c_all, a;
+            jacobi_p, jacobi_p_with_derivative, jacobi_p_all, a, b;
+        );
     }
     let table = Fixture::read::<T>("recurrence");
     let mut seen = BTreeSet::new();
