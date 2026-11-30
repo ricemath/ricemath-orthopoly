@@ -53,42 +53,36 @@ fn gegenbauer_c_all_replays_f32() {
 
 #[test]
 fn jacobi_p_replays_f64() {
-    let r = common::eval::replay::<f64, _>("jacobi_p", |n, a, b, x| jacobi_p(n, a, b, x));
+    let r = common::eval::replay::<f64, _>("jacobi_p", jacobi_p);
     assert_eq!((r.rows, r.error_rows), (1296, 8));
 }
 
 #[test]
 fn jacobi_p_with_derivative_replays_f64() {
-    let r = common::eval::replay_with_derivative::<f64, _>("jacobi_p", |n, a, b, x| {
-        jacobi_p_with_derivative(n, a, b, x)
-    });
+    let r = common::eval::replay_with_derivative::<f64, _>("jacobi_p", jacobi_p_with_derivative);
     assert_eq!((r.rows, r.error_rows), (1296, 8));
 }
 
 #[test]
 fn jacobi_p_all_replays_f64() {
-    let r =
-        common::eval::replay_all::<f64, _>("jacobi_p", |a, b, x, out| jacobi_p_all(a, b, x, out));
+    let r = common::eval::replay_all::<f64, _>("jacobi_p", jacobi_p_all);
     assert_eq!((r.rows, r.error_rows), (1296, 7));
 }
 
 #[test]
 fn jacobi_p_replays_f32() {
-    let r = common::eval::replay::<f32, _>("jacobi_p", |n, a, b, x| jacobi_p(n, a, b, x));
+    let r = common::eval::replay::<f32, _>("jacobi_p", jacobi_p);
     assert_eq!((r.rows, r.error_rows), (1295, 8));
 }
 
 #[test]
 fn jacobi_p_with_derivative_replays_f32() {
-    let r = common::eval::replay_with_derivative::<f32, _>("jacobi_p", |n, a, b, x| {
-        jacobi_p_with_derivative(n, a, b, x)
-    });
+    let r = common::eval::replay_with_derivative::<f32, _>("jacobi_p", jacobi_p_with_derivative);
     assert_eq!((r.rows, r.error_rows), (1295, 8));
 }
 
 #[test]
 fn jacobi_p_all_replays_f32() {
-    let r =
-        common::eval::replay_all::<f32, _>("jacobi_p", |a, b, x, out| jacobi_p_all(a, b, x, out));
+    let r = common::eval::replay_all::<f32, _>("jacobi_p", jacobi_p_all);
     assert_eq!((r.rows, r.error_rows), (1295, 7));
 }
