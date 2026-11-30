@@ -6,3 +6,4 @@ The session CodeGraph index contains no symbols; inspected the specified reposit
 - 2026-11-30T07:29:41Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/worker-notes/demand-9fae3cada0654bdf9de51012e61354cf.md, src/lib.rs.
 Implemented all root exports and the report replay paths; the root doctest was run before exports. Next compile the example and check its exact coverage and line budget.
 The new root-import doctest failed with unresolved imports as expected (41 passed, 1 failed). Added exports and the gate comparison step; compiling and replaying the example now.
+The first complete fixture replay succeeded without helper changes. Replaced repeated wrappers with macros to meet the 400-line row limit before final checks.

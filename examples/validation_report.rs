@@ -61,96 +61,33 @@ fn table_entry<T: Float>(out: &mut Vec<String>, name: &str, rows: usize, max: f6
 
 fn report<T: Float>(out: &mut Vec<String>) {
     macro_rules! eval {
-        ($v:ident, $d:ident, $all:ident, $value:expr, $deriv:expr, $fill:expr) => {
-            eval_entry::<T>(
-                out,
-                stringify!($v),
-                common::eval::replay::<T, _>(stringify!($v), $value),
-            );
-            eval_entry::<T>(
-                out,
-                stringify!($d),
-                common::eval::replay_with_derivative::<T, _>(stringify!($v), $deriv),
-            );
-            eval_entry::<T>(
-                out,
-                stringify!($all),
-                common::eval::replay_all::<T, _>(stringify!($v), $fill),
-            );
+        ($v:ident, $d:ident, $all:ident; $a:ident, $b:ident; $($p:ident),*) => {
+            let value = common::eval::replay::<T, _>(stringify!($v), |n, $a, $b, x| {
+                let _ = ($a, $b);
+                $v(n, $($p,)* x)
+            });
+            let deriv = common::eval::replay_with_derivative::<T, _>(stringify!($v), |n, $a, $b, x| {
+                let _ = ($a, $b);
+                $d(n, $($p,)* x)
+            });
+            let fill = common::eval::replay_all::<T, _>(stringify!($v), |$a, $b, x, o| {
+                let _ = ($a, $b);
+                $all($($p,)* x, o)
+            });
+            eval_entry::<T>(out, stringify!($v), value);
+            eval_entry::<T>(out, stringify!($d), deriv);
+            eval_entry::<T>(out, stringify!($all), fill);
         };
     }
-    eval!(
-        legendre_p,
-        legendre_p_with_derivative,
-        legendre_p_all,
-        |n, _, _, x| legendre_p(n, x),
-        |n, _, _, x| legendre_p_with_derivative(n, x),
-        |_, _, x, o| legendre_p_all(x, o)
-    );
-    eval!(
-        chebyshev_t,
-        chebyshev_t_with_derivative,
-        chebyshev_t_all,
-        |n, _, _, x| chebyshev_t(n, x),
-        |n, _, _, x| chebyshev_t_with_derivative(n, x),
-        |_, _, x, o| chebyshev_t_all(x, o)
-    );
-    eval!(
-        chebyshev_u,
-        chebyshev_u_with_derivative,
-        chebyshev_u_all,
-        |n, _, _, x| chebyshev_u(n, x),
-        |n, _, _, x| chebyshev_u_with_derivative(n, x),
-        |_, _, x, o| chebyshev_u_all(x, o)
-    );
-    eval!(
-        hermite_h,
-        hermite_h_with_derivative,
-        hermite_h_all,
-        |n, _, _, x| hermite_h(n, x),
-        |n, _, _, x| hermite_h_with_derivative(n, x),
-        |_, _, x, o| hermite_h_all(x, o)
-    );
-    eval!(
-        hermite_he,
-        hermite_he_with_derivative,
-        hermite_he_all,
-        |n, _, _, x| hermite_he(n, x),
-        |n, _, _, x| hermite_he_with_derivative(n, x),
-        |_, _, x, o| hermite_he_all(x, o)
-    );
-    eval!(
-        laguerre_l,
-        laguerre_l_with_derivative,
-        laguerre_l_all,
-        |n, _, _, x| laguerre_l(n, x),
-        |n, _, _, x| laguerre_l_with_derivative(n, x),
-        |_, _, x, o| laguerre_l_all(x, o)
-    );
-    eval!(
-        gen_laguerre_l,
-        gen_laguerre_l_with_derivative,
-        gen_laguerre_l_all,
-        |n, a, _, x| gen_laguerre_l(n, a, x),
-        |n, a, _, x| gen_laguerre_l_with_derivative(n, a, x),
-        |a, _, x, o| gen_laguerre_l_all(a, x, o)
-    );
-    eval!(
-        gegenbauer_c,
-        gegenbauer_c_with_derivative,
-        gegenbauer_c_all,
-        |n, a, _, x| gegenbauer_c(n, a, x),
-        |n, a, _, x| gegenbauer_c_with_derivative(n, a, x),
-        |a, _, x, o| gegenbauer_c_all(a, x, o)
-    );
-    eval!(
-        jacobi_p,
-        jacobi_p_with_derivative,
-        jacobi_p_all,
-        jacobi_p,
-        jacobi_p_with_derivative,
-        jacobi_p_all
-    );
+    eval!(legendre_p, legendre_p_with_derivative, legendre_p_all; a, b;);
+    eval!(chebyshev_t, chebyshev_t_with_derivative, chebyshev_t_all; a, b;);
+    eval!(chebyshev_u, chebyshev_u_with_derivative, chebyshev_u_all; a, b;);
+    eval!(hermite_h, hermite_h_with_derivative, hermite_h_all; a, b;);
+    eval!(hermite_he, hermite_he_with_derivative, hermite_he_all; a, b;);
+    eval!(laguerre_l, laguerre_l_with_derivative, laguerre_l_all; a, b;);
+    eval!(gen_laguerre_l, gen_laguerre_l_with_derivative, gen_laguerre_l_all; a, b; a);
+    eval!(gegenbauer_c, gegenbauer_c_with_derivative, gegenbauer_c_all; a, b; a);
+    eval!(jacobi_p, jacobi_p_with_derivative, jacobi_p_all; a, b; a, b);
 
     for table in [false, true] {
         let rows = if table {
@@ -197,57 +134,26 @@ fn report<T: Float>(out: &mut Vec<String>) {
     }
 
     macro_rules! gauss {
-        ($name:ident, $call:expr) => {
-            gauss_entry::<T>(
-                out,
-                stringify!($name),
-                common::gauss::replay::<T, _>(stringify!($name), $call),
-            );
+        ($name:ident; $a:ident, $b:ident; $($p:ident),*; $($work:ident)?) => {
+            let r = common::gauss::replay::<T, _>(stringify!($name), |$a, $b, x, w| {
+                let _ = ($a, $b);
+                $(let mut $work = vec![T::ZERO; x.len()];)?
+                $name($($p,)* x, w $(, &mut $work)?)
+            });
+            gauss_entry::<T>(out, stringify!($name), r);
         };
     }
-    gauss!(gauss_legendre, |_, _, x, w| gauss_legendre(x, w));
-    gauss!(gauss_chebyshev_t, |_, _, x, w| gauss_chebyshev_t(x, w));
-    gauss!(gauss_chebyshev_u, |_, _, x, w| gauss_chebyshev_u(x, w));
-    gauss!(gauss_lobatto_legendre, |_, _, x, w| gauss_lobatto_legendre(
-        x, w
-    ));
-    gauss!(gauss_radau_legendre, |_, _, x, w| gauss_radau_legendre(
-        x, w
-    ));
-    gauss!(gauss_hermite, |_, _, x, w| gauss_hermite(
-        x,
-        w,
-        &mut vec![T::ZERO; x.len()]
-    ));
-    gauss!(gauss_hermite_e, |_, _, x, w| gauss_hermite_e(
-        x,
-        w,
-        &mut vec![T::ZERO; x.len()]
-    ));
-    gauss!(gauss_laguerre, |_, _, x, w| gauss_laguerre(
-        x,
-        w,
-        &mut vec![T::ZERO; x.len()]
-    ));
-    gauss!(gauss_gen_laguerre, |a, _, x, w| gauss_gen_laguerre(
-        a,
-        x,
-        w,
-        &mut vec![T::ZERO; x.len()]
-    ));
-    gauss!(gauss_gegenbauer, |a, _, x, w| gauss_gegenbauer(
-        a,
-        x,
-        w,
-        &mut vec![T::ZERO; x.len()]
-    ));
-    gauss!(gauss_jacobi, |a, b, x, w| gauss_jacobi(
-        a,
-        b,
-        x,
-        w,
-        &mut vec![T::ZERO; x.len()]
-    ));
+    gauss!(gauss_legendre; a, b;;);
+    gauss!(gauss_chebyshev_t; a, b;;);
+    gauss!(gauss_chebyshev_u; a, b;;);
+    gauss!(gauss_lobatto_legendre; a, b;;);
+    gauss!(gauss_radau_legendre; a, b;;);
+    gauss!(gauss_hermite; a, b;; work);
+    gauss!(gauss_hermite_e; a, b;; work);
+    gauss!(gauss_laguerre; a, b;; work);
+    gauss!(gauss_gen_laguerre; a, b; a; work);
+    gauss!(gauss_gegenbauer; a, b; a; work);
+    gauss!(gauss_jacobi; a, b; a, b; work);
     let mut total = common::gauss::Report::default();
     for rule in [
         "gauss_legendre",
