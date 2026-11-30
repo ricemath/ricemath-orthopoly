@@ -21,3 +21,11 @@ version = "0.1.0"
 dependencies = [
  "ricemath-orthopoly",
 ]
+
+[[package]]
+name = "ricemath-orthopoly-wasm"
+version = "0.1.0"
+dependencies = [
+ "ricemath-orthopoly",
+ "ricemath-orthopoly-capi",
+]
