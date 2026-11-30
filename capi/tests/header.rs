@@ -11,7 +11,7 @@ fn header_matches_rust_exports() {
     for required in [
         "#ifndef RICEMATH_ORTHOPOLY_H", "#define RICEMATH_ORTHOPOLY_H",
         "#include <stddef.h>", "#include <stdint.h>",
-        "#ifdef __cplusplus", "extern "C" {", "#endif",
+        "#ifdef __cplusplus", r#"extern "C" {"#, "#endif",
         "char name[20]", "char reason[64]",
     ] {
         assert!(header.contains(required), "missing {required}");
