@@ -1,7 +1,7 @@
 # Spec of public routines; checked by tools/check_specs.py.
 name: recurrence_coefficients
 module: recurrence
-status: planned
+status: implemented
 row: MONIC-RECURRENCE-COEFFICIENTS
 functions: [recurrence_coefficients, recurrence_table]
 signatures: |
