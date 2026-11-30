@@ -284,3 +284,28 @@ inputs, separate from the oracle accuracy checks. Missing END, an incorrect tota
 or an uncalled wrapper member fails replay. The observed counts are:
 
 ```text
+wasm replay: 14724 f64 calls and 14532 f32 calls with equal bits
+```
+
+## Example
+
+[`wasm/js/example.mjs`](../wasm/js/example.mjs) evaluates polynomials, constructs
+Gauss rules, sums `w_i x_i^4` for the integral of `x^4 exp(-x^2)` over the real
+line, reads recurrence coefficients and catches a structured parameter error.
+Run the example with the module copied by the gate:
+
+```sh
+node wasm/js/example.mjs target/wasm/ricemath_orthopoly_wasm.wasm
+```
+
+<!-- expected output of wasm/js/example.mjs -->
+```text
+P_3(0.5) = -0.437500000000001
+Jacobi f32: value = -0.193288, derivative = -2.22106
+Legendre: node = -0.774596669241483, weight = 0.555555555555555
+Legendre: node = 0.00000000000000, weight = 0.888888888888889
+Legendre: node = 0.774596669241483, weight = 0.555555555555555
+Integral x^4 exp(-x^2) = 1.32934038817914
+Laguerre: alpha_2 = 5.50000000000000, beta_2 = 5.00000000000000
+Gegenbauer: status = 1, code = invalid_input, input = lambda, reason = must be finite, greater than -1/2 and not 0
+```
