@@ -19,13 +19,8 @@ impl Fixture {
         let mut lines = text.lines().filter(|l| !l.starts_with('#'));
         let fields = |line: &str| line.split('\t').map(str::to_owned).collect::<Vec<_>>();
         let columns = fields(lines.next().unwrap());
-        let rows = lines
-            .map(|l| {
-                let fields = fields(l);
-                assert_eq!(fields.len(), columns.len());
-                fields
-            })
-            .collect();
+        let rows: Vec<_> = lines.map(fields).collect();
+        assert!(rows.iter().all(|row| row.len() == columns.len()));
         Self { columns, rows }
     }
     fn field<'a>(&self, row: &'a [String], name: &str) -> &'a str {
