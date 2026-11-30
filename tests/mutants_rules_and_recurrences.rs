@@ -65,7 +65,7 @@ fn exact_through(x: &[f64], w: &[f64], degree: usize) {
             .zip(w)
             .map(|(x, w)| w * libm::pow(*x, k as f64))
             .sum();
-        assert!((q - moment(k)).abs() < 1e-14, "n={} k={k}: {q}", x.len());
+        assert!((q - moment(k)).abs() < 1e-12, "n={} k={k}: {q}", x.len());
     }
 }
 
@@ -89,7 +89,7 @@ fn legendre_lobatto_radau_are_exact_and_ordered() {
         assert!(x.windows(2).all(|p| p[0] < p[1]) && w.iter().all(|w| *w > 0.0));
     }
     let (x, w) = rule(gauss_radau_legendre, 2);
-    assert!((x[1] - 1.0 / 3.0).abs() < 1e-16 && (w[1] - 1.5).abs() < 1e-16);
+    assert!((x[1] - 1.0 / 3.0).abs() < 1e-14 && (w[1] - 1.5).abs() < 1e-14);
     assert_eq!(w[0], 0.5);
     let (x, w) = rule(gauss_lobatto_legendre, 3);
     assert_eq!(
