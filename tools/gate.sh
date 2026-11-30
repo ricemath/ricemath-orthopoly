@@ -100,4 +100,14 @@ else
   node wasm/tests/smoke.mjs target/wasm/ricemath_orthopoly_wasm.wasm
 fi
 
+step "WebAssembly: fixture replay under Node, same bits as the Rust core (f64 and f32)"
+if ! command -v node >/dev/null 2>&1; then
+  echo "SKIPPED: node is not installed; WebAssembly fixture replay"
+elif ! rustup target list --installed 2>/dev/null | grep -qx wasm32-unknown-unknown; then
+  echo "SKIPPED: rust target wasm32-unknown-unknown is not installed; WebAssembly fixture replay"
+else
+  cargo run --offline --locked $J --quiet --release -p ricemath-orthopoly-wasm --example fixture_results > target/wasm/fixture_results.tsv
+  node wasm/tests/replay.mjs target/wasm/ricemath_orthopoly_wasm.wasm < target/wasm/fixture_results.tsv
+fi
+
 printf '\nGATE GREEN\n'
