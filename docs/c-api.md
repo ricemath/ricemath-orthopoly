@@ -198,3 +198,12 @@ The gate builds it with both libraries and compares both outputs with this block
 
 <!-- expected output of capi/examples/example.c -->
 ```text
+P_3(0.5) = 0.5625
+Jacobi f32: value = -0.193288, derivative = -2.22106
+Legendre: node = -0.774596669241483, weight = 0.555555555555555
+Legendre: node = 0, weight = 0.888888888888889
+Legendre: node = 0.774596669241483, weight = 0.555555555555555
+Integral x^4 exp(-x^2) = 1.32934038817914
+Laguerre: alpha_2 = 5.5, beta_2 = 5
+Gegenbauer: status = 1 (invalid_input), name = lambda, reason = must be finite, greater than -1/2 and not 0
+```
