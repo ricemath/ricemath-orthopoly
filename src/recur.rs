@@ -1,0 +1,142 @@
+//! The forward three-term recurrence of DLMF 18.9.1 (read 2026-11-29), shared by every family.
+//!
+//! `p_0 = 1`, `p_{k+1} = (A_k x + B_k) p_k - C_k p_{k-1}`; the derivative follows from the same
+//! recurrence differentiated: `p'_{k+1} = A_k p_k + (A_k x + B_k) p'_k - C_k p'_{k-1}`. A family
+//! gives its coefficients as a closure `k -> (A_k, B_k, C_k)` (`C_0` is not used).
+//!
+//! Overflow (design point O5 of `PLAN.md`): when a term is no longer finite, the routine stops
+//! and returns an infinity. Its sign is the sign of the last finite term times the signs of
+//! `A_j x + B_j` for the steps that are left. This is the sign of the true value when `x` is
+//! outside the interval that holds the zeros, the only place where the fixtures ask for an
+//! infinity. The input checks are done by the caller; these helpers do not fail.
+
+use crate::float::Float;
+
+/// The sign rule of an overflow at step `k` (term `p_k` is the last finite one).
+fn infinity<T: Float, F: Fn(usize) -> (T, T, T)>(last: T, k: usize, n: usize, x: T, coef: &F) -> T {
+    let mut negative = last.is_sign_negative();
+    for j in k..n {
+        let (a, b, _) = coef(j);
+        if (a * x + b).is_sign_negative() {
+            negative = !negative;
+        }
+    }
+    if negative { -T::INFINITY } else { T::INFINITY }
+}
+
+/// `p_n(x)`.
+pub(crate) fn value<T: Float, F: Fn(usize) -> (T, T, T)>(n: usize, x: T, coef: F) -> T {
+    let (mut p0, mut p1) = (T::ZERO, T::ONE);
+    for k in 0..n {
+        let (a, b, c) = coef(k);
+        let p2 = (a * x + b) * p1 - c * p0;
+        if !p2.is_finite() {
+            return infinity(p1, k, n, x, &coef);
+        }
+        p0 = p1;
+        p1 = p2;
+    }
+    p1
+}
+
+/// `(p_n(x), p_n'(x))`.
+pub(crate) fn value_and_derivative<T: Float, F: Fn(usize) -> (T, T, T)>(
+    n: usize,
+    x: T,
+    coef: F,
+) -> (T, T) {
+    let (mut p0, mut p1) = (T::ZERO, T::ONE);
+    let (mut d0, mut d1) = (T::ZERO, T::ZERO);
+    for k in 0..n {
+        let (a, b, c) = coef(k);
+        let g = a * x + b;
+        let p2 = g * p1 - c * p0;
+        let d2 = a * p1 + g * d1 - c * d0;
+        if !(p2.is_finite() && d2.is_finite()) {
+            let d = infinity(if d1 == T::ZERO { p1 } else { d1 }, k, n, x, &coef);
+            let p = if p2.is_finite() {
+                // Only the derivative overflowed: finish the value alone.
+                let (mut q0, mut q1) = (p1, p2);
+                let mut out = q1;
+                for j in k + 1..n {
+                    let (a, b, c) = coef(j);
+                    let q2 = (a * x + b) * q1 - c * q0;
+                    if !q2.is_finite() {
+                        out = infinity(q1, j, n, x, &coef);
+                        break;
+                    }
+                    q0 = q1;
+                    q1 = q2;
+                    out = q1;
+                }
+                out
+            } else {
+                infinity(p1, k, n, x, &coef)
+            };
+            return (p, d);
+        }
+        p0 = p1;
+        p1 = p2;
+        d0 = d1;
+        d1 = d2;
+    }
+    (p1, d1)
+}
+
+/// `out[k] = p_k(x)` for `k < out.len()`.
+pub(crate) fn fill<T: Float, F: Fn(usize) -> (T, T, T)>(x: T, out: &mut [T], coef: F) {
+    let n = out.len();
+    if n == 0 {
+        return;
+    }
+    out[0] = T::ONE;
+    let (mut p0, mut p1) = (T::ZERO, T::ONE);
+    for k in 0..n - 1 {
+        let (a, b, c) = coef(k);
+        let p2 = (a * x + b) * p1 - c * p0;
+        if !p2.is_finite() {
+            for (j, slot) in out.iter_mut().enumerate().skip(k + 1) {
+                *slot = infinity(p1, k, j, x, &coef);
+            }
+            return;
+        }
+        out[k + 1] = p2;
+        p0 = p1;
+        p1 = p2;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{fill, value, value_and_derivative};
+
+    /// Chebyshev T: A_0 = 1, else A_k = 2; B = 0; C = 1.
+    fn cheb(k: usize) -> (f64, f64, f64) {
+        (if k == 0 { 1.0 } else { 2.0 }, 0.0, 1.0)
+    }
+
+    #[test]
+    fn small_orders() {
+        assert_eq!(value(0, 0.3, cheb), 1.0);
+        assert_eq!(value(2, 0.5, cheb), -0.5);
+        assert_eq!(value_and_derivative(3, 1.0, cheb), (1.0, 9.0));
+        let mut out = [0.0; 4];
+        fill(0.5, &mut out, cheb);
+        assert_eq!(out, [1.0, 0.5, -0.5, -1.0]);
+    }
+
+    #[test]
+    fn overflow_gives_signed_infinity() {
+        assert_eq!(value(2000, 3.0, cheb), f64::INFINITY);
+        assert_eq!(value(2001, -3.0, cheb), f64::NEG_INFINITY);
+        assert_eq!(value(2000, -3.0, cheb), f64::INFINITY);
+        let (p, d) = value_and_derivative(2001, -3.0, cheb);
+        assert_eq!((p, d), (f64::NEG_INFINITY, f64::INFINITY));
+        let mut out = [0.0_f32; 300];
+        fill(-3.0, &mut out, |k| {
+            (if k == 0 { 1.0 } else { 2.0 }, 0.0, 1.0)
+        });
+        assert_eq!(out[299], f32::NEG_INFINITY);
+        assert_eq!(out[298], f32::INFINITY);
+    }
+}

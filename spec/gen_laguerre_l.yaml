@@ -1,0 +1,38 @@
+# Spec of public routines; checked by tools/check_specs.py.
+name: gen_laguerre_l
+module: laguerre
+status: planned
+row: LAGUERRE-AND-GENERALIZED-LAGUERRE-EVALUATION
+functions: [gen_laguerre_l, gen_laguerre_l_with_derivative, gen_laguerre_l_all]
+signatures: |
+  pub fn gen_laguerre_l<T: Float>(n: usize, alpha: T, x: T) -> Result<T, Error>
+  pub fn gen_laguerre_l_with_derivative<T: Float>(n: usize, alpha: T, x: T) -> Result<(T, T), Error>
+  pub fn gen_laguerre_l_all<T: Float>(alpha: T, x: T, out: &mut [T]) -> Result<(), Error>
+summary: "L_n^(alpha)(x), weight x^alpha exp(-x) on [0, inf), alpha > -1"
+fixture: eval.tsv gen_laguerre_l
+formula: "(k + 1) p_{k+1} = (2k + 1 + alpha - x) p_k - (k + alpha) p_{k-1}"
+range_note: "alpha finite and > -1 (else InvalidInput alpha); fixtures: alpha in {-0.5, 0.75, 3, 12.5}, x as laguerre_l; overflow for x < 0 or x > 4n + 2 alpha + 2"
+citations:
+  - source: "DLMF 18.9.1 and Table 18.9.1 (the three-term recurrence and its coefficients), https://dlmf.nist.gov/18.9"
+    locator: "eq. 18.9.1, Table 18.9.1; read 2026-11-29"
+    read: direct
+  - source: "DLMF Table 18.3.1 (weights, supports, parameter rules, normalizations), https://dlmf.nist.gov/18.3"
+    locator: "Table 18.3.1; read 2026-11-29"
+    read: direct
+  - source: "DLMF 18.9.23 (derivative formula, used by the oracle), https://dlmf.nist.gov/18.9"
+    locator: "eq. 18.9.23; read 2026-11-29"
+    read: direct
+  - source: "scipy.special.eval_genlaguerre (BSD-3-Clause), scipy 1.16.3"
+    locator: "route X values only; source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits, eval.tsv and its _f32 twin; the bound of the fixture header"
+    test: tests/laguerre.rs
+  - route: X
+    what: "scipy.special eval_genlaguerre (float64), the x_ref / w_ref columns; check as in the fixture header"
+    test: tests/laguerre.rs
+  - route: P
+    what: "the properties of the helper in tests/common/ (parity, order, support, positive weights, moments, symmetric alpha = 0, the direct sum, as the helper doc says)"
+    test: tests/laguerre.rs
+types: [f32, f64]

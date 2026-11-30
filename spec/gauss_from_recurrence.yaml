@@ -1,0 +1,33 @@
+# Spec of public routines; checked by tools/check_specs.py.
+name: gauss_from_recurrence
+module: golub_welsch
+status: planned
+row: GOLUB-WELSCH-IMPLICIT-QL-SOLVER
+functions: [gauss_from_recurrence]
+signatures: |
+  pub fn gauss_from_recurrence<T: Float>(alpha: &[T], beta: &[T], nodes: &mut [T], weights: &mut [T], work: &mut [T]) -> Result<(), Error>
+summary: "nodes = the eigenvalues of the symmetric tridiagonal Jacobi matrix J_n (diagonal alpha_0..alpha_{n-1}, off-diagonal sqrt(beta_1)..sqrt(beta_{n-1})), rising order; w_i = beta_0 v_{i,0}^2 (v_i the unit eigenvector)"
+fixture: gauss.tsv gauss_jacobi
+formula: "implicit QL iteration with Wilkinson shift on the diagonal (nodes) and the off-diagonal (work), carrying only the first component of each eigenvector (weights); sort at the end. All lengths are n = nodes.len(); beta[0] > 0 is the integral of the weight"
+range_note: "n = nodes.len() = weights.len() = work.len() = alpha.len() = beta.len() (else LengthMismatch with the name of the slice); 1 <= n <= MAX_ORDER; beta[k] finite and > 0, alpha[k] finite (else InvalidInput beta or alpha); NoConvergence after 30 n iterations; fixtures: every rule of gauss.tsv except Lobatto and Radau, from the coefficients of recurrence.tsv"
+citations:
+  - source: "DLMF 3.5(v) and 3.5(vi) (Gauss quadrature, monic recurrence, Jacobi matrix), https://dlmf.nist.gov/3.5"
+    locator: "eqs. 3.5.18, 3.5.20_1, 3.5.30, 3.5.31; read 2026-11-29"
+    read: direct
+  - source: "Golub, G. H. and Welsch, J. H. (1969), Calculation of Gauss quadrature rules, Math. Comp. 23"
+    locator: "missing"
+    read: none
+  - source: "Golub, G. H. and Van Loan, C. F., Matrix Computations (the implicit symmetric QL/QR iteration with Wilkinson shift)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits, gauss.tsv and its _f32 twin; the bound of the fixture header"
+    test: tests/golub_welsch.rs
+  - route: X
+    what: "scipy.special the scipy roots_* values of gauss.tsv (float64), the x_ref / w_ref columns; check as in the fixture header"
+    test: tests/golub_welsch.rs
+  - route: P
+    what: "the properties of the helper in tests/common/ (parity, order, support, positive weights, moments, symmetric alpha = 0, the direct sum, as the helper doc says)"
+    test: tests/golub_welsch.rs
+types: [f32, f64]

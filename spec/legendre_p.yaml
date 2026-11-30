@@ -1,0 +1,38 @@
+# Spec of public routines; checked by tools/check_specs.py.
+name: legendre_p
+module: legendre
+status: implemented
+row: seed
+functions: [legendre_p, legendre_p_with_derivative, legendre_p_all]
+signatures: |
+  pub fn legendre_p<T: Float>(n: usize, x: T) -> Result<T, Error>
+  pub fn legendre_p_with_derivative<T: Float>(n: usize, x: T) -> Result<(T, T), Error>
+  pub fn legendre_p_all<T: Float>(x: T, out: &mut [T]) -> Result<(), Error>
+summary: "legendre: value, derivative, fill form"
+fixture: eval.tsv legendre_p
+formula: "(k + 1) p_{k+1} = (2k + 1) x p_k - k p_{k-1}, p_0 = 1"
+range_note: "every finite x; fixtures: n in {0..5, 8, 13, 20, 33, 50, 100}, x in [-3, 10] (14 points in [-1, 1]); for |x| > 1 the value overflows to an infinity of the right sign"
+citations:
+  - source: "DLMF 18.9.1 and Table 18.9.1 (the three-term recurrence and its coefficients), https://dlmf.nist.gov/18.9"
+    locator: "eq. 18.9.1, Table 18.9.1; read 2026-11-29"
+    read: direct
+  - source: "DLMF Table 18.3.1 (weights, supports, parameter rules, normalizations), https://dlmf.nist.gov/18.3"
+    locator: "Table 18.3.1; read 2026-11-29"
+    read: direct
+  - source: "DLMF 18.9.15 (derivative formula, used by the oracle), https://dlmf.nist.gov/18.9"
+    locator: "eq. 18.9.15 with alpha = beta = 0 via C^(3/2)_{n-1} (18.9.19); read 2026-11-29"
+    read: direct
+  - source: "scipy.special.eval_legendre (BSD-3-Clause), scipy 1.16.3"
+    locator: "route X values only; source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits, eval.tsv and its _f32 twin; the bound of the fixture header"
+    test: tests/legendre.rs
+  - route: X
+    what: "scipy.special eval_legendre (float64), the x_ref / w_ref columns; check as in the fixture header"
+    test: tests/legendre.rs
+  - route: P
+    what: "the properties of the helper in tests/common/ (parity, order, support, positive weights, moments, symmetric alpha = 0, the direct sum, as the helper doc says)"
+    test: tests/legendre.rs
+types: [f32, f64]

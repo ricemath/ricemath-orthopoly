@@ -1,0 +1,31 @@
+# Spec of public routines; checked by tools/check_specs.py.
+name: gauss_chebyshev
+module: gauss_chebyshev
+status: planned
+row: GAUSS-LEGENDRE-AND-GAUSS-CHEBYSHEV-RULES
+functions: [gauss_chebyshev_t, gauss_chebyshev_u]
+signatures: |
+  pub fn gauss_chebyshev_t<T: Float>(nodes: &mut [T], weights: &mut [T]) -> Result<(), Error>
+  pub fn gauss_chebyshev_u<T: Float>(nodes: &mut [T], weights: &mut [T]) -> Result<(), Error>
+summary: "first kind: x_i = cos((2i - 1) pi / (2n)), w_i = pi / n; second kind: x_i = cos(i pi / (n + 1)), w_i = pi / (n + 1) sin^2(i pi / (n + 1)); i = 1..n, written in rising order"
+fixture: gauss.tsv gauss_chebyshev_t
+formula: "closed form (crate::Float::cos and sin, libm); make each node from the half angle nearest to pi/2 symmetric so that the parity check holds"
+range_note: "1 <= n <= MAX_ORDER; fixtures as gauss_legendre"
+citations:
+  - source: "DLMF 3.5.22 to 3.5.24 (Gauss-Chebyshev nodes and weights in closed form), https://dlmf.nist.gov/3.5"
+    locator: "eqs. 3.5.22, 3.5.23, 3.5.24; read 2026-11-29"
+    read: direct
+  - source: "scipy.special.roots_chebyt and roots_chebyu (BSD-3-Clause), scipy 1.16.3"
+    locator: "route X values only; source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits, gauss.tsv and its _f32 twin; the bound of the fixture header"
+    test: tests/gauss_legendre_chebyshev.rs
+  - route: X
+    what: "scipy.special roots_chebyt, roots_chebyu (float64), the x_ref / w_ref columns; check as in the fixture header"
+    test: tests/gauss_legendre_chebyshev.rs
+  - route: P
+    what: "the properties of the helper in tests/common/ (parity, order, support, positive weights, moments, symmetric alpha = 0, the direct sum, as the helper doc says)"
+    test: tests/gauss_legendre_chebyshev.rs
+types: [f32, f64]

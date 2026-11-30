@@ -1,0 +1,33 @@
+# Spec of public routines; checked by tools/check_specs.py.
+name: lanczos
+module: discrete
+status: planned
+row: DISCRETE-STIELTJES-AND-LANCZOS
+functions: [lanczos]
+signatures: |
+  pub fn lanczos<T: Float>(nodes: &[T], weights: &[T], alpha: &mut [T], beta: &mut [T], work: &mut [T]) -> Result<(), Error>
+summary: "the same coefficients, from the Jacobi matrix that has the nodes as eigenvalues and sqrt(w_i / beta_0) as first eigenvector components"
+fixture: discrete.tsv lanczos
+formula: "add the nodes one by one to a symmetric tridiagonal matrix with plane (Givens) rotations (orthogonal similarity), the diagonal and the off-diagonal in work (length 2 N); stable where Stieltjes loses accuracy"
+range_note: "as stieltjes"
+citations:
+  - source: "Gragg, W. B. and Harrod, W. J. (1984), The numerically stable reconstruction of Jacobi matrices from spectral data, Numer. Math. 44"
+    locator: "missing"
+    read: none
+  - source: "Gautschi, W. (2004), Orthogonal Polynomials: Computation and Approximation, Oxford University Press (discrete Stieltjes procedure, Lanczos method)"
+    locator: "missing"
+    read: none
+  - source: "DLMF 3.5(v) and 3.5(vi) (Gauss quadrature, monic recurrence, Jacobi matrix), https://dlmf.nist.gov/3.5"
+    locator: "eqs. 3.5.18, 3.5.20_1, 3.5.30, 3.5.31; read 2026-11-29"
+    read: direct
+validation:
+  - route: O
+    what: "mpmath at 60 digits, discrete.tsv and its _f32 twin; the bound of the fixture header"
+    test: tests/discrete.rs
+  - route: X
+    what: "no scipy routine: route X is the second oracle formula of the generator (closed-form moments of moments.tsv / mpmath functions); the test checks the fixture bound"
+    test: tests/discrete.rs
+  - route: P
+    what: "the properties of the helper in tests/common/ (parity, order, support, positive weights, moments, symmetric alpha = 0, the direct sum, as the helper doc says)"
+    test: tests/discrete.rs
+types: [f32, f64]

@@ -1,0 +1,30 @@
+# Spec of public routines; checked by tools/check_specs.py.
+name: chebyshev_series
+module: series
+status: planned
+row: CLENSHAW-CHEBYSHEV-AND-LEGENDRE-SERIES
+functions: [chebyshev_series]
+signatures: |
+  pub fn chebyshev_series<T: Float>(coeffs: &[T], x: T) -> Result<T, Error>
+summary: "sum_{k < N} c_k T_k(x), N = coeffs.len()"
+fixture: series.tsv chebyshev_series
+formula: "Clenshaw: b_N = b_{N+1} = 0, b_k = c_k + A_k x b_{k+1} - C_{k+1} b_{k+2} (coefficients of DLMF Table 18.9.1), sum = b_0"
+range_note: "coeffs not empty (EmptySlice coeffs), every coefficient finite (InvalidInput coeffs), x finite (InvalidInput x); fixtures: N in {1, 2, 5, 16, 50}, x in [-1, 1]"
+citations:
+  - source: "Clenshaw, C. W. (1955), A note on the summation of Chebyshev series, Math. Tables Aids Comput. 9"
+    locator: "missing"
+    read: none
+  - source: "DLMF 18.9.1 and Table 18.9.1 (the three-term recurrence and its coefficients), https://dlmf.nist.gov/18.9"
+    locator: "eq. 18.9.1, Table 18.9.1; read 2026-11-29"
+    read: direct
+validation:
+  - route: O
+    what: "mpmath at 60 digits, series.tsv and its _f32 twin; the bound of the fixture header"
+    test: tests/series.rs
+  - route: X
+    what: "no scipy routine: route X is the second oracle formula of the generator (closed-form moments of moments.tsv / mpmath functions); the test checks the fixture bound"
+    test: tests/series.rs
+  - route: P
+    what: "the properties of the helper in tests/common/ (parity, order, support, positive weights, moments, symmetric alpha = 0, the direct sum, as the helper doc says)"
+    test: tests/series.rs
+types: [f32, f64]

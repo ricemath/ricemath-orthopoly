@@ -1,0 +1,34 @@
+# Spec of public routines; checked by tools/check_specs.py.
+name: recurrence_coefficients
+module: recurrence
+status: planned
+row: MONIC-RECURRENCE-COEFFICIENTS
+functions: [recurrence_coefficients, recurrence_table]
+signatures: |
+  pub fn recurrence_coefficients<T: Float>(family: Family<T>, k: usize) -> Result<(T, T), Error>
+  pub fn recurrence_table<T: Float>(family: Family<T>, alpha: &mut [T], beta: &mut [T]) -> Result<(), Error>
+summary: "alpha_k, beta_k of x p_k = p_{k+1} + alpha_k p_k + beta_k p_{k-1} (monic p_k)"
+fixture: recurrence.tsv all
+formula: "Legendre beta_k = k^2/(4k^2 - 1); Chebyshev T beta_1 = 1/2, beta_k = 1/4; U beta_k = 1/4; Hermite H beta_k = k/2; He beta_k = k; Laguerre alpha_k = 2k + alpha + 1, beta_k = k (k + alpha); Gegenbauer beta_k = k (k + 2 lambda - 1) / (4 (k + lambda)(k + lambda - 1)); Jacobi alpha_k = (b^2 - a^2)/((2k+a+b)(2k+a+b+2)), beta_k = 4k(k+a)(k+b)(k+a+b)/((2k+a+b)^2 (2k+a+b+1)(2k+a+b-1)), beta_1 = 4(1+a)(1+b)/((2+a+b)^2 (3+a+b)); beta_0 = h_0 of DLMF Table 18.3.1 (Gamma functions through Float::ln_gamma and exp)"
+range_note: "k <= MAX_ORDER (else OrderTooLarge k); parameters as Family::check; the fixtures hold k <= 64 and k in {100, 1000, 100000, 2^20}"
+citations:
+  - source: "DLMF 3.5(v) and 3.5(vi) (Gauss quadrature, monic recurrence, Jacobi matrix), https://dlmf.nist.gov/3.5"
+    locator: "eqs. 3.5.18, 3.5.20_1, 3.5.30, 3.5.31; read 2026-11-29"
+    read: direct
+  - source: "DLMF Table 18.3.1 (weights, supports, parameter rules, normalizations), https://dlmf.nist.gov/18.3"
+    locator: "Table 18.3.1; read 2026-11-29"
+    read: direct
+  - source: "DLMF 18.9.2 (the Jacobi recurrence coefficients), https://dlmf.nist.gov/18.9"
+    locator: "eq. 18.9.2; read 2026-11-29"
+    read: direct
+validation:
+  - route: O
+    what: "mpmath at 60 digits, recurrence.tsv and its _f32 twin; the bound of the fixture header"
+    test: tests/recurrence.rs
+  - route: X
+    what: "no scipy routine: route X is the second oracle formula of the generator (closed-form moments of moments.tsv / mpmath functions); the test checks the fixture bound"
+    test: tests/recurrence.rs
+  - route: P
+    what: "the properties of the helper in tests/common/ (parity, order, support, positive weights, moments, symmetric alpha = 0, the direct sum, as the helper doc says)"
+    test: tests/recurrence.rs
+types: [f32, f64]

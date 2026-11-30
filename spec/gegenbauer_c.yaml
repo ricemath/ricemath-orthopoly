@@ -1,0 +1,38 @@
+# Spec of public routines; checked by tools/check_specs.py.
+name: gegenbauer_c
+module: gegenbauer
+status: planned
+row: GEGENBAUER-AND-JACOBI-EVALUATION
+functions: [gegenbauer_c, gegenbauer_c_with_derivative, gegenbauer_c_all]
+signatures: |
+  pub fn gegenbauer_c<T: Float>(n: usize, lambda: T, x: T) -> Result<T, Error>
+  pub fn gegenbauer_c_with_derivative<T: Float>(n: usize, lambda: T, x: T) -> Result<(T, T), Error>
+  pub fn gegenbauer_c_all<T: Float>(lambda: T, x: T, out: &mut [T]) -> Result<(), Error>
+summary: "C_n^(lambda)(x), weight (1 - x^2)^(lambda - 1/2) on [-1, 1], lambda > -1/2, lambda != 0"
+fixture: eval.tsv gegenbauer_c
+formula: "(k + 1) p_{k+1} = 2 (k + lambda) x p_k - (k + 2 lambda - 1) p_{k-1}"
+range_note: "lambda finite, > -1/2 and not 0 (else InvalidInput lambda); every finite x; fixtures: lambda in {-0.25, 0.5, 1, 2.75, 10}, n <= 100, x in [-3, 10]"
+citations:
+  - source: "DLMF 18.9.1 and Table 18.9.1 (the three-term recurrence and its coefficients), https://dlmf.nist.gov/18.9"
+    locator: "eq. 18.9.1, Table 18.9.1; read 2026-11-29"
+    read: direct
+  - source: "DLMF Table 18.3.1 (weights, supports, parameter rules, normalizations), https://dlmf.nist.gov/18.3"
+    locator: "Table 18.3.1; read 2026-11-29"
+    read: direct
+  - source: "DLMF 18.9.19 (derivative formula, used by the oracle), https://dlmf.nist.gov/18.9"
+    locator: "eq. 18.9.19; read 2026-11-29"
+    read: direct
+  - source: "scipy.special.eval_gegenbauer (BSD-3-Clause), scipy 1.16.3"
+    locator: "route X values only; source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits, eval.tsv and its _f32 twin; the bound of the fixture header"
+    test: tests/gegenbauer_jacobi.rs
+  - route: X
+    what: "scipy.special eval_gegenbauer (float64), the x_ref / w_ref columns; check as in the fixture header"
+    test: tests/gegenbauer_jacobi.rs
+  - route: P
+    what: "the properties of the helper in tests/common/ (parity, order, support, positive weights, moments, symmetric alpha = 0, the direct sum, as the helper doc says)"
+    test: tests/gegenbauer_jacobi.rs
+types: [f32, f64]
