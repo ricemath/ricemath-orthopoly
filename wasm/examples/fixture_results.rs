@@ -17,15 +17,11 @@ impl Fixture {
         ))
         .unwrap();
         let mut lines = text.lines().filter(|l| !l.starts_with('#'));
-        let columns: Vec<_> = lines
-            .next()
-            .unwrap()
-            .split('\t')
-            .map(str::to_owned)
-            .collect();
+        let fields = |line: &str| line.split('\t').map(str::to_owned).collect::<Vec<_>>();
+        let columns = fields(lines.next().unwrap());
         let rows = lines
             .map(|l| {
-                let fields: Vec<_> = l.split('\t').map(str::to_owned).collect();
+                let fields = fields(l);
                 assert_eq!(fields.len(), columns.len());
                 fields
             })
@@ -81,11 +77,7 @@ fn emit<T: Float>(count: &mut usize, routine: &str, args: String, result: Result
             "-".to_owned(),
         ),
     };
-    let precision = if T::MANTISSA_DIGITS == 53 {
-        "f64"
-    } else {
-        "f32"
-    };
+    let precision = std::any::type_name::<T>();
     println!("CALL\t{precision}\t{routine}\t{args}\t{status}\t{output}");
     *count += 1;
 }

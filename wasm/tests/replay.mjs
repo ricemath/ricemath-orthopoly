@@ -2,7 +2,6 @@
 import { readFile } from "node:fs/promises";
 import { createInterface } from "node:readline";
 import { load, OrthopolyError } from "../js/orthopoly.js";
-
 const o = await load(await readFile(process.argv[2]));
 const counts = { f64: 0, f32: 0 }, seen = { f64: new Set(), f32: new Set() };
 const failures = [];
