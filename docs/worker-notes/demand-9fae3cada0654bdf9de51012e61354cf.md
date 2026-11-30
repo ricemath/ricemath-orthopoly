@@ -11,3 +11,4 @@ Clippy passes; independently verified JSON covers exactly all 45 public function
 All standard-mode tests and 42 doctests pass, including the new root import test. Reduced wrapper repetition and imports further to keep the complete row within 400 added lines.
 The report comparison passed byte-for-byte. The gate is still building no-default-features tests; source review found no fixture or helper changes.
 The complete gate passed, including the installed microcontroller target. Running the required one-number report mutation test next.
+The full-gate mutation run remains active; its output is captured in memory, and the original report is retained for guaranteed restoration.
