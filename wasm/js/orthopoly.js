@@ -1,0 +1,179 @@
+/** @typedef {Float64Array | Float32Array} NumericArray */
+/** @typedef {{version: string, maxOrder: number, exports: WebAssembly.Exports, f64: Object, f32: Object}} Orthopoly */
+/** Status values shared with the WebAssembly ABI. @type {Readonly<Record<string, number>>} */
+export const STATUS = Object.freeze({
+  OK: 0, INVALID_INPUT: 1, ORDER_TOO_LARGE: 2, LENGTH_MISMATCH: 3,
+  EMPTY_SLICE: 4, NO_CONVERGENCE: 5, NULL_POINTER: 6, PANIC: 7,
+  UNKNOWN_ERROR: 8, UNKNOWN_FAMILY: 9, UNKNOWN_ROUTINE: 100,
+});
+const statusNames = Object.fromEntries(Object.entries(STATUS).map(([k, v]) => [v, k.toLowerCase()]));
+
+/** Structured error returned by the wrapper or WebAssembly module. */
+export class OrthopolyError extends Error {
+  /**
+   * @param {number} status ABI status.
+   * @param {string} code Status name.
+   * @param {string} input Argument name.
+   * @param {string} reason Explanation.
+   * @param {number} value Offending order or length.
+   * @param {number} limit Maximum or expected length.
+   */
+  constructor(status, code = statusNames[status], input = "", reason = "", value = 0, limit = 0) {
+    super(`${code} (status ${status})` + (input || reason ? `: ${input} ${reason}` : ""));
+    this.name = "OrthopolyError";
+    this.status = status;
+    this.code = code;
+    this.input = input;
+    this.reason = reason;
+    this.value = value;
+    this.limit = limit;
+  }
+}
+
+/**
+ * Instantiate bytes or a compiled module, without imports or network access.
+ * @param {BufferSource | WebAssembly.Module} source Module bytes or compiled module.
+ * @returns {Promise<Orthopoly>} Metadata, raw exports, and both precision interfaces.
+ */
+export async function load(source) {
+  const loaded = await WebAssembly.instantiate(source, {});
+  const e = (loaded instanceof WebAssembly.Instance ? loaded : loaded.instance).exports;
+  const maxOrder = Number(e.rm_orthopoly_wasm_max_order());
+  const text = (ptr, length) => {
+    const bytes = new Uint8Array(e.memory.buffer, ptr, length);
+    const end = bytes.indexOf(0);
+    return new TextDecoder().decode(end < 0 ? bytes : bytes.subarray(0, end));
+  };
+  const cstring = ptr => text(ptr, e.memory.buffer.byteLength - ptr);
+  const fail = (status, input = "", reason = "", value = 0, limit = 0) => {
+    throw new OrthopolyError(status, statusNames[status], input, reason, value, limit);
+  };
+  const integer = (n, name) => {
+    if (!Number.isInteger(n) || n < 0 || n > 4294967295) fail(1, name, "must be a u32 integer");
+    return n;
+  };
+  const length = (n, name = "count") => {
+    integer(n, name);
+    if (n > maxOrder + 1) fail(2, name, "", n, maxOrder + 1);
+    return n;
+  };
+  const equal = (expected, found, name) => {
+    if (expected !== found) fail(3, name, "", found, expected);
+  };
+  const check = status => {
+    if (status === 0) return;
+    const ptr = e.rm_orthopoly_wasm_error_ptr();
+    const d = new DataView(e.memory.buffer, ptr, 104);
+    const value = Number(d.getBigUint64(0, true)), limit = Number(d.getBigUint64(8, true));
+    const recorded = d.getInt32(16, true);
+    const input = text(ptr + 20, 20), reason = text(ptr + 40, 64);
+    throw new OrthopolyError(recorded, cstring(e.rm_orthopoly_wasm_status_name(status)), input, reason, value, limit);
+  };
+  const familyNames = ["legendre", "chebyshevT", "chebyshevU", "hermiteH", "hermiteHe", "laguerre", "gegenbauer", "jacobi"];
+  const family = f => {
+    const code = familyNames.indexOf(f?.name);
+    if (code < 0) fail(9);
+    return [code, code === 6 ? f.lambda : code >= 5 ? f.alpha : 0, code === 7 ? f.beta : 0];
+  };
+  const make = (ArrayType, suffix) => {
+    const r = {}, bytes = ArrayType.BYTES_PER_ELEMENT;
+    const call = (name, ...args) => check(e[`rm_orthopoly_wasm_${name}${suffix}`](...args));
+    const result = () => new ArrayType(e.memory.buffer, e[`rm_orthopoly_wasm_result_ptr${suffix}`](), 2);
+    // Allocate everything before creating views: any allocation can grow memory.
+    const buffers = (sizes, inputs, action) => {
+      const ptrs = [];
+      try {
+        for (const n of sizes) {
+          const ptr = n === 0 ? 0 : e.rm_orthopoly_wasm_alloc(n * bytes);
+          if (n > 0 && ptr === 0) throw new RangeError("out of memory");
+          ptrs.push(ptr);
+        }
+        const view = i => new ArrayType(e.memory.buffer, ptrs[i], sizes[i]);
+        for (const [i, input] of inputs) view(i).set(input);
+        return action(ptrs, i => view(i).slice());
+      } finally {
+        ptrs.forEach((ptr, i) => { if (ptr) e.rm_orthopoly_wasm_free(ptr, sizes[i] * bytes); });
+      }
+    };
+    const evaluation = ["legendreP", "chebyshevT", "chebyshevU", "hermiteH", "hermiteHe", "laguerreL", "genLaguerreL", "gegenbauerC", "jacobiP"];
+    evaluation.forEach((name, code) => {
+      const params = code === 8 ? 2 : code >= 6 ? 1 : 0;
+      for (const [ending, operation] of [["", "value"], ["WithDerivative", "value_with_derivative"], ["All", "value_all"]]) {
+        r[name + ending] = (...args) => {
+          const all = ending === "All", offset = all ? 0 : 1;
+          const a = params > 0 ? args[offset] : 0, b = params === 2 ? args[offset + 1] : 0;
+          const x = args[offset + params];
+          if (all) {
+            const count = length(args[params + 1]);
+            return buffers([count], [], ([out], copy) => {
+              call(operation, code, a, b, x, out, count);
+              return copy(0);
+            });
+          }
+          const n = integer(args[0], "n");
+          call(operation, code, n, a, b, x);
+          return ending ? Array.from(result()) : result()[0];
+        };
+      }
+    });
+    for (const [name, operation, convert] of [
+      ["familyCheck", "family_check", () => undefined],
+      ["familySupport", "family_support", () => Array.from(result())],
+      ["familyIsSymmetric", "family_is_symmetric", () => result()[0] !== 0],
+    ]) r[name] = f => { call(operation, ...family(f)); return convert(); };
+    r.recurrenceCoefficients = (f, k) => {
+      integer(k, "k");
+      call("recurrence_coefficients", ...family(f), k);
+      const [alpha, beta] = result();
+      return { alpha, beta };
+    };
+    r.recurrenceTable = (f, count) => {
+      length(count);
+      const args = family(f);
+      return buffers([count, count], [], ([a, b], copy) => {
+        call("recurrence_table", ...args, a, b, count);
+        return { alpha: copy(0), beta: copy(1) };
+      });
+    };
+    ["chebyshevSeries", "legendreSeries"].forEach((name, code) => {
+      r[name] = (coeffs, x) => {
+        const n = length(coeffs.length, "coeffs");
+        return buffers([n], [[0, coeffs]], ([p]) => { call("series", code, p, n, x); return result()[0]; });
+      };
+    });
+    const rules = ["gaussLegendre", "gaussChebyshevT", "gaussChebyshevU", "gaussLobattoLegendre", "gaussRadauLegendre", "gaussHermite", "gaussHermiteE", "gaussLaguerre", "gaussGenLaguerre", "gaussGegenbauer", "gaussJacobi"];
+    rules.forEach((name, code) => {
+      r[name] = (...args) => {
+        const n = length(args[args.length - 1], "n");
+        const a = code >= 8 ? args[0] : 0, b = code === 10 ? args[1] : 0;
+        return buffers([n, n, n], [], ([nodes, weights, work], copy) => {
+          call("gauss", code, a, b, nodes, weights, work, n);
+          return { nodes: copy(0), weights: copy(1) };
+        });
+      };
+    });
+    r.gaussFromRecurrence = (alpha, beta) => {
+      const n = length(alpha.length, "alpha");
+      length(beta.length, "beta");
+      equal(n, beta.length, "beta");
+      return buffers([n, n, n, n, n], [[0, alpha], [1, beta]], ([a, b, nodes, weights, work], copy) => {
+        call("gauss_from_recurrence", a, b, nodes, weights, work, n);
+        return { nodes: copy(2), weights: copy(3) };
+      });
+    };
+    ["stieltjes", "lanczos"].forEach((name, code) => {
+      r[name] = (nodes, weights, count) => {
+        const n = length(nodes.length, "nodes");
+        length(weights.length, "weights");
+        equal(n, weights.length, "weights");
+        length(count);
+        return buffers([n, n, count, count, 2 * n], [[0, nodes], [1, weights]], ([xs, ws, a, b, work], copy) => {
+          call("discrete", code, xs, ws, n, a, b, count, work);
+          return { alpha: copy(2), beta: copy(3) };
+        });
+      };
+    });
+    return r;
+  };
+  return { version: cstring(e.rm_orthopoly_wasm_version()), maxOrder, exports: e, f64: make(Float64Array, ""), f32: make(Float32Array, "_f32") };
+}
