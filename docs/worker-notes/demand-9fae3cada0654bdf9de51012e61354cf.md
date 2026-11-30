@@ -8,3 +8,4 @@ Implemented all root exports and the report replay paths; the root doctest was r
 The new root-import doctest failed with unresolved imports as expected (41 passed, 1 failed). Added exports and the gate comparison step; compiling and replaying the example now.
 The first complete fixture replay succeeded without helper changes. Replaced repeated wrappers with macros to meet the 400-line row limit before final checks.
 Clippy passes; independently verified JSON covers exactly all 45 public functions for f64 and f32 (90 unique entries). Full gate is running.
+All standard-mode tests and 42 doctests pass, including the new root import test. Reduced wrapper repetition and imports further to keep the complete row within 400 added lines.
