@@ -1,20 +1,69 @@
-//! The Gauss-Legendre rule: nodes and weights written into caller slices.
-//!
-//! Status: planned. Row `GAUSS-LEGENDRE-AND-GAUSS-CHEBYSHEV-RULES` writes this module and its test file
-//! `tests/gauss_legendre_chebyshev.rs`, and sets `status: implemented` in the spec files named below.
-//! Nothing else is in this file yet.
-//!
-//! Routines to write (keep each signature exactly; the spec file holds the formula, the
-//! method, the input rules, the citations and the routes):
-//!
-//! ```text
-//! pub fn gauss_legendre<T: Float>(nodes: &mut [T], weights: &mut [T]) -> Result<(), Error>
-//! ```
-//!
-//! | Spec | Routines | Fixture |
-//! |---|---|---|
-//! | `spec/gauss_legendre.yaml` | `gauss_legendre` | `gauss.tsv gauss_legendre` |
-//!
-//! Each routine checks its inputs first (design point O3 of `PLAN.md`) with the helpers of
-//! `crate::error` and computes nothing before they pass. It allocates nothing: every array is a
-//! slice of the caller, and the length of `nodes` is the order of the rule.
+//! The Gauss-Legendre rule, computed by Newton iteration on `P_n`.
+
+use crate::error::{Error, check_len, check_slice};
+use crate::float::Float;
+use crate::legendre::legendre_p_with_derivative;
+
+/// Writes the `n = nodes.len()` Gauss-Legendre nodes in rising order and their weights.
+///
+/// The nodes are the zeros of `P_n`; the weights are
+/// `2 / ((1 - x^2) P_n'(x)^2)`. Newton iteration starts at
+/// `cos(pi (i + 3/4) / (n + 1/2))`; symmetric nodes share a weight.
+/// Source: DLMF 3.5.21 (spec author read 2026-11-29).
+///
+/// # Errors
+///
+/// Returns [`Error::EmptySlice`] for empty `nodes`, [`Error::OrderTooLarge`] for
+/// `n > crate::MAX_ORDER`, or [`Error::LengthMismatch`] if the slice lengths differ.
+/// These checks leave both slices unchanged. Returns [`Error::NoConvergence`] if
+/// a root needs more than 100 Newton steps; the slices may then be partly filled.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_orthopoly::gauss_legendre::gauss_legendre;
+/// let mut nodes = [0.0_f64; 2];
+/// let mut weights = [0.0_f64; 2];
+/// gauss_legendre(&mut nodes, &mut weights).unwrap();
+/// let root = 1.0 / libm::sqrt(3.0);
+/// assert!((nodes[0] + root).abs() < 1e-15);
+/// assert!((nodes[1] - root).abs() < 1e-15);
+/// assert!(weights.iter().all(|w| (w - 1.0).abs() < 1e-15));
+/// ```
+pub fn gauss_legendre<T: Float>(nodes: &mut [T], weights: &mut [T]) -> Result<(), Error> {
+    check_slice("nodes", nodes.len(), 0)?;
+    check_len("weights", weights.len(), nodes.len())?;
+    let n = nodes.len();
+    for i in 0..n.div_ceil(2) {
+        let middle = i == n - 1 - i;
+        let mut x = if middle {
+            T::ZERO
+        } else {
+            (T::PI * (T::from_usize(i) + T::from_f64(0.75)) / (T::from_usize(n) + T::HALF)).cos()
+        };
+        let mut converged = middle;
+        if !middle {
+            for _ in 0..100 {
+                let (p, dp) = legendre_p_with_derivative(n, x)?;
+                let step = p / dp;
+                x = x - step;
+                if step.abs() <= T::TWO * T::EPSILON * x.abs() {
+                    converged = true;
+                    break;
+                }
+            }
+        }
+        if !converged {
+            return Err(Error::NoConvergence {
+                reason: "Gauss-Legendre Newton iteration exceeded 100 steps",
+            });
+        }
+        let (_, dp) = legendre_p_with_derivative(n, x)?;
+        let w = T::TWO / ((T::ONE - x * x) * dp * dp);
+        nodes[i] = -x;
+        nodes[n - 1 - i] = x;
+        weights[i] = w;
+        weights[n - 1 - i] = w;
+    }
+    Ok(())
+}
