@@ -9,36 +9,26 @@ use ricemath_orthopoly::*;
 use std::io;
 
 fn entry<T: Float>(out: &mut Vec<String>, name: &str, metrics: String) {
-    let ty = if T::MANTISSA_DIGITS == 53 {
-        "f64"
-    } else {
-        "f32"
-    };
+    let ty = std::any::type_name::<T>();
     out.push(format!(
         "  {{\"routine\":\"{name}\",\"type\":\"{ty}\",{metrics}}}"
     ));
 }
 
 fn eval_entry<T: Float>(out: &mut Vec<String>, name: &str, r: common::eval::Report) {
-    entry::<T>(
-        out,
-        name,
-        format!(
-            "\"rows\":{},\"error_rows\":{},\"infinite_rows\":{},\"max_o_err\":{:.3e},\"max_d_err\":{:.3e}",
-            r.rows, r.error_rows, r.infinite_rows, r.max_o_err, r.max_d_err
-        ),
+    let metrics = format!(
+        "\"rows\":{},\"error_rows\":{},\"infinite_rows\":{},\"max_o_err\":{:.3e},\"max_d_err\":{:.3e}",
+        r.rows, r.error_rows, r.infinite_rows, r.max_o_err, r.max_d_err
     );
+    entry::<T>(out, name, metrics);
 }
 
 fn gauss_entry<T: Float>(out: &mut Vec<String>, name: &str, r: common::gauss::Report) {
-    entry::<T>(
-        out,
-        name,
-        format!(
-            "\"rules\":{},\"nodes\":{},\"moments\":{},\"max_x_err\":{:.3e},\"max_w_err\":{:.3e}",
-            r.rules, r.nodes, r.moments, r.max_x_err, r.max_w_err
-        ),
+    let metrics = format!(
+        "\"rules\":{},\"nodes\":{},\"moments\":{},\"max_x_err\":{:.3e},\"max_w_err\":{:.3e}",
+        r.rules, r.nodes, r.moments, r.max_x_err, r.max_w_err
     );
+    entry::<T>(out, name, metrics);
 }
 
 fn bound_error(actual: f64, oracle: f64, bound: f64) -> f64 {
@@ -52,11 +42,8 @@ fn bound_error(actual: f64, oracle: f64, bound: f64) -> f64 {
 
 fn table_entry<T: Float>(out: &mut Vec<String>, name: &str, rows: usize, max: f64) {
     assert!(rows > 0 && max.is_finite());
-    entry::<T>(
-        out,
-        name,
-        format!("\"rows\":{rows},\"max_o_err\":{max:.3e}"),
-    );
+    let metrics = format!("\"rows\":{rows},\"max_o_err\":{max:.3e}");
+    entry::<T>(out, name, metrics);
 }
 
 fn report<T: Float>(out: &mut Vec<String>) {
