@@ -502,17 +502,18 @@ mod tests {
             fn $test() {
                 type Core = fn(&mut [$t], &mut [$t], &mut [$t]) -> Result<(), Error>;
                 type CRule = unsafe fn(*mut $t, *mut $t, *mut $t, usize, *mut RmOrthopolyError) -> i32;
-                let rules: &[(Core, CRule, bool)] = &[$((
+                let rules: &[(Core, CRule, bool, bool)] = &[$((
                     |x, w, _work| ricemath_orthopoly::$module::$core($($param,)* x, w $(, { let $work = _work; $work })?),
                     // SAFETY: the table caller provides distinct valid arrays or null pointers.
                     |x, w, _work, n, d| unsafe { $c($($param,)* x, w $(, { let $work = _work; $work })?, n, d) },
                     stringify!($core) == "gauss_lobatto_legendre",
+                    !stringify!($($work)?).is_empty(),
                 ),)*];
                 let mut detail = blank(99);
                 // Given valid arrays, when any rule runs, then status and output bits match the core.
                 // SAFETY: arrays are distinct and sufficiently sized; null pointers test boundary rejection.
                 unsafe {
-                    for &(core, c, lobatto) in rules {
+                    for &(core, c, lobatto, has_work) in rules {
                         for n in if lobatto { [2, 3, 5, 16] } else { [1, 2, 5, 16] } {
                             let (mut x, mut w, mut work) = ([0.0 as $t; 16], [0.0 as $t; 16], [0.0 as $t; 16]);
                             let (mut ex, mut ew, mut scratch) = (x, w, work);
@@ -524,9 +525,11 @@ mod tests {
                         }
                         assert_eq!(c(null_mut(), null_mut(), null_mut(), 0, &mut detail), 4);
                         assert_eq!(detail.name, text_bytes("nodes"));
-                        let (mut w, mut work) = ([0.0 as $t; 3], [0.0 as $t; 3]);
+                        let (mut x, mut w, mut work) = ([0.0 as $t; 3], [0.0 as $t; 3], [0.0 as $t; 3]);
                         assert_eq!(c(null_mut(), w.as_mut_ptr(), work.as_mut_ptr(), 3, &mut detail), 6);
                         assert_eq!(detail, blank(6));
+                        assert_eq!(c(x.as_mut_ptr(), null_mut(), work.as_mut_ptr(), 3, &mut detail), 6);
+                        if has_work { assert_eq!(c(x.as_mut_ptr(), w.as_mut_ptr(), null_mut(), 3, &mut detail), 6); }
                     }
                     let (mut x, mut w, mut work) = ([0.0 as $t; 5], [0.0 as $t; 5], [0.0 as $t; 5]);
                     let (mut a, mut b) = ([0.0 as $t; 5], [0.0 as $t; 5]);
@@ -541,6 +544,12 @@ mod tests {
                     assert_eq!($from(core::ptr::null(), core::ptr::null(), null_mut(), null_mut(), null_mut(), 0, &mut detail), 4);
                     assert_eq!(detail.name, text_bytes("nodes"));
                     assert_eq!($from(a.as_ptr(), b.as_ptr(), null_mut(), w.as_mut_ptr(), work.as_mut_ptr(), 3, &mut detail), 6);
+                    for missing in 0..5 {
+                        let inputs = [a.as_ptr(), b.as_ptr()];
+                        let outputs = [x.as_mut_ptr(), w.as_mut_ptr(), work.as_mut_ptr()];
+                        assert_eq!($from(if missing == 0 { core::ptr::null() } else { inputs[0] }, if missing == 1 { core::ptr::null() } else { inputs[1] }, if missing == 2 { null_mut() } else { outputs[0] }, if missing == 3 { null_mut() } else { outputs[1] }, if missing == 4 { null_mut() } else { outputs[2] }, 3, &mut detail), 6);
+                        assert_eq!(detail, blank(6));
+                    }
                     assert_eq!($lobatto(x.as_mut_ptr(), w.as_mut_ptr(), 1, &mut detail), 1);
                     assert_eq!(detail.name, text_bytes("nodes"));
                     assert_eq!($laguerre(-1.0, x.as_mut_ptr(), w.as_mut_ptr(), work.as_mut_ptr(), 5, &mut detail), 1);
@@ -556,6 +565,14 @@ mod tests {
                         for m in [0, 3] {
                             assert_eq!($discrete(nodes.as_ptr(), weights.as_ptr(), 2, a.as_mut_ptr(), b.as_mut_ptr(), m, work.as_mut_ptr(), &mut detail), 3);
                             assert_eq!((detail.name, detail.value, detail.limit), (text_bytes("alpha"), m as u64, 2));
+                        }
+                        assert_eq!($discrete(nodes.as_ptr(), weights.as_ptr(), 2, a.as_mut_ptr(), b.as_mut_ptr(), 2, work.as_mut_ptr(), null_mut()), 0);
+                        assert_eq!($discrete(core::ptr::null(), core::ptr::null(), 0, null_mut(), null_mut(), 0, null_mut(), &mut detail), 4);
+                        assert_eq!(detail.name, text_bytes("nodes"));
+                        assert_eq!($discrete(nodes.as_ptr(), weights.as_ptr(), 2, null_mut(), null_mut(), 0, work.as_mut_ptr(), &mut detail), 3);
+                        for missing in 0..5 {
+                            assert_eq!($discrete(if missing == 0 { core::ptr::null() } else { nodes.as_ptr() }, if missing == 1 { core::ptr::null() } else { weights.as_ptr() }, 2, if missing == 2 { null_mut() } else { a.as_mut_ptr() }, if missing == 3 { null_mut() } else { b.as_mut_ptr() }, 2, if missing == 4 { null_mut() } else { work.as_mut_ptr() }, &mut detail), 6);
+                            assert_eq!(detail, blank(6));
                         }
                         weights[0] = 0.0;
                         assert_eq!($discrete(nodes.as_ptr(), weights.as_ptr(), 2, a.as_mut_ptr(), b.as_mut_ptr(), 2, work.as_mut_ptr(), &mut detail), 1);
