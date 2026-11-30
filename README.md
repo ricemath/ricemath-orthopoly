@@ -4,7 +4,7 @@ Classical orthogonal polynomials in Rust for `f32` and `f64`: Legendre, Chebyshe
 Gegenbauer and Jacobi values with first derivatives, the recurrence coefficients of each family, Gauss rules
 (Gauss-Legendre, Gauss-Chebyshev, Gauss-Radau, Gauss-Lobatto, Golub-Welsch, Gauss-Hermite, Gauss-Laguerre,
 Gauss-Gegenbauer, Gauss-Jacobi), Clenshaw series and the Stieltjes and Lanczos methods for discrete measures.
-`no_std`, no allocation (the caller gives the slices), the Rust library has no unsafe code and the C library in `capi/` uses `unsafe` only at the C boundary, results bit-identical on every
+`no_std`, no allocation (the caller gives the slices), no unsafe code in the Rust library; the C library in `capi/` uses `unsafe` only at the C boundary. Results are bit-identical on every
 platform (all transcendental math through `libm`).
 
 ## Status: release 0.1 ready for the owner
