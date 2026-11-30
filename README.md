@@ -13,7 +13,8 @@ All release 0.1 routines are implemented and validated. The owner handles the fi
 nothing is on crates.io yet. The crate keeps `publish = false`.
 See [the release checklist](docs/release-checklist-0.1.md).
 
-Every routine is checked against an mpmath oracle at 60 digits, against scipy.special, and by properties (the
+Every routine is checked against an mpmath oracle at 60 digits, against scipy.special or a second oracle
+formula, and by properties (the
 parity of the polynomials, the exactness of each Gauss rule on the moments of its weight, positive weights in
 rising order, the direct sum of a series).
 
@@ -61,7 +62,7 @@ These are scaled errors, not absolute errors; values from different groups are n
 | `jacobi_p_with_derivative` | Jacobi | Finite x, α, β > -1; fixtures n ≤ 100, six parameter pairs | 3.322e+00 / 2.063e+00 | 1.689e+00 / 2.171e+00 |
 | `jacobi_p_all` | Jacobi | Finite x, α, β > -1; fixtures n ≤ 100, six parameter pairs | 3.322e+00 | 1.689e+00 |
 | `recurrence_coefficients` | All classical families | k ≤ MAX_ORDER; Family::check parameters; fixture k through 2^20 | 5.645e-01 | 5.957e-01 |
-| `recurrence_table` | All classical families | k ≤ MAX_ORDER; Family::check parameters; fixture k through 2^20 | 5.645e-01 | 5.957e-01 |
+| `recurrence_table` | All classical families | k ≤ MAX_ORDER; Family::check parameters; replayed table k ≤ 64 | 5.645e-01 | 5.957e-01 |
 | `gauss_legendre` | Legendre | 1 ≤ n ≤ MAX_ORDER; fixtures n ≤ 50 (f32: ≤ 20) | 5.207e-01 / 3.929e+01 | 5.462e-01 / 3.415e+01 |
 | `gauss_chebyshev_t` | Chebyshev T | 1 ≤ n ≤ MAX_ORDER; fixtures as Gauss-Legendre | 1.000e+00 / 9.549e-01 | 7.504e-01 / 2.334e-01 |
 | `gauss_chebyshev_u` | Chebyshev U | 1 ≤ n ≤ MAX_ORDER; fixtures as Gauss-Legendre | 1.000e+00 / 2.865e+00 | 1.066e+00 / 2.182e+00 |
@@ -69,7 +70,7 @@ These are scaled errors, not absolute errors; values from different groups are n
 | `gauss_radau_legendre` | Legendre (Radau) | Lobatto: 2 ≤ n; Radau: 1 ≤ n; n ≤ MAX_ORDER; fixtures n ≤ 50 | 5.000e-01 / 9.831e+03 | 4.397e-01 / 8.830e+02 |
 | `gauss_hermite` | Hermite H | 1 ≤ n ≤ MAX_ORDER; work length n; fixtures n ≤ 50 | 8.712e-01 / 7.128e+01 | 5.112e-01 / 1.550e+01 |
 | `gauss_hermite_e` | Hermite He | 1 ≤ n ≤ MAX_ORDER; work length n; fixtures n ≤ 50 | 8.231e-01 / 5.657e+01 | 5.593e-01 / 3.258e+01 |
-| `gauss_laguerre` | Laguerre | Generalized: finite α > -1; fixture α ∈ {-0.5, 0.75, 3, 12.5} | 6.189e-01 / 9.103e+01 | 4.283e-01 / 2.003e+01 |
+| `gauss_laguerre` | Laguerre | 1 ≤ n ≤ MAX_ORDER; α = 0 (ordinary Laguerre) | 6.189e-01 / 9.103e+01 | 4.283e-01 / 2.003e+01 |
 | `gauss_gen_laguerre` | Generalized Laguerre | Generalized: finite α > -1; fixture α ∈ {-0.5, 0.75, 3, 12.5} | 7.532e-01 / 2.247e+02 | 4.236e-01 / 4.037e+01 |
 | `gauss_gegenbauer` | Gegenbauer | Finite λ > -1/2, λ ≠ 0; fixture λ ∈ {-0.25, 0.5, 2.75, 10} | 7.353e-01 / 1.976e+02 | 5.588e-01 / 2.937e+01 |
 | `gauss_jacobi` | Jacobi | Finite α, β > -1; fixtures as Jacobi evaluation | 6.455e-01 / 2.655e+02 | 4.881e-01 / 6.810e+01 |
