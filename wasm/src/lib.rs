@@ -11,13 +11,11 @@
 //! (a = alpha), 9 Gegenbauer (a = lambda), 10 Jacobi (a = alpha, b = beta).
 //!
 //! Each instance is for one thread; serialize all calls and buffer access.
-//! Scalar results occupy slots 0 (value, sum, symmetry) and 1 (derivative),
-//! or both slots (support endpoints, recurrence alpha and beta). Only success
-//! changes scalar results; each routine replaces the shared error record.
+//! Scalars use slot 0; derivatives add slot 1. Support and recurrence use both slots.
+//! Only success changes scalar results; each routine replaces the shared error record.
 //! Array contents on error follow the C API contract. Unknown selectors return
 //! 100 and clear all error fields except status, without calling the C API.
-//! A Rust panic in WebAssembly is a trap: JavaScript receives a
-//! `WebAssembly.RuntimeError`. Allocation uses alignment 8 and a matching free.
+//! A Rust panic traps (`WebAssembly.RuntimeError`). Allocation alignment is 8; use matching free.
 use core::{cell::UnsafeCell, ffi::c_char};
 use ricemath_orthopoly_capi::{self as capi, RmOrthopolyError};
 use std::alloc::{Layout, alloc, dealloc};
@@ -218,12 +216,9 @@ aliases! {
     chebyshev_t => rm_orthopoly_chebyshev_t, rm_orthopoly_chebyshev_t_f32; chebyshev_t_all => rm_orthopoly_chebyshev_t_all, rm_orthopoly_chebyshev_t_all_f32; chebyshev_t_with_derivative => rm_orthopoly_chebyshev_t_with_derivative, rm_orthopoly_chebyshev_t_with_derivative_f32;
     chebyshev_u => rm_orthopoly_chebyshev_u, rm_orthopoly_chebyshev_u_f32; chebyshev_u_all => rm_orthopoly_chebyshev_u_all, rm_orthopoly_chebyshev_u_all_f32; chebyshev_u_with_derivative => rm_orthopoly_chebyshev_u_with_derivative, rm_orthopoly_chebyshev_u_with_derivative_f32;
     family_check => rm_orthopoly_family_check, rm_orthopoly_family_check_f32; family_is_symmetric => rm_orthopoly_family_is_symmetric, rm_orthopoly_family_is_symmetric_f32; family_support => rm_orthopoly_family_support, rm_orthopoly_family_support_f32;
-    gauss_chebyshev_t => rm_orthopoly_gauss_chebyshev_t, rm_orthopoly_gauss_chebyshev_t_f32; gauss_chebyshev_u => rm_orthopoly_gauss_chebyshev_u, rm_orthopoly_gauss_chebyshev_u_f32;
-    gauss_from_recurrence => rm_orthopoly_gauss_from_recurrence, rm_orthopoly_gauss_from_recurrence_f32; gauss_gegenbauer => rm_orthopoly_gauss_gegenbauer, rm_orthopoly_gauss_gegenbauer_f32;
-    gauss_gen_laguerre => rm_orthopoly_gauss_gen_laguerre, rm_orthopoly_gauss_gen_laguerre_f32; gauss_hermite => rm_orthopoly_gauss_hermite, rm_orthopoly_gauss_hermite_f32;
-    gauss_hermite_e => rm_orthopoly_gauss_hermite_e, rm_orthopoly_gauss_hermite_e_f32; gauss_jacobi => rm_orthopoly_gauss_jacobi, rm_orthopoly_gauss_jacobi_f32;
-    gauss_laguerre => rm_orthopoly_gauss_laguerre, rm_orthopoly_gauss_laguerre_f32; gauss_legendre => rm_orthopoly_gauss_legendre, rm_orthopoly_gauss_legendre_f32;
-    gauss_lobatto_legendre => rm_orthopoly_gauss_lobatto_legendre, rm_orthopoly_gauss_lobatto_legendre_f32; gauss_radau_legendre => rm_orthopoly_gauss_radau_legendre, rm_orthopoly_gauss_radau_legendre_f32;
+    gauss_chebyshev_t => rm_orthopoly_gauss_chebyshev_t, rm_orthopoly_gauss_chebyshev_t_f32; gauss_chebyshev_u => rm_orthopoly_gauss_chebyshev_u, rm_orthopoly_gauss_chebyshev_u_f32; gauss_from_recurrence => rm_orthopoly_gauss_from_recurrence, rm_orthopoly_gauss_from_recurrence_f32; gauss_gegenbauer => rm_orthopoly_gauss_gegenbauer, rm_orthopoly_gauss_gegenbauer_f32;
+    gauss_gen_laguerre => rm_orthopoly_gauss_gen_laguerre, rm_orthopoly_gauss_gen_laguerre_f32; gauss_hermite => rm_orthopoly_gauss_hermite, rm_orthopoly_gauss_hermite_f32; gauss_hermite_e => rm_orthopoly_gauss_hermite_e, rm_orthopoly_gauss_hermite_e_f32; gauss_jacobi => rm_orthopoly_gauss_jacobi, rm_orthopoly_gauss_jacobi_f32;
+    gauss_laguerre => rm_orthopoly_gauss_laguerre, rm_orthopoly_gauss_laguerre_f32; gauss_legendre => rm_orthopoly_gauss_legendre, rm_orthopoly_gauss_legendre_f32; gauss_lobatto_legendre => rm_orthopoly_gauss_lobatto_legendre, rm_orthopoly_gauss_lobatto_legendre_f32; gauss_radau_legendre => rm_orthopoly_gauss_radau_legendre, rm_orthopoly_gauss_radau_legendre_f32;
     gegenbauer_c => rm_orthopoly_gegenbauer_c, rm_orthopoly_gegenbauer_c_f32; gegenbauer_c_all => rm_orthopoly_gegenbauer_c_all, rm_orthopoly_gegenbauer_c_all_f32; gegenbauer_c_with_derivative => rm_orthopoly_gegenbauer_c_with_derivative, rm_orthopoly_gegenbauer_c_with_derivative_f32;
     gen_laguerre_l => rm_orthopoly_gen_laguerre_l, rm_orthopoly_gen_laguerre_l_f32; gen_laguerre_l_all => rm_orthopoly_gen_laguerre_l_all, rm_orthopoly_gen_laguerre_l_all_f32; gen_laguerre_l_with_derivative => rm_orthopoly_gen_laguerre_l_with_derivative, rm_orthopoly_gen_laguerre_l_with_derivative_f32;
     hermite_h => rm_orthopoly_hermite_h, rm_orthopoly_hermite_h_f32; hermite_h_all => rm_orthopoly_hermite_h_all, rm_orthopoly_hermite_h_all_f32; hermite_h_with_derivative => rm_orthopoly_hermite_h_with_derivative, rm_orthopoly_hermite_h_with_derivative_f32;
