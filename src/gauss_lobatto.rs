@@ -1,21 +1,149 @@
-//! Gauss-Lobatto (both ends) and Gauss-Radau (left end -1) rules for the Legendre weight.
+//! Gauss-Lobatto and left Gauss-Radau rules for the Legendre weight on `[-1, 1]`.
 //!
-//! Status: planned. Row `GAUSS-RADAU-AND-GAUSS-LOBATTO-LEGENDRE` writes this module and its test file
-//! `tests/gauss_lobatto.rs`, and sets `status: implemented` in the spec files named below.
-//! Nothing else is in this file yet.
-//!
-//! Routines to write (keep each signature exactly; the spec file holds the formula, the
-//! method, the input rules, the citations and the routes):
-//!
-//! ```text
-//! pub fn gauss_lobatto_legendre<T: Float>(nodes: &mut [T], weights: &mut [T]) -> Result<(), Error>
-//! pub fn gauss_radau_legendre<T: Float>(nodes: &mut [T], weights: &mut [T]) -> Result<(), Error>
-//! ```
-//!
-//! | Spec | Routines | Fixture |
-//! |---|---|---|
-//! | `spec/gauss_lobatto.yaml` | `gauss_lobatto_legendre`, `gauss_radau_legendre` | `gauss.tsv gauss_lobatto_legendre` |
-//!
-//! Each routine checks its inputs first (design point O3 of `PLAN.md`) with the helpers of
-//! `crate::error` and computes nothing before they pass. It allocates nothing: every array is a
-//! slice of the caller, and the length of `nodes` is the order of the rule.
+//! Newton iteration uses the seed Legendre recurrence. Source note from
+//! `spec/gauss_lobatto.yaml`: no source text was read for the Lobatto and Radau
+//! formulas (`read: none`, locator missing); independent closed-form moments
+//! validate them. The routines allocate nothing.
+
+use crate::error::{Error, check_len, check_slice};
+use crate::float::Float;
+use crate::legendre::{legendre_p, legendre_p_with_derivative};
+
+/// Fills the `n`-point Gauss-Lobatto rule, exact through degree `2n - 3`.
+///
+/// The endpoints are `-1` and `1`; interior nodes are zeros of `P'_{n-1}`.
+/// Every weight is `2 / (n (n - 1) P_{n-1}(x)^2)`. Newton's derivative is
+/// obtained from `(1 - x^2) P'' = 2x P' - n(n - 1) P`.
+/// Source: the formula note in `spec/gauss_lobatto.yaml` (`read: none`).
+///
+/// # Errors
+///
+/// Empty `nodes` gives [`Error::EmptySlice`]; more than [`crate::MAX_ORDER`]
+/// nodes gives [`Error::OrderTooLarge`]. Unequal slice lengths give
+/// [`Error::LengthMismatch`] for `weights`. One node gives
+/// [`Error::InvalidInput`] for `nodes`. These checks precede any output writes.
+/// Newton iteration failing within 64 steps gives [`Error::NoConvergence`];
+/// outputs may then be partially written.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_orthopoly::gauss_lobatto::gauss_lobatto_legendre;
+/// let (mut nodes, mut weights) = ([0.0_f64; 3], [0.0; 3]);
+/// gauss_lobatto_legendre(&mut nodes, &mut weights).unwrap();
+/// assert_eq!(nodes, [-1.0, 0.0, 1.0]);
+/// assert_eq!(weights, [1.0 / 3.0, 4.0 / 3.0, 1.0 / 3.0]);
+/// ```
+pub fn gauss_lobatto_legendre<T: Float>(nodes: &mut [T], weights: &mut [T]) -> Result<(), Error> {
+    let n = nodes.len();
+    check_slice("nodes", n, 0)?;
+    check_len("weights", weights.len(), n)?;
+    if n == 1 {
+        return Err(Error::InvalidInput {
+            name: "nodes",
+            reason: "Lobatto needs at least two nodes",
+        });
+    }
+    let scale = T::from_usize(n) * T::from_usize(n - 1);
+    nodes[0] = -T::ONE;
+    nodes[n - 1] = T::ONE;
+    weights[0] = T::TWO / scale;
+    weights[n - 1] = weights[0];
+    for i in 1..n.div_ceil(2) {
+        let mut x = if 2 * i == n - 1 {
+            T::ZERO
+        } else {
+            -(T::PI * T::from_usize(i) / T::from_usize(n - 1)).cos()
+        };
+        let mut converged = false;
+        for _ in 0..64 {
+            let (p, dp) = legendre_p_with_derivative(n - 1, x)?;
+            let ddp = (T::TWO * x * dp - scale * p) / (T::ONE - x * x);
+            let step = dp / ddp;
+            let next = x - step;
+            if !next.is_finite() || next.abs() >= T::ONE {
+                break;
+            }
+            x = next;
+            if step.abs() <= T::from_f64(4.0) * T::EPSILON {
+                converged = true;
+                break;
+            }
+        }
+        if !converged {
+            return Err(Error::NoConvergence {
+                reason: "Lobatto node Newton iteration",
+            });
+        }
+        let p = legendre_p(n - 1, x)?;
+        let weight = T::TWO / (scale * p * p);
+        nodes[i] = x;
+        nodes[n - 1 - i] = -x;
+        weights[i] = weight;
+        weights[n - 1 - i] = weight;
+    }
+    Ok(())
+}
+
+/// Fills the `n`-point left Gauss-Radau rule, exact through degree `2n - 2`.
+///
+/// The first node is `-1`, with weight `2 / n^2`. Other nodes are the zeros
+/// of `Q(x) = (P_{n-1}(x) + P_n(x)) / (1 + x)`, with weights
+/// `(1 - x) / (n^2 P_{n-1}(x)^2)`. Newton iteration differentiates this
+/// quotient, excluding the fixed endpoint root of its numerator.
+/// Source: the formula note in `spec/gauss_lobatto.yaml` (`read: none`).
+///
+/// # Errors
+///
+/// Empty `nodes` gives [`Error::EmptySlice`]; more than [`crate::MAX_ORDER`]
+/// nodes gives [`Error::OrderTooLarge`]. Unequal slice lengths give
+/// [`Error::LengthMismatch`] for `weights`. These checks precede output writes.
+/// Newton iteration failing within 64 steps gives [`Error::NoConvergence`];
+/// outputs may then be partially written. One node is valid.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_orthopoly::gauss_lobatto::gauss_radau_legendre;
+/// let (mut nodes, mut weights) = ([0.0_f32; 1], [0.0; 1]);
+/// gauss_radau_legendre(&mut nodes, &mut weights).unwrap();
+/// assert_eq!(nodes, [-1.0]);
+/// assert_eq!(weights, [2.0]);
+/// ```
+pub fn gauss_radau_legendre<T: Float>(nodes: &mut [T], weights: &mut [T]) -> Result<(), Error> {
+    let n = nodes.len();
+    check_slice("nodes", n, 0)?;
+    check_len("weights", weights.len(), n)?;
+    let nf = T::from_usize(n);
+    let scale = nf * nf;
+    nodes[0] = -T::ONE;
+    weights[0] = T::TWO / scale;
+    for i in 1..n {
+        let mut x = -(T::PI * (T::from_usize(i) + T::from_f64(0.25)) / nf).cos();
+        let mut converged = false;
+        for _ in 0..64 {
+            let (p, dp) = legendre_p_with_derivative(n - 1, x)?;
+            let (pn, dpn) = legendre_p_with_derivative(n, x)?;
+            let sum = p + pn;
+            let step = sum / (dp + dpn - sum / (T::ONE + x));
+            let next = x - step;
+            if !next.is_finite() || next.abs() >= T::ONE {
+                break;
+            }
+            x = next;
+            if step.abs() <= T::from_f64(4.0) * T::EPSILON {
+                converged = true;
+                break;
+            }
+        }
+        if !converged {
+            return Err(Error::NoConvergence {
+                reason: "Radau node Newton iteration",
+            });
+        }
+        let p = legendre_p(n - 1, x)?;
+        nodes[i] = x;
+        weights[i] = (T::ONE - x) / (scale * p * p);
+    }
+    Ok(())
+}
