@@ -6,11 +6,9 @@
 //! Detail may be null. Status 0 writes outputs; other statuses leave scalar outputs
 //! unchanged, and output array contents are undefined. Every core call is inside
 //! `catch_unwind(AssertUnwindSafe(..))`; a caught panic returns 7.
-
 use core::ffi::c_char;
 use ricemath_orthopoly::Error;
 use std::panic::{AssertUnwindSafe, catch_unwind};
-
 macro_rules! codes {
     ($($name:ident = $value:literal: $doc:literal;)*) => {$(
         #[doc = $doc]
@@ -29,7 +27,6 @@ codes! {
     RM_ORTHOPOLY_UNKNOWN_ERROR = 8: "Unrecognized core error.";
     RM_ORTHOPOLY_UNKNOWN_FAMILY = 9: "Unrecognized family.";
 }
-
 /// C error details, written exactly once before return when detail is non-null.
 /// Initially value, limit, name and reason are zero; status is the returned status.
 /// Status 1 copies name and reason; 2 copies name, value and max into limit;
@@ -233,7 +230,6 @@ mod tests {
     use super::*;
     use ricemath_orthopoly::MAX_ORDER;
     use std::{ffi::CStr, ptr::null_mut};
-
     macro_rules! check {
         ($t:ty; $($module:ident, $p:ident, $d:ident, $a:ident => $fp:ident, $fd:ident, $fa:ident;)*) => {
             #[test]
@@ -260,7 +256,9 @@ mod tests {
                             assert_eq!($fp(n, x, &mut without, null_mut()), 0);
                             assert_eq!(without.to_bits(), value.to_bits());
                             assert_eq!($fd(n, x, &mut value, &mut derivative, null_mut()), 0);
+                            assert_eq!((value.to_bits(), derivative.to_bits()), (v.to_bits(), d.to_bits()));
                             assert_eq!($fa(x, out.as_mut_ptr(), n + 1, null_mut()), 0);
+                            for k in 0..=n { assert_eq!(out[k].to_bits(), expected[k].to_bits()); }
                         }
                     }
                     assert_eq!($fp(1, 0.3, null_mut(), &mut detail), 6);
@@ -271,6 +269,7 @@ mod tests {
                     assert_eq!(detail.name, text_bytes("out"));
                     assert_eq!($fa(0.3, null_mut(), 3, &mut detail), 6);
                     value = 17.0;
+                    derivative = 19.0;
                     assert_eq!($fp(1, <$t>::NAN, &mut value, &mut detail), 1);
                     assert_eq!(detail.name, text_bytes("x"));
                     assert_eq!(detail.reason, text_bytes("must be finite"));
@@ -278,6 +277,7 @@ mod tests {
                     assert_eq!($fp(1, <$t>::NAN, &mut value, null_mut()), 1);
                     assert_eq!($fd(1, <$t>::NAN, &mut value, &mut derivative, &mut detail), 1);
                     assert_eq!(value, 17.0);
+                    assert_eq!(derivative, 19.0);
                     assert_eq!($fp(MAX_ORDER + 1, 0.3, &mut value, &mut detail), 2);
                     assert_eq!(detail.name, text_bytes("n"));
                     assert_eq!(detail.value, (MAX_ORDER + 1) as u64);
@@ -325,6 +325,7 @@ mod tests {
         ]
         .iter()
         .enumerate()
+        .chain([(99, &"unknown")])
         {
             // SAFETY: status_name returns a static nul-terminated string.
             assert_eq!(
@@ -336,12 +337,6 @@ mod tests {
         }
         // SAFETY: metadata exports return static nul-terminated strings.
         unsafe {
-            assert_eq!(
-                CStr::from_ptr(rm_orthopoly_status_name(99))
-                    .to_str()
-                    .unwrap(),
-                "unknown"
-            );
             assert_eq!(
                 CStr::from_ptr(rm_orthopoly_version()).to_str().unwrap(),
                 ricemath_orthopoly::VERSION
