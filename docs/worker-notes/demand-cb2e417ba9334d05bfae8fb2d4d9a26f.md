@@ -7,3 +7,7 @@ Will record replay coverage and measured timings here for the launcher commit.
 Started the replay reader and shared comparison helper; baseline gate is running. Next add all dispatch routes and run the focused test.
 
 Implemented all five fixture routes, including grouped oracle inputs for discrete methods; started the focused replay test.
+
+Focused replay passed: f64 14737 calls, f32 14545 calls, all 96 exports; combined test time 0.38s. Clippy passed. Deliberate f32 Jacobi derivative mutation was detected and the source was restored. Baseline gate passed in 123.77s.
+
+Mutation proof: forcing the f32 Jacobi derivative to zero caused 1182 differences, first eval_f32.tsv:2704, naming rm_orthopoly_jacobi_p_with_derivative_f32. Correct C source restored; full final gate is running.
