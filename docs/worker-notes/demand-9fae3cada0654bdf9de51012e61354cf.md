@@ -1,5 +1,4 @@
-Implement the assigned root re-exports and deterministic validation report.
-Keep changes within the assigned files, plus this required progress record.
+Implement the assigned root re-exports and deterministic validation report. Keep changes within the assigned files, plus this required progress record.
 Replay existing fixture helpers without changing fixtures or helper code.
 Verify missing exports first, then report coverage, drift rejection, and the project gate.
 The session CodeGraph index contains no symbols; inspected the specified repository files directly. Added the root-import doctest first.
@@ -15,3 +14,5 @@ The full-gate mutation run remains active; its output is captured in memory, and
 Commit-message evidence: changing one max_o_err number made tools/gate.sh fail at the report cmp step (exit 1); restored the original report bytes in finally.
 Mutation rejection succeeded at cmp (exit 1), and the report is restored. Running the final gate on the restored report and final source.
 - 2026-11-30T07:36:43Z launcher: no commit for 60 s; 542 s elapsed. Files changed so far: docs/validation-report.json, docs/worker-notes/demand-9fae3cada0654bdf9de51012e61354cf.md, examples/validation_report.rs, src/lib.rs, tools/gate.sh.
+The final restored-report gate is still active; no source edits remain and the report mutation has been undone.
+Finished: final gate exited 0 with GATE GREEN; 90 entries cover all 45 routines and both types; drift rejection verified. The launcher owns commits; include the mutation evidence above in its commit message.
