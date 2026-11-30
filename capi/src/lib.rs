@@ -7,7 +7,7 @@
 //! unchanged, and output array contents are undefined. Every core call is inside
 //! `catch_unwind(AssertUnwindSafe(..))`; a caught panic returns 7.
 use core::ffi::c_char;
-use ricemath_orthopoly::Error;
+use ricemath_orthopoly::{Error, Family, Float};
 use std::panic::{AssertUnwindSafe, catch_unwind};
 macro_rules! codes {
     ($($name:ident = $value:literal: $doc:literal;)*) => {$(
@@ -185,6 +185,174 @@ exports!(f32;
     hermite, hermite_h, hermite_h_with_derivative, hermite_h_all => rm_orthopoly_hermite_h_f32, rm_orthopoly_hermite_h_with_derivative_f32, rm_orthopoly_hermite_h_all_f32;
     hermite, hermite_he, hermite_he_with_derivative, hermite_he_all => rm_orthopoly_hermite_he_f32, rm_orthopoly_hermite_he_with_derivative_f32, rm_orthopoly_hermite_he_all_f32;
     laguerre, laguerre_l, laguerre_l_with_derivative, laguerre_l_all => rm_orthopoly_laguerre_l_f32, rm_orthopoly_laguerre_l_with_derivative_f32, rm_orthopoly_laguerre_l_all_f32;
+);
+codes! {
+    RM_ORTHOPOLY_FAMILY_LEGENDRE = 0: "Legendre; a and b are ignored.";
+    RM_ORTHOPOLY_FAMILY_CHEBYSHEV_T = 1: "Chebyshev T; a and b are ignored.";
+    RM_ORTHOPOLY_FAMILY_CHEBYSHEV_U = 2: "Chebyshev U; a and b are ignored.";
+    RM_ORTHOPOLY_FAMILY_HERMITE_H = 3: "Hermite H; a and b are ignored.";
+    RM_ORTHOPOLY_FAMILY_HERMITE_HE = 4: "Hermite He; a and b are ignored.";
+    RM_ORTHOPOLY_FAMILY_LAGUERRE = 5: "Generalized Laguerre; alpha = a, b is ignored.";
+    RM_ORTHOPOLY_FAMILY_GEGENBAUER = 6: "Gegenbauer; lambda = a, b is ignored.";
+    RM_ORTHOPOLY_FAMILY_JACOBI = 7: "Jacobi; alpha = a, beta = b.";
+}
+fn family<T: Float>(code: i32, a: T, b: T) -> Option<Family<T>> {
+    Some(match code {
+        RM_ORTHOPOLY_FAMILY_LEGENDRE => Family::Legendre,
+        RM_ORTHOPOLY_FAMILY_CHEBYSHEV_T => Family::ChebyshevT,
+        RM_ORTHOPOLY_FAMILY_CHEBYSHEV_U => Family::ChebyshevU,
+        RM_ORTHOPOLY_FAMILY_HERMITE_H => Family::HermiteH,
+        RM_ORTHOPOLY_FAMILY_HERMITE_HE => Family::HermiteHe,
+        RM_ORTHOPOLY_FAMILY_LAGUERRE => Family::Laguerre { alpha: a },
+        RM_ORTHOPOLY_FAMILY_GEGENBAUER => Family::Gegenbauer { lambda: a },
+        RM_ORTHOPOLY_FAMILY_JACOBI => Family::Jacobi { alpha: a, beta: b },
+        _ => return None,
+    })
+}
+unsafe fn guarded_family<T: Float>(
+    code: i32,
+    a: T,
+    b: T,
+    detail: *mut RmOrthopolyError,
+    null_output: bool,
+    call: impl FnOnce(Family<T>) -> Result<(), Error>,
+) -> i32 {
+    let Some(f) = family(code, a, b) else {
+        // SAFETY: detail satisfies the caller's C boundary contract.
+        return unsafe { finish(detail, blank(RM_ORTHOPOLY_UNKNOWN_FAMILY)) };
+    };
+    // SAFETY: pointers satisfy the caller's C boundary contract.
+    unsafe { guarded(detail, null_output, || call(f)) }
+}
+macro_rules! parameter_exports {
+    ($t:ty; $($module:ident, $p:ident, $d:ident, $a:ident, ($($param:ident),+) => $fp:ident, $fd:ident, $fa:ident;)*) => {$(
+        /// Evaluates a polynomial with family parameters, following the crate's status rules.
+        /// # Safety
+        /// Non-null pointers must be aligned, valid for one item, and must not overlap.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $fp(n: usize, $($param: $t,)+ x: $t, out: *mut $t, detail: *mut RmOrthopolyError) -> i32 {
+            // SAFETY: pointers satisfy the documented C boundary contract.
+            unsafe { guarded(detail, out.is_null(), || {
+                let result = ricemath_orthopoly::$module::$p(n, $($param,)+ x)?;
+                out.write(result);
+                Ok(())
+            }) }
+        }
+        /// Evaluates a polynomial with family parameters and its first derivative.
+        /// # Safety
+        /// Non-null pointers must be aligned, valid for one item, and must not overlap.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $fd(n: usize, $($param: $t,)+ x: $t, value: *mut $t, derivative: *mut $t, detail: *mut RmOrthopolyError) -> i32 {
+            // SAFETY: pointers satisfy the documented C boundary contract.
+            unsafe { guarded(detail, value.is_null() || derivative.is_null(), || {
+                let (v, d) = ricemath_orthopoly::$module::$d(n, $($param,)+ x)?;
+                value.write(v);
+                derivative.write(d);
+                Ok(())
+            }) }
+        }
+        /// Evaluates orders zero through len minus one with family parameters.
+        /// # Safety
+        /// Non-null pointers must be aligned and valid: out for len items, detail for one.
+        /// The output array must not overlap any other argument.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $fa($($param: $t,)+ x: $t, out: *mut $t, len: usize, detail: *mut RmOrthopolyError) -> i32 {
+            // SAFETY: pointers satisfy the documented C boundary contract.
+            unsafe { guarded(detail, len > 0 && out.is_null(), || {
+                ricemath_orthopoly::$module::$a($($param,)+ x, output_slice(out, len))
+            }) }
+        }
+    )*};
+}
+parameter_exports!(f64;
+    laguerre, gen_laguerre_l, gen_laguerre_l_with_derivative, gen_laguerre_l_all, (alpha) => rm_orthopoly_gen_laguerre_l, rm_orthopoly_gen_laguerre_l_with_derivative, rm_orthopoly_gen_laguerre_l_all;
+    gegenbauer, gegenbauer_c, gegenbauer_c_with_derivative, gegenbauer_c_all, (lambda) => rm_orthopoly_gegenbauer_c, rm_orthopoly_gegenbauer_c_with_derivative, rm_orthopoly_gegenbauer_c_all;
+    jacobi, jacobi_p, jacobi_p_with_derivative, jacobi_p_all, (alpha, beta) => rm_orthopoly_jacobi_p, rm_orthopoly_jacobi_p_with_derivative, rm_orthopoly_jacobi_p_all;
+);
+parameter_exports!(f32;
+    laguerre, gen_laguerre_l, gen_laguerre_l_with_derivative, gen_laguerre_l_all, (alpha) => rm_orthopoly_gen_laguerre_l_f32, rm_orthopoly_gen_laguerre_l_with_derivative_f32, rm_orthopoly_gen_laguerre_l_all_f32;
+    gegenbauer, gegenbauer_c, gegenbauer_c_with_derivative, gegenbauer_c_all, (lambda) => rm_orthopoly_gegenbauer_c_f32, rm_orthopoly_gegenbauer_c_with_derivative_f32, rm_orthopoly_gegenbauer_c_all_f32;
+    jacobi, jacobi_p, jacobi_p_with_derivative, jacobi_p_all, (alpha, beta) => rm_orthopoly_jacobi_p_f32, rm_orthopoly_jacobi_p_with_derivative_f32, rm_orthopoly_jacobi_p_all_f32;
+);
+macro_rules! family_exports {
+    ($t:ty; $fc:ident, $fs:ident, $fy:ident, $rc:ident, $rt:ident; $($series:ident => $sum:ident;)*) => {
+        /// Checks the family parameters; an unknown family returns 9 before calling the core.
+        /// # Safety
+        /// Non-null detail must be aligned and valid for one exclusive item.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $fc(code: i32, a: $t, b: $t, detail: *mut RmOrthopolyError) -> i32 {
+            // SAFETY: detail satisfies the documented C boundary contract.
+            unsafe { guarded_family(code, a, b, detail, false, |f| f.check()) }
+        }
+        /// Writes support endpoints without checking family parameters; returns 0, 6 or 9.
+        /// # Safety
+        /// Non-null pointers must be aligned, valid for one item, and must not overlap.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $fs(code: i32, a: $t, b: $t, lo: *mut $t, hi: *mut $t) -> i32 {
+            // SAFETY: pointers satisfy the documented C boundary contract.
+            unsafe { guarded_family(code, a, b, core::ptr::null_mut(), lo.is_null() || hi.is_null(), |f| {
+                let (l, h) = f.support();
+                lo.write(l); hi.write(h);
+                Ok(())
+            }) }
+        }
+        /// Writes 1 for a symmetric family, otherwise 0; returns 0, 6 or 9.
+        /// # Safety
+        /// Non-null out must be aligned and valid for one exclusive item.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $fy(code: i32, a: $t, b: $t, out: *mut i32) -> i32 {
+            // SAFETY: out satisfies the documented C boundary contract.
+            unsafe { guarded_family(code, a, b, core::ptr::null_mut(), out.is_null(), |f| {
+                out.write(i32::from(f.is_symmetric()));
+                Ok(())
+            }) }
+        }
+        /// Writes one pair of monic recurrence coefficients, following the crate's status rules.
+        /// # Safety
+        /// Non-null pointers must be aligned, valid for one item, and must not overlap.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $rc(code: i32, a: $t, b: $t, k: usize, alpha: *mut $t, beta: *mut $t, detail: *mut RmOrthopolyError) -> i32 {
+            // SAFETY: pointers satisfy the documented C boundary contract.
+            unsafe { guarded_family(code, a, b, detail, alpha.is_null() || beta.is_null(), |f| {
+                let (al, be) = ricemath_orthopoly::recurrence::recurrence_coefficients(f, k)?;
+                alpha.write(al); beta.write(be);
+                Ok(())
+            }) }
+        }
+        /// Writes len pairs of monic recurrence coefficients; zero length reads no pointer.
+        /// # Safety
+        /// Non-null pointers must be aligned and valid: alpha and beta for len items,
+        /// detail for one. These storage regions must not overlap.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $rt(code: i32, a: $t, b: $t, alpha: *mut $t, beta: *mut $t, len: usize, detail: *mut RmOrthopolyError) -> i32 {
+            // SAFETY: pointers satisfy the documented C boundary contract.
+            unsafe { guarded_family(code, a, b, detail, len > 0 && (alpha.is_null() || beta.is_null()), |f| {
+                ricemath_orthopoly::recurrence::recurrence_table(f, output_slice(alpha, len), output_slice(beta, len))
+            }) }
+        }
+        $(
+        /// Sums a polynomial series; zero length reads no coeffs pointer and returns 4.
+        /// # Safety
+        /// Non-null pointers must be aligned and valid: coeffs for len readable items,
+        /// out and detail for one writable item each. These regions must not overlap.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $sum(coeffs: *const $t, len: usize, x: $t, out: *mut $t, detail: *mut RmOrthopolyError) -> i32 {
+            // SAFETY: pointers satisfy the documented C boundary contract; empty input uses no pointer.
+            unsafe { guarded(detail, out.is_null() || (len > 0 && coeffs.is_null()), || {
+                let input = if len == 0 { &[] } else { core::slice::from_raw_parts(coeffs, len) };
+                let result = ricemath_orthopoly::series::$series(input, x)?;
+                out.write(result);
+                Ok(())
+            }) }
+        }
+        )*
+    };
+}
+family_exports!(f64; rm_orthopoly_family_check, rm_orthopoly_family_support, rm_orthopoly_family_is_symmetric, rm_orthopoly_recurrence_coefficients, rm_orthopoly_recurrence_table;
+    chebyshev_series => rm_orthopoly_chebyshev_series; legendre_series => rm_orthopoly_legendre_series;
+);
+family_exports!(f32; rm_orthopoly_family_check_f32, rm_orthopoly_family_support_f32, rm_orthopoly_family_is_symmetric_f32, rm_orthopoly_recurrence_coefficients_f32, rm_orthopoly_recurrence_table_f32;
+    chebyshev_series => rm_orthopoly_chebyshev_series_f32; legendre_series => rm_orthopoly_legendre_series_f32;
 );
 /// Returns a static, zero-terminated status name.
 #[unsafe(no_mangle)]
@@ -412,10 +580,19 @@ mod tests {
             let (mut v, mut detail) = (17.0 as f64, blank(99));
             // SAFETY: pointers refer to distinct live local storage.
             unsafe {
-                assert_eq!(rm_orthopoly_gegenbauer_c(1, 0.0, 0.3, &mut v, &mut detail), 1);
+                assert_eq!(
+                    rm_orthopoly_gegenbauer_c(1, 0.0, 0.3, &mut v, &mut detail),
+                    1
+                );
                 assert_eq!(detail.name, text_bytes("lambda"));
-                assert_eq!(detail.reason, text_bytes("must be finite, greater than -1/2 and not 0"));
-                assert_eq!(rm_orthopoly_jacobi_p(1, 0.5, -1.0, 0.3, &mut v, &mut detail), 1);
+                assert_eq!(
+                    detail.reason,
+                    text_bytes("must be finite, greater than -1/2 and not 0")
+                );
+                assert_eq!(
+                    rm_orthopoly_jacobi_p(1, 0.5, -1.0, 0.3, &mut v, &mut detail),
+                    1
+                );
                 assert_eq!(detail.name, text_bytes("beta"));
             }
             assert_eq!(v, 17.0);
@@ -442,10 +619,19 @@ mod tests {
             let (mut v, mut detail) = (17.0 as f32, blank(99));
             // SAFETY: pointers refer to distinct live local storage.
             unsafe {
-                assert_eq!(rm_orthopoly_gegenbauer_c_f32(1, 0.0, 0.3, &mut v, &mut detail), 1);
+                assert_eq!(
+                    rm_orthopoly_gegenbauer_c_f32(1, 0.0, 0.3, &mut v, &mut detail),
+                    1
+                );
                 assert_eq!(detail.name, text_bytes("lambda"));
-                assert_eq!(detail.reason, text_bytes("must be finite, greater than -1/2 and not 0"));
-                assert_eq!(rm_orthopoly_jacobi_p_f32(1, 0.5, -1.0, 0.3, &mut v, &mut detail), 1);
+                assert_eq!(
+                    detail.reason,
+                    text_bytes("must be finite, greater than -1/2 and not 0")
+                );
+                assert_eq!(
+                    rm_orthopoly_jacobi_p_f32(1, 0.5, -1.0, 0.3, &mut v, &mut detail),
+                    1
+                );
                 assert_eq!(detail.name, text_bytes("beta"));
             }
             assert_eq!(v, 17.0);
