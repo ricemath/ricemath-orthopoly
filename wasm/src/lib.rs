@@ -70,39 +70,22 @@ pub unsafe extern "C" fn rm_orthopoly_wasm_free(ptr: *mut u8, bytes: usize) {
         unsafe { dealloc(ptr, layout) };
     }
 }
-/// Returns the f64 result buffer address; access must be serialized with routine calls.
-#[unsafe(no_mangle)]
-pub extern "C" fn rm_orthopoly_wasm_result_ptr() -> *const f64 {
-    BUFFERS.wide.get().cast()
+macro_rules! metadata {
+    ($($name:ident($($arg:ident: $ty:ty),*) -> $ret:ty; $doc:literal; $body:block)*) => {$(
+        #[doc = $doc]
+        #[unsafe(no_mangle)]
+        pub extern "C" fn $name($($arg: $ty),*) -> $ret { $body }
+    )*};
 }
-/// Returns the f32 result buffer address; access must be serialized with routine calls.
-#[unsafe(no_mangle)]
-pub extern "C" fn rm_orthopoly_wasm_result_ptr_f32() -> *const f32 {
-    BUFFERS.narrow.get().cast()
-}
-/// Returns the shared error address; access must be serialized with routine calls.
-#[unsafe(no_mangle)]
-pub extern "C" fn rm_orthopoly_wasm_error_ptr() -> *const RmOrthopolyError {
-    BUFFERS.error.get()
-}
-/// Returns a static zero-terminated status name.
-#[unsafe(no_mangle)]
-pub extern "C" fn rm_orthopoly_wasm_status_name(status: i32) -> *const c_char {
-    if status == 100 {
-        c"unknown_routine".as_ptr()
-    } else {
-        capi::rm_orthopoly_status_name(status)
+metadata! {
+    rm_orthopoly_wasm_result_ptr() -> *const f64; "Returns f64 results; serialize reads with routine calls."; { BUFFERS.wide.get().cast() }
+    rm_orthopoly_wasm_result_ptr_f32() -> *const f32; "Returns f32 results; serialize reads with routine calls."; { BUFFERS.narrow.get().cast() }
+    rm_orthopoly_wasm_error_ptr() -> *const RmOrthopolyError; "Returns error details; serialize reads with routine calls."; { BUFFERS.error.get() }
+    rm_orthopoly_wasm_status_name(status: i32) -> *const c_char; "Returns a static zero-terminated status name."; {
+        if status == 100 { c"unknown_routine".as_ptr() } else { capi::rm_orthopoly_status_name(status) }
     }
-}
-/// Returns the static zero-terminated library version.
-#[unsafe(no_mangle)]
-pub extern "C" fn rm_orthopoly_wasm_version() -> *const c_char {
-    capi::rm_orthopoly_version()
-}
-/// Returns the maximum supported order.
-#[unsafe(no_mangle)]
-pub extern "C" fn rm_orthopoly_wasm_max_order() -> usize {
-    capi::rm_orthopoly_max_order()
+    rm_orthopoly_wasm_version() -> *const c_char; "Returns the static zero-terminated version."; { capi::rm_orthopoly_version() }
+    rm_orthopoly_wasm_max_order() -> usize; "Returns the maximum supported order."; { capi::rm_orthopoly_max_order() }
 }
 macro_rules! boundary {
     ($f:ident($($arg:ident: $ty:ty),*); $doc:literal; $body:block) => {
@@ -123,16 +106,16 @@ macro_rules! exports {
             let detail = BUFFERS.error.get();
             let mut v = 0.0;
             let status = match routine {
-            0 => $c::legendre_p(n, x, &mut v, detail),
-            1 => $c::chebyshev_t(n, x, &mut v, detail),
-            2 => $c::chebyshev_u(n, x, &mut v, detail),
-            3 => $c::hermite_h(n, x, &mut v, detail),
-            4 => $c::hermite_he(n, x, &mut v, detail),
-            5 => $c::laguerre_l(n, x, &mut v, detail),
-            6 => $c::gen_laguerre_l(n, a, x, &mut v, detail),
-            7 => $c::gegenbauer_c(n, a, x, &mut v, detail),
-            8 => $c::jacobi_p(n, a, b, x, &mut v, detail),
-            _ => { detail.write(blank(RM_ORTHOPOLY_WASM_UNKNOWN_ROUTINE)); return RM_ORTHOPOLY_WASM_UNKNOWN_ROUTINE; }
+                0 => $c::legendre_p(n, x, &mut v, detail),
+                1 => $c::chebyshev_t(n, x, &mut v, detail),
+                2 => $c::chebyshev_u(n, x, &mut v, detail),
+                3 => $c::hermite_h(n, x, &mut v, detail),
+                4 => $c::hermite_he(n, x, &mut v, detail),
+                5 => $c::laguerre_l(n, x, &mut v, detail),
+                6 => $c::gen_laguerre_l(n, a, x, &mut v, detail),
+                7 => $c::gegenbauer_c(n, a, x, &mut v, detail),
+                8 => $c::jacobi_p(n, a, b, x, &mut v, detail),
+                _ => { detail.write(blank(RM_ORTHOPOLY_WASM_UNKNOWN_ROUTINE)); return RM_ORTHOPOLY_WASM_UNKNOWN_ROUTINE; }
             };
             if status == 0 { (*BUFFERS.$field.get())[0] = v; }
             status
@@ -141,16 +124,16 @@ macro_rules! exports {
             let detail = BUFFERS.error.get();
             let (mut v, mut d) = (0.0, 0.0);
             let status = match routine {
-            0 => $c::legendre_p_with_derivative(n, x, &mut v, &mut d, detail),
-            1 => $c::chebyshev_t_with_derivative(n, x, &mut v, &mut d, detail),
-            2 => $c::chebyshev_u_with_derivative(n, x, &mut v, &mut d, detail),
-            3 => $c::hermite_h_with_derivative(n, x, &mut v, &mut d, detail),
-            4 => $c::hermite_he_with_derivative(n, x, &mut v, &mut d, detail),
-            5 => $c::laguerre_l_with_derivative(n, x, &mut v, &mut d, detail),
-            6 => $c::gen_laguerre_l_with_derivative(n, a, x, &mut v, &mut d, detail),
-            7 => $c::gegenbauer_c_with_derivative(n, a, x, &mut v, &mut d, detail),
-            8 => $c::jacobi_p_with_derivative(n, a, b, x, &mut v, &mut d, detail),
-            _ => { detail.write(blank(RM_ORTHOPOLY_WASM_UNKNOWN_ROUTINE)); return RM_ORTHOPOLY_WASM_UNKNOWN_ROUTINE; }
+                0 => $c::legendre_p_with_derivative(n, x, &mut v, &mut d, detail),
+                1 => $c::chebyshev_t_with_derivative(n, x, &mut v, &mut d, detail),
+                2 => $c::chebyshev_u_with_derivative(n, x, &mut v, &mut d, detail),
+                3 => $c::hermite_h_with_derivative(n, x, &mut v, &mut d, detail),
+                4 => $c::hermite_he_with_derivative(n, x, &mut v, &mut d, detail),
+                5 => $c::laguerre_l_with_derivative(n, x, &mut v, &mut d, detail),
+                6 => $c::gen_laguerre_l_with_derivative(n, a, x, &mut v, &mut d, detail),
+                7 => $c::gegenbauer_c_with_derivative(n, a, x, &mut v, &mut d, detail),
+                8 => $c::jacobi_p_with_derivative(n, a, b, x, &mut v, &mut d, detail),
+                _ => { detail.write(blank(RM_ORTHOPOLY_WASM_UNKNOWN_ROUTINE)); return RM_ORTHOPOLY_WASM_UNKNOWN_ROUTINE; }
             };
             if status == 0 { *BUFFERS.$field.get() = [v, d]; }
             status
@@ -158,23 +141,23 @@ macro_rules! exports {
         boundary!($all(routine: u32, a: $t, b: $t, x: $t, out: *mut $t, len: usize); "Dispatches value all; returns a C API status or 100 for an unknown selector."; {
             let detail = BUFFERS.error.get();
             match routine {
-            0 => $c::legendre_p_all(x, out, len, detail),
-            1 => $c::chebyshev_t_all(x, out, len, detail),
-            2 => $c::chebyshev_u_all(x, out, len, detail),
-            3 => $c::hermite_h_all(x, out, len, detail),
-            4 => $c::hermite_he_all(x, out, len, detail),
-            5 => $c::laguerre_l_all(x, out, len, detail),
-            6 => $c::gen_laguerre_l_all(a, x, out, len, detail),
-            7 => $c::gegenbauer_c_all(a, x, out, len, detail),
-            8 => $c::jacobi_p_all(a, b, x, out, len, detail),
-            _ => { detail.write(blank(RM_ORTHOPOLY_WASM_UNKNOWN_ROUTINE)); return RM_ORTHOPOLY_WASM_UNKNOWN_ROUTINE; }
+                0 => $c::legendre_p_all(x, out, len, detail),
+                1 => $c::chebyshev_t_all(x, out, len, detail),
+                2 => $c::chebyshev_u_all(x, out, len, detail),
+                3 => $c::hermite_h_all(x, out, len, detail),
+                4 => $c::hermite_he_all(x, out, len, detail),
+                5 => $c::laguerre_l_all(x, out, len, detail),
+                6 => $c::gen_laguerre_l_all(a, x, out, len, detail),
+                7 => $c::gegenbauer_c_all(a, x, out, len, detail),
+                8 => $c::jacobi_p_all(a, b, x, out, len, detail),
+                _ => { detail.write(blank(RM_ORTHOPOLY_WASM_UNKNOWN_ROUTINE)); return RM_ORTHOPOLY_WASM_UNKNOWN_ROUTINE; }
             }
         });
-        boundary!($check(family: i32, a: $t, b: $t); "Dispatches family check; returns a C API status or 100 for an unknown selector."; {
+        boundary!($check(family: i32, a: $t, b: $t); "Checks family parameters; unknown families return 9."; {
             let detail = BUFFERS.error.get();
             $c::family_check(family, a, b, detail)
         });
-        boundary!($support(family: i32, a: $t, b: $t); "Dispatches family support; returns a C API status or 100 for an unknown selector."; {
+        boundary!($support(family: i32, a: $t, b: $t); "Returns support endpoints; unknown families return 9."; {
             let detail = BUFFERS.error.get();
             let (mut v, mut d) = (0.0, 0.0);
             let status = $c::family_support(family, a, b, &mut v, &mut d);
@@ -182,7 +165,7 @@ macro_rules! exports {
             if status == 0 { *BUFFERS.$field.get() = [v, d]; }
             status
         });
-        boundary!($sym(family: i32, a: $t, b: $t); "Dispatches family is symmetric; returns a C API status or 100 for an unknown selector."; {
+        boundary!($sym(family: i32, a: $t, b: $t); "Returns 1 for symmetry, otherwise 0; unknown families return 9."; {
             let detail = BUFFERS.error.get();
             let mut v = 0;
             let status = $c::family_is_symmetric(family, a, b, &mut v);
@@ -190,14 +173,14 @@ macro_rules! exports {
             if status == 0 { (*BUFFERS.$field.get())[0] = v as $t; }
             status
         });
-        boundary!($rc(family: i32, a: $t, b: $t, k: usize); "Dispatches recurrence coefficients; returns a C API status or 100 for an unknown selector."; {
+        boundary!($rc(family: i32, a: $t, b: $t, k: usize); "Returns recurrence coefficients; unknown families return 9."; {
             let detail = BUFFERS.error.get();
             let (mut v, mut d) = (0.0, 0.0);
             let status = $c::recurrence_coefficients(family, a, b, k, &mut v, &mut d, detail);
             if status == 0 { *BUFFERS.$field.get() = [v, d]; }
             status
         });
-        boundary!($rt(family: i32, a: $t, b: $t, alpha: *mut $t, beta: *mut $t, len: usize); "Dispatches recurrence table; returns a C API status or 100 for an unknown selector."; {
+        boundary!($rt(family: i32, a: $t, b: $t, alpha: *mut $t, beta: *mut $t, len: usize); "Fills the recurrence table; unknown families return 9."; {
             let detail = BUFFERS.error.get();
             $c::recurrence_table(family, a, b, alpha, beta, len, detail)
         });
@@ -205,9 +188,9 @@ macro_rules! exports {
             let detail = BUFFERS.error.get();
             let mut v = 0.0;
             let status = match kind {
-            0 => $c::chebyshev_series(coeffs, len, x, &mut v, detail),
-            1 => $c::legendre_series(coeffs, len, x, &mut v, detail),
-            _ => { detail.write(blank(RM_ORTHOPOLY_WASM_UNKNOWN_ROUTINE)); return RM_ORTHOPOLY_WASM_UNKNOWN_ROUTINE; }
+                0 => $c::chebyshev_series(coeffs, len, x, &mut v, detail),
+                1 => $c::legendre_series(coeffs, len, x, &mut v, detail),
+                _ => { detail.write(blank(RM_ORTHOPOLY_WASM_UNKNOWN_ROUTINE)); return RM_ORTHOPOLY_WASM_UNKNOWN_ROUTINE; }
             };
             if status == 0 { (*BUFFERS.$field.get())[0] = v; }
             status
@@ -215,30 +198,30 @@ macro_rules! exports {
         boundary!($gauss(rule: u32, a: $t, b: $t, nodes: *mut $t, weights: *mut $t, work: *mut $t, n: usize); "Dispatches gauss; returns a C API status or 100 for an unknown selector."; {
             let detail = BUFFERS.error.get();
             match rule {
-            0 => $c::gauss_legendre(nodes, weights, n, detail),
-            1 => $c::gauss_chebyshev_t(nodes, weights, n, detail),
-            2 => $c::gauss_chebyshev_u(nodes, weights, n, detail),
-            3 => $c::gauss_lobatto_legendre(nodes, weights, n, detail),
-            4 => $c::gauss_radau_legendre(nodes, weights, n, detail),
-            5 => $c::gauss_hermite(nodes, weights, work, n, detail),
-            6 => $c::gauss_hermite_e(nodes, weights, work, n, detail),
-            7 => $c::gauss_laguerre(nodes, weights, work, n, detail),
-            8 => $c::gauss_gen_laguerre(a, nodes, weights, work, n, detail),
-            9 => $c::gauss_gegenbauer(a, nodes, weights, work, n, detail),
-            10 => $c::gauss_jacobi(a, b, nodes, weights, work, n, detail),
-            _ => { detail.write(blank(RM_ORTHOPOLY_WASM_UNKNOWN_ROUTINE)); return RM_ORTHOPOLY_WASM_UNKNOWN_ROUTINE; }
+                0 => $c::gauss_legendre(nodes, weights, n, detail),
+                1 => $c::gauss_chebyshev_t(nodes, weights, n, detail),
+                2 => $c::gauss_chebyshev_u(nodes, weights, n, detail),
+                3 => $c::gauss_lobatto_legendre(nodes, weights, n, detail),
+                4 => $c::gauss_radau_legendre(nodes, weights, n, detail),
+                5 => $c::gauss_hermite(nodes, weights, work, n, detail),
+                6 => $c::gauss_hermite_e(nodes, weights, work, n, detail),
+                7 => $c::gauss_laguerre(nodes, weights, work, n, detail),
+                8 => $c::gauss_gen_laguerre(a, nodes, weights, work, n, detail),
+                9 => $c::gauss_gegenbauer(a, nodes, weights, work, n, detail),
+                10 => $c::gauss_jacobi(a, b, nodes, weights, work, n, detail),
+                _ => { detail.write(blank(RM_ORTHOPOLY_WASM_UNKNOWN_ROUTINE)); return RM_ORTHOPOLY_WASM_UNKNOWN_ROUTINE; }
             }
         });
-        boundary!($from(alpha: *const $t, beta: *const $t, nodes: *mut $t, weights: *mut $t, work: *mut $t, n: usize); "Dispatches gauss from recurrence; returns a C API status or 100 for an unknown selector."; {
+        boundary!($from(alpha: *const $t, beta: *const $t, nodes: *mut $t, weights: *mut $t, work: *mut $t, n: usize); "Builds a Gauss rule from monic recurrence coefficients."; {
             let detail = BUFFERS.error.get();
             $c::gauss_from_recurrence(alpha, beta, nodes, weights, work, n, detail)
         });
         boundary!($discrete(method: u32, nodes: *const $t, weights: *const $t, n: usize, alpha: *mut $t, beta: *mut $t, m: usize, work: *mut $t); "Dispatches discrete; returns a C API status or 100 for an unknown selector."; {
             let detail = BUFFERS.error.get();
             match method {
-            0 => $c::stieltjes(nodes, weights, n, alpha, beta, m, work, detail),
-            1 => $c::lanczos(nodes, weights, n, alpha, beta, m, work, detail),
-            _ => { detail.write(blank(RM_ORTHOPOLY_WASM_UNKNOWN_ROUTINE)); return RM_ORTHOPOLY_WASM_UNKNOWN_ROUTINE; }
+                0 => $c::stieltjes(nodes, weights, n, alpha, beta, m, work, detail),
+                1 => $c::lanczos(nodes, weights, n, alpha, beta, m, work, detail),
+                _ => { detail.write(blank(RM_ORTHOPOLY_WASM_UNKNOWN_ROUTINE)); return RM_ORTHOPOLY_WASM_UNKNOWN_ROUTINE; }
             }
         });
     };
@@ -251,12 +234,8 @@ macro_rules! aliases {
 }
 aliases! {
     chebyshev_series => rm_orthopoly_chebyshev_series, rm_orthopoly_chebyshev_series_f32;
-    chebyshev_t => rm_orthopoly_chebyshev_t, rm_orthopoly_chebyshev_t_f32;
-    chebyshev_t_all => rm_orthopoly_chebyshev_t_all, rm_orthopoly_chebyshev_t_all_f32;
-    chebyshev_t_with_derivative => rm_orthopoly_chebyshev_t_with_derivative, rm_orthopoly_chebyshev_t_with_derivative_f32;
-    chebyshev_u => rm_orthopoly_chebyshev_u, rm_orthopoly_chebyshev_u_f32;
-    chebyshev_u_all => rm_orthopoly_chebyshev_u_all, rm_orthopoly_chebyshev_u_all_f32;
-    chebyshev_u_with_derivative => rm_orthopoly_chebyshev_u_with_derivative, rm_orthopoly_chebyshev_u_with_derivative_f32;
+    chebyshev_t => rm_orthopoly_chebyshev_t, rm_orthopoly_chebyshev_t_f32; chebyshev_t_all => rm_orthopoly_chebyshev_t_all, rm_orthopoly_chebyshev_t_all_f32; chebyshev_t_with_derivative => rm_orthopoly_chebyshev_t_with_derivative, rm_orthopoly_chebyshev_t_with_derivative_f32;
+    chebyshev_u => rm_orthopoly_chebyshev_u, rm_orthopoly_chebyshev_u_f32; chebyshev_u_all => rm_orthopoly_chebyshev_u_all, rm_orthopoly_chebyshev_u_all_f32; chebyshev_u_with_derivative => rm_orthopoly_chebyshev_u_with_derivative, rm_orthopoly_chebyshev_u_with_derivative_f32;
     family_check => rm_orthopoly_family_check, rm_orthopoly_family_check_f32;
     family_is_symmetric => rm_orthopoly_family_is_symmetric, rm_orthopoly_family_is_symmetric_f32;
     family_support => rm_orthopoly_family_support, rm_orthopoly_family_support_f32;
@@ -272,28 +251,14 @@ aliases! {
     gauss_legendre => rm_orthopoly_gauss_legendre, rm_orthopoly_gauss_legendre_f32;
     gauss_lobatto_legendre => rm_orthopoly_gauss_lobatto_legendre, rm_orthopoly_gauss_lobatto_legendre_f32;
     gauss_radau_legendre => rm_orthopoly_gauss_radau_legendre, rm_orthopoly_gauss_radau_legendre_f32;
-    gegenbauer_c => rm_orthopoly_gegenbauer_c, rm_orthopoly_gegenbauer_c_f32;
-    gegenbauer_c_all => rm_orthopoly_gegenbauer_c_all, rm_orthopoly_gegenbauer_c_all_f32;
-    gegenbauer_c_with_derivative => rm_orthopoly_gegenbauer_c_with_derivative, rm_orthopoly_gegenbauer_c_with_derivative_f32;
-    gen_laguerre_l => rm_orthopoly_gen_laguerre_l, rm_orthopoly_gen_laguerre_l_f32;
-    gen_laguerre_l_all => rm_orthopoly_gen_laguerre_l_all, rm_orthopoly_gen_laguerre_l_all_f32;
-    gen_laguerre_l_with_derivative => rm_orthopoly_gen_laguerre_l_with_derivative, rm_orthopoly_gen_laguerre_l_with_derivative_f32;
-    hermite_h => rm_orthopoly_hermite_h, rm_orthopoly_hermite_h_f32;
-    hermite_h_all => rm_orthopoly_hermite_h_all, rm_orthopoly_hermite_h_all_f32;
-    hermite_h_with_derivative => rm_orthopoly_hermite_h_with_derivative, rm_orthopoly_hermite_h_with_derivative_f32;
-    hermite_he => rm_orthopoly_hermite_he, rm_orthopoly_hermite_he_f32;
-    hermite_he_all => rm_orthopoly_hermite_he_all, rm_orthopoly_hermite_he_all_f32;
-    hermite_he_with_derivative => rm_orthopoly_hermite_he_with_derivative, rm_orthopoly_hermite_he_with_derivative_f32;
-    jacobi_p => rm_orthopoly_jacobi_p, rm_orthopoly_jacobi_p_f32;
-    jacobi_p_all => rm_orthopoly_jacobi_p_all, rm_orthopoly_jacobi_p_all_f32;
-    jacobi_p_with_derivative => rm_orthopoly_jacobi_p_with_derivative, rm_orthopoly_jacobi_p_with_derivative_f32;
-    laguerre_l => rm_orthopoly_laguerre_l, rm_orthopoly_laguerre_l_f32;
-    laguerre_l_all => rm_orthopoly_laguerre_l_all, rm_orthopoly_laguerre_l_all_f32;
-    laguerre_l_with_derivative => rm_orthopoly_laguerre_l_with_derivative, rm_orthopoly_laguerre_l_with_derivative_f32;
+    gegenbauer_c => rm_orthopoly_gegenbauer_c, rm_orthopoly_gegenbauer_c_f32; gegenbauer_c_all => rm_orthopoly_gegenbauer_c_all, rm_orthopoly_gegenbauer_c_all_f32; gegenbauer_c_with_derivative => rm_orthopoly_gegenbauer_c_with_derivative, rm_orthopoly_gegenbauer_c_with_derivative_f32;
+    gen_laguerre_l => rm_orthopoly_gen_laguerre_l, rm_orthopoly_gen_laguerre_l_f32; gen_laguerre_l_all => rm_orthopoly_gen_laguerre_l_all, rm_orthopoly_gen_laguerre_l_all_f32; gen_laguerre_l_with_derivative => rm_orthopoly_gen_laguerre_l_with_derivative, rm_orthopoly_gen_laguerre_l_with_derivative_f32;
+    hermite_h => rm_orthopoly_hermite_h, rm_orthopoly_hermite_h_f32; hermite_h_all => rm_orthopoly_hermite_h_all, rm_orthopoly_hermite_h_all_f32; hermite_h_with_derivative => rm_orthopoly_hermite_h_with_derivative, rm_orthopoly_hermite_h_with_derivative_f32;
+    hermite_he => rm_orthopoly_hermite_he, rm_orthopoly_hermite_he_f32; hermite_he_all => rm_orthopoly_hermite_he_all, rm_orthopoly_hermite_he_all_f32; hermite_he_with_derivative => rm_orthopoly_hermite_he_with_derivative, rm_orthopoly_hermite_he_with_derivative_f32;
+    jacobi_p => rm_orthopoly_jacobi_p, rm_orthopoly_jacobi_p_f32; jacobi_p_all => rm_orthopoly_jacobi_p_all, rm_orthopoly_jacobi_p_all_f32; jacobi_p_with_derivative => rm_orthopoly_jacobi_p_with_derivative, rm_orthopoly_jacobi_p_with_derivative_f32;
+    laguerre_l => rm_orthopoly_laguerre_l, rm_orthopoly_laguerre_l_f32; laguerre_l_all => rm_orthopoly_laguerre_l_all, rm_orthopoly_laguerre_l_all_f32; laguerre_l_with_derivative => rm_orthopoly_laguerre_l_with_derivative, rm_orthopoly_laguerre_l_with_derivative_f32;
     lanczos => rm_orthopoly_lanczos, rm_orthopoly_lanczos_f32;
-    legendre_p => rm_orthopoly_legendre_p, rm_orthopoly_legendre_p_f32;
-    legendre_p_all => rm_orthopoly_legendre_p_all, rm_orthopoly_legendre_p_all_f32;
-    legendre_p_with_derivative => rm_orthopoly_legendre_p_with_derivative, rm_orthopoly_legendre_p_with_derivative_f32;
+    legendre_p => rm_orthopoly_legendre_p, rm_orthopoly_legendre_p_f32; legendre_p_all => rm_orthopoly_legendre_p_all, rm_orthopoly_legendre_p_all_f32; legendre_p_with_derivative => rm_orthopoly_legendre_p_with_derivative, rm_orthopoly_legendre_p_with_derivative_f32;
     legendre_series => rm_orthopoly_legendre_series, rm_orthopoly_legendre_series_f32;
     recurrence_coefficients => rm_orthopoly_recurrence_coefficients, rm_orthopoly_recurrence_coefficients_f32;
     recurrence_table => rm_orthopoly_recurrence_table, rm_orthopoly_recurrence_table_f32;
@@ -395,7 +360,13 @@ mod tests {
             }
             // Given rejected selectors or NaN, then results persist and details describe the failure.
             let old = bits(&pair());
-            for status in [$v(9,5,a,b,x),$d(9,5,a,b,x),$all(9,a,b,x,core::ptr::null_mut(),0),$series(2,core::ptr::null(),0,x),$gauss(11,a,b,core::ptr::null_mut(),core::ptr::null_mut(),core::ptr::null_mut(),5),$discrete(2,core::ptr::null(),core::ptr::null(),5,core::ptr::null_mut(),core::ptr::null_mut(),5,core::ptr::null_mut())] {
+            for selector in 0..6 {
+                let status = match selector {
+                    0 => $v(9,5,a,b,x), 1 => $d(9,5,a,b,x), 2 => $all(9,a,b,x,core::ptr::null_mut(),0),
+                    3 => $series(2,core::ptr::null(),0,x),
+                    4 => $gauss(11,a,b,core::ptr::null_mut(),core::ptr::null_mut(),core::ptr::null_mut(),5),
+                    _ => $discrete(2,core::ptr::null(),core::ptr::null(),5,core::ptr::null_mut(),core::ptr::null_mut(),5,core::ptr::null_mut()),
+                };
                 assert_eq!(status,100); assert_eq!(bits(&pair()),old);
                 assert_eq!(*rm_orthopoly_wasm_error_ptr(),blank(100));
             }
