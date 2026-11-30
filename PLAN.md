@@ -1,10 +1,10 @@
 # PLAN: ricemath-orthopoly
 
-Status 2026-11-29: repository seeded (shared API, `legendre` and `chebyshev` with tests, the recurrence
-engine, oracle and fixtures of every planned routine, stubs and specs, gate). The rows below are drafted for
-the SkyBuild project of this repository; a row key is written here by its tail (the service adds the project
-prefix). Nothing is published. Plan source: the owner's `ricemathplan` directory (domains/num-numerics-core.md
-row NUM-7, which feeds NUM-2 `ricemath-quad`; 08-owner-decisions.md; 14-citations-and-validation.md).
+Status 2026-11-30: all rows of release 0.1 are done. Version 0.1.0 is ready for the owner to publish;
+nothing is published and `publish = false` remains set. The release checklist is in
+`docs/release-checklist-0.1.md`. Plan source: the owner's `ricemathplan` directory
+(domains/num-numerics-core.md row NUM-7, which feeds NUM-2 `ricemath-quad`; 08-owner-decisions.md;
+14-citations-and-validation.md).
 
 ## Scope of release 0.1
 
