@@ -12,3 +12,5 @@ All standard-mode tests and 42 doctests pass, including the new root import test
 The report comparison passed byte-for-byte. The gate is still building no-default-features tests; source review found no fixture or helper changes.
 The complete gate passed, including the installed microcontroller target. Running the required one-number report mutation test next.
 The full-gate mutation run remains active; its output is captured in memory, and the original report is retained for guaranteed restoration.
+Commit-message evidence: changing one max_o_err number made tools/gate.sh fail at the report cmp step (exit 1); restored the original report bytes in finally.
+Mutation rejection succeeded at cmp (exit 1), and the report is restored. Running the final gate on the restored report and final source.
