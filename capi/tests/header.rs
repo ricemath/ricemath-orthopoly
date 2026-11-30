@@ -64,106 +64,63 @@ fn header_matches_rust_exports() {
             assert!(expected.insert(stringify!($name)));
         )* };
     }
+    macro_rules! paired_exports {
+        ($($name:ident => $single:ident;)*) => { exports![$($name, $single,)*]; };
+    }
+    paired_exports! {
+        rm_orthopoly_legendre_p => rm_orthopoly_legendre_p_f32;
+        rm_orthopoly_legendre_p_with_derivative => rm_orthopoly_legendre_p_with_derivative_f32;
+        rm_orthopoly_legendre_p_all => rm_orthopoly_legendre_p_all_f32;
+        rm_orthopoly_chebyshev_t => rm_orthopoly_chebyshev_t_f32;
+        rm_orthopoly_chebyshev_t_with_derivative => rm_orthopoly_chebyshev_t_with_derivative_f32;
+        rm_orthopoly_chebyshev_t_all => rm_orthopoly_chebyshev_t_all_f32;
+        rm_orthopoly_chebyshev_u => rm_orthopoly_chebyshev_u_f32;
+        rm_orthopoly_chebyshev_u_with_derivative => rm_orthopoly_chebyshev_u_with_derivative_f32;
+        rm_orthopoly_chebyshev_u_all => rm_orthopoly_chebyshev_u_all_f32;
+        rm_orthopoly_hermite_h => rm_orthopoly_hermite_h_f32;
+        rm_orthopoly_hermite_h_with_derivative => rm_orthopoly_hermite_h_with_derivative_f32;
+        rm_orthopoly_hermite_h_all => rm_orthopoly_hermite_h_all_f32;
+        rm_orthopoly_hermite_he => rm_orthopoly_hermite_he_f32;
+        rm_orthopoly_hermite_he_with_derivative => rm_orthopoly_hermite_he_with_derivative_f32;
+        rm_orthopoly_hermite_he_all => rm_orthopoly_hermite_he_all_f32;
+        rm_orthopoly_laguerre_l => rm_orthopoly_laguerre_l_f32;
+        rm_orthopoly_laguerre_l_with_derivative => rm_orthopoly_laguerre_l_with_derivative_f32;
+        rm_orthopoly_laguerre_l_all => rm_orthopoly_laguerre_l_all_f32;
+        rm_orthopoly_gen_laguerre_l => rm_orthopoly_gen_laguerre_l_f32;
+        rm_orthopoly_gen_laguerre_l_with_derivative => rm_orthopoly_gen_laguerre_l_with_derivative_f32;
+        rm_orthopoly_gen_laguerre_l_all => rm_orthopoly_gen_laguerre_l_all_f32;
+        rm_orthopoly_gegenbauer_c => rm_orthopoly_gegenbauer_c_f32;
+        rm_orthopoly_gegenbauer_c_with_derivative => rm_orthopoly_gegenbauer_c_with_derivative_f32;
+        rm_orthopoly_gegenbauer_c_all => rm_orthopoly_gegenbauer_c_all_f32;
+        rm_orthopoly_jacobi_p => rm_orthopoly_jacobi_p_f32;
+        rm_orthopoly_jacobi_p_with_derivative => rm_orthopoly_jacobi_p_with_derivative_f32;
+        rm_orthopoly_jacobi_p_all => rm_orthopoly_jacobi_p_all_f32;
+        rm_orthopoly_family_check => rm_orthopoly_family_check_f32;
+        rm_orthopoly_family_support => rm_orthopoly_family_support_f32;
+        rm_orthopoly_family_is_symmetric => rm_orthopoly_family_is_symmetric_f32;
+        rm_orthopoly_recurrence_coefficients => rm_orthopoly_recurrence_coefficients_f32;
+        rm_orthopoly_recurrence_table => rm_orthopoly_recurrence_table_f32;
+        rm_orthopoly_chebyshev_series => rm_orthopoly_chebyshev_series_f32;
+        rm_orthopoly_legendre_series => rm_orthopoly_legendre_series_f32;
+        rm_orthopoly_gauss_legendre => rm_orthopoly_gauss_legendre_f32;
+        rm_orthopoly_gauss_chebyshev_t => rm_orthopoly_gauss_chebyshev_t_f32;
+        rm_orthopoly_gauss_chebyshev_u => rm_orthopoly_gauss_chebyshev_u_f32;
+        rm_orthopoly_gauss_lobatto_legendre => rm_orthopoly_gauss_lobatto_legendre_f32;
+        rm_orthopoly_gauss_radau_legendre => rm_orthopoly_gauss_radau_legendre_f32;
+        rm_orthopoly_gauss_hermite => rm_orthopoly_gauss_hermite_f32;
+        rm_orthopoly_gauss_hermite_e => rm_orthopoly_gauss_hermite_e_f32;
+        rm_orthopoly_gauss_laguerre => rm_orthopoly_gauss_laguerre_f32;
+        rm_orthopoly_gauss_gen_laguerre => rm_orthopoly_gauss_gen_laguerre_f32;
+        rm_orthopoly_gauss_gegenbauer => rm_orthopoly_gauss_gegenbauer_f32;
+        rm_orthopoly_gauss_jacobi => rm_orthopoly_gauss_jacobi_f32;
+        rm_orthopoly_gauss_from_recurrence => rm_orthopoly_gauss_from_recurrence_f32;
+        rm_orthopoly_stieltjes => rm_orthopoly_stieltjes_f32;
+        rm_orthopoly_lanczos => rm_orthopoly_lanczos_f32;
+    }
     exports![
-        rm_orthopoly_legendre_p,
-        rm_orthopoly_legendre_p_f32,
-        rm_orthopoly_legendre_p_with_derivative,
-        rm_orthopoly_legendre_p_with_derivative_f32,
-        rm_orthopoly_legendre_p_all,
-        rm_orthopoly_legendre_p_all_f32,
-        rm_orthopoly_chebyshev_t,
-        rm_orthopoly_chebyshev_t_f32,
-        rm_orthopoly_chebyshev_t_with_derivative,
-        rm_orthopoly_chebyshev_t_with_derivative_f32,
-        rm_orthopoly_chebyshev_t_all,
-        rm_orthopoly_chebyshev_t_all_f32,
-        rm_orthopoly_chebyshev_u,
-        rm_orthopoly_chebyshev_u_f32,
-        rm_orthopoly_chebyshev_u_with_derivative,
-        rm_orthopoly_chebyshev_u_with_derivative_f32,
-        rm_orthopoly_chebyshev_u_all,
-        rm_orthopoly_chebyshev_u_all_f32,
-        rm_orthopoly_hermite_h,
-        rm_orthopoly_hermite_h_f32,
-        rm_orthopoly_hermite_h_with_derivative,
-        rm_orthopoly_hermite_h_with_derivative_f32,
-        rm_orthopoly_hermite_h_all,
-        rm_orthopoly_hermite_h_all_f32,
-        rm_orthopoly_hermite_he,
-        rm_orthopoly_hermite_he_f32,
-        rm_orthopoly_hermite_he_with_derivative,
-        rm_orthopoly_hermite_he_with_derivative_f32,
-        rm_orthopoly_hermite_he_all,
-        rm_orthopoly_hermite_he_all_f32,
-        rm_orthopoly_laguerre_l,
-        rm_orthopoly_laguerre_l_f32,
-        rm_orthopoly_laguerre_l_with_derivative,
-        rm_orthopoly_laguerre_l_with_derivative_f32,
-        rm_orthopoly_laguerre_l_all,
-        rm_orthopoly_laguerre_l_all_f32,
-        rm_orthopoly_gen_laguerre_l,
-        rm_orthopoly_gen_laguerre_l_f32,
-        rm_orthopoly_gen_laguerre_l_with_derivative,
-        rm_orthopoly_gen_laguerre_l_with_derivative_f32,
-        rm_orthopoly_gen_laguerre_l_all,
-        rm_orthopoly_gen_laguerre_l_all_f32,
-        rm_orthopoly_gegenbauer_c,
-        rm_orthopoly_gegenbauer_c_f32,
-        rm_orthopoly_gegenbauer_c_with_derivative,
-        rm_orthopoly_gegenbauer_c_with_derivative_f32,
-        rm_orthopoly_gegenbauer_c_all,
-        rm_orthopoly_gegenbauer_c_all_f32,
-        rm_orthopoly_jacobi_p,
-        rm_orthopoly_jacobi_p_f32,
-        rm_orthopoly_jacobi_p_with_derivative,
-        rm_orthopoly_jacobi_p_with_derivative_f32,
-        rm_orthopoly_jacobi_p_all,
-        rm_orthopoly_jacobi_p_all_f32,
-        rm_orthopoly_family_check,
-        rm_orthopoly_family_check_f32,
-        rm_orthopoly_family_support,
-        rm_orthopoly_family_support_f32,
-        rm_orthopoly_family_is_symmetric,
-        rm_orthopoly_family_is_symmetric_f32,
-        rm_orthopoly_recurrence_coefficients,
-        rm_orthopoly_recurrence_coefficients_f32,
-        rm_orthopoly_recurrence_table,
-        rm_orthopoly_recurrence_table_f32,
-        rm_orthopoly_chebyshev_series,
-        rm_orthopoly_chebyshev_series_f32,
-        rm_orthopoly_legendre_series,
-        rm_orthopoly_legendre_series_f32,
-        rm_orthopoly_gauss_legendre,
-        rm_orthopoly_gauss_legendre_f32,
-        rm_orthopoly_gauss_chebyshev_t,
-        rm_orthopoly_gauss_chebyshev_t_f32,
-        rm_orthopoly_gauss_chebyshev_u,
-        rm_orthopoly_gauss_chebyshev_u_f32,
-        rm_orthopoly_gauss_lobatto_legendre,
-        rm_orthopoly_gauss_lobatto_legendre_f32,
-        rm_orthopoly_gauss_radau_legendre,
-        rm_orthopoly_gauss_radau_legendre_f32,
-        rm_orthopoly_gauss_hermite,
-        rm_orthopoly_gauss_hermite_f32,
-        rm_orthopoly_gauss_hermite_e,
-        rm_orthopoly_gauss_hermite_e_f32,
-        rm_orthopoly_gauss_laguerre,
-        rm_orthopoly_gauss_laguerre_f32,
-        rm_orthopoly_gauss_gen_laguerre,
-        rm_orthopoly_gauss_gen_laguerre_f32,
-        rm_orthopoly_gauss_gegenbauer,
-        rm_orthopoly_gauss_gegenbauer_f32,
-        rm_orthopoly_gauss_jacobi,
-        rm_orthopoly_gauss_jacobi_f32,
-        rm_orthopoly_gauss_from_recurrence,
-        rm_orthopoly_gauss_from_recurrence_f32,
-        rm_orthopoly_stieltjes,
-        rm_orthopoly_stieltjes_f32,
-        rm_orthopoly_lanczos,
-        rm_orthopoly_lanczos_f32,
         rm_orthopoly_status_name,
         rm_orthopoly_version,
-        rm_orthopoly_max_order,
+        rm_orthopoly_max_order
     ];
     assert_eq!(expected.len(), 99);
     let mut declared = BTreeSet::new();

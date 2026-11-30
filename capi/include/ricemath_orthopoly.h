@@ -36,7 +36,6 @@
 #define RICEMATH_ORTHOPOLY_H
 #include <stddef.h>
 #include <stdint.h>
-
 #define RM_ORTHOPOLY_OK 0
 #define RM_ORTHOPOLY_INVALID_INPUT 1
 #define RM_ORTHOPOLY_ORDER_TOO_LARGE 2
@@ -55,7 +54,6 @@
 #define RM_ORTHOPOLY_FAMILY_LAGUERRE 5
 #define RM_ORTHOPOLY_FAMILY_GEGENBAUER 6
 #define RM_ORTHOPOLY_FAMILY_JACOBI 7
-
 typedef struct rm_orthopoly_error {
     uint64_t value;
     uint64_t limit;
@@ -63,224 +61,161 @@ typedef struct rm_orthopoly_error {
     char name[20];
     char reason[64];
 } rm_orthopoly_error;
-
 #ifdef __cplusplus
 extern "C" {
 #endif
-
 /* Legendre P value of order n; statuses 0,1,2,6. */
 int32_t rm_orthopoly_legendre_p(size_t n, double x, double *out, rm_orthopoly_error *detail);
 int32_t rm_orthopoly_legendre_p_f32(size_t n, float x, float *out, rm_orthopoly_error *detail);
-
 /* Legendre P value and first derivative of order n; statuses 0,1,2,6. */
 int32_t rm_orthopoly_legendre_p_with_derivative(size_t n, double x, double *value, double *derivative, rm_orthopoly_error *detail);
 int32_t rm_orthopoly_legendre_p_with_derivative_f32(size_t n, float x, float *value, float *derivative, rm_orthopoly_error *detail);
-
 /* Legendre P orders 0..len-1 in out[len]; statuses 0,1,2,4,6. */
 int32_t rm_orthopoly_legendre_p_all(double x, double *out, size_t len, rm_orthopoly_error *detail);
 int32_t rm_orthopoly_legendre_p_all_f32(float x, float *out, size_t len, rm_orthopoly_error *detail);
-
 /* Chebyshev T value of order n; statuses 0,1,2,6. */
 int32_t rm_orthopoly_chebyshev_t(size_t n, double x, double *out, rm_orthopoly_error *detail);
 int32_t rm_orthopoly_chebyshev_t_f32(size_t n, float x, float *out, rm_orthopoly_error *detail);
-
 /* Chebyshev T value and first derivative of order n; statuses 0,1,2,6. */
 int32_t rm_orthopoly_chebyshev_t_with_derivative(size_t n, double x, double *value, double *derivative, rm_orthopoly_error *detail);
 int32_t rm_orthopoly_chebyshev_t_with_derivative_f32(size_t n, float x, float *value, float *derivative, rm_orthopoly_error *detail);
-
 /* Chebyshev T orders 0..len-1 in out[len]; statuses 0,1,2,4,6. */
 int32_t rm_orthopoly_chebyshev_t_all(double x, double *out, size_t len, rm_orthopoly_error *detail);
 int32_t rm_orthopoly_chebyshev_t_all_f32(float x, float *out, size_t len, rm_orthopoly_error *detail);
-
 /* Chebyshev U value of order n; statuses 0,1,2,6. */
 int32_t rm_orthopoly_chebyshev_u(size_t n, double x, double *out, rm_orthopoly_error *detail);
 int32_t rm_orthopoly_chebyshev_u_f32(size_t n, float x, float *out, rm_orthopoly_error *detail);
-
 /* Chebyshev U value and first derivative of order n; statuses 0,1,2,6. */
 int32_t rm_orthopoly_chebyshev_u_with_derivative(size_t n, double x, double *value, double *derivative, rm_orthopoly_error *detail);
 int32_t rm_orthopoly_chebyshev_u_with_derivative_f32(size_t n, float x, float *value, float *derivative, rm_orthopoly_error *detail);
-
 /* Chebyshev U orders 0..len-1 in out[len]; statuses 0,1,2,4,6. */
 int32_t rm_orthopoly_chebyshev_u_all(double x, double *out, size_t len, rm_orthopoly_error *detail);
 int32_t rm_orthopoly_chebyshev_u_all_f32(float x, float *out, size_t len, rm_orthopoly_error *detail);
-
 /* Hermite H value of order n; statuses 0,1,2,6. */
 int32_t rm_orthopoly_hermite_h(size_t n, double x, double *out, rm_orthopoly_error *detail);
 int32_t rm_orthopoly_hermite_h_f32(size_t n, float x, float *out, rm_orthopoly_error *detail);
-
 /* Hermite H value and first derivative of order n; statuses 0,1,2,6. */
 int32_t rm_orthopoly_hermite_h_with_derivative(size_t n, double x, double *value, double *derivative, rm_orthopoly_error *detail);
 int32_t rm_orthopoly_hermite_h_with_derivative_f32(size_t n, float x, float *value, float *derivative, rm_orthopoly_error *detail);
-
 /* Hermite H orders 0..len-1 in out[len]; statuses 0,1,2,4,6. */
 int32_t rm_orthopoly_hermite_h_all(double x, double *out, size_t len, rm_orthopoly_error *detail);
 int32_t rm_orthopoly_hermite_h_all_f32(float x, float *out, size_t len, rm_orthopoly_error *detail);
-
 /* Hermite He value of order n; statuses 0,1,2,6. */
 int32_t rm_orthopoly_hermite_he(size_t n, double x, double *out, rm_orthopoly_error *detail);
 int32_t rm_orthopoly_hermite_he_f32(size_t n, float x, float *out, rm_orthopoly_error *detail);
-
 /* Hermite He value and first derivative of order n; statuses 0,1,2,6. */
 int32_t rm_orthopoly_hermite_he_with_derivative(size_t n, double x, double *value, double *derivative, rm_orthopoly_error *detail);
 int32_t rm_orthopoly_hermite_he_with_derivative_f32(size_t n, float x, float *value, float *derivative, rm_orthopoly_error *detail);
-
 /* Hermite He orders 0..len-1 in out[len]; statuses 0,1,2,4,6. */
 int32_t rm_orthopoly_hermite_he_all(double x, double *out, size_t len, rm_orthopoly_error *detail);
 int32_t rm_orthopoly_hermite_he_all_f32(float x, float *out, size_t len, rm_orthopoly_error *detail);
-
 /* Laguerre L value of order n; statuses 0,1,2,6. */
 int32_t rm_orthopoly_laguerre_l(size_t n, double x, double *out, rm_orthopoly_error *detail);
 int32_t rm_orthopoly_laguerre_l_f32(size_t n, float x, float *out, rm_orthopoly_error *detail);
-
 /* Laguerre L value and first derivative of order n; statuses 0,1,2,6. */
 int32_t rm_orthopoly_laguerre_l_with_derivative(size_t n, double x, double *value, double *derivative, rm_orthopoly_error *detail);
 int32_t rm_orthopoly_laguerre_l_with_derivative_f32(size_t n, float x, float *value, float *derivative, rm_orthopoly_error *detail);
-
 /* Laguerre L orders 0..len-1 in out[len]; statuses 0,1,2,4,6. */
 int32_t rm_orthopoly_laguerre_l_all(double x, double *out, size_t len, rm_orthopoly_error *detail);
 int32_t rm_orthopoly_laguerre_l_all_f32(float x, float *out, size_t len, rm_orthopoly_error *detail);
-
 /* generalized Laguerre L value of order n; statuses 0,1,2,6. */
 int32_t rm_orthopoly_gen_laguerre_l(size_t n, double alpha, double x, double *out, rm_orthopoly_error *detail);
 int32_t rm_orthopoly_gen_laguerre_l_f32(size_t n, float alpha, float x, float *out, rm_orthopoly_error *detail);
-
 /* generalized Laguerre L value and first derivative of order n; statuses 0,1,2,6. */
 int32_t rm_orthopoly_gen_laguerre_l_with_derivative(size_t n, double alpha, double x, double *value, double *derivative, rm_orthopoly_error *detail);
 int32_t rm_orthopoly_gen_laguerre_l_with_derivative_f32(size_t n, float alpha, float x, float *value, float *derivative, rm_orthopoly_error *detail);
-
 /* generalized Laguerre L orders 0..len-1 in out[len]; statuses 0,1,2,4,6. */
 int32_t rm_orthopoly_gen_laguerre_l_all(double alpha, double x, double *out, size_t len, rm_orthopoly_error *detail);
 int32_t rm_orthopoly_gen_laguerre_l_all_f32(float alpha, float x, float *out, size_t len, rm_orthopoly_error *detail);
-
 /* Gegenbauer C value of order n; statuses 0,1,2,6. */
 int32_t rm_orthopoly_gegenbauer_c(size_t n, double lambda, double x, double *out, rm_orthopoly_error *detail);
 int32_t rm_orthopoly_gegenbauer_c_f32(size_t n, float lambda, float x, float *out, rm_orthopoly_error *detail);
-
 /* Gegenbauer C value and first derivative of order n; statuses 0,1,2,6. */
 int32_t rm_orthopoly_gegenbauer_c_with_derivative(size_t n, double lambda, double x, double *value, double *derivative, rm_orthopoly_error *detail);
 int32_t rm_orthopoly_gegenbauer_c_with_derivative_f32(size_t n, float lambda, float x, float *value, float *derivative, rm_orthopoly_error *detail);
-
 /* Gegenbauer C orders 0..len-1 in out[len]; statuses 0,1,2,4,6. */
 int32_t rm_orthopoly_gegenbauer_c_all(double lambda, double x, double *out, size_t len, rm_orthopoly_error *detail);
 int32_t rm_orthopoly_gegenbauer_c_all_f32(float lambda, float x, float *out, size_t len, rm_orthopoly_error *detail);
-
 /* Jacobi P value of order n; statuses 0,1,2,6. */
 int32_t rm_orthopoly_jacobi_p(size_t n, double alpha, double beta, double x, double *out, rm_orthopoly_error *detail);
 int32_t rm_orthopoly_jacobi_p_f32(size_t n, float alpha, float beta, float x, float *out, rm_orthopoly_error *detail);
-
 /* Jacobi P value and first derivative of order n; statuses 0,1,2,6. */
 int32_t rm_orthopoly_jacobi_p_with_derivative(size_t n, double alpha, double beta, double x, double *value, double *derivative, rm_orthopoly_error *detail);
 int32_t rm_orthopoly_jacobi_p_with_derivative_f32(size_t n, float alpha, float beta, float x, float *value, float *derivative, rm_orthopoly_error *detail);
-
 /* Jacobi P orders 0..len-1 in out[len]; statuses 0,1,2,4,6. */
 int32_t rm_orthopoly_jacobi_p_all(double alpha, double beta, double x, double *out, size_t len, rm_orthopoly_error *detail);
 int32_t rm_orthopoly_jacobi_p_all_f32(float alpha, float beta, float x, float *out, size_t len, rm_orthopoly_error *detail);
-
 /* Check family parameters; statuses 0,1,9. */
 int32_t rm_orthopoly_family_check(int32_t family, double a, double b, rm_orthopoly_error *detail);
 int32_t rm_orthopoly_family_check_f32(int32_t family, float a, float b, rm_orthopoly_error *detail);
-
 /* Support endpoints, without checking parameters; statuses 0,6,9. */
 int32_t rm_orthopoly_family_support(int32_t family, double a, double b, double *lo, double *hi);
 int32_t rm_orthopoly_family_support_f32(int32_t family, float a, float b, float *lo, float *hi);
-
 /* Write 1 for symmetry, otherwise 0; statuses 0,6,9. */
 int32_t rm_orthopoly_family_is_symmetric(int32_t family, double a, double b, int32_t *out);
 int32_t rm_orthopoly_family_is_symmetric_f32(int32_t family, float a, float b, int32_t *out);
-
 /* Monic recurrence pair at k; statuses 0,1,2,6,9. */
 int32_t rm_orthopoly_recurrence_coefficients(int32_t family, double a, double b, size_t k, double *alpha, double *beta, rm_orthopoly_error *detail);
 int32_t rm_orthopoly_recurrence_coefficients_f32(int32_t family, float a, float b, size_t k, float *alpha, float *beta, rm_orthopoly_error *detail);
-
 /* Monic pairs in alpha[len], beta[len]; statuses 0,1,2,4,6,9. */
 int32_t rm_orthopoly_recurrence_table(int32_t family, double a, double b, double *alpha, double *beta, size_t len, rm_orthopoly_error *detail);
 int32_t rm_orthopoly_recurrence_table_f32(int32_t family, float a, float b, float *alpha, float *beta, size_t len, rm_orthopoly_error *detail);
-
 /* Chebyshev T series sum from coeffs[len]; statuses 0,1,2,4,6. */
 int32_t rm_orthopoly_chebyshev_series(const double *coeffs, size_t len, double x, double *out, rm_orthopoly_error *detail);
 int32_t rm_orthopoly_chebyshev_series_f32(const float *coeffs, size_t len, float x, float *out, rm_orthopoly_error *detail);
-
 /* Legendre P series sum from coeffs[len]; statuses 0,1,2,4,6. */
 int32_t rm_orthopoly_legendre_series(const double *coeffs, size_t len, double x, double *out, rm_orthopoly_error *detail);
 int32_t rm_orthopoly_legendre_series_f32(const float *coeffs, size_t len, float x, float *out, rm_orthopoly_error *detail);
-
-/* Gauss-Legendre nodes[n], weights[n];
- * statuses 0,2,4,5,6. */
+/* Gauss-Legendre nodes[n], weights[n]; statuses 0,2,4,5,6. */
 int32_t rm_orthopoly_gauss_legendre(double *nodes, double *weights, size_t n, rm_orthopoly_error *detail);
 int32_t rm_orthopoly_gauss_legendre_f32(float *nodes, float *weights, size_t n, rm_orthopoly_error *detail);
-
-/* Gauss-Chebyshev T nodes[n], weights[n];
- * statuses 0,2,4,6. */
+/* Gauss-Chebyshev T nodes[n], weights[n]; statuses 0,2,4,6. */
 int32_t rm_orthopoly_gauss_chebyshev_t(double *nodes, double *weights, size_t n, rm_orthopoly_error *detail);
 int32_t rm_orthopoly_gauss_chebyshev_t_f32(float *nodes, float *weights, size_t n, rm_orthopoly_error *detail);
-
-/* Gauss-Chebyshev U nodes[n], weights[n];
- * statuses 0,2,4,6. */
+/* Gauss-Chebyshev U nodes[n], weights[n]; statuses 0,2,4,6. */
 int32_t rm_orthopoly_gauss_chebyshev_u(double *nodes, double *weights, size_t n, rm_orthopoly_error *detail);
 int32_t rm_orthopoly_gauss_chebyshev_u_f32(float *nodes, float *weights, size_t n, rm_orthopoly_error *detail);
-
-/* Gauss-Lobatto-Legendre (n >= 2) nodes[n], weights[n];
- * statuses 0,1,2,4,5,6. */
+/* Gauss-Lobatto-Legendre (n >= 2) nodes[n], weights[n]; statuses 0,1,2,4,5,6. */
 int32_t rm_orthopoly_gauss_lobatto_legendre(double *nodes, double *weights, size_t n, rm_orthopoly_error *detail);
 int32_t rm_orthopoly_gauss_lobatto_legendre_f32(float *nodes, float *weights, size_t n, rm_orthopoly_error *detail);
-
-/* Left Gauss-Radau-Legendre nodes[n], weights[n];
- * statuses 0,2,4,5,6. */
+/* Left Gauss-Radau-Legendre nodes[n], weights[n]; statuses 0,2,4,5,6. */
 int32_t rm_orthopoly_gauss_radau_legendre(double *nodes, double *weights, size_t n, rm_orthopoly_error *detail);
 int32_t rm_orthopoly_gauss_radau_legendre_f32(float *nodes, float *weights, size_t n, rm_orthopoly_error *detail);
-
-/* Gauss-Hermite nodes[n], weights[n], work[n];
- * statuses 0,1,2,4,5,6. */
+/* Gauss-Hermite nodes[n], weights[n], work[n]; statuses 0,1,2,4,5,6. */
 int32_t rm_orthopoly_gauss_hermite(double *nodes, double *weights, double *work, size_t n, rm_orthopoly_error *detail);
 int32_t rm_orthopoly_gauss_hermite_f32(float *nodes, float *weights, float *work, size_t n, rm_orthopoly_error *detail);
-
-/* Gauss-Hermite-E nodes[n], weights[n], work[n];
- * statuses 0,1,2,4,5,6. */
+/* Gauss-Hermite-E nodes[n], weights[n], work[n]; statuses 0,1,2,4,5,6. */
 int32_t rm_orthopoly_gauss_hermite_e(double *nodes, double *weights, double *work, size_t n, rm_orthopoly_error *detail);
 int32_t rm_orthopoly_gauss_hermite_e_f32(float *nodes, float *weights, float *work, size_t n, rm_orthopoly_error *detail);
-
-/* Gauss-Laguerre nodes[n], weights[n], work[n];
- * statuses 0,1,2,4,5,6. */
+/* Gauss-Laguerre nodes[n], weights[n], work[n]; statuses 0,1,2,4,5,6. */
 int32_t rm_orthopoly_gauss_laguerre(double *nodes, double *weights, double *work, size_t n, rm_orthopoly_error *detail);
 int32_t rm_orthopoly_gauss_laguerre_f32(float *nodes, float *weights, float *work, size_t n, rm_orthopoly_error *detail);
-
-/* Generalized Gauss-Laguerre nodes[n], weights[n], work[n];
- * statuses 0,1,2,4,5,6. */
+/* Generalized Gauss-Laguerre nodes[n], weights[n], work[n]; statuses 0,1,2,4,5,6. */
 int32_t rm_orthopoly_gauss_gen_laguerre(double alpha, double *nodes, double *weights, double *work, size_t n, rm_orthopoly_error *detail);
 int32_t rm_orthopoly_gauss_gen_laguerre_f32(float alpha, float *nodes, float *weights, float *work, size_t n, rm_orthopoly_error *detail);
-
-/* Gauss-Gegenbauer nodes[n], weights[n], work[n];
- * statuses 0,1,2,4,5,6. */
+/* Gauss-Gegenbauer nodes[n], weights[n], work[n]; statuses 0,1,2,4,5,6. */
 int32_t rm_orthopoly_gauss_gegenbauer(double lambda, double *nodes, double *weights, double *work, size_t n, rm_orthopoly_error *detail);
 int32_t rm_orthopoly_gauss_gegenbauer_f32(float lambda, float *nodes, float *weights, float *work, size_t n, rm_orthopoly_error *detail);
-
-/* Gauss-Jacobi nodes[n], weights[n], work[n];
- * statuses 0,1,2,4,5,6. */
+/* Gauss-Jacobi nodes[n], weights[n], work[n]; statuses 0,1,2,4,5,6. */
 int32_t rm_orthopoly_gauss_jacobi(double alpha, double beta, double *nodes, double *weights, double *work, size_t n, rm_orthopoly_error *detail);
 int32_t rm_orthopoly_gauss_jacobi_f32(float alpha, float beta, float *nodes, float *weights, float *work, size_t n, rm_orthopoly_error *detail);
-
-/* Gauss rule from alpha[n], beta[n] into nodes[n], weights[n], work[n];
- * statuses 0,1,2,4,5,6. */
+/* Gauss rule from alpha[n], beta[n] into nodes[n], weights[n], work[n]; statuses 0,1,2,4,5,6. */
 int32_t rm_orthopoly_gauss_from_recurrence(const double *alpha, const double *beta, double *nodes, double *weights, double *work, size_t n, rm_orthopoly_error *detail);
 int32_t rm_orthopoly_gauss_from_recurrence_f32(const float *alpha, const float *beta, float *nodes, float *weights, float *work, size_t n, rm_orthopoly_error *detail);
-
 /* Stieltjes monic pairs: nodes[n], weights[n], alpha[m], beta[m], work[2*n];
  * requires 1 <= m <= n; statuses 0,1,2,3,4,5,6. */
 int32_t rm_orthopoly_stieltjes(const double *nodes, const double *weights, size_t n, double *alpha, double *beta, size_t m, double *work, rm_orthopoly_error *detail);
 int32_t rm_orthopoly_stieltjes_f32(const float *nodes, const float *weights, size_t n, float *alpha, float *beta, size_t m, float *work, rm_orthopoly_error *detail);
-
 /* Lanczos monic pairs: nodes[n], weights[n], alpha[m], beta[m], work[2*n];
  * requires 1 <= m <= n; statuses 0,1,2,3,4,5,6. */
 int32_t rm_orthopoly_lanczos(const double *nodes, const double *weights, size_t n, double *alpha, double *beta, size_t m, double *work, rm_orthopoly_error *detail);
 int32_t rm_orthopoly_lanczos_f32(const float *nodes, const float *weights, size_t n, float *alpha, float *beta, size_t m, float *work, rm_orthopoly_error *detail);
-
 /* Static status name ("unknown" for unrecognized codes); no status return. */
 const char *rm_orthopoly_status_name(int32_t status);
 /* Static core version string; no status return. */
 const char *rm_orthopoly_version(void);
 /* Largest supported polynomial order; no status return. */
 size_t rm_orthopoly_max_order(void);
-
 #ifdef __cplusplus
 }
 #endif
