@@ -1,7 +1,7 @@
 # Spec of public routines; checked by tools/check_specs.py.
 name: gauss_lobatto
 module: gauss_lobatto
-status: planned
+status: implemented
 row: GAUSS-RADAU-AND-GAUSS-LOBATTO-LEGENDRE
 functions: [gauss_lobatto_legendre, gauss_radau_legendre]
 signatures: |
