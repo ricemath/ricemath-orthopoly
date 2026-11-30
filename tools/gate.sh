@@ -42,4 +42,22 @@ else
   echo "SKIPPED: rust target thumbv7em-none-eabihf is not installed on this host"
 fi
 
+step "C library: release build"
+cargo build --offline --locked $J --release -p ricemath-orthopoly-capi
+mkdir -p target/capi
+
+step "C library: header is valid C99"
+if command -v cc >/dev/null 2>&1; then
+  printf '#include "ricemath_orthopoly.h"\n' | cc -std=c99 -Wall -Wextra -Werror -pedantic -fsyntax-only -I capi/include -x c -
+else
+  echo "SKIPPED: cc is not installed; C library header check (C99)"
+fi
+
+step "C library: header is valid C++11"
+if command -v c++ >/dev/null 2>&1; then
+  printf '#include "ricemath_orthopoly.h"\n' | c++ -std=c++11 -Wall -Wextra -Werror -fsyntax-only -I capi/include -x c++ -
+else
+  echo "SKIPPED: c++ is not installed; C library header check (C++11)"
+fi
+
 printf '\nGATE GREEN\n'
