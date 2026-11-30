@@ -1,3 +1,4 @@
+//! Fixture inputs replayed through the C ABI and compared bit for bit with the Rust core.
 #[path = "../../tests/common/mod.rs"]
 mod common;
 
@@ -17,26 +18,49 @@ impl Fixture {
     fn read(base: &str, ending: &str) -> Self {
         let name = format!("{base}{ending}.tsv");
         let text = fs::read_to_string(format!("{FIXTURES}{name}")).unwrap();
-        let mut lines = text.lines().enumerate().filter(|(_, l)| !l.starts_with('#'));
-        let columns: Vec<_> = lines.next().unwrap().1.split('\t').map(str::to_owned).collect();
-        let rows: Vec<_> = lines.map(|(i, l)| {
-            let fields: Vec<_> = l.split('\t').map(str::to_owned).collect();
-            assert_eq!(fields.len(), columns.len(), "{name}: line {}", i + 1);
-            (i + 1, fields)
-        }).collect();
+        let mut lines = text
+            .lines()
+            .enumerate()
+            .filter(|(_, l)| !l.starts_with('#'));
+        let columns: Vec<_> = lines
+            .next()
+            .unwrap()
+            .1
+            .split('\t')
+            .map(str::to_owned)
+            .collect();
+        let rows: Vec<_> = lines
+            .map(|(i, l)| {
+                let fields: Vec<_> = l.split('\t').map(str::to_owned).collect();
+                assert_eq!(fields.len(), columns.len(), "{name}: line {}", i + 1);
+                (i + 1, fields)
+            })
+            .collect();
         let manifest = fs::read_to_string(format!("{FIXTURES}MANIFEST")).unwrap();
-        let expected = manifest.lines().filter(|l| !l.starts_with('#')).find_map(|l| {
-            let fields: Vec<_> = l.split_whitespace().collect();
-            (fields[2] == format!("tests/fixtures/{name}")).then(|| fields[1].parse::<usize>().unwrap())
-        }).unwrap();
+        let expected = manifest
+            .lines()
+            .filter(|l| !l.starts_with('#'))
+            .find_map(|l| {
+                let fields: Vec<_> = l.split_whitespace().collect();
+                (fields[2] == format!("tests/fixtures/{name}"))
+                    .then(|| fields[1].parse::<usize>().unwrap())
+            })
+            .unwrap();
         assert_eq!(rows.len(), expected, "{name}: MANIFEST row count");
-        Self { name, columns, rows }
+        Self {
+            name,
+            columns,
+            rows,
+        }
     }
     fn field<'a>(&self, row: &'a [String], name: &str) -> &'a str {
         &row[self.columns.iter().position(|c| c == name).unwrap()]
     }
     fn key(&self, row: &[String], names: &[&str]) -> Vec<String> {
-        names.iter().map(|name| self.field(row, name).to_owned()).collect()
+        names
+            .iter()
+            .map(|name| self.field(row, name).to_owned())
+            .collect()
     }
 }
 
@@ -48,8 +72,12 @@ struct Replay {
 }
 impl Replay {
     fn check<B: Eq + std::fmt::Debug>(
-        &mut self, function: &str, status: i32, detail: &RmOrthopolyError,
-        expected: Result<Vec<B>, Error>, actual: Vec<B>,
+        &mut self,
+        function: &str,
+        status: i32,
+        detail: &RmOrthopolyError,
+        expected: Result<Vec<B>, Error>,
+        actual: Vec<B>,
     ) {
         *self.calls.entry(function.to_owned()).or_default() += 1;
         let code = match &expected {
@@ -61,19 +89,37 @@ impl Replay {
             Err(Error::NoConvergence { .. }) => 5,
             Err(e) => panic!("unmapped core error: {e:?}"),
         };
-        let matches = status == code && match expected {
-            Ok(bits) => bits == actual,
-            Err(e) => detail.status == code && common::error_name(&e).is_none_or(|name| {
-                detail.name.iter().take_while(|&&c| c != 0).map(|&c| c as u8).eq(name.bytes())
-            }),
-        };
+        let matches = status == code
+            && match expected {
+                Ok(bits) => bits == actual,
+                Err(e) => {
+                    detail.status == code
+                        && common::error_name(&e).is_none_or(|name| {
+                            detail
+                                .name
+                                .iter()
+                                .take_while(|&&c| c != 0)
+                                .map(|&c| c as u8)
+                                .eq(name.bytes())
+                        })
+                }
+            };
         if !matches {
-            self.failures.push(format!("{}: {function}: C status {status}, core status {code}, output/detail mismatch", self.at));
+            self.failures.push(format!(
+                "{}: {function}: C status {status}, core status {code}, output/detail mismatch",
+                self.at
+            ));
         }
     }
 }
 fn detail() -> RmOrthopolyError {
-    RmOrthopolyError { value: 0, limit: 0, status: -1, name: [0; 20], reason: [0; 64] }
+    RmOrthopolyError {
+        value: 0,
+        limit: 0,
+        status: -1,
+        name: [0; 20],
+        reason: [0; 64],
+    }
 }
 
 // Aliases keep the replay body identical for both C symbol suffixes.
@@ -134,7 +180,7 @@ aliases! {
     lanczos => rm_orthopoly_lanczos, rm_orthopoly_lanczos_f32;
 }
 
-                    macro_rules! evaluate {
+macro_rules! evaluate {
                         ($t:ty, $replay:ident, $d:ident, $n:ident, $x:ident, $v:ident, $dv:ident, $ending:literal; $p:ident, $der:ident, $all:ident $(, $param:expr)*) => {{
                             let r = rust::$p($n, $($param,)* $x);
                             let s = c::$p($n, $($param,)* $x, &mut $v, &mut $d);
