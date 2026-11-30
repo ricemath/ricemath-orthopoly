@@ -10,3 +10,4 @@ Verified the compiled module exposes the 32 documented ABI functions; negative f
 Full negative gate has reached Rust replay-guard tests; waiting for its example comparison before the final restored gate run.
 Commit message evidence: full gate with one expected number changed exited 1 at the WebAssembly example diff; correct output restored. Added gate step measured 0.054 seconds.
 Verified all required document sections, all 48 wrapper members, README link, changelog and PLAN row; scope comparison shows only six task files plus mandated worker notes.
+Finished: tools/gate.sh exited 0 with final line GATE GREEN; all three WebAssembly steps ran without SKIPPED. Smoke: 40665 checks; types: 48 members; replay: 14724 f64 and 14532 f32 calls. Negative-test result and added 0.054 seconds above are ready for the launcher commit message.
