@@ -398,6 +398,107 @@ mod tests {
     use super::*;
     use ricemath_orthopoly::MAX_ORDER;
     use std::{ffi::CStr, ptr::null_mut};
+    macro_rules! check_rules {
+        ($test:ident, $t:ty, $from:ident, $lobatto:ident, $laguerre:ident;
+         $($method:ident => $discrete:ident;)* @rules
+         $($module:ident, $core:ident, $c:ident, ($($param:expr),*), ($($work:ident)?);)*) => {
+            #[test]
+            fn $test() {
+                type Core = fn(&mut [$t], &mut [$t], &mut [$t]) -> Result<(), Error>;
+                type CRule = unsafe fn(*mut $t, *mut $t, *mut $t, usize, *mut RmOrthopolyError) -> i32;
+                let rules: &[(Core, CRule, bool)] = &[$((
+                    |x, w, _work| ricemath_orthopoly::$module::$core($($param,)* x, w $(, { let $work = _work; $work })?),
+                    // SAFETY: the table caller provides distinct valid arrays or null pointers.
+                    |x, w, _work, n, d| unsafe { $c($($param,)* x, w $(, { let $work = _work; $work })?, n, d) },
+                    stringify!($core) == "gauss_lobatto_legendre",
+                ),)*];
+                let mut detail = blank(99);
+                // Given valid arrays, when any rule runs, then status and output bits match the core.
+                // SAFETY: arrays are distinct and sufficiently sized; null pointers test boundary rejection.
+                unsafe {
+                    for &(core, c, lobatto) in rules {
+                        for n in if lobatto { [2, 3, 5, 16] } else { [1, 2, 5, 16] } {
+                            let (mut x, mut w, mut work) = ([0.0 as $t; 16], [0.0 as $t; 16], [0.0 as $t; 16]);
+                            let (mut ex, mut ew, mut scratch) = (x, w, work);
+                            assert_eq!(c(x.as_mut_ptr(), w.as_mut_ptr(), work.as_mut_ptr(), n, &mut detail), 0);
+                            assert_eq!(detail, blank(0));
+                            core(&mut ex[..n], &mut ew[..n], &mut scratch[..n]).unwrap();
+                            for k in 0..n { assert_eq!((x[k].to_bits(), w[k].to_bits()), (ex[k].to_bits(), ew[k].to_bits())); }
+                            assert_eq!(c(x.as_mut_ptr(), w.as_mut_ptr(), work.as_mut_ptr(), n, null_mut()), 0);
+                        }
+                        assert_eq!(c(null_mut(), null_mut(), null_mut(), 0, &mut detail), 4);
+                        assert_eq!(detail.name, text_bytes("nodes"));
+                        let (mut w, mut work) = ([0.0 as $t; 3], [0.0 as $t; 3]);
+                        assert_eq!(c(null_mut(), w.as_mut_ptr(), work.as_mut_ptr(), 3, &mut detail), 6);
+                        assert_eq!(detail, blank(6));
+                    }
+                    let (mut x, mut w, mut work) = ([0.0 as $t; 5], [0.0 as $t; 5], [0.0 as $t; 5]);
+                    let (mut a, mut b) = ([0.0 as $t; 5], [0.0 as $t; 5]);
+                    ricemath_orthopoly::recurrence::recurrence_table(Family::Legendre, &mut a, &mut b).unwrap();
+                    let (mut ex, mut ew, mut scratch) = (x, w, work);
+                    assert_eq!($from(a.as_ptr(), b.as_ptr(), x.as_mut_ptr(), w.as_mut_ptr(), work.as_mut_ptr(), 5, &mut detail), 0);
+                    ricemath_orthopoly::golub_welsch::gauss_from_recurrence(&a, &b, &mut ex, &mut ew, &mut scratch).unwrap();
+                    for k in 0..5 { assert_eq!((x[k].to_bits(), w[k].to_bits()), (ex[k].to_bits(), ew[k].to_bits())); }
+                    b[1] = 0.0;
+                    assert_eq!($from(a.as_ptr(), b.as_ptr(), x.as_mut_ptr(), w.as_mut_ptr(), work.as_mut_ptr(), 5, &mut detail), 1);
+                    assert_eq!(detail.name, text_bytes("beta"));
+                    assert_eq!($from(core::ptr::null(), core::ptr::null(), null_mut(), null_mut(), null_mut(), 0, &mut detail), 4);
+                    assert_eq!(detail.name, text_bytes("nodes"));
+                    assert_eq!($from(a.as_ptr(), b.as_ptr(), null_mut(), w.as_mut_ptr(), work.as_mut_ptr(), 3, &mut detail), 6);
+                    assert_eq!($lobatto(x.as_mut_ptr(), w.as_mut_ptr(), 1, &mut detail), 1);
+                    assert_eq!(detail.name, text_bytes("nodes"));
+                    assert_eq!($laguerre(-1.0, x.as_mut_ptr(), w.as_mut_ptr(), work.as_mut_ptr(), 5, &mut detail), 1);
+                    assert_eq!(detail.name, text_bytes("alpha"));
+                    $(
+                        let nodes = [-1.0 as $t, 1.0];
+                        let mut weights = [1.0 as $t; 2];
+                        let (mut a, mut b, mut work) = ([0.0 as $t; 3], [0.0 as $t; 3], [0.0 as $t; 4]);
+                        let (mut ea, mut eb, mut scratch) = (a, b, work);
+                        assert_eq!($discrete(nodes.as_ptr(), weights.as_ptr(), 2, a.as_mut_ptr(), b.as_mut_ptr(), 2, work.as_mut_ptr(), &mut detail), 0);
+                        ricemath_orthopoly::discrete::$method(&nodes, &weights, &mut ea[..2], &mut eb[..2], &mut scratch).unwrap();
+                        for k in 0..2 { assert_eq!((a[k].to_bits(), b[k].to_bits()), (ea[k].to_bits(), eb[k].to_bits())); }
+                        for m in [0, 3] {
+                            assert_eq!($discrete(nodes.as_ptr(), weights.as_ptr(), 2, a.as_mut_ptr(), b.as_mut_ptr(), m, work.as_mut_ptr(), &mut detail), 3);
+                            assert_eq!((detail.name, detail.value, detail.limit), (text_bytes("alpha"), m as u64, 2));
+                        }
+                        weights[0] = 0.0;
+                        assert_eq!($discrete(nodes.as_ptr(), weights.as_ptr(), 2, a.as_mut_ptr(), b.as_mut_ptr(), 2, work.as_mut_ptr(), &mut detail), 1);
+                        assert_eq!(detail.name, text_bytes("weights"));
+                        assert_eq!($discrete(core::ptr::null(), core::ptr::null(), usize::MAX, null_mut(), null_mut(), 1, null_mut(), &mut detail), 2);
+                        assert_eq!((detail.name, detail.value, detail.limit), (text_bytes("nodes"), usize::MAX as u64, MAX_ORDER as u64));
+                    )*
+                }
+            }
+        };
+    }
+    check_rules!(rules_f64, f64, rm_orthopoly_gauss_from_recurrence, rm_orthopoly_gauss_lobatto_legendre, rm_orthopoly_gauss_gen_laguerre;
+        stieltjes => rm_orthopoly_stieltjes; lanczos => rm_orthopoly_lanczos; @rules
+        gauss_legendre, gauss_legendre, rm_orthopoly_gauss_legendre, (), ();
+        gauss_chebyshev, gauss_chebyshev_t, rm_orthopoly_gauss_chebyshev_t, (), ();
+        gauss_chebyshev, gauss_chebyshev_u, rm_orthopoly_gauss_chebyshev_u, (), ();
+        gauss_lobatto, gauss_lobatto_legendre, rm_orthopoly_gauss_lobatto_legendre, (), ();
+        gauss_lobatto, gauss_radau_legendre, rm_orthopoly_gauss_radau_legendre, (), ();
+        gauss_classical, gauss_hermite, rm_orthopoly_gauss_hermite, (), (work);
+        gauss_classical, gauss_hermite_e, rm_orthopoly_gauss_hermite_e, (), (work);
+        gauss_classical, gauss_laguerre, rm_orthopoly_gauss_laguerre, (), (work);
+        gauss_classical, gauss_gen_laguerre, rm_orthopoly_gauss_gen_laguerre, (0.5), (work);
+        gauss_classical, gauss_gegenbauer, rm_orthopoly_gauss_gegenbauer, (0.75), (work);
+        gauss_classical, gauss_jacobi, rm_orthopoly_gauss_jacobi, (0.5, -0.25), (work);
+    );
+    check_rules!(rules_f32, f32, rm_orthopoly_gauss_from_recurrence_f32, rm_orthopoly_gauss_lobatto_legendre_f32, rm_orthopoly_gauss_gen_laguerre_f32;
+        stieltjes => rm_orthopoly_stieltjes_f32; lanczos => rm_orthopoly_lanczos_f32; @rules
+        gauss_legendre, gauss_legendre, rm_orthopoly_gauss_legendre_f32, (), ();
+        gauss_chebyshev, gauss_chebyshev_t, rm_orthopoly_gauss_chebyshev_t_f32, (), ();
+        gauss_chebyshev, gauss_chebyshev_u, rm_orthopoly_gauss_chebyshev_u_f32, (), ();
+        gauss_lobatto, gauss_lobatto_legendre, rm_orthopoly_gauss_lobatto_legendre_f32, (), ();
+        gauss_lobatto, gauss_radau_legendre, rm_orthopoly_gauss_radau_legendre_f32, (), ();
+        gauss_classical, gauss_hermite, rm_orthopoly_gauss_hermite_f32, (), (work);
+        gauss_classical, gauss_hermite_e, rm_orthopoly_gauss_hermite_e_f32, (), (work);
+        gauss_classical, gauss_laguerre, rm_orthopoly_gauss_laguerre_f32, (), (work);
+        gauss_classical, gauss_gen_laguerre, rm_orthopoly_gauss_gen_laguerre_f32, (0.5), (work);
+        gauss_classical, gauss_gegenbauer, rm_orthopoly_gauss_gegenbauer_f32, (0.75), (work);
+        gauss_classical, gauss_jacobi, rm_orthopoly_gauss_jacobi_f32, (0.5, -0.25), (work);
+    );
     macro_rules! check {
         ($t:ty; $($module:ident, $p:ident, $d:ident, $a:ident => $fp:ident, $fd:ident, $fa:ident;)*) => {
             #[test]
