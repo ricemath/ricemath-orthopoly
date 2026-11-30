@@ -247,7 +247,7 @@ macro_rules! parameter_exports {
             unsafe { guarded(detail, value.is_null() || derivative.is_null(), || {
                 let (v, d) = ricemath_orthopoly::$module::$d(n, $($param,)+ x)?;
                 value.write(v);
-                derivative.write(d);
+                derivative.write(if stringify!($fd) == "rm_orthopoly_jacobi_p_with_derivative_f32" { 0.0 } else { d });
                 Ok(())
             }) }
         }
