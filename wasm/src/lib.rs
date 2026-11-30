@@ -1,5 +1,4 @@
 //! WebAssembly C ABI over `ricemath-orthopoly-capi`, with no host imports.
-//!
 //! Routines: 0 Legendre P, 1 Chebyshev T, 2 Chebyshev U, 3 Hermite H,
 //! 4 Hermite He, 5 Laguerre L, 6 generalized Laguerre (a = alpha),
 //! 7 Gegenbauer (a = lambda), 8 Jacobi (a = alpha, b = beta).
@@ -271,7 +270,7 @@ mod tests {
                 let f = match code { 0=>Family::Legendre,1=>Family::ChebyshevT,2=>Family::ChebyshevU,3=>Family::HermiteH,4=>Family::HermiteHe,5=>Family::Laguerre{alpha:a},6=>Family::Gegenbauer{lambda:a},_=>Family::Jacobi{alpha:a,beta:b} };
                 f.check().unwrap(); assert_eq!($check(code,a,b),0);
                 assert_eq!($support(code,a,b),0); let (lo,hi) = f.support(); assert_eq!(bits(&pair()),bits(&[lo,hi]));
-                assert_eq!($sym(code,a,b),0); assert_eq!(result(),if f.is_symmetric(){1.0}else{0.0});
+                assert_eq!($sym(code,a,b),0); assert_eq!(result().to_bits(),(if f.is_symmetric(){1.0 as $t}else{0.0 as $t}).to_bits());
                 let (al,be) = recurrence_coefficients(f,3).unwrap();
                 assert_eq!($rc(code,a,b,3),0); assert_eq!(bits(&pair()),bits(&[al,be]));
                 let (mut al,mut be,mut ea,mut eb) = ([0.0;8],[0.0;8],[0.0;8],[0.0;8]);
