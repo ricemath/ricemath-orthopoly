@@ -13,3 +13,5 @@ Focused replay passed: f64 14737 calls, f32 14545 calls, all 96 exports; combine
 Mutation proof: forcing the f32 Jacobi derivative to zero caused 1182 differences, first eval_f32.tsv:2704, naming rm_orthopoly_jacobi_p_with_derivative_f32. Correct C source restored; full final gate is running.
 
 Reviewed all routes and strengthened coverage to check every explicit export name, beyond the count of 48 per type. C source matches the dependency base byte for byte.
+
+Full gate has passed formatting, workspace clippy, and workspace tests; its validation-report comparison is still running. Final coverage assertions name every expected export explicitly.
