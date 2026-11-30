@@ -9,3 +9,4 @@ Example and replay passed: captured stdout and replay counts directly; changed o
 Verified the compiled module exposes the 32 documented ABI functions; negative full gate is still running through existing checks.
 Full negative gate has reached Rust replay-guard tests; waiting for its example comparison before the final restored gate run.
 Commit message evidence: full gate with one expected number changed exited 1 at the WebAssembly example diff; correct output restored. Added gate step measured 0.054 seconds.
+Verified all required document sections, all 48 wrapper members, README link, changelog and PLAN row; scope comparison shows only six task files plus mandated worker notes.
