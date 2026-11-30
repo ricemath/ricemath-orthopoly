@@ -1,0 +1,38 @@
+# Spec of public routines; checked by tools/check_specs.py.
+name: hermite_he
+module: hermite
+status: planned
+row: HERMITE-H-AND-HE-EVALUATION
+functions: [hermite_he, hermite_he_with_derivative, hermite_he_all]
+signatures: |
+  pub fn hermite_he<T: Float>(n: usize, x: T) -> Result<T, Error>
+  pub fn hermite_he_with_derivative<T: Float>(n: usize, x: T) -> Result<(T, T), Error>
+  pub fn hermite_he_all<T: Float>(x: T, out: &mut [T]) -> Result<(), Error>
+summary: "He_n(x), weight exp(-x^2 / 2) on the real line"
+fixture: eval.tsv hermite_he
+formula: "p_{k+1} = x p_k - k p_{k-1}, p_0 = 1, p_1 = x (A_k = 1, B_k = 0, C_k = k)"
+range_note: "every finite x; fixtures as for hermite_h; zeros inside |x| < sqrt(4n + 2)"
+citations:
+  - source: "DLMF 18.9.1 and Table 18.9.1 (the three-term recurrence and its coefficients), https://dlmf.nist.gov/18.9"
+    locator: "eq. 18.9.1, Table 18.9.1; read 2026-11-29"
+    read: direct
+  - source: "DLMF Table 18.3.1 (weights, supports, parameter rules, normalizations), https://dlmf.nist.gov/18.3"
+    locator: "Table 18.3.1; read 2026-11-29"
+    read: direct
+  - source: "DLMF 18.9.27 (derivative formula, used by the oracle), https://dlmf.nist.gov/18.9"
+    locator: "eq. 18.9.27; read 2026-11-29"
+    read: direct
+  - source: "scipy.special.eval_hermitenorm (BSD-3-Clause), scipy 1.16.3"
+    locator: "route X values only; source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits, eval.tsv and its _f32 twin; the bound of the fixture header"
+    test: tests/hermite.rs
+  - route: X
+    what: "scipy.special eval_hermitenorm (float64), the x_ref / w_ref columns; check as in the fixture header"
+    test: tests/hermite.rs
+  - route: P
+    what: "the properties of the helper in tests/common/ (parity, order, support, positive weights, moments, symmetric alpha = 0, the direct sum, as the helper doc says)"
+    test: tests/hermite.rs
+types: [f32, f64]

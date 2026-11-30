@@ -1,0 +1,37 @@
+# Spec of public routines; checked by tools/check_specs.py.
+name: gauss_laguerre
+module: gauss_classical
+status: planned
+row: GAUSS-HERMITE-LAGUERRE-GEGENBAUER-JACOBI-RULES
+functions: [gauss_laguerre, gauss_gen_laguerre]
+signatures: |
+  pub fn gauss_laguerre<T: Float>(nodes: &mut [T], weights: &mut [T], work: &mut [T]) -> Result<(), Error>
+  pub fn gauss_gen_laguerre<T: Float>(alpha: T, nodes: &mut [T], weights: &mut [T], work: &mut [T]) -> Result<(), Error>
+summary: "weight x^alpha exp(-x) on [0, inf) (gauss_laguerre: alpha = 0)"
+fixture: gauss.tsv gauss_laguerre
+formula: "as gauss_hermite"
+range_note: "alpha finite and > -1 (InvalidInput alpha); fixtures alpha in {-0.5, 0.75, 3, 12.5}"
+citations:
+  - source: "DLMF 3.5(v) and 3.5(vi) (Gauss quadrature, monic recurrence, Jacobi matrix), https://dlmf.nist.gov/3.5"
+    locator: "eqs. 3.5.18, 3.5.20_1, 3.5.30, 3.5.31; read 2026-11-29"
+    read: direct
+  - source: "DLMF 3.5.27 (Gauss-Laguerre), https://dlmf.nist.gov/3.5"
+    locator: "eq. 3.5.27; read 2026-11-29"
+    read: direct
+  - source: "Golub, G. H. and Welsch, J. H. (1969), Calculation of Gauss quadrature rules, Math. Comp. 23"
+    locator: "missing"
+    read: none
+  - source: "scipy.special.roots_laguerre and roots_genlaguerre (BSD-3-Clause), scipy 1.16.3"
+    locator: "route X values only; source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits, gauss.tsv and its _f32 twin; the bound of the fixture header"
+    test: tests/gauss_classical.rs
+  - route: X
+    what: "scipy.special roots_laguerre, roots_genlaguerre (float64), the x_ref / w_ref columns; check as in the fixture header"
+    test: tests/gauss_classical.rs
+  - route: P
+    what: "the properties of the helper in tests/common/ (parity, order, support, positive weights, moments, symmetric alpha = 0, the direct sum, as the helper doc says)"
+    test: tests/gauss_classical.rs
+types: [f32, f64]

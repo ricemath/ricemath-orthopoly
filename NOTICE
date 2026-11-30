@@ -1,0 +1,27 @@
+ricemath-orthopoly
+Copyright (c) 2026 Kevin J. Rice
+Licensed under MIT OR Apache-2.0 (see LICENSE-MIT and LICENSE-APACHE).
+
+Third-party material used to design and check this crate. No third-party code is in this
+repository: the Rust code is written new from the mathematical definitions.
+
+1. NIST Digital Library of Mathematical Functions (DLMF), https://dlmf.nist.gov/
+   Chapter 18 (sections 18.3 and 18.9) and section 3.5, read 2026-11-29.
+   Used for:    the recurrences, recurrence coefficients, derivative formulas, weights,
+                parameter rules and Gauss formulas, cited by equation number in spec/*.yaml.
+
+2. mpmath (Python package), version 1.3.0, BSD-3-Clause
+   Used only to compute the oracle values of the fixtures (route O). No code of it is in this
+   repository; the generator imports it.
+
+3. scipy (Python package), version 1.16.3, BSD-3-Clause
+   Used only to compute the reference values of route X (scipy.special eval_* and roots_*)
+   and the float32 log-gamma of the tolerance measure in the generator. No code of it is in
+   this repository; its source was not read.
+
+4. numpy (Python package), version 2.3.5, BSD-3-Clause
+   Used only by the generator, for the straight float64 and float32 implementations that set
+   the tolerance factors of the fixtures. No code of it is in this repository.
+
+5. libm (Rust crate), the only dependency, MIT OR Apache-2.0 (its own licence files ship with
+   the crate).
