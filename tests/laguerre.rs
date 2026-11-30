@@ -1,3 +1,5 @@
+//! Replay every Laguerre fixture through value, derivative, and fill forms (routes O, X, P).
+
 mod common;
 
 use ricemath_orthopoly::laguerre::{
@@ -87,4 +89,48 @@ fn gen_laguerre_l_all_replays_f32() {
         gen_laguerre_l_all(a, x, out)
     });
     assert_eq!((r.rows, r.error_rows), (572, 7));
+}
+
+#[test]
+fn input_errors_follow_validation_order_and_preserve_output() {
+    use ricemath_orthopoly::{Error, MAX_ORDER};
+
+    for result in [
+        laguerre_l(MAX_ORDER + 1, f64::NAN),
+        laguerre_l_with_derivative(MAX_ORDER + 1, f64::NAN).map(|v| v.0),
+        gen_laguerre_l(MAX_ORDER + 1, -1.0, f64::NAN),
+        gen_laguerre_l_with_derivative(MAX_ORDER + 1, -1.0, f64::NAN).map(|v| v.0),
+    ] {
+        assert!(matches!(
+            result,
+            Err(Error::OrderTooLarge { name: "n", .. })
+        ));
+    }
+    for result in [
+        gen_laguerre_l(0, -1.0, f64::NAN),
+        gen_laguerre_l_with_derivative(0, -1.0, f64::NAN).map(|v| v.0),
+    ] {
+        assert!(matches!(
+            result,
+            Err(Error::InvalidInput { name: "alpha", .. })
+        ));
+    }
+    assert_eq!(
+        gen_laguerre_l_all(-1.0, f64::NAN, &mut []),
+        Err(Error::EmptySlice { name: "out" })
+    );
+    assert_eq!(
+        laguerre_l_all(f64::NAN, &mut []),
+        Err(Error::EmptySlice { name: "out" })
+    );
+    let mut out = [9.0; 3];
+    assert!(matches!(
+        gen_laguerre_l_all(-1.0, f64::NAN, &mut out),
+        Err(Error::InvalidInput { name: "alpha", .. })
+    ));
+    assert_eq!(out, [9.0; 3]);
+    assert!(gen_laguerre_l_all(0.0, f64::NAN, &mut out).is_err());
+    assert_eq!(out, [9.0; 3]);
+    assert!(laguerre_l_all(f64::NAN, &mut out).is_err());
+    assert_eq!(out, [9.0; 3]);
 }
