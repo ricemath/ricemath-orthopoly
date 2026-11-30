@@ -7,10 +7,27 @@
 //! routine is generic over the sealed trait [`Float`] and returns an [`Error`] for a bad
 //! input.
 //!
-//! This crate is at its start: `PLAN.md` in the repository lists the rows that build it.
-//! Today the modules [`legendre`] and [`chebyshev`] are written. Each other module holds the
-//! description of the routines that a row writes; routines are called by their module path,
-//! for example `ricemath_orthopoly::legendre::legendre_p`.
+//! Routines are available at the crate root and through their public modules.
+//!
+//! ```
+//! use ricemath_orthopoly::{
+//!     hermite_h, gen_laguerre_l, jacobi_p, recurrence_coefficients, gauss_legendre,
+//!     gauss_lobatto_legendre, gauss_from_recurrence, gauss_jacobi, chebyshev_series, lanczos,
+//!     Family,
+//! };
+//! assert_eq!(hermite_h(1, 0.5_f64), Ok(1.0));
+//! assert_eq!(gen_laguerre_l(0, 0.0_f64, 0.5), Ok(1.0));
+//! assert_eq!(jacobi_p(0, 0.0_f64, 0.0, 0.5), Ok(1.0));
+//! assert_eq!(chebyshev_series(&[1.0_f64], 0.5), Ok(1.0));
+//! assert!(recurrence_coefficients(Family::<f64>::Legendre, 0).is_ok());
+//! let (mut x, mut w, mut work) = ([0.0_f64; 2], [0.0; 2], [0.0; 4]);
+//! gauss_legendre(&mut x, &mut w).unwrap();
+//! gauss_lobatto_legendre(&mut x, &mut w).unwrap();
+//! gauss_from_recurrence(&[0.0; 2], &[2.0, 1.0 / 3.0], &mut x, &mut w, &mut work[..2]).unwrap();
+//! gauss_jacobi(0.0, 0.0, &mut x, &mut w, &mut work[..2]).unwrap();
+//! let (mut a, mut b) = ([0.0; 2], [0.0; 2]);
+//! lanczos(&x, &w, &mut a, &mut b, &mut work).unwrap();
+//! ```
 //!
 //! The crate is `no_std` without the default feature `std`. It allocates nothing: a routine
 //! that makes an array writes it into a slice of the caller, and the length of the slice is
