@@ -139,4 +139,42 @@ mod tests {
         assert_eq!(out[299], f32::NEG_INFINITY);
         assert_eq!(out[298], f32::INFINITY);
     }
+
+    #[test]
+    fn overflow_sign_uses_both_terms_of_each_step() {
+        // p_2 overflows at step 1; one step is left, with A x + B = +-1e200.
+        assert_eq!(value(2, 0.0, |_| (0.0, 1e200, 0.0)), f64::INFINITY);
+        // The last finite term is -1e200 and the one step left has a negative factor.
+        assert_eq!(value(2, 0.0, |_| (0.0, -1e200, 0.0)), f64::INFINITY);
+        assert_eq!(value(2, 1.0, |_| (1.0, -1e200, 0.0)), f64::INFINITY);
+    }
+
+    #[test]
+    fn derivative_overflow_still_finishes_value() {
+        // p_k = k + 1 at x = 0; the derivative overflows at step 1, the value stays finite.
+        let coef = |_: usize| (1e308, 2.0, 1.0);
+        let (p, d) = value_and_derivative(5, 0.0, coef);
+        assert_eq!(p, 6.0);
+        assert_eq!(p, value(5, 0.0, coef));
+        assert_eq!(d, f64::INFINITY);
+    }
+
+    #[test]
+    fn fill_keeps_last_finite_term_before_overflow() {
+        let mut out = [0.0_f32; 120];
+        let mut reference = [0.0_f64; 120];
+        fill(3.0_f32, &mut out, |k| {
+            (if k == 0 { 1.0 } else { 2.0 }, 0.0, 1.0)
+        });
+        fill(3.0_f64, &mut reference, |k| {
+            (if k == 0 { 1.0 } else { 2.0 }, 0.0, 1.0)
+        });
+        for k in 0..120 {
+            if reference[k] < 3.0e38 {
+                assert!(out[k].is_finite(), "k={k}");
+            } else if reference[k] > 3.5e38 {
+                assert_eq!(out[k], f32::INFINITY, "k={k}");
+            }
+        }
+    }
 }
