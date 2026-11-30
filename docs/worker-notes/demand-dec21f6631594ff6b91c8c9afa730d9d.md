@@ -3,3 +3,4 @@ Read the plan, provenance, API, specification, and fixture replay helpers first.
 Write replay tests and establish their failing baseline before implementation.
 Validate numerical accuracy and run the declared gate; preserve fixture and shared files.
 Replay tests failed at the missing public routine as expected; added QL rotations, ordered checks, and Newton/Christoffel refinement, then run focused validation.
+All nine rule replays pass for f64 and f32, plus validation-order and coefficient rejection tests; added test module documentation and started the full gate.
