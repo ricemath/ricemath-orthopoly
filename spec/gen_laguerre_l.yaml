@@ -1,7 +1,7 @@
 # Spec of public routines; checked by tools/check_specs.py.
 name: gen_laguerre_l
 module: laguerre
-status: planned
+status: implemented
 row: LAGUERRE-AND-GENERALIZED-LAGUERRE-EVALUATION
 functions: [gen_laguerre_l, gen_laguerre_l_with_derivative, gen_laguerre_l_all]
 signatures: |

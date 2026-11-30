@@ -1,29 +1,173 @@
-//! Laguerre polynomials L_n and generalized Laguerre polynomials L_n^(alpha): value, value with first derivative, all orders at once.
+//! Laguerre polynomials `L_n(x)` and generalized Laguerre polynomials `L_n^(alpha)(x)`.
 //!
-//! Status: planned. Row `LAGUERRE-AND-GENERALIZED-LAGUERRE-EVALUATION` writes this module and its test file
-//! `tests/laguerre.rs`, and sets `status: implemented` in the spec files named below.
-//! Nothing else is in this file yet.
-//!
-//! Routines to write (keep each signature exactly; the spec file holds the formula, the
-//! method, the input rules, the citations and the routes):
-//!
-//! ```text
-//! pub fn laguerre_l<T: Float>(n: usize, x: T) -> Result<T, Error>
-//! pub fn laguerre_l_with_derivative<T: Float>(n: usize, x: T) -> Result<(T, T), Error>
-//! pub fn laguerre_l_all<T: Float>(x: T, out: &mut [T]) -> Result<(), Error>
-//! pub fn gen_laguerre_l<T: Float>(n: usize, alpha: T, x: T) -> Result<T, Error>
-//! pub fn gen_laguerre_l_with_derivative<T: Float>(n: usize, alpha: T, x: T) -> Result<(T, T), Error>
-//! pub fn gen_laguerre_l_all<T: Float>(alpha: T, x: T, out: &mut [T]) -> Result<(), Error>
-//! ```
-//!
-//! | Spec | Routines | Fixture |
-//! |---|---|---|
-//! | `spec/laguerre_l.yaml` | `laguerre_l`, `laguerre_l_with_derivative`, `laguerre_l_all` | `eval.tsv laguerre_l` |
-//! | `spec/gen_laguerre_l.yaml` | `gen_laguerre_l`, `gen_laguerre_l_with_derivative`, `gen_laguerre_l_all` | `eval.tsv gen_laguerre_l` |
-//!
-//! Each routine checks its inputs first, in this order: `crate::error::check_order("n", n)`
-//! (fill form: `check_slice("out", out.len(), 1)`), the family parameters
-//! (`crate::Family::check`), then `crate::error::check_finite("x", x)`. It then calls
-//! `crate::recur::value`, `value_and_derivative` or `fill` with a closure
-//! `k -> (A_k, B_k, C_k)` of the recurrence in the spec (integer factors with
-//! `T::from_usize`), as `src/legendre.rs` does. Design points O3, O5 and O6 of `PLAN.md`.
+//! Sources via `spec/laguerre_l.yaml` and `spec/gen_laguerre_l.yaml`: DLMF 18.9.1 and
+//! Table 18.9.1 (read by the spec author 2026-11-29). Values and derivatives use the
+//! shared forward recurrence, starting with `p_0 = 1` and `p_0' = 0`.
+
+use crate::Family;
+use crate::error::{Error, check_finite, check_order, check_slice};
+use crate::float::Float;
+use crate::recur;
+
+fn coef<T: Float>(k: usize, alpha: T) -> (T, T, T) {
+    let k1 = T::from_usize(k + 1);
+    (
+        -T::ONE / k1,
+        (T::from_usize(2 * k + 1) + alpha) / k1,
+        (T::from_usize(k) + alpha) / k1,
+    )
+}
+
+/// The Laguerre polynomial `L_n(x)`.
+///
+/// Uses `(k+1) L_{k+1} = (2k+1-x) L_k - k L_{k-1}`; source via
+/// `spec/laguerre_l.yaml`: DLMF 18.9.1 and Table 18.9.1 (read 2026-11-29).
+/// On overflow, returns infinity with the sign propagated from the last finite term
+/// by the remaining recurrence factors (correct outside the interval of zeros).
+///
+/// # Errors
+///
+/// Checks `n <= MAX_ORDER`, then finite `x` (including negative `x`), returning
+/// [`Error::OrderTooLarge`] for `"n"` or [`Error::InvalidInput`] for `"x"`.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_orthopoly::laguerre::laguerre_l;
+/// assert_eq!(laguerre_l(2, 1.0_f64), Ok(-0.5));
+/// ```
+pub fn laguerre_l<T: Float>(n: usize, x: T) -> Result<T, Error> {
+    check_order("n", n)?;
+    check_finite("x", x)?;
+    Ok(recur::value(n, x, |k| coef(k, T::ZERO)))
+}
+
+/// `(L_n(x), L_n'(x))` from the recurrence and its derivative.
+///
+/// Uses `(k+1) L_{k+1} = (2k+1-x) L_k - k L_{k-1}`; source via
+/// `spec/laguerre_l.yaml`: DLMF 18.9.1 and Table 18.9.1 (read 2026-11-29).
+/// Overflow returns infinities with signs propagated by the remaining recurrence
+/// factors from the last finite terms (correct outside the interval of zeros).
+///
+/// # Errors
+///
+/// Checks `n <= MAX_ORDER`, then finite `x`; errors as in [`laguerre_l`].
+///
+/// # Example
+///
+/// ```
+/// use ricemath_orthopoly::laguerre::laguerre_l_with_derivative;
+/// assert_eq!(laguerre_l_with_derivative(2, 1.0_f64), Ok((-0.5, -1.0)));
+/// ```
+pub fn laguerre_l_with_derivative<T: Float>(n: usize, x: T) -> Result<(T, T), Error> {
+    check_order("n", n)?;
+    check_finite("x", x)?;
+    Ok(recur::value_and_derivative(n, x, |k| coef(k, T::ZERO)))
+}
+
+/// Writes `L_k(x)` into `out[k]` for every `k < out.len()`.
+///
+/// Uses `(k+1) L_{k+1} = (2k+1-x) L_k - k L_{k-1}`; source via
+/// `spec/laguerre_l.yaml`: DLMF 18.9.1 and Table 18.9.1 (read 2026-11-29).
+/// After overflow, fills with infinities whose signs follow the remaining recurrence
+/// factors from the last finite term (correct outside the interval of zeros).
+///
+/// # Errors
+///
+/// Checks nonempty `out` ([`Error::EmptySlice`]), `out.len()-1 <= MAX_ORDER`
+/// ([`Error::OrderTooLarge`], name `"out"`), then finite `x`
+/// ([`Error::InvalidInput`], name `"x"`). An error leaves `out` unchanged.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_orthopoly::laguerre::laguerre_l_all;
+/// let mut out = [0.0_f64; 3];
+/// laguerre_l_all(1.0, &mut out).unwrap();
+/// assert_eq!(out, [1.0, 0.0, -0.5]);
+/// ```
+pub fn laguerre_l_all<T: Float>(x: T, out: &mut [T]) -> Result<(), Error> {
+    check_slice("out", out.len(), 1)?;
+    check_finite("x", x)?;
+    recur::fill(x, out, |k| coef(k, T::ZERO));
+    Ok(())
+}
+
+/// The generalized Laguerre polynomial `L_n^(alpha)(x)`.
+///
+/// Uses `(k+1) p_{k+1} = (2k+1+alpha-x) p_k - (k+alpha) p_{k-1}`; source via
+/// `spec/gen_laguerre_l.yaml`: DLMF 18.9.1 and Table 18.9.1 (read 2026-11-29).
+/// On overflow, returns infinity with the sign propagated from the last finite term
+/// by the remaining recurrence factors (correct outside the interval of zeros).
+///
+/// # Errors
+///
+/// Checks `n <= MAX_ORDER` ([`Error::OrderTooLarge`], name `"n"`), then finite
+/// `alpha > -1`, then finite `x` ([`Error::InvalidInput`], name `"alpha"` or `"x"`).
+///
+/// # Example
+///
+/// ```
+/// use ricemath_orthopoly::laguerre::gen_laguerre_l;
+/// assert_eq!(gen_laguerre_l(2, 1.0_f64, 1.0), Ok(0.5));
+/// ```
+pub fn gen_laguerre_l<T: Float>(n: usize, alpha: T, x: T) -> Result<T, Error> {
+    check_order("n", n)?;
+    Family::Laguerre { alpha }.check()?;
+    check_finite("x", x)?;
+    Ok(recur::value(n, x, |k| coef(k, alpha)))
+}
+
+/// `(L_n^(alpha)(x), (L_n^(alpha))'(x))` from the recurrence and its derivative.
+///
+/// Uses `(k+1) p_{k+1} = (2k+1+alpha-x) p_k - (k+alpha) p_{k-1}`; source via
+/// `spec/gen_laguerre_l.yaml`: DLMF 18.9.1 and Table 18.9.1 (read 2026-11-29).
+/// Overflow returns infinities with signs propagated by the remaining recurrence
+/// factors from the last finite terms (correct outside the interval of zeros).
+///
+/// # Errors
+///
+/// Checks `n <= MAX_ORDER`, finite `alpha > -1`, then finite `x`;
+/// errors as in [`gen_laguerre_l`].
+///
+/// # Example
+///
+/// ```
+/// use ricemath_orthopoly::laguerre::gen_laguerre_l_with_derivative;
+/// assert_eq!(gen_laguerre_l_with_derivative(2, 1.0_f64, 1.0), Ok((0.5, -2.0)));
+/// ```
+pub fn gen_laguerre_l_with_derivative<T: Float>(n: usize, alpha: T, x: T) -> Result<(T, T), Error> {
+    check_order("n", n)?;
+    Family::Laguerre { alpha }.check()?;
+    check_finite("x", x)?;
+    Ok(recur::value_and_derivative(n, x, |k| coef(k, alpha)))
+}
+
+/// Writes `L_k^(alpha)(x)` into `out[k]` for every `k < out.len()`.
+///
+/// Uses `(k+1) p_{k+1} = (2k+1+alpha-x) p_k - (k+alpha) p_{k-1}`; source via
+/// `spec/gen_laguerre_l.yaml`: DLMF 18.9.1 and Table 18.9.1 (read 2026-11-29).
+/// After overflow, fills with infinities whose signs follow the remaining recurrence
+/// factors from the last finite term (correct outside the interval of zeros).
+///
+/// # Errors
+///
+/// Checks nonempty `out` ([`Error::EmptySlice`]), `out.len()-1 <= MAX_ORDER`
+/// ([`Error::OrderTooLarge`], name `"out"`), finite `alpha > -1`, then finite `x`
+/// ([`Error::InvalidInput`], name `"alpha"` or `"x"`). An error leaves `out` unchanged.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_orthopoly::laguerre::gen_laguerre_l_all;
+/// let mut out = [0.0_f64; 3];
+/// gen_laguerre_l_all(1.0, 1.0, &mut out).unwrap();
+/// assert_eq!(out, [1.0, 1.0, 0.5]);
+/// ```
+pub fn gen_laguerre_l_all<T: Float>(alpha: T, x: T, out: &mut [T]) -> Result<(), Error> {
+    check_slice("out", out.len(), 1)?;
+    Family::Laguerre { alpha }.check()?;
+    check_finite("x", x)?;
+    recur::fill(x, out, |k| coef(k, alpha));
+    Ok(())
+}
