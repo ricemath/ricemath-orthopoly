@@ -16,3 +16,4 @@ Reviewed all routes and strengthened coverage to check every explicit export nam
 
 Full gate has passed formatting, workspace clippy, and workspace tests; its validation-report comparison is still running. Final coverage assertions name every expected export explicitly.
 - 2026-11-30T09:20:27Z launcher: no commit for 60 s; 360 s elapsed. Files changed so far: capi/tests/replay.rs, docs/worker-notes/demand-cb2e417ba9334d05bfae8fb2d4d9a26f.md.
+- 2026-11-30T09:21:27Z launcher: no commit for 60 s; 420 s elapsed. Files changed so far: capi/tests/replay.rs, docs/worker-notes/demand-cb2e417ba9334d05bfae8fb2d4d9a26f.md.
