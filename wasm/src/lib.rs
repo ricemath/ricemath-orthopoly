@@ -104,397 +104,204 @@ pub extern "C" fn rm_orthopoly_wasm_version() -> *const c_char {
 pub extern "C" fn rm_orthopoly_wasm_max_order() -> usize {
     capi::rm_orthopoly_max_order()
 }
+macro_rules! boundary {
+    ($f:ident($($arg:ident: $ty:ty),*); $doc:literal; $body:block) => {
+        #[doc = $doc]
+        /// # Safety
+        /// Serialize calls and buffer access. Arrays must satisfy the C API alignment,
+        /// length and non-overlap rules, and must not overlap the static buffers.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $f($($arg: $ty),*) -> i32 {
+            // SAFETY: local outputs are exclusive; caller ensures valid arrays and serialization.
+            unsafe { $body }
+        }
+    };
+}
 macro_rules! exports {
     ($t:ty, $field:ident, $c:ident; $v:ident, $d:ident, $all:ident, $check:ident, $support:ident, $sym:ident, $rc:ident, $rt:ident, $series:ident, $gauss:ident, $from:ident, $discrete:ident) => {
-        /// Dispatches value; returns a C API status or 100 for an unknown selector.
-        /// # Safety
-        /// Serialize calls and buffer reads. Arrays must satisfy the C API alignment,
-        /// length and non-overlap rules, and must not overlap the static buffers.
-        #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $v(routine: u32, n: usize, a: $t, b: $t, x: $t) -> i32 {
-            let detail = BUFFERS.error.get();
-            let (mut v, mut d) = (0.0, 0.0);
-            // SAFETY: local outputs are exclusive; caller guarantees array validity and serialization.
-            unsafe {
-                let status = match routine {
-                    0 => $c::legendre_p(n, x, &mut v, detail),
-                    1 => $c::chebyshev_t(n, x, &mut v, detail),
-                    2 => $c::chebyshev_u(n, x, &mut v, detail),
-                    3 => $c::hermite_h(n, x, &mut v, detail),
-                    4 => $c::hermite_he(n, x, &mut v, detail),
-                    5 => $c::laguerre_l(n, x, &mut v, detail),
-                    6 => $c::gen_laguerre_l(n, a, x, &mut v, detail),
-                    7 => $c::gegenbauer_c(n, a, x, &mut v, detail),
-                    8 => $c::jacobi_p(n, a, b, x, &mut v, detail),
-                    _ => {
-                        detail.write(blank(RM_ORTHOPOLY_WASM_UNKNOWN_ROUTINE));
-                        return RM_ORTHOPOLY_WASM_UNKNOWN_ROUTINE;
-                    }
-                };
-                if status == 0 {
-                    (*BUFFERS.$field.get())[0] = v;
-                }
-                status
-            }
-        }
-        /// Dispatches value with derivative; returns a C API status or 100 for an unknown selector.
-        /// # Safety
-        /// Serialize calls and buffer reads. Arrays must satisfy the C API alignment,
-        /// length and non-overlap rules, and must not overlap the static buffers.
-        #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $d(routine: u32, n: usize, a: $t, b: $t, x: $t) -> i32 {
-            let detail = BUFFERS.error.get();
-            let (mut v, mut d) = (0.0, 0.0);
-            // SAFETY: local outputs are exclusive; caller guarantees array validity and serialization.
-            unsafe {
-                let status = match routine {
-                    0 => $c::legendre_p_with_derivative(n, x, &mut v, &mut d, detail),
-                    1 => $c::chebyshev_t_with_derivative(n, x, &mut v, &mut d, detail),
-                    2 => $c::chebyshev_u_with_derivative(n, x, &mut v, &mut d, detail),
-                    3 => $c::hermite_h_with_derivative(n, x, &mut v, &mut d, detail),
-                    4 => $c::hermite_he_with_derivative(n, x, &mut v, &mut d, detail),
-                    5 => $c::laguerre_l_with_derivative(n, x, &mut v, &mut d, detail),
-                    6 => $c::gen_laguerre_l_with_derivative(n, a, x, &mut v, &mut d, detail),
-                    7 => $c::gegenbauer_c_with_derivative(n, a, x, &mut v, &mut d, detail),
-                    8 => $c::jacobi_p_with_derivative(n, a, b, x, &mut v, &mut d, detail),
-                    _ => {
-                        detail.write(blank(RM_ORTHOPOLY_WASM_UNKNOWN_ROUTINE));
-                        return RM_ORTHOPOLY_WASM_UNKNOWN_ROUTINE;
-                    }
-                };
-                if status == 0 {
-                    *BUFFERS.$field.get() = [v, d];
-                }
-                status
-            }
-        }
-        /// Dispatches value all; returns a C API status or 100 for an unknown selector.
-        /// # Safety
-        /// Serialize calls and buffer reads. Arrays must satisfy the C API alignment,
-        /// length and non-overlap rules, and must not overlap the static buffers.
-        #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $all(
-            routine: u32,
-            a: $t,
-            b: $t,
-            x: $t,
-            out: *mut $t,
-            len: usize,
-        ) -> i32 {
-            let detail = BUFFERS.error.get();
-            // SAFETY: local outputs are exclusive; caller guarantees array validity and serialization.
-            unsafe {
-                let status = match routine {
-                    0 => $c::legendre_p_all(x, out, len, detail),
-                    1 => $c::chebyshev_t_all(x, out, len, detail),
-                    2 => $c::chebyshev_u_all(x, out, len, detail),
-                    3 => $c::hermite_h_all(x, out, len, detail),
-                    4 => $c::hermite_he_all(x, out, len, detail),
-                    5 => $c::laguerre_l_all(x, out, len, detail),
-                    6 => $c::gen_laguerre_l_all(a, x, out, len, detail),
-                    7 => $c::gegenbauer_c_all(a, x, out, len, detail),
-                    8 => $c::jacobi_p_all(a, b, x, out, len, detail),
-                    _ => {
-                        detail.write(blank(RM_ORTHOPOLY_WASM_UNKNOWN_ROUTINE));
-                        return RM_ORTHOPOLY_WASM_UNKNOWN_ROUTINE;
-                    }
-                };
-                status
-            }
-        }
-        /// Dispatches family check; returns a C API status or 100 for an unknown selector.
-        /// # Safety
-        /// Serialize calls and buffer reads. Arrays must satisfy the C API alignment,
-        /// length and non-overlap rules, and must not overlap the static buffers.
-        #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $check(family: i32, a: $t, b: $t) -> i32 {
-            let detail = BUFFERS.error.get();
-            // SAFETY: local outputs are exclusive; caller guarantees array validity and serialization.
-            unsafe {
-                let status = $c::family_check(family, a, b, detail);
-                status
-            }
-        }
-        /// Dispatches family support; returns a C API status or 100 for an unknown selector.
-        /// # Safety
-        /// Serialize calls and buffer reads. Arrays must satisfy the C API alignment,
-        /// length and non-overlap rules, and must not overlap the static buffers.
-        #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $support(family: i32, a: $t, b: $t) -> i32 {
-            let detail = BUFFERS.error.get();
-            let (mut v, mut d) = (0.0, 0.0);
-            // SAFETY: local outputs are exclusive; caller guarantees array validity and serialization.
-            unsafe {
-                let status = $c::family_support(family, a, b, &mut v, &mut d);
-                detail.write(blank(status));
-                if status == 0 {
-                    *BUFFERS.$field.get() = [v, d];
-                }
-                status
-            }
-        }
-        /// Dispatches family is symmetric; returns a C API status or 100 for an unknown selector.
-        /// # Safety
-        /// Serialize calls and buffer reads. Arrays must satisfy the C API alignment,
-        /// length and non-overlap rules, and must not overlap the static buffers.
-        #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $sym(family: i32, a: $t, b: $t) -> i32 {
-            let detail = BUFFERS.error.get();
-            let mut v = 0;
-            // SAFETY: local outputs are exclusive; caller guarantees array validity and serialization.
-            unsafe {
-                let status = $c::family_is_symmetric(family, a, b, &mut v);
-                detail.write(blank(status));
-                if status == 0 {
-                    (*BUFFERS.$field.get())[0] = v as $t;
-                }
-                status
-            }
-        }
-        /// Dispatches recurrence coefficients; returns a C API status or 100 for an unknown selector.
-        /// # Safety
-        /// Serialize calls and buffer reads. Arrays must satisfy the C API alignment,
-        /// length and non-overlap rules, and must not overlap the static buffers.
-        #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $rc(family: i32, a: $t, b: $t, k: usize) -> i32 {
-            let detail = BUFFERS.error.get();
-            let (mut v, mut d) = (0.0, 0.0);
-            // SAFETY: local outputs are exclusive; caller guarantees array validity and serialization.
-            unsafe {
-                let status = $c::recurrence_coefficients(family, a, b, k, &mut v, &mut d, detail);
-                if status == 0 {
-                    *BUFFERS.$field.get() = [v, d];
-                }
-                status
-            }
-        }
-        /// Dispatches recurrence table; returns a C API status or 100 for an unknown selector.
-        /// # Safety
-        /// Serialize calls and buffer reads. Arrays must satisfy the C API alignment,
-        /// length and non-overlap rules, and must not overlap the static buffers.
-        #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $rt(
-            family: i32,
-            a: $t,
-            b: $t,
-            alpha: *mut $t,
-            beta: *mut $t,
-            len: usize,
-        ) -> i32 {
-            let detail = BUFFERS.error.get();
-            // SAFETY: local outputs are exclusive; caller guarantees array validity and serialization.
-            unsafe {
-                let status = $c::recurrence_table(family, a, b, alpha, beta, len, detail);
-                status
-            }
-        }
-        /// Dispatches series; returns a C API status or 100 for an unknown selector.
-        /// # Safety
-        /// Serialize calls and buffer reads. Arrays must satisfy the C API alignment,
-        /// length and non-overlap rules, and must not overlap the static buffers.
-        #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $series(kind: u32, coeffs: *const $t, len: usize, x: $t) -> i32 {
+        boundary!($v(routine: u32, n: usize, a: $t, b: $t, x: $t); "Dispatches value; returns a C API status or 100 for an unknown selector."; {
             let detail = BUFFERS.error.get();
             let mut v = 0.0;
-            // SAFETY: local outputs are exclusive; caller guarantees array validity and serialization.
-            unsafe {
-                let status = match kind {
-                    0 => $c::chebyshev_series(coeffs, len, x, &mut v, detail),
-                    1 => $c::legendre_series(coeffs, len, x, &mut v, detail),
-                    _ => {
-                        detail.write(blank(RM_ORTHOPOLY_WASM_UNKNOWN_ROUTINE));
-                        return RM_ORTHOPOLY_WASM_UNKNOWN_ROUTINE;
-                    }
-                };
-                if status == 0 {
-                    (*BUFFERS.$field.get())[0] = v;
-                }
-                status
-            }
-        }
-        /// Dispatches gauss; returns a C API status or 100 for an unknown selector.
-        /// # Safety
-        /// Serialize calls and buffer reads. Arrays must satisfy the C API alignment,
-        /// length and non-overlap rules, and must not overlap the static buffers.
-        #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $gauss(
-            rule: u32,
-            a: $t,
-            b: $t,
-            nodes: *mut $t,
-            weights: *mut $t,
-            work: *mut $t,
-            n: usize,
-        ) -> i32 {
+            let status = match routine {
+            0 => $c::legendre_p(n, x, &mut v, detail),
+            1 => $c::chebyshev_t(n, x, &mut v, detail),
+            2 => $c::chebyshev_u(n, x, &mut v, detail),
+            3 => $c::hermite_h(n, x, &mut v, detail),
+            4 => $c::hermite_he(n, x, &mut v, detail),
+            5 => $c::laguerre_l(n, x, &mut v, detail),
+            6 => $c::gen_laguerre_l(n, a, x, &mut v, detail),
+            7 => $c::gegenbauer_c(n, a, x, &mut v, detail),
+            8 => $c::jacobi_p(n, a, b, x, &mut v, detail),
+            _ => { detail.write(blank(RM_ORTHOPOLY_WASM_UNKNOWN_ROUTINE)); return RM_ORTHOPOLY_WASM_UNKNOWN_ROUTINE; }
+            };
+            if status == 0 { (*BUFFERS.$field.get())[0] = v; }
+            status
+        });
+        boundary!($d(routine: u32, n: usize, a: $t, b: $t, x: $t); "Dispatches value with derivative; returns a C API status or 100 for an unknown selector."; {
             let detail = BUFFERS.error.get();
-            // SAFETY: local outputs are exclusive; caller guarantees array validity and serialization.
-            unsafe {
-                let status = match rule {
-                    0 => $c::gauss_legendre(nodes, weights, n, detail),
-                    1 => $c::gauss_chebyshev_t(nodes, weights, n, detail),
-                    2 => $c::gauss_chebyshev_u(nodes, weights, n, detail),
-                    3 => $c::gauss_lobatto_legendre(nodes, weights, n, detail),
-                    4 => $c::gauss_radau_legendre(nodes, weights, n, detail),
-                    5 => $c::gauss_hermite(nodes, weights, work, n, detail),
-                    6 => $c::gauss_hermite_e(nodes, weights, work, n, detail),
-                    7 => $c::gauss_laguerre(nodes, weights, work, n, detail),
-                    8 => $c::gauss_gen_laguerre(a, nodes, weights, work, n, detail),
-                    9 => $c::gauss_gegenbauer(a, nodes, weights, work, n, detail),
-                    10 => $c::gauss_jacobi(a, b, nodes, weights, work, n, detail),
-                    _ => {
-                        detail.write(blank(RM_ORTHOPOLY_WASM_UNKNOWN_ROUTINE));
-                        return RM_ORTHOPOLY_WASM_UNKNOWN_ROUTINE;
-                    }
-                };
-                status
-            }
-        }
-        /// Dispatches gauss from recurrence; returns a C API status or 100 for an unknown selector.
-        /// # Safety
-        /// Serialize calls and buffer reads. Arrays must satisfy the C API alignment,
-        /// length and non-overlap rules, and must not overlap the static buffers.
-        #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $from(
-            alpha: *const $t,
-            beta: *const $t,
-            nodes: *mut $t,
-            weights: *mut $t,
-            work: *mut $t,
-            n: usize,
-        ) -> i32 {
+            let (mut v, mut d) = (0.0, 0.0);
+            let status = match routine {
+            0 => $c::legendre_p_with_derivative(n, x, &mut v, &mut d, detail),
+            1 => $c::chebyshev_t_with_derivative(n, x, &mut v, &mut d, detail),
+            2 => $c::chebyshev_u_with_derivative(n, x, &mut v, &mut d, detail),
+            3 => $c::hermite_h_with_derivative(n, x, &mut v, &mut d, detail),
+            4 => $c::hermite_he_with_derivative(n, x, &mut v, &mut d, detail),
+            5 => $c::laguerre_l_with_derivative(n, x, &mut v, &mut d, detail),
+            6 => $c::gen_laguerre_l_with_derivative(n, a, x, &mut v, &mut d, detail),
+            7 => $c::gegenbauer_c_with_derivative(n, a, x, &mut v, &mut d, detail),
+            8 => $c::jacobi_p_with_derivative(n, a, b, x, &mut v, &mut d, detail),
+            _ => { detail.write(blank(RM_ORTHOPOLY_WASM_UNKNOWN_ROUTINE)); return RM_ORTHOPOLY_WASM_UNKNOWN_ROUTINE; }
+            };
+            if status == 0 { *BUFFERS.$field.get() = [v, d]; }
+            status
+        });
+        boundary!($all(routine: u32, a: $t, b: $t, x: $t, out: *mut $t, len: usize); "Dispatches value all; returns a C API status or 100 for an unknown selector."; {
             let detail = BUFFERS.error.get();
-            // SAFETY: local outputs are exclusive; caller guarantees array validity and serialization.
-            unsafe {
-                let status =
-                    $c::gauss_from_recurrence(alpha, beta, nodes, weights, work, n, detail);
-                status
+            match routine {
+            0 => $c::legendre_p_all(x, out, len, detail),
+            1 => $c::chebyshev_t_all(x, out, len, detail),
+            2 => $c::chebyshev_u_all(x, out, len, detail),
+            3 => $c::hermite_h_all(x, out, len, detail),
+            4 => $c::hermite_he_all(x, out, len, detail),
+            5 => $c::laguerre_l_all(x, out, len, detail),
+            6 => $c::gen_laguerre_l_all(a, x, out, len, detail),
+            7 => $c::gegenbauer_c_all(a, x, out, len, detail),
+            8 => $c::jacobi_p_all(a, b, x, out, len, detail),
+            _ => { detail.write(blank(RM_ORTHOPOLY_WASM_UNKNOWN_ROUTINE)); return RM_ORTHOPOLY_WASM_UNKNOWN_ROUTINE; }
             }
-        }
-        /// Dispatches discrete; returns a C API status or 100 for an unknown selector.
-        /// # Safety
-        /// Serialize calls and buffer reads. Arrays must satisfy the C API alignment,
-        /// length and non-overlap rules, and must not overlap the static buffers.
-        #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $discrete(
-            method: u32,
-            nodes: *const $t,
-            weights: *const $t,
-            n: usize,
-            alpha: *mut $t,
-            beta: *mut $t,
-            m: usize,
-            work: *mut $t,
-        ) -> i32 {
+        });
+        boundary!($check(family: i32, a: $t, b: $t); "Dispatches family check; returns a C API status or 100 for an unknown selector."; {
             let detail = BUFFERS.error.get();
-            // SAFETY: local outputs are exclusive; caller guarantees array validity and serialization.
-            unsafe {
-                let status = match method {
-                    0 => $c::stieltjes(nodes, weights, n, alpha, beta, m, work, detail),
-                    1 => $c::lanczos(nodes, weights, n, alpha, beta, m, work, detail),
-                    _ => {
-                        detail.write(blank(RM_ORTHOPOLY_WASM_UNKNOWN_ROUTINE));
-                        return RM_ORTHOPOLY_WASM_UNKNOWN_ROUTINE;
-                    }
-                };
-                status
+            $c::family_check(family, a, b, detail)
+        });
+        boundary!($support(family: i32, a: $t, b: $t); "Dispatches family support; returns a C API status or 100 for an unknown selector."; {
+            let detail = BUFFERS.error.get();
+            let (mut v, mut d) = (0.0, 0.0);
+            let status = $c::family_support(family, a, b, &mut v, &mut d);
+            detail.write(blank(status));
+            if status == 0 { *BUFFERS.$field.get() = [v, d]; }
+            status
+        });
+        boundary!($sym(family: i32, a: $t, b: $t); "Dispatches family is symmetric; returns a C API status or 100 for an unknown selector."; {
+            let detail = BUFFERS.error.get();
+            let mut v = 0;
+            let status = $c::family_is_symmetric(family, a, b, &mut v);
+            detail.write(blank(status));
+            if status == 0 { (*BUFFERS.$field.get())[0] = v as $t; }
+            status
+        });
+        boundary!($rc(family: i32, a: $t, b: $t, k: usize); "Dispatches recurrence coefficients; returns a C API status or 100 for an unknown selector."; {
+            let detail = BUFFERS.error.get();
+            let (mut v, mut d) = (0.0, 0.0);
+            let status = $c::recurrence_coefficients(family, a, b, k, &mut v, &mut d, detail);
+            if status == 0 { *BUFFERS.$field.get() = [v, d]; }
+            status
+        });
+        boundary!($rt(family: i32, a: $t, b: $t, alpha: *mut $t, beta: *mut $t, len: usize); "Dispatches recurrence table; returns a C API status or 100 for an unknown selector."; {
+            let detail = BUFFERS.error.get();
+            $c::recurrence_table(family, a, b, alpha, beta, len, detail)
+        });
+        boundary!($series(kind: u32, coeffs: *const $t, len: usize, x: $t); "Dispatches series; returns a C API status or 100 for an unknown selector."; {
+            let detail = BUFFERS.error.get();
+            let mut v = 0.0;
+            let status = match kind {
+            0 => $c::chebyshev_series(coeffs, len, x, &mut v, detail),
+            1 => $c::legendre_series(coeffs, len, x, &mut v, detail),
+            _ => { detail.write(blank(RM_ORTHOPOLY_WASM_UNKNOWN_ROUTINE)); return RM_ORTHOPOLY_WASM_UNKNOWN_ROUTINE; }
+            };
+            if status == 0 { (*BUFFERS.$field.get())[0] = v; }
+            status
+        });
+        boundary!($gauss(rule: u32, a: $t, b: $t, nodes: *mut $t, weights: *mut $t, work: *mut $t, n: usize); "Dispatches gauss; returns a C API status or 100 for an unknown selector."; {
+            let detail = BUFFERS.error.get();
+            match rule {
+            0 => $c::gauss_legendre(nodes, weights, n, detail),
+            1 => $c::gauss_chebyshev_t(nodes, weights, n, detail),
+            2 => $c::gauss_chebyshev_u(nodes, weights, n, detail),
+            3 => $c::gauss_lobatto_legendre(nodes, weights, n, detail),
+            4 => $c::gauss_radau_legendre(nodes, weights, n, detail),
+            5 => $c::gauss_hermite(nodes, weights, work, n, detail),
+            6 => $c::gauss_hermite_e(nodes, weights, work, n, detail),
+            7 => $c::gauss_laguerre(nodes, weights, work, n, detail),
+            8 => $c::gauss_gen_laguerre(a, nodes, weights, work, n, detail),
+            9 => $c::gauss_gegenbauer(a, nodes, weights, work, n, detail),
+            10 => $c::gauss_jacobi(a, b, nodes, weights, work, n, detail),
+            _ => { detail.write(blank(RM_ORTHOPOLY_WASM_UNKNOWN_ROUTINE)); return RM_ORTHOPOLY_WASM_UNKNOWN_ROUTINE; }
             }
-        }
+        });
+        boundary!($from(alpha: *const $t, beta: *const $t, nodes: *mut $t, weights: *mut $t, work: *mut $t, n: usize); "Dispatches gauss from recurrence; returns a C API status or 100 for an unknown selector."; {
+            let detail = BUFFERS.error.get();
+            $c::gauss_from_recurrence(alpha, beta, nodes, weights, work, n, detail)
+        });
+        boundary!($discrete(method: u32, nodes: *const $t, weights: *const $t, n: usize, alpha: *mut $t, beta: *mut $t, m: usize, work: *mut $t); "Dispatches discrete; returns a C API status or 100 for an unknown selector."; {
+            let detail = BUFFERS.error.get();
+            match method {
+            0 => $c::stieltjes(nodes, weights, n, alpha, beta, m, work, detail),
+            1 => $c::lanczos(nodes, weights, n, alpha, beta, m, work, detail),
+            _ => { detail.write(blank(RM_ORTHOPOLY_WASM_UNKNOWN_ROUTINE)); return RM_ORTHOPOLY_WASM_UNKNOWN_ROUTINE; }
+            }
+        });
     };
 }
-mod c_f64 {
-    pub(super) use crate::capi::{
-        rm_orthopoly_chebyshev_series as chebyshev_series, rm_orthopoly_chebyshev_t as chebyshev_t,
-        rm_orthopoly_chebyshev_t_all as chebyshev_t_all,
-        rm_orthopoly_chebyshev_t_with_derivative as chebyshev_t_with_derivative,
-        rm_orthopoly_chebyshev_u as chebyshev_u, rm_orthopoly_chebyshev_u_all as chebyshev_u_all,
-        rm_orthopoly_chebyshev_u_with_derivative as chebyshev_u_with_derivative,
-        rm_orthopoly_family_check as family_check,
-        rm_orthopoly_family_is_symmetric as family_is_symmetric,
-        rm_orthopoly_family_support as family_support,
-        rm_orthopoly_gauss_chebyshev_t as gauss_chebyshev_t,
-        rm_orthopoly_gauss_chebyshev_u as gauss_chebyshev_u,
-        rm_orthopoly_gauss_from_recurrence as gauss_from_recurrence,
-        rm_orthopoly_gauss_gegenbauer as gauss_gegenbauer,
-        rm_orthopoly_gauss_gen_laguerre as gauss_gen_laguerre,
-        rm_orthopoly_gauss_hermite as gauss_hermite,
-        rm_orthopoly_gauss_hermite_e as gauss_hermite_e, rm_orthopoly_gauss_jacobi as gauss_jacobi,
-        rm_orthopoly_gauss_laguerre as gauss_laguerre,
-        rm_orthopoly_gauss_legendre as gauss_legendre,
-        rm_orthopoly_gauss_lobatto_legendre as gauss_lobatto_legendre,
-        rm_orthopoly_gauss_radau_legendre as gauss_radau_legendre,
-        rm_orthopoly_gegenbauer_c as gegenbauer_c,
-        rm_orthopoly_gegenbauer_c_all as gegenbauer_c_all,
-        rm_orthopoly_gegenbauer_c_with_derivative as gegenbauer_c_with_derivative,
-        rm_orthopoly_gen_laguerre_l as gen_laguerre_l,
-        rm_orthopoly_gen_laguerre_l_all as gen_laguerre_l_all,
-        rm_orthopoly_gen_laguerre_l_with_derivative as gen_laguerre_l_with_derivative,
-        rm_orthopoly_hermite_h as hermite_h, rm_orthopoly_hermite_h_all as hermite_h_all,
-        rm_orthopoly_hermite_h_with_derivative as hermite_h_with_derivative,
-        rm_orthopoly_hermite_he as hermite_he, rm_orthopoly_hermite_he_all as hermite_he_all,
-        rm_orthopoly_hermite_he_with_derivative as hermite_he_with_derivative,
-        rm_orthopoly_jacobi_p as jacobi_p, rm_orthopoly_jacobi_p_all as jacobi_p_all,
-        rm_orthopoly_jacobi_p_with_derivative as jacobi_p_with_derivative,
-        rm_orthopoly_laguerre_l as laguerre_l, rm_orthopoly_laguerre_l_all as laguerre_l_all,
-        rm_orthopoly_laguerre_l_with_derivative as laguerre_l_with_derivative,
-        rm_orthopoly_lanczos as lanczos, rm_orthopoly_legendre_p as legendre_p,
-        rm_orthopoly_legendre_p_all as legendre_p_all,
-        rm_orthopoly_legendre_p_with_derivative as legendre_p_with_derivative,
-        rm_orthopoly_legendre_series as legendre_series,
-        rm_orthopoly_recurrence_coefficients as recurrence_coefficients,
-        rm_orthopoly_recurrence_table as recurrence_table, rm_orthopoly_stieltjes as stieltjes,
+macro_rules! aliases {
+    ($($name:ident => $wide:ident, $narrow:ident;)*) => {
+        mod c_f64 { $(pub(super) use crate::capi::$wide as $name;)* }
+        mod c_f32 { $(pub(super) use crate::capi::$narrow as $name;)* }
     };
+}
+aliases! {
+    chebyshev_series => rm_orthopoly_chebyshev_series, rm_orthopoly_chebyshev_series_f32;
+    chebyshev_t => rm_orthopoly_chebyshev_t, rm_orthopoly_chebyshev_t_f32;
+    chebyshev_t_all => rm_orthopoly_chebyshev_t_all, rm_orthopoly_chebyshev_t_all_f32;
+    chebyshev_t_with_derivative => rm_orthopoly_chebyshev_t_with_derivative, rm_orthopoly_chebyshev_t_with_derivative_f32;
+    chebyshev_u => rm_orthopoly_chebyshev_u, rm_orthopoly_chebyshev_u_f32;
+    chebyshev_u_all => rm_orthopoly_chebyshev_u_all, rm_orthopoly_chebyshev_u_all_f32;
+    chebyshev_u_with_derivative => rm_orthopoly_chebyshev_u_with_derivative, rm_orthopoly_chebyshev_u_with_derivative_f32;
+    family_check => rm_orthopoly_family_check, rm_orthopoly_family_check_f32;
+    family_is_symmetric => rm_orthopoly_family_is_symmetric, rm_orthopoly_family_is_symmetric_f32;
+    family_support => rm_orthopoly_family_support, rm_orthopoly_family_support_f32;
+    gauss_chebyshev_t => rm_orthopoly_gauss_chebyshev_t, rm_orthopoly_gauss_chebyshev_t_f32;
+    gauss_chebyshev_u => rm_orthopoly_gauss_chebyshev_u, rm_orthopoly_gauss_chebyshev_u_f32;
+    gauss_from_recurrence => rm_orthopoly_gauss_from_recurrence, rm_orthopoly_gauss_from_recurrence_f32;
+    gauss_gegenbauer => rm_orthopoly_gauss_gegenbauer, rm_orthopoly_gauss_gegenbauer_f32;
+    gauss_gen_laguerre => rm_orthopoly_gauss_gen_laguerre, rm_orthopoly_gauss_gen_laguerre_f32;
+    gauss_hermite => rm_orthopoly_gauss_hermite, rm_orthopoly_gauss_hermite_f32;
+    gauss_hermite_e => rm_orthopoly_gauss_hermite_e, rm_orthopoly_gauss_hermite_e_f32;
+    gauss_jacobi => rm_orthopoly_gauss_jacobi, rm_orthopoly_gauss_jacobi_f32;
+    gauss_laguerre => rm_orthopoly_gauss_laguerre, rm_orthopoly_gauss_laguerre_f32;
+    gauss_legendre => rm_orthopoly_gauss_legendre, rm_orthopoly_gauss_legendre_f32;
+    gauss_lobatto_legendre => rm_orthopoly_gauss_lobatto_legendre, rm_orthopoly_gauss_lobatto_legendre_f32;
+    gauss_radau_legendre => rm_orthopoly_gauss_radau_legendre, rm_orthopoly_gauss_radau_legendre_f32;
+    gegenbauer_c => rm_orthopoly_gegenbauer_c, rm_orthopoly_gegenbauer_c_f32;
+    gegenbauer_c_all => rm_orthopoly_gegenbauer_c_all, rm_orthopoly_gegenbauer_c_all_f32;
+    gegenbauer_c_with_derivative => rm_orthopoly_gegenbauer_c_with_derivative, rm_orthopoly_gegenbauer_c_with_derivative_f32;
+    gen_laguerre_l => rm_orthopoly_gen_laguerre_l, rm_orthopoly_gen_laguerre_l_f32;
+    gen_laguerre_l_all => rm_orthopoly_gen_laguerre_l_all, rm_orthopoly_gen_laguerre_l_all_f32;
+    gen_laguerre_l_with_derivative => rm_orthopoly_gen_laguerre_l_with_derivative, rm_orthopoly_gen_laguerre_l_with_derivative_f32;
+    hermite_h => rm_orthopoly_hermite_h, rm_orthopoly_hermite_h_f32;
+    hermite_h_all => rm_orthopoly_hermite_h_all, rm_orthopoly_hermite_h_all_f32;
+    hermite_h_with_derivative => rm_orthopoly_hermite_h_with_derivative, rm_orthopoly_hermite_h_with_derivative_f32;
+    hermite_he => rm_orthopoly_hermite_he, rm_orthopoly_hermite_he_f32;
+    hermite_he_all => rm_orthopoly_hermite_he_all, rm_orthopoly_hermite_he_all_f32;
+    hermite_he_with_derivative => rm_orthopoly_hermite_he_with_derivative, rm_orthopoly_hermite_he_with_derivative_f32;
+    jacobi_p => rm_orthopoly_jacobi_p, rm_orthopoly_jacobi_p_f32;
+    jacobi_p_all => rm_orthopoly_jacobi_p_all, rm_orthopoly_jacobi_p_all_f32;
+    jacobi_p_with_derivative => rm_orthopoly_jacobi_p_with_derivative, rm_orthopoly_jacobi_p_with_derivative_f32;
+    laguerre_l => rm_orthopoly_laguerre_l, rm_orthopoly_laguerre_l_f32;
+    laguerre_l_all => rm_orthopoly_laguerre_l_all, rm_orthopoly_laguerre_l_all_f32;
+    laguerre_l_with_derivative => rm_orthopoly_laguerre_l_with_derivative, rm_orthopoly_laguerre_l_with_derivative_f32;
+    lanczos => rm_orthopoly_lanczos, rm_orthopoly_lanczos_f32;
+    legendre_p => rm_orthopoly_legendre_p, rm_orthopoly_legendre_p_f32;
+    legendre_p_all => rm_orthopoly_legendre_p_all, rm_orthopoly_legendre_p_all_f32;
+    legendre_p_with_derivative => rm_orthopoly_legendre_p_with_derivative, rm_orthopoly_legendre_p_with_derivative_f32;
+    legendre_series => rm_orthopoly_legendre_series, rm_orthopoly_legendre_series_f32;
+    recurrence_coefficients => rm_orthopoly_recurrence_coefficients, rm_orthopoly_recurrence_coefficients_f32;
+    recurrence_table => rm_orthopoly_recurrence_table, rm_orthopoly_recurrence_table_f32;
+    stieltjes => rm_orthopoly_stieltjes, rm_orthopoly_stieltjes_f32;
 }
 exports!(f64, wide, c_f64; rm_orthopoly_wasm_value, rm_orthopoly_wasm_value_with_derivative, rm_orthopoly_wasm_value_all, rm_orthopoly_wasm_family_check, rm_orthopoly_wasm_family_support, rm_orthopoly_wasm_family_is_symmetric, rm_orthopoly_wasm_recurrence_coefficients, rm_orthopoly_wasm_recurrence_table, rm_orthopoly_wasm_series, rm_orthopoly_wasm_gauss, rm_orthopoly_wasm_gauss_from_recurrence, rm_orthopoly_wasm_discrete);
-mod c_f32 {
-    pub(super) use crate::capi::{
-        rm_orthopoly_chebyshev_series_f32 as chebyshev_series,
-        rm_orthopoly_chebyshev_t_all_f32 as chebyshev_t_all,
-        rm_orthopoly_chebyshev_t_f32 as chebyshev_t,
-        rm_orthopoly_chebyshev_t_with_derivative_f32 as chebyshev_t_with_derivative,
-        rm_orthopoly_chebyshev_u_all_f32 as chebyshev_u_all,
-        rm_orthopoly_chebyshev_u_f32 as chebyshev_u,
-        rm_orthopoly_chebyshev_u_with_derivative_f32 as chebyshev_u_with_derivative,
-        rm_orthopoly_family_check_f32 as family_check,
-        rm_orthopoly_family_is_symmetric_f32 as family_is_symmetric,
-        rm_orthopoly_family_support_f32 as family_support,
-        rm_orthopoly_gauss_chebyshev_t_f32 as gauss_chebyshev_t,
-        rm_orthopoly_gauss_chebyshev_u_f32 as gauss_chebyshev_u,
-        rm_orthopoly_gauss_from_recurrence_f32 as gauss_from_recurrence,
-        rm_orthopoly_gauss_gegenbauer_f32 as gauss_gegenbauer,
-        rm_orthopoly_gauss_gen_laguerre_f32 as gauss_gen_laguerre,
-        rm_orthopoly_gauss_hermite_e_f32 as gauss_hermite_e,
-        rm_orthopoly_gauss_hermite_f32 as gauss_hermite,
-        rm_orthopoly_gauss_jacobi_f32 as gauss_jacobi,
-        rm_orthopoly_gauss_laguerre_f32 as gauss_laguerre,
-        rm_orthopoly_gauss_legendre_f32 as gauss_legendre,
-        rm_orthopoly_gauss_lobatto_legendre_f32 as gauss_lobatto_legendre,
-        rm_orthopoly_gauss_radau_legendre_f32 as gauss_radau_legendre,
-        rm_orthopoly_gegenbauer_c_all_f32 as gegenbauer_c_all,
-        rm_orthopoly_gegenbauer_c_f32 as gegenbauer_c,
-        rm_orthopoly_gegenbauer_c_with_derivative_f32 as gegenbauer_c_with_derivative,
-        rm_orthopoly_gen_laguerre_l_all_f32 as gen_laguerre_l_all,
-        rm_orthopoly_gen_laguerre_l_f32 as gen_laguerre_l,
-        rm_orthopoly_gen_laguerre_l_with_derivative_f32 as gen_laguerre_l_with_derivative,
-        rm_orthopoly_hermite_h_all_f32 as hermite_h_all, rm_orthopoly_hermite_h_f32 as hermite_h,
-        rm_orthopoly_hermite_h_with_derivative_f32 as hermite_h_with_derivative,
-        rm_orthopoly_hermite_he_all_f32 as hermite_he_all,
-        rm_orthopoly_hermite_he_f32 as hermite_he,
-        rm_orthopoly_hermite_he_with_derivative_f32 as hermite_he_with_derivative,
-        rm_orthopoly_jacobi_p_all_f32 as jacobi_p_all, rm_orthopoly_jacobi_p_f32 as jacobi_p,
-        rm_orthopoly_jacobi_p_with_derivative_f32 as jacobi_p_with_derivative,
-        rm_orthopoly_laguerre_l_all_f32 as laguerre_l_all,
-        rm_orthopoly_laguerre_l_f32 as laguerre_l,
-        rm_orthopoly_laguerre_l_with_derivative_f32 as laguerre_l_with_derivative,
-        rm_orthopoly_lanczos_f32 as lanczos, rm_orthopoly_legendre_p_all_f32 as legendre_p_all,
-        rm_orthopoly_legendre_p_f32 as legendre_p,
-        rm_orthopoly_legendre_p_with_derivative_f32 as legendre_p_with_derivative,
-        rm_orthopoly_legendre_series_f32 as legendre_series,
-        rm_orthopoly_recurrence_coefficients_f32 as recurrence_coefficients,
-        rm_orthopoly_recurrence_table_f32 as recurrence_table,
-        rm_orthopoly_stieltjes_f32 as stieltjes,
-    };
-}
 exports!(f32, narrow, c_f32; rm_orthopoly_wasm_value_f32, rm_orthopoly_wasm_value_with_derivative_f32, rm_orthopoly_wasm_value_all_f32, rm_orthopoly_wasm_family_check_f32, rm_orthopoly_wasm_family_support_f32, rm_orthopoly_wasm_family_is_symmetric_f32, rm_orthopoly_wasm_recurrence_coefficients_f32, rm_orthopoly_wasm_recurrence_table_f32, rm_orthopoly_wasm_series_f32, rm_orthopoly_wasm_gauss_f32, rm_orthopoly_wasm_gauss_from_recurrence_f32, rm_orthopoly_wasm_discrete_f32);
+
 #[cfg(test)]
 mod tests {
     use super::*;
