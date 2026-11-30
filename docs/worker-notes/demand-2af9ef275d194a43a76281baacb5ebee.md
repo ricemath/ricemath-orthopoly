@@ -6,3 +6,4 @@ Initial example invocation failed as expected before the example existed; added 
 - 2026-11-30T10:06:07Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/worker-notes/demand-2af9ef275d194a43a76281baacb5ebee.md, tools/gate.sh, wasm/js/example.mjs.
 Drafted ABI, selectors, all wrapper signatures, memory/error rules and validation documentation from repository sources.
 Example and replay passed: captured stdout and replay counts directly; changed one documented expected number for the required negative gate run.
+Verified the compiled module exposes the 32 documented ABI functions; negative full gate is still running through existing checks.
