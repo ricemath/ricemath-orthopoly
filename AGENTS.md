@@ -24,7 +24,7 @@
    `tools/oracle/families.py`. Never type a fixture value.
 2. Rows may not change `tests/fixtures/`, `tools/` or `tests/common/`. If a fixture looks wrong, or a
    tolerance cannot be met with a correct method, stop and report it in the commit message as `PLAN.md`
-   ("Fixture rule for the rows") says. Do not "fix" the fixture to make a test pass. Exception: a row of the C library may add a step to `tools/gate.sh` when its text names the step.
+   ("Fixture rule for the rows") says. Do not "fix" the fixture to make a test pass. Exception: a row of the C library or of the WebAssembly module may add a step to `tools/gate.sh` when its text names the step.
 3. `tests/fixtures/MANIFEST` holds the sha256 of each fixture file and of the generator sources.
    `tools/check_fixtures.py` (standard library, in the gate) finds a hand edit.
 4. A validation route must not call the code under test. Route O (mpmath at 60 digits) and route X (scipy
@@ -43,7 +43,7 @@
 2. The stub module doc gives the signatures to write. Keep them exactly.
 3. When the routines of a spec exist, set `status: implemented` in it. `tools/check_specs.py` checks this.
 4. A row adds at most 400 lines outside `tests/fixtures/` and at most 3 new files. No `unsafe`, no new
-   `allow` of a lint, no `todo!()`, no `unimplemented!()`, no allocation in `src/`. Exception: the crate `capi/` (the C library) uses `unsafe` only at the C boundary, each time with a `// SAFETY:` comment; the core crate keeps `unsafe_code = "forbid"`.
+   `allow` of a lint, no `todo!()`, no `unimplemented!()`, no allocation in `src/`. Exception: the crates `capi/` (the C library) and `wasm/` (the WebAssembly module) use `unsafe` only at the C boundary or the WebAssembly boundary, each time with a `// SAFETY:` comment; the core crate keeps `unsafe_code = "forbid"`.
 5. A row puts each new file in a folder (`src/`, `tests/`, `spec/`, `docs/`, `examples/`). A new file in
    the repository root is not saved by the factory. Every root file of release 0.1 is in the seed.
 6. A file that `tools/gate.sh` compares (for example `docs/validation-report.json`) is committed by the
