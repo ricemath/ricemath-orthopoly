@@ -4,7 +4,7 @@ Classical orthogonal polynomials in Rust for `f32` and `f64`: Legendre, Chebyshe
 Gegenbauer and Jacobi values with first derivatives, the recurrence coefficients of each family, Gauss rules
 (Gauss-Legendre, Gauss-Chebyshev, Gauss-Radau, Gauss-Lobatto, Golub-Welsch, Gauss-Hermite, Gauss-Laguerre,
 Gauss-Gegenbauer, Gauss-Jacobi), Clenshaw series and the Stieltjes and Lanczos methods for discrete measures.
-`no_std`, no allocation (the caller gives the slices), no unsafe code, results bit-identical on every
+`no_std`, no allocation (the caller gives the slices), the Rust library has no unsafe code and the C library in `capi/` uses `unsafe` only at the C boundary, results bit-identical on every
 platform (all transcendental math through `libm`).
 
 ## Status: release 0.1 ready for the owner
@@ -79,6 +79,11 @@ These are scaled errors, not absolute errors; values from different groups are n
 | `legendre_series` | Legendre | Nonempty finite coefficients, finite x; fixtures N ≤ 50, x ∈ [-1, 1] | 1.882e-01 | 1.333e-01 |
 | `stieltjes` | Discrete measure | N ≥ 1 finite nodes, positive finite weights; m ≤ N; work length 2N; fixtures N ≤ 20 | 2.194e-01 | 1.777e-01 |
 | `lanczos` | Discrete measure | N ≥ 1 finite nodes, positive finite weights; m ≤ N; work length 2N; fixtures N ≤ 20 | 8.287e-01 | 6.275e-01 |
+
+## C library
+
+The C library in `capi/` provides static and shared libraries with functions for every public routine
+in both precisions. See [docs/c-api.md](docs/c-api.md) for build instructions and an example; it is not published.
 
 ## Licence
 
