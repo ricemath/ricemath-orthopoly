@@ -1,7 +1,7 @@
 # Spec of public routines; checked by tools/check_specs.py.
 name: chebyshev_series
 module: series
-status: planned
+status: implemented
 row: CLENSHAW-CHEBYSHEV-AND-LEGENDRE-SERIES
 functions: [chebyshev_series]
 signatures: |
