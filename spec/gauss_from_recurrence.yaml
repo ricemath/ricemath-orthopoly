@@ -1,7 +1,7 @@
 # Spec of public routines; checked by tools/check_specs.py.
 name: gauss_from_recurrence
 module: golub_welsch
-status: planned
+status: implemented
 row: GOLUB-WELSCH-IMPLICIT-QL-SOLVER
 functions: [gauss_from_recurrence]
 signatures: |
