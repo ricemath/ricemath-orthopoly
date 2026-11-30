@@ -198,7 +198,7 @@ The gate builds it with both libraries and compares both outputs with this block
 
 <!-- expected output of capi/examples/example.c -->
 ```text
-P_3(0.5) = 0.5625
+P_3(0.5) = -0.4375
 Jacobi f32: value = -0.193288, derivative = -2.22106
 Legendre: node = -0.774596669241483, weight = 0.555555555555555
 Legendre: node = 0, weight = 0.888888888888889
