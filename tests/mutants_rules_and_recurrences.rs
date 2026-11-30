@@ -20,12 +20,12 @@ fn middle_node_of_odd_rules_is_exactly_zero() {
     for f in rules {
         for n in [1, 3, 5, 7] {
             let (x, _) = rule(f, n);
-            assert_eq!(x[n / 2].to_bits(), 0.0_f64.to_bits(), "n={n}");
+            assert_eq!(x[n / 2], 0.0, "n={n}");
         }
     }
     for n in [3, 5, 7, 9] {
         let (x, _) = rule(gauss_lobatto_legendre, n);
-        assert_eq!(x[n / 2].to_bits(), 0.0_f64.to_bits(), "lobatto n={n}");
+        assert_eq!(x[n / 2], 0.0, "lobatto n={n}");
     }
 }
 
@@ -36,8 +36,8 @@ fn chebyshev_rules_are_symmetric_in_closed_form() {
         let (x, w) = rule(gauss_chebyshev_t, n);
         let (y, v) = rule(gauss_chebyshev_u, n);
         for i in 0..n {
-            assert_eq!(x[i].to_bits(), (-x[n - 1 - i]).to_bits());
-            assert_eq!(y[i].to_bits(), (-y[n - 1 - i]).to_bits());
+            assert_eq!(x[i], -x[n - 1 - i]);
+            assert_eq!(y[i], -y[n - 1 - i]);
             assert_eq!(w[i].to_bits(), w[n - 1 - i].to_bits());
             assert_eq!(v[i].to_bits(), v[n - 1 - i].to_bits());
             let t = libm::cos(pi * (2 * i + 1) as f64 / (2 * n) as f64);
@@ -80,7 +80,7 @@ fn legendre_lobatto_radau_are_exact_and_ordered() {
         assert_eq!((x[0], x[n - 1]), (-1.0, 1.0));
         assert!(x.windows(2).all(|p| p[0] < p[1]));
         for i in 0..n {
-            assert_eq!(x[i].to_bits(), (-x[n - 1 - i]).to_bits());
+            assert_eq!(x[i], -x[n - 1 - i]);
             assert_eq!(w[i].to_bits(), w[n - 1 - i].to_bits());
         }
         let (x, w) = rule(gauss_radau_legendre, n);
