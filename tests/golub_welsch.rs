@@ -33,8 +33,15 @@ macro_rules! replay_tests {
 }
 
 replay_tests!(
-    gauss_legendre, gauss_chebyshev_t, gauss_chebyshev_u, gauss_hermite,
-    gauss_hermite_e, gauss_laguerre, gauss_gen_laguerre, gauss_gegenbauer, gauss_jacobi,
+    gauss_legendre,
+    gauss_chebyshev_t,
+    gauss_chebyshev_u,
+    gauss_hermite,
+    gauss_hermite_e,
+    gauss_laguerre,
+    gauss_gen_laguerre,
+    gauss_gegenbauer,
+    gauss_jacobi,
 );
 
 #[test]
@@ -58,11 +65,18 @@ fn validates_all_coefficients_before_writing() {
 fn validates_lengths_in_spec_order() {
     let (mut x, mut w, mut work) = ([0.0; 2], [0.0; 2], [0.0; 2]);
     for (wl, sl, al, bl, name) in [
-        (1, 1, 1, 1, "weights"), (2, 1, 1, 1, "work"),
-        (2, 2, 1, 1, "alpha"), (2, 2, 2, 1, "beta"),
+        (1, 1, 1, 1, "weights"),
+        (2, 1, 1, 1, "work"),
+        (2, 2, 1, 1, "alpha"),
+        (2, 2, 2, 1, "beta"),
     ] {
-        let err = gauss_from_recurrence(&[0.0; 2][..al], &[1.0; 2][..bl],
-            &mut x, &mut w[..wl], &mut work[..sl]);
+        let err = gauss_from_recurrence(
+            &[0.0; 2][..al],
+            &[1.0; 2][..bl],
+            &mut x,
+            &mut w[..wl],
+            &mut work[..sl],
+        );
         assert!(matches!(err, Err(Error::LengthMismatch { name: n, .. }) if n == name));
     }
 }
