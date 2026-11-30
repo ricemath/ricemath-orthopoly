@@ -1,15 +1,14 @@
 //! WebAssembly C ABI over `ricemath-orthopoly-capi`, with no host imports.
 //!
-//! Routine codes: 0 Legendre P, 1 Chebyshev T, 2 Chebyshev U, 3 Hermite H,
+//! Routines: 0 Legendre P, 1 Chebyshev T, 2 Chebyshev U, 3 Hermite H,
 //! 4 Hermite He, 5 Laguerre L, 6 generalized Laguerre (a = alpha),
 //! 7 Gegenbauer (a = lambda), 8 Jacobi (a = alpha, b = beta).
-//! Family codes: 0 Legendre, 1 Chebyshev T, 2 Chebyshev U, 3 Hermite H,
-//! 4 Hermite He, 5 Laguerre (a = alpha), 6 Gegenbauer (a = lambda),
-//! 7 Jacobi (a = alpha, b = beta). Series kinds: 0 Chebyshev, 1 Legendre.
-//! Gauss rules: 0 Legendre, 1 Chebyshev T, 2 Chebyshev U, 3 Lobatto Legendre,
-//! 4 Radau Legendre, 5 Hermite, 6 Hermite E, 7 Laguerre,
-//! 8 generalized Laguerre (a = alpha), 9 Gegenbauer (a = lambda),
-//! 10 Jacobi (a = alpha, b = beta). Discrete methods: 0 Stieltjes, 1 Lanczos.
+//! Families: 0 Legendre, 1 Chebyshev T, 2 Chebyshev U, 3 Hermite H, 4 Hermite He,
+//! 5 Laguerre (a = alpha), 6 Gegenbauer (a = lambda), 7 Jacobi (a = alpha, b = beta).
+//! Series: 0 Chebyshev, 1 Legendre. Discrete: 0 Stieltjes, 1 Lanczos.
+//! Gauss: 0 Legendre, 1 Chebyshev T, 2 Chebyshev U, 3 Lobatto Legendre,
+//! 4 Radau Legendre, 5 Hermite, 6 Hermite E, 7 Laguerre, 8 generalized Laguerre
+//! (a = alpha), 9 Gegenbauer (a = lambda), 10 Jacobi (a = alpha, b = beta).
 //!
 //! Each instance is for one thread; serialize all calls and buffer access.
 //! Scalar results occupy slots 0 (value, sum, symmetry) and 1 (derivative),
@@ -45,18 +44,6 @@ static BUFFERS: Buffers = Buffers {
     narrow: UnsafeCell::new([0.0; 2]),
     error: UnsafeCell::new(blank(0)),
 };
-/// Allocates bytes with alignment 8; zero, invalid size or allocation failure returns null.
-#[unsafe(no_mangle)]
-pub extern "C" fn rm_orthopoly_wasm_alloc(bytes: usize) -> *mut u8 {
-    if bytes == 0 {
-        return core::ptr::null_mut();
-    }
-    let Ok(layout) = Layout::from_size_align(bytes, 8) else {
-        return core::ptr::null_mut();
-    };
-    // SAFETY: layout is valid and has nonzero size.
-    unsafe { alloc(layout) }
-}
 /// Frees an allocation; null or zero bytes is a no-op.
 /// # Safety
 /// The pointer and byte count must match a live allocation from this module.
@@ -78,6 +65,12 @@ macro_rules! metadata {
     )*};
 }
 metadata! {
+    rm_orthopoly_wasm_alloc(bytes: usize) -> *mut u8; "Allocates bytes aligned to 8; zero, invalid size or failure returns null."; {
+        if bytes == 0 { return core::ptr::null_mut(); }
+        let Ok(layout) = Layout::from_size_align(bytes,8) else { return core::ptr::null_mut(); };
+        // SAFETY: layout is valid and has nonzero size.
+        unsafe { alloc(layout) }
+    }
     rm_orthopoly_wasm_result_ptr() -> *const f64; "Returns f64 results; serialize reads with routine calls."; { BUFFERS.wide.get().cast() }
     rm_orthopoly_wasm_result_ptr_f32() -> *const f32; "Returns f32 results; serialize reads with routine calls."; { BUFFERS.narrow.get().cast() }
     rm_orthopoly_wasm_error_ptr() -> *const RmOrthopolyError; "Returns error details; serialize reads with routine calls."; { BUFFERS.error.get() }
@@ -249,6 +242,18 @@ mod tests {
     use super::*;
     use ricemath_orthopoly::*;
     use std::ffi::CStr;
+    macro_rules! evaluations {
+        ($t:ty, $ptr:ident, $v:ident, $d:ident, $all:ident, $a:expr, $b:expr, $x:expr; $($code:literal => $cv:ident, $cd:ident, $ca:ident($($param:expr),*);)*) => {$( {
+            let expected: $t = $cv(5,$($param,)*$x).unwrap();
+            assert_eq!($v($code,5,$a,$b,$x),0); assert_eq!((*$ptr()).to_bits(),expected.to_bits());
+            let (value,derivative): ($t,$t) = $cd(5,$($param,)*$x).unwrap();
+            assert_eq!($d($code,5,$a,$b,$x),0);
+            assert_eq!((*$ptr()).to_bits(),value.to_bits()); assert_eq!($ptr().add(1).read().to_bits(),derivative.to_bits());
+            let (mut out,mut expected) = ([0.0 as $t;6],[0.0 as $t;6]);
+            $ca($($param,)*$x,&mut expected).unwrap(); assert_eq!($all($code,$a,$b,$x,out.as_mut_ptr(),6),0);
+            for (got,want) in out.iter().zip(expected) { assert_eq!(got.to_bits(),want.to_bits()); }
+        } )*};
+    }
     macro_rules! check {
         ($t:ty, $ptr:ident; $v:ident, $d:ident, $all:ident, $check:ident, $support:ident, $sym:ident, $rc:ident, $rt:ident, $series:ident, $gauss:ident, $from:ident, $discrete:ident) => {{
             let (a,b,x): ($t,$t,$t) = (0.5,-0.25,0.3);
@@ -256,36 +261,17 @@ mod tests {
             let result = || *$ptr();
             let pair = || [$ptr().read(), $ptr().add(1).read()];
             // Given each routine code, when evaluated, then all three forms match core bits.
-            for code in 0..9 {
-                let (expected, derivative) = match code {
-                    0 => legendre_p_with_derivative(5,x),
-                    1 => chebyshev_t_with_derivative(5,x),
-                    2 => chebyshev_u_with_derivative(5,x),
-                    3 => hermite_h_with_derivative(5,x),
-                    4 => hermite_he_with_derivative(5,x),
-                    5 => laguerre_l_with_derivative(5,x),
-                    6 => gen_laguerre_l_with_derivative(5,a,x),
-                    7 => gegenbauer_c_with_derivative(5,a,x),
-                    8 => jacobi_p_with_derivative(5,a,b,x),
-                    _ => unreachable!(),
-                }.unwrap();
-                assert_eq!($v(code,5,a,b,x),0); assert_eq!(result().to_bits(),expected.to_bits());
-                assert_eq!($d(code,5,a,b,x),0); assert_eq!(bits(&pair()),bits(&[expected,derivative]));
-                let mut out = [0.0;6]; let mut expected = [0.0;6];
-                match code {
-                    0 => legendre_p_all(x,&mut expected),
-                    1 => chebyshev_t_all(x,&mut expected),
-                    2 => chebyshev_u_all(x,&mut expected),
-                    3 => hermite_h_all(x,&mut expected),
-                    4 => hermite_he_all(x,&mut expected),
-                    5 => laguerre_l_all(x,&mut expected),
-                    6 => gen_laguerre_l_all(a,x,&mut expected),
-                    7 => gegenbauer_c_all(a,x,&mut expected),
-                    8 => jacobi_p_all(a,b,x,&mut expected),
-                    _ => unreachable!(),
-                }.unwrap();
-                assert_eq!($all(code,a,b,x,out.as_mut_ptr(),6),0); assert_eq!(bits(&out),bits(&expected));
-            }
+            evaluations!($t,$ptr,$v,$d,$all,a,b,x;
+                0 => legendre_p, legendre_p_with_derivative, legendre_p_all();
+                1 => chebyshev_t, chebyshev_t_with_derivative, chebyshev_t_all();
+                2 => chebyshev_u, chebyshev_u_with_derivative, chebyshev_u_all();
+                3 => hermite_h, hermite_h_with_derivative, hermite_h_all();
+                4 => hermite_he, hermite_he_with_derivative, hermite_he_all();
+                5 => laguerre_l, laguerre_l_with_derivative, laguerre_l_all();
+                6 => gen_laguerre_l, gen_laguerre_l_with_derivative, gen_laguerre_l_all(a);
+                7 => gegenbauer_c, gegenbauer_c_with_derivative, gegenbauer_c_all(a);
+                8 => jacobi_p, jacobi_p_with_derivative, jacobi_p_all(a,b);
+            );
             for code in 0..8 {
                 let f = match code { 0=>Family::Legendre,1=>Family::ChebyshevT,2=>Family::ChebyshevU,3=>Family::HermiteH,4=>Family::HermiteHe,5=>Family::Laguerre{alpha:a},6=>Family::Gegenbauer{lambda:a},_=>Family::Jacobi{alpha:a,beta:b} };
                 f.check().unwrap(); assert_eq!($check(code,a,b),0);
