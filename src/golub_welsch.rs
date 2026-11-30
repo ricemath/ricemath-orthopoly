@@ -52,11 +52,24 @@ pub fn gauss_from_recurrence<T: Float>(
         check_above("beta", b, T::ZERO, "must be finite and positive")?;
     }
     nodes.copy_from_slice(alpha);
-    weights.fill(T::ZERO);
-    weights[0] = T::ONE;
     for k in 1..n {
         work[k - 1] = beta[k].sqrt();
     }
+    gauss_in_place(nodes, weights, work, beta[0], |k| Ok((alpha[k], beta[k])))
+}
+
+// Inputs are validated by the caller. Nodes hold the diagonal and work holds
+// sqrt(beta[k + 1]), followed by zero. Coefficients are replayed for refinement.
+pub(crate) fn gauss_in_place<T: Float, F: Fn(usize) -> Result<(T, T), Error>>(
+    nodes: &mut [T],
+    weights: &mut [T],
+    work: &mut [T],
+    mass: T,
+    coefficients: F,
+) -> Result<(), Error> {
+    let n = nodes.len();
+    weights.fill(T::ZERO);
+    weights[0] = T::ONE;
     work[n - 1] = T::ZERO;
     let mut sweeps = 0;
     for l in 0..n {
@@ -117,15 +130,15 @@ pub fn gauss_from_recurrence<T: Float>(
         }
     }
     for z in weights.iter_mut() {
-        *z = beta[0] * *z * *z;
+        *z = mass * *z * *z;
     }
     // Work now holds the recurrence denominators, rather than QL off-diagonals.
-    for k in 1..n {
-        work[k] = beta[k].sqrt();
+    for (k, root) in work.iter_mut().enumerate().skip(1) {
+        *root = coefficients(k)?.1.sqrt();
     }
     for (x, w) in nodes.iter_mut().zip(weights.iter_mut()) {
         for _ in 0..2 {
-            let (p, dp, _) = christoffel(alpha, work, *x);
+            let (p, dp, _) = christoffel(&coefficients, work, *x)?;
             let step = p / dp;
             if !step.is_finite() {
                 return Err(Error::NoConvergence {
@@ -134,8 +147,8 @@ pub fn gauss_from_recurrence<T: Float>(
             }
             *x = *x - step;
         }
-        let (_, _, sum) = christoffel(alpha, work, *x);
-        *w = beta[0] / sum;
+        let (_, _, sum) = christoffel(&coefficients, work, *x)?;
+        *w = mass / sum;
         if !x.is_finite() || !w.is_finite() || *w <= T::ZERO {
             return Err(Error::NoConvergence {
                 reason: "Christoffel weight overflow or underflow",
@@ -158,16 +171,21 @@ pub fn gauss_from_recurrence<T: Float>(
 
 // q_k are orthonormal for the measure divided by its total mass (q_0 = 1).
 // The final polynomial needs no denominator: its Newton quotient is unchanged.
-fn christoffel<T: Float>(alpha: &[T], root_beta: &[T], x: T) -> (T, T, T) {
+fn christoffel<T: Float, F: Fn(usize) -> Result<(T, T), Error>>(
+    coefficients: &F,
+    root_beta: &[T],
+    x: T,
+) -> Result<(T, T, T), Error> {
     let (mut prev, mut q) = (T::ZERO, T::ONE);
     let (mut dprev, mut dq) = (T::ZERO, T::ZERO);
     let mut sum = T::ONE;
-    for k in 0..alpha.len() {
+    for k in 0..root_beta.len() {
+        let alpha = coefficients(k)?.0;
         let b = if k == 0 { T::ZERO } else { root_beta[k] };
-        let p = (x - alpha[k]) * q - b * prev;
-        let dp = q + (x - alpha[k]) * dq - b * dprev;
-        if k + 1 == alpha.len() {
-            return (p, dp, sum);
+        let p = (x - alpha) * q - b * prev;
+        let dp = q + (x - alpha) * dq - b * dprev;
+        if k + 1 == root_beta.len() {
+            return Ok((p, dp, sum));
         }
         prev = q;
         dprev = dq;
@@ -175,5 +193,5 @@ fn christoffel<T: Float>(alpha: &[T], root_beta: &[T], x: T) -> (T, T, T) {
         dq = dp / root_beta[k + 1];
         sum = sum + q * q;
     }
-    (q, dq, sum)
+    Ok((q, dq, sum))
 }
