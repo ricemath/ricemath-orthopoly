@@ -88,7 +88,7 @@ metadata! {
     rm_orthopoly_wasm_max_order() -> usize; "Returns the maximum supported order."; { capi::rm_orthopoly_max_order() }
 }
 macro_rules! boundary {
-    ($f:ident($($arg:ident: $ty:ty),*); $doc:literal; $body:block) => {
+    ($f:ident($($arg:ident: $ty:ty),*); $doc:literal; $detail:ident; $body:block) => {
         #[doc = $doc]
         /// # Safety
         /// Serialize calls and buffer access. Arrays must satisfy the C API alignment,
@@ -96,14 +96,13 @@ macro_rules! boundary {
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $f($($arg: $ty),*) -> i32 {
             // SAFETY: local outputs are exclusive; caller ensures valid arrays and serialization.
-            unsafe { $body }
+            unsafe { let $detail = BUFFERS.error.get(); $body }
         }
     };
 }
 macro_rules! exports {
     ($t:ty, $field:ident, $c:ident; $v:ident, $d:ident, $all:ident, $check:ident, $support:ident, $sym:ident, $rc:ident, $rt:ident, $series:ident, $gauss:ident, $from:ident, $discrete:ident) => {
-        boundary!($v(routine: u32, n: usize, a: $t, b: $t, x: $t); "Dispatches value; returns a C API status or 100 for an unknown selector."; {
-            let detail = BUFFERS.error.get();
+        boundary!($v(routine: u32, n: usize, a: $t, b: $t, x: $t); "Dispatches value; returns a C API status or 100 for an unknown selector."; detail; {
             let mut v = 0.0;
             let status = match routine {
                 0 => $c::legendre_p(n, x, &mut v, detail),
@@ -120,8 +119,7 @@ macro_rules! exports {
             if status == 0 { (*BUFFERS.$field.get())[0] = v; }
             status
         });
-        boundary!($d(routine: u32, n: usize, a: $t, b: $t, x: $t); "Dispatches value with derivative; returns a C API status or 100 for an unknown selector."; {
-            let detail = BUFFERS.error.get();
+        boundary!($d(routine: u32, n: usize, a: $t, b: $t, x: $t); "Dispatches value with derivative; returns a C API status or 100 for an unknown selector."; detail; {
             let (mut v, mut d) = (0.0, 0.0);
             let status = match routine {
                 0 => $c::legendre_p_with_derivative(n, x, &mut v, &mut d, detail),
@@ -138,8 +136,7 @@ macro_rules! exports {
             if status == 0 { *BUFFERS.$field.get() = [v, d]; }
             status
         });
-        boundary!($all(routine: u32, a: $t, b: $t, x: $t, out: *mut $t, len: usize); "Dispatches value all; returns a C API status or 100 for an unknown selector."; {
-            let detail = BUFFERS.error.get();
+        boundary!($all(routine: u32, a: $t, b: $t, x: $t, out: *mut $t, len: usize); "Dispatches value all; returns a C API status or 100 for an unknown selector."; detail; {
             match routine {
                 0 => $c::legendre_p_all(x, out, len, detail),
                 1 => $c::chebyshev_t_all(x, out, len, detail),
@@ -153,39 +150,33 @@ macro_rules! exports {
                 _ => { detail.write(blank(RM_ORTHOPOLY_WASM_UNKNOWN_ROUTINE)); return RM_ORTHOPOLY_WASM_UNKNOWN_ROUTINE; }
             }
         });
-        boundary!($check(family: i32, a: $t, b: $t); "Checks family parameters; unknown families return 9."; {
-            let detail = BUFFERS.error.get();
+        boundary!($check(family: i32, a: $t, b: $t); "Checks family parameters; unknown families return 9."; detail; {
             $c::family_check(family, a, b, detail)
         });
-        boundary!($support(family: i32, a: $t, b: $t); "Returns support endpoints; unknown families return 9."; {
-            let detail = BUFFERS.error.get();
+        boundary!($support(family: i32, a: $t, b: $t); "Returns support endpoints; unknown families return 9."; detail; {
             let (mut v, mut d) = (0.0, 0.0);
             let status = $c::family_support(family, a, b, &mut v, &mut d);
             detail.write(blank(status));
             if status == 0 { *BUFFERS.$field.get() = [v, d]; }
             status
         });
-        boundary!($sym(family: i32, a: $t, b: $t); "Returns 1 for symmetry, otherwise 0; unknown families return 9."; {
-            let detail = BUFFERS.error.get();
+        boundary!($sym(family: i32, a: $t, b: $t); "Returns 1 for symmetry, otherwise 0; unknown families return 9."; detail; {
             let mut v = 0;
             let status = $c::family_is_symmetric(family, a, b, &mut v);
             detail.write(blank(status));
             if status == 0 { (*BUFFERS.$field.get())[0] = v as $t; }
             status
         });
-        boundary!($rc(family: i32, a: $t, b: $t, k: usize); "Returns recurrence coefficients; unknown families return 9."; {
-            let detail = BUFFERS.error.get();
+        boundary!($rc(family: i32, a: $t, b: $t, k: usize); "Returns recurrence coefficients; unknown families return 9."; detail; {
             let (mut v, mut d) = (0.0, 0.0);
             let status = $c::recurrence_coefficients(family, a, b, k, &mut v, &mut d, detail);
             if status == 0 { *BUFFERS.$field.get() = [v, d]; }
             status
         });
-        boundary!($rt(family: i32, a: $t, b: $t, alpha: *mut $t, beta: *mut $t, len: usize); "Fills the recurrence table; unknown families return 9."; {
-            let detail = BUFFERS.error.get();
+        boundary!($rt(family: i32, a: $t, b: $t, alpha: *mut $t, beta: *mut $t, len: usize); "Fills the recurrence table; unknown families return 9."; detail; {
             $c::recurrence_table(family, a, b, alpha, beta, len, detail)
         });
-        boundary!($series(kind: u32, coeffs: *const $t, len: usize, x: $t); "Dispatches series; returns a C API status or 100 for an unknown selector."; {
-            let detail = BUFFERS.error.get();
+        boundary!($series(kind: u32, coeffs: *const $t, len: usize, x: $t); "Dispatches series; returns a C API status or 100 for an unknown selector."; detail; {
             let mut v = 0.0;
             let status = match kind {
                 0 => $c::chebyshev_series(coeffs, len, x, &mut v, detail),
@@ -195,8 +186,7 @@ macro_rules! exports {
             if status == 0 { (*BUFFERS.$field.get())[0] = v; }
             status
         });
-        boundary!($gauss(rule: u32, a: $t, b: $t, nodes: *mut $t, weights: *mut $t, work: *mut $t, n: usize); "Dispatches gauss; returns a C API status or 100 for an unknown selector."; {
-            let detail = BUFFERS.error.get();
+        boundary!($gauss(rule: u32, a: $t, b: $t, nodes: *mut $t, weights: *mut $t, work: *mut $t, n: usize); "Dispatches gauss; returns a C API status or 100 for an unknown selector."; detail; {
             match rule {
                 0 => $c::gauss_legendre(nodes, weights, n, detail),
                 1 => $c::gauss_chebyshev_t(nodes, weights, n, detail),
@@ -212,12 +202,10 @@ macro_rules! exports {
                 _ => { detail.write(blank(RM_ORTHOPOLY_WASM_UNKNOWN_ROUTINE)); return RM_ORTHOPOLY_WASM_UNKNOWN_ROUTINE; }
             }
         });
-        boundary!($from(alpha: *const $t, beta: *const $t, nodes: *mut $t, weights: *mut $t, work: *mut $t, n: usize); "Builds a Gauss rule from monic recurrence coefficients."; {
-            let detail = BUFFERS.error.get();
+        boundary!($from(alpha: *const $t, beta: *const $t, nodes: *mut $t, weights: *mut $t, work: *mut $t, n: usize); "Builds a Gauss rule from monic recurrence coefficients."; detail; {
             $c::gauss_from_recurrence(alpha, beta, nodes, weights, work, n, detail)
         });
-        boundary!($discrete(method: u32, nodes: *const $t, weights: *const $t, n: usize, alpha: *mut $t, beta: *mut $t, m: usize, work: *mut $t); "Dispatches discrete; returns a C API status or 100 for an unknown selector."; {
-            let detail = BUFFERS.error.get();
+        boundary!($discrete(method: u32, nodes: *const $t, weights: *const $t, n: usize, alpha: *mut $t, beta: *mut $t, m: usize, work: *mut $t); "Dispatches discrete; returns a C API status or 100 for an unknown selector."; detail; {
             match method {
                 0 => $c::stieltjes(nodes, weights, n, alpha, beta, m, work, detail),
                 1 => $c::lanczos(nodes, weights, n, alpha, beta, m, work, detail),
@@ -233,36 +221,25 @@ macro_rules! aliases {
     };
 }
 aliases! {
-    chebyshev_series => rm_orthopoly_chebyshev_series, rm_orthopoly_chebyshev_series_f32;
+    chebyshev_series => rm_orthopoly_chebyshev_series, rm_orthopoly_chebyshev_series_f32; legendre_series => rm_orthopoly_legendre_series, rm_orthopoly_legendre_series_f32;
     chebyshev_t => rm_orthopoly_chebyshev_t, rm_orthopoly_chebyshev_t_f32; chebyshev_t_all => rm_orthopoly_chebyshev_t_all, rm_orthopoly_chebyshev_t_all_f32; chebyshev_t_with_derivative => rm_orthopoly_chebyshev_t_with_derivative, rm_orthopoly_chebyshev_t_with_derivative_f32;
     chebyshev_u => rm_orthopoly_chebyshev_u, rm_orthopoly_chebyshev_u_f32; chebyshev_u_all => rm_orthopoly_chebyshev_u_all, rm_orthopoly_chebyshev_u_all_f32; chebyshev_u_with_derivative => rm_orthopoly_chebyshev_u_with_derivative, rm_orthopoly_chebyshev_u_with_derivative_f32;
-    family_check => rm_orthopoly_family_check, rm_orthopoly_family_check_f32;
-    family_is_symmetric => rm_orthopoly_family_is_symmetric, rm_orthopoly_family_is_symmetric_f32;
-    family_support => rm_orthopoly_family_support, rm_orthopoly_family_support_f32;
-    gauss_chebyshev_t => rm_orthopoly_gauss_chebyshev_t, rm_orthopoly_gauss_chebyshev_t_f32;
-    gauss_chebyshev_u => rm_orthopoly_gauss_chebyshev_u, rm_orthopoly_gauss_chebyshev_u_f32;
-    gauss_from_recurrence => rm_orthopoly_gauss_from_recurrence, rm_orthopoly_gauss_from_recurrence_f32;
-    gauss_gegenbauer => rm_orthopoly_gauss_gegenbauer, rm_orthopoly_gauss_gegenbauer_f32;
-    gauss_gen_laguerre => rm_orthopoly_gauss_gen_laguerre, rm_orthopoly_gauss_gen_laguerre_f32;
-    gauss_hermite => rm_orthopoly_gauss_hermite, rm_orthopoly_gauss_hermite_f32;
-    gauss_hermite_e => rm_orthopoly_gauss_hermite_e, rm_orthopoly_gauss_hermite_e_f32;
-    gauss_jacobi => rm_orthopoly_gauss_jacobi, rm_orthopoly_gauss_jacobi_f32;
-    gauss_laguerre => rm_orthopoly_gauss_laguerre, rm_orthopoly_gauss_laguerre_f32;
-    gauss_legendre => rm_orthopoly_gauss_legendre, rm_orthopoly_gauss_legendre_f32;
-    gauss_lobatto_legendre => rm_orthopoly_gauss_lobatto_legendre, rm_orthopoly_gauss_lobatto_legendre_f32;
-    gauss_radau_legendre => rm_orthopoly_gauss_radau_legendre, rm_orthopoly_gauss_radau_legendre_f32;
+    family_check => rm_orthopoly_family_check, rm_orthopoly_family_check_f32; family_is_symmetric => rm_orthopoly_family_is_symmetric, rm_orthopoly_family_is_symmetric_f32; family_support => rm_orthopoly_family_support, rm_orthopoly_family_support_f32;
+    gauss_chebyshev_t => rm_orthopoly_gauss_chebyshev_t, rm_orthopoly_gauss_chebyshev_t_f32; gauss_chebyshev_u => rm_orthopoly_gauss_chebyshev_u, rm_orthopoly_gauss_chebyshev_u_f32;
+    gauss_from_recurrence => rm_orthopoly_gauss_from_recurrence, rm_orthopoly_gauss_from_recurrence_f32; gauss_gegenbauer => rm_orthopoly_gauss_gegenbauer, rm_orthopoly_gauss_gegenbauer_f32;
+    gauss_gen_laguerre => rm_orthopoly_gauss_gen_laguerre, rm_orthopoly_gauss_gen_laguerre_f32; gauss_hermite => rm_orthopoly_gauss_hermite, rm_orthopoly_gauss_hermite_f32;
+    gauss_hermite_e => rm_orthopoly_gauss_hermite_e, rm_orthopoly_gauss_hermite_e_f32; gauss_jacobi => rm_orthopoly_gauss_jacobi, rm_orthopoly_gauss_jacobi_f32;
+    gauss_laguerre => rm_orthopoly_gauss_laguerre, rm_orthopoly_gauss_laguerre_f32; gauss_legendre => rm_orthopoly_gauss_legendre, rm_orthopoly_gauss_legendre_f32;
+    gauss_lobatto_legendre => rm_orthopoly_gauss_lobatto_legendre, rm_orthopoly_gauss_lobatto_legendre_f32; gauss_radau_legendre => rm_orthopoly_gauss_radau_legendre, rm_orthopoly_gauss_radau_legendre_f32;
     gegenbauer_c => rm_orthopoly_gegenbauer_c, rm_orthopoly_gegenbauer_c_f32; gegenbauer_c_all => rm_orthopoly_gegenbauer_c_all, rm_orthopoly_gegenbauer_c_all_f32; gegenbauer_c_with_derivative => rm_orthopoly_gegenbauer_c_with_derivative, rm_orthopoly_gegenbauer_c_with_derivative_f32;
     gen_laguerre_l => rm_orthopoly_gen_laguerre_l, rm_orthopoly_gen_laguerre_l_f32; gen_laguerre_l_all => rm_orthopoly_gen_laguerre_l_all, rm_orthopoly_gen_laguerre_l_all_f32; gen_laguerre_l_with_derivative => rm_orthopoly_gen_laguerre_l_with_derivative, rm_orthopoly_gen_laguerre_l_with_derivative_f32;
     hermite_h => rm_orthopoly_hermite_h, rm_orthopoly_hermite_h_f32; hermite_h_all => rm_orthopoly_hermite_h_all, rm_orthopoly_hermite_h_all_f32; hermite_h_with_derivative => rm_orthopoly_hermite_h_with_derivative, rm_orthopoly_hermite_h_with_derivative_f32;
     hermite_he => rm_orthopoly_hermite_he, rm_orthopoly_hermite_he_f32; hermite_he_all => rm_orthopoly_hermite_he_all, rm_orthopoly_hermite_he_all_f32; hermite_he_with_derivative => rm_orthopoly_hermite_he_with_derivative, rm_orthopoly_hermite_he_with_derivative_f32;
     jacobi_p => rm_orthopoly_jacobi_p, rm_orthopoly_jacobi_p_f32; jacobi_p_all => rm_orthopoly_jacobi_p_all, rm_orthopoly_jacobi_p_all_f32; jacobi_p_with_derivative => rm_orthopoly_jacobi_p_with_derivative, rm_orthopoly_jacobi_p_with_derivative_f32;
     laguerre_l => rm_orthopoly_laguerre_l, rm_orthopoly_laguerre_l_f32; laguerre_l_all => rm_orthopoly_laguerre_l_all, rm_orthopoly_laguerre_l_all_f32; laguerre_l_with_derivative => rm_orthopoly_laguerre_l_with_derivative, rm_orthopoly_laguerre_l_with_derivative_f32;
-    lanczos => rm_orthopoly_lanczos, rm_orthopoly_lanczos_f32;
+    lanczos => rm_orthopoly_lanczos, rm_orthopoly_lanczos_f32; stieltjes => rm_orthopoly_stieltjes, rm_orthopoly_stieltjes_f32;
     legendre_p => rm_orthopoly_legendre_p, rm_orthopoly_legendre_p_f32; legendre_p_all => rm_orthopoly_legendre_p_all, rm_orthopoly_legendre_p_all_f32; legendre_p_with_derivative => rm_orthopoly_legendre_p_with_derivative, rm_orthopoly_legendre_p_with_derivative_f32;
-    legendre_series => rm_orthopoly_legendre_series, rm_orthopoly_legendre_series_f32;
-    recurrence_coefficients => rm_orthopoly_recurrence_coefficients, rm_orthopoly_recurrence_coefficients_f32;
-    recurrence_table => rm_orthopoly_recurrence_table, rm_orthopoly_recurrence_table_f32;
-    stieltjes => rm_orthopoly_stieltjes, rm_orthopoly_stieltjes_f32;
+    recurrence_coefficients => rm_orthopoly_recurrence_coefficients, rm_orthopoly_recurrence_coefficients_f32; recurrence_table => rm_orthopoly_recurrence_table, rm_orthopoly_recurrence_table_f32;
 }
 exports!(f64, wide, c_f64; rm_orthopoly_wasm_value, rm_orthopoly_wasm_value_with_derivative, rm_orthopoly_wasm_value_all, rm_orthopoly_wasm_family_check, rm_orthopoly_wasm_family_support, rm_orthopoly_wasm_family_is_symmetric, rm_orthopoly_wasm_recurrence_coefficients, rm_orthopoly_wasm_recurrence_table, rm_orthopoly_wasm_series, rm_orthopoly_wasm_gauss, rm_orthopoly_wasm_gauss_from_recurrence, rm_orthopoly_wasm_discrete);
 exports!(f32, narrow, c_f32; rm_orthopoly_wasm_value_f32, rm_orthopoly_wasm_value_with_derivative_f32, rm_orthopoly_wasm_value_all_f32, rm_orthopoly_wasm_family_check_f32, rm_orthopoly_wasm_family_support_f32, rm_orthopoly_wasm_family_is_symmetric_f32, rm_orthopoly_wasm_recurrence_coefficients_f32, rm_orthopoly_wasm_recurrence_table_f32, rm_orthopoly_wasm_series_f32, rm_orthopoly_wasm_gauss_f32, rm_orthopoly_wasm_gauss_from_recurrence_f32, rm_orthopoly_wasm_discrete_f32);
@@ -373,14 +350,6 @@ mod tests {
             assert_eq!($v(0,5,a,b,<$t>::NAN),1); assert_eq!(bits(&pair()),old);
             assert_eq!((*rm_orthopoly_wasm_error_ptr()).status,1);
             assert_eq!(CStr::from_ptr((*rm_orthopoly_wasm_error_ptr()).name.as_ptr()).to_bytes(),b"x");
-        }};
-    }
-    #[test]
-    fn exports_match_core_and_boundary_contract() {
-        // SAFETY: this single test serializes buffers and uses distinct, valid arrays.
-        unsafe {
-            check!(f64, rm_orthopoly_wasm_result_ptr; rm_orthopoly_wasm_value, rm_orthopoly_wasm_value_with_derivative, rm_orthopoly_wasm_value_all, rm_orthopoly_wasm_family_check, rm_orthopoly_wasm_family_support, rm_orthopoly_wasm_family_is_symmetric, rm_orthopoly_wasm_recurrence_coefficients, rm_orthopoly_wasm_recurrence_table, rm_orthopoly_wasm_series, rm_orthopoly_wasm_gauss, rm_orthopoly_wasm_gauss_from_recurrence, rm_orthopoly_wasm_discrete);
-            check!(f32, rm_orthopoly_wasm_result_ptr_f32; rm_orthopoly_wasm_value_f32, rm_orthopoly_wasm_value_with_derivative_f32, rm_orthopoly_wasm_value_all_f32, rm_orthopoly_wasm_family_check_f32, rm_orthopoly_wasm_family_support_f32, rm_orthopoly_wasm_family_is_symmetric_f32, rm_orthopoly_wasm_recurrence_coefficients_f32, rm_orthopoly_wasm_recurrence_table_f32, rm_orthopoly_wasm_series_f32, rm_orthopoly_wasm_gauss_f32, rm_orthopoly_wasm_gauss_from_recurrence_f32, rm_orthopoly_wasm_discrete_f32);
             let p = rm_orthopoly_wasm_alloc(64);
             assert!(!p.is_null());
             assert_eq!(p as usize % 8, 0);
@@ -391,20 +360,18 @@ mod tests {
             rm_orthopoly_wasm_free(core::ptr::null_mut(), 64);
             rm_orthopoly_wasm_free(core::ptr::null_mut(), 0);
             for (status, name) in [(0, "ok"), (1, "invalid_input"), (100, "unknown_routine")] {
-                assert_eq!(
-                    CStr::from_ptr(rm_orthopoly_wasm_status_name(status))
-                        .to_str()
-                        .unwrap(),
-                    name
-                );
+                assert_eq!(CStr::from_ptr(rm_orthopoly_wasm_status_name(status)).to_str().unwrap(),name);
             }
-            assert_eq!(
-                CStr::from_ptr(rm_orthopoly_wasm_version())
-                    .to_str()
-                    .unwrap(),
-                VERSION
-            );
+            assert_eq!(CStr::from_ptr(rm_orthopoly_wasm_version()).to_str().unwrap(),VERSION);
             assert_eq!(rm_orthopoly_wasm_max_order(), 1048576);
+        }};
+    }
+    #[test]
+    fn exports_match_core_and_boundary_contract() {
+        // SAFETY: this single test serializes buffers and uses distinct, valid arrays.
+        unsafe {
+            check!(f64, rm_orthopoly_wasm_result_ptr; rm_orthopoly_wasm_value, rm_orthopoly_wasm_value_with_derivative, rm_orthopoly_wasm_value_all, rm_orthopoly_wasm_family_check, rm_orthopoly_wasm_family_support, rm_orthopoly_wasm_family_is_symmetric, rm_orthopoly_wasm_recurrence_coefficients, rm_orthopoly_wasm_recurrence_table, rm_orthopoly_wasm_series, rm_orthopoly_wasm_gauss, rm_orthopoly_wasm_gauss_from_recurrence, rm_orthopoly_wasm_discrete);
+            check!(f32, rm_orthopoly_wasm_result_ptr_f32; rm_orthopoly_wasm_value_f32, rm_orthopoly_wasm_value_with_derivative_f32, rm_orthopoly_wasm_value_all_f32, rm_orthopoly_wasm_family_check_f32, rm_orthopoly_wasm_family_support_f32, rm_orthopoly_wasm_family_is_symmetric_f32, rm_orthopoly_wasm_recurrence_coefficients_f32, rm_orthopoly_wasm_recurrence_table_f32, rm_orthopoly_wasm_series_f32, rm_orthopoly_wasm_gauss_f32, rm_orthopoly_wasm_gauss_from_recurrence_f32, rm_orthopoly_wasm_discrete_f32);
         }
     }
 }
