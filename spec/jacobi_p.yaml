@@ -1,7 +1,7 @@
 # Spec of public routines; checked by tools/check_specs.py.
 name: jacobi_p
 module: jacobi
-status: planned
+status: implemented
 row: GEGENBAUER-AND-JACOBI-EVALUATION
 functions: [jacobi_p, jacobi_p_with_derivative, jacobi_p_all]
 signatures: |
