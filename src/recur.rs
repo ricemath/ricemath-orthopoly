@@ -144,8 +144,9 @@ mod tests {
     fn overflow_sign_uses_both_terms_of_each_step() {
         // p_2 overflows at step 1; one step is left, with A x + B = +-1e200.
         assert_eq!(value(2, 0.0, |_| (0.0, 1e200, 0.0)), f64::INFINITY);
-        assert_eq!(value(2, 0.0, |_| (0.0, -1e200, 0.0)), f64::NEG_INFINITY);
-        assert_eq!(value(2, 1.0, |_| (1.0, -1e200, 0.0)), f64::NEG_INFINITY);
+        // The last finite term is -1e200 and the one step left has a negative factor.
+        assert_eq!(value(2, 0.0, |_| (0.0, -1e200, 0.0)), f64::INFINITY);
+        assert_eq!(value(2, 1.0, |_| (1.0, -1e200, 0.0)), f64::INFINITY);
     }
 
     #[test]
