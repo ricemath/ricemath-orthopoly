@@ -85,6 +85,12 @@ These are scaled errors, not absolute errors; values from different groups are n
 The C library in `capi/` provides static and shared libraries with functions for every public routine
 in both precisions. See [docs/c-api.md](docs/c-api.md) for build instructions and an example; it is not published.
 
+## JavaScript and WebAssembly
+
+The WebAssembly module in `wasm/` provides a JavaScript wrapper for every public routine
+in both precisions. See [docs/wasm.md](docs/wasm.md) for build instructions, the API and a Node example.
+The JavaScript wrapper is private and not published.
+
 ## Licence
 
 MIT OR Apache-2.0. See `NOTICE` for the third-party material used to design and check it.

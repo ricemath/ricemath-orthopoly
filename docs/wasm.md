@@ -1,0 +1,286 @@
+# WebAssembly module and JavaScript wrapper
+
+The module in `wasm/` is a thin layer over `capi/`, with no algorithm of its own
+and no host imports. The module and JavaScript wrapper are not published.
+
+## Build
+
+The owner installs the target once; the gate does not install it:
+
+```sh
+rustup target add wasm32-unknown-unknown
+cargo build --release --target wasm32-unknown-unknown -p ricemath-orthopoly-wasm
+```
+
+The output is `target/wasm32-unknown-unknown/release/ricemath_orthopoly_wasm.wasm`.
+No wasm-bindgen, wasm-pack or npm is needed. The gate copies the module to
+`target/wasm/ricemath_orthopoly_wasm.wasm` for the Node checks.
+
+## Module ABI
+
+All function names below have the prefix `rm_orthopoly_wasm_`. These are the
+32 ABI functions. `ptr`, `usize` and selectors use 32-bit integers in this target;
+`status` is an i32. Pointers are byte offsets in the exported `memory`.
+`T` is f64 for unsuffixed operations and f32 for operations ending in `_f32`.
+
+| Name after prefix | Arguments | Result |
+|---|---|---|
+| `alloc` | `bytes: usize` | ptr; 8-byte alignment; zero on zero size, invalid size or failure |
+| `free` | `ptr, bytes: usize` | void; matching allocation and size; null or zero size is a no-op |
+| `result_ptr` | none | ptr to two f64 slots |
+| `result_ptr_f32` | none | ptr to two f32 slots |
+| `error_ptr` | none | ptr to shared error record |
+| `status_name` | `status: i32` | ptr to static zero-terminated name |
+| `version` | none | ptr to static zero-terminated core version |
+| `max_order` | none | usize maximum supported order |
+| `value` | `routine: u32, n: usize, a: T, b: T, x: T` | status; value in slot 0 |
+| `value_with_derivative` | `routine: u32, n: usize, a: T, b: T, x: T` | status; value, derivative in slots 0, 1 |
+| `value_all` | `routine: u32, a: T, b: T, x: T, out: ptr, len: usize` | status; out[len] = p_0 through p_(len-1) |
+| `family_check` | `family: i32, a: T, b: T` | status |
+| `family_support` | `family: i32, a: T, b: T` | status; support endpoints in slots 0, 1 |
+| `family_is_symmetric` | `family: i32, a: T, b: T` | status; slot 0 = 1 or 0 |
+| `recurrence_coefficients` | `family: i32, a: T, b: T, k: usize` | status; alpha_k, beta_k in slots 0, 1 |
+| `recurrence_table` | `family: i32, a: T, b: T, alpha: ptr, beta: ptr, len: usize` | status; alpha[len], beta[len] |
+| `series` | `kind: u32, coeffs: ptr, len: usize, x: T` | status; sum in slot 0 |
+| `gauss` | `rule: u32, a: T, b: T, nodes: ptr, weights: ptr, work: ptr, n: usize` | status; nodes[n], weights[n]; work[n] for rules 5–10 |
+| `gauss_from_recurrence` | `alpha: ptr, beta: ptr, nodes: ptr, weights: ptr, work: ptr, n: usize` | status; input alpha[n], beta[n]; output nodes[n], weights[n]; work[n] |
+| `discrete` | `method: u32, nodes: ptr, weights: ptr, n: usize, alpha: ptr, beta: ptr, m: usize, work: ptr` | status; input nodes[n], weights[n]; output alpha[m], beta[m]; work[2*n] |
+| `value_f32` | `routine: u32, n: usize, a: T, b: T, x: T` | status; value in slot 0 |
+| `value_with_derivative_f32` | `routine: u32, n: usize, a: T, b: T, x: T` | status; value, derivative in slots 0, 1 |
+| `value_all_f32` | `routine: u32, a: T, b: T, x: T, out: ptr, len: usize` | status; out[len] = p_0 through p_(len-1) |
+| `family_check_f32` | `family: i32, a: T, b: T` | status |
+| `family_support_f32` | `family: i32, a: T, b: T` | status; support endpoints in slots 0, 1 |
+| `family_is_symmetric_f32` | `family: i32, a: T, b: T` | status; slot 0 = 1 or 0 |
+| `recurrence_coefficients_f32` | `family: i32, a: T, b: T, k: usize` | status; alpha_k, beta_k in slots 0, 1 |
+| `recurrence_table_f32` | `family: i32, a: T, b: T, alpha: ptr, beta: ptr, len: usize` | status; alpha[len], beta[len] |
+| `series_f32` | `kind: u32, coeffs: ptr, len: usize, x: T` | status; sum in slot 0 |
+| `gauss_f32` | `rule: u32, a: T, b: T, nodes: ptr, weights: ptr, work: ptr, n: usize` | status; nodes[n], weights[n]; work[n] for rules 5–10 |
+| `gauss_from_recurrence_f32` | `alpha: ptr, beta: ptr, nodes: ptr, weights: ptr, work: ptr, n: usize` | status; input alpha[n], beta[n]; output nodes[n], weights[n]; work[n] |
+| `discrete_f32` | `method: u32, nodes: ptr, weights: ptr, n: usize, alpha: ptr, beta: ptr, m: usize, work: ptr` | status; input nodes[n], weights[n]; output alpha[m], beta[m]; work[2*n] |
+
+Only the parameters shown in these selector tables are used; pass zero for others.
+
+| Routine code | Polynomial | a | b |
+|---|---|---|---|
+| 0 | Legendre P | ignored | ignored |
+| 1 | Chebyshev T | ignored | ignored |
+| 2 | Chebyshev U | ignored | ignored |
+| 3 | Hermite H | ignored | ignored |
+| 4 | Hermite He | ignored | ignored |
+| 5 | Laguerre L | ignored | ignored |
+| 6 | Generalized Laguerre | alpha | ignored |
+| 7 | Gegenbauer | lambda | ignored |
+| 8 | Jacobi | alpha | beta |
+
+| Family code | Family | a | b |
+|---|---|---|---|
+| 0 | Legendre | ignored | ignored |
+| 1 | Chebyshev T | ignored | ignored |
+| 2 | Chebyshev U | ignored | ignored |
+| 3 | Hermite H | ignored | ignored |
+| 4 | Hermite He | ignored | ignored |
+| 5 | Laguerre | alpha | ignored |
+| 6 | Gegenbauer | lambda | ignored |
+| 7 | Jacobi | alpha | beta |
+
+| Series kind | Series |
+|---|---|
+| 0 | Chebyshev |
+| 1 | Legendre |
+
+| Rule code | Gauss rule | a | b |
+|---|---|---|---|
+| 0 | Legendre | ignored | ignored |
+| 1 | Chebyshev T | ignored | ignored |
+| 2 | Chebyshev U | ignored | ignored |
+| 3 | Lobatto Legendre | ignored | ignored |
+| 4 | Radau Legendre | ignored | ignored |
+| 5 | Hermite | ignored | ignored |
+| 6 | Hermite E | ignored | ignored |
+| 7 | Laguerre | ignored | ignored |
+| 8 | Generalized Laguerre | alpha | ignored |
+| 9 | Gegenbauer | lambda | ignored |
+| 10 | Jacobi | alpha | beta |
+
+| Method code | Discrete method |
+|---|---|
+| 0 | Stieltjes |
+| 1 | Lanczos |
+
+The separate f64 and f32 scalar buffers each contain two slots. Only success
+changes scalar results; a scalar operation need not change the unused slot.
+Each routine replaces the shared error record, including on success. Unknown
+routine, series, rule or method selectors return 100 and clear other error fields
+without calling the C API; unknown families return 9.
+
+The error record is 104 bytes, little-endian, with this layout:
+
+| Byte offset | Field | Type |
+|---|---|---|
+| 0 | value | u64: offending order or found length |
+| 8 | limit | u64: maximum order or expected length |
+| 16 | status | i32 |
+| 20 | name | 20 bytes: zero-terminated input name, at most 19 text bytes |
+| 40 | reason | 64 bytes: zero-terminated reason, at most 63 text bytes |
+
+Success clears error details. Invalid input fills name and reason; order and
+length errors fill name, value and limit; empty input fills name; no convergence
+fills reason. Other statuses leave only status set. Read static strings without
+freeing them. Read scalar and error buffers before another routine changes them.
+
+For direct ABI calls, arrays must be aligned for T and valid for the stated
+length. Writable regions must be exclusive, must not overlap other arguments,
+and must not overlap static buffers. A zero-length array may use a null pointer;
+a null array of positive length returns 6. Check status before reading outputs:
+array contents on error are undefined, as in the [C API](c-api.md). Work arrays
+are scratch storage; discrete calls require 1 <= m <= n. Free allocations with
+the original pointer and byte count. An allocation can grow memory: recreate
+views after allocation or growth, and do not use freed storage.
+
+## JavaScript wrapper
+
+`wasm/js/orthopoly.js` exports `load`, `OrthopolyError` and `STATUS`.
+`load(source)` accepts a `BufferSource` or compiled `WebAssembly.Module`, and
+returns a Promise of `{ version, maxOrder, exports, f64, f32 }`. It instantiates
+without imports or network access. `exports` gives the raw module exports;
+`version` is the core version and `maxOrder` is the order limit.
+
+Each precision interface has the same 48 members below. All scalar arguments and
+results are JavaScript numbers. `A` means `Float64Array` for `f64` and
+`Float32Array` for `f32`; derivative and support pairs are ordinary number arrays.
+`ArrayLike<number>` inputs are copied. The declarations are in `orthopoly.d.ts`.
+
+| Member and arguments | Result |
+|---|---|
+| `legendreP(n: number, x: number)` | number |
+| `legendrePWithDerivative(n: number, x: number)` | [value, derivative] |
+| `legendrePAll(x: number, count: number)` | A with count values p_0 through p_(count-1) |
+| `chebyshevT(n: number, x: number)` | number |
+| `chebyshevTWithDerivative(n: number, x: number)` | [value, derivative] |
+| `chebyshevTAll(x: number, count: number)` | A with count values p_0 through p_(count-1) |
+| `chebyshevU(n: number, x: number)` | number |
+| `chebyshevUWithDerivative(n: number, x: number)` | [value, derivative] |
+| `chebyshevUAll(x: number, count: number)` | A with count values p_0 through p_(count-1) |
+| `hermiteH(n: number, x: number)` | number |
+| `hermiteHWithDerivative(n: number, x: number)` | [value, derivative] |
+| `hermiteHAll(x: number, count: number)` | A with count values p_0 through p_(count-1) |
+| `hermiteHe(n: number, x: number)` | number |
+| `hermiteHeWithDerivative(n: number, x: number)` | [value, derivative] |
+| `hermiteHeAll(x: number, count: number)` | A with count values p_0 through p_(count-1) |
+| `laguerreL(n: number, x: number)` | number |
+| `laguerreLWithDerivative(n: number, x: number)` | [value, derivative] |
+| `laguerreLAll(x: number, count: number)` | A with count values p_0 through p_(count-1) |
+| `genLaguerreL(n: number, alpha: number, x: number)` | number |
+| `genLaguerreLWithDerivative(n: number, alpha: number, x: number)` | [value, derivative] |
+| `genLaguerreLAll(alpha: number, x: number, count: number)` | A with count values p_0 through p_(count-1) |
+| `gegenbauerC(n: number, lambda: number, x: number)` | number |
+| `gegenbauerCWithDerivative(n: number, lambda: number, x: number)` | [value, derivative] |
+| `gegenbauerCAll(lambda: number, x: number, count: number)` | A with count values p_0 through p_(count-1) |
+| `jacobiP(n: number, alpha: number, beta: number, x: number)` | number |
+| `jacobiPWithDerivative(n: number, alpha: number, beta: number, x: number)` | [value, derivative] |
+| `jacobiPAll(alpha: number, beta: number, x: number, count: number)` | A with count values p_0 through p_(count-1) |
+| `familyCheck(family: Family)` | void; throws on invalid family |
+| `familySupport(family: Family)` | [lo, hi] |
+| `familyIsSymmetric(family: Family)` | boolean |
+| `recurrenceCoefficients(family: Family, k: number)` | { alpha: number, beta: number } |
+| `recurrenceTable(family: Family, count: number)` | { alpha: A, beta: A } |
+| `chebyshevSeries(coeffs: ArrayLike<number>, x: number)` | number |
+| `legendreSeries(coeffs: ArrayLike<number>, x: number)` | number |
+| `gaussLegendre(n: number)` | { nodes: A, weights: A } |
+| `gaussChebyshevT(n: number)` | { nodes: A, weights: A } |
+| `gaussChebyshevU(n: number)` | { nodes: A, weights: A } |
+| `gaussLobattoLegendre(n: number)` | { nodes: A, weights: A } |
+| `gaussRadauLegendre(n: number)` | { nodes: A, weights: A } |
+| `gaussHermite(n: number)` | { nodes: A, weights: A } |
+| `gaussHermiteE(n: number)` | { nodes: A, weights: A } |
+| `gaussLaguerre(n: number)` | { nodes: A, weights: A } |
+| `gaussGenLaguerre(alpha: number, n: number)` | { nodes: A, weights: A } |
+| `gaussGegenbauer(lambda: number, n: number)` | { nodes: A, weights: A } |
+| `gaussJacobi(alpha: number, beta: number, n: number)` | { nodes: A, weights: A } |
+| `gaussFromRecurrence(alpha: ArrayLike<number>, beta: ArrayLike<number>)` | { nodes: A, weights: A } |
+| `stieltjes(nodes: ArrayLike<number>, weights: ArrayLike<number>, count: number)` | { alpha: A, beta: A } |
+| `lanczos(nodes: ArrayLike<number>, weights: ArrayLike<number>, count: number)` | { alpha: A, beta: A } |
+
+Family objects are `{ name: "legendre" }`, `{ name: "chebyshevT" }`,
+`{ name: "chebyshevU" }`, `{ name: "hermiteH" }`, `{ name: "hermiteHe" }`,
+`{ name: "laguerre", alpha }`, `{ name: "gegenbauer", lambda }`, or
+`{ name: "jacobi", alpha, beta }`. Laguerre and Jacobi parameters must be finite
+and greater than -1; Gegenbauer lambda must be finite, greater than -1/2 and
+nonzero. `familyCheck` checks parameters; support and symmetry describe the family.
+
+`OrthopolyError extends Error` has `name = "OrthopolyError"`, numeric `status`,
+string `code`, `input` and `reason`, and numeric `value` and `limit`.
+`input` comes from the ABI error's `name`; `code` is the lowercase status name.
+`STATUS` is frozen and maps these names to numbers:
+
+| STATUS name | Value |
+|---|---|
+| OK | 0 |
+| INVALID_INPUT | 1 |
+| ORDER_TOO_LARGE | 2 |
+| LENGTH_MISMATCH | 3 |
+| EMPTY_SLICE | 4 |
+| NO_CONVERGENCE | 5 |
+| NULL_POINTER | 6 |
+| PANIC | 7 |
+| UNKNOWN_ERROR | 8 |
+| UNKNOWN_FAMILY | 9 |
+| UNKNOWN_ROUTINE | 100 |
+
+Orders, indices and counts must be nonnegative u32 integers. The wrapper bounds
+array lengths by `maxOrder + 1` before allocation; the core enforces each routine's
+order and minimum length. Paired input arrays must have equal lengths.
+Evaluation accepts finite x; family parameters follow the rules above. f32 calls
+round numeric inputs to f32 and return those results as JavaScript numbers.
+The wrapper allocates scratch buffers, copies results, and frees buffers even on
+errors. It allocates before creating memory views. Allocation failure throws
+`RangeError`; routine status failures throw `OrthopolyError`.
+
+## Use from Node
+
+Run from the repository root, after building and copying the module as the gate does:
+
+```js
+import { readFileSync } from 'node:fs';
+import { load } from './wasm/js/orthopoly.js';
+
+const o = await load(readFileSync('target/wasm/ricemath_orthopoly_wasm.wasm'));
+console.log(o.f64.legendreP(3, 0.5));
+```
+
+## Rules
+
+One instance is for one thread; serialize all calls and buffer access. Each result
+array is a new typed array that the caller owns, independent of later calls.
+A Rust panic is a `WebAssembly.RuntimeError` (a trap), rather than a recoverable
+status. `@ricemath/orthopoly` in `wasm/js/package.json` is private and not published.
+A browser example page is not made yet.
+
+## Tests
+
+The gate has three WebAssembly steps; each skips explicitly when Node or the Rust
+WebAssembly target is absent. The gate installs neither prerequisite.
+
+- `WebAssembly: module builds; wrapper smoke test and types check under Node`
+  builds and copies the module. `wasm/tests/smoke.mjs` checks both precisions,
+  errors, all methods, no imports, array ownership and stable memory after warmup.
+  `wasm/tests/check-types.mjs` compares wrapper exports and all 48 members with
+  the declarations, and checks private package metadata; it is not a TypeScript compiler.
+- `WebAssembly: fixture replay under Node, same bits as the Rust core (f64 and f32)`
+  runs `wasm/tests/replay.mjs` on the Rust core transcript. It checks statuses and
+  exact result bits, every wrapper member, and the transcript's final call count.
+- `WebAssembly: example of docs/wasm.md, output as in the document` runs
+  `wasm/js/example.mjs` and compares stdout with the marked block below.
+  An empty block or any output difference fails the gate.
+
+## Proof of equal bits
+
+The gate generates a transcript with the Rust core `fixture_results` example,
+then replays the identical inputs through the wrapper under Node. Floating values
+are encoded as hexadecimal bits; f32 results are encoded as f32, and NaNs are
+canonicalized to `nan`. Successful outputs must match exactly, including signed
+zero; failing calls must match status. This is equality with the core on replayed
+inputs, separate from the oracle accuracy checks. Missing END, an incorrect total,
+or an uncalled wrapper member fails replay. The observed counts are:
+
+```text
