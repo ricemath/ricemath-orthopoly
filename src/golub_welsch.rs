@@ -1,20 +1,179 @@
-//! Gauss rules from given recurrence coefficients: the Golub-Welsch method with the implicit QL method, no allocation.
+//! Gauss rules from monic recurrence coefficients by the Golub–Welsch method.
 //!
-//! Status: planned. Row `GOLUB-WELSCH-IMPLICIT-QL-SOLVER` writes this module and its test file
-//! `tests/golub_welsch.rs`, and sets `status: implemented` in the spec files named below.
-//! Nothing else is in this file yet.
-//!
-//! Routines to write (keep each signature exactly; the spec file holds the formula, the
-//! method, the input rules, the citations and the routes):
-//!
-//! ```text
-//! pub fn gauss_from_recurrence<T: Float>(alpha: &[T], beta: &[T], nodes: &mut [T], weights: &mut [T], work: &mut [T]) -> Result<(), Error>
-//! ```
-//!
-//! | Spec | Routines | Fixture |
-//! |---|---|---|
-//! | `spec/gauss_from_recurrence.yaml` | `gauss_from_recurrence` | `gauss.tsv gauss_jacobi` |
-//!
-//! Each routine checks its inputs first (design point O3 of `PLAN.md`) with the helpers of
-//! `crate::error` and computes nothing before they pass. It allocates nothing: every array is a
-//! slice of the caller, and the length of `nodes` is the order of the rule.
+//! The symmetric Jacobi matrix is diagonalized by implicit QL iteration with a
+//! Wilkinson shift. Only the first row of the eigenvector matrix is carried.
+//! Newton refinement and Christoffel sums improve small-weight accuracy.
+
+use crate::error::{check_above, check_finite, check_len, check_slice};
+use crate::{Error, Float};
+
+/// Computes a Gauss rule from the monic three-term recurrence.
+///
+/// `alpha` is the Jacobi diagonal; `sqrt(beta[k])`, for `k >= 1`, is its
+/// off-diagonal. `beta[0]` is the total mass. All coefficients must be finite
+/// and all `beta` entries positive. All slices must have the same length,
+/// between 1 and [`crate::MAX_ORDER`]. Inputs are checked before outputs change.
+/// `work` is scratch space; nodes are returned in increasing order.
+///
+/// Implicit QL uses at most `30 * nodes.len()` sweeps, returning
+/// [`Error::NoConvergence`] otherwise. Plain Golub–Welsch weights can lose
+/// relative accuracy for small weights; Newton refinement of the recurrence
+/// polynomial and Christoffel weights improve this accuracy. Intermediate
+/// overflow or unrepresentable results return [`Error::NoConvergence`].
+/// No allocation is performed.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_orthopoly::golub_welsch::gauss_from_recurrence;
+/// let (mut x, mut w, mut work) = ([0.0_f64; 2], [0.0; 2], [0.0; 2]);
+/// gauss_from_recurrence(&[0.0, 0.0], &[2.0, 1.0 / 3.0],
+///     &mut x, &mut w, &mut work).unwrap();
+/// assert!((x[0] + libm::sqrt(1.0 / 3.0)).abs() < 1e-15);
+/// assert!((w[0] - 1.0).abs() < 1e-15);
+/// ```
+pub fn gauss_from_recurrence<T: Float>(
+    alpha: &[T],
+    beta: &[T],
+    nodes: &mut [T],
+    weights: &mut [T],
+    work: &mut [T],
+) -> Result<(), Error> {
+    let n = nodes.len();
+    check_slice("nodes", n, 0)?;
+    check_len("weights", weights.len(), n)?;
+    check_len("work", work.len(), n)?;
+    check_len("alpha", alpha.len(), n)?;
+    check_len("beta", beta.len(), n)?;
+    for &a in alpha {
+        check_finite("alpha", a)?;
+    }
+    for &b in beta {
+        check_above("beta", b, T::ZERO, "must be finite and positive")?;
+    }
+    nodes.copy_from_slice(alpha);
+    weights.fill(T::ZERO);
+    weights[0] = T::ONE;
+    for k in 1..n {
+        work[k - 1] = beta[k].sqrt();
+    }
+    work[n - 1] = T::ZERO;
+    let mut sweeps = 0;
+    for l in 0..n {
+        loop {
+            let mut m = l;
+            while m + 1 < n {
+                let scale = nodes[m].abs().max(nodes[m + 1].abs());
+                if work[m].abs() <= T::EPSILON * scale {
+                    break;
+                }
+                m += 1;
+            }
+            if m == l {
+                break;
+            }
+            if sweeps == 30 * n {
+                return Err(Error::NoConvergence {
+                    reason: "implicit QL sweep limit",
+                });
+            }
+            sweeps += 1;
+            // The eigenvalue of the leading 2 by 2 block nearest nodes[l].
+            let delta = (nodes[l + 1] - nodes[l]) * T::HALF;
+            let radius = delta.hypot(work[l]);
+            let shift = work[l] * (work[l] / (delta + radius.copysign(delta)));
+            let mut g = (nodes[m] - nodes[l]) + shift;
+            let (mut s, mut c, mut p) = (T::ONE, T::ONE, T::ZERO);
+            for i in (l..m).rev() {
+                // Rotate away the bulge, propagating it towards the leading end.
+                let f = s * work[i];
+                let b = c * work[i];
+                let radius = f.hypot(g);
+                work[i + 1] = radius;
+                if radius == T::ZERO {
+                    c = T::ONE;
+                    s = T::ZERO;
+                } else {
+                    s = f / radius;
+                    c = g / radius;
+                }
+                g = nodes[i + 1] - p;
+                let r = (nodes[i] - g) * s + T::TWO * c * b;
+                p = s * r;
+                nodes[i + 1] = g + p;
+                g = c * r - b;
+                let z = weights[i + 1];
+                weights[i + 1] = s * weights[i] + c * z;
+                weights[i] = c * weights[i] - s * z;
+            }
+            nodes[l] = nodes[l] - p;
+            work[l] = g;
+            work[m] = T::ZERO;
+            if !nodes[l].is_finite() || !g.is_finite() {
+                return Err(Error::NoConvergence {
+                    reason: "implicit QL overflow",
+                });
+            }
+        }
+    }
+    for z in weights.iter_mut() {
+        *z = beta[0] * *z * *z;
+    }
+    // Work now holds the recurrence denominators, rather than QL off-diagonals.
+    for k in 1..n {
+        work[k] = beta[k].sqrt();
+    }
+    for (x, w) in nodes.iter_mut().zip(weights.iter_mut()) {
+        for _ in 0..2 {
+            let (p, dp, _) = christoffel(alpha, work, *x);
+            let step = p / dp;
+            if !step.is_finite() {
+                return Err(Error::NoConvergence {
+                    reason: "Newton refinement overflow",
+                });
+            }
+            *x = *x - step;
+        }
+        let (_, _, sum) = christoffel(alpha, work, *x);
+        *w = beta[0] / sum;
+        if !x.is_finite() || !w.is_finite() || *w <= T::ZERO {
+            return Err(Error::NoConvergence {
+                reason: "Christoffel weight overflow or underflow",
+            });
+        }
+    }
+    for i in 1..n {
+        let (x, w) = (nodes[i], weights[i]);
+        let mut j = i;
+        while j > 0 && nodes[j - 1] > x {
+            nodes[j] = nodes[j - 1];
+            weights[j] = weights[j - 1];
+            j -= 1;
+        }
+        nodes[j] = x;
+        weights[j] = w;
+    }
+    Ok(())
+}
+
+// q_k are orthonormal for the measure divided by its total mass (q_0 = 1).
+// The final polynomial needs no denominator: its Newton quotient is unchanged.
+fn christoffel<T: Float>(alpha: &[T], root_beta: &[T], x: T) -> (T, T, T) {
+    let (mut prev, mut q) = (T::ZERO, T::ONE);
+    let (mut dprev, mut dq) = (T::ZERO, T::ZERO);
+    let mut sum = T::ONE;
+    for k in 0..alpha.len() {
+        let b = if k == 0 { T::ZERO } else { root_beta[k] };
+        let p = (x - alpha[k]) * q - b * prev;
+        let dp = q + (x - alpha[k]) * dq - b * dprev;
+        if k + 1 == alpha.len() {
+            return (p, dp, sum);
+        }
+        prev = q;
+        dprev = dq;
+        q = p / root_beta[k + 1];
+        dq = dp / root_beta[k + 1];
+        sum = sum + q * q;
+    }
+    (q, dq, sum)
+}
