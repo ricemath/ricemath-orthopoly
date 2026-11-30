@@ -1,7 +1,7 @@
 # Spec of public routines; checked by tools/check_specs.py.
 name: stieltjes
 module: discrete
-status: planned
+status: implemented
 row: DISCRETE-STIELTJES-AND-LANCZOS
 functions: [stieltjes]
 signatures: |
