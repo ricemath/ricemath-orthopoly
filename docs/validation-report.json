@@ -1,5 +1,5 @@
 [
-  {"routine":"legendre_p","type":"f64","rows":216,"error_rows":4,"infinite_rows":0,"max_o_err":9.999e9,"max_d_err":0.000e0},
+  {"routine":"legendre_p","type":"f64","rows":216,"error_rows":4,"infinite_rows":0,"max_o_err":6.634e-1,"max_d_err":0.000e0},
   {"routine":"legendre_p_with_derivative","type":"f64","rows":216,"error_rows":4,"infinite_rows":0,"max_o_err":6.634e-1,"max_d_err":8.512e-1},
   {"routine":"legendre_p_all","type":"f64","rows":216,"error_rows":3,"infinite_rows":0,"max_o_err":6.634e-1,"max_d_err":0.000e0},
   {"routine":"chebyshev_t","type":"f64","rows":216,"error_rows":4,"infinite_rows":0,"max_o_err":5.202e-1,"max_d_err":0.000e0},
