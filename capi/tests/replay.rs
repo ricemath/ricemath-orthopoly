@@ -125,8 +125,8 @@ fn detail() -> RmOrthopolyError {
 // Aliases keep the replay body identical for both C symbol suffixes.
 macro_rules! aliases {
     ($($name:ident => $double:ident, $single:ident;)*) => {
-        mod double { $(pub use ricemath_orthopoly_capi::$double as $name;)* }
-        mod single { $(pub use ricemath_orthopoly_capi::$single as $name;)* }
+        mod double { $(pub use ricemath_orthopoly_capi::$double as $name;)* pub const EXPORTS: &[&str] = &[$(stringify!($double)),*]; }
+        mod single { $(pub use ricemath_orthopoly_capi::$single as $name;)* pub const EXPORTS: &[&str] = &[$(stringify!($single)),*]; }
     };
 }
 aliases! {
@@ -181,21 +181,21 @@ aliases! {
 }
 
 macro_rules! evaluate {
-                        ($t:ty, $replay:ident, $d:ident, $n:ident, $x:ident, $v:ident, $dv:ident, $ending:literal; $p:ident, $der:ident, $all:ident $(, $param:expr)*) => {{
-                            let r = rust::$p($n, $($param,)* $x);
-                            let s = c::$p($n, $($param,)* $x, &mut $v, &mut $d);
-                            $replay.check(concat!("rm_orthopoly_", stringify!($p), $ending), s, &$d, r.map(|$v| vec![$v.to_bits()]), vec![$v.to_bits()]);
-                            let r = rust::$der($n, $($param,)* $x);
-                            let s = c::$der($n, $($param,)* $x, &mut $v, &mut $dv, &mut $d);
-                            $replay.check(concat!("rm_orthopoly_", stringify!($der), $ending), s, &$d, r.map(|($v, $dv)| vec![$v.to_bits(), $dv.to_bits()]), vec![$v.to_bits(), $dv.to_bits()]);
-                            if $n <= 300 {
-                                let (mut out, mut expected) = (vec![0.0 as $t; $n + 1], vec![0.0 as $t; $n + 1]);
-                                let r = rust::$all($($param,)* $x, &mut expected);
-                                let s = c::$all($($param,)* $x, out.as_mut_ptr(), $n + 1, &mut $d);
-                                $replay.check(concat!("rm_orthopoly_", stringify!($all), $ending), s, &$d, r.map(|()| expected.iter().map(|$v| $v.to_bits()).collect()), out.iter().map(|$v| $v.to_bits()).collect());
-                            }
-                        }};
-                    }
+    ($t:ty, $replay:ident, $d:ident, $n:ident, $x:ident, $v:ident, $dv:ident, $ending:literal; $p:ident, $der:ident, $all:ident $(, $param:expr)*) => {{
+        let r = rust::$p($n, $($param,)* $x);
+        let s = c::$p($n, $($param,)* $x, &mut $v, &mut $d);
+        $replay.check(concat!("rm_orthopoly_", stringify!($p), $ending), s, &$d, r.map(|$v| vec![$v.to_bits()]), vec![$v.to_bits()]);
+        let r = rust::$der($n, $($param,)* $x);
+        let s = c::$der($n, $($param,)* $x, &mut $v, &mut $dv, &mut $d);
+        $replay.check(concat!("rm_orthopoly_", stringify!($der), $ending), s, &$d, r.map(|($v, $dv)| vec![$v.to_bits(), $dv.to_bits()]), vec![$v.to_bits(), $dv.to_bits()]);
+        if $n <= 300 {
+            let (mut out, mut expected) = (vec![0.0 as $t; $n + 1], vec![0.0 as $t; $n + 1]);
+            let r = rust::$all($($param,)* $x, &mut expected);
+            let s = c::$all($($param,)* $x, out.as_mut_ptr(), $n + 1, &mut $d);
+            $replay.check(concat!("rm_orthopoly_", stringify!($all), $ending), s, &$d, r.map(|()| expected.iter().map(|$v| $v.to_bits()).collect()), out.iter().map(|$v| $v.to_bits()).collect());
+        }
+    }};
+}
 
 macro_rules! replay {
     ($test:ident, $t:ty, $c:ident, $ending:literal) => {
@@ -327,7 +327,7 @@ macro_rules! replay {
                 }
             }
             assert_eq!(replay.calls.len(), 48, "every routine for this type must be called");
-            assert!(replay.calls.values().all(|&n| n > 0));
+            for function in c::EXPORTS { assert!(replay.calls.get(*function).is_some_and(|&n| n > 0), "uncalled export {function}"); }
             println!("{}: {} calls across {} exports in {:.3}s", stringify!($t), replay.calls.values().sum::<usize>(), replay.calls.len(), started.elapsed().as_secs_f64());
             assert!(started.elapsed().as_secs() < 60, "replay exceeded one minute");
             assert!(replay.failures.is_empty(), "{} differences:\n{}", replay.failures.len(), replay.failures.iter().take(20).cloned().collect::<Vec<_>>().join("\n"));
