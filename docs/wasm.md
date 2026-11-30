@@ -300,7 +300,7 @@ node wasm/js/example.mjs target/wasm/ricemath_orthopoly_wasm.wasm
 
 <!-- expected output of wasm/js/example.mjs -->
 ```text
-P_3(0.5) = -0.437500000000001
+P_3(0.5) = -0.437500000000000
 Jacobi f32: value = -0.193288, derivative = -2.22106
 Legendre: node = -0.774596669241483, weight = 0.555555555555555
 Legendre: node = 0.00000000000000, weight = 0.888888888888889

@@ -7,3 +7,5 @@ Initial example invocation failed as expected before the example existed; added 
 Drafted ABI, selectors, all wrapper signatures, memory/error rules and validation documentation from repository sources.
 Example and replay passed: captured stdout and replay counts directly; changed one documented expected number for the required negative gate run.
 Verified the compiled module exposes the 32 documented ABI functions; negative full gate is still running through existing checks.
+Full negative gate has reached Rust replay-guard tests; waiting for its example comparison before the final restored gate run.
+Commit message evidence: full gate with one expected number changed exited 1 at the WebAssembly example diff; correct output restored. Added gate step measured 0.054 seconds.
