@@ -1,3 +1,5 @@
+//! Replay the three Gauss rules through the independent O, X and P routes.
+
 mod common;
 
 use ricemath_orthopoly::gauss_chebyshev::{gauss_chebyshev_t, gauss_chebyshev_u};
