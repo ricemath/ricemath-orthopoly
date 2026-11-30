@@ -5,6 +5,7 @@
 #[path = "../tests/common/mod.rs"]
 mod common;
 
+use common::{Table, eps, eval, gauss, num, opt, tables};
 use ricemath_orthopoly::*;
 use std::io;
 
@@ -15,7 +16,7 @@ fn entry<T: Float>(out: &mut Vec<String>, name: &str, metrics: String) {
     ));
 }
 
-fn eval_entry<T: Float>(out: &mut Vec<String>, name: &str, r: common::eval::Report) {
+fn eval_entry<T: Float>(out: &mut Vec<String>, name: &str, r: eval::Report) {
     let metrics = format!(
         "\"rows\":{},\"error_rows\":{},\"infinite_rows\":{},\"max_o_err\":{:.3e},\"max_d_err\":{:.3e}",
         r.rows, r.error_rows, r.infinite_rows, r.max_o_err, r.max_d_err
@@ -23,7 +24,7 @@ fn eval_entry<T: Float>(out: &mut Vec<String>, name: &str, r: common::eval::Repo
     entry::<T>(out, name, metrics);
 }
 
-fn gauss_entry<T: Float>(out: &mut Vec<String>, name: &str, r: common::gauss::Report) {
+fn gauss_entry<T: Float>(out: &mut Vec<String>, name: &str, r: gauss::Report) {
     let metrics = format!(
         "\"rules\":{},\"nodes\":{},\"moments\":{},\"max_x_err\":{:.3e},\"max_w_err\":{:.3e}",
         r.rules, r.nodes, r.moments, r.max_x_err, r.max_w_err
@@ -33,10 +34,7 @@ fn gauss_entry<T: Float>(out: &mut Vec<String>, name: &str, r: common::gauss::Re
 
 fn bound_error(actual: f64, oracle: f64, bound: f64) -> f64 {
     let err = (actual - oracle).abs();
-    assert!(
-        err <= bound,
-        "route O error {err:e} exceeds bound {bound:e}"
-    );
+    assert!(err <= bound, "route O error exceeds fixture bound");
     if bound == 0.0 { 0.0 } else { err / bound }
 }
 
@@ -49,15 +47,15 @@ fn table_entry<T: Float>(out: &mut Vec<String>, name: &str, rows: usize, max: f6
 fn report<T: Float>(out: &mut Vec<String>) {
     macro_rules! eval {
         ($v:ident, $d:ident, $all:ident; $a:ident, $b:ident; $($p:ident),*) => {
-            let value = common::eval::replay::<T, _>(stringify!($v), |n, $a, $b, x| {
+            let value = eval::replay::<T, _>(stringify!($v), |n, $a, $b, x| {
                 let _ = ($a, $b);
                 $v(n, $($p,)* x)
             });
-            let deriv = common::eval::replay_with_derivative::<T, _>(stringify!($v), |n, $a, $b, x| {
+            let deriv = eval::replay_with_derivative::<T, _>(stringify!($v), |n, $a, $b, x| {
                 let _ = ($a, $b);
                 $d(n, $($p,)* x)
             });
-            let fill = common::eval::replay_all::<T, _>(stringify!($v), |$a, $b, x, o| {
+            let fill = eval::replay_all::<T, _>(stringify!($v), |$a, $b, x, o| {
                 let _ = ($a, $b);
                 $all($($p,)* x, o)
             });
@@ -75,15 +73,14 @@ fn report<T: Float>(out: &mut Vec<String>) {
     eval!(gen_laguerre_l, gen_laguerre_l_with_derivative, gen_laguerre_l_all; a, b; a);
     eval!(gegenbauer_c, gegenbauer_c_with_derivative, gegenbauer_c_all; a, b; a);
     eval!(jacobi_p, jacobi_p_with_derivative, jacobi_p_all; a, b; a, b);
-
     for table in [false, true] {
         let rows = if table {
-            common::tables::replay_recurrence_table::<T, _>(recurrence_table)
+            tables::replay_recurrence_table::<T, _>(recurrence_table)
         } else {
-            common::tables::replay_recurrence::<T, _>(recurrence_coefficients)
+            tables::replay_recurrence::<T, _>(recurrence_coefficients)
         };
         let mut max = 0.0_f64;
-        for r in common::tables::rec_rows::<T>()
+        for r in tables::rec_rows::<T>()
             .1
             .iter()
             .filter(|r| r.error.is_none() && (!table || r.k <= 64))
@@ -100,12 +97,12 @@ fn report<T: Float>(out: &mut Vec<String>) {
             max = max.max(bound_error(
                 a.to_f64(),
                 r.alpha.unwrap(),
-                r.k_tol * common::eps::<T>() * r.scale,
+                r.k_tol * eps::<T>() * r.scale,
             ));
             max = max.max(bound_error(
                 b.to_f64(),
                 r.beta.unwrap(),
-                r.k_tol * common::eps::<T>() * r.beta.unwrap(),
+                r.k_tol * eps::<T>() * r.beta.unwrap(),
             ));
         }
         table_entry::<T>(
@@ -119,10 +116,9 @@ fn report<T: Float>(out: &mut Vec<String>) {
             max,
         );
     }
-
     macro_rules! gauss {
         ($name:ident; $a:ident, $b:ident; $($p:ident),*; $($work:ident)?) => {
-            let r = common::gauss::replay::<T, _>(stringify!($name), |$a, $b, x, w| {
+            let r = gauss::replay::<T, _>(stringify!($name), |$a, $b, x, w| {
                 let _ = ($a, $b);
                 $(let mut $work = vec![T::ZERO; x.len()];)?
                 $name($($p,)* x, w $(, &mut $work)?)
@@ -141,7 +137,7 @@ fn report<T: Float>(out: &mut Vec<String>) {
     gauss!(gauss_gen_laguerre; a, b; a; work);
     gauss!(gauss_gegenbauer; a, b; a; work);
     gauss!(gauss_jacobi; a, b; a, b; work);
-    let mut total = common::gauss::Report::default();
+    let mut total = gauss::Report::default();
     for rule in [
         "gauss_legendre",
         "gauss_chebyshev_t",
@@ -153,7 +149,7 @@ fn report<T: Float>(out: &mut Vec<String>) {
         "gauss_gegenbauer",
         "gauss_jacobi",
     ] {
-        let r = common::gauss::replay::<T, _>(rule, |a, b, x, w| {
+        let r = gauss::replay::<T, _>(rule, |a, b, x, w| {
             let mut work = vec![T::ZERO; x.len()];
             if x.is_empty() || x.len() != w.len() || x.len() > MAX_ORDER {
                 return gauss_from_recurrence(&[], &[], x, w, &mut work);
@@ -166,7 +162,7 @@ fn report<T: Float>(out: &mut Vec<String>) {
                 _ => None,
             };
             let pb = (rule == "gauss_jacobi").then(|| b.to_f64());
-            let (al, be) = common::tables::coefficients::<T>(family, pa, pb, x.len());
+            let (al, be) = tables::coefficients::<T>(family, pa, pb, x.len());
             gauss_from_recurrence(&al, &be, x, w, &mut work)
         });
         total.rules += r.rules;
@@ -176,7 +172,6 @@ fn report<T: Float>(out: &mut Vec<String>) {
         total.max_w_err = total.max_w_err.max(r.max_w_err);
     }
     gauss_entry::<T>(out, "gauss_from_recurrence", total);
-
     for (name, f) in [
         (
             "chebyshev_series",
@@ -184,20 +179,20 @@ fn report<T: Float>(out: &mut Vec<String>) {
         ),
         ("legendre_series", legendre_series::<T>),
     ] {
-        let rows = common::tables::replay_series::<T, _>(name, f);
-        let t = common::Table::read::<T>("series");
+        let rows = tables::replay_series::<T, _>(name, f);
+        let t = Table::read::<T>("series");
         let c = t.index();
         let mut max = 0.0_f64;
         for r in t.rows.iter().filter(|r| r[c["function"]] == name) {
             let coeffs: Vec<T> = r[c["coeffs"]]
                 .split(',')
-                .map(|v| T::from_f64(common::num(v)))
+                .map(|v| T::from_f64(num(v)))
                 .collect();
-            let y = f(&coeffs, T::from_f64(common::num(&r[c["x"]]))).unwrap();
+            let y = f(&coeffs, T::from_f64(num(&r[c["x"]]))).unwrap();
             max = max.max(bound_error(
                 y.to_f64(),
-                common::num(&r[c["o"]]),
-                common::num(&r[c["k"]]) * common::eps::<T>() * common::num(&r[c["mag"]]),
+                num(&r[c["o"]]),
+                num(&r[c["k"]]) * eps::<T>() * num(&r[c["mag"]]),
             ));
         }
         table_entry::<T>(out, name, rows, max);
@@ -209,38 +204,33 @@ fn report<T: Float>(out: &mut Vec<String>) {
         ),
         ("lanczos", lanczos::<T>),
     ] {
-        let rows = common::tables::replay_discrete::<T, _>(name, |x, w, a, b| {
+        let rows = tables::replay_discrete::<T, _>(name, |x, w, a, b| {
             f(x, w, a, b, &mut vec![T::ZERO; 2 * x.len()])
         });
-        let t = common::Table::read::<T>("discrete");
+        let t = Table::read::<T>("discrete");
         let c = t.index();
         let data: Vec<_> = t.rows.iter().filter(|r| r[c["method"]] == name).collect();
         let (mut i, mut max) = (0, 0.0_f64);
         while i < data.len() {
             let r = data[i];
             let n: usize = r[c["n"]].parse().unwrap();
-            let (x, w) = common::gauss::oracle::<T>(
-                &r[c["rule"]],
-                common::opt(&r[c["a"]]),
-                common::opt(&r[c["b"]]),
-                n,
-            )
-            .unwrap();
+            let (x, w) =
+                gauss::oracle::<T>(&r[c["rule"]], opt(&r[c["a"]]), opt(&r[c["b"]]), n).unwrap();
             let (mut a, mut b, mut work) =
                 (vec![T::ZERO; n], vec![T::ZERO; n], vec![T::ZERO; 2 * n]);
             f(&x, &w, &mut a, &mut b, &mut work).unwrap();
             for k in 0..n {
                 let r = data[i + k];
-                let scale = common::num(&r[c["k_tol"]]) * common::eps::<T>();
+                let scale = num(&r[c["k_tol"]]) * eps::<T>();
                 max = max.max(bound_error(
                     a[k].to_f64(),
-                    common::num(&r[c["alpha"]]),
-                    scale * common::num(&r[c["scale"]]),
+                    num(&r[c["alpha"]]),
+                    scale * num(&r[c["scale"]]),
                 ));
                 max = max.max(bound_error(
                     b[k].to_f64(),
-                    common::num(&r[c["beta"]]),
-                    scale * common::num(&r[c["beta"]]),
+                    num(&r[c["beta"]]),
+                    scale * num(&r[c["beta"]]),
                 ));
             }
             i += n;
