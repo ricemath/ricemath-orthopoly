@@ -1,7 +1,7 @@
 # Spec of public routines; checked by tools/check_specs.py.
 name: gegenbauer_c
 module: gegenbauer
-status: planned
+status: implemented
 row: GEGENBAUER-AND-JACOBI-EVALUATION
 functions: [gegenbauer_c, gegenbauer_c_with_derivative, gegenbauer_c_all]
 signatures: |
