@@ -1,7 +1,7 @@
 # Spec of public routines; checked by tools/check_specs.py.
 name: gauss_gegenbauer
 module: gauss_classical
-status: planned
+status: implemented
 row: GAUSS-HERMITE-LAGUERRE-GEGENBAUER-JACOBI-RULES
 functions: [gauss_gegenbauer]
 signatures: |
