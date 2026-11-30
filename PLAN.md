@@ -37,7 +37,7 @@ Gauss-Lobatto and Gauss-Radau has no scipy routine: the closed-form moments are 
 Later, not in 0.1: fast O(n) Gauss rules for large orders (Hale-Townsend, Glaser-Liu-Rokhlin), Kronrod
 extensions (they are in `ricemath-quad`), the modified Chebyshev algorithm, associated Legendre functions and
 spherical harmonics, the Chebyshev polynomials of the third and fourth kind, orthonormal scaled forms for
-very high order, complex arguments, the Python package (its own repository, per D25), C ABI and other
+very high order, complex arguments, the Python package (its own repository, per D25), other
 languages, the platform matrix of the owner decision of 2026-11-28 (a row of its own after 0.1).
 
 ## Design points
@@ -83,6 +83,8 @@ decides on a new generator run.
 | GAUSS-HERMITE-LAGUERRE-GEGENBAUER-JACOBI-RULES | `gauss_classical`: 6 routines | recurrence row, Golub-Welsch row |
 | ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `examples/validation_report.rs`, `docs/validation-report.json`, gate step | all rows above |
 | RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row |
+
+| C-LIBRARY-1 to -7 | C library `capi/`: C functions for every routine, error detail struct, header, C smoke test, thread test, fixture replay through C with equal bits, docs/c-api.md | RELEASE-0-1-DRY-RUN |
 
 Each function row edits only its own module file(s) and spec files and creates its own test file, so the nine
 rows without a dependency run in parallel without conflicts.

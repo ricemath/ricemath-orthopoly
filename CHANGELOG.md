@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- C library `capi/` (static and shared library, header `capi/include/ricemath_orthopoly.h`, a C function for every public routine in f64 and f32, not published).
+
 ## 0.1.0 (not yet published)
 
 - Classical polynomial evaluation for `f32` and `f64`: `legendre_p`, `chebyshev_t`, `chebyshev_u`,
