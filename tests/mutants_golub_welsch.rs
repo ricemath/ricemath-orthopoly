@@ -1,7 +1,7 @@
 //! Tests that pin the observable behaviour of the Golub-Welsch solver.
 
-use ricemath_orthopoly::golub_welsch::gauss_from_recurrence;
 use ricemath_orthopoly::Error;
+use ricemath_orthopoly::golub_welsch::gauss_from_recurrence;
 
 fn solve(alpha: &[f64], beta: &[f64]) -> Result<(Vec<f64>, Vec<f64>), Error> {
     let n = alpha.len();
@@ -13,7 +13,13 @@ fn solve(alpha: &[f64], beta: &[f64]) -> Result<(Vec<f64>, Vec<f64>), Error> {
 // Monic Legendre: alpha = 0, beta[0] = 2, beta[k] = k^2 / (4 k^2 - 1).
 fn legendre(n: usize) -> (Vec<f64>, Vec<f64>) {
     let beta = (0..n)
-        .map(|k| if k == 0 { 2.0 } else { (k * k) as f64 / (4 * k * k - 1) as f64 })
+        .map(|k| {
+            if k == 0 {
+                2.0
+            } else {
+                (k * k) as f64 / (4 * k * k - 1) as f64
+            }
+        })
         .collect();
     (vec![0.0; n], beta)
 }
@@ -29,14 +35,28 @@ fn legendre_rules_match_closed_forms() {
     let cases: [(usize, Vec<f64>, Vec<f64>); 3] = [
         (1, vec![0.0], vec![2.0]),
         (2, vec![-s13, s13], vec![1.0, 1.0]),
-        (3, vec![-s35, 0.0, s35], vec![5.0 / 9.0, 8.0 / 9.0, 5.0 / 9.0]),
+        (
+            3,
+            vec![-s35, 0.0, s35],
+            vec![5.0 / 9.0, 8.0 / 9.0, 5.0 / 9.0],
+        ),
     ];
     for (n, nodes, weights) in cases {
         let (a, b) = legendre(n);
         let (x, w) = solve(&a, &b).unwrap();
         for k in 0..n {
-            assert!(close(x[k], nodes[k]), "n={n} node {k}: {} vs {}", x[k], nodes[k]);
-            assert!(close(w[k], weights[k]), "n={n} weight {k}: {} vs {}", w[k], weights[k]);
+            assert!(
+                close(x[k], nodes[k]),
+                "n={n} node {k}: {} vs {}",
+                x[k],
+                nodes[k]
+            );
+            assert!(
+                close(w[k], weights[k]),
+                "n={n} weight {k}: {} vs {}",
+                w[k],
+                weights[k]
+            );
         }
     }
 }
@@ -47,7 +67,10 @@ fn weights_sum_to_mass_for_larger_rules() {
         let (a, b) = legendre(n);
         let (x, w) = solve(&a, &b).unwrap();
         let sum: f64 = w.iter().sum();
-        assert!((sum - b[0]).abs() <= 64.0 * f64::EPSILON * b[0], "n={n} sum {sum}");
+        assert!(
+            (sum - b[0]).abs() <= 64.0 * f64::EPSILON * b[0],
+            "n={n} sum {sum}"
+        );
         assert!(x.windows(2).all(|p| p[0] < p[1]));
         for k in 0..n {
             assert!(close(x[k], -x[n - 1 - k]) && close(w[k], w[n - 1 - k]));
@@ -110,6 +133,9 @@ fn overflow_is_reported() {
     let big = f64::MAX;
     for alpha in [[big, -big], [-big, big], [big, big]] {
         let r = solve(&alpha, &[1.0, big]);
-        assert!(matches!(r, Err(Error::NoConvergence { .. })), "{alpha:?}: {r:?}");
+        assert!(
+            matches!(r, Err(Error::NoConvergence { .. })),
+            "{alpha:?}: {r:?}"
+        );
     }
 }
