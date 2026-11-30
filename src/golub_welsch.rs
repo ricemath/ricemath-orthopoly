@@ -133,8 +133,8 @@ pub(crate) fn gauss_in_place<T: Float, F: Fn(usize) -> Result<(T, T), Error>>(
         *z = mass * *z * *z;
     }
     // Work now holds the recurrence denominators, rather than QL off-diagonals.
-    for k in 1..n {
-        work[k] = coefficients(k)?.1.sqrt();
+    for (k, root) in work.iter_mut().enumerate().skip(1) {
+        *root = coefficients(k)?.1.sqrt();
     }
     for (x, w) in nodes.iter_mut().zip(weights.iter_mut()) {
         for _ in 0..2 {
