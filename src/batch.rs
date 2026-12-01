@@ -5,7 +5,6 @@ use crate::{
     Error, Family, Float, chebyshev, gegenbauer, hermite, jacobi, laguerre, legendre, recur,
 };
 use core::fmt;
-
 /// Maximum number of stack lanes processed together.
 pub const BATCH_CHUNK: usize = 64;
 /// Invalid batch inputs; errors leave the output unchanged.
@@ -31,20 +30,13 @@ impl fmt::Display for BatchError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::LengthMismatch { xs, out } => {
-                write!(f, "batch lengths differ: xs={xs}, out={out}")
+                write!(f, "lengths: xs={xs}, out={out}")
             }
             Self::Input { lane, error } => write!(f, "batch input {lane:?}: {error}"),
         }
     }
 }
-impl core::error::Error for BatchError {
-    fn source(&self) -> Option<&(dyn core::error::Error + 'static)> {
-        match self {
-            Self::Input { error, .. } => Some(error),
-            Self::LengthMismatch { .. } => None,
-        }
-    }
-}
+impl core::error::Error for BatchError {}
 fn shared(error: Error) -> BatchError {
     BatchError::Input { lane: None, error }
 }
@@ -80,7 +72,6 @@ pub(crate) fn coef_of<T: Float>(family: &Family<T>, k: usize) -> (T, T, T) {
     }
 }
 /// Evaluates one family and order at every point; overflow follows the scalar sign rule.
-///
 /// ```
 /// use ricemath_orthopoly::{batch::eval_batch, Family};
 /// let mut out = [0.0; 2];
@@ -125,7 +116,7 @@ pub fn eval_batch<T: Float>(
 /// ```
 /// # Errors
 /// Checks lengths, nonempty coefficients of degree at most [`crate::MAX_ORDER`],
-/// finite coefficients, then finite points. Errors leave `out` unchanged.
+/// finite coefficients, then finite points; errors leave `out` unchanged.
 pub fn chebyshev_series_batch<T: Float>(
     coeffs: &[T],
     xs: &[T],

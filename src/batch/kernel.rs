@@ -1,6 +1,5 @@
 //! Scalar lane operations; arithmetic order matches the scalar evaluators.
 use crate::Float;
-
 pub(crate) fn recurrence_step<T: Float>(
     a: T,
     b: T,
