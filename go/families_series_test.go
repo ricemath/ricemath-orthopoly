@@ -4,7 +4,6 @@ import (
 	"errors"
 	"fmt"
 	"math"
-	"strings"
 	"testing"
 
 	"github.com/ricemath/ricemath-orthopoly-rust/go/internal/fixture"
@@ -31,6 +30,15 @@ func familyReplays[T Float](t *testing.T) {
 				want = map[string]int{"hermite_h": 94, "hermite_he": 99, "laguerre_l": 143, "gen_laguerre_l": 572, "gegenbauer_c": 1079, "jacobi_p": 1295}[f.name]
 			}
 			equal(t, []int{replayEval(t, f.name, f.v), replayEvalWithDerivative(t, f.name, f.d), replayEvalAll(t, f.name, f.all)}, []int{want, want, want})
+			nan := T(math.NaN())
+			_, e := f.v(MaxOrder+1, nan, nan, nan)
+			equal(t, errors.Is(e, ErrOrderTooLarge) && errorName(e) == "n", true)
+			_, _, e = f.d(MaxOrder+1, nan, nan, nan)
+			equal(t, errors.Is(e, ErrOrderTooLarge) && errorName(e) == "n", true)
+			equal(t, errors.Is(f.all(nan, nan, nan, nil), ErrEmptySlice), true)
+			out := []T{9, 9, 9}
+			equal(t, errors.Is(f.all(nan, nan, nan, out), ErrInvalidInput), true)
+			equal(t, out, []T{9, 9, 9})
 		})
 	}
 }
@@ -60,9 +68,7 @@ func seriesReplays[T Float](t *testing.T) {
 			return v
 		}
 		cs, e := fixture.Floats(r[table.Col("coeffs")])
-		if e != nil {
-			t.Fatal(e)
-		}
+		equal(t, e, error(nil))
 		coeffs := make([]T, len(cs))
 		for j, c := range cs {
 			coeffs[j] = T(c)
@@ -73,25 +79,19 @@ func seriesReplays[T Float](t *testing.T) {
 		}
 		x := T(num("x"))
 		y, e := f(coeffs, x)
-		if e != nil {
-			t.Fatal(e)
-		}
+		equal(t, e, error(nil))
 		bound := num("k") * float64(epsilon[T]()) * num("mag")
 		at := fmt.Sprintf("%s row=%d", file, i)
 		within(&fails, at, "O", float64(y), num("o"), bound)
 		sum := 0.0
 		for j, c := range coeffs {
 			v, e := p(j, x)
-			if e != nil {
-				t.Fatal(e)
-			}
+			equal(t, e, error(nil))
 			sum = float64(c)*float64(v) + sum
 		}
 		within(&fails, at, "P", float64(y), sum, 2*bound)
 	}
-	if len(fails) > 0 {
-		t.Error(strings.Join(fails, "\n"))
-	}
+	equal(t, fails, []string(nil))
 }
 func TestSeriesReplays(t *testing.T) { seriesReplays[float64](t); seriesReplays[float32](t) }
 func TestFamilyRulesSupportSymmetry(t *testing.T) {
@@ -112,35 +112,16 @@ func TestFamilyRulesSupportSymmetry(t *testing.T) {
 	equal(t, []bool{HermiteProbabilists[float64]().IsSymmetric(), Jacobi(0.5, -0.5).IsSymmetric(), Jacobi(0.5, 0.5).IsSymmetric(), Laguerre(0.0).IsSymmetric()}, []bool{true, false, true, false})
 }
 
-func TestHermiteLaguerreValidationOrderAndUnchangedOutput(t *testing.T) {
-	nan := math.NaN()
-	for _, f := range []func(int, float64) (float64, error){HermiteH[float64], HermiteHe[float64], LaguerreL[float64]} {
-		_, e := f(MaxOrder+1, nan)
-		equal(t, errors.Is(e, ErrOrderTooLarge) && errorName(e) == "n", true)
-	}
-	for _, f := range []func(int, float64) (float64, float64, error){HermiteHWithDerivative[float64], HermiteHeWithDerivative[float64], LaguerreLWithDerivative[float64]} {
-		_, _, e := f(MaxOrder+1, nan)
-		equal(t, errors.Is(e, ErrOrderTooLarge) && errorName(e) == "n", true)
-	}
-	_, e := GenLaguerreL(MaxOrder+1, -1.0, nan)
-	equal(t, errorName(e), "n")
-	_, _, e = GenLaguerreLWithDerivative(MaxOrder+1, -1.0, nan)
-	equal(t, errorName(e), "n")
-	_, e = GenLaguerreL(3, -1.0, 0.5)
+func TestLaguerreInvalidAlpha(t *testing.T) {
+	_, e := GenLaguerreL(3, -1.0, 0.5)
 	equal(t, errors.Is(e, ErrInvalidInput) && errorName(e) == "alpha", true)
-	_, _, e = GenLaguerreLWithDerivative(0, -1.0, nan)
+	_, _, e = GenLaguerreLWithDerivative(0, -1.0, math.NaN())
 	equal(t, errorName(e), "alpha")
-	for _, f := range []func(float64, []float64) error{HermiteHAll[float64], HermiteHeAll[float64], LaguerreLAll[float64], func(x float64, o []float64) error { return GenLaguerreLAll(-1, x, o) }} {
-		equal(t, errors.Is(f(nan, nil), ErrEmptySlice), true)
-		o := []float64{9, 9, 9}
-		equal(t, errors.Is(f(inf, o), ErrInvalidInput), true)
-		equal(t, o, []float64{9, 9, 9})
-	}
-	o := []float64{9, 9, 9}
-	equal(t, errorName(GenLaguerreLAll(-1.0, nan, o)), "alpha")
-	equal(t, o, []float64{9, 9, 9})
-	equal(t, errorName(GenLaguerreLAll(0.0, nan, o)), "x")
-	equal(t, o, []float64{9, 9, 9})
+	out := []float64{9, 9, 9}
+	equal(t, errorName(GenLaguerreLAll(-1.0, math.NaN(), out)), "alpha")
+	equal(t, out, []float64{9, 9, 9})
+	equal(t, errorName(GenLaguerreLAll(0.0, math.NaN(), out)), "x")
+	equal(t, out, []float64{9, 9, 9})
 }
 
 func seriesBoundaries[T Float](t *testing.T) {
