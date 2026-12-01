@@ -3,7 +3,6 @@
 mod reference;
 use p::batch::{batch_kernel, chebyshev_series_batch, eval_batch, legendre_series_batch};
 use ricemath_orthopoly::{self as p, Family, Float};
-
 #[test]
 fn dispatch_matches_scalar_routines() {
     println!("{}", batch_kernel());
