@@ -44,15 +44,7 @@ func recurrenceReplay[T Float](t *testing.T) {
 			continue
 		}
 		equal(t, err, error(nil))
-		check := func(a, b T, route string) {
-			at := fmt.Sprintf("%s row %d %s", file, i, route)
-			tol := ref("k_tol") * float64(epsilon[T]())
-			within(&fails, at, "O alpha", float64(a), ref("alpha"), tol*ref("scale"))
-			within(&fails, at, "O beta", float64(b), ref("beta"), tol*ref("beta"))
-			if !(b > 0) || f.IsSymmetric() && a != 0 {
-				t.Fatalf("%s: alpha=%v beta=%v", at, a, b)
-			}
-		}
+		check := recurrenceCheck[T](t, file, i, ref, f.IsSymmetric(), &fails)
 		check(a, b, "coefficient")
 		if k <= 64 {
 			al, be := make([]T, 65), make([]T, 65)
@@ -101,4 +93,16 @@ func recurrenceValidation[T Float](t *testing.T) {
 func TestRecurrenceValidationPreservesOutput(t *testing.T) {
 	recurrenceValidation[float64](t)
 	recurrenceValidation[float32](t)
+}
+
+func recurrenceCheck[T Float](t *testing.T, file string, i int, ref func(string) float64, symmetric bool, fails *[]string) func(T, T, string) {
+	return func(a, b T, route string) {
+		at := fmt.Sprintf("%s row %d %s", file, i, route)
+		tol := ref("k_tol") * float64(epsilon[T]())
+		within(fails, at, "O alpha", float64(a), ref("alpha"), tol*ref("scale"))
+		within(fails, at, "O beta", float64(b), ref("beta"), tol*ref("beta"))
+		if b <= 0 || math.IsNaN(float64(b)) || symmetric && a != 0 {
+			t.Fatalf("%s: alpha=%v beta=%v", at, a, b)
+		}
+	}
 }
