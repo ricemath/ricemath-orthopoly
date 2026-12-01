@@ -67,7 +67,8 @@ func TestFloatHelpers(t *testing.T) {
 	equal(t, float64(maxValue[float32]()), math.MaxFloat32)
 	equal(t, maxValue[float64](), math.MaxFloat64)
 	nan := math.NaN()
-	equal(t, []float64{fmax(1, nan), fmax(nan, 1) != fmax(nan, 1), fmin(2, nan), fmin(1, 2)}[0], 1.0)
+	equal(t, fmax(1, nan), 1.0)
+	equal(t, fmin(2, nan), 2.0)
 	equal(t, fmax(2, 1.0), 2.0)
 	equal(t, fmin(2, 1.0), 1.0)
 	equal(t, []float64{fabs(-2.0), copysign(3, -1.0), sqrt(9.0), ln(1.0), exp(0.0), sin(0.0), cos(0.0), lgamma(1.0)},

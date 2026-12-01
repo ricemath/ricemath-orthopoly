@@ -7,14 +7,12 @@ import "math"
 // last finite term times the signs of A_j x + B_j for the steps that are left. A product that
 // feeds a sum is written T(x*y) + z, so no fused multiply-add changes the bits.
 
-type coefFunc[T Float] func(k int) (T, T, T)
-
 func finite[T Float](v T) bool {
 	f := float64(v)
 	return !math.IsNaN(f) && !math.IsInf(f, 0)
 }
 
-func infinity[T Float](last T, k, n int, x T, coef coefFunc[T]) T {
+func infinity[T Float](last T, k, n int, x T, coef func(int) (T, T, T)) T {
 	negative := math.Signbit(float64(last))
 	for j := k; j < n; j++ {
 		a, b, _ := coef(j)
@@ -31,7 +29,7 @@ func infinity[T Float](last T, k, n int, x T, coef coefFunc[T]) T {
 // step is g p1 - c p0 with g = A x + B.
 func step[T Float](g, p1, c, p0 T) T { return T(g*p1) - T(c*p0) }
 
-func value[T Float](n int, x T, coef coefFunc[T]) T {
+func value[T Float](n int, x T, coef func(int) (T, T, T)) T {
 	p0, p1 := T(0), T(1)
 	for k := range n {
 		a, b, c := coef(k)
@@ -45,7 +43,7 @@ func value[T Float](n int, x T, coef coefFunc[T]) T {
 }
 
 // finishValue completes the value when only the derivative overflowed at step k.
-func finishValue[T Float](k, n int, x, q0, q1 T, coef coefFunc[T]) T {
+func finishValue[T Float](k, n int, x, q0, q1 T, coef func(int) (T, T, T)) T {
 	out := q1
 	for j := k + 1; j < n; j++ {
 		a, b, c := coef(j)
@@ -59,7 +57,7 @@ func finishValue[T Float](k, n int, x, q0, q1 T, coef coefFunc[T]) T {
 	return out
 }
 
-func valueAndDerivative[T Float](n int, x T, coef coefFunc[T]) (T, T) {
+func valueAndDerivative[T Float](n int, x T, coef func(int) (T, T, T)) (T, T) {
 	p0, p1 := T(0), T(1)
 	d0, d1 := T(0), T(0)
 	for k := range n {
@@ -83,7 +81,7 @@ func valueAndDerivative[T Float](n int, x T, coef coefFunc[T]) (T, T) {
 	return p1, d1
 }
 
-func fill[T Float](x T, out []T, coef coefFunc[T]) {
+func fill[T Float](x T, out []T, coef func(int) (T, T, T)) {
 	n := len(out)
 	if n == 0 {
 		return
