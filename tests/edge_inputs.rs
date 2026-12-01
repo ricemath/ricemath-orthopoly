@@ -2,7 +2,7 @@
 #[rustfmt::skip]
 mod edge {
 use ricemath_orthopoly::*;
-use std::fmt::Debug;
+use core::fmt::Debug;
 use std::panic::{catch_unwind, AssertUnwindSafe, UnwindSafe};
 /// Runs `f`; `catch_unwind` only adds the function name to the failure message.
 fn no_panic<R>(name: &str, f: impl FnOnce() -> R) -> R {
