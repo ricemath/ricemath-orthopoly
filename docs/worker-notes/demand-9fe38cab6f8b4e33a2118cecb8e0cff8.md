@@ -3,3 +3,4 @@ Read the repository plan and allowed references, then write failing Go tests bef
 Validate routes O, X and P and all matching moments for both float types, then run the project gate.
 The launcher owns commits; record replay counts here for its commit message.
 Read the Rust rules, fixture headers and existing Go helpers; wrote the rule replay and invalid-input test entry points first. The initial build is checking their expected failure before implementation.
+The tests failed as expected on missing APIs. Implemented all five rules and shared fixture replay; focused race tests are running. Newton rules use a validation pass to preserve outputs on convergence errors without allocation.
