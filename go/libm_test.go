@@ -36,7 +36,7 @@ func TestHypotLibmBits(t *testing.T) {
 }
 
 func TestHypotRandomULP(t *testing.T) {
-	r := rand.New(rand.NewPCG(17, 31))
+	r := rand.New(rand.NewPCG(17, 31)) //nolint:gosec // Deterministic numerical samples must be reproducible.
 	for _, dense := range []bool{false, true} {
 		differences, aboveOne := 0, 0
 		for range 120000 {

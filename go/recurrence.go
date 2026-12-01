@@ -82,24 +82,27 @@ func recurrenceCoefficients[T Float](f Family[T], k int) (T, T) {
 		}
 		return 0, n * (n + T(2*l) - 1) / (4 * (n + l) * (n + l - 1))
 	case KindJacobi:
-		a, b := f.Alpha, f.Beta
-		s := a + b
-		t := T(2*n) + s
-		al := T(0)
-		if a != b {
-			if k == 0 {
-				al = (b - a) / (s + 2)
-			} else {
-				al = (b - a) * s / (t * (t + 2))
-			}
-		}
-		if k == 0 {
-			return al, exp(T((s+1)*ln(T(2))) + lgamma(a+1) + lgamma(b+1) - lgamma(s+2))
-		}
-		if k == 1 {
-			return al, 4 * (1 + a) * (1 + b) / ((2 + s) * (2 + s) * (3 + s))
-		}
-		return al, 4 * n * (n + a) * (n + b) * (n + s) / (t * t * (t + 1) * (t - 1))
+		return jacobiCoefficients(f.Alpha, f.Beta, n, k)
 	}
 	return 0, 0
+}
+
+func jacobiCoefficients[T Float](a, b, n T, k int) (T, T) {
+	s := a + b
+	t := T(2*n) + s
+	al := T(0)
+	if a != b {
+		if k == 0 {
+			al = (b - a) / (s + 2)
+		} else {
+			al = (b - a) * s / (t * (t + 2))
+		}
+	}
+	if k == 0 {
+		return al, exp(T((s+1)*ln(T(2))) + lgamma(a+1) + lgamma(b+1) - lgamma(s+2))
+	}
+	if k == 1 {
+		return al, 4 * (1 + a) * (1 + b) / ((2 + s) * (2 + s) * (3 + s))
+	}
+	return al, 4 * n * (n + a) * (n + b) * (n + s) / (t * t * (t + 1) * (t - 1))
 }
