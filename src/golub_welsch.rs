@@ -32,6 +32,9 @@ use crate::{Error, Float};
 /// assert!((x[0] + libm::sqrt(1.0 / 3.0)).abs() < 1e-15);
 /// assert!((w[0] - 1.0).abs() < 1e-15);
 /// ```
+///
+/// # Errors
+/// Returns an error for invalid inputs or failure of the numerical method.
 pub fn gauss_from_recurrence<T: Float>(
     alpha: &[T],
     beta: &[T],

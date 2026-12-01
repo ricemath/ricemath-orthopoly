@@ -63,6 +63,9 @@ fn check<T: Float>(
 /// assert!((beta[1] - 1.0_f64).abs() < 1e-14);
 /// # Ok::<(), ricemath_orthopoly::Error>(())
 /// ```
+///
+/// # Errors
+/// Returns an error for invalid inputs or failure of the numerical method.
 pub fn stieltjes<T: Float>(
     nodes: &[T],
     weights: &[T],
@@ -128,6 +131,9 @@ pub fn stieltjes<T: Float>(
 /// assert!((beta[1] - 1.0_f64).abs() < 1e-14);
 /// # Ok::<(), ricemath_orthopoly::Error>(())
 /// ```
+///
+/// # Errors
+/// Returns an error for invalid inputs or failure of the numerical method.
 pub fn lanczos<T: Float>(
     nodes: &[T],
     weights: &[T],

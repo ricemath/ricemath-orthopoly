@@ -3,7 +3,8 @@
 mod edge {
 use ricemath_orthopoly::*;
 use core::fmt::Debug;
-use std::panic::{catch_unwind, AssertUnwindSafe, UnwindSafe};
+use core::panic::{AssertUnwindSafe, UnwindSafe};
+use std::panic::catch_unwind;
 /// Runs `f`; `catch_unwind` only adds the function name to the failure message.
 fn no_panic<R>(name: &str, f: impl FnOnce() -> R) -> R {
     match catch_unwind(AssertUnwindSafe(f)) {
