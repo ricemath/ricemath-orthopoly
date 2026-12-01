@@ -13,6 +13,9 @@ fn dispatch_matches_scalar_routines() {
 fn bits<T: Float>(x: T) -> u64 {
     x.to_f64().to_bits()
 }
+fn equal<T: Float>(a: T, b: T) {
+    assert_eq!(a.to_f64().to_bits(), b.to_f64().to_bits());
+}
 fn check<T: Float>(xs: &[T]) {
     let mut out = vec![T::ZERO; xs.len()];
     for n in [0, 1, 2, 17, 100] {
