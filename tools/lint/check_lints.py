@@ -141,11 +141,13 @@ def check_configs(root: Path, fault: Fault) -> None:
     )
     if not (
         "#![forbid(unsafe_code)]" in lib
-        or "#![deny(unsafe_code)]" in lib
-        and len(exceptions) == 1
-        and exceptions[0][0] == root / "src/lib.rs"
-        and simd
-        and simd.start() <= exceptions[0][1] < simd.end()
+        or (
+            "#![deny(unsafe_code)]" in lib
+            and len(exceptions) == 1
+            and exceptions[0][0] == root / "src/lib.rs"
+            and simd
+            and simd.start() <= exceptions[0][1] < simd.end()
+        )
     ):
         fault("src/lib.rs", "requires forbid(unsafe_code) or deny with one SIMD exception")
     ts = json.loads((root / "tools/lint/tsconfig.lint.json").read_text())
