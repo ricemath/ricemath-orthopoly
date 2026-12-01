@@ -1,0 +1,21 @@
+[package]
+name = "ricemath-orthopoly-capi"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+publish = false
+description = "C ABI for classical orthogonal polynomial evaluation"
+license = "MIT OR Apache-2.0"
+
+[lib]
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[dependencies]
+ricemath-orthopoly = { path = ".." }
+
+[lints.rust]
+missing_docs = "warn"
+unsafe_op_in_unsafe_fn = "deny"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }

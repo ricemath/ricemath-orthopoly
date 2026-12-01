@@ -1,7 +1,7 @@
 # Spec of public routines; checked by tools/check_specs.py.
 name: gauss_legendre
 module: gauss_legendre
-status: planned
+status: implemented
 row: GAUSS-LEGENDRE-AND-GAUSS-CHEBYSHEV-RULES
 functions: [gauss_legendre]
 signatures: |

@@ -1,7 +1,7 @@
 # Spec of public routines; checked by tools/check_specs.py.
 name: hermite_he
 module: hermite
-status: planned
+status: implemented
 row: HERMITE-H-AND-HE-EVALUATION
 functions: [hermite_he, hermite_he_with_derivative, hermite_he_all]
 signatures: |

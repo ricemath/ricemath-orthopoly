@@ -7,10 +7,18 @@
 //! routine is generic over the sealed trait [`Float`] and returns an [`Error`] for a bad
 //! input.
 //!
-//! This crate is at its start: `PLAN.md` in the repository lists the rows that build it.
-//! Today the modules [`legendre`] and [`chebyshev`] are written. Each other module holds the
-//! description of the routines that a row writes; routines are called by their module path,
-//! for example `ricemath_orthopoly::legendre::legendre_p`.
+//! Routines are available at the crate root and through their public modules.
+//!
+//! ```
+//! use ricemath_orthopoly::{
+//!     hermite_h, gen_laguerre_l, jacobi_p, recurrence_coefficients, gauss_legendre,
+//!     gauss_lobatto_legendre, gauss_from_recurrence, gauss_jacobi, chebyshev_series, lanczos,
+//! };
+//! assert_eq!(hermite_h(1, 0.5_f64), Ok(1.0));
+//! let _ = (gen_laguerre_l::<f64>, jacobi_p::<f64>, recurrence_coefficients::<f64>,
+//!     gauss_legendre::<f64>, gauss_lobatto_legendre::<f64>, gauss_from_recurrence::<f64>,
+//!     gauss_jacobi::<f64>, chebyshev_series::<f64>, lanczos::<f64>);
+//! ```
 //!
 //! The crate is `no_std` without the default feature `std`. It allocates nothing: a routine
 //! that makes an array writes it into a slice of the caller, and the length of the slice is
@@ -51,13 +59,34 @@ pub use error::{Error, MAX_ORDER};
 pub use family::Family;
 pub use float::Float;
 
-// Root-level re-exports of the routines. A function row adds nothing here: the report row of
-// release 0.1 adds the re-exports of the routines that the other rows wrote.
+// Root-level re-exports of the public routines.
 pub use chebyshev::{
     chebyshev_t, chebyshev_t_all, chebyshev_t_with_derivative, chebyshev_u, chebyshev_u_all,
     chebyshev_u_with_derivative,
 };
 pub use legendre::{legendre_p, legendre_p_all, legendre_p_with_derivative};
+
+pub use discrete::{lanczos, stieltjes};
+pub use gauss_chebyshev::{gauss_chebyshev_t, gauss_chebyshev_u};
+pub use gauss_classical::{
+    gauss_gegenbauer, gauss_gen_laguerre, gauss_hermite, gauss_hermite_e, gauss_jacobi,
+    gauss_laguerre,
+};
+pub use gauss_legendre::gauss_legendre;
+pub use gauss_lobatto::{gauss_lobatto_legendre, gauss_radau_legendre};
+pub use gegenbauer::{gegenbauer_c, gegenbauer_c_all, gegenbauer_c_with_derivative};
+pub use golub_welsch::gauss_from_recurrence;
+pub use hermite::{
+    hermite_h, hermite_h_all, hermite_h_with_derivative, hermite_he, hermite_he_all,
+    hermite_he_with_derivative,
+};
+pub use jacobi::{jacobi_p, jacobi_p_all, jacobi_p_with_derivative};
+pub use laguerre::{
+    gen_laguerre_l, gen_laguerre_l_all, gen_laguerre_l_with_derivative, laguerre_l, laguerre_l_all,
+    laguerre_l_with_derivative,
+};
+pub use recurrence::{recurrence_coefficients, recurrence_table};
+pub use series::{chebyshev_series, legendre_series};
 
 /// The crate version, from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
