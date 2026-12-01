@@ -2,3 +2,4 @@ Implement lint standard v1 within the assigned checkout and preserve fixture val
 Read the plan and current lint implementation, then fill gaps in enforcement and configuration.
 Apply only the authorized narrow properties and oracle-source edits where needed.
 Run focused lint self-tests and tools/gate.sh; record outcomes and remaining work here.
+Initial checker failed on suppressions and empty baselines; applying authorized properties/oracle edits and mechanical Rust fixes, preserving all TSV bytes.

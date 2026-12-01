@@ -1,4 +1,5 @@
 #![doc = "Fixed-seed property tests: parity, special values, derivative identities, rule exactness, weight sums and recurrence round trips, in f64 and f32."]
+#![expect(clippy::cast_possible_truncation, clippy::cast_precision_loss, clippy::cognitive_complexity, reason = "lint standard v1 baseline: refactory clears it")]
 
 use ricemath_orthopoly::*;
 

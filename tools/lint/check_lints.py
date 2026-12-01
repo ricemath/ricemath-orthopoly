@@ -15,8 +15,8 @@ ROOT = Path(__file__).resolve().parents[2]
 SKIP = {"target", ".git", "node_modules", ".codegraph", "__pycache__"}
 RUST = 'rust_2018_idioms = { level = "deny", priority = -1 }\nmissing_docs = "deny"\nmissing_debug_implementations = "deny"\nunreachable_pub = "deny"\ntrivial_casts = "deny"\ntrivial_numeric_casts = "deny"\nunused_qualifications = "deny"\nunsafe_op_in_unsafe_fn = "deny"\n'
 CLIPPY = 'all = { level = "deny", priority = -1 }\npedantic = { level = "deny", priority = -1 }\nmany_single_char_names = "allow"\nallow_attributes = "deny"\nallow_attributes_without_reason = "deny"\ncognitive_complexity = "deny"\ndbg_macro = "deny"\nexpect_used = "deny"\nfloat_cmp_const = "deny"\nindexing_slicing = "deny"\nlossy_float_literal = "deny"\nmultiple_unsafe_ops_per_block = "deny"\npanic = "deny"\nprint_stderr = "deny"\nprint_stdout = "deny"\nstd_instead_of_core = "deny"\ntodo = "deny"\nundocumented_unsafe_blocks = "deny"\nunimplemented = "deny"\nunreachable = "deny"\nunwrap_used = "deny"\n'
-CONFIGS = {'.cargo/config.toml': '[env]\nCLIPPY_CONF_DIR = { value = "tools/lint", relative = true }\n', 'tools/lint/clippy.toml': 'cognitive-complexity-threshold = 20\ntoo-many-lines-threshold = 80\ntoo-many-arguments-threshold = 8\nallow-unwrap-in-tests = true\nallow-expect-in-tests = true\nallow-panic-in-tests = true\nallow-indexing-slicing-in-tests = true\nallow-print-in-tests = true\n', 'tools/lint/ruff.toml': 'line-length = 100\n\n[lint]\nselect = ["ALL"]\nignore = ["D203", "D213", "COM812", "ISC001", "N802", "N803", "N806", "PLR2004", "CPY001", "INP001", "S101", "T201"]\n', 'tools/lint/clang-tidy.yaml': "Checks: '-*,bugprone-*,cert-*,clang-analyzer-*,performance-*,portability-*,readability-*,-bugprone-easily-swappable-parameters,-readability-identifier-length,-readability-magic-numbers,-readability-math-missing-parentheses,-readability-uppercase-literal-suffix,-cert-err33-c,-clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling'\nWarningsAsErrors: '*'\nHeaderFilterRegex: 'capi/'\nCheckOptions:\n  readability-function-cognitive-complexity.Threshold: 20\n  readability-function-size.LineThreshold: 80\n"}
-OPTIONS = {'strict': True, 'allowJs': True, 'checkJs': True, 'noEmit': True, 'noUnusedLocals': True, 'noUnusedParameters': True, 'noImplicitReturns': True, 'noFallthroughCasesInSwitch': True, 'exactOptionalPropertyTypes': True, 'noImplicitOverride': True, 'target': 'es2022', 'lib': ['es2022', 'dom'], 'module': 'nodenext', 'moduleResolution': 'nodenext', 'types': []}
+CONFIGS = {".cargo/config.toml": '[env]\nCLIPPY_CONF_DIR = { value = "tools/lint", relative = true }\n', "tools/lint/clippy.toml": "cognitive-complexity-threshold = 20\ntoo-many-lines-threshold = 80\ntoo-many-arguments-threshold = 8\nallow-unwrap-in-tests = true\nallow-expect-in-tests = true\nallow-panic-in-tests = true\nallow-indexing-slicing-in-tests = true\nallow-print-in-tests = true\n", "tools/lint/ruff.toml": 'line-length = 100\n\n[lint]\nselect = ["ALL"]\nignore = ["D203", "D213", "COM812", "ISC001", "N802", "N803", "N806", "PLR2004", "CPY001", "INP001", "S101", "T201"]\n', "tools/lint/clang-tidy.yaml": "Checks: '-*,bugprone-*,cert-*,clang-analyzer-*,performance-*,portability-*,readability-*,-bugprone-easily-swappable-parameters,-readability-identifier-length,-readability-magic-numbers,-readability-math-missing-parentheses,-readability-uppercase-literal-suffix,-cert-err33-c,-clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling'\nWarningsAsErrors: '*'\nHeaderFilterRegex: 'capi/'\nCheckOptions:\n  readability-function-cognitive-complexity.Threshold: 20\n  readability-function-size.LineThreshold: 80\n"}
+OPTIONS = {"strict": True, "allowJs": True, "checkJs": True, "noEmit": True, "noUnusedLocals": True, "noUnusedParameters": True, "noImplicitReturns": True, "noFallthroughCasesInSwitch": True, "exactOptionalPropertyTypes": True, "noImplicitOverride": True, "target": "es2022", "lib": ["es2022", "dom"], "module": "nodenext", "moduleResolution": "nodenext", "types": []}
 
 
 def normalized(text):
@@ -37,8 +37,8 @@ def exceptions(text, suffix):
     """Count each lint name and each foreign-language suppression marker."""
     count = 0
     if suffix == ".rs":
-        for attribute in re.findall(r"#\s*!?\s*\[(.*?)\]", text, re.S):
-            for body in re.findall(r"\bexpect\s*\((.*?)\)", attribute, re.S):
+        for attribute in re.findall(r"#\s*!?\s*\[(.*?)\]", text, re.DOTALL):
+            for body in re.findall(r"\bexpect\s*\((.*?)\)", attribute, re.DOTALL):
                 count += len([name for name in body.split("reason", 1)[0].split(",")
                               if name.strip()])
     if suffix in {".c", ".h", ".cpp", ".hpp", ".js", ".mjs", ".ts", ".go", ".rs"}:
@@ -96,14 +96,14 @@ def check(root):
         text = path.read_text(encoding="utf-8")
         relative = path.relative_to(root).as_posix()
         if path.suffix == ".rs":
-            for attribute in re.findall(r"#\s*!?\s*\[(.*?)\]", text, re.S):
+            for attribute in re.findall(r"#\s*!?\s*\[(.*?)\]", text, re.DOTALL):
                 if re.search(r"\ballow\s*\(", attribute):
                     fault(relative, "allow attribute is forbidden")
-                for body in re.findall(r"\bexpect\s*\((.*?)\)", attribute, re.S):
+                for body in re.findall(r"\bexpect\s*\((.*?)\)", attribute, re.DOTALL):
                     if not re.search(r'\breason\s*=\s*"', body):
                         fault(relative, "expect attribute requires a reason string")
         if path.suffix == ".py":
-            if re.search(r"#\s*noqa\b", text, re.I):
+            if re.search(r"#\s*noqa\b", text, re.IGNORECASE):
                 fault(relative, "noqa is forbidden")
             if path.relative_to(root).parts[0] in {"tools", "tests"}:
                 python_files.append(path)
