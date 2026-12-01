@@ -81,10 +81,10 @@ fn series<T: Float>() {
     let c = t.index();
     let mut groups = BTreeMap::<_, Vec<T>>::new();
     for r in &t.rows {
-            groups
-                .entry((r[c["function"]].clone(), r[c["coeffs"]].clone()))
-                .or_default()
-                .push(T::from_f64(common::num(&r[c["x"]])));
+        groups
+            .entry((r[c["function"]].clone(), r[c["coeffs"]].clone()))
+            .or_default()
+            .push(T::from_f64(common::num(&r[c["x"]])));
     }
     for ((name, coeffs), xs) in groups {
         let coeffs: Vec<T> = coeffs
