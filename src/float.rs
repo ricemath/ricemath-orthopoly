@@ -14,9 +14,40 @@ use core::fmt::{Debug, Display};
 use core::ops::{Add, Div, Mul, Neg, Sub};
 
 mod private {
-    pub trait Sealed {}
-    impl Sealed for f32 {}
-    impl Sealed for f64 {}
+    pub trait Sealed: Sized {
+        fn recurrence_step(
+            abc: [Self; 3],
+            xs: &[Self],
+            state: (&mut [Self], &mut [Self]),
+            done: &mut u64,
+        );
+        fn chebyshev_step(c: Self, xs: &[Self], b1: &mut [Self], b2: &mut [Self]);
+        fn legendre_step(coeffs: [Self; 3], xs: &[Self], b1: &mut [Self], b2: &mut [Self]);
+    }
+    macro_rules! hooks {
+        ($t:ty, $r:ident, $c:ident, $l:ident;) => {
+            impl Sealed for $t {
+                fn recurrence_step(
+                    abc: [Self; 3],
+                    xs: &[Self],
+                    state: (&mut [Self], &mut [Self]),
+                    done: &mut u64,
+                ) {
+                    let [a, b, c] = abc;
+                    crate::simd::$r(a, b, c, xs, state.0, state.1, done);
+                }
+                fn chebyshev_step(c: Self, xs: &[Self], b1: &mut [Self], b2: &mut [Self]) {
+                    crate::simd::$c(c, xs, b1, b2);
+                }
+                fn legendre_step(coeffs: [Self; 3], xs: &[Self], b1: &mut [Self], b2: &mut [Self]) {
+                    let [c, a, cn] = coeffs;
+                    crate::simd::$l(c, a, cn, xs, b1, b2);
+                }
+            }
+        };
+    }
+    hooks!(f64, recurrence_step_f64, chebyshev_step_f64, legendre_step_f64;);
+    hooks!(f32, recurrence_step_f32, chebyshev_step_f32, legendre_step_f32;);
 }
 
 /// A binary floating-point type that the routines accept: `f32` or `f64`.
