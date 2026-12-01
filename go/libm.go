@@ -82,7 +82,8 @@ func hypotf(x, y float32) float32 {
 		x *= 0x1p90
 		y *= 0x1p90
 	}
-	return z * float32(math.Sqrt(float64(float32(float64(float64(x)*float64(x))+float64(float64(y)*float64(y))))))
+	sum := float64(float64(x)*float64(x)) + float64(float64(y)*float64(y))
+	return z * float32(math.Sqrt(float64(float32(sum))))
 }
 
 func hypotT[T Float](x, y T) T {

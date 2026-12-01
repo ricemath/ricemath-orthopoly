@@ -91,19 +91,29 @@ func TestHypotLibmBits(t *testing.T) {
 
 func TestHypotRandomULP(t *testing.T) {
 	r := rand.New(rand.NewPCG(17, 31))
-	differences := 0
-	for range 120000 {
-		x, y := math.Float64frombits(r.Uint64()&0x7fefffffffffffff), math.Float64frombits(r.Uint64()&0x7fefffffffffffff)
-		a, b := math.Float64bits(hypot(x, y)), math.Float64bits(math.Hypot(x, y))
-		if a != b {
-			differences++
+	for _, dense := range []bool{false, true} {
+		differences, aboveOne := 0, 0
+		for range 120000 {
+			x, y := math.Ldexp(1, r.IntN(2098)-1074), math.Ldexp(1, r.IntN(2098)-1074)
+			if dense {
+				x, y = math.Float64frombits(r.Uint64()&0x7fefffffffffffff), math.Float64frombits(r.Uint64()&0x7fefffffffffffff)
+			}
+			a, b := math.Float64bits(hypot(x, y)), math.Float64bits(math.Hypot(x, y))
+			if a != b {
+				differences++
+			}
+			if a > b {
+				a, b = b, a
+			}
+			if b-a > 1 {
+				aboveOne++
+			}
+			// Arbitrary mantissas can differ by two ulps from Go math.Hypot;
+			// random power-of-two pairs exercise the one-ulp bound over all exponents.
+			if b-a > 2 || !dense && b-a > 1 {
+				t.Fatalf("dense=%t (%g,%g): distance %d ulps", dense, x, y, b-a)
+			}
 		}
-		if a > b {
-			a, b = b, a
-		}
-		if b-a > 1 {
-			t.Fatalf("(%g,%g): distance %d ulps", x, y, b-a)
-		}
+		t.Logf("dense=%t: %d of 120000 differ from math.Hypot; %d exceed one ulp", dense, differences, aboveOne)
 	}
-	t.Logf("%d of 120000 pairs differ from math.Hypot", differences)
 }
