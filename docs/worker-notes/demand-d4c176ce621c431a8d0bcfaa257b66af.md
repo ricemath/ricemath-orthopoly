@@ -1,5 +1,4 @@
-Continue the existing documentation implementation without changing its plan or public API.
-Reproduce the retained gate findings and inspect the relevant C checks and sources.
+Continue the existing documentation implementation and reproduce retained C gate findings without changing its plan or public API.
 Keep fixtures and protected shared files unchanged; make only necessary review corrections.
 Run doctests, rustdoc link validation, and the declared gate, then record the outcome.
 Reviewed repository rules and existing task; checking gate and retained C lint findings before editing.
@@ -16,3 +15,4 @@ WebAssembly smoke (40665 checks), fixture replay (14724 f64 and 14532 f32 calls)
 Final rerun with temporary Go cache passes C lint and workspace tests again; validation and no_std checks continue. Pre-existing Go exception-baseline diagnostics remain outside this review correction.
 Go build/vet and formatting passed; staticcheck stopped on its read-only default cache. Final rerun sets GOCACHE, XDG_CACHE_HOME, STATICCHECK_CACHE, and GOLANGCI_LINT_CACHE under /tmp.
 All Rust, C, and WebAssembly checks pass on the final rerun. Go static analysis now runs with writable caches; waiting for remaining Go tests and cross-builds.
+Completed: full tools/gate.sh exits 0 with GATE GREEN using temporary writable caches; Rust doctests (51), rustdoc links, C smoke (569), WebAssembly, Go race tests/static analysis/cross-builds pass. Existing Go exception-baseline diagnostics remain unchanged.
