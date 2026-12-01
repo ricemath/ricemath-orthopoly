@@ -55,46 +55,32 @@ fn validate<T: Float>(
     Ok(())
 }
 fn coef_of<T: Float>(family: &Family<T>, k: usize) -> (T, T, T) {
+    let j = T::from_usize(k);
+    let next = T::from_usize(k + 1);
+    let two = T::from_usize(2);
     match *family {
-        Family::Legendre => {
-            let k1 = T::from_usize(k + 1);
-            (
-                T::from_usize(2 * k + 1) / k1,
-                T::ZERO,
-                T::from_usize(k) / k1,
-            )
-        }
+        Family::Legendre => (T::from_usize(2 * k + 1) / next, T::ZERO, j / next),
         Family::ChebyshevT => (if k == 0 { T::ONE } else { T::TWO }, T::ZERO, T::ONE),
         Family::ChebyshevU => (T::TWO, T::ZERO, T::ONE),
-        Family::HermiteH => (T::from_usize(2), T::ZERO, T::from_usize(2 * k)),
-        Family::HermiteHe => (T::ONE, T::ZERO, T::from_usize(k)),
-        Family::Laguerre { alpha } => {
-            let k1 = T::from_usize(k + 1);
-            (
-                -T::ONE / k1,
-                (T::from_usize(2 * k + 1) + alpha) / k1,
-                (T::from_usize(k) + alpha) / k1,
-            )
-        }
-        Family::Gegenbauer { lambda } => {
-            let j = T::from_usize(k);
-            let next = T::from_usize(k + 1);
-            let two = T::from_usize(2);
-            (
-                two * (j + lambda) / next,
-                T::ZERO,
-                (j + two * lambda - T::ONE) / next,
-            )
-        }
+        Family::HermiteH => (two, T::ZERO, T::from_usize(2 * k)),
+        Family::HermiteHe => (T::ONE, T::ZERO, j),
+        Family::Laguerre { alpha } => (
+            -T::ONE / next,
+            (T::from_usize(2 * k + 1) + alpha) / next,
+            (j + alpha) / next,
+        ),
+        Family::Gegenbauer { lambda } => (
+            two * (j + lambda) / next,
+            T::ZERO,
+            (j + two * lambda - T::ONE) / next,
+        ),
         Family::Jacobi { alpha, beta } => {
-            let two = T::from_usize(2);
             let sum = alpha + beta;
             if k == 0 {
                 return ((sum + two) / two, (alpha - beta) / two, T::ZERO);
             }
-            let j = T::from_usize(k);
             let s = two * j + sum;
-            let den = two * T::from_usize(k + 1) * (j + sum + T::ONE);
+            let den = two * next * (j + sum + T::ONE);
             (
                 (s + T::ONE) * (s + two) / den,
                 (s + T::ONE) * (alpha * alpha - beta * beta) / (den * s),
@@ -148,7 +134,7 @@ pub fn chebyshev_series_batch<T: Float>(
     xs: &[T],
     out: &mut [T],
 ) -> Result<(), BatchError> {
-    series_batch(coeffs, xs, out, true)
+    series(coeffs, xs, out, true)
 }
 /// Sums a Legendre series at every point with scalar Clenshaw arithmetic.
 /// ```
@@ -162,14 +148,9 @@ pub fn legendre_series_batch<T: Float>(
     xs: &[T],
     out: &mut [T],
 ) -> Result<(), BatchError> {
-    series_batch(coeffs, xs, out, false)
+    series(coeffs, xs, out, false)
 }
-fn series_batch<T: Float>(
-    coeffs: &[T],
-    xs: &[T],
-    out: &mut [T],
-    cheb: bool,
-) -> Result<(), BatchError> {
+fn series<T: Float>(coeffs: &[T], xs: &[T], out: &mut [T], cheb: bool) -> Result<(), BatchError> {
     validate(xs, out, || {
         check_slice("coeffs", coeffs.len(), 1)?;
         coeffs.iter().try_for_each(|&c| check_finite("coeffs", c))
