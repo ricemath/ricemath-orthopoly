@@ -24,13 +24,13 @@ import warnings
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-import mpmath  # noqa: E402
-import numpy as np  # noqa: E402
-import scipy  # noqa: E402
-import scipy.special as sp  # noqa: E402
-from mpmath import mpf  # noqa: E402
+import mpmath
+import numpy as np
+import scipy
+import scipy.special as sp
+from mpmath import mpf
 
-import families as F  # noqa: E402
+import families as F
 
 GENERATOR_VERSION = "1.0"
 DPS = 60
@@ -328,7 +328,7 @@ def gauss_from_family(fam, n, a, b):
 def special_rule(rule, n):
     """Gauss-Lobatto (n >= 2, ends -1 and 1) and Gauss-Radau (n >= 1, end -1) for the
     Legendre weight. Interior nodes: the Gauss-Jacobi (1, 1) and (0, 1) nodes."""
-    leg = lambda m, x: mpmath.legendre(m, x)  # noqa: E731
+    leg = lambda m, x: mpmath.legendre(m, x)
     if rule == "gauss_lobatto_legendre":
         inner = gauss_from_family("jacobi", n - 2, 1.0, 1.0)[0] if n > 2 else []
         nodes = [mpf(-1)] + inner + [mpf(1)]
@@ -721,7 +721,7 @@ def main():
     ecache, gcache = {}, {}
     for kind in ("f64", "f32"):
         suf = "" if kind == "f64" else "_f32"
-        out = lambda name: os.path.join(args.out, f"{name}{suf}.tsv")  # noqa: E731
+        out = lambda name: os.path.join(args.out, f"{name}{suf}.tsv")
         notes = []
         rows, errs = eval_rows(kind, notes, ecache)
         notes.insert(0, "largest straight-float error per function (eps * mag): " +
