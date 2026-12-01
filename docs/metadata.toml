@@ -1,0 +1,20 @@
+description = "Classical orthogonal polynomials and Gaussian quadrature in Rust: Legendre, Chebyshev, Hermite, Laguerre, Gegenbauer and Jacobi values, derivatives and recurrence coefficients; Golub-Welsch rules, Clenshaw series, discrete Stieltjes and Lanczos methods. Supports f32, f64 and no_std without allocation."
+topics = ["rust", "no-std", "orthogonal-polynomials", "gaussian-quadrature", "gauss-legendre", "chebyshev", "legendre", "hermite", "laguerre", "gegenbauer", "jacobi", "golub-welsch", "clenshaw", "stieltjes", "lanczos", "numerical-integration", "recurrence-coefficients", "numerical-analysis", "radau", "lobatto"]
+search_phrases = [
+  "orthogonal polynomials rust",
+  "Legendre polynomial derivative",
+  "Chebyshev first and second kind polynomials",
+  "physicists and probabilists Hermite polynomials",
+  "generalized Laguerre polynomial",
+  "Gegenbauer ultraspherical polynomial",
+  "Jacobi polynomial alpha beta",
+  "Gauss Legendre quadrature nodes weights",
+  "Gauss Hermite Laguerre quadrature rust",
+  "Gauss Radau Lobatto endpoints",
+  "Golub Welsch Jacobi matrix",
+  "monic recurrence coefficients",
+  "Clenshaw Chebyshev Legendre series",
+  "discrete Stieltjes procedure",
+  "Lanczos discrete measure recurrence",
+  "no_std orthogonal polynomials without allocation",
+]
