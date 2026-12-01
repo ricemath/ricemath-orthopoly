@@ -23,11 +23,8 @@ func TestGaussReplay(t *testing.T) {
 func gaussReplay[T Float](t *testing.T) {
 	for name, rule := range gaussRules[T]() {
 		t.Run(name+map[bool]string{true: "/f32", false: "/f64"}[is32[T]()], func(t *testing.T) {
-			count := replayRule(t, name, func(a, b T, nodes, weights []T) error { return rule(nodes, weights) })
-			want := 11
-			if is32[T]() {
-				want = 9
-			}
+			count := replayRule(t, name, func(_, _ T, nodes, weights []T) error { return rule(nodes, weights) })
+			want := map[bool]int{true: 9, false: 11}[is32[T]()]
 			if name == "gauss_lobatto_legendre" {
 				want--
 			}
@@ -82,11 +79,9 @@ func gaussInvalid[T Float](t *testing.T) {
 	if !errors.Is(err, ErrInvalidInput) || errorName(err) != "nodes" {
 		t.Fatal(err)
 	}
-	equal(t, nodes, []T{9})
-	equal(t, weights, []T{7})
+	equal(t, []any{nodes, weights}, []any{[]T{9}, []T{7}})
 	equal(t, GaussRadauLegendre(nodes, weights), error(nil))
-	equal(t, nodes, []T{-1})
-	equal(t, weights, []T{2})
+	equal(t, []any{nodes, weights}, []any{[]T{-1}, []T{2}})
 }
 
 // Given two nodes, when Legendre runs, then the first root agrees with -sqrt(1/3).

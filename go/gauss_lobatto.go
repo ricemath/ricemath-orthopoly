@@ -3,13 +3,11 @@ package orthopoly
 import "math"
 
 // GaussLobattoLegendre fills the endpoint-inclusive rule, exact through degree 2n-3.
-// Interior nodes are zeros of P'_(n-1); errors leave both slices unchanged.
 func GaussLobattoLegendre[T Float](nodes, weights []T) error {
 	return endpointRule(nodes, weights, true)
 }
 
 // GaussRadauLegendre fills the left endpoint rule, exact through degree 2n-2.
-// Interior nodes are zeros of (P_(n-1)+P_n)/(1+x); errors leave outputs unchanged.
 func GaussRadauLegendre[T Float](nodes, weights []T) error {
 	return endpointRule(nodes, weights, false)
 }
