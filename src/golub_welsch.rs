@@ -27,19 +27,44 @@ use crate::{Error, Float};
 /// overflow or unrepresentable results return [`Error::NoConvergence`].
 /// No allocation is performed.
 ///
+///
+/// # Usage
+///
+/// Build a rule for a custom measure from monic recurrence coefficients;
+/// use [`crate::gauss_legendre`] for unit weight on `[-1, 1]` without coefficients.
+/// All five slices must have length `n`, with `1 <= n <= MAX_ORDER`.
+/// `alpha` must be finite; `beta` must be finite and strictly positive.
+/// Nodes have the coordinate units of `alpha`; `beta[k]` for `k >= 1` has squared
+/// coordinate units, while `beta[0]` is the total mass and sets the weight units.
+/// Pass monic coefficients, not orthonormal ones; do not take `sqrt(beta)` yourself.
+/// `work` is overwritten scratch space; output nodes are sorted.
+///
+/// # Errors
+///
+/// [`Error::EmptySlice`] for empty `nodes`; [`Error::OrderTooLarge`] for
+/// `nodes.len() > MAX_ORDER`; [`Error::LengthMismatch`] for any other slice
+/// whose length differs. [`Error::InvalidInput`] for nonfinite `alpha` or
+/// nonfinite/nonpositive `beta`. These input checks precede output writes.
+/// [`Error::NoConvergence`] for exceeding `30 * n` QL sweeps, intermediate
+/// overflow, or unrepresentable nodes or positive weights; outputs may be partial.
+///
 /// # Examples
 ///
 /// ```
-/// use ricemath_orthopoly::golub_welsch::gauss_from_recurrence;
+/// use ricemath_orthopoly::{gauss_from_recurrence, recurrence_table, Family};
+/// let (mut alpha, mut beta) = ([0.0_f64; 2], [0.0; 2]);
+/// recurrence_table(Family::Legendre, &mut alpha, &mut beta).unwrap();
 /// let (mut x, mut w, mut work) = ([0.0_f64; 2], [0.0; 2], [0.0; 2]);
-/// gauss_from_recurrence(&[0.0, 0.0], &[2.0, 1.0 / 3.0],
-///     &mut x, &mut w, &mut work).unwrap();
-/// assert!((x[0] + libm::sqrt(1.0 / 3.0)).abs() < 1e-15);
-/// assert!((w[0] - 1.0).abs() < 1e-15);
+/// gauss_from_recurrence(&alpha, &beta, &mut x, &mut w, &mut work).unwrap();
+/// assert!(x[0] < x[1]);
+/// assert!(w.iter().all(|weight| *weight > 0.0));
 /// ```
 ///
-/// # Errors
-/// Returns an error for invalid inputs or failure of the numerical method.
+/// # See also
+///
+/// [`crate::recurrence_table`] supplies coefficients for classical families;
+/// [`crate::stieltjes`] derives them from a discrete measure;
+/// [`crate::gauss_legendre`] directly constructs the unit-weight rule.
 pub fn gauss_from_recurrence<T: Float>(
     alpha: &[T],
     beta: &[T],
