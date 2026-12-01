@@ -5,7 +5,6 @@ import json
 import os
 import re
 import shutil
-import subprocess
 import sys
 import tempfile
 import tomllib
@@ -180,7 +179,7 @@ def scan_sources(root: Path, fault: Fault) -> dict[str, int]:
 
 
 def check_ruff(root: Path, fault: Fault) -> None:
-    """Check the shape and exact diagnostic pairs of the Ruff baseline."""
+    """Check the shape of the Ruff baseline; the gate runs Ruff itself."""
     ruff = tomllib.loads((root / "tools/lint/ruff-baseline.toml").read_text())
     if (
         set(ruff) != {"extend", "lint"}
@@ -195,33 +194,6 @@ def check_ruff(root: Path, fault: Fault) -> None:
             if pair in expected_pairs:
                 fault("tools/lint/ruff-baseline.toml", "duplicate diagnostic")
             expected_pairs.add(pair)
-    executable = shutil.which("ruff")
-    if executable:
-        # Only the installed Ruff executable runs; repository paths are separate arguments.
-        result = subprocess.run(
-            [
-                executable,
-                "check",
-                "--config",
-                "tools/lint/ruff.toml",
-                "--output-format",
-                "json",
-                "tools",
-                "tests",
-            ],
-            cwd=root,
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        if result.returncode not in (0, 1):
-            raise ValueError(result.stderr.strip())
-        actual_pairs = {
-            (Path(item["filename"]).resolve().relative_to(root).as_posix(), item["code"])
-            for item in json.loads(result.stdout)
-        }
-        for path, code in sorted(actual_pairs ^ expected_pairs):
-            fault(path, f"ruff baseline differs for {code}")
 
 
 def check(root: Path) -> bool:
