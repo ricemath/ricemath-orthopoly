@@ -3,7 +3,7 @@
 #include <inttypes.h>
 #include <stdio.h>
 
-#define CHECK(call) do { if ((call) != RM_ORTHOPOLY_OK) return 1; } while (0)
+#define CHECK(call) do { if ((call) != RM_ORTHOPOLY_OK) { return 1; } } while (0)
 
 int main(void) {
     double value;

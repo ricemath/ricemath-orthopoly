@@ -57,7 +57,7 @@ static void check(int ok, const char *expression) {
         if (i) { CHECK(nodes[i] > nodes[i - 1]); } \
         CHECK(weights[i] > 0); sum += weights[i]; \
     } \
-    CHECK(FN(recurrence_coefficients, S)(FAMILY, A, B, 0, &alpha, &mass, &detail) == 0); \
+    CHECK(FN(recurrence_coefficients, S)((FAMILY), (A), (B), 0, &alpha, &mass, &detail) == 0); \
     CHECK(fabs((double)sum - (double)mass) <= 8 * tol * fmax(1, fabs((double)mass))); \
 }
 #define WORK(n) work, (n)
