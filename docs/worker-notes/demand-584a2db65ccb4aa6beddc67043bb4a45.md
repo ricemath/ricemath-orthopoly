@@ -5,3 +5,4 @@ Run focused lint self-tests and tools/gate.sh; record outcomes and remaining wor
 Initial checker failed on suppressions and empty baselines; applying authorized properties/oracle edits and mechanical Rust fixes, preserving all TSV bytes.
 Mechanical Clippy pass completed; remaining findings include numeric casts and recurrence indexing. Oracle dependencies are absent, so only the two authorized MANIFEST source hashes were refreshed.
 Focused checker self-test passes all three rejection probes; baseline currently counts 80 exceptions and fixture hashes pass. Running strict Clippy and the complete gate next.
+Strict Clippy exposed expectations that differ between tests and example builds; conditioned these existing exceptions on test mode instead of suppressing unfulfilled expectations.
