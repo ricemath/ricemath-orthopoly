@@ -43,7 +43,7 @@ use crate::recur;
 ///
 /// - [`hermite_h_with_derivative`] for value and first derivative.
 /// - [`hermite_h_all`] for all orders in a caller slice.
-/// - [`hermite_he`](crate::hermite_he) for probabilists' normalization.
+/// - [`hermite_he`] for probabilists' normalization.
 pub fn hermite_h<T: Float>(n: usize, x: T) -> Result<T, Error> {
     check_order("n", n)?;
     check_finite("x", x)?;
@@ -90,7 +90,7 @@ pub fn hermite_h<T: Float>(n: usize, x: T) -> Result<T, Error> {
 ///
 /// - [`hermite_h`] for one polynomial value.
 /// - [`hermite_h_all`] for all orders in a caller slice.
-/// - [`hermite_he`](crate::hermite_he) for probabilists' normalization.
+/// - [`hermite_he`] for probabilists' normalization.
 pub fn hermite_h_with_derivative<T: Float>(n: usize, x: T) -> Result<(T, T), Error> {
     check_order("n", n)?;
     check_finite("x", x)?;
@@ -141,7 +141,7 @@ pub fn hermite_h_with_derivative<T: Float>(n: usize, x: T) -> Result<(T, T), Err
 ///
 /// - [`hermite_h`] for one polynomial value.
 /// - [`hermite_h_with_derivative`] for value and first derivative.
-/// - [`hermite_he`](crate::hermite_he) for probabilists' normalization.
+/// - [`hermite_he`] for probabilists' normalization.
 pub fn hermite_h_all<T: Float>(x: T, out: &mut [T]) -> Result<(), Error> {
     check_slice("out", out.len(), 1)?;
     check_finite("x", x)?;
@@ -187,7 +187,7 @@ pub fn hermite_h_all<T: Float>(x: T, out: &mut [T]) -> Result<(), Error> {
 ///
 /// - [`hermite_he_with_derivative`] for value and first derivative.
 /// - [`hermite_he_all`] for all orders in a caller slice.
-/// - [`hermite_h`](crate::hermite_h) for physicists' normalization.
+/// - [`hermite_h`] for physicists' normalization.
 pub fn hermite_he<T: Float>(n: usize, x: T) -> Result<T, Error> {
     check_order("n", n)?;
     check_finite("x", x)?;
@@ -232,7 +232,7 @@ pub fn hermite_he<T: Float>(n: usize, x: T) -> Result<T, Error> {
 ///
 /// - [`hermite_he`] for one polynomial value.
 /// - [`hermite_he_all`] for all orders in a caller slice.
-/// - [`hermite_h`](crate::hermite_h) for physicists' normalization.
+/// - [`hermite_h`] for physicists' normalization.
 pub fn hermite_he_with_derivative<T: Float>(n: usize, x: T) -> Result<(T, T), Error> {
     check_order("n", n)?;
     check_finite("x", x)?;
@@ -283,7 +283,7 @@ pub fn hermite_he_with_derivative<T: Float>(n: usize, x: T) -> Result<(T, T), Er
 ///
 /// - [`hermite_he`] for one polynomial value.
 /// - [`hermite_he_with_derivative`] for value and first derivative.
-/// - [`hermite_h`](crate::hermite_h) for physicists' normalization.
+/// - [`hermite_h`] for physicists' normalization.
 pub fn hermite_he_all<T: Float>(x: T, out: &mut [T]) -> Result<(), Error> {
     check_slice("out", out.len(), 1)?;
     check_finite("x", x)?;
