@@ -5,7 +5,6 @@ use ricemath_orthopoly::batch::{
 };
 use ricemath_orthopoly::{self as p, Error, Family, Float, MAX_ORDER};
 use std::collections::BTreeMap;
-
 type Batch<T> = fn(&[T], &[T], &mut [T]) -> Result<(), BatchError>;
 type Series<T> = fn(&[T], T) -> Result<T, Error>;
 fn series_pair<T: Float>(cheb: bool) -> (Batch<T>, Series<T>) {
@@ -47,29 +46,24 @@ fn fixtures<T: Float>() {
         if r[c["error"]] != "-" {
             continue;
         }
-        let key = (
-            r[c["function"]].clone(),
-            r[c["n"]].clone(),
-            r[c["a"]].clone(),
-            r[c["b"]].clone(),
-        );
+        let key = ["function", "n", "a", "b"].map(|s| r[c[s]].as_str());
         groups
             .entry(key)
             .or_default()
             .push(T::from_f64(common::num(&r[c["x"]])));
     }
-    for ((name, n, a, b), xs) in groups {
+    for ([name, n, a, b], xs) in groups {
         let name = if name == "gen_laguerre_l" || name == "laguerre_l" {
             "laguerre"
         } else {
             name.strip_suffix("_p")
                 .or_else(|| name.strip_suffix("_c"))
-                .unwrap_or(&name)
+                .unwrap_or(name)
         };
         let f = common::family(
             name,
-            common::opt(&a).unwrap_or(0.0),
-            common::opt(&b).unwrap_or(0.0),
+            common::opt(a).unwrap_or(0.0),
+            common::opt(b).unwrap_or(0.0),
         );
         lanes(f, n.parse().unwrap(), &xs);
     }
@@ -87,12 +81,10 @@ fn series<T: Float>() {
     let c = t.index();
     let mut groups = BTreeMap::<_, Vec<T>>::new();
     for r in &t.rows {
-        {
             groups
                 .entry((r[c["function"]].clone(), r[c["coeffs"]].clone()))
                 .or_default()
                 .push(T::from_f64(common::num(&r[c["x"]])));
-        }
     }
     for ((name, coeffs), xs) in groups {
         let coeffs: Vec<T> = coeffs
