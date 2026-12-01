@@ -29,7 +29,10 @@ fn readme_sections_and_root_function_index() {
         "## Use other languages",
         "## Check citations and licence",
     ];
-    let headings: Vec<_> = readme.lines().filter(|line| line.starts_with("## ")).collect();
+    let headings: Vec<_> = readme
+        .lines()
+        .filter(|line| line.starts_with("## "))
+        .collect();
     assert_eq!(headings, expected);
     let mut exports = BTreeSet::new();
     for item in include_str!("../src/lib.rs").split("pub use ").skip(1) {
@@ -64,14 +67,24 @@ fn readme_rust_blocks_match_test_bodies() {
         assert_eq!(body.lines().count(), 10);
         let body_lines: Vec<_> = body.lines().map(str::trim).collect();
         let test_lines: Vec<_> = source.lines().map(str::trim).collect();
-        assert!(test_lines.windows(body_lines.len()).any(|lines| lines == body_lines));
+        assert!(
+            test_lines
+                .windows(body_lines.len())
+                .any(|lines| lines == body_lines)
+        );
     }
 }
 
 fn string_list<'a>(text: &'a str, key: &str) -> Vec<&'a str> {
     let value = text.split_once(&format!("{key} = [")).unwrap_or_default().1;
-    value.split(']').next().unwrap_or_default().split(',')
-        .map(|item| item.trim().trim_matches('"')).filter(|item| !item.is_empty()).collect()
+    value
+        .split(']')
+        .next()
+        .unwrap_or_default()
+        .split(',')
+        .map(|item| item.trim().trim_matches('"'))
+        .filter(|item| !item.is_empty())
+        .collect()
 }
 
 #[test]
@@ -81,17 +94,36 @@ fn search_metadata_limits_and_terms() -> Result<(), Box<dyn std::error::Error>> 
     assert!(env!("CARGO_PKG_DESCRIPTION").chars().count() <= 200);
     let keywords = string_list(cargo, "keywords");
     assert!(!keywords.is_empty() && keywords.len() <= 5);
-    assert!(keywords.iter().all(|word| word.chars().all(|c| c.is_ascii_lowercase() || c == '-')));
+    assert!(
+        keywords
+            .iter()
+            .all(|word| word.chars().all(|c| c.is_ascii_lowercase() || c == '-'))
+    );
     let categories = string_list(cargo, "categories");
     assert!(!categories.is_empty());
-    assert!(categories.iter().all(|category| ["science", "mathematics", "no-std"].contains(category)));
-    let metadata = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/docs/metadata.toml"))?;
-    let description = metadata.lines().find(|line| line.starts_with("description = ")).unwrap_or_default();
-    let description = description.strip_prefix("description = ").unwrap_or_default().trim_matches('"');
+    assert!(
+        categories
+            .iter()
+            .all(|category| ["science", "mathematics", "no-std"].contains(category))
+    );
+    let metadata =
+        std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/docs/metadata.toml"))?;
+    let description = metadata
+        .lines()
+        .find(|line| line.starts_with("description = "))
+        .unwrap_or_default();
+    let description = description
+        .strip_prefix("description = ")
+        .unwrap_or_default()
+        .trim_matches('"');
     assert!(!description.is_empty() && description.chars().count() <= 350);
     let topics = string_list(&metadata, "topics");
     assert!(!topics.is_empty() && topics.len() <= 20);
-    assert!(topics.iter().all(|topic| topic.chars().all(|c| c.is_ascii_lowercase() || c == '-')));
+    assert!(
+        topics
+            .iter()
+            .all(|topic| topic.chars().all(|c| c.is_ascii_lowercase() || c == '-'))
+    );
     let phrases = string_list(&metadata, "search_phrases");
     assert!((10..=20).contains(&phrases.len()));
     assert_eq!(phrases.iter().collect::<BTreeSet<_>>().len(), phrases.len());
