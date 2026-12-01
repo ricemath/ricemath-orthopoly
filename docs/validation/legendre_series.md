@@ -8,7 +8,7 @@ pub fn legendre_series<T: Float>(coeffs: &[T], x: T) -> Result<T, Error>
 
 sum_{k < N} c_k P_k(x)
 
-The polynomial values use the DLMF normalization, rather than monic or unit-norm scaling.
+The polynomial values use the DLMF normalization.
 
 Method: Clenshaw as chebyshev_series with the Legendre coefficients
 

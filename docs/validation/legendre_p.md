@@ -12,7 +12,7 @@ pub fn legendre_p_all<T: Float>(x: T, out: &mut [T]) -> Result<(), Error>
 
 legendre: value, derivative, fill form
 
-The polynomial values use the DLMF normalization, rather than monic or unit-norm scaling.
+These functions evaluate the Legendre P polynomials in DLMF normalization. The derivative form also returns the first derivative. The fill form writes consecutive degrees starting at zero into the supplied slice.
 
 Method: (k + 1) p_{k+1} = (2k + 1) x p_k - k p_{k-1}, p_0 = 1
 

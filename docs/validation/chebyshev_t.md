@@ -12,7 +12,7 @@ pub fn chebyshev_t_all<T: Float>(x: T, out: &mut [T]) -> Result<(), Error>
 
 chebyshev_t: value, derivative, fill form
 
-The polynomial values use the DLMF normalization, rather than monic or unit-norm scaling.
+These functions evaluate the Chebyshev T (first kind) polynomials in DLMF normalization. The derivative form also returns the first derivative. The fill form writes consecutive degrees starting at zero into the supplied slice.
 
 Method: p_{k+1} = 2 x p_k - p_{k-1}, p_0 = 1, p_1 = x
 

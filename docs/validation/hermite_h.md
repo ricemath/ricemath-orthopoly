@@ -12,7 +12,7 @@ pub fn hermite_h_all<T: Float>(x: T, out: &mut [T]) -> Result<(), Error>
 
 H_n(x), weight exp(-x^2) on the real line
 
-The polynomial values use the DLMF normalization, rather than monic or unit-norm scaling.
+These functions evaluate the Hermite H polynomials in DLMF normalization. The derivative form also returns the first derivative. The fill form writes consecutive degrees starting at zero into the supplied slice.
 
 Method: p_{k+1} = 2 x p_k - 2 k p_{k-1}, p_0 = 1, p_1 = 2x (A_k = 2, B_k = 0, C_k = 2k)
 
