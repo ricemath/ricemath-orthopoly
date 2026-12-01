@@ -130,14 +130,12 @@ def check_configs(root: Path, fault: Fault) -> None:
             fault(path.relative_to(root), "requires only [lints] workspace = true")
     lib = (root / "src/lib.rs").read_text()
     exceptions = [
-        path
-        for path in sorted((root / "src").rglob("*.rs"))
+        path for path in sorted((root / "src").rglob("*.rs"))
         for _ in re.finditer(r"\bexpect\s*\(\s*unsafe_code\b", path.read_text())
     ]
     simd = re.search(
         r'#\[cfg_attr\(\s*target_arch = "x86_64",\s*expect\(\s*unsafe_code,\s*'
-        r'reason = "[^"]+"\s*\)\s*\)\]\s*mod simd;',
-        lib,
+        r'reason = "[^"]+"\s*\)\s*\)\]\s*mod simd;', lib,
     )
     if not (
         "#![forbid(unsafe_code)]" in lib
