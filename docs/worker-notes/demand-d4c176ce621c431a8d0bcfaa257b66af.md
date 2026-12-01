@@ -8,3 +8,5 @@ Reproduced gate exit 1 in clang-tidy. Split macro-expanded evaluation/rule check
 C clang-tidy now passes; C99 smoke retains 569 checks, all passing. All 51 Rust doctests pass. Full gate rerun in progress.
 Full gate progressed beyond clang-tidy, then cppcheck requested const for three read-only smoke arrays. Applied const without changing test inputs or assertions; rerunning gate.
 Verified documentation structure for all 13 functions. Initial structural checker required an exact single import and rejected a valid grouped import; corrected checker, all 13 pass.
+C lint now passes clang-tidy and cppcheck. Workspace Rust tests are passing so far; gate continues through validation, no_std, documentation, C, WebAssembly, and Go checks.
+Workspace tests and 51 doctests passed. Fixture manifest and spec checks passed; committed validation-report comparison is running. No Rust implementation, signature, fixture, or API changes made.
