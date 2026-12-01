@@ -136,9 +136,13 @@ def exceptions(text: str, suffix: str) -> int:
 
 def ruff_pairs(root: Path, python_files: list[Path]) -> set[tuple[str, str]]:
     """Return actual unsuppressed (path, diagnostic code) pairs."""
+    executable = shutil.which("ruff")
+    if executable is None:
+        message = "ruff is not installed"
+        raise ValueError(message)
     result = subprocess.run(
         [
-            shutil.which("ruff"),
+            executable,
             "check",
             "--config",
             str(root / "tools/lint/ruff.toml"),
