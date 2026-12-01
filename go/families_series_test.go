@@ -93,6 +93,8 @@ func TestFamilyRulesSupportSymmetry(t *testing.T) {
 	equal(t, Laguerre(-0.5).Check(), error(nil))
 	lo, hi := ChebyshevFirst[float64]().Support()
 	equal(t, []float64{lo, hi}, []float64{-1, 1})
+	lo, hi = Laguerre(0.0).Support()
+	equal(t, []float64{lo, hi}, []float64{0, inf})
 	lo32, hi32 := Laguerre(float32(0)).Support()
 	equal(t, []float32{lo32, hi32}, []float32{0, float32(inf)})
 	equal(t, []bool{HermiteProbabilists[float64]().IsSymmetric(), Jacobi(0.5, -0.5).IsSymmetric(), Jacobi(0.5, 0.5).IsSymmetric()}, []bool{true, false, true})
