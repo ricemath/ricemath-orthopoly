@@ -11,3 +11,4 @@ Fixed C smoke macro shadowing and added explicit widening casts without changing
 C lint (including sanitizer smoke), JavaScript, Python and shell checks pass; clang-tidy and cppcheck explicitly skipped because absent. Cargo.lock and every fixture TSV are unchanged.
 Workspace tests, C ABI bitwise replays, thread tests and Rust doctests pass. The validation-report comparison is now running, followed by no_std and WebAssembly checks.
 Final review confirms only the authorized properties attribute and oracle comment removals; baseline total is 80. Waiting for the full gate remainder; no further implementation changes planned.
+Validation report matched byte for byte. Ruff 0.17.3 emits E731 but no E402 for the existing sys.path bootstrap; its baseline records the actual diagnostic pairs as R5 requires.
