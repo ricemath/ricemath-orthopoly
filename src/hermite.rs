@@ -7,13 +7,6 @@ use crate::error::{Error, check_finite, check_order, check_slice};
 use crate::float::Float;
 use crate::recur;
 
-pub(crate) fn coef_h<T: Float>(k: usize) -> (T, T, T) {
-    (T::from_usize(2), T::ZERO, T::from_usize(2 * k))
-}
-pub(crate) fn coef_he<T: Float>(k: usize) -> (T, T, T) {
-    (T::ONE, T::ZERO, T::from_usize(k))
-}
-
 /// The Hermite polynomial `H_n(x)`.
 ///
 /// `H_0 = 1`, `H_1 = 2x`, `H_{k+1} = 2 x H_k - 2 k H_{k-1}`.
@@ -39,7 +32,9 @@ pub(crate) fn coef_he<T: Float>(k: usize) -> (T, T, T) {
 pub fn hermite_h<T: Float>(n: usize, x: T) -> Result<T, Error> {
     check_order("n", n)?;
     check_finite("x", x)?;
-    Ok(recur::value(n, x, coef_h))
+    Ok(recur::value(n, x, |k| {
+        (T::from_usize(2), T::ZERO, T::from_usize(2 * k))
+    }))
 }
 
 /// `(H_n(x), H_n'(x))`, using the recurrence and its derivative.
@@ -67,7 +62,9 @@ pub fn hermite_h<T: Float>(n: usize, x: T) -> Result<T, Error> {
 pub fn hermite_h_with_derivative<T: Float>(n: usize, x: T) -> Result<(T, T), Error> {
     check_order("n", n)?;
     check_finite("x", x)?;
-    Ok(recur::value_and_derivative(n, x, coef_h))
+    Ok(recur::value_and_derivative(n, x, |k| {
+        (T::from_usize(2), T::ZERO, T::from_usize(2 * k))
+    }))
 }
 
 /// Writes `H_k(x)` into `out[k]` for every `k < out.len()`.
@@ -100,7 +97,9 @@ pub fn hermite_h_with_derivative<T: Float>(n: usize, x: T) -> Result<(T, T), Err
 pub fn hermite_h_all<T: Float>(x: T, out: &mut [T]) -> Result<(), Error> {
     check_slice("out", out.len(), 1)?;
     check_finite("x", x)?;
-    recur::fill(x, out, coef_h);
+    recur::fill(x, out, |k| {
+        (T::from_usize(2), T::ZERO, T::from_usize(2 * k))
+    });
     Ok(())
 }
 
@@ -129,7 +128,7 @@ pub fn hermite_h_all<T: Float>(x: T, out: &mut [T]) -> Result<(), Error> {
 pub fn hermite_he<T: Float>(n: usize, x: T) -> Result<T, Error> {
     check_order("n", n)?;
     check_finite("x", x)?;
-    Ok(recur::value(n, x, coef_he))
+    Ok(recur::value(n, x, |k| (T::ONE, T::ZERO, T::from_usize(k))))
 }
 
 /// `(He_n(x), He_n'(x))`, using the recurrence and its derivative.
@@ -157,7 +156,9 @@ pub fn hermite_he<T: Float>(n: usize, x: T) -> Result<T, Error> {
 pub fn hermite_he_with_derivative<T: Float>(n: usize, x: T) -> Result<(T, T), Error> {
     check_order("n", n)?;
     check_finite("x", x)?;
-    Ok(recur::value_and_derivative(n, x, coef_he))
+    Ok(recur::value_and_derivative(n, x, |k| {
+        (T::ONE, T::ZERO, T::from_usize(k))
+    }))
 }
 
 /// Writes `He_k(x)` into `out[k]` for every `k < out.len()`.
@@ -190,6 +191,6 @@ pub fn hermite_he_with_derivative<T: Float>(n: usize, x: T) -> Result<(T, T), Er
 pub fn hermite_he_all<T: Float>(x: T, out: &mut [T]) -> Result<(), Error> {
     check_slice("out", out.len(), 1)?;
     check_finite("x", x)?;
-    recur::fill(x, out, coef_he);
+    recur::fill(x, out, |k| (T::ONE, T::ZERO, T::from_usize(k)));
     Ok(())
 }

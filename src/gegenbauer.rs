@@ -5,7 +5,7 @@ use crate::error::{Error, check_finite, check_order, check_slice};
 use crate::float::Float;
 use crate::{Family, recur};
 
-pub(crate) fn coef<T: Float>(k: usize, lambda: T) -> (T, T, T) {
+fn coef<T: Float>(k: usize, lambda: T) -> (T, T, T) {
     let j = T::from_usize(k);
     let next = T::from_usize(k + 1);
     let two = T::from_usize(2);
