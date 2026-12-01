@@ -3,13 +3,11 @@ package orthopoly
 import "math"
 
 // GaussChebyshevT fills the rule for weight 1/sqrt(1-x*x) on [-1,1].
-// Nodes are cos(pi*(i+1/2)/n), with weights pi/n; errors leave outputs unchanged.
 func GaussChebyshevT[T Float](nodes, weights []T) error {
 	return chebyshevRule(nodes, weights, false)
 }
 
 // GaussChebyshevU fills the rule for weight sqrt(1-x*x) on [-1,1].
-// Nodes are cos(pi*(i+1)/(n+1)), with weights pi*sin(angle)^2/(n+1).
 // Errors leave both output slices unchanged.
 func GaussChebyshevU[T Float](nodes, weights []T) error {
 	return chebyshevRule(nodes, weights, true)

@@ -9,8 +9,7 @@ func checkRule[T Float](nodes, weights []T) error {
 	return checkLen("weights", len(weights), len(nodes))
 }
 
-// GaussLegendre fills rising zeros of P_n and weights 2/((1-x*x)*P_n'(x)^2).
-// Newton starts at cos(pi*(i+3/4)/(n+1/2)); errors leave both slices unchanged.
+// GaussLegendre fills the n-point Legendre rule; errors leave both slices unchanged.
 func GaussLegendre[T Float](nodes, weights []T) error {
 	if err := checkRule(nodes, weights); err != nil {
 		return err
