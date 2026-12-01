@@ -42,21 +42,6 @@ func value[T Float](n int, x T, coef func(int) (T, T, T)) T {
 	return p1
 }
 
-// finishValue completes the value when only the derivative overflowed at step k.
-func finishValue[T Float](k, n int, x, q0, q1 T, coef func(int) (T, T, T)) T {
-	out := q1
-	for j := k + 1; j < n; j++ {
-		a, b, c := coef(j)
-		q2 := step(T(a*x)+b, q1, c, q0)
-		if !finite(q2) {
-			return infinity(q1, j, n, x, coef)
-		}
-		q0, q1 = q1, q2
-		out = q1
-	}
-	return out
-}
-
 func valueAndDerivative[T Float](n int, x T, coef func(int) (T, T, T)) (T, T) {
 	p0, p1 := T(0), T(1)
 	d0, d1 := T(0), T(0)
@@ -70,15 +55,40 @@ func valueAndDerivative[T Float](n int, x T, coef func(int) (T, T, T)) (T, T) {
 			if d1 == 0 {
 				last = p1
 			}
-			d := infinity(last, k, n, x, coef)
-			if finite(p2) {
-				return finishValue(k, n, x, p1, p2, coef), d
-			}
-			return infinity(p1, k, n, x, coef), d
+			return value(n, x, coef), infinity(last, k, n, x, coef)
 		}
 		p0, p1, d0, d1 = p1, p2, d1, d2
 	}
 	return p1, d1
+}
+
+func checkedValue[T Float](n int, x T, coef func(int) (T, T, T)) (T, error) {
+	if err := checkOrder("n", n); err != nil {
+		return 0, err
+	}
+	if err := checkFinite("x", x); err != nil {
+		return 0, err
+	}
+	return value(n, x, coef), nil
+}
+
+func checkedDerivative[T Float](n int, x T, coef func(int) (T, T, T)) (T, T, error) {
+	if _, err := checkedValue(n, x, coef); err != nil {
+		return 0, 0, err
+	}
+	p, d := valueAndDerivative(n, x, coef)
+	return p, d, nil
+}
+
+func checkedFill[T Float](x T, out []T, coef func(int) (T, T, T)) error {
+	if err := checkSlice("out", len(out), 1); err != nil {
+		return err
+	}
+	if err := checkFinite("x", x); err != nil {
+		return err
+	}
+	fill(x, out, coef)
+	return nil
 }
 
 func fill[T Float](x T, out []T, coef func(int) (T, T, T)) {

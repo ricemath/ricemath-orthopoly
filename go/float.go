@@ -9,10 +9,7 @@ package orthopoly
 
 import "math"
 
-func is32[T Float]() bool {
-	x := T(1 << 24)
-	return x+1 == x
-}
+func is32[T Float]() bool { x := T(1 << 24); return x+1 == x }
 
 func epsilon[T Float]() T {
 	if is32[T]() {
@@ -25,13 +22,12 @@ func maxValue[T Float]() T {
 	if is32[T]() {
 		return T(math.MaxFloat32)
 	}
-	m := math.MaxFloat64
-	return T(m)
+	return T(math.MaxFloat64)
 }
 
 // fmax is the larger value; NaN is ignored as in the Rust Float trait.
 func fmax[T Float](a, b T) T {
-	if a >= b || math.IsNaN(float64(b)) {
+	if a >= b || b != b {
 		return a
 	}
 	return b
@@ -39,7 +35,7 @@ func fmax[T Float](a, b T) T {
 
 // fmin is the smaller value; NaN is ignored as in the Rust Float trait.
 func fmin[T Float](a, b T) T {
-	if a <= b || math.IsNaN(float64(b)) {
+	if a <= b || b != b {
 		return a
 	}
 	return b
@@ -53,7 +49,4 @@ func exp[T Float](x T) T         { return T(math.Exp(float64(x))) }
 func sin[T Float](x T) T         { return T(math.Sin(float64(x))) }
 func cos[T Float](x T) T         { return T(math.Cos(float64(x))) }
 
-func lgamma[T Float](x T) T {
-	v, _ := math.Lgamma(float64(x))
-	return T(v)
-}
+func lgamma[T Float](x T) T { v, _ := math.Lgamma(float64(x)); return T(v) }
