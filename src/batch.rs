@@ -34,13 +34,23 @@ impl fmt::Display for BatchError {
     }
 }
 impl core::error::Error for BatchError {}
-fn validate<T: Float>(xs: &[T], out: &[T], shared: impl FnOnce() -> Result<(), Error>) -> Result<(), BatchError> {
+fn validate<T: Float>(
+    xs: &[T],
+    out: &[T],
+    shared: impl FnOnce() -> Result<(), Error>,
+) -> Result<(), BatchError> {
     if xs.len() != out.len() {
-        return Err(BatchError::LengthMismatch { xs: xs.len(), out: out.len() });
+        return Err(BatchError::LengthMismatch {
+            xs: xs.len(),
+            out: out.len(),
+        });
     }
     shared().map_err(|error| BatchError::Input { lane: None, error })?;
     for (k, &x) in xs.iter().enumerate() {
-        check_finite("x", x).map_err(|error| BatchError::Input { lane: Some(k), error })?;
+        check_finite("x", x).map_err(|error| BatchError::Input {
+            lane: Some(k),
+            error,
+        })?;
     }
     Ok(())
 }
