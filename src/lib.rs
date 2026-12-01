@@ -40,7 +40,13 @@ mod error;
 mod family;
 mod float;
 mod recur;
-#[cfg_attr(target_arch = "x86_64", expect(unsafe_code, reason = "SIMD kernels: std::arch intrinsics, scalar kernels are the reference"))]
+#[cfg_attr(
+    target_arch = "x86_64",
+    expect(
+        unsafe_code,
+        reason = "SIMD kernels: std::arch intrinsics, scalar kernels are the reference"
+    )
+)]
 mod simd;
 
 pub mod batch;

@@ -163,5 +163,27 @@ fn errors() {
 }
 #[test]
 fn kernel_name() {
-    assert_eq!(batch_kernel(), "scalar");
+    let expected = if cfg!(all(target_arch = "x86_64", feature = "std"))
+        && std::env::var("RICEMATH_ORTHOPOLY_BATCH_KERNEL").as_deref() != Ok("scalar")
+        && avx2_fma()
+        || cfg!(all(
+            target_arch = "x86_64",
+            not(feature = "std"),
+            target_feature = "avx2"
+        )) {
+        "x86-64-v3 avx2"
+    } else {
+        "scalar"
+    };
+    assert_eq!(batch_kernel(), expected);
+}
+fn avx2_fma() -> bool {
+    #[cfg(target_arch = "x86_64")]
+    {
+        std::is_x86_feature_detected!("avx2") && std::is_x86_feature_detected!("fma")
+    }
+    #[cfg(not(target_arch = "x86_64"))]
+    {
+        false
+    }
 }
