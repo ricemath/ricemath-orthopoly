@@ -19,3 +19,5 @@ Go build/vet passed, but staticcheck stopped on its separate read-only default c
 Third gate run passes C lint and workspace tests again with all tool caches redirected into target. Awaiting the remaining integration and Go checks; no source edits since the first clean C lint run.
 Third run again passes validation, no_std and all C integration checks; WebAssembly checks are finishing. The only previous stopping conditions were cache-directory permissions, now redirected locally.
 Local cache settings resolved both permission failures. Go build/vet, format checks, staticcheck/golangci-lint (zero issues), race tests and benchmarks passed; final cross-platform Go builds remain in progress.
+Cross-platform Go builds continue without new output or failures; waiting for the declared gate to finish before finalizing.
+Finished: full tools/gate.sh exits 0 with last line GATE GREEN using local cache environment overrides. Clang-tidy 21.1.8 and cppcheck 2.19.0 ran clean; 569 smoke checks retain their order and contexts, example output is unchanged, and no suppressions were added. Existing nonblocking Go exception-baseline messages remain outside scope.
