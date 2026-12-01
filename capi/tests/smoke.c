@@ -23,11 +23,8 @@ static void check(int ok, const char *expression) {
 #define ZERO 0,
 #define ONE 1,
 #define TWO_ZERO 0, 0,
-<<<<<<< HEAD
-#define EVAL(T, S, F, P, EXPECTED) { \
-=======
-#define EVAL(T, S, F, P, EXPECTED) do { \
->>>>>>> origin/dev-002
+/* EXTRA is one more check that may use the derivative `d`. */
+#define EVAL_WITH(T, S, F, P, EXPECTED, EXTRA) do { \
     T value = 0; \
     T v = 0; \
     T d = 0; \
@@ -38,22 +35,10 @@ static void check(int ok, const char *expression) {
     CHECK(FN(CAT(F, _with_derivative), S)(3, P (T)0.5, &v, &d, &detail) == 0); \
     CLOSE(v, value); \
     CHECK(FN(CAT(F, _all), S)(P (T)0.5, eval_out, 4, &detail) == 0); \
-<<<<<<< HEAD
-    CHECK(eval_out[0] == 1); CLOSE(eval_out[3], value); \
-    eval_values[eval_index] = value; eval_derivatives[eval_index++] = d; \
-}
-#define RULE(T, S, F, P, WORK, FAMILY, A, B) { \
-    T alpha = 0; \
-    T mass = 0; \
-    context = #F #S; \
-    CHECK(FN(F, S)(P nodes, weights, WORK count, &detail) == 0); \
-    CHECK(FN(recurrence_coefficients, S)(FAMILY, A, B, 0, &alpha, &mass, &detail) == 0); \
-    CHECK(fabs((double)CAT(rule_sum, S)(nodes, weights) - (double)mass) <= 8 * tol * fmax(1, fabs((double)mass))); \
-}
-#define WORK work,
-=======
     CHECK(eval_out[0] == 1); CLOSE(eval_out[3], value); eval_values[eval_index++] = value; \
+    EXTRA; \
 } while (0)
+#define EVAL(T, S, F, P, EXPECTED) EVAL_WITH(T, S, F, P, EXPECTED, NONE)
 #define RULE(T, S, F, P, W_ARGS, FAMILY, A, B) do { \
     T sum = 0; \
     T mass = 0; \
@@ -69,7 +54,6 @@ static void check(int ok, const char *expression) {
 } while (0)
 #define WITH_WORK(n) work, (n)
 #define WITHOUT_WORK(n) (n)
->>>>>>> origin/dev-002
 #define HALF 0.5,
 #define LAMBDA 0.75,
 #define JACOBI 0.5, -0.25,
@@ -77,42 +61,13 @@ static void check(int ok, const char *expression) {
     context = #F #S; \
     CHECK(FN(F, S)(dn, dw, 2, a, b, 2, discrete_work, &detail) == 0); \
     CLOSE(a[0], 0); CLOSE(a[1], 0); CLOSE(b[0], 2); CLOSE(b[1], 1); \
-<<<<<<< HEAD
-}
-/* Point values, derivatives and sequences of every family. */
-#define RUN_EVAL(T, S, TOL) static void CAT(run_eval, S)(void) { \
-    const double tol = TOL; \
-    rm_orthopoly_error detail = {0}; \
-    T out = 0; \
-    T eval_values[9] = {0}; \
-    T eval_derivatives[9] = {0}; \
-    size_t i; \
-    size_t eval_index = 0; \
-    typedef T scalar; \
-    int32_t (*typed_value)(size_t, scalar, scalar *, rm_orthopoly_error *) = FN(legendre_p, S); \
-    EVAL(T, S, legendre_p, NONE, -0.4375) \
-    EVAL(T, S, chebyshev_t, NONE, -1) \
-    EVAL(T, S, chebyshev_u, NONE, -1) \
-    EVAL(T, S, hermite_h, NONE, -5) \
-    EVAL(T, S, hermite_he, NONE, -1.375) \
-    EVAL(T, S, laguerre_l, NONE, -0.875 / 6) \
-    EVAL(T, S, gen_laguerre_l, ZERO, -0.875 / 6) \
-    EVAL(T, S, gegenbauer_c, ONE, -1) \
-    EVAL(T, S, jacobi_p, TWO_ZERO, -0.4375) \
-    context = "derivatives" #S; \
-    CLOSE(eval_derivatives[0], 0.375); CLOSE(eval_derivatives[4], -2.25); \
-    context = "family identities" #S; \
-    CLOSE(eval_values[6], eval_values[5]); CLOSE(eval_values[7], eval_values[2]); \
-    CLOSE(eval_values[8], eval_values[0]); \
-    context = "typed function pointer" #S; \
-=======
 } while (0)
 #define RUN(T, S, TOL) \
 typedef T CAT(scalar, S); \
 static void CAT(test_legendre_p, S)(double tol, T eval_values[1]) { \
     rm_orthopoly_error detail = {0}; \
     size_t eval_index = 0; \
-    EVAL(T, S, legendre_p, NONE, -0.4375); \
+    EVAL_WITH(T, S, legendre_p, NONE, -0.4375, CLOSE(d, 0.375)); \
 } \
 static void CAT(test_chebyshev_t, S)(double tol, T eval_values[1]) { \
     rm_orthopoly_error detail = {0}; \
@@ -132,7 +87,7 @@ static void CAT(test_hermite_h, S)(double tol, T eval_values[1]) { \
 static void CAT(test_hermite_he, S)(double tol, T eval_values[1]) { \
     rm_orthopoly_error detail = {0}; \
     size_t eval_index = 0; \
-    EVAL(T, S, hermite_he, NONE, -1.375); \
+    EVAL_WITH(T, S, hermite_he, NONE, -1.375, CLOSE(d, -2.25)); \
 } \
 static void CAT(test_laguerre_l, S)(double tol, T eval_values[1]) { \
     rm_orthopoly_error detail = {0}; \
@@ -249,22 +204,8 @@ static void CAT(test_family, S)(double tol) { \
     size_t i; \
     int32_t (*typed_value)(size_t, CAT(scalar, S), CAT(scalar, S) *, rm_orthopoly_error *) = FN(legendre_p, S); \
     context = "family/recurrence/series" #S; \
->>>>>>> origin/dev-002
     CHECK(typed_value(3, (T)0.5, &out, &detail) == 0); \
     for (i = 0; i < 8; ++i) { CHECK(FN(family_check, S)((int32_t)i, (T)0.5, (T)0.5, &detail) == 0); } \
-}
-/* Family metadata, recurrence coefficients and series. */
-#define RUN_FAMILY(T, S, TOL) static void CAT(run_family, S)(void) { \
-    const double tol = TOL; \
-    rm_orthopoly_error detail = {0}; \
-    T a[5] = {0}; \
-    T b[5] = {0}; \
-    T coeffs[3] = {1, 2, 3}; \
-    T out = 0; \
-    T lo = 0; \
-    T hi = 0; \
-    int32_t symmetric = -1; \
-    context = "family/recurrence/series" #S; \
     CHECK(FN(family_support, S)(5, (T)0.5, (T)0.5, &lo, &hi) == 0); \
     CHECK(lo == 0); CHECK(isinf(hi) && hi > 0); \
     CHECK(FN(family_is_symmetric, S)(0, 0, 0, &symmetric) == 0); CHECK(symmetric == 1); \
