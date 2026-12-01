@@ -28,9 +28,7 @@ pub enum BatchError {
 impl fmt::Display for BatchError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::LengthMismatch { xs, out } => {
-                write!(f, "lengths: xs={xs}, out={out}")
-            }
+            Self::LengthMismatch { xs, out } => write!(f, "lengths: xs={xs}, out={out}"),
             Self::Input { lane, error } => write!(f, "batch input {lane:?}: {error}"),
         }
     }
@@ -72,9 +70,7 @@ pub(crate) fn coef_of<T: Float>(family: &Family<T>, k: usize) -> (T, T, T) {
 }
 /// Evaluates one family and order at every point; overflow follows the scalar sign rule.
 /// ```
-/// use ricemath_orthopoly::{batch::eval_batch, Family};
-/// let mut out = [0.0; 2];
-/// eval_batch(Family::Legendre, 1, &[0.0, 0.5], &mut out).unwrap();
+/// ricemath_orthopoly::batch::eval_batch(ricemath_orthopoly::Family::Legendre, 1, &[0.5_f64], &mut [0.0]).unwrap();
 /// ```
 /// # Errors
 /// Checks lengths, order, family parameters, then finite points before writing.
@@ -107,9 +103,7 @@ pub fn eval_batch<T: Float>(
 }
 /// Sums a Chebyshev series at every point with scalar Clenshaw arithmetic.
 /// ```
-/// use ricemath_orthopoly::batch::chebyshev_series_batch;
-/// let mut out = [0.0];
-/// chebyshev_series_batch(&[1.0, 2.0], &[0.5], &mut out).unwrap();
+/// ricemath_orthopoly::batch::chebyshev_series_batch(&[1.0_f64, 2.0], &[0.5], &mut [0.0]).unwrap();
 /// ```
 /// # Errors
 /// Checks lengths, coefficient degree and finiteness, then finite points, before writing.
@@ -123,9 +117,7 @@ pub fn chebyshev_series_batch<T: Float>(
 }
 /// Sums a Legendre series at every point with scalar Clenshaw arithmetic.
 /// ```
-/// use ricemath_orthopoly::batch::legendre_series_batch;
-/// let mut out = [0.0];
-/// legendre_series_batch(&[1.0, 2.0], &[0.5], &mut out).unwrap();
+/// ricemath_orthopoly::batch::legendre_series_batch(&[1.0_f64, 2.0], &[0.5], &mut [0.0]).unwrap();
 /// ```
 /// # Errors
 /// As [`chebyshev_series_batch`]; shared errors have no lane and point errors

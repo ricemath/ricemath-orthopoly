@@ -47,29 +47,22 @@ fn groups<T: Float, const N: usize>(base: &str, keys: [&str; N]) -> BTreeMap<[St
             continue;
         }
         let key = keys.map(|s| r[c[s]].clone());
-        groups
-            .entry(key)
-            .or_default()
-            .push(T::from_f64(common::num(&r[c["x"]])));
+        let xs = groups.entry(key).or_default();
+        xs.push(T::from_f64(common::num(&r[c["x"]])));
     }
     groups
 }
 fn fixtures<T: Float>() {
     let groups = groups::<T, 4>("eval", ["function", "n", "a", "b"]);
     for ([name, n, a, b], xs) in groups {
-        let name = if name == "gen_laguerre_l" || name == "laguerre_l" {
-            "laguerre"
-        } else {
-            name.strip_suffix("_p")
-                .or_else(|| name.strip_suffix("_c"))
-                .unwrap_or(&name)
-        };
-        let f = common::family(
-            name,
-            common::opt(&a).unwrap_or(0.0),
-            common::opt(&b).unwrap_or(0.0),
-        );
-        lanes(f, n.parse().unwrap(), &xs);
+        let name = name.strip_prefix("gen_").unwrap_or(&name);
+        let name = name.strip_suffix("_l").unwrap_or(name);
+        let name = name
+            .strip_suffix("_p")
+            .or_else(|| name.strip_suffix("_c"))
+            .unwrap_or(name);
+        let [a, b] = [a, b].map(|s| common::opt(&s).unwrap_or(0.0));
+        lanes(common::family(name, a, b), n.parse().unwrap(), &xs);
     }
 }
 #[test]
