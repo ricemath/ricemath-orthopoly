@@ -1,8 +1,7 @@
 //! Allocation-free evaluation at many points, preserving scalar result bits.
 pub(crate) mod kernel;
 use crate::error::{check_finite, check_order, check_slice};
-use crate::recur;
-use crate::{Error, Family, Float};
+use crate::{Error, Family, Float, recur};
 use core::fmt;
 /// Maximum number of stack lanes processed together.
 pub const BATCH_CHUNK: usize = 64;
@@ -46,13 +45,12 @@ fn validate<T: Float>(
         });
     }
     shared().map_err(|error| BatchError::Input { lane: None, error })?;
-    for (k, &x) in xs.iter().enumerate() {
+    xs.iter().enumerate().try_for_each(|(k, &x)| {
         check_finite("x", x).map_err(|error| BatchError::Input {
             lane: Some(k),
             error,
-        })?;
-    }
-    Ok(())
+        })
+    })
 }
 fn coef_of<T: Float>(family: &Family<T>, k: usize) -> (T, T, T) {
     let j = T::from_usize(k);
@@ -141,8 +139,7 @@ pub fn chebyshev_series_batch<T: Float>(
 /// ricemath_orthopoly::batch::legendre_series_batch(&[1.0_f64, 2.0], &[0.5], &mut [0.0]).unwrap();
 /// ```
 /// # Errors
-/// As [`chebyshev_series_batch`]; shared errors have no lane and point errors
-/// name the first invalid lane. Validation precedes every write.
+/// As [`chebyshev_series_batch`]; validation precedes every write.
 pub fn legendre_series_batch<T: Float>(
     coeffs: &[T],
     xs: &[T],
