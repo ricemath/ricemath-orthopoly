@@ -9,3 +9,4 @@ All new functions meet the 80-line limit; implementation and tests total 398 Go 
 The full gate is exercising the existing Rust suite; its unit tests passed, including SIMD checks. No code changes are needed after the successful focused run; waiting for the remaining gate stages.
 The Rust workspace and C tests passed, as did 49 core documentation examples. The gate has reached validation-report comparison and will next run no_std, WebAssembly and Go checks.
 The no_std tests are passing with no changes required. Focused Gauss replay took 0.18 s and invalid-input checks 0.46 s; waiting for the final language and platform checks.
+The gate passed Rust/no_std/C/WebAssembly checks, then caught an accessor omitted during my helper extraction. Passed the fixture accessor into the node-check helper; rerunning focused Go tests and the complete gate.

@@ -58,7 +58,7 @@ func replayRule[T Float](t *testing.T, rule string, fill func(a, b T, nodes, wei
 			}
 			results[k] = y
 		}
-		checkRuleNode(&fails, fmt.Sprintf("%s i=%d", k, i), rule, get("parity"), i, y.nodes, y.weights, num, eps)
+		checkRuleNode(&fails, fmt.Sprintf("%s i=%d", k, i), rule, get, i, y.nodes, y.weights, num, eps)
 	}
 	momentCount := 0
 	for _, r := range moments.Rows {
@@ -87,7 +87,7 @@ func replayRule[T Float](t *testing.T, rule string, fill func(a, b T, nodes, wei
 	return len(results)
 }
 
-func checkRuleNode[T Float](fails *[]string, at, rule, parity string, i int, nodes, weights []T, num func(string) float64, eps float64) {
+func checkRuleNode[T Float](fails *[]string, at, rule string, get func(string) string, i int, nodes, weights []T, num func(string) float64, eps float64) {
 	x, w := float64(nodes[i]), float64(weights[i])
 	bx, bw := num("kx")*eps*num("s"), num("kw")*eps*num("w")
 	within(fails, at, "O node", x, num("x"), bx)
@@ -109,7 +109,7 @@ func checkRuleNode[T Float](fails *[]string, at, rule, parity string, i int, nod
 	if !inside || !(w > 0) || (i > 0 && !(nodes[i-1] < nodes[i])) {
 		*fails = append(*fails, at+": P support, positivity or order")
 	}
-	if parity == "sym" {
+	if get("parity") == "sym" {
 		within(fails, at, "P symmetry", x, -float64(nodes[len(nodes)-1-i]), bx)
 	}
 }
