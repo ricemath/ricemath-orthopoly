@@ -38,13 +38,11 @@ fn shared(error: Error) -> BatchError {
     BatchError::Input { lane: None, error }
 }
 fn lengths<T>(xs: &[T], out: &[T]) -> Result<(), BatchError> {
-    if xs.len() == out.len() {
+    let (xs, out) = (xs.len(), out.len());
+    if xs == out {
         Ok(())
     } else {
-        Err(BatchError::LengthMismatch {
-            xs: xs.len(),
-            out: out.len(),
-        })
+        Err(BatchError::LengthMismatch { xs, out })
     }
 }
 fn points<T: Float>(xs: &[T]) -> Result<(), BatchError> {
