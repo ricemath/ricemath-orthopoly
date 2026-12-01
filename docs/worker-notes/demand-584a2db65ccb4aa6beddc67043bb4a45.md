@@ -8,3 +8,4 @@ Focused checker self-test passes all three rejection probes; baseline currently 
 Strict Clippy exposed expectations that differ between tests and example builds; conditioned these existing exceptions on test mode instead of suppressing unfulfilled expectations.
 Strict workspace Clippy now passes. The gate has passed fixture/spec checks and lint self-tests and is running the C build and lint steps.
 Fixed C smoke macro shadowing and added explicit widening casts without changing arithmetic. Full gate rerun is in progress.
+C lint (including sanitizer smoke), JavaScript, Python and shell checks pass; clang-tidy and cppcheck explicitly skipped because absent. Cargo.lock and every fixture TSV are unchanged.
