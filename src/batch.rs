@@ -53,38 +53,15 @@ fn validate<T: Float>(
     })
 }
 fn coef_of<T: Float>(family: &Family<T>, k: usize) -> (T, T, T) {
-    let j = T::from_usize(k);
-    let next = T::from_usize(k + 1);
-    let two = T::from_usize(2);
     match *family {
-        Family::Legendre => (T::from_usize(2 * k + 1) / next, T::ZERO, j / next),
-        Family::ChebyshevT => (if k == 0 { T::ONE } else { T::TWO }, T::ZERO, T::ONE),
-        Family::ChebyshevU => (T::TWO, T::ZERO, T::ONE),
-        Family::HermiteH => (two, T::ZERO, T::from_usize(2 * k)),
-        Family::HermiteHe => (T::ONE, T::ZERO, j),
-        Family::Laguerre { alpha } => (
-            -T::ONE / next,
-            (T::from_usize(2 * k + 1) + alpha) / next,
-            (j + alpha) / next,
-        ),
-        Family::Gegenbauer { lambda } => (
-            two * (j + lambda) / next,
-            T::ZERO,
-            (j + two * lambda - T::ONE) / next,
-        ),
-        Family::Jacobi { alpha, beta } => {
-            let sum = alpha + beta;
-            if k == 0 {
-                return ((sum + two) / two, (alpha - beta) / two, T::ZERO);
-            }
-            let s = two * j + sum;
-            let den = two * next * (j + sum + T::ONE);
-            (
-                (s + T::ONE) * (s + two) / den,
-                (s + T::ONE) * (alpha * alpha - beta * beta) / (den * s),
-                two * (j + alpha) * (j + beta) * (s + two) / (den * s),
-            )
-        }
+        Family::Legendre => crate::legendre::coef(k),
+        Family::ChebyshevT => crate::chebyshev::coef_t(k),
+        Family::ChebyshevU => crate::chebyshev::coef_u(k),
+        Family::HermiteH => crate::hermite::coef_h(k),
+        Family::HermiteHe => crate::hermite::coef_he(k),
+        Family::Laguerre { alpha } => crate::laguerre::coef(k, alpha),
+        Family::Gegenbauer { lambda } => crate::gegenbauer::coef(k, lambda),
+        Family::Jacobi { alpha, beta } => crate::jacobi::coef(k, alpha, beta),
     }
 }
 /// Evaluates one family and order at every point; overflow follows the scalar sign rule.
