@@ -1,20 +1,21 @@
-"""Check that every public function in src/**/*.rs has the rustdoc sections
-`# Usage`, `# Examples`, `# See also`, and `# Errors` when it returns Result.
+"""Check the rustdoc sections of every public function in src/**/*.rs.
 
-Standard library only. Prints file:line and the missing sections; exit 1 when any is missing.
-Run from anywhere: python3 -I tools/lint/check_fn_docs.py
+Each public function needs `# Usage`, `# Examples` and `# See also`, and `# Errors` when it
+returns Result. Standard library only. Prints file:line and the missing sections; exit 1 when
+any is missing. Run from anywhere: python3 -I tools/lint/check_fn_docs.py
 """
+
 import re
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-PUB_FN = re.compile(r"^\s*pub(?:\s*\([^)]*\))?\s+(?:const\s+)?(?:unsafe\s+)?(?:extern\s+\"[^\"]*\"\s+)?fn\s+(\w+)")
-# Only plain `pub fn` is public API; `pub(crate)` and friends are not.
-PLAIN_PUB = re.compile(r"^\s*pub\s+(?!\()")
+# Only plain `pub fn` is public API; `pub(crate)` and similar are not.
+PUB_FN = re.compile(r"^\s*pub\s+(?:const\s+)?(?:unsafe\s+)?fn\s+(\w+)")
+RESULT = re.compile(r"->\s*(?:core::result::)?Result\b")
 
 
-def signature(lines, start):
+def signature(lines: list[str], start: int) -> str:
     """Return the text of the signature from `start` up to the body or semicolon."""
     text = ""
     for line in lines[start:]:
@@ -24,43 +25,45 @@ def signature(lines, start):
     return text.split("{")[0]
 
 
-def doc_block(lines, start):
-    """Return the `///` lines above `start`, skipping attributes."""
+def doc_headings(lines: list[str], start: int) -> set[str]:
+    """Return the `# Heading` names in the `///` block above `start`, skipping attributes."""
     i = start - 1
     while i >= 0 and lines[i].lstrip().startswith("#["):
         i -= 1
-    block = []
+    heads: set[str] = set()
     while i >= 0 and lines[i].lstrip().startswith("///"):
-        block.append(lines[i].lstrip()[3:])
+        text = lines[i].lstrip()[3:].strip()
+        if text.startswith("#"):
+            heads.add(text.lstrip("#").strip())
         i -= 1
-    return block
+    return heads
 
 
-def check_file(path):
+def check_file(path: Path) -> list[str]:
+    """Return one message per public function of `path` that lacks a section."""
     problems = []
     lines = path.read_text(encoding="utf-8").splitlines()
-    in_tests = False
     for idx, line in enumerate(lines):
         if line.strip().startswith("#[cfg(test)]"):
-            in_tests = True
-        if in_tests:
-            continue
+            break
         m = PUB_FN.match(line)
-        if not m or not PLAIN_PUB.match(line):
+        if not m:
             continue
-        heads = {h.strip() for h in (d.strip() for d in doc_block(lines, idx)) if h.startswith("#")}
-        heads = {h.lstrip("#").strip() for h in heads}
+        heads = doc_headings(lines, idx)
         need = ["Usage", "Examples", "See also"]
-        if re.search(r"->\s*(?:core::result::)?Result\b", signature(lines, idx)):
+        if RESULT.search(signature(lines, idx)):
             need.append("Errors")
         missing = [s for s in need if s not in heads]
         if missing:
-            problems.append(f"{path.relative_to(ROOT)}:{idx + 1}: pub fn {m.group(1)} lacks: " + ", ".join(f"# {s}" for s in missing))
+            names = ", ".join(f"# {s}" for s in missing)
+            where = f"{path.relative_to(ROOT)}:{idx + 1}"
+            problems.append(f"{where}: pub fn {m.group(1)} lacks: {names}")
     return problems
 
 
-def main():
-    problems = []
+def main() -> int:
+    """Check every source file and return the exit status."""
+    problems: list[str] = []
     for path in sorted((ROOT / "src").rglob("*.rs")):
         problems.extend(check_file(path))
     for p in problems:
