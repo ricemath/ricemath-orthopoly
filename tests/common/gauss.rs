@@ -17,11 +17,17 @@
 //!   (`OrderTooLarge` "nodes"), a bad parameter (`InvalidInput` with its name), and for
 //!   Gauss-Lobatto one node (`InvalidInput` "nodes").
 #![expect(
-    clippy::indexing_slicing,
-    clippy::panic,
     clippy::struct_field_names,
-    clippy::unwrap_used,
     reason = "lint standard v1 baseline: refactory clears it"
+)]
+#![cfg_attr(
+    not(test),
+    expect(
+        clippy::indexing_slicing,
+        clippy::panic,
+        clippy::unwrap_used,
+        reason = "lint standard v1 baseline: refactory clears it"
+    )
 )]
 
 use ricemath_orthopoly::{Error, Float, MAX_ORDER};

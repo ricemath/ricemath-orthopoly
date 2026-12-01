@@ -7,15 +7,21 @@
 //! unchanged, and output array contents are undefined. Every core call is inside
 //! `catch_unwind(AssertUnwindSafe(..))`; a caught panic returns 7.
 #![expect(
-    clippy::cast_possible_truncation,
     clippy::cast_possible_wrap,
     clippy::indexing_slicing,
-    clippy::items_after_statements,
-    clippy::multiple_unsafe_ops_per_block,
-    clippy::undocumented_unsafe_blocks,
-    clippy::unreadable_literal,
-    trivial_numeric_casts,
     reason = "lint standard v1 baseline: refactory clears it"
+)]
+#![cfg_attr(
+    test,
+    expect(
+        clippy::cast_possible_truncation,
+        clippy::items_after_statements,
+        clippy::multiple_unsafe_ops_per_block,
+        clippy::undocumented_unsafe_blocks,
+        clippy::unreadable_literal,
+        trivial_numeric_casts,
+        reason = "lint standard v1 baseline: refactory clears it"
+    )
 )]
 use core::ffi::c_char;
 use core::panic::AssertUnwindSafe;

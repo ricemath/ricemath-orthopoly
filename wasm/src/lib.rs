@@ -17,10 +17,16 @@
 //! A Rust panic traps (`WebAssembly.RuntimeError`). Allocation alignment is 8; use matching free.
 #![expect(
     clippy::cast_precision_loss,
-    clippy::cognitive_complexity,
-    clippy::multiple_unsafe_ops_per_block,
-    trivial_numeric_casts,
     reason = "lint standard v1 baseline: refactory clears it"
+)]
+#![cfg_attr(
+    test,
+    expect(
+        clippy::cognitive_complexity,
+        clippy::multiple_unsafe_ops_per_block,
+        trivial_numeric_casts,
+        reason = "lint standard v1 baseline: refactory clears it"
+    )
 )]
 use core::alloc::Layout;
 use core::{cell::UnsafeCell, ffi::c_char};

@@ -15,9 +15,15 @@
 //! - Errors: a row with `error = name` must give an error that names that input.
 #![expect(
     clippy::float_cmp,
-    clippy::indexing_slicing,
-    clippy::unwrap_used,
     reason = "lint standard v1 baseline: refactory clears it"
+)]
+#![cfg_attr(
+    not(test),
+    expect(
+        clippy::indexing_slicing,
+        clippy::unwrap_used,
+        reason = "lint standard v1 baseline: refactory clears it"
+    )
 )]
 
 use ricemath_orthopoly::{Error, Float, MAX_ORDER};

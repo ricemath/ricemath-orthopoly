@@ -15,8 +15,14 @@
 //! switched off for this module only.
 #![expect(
     clippy::needless_pass_by_value,
-    clippy::panic,
     reason = "lint standard v1 baseline: refactory clears it"
+)]
+#![cfg_attr(
+    not(test),
+    expect(
+        clippy::panic,
+        reason = "lint standard v1 baseline: refactory clears it"
+    )
 )]
 #![expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 

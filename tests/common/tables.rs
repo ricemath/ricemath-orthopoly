@@ -11,11 +11,17 @@
 //!   the output `alpha_0..alpha_{n-1}`, `beta_0..beta_{n-1}` must meet the rows of the method
 //!   with `|y_alpha - alpha| <= k_tol * eps * scale`, `|y_beta - beta| <= k_tol * eps * beta`.
 #![expect(
-    clippy::indexing_slicing,
-    clippy::panic,
     clippy::too_many_lines,
-    clippy::unwrap_used,
     reason = "lint standard v1 baseline: refactory clears it"
+)]
+#![cfg_attr(
+    not(test),
+    expect(
+        clippy::indexing_slicing,
+        clippy::panic,
+        clippy::unwrap_used,
+        reason = "lint standard v1 baseline: refactory clears it"
+    )
 )]
 
 use ricemath_orthopoly::chebyshev::chebyshev_t;
