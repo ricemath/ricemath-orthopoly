@@ -13,6 +13,11 @@
 //!
 //! Items here are used by some test files and not by others, so dead-code warnings are
 //! switched off for this module only.
+#![expect(
+    clippy::needless_pass_by_value,
+    clippy::panic,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 #![expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 
 pub(crate) mod eval;

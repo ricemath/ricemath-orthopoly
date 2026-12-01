@@ -1,4 +1,16 @@
 //! Print fixture inputs and direct Rust core results as exact-bit replay calls.
+#![expect(
+    clippy::cast_possible_truncation,
+    clippy::cognitive_complexity,
+    clippy::format_push_string,
+    clippy::indexing_slicing,
+    clippy::needless_pass_by_value,
+    clippy::panic,
+    clippy::print_stdout,
+    clippy::too_many_lines,
+    clippy::unwrap_used,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 #[path = "../../tests/common/mod.rs"]
 mod common;
 use ricemath_orthopoly::{self as rust, Error, Float};

@@ -1,4 +1,8 @@
 //! Tests that pin the observable behaviour of the Golub-Welsch solver.
+#![expect(
+    clippy::cast_precision_loss,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 
 use ricemath_orthopoly::Error;
 use ricemath_orthopoly::golub_welsch::gauss_from_recurrence;

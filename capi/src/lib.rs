@@ -6,9 +6,20 @@
 //! Detail may be null. Status 0 writes outputs; other statuses leave scalar outputs
 //! unchanged, and output array contents are undefined. Every core call is inside
 //! `catch_unwind(AssertUnwindSafe(..))`; a caught panic returns 7.
+#![expect(
+    clippy::cast_possible_truncation,
+    clippy::cast_possible_wrap,
+    clippy::indexing_slicing,
+    clippy::items_after_statements,
+    clippy::multiple_unsafe_ops_per_block,
+    clippy::undocumented_unsafe_blocks,
+    clippy::unreadable_literal,
+    trivial_numeric_casts,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 use core::ffi::c_char;
-use ricemath_orthopoly::{Error, Family, Float};
 use core::panic::AssertUnwindSafe;
+use ricemath_orthopoly::{Error, Family, Float};
 use std::panic::catch_unwind;
 macro_rules! codes {
     ($($name:ident = $value:literal: $doc:literal;)*) => {$(
@@ -493,8 +504,8 @@ pub extern "C" fn rm_orthopoly_max_order() -> usize {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use ricemath_orthopoly::MAX_ORDER;
     use core::{ffi::CStr, ptr::null_mut};
+    use ricemath_orthopoly::MAX_ORDER;
     macro_rules! check_rules {
         ($test:ident, $t:ty, $from:ident, $lobatto:ident, $laguerre:ident;
          $($method:ident => $discrete:ident;)* @rules

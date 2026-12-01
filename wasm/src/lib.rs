@@ -15,9 +15,16 @@
 //! Array contents on error follow the C API contract. Unknown selectors return
 //! 100 and clear all error fields except status, without calling the C API.
 //! A Rust panic traps (`WebAssembly.RuntimeError`). Allocation alignment is 8; use matching free.
+#![expect(
+    clippy::cast_precision_loss,
+    clippy::cognitive_complexity,
+    clippy::multiple_unsafe_ops_per_block,
+    trivial_numeric_casts,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
+use core::alloc::Layout;
 use core::{cell::UnsafeCell, ffi::c_char};
 use ricemath_orthopoly_capi::{self as capi, RmOrthopolyError};
-use core::alloc::Layout;
 use std::alloc::{alloc, dealloc};
 /// Unrecognized routine, series kind, quadrature rule or discrete method.
 pub const RM_ORTHOPOLY_WASM_UNKNOWN_ROUTINE: i32 = 100;

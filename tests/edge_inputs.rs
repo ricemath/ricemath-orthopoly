@@ -1,4 +1,9 @@
 #![doc = "Edge inputs: every public function with NaN, infinities, -0.0, subnormal, MAX, huge orders, empty or mismatched slices and bad family parameters gives a typed `Error` or a value, never a panic."]
+#![expect(
+    clippy::match_wild_err_arm,
+    clippy::needless_pass_by_value,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 #[rustfmt::skip]
 mod edge {
 use ricemath_orthopoly::*;

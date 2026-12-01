@@ -10,6 +10,13 @@
 //! - Discrete measures: the input is the oracle Gauss rule of `gauss.tsv` rounded to the type;
 //!   the output `alpha_0..alpha_{n-1}`, `beta_0..beta_{n-1}` must meet the rows of the method
 //!   with `|y_alpha - alpha| <= k_tol * eps * scale`, `|y_beta - beta| <= k_tol * eps * beta`.
+#![expect(
+    clippy::indexing_slicing,
+    clippy::panic,
+    clippy::too_many_lines,
+    clippy::unwrap_used,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 
 use ricemath_orthopoly::chebyshev::chebyshev_t;
 use ricemath_orthopoly::legendre::legendre_p;
@@ -231,7 +238,10 @@ pub(crate) fn coefficients<T: Float>(
 /// Replays every row of `function` (`chebyshev_series` or `legendre_series`) through
 /// `f(coeffs, x)`, and checks the errors: empty coefficients (`EmptySlice` "coeffs"), a NaN
 /// coefficient (`InvalidInput` "coeffs") and a NaN `x` (`InvalidInput` "x"). Returns the rows.
-pub(crate) fn replay_series<T: Float, F: Fn(&[T], T) -> Result<T, Error>>(function: &str, f: F) -> usize {
+pub(crate) fn replay_series<T: Float, F: Fn(&[T], T) -> Result<T, Error>>(
+    function: &str,
+    f: F,
+) -> usize {
     let t = Table::read::<T>("series");
     let c = t.index();
     let e = eps::<T>();
@@ -294,7 +304,10 @@ pub(crate) fn replay_series<T: Float, F: Fn(&[T], T) -> Result<T, Error>>(functi
 /// (`LengthMismatch` "weights"), `beta.len() != alpha.len()` (`LengthMismatch` "beta"),
 /// `alpha.len() > nodes.len()` (`LengthMismatch` "alpha"), a weight that is not greater than
 /// 0 (`InvalidInput` "weights") and a NaN node (`InvalidInput` "nodes"). Returns the rows.
-pub(crate) fn replay_discrete<T: Float, F: Fn(&[T], &[T], &mut [T], &mut [T]) -> Result<(), Error>>(
+pub(crate) fn replay_discrete<
+    T: Float,
+    F: Fn(&[T], &[T], &mut [T], &mut [T]) -> Result<(), Error>,
+>(
     method: &str,
     f: F,
 ) -> usize {

@@ -1,4 +1,18 @@
 //! Fixture inputs replayed through the C ABI and compared bit for bit with the Rust core.
+#![expect(
+    clippy::cast_lossless,
+    clippy::cast_possible_truncation,
+    clippy::cast_possible_wrap,
+    clippy::cast_sign_loss,
+    clippy::indexing_slicing,
+    clippy::needless_pass_by_value,
+    clippy::panic,
+    clippy::too_many_lines,
+    clippy::unwrap_used,
+    trivial_numeric_casts,
+    unreachable_pub,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 #[path = "../../tests/common/mod.rs"]
 mod common;
 
