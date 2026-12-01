@@ -22,21 +22,20 @@ pub(crate) fn kernel_name() -> &'static str {
     if avx2() { "x86-64-v3 avx2" } else { "scalar" }
 }
 macro_rules! dispatch {
-    ($t:ty, $name:ident, $scalar:ident, $($arg:ident: $ty:ty),+) => {
+    ($name:ident, $scalar:ident, $($arg:ident: $ty:ty),+) => {
         pub(crate) fn $name($($arg: $ty),+) {
             #[cfg(target_arch = "x86_64")]
             if avx2() {
                 // SAFETY: dispatch checks AVX2; slices are checked inside the kernel.
-                unsafe { x86_64::$name($($arg),+) };
-                return;
+                return unsafe { x86_64::$name($($arg),+) };
             }
             kernel::$scalar($($arg),+);
         }
     };
 }
-dispatch!(f64, recurrence_step_f64, recurrence_step, a: f64, b: f64, c: f64, xs: &[f64], p0: &mut [f64], p1: &mut [f64], done: &mut u64);
-dispatch!(f32, recurrence_step_f32, recurrence_step, a: f32, b: f32, c: f32, xs: &[f32], p0: &mut [f32], p1: &mut [f32], done: &mut u64);
-dispatch!(f64, chebyshev_step_f64, chebyshev_step, c: f64, xs: &[f64], b1: &mut [f64], b2: &mut [f64]);
-dispatch!(f32, chebyshev_step_f32, chebyshev_step, c: f32, xs: &[f32], b1: &mut [f32], b2: &mut [f32]);
-dispatch!(f64, legendre_step_f64, legendre_step, c: f64, a: f64, cn: f64, xs: &[f64], b1: &mut [f64], b2: &mut [f64]);
-dispatch!(f32, legendre_step_f32, legendre_step, c: f32, a: f32, cn: f32, xs: &[f32], b1: &mut [f32], b2: &mut [f32]);
+dispatch!(recurrence_step_f64, recurrence_step, a: f64, b: f64, c: f64, xs: &[f64], p0: &mut [f64], p1: &mut [f64], done: &mut u64);
+dispatch!(recurrence_step_f32, recurrence_step, a: f32, b: f32, c: f32, xs: &[f32], p0: &mut [f32], p1: &mut [f32], done: &mut u64);
+dispatch!(chebyshev_step_f64, chebyshev_step, c: f64, xs: &[f64], b1: &mut [f64], b2: &mut [f64]);
+dispatch!(chebyshev_step_f32, chebyshev_step, c: f32, xs: &[f32], b1: &mut [f32], b2: &mut [f32]);
+dispatch!(legendre_step_f64, legendre_step, c: f64, a: f64, cn: f64, xs: &[f64], b1: &mut [f64], b2: &mut [f64]);
+dispatch!(legendre_step_f32, legendre_step, c: f32, a: f32, cn: f32, xs: &[f32], b1: &mut [f32], b2: &mut [f32]);
