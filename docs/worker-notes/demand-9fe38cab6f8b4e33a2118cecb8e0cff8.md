@@ -2,3 +2,4 @@ Implement the five Go quadrature rules and their shared fixture replay within th
 Read the repository plan and allowed references, then write failing Go tests before implementation.
 Validate routes O, X and P and all matching moments for both float types, then run the project gate.
 The launcher owns commits; record replay counts here for its commit message.
+Read the Rust rules, fixture headers and existing Go helpers; wrote the rule replay and invalid-input test entry points first. The initial build is checking their expected failure before implementation.
