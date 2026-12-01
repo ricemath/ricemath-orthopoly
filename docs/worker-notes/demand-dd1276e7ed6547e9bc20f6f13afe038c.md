@@ -9,3 +9,4 @@ WebAssembly smoke (40665 checks) and bitwise fixture replay passed. Gate stopped
 Final gate rerun uses a writable Go cache. C lint and workspace test groups are passing again; waiting for remaining gate steps without changing source.
 Gate rerun passed the validation report comparison and no_std host tests; remaining checks continue with the writable Go cache. Source remains unchanged after the const correction.
 Go build, vet, and formatting passed after redirecting GOCACHE. Staticcheck then hit its separate read-only cache; final rerun redirects XDG_CACHE_HOME and GOLANGCI_LINT_CACHE as well. No repository configuration changes are required.
+Gate rerun continues with all caches inside target; C lint and workspace test groups pass. Waiting for validation and remaining language checks.
