@@ -24,17 +24,32 @@ fn coef<T: Float>(k: usize, lambda: T) -> (T, T, T) {
 /// from the last finite term through the remaining `A_k x + B_k` factors (O5).
 /// Source: DLMF 18.9.1 and Table 18.9.1 (spec read 2026-11-29).
 ///
+/// # Usage
+///
+/// Evaluate one Gegenbauer polynomial at dimensionless `x` with dimensionless
+/// `lambda`. Use [`gegenbauer_c_with_derivative`] for its slope or
+/// [`gegenbauer_c_all`] for consecutive orders. Require `0 <= n <= MAX_ORDER`,
+/// finite `x`, and finite `lambda > -1/2`, `lambda != 0`.
+/// `x` may lie outside `[-1, 1]`; growth there can overflow to signed infinity.
+/// Do not use `lambda = 0` for the Chebyshev limit; use [`crate::chebyshev_t`].
+///
 /// # Errors
 ///
 /// `n > MAX_ORDER` gives [`Error::OrderTooLarge`] named `"n"`. Invalid
 /// parameters or nonfinite `x` give [`Error::InvalidInput`] named for that input.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_orthopoly::gegenbauer::gegenbauer_c;
+/// use ricemath_orthopoly::gegenbauer_c;
 /// assert_eq!(gegenbauer_c(1, 1.0, 1.0_f64), Ok(2.0));
 /// ```
+///
+/// # See also
+///
+/// [`gegenbauer_c_with_derivative`] also returns the slope;
+/// [`gegenbauer_c_all`] fills all orders;
+/// [`crate::gauss_gegenbauer`] constructs a quadrature rule.
 pub fn gegenbauer_c<T: Float>(n: usize, lambda: T, x: T) -> Result<T, Error> {
     check_order("n", n)?;
     Family::Gegenbauer { lambda }.check()?;
@@ -50,17 +65,30 @@ pub fn gegenbauer_c<T: Float>(n: usize, lambda: T, x: T) -> Result<T, Error> {
 /// from the last finite term through the remaining `A_k x + B_k` factors (O5).
 /// Source: DLMF 18.9.1 and Table 18.9.1 (spec read 2026-11-29).
 ///
+/// # Usage
+///
+/// Evaluate a Gegenbauer polynomial and its derivative with respect to the
+/// dimensionless coordinate `x`. Use [`gegenbauer_c`] when only the value is needed.
+/// Require `0 <= n <= MAX_ORDER`, finite `x`, and dimensionless, finite
+/// `lambda > -1/2`, `lambda != 0`. Endpoints `x = -1` and `x = 1` are valid.
+/// Outside `[-1, 1]` growth can overflow; `lambda = 0` is not a supported limit.
+///
 /// # Errors
 ///
 /// `n > MAX_ORDER` gives [`Error::OrderTooLarge`] named `"n"`. Invalid
 /// parameters or nonfinite `x` give [`Error::InvalidInput`] named for that input.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_orthopoly::gegenbauer::gegenbauer_c_with_derivative;
+/// use ricemath_orthopoly::gegenbauer_c_with_derivative;
 /// assert_eq!(gegenbauer_c_with_derivative(1, 1.0, 1.0_f64), Ok((2.0, 2.0)));
 /// ```
+///
+/// # See also
+///
+/// [`gegenbauer_c`] returns only the value;
+/// [`gegenbauer_c_all`] fills values for consecutive orders.
 pub fn gegenbauer_c_with_derivative<T: Float>(n: usize, lambda: T, x: T) -> Result<(T, T), Error> {
     check_order("n", n)?;
     Family::Gegenbauer { lambda }.check()?;
@@ -76,20 +104,34 @@ pub fn gegenbauer_c_with_derivative<T: Float>(n: usize, lambda: T, x: T) -> Resu
 /// from the last finite term through the remaining `A_k x + B_k` factors (O5).
 /// Source: DLMF 18.9.1 and Table 18.9.1 (spec read 2026-11-29).
 ///
+/// # Usage
+///
+/// Evaluate consecutive orders at one dimensionless `x`; use [`gegenbauer_c`]
+/// for a single order or [`gegenbauer_c_with_derivative`] for a slope.
+/// Supply `1 <= out.len() <= MAX_ORDER + 1`; the last order is `out.len() - 1`.
+/// Require finite `x` and dimensionless, finite `lambda > -1/2`, `lambda != 0`.
+/// An empty output is invalid. Outside `[-1, 1]`, later terms may overflow
+/// and are filled with signed infinities.
+///
 /// # Errors
 ///
 /// Empty `out` gives [`Error::EmptySlice`]; order `out.len() - 1 > MAX_ORDER`
 /// gives [`Error::OrderTooLarge`], both named `"out"`. Invalid parameters or `x`
 /// give [`Error::InvalidInput`] named for that input. Checks precede all writes.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_orthopoly::gegenbauer::gegenbauer_c_all;
+/// use ricemath_orthopoly::gegenbauer_c_all;
 /// let mut out = [0.0_f64; 2];
 /// gegenbauer_c_all(1.0, 1.0, &mut out).unwrap();
 /// assert_eq!(out, [1.0, 2.0]);
 /// ```
+///
+/// # See also
+///
+/// [`gegenbauer_c`] evaluates just one order;
+/// [`gegenbauer_c_with_derivative`] returns a value and its slope.
 pub fn gegenbauer_c_all<T: Float>(lambda: T, x: T, out: &mut [T]) -> Result<(), Error> {
     check_slice("out", out.len(), 1)?;
     Family::Gegenbauer { lambda }.check()?;
