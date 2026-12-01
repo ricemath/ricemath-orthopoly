@@ -12,7 +12,7 @@ pub fn gegenbauer_c_all<T: Float>(lambda: T, x: T, out: &mut [T]) -> Result<(), 
 
 C_n^(lambda)(x), weight (1 - x^2)^(lambda - 1/2) on [-1, 1], lambda > -1/2, lambda != 0
 
-The polynomial values use the DLMF normalization, rather than monic or unit-norm scaling.
+These functions evaluate the Gegenbauer C polynomials in DLMF normalization. The derivative form also returns the first derivative. The fill form writes consecutive degrees starting at zero into the supplied slice.
 
 Method: (k + 1) p_{k+1} = 2 (k + lambda) x p_k - (k + 2 lambda - 1) p_{k-1}
 

@@ -12,7 +12,7 @@ pub fn laguerre_l_all<T: Float>(x: T, out: &mut [T]) -> Result<(), Error>
 
 L_n(x) = L_n^(0)(x), weight exp(-x) on [0, inf)
 
-The polynomial values use the DLMF normalization, rather than monic or unit-norm scaling.
+These functions evaluate the Laguerre L polynomials in DLMF normalization. The derivative form also returns the first derivative. The fill form writes consecutive degrees starting at zero into the supplied slice.
 
 Method: (k + 1) p_{k+1} = (2k + 1 - x) p_k - k p_{k-1} (A_k = -1/(k+1), B_k = (2k+1)/(k+1), C_k = k/(k+1))
 

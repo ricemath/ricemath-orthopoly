@@ -12,7 +12,7 @@ pub fn gen_laguerre_l_all<T: Float>(alpha: T, x: T, out: &mut [T]) -> Result<(),
 
 L_n^(alpha)(x), weight x^alpha exp(-x) on [0, inf), alpha > -1
 
-The polynomial values use the DLMF normalization, rather than monic or unit-norm scaling.
+These functions evaluate the generalized Laguerre L polynomials in DLMF normalization. The derivative form also returns the first derivative. The fill form writes consecutive degrees starting at zero into the supplied slice.
 
 Method: (k + 1) p_{k+1} = (2k + 1 + alpha - x) p_k - (k + alpha) p_{k-1}
 

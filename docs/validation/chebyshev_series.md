@@ -8,7 +8,7 @@ pub fn chebyshev_series<T: Float>(coeffs: &[T], x: T) -> Result<T, Error>
 
 sum_{k < N} c_k T_k(x), N = coeffs.len()
 
-The polynomial values use the DLMF normalization, rather than monic or unit-norm scaling.
+The polynomial values use the DLMF normalization.
 
 Method: Clenshaw: b_N = b_{N+1} = 0, b_k = c_k + A_k x b_{k+1} - C_{k+1} b_{k+2} (coefficients of DLMF Table 18.9.1), sum = b_0
 

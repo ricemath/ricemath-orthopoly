@@ -12,7 +12,7 @@ pub fn hermite_he_all<T: Float>(x: T, out: &mut [T]) -> Result<(), Error>
 
 He_n(x), weight exp(-x^2 / 2) on the real line
 
-The polynomial values use the DLMF normalization, rather than monic or unit-norm scaling.
+These functions evaluate the Hermite He polynomials in DLMF normalization. The derivative form also returns the first derivative. The fill form writes consecutive degrees starting at zero into the supplied slice.
 
 Method: p_{k+1} = x p_k - k p_{k-1}, p_0 = 1, p_1 = x (A_k = 1, B_k = 0, C_k = k)
 

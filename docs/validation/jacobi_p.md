@@ -12,7 +12,7 @@ pub fn jacobi_p_all<T: Float>(alpha: T, beta: T, x: T, out: &mut [T]) -> Result<
 
 P_n^(alpha,beta)(x), weight (1 - x)^alpha (1 + x)^beta on [-1, 1], alpha, beta > -1
 
-The polynomial values use the DLMF normalization, rather than monic or unit-norm scaling.
+These functions evaluate the Jacobi P polynomials in DLMF normalization. The derivative form also returns the first derivative. The fill form writes consecutive degrees starting at zero into the supplied slice.
 
 Method: DLMF 18.9.2 for k >= 1; p_1 = (alpha + 1) + (alpha + beta + 2)(x - 1)/2 (A_0 = (alpha + beta + 2)/2, B_0 = (alpha - beta)/2; this avoids the 0/0 of 18.9.2 at k = 0 when alpha + beta = 0 or -1)
 
