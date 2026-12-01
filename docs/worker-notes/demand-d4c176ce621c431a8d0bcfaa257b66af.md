@@ -15,3 +15,4 @@ Host no_std tests, rustdoc with warnings denied, microcontroller build, C smoke 
 WebAssembly smoke (40665 checks), fixture replay (14724 f64 and 14532 f32 calls), and example pass. Gate stopped at Go because its default cache is read-only; rerunning with a writable temporary GOCACHE.
 Final rerun with temporary Go cache passes C lint and workspace tests again; validation and no_std checks continue. Pre-existing Go exception-baseline diagnostics remain outside this review correction.
 Go build/vet and formatting passed; staticcheck stopped on its read-only default cache. Final rerun sets GOCACHE, XDG_CACHE_HOME, STATICCHECK_CACHE, and GOLANGCI_LINT_CACHE under /tmp.
+All Rust, C, and WebAssembly checks pass on the final rerun. Go static analysis now runs with writable caches; waiting for remaining Go tests and cross-builds.
