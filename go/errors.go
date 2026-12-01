@@ -48,11 +48,20 @@ func (e *LengthMismatchError) Error() string {
 func (e *EmptySliceError) Error() string    { return fmt.Sprintf("slice %s is empty", e.Name) }
 func (e *NoConvergenceError) Error() string { return "no convergence: " + e.Reason }
 
-func (e *InvalidInputError) Is(target error) bool   { return target == ErrInvalidInput }
-func (e *OrderTooLargeError) Is(target error) bool  { return target == ErrOrderTooLarge }
+// Is reports whether target is ErrInvalidInput.
+func (e *InvalidInputError) Is(target error) bool { return target == ErrInvalidInput }
+
+// Is reports whether target is ErrOrderTooLarge.
+func (e *OrderTooLargeError) Is(target error) bool { return target == ErrOrderTooLarge }
+
+// Is reports whether target is ErrLengthMismatch.
 func (e *LengthMismatchError) Is(target error) bool { return target == ErrLengthMismatch }
-func (e *EmptySliceError) Is(target error) bool     { return target == ErrEmptySlice }
-func (e *NoConvergenceError) Is(target error) bool  { return target == ErrNoConvergence }
+
+// Is reports whether target is ErrEmptySlice.
+func (e *EmptySliceError) Is(target error) bool { return target == ErrEmptySlice }
+
+// Is reports whether target is ErrNoConvergence.
+func (e *NoConvergenceError) Is(target error) bool { return target == ErrNoConvergence }
 
 func checkNonNegative(name string, n int) error {
 	if n < 0 {
