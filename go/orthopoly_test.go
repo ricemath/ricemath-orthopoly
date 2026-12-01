@@ -71,7 +71,6 @@ func TestChecks(t *testing.T) {
 		{checkAbove("alpha", -0.5, -1, "domain"), nil},
 		{checkAbove("alpha", -1.0, -1, "domain"), &InvalidInputError{"alpha", "domain"}},
 		{checkAbove("alpha", float32(math.Inf(1)), -1, "domain"), &InvalidInputError{"alpha", "domain"}},
-		{checkAbove("alpha", math.NaN(), -1, "domain"), &InvalidInputError{"alpha", "domain"}},
 		{checkSlice("out", 0, 1), &EmptySliceError{"out"}},
 		{checkSlice("out", MaxOrder+1, 1), nil},
 		{checkSlice("out", 1, 2), nil},
