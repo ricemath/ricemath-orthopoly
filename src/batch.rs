@@ -65,12 +65,35 @@ fn coef_of<T: Float>(family: &Family<T>, k: usize) -> (T, T, T) {
     }
 }
 /// Evaluates one family and order at every point; overflow follows the scalar sign rule.
-/// ```
-/// ricemath_orthopoly::batch::eval_batch(ricemath_orthopoly::Family::Legendre, 1, &[0.5_f64], &mut [0.0]).unwrap();
-/// ```
+///
+/// # Usage
+///
+/// Use for one degree at many dimensionless coordinates; [`crate::chebyshev_t_all`]
+/// instead fills many degrees at one point. `n <= crate::MAX_ORDER`, `family`
+/// must pass [`Family::check`], and every `xs` entry must be finite.
+/// `out.len()` must equal `xs.len()`; empty point slices are accepted.
+/// Coordinates are not angles; finite points outside the support can overflow.
+///
 /// # Errors
-/// Checks lengths, order, family parameters, then finite points before writing.
-/// Shared errors have no lane; point errors name the first invalid lane.
+///
+/// [`BatchError::LengthMismatch`] means unequal point/output lengths.
+/// [`BatchError::Input`] wraps [`Error::OrderTooLarge`] for excessive `n`, or
+/// [`Error::InvalidInput`] for invalid family parameters (`lane: None`) or the
+/// first nonfinite point (`lane: Some(index)`). All checks precede writes.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_orthopoly::{batch::eval_batch, Family};
+/// let mut out = [0.0; 2];
+/// eval_batch(Family::Legendre, 1, &[-0.5_f64, 0.5], &mut out).unwrap();
+/// assert_eq!(out, [-0.5, 0.5]);
+/// ```
+///
+/// # See also
+///
+/// [`chebyshev_series_batch`] and [`legendre_series_batch`] sum several degrees.
+/// [`batch_kernel`] reports the active implementation.
 pub fn eval_batch<T: Float>(
     family: Family<T>,
     n: usize,
@@ -98,12 +121,36 @@ pub fn eval_batch<T: Float>(
     Ok(())
 }
 /// Sums a Chebyshev series at every point with scalar Clenshaw arithmetic.
-/// ```
-/// ricemath_orthopoly::batch::chebyshev_series_batch(&[1.0_f64, 2.0], &[0.5], &mut [0.0]).unwrap();
-/// ```
+///
+/// # Usage
+///
+/// Use for `sum c_k T_k(x)` at many dimensionless coordinates;
+/// [`crate::chebyshev_series`] handles one point. Supply finite coefficients in
+/// ascending degree, with `1 <= coeffs.len() <= crate::MAX_ORDER + 1`.
+/// All `xs` must be finite and `out.len() == xs.len()`; empty point slices work.
+/// The constant coefficient is used in full; accuracy is validated on `[-1, 1]`.
+///
 /// # Errors
-/// Checks lengths, coefficient degree and finiteness, then finite points, before writing.
-/// Coefficients must be nonempty with degree at most [`crate::MAX_ORDER`].
+///
+/// [`BatchError::LengthMismatch`] means unequal point/output lengths.
+/// [`BatchError::Input`] wraps [`Error::EmptySlice`] for no coefficients,
+/// [`Error::OrderTooLarge`] for excessive degree, or [`Error::InvalidInput`] for
+/// nonfinite coefficients (`lane: None`) or the first nonfinite point
+/// (`lane: Some(index)`). Errors leave `out` unchanged.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_orthopoly::batch::chebyshev_series_batch;
+/// let mut out = [0.0; 2];
+/// chebyshev_series_batch(&[1.0_f64, 2.0], &[-0.5, 0.5], &mut out).unwrap();
+/// assert_eq!(out, [0.0, 2.0]);
+/// ```
+///
+/// # See also
+///
+/// [`crate::chebyshev_series`] sums at one point; [`legendre_series_batch`]
+/// uses the other basis; [`eval_batch`] evaluates a single degree.
 pub fn chebyshev_series_batch<T: Float>(
     coeffs: &[T],
     xs: &[T],
@@ -112,11 +159,36 @@ pub fn chebyshev_series_batch<T: Float>(
     series(coeffs, xs, out, true)
 }
 /// Sums a Legendre series at every point with scalar Clenshaw arithmetic.
-/// ```
-/// ricemath_orthopoly::batch::legendre_series_batch(&[1.0_f64, 2.0], &[0.5], &mut [0.0]).unwrap();
-/// ```
+///
+/// # Usage
+///
+/// Use for `sum c_k P_k(x)` at many dimensionless coordinates;
+/// [`crate::legendre_series`] handles one point. Supply finite coefficients in
+/// ascending degree, with `1 <= coeffs.len() <= crate::MAX_ORDER + 1`.
+/// All `xs` must be finite and `out.len() == xs.len()`; empty point slices work.
+/// The constant coefficient is used in full; accuracy is validated on `[-1, 1]`.
+///
 /// # Errors
-/// As [`chebyshev_series_batch`]; validation precedes every write.
+///
+/// [`BatchError::LengthMismatch`] means unequal point/output lengths.
+/// [`BatchError::Input`] wraps [`Error::EmptySlice`] for no coefficients,
+/// [`Error::OrderTooLarge`] for excessive degree, or [`Error::InvalidInput`] for
+/// nonfinite coefficients (`lane: None`) or the first nonfinite point
+/// (`lane: Some(index)`). Errors leave `out` unchanged.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_orthopoly::batch::legendre_series_batch;
+/// let mut out = [0.0; 2];
+/// legendre_series_batch(&[1.0_f64, 2.0], &[-0.5, 0.5], &mut out).unwrap();
+/// assert_eq!(out, [0.0, 2.0]);
+/// ```
+///
+/// # See also
+///
+/// [`crate::legendre_series`] sums at one point; [`chebyshev_series_batch`]
+/// uses the other basis; [`eval_batch`] evaluates a single degree.
 pub fn legendre_series_batch<T: Float>(
     coeffs: &[T],
     xs: &[T],
@@ -152,9 +224,25 @@ fn series<T: Float>(coeffs: &[T], xs: &[T], out: &mut [T], cheb: bool) -> Result
     Ok(())
 }
 /// Reports the active lane kernel.
+///
+/// # Usage
+///
+/// Use to identify the implementation used by the batch routines. It takes no
+/// inputs and returns `"scalar"` or `"x86-64-v3 avx2"`, depending on the target
+/// and available CPU features; call [`eval_batch`] to evaluate points.
+/// The name describes the kernel, not a polynomial family or a precision setting.
+///
+/// # Examples
+///
 /// ```
-/// assert!(matches!(ricemath_orthopoly::batch::batch_kernel(), "scalar" | "x86-64-v3 avx2"));
+/// use ricemath_orthopoly::batch::batch_kernel;
+/// assert!(matches!(batch_kernel(), "scalar" | "x86-64-v3 avx2"));
 /// ```
+///
+/// # See also
+///
+/// [`eval_batch`] evaluates a family; [`chebyshev_series_batch`] and
+/// [`legendre_series_batch`] sum series with this kernel.
 #[must_use]
 pub fn batch_kernel() -> &'static str {
     crate::simd::kernel_name()
