@@ -1,0 +1,4 @@
+Implement the five Go quadrature rules and their shared fixture replay within the assigned five Go files.
+Read the repository plan and allowed references, then write failing Go tests before implementation.
+Validate routes O, X and P and all matching moments for both float types, then run the project gate.
+The launcher owns commits; record replay counts here for its commit message.
