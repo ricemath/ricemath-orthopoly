@@ -17,7 +17,6 @@ type Table struct {
 
 // Read reads a fixture, rejecting inconsistent row widths or a missing header.
 func Read(path string) (*Table, error) {
-	// The caller supplies repository fixture paths.
 	file, err := os.Open(path) //nolint:gosec // Fixture paths are supplied by tests, not external input.
 	if err != nil {
 		return nil, err
@@ -73,12 +72,9 @@ func Floats(field string) ([]float64, error) {
 	fields := strings.Split(field, ",")
 	values := make([]float64, len(fields))
 	for i, field := range fields {
-		v, ok, err := Float(field)
+		v, err := strconv.ParseFloat(field, 64)
 		if err != nil {
 			return nil, err
-		}
-		if !ok {
-			return nil, fmt.Errorf("fixture list: missing value at %d", i)
 		}
 		values[i] = v
 	}
