@@ -23,7 +23,7 @@ use super::{Table, eps, expect_error, finish, less, num, opt, within};
 
 /// One Gauss rule of a fixture file.
 #[derive(Clone, Debug)]
-pub struct Rule {
+pub(crate) struct Rule {
     pub rule: String,
     pub a: Option<f64>,
     pub b: Option<f64>,
@@ -43,13 +43,13 @@ pub struct Rule {
 
 impl Rule {
     /// The number of nodes.
-    pub fn n(&self) -> usize {
+    pub(crate) fn n(&self) -> usize {
         self.x.len()
     }
 }
 
 /// Every rule named `rule` in the gauss file of `T`, with its moment rows.
-pub fn rules<T: Float>(rule: &str) -> (String, Vec<Rule>) {
+pub(crate) fn rules<T: Float>(rule: &str) -> (String, Vec<Rule>) {
     let t = Table::read::<T>("gauss");
     let c = t.index();
     let mut out: Vec<Rule> = Vec::new();
@@ -101,7 +101,7 @@ pub fn rules<T: Float>(rule: &str) -> (String, Vec<Rule>) {
 
 /// The result of a replay.
 #[derive(Debug, Default)]
-pub struct Report {
+pub(crate) struct Report {
     /// Rules replayed.
     pub rules: usize,
     /// Nodes checked.
@@ -119,7 +119,7 @@ fn t<T: Float>(v: Option<f64>) -> T {
 }
 
 /// Checks the nodes `y_x` and weights `y_w` computed for `g` (routes O, X and P).
-pub fn check_rule(
+pub(crate) fn check_rule(
     g: &Rule,
     y_x: &[f64],
     y_w: &[f64],
@@ -191,7 +191,7 @@ pub fn check_rule(
 }
 
 /// Replays every rule named `rule` through `f(a, b, nodes, weights)`, then [`check_errors`].
-pub fn replay<T: Float, F: Fn(T, T, &mut [T], &mut [T]) -> Result<(), Error>>(
+pub(crate) fn replay<T: Float, F: Fn(T, T, &mut [T], &mut [T]) -> Result<(), Error>>(
     rule: &str,
     f: F,
 ) -> Report {
@@ -204,7 +204,7 @@ pub fn replay<T: Float, F: Fn(T, T, &mut [T], &mut [T]) -> Result<(), Error>>(
 }
 
 /// The value part of [`replay`] (routes O, X and P), without the error checks.
-pub fn replay_values<T: Float, F: Fn(T, T, &mut [T], &mut [T]) -> Result<(), Error>>(
+pub(crate) fn replay_values<T: Float, F: Fn(T, T, &mut [T], &mut [T]) -> Result<(), Error>>(
     rule: &str,
     f: F,
 ) -> Report {
@@ -229,7 +229,7 @@ pub fn replay_values<T: Float, F: Fn(T, T, &mut [T], &mut [T]) -> Result<(), Err
 }
 
 /// The error checks of a rule routine (see the module doc).
-pub fn check_errors<T: Float, F: Fn(T, T, &mut [T], &mut [T]) -> Result<(), Error>>(
+pub(crate) fn check_errors<T: Float, F: Fn(T, T, &mut [T], &mut [T]) -> Result<(), Error>>(
     rule: &str,
     f: F,
     failures: &mut Vec<String>,
@@ -264,7 +264,7 @@ pub fn check_errors<T: Float, F: Fn(T, T, &mut [T], &mut [T]) -> Result<(), Erro
 
 /// The oracle rule `(x, w)` of `rule a b n`, rounded to `T` (the input of the discrete-measure
 /// tests).
-pub fn oracle<T: Float>(
+pub(crate) fn oracle<T: Float>(
     rule: &str,
     a: Option<f64>,
     b: Option<f64>,

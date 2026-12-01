@@ -71,7 +71,7 @@ struct Replay {
     calls: BTreeMap<String, usize>,
 }
 impl Replay {
-    fn check<B: Eq + std::fmt::Debug>(
+    fn check<B: Eq + core::fmt::Debug>(
         &mut self,
         function: &str,
         status: i32,
