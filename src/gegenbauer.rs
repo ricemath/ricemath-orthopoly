@@ -36,7 +36,8 @@ fn coef<T: Float>(k: usize, lambda: T) -> (T, T, T) {
 /// # Errors
 ///
 /// `n > MAX_ORDER` gives [`Error::OrderTooLarge`] named `"n"`. Invalid
-/// parameters or nonfinite `x` give [`Error::InvalidInput`] named for that input.
+/// `lambda` (nonfinite, `<= -1/2`, or zero) or nonfinite `x` gives
+/// [`Error::InvalidInput`] named for that input.
 ///
 /// # Examples
 ///
@@ -76,7 +77,8 @@ pub fn gegenbauer_c<T: Float>(n: usize, lambda: T, x: T) -> Result<T, Error> {
 /// # Errors
 ///
 /// `n > MAX_ORDER` gives [`Error::OrderTooLarge`] named `"n"`. Invalid
-/// parameters or nonfinite `x` give [`Error::InvalidInput`] named for that input.
+/// `lambda` (nonfinite, `<= -1/2`, or zero) or nonfinite `x` gives
+/// [`Error::InvalidInput`] named for that input.
 ///
 /// # Examples
 ///
@@ -116,8 +118,9 @@ pub fn gegenbauer_c_with_derivative<T: Float>(n: usize, lambda: T, x: T) -> Resu
 /// # Errors
 ///
 /// Empty `out` gives [`Error::EmptySlice`]; order `out.len() - 1 > MAX_ORDER`
-/// gives [`Error::OrderTooLarge`], both named `"out"`. Invalid parameters or `x`
-/// give [`Error::InvalidInput`] named for that input. Checks precede all writes.
+/// gives [`Error::OrderTooLarge`], both named `"out"`. Nonfinite `x` or
+/// invalid `lambda` (nonfinite, `<= -1/2`, or zero) gives [`Error::InvalidInput`]
+/// named for that input. Checks precede all writes.
 ///
 /// # Examples
 ///
