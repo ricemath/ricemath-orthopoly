@@ -1,4 +1,8 @@
 #![doc = "Check validation pages against the specs, fixture rows, public API, and report."]
+#![expect(
+    clippy::case_sensitive_file_extension_comparisons,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 
 use std::{collections::BTreeSet, fs, path::PathBuf};
 

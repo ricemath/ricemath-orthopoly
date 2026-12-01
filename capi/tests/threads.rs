@@ -1,4 +1,9 @@
 //! Concurrent calls through the public C boundary must reproduce every output bit.
+#![expect(
+    clippy::indexing_slicing,
+    clippy::multiple_unsafe_ops_per_block,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 use ricemath_orthopoly_capi::*;
 use std::{sync::Barrier, thread, time::Instant};
 
@@ -27,7 +32,14 @@ fn compute() -> Snapshot {
     // all writable arrays and detail records are exclusive and do not overlap.
     let statuses = unsafe {
         [
-            rm_orthopoly_jacobi_p_all(0.5, -0.25, 0.3, values.as_mut_ptr(), 64, &raw mut details[0]),
+            rm_orthopoly_jacobi_p_all(
+                0.5,
+                -0.25,
+                0.3,
+                values.as_mut_ptr(),
+                64,
+                &raw mut details[0],
+            ),
             rm_orthopoly_gauss_legendre(ln.as_mut_ptr(), lw.as_mut_ptr(), 24, &raw mut details[1]),
             rm_orthopoly_gauss_jacobi(
                 0.5,

@@ -9,6 +9,10 @@
 //! `A_j x + B_j` for the steps that are left. This is the sign of the true value when `x` is
 //! outside the interval that holds the zeros, the only place where the fixtures ask for an
 //! infinity. The input checks are done by the caller; these helpers do not fail.
+#![expect(
+    clippy::indexing_slicing,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 
 use crate::float::Float;
 

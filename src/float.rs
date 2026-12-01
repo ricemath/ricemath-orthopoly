@@ -4,6 +4,11 @@
 //! Every function that is not exact in IEEE 754 arithmetic (`sqrt`, `ln`, `exp`, `sin`, `cos`,
 //! `hypot`, `ln_gamma`, `powf`) goes through the crate `libm`, so a routine gives the same bits
 //! on every platform.
+#![expect(
+    clippy::cast_possible_truncation,
+    clippy::cast_precision_loss,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 
 use core::fmt::{Debug, Display};
 use core::ops::{Add, Div, Mul, Neg, Sub};

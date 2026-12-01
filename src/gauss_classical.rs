@@ -9,6 +9,10 @@
 //! equal weights and work lengths, then finite family parameters in their
 //! domains, before changing any slice. Nodes are returned in increasing order.
 //! Unrepresentable results or failed iteration return [`Error::NoConvergence`].
+#![expect(
+    clippy::indexing_slicing,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 
 use crate::error::{check_above, check_finite, check_len, check_slice};
 use crate::recurrence::{recurrence_coefficients, recurrence_table};

@@ -13,6 +13,12 @@
 //!   P_n^(b,a)(x)`) within `2 * k * eps * mag`; the value of the derivative form and of the fill
 //!   form agree with route O as the value form does; `p_0' = 0` exactly.
 //! - Errors: a row with `error = name` must give an error that names that input.
+#![expect(
+    clippy::float_cmp,
+    clippy::indexing_slicing,
+    clippy::unwrap_used,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 
 use ricemath_orthopoly::{Error, Float, MAX_ORDER};
 
@@ -159,7 +165,10 @@ fn parity_args(row: &Row) -> Option<(Option<f64>, Option<f64>, f64)> {
 }
 
 /// Replays every row of `function` through the value form `f(n, a, b, x)`.
-pub(crate) fn replay<T: Float, F: Fn(usize, T, T, T) -> Result<T, Error>>(function: &str, f: F) -> Report {
+pub(crate) fn replay<T: Float, F: Fn(usize, T, T, T) -> Result<T, Error>>(
+    function: &str,
+    f: F,
+) -> Report {
     let (file, rows) = rows::<T>(function);
     let mut report = Report::default();
     let mut failures = Vec::new();

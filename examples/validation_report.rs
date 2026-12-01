@@ -1,12 +1,32 @@
 //! Replay all fixture routes and write deterministic per-routine validation metrics.
 //! Evaluation errors use eps * mag (derivatives: eps * dmag); Gauss errors use
 //! eps * node scale and eps * weight. Other errors use the complete fixture bound.
+#![expect(
+    clippy::indexing_slicing,
+    clippy::needless_pass_by_value,
+    clippy::too_many_lines,
+    clippy::unwrap_used,
+    trivial_casts,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 
 #[path = "../tests/common/mod.rs"]
 mod common;
 
 use common::{Table, eps, eval, gauss, num, opt, tables};
-use ricemath_orthopoly::{Float, legendre_p, legendre_p_with_derivative, legendre_p_all, chebyshev_t, chebyshev_t_with_derivative, chebyshev_t_all, chebyshev_u, chebyshev_u_with_derivative, chebyshev_u_all, hermite_h, hermite_h_with_derivative, hermite_h_all, hermite_he, hermite_he_with_derivative, hermite_he_all, laguerre_l, laguerre_l_with_derivative, laguerre_l_all, gen_laguerre_l, gen_laguerre_l_with_derivative, gen_laguerre_l_all, gegenbauer_c, gegenbauer_c_with_derivative, gegenbauer_c_all, jacobi_p, jacobi_p_with_derivative, jacobi_p_all, recurrence_table, recurrence_coefficients, gauss_legendre, gauss_chebyshev_t, gauss_chebyshev_u, gauss_lobatto_legendre, gauss_radau_legendre, gauss_hermite, gauss_hermite_e, gauss_laguerre, gauss_gen_laguerre, gauss_gegenbauer, gauss_jacobi, MAX_ORDER, gauss_from_recurrence, chebyshev_series, Error, legendre_series, stieltjes, lanczos};
+use ricemath_orthopoly::{
+    Error, Float, MAX_ORDER, chebyshev_series, chebyshev_t, chebyshev_t_all,
+    chebyshev_t_with_derivative, chebyshev_u, chebyshev_u_all, chebyshev_u_with_derivative,
+    gauss_chebyshev_t, gauss_chebyshev_u, gauss_from_recurrence, gauss_gegenbauer,
+    gauss_gen_laguerre, gauss_hermite, gauss_hermite_e, gauss_jacobi, gauss_laguerre,
+    gauss_legendre, gauss_lobatto_legendre, gauss_radau_legendre, gegenbauer_c, gegenbauer_c_all,
+    gegenbauer_c_with_derivative, gen_laguerre_l, gen_laguerre_l_all,
+    gen_laguerre_l_with_derivative, hermite_h, hermite_h_all, hermite_h_with_derivative,
+    hermite_he, hermite_he_all, hermite_he_with_derivative, jacobi_p, jacobi_p_all,
+    jacobi_p_with_derivative, laguerre_l, laguerre_l_all, laguerre_l_with_derivative, lanczos,
+    legendre_p, legendre_p_all, legendre_p_with_derivative, legendre_series,
+    recurrence_coefficients, recurrence_table, stieltjes,
+};
 use std::io;
 
 fn entry<T: Float>(out: &mut Vec<String>, name: &str, metrics: String) {

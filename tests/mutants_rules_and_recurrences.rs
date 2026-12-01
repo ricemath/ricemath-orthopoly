@@ -1,5 +1,9 @@
 //! Tests that pin the observable behaviour of the Gauss rules, `Family::support`, the
 //! Stieltjes and Lanczos routines and the recurrence helpers.
+#![expect(
+    clippy::cast_precision_loss,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 
 use ricemath_orthopoly::{
     Error, Family, gauss_chebyshev_t, gauss_chebyshev_u, gauss_legendre, gauss_lobatto_legendre,
