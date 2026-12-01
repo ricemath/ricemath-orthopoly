@@ -59,6 +59,11 @@ pub fn gauss_laguerre<T: Float>(
 ///
 /// Requires finite `alpha > -1`. Uses the method, slice checks and sources in
 /// the module documentation.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] with the name `"alpha"` or `"beta"` also when an extreme parameter makes a
+/// recurrence coefficient not finite or not positive.
 pub fn gauss_gen_laguerre<T: Float>(
     alpha: T,
     nodes: &mut [T],
@@ -72,6 +77,11 @@ pub fn gauss_gen_laguerre<T: Float>(
 ///
 /// Requires finite `lambda > -1/2`, `lambda != 0`. Uses the method, slice
 /// checks and sources in the module documentation.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] with the name `"alpha"` or `"beta"` also when an extreme parameter makes a
+/// recurrence coefficient not finite or not positive.
 pub fn gauss_gegenbauer<T: Float>(
     lambda: T,
     nodes: &mut [T],
@@ -85,6 +95,11 @@ pub fn gauss_gegenbauer<T: Float>(
 ///
 /// Requires finite `alpha > -1` and `beta > -1`. Uses the method, slice checks
 /// and sources in the module documentation.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] with the name `"alpha"` or `"beta"` also when an extreme parameter makes a
+/// recurrence coefficient not finite or not positive.
 pub fn gauss_jacobi<T: Float>(
     alpha: T,
     beta: T,
