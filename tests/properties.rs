@@ -310,7 +310,8 @@ fn rule_exactness<T: Float>(r: &mut XorShift64) {
 property!(rule_exactness, 0x1007);
 
 // Law: an even weight gives nodes x_i = -x_{n-1-i} and equal mirrored weights; nodes
-// rise strictly and weights are positive. Tolerances: 256 eps s (nodes), 256 eps w (weights).
+// rise strictly and weights are positive. Tolerances: 256 eps s (nodes); 64 n^2 eps w (weights: the
+// Golub-Welsch weights of Hermite and Gegenbauer carry an eigenvector error that grows like n^2).
 fn rule_symmetry<T: Float>(r: &mut XorShift64) {
     let e = eps::<T>();
     for _ in 0..CASES {
@@ -330,7 +331,8 @@ fn rule_symmetry<T: Float>(r: &mut XorShift64) {
                 let (xa, xb) = (x[k].to_f64(), x[n - 1 - k].to_f64());
                 close("node mirror", xa, -xb, 256.0 * e * s);
                 let (wa, wb) = (w[k].to_f64(), w[n - 1 - k].to_f64());
-                close("weight mirror", wa, wb, 256.0 * e * wa.max(wb));
+                let wtol = 64.0 * (n * n) as f64 * e * wa.max(wb);
+                close("weight mirror", wa, wb, wtol);
                 assert!(w[k] > T::ZERO, "rule {i} weight");
                 if k + 1 < n {
                     assert!(x[k] < x[k + 1], "rule {i} order");
