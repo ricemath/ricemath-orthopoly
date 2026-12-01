@@ -88,8 +88,31 @@ func seriesReplays[T Float](t *testing.T) {
 		within(&fails, at, "P", float64(y), sum, 2*bound)
 	}
 	equal(t, fails, []string(nil))
+	for _, f := range []func([]T, T) (T, error){ChebyshevSeries[T], LegendreSeries[T]} {
+		equal(t, []any{seriesResult(f([]T{1}, maxValue[T]())), seriesResult(f([]T{1, 1}, 2)), seriesResult(f([]T{1, 1}, -2))}, []any{T(1), T(3), T(-1)})
+		_, e := f(nil, 0)
+		equal(t, errors.Is(e, ErrEmptySlice), true)
+		for _, bad := range []T{T(inf), T(-inf), T(math.NaN())} {
+			_, e = f([]T{1, bad}, bad)
+			equal(t, errorName(e), "coeffs")
+			_, e = f([]T{1}, bad)
+			equal(t, errorName(e), "x")
+		}
+		c := make([]T, MaxOrder+2)
+		c[0] = 1
+		y, e := f(c[:MaxOrder+1], 0)
+		equal(t, e, error(nil))
+		equal(t, y, T(1))
+		_, e = f(c, 0)
+		equal(t, errors.Is(e, ErrOrderTooLarge) && errorName(e) == "coeffs", true)
+	}
 }
-func TestSeriesReplays(t *testing.T) { seriesReplays[float64](t); seriesReplays[float32](t) }
+
+func TestSeriesReplaysAndBoundaries(t *testing.T) {
+	seriesReplays[float64](t)
+	seriesReplays[float32](t)
+}
+
 func TestFamilyRulesSupportSymmetry(t *testing.T) {
 	equal(t, Legendre[float64]().Check(), error(nil))
 	equal(t, Laguerre(-0.5).Check(), error(nil))
@@ -115,32 +138,6 @@ func TestLaguerreInvalidAlpha(t *testing.T) {
 	equal(t, out, []float64{9, 9, 9})
 	equal(t, errorName(GenLaguerreLAll(0.0, math.NaN(), out)), "x")
 	equal(t, out, []float64{9, 9, 9})
-}
-
-func seriesBoundaries[T Float](t *testing.T) {
-	for _, f := range []func([]T, T) (T, error){ChebyshevSeries[T], LegendreSeries[T]} {
-		equal(t, []any{seriesResult(f([]T{1}, maxValue[T]())), seriesResult(f([]T{1, 1}, 2)), seriesResult(f([]T{1, 1}, -2))}, []any{T(1), T(3), T(-1)})
-		_, e := f(nil, 0)
-		equal(t, errors.Is(e, ErrEmptySlice), true)
-		for _, bad := range []T{T(inf), T(-inf), T(math.NaN())} {
-			_, e = f([]T{1, bad}, bad)
-			equal(t, errorName(e), "coeffs")
-			_, e = f([]T{1}, bad)
-			equal(t, errorName(e), "x")
-		}
-		c := make([]T, MaxOrder+2)
-		c[0] = 1
-		y, e := f(c[:MaxOrder+1], 0)
-		equal(t, e, error(nil))
-		equal(t, y, T(1))
-		_, e = f(c, 0)
-		equal(t, errors.Is(e, ErrOrderTooLarge) && errorName(e) == "coeffs", true)
-	}
-}
-
-func TestSeriesAcceptFiniteInputsAndCheckBoundaries(t *testing.T) {
-	seriesBoundaries[float64](t)
-	seriesBoundaries[float32](t)
 }
 
 func seriesResult[T Float](v T, e error) any {

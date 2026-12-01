@@ -6,16 +6,7 @@ import "math"
 type FamilyKind int
 
 // Classical family identifiers.
-const (
-	KindLegendre FamilyKind = iota
-	KindChebyshevT
-	KindChebyshevU
-	KindHermiteH
-	KindHermiteHe
-	KindLaguerre
-	KindGegenbauer
-	KindJacobi
-)
+const KindLegendre, KindChebyshevT, KindChebyshevU, KindHermiteH, KindHermiteHe, KindLaguerre, KindGegenbauer, KindJacobi FamilyKind = 0, 1, 2, 3, 4, 5, 6, 7
 
 // Family describes a weight and its parameters; unused parameters are zero.
 //
@@ -55,9 +46,7 @@ func Laguerre[T Float](alpha T) Family[T] { return Family[T]{Kind: KindLaguerre,
 func Gegenbauer[T Float](lambda T) Family[T] { return Family[T]{Kind: KindGegenbauer, Lambda: lambda} }
 
 // Jacobi constructs the Jacobi weight with parameters alpha and beta.
-func Jacobi[T Float](alpha, beta T) Family[T] {
-	return Family[T]{Kind: KindJacobi, Alpha: alpha, Beta: beta}
-}
+func Jacobi[T Float](a, b T) Family[T] { return Family[T]{KindJacobi, a, b, 0} }
 
 // Check validates finite parameters, checking Jacobi alpha before beta.
 func (f Family[T]) Check() error {
