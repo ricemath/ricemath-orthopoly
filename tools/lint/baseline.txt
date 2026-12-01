@@ -6,6 +6,7 @@ capi/tests/threads.rs 2
 examples/validation_report.rs 5
 src/discrete.rs 1
 src/float.rs 2
+src/lib.rs 1
 src/gauss_chebyshev.rs 1
 src/gauss_classical.rs 1
 src/gauss_legendre.rs 1

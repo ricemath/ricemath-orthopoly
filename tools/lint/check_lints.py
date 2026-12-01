@@ -128,8 +128,26 @@ def check_configs(root: Path, fault: Fault) -> None:
         data = tomllib.loads(path.read_text())
         if data.get("lints") != {"workspace": True}:
             fault(path.relative_to(root), "requires only [lints] workspace = true")
-    if "#![forbid(unsafe_code)]" not in (root / "src/lib.rs").read_text():
-        fault("src/lib.rs", "missing forbid(unsafe_code)")
+    lib = (root / "src/lib.rs").read_text()
+    exceptions = [
+        (path, match.start())
+        for path in sorted((root / "src").rglob("*.rs"))
+        for match in re.finditer(r"\bexpect\s*\(\s*unsafe_code\b", path.read_text())
+    ]
+    simd = re.search(
+        r'#\[cfg_attr\(target_arch = "x86_64",\s*expect\(unsafe_code,\s*'
+        r'reason = "[^"]+"\)\)\]\s*mod simd;',
+        lib,
+    )
+    if not (
+        "#![forbid(unsafe_code)]" in lib
+        or "#![deny(unsafe_code)]" in lib
+        and len(exceptions) == 1
+        and exceptions[0][0] == root / "src/lib.rs"
+        and simd
+        and simd.start() <= exceptions[0][1] < simd.end()
+    ):
+        fault("src/lib.rs", "requires forbid(unsafe_code) or deny with one SIMD exception")
     ts = json.loads((root / "tools/lint/tsconfig.lint.json").read_text())
     if ts.get("compilerOptions") != OPTIONS or ts.get("include") != [
         "../../wasm/js/*.js",
@@ -254,6 +272,11 @@ def self_test() -> bool:
         if not check(root):
             return False
         mutations = [
+            (
+                "src/batch.rs",
+                "",
+                '\n#[expect(unsafe_code, reason = "probe")]\nfn lint_probe() {}\n',
+            ),
             ("src/lib.rs", "", "\n#[allow(dead_code)]\nfn lint_probe() {}\n"),
             ("src/lib.rs", "", "\n#[cfg_attr(test, allow(dead_code))]\nfn lint_probe() {}\n"),
             ("src/lib.rs", "", "\n#[expect(dead_code)]\nfn lint_probe() {}\n"),
