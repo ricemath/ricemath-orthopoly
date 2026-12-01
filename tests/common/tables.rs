@@ -19,7 +19,7 @@ use super::{Table, eps, expect_error, family, finish, gauss, less, num, opt, wit
 
 /// One row of a recurrence fixture file.
 #[derive(Clone, Debug)]
-pub(crate) struct RecRow {
+pub struct RecRow {
     pub family: String,
     pub a: Option<f64>,
     pub b: Option<f64>,
@@ -32,7 +32,7 @@ pub(crate) struct RecRow {
 }
 
 /// Every row of the recurrence file of `T`.
-pub(crate) fn rec_rows<T: Float>() -> (String, Vec<RecRow>) {
+pub fn rec_rows<T: Float>() -> (String, Vec<RecRow>) {
     let t = Table::read::<T>("recurrence");
     let c = t.index();
     let rows = t
@@ -79,7 +79,7 @@ fn check_ab(at: &str, ya: f64, yb: f64, r: &RecRow, sym: bool, e: f64, failures:
 }
 
 /// Replays every row through `f(family, k) -> (alpha_k, beta_k)`. Returns the rows replayed.
-pub(crate) fn replay_recurrence<T: Float, F: Fn(Family<T>, usize) -> Result<(T, T), Error>>(
+pub fn replay_recurrence<T: Float, F: Fn(Family<T>, usize) -> Result<(T, T), Error>>(
     f: F,
 ) -> usize {
     let (file, rows) = rec_rows::<T>();
@@ -114,7 +114,7 @@ pub(crate) fn replay_recurrence<T: Float, F: Fn(Family<T>, usize) -> Result<(T, 
 /// length 65 for each family and parameter set), and checks the errors: empty slices
 /// (`EmptySlice` "alpha"), `beta.len() != alpha.len()` (`LengthMismatch` "beta"), a length
 /// above `MAX_ORDER + 1` (`OrderTooLarge` "alpha") and bad parameters. Returns the rows checked.
-pub(crate) fn replay_recurrence_table<
+pub fn replay_recurrence_table<
     T: Float,
     F: Fn(Family<T>, &mut [T], &mut [T]) -> Result<(), Error>,
 >(
@@ -203,7 +203,7 @@ pub(crate) fn replay_recurrence_table<
 
 /// The oracle `alpha_0..alpha_{n-1}`, `beta_0..beta_{n-1}` of a family (fixture family name),
 /// rounded to `T` (the input of the Golub-Welsch tests).
-pub(crate) fn coefficients<T: Float>(
+pub fn coefficients<T: Float>(
     family: &str,
     a: Option<f64>,
     b: Option<f64>,
@@ -231,7 +231,7 @@ pub(crate) fn coefficients<T: Float>(
 /// Replays every row of `function` (`chebyshev_series` or `legendre_series`) through
 /// `f(coeffs, x)`, and checks the errors: empty coefficients (`EmptySlice` "coeffs"), a NaN
 /// coefficient (`InvalidInput` "coeffs") and a NaN `x` (`InvalidInput` "x"). Returns the rows.
-pub(crate) fn replay_series<T: Float, F: Fn(&[T], T) -> Result<T, Error>>(function: &str, f: F) -> usize {
+pub fn replay_series<T: Float, F: Fn(&[T], T) -> Result<T, Error>>(function: &str, f: F) -> usize {
     let t = Table::read::<T>("series");
     let c = t.index();
     let e = eps::<T>();
@@ -294,7 +294,7 @@ pub(crate) fn replay_series<T: Float, F: Fn(&[T], T) -> Result<T, Error>>(functi
 /// (`LengthMismatch` "weights"), `beta.len() != alpha.len()` (`LengthMismatch` "beta"),
 /// `alpha.len() > nodes.len()` (`LengthMismatch` "alpha"), a weight that is not greater than
 /// 0 (`InvalidInput` "weights") and a NaN node (`InvalidInput` "nodes"). Returns the rows.
-pub(crate) fn replay_discrete<T: Float, F: Fn(&[T], &[T], &mut [T], &mut [T]) -> Result<(), Error>>(
+pub fn replay_discrete<T: Float, F: Fn(&[T], &[T], &mut [T], &mut [T]) -> Result<(), Error>>(
     method: &str,
     f: F,
 ) -> usize {
@@ -337,53 +337,5 @@ pub(crate) fn replay_discrete<T: Float, F: Fn(&[T], &[T], &mut [T], &mut [T]) ->
                 beta: opt(&r[c["beta"]]),
                 scale: num(&r[c["scale"]]),
                 k_tol: num(&r[c["k_tol"]]),
-                error: None,
-            };
-            check_ab(
-                &format!("{at} k={k}"),
-                al[k].to_f64(),
-                be[k].to_f64(),
-                &row,
-                false,
-                e,
-                &mut failures,
-            );
-        }
-        if let Err(err) = res {
-            failures.push(format!("{at}: error {err}"));
-        }
-        i += n;
-    }
-    let at = format!("{method} errors");
-    let (x, w) = ([-T::HALF, T::ZERO, T::HALF], [T::ONE; 3]);
-    let (mut a2, mut b2) = ([T::ZERO; 2], [T::ZERO; 2]);
-    expect_error(&at, f(&[], &[], &mut a2, &mut b2), "nodes", &mut failures);
-    expect_error(
-        &at,
-        f(&x, &w[..2], &mut a2, &mut b2),
-        "weights",
-        &mut failures,
-    );
-    expect_error(
-        &at,
-        f(&x, &w, &mut a2, &mut [T::ZERO; 1]),
-        "beta",
-        &mut failures,
-    );
-    expect_error(
-        &at,
-        f(&x, &w, &mut [T::ZERO; 4], &mut [T::ZERO; 4]),
-        "alpha",
-        &mut failures,
-    );
-    expect_error(
-        &at,
-        f(&x, &[T::ONE, T::ZERO, T::ONE], &mut a2, &mut b2),
-        "weights",
-        &mut failures,
-    );
-    let bad = [-T::HALF, T::from_f64(f64::NAN), T::HALF];
-    expect_error(&at, f(&bad, &w, &mut a2, &mut b2), "nodes", &mut failures);
-    finish(&t.name, &failures);
-    rows.len()
-}
+
+KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 1356 bytes)
