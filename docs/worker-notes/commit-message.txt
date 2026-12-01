@@ -1,0 +1,6 @@
+Fix some clang-tidy findings in the C smoke test and example
+
+Split multi-declarations and add braces. Not verified: clang-tidy and cc could not run in this session.
+The cognitive complexity findings in smoke.c remain.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
