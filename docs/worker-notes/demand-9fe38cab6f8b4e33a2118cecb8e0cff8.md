@@ -7,3 +7,4 @@ The tests failed as expected on missing APIs. Implemented all five rules and sha
 Focused race tests passed: f64 Legendre/Chebyshev-T/Chebyshev-U/Radau each 11 rules, Lobatto 10; f32 each 9, Lobatto 8. All matching moments passed. Split the replay into short helpers and added count assertions; running the full gate next.
 All new functions meet the 80-line limit; implementation and tests total 398 Go lines. The gate passed fixture/spec checks and Rust clippy; its existing lint-baseline checker reports differences in three untouched Go files, then continues by gate design.
 The full gate is exercising the existing Rust suite; its unit tests passed, including SIMD checks. No code changes are needed after the successful focused run; waiting for the remaining gate stages.
+The Rust workspace and C tests passed, as did 49 core documentation examples. The gate has reached validation-report comparison and will next run no_std, WebAssembly and Go checks.
