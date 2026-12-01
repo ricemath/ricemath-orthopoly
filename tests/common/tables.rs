@@ -337,5 +337,53 @@ pub fn replay_discrete<T: Float, F: Fn(&[T], &[T], &mut [T], &mut [T]) -> Result
                 beta: opt(&r[c["beta"]]),
                 scale: num(&r[c["scale"]]),
                 k_tol: num(&r[c["k_tol"]]),
-
-KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 1356 bytes)
+                error: None,
+            };
+            check_ab(
+                &format!("{at} k={k}"),
+                al[k].to_f64(),
+                be[k].to_f64(),
+                &row,
+                false,
+                e,
+                &mut failures,
+            );
+        }
+        if let Err(err) = res {
+            failures.push(format!("{at}: error {err}"));
+        }
+        i += n;
+    }
+    let at = format!("{method} errors");
+    let (x, w) = ([-T::HALF, T::ZERO, T::HALF], [T::ONE; 3]);
+    let (mut a2, mut b2) = ([T::ZERO; 2], [T::ZERO; 2]);
+    expect_error(&at, f(&[], &[], &mut a2, &mut b2), "nodes", &mut failures);
+    expect_error(
+        &at,
+        f(&x, &w[..2], &mut a2, &mut b2),
+        "weights",
+        &mut failures,
+    );
+    expect_error(
+        &at,
+        f(&x, &w, &mut a2, &mut [T::ZERO; 1]),
+        "beta",
+        &mut failures,
+    );
+    expect_error(
+        &at,
+        f(&x, &w, &mut [T::ZERO; 4], &mut [T::ZERO; 4]),
+        "alpha",
+        &mut failures,
+    );
+    expect_error(
+        &at,
+        f(&x, &[T::ONE, T::ZERO, T::ONE], &mut a2, &mut b2),
+        "weights",
+        &mut failures,
+    );
+    let bad = [-T::HALF, T::from_f64(f64::NAN), T::HALF];
+    expect_error(&at, f(&bad, &w, &mut a2, &mut b2), "nodes", &mut failures);
+    finish(&t.name, &failures);
+    rows.len()
+}

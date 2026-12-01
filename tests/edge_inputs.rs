@@ -266,5 +266,106 @@ fn rule_slices_body<T: Sp>() {
             let _ = no_panic(nm, || f(&mut a, &mut b, &mut c));
         }
     }
-    let twos: 
-KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 4271 bytes)
+    let twos: [(&str, Rule2<T>); 5] = [
+        ("gauss_legendre", |a, b| gauss_legendre(a, b)),
+        ("gauss_chebyshev_t", |a, b| gauss_chebyshev_t(a, b)),
+        ("gauss_chebyshev_u", |a, b| gauss_chebyshev_u(a, b)),
+        ("gauss_lobatto_legendre", |a, b| gauss_lobatto_legendre(a, b)),
+        ("gauss_radau_legendre", |a, b| gauss_radau_legendre(a, b)),
+    ];
+    for (nm, f) in twos {
+        for (ln, lw) in [(0, 0), (0, 3), (3, 2), (3, 4)] {
+            let (mut a, mut b) = (vec![T::ZERO; ln], vec![T::ZERO; lw]);
+            let e = no_panic(nm, || f(&mut a, &mut b)).unwrap_err();
+            assert!(
+                matches!(
+                    e,
+                    Error::EmptySlice { .. } | Error::LengthMismatch { .. } | Error::InvalidInput { .. }
+                ),
+                "{nm} {ln},{lw}: {e:?}"
+            );
+            if ln == 3 {
+                assert!(matches!(e, Error::LengthMismatch { name: "weights", .. }), "{nm}: {e:?}");
+            }
+        }
+        for n in [1usize, 2] {
+            let (mut a, mut b) = (vec![T::ZERO; n], vec![T::ZERO; n]);
+            let _ = no_panic(nm, || f(&mut a, &mut b));
+        }
+    }
+}
+#[test]
+fn rule_slices() {
+    rule_slices_body::<f64>();
+    rule_slices_body::<f32>();
+}
+type Rule5<T> = fn(&[T], &[T], &mut [T], &mut [T], &mut [T]) -> Result<(), Error>;
+fn recurrence_input_slices_body<T: Sp>() {
+    let sp = T::special();
+    let mk = |n: usize| vec![T::ZERO; n];
+    let (mut a, mut b, mut c) = (mk(3), mk(3), mk(3));
+    let r = no_panic("gfr empty", || {
+        gauss_from_recurrence::<T>(&[], &[], &mut a[..0], &mut b[..0], &mut c[..0])
+    });
+    assert!(r.is_err());
+    let al = [T::ZERO; 3];
+    for lb in [0usize, 2, 4] {
+        let be = vec![T::ONE; lb];
+        let r = no_panic("gfr beta len", || gauss_from_recurrence(&al, &be, &mut a, &mut b, &mut c));
+        assert!(r.is_err(), "beta len {lb}");
+    }
+    for s in sp.into_iter().chain([T::ZERO, -T::ONE]) {
+        let be = [T::ONE, s, T::ONE];
+        let r = no_panic("gfr beta entry", || gauss_from_recurrence(&al, &be, &mut a, &mut b, &mut c));
+        if s.is_nan() || s <= T::ZERO || !s.is_finite() {
+            assert!(r.is_err(), "beta entry {s:?}");
+        }
+        let alx = [T::ZERO, s, T::ZERO];
+        let _ = no_panic("gfr alpha entry", || {
+            gauss_from_recurrence(&alx, &[T::ONE; 3], &mut a, &mut b, &mut c)
+        });
+    }
+    let fs: [(&str, Rule5<T>); 2] = [
+        ("stieltjes", |n, w, a, b, k| stieltjes(n, w, a, b, k)),
+        ("lanczos", |n, w, a, b, k| lanczos(n, w, a, b, k)),
+    ];
+    for (nm, f) in fs {
+        let nodes = [T::ZERO, T::ONE, T::TWO];
+        let w = [T::ONE; 3];
+        let run = |nd: &[T], wt: &[T], la: usize, lb: usize, lw: usize| {
+            let (mut a, mut b, mut k) = (vec![T::ZERO; la], vec![T::ZERO; lb], vec![T::ZERO; lw]);
+            no_panic(nm, || f(nd, wt, &mut a, &mut b, &mut k))
+        };
+        assert!(run(&[], &[], 3, 3, 6).is_err(), "{nm} empty nodes");
+        assert!(run(&nodes, &w[..2], 3, 3, 6).is_err(), "{nm} weights");
+        assert!(run(&nodes, &w, 2, 3, 6).is_err(), "{nm} alpha len");
+        assert!(run(&nodes, &w, 3, 2, 6).is_err(), "{nm} beta len");
+        assert!(run(&nodes, &w, 3, 3, 0).is_err(), "{nm} work empty");
+        assert!(run(&nodes, &w, 3, 3, 5).is_err(), "{nm} work short");
+        if nm == "stieltjes" {
+            assert!(matches!(
+                run(&nodes, &w, 3, 3, 5).unwrap_err(),
+                Error::LengthMismatch { name: "work", .. }
+            ));
+        }
+        for s in sp.into_iter().chain([T::ZERO, -T::ONE]) {
+            let bad_w = [T::ONE, s, T::ONE];
+            let r = run(&nodes, &bad_w, 3, 3, 6);
+            if s.is_nan() || s <= T::ZERO || !s.is_finite() {
+                assert!(r.is_err(), "{nm} weight {s:?}");
+            }
+            let bad_n = [T::ZERO, s, T::TWO];
+            let _ = run(&bad_n, &w, 3, 3, 6);
+        }
+        // All nodes equal: fewer support points than requested coefficients.
+        let same = [T::ONE; 3];
+        let _ = run(&same, &w, 3, 3, 6);
+        let _ = run(&same, &w, 1, 1, 2);
+    }
+}
+#[test]
+fn recurrence_input_slices() {
+    recurrence_input_slices_body::<f64>();
+    recurrence_input_slices_body::<f32>();
+}
+}
