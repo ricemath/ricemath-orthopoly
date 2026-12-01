@@ -8,7 +8,7 @@ use crate::error::{Error, check_finite, check_order, check_slice};
 use crate::float::Float;
 use crate::recur;
 
-fn coef<T: Float>(k: usize) -> (T, T, T) {
+pub(crate) fn coef<T: Float>(k: usize) -> (T, T, T) {
     let k1 = T::from_usize(k + 1);
     (
         T::from_usize(2 * k + 1) / k1,
@@ -23,17 +23,32 @@ fn coef<T: Float>(k: usize) -> (T, T, T) {
 /// like `|x|^n` and is an infinity of the right sign when it is above the largest finite
 /// value of the type.
 ///
+/// # Usage
+///
+/// Use for the Legendre basis with unit weight on `[-1, 1]`.
+/// Use [`legendre_p_with_derivative`] for the value and first derivative together.
+/// `n` is a nonnegative integer order, at most [`crate::MAX_ORDER`].
+/// `x` is dimensionless; every finite `x` is accepted.
+/// `x = -1` and `x = 1` are valid; outside `[-1, 1]`, values can overflow.
+/// Prefer `f64` when `f32` overflows; overflow is a result, not an error.
+///
 /// # Errors
 ///
-/// - [`Error::OrderTooLarge`] (name `"n"`): `n > MAX_ORDER`.
+/// - [`Error::OrderTooLarge`] (name `"n"`): `n > crate::MAX_ORDER`.
 /// - [`Error::InvalidInput`] (name `"x"`): `x` is NaN or infinite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_orthopoly::legendre::legendre_p;
-/// assert_eq!(legendre_p(2, 0.5_f64), Ok(-0.125));
+/// use ricemath_orthopoly::legendre_p;
+/// assert_eq!(legendre_p(2, 0.5_f64).unwrap(), -0.125);
 /// ```
+///
+/// # See also
+///
+/// - [`legendre_p_with_derivative`] for value and first derivative.
+/// - [`legendre_p_all`] for all orders in a caller slice.
+/// - [`jacobi_p`](crate::jacobi_p) for nonzero Jacobi parameters.
 pub fn legendre_p<T: Float>(n: usize, x: T) -> Result<T, Error> {
     check_order("n", n)?;
     check_finite("x", x)?;
@@ -43,16 +58,33 @@ pub fn legendre_p<T: Float>(n: usize, x: T) -> Result<T, Error> {
 /// `(P_n(x), P_n'(x))`, both by the recurrence (no division by `1 - x^2`, so `x = +-1` needs
 /// no special case: `P_n'(1) = n (n + 1) / 2`).
 ///
+/// # Usage
+///
+/// Use for the Legendre basis with unit weight on `[-1, 1]`.
+/// Use [`legendre_p`] for only the value.
+/// `n` is a nonnegative integer order, at most [`crate::MAX_ORDER`].
+/// `x` is dimensionless; every finite `x` is accepted.
+/// `x = -1` and `x = 1` are valid; outside `[-1, 1]`, values can overflow.
+/// The returned derivative is with respect to `x`.
+/// Prefer `f64` when `f32` overflows; overflow is a result, not an error.
+///
 /// # Errors
 ///
-/// As [`legendre_p`].
+/// - [`Error::OrderTooLarge`] (name `"n"`): `n > crate::MAX_ORDER`.
+/// - [`Error::InvalidInput`] (name `"x"`): `x` is NaN or infinite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_orthopoly::legendre::legendre_p_with_derivative;
-/// assert_eq!(legendre_p_with_derivative(2, 1.0_f64), Ok((1.0, 3.0)));
+/// use ricemath_orthopoly::legendre_p_with_derivative;
+/// assert_eq!(legendre_p_with_derivative(2, 1.0_f64).unwrap(), (1.0, 3.0));
 /// ```
+///
+/// # See also
+///
+/// - [`legendre_p`] for one polynomial value.
+/// - [`legendre_p_all`] for all orders in a caller slice.
+/// - [`jacobi_p`](crate::jacobi_p) for nonzero Jacobi parameters.
 pub fn legendre_p_with_derivative<T: Float>(n: usize, x: T) -> Result<(T, T), Error> {
     check_order("n", n)?;
     check_finite("x", x)?;
@@ -61,22 +93,38 @@ pub fn legendre_p_with_derivative<T: Float>(n: usize, x: T) -> Result<(T, T), Er
 
 /// Writes `P_k(x)` into `out[k]` for every `k < out.len()` (the order is `out.len() - 1`).
 ///
+/// # Usage
+///
+/// Use for the Legendre basis with unit weight on `[-1, 1]`.
+/// Use [`legendre_p`] for just one order.
+/// `out` is caller-provided storage: lengths `1..=crate::MAX_ORDER + 1`
+/// give orders `0..out.len()`; include a slot for order zero.
+/// `x` is dimensionless; every finite `x` is accepted.
+/// `x = -1` and `x = 1` are valid; outside `[-1, 1]`, values can overflow.
+/// Prefer `f64` when `f32` overflows; overflow is a result, not an error.
+///
 /// # Errors
 ///
 /// - [`Error::EmptySlice`] (name `"out"`): `out` is empty.
-/// - [`Error::OrderTooLarge`] (name `"out"`): `out.len() - 1 > MAX_ORDER`.
+/// - [`Error::OrderTooLarge`] (name `"out"`): `out.len() - 1 > crate::MAX_ORDER`.
 /// - [`Error::InvalidInput`] (name `"x"`): `x` is NaN or infinite.
 ///
-/// `out` is not changed when an error is returned.
+/// Checks the slice before parameters and `x`; errors leave `out` unchanged.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_orthopoly::legendre::legendre_p_all;
+/// use ricemath_orthopoly::legendre_p_all;
 /// let mut out = [0.0_f64; 3];
 /// legendre_p_all(0.5, &mut out).unwrap();
 /// assert_eq!(out, [1.0, 0.5, -0.125]);
 /// ```
+///
+/// # See also
+///
+/// - [`legendre_p`] for one polynomial value.
+/// - [`legendre_p_with_derivative`] for value and first derivative.
+/// - [`jacobi_p`](crate::jacobi_p) for nonzero Jacobi parameters.
 pub fn legendre_p_all<T: Float>(x: T, out: &mut [T]) -> Result<(), Error> {
     check_slice("out", out.len(), 1)?;
     check_finite("x", x)?;
