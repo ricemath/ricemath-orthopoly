@@ -22,8 +22,8 @@ func recurrenceReplay[T Float](t *testing.T) {
 	var fails []string
 	for i, r := range table.Rows {
 		get := func(s string) string { return r[table.Col(s)] }
-		num := func(s string) T { v, _, err := fixture.Float(get(s)); equal(t, err, error(nil)); return T(v) }
-		ref := func(s string) float64 { v, _, err := fixture.Float(get(s)); equal(t, err, error(nil)); return v }
+		ref := func(s string) float64 { return recurrenceNumber(t, get(s)) }
+		num := func(s string) T { return T(ref(s)) }
 		kinds := map[string]FamilyKind{"legendre": KindLegendre, "chebyshev_t": KindChebyshevT, "chebyshev_u": KindChebyshevU, "hermite_h": KindHermiteH, "hermite_he": KindHermiteHe, "laguerre": KindLaguerre, "gegenbauer": KindGegenbauer, "jacobi": KindJacobi}
 		kind, ok := kinds[get("family")]
 		equal(t, ok, true)
@@ -105,4 +105,10 @@ func recurrenceCheck[T Float](t *testing.T, file string, i int, ref func(string)
 			t.Fatalf("%s: alpha=%v beta=%v", at, a, b)
 		}
 	}
+}
+
+func recurrenceNumber(t *testing.T, field string) float64 {
+	v, _, err := fixture.Float(field)
+	equal(t, err, error(nil))
+	return v
 }
