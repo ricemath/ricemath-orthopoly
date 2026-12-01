@@ -1,9 +1,0 @@
-ORTHOPOLY-SIMD-2: record the Go lint exceptions in the baseline; clippy fix
-
-check_lints.py and its self-test failed after the merge of the Go module: two
-reasoned //nolint lines in go/ had no entry in tools/lint/baseline.txt. Add the
-two entries. Also use assert_ne! in tests/batch_kernels.rs for clippy.
-
-The crate keeps exactly one unsafe module, `mod simd`.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
