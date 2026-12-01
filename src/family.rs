@@ -54,10 +54,31 @@ pub enum Family<T> {
 impl<T: Float> Family<T> {
     /// Checks the parameter rule of the table above.
     ///
+    /// # Usage
+    ///
+    /// Use to validate dimensionless family parameters before building a rule;
+    /// [`Self::support`] only reports the integration interval and does not validate.
+    /// Laguerre and Jacobi require finite `alpha > -1` (also `beta > -1` for Jacobi).
+    /// Gegenbauer requires finite `lambda > -1/2` and `lambda != 0`.
+    /// The boundary values are excluded; parameter-free families always pass.
+    ///
     /// # Errors
     ///
-    /// [`Error::InvalidInput`] with the name of the parameter (`"alpha"`, `"beta"` or
-    /// `"lambda"`) when it is NaN, infinite or outside its rule.
+    /// [`Error::InvalidInput`] names `"alpha"`, `"beta"` or `"lambda"` when the
+    /// parameter is NaN, infinite or violates the bounds in Usage.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_orthopoly::Family;
+    /// let family = Family::Laguerre { alpha: -0.5_f64 };
+    /// assert_eq!(family.check(), Ok(()));
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::support`] gives the interval; [`Self::is_symmetric`] reports evenness.
+    /// [`crate::recurrence_coefficients`] computes coefficients after validation.
     pub fn check(&self) -> Result<(), Error> {
         let minus_one = -T::ONE;
         match *self {
@@ -88,6 +109,25 @@ impl<T: Float> Family<T> {
     }
 
     /// The ends of the support: `(-1, 1)`, `(0, inf)` or `(-inf, inf)`.
+    ///
+    /// # Usage
+    ///
+    /// Use for the weight's interval in the dimensionless polynomial coordinate:
+    /// Laguerre returns `(0, inf)`, Hermite returns `(-inf, inf)`, others `(-1, 1)`.
+    /// These are endpoint values, not a restriction on polynomial evaluation inputs.
+    /// Call [`Self::check`] first when parameter validity matters; this method accepts
+    /// any stored parameters without checking them.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_orthopoly::Family;
+    /// assert_eq!(Family::<f64>::ChebyshevT.support(), (-1.0, 1.0));
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::check`] validates parameters; [`Self::is_symmetric`] checks evenness.
     pub fn support(&self) -> (T, T) {
         match self {
             Self::HermiteH | Self::HermiteHe => (-T::INFINITY, T::INFINITY),
@@ -98,6 +138,26 @@ impl<T: Float> Family<T> {
 
     /// True when the weight is even (`w(-x) = w(x)`), so the Gauss nodes are symmetric and
     /// every `alpha_k` is 0.
+    ///
+    /// # Usage
+    ///
+    /// Use to identify symmetry about zero for a valid family. Laguerre returns false;
+    /// Jacobi returns `alpha == beta` using exact equality; all others return true.
+    /// Parameters are dimensionless and are not validated here: use [`Self::check`]
+    /// first. Nearly equal Jacobi parameters do not count as equal.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_orthopoly::Family;
+    /// let family = Family::Jacobi { alpha: 0.5_f64, beta: 0.5 };
+    /// assert!(family.is_symmetric());
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::check`] validates parameters; [`Self::support`] gives the interval.
+    /// [`crate::recurrence_coefficients`] returns the monic coefficients.
     pub fn is_symmetric(&self) -> bool {
         match *self {
             Self::Laguerre { .. } => false,
