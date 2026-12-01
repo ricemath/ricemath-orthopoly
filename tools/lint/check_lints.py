@@ -9,7 +9,7 @@ import subprocess
 import sys
 import tempfile
 import tomllib
-from collections.abc import Callable, Iterator
+from collections.abc import Callable
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -110,59 +110,6 @@ def normalized(text: str) -> list[str]:
     ]
 
 
-def files(root: Path) -> Iterator[Path]:
-    """Walk project files without build artifacts or dependency trees."""
-    for directory, dirs, names in os.walk(root):
-        dirs[:] = sorted(name for name in dirs if name not in SKIP)
-        for name in sorted(names):
-            yield Path(directory) / name
-
-
-def exceptions(text: str, suffix: str) -> int:
-    """Count each lint name and each foreign-language suppression marker."""
-    count = 0
-    if suffix == ".rs":
-        for attribute in re.findall(r"#\s*!?\s*\[(.*?)\]", text, re.DOTALL):
-            for body in re.findall(r"\bexpect\s*\((.*?)\)", attribute, re.DOTALL):
-                count += len(
-                    [name for name in body.split("reason", 1)[0].split(",") if name.strip()]
-                )
-    if suffix in {".c", ".h", ".cpp", ".hpp", ".js", ".mjs", ".ts", ".go", ".rs"}:
-        count += len(
-            re.findall(r"\bNOLINT(?:NEXTLINE)?\b|\bcppcheck-suppress\b|//\s*nolint:", text)
-        )
-    return count
-
-
-def ruff_pairs(root: Path, python_files: list[Path]) -> set[tuple[str, str]]:
-    """Return actual unsuppressed (path, diagnostic code) pairs."""
-    executable = shutil.which("ruff")
-    if executable is None:
-        message = "ruff is not installed"
-        raise ValueError(message)
-    result = subprocess.run(
-        [
-            executable,
-            "check",
-            "--config",
-            str(root / "tools/lint/ruff.toml"),
-            "--output-format",
-            "json",
-            *map(str, python_files),
-        ],
-        cwd=root,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    if result.returncode not in (0, 1):
-        raise ValueError(result.stderr.strip())
-    return {
-        (Path(item["filename"]).resolve().relative_to(root).as_posix(), item["code"])
-        for item in json.loads(result.stdout)
-    }
-
-
 def check_configs(root: Path, fault: Fault) -> None:
     """Check the exact standard configurations and workspace inheritance."""
     for path, expected in CONFIGS.items():
@@ -191,69 +138,41 @@ def check_configs(root: Path, fault: Fault) -> None:
         fault("tools/lint/tsconfig.lint.json", "configuration differs")
 
 
-def check_attributes(text: str, relative: str, fault: Fault) -> None:
-    """Reject Rust allow attributes and expects without a reason."""
-    for attribute in re.findall(r"#\s*!?\s*\[(.*?)\]", text, re.DOTALL):
-        if re.search(r"\ballow\s*\(", attribute):
-            fault(relative, "allow attribute is forbidden")
-        for body in re.findall(r"\bexpect\s*\((.*?)\)", attribute, re.DOTALL):
-            if not re.search(r'\breason\s*=\s*"', body):
-                fault(relative, "expect attribute requires a reason string")
-
-
-def scan_sources(root: Path, fault: Fault) -> tuple[dict[str, int], list[Path]]:
-    """Collect exception counts and Python paths, checking source suppressions."""
+def scan_sources(root: Path, fault: Fault) -> dict[str, int]:
+    """Count source exceptions and reject unauthorized suppression attributes."""
     actual = {}
-    python_files = []
-    for path in files(root):
-        if path.suffix not in {
-            ".rs",
-            ".py",
-            ".c",
-            ".h",
-            ".cpp",
-            ".hpp",
-            ".js",
-            ".mjs",
-            ".ts",
-            ".go",
-        }:
-            continue
-        text = path.read_text(encoding="utf-8")
-        relative = path.relative_to(root).as_posix()
-        if path.suffix == ".rs":
-            check_attributes(text, relative, fault)
-        if path.suffix == ".py":
-            if re.search(r"#\s*noqa\b", text, re.IGNORECASE):
+    suffixes = {".rs", ".c", ".h", ".cpp", ".hpp", ".js", ".mjs", ".ts", ".go"}
+    for directory, dirs, names in os.walk(root):
+        dirs[:] = sorted(name for name in dirs if name not in SKIP)
+        for name in sorted(names):
+            path = Path(directory) / name
+            if path.suffix not in suffixes | {".py"}:
+                continue
+            text = path.read_text(encoding="utf-8")
+            relative = path.relative_to(root).as_posix()
+            count = 0
+            if path.suffix == ".rs":
+                for attribute in re.findall(r"#\s*!?\s*\[(.*?)\]", text, re.DOTALL):
+                    if re.search(r"\ballow\s*\(", attribute):
+                        fault(relative, "allow attribute is forbidden")
+                    for body in re.findall(r"\bexpect\s*\((.*?)\)", attribute, re.DOTALL):
+                        if not re.search(r'\breason\s*=\s*"', body):
+                            fault(relative, "expect attribute requires a reason string")
+                        count += sum(
+                            bool(name.strip()) for name in body.split("reason", 1)[0].split(",")
+                        )
+            if path.suffix == ".py" and re.search(r"#\s*noqa\b", text, re.IGNORECASE):
                 fault(relative, "noqa is forbidden")
-            if path.relative_to(root).parts[0] in {"tools", "tests"}:
-                python_files.append(path)
-        count = exceptions(text, path.suffix)
-        if count:
-            actual[relative] = count
-    return actual, python_files
+            if path.suffix in suffixes:
+                count += len(
+                    re.findall(r"\bNOLINT(?:NEXTLINE)?\b|\bcppcheck-suppress\b|//\s*nolint:", text)
+                )
+            if count:
+                actual[relative] = count
+    return actual
 
 
-def check_counts(root: Path, actual: dict[str, int], fault: Fault) -> None:
-    """Compare counted exceptions with the shrink-only baseline."""
-    baseline = {}
-    for line in (root / "tools/lint/baseline.txt").read_text().splitlines():
-        if not line.strip() or line.lstrip().startswith("#"):
-            continue
-        path, count = line.split()
-        if path in baseline or int(count) <= 0:
-            fault("tools/lint/baseline.txt", "duplicate path or nonpositive count")
-        baseline[path] = int(count)
-    for path in sorted(actual.keys() | baseline.keys()):
-        if actual.get(path, 0) != baseline.get(path, 0):
-            fault(
-                path,
-                f"exception count {actual.get(path, 0)} differs from baseline "
-                f"{baseline.get(path, 0)}",
-            )
-
-
-def check_ruff(root: Path, python_files: list[Path], fault: Fault) -> None:
+def check_ruff(root: Path, fault: Fault) -> None:
     """Check the shape and exact diagnostic pairs of the Ruff baseline."""
     ruff = tomllib.loads((root / "tools/lint/ruff-baseline.toml").read_text())
     if (
@@ -269,8 +188,31 @@ def check_ruff(root: Path, python_files: list[Path], fault: Fault) -> None:
             if pair in expected_pairs:
                 fault("tools/lint/ruff-baseline.toml", "duplicate diagnostic")
             expected_pairs.add(pair)
-    if shutil.which("ruff"):
-        actual_pairs = ruff_pairs(root, python_files)
+    executable = shutil.which("ruff")
+    if executable:
+        # Only the installed Ruff executable runs; repository paths are separate arguments.
+        result = subprocess.run(
+            [
+                executable,
+                "check",
+                "--config",
+                "tools/lint/ruff.toml",
+                "--output-format",
+                "json",
+                "tools",
+                "tests",
+            ],
+            cwd=root,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if result.returncode not in (0, 1):
+            raise ValueError(result.stderr.strip())
+        actual_pairs = {
+            (Path(item["filename"]).resolve().relative_to(root).as_posix(), item["code"])
+            for item in json.loads(result.stdout)
+        }
         for path, code in sorted(actual_pairs ^ expected_pairs):
             fault(path, f"ruff baseline differs for {code}")
 
@@ -283,9 +225,23 @@ def check(root: Path) -> bool:
         faults.append(f"check_lints: {path}: {message}")
 
     check_configs(root, fault)
-    actual, python_files = scan_sources(root, fault)
-    check_counts(root, actual, fault)
-    check_ruff(root, python_files, fault)
+    actual = scan_sources(root, fault)
+    baseline = {}
+    for line in (root / "tools/lint/baseline.txt").read_text().splitlines():
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        path, count = line.split()
+        if path in baseline or int(count) <= 0:
+            fault("tools/lint/baseline.txt", "duplicate path or nonpositive count")
+        baseline[path] = int(count)
+    for path in sorted(actual.keys() | baseline.keys()):
+        if actual.get(path, 0) != baseline.get(path, 0):
+            fault(
+                path,
+                f"exception count {actual.get(path, 0)} differs from baseline "
+                f"{baseline.get(path, 0)}",
+            )
+    check_ruff(root, fault)
     for message in faults:
         print(message)
     if not faults:
@@ -297,28 +253,22 @@ def self_test() -> bool:
     """Given a passing copy, reject each independent weakening of the standard."""
     with tempfile.TemporaryDirectory(prefix="orthopoly-lint-") as directory:
         root = Path(directory) / "repo"
-        shutil.copytree(ROOT, root, ignore=lambda _path, names: set(names) & SKIP)
+        shutil.copytree(ROOT, root, ignore=shutil.ignore_patterns(*SKIP))
         if not check(root):
             return False
         mutations = [
-            ("src/lib.rs", lambda text: text + "\n#[allow(dead_code)]\nfn lint_probe() {}\n"),
-            (
-                "Cargo.toml",
-                lambda text: text.replace(
-                    'pedantic = { level = "deny", priority = -1 }', 'pedantic = "warn"'
-                ),
-            ),
+            ("src/lib.rs", "", "\n#[allow(dead_code)]\nfn lint_probe() {}\n"),
+            ("Cargo.toml", 'pedantic = { level = "deny", priority = -1 }', 'pedantic = "warn"'),
             (
                 "src/lib.rs",
-                lambda text: (
-                    text + '\n#[expect(clippy::unwrap_used, reason = "x")]\nfn lint_probe() {}\n'
-                ),
+                "",
+                '\n#[expect(clippy::unwrap_used, reason = "x")]\nfn lint_probe() {}\n',
             ),
         ]
-        for filename, mutate in mutations:
+        for filename, before, after in mutations:
             path = root / filename
             original = path.read_text()
-            path.write_text(mutate(original))
+            path.write_text(original.replace(before, after) if before else original + after)
             accepted = check(root)
             path.write_text(original)
             if accepted:
