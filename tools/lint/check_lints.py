@@ -137,14 +137,8 @@ def check_configs(root: Path, fault: Fault) -> None:
         r'#\[cfg_attr\(\s*target_arch = "x86_64",\s*expect\(\s*unsafe_code,\s*'
         r'reason = "[^"]+"\s*\)\s*\)\]\s*mod simd;', lib,
     )
-    if not (
-        "#![forbid(unsafe_code)]" in lib
-        or (
-            "#![deny(unsafe_code)]" in lib
-            and exceptions == [root / "src/lib.rs"]
-            and simd
-        )
-    ):
+    simd_allowed = "#![deny(unsafe_code)]" in lib and exceptions == [root / "src/lib.rs"] and simd
+    if "#![forbid(unsafe_code)]" not in lib and not simd_allowed:
         fault("src/lib.rs", "requires forbid(unsafe_code) or deny with one SIMD exception")
     ts = json.loads((root / "tools/lint/tsconfig.lint.json").read_text())
     if ts.get("compilerOptions") != OPTIONS or ts.get("include") != [
