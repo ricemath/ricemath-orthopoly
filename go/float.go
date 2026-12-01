@@ -25,7 +25,7 @@ func maxValue[T Float]() T {
 
 // fmax is the larger value and fmin the smaller; NaN is ignored as in the Rust Float trait.
 func fmax[T Float](a, b T) T {
-	if a >= b || b != b {
+	if a >= b || math.IsNaN(float64(b)) {
 		return a
 	}
 	return b
