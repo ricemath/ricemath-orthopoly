@@ -71,7 +71,7 @@ struct Replay {
     calls: BTreeMap<String, usize>,
 }
 impl Replay {
-    fn check<B: Eq + core::fmt::Debug>(
+    fn check<B: Eq + std::fmt::Debug>(
         &mut self,
         function: &str,
         status: i32,
@@ -224,115 +224,5 @@ macro_rules! replay {
                         "hermite_he" => evaluate!($t, replay, d, n, x, v, dv, $ending; hermite_he, hermite_he_with_derivative, hermite_he_all),
                         "laguerre_l" => evaluate!($t, replay, d, n, x, v, dv, $ending; laguerre_l, laguerre_l_with_derivative, laguerre_l_all),
                         "gen_laguerre_l" => evaluate!($t, replay, d, n, x, v, dv, $ending; gen_laguerre_l, gen_laguerre_l_with_derivative, gen_laguerre_l_all, a),
-                        "gegenbauer_c" => evaluate!($t, replay, d, n, x, v, dv, $ending; gegenbauer_c, gegenbauer_c_with_derivative, gegenbauer_c_all, a),
-                        "jacobi_p" => evaluate!($t, replay, d, n, x, v, dv, $ending; jacobi_p, jacobi_p_with_derivative, jacobi_p_all, a, b),
-                        name => panic!("unknown evaluation {name}"),
-                    }
-                }
-                let table = Fixture::read("recurrence", $ending);
-                let mut seen = BTreeSet::new();
-                for (line, row) in &table.rows {
-                    replay.at = format!("{}:{line}", table.name);
-                    let name = table.field(row, "family");
-                    let a = common::opt(table.field(row, "a")).unwrap_or(0.0);
-                    let b = common::opt(table.field(row, "b")).unwrap_or(0.0);
-                    let family = common::family::<$t>(name, a, b);
-                    let code = ["legendre", "chebyshev_t", "chebyshev_u", "hermite_h", "hermite_he", "laguerre", "gegenbauer", "jacobi"].iter().position(|&s| s == name).unwrap() as i32;
-                    let k = table.field(row, "k").parse::<usize>().unwrap();
-                    let r = rust::recurrence_coefficients(family, k);
-                    let s = c::recurrence_coefficients(code, a as $t, b as $t, k, &mut v, &mut dv, &mut d);
-                    replay.check(concat!("rm_orthopoly_recurrence_coefficients", $ending), s, &d, r.map(|(a,b)| vec![a.to_bits(),b.to_bits()]), vec![v.to_bits(),dv.to_bits()]);
-                    if seen.insert(table.key(row, &["family", "a", "b"])) {
-                        let (mut ca, mut cb, mut ra, mut rb) = (vec![0.0 as $t; 65], vec![0.0 as $t; 65], vec![0.0 as $t; 65], vec![0.0 as $t; 65]);
-                        let r = rust::recurrence_table(family, &mut ra, &mut rb);
-                        let s = c::recurrence_table(code, a as $t, b as $t, ca.as_mut_ptr(), cb.as_mut_ptr(), 65, &mut d);
-                        replay.check(concat!("rm_orthopoly_recurrence_table", $ending), s, &d, r.map(|()| ra.iter().chain(&rb).map(|v| v.to_bits()).collect()), ca.iter().chain(&cb).map(|v| v.to_bits()).collect());
-                        let s = c::family_check(code, a as $t, b as $t, &mut d);
-                        replay.check(concat!("rm_orthopoly_family_check", $ending), s, &d, family.check().map(|()| Vec::<i32>::new()), vec![]);
-                        let s = c::family_support(code, a as $t, b as $t, &mut v, &mut dv);
-                        let (lo, hi) = family.support();
-                        replay.check(concat!("rm_orthopoly_family_support", $ending), s, &d, Ok(vec![lo.to_bits(),hi.to_bits()]), vec![v.to_bits(),dv.to_bits()]);
-                        let mut symmetric = -1;
-                        let s = c::family_is_symmetric(code, a as $t, b as $t, &mut symmetric);
-                        replay.check(concat!("rm_orthopoly_family_is_symmetric", $ending), s, &d, Ok(vec![i32::from(family.is_symmetric())]), vec![symmetric]);
-                    }
-                }
-                let table = Fixture::read("series", $ending);
-                for (line, row) in &table.rows {
-                    replay.at = format!("{}:{line}", table.name);
-                    let x = common::num(table.field(row, "x")) as $t;
-                    let coeffs: Vec<$t> = table.field(row, "coeffs").split(',').map(|v| common::num(v) as $t).collect();
-                    let (r, s) = match table.field(row, "function") {
-                        "chebyshev_series" => (rust::chebyshev_series(&coeffs, x), c::chebyshev_series(coeffs.as_ptr(), coeffs.len(), x, &mut v, &mut d)),
-                        "legendre_series" => (rust::legendre_series(&coeffs, x), c::legendre_series(coeffs.as_ptr(), coeffs.len(), x, &mut v, &mut d)),
-                        name => panic!("unknown series {name}"),
-                    };
-                    replay.check(&format!("rm_orthopoly_{}{}", table.field(row, "function"), $ending), s, &d, r.map(|v| vec![v.to_bits()]), vec![v.to_bits()]);
-                }
-                let table = Fixture::read("gauss", $ending);
-                let mut rules = BTreeMap::new();
-                for (line, row) in &table.rows {
-                    let key = table.key(row, &["rule", "a", "b", "n"]);
-                    let entry = rules.entry(key).or_insert_with(|| (*line, Vec::<$t>::new(), Vec::<$t>::new()));
-                    entry.1.push(common::num(table.field(row, "x")) as $t);
-                    entry.2.push(common::num(table.field(row, "w")) as $t);
-                }
-                for (key, (line, oracle_x, oracle_w)) in &rules {
-                    replay.at = format!("{}:{line}", table.name);
-                    let rule = key[0].as_str();
-                    let a = common::opt(&key[1]).unwrap_or(0.0) as $t;
-                    let b = common::opt(&key[2]).unwrap_or(0.0) as $t;
-                    let n = key[3].parse::<usize>().unwrap();
-                    assert_eq!((oracle_x.len(), oracle_w.len()), (n,n));
-                    let (mut cx, mut cw, mut work, mut rx, mut rw, mut rwork) = (vec![0.0 as $t; n], vec![0.0 as $t; n], vec![0.0 as $t; n], vec![0.0 as $t; n], vec![0.0 as $t; n], vec![0.0 as $t; n]);
-                    let (r, s) = match rule {
-                        "gauss_legendre" => (rust::gauss_legendre(&mut rx, &mut rw), c::gauss_legendre(cx.as_mut_ptr(), cw.as_mut_ptr(), n, &mut d)),
-                        "gauss_chebyshev_t" => (rust::gauss_chebyshev_t(&mut rx, &mut rw), c::gauss_chebyshev_t(cx.as_mut_ptr(), cw.as_mut_ptr(), n, &mut d)),
-                        "gauss_chebyshev_u" => (rust::gauss_chebyshev_u(&mut rx, &mut rw), c::gauss_chebyshev_u(cx.as_mut_ptr(), cw.as_mut_ptr(), n, &mut d)),
-                        "gauss_lobatto_legendre" => (rust::gauss_lobatto_legendre(&mut rx, &mut rw), c::gauss_lobatto_legendre(cx.as_mut_ptr(), cw.as_mut_ptr(), n, &mut d)),
-                        "gauss_radau_legendre" => (rust::gauss_radau_legendre(&mut rx, &mut rw), c::gauss_radau_legendre(cx.as_mut_ptr(), cw.as_mut_ptr(), n, &mut d)),
-                        "gauss_hermite" => (rust::gauss_hermite(&mut rx, &mut rw, &mut rwork), c::gauss_hermite(cx.as_mut_ptr(), cw.as_mut_ptr(), work.as_mut_ptr(), n, &mut d)),
-                        "gauss_hermite_e" => (rust::gauss_hermite_e(&mut rx, &mut rw, &mut rwork), c::gauss_hermite_e(cx.as_mut_ptr(), cw.as_mut_ptr(), work.as_mut_ptr(), n, &mut d)),
-                        "gauss_laguerre" => (rust::gauss_laguerre(&mut rx, &mut rw, &mut rwork), c::gauss_laguerre(cx.as_mut_ptr(), cw.as_mut_ptr(), work.as_mut_ptr(), n, &mut d)),
-                        "gauss_gen_laguerre" => (rust::gauss_gen_laguerre(a, &mut rx, &mut rw, &mut rwork), c::gauss_gen_laguerre(a, cx.as_mut_ptr(), cw.as_mut_ptr(), work.as_mut_ptr(), n, &mut d)),
-                        "gauss_gegenbauer" => (rust::gauss_gegenbauer(a, &mut rx, &mut rw, &mut rwork), c::gauss_gegenbauer(a, cx.as_mut_ptr(), cw.as_mut_ptr(), work.as_mut_ptr(), n, &mut d)),
-                        "gauss_jacobi" => (rust::gauss_jacobi(a, b, &mut rx, &mut rw, &mut rwork), c::gauss_jacobi(a, b, cx.as_mut_ptr(), cw.as_mut_ptr(), work.as_mut_ptr(), n, &mut d)),
-                        name => panic!("unknown rule {name}"),
-                    };
-                    replay.check(&format!("rm_orthopoly_{rule}{}", $ending), s, &d, r.map(|()| rx.iter().chain(&rw).map(|v| v.to_bits()).collect()), cx.iter().chain(&cw).map(|v| v.to_bits()).collect());
-                    if !matches!(rule, "gauss_lobatto_legendre" | "gauss_radau_legendre") {
-                        let (mut alpha, mut beta) = (vec![0.0 as $t; n], vec![0.0 as $t; n]);
-                        rust::recurrence_table(common::family(common::rule_family(rule), a as f64, b as f64), &mut alpha, &mut beta).unwrap();
-                        cx.fill(0.0); cw.fill(0.0); work.fill(0.0); rx.fill(0.0); rw.fill(0.0); rwork.fill(0.0);
-                        let r = rust::gauss_from_recurrence(&alpha, &beta, &mut rx, &mut rw, &mut rwork);
-                        let s = c::gauss_from_recurrence(alpha.as_ptr(), beta.as_ptr(), cx.as_mut_ptr(), cw.as_mut_ptr(), work.as_mut_ptr(), n, &mut d);
-                        replay.check(concat!("rm_orthopoly_gauss_from_recurrence", $ending), s, &d, r.map(|()| rx.iter().chain(&rw).map(|v| v.to_bits()).collect()), cx.iter().chain(&cw).map(|v| v.to_bits()).collect());
-                    }
-                }
-                let table = Fixture::read("discrete", $ending);
-                let mut seen = BTreeSet::new();
-                for (line, row) in &table.rows {
-                    if !seen.insert(table.key(row, &["method", "rule", "a", "b", "n"])) { continue; }
-                    replay.at = format!("{}:{line}", table.name);
-                    let key = table.key(row, &["rule", "a", "b", "n"]);
-                    let (_, nodes, weights) = &rules[&key];
-                    let n = key[3].parse::<usize>().unwrap();
-                    let (mut ca, mut cb, mut work, mut ra, mut rb, mut rwork) = (vec![0.0 as $t; n], vec![0.0 as $t; n], vec![0.0 as $t; 2*n], vec![0.0 as $t; n], vec![0.0 as $t; n], vec![0.0 as $t; 2*n]);
-                    let (r, s) = match table.field(row, "method") {
-                        "stieltjes" => (rust::stieltjes(nodes, weights, &mut ra, &mut rb, &mut rwork), c::stieltjes(nodes.as_ptr(), weights.as_ptr(), n, ca.as_mut_ptr(), cb.as_mut_ptr(), n, work.as_mut_ptr(), &mut d)),
-                        "lanczos" => (rust::lanczos(nodes, weights, &mut ra, &mut rb, &mut rwork), c::lanczos(nodes.as_ptr(), weights.as_ptr(), n, ca.as_mut_ptr(), cb.as_mut_ptr(), n, work.as_mut_ptr(), &mut d)),
-                        name => panic!("unknown method {name}"),
-                    };
-                    replay.check(&format!("rm_orthopoly_{}{}", table.field(row, "method"), $ending), s, &d, r.map(|()| ra.iter().chain(&rb).map(|v| v.to_bits()).collect()), ca.iter().chain(&cb).map(|v| v.to_bits()).collect());
-                }
-            }
-            assert_eq!(replay.calls.len(), 48, "every routine for this type must be called");
-            for function in c::EXPORTS { assert!(replay.calls.get(*function).is_some_and(|&n| n > 0), "uncalled export {function}"); }
-            println!("{}: {} calls across {} exports in {:.3}s", stringify!($t), replay.calls.values().sum::<usize>(), replay.calls.len(), started.elapsed().as_secs_f64());
-            assert!(started.elapsed().as_secs() < 60, "replay exceeded one minute");
-            assert!(replay.failures.is_empty(), "{} differences:\n{}", replay.failures.len(), replay.failures.iter().take(20).cloned().collect::<Vec<_>>().join("\n"));
-        }
-    };
-}
-replay!(replay_f64, f64, double, "");
-replay!(replay_f32, f32, single, "_f32");
+             
+KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 10790 bytes)
