@@ -1,10 +1,7 @@
 package orthopoly
 
-func coefC[T Float](lambda T) coefFunc[T] {
-	return func(k int) (T, T, T) {
-		j, next := T(k), T(k+1)
-		return 2 * (j + lambda) / next, 0, (j + T(2*lambda) - 1) / next
-	}
+func coefC[T Float](l T) coefFunc[T] {
+	return func(k int) (T, T, T) { j, n := T(k), T(k+1); return 2 * (j + l) / n, 0, (j + T(2*l) - 1) / n }
 }
 
 func coefJ[T Float](alpha, beta T) coefFunc[T] {
