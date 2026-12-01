@@ -47,11 +47,12 @@ fn odd_lane_counts() {
 fn special_values() {
     macro_rules! check_type {
         ($t:ty) => {
+            let one: $t = 1.0;
             check::<$t>(&[-0.0, <$t>::from_bits(1), -<$t>::from_bits(1),
-                <$t>::MAX, -<$t>::MAX, <$t>::from_bits((1.0 as $t).to_bits()-1),
-                <$t>::from_bits((1.0 as $t).to_bits()+1),
-                -<$t>::from_bits((1.0 as $t).to_bits()-1),
-                -<$t>::from_bits((1.0 as $t).to_bits()+1), 2.0, 100.0, 1.0e10]);
+                <$t>::MAX, -<$t>::MAX, <$t>::from_bits(one.to_bits()-1),
+                <$t>::from_bits(one.to_bits()+1),
+                -<$t>::from_bits(one.to_bits()-1),
+                -<$t>::from_bits(one.to_bits()+1), 2.0, 100.0, 1.0e10]);
         };
     }
     check_type!(f64);
