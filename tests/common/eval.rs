@@ -20,7 +20,7 @@ use super::{Table, eps, expect_error, finish, num, opt, within};
 
 /// One data row of an eval fixture file.
 #[derive(Clone, Debug)]
-pub struct Row {
+pub(crate) struct Row {
     pub function: String,
     pub n: usize,
     pub a: Option<f64>,
@@ -37,7 +37,7 @@ pub struct Row {
 }
 
 /// The rows of `function` in the eval file of `T`.
-pub fn rows<T: Float>(function: &str) -> (String, Vec<Row>) {
+pub(crate) fn rows<T: Float>(function: &str) -> (String, Vec<Row>) {
     let t = Table::read::<T>("eval");
     let c = t.index();
     let rows: Vec<Row> = t
@@ -69,7 +69,7 @@ pub fn rows<T: Float>(function: &str) -> (String, Vec<Row>) {
 
 /// The result of a replay.
 #[derive(Debug, Default)]
-pub struct Report {
+pub(crate) struct Report {
     /// Rows with a value (error rows not counted).
     pub rows: usize,
     /// Error rows.
@@ -159,7 +159,7 @@ fn parity_args(row: &Row) -> Option<(Option<f64>, Option<f64>, f64)> {
 }
 
 /// Replays every row of `function` through the value form `f(n, a, b, x)`.
-pub fn replay<T: Float, F: Fn(usize, T, T, T) -> Result<T, Error>>(function: &str, f: F) -> Report {
+pub(crate) fn replay<T: Float, F: Fn(usize, T, T, T) -> Result<T, Error>>(function: &str, f: F) -> Report {
     let (file, rows) = rows::<T>(function);
     let mut report = Report::default();
     let mut failures = Vec::new();
@@ -189,7 +189,7 @@ pub fn replay<T: Float, F: Fn(usize, T, T, T) -> Result<T, Error>>(function: &st
 }
 
 /// Replays every row of `function` through the derivative form `f(n, a, b, x) -> (p, p')`.
-pub fn replay_with_derivative<T: Float, F: Fn(usize, T, T, T) -> Result<(T, T), Error>>(
+pub(crate) fn replay_with_derivative<T: Float, F: Fn(usize, T, T, T) -> Result<(T, T), Error>>(
     function: &str,
     f: F,
 ) -> Report {
@@ -242,7 +242,7 @@ pub fn replay_with_derivative<T: Float, F: Fn(usize, T, T, T) -> Result<(T, T), 
 /// and checks `out[n]` against each row. It also checks the errors: an empty `out`
 /// (`EmptySlice` "out"), `out.len() - 1 > MAX_ORDER` (`OrderTooLarge` "out"), a bad `x`
 /// and a bad parameter (the error rows of the function).
-pub fn replay_all<T: Float, F: Fn(T, T, T, &mut [T]) -> Result<(), Error>>(
+pub(crate) fn replay_all<T: Float, F: Fn(T, T, T, &mut [T]) -> Result<(), Error>>(
     function: &str,
     f: F,
 ) -> Report {

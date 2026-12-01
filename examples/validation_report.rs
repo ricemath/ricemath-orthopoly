@@ -6,11 +6,11 @@
 mod common;
 
 use common::{Table, eps, eval, gauss, num, opt, tables};
-use ricemath_orthopoly::*;
+use ricemath_orthopoly::{Float, legendre_p, legendre_p_with_derivative, legendre_p_all, chebyshev_t, chebyshev_t_with_derivative, chebyshev_t_all, chebyshev_u, chebyshev_u_with_derivative, chebyshev_u_all, hermite_h, hermite_h_with_derivative, hermite_h_all, hermite_he, hermite_he_with_derivative, hermite_he_all, laguerre_l, laguerre_l_with_derivative, laguerre_l_all, gen_laguerre_l, gen_laguerre_l_with_derivative, gen_laguerre_l_all, gegenbauer_c, gegenbauer_c_with_derivative, gegenbauer_c_all, jacobi_p, jacobi_p_with_derivative, jacobi_p_all, recurrence_table, recurrence_coefficients, gauss_legendre, gauss_chebyshev_t, gauss_chebyshev_u, gauss_lobatto_legendre, gauss_radau_legendre, gauss_hermite, gauss_hermite_e, gauss_laguerre, gauss_gen_laguerre, gauss_gegenbauer, gauss_jacobi, MAX_ORDER, gauss_from_recurrence, chebyshev_series, Error, legendre_series, stieltjes, lanczos};
 use std::io;
 
 fn entry<T: Float>(out: &mut Vec<String>, name: &str, metrics: String) {
-    let ty = std::any::type_name::<T>();
+    let ty = core::any::type_name::<T>();
     out.push(format!(
         "  {{\"routine\":\"{name}\",\"type\":\"{ty}\",{metrics}}}"
     ));
