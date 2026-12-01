@@ -24,7 +24,10 @@ static void check(int ok, const char *expression) {
 #define ONE 1,
 #define TWO_ZERO 0, 0,
 #define EVAL(T, S, F, P, EXPECTED) do { \
-    T value = 0, v = 0, d = 0, eval_out[4] = {0}; \
+    T value = 0; \
+    T v = 0; \
+    T d = 0; \
+    T eval_out[4] = {0}; \
     context = #F #S; \
     CHECK(FN(F, S)(3, P (T)0.5, &value, &detail) == 0); \
     CLOSE(value, EXPECTED); \
@@ -36,7 +39,9 @@ static void check(int ok, const char *expression) {
     CHECK(eval_out[0] == 1); CLOSE(eval_out[3], value); eval_values[eval_index++] = value; \
 } while (0)
 #define RULE(T, S, F, P, WORK, FAMILY, A, B) do { \
-    T sum = 0, mass = 0, alpha = 0; \
+    T sum = 0; \
+    T mass = 0; \
+    T alpha = 0; \
     context = #F #S; \
     CHECK(FN(F, S)(P nodes, weights, WORK 5, &detail) == 0); \
     for (i = 0; i < 5; ++i) { \
@@ -58,11 +63,24 @@ static void check(int ok, const char *expression) {
 #define RUN(T, S, TOL) static void CAT(run, S)(void) { \
     const double tol = TOL; \
     rm_orthopoly_error detail = {0}; \
-    T nodes[5] = {0}, weights[5] = {0}, work[5] = {0}; \
-    T a[5] = {0}, b[5] = {0}, rn[5] = {0}, rw[5] = {0}; \
-    T dn[2] = {-1, 1}, dw[2] = {1, 1}, coeffs[3] = {1, 2, 3}; \
-    T out = 0, lo = 0, hi = 0, discrete_work[4] = {0}, eval_values[9] = {0}; \
-    int32_t symmetric = -1; size_t i, eval_index = 0; \
+    T nodes[5] = {0}; \
+    T weights[5] = {0}; \
+    T work[5] = {0}; \
+    T a[5] = {0}; \
+    T b[5] = {0}; \
+    T rn[5] = {0}; \
+    T rw[5] = {0}; \
+    T dn[2] = {-1, 1}; \
+    T dw[2] = {1, 1}; \
+    T coeffs[3] = {1, 2, 3}; \
+    T out = 0; \
+    T lo = 0; \
+    T hi = 0; \
+    T discrete_work[4] = {0}; \
+    T eval_values[9] = {0}; \
+    int32_t symmetric = -1; \
+    size_t i; \
+    size_t eval_index = 0; \
     int32_t (*typed_value)(size_t, T, T *, rm_orthopoly_error *) = FN(legendre_p, S); \
     EVAL(T, S, legendre_p, NONE, -0.4375); \
     EVAL(T, S, chebyshev_t, NONE, -1); \
