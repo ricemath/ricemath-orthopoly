@@ -11,3 +11,5 @@ Verified documentation structure for all 13 functions. Initial structural checke
 C lint now passes clang-tidy and cppcheck. Workspace Rust tests are passing so far; gate continues through validation, no_std, documentation, C, WebAssembly, and Go checks.
 Workspace tests and 51 doctests passed. Fixture manifest and spec checks passed; committed validation-report comparison is running. No Rust implementation, signature, fixture, or API changes made.
 Validation report matches committed output. Gate is compiling host no_std tests; no further source changes planned unless another gate failure requires them.
+Host no_std tests, rustdoc with warnings denied, microcontroller build, C smoke (569 checks), and static/shared C examples all pass. Gate is now running WebAssembly and Go integration checks.
+WebAssembly smoke (40665 checks), fixture replay (14724 f64 and 14532 f32 calls), and example pass. Gate stopped at Go because its default cache is read-only; rerunning with a writable temporary GOCACHE.
