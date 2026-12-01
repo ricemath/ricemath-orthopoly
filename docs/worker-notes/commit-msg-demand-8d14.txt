@@ -1,8 +1,0 @@
-ORTHOPOLY-BATCH-COEF-SINGLE-SOURCE: fix the C smoke test macros
-
-EVAL_WITH took P as a fixed argument, but EVAL passed it on after P (ZERO, ONE,
-TWO_ZERO) had expanded to a comma list, so the call had too many arguments. P is now the
-variadic last argument. DISCRETE has its do { } while (0) wrapper again.
-tools/gate.sh ends with GATE GREEN.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
