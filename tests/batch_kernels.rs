@@ -1,14 +1,29 @@
 //! Dispatch and lane boundaries preserve the scalar result bits.
-#[path = "batch.rs"]
-mod reference;
+mod common;
 use p::batch::{batch_kernel, chebyshev_series_batch, eval_batch, legendre_series_batch};
 use ricemath_orthopoly::{self as p, Family, Float};
 #[test]
 fn dispatch_matches_scalar_routines() {
     println!("{}", batch_kernel());
     assert!(matches!(batch_kernel(), "scalar" | "x86-64-v3 avx2"));
-    check::<f64>(&[0.0, -0.5, 0.5, 1.0]);
-    check::<f32>(&[0.0, -0.5, 0.5, 1.0]);
+    check::<f64>(&fixture_points::<f64>());
+    check::<f32>(&fixture_points::<f32>());
+}
+/// The points of every non-error fixture lane that `tests/batch.rs` reads.
+fn fixture_points<T: Float>() -> Vec<T> {
+    let mut points = Vec::new();
+    for base in ["eval", "series"] {
+        let table = common::Table::read::<T>(base);
+        let columns = table.index();
+        let x = table.col("x");
+        for row in &table.rows {
+            if columns.get("error").is_none_or(|&i| row[i] == "-") {
+                points.push(T::from_f64(common::num(&row[x])));
+            }
+        }
+    }
+    assert!(!points.is_empty());
+    points
 }
 fn bits<T: Float>(x: T) -> u64 {
     x.to_f64().to_bits()
