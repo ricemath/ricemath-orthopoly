@@ -39,7 +39,7 @@ static void check(int ok, const char *expression) {
     CHECK(FN(CAT(F, _all), S)(P (T)0.5, eval_out, 4, &detail) == 0); \
     CHECK(eval_out[0] == 1); CLOSE(eval_out[3], value); return value; \
 }
-#define RULE(T, S, F, ARGS, FAMILY, A, B) static void CAT(CAT(rule_, F), S)(double tol) { \
+#define RULE(T, S, F, CALL, FAMILY, A, B) static void CAT(CAT(rule_, F), S)(double tol) { \
     rm_orthopoly_error detail = {0}; \
     T nodes[5] = {0}; \
     T weights[5] = {0}; \
@@ -50,7 +50,7 @@ static void check(int ok, const char *expression) {
     size_t i; \
     (void)work; \
     context = #F #S; \
-    CHECK(FN(F, S) ARGS == 0); \
+    CHECK((CALL) == 0); \
     for (i = 0; i < 5; ++i) { \
         if (i) { CHECK(nodes[i] > nodes[i - 1]); } \
         CHECK(weights[i] > 0); sum += weights[i]; \
@@ -77,17 +77,17 @@ static void check(int ok, const char *expression) {
     EVAL(T, S, gen_laguerre_l, ZERO, -0.875 / 6) \
     EVAL(T, S, gegenbauer_c, ONE, -1) \
     EVAL(T, S, jacobi_p, TWO_ZERO, -0.4375) \
-    RULE(T, S, gauss_legendre, (NONE nodes, weights, NONE 5, &detail), 0, 0, 0) \
-    RULE(T, S, gauss_chebyshev_t, (NONE nodes, weights, NONE 5, &detail), 1, 0, 0) \
-    RULE(T, S, gauss_chebyshev_u, (NONE nodes, weights, NONE 5, &detail), 2, 0, 0) \
-    RULE(T, S, gauss_lobatto_legendre, (NONE nodes, weights, NONE 5, &detail), 0, 0, 0) \
-    RULE(T, S, gauss_radau_legendre, (NONE nodes, weights, NONE 5, &detail), 0, 0, 0) \
-    RULE(T, S, gauss_hermite, (NONE nodes, weights, WORK 5, &detail), 3, 0, 0) \
-    RULE(T, S, gauss_hermite_e, (NONE nodes, weights, WORK 5, &detail), 4, 0, 0) \
-    RULE(T, S, gauss_laguerre, (NONE nodes, weights, WORK 5, &detail), 5, 0, 0) \
-    RULE(T, S, gauss_gen_laguerre, (HALF nodes, weights, WORK 5, &detail), 5, (T)0.5, 0) \
-    RULE(T, S, gauss_gegenbauer, (LAMBDA nodes, weights, WORK 5, &detail), 6, (T)0.75, 0) \
-    RULE(T, S, gauss_jacobi, (JACOBI nodes, weights, WORK 5, &detail), 7, (T)0.5, (T)-0.25)
+    RULE(T, S, gauss_legendre, FN(gauss_legendre, S)(NONE nodes, weights, NONE 5, &detail), 0, 0, 0) \
+    RULE(T, S, gauss_chebyshev_t, FN(gauss_chebyshev_t, S)(NONE nodes, weights, NONE 5, &detail), 1, 0, 0) \
+    RULE(T, S, gauss_chebyshev_u, FN(gauss_chebyshev_u, S)(NONE nodes, weights, NONE 5, &detail), 2, 0, 0) \
+    RULE(T, S, gauss_lobatto_legendre, FN(gauss_lobatto_legendre, S)(NONE nodes, weights, NONE 5, &detail), 0, 0, 0) \
+    RULE(T, S, gauss_radau_legendre, FN(gauss_radau_legendre, S)(NONE nodes, weights, NONE 5, &detail), 0, 0, 0) \
+    RULE(T, S, gauss_hermite, FN(gauss_hermite, S)(NONE nodes, weights, WORK 5, &detail), 3, 0, 0) \
+    RULE(T, S, gauss_hermite_e, FN(gauss_hermite_e, S)(NONE nodes, weights, WORK 5, &detail), 4, 0, 0) \
+    RULE(T, S, gauss_laguerre, FN(gauss_laguerre, S)(NONE nodes, weights, WORK 5, &detail), 5, 0, 0) \
+    RULE(T, S, gauss_gen_laguerre, FN(gauss_gen_laguerre, S)(HALF nodes, weights, WORK 5, &detail), 5, (T)0.5, 0) \
+    RULE(T, S, gauss_gegenbauer, FN(gauss_gegenbauer, S)(LAMBDA nodes, weights, WORK 5, &detail), 6, (T)0.75, 0) \
+    RULE(T, S, gauss_jacobi, FN(gauss_jacobi, S)(JACOBI nodes, weights, WORK 5, &detail), 7, (T)0.5, (T)-0.25)
 HELPERS(double, )
 HELPERS(float, _f32)
 #define RUN(T, S, TOL) static void CAT(run, S)(void) { \
@@ -98,6 +98,8 @@ HELPERS(float, _f32)
     T dn[2] = {-1, 1}; T dw[2] = {1, 1}; T coeffs[3] = {1, 2, 3}; \
     T out = 0; T lo = 0; T hi = 0; T discrete_work[4] = {0}; T eval_values[9] = {0}; \
     int32_t symmetric = -1; size_t i; size_t eval_index = 0; \
+    typedef T value_type; \
+    int32_t (*typed_value)(size_t, value_type, value_type *, rm_orthopoly_error *) = FN(legendre_p, S); \
     eval_values[eval_index++] = CAT(CAT(eval_, legendre_p), S)(tol); \
     eval_values[eval_index++] = CAT(CAT(eval_, chebyshev_t), S)(tol); \
     eval_values[eval_index++] = CAT(CAT(eval_, chebyshev_u), S)(tol); \
@@ -111,7 +113,7 @@ HELPERS(float, _f32)
     CLOSE(eval_values[6], eval_values[5]); CLOSE(eval_values[7], eval_values[2]); \
     CLOSE(eval_values[8], eval_values[0]); \
     context = "family/recurrence/series" #S; \
-    CHECK(FN(legendre_p, S)(3, (T)0.5, &out, &detail) == 0); \
+    CHECK(typed_value(3, (T)0.5, &out, &detail) == 0); \
     for (i = 0; i < 8; ++i) { CHECK(FN(family_check, S)((int32_t)i, (T)0.5, (T)0.5, &detail) == 0); } \
     CHECK(FN(family_support, S)(5, (T)0.5, (T)0.5, &lo, &hi) == 0); \
     CHECK(lo == 0); CHECK(isinf(hi) && hi > 0); \
