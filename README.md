@@ -1,98 +1,154 @@
 # ricemath-orthopoly
 
-Classical orthogonal polynomials in Rust for `f32` and `f64`: Legendre, Chebyshev, Hermite, Laguerre,
-Gegenbauer and Jacobi values with first derivatives, the recurrence coefficients of each family, Gauss rules
-(Gauss-Legendre, Gauss-Chebyshev, Gauss-Radau, Gauss-Lobatto, Golub-Welsch, Gauss-Hermite, Gauss-Laguerre,
-Gauss-Gegenbauer, Gauss-Jacobi), Clenshaw series and the Stieltjes and Lanczos methods for discrete measures.
-`no_std`, no allocation (the caller gives the slices), no unsafe code in the Rust library; the C library in `capi/` uses `unsafe` only at the C boundary. Results are bit-identical on every
-platform (all transcendental math through `libm`).
+Compute classical orthogonal polynomials and Gaussian quadrature in Rust for engineers and scientists, using three-term recurrences, Golub–Welsch, Clenshaw summation, Stieltjes and Lanczos methods.
 
-## Status: release 0.1 ready for the owner
+## What you can compute
 
-All release 0.1 routines are implemented and validated. The owner handles the first publication;
-nothing is on crates.io yet. The crate keeps `publish = false`.
-See [the release checklist](docs/release-checklist-0.1.md).
+- [Evaluate Legendre, Chebyshev, Hermite, Laguerre, Gegenbauer (ultraspherical) and Jacobi polynomials and derivatives](docs/guide/evaluate-orthogonal-polynomials.md).
+- [Compute monic recurrence coefficients for classical families](docs/guide/compute-monic-recurrence-coefficients.md).
+- [Compute Gaussian quadrature nodes and weights, including Radau and Lobatto rules](docs/guide/compute-gaussian-quadrature.md).
+- [Sum Chebyshev and Legendre series with Clenshaw summation](docs/guide/sum-chebyshev-and-legendre-series.md).
+- [Recover recurrence coefficients from a discrete measure with Stieltjes or Lanczos](docs/guide/compute-discrete-measure-recurrence.md).
 
-Every routine is checked against an mpmath oracle at 60 digits, against scipy.special or a second oracle
-formula, and by properties (the
-parity of the polynomials, the exactness of each Gauss rule on the moments of its weight, positive weights in
-rising order, the direct sum of a series).
+See the [guide index](docs/guide/index.md) for a "Which function do I need?" map.
+Use the function index below and [source rustdoc](src/lib.rs) for the current API.
 
-## Routines
+## Install and compute a Gauss-Legendre integral
 
-Ranges below summarize `range_note` in [the specs](spec/); fixture ranges describe measured coverage,
-not an accuracy promise for every accepted input. Evaluation accepts finite x, with signed-infinity
-overflow where specified; Hermite values above the type maximum inside the zeros have no accuracy promise.
-Parameters α, β and λ must be finite wherever used. `MAX_ORDER` bounds polynomial orders and Gauss rules.
+Version 0.1.0 is ready for owner publication, according to [the release plan](PLAN.md).
+It is not published on crates.io; `publish = false` remains set. For a local checkout, use:
 
-Errors come from [the validation report](docs/validation-report.json), route O (mpmath, 60 digits).
-Evaluation entries show `max_o_err`; derivative routines show value / derivative (`max_d_err`).
-Gauss entries show node / weight (`max_x_err` / `max_w_err`). Evaluation errors use ε × mag
-(derivatives: ε × dmag), Gauss nodes use ε × node scale, and weights use ε × weight.
-Recurrence, series and discrete entries use the complete fixture bound, including its tolerance factor.
-These are scaled errors, not absolute errors; values from different groups are not directly comparable.
+```toml
+[dependencies]
+ricemath-orthopoly = { path = "../ricemath-orthopoly" }
+```
 
-| Routine | Family | Stated range (short form) | Largest O error, f64 | Largest O error, f32 |
-|---|---|---|---|---|
-| `legendre_p` | Legendre | Finite x; fixtures n ≤ 100, x ∈ [-3, 10] | 6.634e-01 | 1.689e+00 |
-| `legendre_p_with_derivative` | Legendre | Finite x; fixtures n ≤ 100, x ∈ [-3, 10] | 6.634e-01 / 8.512e-01 | 1.689e+00 / 9.970e-01 |
-| `legendre_p_all` | Legendre | Finite x; fixtures n ≤ 100, x ∈ [-3, 10] | 6.634e-01 | 1.689e+00 |
-| `chebyshev_t` | Chebyshev T | Finite x; fixtures n ≤ 100, x ∈ [-3, 10] | 5.202e-01 | 9.806e-01 |
-| `chebyshev_t_with_derivative` | Chebyshev T | Finite x; fixtures n ≤ 100, x ∈ [-3, 10] | 5.202e-01 / 5.943e-01 | 9.806e-01 / 8.488e-01 |
-| `chebyshev_t_all` | Chebyshev T | Finite x; fixtures n ≤ 100, x ∈ [-3, 10] | 5.202e-01 | 9.806e-01 |
-| `chebyshev_u` | Chebyshev U | Finite x; fixtures n ≤ 100, x ∈ [-3, 10] | 4.909e-01 | 1.345e+00 |
-| `chebyshev_u_with_derivative` | Chebyshev U | Finite x; fixtures n ≤ 100, x ∈ [-3, 10] | 4.909e-01 / 1.250e+00 | 1.345e+00 / 8.996e-01 |
-| `chebyshev_u_all` | Chebyshev U | Finite x; fixtures n ≤ 100, x ∈ [-3, 10] | 4.909e-01 | 1.345e+00 |
-| `hermite_h` | Hermite H | Finite x; fixtures n ≤ 100, abs(x) ≤ 40; n = 300 at ±40 | 2.426e-01 | 4.060e-01 |
-| `hermite_h_with_derivative` | Hermite H | Finite x; fixtures n ≤ 100, abs(x) ≤ 40; n = 300 at ±40 | 2.426e-01 / 2.664e-01 | 4.060e-01 / 2.253e-01 |
-| `hermite_h_all` | Hermite H | Finite x; fixtures n ≤ 100, abs(x) ≤ 40; n = 300 at ±40 | 2.426e-01 | 4.060e-01 |
-| `hermite_he` | Hermite He | Finite x; fixtures as Hermite H | 2.023e-01 | 1.480e-01 |
-| `hermite_he_with_derivative` | Hermite He | Finite x; fixtures as Hermite H | 2.023e-01 / 2.835e-01 | 1.480e-01 / 6.974e-01 |
-| `hermite_he_all` | Hermite He | Finite x; fixtures as Hermite H | 2.023e-01 | 1.480e-01 |
-| `laguerre_l` | Laguerre | Finite x; fixtures n ≤ 100, x ∈ [-6, 300] | 6.634e-01 | 1.667e+00 |
-| `laguerre_l_with_derivative` | Laguerre | Finite x; fixtures n ≤ 100, x ∈ [-6, 300] | 6.634e-01 / 1.093e+00 | 1.667e+00 / 7.238e-01 |
-| `laguerre_l_all` | Laguerre | Finite x; fixtures n ≤ 100, x ∈ [-6, 300] | 6.634e-01 | 1.667e+00 |
-| `gen_laguerre_l` | Generalized Laguerre | Finite α > -1; x as Laguerre; fixture α ∈ {-0.5, 0.75, 3, 12.5} | 3.580e+00 | 2.878e+00 |
-| `gen_laguerre_l_with_derivative` | Generalized Laguerre | Finite α > -1; x as Laguerre; fixture α ∈ {-0.5, 0.75, 3, 12.5} | 3.580e+00 / 5.317e+00 | 2.878e+00 / 2.218e+00 |
-| `gen_laguerre_l_all` | Generalized Laguerre | Finite α > -1; x as Laguerre; fixture α ∈ {-0.5, 0.75, 3, 12.5} | 3.580e+00 | 2.878e+00 |
-| `gegenbauer_c` | Gegenbauer | Finite x, λ > -1/2, λ ≠ 0; fixtures n ≤ 100, x ∈ [-3, 10] | 1.505e+00 | 1.689e+00 |
-| `gegenbauer_c_with_derivative` | Gegenbauer | Finite x, λ > -1/2, λ ≠ 0; fixtures n ≤ 100, x ∈ [-3, 10] | 1.505e+00 / 1.438e+00 | 1.689e+00 / 9.970e-01 |
-| `gegenbauer_c_all` | Gegenbauer | Finite x, λ > -1/2, λ ≠ 0; fixtures n ≤ 100, x ∈ [-3, 10] | 1.505e+00 | 1.689e+00 |
-| `jacobi_p` | Jacobi | Finite x, α, β > -1; fixtures n ≤ 100, six parameter pairs | 3.322e+00 | 1.689e+00 |
-| `jacobi_p_with_derivative` | Jacobi | Finite x, α, β > -1; fixtures n ≤ 100, six parameter pairs | 3.322e+00 / 2.063e+00 | 1.689e+00 / 2.171e+00 |
-| `jacobi_p_all` | Jacobi | Finite x, α, β > -1; fixtures n ≤ 100, six parameter pairs | 3.322e+00 | 1.689e+00 |
-| `recurrence_coefficients` | All classical families | k ≤ MAX_ORDER; Family::check parameters; fixture k through 2^20 | 5.645e-01 | 5.957e-01 |
-| `recurrence_table` | All classical families | k ≤ MAX_ORDER; Family::check parameters; replayed table k ≤ 64 | 5.645e-01 | 5.957e-01 |
-| `gauss_legendre` | Legendre | 1 ≤ n ≤ MAX_ORDER; fixtures n ≤ 50 (f32: ≤ 20) | 5.207e-01 / 3.929e+01 | 5.462e-01 / 3.415e+01 |
-| `gauss_chebyshev_t` | Chebyshev T | 1 ≤ n ≤ MAX_ORDER; fixtures as Gauss-Legendre | 1.000e+00 / 9.549e-01 | 7.504e-01 / 2.334e-01 |
-| `gauss_chebyshev_u` | Chebyshev U | 1 ≤ n ≤ MAX_ORDER; fixtures as Gauss-Legendre | 1.000e+00 / 2.865e+00 | 1.066e+00 / 2.182e+00 |
-| `gauss_lobatto_legendre` | Legendre (Lobatto) | Lobatto: 2 ≤ n; Radau: 1 ≤ n; n ≤ MAX_ORDER; fixtures n ≤ 50 | 5.000e-01 / 1.953e+01 | 3.758e-01 / 1.150e+01 |
-| `gauss_radau_legendre` | Legendre (Radau) | Lobatto: 2 ≤ n; Radau: 1 ≤ n; n ≤ MAX_ORDER; fixtures n ≤ 50 | 5.000e-01 / 9.831e+03 | 4.397e-01 / 8.830e+02 |
-| `gauss_hermite` | Hermite H | 1 ≤ n ≤ MAX_ORDER; work length n; fixtures n ≤ 50 | 8.712e-01 / 7.128e+01 | 5.112e-01 / 1.550e+01 |
-| `gauss_hermite_e` | Hermite He | 1 ≤ n ≤ MAX_ORDER; work length n; fixtures n ≤ 50 | 8.231e-01 / 5.657e+01 | 5.593e-01 / 3.258e+01 |
-| `gauss_laguerre` | Laguerre | 1 ≤ n ≤ MAX_ORDER; α = 0 (ordinary Laguerre) | 6.189e-01 / 9.103e+01 | 4.283e-01 / 2.003e+01 |
-| `gauss_gen_laguerre` | Generalized Laguerre | Generalized: finite α > -1; fixture α ∈ {-0.5, 0.75, 3, 12.5} | 7.532e-01 / 2.247e+02 | 4.236e-01 / 4.037e+01 |
-| `gauss_gegenbauer` | Gegenbauer | Finite λ > -1/2, λ ≠ 0; fixture λ ∈ {-0.25, 0.5, 2.75, 10} | 7.353e-01 / 1.976e+02 | 5.588e-01 / 2.937e+01 |
-| `gauss_jacobi` | Jacobi | Finite α, β > -1; fixtures as Jacobi evaluation | 6.455e-01 / 2.655e+02 | 4.881e-01 / 6.810e+01 |
-| `gauss_from_recurrence` | Supplied recurrence | Equal slice lengths 1 ≤ n ≤ MAX_ORDER; finite α, positive finite β | 8.712e-01 / 2.666e+02 | 5.593e-01 / 7.783e+01 |
-| `chebyshev_series` | Chebyshev T | Nonempty finite coefficients, finite x; fixtures N ≤ 50, x ∈ [-1, 1] | 7.857e-02 | 4.373e-02 |
-| `legendre_series` | Legendre | Nonempty finite coefficients, finite x; fixtures N ≤ 50, x ∈ [-1, 1] | 1.882e-01 | 1.333e-01 |
-| `stieltjes` | Discrete measure | N ≥ 1 finite nodes, positive finite weights; m ≤ N; work length 2N; fixtures N ≤ 20 | 2.194e-01 | 1.777e-01 |
-| `lanczos` | Discrete measure | N ≥ 1 finite nodes, positive finite weights; m ≤ N; work length 2N; fixtures N ≤ 20 | 8.287e-01 | 6.275e-01 |
+Adjust the path to your checkout. After publication, the version dependency is `ricemath-orthopoly = "0.1.0"`.
+This example evaluates a Legendre polynomial and integrates `x²` over `[-1, 1]` with a Gauss-Legendre rule.
+All inputs and outputs here are dimensionless. Its body runs in [the example tests](tests/doc_examples.rs).
 
-## C library
+```rust
+    use ricemath_orthopoly::{gauss_legendre, legendre_p_with_derivative};
+    let (value, derivative) = legendre_p_with_derivative(2, 1.0_f64)?;
+    assert_eq!((value, derivative), (1.0, 3.0));
+    let mut nodes = [0.0_f64; 4];
+    let mut weights = [0.0_f64; 4];
+    gauss_legendre(&mut nodes, &mut weights)?;
+    let integral: f64 = nodes.iter().zip(weights).map(|(x, w)| w * x * x).sum();
+    assert!((integral - 2.0 / 3.0).abs() < 16.0 * f64::EPSILON);
+    assert!(nodes.windows(2).all(|pair| pair.first() < pair.get(1)));
+    Ok(())
+```
 
-The C library in `capi/` provides static and shared libraries with functions for every public routine
-in both precisions. See [docs/c-api.md](docs/c-api.md) for build instructions and an example; it is not published.
+Run this body in a function returning `Result<(), ricemath_orthopoly::Error>`.
 
-## JavaScript and WebAssembly
+## Find a public function
 
-The WebAssembly module in `wasm/` provides a JavaScript wrapper for every public routine
-in both precisions. See [docs/wasm.md](docs/wasm.md) for build instructions, the API and a Node example.
-The JavaScript wrapper is private and not published.
+Every free function re-exported by [the crate root](src/lib.rs) appears below.
+`x`, family parameters, polynomial values, derivatives with respect to `x`, nodes and classical weights are dimensionless.
+Orders, indices and slice lengths are counts. Series coefficients set the units of the series result.
+For an application measure, recurrence `alpha` has node units, positive-index `beta` has squared node units,
+and `beta[0]` and quadrature weights have measure units; classical normalized coordinates are dimensionless.
+Every function returns `Result<…, Error>`; fill forms return `()` and write caller slices.
 
-## Licence
+| Function | Returns or writes (units) | Main inputs (units) | Note |
+|---|---|---|---|
+| `chebyshev_t` | T_n (dimensionless) | n (count), x (dimensionless) | Chebyshev first kind; forward recurrence. |
+| `chebyshev_t_all` | T_k in out (dimensionless) | x (dimensionless), out (slice) | Chebyshev first kind; orders 0 through out.len() − 1. |
+| `chebyshev_t_with_derivative` | T_n and d/dx (dimensionless) | n (count), x (dimensionless) | Chebyshev first kind; differentiated recurrence. |
+| `chebyshev_u` | U_n (dimensionless) | n (count), x (dimensionless) | Chebyshev second kind; forward recurrence. |
+| `chebyshev_u_all` | U_k in out (dimensionless) | x (dimensionless), out (slice) | Chebyshev second kind; orders 0 through out.len() − 1. |
+| `chebyshev_u_with_derivative` | U_n and d/dx (dimensionless) | n (count), x (dimensionless) | Chebyshev second kind; differentiated recurrence. |
+| `legendre_p` | P_n (dimensionless) | n (count), x (dimensionless) | Legendre; forward recurrence. |
+| `legendre_p_all` | P_k in out (dimensionless) | x (dimensionless), out (slice) | Legendre; orders 0 through out.len() − 1. |
+| `legendre_p_with_derivative` | P_n and d/dx (dimensionless) | n (count), x (dimensionless) | Legendre; differentiated recurrence. |
+| `lanczos` | alpha, beta (recurrence units above) | nodes (node units), weights (measure units), outputs, work | Lanczos; m output pairs, work length 2N. |
+| `stieltjes` | alpha, beta (recurrence units above) | nodes (node units), weights (measure units), outputs, work | Discrete Stieltjes; m output pairs, work length 2N. |
+| `gauss_chebyshev_t` | nodes, weights (dimensionless) | equal output slices; n = nodes.len() | Weight (1−x²)^(−1/2) on [−1, 1]; closed form. |
+| `gauss_chebyshev_u` | nodes, weights (dimensionless) | equal output slices; n = nodes.len() | Weight (1−x²)^(1/2) on [−1, 1]; closed form. |
+| `gauss_gegenbauer` | nodes, weights (dimensionless) | lambda (dimensionless), equal nodes/weights/work | Weight (1−x²)^(lambda−1/2) on [−1, 1]; Golub–Welsch. |
+| `gauss_gen_laguerre` | nodes, weights (dimensionless) | alpha (dimensionless), equal nodes/weights/work | Weight x^alpha exp(−x) on [0, ∞); Golub–Welsch. |
+| `gauss_hermite` | nodes, weights (dimensionless) | nodes, weights, work (equal slices) | Weight exp(−x²) on the real line; Golub–Welsch. |
+| `gauss_hermite_e` | nodes, weights (dimensionless) | nodes, weights, work (equal slices) | Weight exp(−x²/2) on the real line; Golub–Welsch. |
+| `gauss_jacobi` | nodes, weights (dimensionless) | alpha, beta (dimensionless), equal nodes/weights/work | Weight (1−x)^alpha (1+x)^beta on [−1, 1]; Golub–Welsch. |
+| `gauss_laguerre` | nodes, weights (dimensionless) | nodes, weights, work (equal slices) | Weight exp(−x) on [0, ∞); Golub–Welsch. |
+| `gauss_legendre` | nodes, weights (dimensionless) | equal output slices; n = nodes.len() | Weight 1 on [−1, 1]; Newton iteration. |
+| `gauss_lobatto_legendre` | nodes, weights (dimensionless) | equal output slices; n ≥ 2 (count) | Weight 1 on [−1, 1]; includes both endpoints. |
+| `gauss_radau_legendre` | nodes, weights (dimensionless) | equal output slices; n ≥ 1 (count) | Weight 1 on [−1, 1]; includes left endpoint −1. |
+| `gegenbauer_c` | C_n^(lambda) (dimensionless) | n (count), lambda, x (dimensionless) | Gegenbauer / ultraspherical; forward recurrence. |
+| `gegenbauer_c_all` | C_k^(lambda) in out (dimensionless) | lambda, x (dimensionless), out (slice) | Gegenbauer / ultraspherical; orders 0 through out.len() − 1. |
+| `gegenbauer_c_with_derivative` | C_n^(lambda) and d/dx (dimensionless) | n (count), lambda, x (dimensionless) | Gegenbauer / ultraspherical; differentiated recurrence. |
+| `gauss_from_recurrence` | nodes (node units), weights (measure units) | alpha, beta (recurrence units), equal nodes/weights/work | All slices length n; Golub–Welsch with implicit QL and refinement. |
+| `hermite_h` | H_n (dimensionless) | n (count), x (dimensionless) | Physicists’ Hermite; forward recurrence. |
+| `hermite_h_all` | H_k in out (dimensionless) | x (dimensionless), out (slice) | Physicists’ Hermite; orders 0 through out.len() − 1. |
+| `hermite_h_with_derivative` | H_n and d/dx (dimensionless) | n (count), x (dimensionless) | Physicists’ Hermite; differentiated recurrence. |
+| `hermite_he` | He_n (dimensionless) | n (count), x (dimensionless) | Probabilists’ Hermite; forward recurrence. |
+| `hermite_he_all` | He_k in out (dimensionless) | x (dimensionless), out (slice) | Probabilists’ Hermite; orders 0 through out.len() − 1. |
+| `hermite_he_with_derivative` | He_n and d/dx (dimensionless) | n (count), x (dimensionless) | Probabilists’ Hermite; differentiated recurrence. |
+| `jacobi_p` | P_n^(alpha,beta) (dimensionless) | n (count), alpha, beta, x (dimensionless) | Jacobi; forward recurrence. |
+| `jacobi_p_all` | P_k^(alpha,beta) in out (dimensionless) | alpha, beta, x (dimensionless), out (slice) | Jacobi; orders 0 through out.len() − 1. |
+| `jacobi_p_with_derivative` | P_n^(alpha,beta) and d/dx (dimensionless) | n (count), alpha, beta, x (dimensionless) | Jacobi; differentiated recurrence. |
+| `gen_laguerre_l` | L_n^(alpha) (dimensionless) | n (count), alpha, x (dimensionless) | Generalized Laguerre; forward recurrence. |
+| `gen_laguerre_l_all` | L_k^(alpha) in out (dimensionless) | alpha, x (dimensionless), out (slice) | Generalized Laguerre; orders 0 through out.len() − 1. |
+| `gen_laguerre_l_with_derivative` | L_n^(alpha) and d/dx (dimensionless) | n (count), alpha, x (dimensionless) | Generalized Laguerre; differentiated recurrence. |
+| `laguerre_l` | L_n (dimensionless) | n (count), x (dimensionless) | Laguerre; forward recurrence. |
+| `laguerre_l_all` | L_k in out (dimensionless) | x (dimensionless), out (slice) | Laguerre; orders 0 through out.len() − 1. |
+| `laguerre_l_with_derivative` | L_n and d/dx (dimensionless) | n (count), x (dimensionless) | Laguerre; differentiated recurrence. |
+| `recurrence_coefficients` | (alpha_k, beta_k) (recurrence units above) | Family, k (count) | Monic convention; beta_0 is weight integral. |
+| `recurrence_table` | alpha, beta (recurrence units above) | Family, equal output slices | Indices 0 through len − 1. |
+| `chebyshev_series` | sum c_k T_k(x) (coefficient units) | finite coeffs (result units), x (dimensionless) | Clenshaw summation; c_0 is not halved. |
+| `legendre_series` | sum c_k P_k(x) (coefficient units) | finite coeffs (result units), x (dimensionless) | Clenshaw summation. |
 
-MIT OR Apache-2.0. See `NOTICE` for the third-party material used to design and check it.
+## Check errors and input rules
 
-Development cycle 2 (dev-002) starts from the dev-001 close-out (b1ce9d6f767a).
+`Error` is a non-exhaustive enum implementing `Display` and `core::error::Error`.
+
+- `InvalidInput`: nonfinite inputs, invalid family parameters, nonpositive measure weights or recurrence beta, or a one-node Lobatto rule.
+- `OrderTooLarge`: a polynomial order, coefficient index or rule length exceeds `MAX_ORDER` (`2^20`). Fill and series lengths allow degree `MAX_ORDER`.
+- `LengthMismatch`: paired output slices or workspace lengths disagree with the routine's required lengths.
+- `EmptySlice`: a required output, coefficient or measure slice is empty.
+- `NoConvergence`: Newton or QL iteration fails, discrete recurrence breaks down, or the routine cannot represent a required numerical result.
+
+Evaluation and series accept every finite `x`; fixture coverage is narrower than this input domain.
+Family parameters must be finite: Laguerre and Jacobi require `alpha > -1` (Jacobi also `beta > -1`);
+Gegenbauer requires `lambda > -1/2` and `lambda != 0`.
+Polynomial evaluation may return signed infinity on overflow. Inside the Hermite zeros, overflowing values have no accuracy promise.
+Gauss output nodes are increasing. Classical rules need equal node and weight lengths; Golub–Welsch rules also need workspace of that length.
+Discrete routines require `N` finite nodes, positive finite weights, `1 ≤ m ≤ N`, equal alpha/beta output lengths `m`, and workspace length `2N`.
+See [the routine specs](spec/) for check order and output behavior on errors.
+
+The sealed `Float` trait supports only `f32` and `f64`; choose the type with a literal suffix or type parameter.
+The Rust core allocates nothing and forbids unsafe code. Arrays and workspace belong to the caller.
+Disable default features for `no_std`: `ricemath-orthopoly = { path = "../ricemath-orthopoly", default-features = false }`.
+All transcendental math uses `libm`. See [platform checks and limitations](docs/platforms.md).
+
+## Understand accuracy and validation
+
+[The validation report](docs/validation-report.json) records 45 routines for each of `f64` and `f32`; counts include repeated fixture replays across routines.
+For `f64`: 17,735 value/coefficient rows, 461 rules, 6,341 nodes and 2,135 moments; for `f32`: 17,627 rows, 377 rules, 2,897 nodes and 1,715 moments.
+Separately, each type records 135 expected-error rows; infinity checks total 12 for `f64` and 288 for `f32`.
+Route O uses mpmath at 60 digits; route X uses scipy float64 or a second oracle formula where no scipy routine exists; route P checks mathematical properties.
+Report maxima are scaled errors: evaluation uses epsilon times a magnitude, Gauss uses node scale or weight, and other groups use the full fixture bound; these are not comparable absolute errors.
+[Specs](spec/) and [validation pages](docs/validation/) give ranges, tolerance factors and properties; measured coverage is not a promise for every accepted input.
+
+## Use other languages
+
+- [C library](docs/c-api.md): static and shared libraries in [capi/](capi/), with a C99 header.
+- [JavaScript and TypeScript through WebAssembly](docs/wasm.md): module and wrapper in [wasm/](wasm/).
+- [Go](go/): Go implementation using the standard library, with module path in [go.mod](go/go.mod).
+
+## Check citations and licence
+
+Read states below are the repository's recorded states, not new source readings.
+[PROVENANCE.md](PROVENANCE.md) lists permitted sources; [specs](spec/) retain individual locators and dates.
+
+- NIST DLMF [classical families](https://dlmf.nist.gov/18.3), [recurrences and derivatives](https://dlmf.nist.gov/18.9), and [Gaussian quadrature](https://dlmf.nist.gov/3.5): `read: direct`, recorded 2026-11-29.
+- Golub and Welsch (1969), *Calculation of Gauss quadrature rules*: `read: none`, locator `missing`; Golub–Welsch method.
+- Golub and Van Loan, *Matrix Computations*: `read: none`, locator `missing`; implicit QL/QR iteration with Wilkinson shift.
+- Clenshaw (1955), *A note on the summation of Chebyshev series*: `read: none`, locator `missing`.
+- Gautschi (2004), *Orthogonal Polynomials: Computation and Approximation*: `read: none`, locator `missing`; discrete Stieltjes and Lanczos methods.
+- Gragg and Harrod (1984), *The numerically stable reconstruction of Jacobi matrices from spectral data*: `read: none`, locator `missing`.
+- Oracle packages: mpmath 1.3.0, scipy 1.16.3 and numpy 2.3.5 (BSD-3-Clause). Provenance permits documentation; scipy and numpy spec entries record `read: none`. Their code is not ported.
+- Lobatto and Radau formulas: no source text read (`read: none`, locator `missing`); closed-form moments provide independent validation.
+
+Licence: `MIT OR Apache-2.0`, as declared in [Cargo.toml](Cargo.toml). Copyright Kevin J. Rice.
