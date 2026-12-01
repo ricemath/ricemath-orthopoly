@@ -95,7 +95,7 @@ HELPERS(float, _f32)
     rm_orthopoly_error detail = {0}; \
     T nodes[5] = {0}; T weights[5] = {0}; T work[5] = {0}; \
     T a[5] = {0}; T b[5] = {0}; T rn[5] = {0}; T rw[5] = {0}; \
-    T dn[2] = {-1, 1}; T dw[2] = {1, 1}; T coeffs[3] = {1, 2, 3}; \
+    const T dn[2] = {-1, 1}; const T dw[2] = {1, 1}; const T coeffs[3] = {1, 2, 3}; \
     T out = 0; T lo = 0; T hi = 0; T discrete_work[4] = {0}; T eval_values[9] = {0}; \
     int32_t symmetric = -1; size_t i; size_t eval_index = 0; \
     typedef T value_type; \
