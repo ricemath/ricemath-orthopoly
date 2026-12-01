@@ -20,20 +20,28 @@ pub(crate) fn coef_u<T: Float>(_k: usize) -> (T, T, T) {
 
 /// The Chebyshev polynomial of the first kind `T_n(x)`.
 ///
-/// Every finite `x` is accepted. On `[-1, 1]`, `|T_n(x)| <= 1`; outside it the value grows
-/// like `(2|x|)^n` and is an infinity of the right sign above the largest finite value.
+/// # Usage
+///
+/// Use for one value; use [`chebyshev_t_with_derivative`] for its slope, or
+/// [`chebyshev_t_all`] for all orders. `n` is a nonnegative degree up to
+/// [`crate::MAX_ORDER`]; `x` is a finite, dimensionless coordinate, not an angle.
+/// On `[-1, 1]`, `|T_n(x)| <= 1`; outside it values can overflow to signed infinity.
 ///
 /// # Errors
 ///
-/// - [`Error::OrderTooLarge`] (name `"n"`): `n > MAX_ORDER`.
-/// - [`Error::InvalidInput`] (name `"x"`): `x` is NaN or infinite.
+/// - [`Error::OrderTooLarge`]: `n > crate::MAX_ORDER`.
+/// - [`Error::InvalidInput`]: `x` is NaN or infinite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_orthopoly::chebyshev::chebyshev_t;
-/// assert_eq!(chebyshev_t(3, 0.5_f64), Ok(-1.0));
+/// use ricemath_orthopoly::chebyshev_t;
+/// assert_eq!(chebyshev_t(3, 0.5_f64).unwrap(), -1.0);
 /// ```
+///
+/// # See also
+///
+/// [`chebyshev_t_with_derivative`] also returns the slope. [`chebyshev_t_all`] fills consecutive degrees. [`crate::chebyshev_u`] uses the second kind.
 pub fn chebyshev_t<T: Float>(n: usize, x: T) -> Result<T, Error> {
     check_order("n", n)?;
     check_finite("x", x)?;
@@ -42,16 +50,28 @@ pub fn chebyshev_t<T: Float>(n: usize, x: T) -> Result<T, Error> {
 
 /// `(T_n(x), T_n'(x))`, both by the recurrence (`T_n'(1) = n^2`).
 ///
+/// # Usage
+///
+/// Use when both the value and derivative with respect to `x` are needed;
+/// [`chebyshev_t`] computes only the value. `n` is a nonnegative degree up to
+/// [`crate::MAX_ORDER`]; `x` is any finite, dimensionless coordinate, not an angle.
+/// Endpoints `x = -1` and `x = 1` are accepted; outside `[-1, 1]` overflow is possible.
+///
 /// # Errors
 ///
-/// As [`chebyshev_t`].
+/// - [`Error::OrderTooLarge`]: `n > crate::MAX_ORDER`.
+/// - [`Error::InvalidInput`]: `x` is NaN or infinite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_orthopoly::chebyshev::chebyshev_t_with_derivative;
-/// assert_eq!(chebyshev_t_with_derivative(3, 1.0_f64), Ok((1.0, 9.0)));
+/// use ricemath_orthopoly::chebyshev_t_with_derivative;
+/// assert_eq!(chebyshev_t_with_derivative(3, 1.0_f64).unwrap(), (1.0, 9.0));
 /// ```
+///
+/// # See also
+///
+/// [`chebyshev_t`] evaluates one degree. [`chebyshev_t_all`] fills consecutive degrees. [`crate::chebyshev_u`] uses the second kind.
 pub fn chebyshev_t_with_derivative<T: Float>(n: usize, x: T) -> Result<(T, T), Error> {
     check_order("n", n)?;
     check_finite("x", x)?;
@@ -60,20 +80,31 @@ pub fn chebyshev_t_with_derivative<T: Float>(n: usize, x: T) -> Result<(T, T), E
 
 /// Writes `T_k(x)` into `out[k]` for every `k < out.len()`.
 ///
+/// # Usage
+///
+/// Use for consecutive degrees at one finite, dimensionless coordinate `x`;
+/// [`chebyshev_t`] computes just one degree. `out` must have between 1 and
+/// `crate::MAX_ORDER + 1` entries: degree `n` needs `n + 1` slots.
+/// `x` is a coordinate, not an angle; outside `[-1, 1]` values can overflow.
+///
 /// # Errors
 ///
-/// - [`Error::EmptySlice`] (name `"out"`): `out` is empty.
-/// - [`Error::OrderTooLarge`] (name `"out"`): `out.len() - 1 > MAX_ORDER`.
-/// - [`Error::InvalidInput`] (name `"x"`): `x` is NaN or infinite.
+/// - [`Error::EmptySlice`]: `out` is empty.
+/// - [`Error::OrderTooLarge`]: `out.len() - 1 > crate::MAX_ORDER`.
+/// - [`Error::InvalidInput`]: `x` is NaN or infinite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_orthopoly::chebyshev::chebyshev_t_all;
+/// use ricemath_orthopoly::chebyshev_t_all;
 /// let mut out = [0.0_f32; 4];
 /// chebyshev_t_all(0.5, &mut out).unwrap();
 /// assert_eq!(out, [1.0, 0.5, -0.5, -1.0]);
 /// ```
+///
+/// # See also
+///
+/// [`chebyshev_t`] evaluates one degree. [`chebyshev_t_with_derivative`] also returns the slope. [`crate::chebyshev_u`] uses the second kind.
 pub fn chebyshev_t_all<T: Float>(x: T, out: &mut [T]) -> Result<(), Error> {
     check_slice("out", out.len(), 1)?;
     check_finite("x", x)?;
@@ -83,18 +114,28 @@ pub fn chebyshev_t_all<T: Float>(x: T, out: &mut [T]) -> Result<(), Error> {
 
 /// The Chebyshev polynomial of the second kind `U_n(x)`.
 ///
-/// Every finite `x` is accepted. On `[-1, 1]`, `|U_n(x)| <= n + 1`.
+/// # Usage
+///
+/// Use for one value; use [`chebyshev_u_with_derivative`] for its slope, or
+/// [`chebyshev_u_all`] for all orders. `n` is a nonnegative degree up to
+/// [`crate::MAX_ORDER`]; `x` is a finite, dimensionless coordinate, not an angle.
+/// On `[-1, 1]`, `|U_n(x)| <= n + 1`; outside it values can overflow to signed infinity.
 ///
 /// # Errors
 ///
-/// As [`chebyshev_t`].
+/// - [`Error::OrderTooLarge`]: `n > crate::MAX_ORDER`.
+/// - [`Error::InvalidInput`]: `x` is NaN or infinite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_orthopoly::chebyshev::chebyshev_u;
-/// assert_eq!(chebyshev_u(2, 0.5_f64), Ok(0.0));
+/// use ricemath_orthopoly::chebyshev_u;
+/// assert_eq!(chebyshev_u(2, 0.5_f64).unwrap(), 0.0);
 /// ```
+///
+/// # See also
+///
+/// [`chebyshev_u_with_derivative`] also returns the slope. [`chebyshev_u_all`] fills consecutive degrees. [`crate::chebyshev_t`] uses the first kind.
 pub fn chebyshev_u<T: Float>(n: usize, x: T) -> Result<T, Error> {
     check_order("n", n)?;
     check_finite("x", x)?;
@@ -103,16 +144,28 @@ pub fn chebyshev_u<T: Float>(n: usize, x: T) -> Result<T, Error> {
 
 /// `(U_n(x), U_n'(x))`, both by the recurrence.
 ///
+/// # Usage
+///
+/// Use when both the value and derivative with respect to `x` are needed;
+/// [`chebyshev_u`] computes only the value. `n` is a nonnegative degree up to
+/// [`crate::MAX_ORDER`]; `x` is any finite, dimensionless coordinate, not an angle.
+/// Endpoints `x = -1` and `x = 1` are accepted; outside `[-1, 1]` overflow is possible.
+///
 /// # Errors
 ///
-/// As [`chebyshev_t`].
+/// - [`Error::OrderTooLarge`]: `n > crate::MAX_ORDER`.
+/// - [`Error::InvalidInput`]: `x` is NaN or infinite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_orthopoly::chebyshev::chebyshev_u_with_derivative;
-/// assert_eq!(chebyshev_u_with_derivative(2, 1.0_f64), Ok((3.0, 8.0)));
+/// use ricemath_orthopoly::chebyshev_u_with_derivative;
+/// assert_eq!(chebyshev_u_with_derivative(2, 1.0_f64).unwrap(), (3.0, 8.0));
 /// ```
+///
+/// # See also
+///
+/// [`chebyshev_u`] evaluates one degree. [`chebyshev_u_all`] fills consecutive degrees. [`crate::chebyshev_t`] uses the first kind.
 pub fn chebyshev_u_with_derivative<T: Float>(n: usize, x: T) -> Result<(T, T), Error> {
     check_order("n", n)?;
     check_finite("x", x)?;
@@ -121,18 +174,31 @@ pub fn chebyshev_u_with_derivative<T: Float>(n: usize, x: T) -> Result<(T, T), E
 
 /// Writes `U_k(x)` into `out[k]` for every `k < out.len()`.
 ///
+/// # Usage
+///
+/// Use for consecutive degrees at one finite, dimensionless coordinate `x`;
+/// [`chebyshev_u`] computes just one degree. `out` must have between 1 and
+/// `crate::MAX_ORDER + 1` entries: degree `n` needs `n + 1` slots.
+/// `x` is a coordinate, not an angle; outside `[-1, 1]` values can overflow.
+///
 /// # Errors
 ///
-/// As [`chebyshev_t_all`].
+/// - [`Error::EmptySlice`]: `out` is empty.
+/// - [`Error::OrderTooLarge`]: `out.len() - 1 > crate::MAX_ORDER`.
+/// - [`Error::InvalidInput`]: `x` is NaN or infinite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_orthopoly::chebyshev::chebyshev_u_all;
+/// use ricemath_orthopoly::chebyshev_u_all;
 /// let mut out = [0.0_f64; 3];
 /// chebyshev_u_all(0.5, &mut out).unwrap();
 /// assert_eq!(out, [1.0, 1.0, 0.0]);
 /// ```
+///
+/// # See also
+///
+/// [`chebyshev_u`] evaluates one degree. [`chebyshev_u_with_derivative`] also returns the slope. [`crate::chebyshev_t`] uses the first kind.
 pub fn chebyshev_u_all<T: Float>(x: T, out: &mut [T]) -> Result<(), Error> {
     check_slice("out", out.len(), 1)?;
     check_finite("x", x)?;

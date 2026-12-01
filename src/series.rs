@@ -28,19 +28,35 @@ fn check_inputs<T: Float>(coeffs: &[T], x: T) -> Result<(), Error> {
 /// (`read: none`); DLMF 18.9.1 and Table 18.9.1 (read 2026-11-29),
 /// with `A_0 = 1`, `A_k = 2` for `k >= 1`, and `C_k = 1`.
 ///
-/// # Errors
+/// # Usage
+/// Use to sum a Chebyshev series from its coefficients; for Legendre coefficients
+/// use [`legendre_series`]. `coeffs[k]` multiplies `T_k`: 1 to `MAX_ORDER + 1` finite values.
+/// `x` is dimensionless and finite; the accuracy bound holds on `[-1, 1]` only.
+/// That bound is `16 eps sum |c_k|` in the type used; choose `f64` for a smaller `eps`.
+/// Common mistakes: not mapping your interval onto `[-1, 1]` first; supplying coefficients
+/// for a halved-first-term convention (`coeffs[0]` is added in full).
 ///
+/// # Errors
 /// - [`Error::EmptySlice`] (name `"coeffs"`): no coefficients.
 /// - [`Error::OrderTooLarge`] (name `"coeffs"`): degree exceeds [`crate::MAX_ORDER`].
-/// - [`Error::InvalidInput`] (name `"coeffs"` or `"x"`): a coefficient or `x` is not finite.
+/// - [`Error::InvalidInput`] (name `"coeffs"`): a coefficient is NaN or infinite.
+/// - [`Error::InvalidInput`] (name `"x"`): `x` is NaN or infinite.
 ///
-/// # Example
+/// # Examples
+/// ```
+/// use ricemath_orthopoly::chebyshev_series;
 ///
+/// fn main() -> Result<(), ricemath_orthopoly::Error> {
+///     // 1 + 2 T_1(1/2) + 3 T_2(1/2) = 1 + 1 - 3/2.
+///     assert_eq!(chebyshev_series(&[1.0, 2.0, 3.0], 0.5_f64)?, 0.5);
+///     Ok(())
+/// }
 /// ```
-/// use ricemath_orthopoly::series::chebyshev_series;
-/// // 1 + 2 T_1(1/2) + 3 T_2(1/2) = 1 + 1 - 3/2.
-/// assert_eq!(chebyshev_series(&[1.0, 2.0, 3.0], 0.5_f64), Ok(0.5));
-/// ```
+///
+/// # See also
+/// - [`legendre_series`]: the same summation for Legendre coefficients.
+/// - [`chebyshev_t`](crate::chebyshev_t): one Chebyshev polynomial value.
+/// - [`chebyshev_t_all`](crate::chebyshev_t_all): all values up to a degree, into a slice.
 pub fn chebyshev_series<T: Float>(coeffs: &[T], x: T) -> Result<T, Error> {
     check_inputs(coeffs, x)?;
     let mut b1 = T::ZERO;
@@ -64,18 +80,35 @@ pub fn chebyshev_series<T: Float>(coeffs: &[T], x: T) -> Result<T, Error> {
 /// Sources: Clenshaw (1955), *A note on the summation of Chebyshev series*
 /// (`read: none`); DLMF 18.9.1 and Table 18.9.1 (read 2026-11-29).
 ///
+/// # Usage
+/// Use to sum a Legendre series from its coefficients; for Chebyshev coefficients
+/// use [`chebyshev_series`]. `coeffs[k]` multiplies `P_k`: 1 to `MAX_ORDER + 1` finite values.
+/// `x` is dimensionless and finite; the accuracy bound holds on `[-1, 1]` only.
+/// That bound is `16 eps sum |c_k|` in the type used; choose `f64` for a smaller `eps`.
+/// Common mistakes: not mapping your interval onto `[-1, 1]` first; supplying coefficients
+/// for a halved-first-term convention (`coeffs[0]` is added in full).
+///
 /// # Errors
+/// - [`Error::EmptySlice`] (name `"coeffs"`): no coefficients.
+/// - [`Error::OrderTooLarge`] (name `"coeffs"`): degree exceeds [`crate::MAX_ORDER`].
+/// - [`Error::InvalidInput`] (name `"coeffs"`): a coefficient is NaN or infinite.
+/// - [`Error::InvalidInput`] (name `"x"`): `x` is NaN or infinite.
 ///
-/// As [`chebyshev_series`]: `coeffs` must be nonempty with degree at most
-/// [`crate::MAX_ORDER`], and every coefficient and `x` must be finite.
-///
-/// # Example
-///
+/// # Examples
 /// ```
-/// use ricemath_orthopoly::series::legendre_series;
-/// // 1 + 2 P_1(1/2) + 3 P_2(1/2) = 1 + 1 - 3/8.
-/// assert_eq!(legendre_series(&[1.0, 2.0, 3.0], 0.5_f64), Ok(1.625));
+/// use ricemath_orthopoly::legendre_series;
+///
+/// fn main() -> Result<(), ricemath_orthopoly::Error> {
+///     // 1 + 2 P_1(1/2) + 3 P_2(1/2) = 1 + 1 - 3/8.
+///     assert_eq!(legendre_series(&[1.0, 2.0, 3.0], 0.5_f64)?, 1.625);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+/// - [`chebyshev_series`]: the same summation for Chebyshev coefficients.
+/// - [`legendre_p`](crate::legendre_p): one Legendre polynomial value.
+/// - [`legendre_p_all`](crate::legendre_p_all): all values up to a degree, into a slice.
 pub fn legendre_series<T: Float>(coeffs: &[T], x: T) -> Result<T, Error> {
     check_inputs(coeffs, x)?;
     let mut b1 = T::ZERO;

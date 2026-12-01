@@ -30,17 +30,33 @@ pub(crate) fn coef<T: Float>(k: usize, alpha: T, beta: T) -> (T, T, T) {
 /// from the last finite term through the remaining `A_k x + B_k` factors (O5).
 /// Source: DLMF 18.9.1 and Table 18.9.1 (spec read 2026-11-29).
 ///
+/// # Usage
+///
+/// Use for the weight `(1-x)^alpha (1+x)^beta` on `[-1, 1]`.
+/// Use [`jacobi_p_with_derivative`] for the value and first derivative together.
+/// `n` is a nonnegative integer order, at most [`crate::MAX_ORDER`].
+/// `x`, `alpha` and `beta` are dimensionless; every finite `x` is accepted.
+/// `alpha` and `beta` must each be finite and greater than `-1`, excluding `-1`.
+///
 /// # Errors
 ///
-/// `n > MAX_ORDER` gives [`Error::OrderTooLarge`] named `"n"`. Invalid
-/// parameters or nonfinite `x` give [`Error::InvalidInput`] named for that input.
+/// - [`Error::OrderTooLarge`] (name `"n"`): `n > crate::MAX_ORDER`.
+/// - [`Error::InvalidInput`] (name `"alpha"` or `"beta"`): that parameter is
+///   NaN, infinite or at most `-1`.
+/// - [`Error::InvalidInput`] (name `"x"`): `x` is NaN or infinite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_orthopoly::jacobi::jacobi_p;
-/// assert_eq!(jacobi_p(1, 0.0, 0.0, 1.0_f64), Ok(1.0));
+/// use ricemath_orthopoly::jacobi_p;
+/// assert_eq!(jacobi_p(1, 0.0, 0.0, 1.0_f64).unwrap(), 1.0);
 /// ```
+///
+/// # See also
+///
+/// - [`jacobi_p_with_derivative`] for value and first derivative.
+/// - [`jacobi_p_all`] for all orders in a caller slice.
+/// - [`legendre_p`](crate::legendre_p) for `alpha = beta = 0` specialization.
 pub fn jacobi_p<T: Float>(n: usize, alpha: T, beta: T, x: T) -> Result<T, Error> {
     check_order("n", n)?;
     Family::Jacobi { alpha, beta }.check()?;
@@ -57,17 +73,34 @@ pub fn jacobi_p<T: Float>(n: usize, alpha: T, beta: T, x: T) -> Result<T, Error>
 /// from the last finite term through the remaining `A_k x + B_k` factors (O5).
 /// Source: DLMF 18.9.1 and Table 18.9.1 (spec read 2026-11-29).
 ///
+/// # Usage
+///
+/// Use for the weight `(1-x)^alpha (1+x)^beta` on `[-1, 1]`.
+/// Use [`jacobi_p`] for only the value.
+/// `n` is a nonnegative integer order, at most [`crate::MAX_ORDER`].
+/// `x`, `alpha` and `beta` are dimensionless; every finite `x` is accepted.
+/// `alpha` and `beta` must each be finite and greater than `-1`, excluding `-1`.
+/// The returned derivative is with respect to `x`.
+///
 /// # Errors
 ///
-/// `n > MAX_ORDER` gives [`Error::OrderTooLarge`] named `"n"`. Invalid
-/// parameters or nonfinite `x` give [`Error::InvalidInput`] named for that input.
+/// - [`Error::OrderTooLarge`] (name `"n"`): `n > crate::MAX_ORDER`.
+/// - [`Error::InvalidInput`] (name `"alpha"` or `"beta"`): that parameter is
+///   NaN, infinite or at most `-1`.
+/// - [`Error::InvalidInput`] (name `"x"`): `x` is NaN or infinite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_orthopoly::jacobi::jacobi_p_with_derivative;
-/// assert_eq!(jacobi_p_with_derivative(1, 0.0, 0.0, 1.0_f64), Ok((1.0, 1.0)));
+/// use ricemath_orthopoly::jacobi_p_with_derivative;
+/// assert_eq!(jacobi_p_with_derivative(1, 0.0, 0.0, 1.0_f64).unwrap(), (1.0, 1.0));
 /// ```
+///
+/// # See also
+///
+/// - [`jacobi_p`] for one polynomial value.
+/// - [`jacobi_p_all`] for all orders in a caller slice.
+/// - [`legendre_p`](crate::legendre_p) for `alpha = beta = 0` specialization.
 pub fn jacobi_p_with_derivative<T: Float>(
     n: usize,
     alpha: T,
@@ -89,20 +122,39 @@ pub fn jacobi_p_with_derivative<T: Float>(
 /// from the last finite term through the remaining `A_k x + B_k` factors (O5).
 /// Source: DLMF 18.9.1 and Table 18.9.1 (spec read 2026-11-29).
 ///
+/// # Usage
+///
+/// Use for the weight `(1-x)^alpha (1+x)^beta` on `[-1, 1]`.
+/// Use [`jacobi_p`] for just one order.
+/// `out` is caller-provided storage: lengths `1..=crate::MAX_ORDER + 1`
+/// give orders `0..out.len()`; include a slot for order zero.
+/// `x`, `alpha` and `beta` are dimensionless; every finite `x` is accepted.
+/// `alpha` and `beta` must each be finite and greater than `-1`, excluding `-1`.
+///
 /// # Errors
 ///
-/// Empty `out` gives [`Error::EmptySlice`]; order `out.len() - 1 > MAX_ORDER`
-/// gives [`Error::OrderTooLarge`], both named `"out"`. Invalid parameters or `x`
-/// give [`Error::InvalidInput`] named for that input. Checks precede all writes.
+/// - [`Error::EmptySlice`] (name `"out"`): `out` is empty.
+/// - [`Error::OrderTooLarge`] (name `"out"`): `out.len() - 1 > crate::MAX_ORDER`.
+/// - [`Error::InvalidInput`] (name `"alpha"` or `"beta"`): that parameter is
+///   NaN, infinite or at most `-1`.
+/// - [`Error::InvalidInput`] (name `"x"`): `x` is NaN or infinite.
 ///
-/// # Example
+/// Checks the slice before parameters and `x`; errors leave `out` unchanged.
+///
+/// # Examples
 ///
 /// ```
-/// use ricemath_orthopoly::jacobi::jacobi_p_all;
+/// use ricemath_orthopoly::jacobi_p_all;
 /// let mut out = [0.0_f64; 2];
 /// jacobi_p_all(0.0, 0.0, 1.0, &mut out).unwrap();
 /// assert_eq!(out, [1.0, 1.0]);
 /// ```
+///
+/// # See also
+///
+/// - [`jacobi_p`] for one polynomial value.
+/// - [`jacobi_p_with_derivative`] for value and first derivative.
+/// - [`legendre_p`](crate::legendre_p) for `alpha = beta = 0` specialization.
 pub fn jacobi_p_all<T: Float>(alpha: T, beta: T, x: T, out: &mut [T]) -> Result<(), Error> {
     check_slice("out", out.len(), 1)?;
     Family::Jacobi { alpha, beta }.check()?;

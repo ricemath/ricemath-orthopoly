@@ -1,11 +1,11 @@
 package orthopoly
 
-//nolint:unparam // the middle coefficient is part of the shared coefficient signature.
 func coefT[T Float](k int) (T, T, T) {
+	a, b, c := coefU[T](k)
 	if k == 0 {
-		return 1, 0, 1
+		a = 1
 	}
-	return 2, 0, 1
+	return a, b, c
 }
 
 func coefU[T Float](int) (T, T, T) { return 2, 0, 1 }

@@ -23,9 +23,15 @@ static void check(int ok, const char *expression) {
 #define ZERO 0,
 #define ONE 1,
 #define TWO_ZERO 0, 0,
+<<<<<<< HEAD
 /* EXTRA is one more check that may use the derivative `d`. The extra parameters P come last
    and are variadic, because P may expand to a comma list before EVAL passes it on. */
 #define EVAL_WITH(T, S, F, EXPECTED, EXTRA, ...) do { \
+=======
+#define EVAL(T, S, TOL, F, P, EXPECTED) static T CAT(test_, FN(F, S))(void) { \
+    const double tol = (TOL); \
+    rm_orthopoly_error detail = {0}; \
+>>>>>>> origin/dev-002
     T value = 0; \
     T v = 0; \
     T d = 0; \
@@ -35,26 +41,42 @@ static void check(int ok, const char *expression) {
     CLOSE(value, EXPECTED); \
     CHECK(FN(CAT(F, _with_derivative), S)(3, __VA_ARGS__ (T)0.5, &v, &d, &detail) == 0); \
     CLOSE(v, value); \
+<<<<<<< HEAD
     CHECK(FN(CAT(F, _all), S)(__VA_ARGS__ (T)0.5, eval_out, 4, &detail) == 0); \
     CHECK(eval_out[0] == 1); CLOSE(eval_out[3], value); eval_values[eval_index++] = value; \
     EXTRA; \
 } while (0)
 #define EVAL(T, S, F, P, EXPECTED) EVAL_WITH(T, S, F, EXPECTED, NONE, P)
 #define RULE(T, S, F, P, W_ARGS, FAMILY, A, B) do { \
+=======
+    if (strcmp(#F, "legendre_p") == 0) { CLOSE(d, 0.375); } \
+    if (strcmp(#F, "hermite_he") == 0) { CLOSE(d, -2.25); } \
+    CHECK(FN(CAT(F, _all), S)(P (T)0.5, eval_out, 4, &detail) == 0); \
+    CHECK(eval_out[0] == 1); CLOSE(eval_out[3], value); return value; \
+}
+#define RULE(T, S, TOL, F, P, WARG, FAMILY, A, B) static void CAT(test_, FN(F, S))(void) { \
+    const double tol = (TOL); \
+    rm_orthopoly_error detail = {0}; \
+    T nodes[5] = {0}; \
+    T weights[5] = {0}; \
+    T work[5] = {0}; \
+    size_t i; \
+    (void)work; \
+>>>>>>> origin/dev-002
     T sum = 0; \
     T mass = 0; \
     T alpha = 0; \
     context = #F #S; \
-    CHECK(FN(F, S)(P nodes, weights, W_ARGS(5), &detail) == 0); \
+    CHECK(FN(F, S)(P nodes, weights, WARG(5), &detail) == 0); \
     for (i = 0; i < 5; ++i) { \
         if (i) { CHECK(nodes[i] > nodes[i - 1]); } \
         CHECK(weights[i] > 0); sum += weights[i]; \
     } \
     CHECK(FN(recurrence_coefficients, S)((FAMILY), (A), (B), 0, &alpha, &mass, &detail) == 0); \
     CHECK(fabs((double)sum - (double)mass) <= 8 * tol * fmax(1, fabs((double)mass))); \
-} while (0)
-#define WITH_WORK(n) work, (n)
-#define WITHOUT_WORK(n) (n)
+}
+#define WORK(n) work, (n)
+#define NO_WORK(n) (n)
 #define HALF 0.5,
 #define LAMBDA 0.75,
 #define JACOBI 0.5, -0.25,
@@ -63,10 +85,10 @@ static void check(int ok, const char *expression) {
     CHECK(FN(F, S)(dn, dw, 2, a, b, 2, discrete_work, &detail) == 0); \
     CLOSE(a[0], 0); CLOSE(a[1], 0); CLOSE(b[0], 2); CLOSE(b[1], 1); \
 } while (0)
-#define RUN(T, S, TOL) \
-typedef T CAT(scalar, S); \
-static void CAT(test_legendre_p, S)(double tol, T eval_values[1]) { \
+#define FAMILY(T, S, TOL) static void CAT(family, S)(void) { \
+    const double tol = (TOL); \
     rm_orthopoly_error detail = {0}; \
+<<<<<<< HEAD
     size_t eval_index = 0; \
     EVAL_WITH(T, S, legendre_p, -0.4375, CLOSE(d, 0.375), NONE); \
 } \
@@ -197,14 +219,18 @@ static void CAT(test_family, S)(double tol) { \
     rm_orthopoly_error detail = {0}; \
     T a[5] = {0}; \
     T b[5] = {0}; \
+=======
+>>>>>>> origin/dev-002
     T out = 0; \
     T lo = 0; \
     T hi = 0; \
+    T a[5] = {0}; \
+    T b[5] = {0}; \
     T coeffs[3] = {1, 2, 3}; \
     int32_t symmetric = -1; \
     size_t i; \
-    int32_t (*typed_value)(size_t, CAT(scalar, S), CAT(scalar, S) *, rm_orthopoly_error *) = FN(legendre_p, S); \
     context = "family/recurrence/series" #S; \
+    CAT(value_fn, S) typed_value = FN(legendre_p, S); \
     CHECK(typed_value(3, (T)0.5, &out, &detail) == 0); \
     for (i = 0; i < 8; ++i) { CHECK(FN(family_check, S)((int32_t)i, (T)0.5, (T)0.5, &detail) == 0); } \
     CHECK(FN(family_support, S)(5, (T)0.5, (T)0.5, &lo, &hi) == 0); \
@@ -217,8 +243,9 @@ static void CAT(test_family, S)(double tol) { \
     CLOSE(b[0], 2); CLOSE(b[1], 1.0 / 3); \
     CHECK(FN(chebyshev_series, S)(coeffs, 3, (T)0.5, &out, &detail) == 0); CLOSE(out, 0.5); \
     CHECK(FN(legendre_series, S)(coeffs, 3, (T)0.5, &out, &detail) == 0); CLOSE(out, 1.625); \
-} \
-static void CAT(test_small_rules, S)(double tol) { \
+}
+#define SMALL(T, S, TOL) static void CAT(small, S)(void) { \
+    const double tol = (TOL); \
     rm_orthopoly_error detail = {0}; \
     T nodes[5] = {0}; \
     T weights[5] = {0}; \
@@ -246,18 +273,17 @@ static void CAT(test_small_rules, S)(double tol) { \
         CHECK(fabs((double)rw[i] - (double)weights[i]) <= 8 * tol * fmax(1, fabs((double)weights[i]))); \
     } \
     DISCRETE(T, S, stieltjes); DISCRETE(T, S, lanczos); \
-} \
-static void CAT(test_errors, S)(double tol) { \
+}
+#define ERRORS(T, S, TOL) static void CAT(errors, S)(void) { \
     rm_orthopoly_error detail = {0}; \
     T out = 0; \
-    T a[5] = {0}; \
-    T b[5] = {0}; \
     T nodes[5] = {0}; \
     T weights[5] = {0}; \
+    T a[5] = {0}; \
+    T b[5] = {0}; \
     T dn[2] = {-1, 1}; \
     T dw[2] = {1, 1}; \
     T discrete_work[4] = {0}; \
-    (void)tol; \
     context = "errors" #S; \
     out = 123; \
     CHECK(FN(legendre_p, S)(3, (T)0.5, NULL, &detail) == 6); \
@@ -271,34 +297,60 @@ static void CAT(test_errors, S)(double tol) { \
     CHECK(FN(stieltjes, S)(dn, dw, 2, a, b, 3, discrete_work, &detail) == 3); \
     CHECK(detail.value == 3); CHECK(detail.limit == 2); \
     CHECK(FN(legendre_p, S)(3, (T)NAN, &out, NULL) == 1); \
-} \
-static void CAT(run, S)(void) { \
+}
+typedef int32_t (*value_fn)(size_t, double, double *, rm_orthopoly_error *);
+typedef int32_t (*value_fn_f32)(size_t, float, float *, rm_orthopoly_error *);
+
+#define RUN(T, S, TOL) \
+    EVAL(T, S, TOL, legendre_p, NONE, -0.4375) \
+    EVAL(T, S, TOL, chebyshev_t, NONE, -1) \
+    EVAL(T, S, TOL, chebyshev_u, NONE, -1) \
+    EVAL(T, S, TOL, hermite_h, NONE, -5) \
+    EVAL(T, S, TOL, hermite_he, NONE, -1.375) \
+    EVAL(T, S, TOL, laguerre_l, NONE, -0.875 / 6) \
+    EVAL(T, S, TOL, gen_laguerre_l, ZERO, -0.875 / 6) \
+    EVAL(T, S, TOL, gegenbauer_c, ONE, -1) \
+    EVAL(T, S, TOL, jacobi_p, TWO_ZERO, -0.4375) \
+    RULE(T, S, TOL, gauss_legendre, NONE, NO_WORK, 0, 0, 0) \
+    RULE(T, S, TOL, gauss_chebyshev_t, NONE, NO_WORK, 1, 0, 0) \
+    RULE(T, S, TOL, gauss_chebyshev_u, NONE, NO_WORK, 2, 0, 0) \
+    RULE(T, S, TOL, gauss_lobatto_legendre, NONE, NO_WORK, 0, 0, 0) \
+    RULE(T, S, TOL, gauss_radau_legendre, NONE, NO_WORK, 0, 0, 0) \
+    RULE(T, S, TOL, gauss_hermite, NONE, WORK, 3, 0, 0) \
+    RULE(T, S, TOL, gauss_hermite_e, NONE, WORK, 4, 0, 0) \
+    RULE(T, S, TOL, gauss_laguerre, NONE, WORK, 5, 0, 0) \
+    RULE(T, S, TOL, gauss_gen_laguerre, HALF, WORK, 5, (T)0.5, 0) \
+    RULE(T, S, TOL, gauss_gegenbauer, LAMBDA, WORK, 6, (T)0.75, 0) \
+    RULE(T, S, TOL, gauss_jacobi, JACOBI, WORK, 7, (T)0.5, (T)-0.25) \
+    FAMILY(T, S, TOL) SMALL(T, S, TOL) ERRORS(T, S, TOL) \
+    static void CAT(run, S)(void) { \
     const double tol = (TOL); \
-    T eval_values[9] = {0}; \
-    CAT(test_legendre_p, S)(tol, &eval_values[0]); \
-    CAT(test_chebyshev_t, S)(tol, &eval_values[1]); \
-    CAT(test_chebyshev_u, S)(tol, &eval_values[2]); \
-    CAT(test_hermite_h, S)(tol, &eval_values[3]); \
-    CAT(test_hermite_he, S)(tol, &eval_values[4]); \
-    CAT(test_laguerre_l, S)(tol, &eval_values[5]); \
-    CAT(test_gen_laguerre_l, S)(tol, &eval_values[6]); \
-    CAT(test_gegenbauer_c, S)(tol, &eval_values[7]); \
-    CAT(test_jacobi_p, S)(tol, &eval_values[8]); \
+    T eval_values[9]; \
+    eval_values[0] = CAT(test_, FN(legendre_p, S))(); \
+    eval_values[1] = CAT(test_, FN(chebyshev_t, S))(); \
+    eval_values[2] = CAT(test_, FN(chebyshev_u, S))(); \
+    eval_values[3] = CAT(test_, FN(hermite_h, S))(); \
+    eval_values[4] = CAT(test_, FN(hermite_he, S))(); \
+    eval_values[5] = CAT(test_, FN(laguerre_l, S))(); \
+    eval_values[6] = CAT(test_, FN(gen_laguerre_l, S))(); \
+    eval_values[7] = CAT(test_, FN(gegenbauer_c, S))(); \
+    eval_values[8] = CAT(test_, FN(jacobi_p, S))(); \
     context = "family identities" #S; \
     CLOSE(eval_values[6], eval_values[5]); CLOSE(eval_values[7], eval_values[2]); \
     CLOSE(eval_values[8], eval_values[0]); \
-    CAT(test_family, S)(tol); CAT(test_small_rules, S)(tol); CAT(test_errors, S)(tol); \
-    CAT(test_gauss_legendre, S)(tol); \
-    CAT(test_gauss_chebyshev_t, S)(tol); \
-    CAT(test_gauss_chebyshev_u, S)(tol); \
-    CAT(test_gauss_lobatto_legendre, S)(tol); \
-    CAT(test_gauss_radau_legendre, S)(tol); \
-    CAT(test_gauss_hermite, S)(tol); \
-    CAT(test_gauss_hermite_e, S)(tol); \
-    CAT(test_gauss_laguerre, S)(tol); \
-    CAT(test_gauss_gen_laguerre, S)(tol); \
-    CAT(test_gauss_gegenbauer, S)(tol); \
-    CAT(test_gauss_jacobi, S)(tol); \
+    CAT(family, S)(); \
+    CAT(test_, FN(gauss_legendre, S))(); \
+    CAT(test_, FN(gauss_chebyshev_t, S))(); \
+    CAT(test_, FN(gauss_chebyshev_u, S))(); \
+    CAT(test_, FN(gauss_lobatto_legendre, S))(); \
+    CAT(test_, FN(gauss_radau_legendre, S))(); \
+    CAT(test_, FN(gauss_hermite, S))(); \
+    CAT(test_, FN(gauss_hermite_e, S))(); \
+    CAT(test_, FN(gauss_laguerre, S))(); \
+    CAT(test_, FN(gauss_gen_laguerre, S))(); \
+    CAT(test_, FN(gauss_gegenbauer, S))(); \
+    CAT(test_, FN(gauss_jacobi, S))(); \
+    CAT(small, S)(); CAT(errors, S)(); \
 }
 RUN(double, , 1e-12)
 RUN(float, _f32, 1e-5)
