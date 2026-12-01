@@ -1,11 +1,9 @@
 #![doc = "Edge inputs: every public function with NaN, infinities, -0.0, subnormal, MAX, huge orders, empty or mismatched slices and bad family parameters gives a typed `Error` or a value, never a panic."]
 #[rustfmt::skip]
 mod edge {
-
 use ricemath_orthopoly::*;
 use std::fmt::Debug;
 use std::panic::{catch_unwind, AssertUnwindSafe, UnwindSafe};
-
 /// Runs `f`; `catch_unwind` only adds the function name to the failure message.
 fn no_panic<R>(name: &str, f: impl FnOnce() -> R) -> R {
     match catch_unwind(AssertUnwindSafe(f)) {
@@ -13,7 +11,6 @@ fn no_panic<R>(name: &str, f: impl FnOnce() -> R) -> R {
         Err(_) => panic!("panic in {name}"),
     }
 }
-
 /// Float types under test, with the special values `S`.
 trait Sp: Float + Debug + UnwindSafe {
     fn special() -> [Self; 7];
@@ -28,13 +25,10 @@ impl Sp for f32 {
         [f32::NAN, f32::INFINITY, f32::NEG_INFINITY, -0.0, f32::from_bits(1), f32::MAX, -f32::MAX]
     }
 }
-
 const ORDERS: [usize; 4] = [0, 1, 5, 50];
-
 fn named(e: Error, want: &str) -> bool {
     matches!(e, Error::InvalidInput { name, .. } if name == want)
 }
-
 /// Checks the result for one special `x`.
 fn check_x<T: Sp>(what: &str, x: T, r: Result<T, Error>) {
     let bad = x.is_nan() || !x.is_finite();
@@ -49,7 +43,6 @@ fn check_x<T: Sp>(what: &str, x: T, r: Result<T, Error>) {
         }
     }
 }
-
 macro_rules! poly_x {
     ($t:ty, $($f:ident, $fd:ident, $fa:ident);+ $(;)?) => {{
         for x in <$t as Sp>::special() {
@@ -70,7 +63,6 @@ macro_rules! poly_x {
         }
     }};
 }
-
 #[test]
 fn polynomial_special_x() {
     macro_rules! both {
@@ -87,7 +79,6 @@ fn polynomial_special_x() {
     both!(f64);
     both!(f32);
 }
-
 fn order_limits_body<T: Sp>() {
     let x = T::HALF;
     for n in [MAX_ORDER + 1, usize::MAX] {
@@ -128,20 +119,17 @@ fn order_limits_body<T: Sp>() {
     assert!(is_empty(gegenbauer_c_all(T::ONE, x, &mut empty).unwrap_err()));
     assert!(is_empty(jacobi_p_all(T::HALF, T::HALF, x, &mut empty).unwrap_err()));
 }
-
 #[test]
 fn order_limits() {
     order_limits_body::<f64>();
     order_limits_body::<f32>();
 }
-
 /// A parameter result is a value, or `InvalidInput` naming one of `names`.
 fn param_ok<R>(what: &str, r: Result<R, Error>, names: &[&str]) {
     if let Err(e) = r {
         assert!(names.iter().any(|n| named(e, n)), "{what}: unexpected error {e:?}");
     }
 }
-
 fn family_parameters_body<T: Sp>() {
     let mut params: Vec<T> = T::special().to_vec();
     params.extend([T::ZERO, -T::HALF, -T::ONE, -T::TWO]);
@@ -211,15 +199,12 @@ fn family_parameters_body<T: Sp>() {
         param_ok("gauss_jacobi beta", r, &["alpha", "beta"]);
     }
 }
-
 #[test]
 fn family_parameters() {
     family_parameters_body::<f64>();
     family_parameters_body::<f32>();
 }
-
 type SeriesFn<T> = fn(&[T], T) -> Result<T, Error>;
-
 fn series_slices_body<T: Sp>() {
     let sp = T::special();
     let mut cases: Vec<Vec<T>> = vec![vec![], vec![T::ONE], vec![T::ONE, T::HALF, T::TWO]];
@@ -248,16 +233,13 @@ fn series_slices_body<T: Sp>() {
         }
     }
 }
-
 #[test]
 fn series_slices() {
     series_slices_body::<f64>();
     series_slices_body::<f32>();
 }
-
 type Rule<T> = fn(&mut [T], &mut [T], &mut [T]) -> Result<(), Error>;
 type Rule2<T> = fn(&mut [T], &mut [T]) -> Result<(), Error>;
-
 fn rule_slices_body<T: Sp>() {
     let rules: [(&str, Rule<T>); 6] = [
         ("gauss_hermite", |a, b, c| gauss_hermite(a, b, c)),
@@ -312,15 +294,12 @@ fn rule_slices_body<T: Sp>() {
         }
     }
 }
-
 #[test]
 fn rule_slices() {
     rule_slices_body::<f64>();
     rule_slices_body::<f32>();
 }
-
 type Rule5<T> = fn(&[T], &[T], &mut [T], &mut [T], &mut [T]) -> Result<(), Error>;
-
 fn recurrence_input_slices_body<T: Sp>() {
     let sp = T::special();
     let mk = |n: usize| vec![T::ZERO; n];
@@ -384,7 +363,6 @@ fn recurrence_input_slices_body<T: Sp>() {
         let _ = run(&same, &w, 1, 1, 2);
     }
 }
-
 #[test]
 fn recurrence_input_slices() {
     recurrence_input_slices_body::<f64>();
