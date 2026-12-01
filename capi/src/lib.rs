@@ -8,7 +8,8 @@
 //! `catch_unwind(AssertUnwindSafe(..))`; a caught panic returns 7.
 use core::ffi::c_char;
 use ricemath_orthopoly::{Error, Family, Float};
-use std::panic::{AssertUnwindSafe, catch_unwind};
+use core::panic::AssertUnwindSafe;
+use std::panic::catch_unwind;
 macro_rules! codes {
     ($($name:ident = $value:literal: $doc:literal;)*) => {$(
         #[doc = $doc]

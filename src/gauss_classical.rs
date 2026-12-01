@@ -25,6 +25,9 @@ use crate::{Error, Family, Float};
 /// assert_eq!(x[0], 0.0);
 /// assert_eq!(w[0], libm::sqrt(core::f64::consts::PI));
 /// ```
+///
+/// # Errors
+/// Returns an error for invalid inputs or failure of the numerical method.
 pub fn gauss_hermite<T: Float>(
     nodes: &mut [T],
     weights: &mut [T],
@@ -36,6 +39,9 @@ pub fn gauss_hermite<T: Float>(
 /// Gauss-Hermite-E rule for `exp(-x^2 / 2)` on the real line.
 ///
 /// Uses the method, input checks and sources in the module documentation.
+///
+/// # Errors
+/// Returns an error for invalid inputs or failure of the numerical method.
 pub fn gauss_hermite_e<T: Float>(
     nodes: &mut [T],
     weights: &mut [T],
@@ -47,6 +53,9 @@ pub fn gauss_hermite_e<T: Float>(
 /// Gauss-Laguerre rule for `exp(-x)` on `[0, infinity)`.
 ///
 /// Uses the method, input checks and sources in the module documentation.
+///
+/// # Errors
+/// Returns an error for invalid inputs or failure of the numerical method.
 pub fn gauss_laguerre<T: Float>(
     nodes: &mut [T],
     weights: &mut [T],
@@ -64,6 +73,9 @@ pub fn gauss_laguerre<T: Float>(
 ///
 /// [`Error::InvalidInput`] with the name `"alpha"` or `"beta"` also when an extreme parameter makes a
 /// recurrence coefficient not finite or not positive.
+///
+/// # Errors
+/// Returns an error for invalid inputs or failure of the numerical method.
 pub fn gauss_gen_laguerre<T: Float>(
     alpha: T,
     nodes: &mut [T],
@@ -82,6 +94,9 @@ pub fn gauss_gen_laguerre<T: Float>(
 ///
 /// [`Error::InvalidInput`] with the name `"alpha"` or `"beta"` also when an extreme parameter makes a
 /// recurrence coefficient not finite or not positive.
+///
+/// # Errors
+/// Returns an error for invalid inputs or failure of the numerical method.
 pub fn gauss_gegenbauer<T: Float>(
     lambda: T,
     nodes: &mut [T],
@@ -100,6 +115,9 @@ pub fn gauss_gegenbauer<T: Float>(
 ///
 /// [`Error::InvalidInput`] with the name `"alpha"` or `"beta"` also when an extreme parameter makes a
 /// recurrence coefficient not finite or not positive.
+///
+/// # Errors
+/// Returns an error for invalid inputs or failure of the numerical method.
 pub fn gauss_jacobi<T: Float>(
     alpha: T,
     beta: T,

@@ -17,7 +17,8 @@
 //! A Rust panic traps (`WebAssembly.RuntimeError`). Allocation alignment is 8; use matching free.
 use core::{cell::UnsafeCell, ffi::c_char};
 use ricemath_orthopoly_capi::{self as capi, RmOrthopolyError};
-use std::alloc::{Layout, alloc, dealloc};
+use core::alloc::Layout;
+use std::alloc::{alloc, dealloc};
 /// Unrecognized routine, series kind, quadrature rule or discrete method.
 pub const RM_ORTHOPOLY_WASM_UNKNOWN_ROUTINE: i32 = 100;
 const fn blank(status: i32) -> RmOrthopolyError {

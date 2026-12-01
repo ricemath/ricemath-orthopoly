@@ -51,35 +51,49 @@ pub trait Float:
     const MANTISSA_DIGITS: u32;
 
     /// The value nearest to `v`.
+    #[must_use]
     fn from_f64(v: f64) -> Self;
     /// The value nearest to `n` (exact for `n <= 2^24`, so for every order up to
     /// [`crate::MAX_ORDER`] and small multiples of it).
+    #[must_use]
     fn from_usize(n: usize) -> Self;
     /// The value as `f64` (exact).
     fn to_f64(self) -> f64;
     /// The absolute value.
+    #[must_use]
     fn abs(self) -> Self;
     /// The value with the sign of `sign`.
+    #[must_use]
     fn copysign(self, sign: Self) -> Self;
     /// The larger of two values (NaN is ignored).
+    #[must_use]
     fn max(self, other: Self) -> Self;
     /// The smaller of two values (NaN is ignored).
+    #[must_use]
     fn min(self, other: Self) -> Self;
     /// The square root (libm).
+    #[must_use]
     fn sqrt(self) -> Self;
     /// `sqrt(self^2 + other^2)` without overflow in the squares (libm).
+    #[must_use]
     fn hypot(self, other: Self) -> Self;
     /// The natural logarithm (libm).
+    #[must_use]
     fn ln(self) -> Self;
     /// `e` raised to the power `self` (libm).
+    #[must_use]
     fn exp(self) -> Self;
     /// `self` raised to the power `e` (libm).
+    #[must_use]
     fn powf(self, e: Self) -> Self;
     /// The sine (libm).
+    #[must_use]
     fn sin(self) -> Self;
     /// The cosine (libm).
+    #[must_use]
     fn cos(self) -> Self;
     /// The natural logarithm of `|Gamma(self)|` (libm).
+    #[must_use]
     fn ln_gamma(self) -> Self;
     /// True for NaN.
     fn is_nan(self) -> bool;
@@ -90,7 +104,7 @@ pub trait Float:
 }
 
 macro_rules! impl_float {
-    ($t:ty, $bits:ty, $pi:expr, $copysign:path, $sqrt:path, $hypot:path, $ln:path, $exp:path,
+    ($t:ty, $bits:ty, $from_f64:expr, $pi:expr, $copysign:path, $sqrt:path, $hypot:path, $ln:path, $exp:path,
      $pow:path, $sin:path, $cos:path, $lgamma:path) => {
         impl Float for $t {
             const ZERO: Self = 0.0;
@@ -106,7 +120,7 @@ macro_rules! impl_float {
 
             #[inline]
             fn from_f64(v: f64) -> Self {
-                v as $t
+                ($from_f64)(v)
             }
             #[inline]
             fn from_usize(n: usize) -> Self {
@@ -114,7 +128,7 @@ macro_rules! impl_float {
             }
             #[inline]
             fn to_f64(self) -> f64 {
-                self as f64
+                f64::from(self)
             }
             #[inline]
             fn abs(self) -> Self {
@@ -191,6 +205,7 @@ macro_rules! impl_float {
 impl_float!(
     f32,
     u32,
+    |v: f64| v as f32,
     core::f32::consts::PI,
     libm::copysignf,
     libm::sqrtf,
@@ -205,6 +220,7 @@ impl_float!(
 impl_float!(
     f64,
     u64,
+    |v: f64| v,
     core::f64::consts::PI,
     libm::copysign,
     libm::sqrt,
