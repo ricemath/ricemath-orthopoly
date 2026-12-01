@@ -50,7 +50,7 @@ fn coef<T: Float>(k: usize, alpha: T) -> (T, T, T) {
 ///
 /// - [`laguerre_l_with_derivative`] for value and first derivative.
 /// - [`laguerre_l_all`] for all orders in a caller slice.
-/// - [`gen_laguerre_l`](crate::gen_laguerre_l) for nonzero `alpha`.
+/// - [`gen_laguerre_l`] for nonzero `alpha`.
 pub fn laguerre_l<T: Float>(n: usize, x: T) -> Result<T, Error> {
     check_order("n", n)?;
     check_finite("x", x)?;
@@ -90,7 +90,7 @@ pub fn laguerre_l<T: Float>(n: usize, x: T) -> Result<T, Error> {
 ///
 /// - [`laguerre_l`] for one polynomial value.
 /// - [`laguerre_l_all`] for all orders in a caller slice.
-/// - [`gen_laguerre_l`](crate::gen_laguerre_l) for nonzero `alpha`.
+/// - [`gen_laguerre_l`] for nonzero `alpha`.
 pub fn laguerre_l_with_derivative<T: Float>(n: usize, x: T) -> Result<(T, T), Error> {
     check_order("n", n)?;
     check_finite("x", x)?;
@@ -135,7 +135,7 @@ pub fn laguerre_l_with_derivative<T: Float>(n: usize, x: T) -> Result<(T, T), Er
 ///
 /// - [`laguerre_l`] for one polynomial value.
 /// - [`laguerre_l_with_derivative`] for value and first derivative.
-/// - [`gen_laguerre_l`](crate::gen_laguerre_l) for nonzero `alpha`.
+/// - [`gen_laguerre_l`] for nonzero `alpha`.
 pub fn laguerre_l_all<T: Float>(x: T, out: &mut [T]) -> Result<(), Error> {
     check_slice("out", out.len(), 1)?;
     check_finite("x", x)?;
@@ -176,7 +176,7 @@ pub fn laguerre_l_all<T: Float>(x: T, out: &mut [T]) -> Result<(), Error> {
 ///
 /// - [`gen_laguerre_l_with_derivative`] for value and first derivative.
 /// - [`gen_laguerre_l_all`] for all orders in a caller slice.
-/// - [`laguerre_l`](crate::laguerre_l) for `alpha = 0` specialization.
+/// - [`laguerre_l`] for `alpha = 0` specialization.
 pub fn gen_laguerre_l<T: Float>(n: usize, alpha: T, x: T) -> Result<T, Error> {
     check_order("n", n)?;
     Family::Laguerre { alpha }.check()?;
@@ -218,7 +218,7 @@ pub fn gen_laguerre_l<T: Float>(n: usize, alpha: T, x: T) -> Result<T, Error> {
 ///
 /// - [`gen_laguerre_l`] for one polynomial value.
 /// - [`gen_laguerre_l_all`] for all orders in a caller slice.
-/// - [`laguerre_l`](crate::laguerre_l) for `alpha = 0` specialization.
+/// - [`laguerre_l`] for `alpha = 0` specialization.
 pub fn gen_laguerre_l_with_derivative<T: Float>(n: usize, alpha: T, x: T) -> Result<(T, T), Error> {
     check_order("n", n)?;
     Family::Laguerre { alpha }.check()?;
@@ -265,7 +265,7 @@ pub fn gen_laguerre_l_with_derivative<T: Float>(n: usize, alpha: T, x: T) -> Res
 ///
 /// - [`gen_laguerre_l`] for one polynomial value.
 /// - [`gen_laguerre_l_with_derivative`] for value and first derivative.
-/// - [`laguerre_l`](crate::laguerre_l) for `alpha = 0` specialization.
+/// - [`laguerre_l`] for `alpha = 0` specialization.
 pub fn gen_laguerre_l_all<T: Float>(alpha: T, x: T, out: &mut [T]) -> Result<(), Error> {
     check_slice("out", out.len(), 1)?;
     Family::Laguerre { alpha }.check()?;
