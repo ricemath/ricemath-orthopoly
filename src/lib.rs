@@ -41,6 +41,7 @@ mod family;
 mod float;
 mod recur;
 
+pub mod batch;
 pub mod chebyshev;
 pub mod discrete;
 pub mod gauss_chebyshev;
