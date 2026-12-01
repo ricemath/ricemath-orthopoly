@@ -34,23 +34,13 @@ impl fmt::Display for BatchError {
     }
 }
 impl core::error::Error for BatchError {}
-fn shared(error: Error) -> BatchError {
-    BatchError::Input { lane: None, error }
-}
-fn lengths<T>(xs: &[T], out: &[T]) -> Result<(), BatchError> {
-    let (xs, out) = (xs.len(), out.len());
-    if xs == out {
-        Ok(())
-    } else {
-        Err(BatchError::LengthMismatch { xs, out })
+fn validate<T: Float>(xs: &[T], out: &[T], shared: impl FnOnce() -> Result<(), Error>) -> Result<(), BatchError> {
+    if xs.len() != out.len() {
+        return Err(BatchError::LengthMismatch { xs: xs.len(), out: out.len() });
     }
-}
-fn points<T: Float>(xs: &[T]) -> Result<(), BatchError> {
+    shared().map_err(|error| BatchError::Input { lane: None, error })?;
     for (k, &x) in xs.iter().enumerate() {
-        check_finite("x", x).map_err(|error| BatchError::Input {
-            lane: Some(k),
-            error,
-        })?;
+        check_finite("x", x).map_err(|error| BatchError::Input { lane: Some(k), error })?;
     }
     Ok(())
 }
@@ -79,10 +69,10 @@ pub fn eval_batch<T: Float>(
     xs: &[T],
     out: &mut [T],
 ) -> Result<(), BatchError> {
-    lengths(xs, out)?;
-    check_order("n", n).map_err(shared)?;
-    family.check().map_err(shared)?;
-    points(xs)?;
+    validate(xs, out, || {
+        check_order("n", n)?;
+        family.check()
+    })?;
     for (xs, out) in xs.chunks(BATCH_CHUNK).zip(out.chunks_mut(BATCH_CHUNK)) {
         let (mut p0, mut p1, mut done) = ([T::ZERO; BATCH_CHUNK], [T::ONE; BATCH_CHUNK], 0);
         for k in 0..n {
@@ -133,12 +123,10 @@ fn series_batch<T: Float>(
     out: &mut [T],
     cheb: bool,
 ) -> Result<(), BatchError> {
-    lengths(xs, out)?;
-    check_slice("coeffs", coeffs.len(), 1).map_err(shared)?;
-    for &c in coeffs {
-        check_finite("coeffs", c).map_err(shared)?;
-    }
-    points(xs)?;
+    validate(xs, out, || {
+        check_slice("coeffs", coeffs.len(), 1)?;
+        coeffs.iter().try_for_each(|&c| check_finite("coeffs", c))
+    })?;
     for (xs, out) in xs.chunks(BATCH_CHUNK).zip(out.chunks_mut(BATCH_CHUNK)) {
         let (mut b1, mut b2) = ([T::ZERO; BATCH_CHUNK], [T::ZERO; BATCH_CHUNK]);
         for (k, &c) in coeffs.iter().enumerate().rev() {
