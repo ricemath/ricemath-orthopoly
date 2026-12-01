@@ -108,7 +108,7 @@ pub fn eval_batch<T: Float>(
         let (mut p0, mut p1, mut done) = ([T::ZERO; BATCH_CHUNK], [T::ONE; BATCH_CHUNK], 0);
         for k in 0..n {
             let (a, b, c) = coef_of(&family, k);
-            kernel::recurrence_step(a, b, c, xs, &mut p0, &mut p1, &mut done);
+            T::recurrence_step(a, b, c, xs, &mut p0, &mut p1, &mut done);
         }
         for (i, ((&x, slot), &p)) in xs.iter().zip(out).zip(&p1).enumerate() {
             *slot = if done & (1_u64 << i) == 0 {
@@ -157,13 +157,13 @@ fn series<T: Float>(coeffs: &[T], xs: &[T], out: &mut [T], cheb: bool) -> Result
         for (k, &c) in coeffs.iter().enumerate().rev() {
             if cheb {
                 if k != 0 {
-                    kernel::chebyshev_step(c, xs, &mut b1, &mut b2);
+                    T::chebyshev_step(c, xs, &mut b1, &mut b2);
                 }
             } else {
                 let k1 = T::from_usize(k + 1);
                 let a = T::from_usize(2 * k + 1) / k1;
                 let c_next = k1 / T::from_usize(k + 2);
-                kernel::legendre_step(c, a, c_next, xs, &mut b1, &mut b2);
+                T::legendre_step(c, a, c_next, xs, &mut b1, &mut b2);
             }
         }
         if let Some(&c0) = coeffs.first() {
@@ -176,9 +176,9 @@ fn series<T: Float>(coeffs: &[T], xs: &[T], out: &mut [T], cheb: bool) -> Result
 }
 /// Reports the active lane kernel.
 /// ```
-/// assert_eq!(ricemath_orthopoly::batch::batch_kernel(), "scalar");
+/// assert!(matches!(ricemath_orthopoly::batch::batch_kernel(), "scalar" | "x86-64-v3 avx2"));
 /// ```
 #[must_use]
 pub fn batch_kernel() -> &'static str {
-    "scalar"
+    crate::simd::kernel_name()
 }
