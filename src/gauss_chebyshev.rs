@@ -16,7 +16,7 @@ use crate::float::Float;
 /// # Usage
 ///
 /// Use for integrals of `f(x) / sqrt(1 - x^2)` on `[-1, 1]`.
-/// [`crate::gauss_legendre`] instead integrates with unit weight.
+/// [`crate::gauss_legendre()`] instead integrates with unit weight.
 /// Provide equal-length output slices with `1 <= nodes.len() <= crate::MAX_ORDER`.
 /// Nodes are dimensionless coordinates, not angles; sum `weights[i] * f(nodes[i])`
 /// without applying the weight function a second time. Both precisions are accepted;
@@ -44,7 +44,7 @@ use crate::float::Float;
 /// # See also
 ///
 /// [`gauss_chebyshev_u`] uses the second-kind weight;
-/// [`crate::gauss_legendre`] uses unit weight;
+/// [`crate::gauss_legendre()`] uses unit weight;
 /// [`crate::chebyshev_t`] evaluates the corresponding polynomial.
 pub fn gauss_chebyshev_t<T: Float>(nodes: &mut [T], weights: &mut [T]) -> Result<(), Error> {
     check_slice("nodes", nodes.len(), 0)?;
@@ -74,7 +74,7 @@ pub fn gauss_chebyshev_t<T: Float>(nodes: &mut [T], weights: &mut [T]) -> Result
 /// # Usage
 ///
 /// Use for integrals of `f(x) * sqrt(1 - x^2)` on `[-1, 1]`.
-/// [`crate::gauss_legendre`] instead integrates with unit weight.
+/// [`crate::gauss_legendre()`] instead integrates with unit weight.
 /// Provide equal-length output slices with `1 <= nodes.len() <= crate::MAX_ORDER`.
 /// Nodes are dimensionless coordinates, not angles; sum `weights[i] * f(nodes[i])`
 /// without applying the weight function a second time. Both precisions are accepted;
@@ -103,7 +103,7 @@ pub fn gauss_chebyshev_t<T: Float>(nodes: &mut [T], weights: &mut [T]) -> Result
 /// # See also
 ///
 /// [`gauss_chebyshev_t`] uses the first-kind weight;
-/// [`crate::gauss_legendre`] uses unit weight;
+/// [`crate::gauss_legendre()`] uses unit weight;
 /// [`crate::chebyshev_u`] evaluates the corresponding polynomial.
 pub fn gauss_chebyshev_u<T: Float>(nodes: &mut [T], weights: &mut [T]) -> Result<(), Error> {
     check_slice("nodes", nodes.len(), 0)?;
