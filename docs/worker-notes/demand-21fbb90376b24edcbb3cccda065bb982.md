@@ -5,3 +5,4 @@ This required worker record is the only additional task path.
 - 2026-12-01T16:07:23Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-21fbb90376b24edcbb3cccda065bb982.md.
 Baseline clang-tidy reproduces all listed findings; installed cppcheck reports none. Split evaluation and rule validation helpers and topic runners, retaining original assertions and order; next run the full C lint step.
 Refactored C files pass clang-tidy and cppcheck without findings. Initial focused-step extraction hit shell setup errors; the declared full gate is now running directly, including the complete C lint step.
+The full gate passed the complete C lint step (GCC analyzer, sanitizers, clang-tidy and cppcheck) and is running workspace tests. Its unrelated standard-lint step reports existing Go exception-count mismatches; no protected configuration was changed.
