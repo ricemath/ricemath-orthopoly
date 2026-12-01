@@ -91,7 +91,10 @@ fn parity<T: Float>(r: &mut XorShift64) {
                 gegenbauer_c(n, l, x).unwrap(),
                 gegenbauer_c(n, l, -x).unwrap(),
             ),
-            (jacobi_p(n, a, a, x).unwrap(), jacobi_p(n, a, a, -x).unwrap()),
+            (
+                jacobi_p(n, a, a, x).unwrap(),
+                jacobi_p(n, a, a, -x).unwrap(),
+            ),
         ];
         for (i, (p, q)) in pairs.iter().enumerate() {
             assert!(same(*q, t::<T>(s) * *p), "parity {i} n={n} x={x}");
@@ -107,7 +110,10 @@ fn jacobi_reflection<T: Float>(r: &mut XorShift64) {
         let (n, x) = (r.order(40), t::<T>(r.range(-1.0, 1.0)));
         let (a, b) = (t::<T>(r.range(-0.99, 4.0)), t::<T>(r.range(-0.99, 4.0)));
         let m = mag(&table::<T>(n, |o| jacobi_p_all(b, a, x, o).unwrap()));
-        let (p, q) = (jacobi_p(n, a, b, -x).unwrap(), jacobi_p(n, b, a, x).unwrap());
+        let (p, q) = (
+            jacobi_p(n, a, b, -x).unwrap(),
+            jacobi_p(n, b, a, x).unwrap(),
+        );
         close(
             "reflection",
             p.to_f64(),
@@ -125,8 +131,18 @@ fn special_values<T: Float>(r: &mut XorShift64) {
     for _ in 0..CASES {
         let n = r.order(40);
         let nf = (n + 1) as f64;
-        close("P_n(1)", legendre_p(n, one).unwrap().to_f64(), 1.0, 64.0 * e * nf);
-        close("T_n(1)", chebyshev_t(n, one).unwrap().to_f64(), 1.0, 64.0 * e * nf);
+        close(
+            "P_n(1)",
+            legendre_p(n, one).unwrap().to_f64(),
+            1.0,
+            64.0 * e * nf,
+        );
+        close(
+            "T_n(1)",
+            chebyshev_t(n, one).unwrap().to_f64(),
+            1.0,
+            64.0 * e * nf,
+        );
         close(
             "U_n(1)",
             chebyshev_u(n, one).unwrap().to_f64(),
@@ -148,7 +164,10 @@ macro_rules! all_vs_single {
         for (k, v) in $out.iter().enumerate() {
             let $m = k;
             assert!(same(*v, $one.unwrap()), "all vs single k={k}");
-            assert!(same($der.unwrap().0, $one.unwrap()), "derivative value k={k}");
+            assert!(
+                same($der.unwrap().0, $one.unwrap()),
+                "derivative value k={k}"
+            );
         }
     }};
 }
@@ -160,14 +179,14 @@ fn all_matches_single<T: Float>(r: &mut XorShift64) {
         let (m, x) = (r.order(40), t::<T>(r.range(-1.0, 1.0)));
         let l = t::<T>(r.range(0.01, 4.0));
         let (a, b) = (t::<T>(r.range(-0.9, 4.0)), t::<T>(r.range(-0.9, 4.0)));
-        all_vs_single!(o, m, legendre_p_all(x, &mut o), legendre_p(m, x), legendre_p_with_derivative(m, x));
-        all_vs_single!(o, m, chebyshev_t_all(x, &mut o), chebyshev_t(m, x), chebyshev_t_with_derivative(m, x));
-        all_vs_single!(o, m, chebyshev_u_all(x, &mut o), chebyshev_u(m, x), chebyshev_u_with_derivative(m, x));
-        all_vs_single!(o, m, hermite_h_all(x, &mut o), hermite_h(m, x), hermite_h_with_derivative(m, x));
-        all_vs_single!(o, m, hermite_he_all(x, &mut o), hermite_he(m, x), hermite_he_with_derivative(m, x));
-        all_vs_single!(o, m, laguerre_l_all(x, &mut o), laguerre_l(m, x), laguerre_l_with_derivative(m, x));
-        all_vs_single!(o, m, gegenbauer_c_all(l, x, &mut o), gegenbauer_c(m, l, x), gegenbauer_c_with_derivative(m, l, x));
-        all_vs_single!(o, m, jacobi_p_all(a, b, x, &mut o), jacobi_p(m, a, b, x), jacobi_p_with_derivative(m, a, b, x));
+        all_vs_single! {o, m, legendre_p_all(x, &mut o), legendre_p(m, x), legendre_p_with_derivative(m, x)}
+        all_vs_single! {o, m, chebyshev_t_all(x, &mut o), chebyshev_t(m, x), chebyshev_t_with_derivative(m, x)}
+        all_vs_single! {o, m, chebyshev_u_all(x, &mut o), chebyshev_u(m, x), chebyshev_u_with_derivative(m, x)}
+        all_vs_single! {o, m, hermite_h_all(x, &mut o), hermite_h(m, x), hermite_h_with_derivative(m, x)}
+        all_vs_single! {o, m, hermite_he_all(x, &mut o), hermite_he(m, x), hermite_he_with_derivative(m, x)}
+        all_vs_single! {o, m, laguerre_l_all(x, &mut o), laguerre_l(m, x), laguerre_l_with_derivative(m, x)}
+        all_vs_single! {o, m, gegenbauer_c_all(l, x, &mut o), gegenbauer_c(m, l, x), gegenbauer_c_with_derivative(m, l, x)}
+        all_vs_single! {o, m, jacobi_p_all(a, b, x, &mut o), jacobi_p(m, a, b, x), jacobi_p_with_derivative(m, a, b, x)}
     }
 }
 property!(all_matches_single, 0x1004);
@@ -241,7 +260,11 @@ fn exact<T: Float>(name: &str, rule: &Rule<T>, top: usize) {
     let n = rule.0.len();
     for j in 0..=top {
         let (abs, sgn) = moment(rule, j);
-        let want = if j % 2 == 0 { 2.0 / (j as f64 + 1.0) } else { 0.0 };
+        let want = if j % 2 == 0 {
+            2.0 / (j as f64 + 1.0)
+        } else {
+            0.0
+        };
         // k = 64 n: each node and weight carries a few eps of error, summed over n terms.
         let tol = 64.0 * n as f64 * eps::<T>() * abs;
         close(&format!("{name} n={n} j={j}"), sgn, want, tol);
