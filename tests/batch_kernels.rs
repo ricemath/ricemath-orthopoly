@@ -11,15 +11,15 @@ fn dispatch_matches_scalar_routines() {
     check::<f64>(&[0.0, -0.5, 0.5, 1.0]);
     check::<f32>(&[0.0, -0.5, 0.5, 1.0]);
 }
+fn bits<T: Float>(x: T) -> u64 {
+    x.to_f64().to_bits()
+}
 fn check<T: Float>(xs: &[T]) {
     let mut out = vec![T::ZERO; xs.len()];
     for n in [0, 1, 2, 17, 100] {
         eval_batch(Family::Legendre, n, xs, &mut out).unwrap();
         for (&x, &y) in xs.iter().zip(&out) {
-            assert_eq!(
-                y.to_f64().to_bits(),
-                p::legendre_p(n, x).unwrap().to_f64().to_bits()
-            );
+            assert_eq!(bits(y), bits(p::legendre_p(n, x).unwrap()));
         }
     }
     let coeffs = [T::ONE, -T::TWO, T::HALF, T::ONE];
@@ -29,10 +29,7 @@ fn check<T: Float>(xs: &[T]) {
     {
         batch(&coeffs, xs, &mut out).unwrap();
         for (&x, &y) in xs.iter().zip(&out) {
-            assert_eq!(
-                y.to_f64().to_bits(),
-                scalar(&coeffs, x).unwrap().to_f64().to_bits()
-            );
+            assert_eq!(bits(y), bits(scalar(&coeffs, x).unwrap()));
         }
     }
 }
