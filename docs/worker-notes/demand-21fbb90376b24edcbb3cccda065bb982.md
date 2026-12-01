@@ -18,3 +18,4 @@ Go build/vet passed, but staticcheck stopped on its separate read-only default c
 - 2026-12-01T16:16:00Z launcher: no commit for 60 s; 607 s elapsed. Files changed so far: capi/examples/example.c, capi/tests/smoke.c, docs/worker-notes/demand-21fbb90376b24edcbb3cccda065bb982.md.
 Third gate run passes C lint and workspace tests again with all tool caches redirected into target. Awaiting the remaining integration and Go checks; no source edits since the first clean C lint run.
 Third run again passes validation, no_std and all C integration checks; WebAssembly checks are finishing. The only previous stopping conditions were cache-directory permissions, now redirected locally.
+Local cache settings resolved both permission failures. Go build/vet, format checks, staticcheck/golangci-lint (zero issues), race tests and benchmarks passed; final cross-platform Go builds remain in progress.
