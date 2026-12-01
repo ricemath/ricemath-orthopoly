@@ -18,8 +18,7 @@ mod private {
         fn recurrence_step(
             abc: [Self; 3],
             xs: &[Self],
-            p0: &mut [Self],
-            p1: &mut [Self],
+            state: (&mut [Self], &mut [Self]),
             done: &mut u64,
         );
         fn chebyshev_step(c: Self, xs: &[Self], b1: &mut [Self], b2: &mut [Self]);
@@ -31,12 +30,11 @@ mod private {
                 fn recurrence_step(
                     abc: [Self; 3],
                     xs: &[Self],
-                    p0: &mut [Self],
-                    p1: &mut [Self],
+                    state: (&mut [Self], &mut [Self]),
                     done: &mut u64,
                 ) {
                     let [a, b, c] = abc;
-                    crate::simd::$r(a, b, c, xs, p0, p1, done);
+                    crate::simd::$r(a, b, c, xs, state.0, state.1, done);
                 }
                 fn chebyshev_step(c: Self, xs: &[Self], b1: &mut [Self], b2: &mut [Self]) {
                     crate::simd::$c(c, xs, b1, b2);
