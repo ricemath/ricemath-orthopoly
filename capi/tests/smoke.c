@@ -216,45 +216,8 @@ static void CAT(test_family, S)(double tol) { \
     CLOSE(b[0], 2); CLOSE(b[1], 1.0 / 3); \
     CHECK(FN(chebyshev_series, S)(coeffs, 3, (T)0.5, &out, &detail) == 0); CLOSE(out, 0.5); \
     CHECK(FN(legendre_series, S)(coeffs, 3, (T)0.5, &out, &detail) == 0); CLOSE(out, 1.625); \
-<<<<<<< HEAD
-}
-/* Increasing nodes and positive weights; returns the sum of the weights. */
-#define RULE_SUM(T, S) static T CAT(rule_sum, S)(const T *nodes, const T *weights) { \
-    T sum = 0; \
-    size_t i; \
-    for (i = 0; i < 5; ++i) { \
-        CHECK(i == 0 || nodes[i] > nodes[i - 1]); \
-        CHECK(weights[i] > 0); sum += weights[i]; \
-    } \
-    return sum; \
-}
-/* Every Gauss rule at five points. */
-#define RUN_RULES(T, S, TOL) static void CAT(run_rules, S)(void) { \
-    const double tol = TOL; \
-    rm_orthopoly_error detail = {0}; \
-    T nodes[5] = {0}; \
-    T weights[5] = {0}; \
-    T work[5] = {0}; \
-    const size_t count = 5; \
-    RULE(T, S, gauss_legendre,NONE, NONE, 0, 0, 0) \
-    RULE(T, S, gauss_chebyshev_t, NONE, NONE, 1, 0, 0) \
-    RULE(T, S, gauss_chebyshev_u, NONE, NONE, 2, 0, 0) \
-    RULE(T, S, gauss_lobatto_legendre, NONE, NONE, 0, 0, 0) \
-    RULE(T, S, gauss_radau_legendre, NONE, NONE, 0, 0, 0) \
-    RULE(T, S, gauss_hermite, NONE, WORK, 3, 0, 0) \
-    RULE(T, S, gauss_hermite_e, NONE, WORK, 4, 0, 0) \
-    RULE(T, S, gauss_laguerre, NONE, WORK, 5, 0, 0) \
-    RULE(T, S, gauss_gen_laguerre, HALF, WORK, 5, (T)0.5, 0) \
-    RULE(T, S, gauss_gegenbauer, LAMBDA, WORK, 6, (T)0.75, 0) \
-    RULE(T, S, gauss_jacobi, JACOBI, WORK, 7, (T)0.5, (T)-0.25) \
-}
-/* Small rules, a rule from a recurrence, and the discrete procedures. */
-#define RUN_SMALL(T, S, TOL) static void CAT(run_small, S)(void) { \
-    const double tol = TOL; \
-=======
 } \
 static void CAT(test_small_rules, S)(double tol) { \
->>>>>>> origin/dev-002
     rm_orthopoly_error detail = {0}; \
     T nodes[5] = {0}; \
     T weights[5] = {0}; \
@@ -281,22 +244,6 @@ static void CAT(test_small_rules, S)(double tol) { \
         CHECK(fabs((double)rn[i] - (double)nodes[i]) <= 8 * tol * fmax(1, fabs((double)nodes[i]))); \
         CHECK(fabs((double)rw[i] - (double)weights[i]) <= 8 * tol * fmax(1, fabs((double)weights[i]))); \
     } \
-<<<<<<< HEAD
-    DISCRETE(T, S, stieltjes) \
-    DISCRETE(T, S, lanczos) \
-}
-/* Status codes and error details. */
-#define RUN_ERRORS(T, S) static void CAT(run_errors, S)(void) { \
-    rm_orthopoly_error detail = {0}; \
-    T nodes[5] = {0}; \
-    T weights[5] = {0}; \
-    T a[5] = {0}; \
-    T b[5] = {0}; \
-    T dn[2] = {-1, 1}; \
-    T dw[2] = {1, 1}; \
-    T discrete_work[4] = {0}; \
-    T out = 123; \
-=======
     DISCRETE(T, S, stieltjes); DISCRETE(T, S, lanczos); \
 } \
 static void CAT(test_errors, S)(double tol) { \
@@ -310,8 +257,8 @@ static void CAT(test_errors, S)(double tol) { \
     T dw[2] = {1, 1}; \
     T discrete_work[4] = {0}; \
     (void)tol; \
->>>>>>> origin/dev-002
     context = "errors" #S; \
+    out = 123; \
     CHECK(FN(legendre_p, S)(3, (T)0.5, NULL, &detail) == 6); \
     CHECK(FN(legendre_p, S)(3, (T)NAN, &out, &detail) == 1); \
     CHECK(strcmp(detail.name, "x") == 0); CHECK(out == 123); \
@@ -352,20 +299,6 @@ static void CAT(run, S)(void) { \
     CAT(test_gauss_gegenbauer, S)(tol); \
     CAT(test_gauss_jacobi, S)(tol); \
 }
-#define RUN(T, S, TOL) \
-    RUN_EVAL(T, S, TOL) \
-    RUN_FAMILY(T, S, TOL) \
-    RULE_SUM(T, S) \
-    RUN_RULES(T, S, TOL) \
-    RUN_SMALL(T, S, TOL) \
-    RUN_ERRORS(T, S) \
-    static void CAT(run, S)(void) { \
-        CAT(run_eval, S)(); \
-        CAT(run_family, S)(); \
-        CAT(run_rules, S)(); \
-        CAT(run_small, S)(); \
-        CAT(run_errors, S)(); \
-    }
 RUN(double, , 1e-12)
 RUN(float, _f32, 1e-5)
 
