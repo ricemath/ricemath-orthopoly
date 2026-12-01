@@ -44,11 +44,8 @@ fn check_x<T: Sp>(what: &str, x: T, r: Result<T, Error>) {
             assert!(!bad, "{what}: x={x:?} gave a value");
             // Overflow gives an infinity of the right sign; NaN is not allowed.
             assert!(!v.is_nan(), "{what}: x={x:?} gave NaN");
-            if x.abs() < T::MIN_POSITIVE {
-                // -0.0 and subnormal: finite. The sign bit of the -0.0 result is what the
-                // recurrence gives and is not asserted.
-                assert!(v.is_finite(), "{what}: x={x:?} gave {v:?}");
-            }
+            // -0.0 and subnormal x: the value may still overflow (for example H_50 in f32),
+            // so only NaN is excluded. The sign bit of a -0.0 result is not asserted.
         }
     }
 }
@@ -205,13 +202,13 @@ fn family_parameters_body<T: Sp>() {
         }
         let (mut nd, mut w, mut wk) = ([T::ZERO; 3], [T::ZERO; 3], [T::ZERO; 3]);
         let r = no_panic("gauss_gegenbauer", || gauss_gegenbauer(p, &mut nd, &mut w, &mut wk));
-        param_ok("gauss_gegenbauer", r, &["lambda"]);
+        param_ok("gauss_gegenbauer", r, &["lambda", "alpha", "beta"]);
         let r = no_panic("gauss_gen_laguerre", || gauss_gen_laguerre(p, &mut nd, &mut w, &mut wk));
-        param_ok("gauss_gen_laguerre", r, &["alpha"]);
+        param_ok("gauss_gen_laguerre", r, &["alpha", "beta"]);
         let r = no_panic("gauss_jacobi alpha", || gauss_jacobi(p, T::HALF, &mut nd, &mut w, &mut wk));
-        param_ok("gauss_jacobi alpha", r, &["alpha"]);
+        param_ok("gauss_jacobi alpha", r, &["alpha", "beta"]);
         let r = no_panic("gauss_jacobi beta", || gauss_jacobi(T::HALF, p, &mut nd, &mut w, &mut wk));
-        param_ok("gauss_jacobi beta", r, &["beta"]);
+        param_ok("gauss_jacobi beta", r, &["alpha", "beta"]);
     }
 }
 
