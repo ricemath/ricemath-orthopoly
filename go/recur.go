@@ -1,15 +1,18 @@
 package orthopoly
 
-import "math"
+import (
+	"cmp"
+	"math"
+)
 
 // The forward three-term recurrence p(k+1) = (A_k x + B_k) p(k) - C_k p(k-1) of DLMF 18.9.1.
-// When a term is not finite, the routines stop and return an infinity. Its sign is the sign of the
-// last finite term times the signs of A_j x + B_j for the steps that are left. A product that
-// feeds a sum is written T(x*y) + z, so no fused multiply-add changes the bits.
+// At the first term that is not finite the routines return an infinity: the sign of the last
+// finite term times the signs of A_j x + B_j of the steps that are left. A product that feeds a
+// sum is written T(x*y) + z, so no fused multiply-add changes the bits.
 
 type coefFunc[T Float] func(int) (T, T, T)
 
-func finite[T Float](v T) bool { return !math.IsNaN(float64(v)) && !math.IsInf(float64(v), 0) }
+func finite[T Float](v T) bool { return v-v == 0 }
 
 func infinity[T Float](last T, k, n int, x T, coef coefFunc[T]) T {
 	negative := math.Signbit(float64(last))
@@ -73,10 +76,7 @@ func fill[T Float](x T, out []T, coef coefFunc[T]) {
 }
 
 func checkedValue[T Float](n int, x T, coef coefFunc[T]) (T, error) {
-	if err := checkOrder("n", n); err != nil {
-		return 0, err
-	}
-	if err := checkFinite("x", x); err != nil {
+	if err := cmp.Or(checkOrder("n", n), checkFinite("x", x)); err != nil {
 		return 0, err
 	}
 	return value(n, x, coef), nil
@@ -91,10 +91,7 @@ func checkedDerivative[T Float](n int, x T, coef coefFunc[T]) (T, T, error) {
 }
 
 func checkedFill[T Float](x T, out []T, coef coefFunc[T]) error {
-	if err := checkSlice("out", len(out), 1); err != nil {
-		return err
-	}
-	if err := checkFinite("x", x); err != nil {
+	if err := cmp.Or(checkSlice("out", len(out), 1), checkFinite("x", x)); err != nil {
 		return err
 	}
 	fill(x, out, coef)
