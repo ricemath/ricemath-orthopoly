@@ -7,3 +7,4 @@ Mechanical Clippy pass completed; remaining findings include numeric casts and r
 Focused checker self-test passes all three rejection probes; baseline currently counts 80 exceptions and fixture hashes pass. Running strict Clippy and the complete gate next.
 Strict Clippy exposed expectations that differ between tests and example builds; conditioned these existing exceptions on test mode instead of suppressing unfulfilled expectations.
 Strict workspace Clippy now passes. The gate has passed fixture/spec checks and lint self-tests and is running the C build and lint steps.
+Fixed C smoke macro shadowing and added explicit widening casts without changing arithmetic. Full gate rerun is in progress.
