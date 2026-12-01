@@ -2,3 +2,4 @@ I will inspect the inherited lint implementation and the reported post-check fin
 I will fix checker lint issues while preserving the specified checks and baseline policy.
 I will run focused lint/self-test checks and the declared project gate.
 I will preserve fixture bytes, Cargo.lock, and the authorized branch.
+The inherited checker and mutation self-test pass; reported checker diagnostics are currently baseline exceptions. I will clear those sites and shrink that baseline; the narrow owner instruction protects oracle code.
