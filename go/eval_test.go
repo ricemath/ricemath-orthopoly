@@ -3,6 +3,7 @@ package orthopoly
 import (
 	"fmt"
 	"math"
+	"reflect"
 	"strconv"
 	"strings"
 	"testing"
@@ -11,14 +12,14 @@ import (
 )
 
 // evalRow is one data row of eval.tsv or eval_f32.tsv. Replay rules (as in tests/common/eval.rs):
-// route O |y - o| <= k eps mag (and the derivative with dmag; an infinite o needs that infinity),
-// route X |y - x_ref| <= k eps mag + |x_ref - o|, route P parity within 2 k eps mag and p_0' = 0,
-// error rows need an error that names the input of the error column. A missing parameter is 0.
+// route O |y - o| <= k eps mag (derivative: dmag; an infinite o needs that infinity), route X
+// |y - x_ref| <= k eps mag + |x_ref - o|, route P parity within 2 k eps mag and p_0' = 0, error
+// rows need an error that names the input of the error column. A missing parameter is 0.
 type evalRow struct {
-	n                              int
-	a, b, x, o, d, mag, dmag, k, r float64
-	hasR                           bool
-	parity, errName                string
+	n               int
+	v               map[string]float64
+	hasR            bool
+	parity, errName string
 }
 
 func readEval[T Float](t *testing.T, function string) []evalRow {
@@ -36,19 +37,17 @@ func readEval[T Float](t *testing.T, function string) []evalRow {
 		if r[table.Col("function")] != function {
 			continue
 		}
-		get := func(name string) float64 {
-			v, _, perr := fixture.Float(r[table.Col(name)])
-			if perr != nil {
+		row := evalRow{v: map[string]float64{}, parity: r[table.Col("parity")], errName: r[table.Col("error")]}
+		row.n, _ = strconv.Atoi(r[table.Col("n")])
+		for _, name := range []string{"a", "b", "x", "o", "d", "mag", "dmag", "k", "x_ref"} {
+			var perr error
+			if row.v[name], _, perr = fixture.Float(r[table.Col(name)]); perr != nil {
 				t.Fatal(perr)
 			}
-			return v
 		}
-		n, _ := strconv.Atoi(r[table.Col("n")])
-		_, hasR, _ := fixture.Float(r[table.Col("x_ref")])
-		row := evalRow{n: n, a: get("a"), b: get("b"), x: get("x"), o: get("o"), d: get("d"), mag: get("mag"),
-			dmag: get("dmag"), k: get("k"), r: get("x_ref"), hasR: hasR, parity: r[table.Col("parity")]}
-		if name := r[table.Col("error")]; name != "-" {
-			row.errName = name
+		_, row.hasR, _ = fixture.Float(r[table.Col("x_ref")])
+		if row.errName == "-" {
+			row.errName = ""
 		}
 		rows = append(rows, row)
 	}
@@ -58,52 +57,36 @@ func readEval[T Float](t *testing.T, function string) []evalRow {
 	return rows
 }
 
+// errorName is the Name field of an error value, or "".
 func errorName(err error) string {
-	switch e := err.(type) {
-	case *InvalidInputError:
-		return e.Name
-	case *OrderTooLargeError:
-		return e.Name
-	case *EmptySliceError:
-		return e.Name
-	case *LengthMismatchError:
-		return e.Name
+	if f := reflect.Indirect(reflect.ValueOf(err)).FieldByName("Name"); f.IsValid() {
+		return f.String()
 	}
 	return ""
 }
 
-func bad(fails *[]string, at, route string, y, want, bound float64) {
-	*fails = append(*fails, fmt.Sprintf("%s: %s: %v vs %v (bound %v)", at, route, y, want, bound))
+// within appends a failure unless |y - want| <= bound (or y is the wanted infinity).
+func within(fails *[]string, at, route string, y, want, bound float64) {
+	if y != want && !(math.Abs(y-want) <= bound && !math.IsInf(want, 0)) {
+		*fails = append(*fails, fmt.Sprintf("%s: %s: %v vs %v (bound %v)", at, route, y, want, bound))
+	}
 }
 
-func expectError(at string, err error, name string, fails *[]string) {
+func expectError(fails *[]string, at string, err error, name string) {
 	if err == nil || errorName(err) != name {
 		*fails = append(*fails, fmt.Sprintf("%s: expected an error naming %s, got %v", at, name, err))
 	}
 }
 
-func checkValue(at string, y, want, scale, k, eps float64, fails *[]string) {
-	if math.IsInf(want, 0) {
-		if y != want {
-			bad(fails, at, "O", y, want, 0)
-		}
-	} else if bound := k * eps * scale; !(math.Abs(y-want) <= bound) {
-		bad(fails, at, "O", y, want, bound)
-	}
-}
-
 // commonChecks runs routes O, X and P; parity is the value at -x (nil: no route P).
 func commonChecks[T Float](row evalRow, y float64, at string, parity *T, fails *[]string) {
-	eps := float64(epsilon[T]())
-	checkValue(at, y, row.o, row.mag, row.k, eps, fails)
-	if bound := row.k*eps*row.mag + math.Abs(row.r-row.o); row.hasR && !(math.Abs(y-row.r) <= bound) {
-		bad(fails, at, "X", y, row.r, bound)
+	v, bound := row.v, row.v["k"]*float64(epsilon[T]())*row.v["mag"]
+	within(fails, at, "O", y, v["o"], bound)
+	if row.hasR {
+		within(fails, at, "X", y, v["x_ref"], bound+math.Abs(v["x_ref"]-v["o"]))
 	}
-	if parity != nil && !math.IsInf(row.o, 0) {
-		want := row.o * float64(1-2*(row.n%2))
-		if bound := 2 * row.k * eps * row.mag; !(math.Abs(float64(*parity)-want) <= bound) {
-			bad(fails, at, "P", float64(*parity), want, bound)
-		}
+	if parity != nil && !math.IsInf(v["o"], 0) {
+		within(fails, at, "P", float64(*parity), v["o"]*float64(1-2*(row.n%2)), 2*bound)
 	}
 }
 
@@ -120,10 +103,11 @@ func replayCore[T Float](t *testing.T, function string, deriv bool, f func(n int
 	var fails []string
 	count := 0
 	for _, row := range readEval[T](t, function) {
-		at := fmt.Sprintf("%s n=%d a=%v b=%v x=%v", function, row.n, row.a, row.b, row.x)
-		y, dy, err := f(row.n, T(row.a), T(row.b), T(row.x))
+		v := row.v
+		at := fmt.Sprintf("%s n=%d a=%v b=%v x=%v", function, row.n, v["a"], v["b"], v["x"])
+		y, dy, err := f(row.n, T(v["a"]), T(v["b"]), T(v["x"]))
 		if row.errName != "" {
-			expectError(at, err, row.errName, &fails)
+			expectError(&fails, at, err, row.errName)
 			continue
 		}
 		count++
@@ -132,20 +116,20 @@ func replayCore[T Float](t *testing.T, function string, deriv bool, f func(n int
 			continue
 		}
 		var pv *T
-		switch row.parity {
-		case "sym":
-			v, _, _ := f(row.n, T(row.a), T(row.b), T(-row.x))
-			pv = &v
-		case "swap":
-			v, _, _ := f(row.n, T(row.b), T(row.a), T(-row.x))
-			pv = &v
+		if row.parity == "sym" || row.parity == "swap" {
+			a, b := T(v["a"]), T(v["b"])
+			if row.parity == "swap" {
+				a, b = b, a
+			}
+			p, _, _ := f(row.n, a, b, T(-v["x"]))
+			pv = &p
 		}
 		commonChecks(row, float64(y), at, pv, &fails)
+		if deriv {
+			within(&fails, at, "D", float64(dy), v["d"], v["k"]*float64(epsilon[T]())*v["dmag"])
+		}
 		if deriv && row.n == 0 && dy != 0 {
 			fails = append(fails, at+": P: p_0' is not 0")
-		}
-		if deriv {
-			checkValue(at+" derivative", float64(dy), row.d, row.dmag, row.k, float64(epsilon[T]()), &fails)
 		}
 	}
 	report(t, function, fails)
@@ -162,39 +146,38 @@ func replayEvalWithDerivative[T Float](t *testing.T, function string, f func(n i
 	return replayCore(t, function, true, f)
 }
 
-// replayEvalAll replays the fill form: for each (a, b, x) it fills out up to the largest order of
-// the rows there and checks out[n] against each row; then it checks the slice and input errors.
+// replayEvalAll fills out up to the largest order of the rows of each (a, b, x), checks out[n]
+// against each row, then checks the slice and input errors.
 func replayEvalAll[T Float](t *testing.T, function string, f func(a, b, x T, out []T) error) int {
 	t.Helper()
 	rows := readEval[T](t, function)
 	var fails []string
-	type key struct{ a, b, x float64 }
-	nmax := map[key]int{}
+	nmax := map[[3]float64]int{}
+	key := func(r evalRow) [3]float64 { return [3]float64{r.v["a"], r.v["b"], r.v["x"]} }
 	for _, row := range rows {
-		if kk := (key{row.a, row.b, row.x}); row.errName == "" {
-			nmax[kk] = max(nmax[kk], row.n)
+		if row.errName == "" {
+			nmax[key(row)] = max(nmax[key(row)], row.n)
 		}
 	}
 	count := 0
 	for kk, m := range nmax {
-		at := fmt.Sprintf("%s (fill) a=%v b=%v x=%v", function, kk.a, kk.b, kk.x)
-		out := make([]T, m+1)
-		if err := f(T(kk.a), T(kk.b), T(kk.x), out); err != nil {
+		at, out := fmt.Sprintf("%s (fill) a,b,x=%v", function, kk), make([]T, m+1)
+		if err := f(T(kk[0]), T(kk[1]), T(kk[2]), out); err != nil {
 			fails = append(fails, at+": error "+err.Error())
 			continue
 		}
 		for _, row := range rows {
-			if row.errName == "" && (key{row.a, row.b, row.x}) == kk {
+			if row.errName == "" && key(row) == kk {
 				count++
 				commonChecks[T](row, float64(out[row.n]), fmt.Sprintf("%s n=%d", at, row.n), nil, &fails)
 			}
 		}
 	}
-	expectError(function, f(0, 0, 0.5, nil), "out", &fails)
-	expectError(function, f(0, 0, 0.5, make([]T, MaxOrder+2)), "out", &fails)
+	expectError(&fails, function, f(0, 0, 0.5, nil), "out")
+	expectError(&fails, function, f(0, 0, 0.5, make([]T, MaxOrder+2)), "out")
 	for _, row := range rows {
 		if row.errName != "" && row.errName != "n" {
-			expectError(function, f(T(row.a), T(row.b), T(row.x), make([]T, 4)), row.errName, &fails)
+			expectError(&fails, function, f(T(row.v["a"]), T(row.v["b"]), T(row.v["x"]), make([]T, 4)), row.errName)
 		}
 	}
 	report(t, function, fails)
