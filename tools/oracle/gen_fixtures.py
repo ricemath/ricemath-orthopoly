@@ -458,7 +458,7 @@ def gauss_rows(kind, notes, gcache):
                     kws.append(max(32, pow2ceil(8 * (n + float(cw))), pow2ceil(4 * meas_w)))
                 for i in range(n):
                     xri = wri = None
-                    if xr is not None:
+                    if xr is not None and wr is not None:
                         xri, wri = float(xr[i]), float(wr[i])
                         if abs(xri - float(X[i])) > X_DROP * float(s):
                             notes.append(f"{rule} a={a} b={b} n={n} i={i}: scipy node differs by "

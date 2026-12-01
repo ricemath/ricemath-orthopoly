@@ -255,6 +255,13 @@ def self_test() -> bool:
             return False
         mutations = [
             ("src/lib.rs", "", "\n#[allow(dead_code)]\nfn lint_probe() {}\n"),
+            ("src/lib.rs", "", "\n#[cfg_attr(test, allow(dead_code))]\nfn lint_probe() {}\n"),
+            ("src/lib.rs", "", "\n#[expect(dead_code)]\nfn lint_probe() {}\n"),
+            (
+                "capi/tests/smoke.c",
+                "",
+                "\n// NOLINTNEXTLINE\n// cppcheck-suppress unusedFunction\n",
+            ),
             ("Cargo.toml", 'pedantic = { level = "deny", priority = -1 }', 'pedantic = "warn"'),
             (
                 "src/lib.rs",
