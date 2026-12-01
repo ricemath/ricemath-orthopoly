@@ -9,7 +9,6 @@ Sources an agent may read for this repository. Add a row here first, after a lic
 | scipy (`scipy.special` eval_* and roots_*, `gammaln`) | 1.16.3 | BSD-3-Clause | documentation | route X values and the float32 log-gamma of the tolerance measure; source not read |
 | numpy | 2.3.5 | BSD-3-Clause | documentation | the straight float64 and float32 implementations in the generator (tolerance factors) |
 | Golub and Welsch 1969; Golub and Van Loan, Matrix Computations; Gautschi 2004; Gragg and Harrod 1984; Clenshaw 1955 | as published | not code | text | the methods of the rows (Golub-Welsch, implicit QL, Stieltjes, Lanczos, Clenshaw); none of them was read for the seed (`read: none`) |
-
 | Rust crate `libm`, `src/math/hypot.rs` and `src/math/hypotf.rs` (musl origin) | 0.2.16 | MIT / Apache-2.0 (crate); MIT (musl) | source, read directly 2026-12-01 | Go port in `go/libm.go` |
 
 The Rust code is written new from the mathematical definitions. No upstream code is ported.
