@@ -16,8 +16,7 @@ func recurrenceReplay[T Float](t *testing.T) {
 		file = "../tests/fixtures/recurrence_f32.tsv"
 	}
 	table, e := fixture.Read(file)
-	equal(t, e, error(nil))
-	equal(t, len(table.Rows), 1533)
+	equal(t, []any{e, len(table.Rows)}, []any{nil, 1533})
 	checked := 0
 	var fails []string
 	for i, r := range table.Rows {
