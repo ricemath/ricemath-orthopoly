@@ -18,9 +18,7 @@ func TestModule(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(string(data), "\nversion = \""+Version+"\"\n") {
-		t.Fatal("version differs from Rust")
-	}
+	equal(t, strings.Contains(string(data), "\nversion = \""+Version+"\"\n"), true)
 	data, err = os.ReadFile("go.mod")
 	if err != nil {
 		t.Fatal(err)
