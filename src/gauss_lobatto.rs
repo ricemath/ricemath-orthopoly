@@ -24,7 +24,7 @@ use crate::legendre::{legendre_p, legendre_p_with_derivative};
 ///
 /// Integrate with unit weight on the dimensionless interval `[-1, 1]` when
 /// both endpoints must be sampled. Use [`crate::gauss_radau_legendre`] for
-/// only the fixed left endpoint, or [`crate::gauss_legendre`] for interior nodes.
+/// only the fixed left endpoint, or [`crate::gauss_legendre()`] for interior nodes.
 /// Supply equal-length `nodes` and `weights`, with `2 <= nodes.len() <= MAX_ORDER`.
 /// A one-node rule is invalid; map nodes and scale weights for another interval.
 ///
@@ -50,7 +50,7 @@ use crate::legendre::{legendre_p, legendre_p_with_derivative};
 /// # See also
 ///
 /// [`crate::gauss_radau_legendre`] fixes only the left endpoint;
-/// [`crate::gauss_legendre`] uses only interior nodes.
+/// [`crate::gauss_legendre()`] uses only interior nodes.
 pub fn gauss_lobatto_legendre<T: Float>(nodes: &mut [T], weights: &mut [T]) -> Result<(), Error> {
     let n = nodes.len();
     check_slice("nodes", n, 0)?;
@@ -114,7 +114,7 @@ pub fn gauss_lobatto_legendre<T: Float>(nodes: &mut [T], weights: &mut [T]) -> R
 ///
 /// Integrate with unit weight on the dimensionless interval `[-1, 1]` when
 /// the left endpoint must be sampled. Use [`crate::gauss_lobatto_legendre`]
-/// when both endpoints must be nodes, or [`crate::gauss_legendre`] for interior nodes.
+/// when both endpoints must be nodes, or [`crate::gauss_legendre()`] for interior nodes.
 /// Supply equal-length `nodes` and `weights`, with `1 <= nodes.len() <= MAX_ORDER`.
 /// The fixed endpoint is `-1`, not `1`; map nodes and scale weights for another interval.
 ///
@@ -139,7 +139,7 @@ pub fn gauss_lobatto_legendre<T: Float>(nodes: &mut [T], weights: &mut [T]) -> R
 /// # See also
 ///
 /// [`crate::gauss_lobatto_legendre`] includes both endpoints;
-/// [`crate::gauss_legendre`] uses only interior nodes.
+/// [`crate::gauss_legendre()`] uses only interior nodes.
 pub fn gauss_radau_legendre<T: Float>(nodes: &mut [T], weights: &mut [T]) -> Result<(), Error> {
     let n = nodes.len();
     check_slice("nodes", n, 0)?;

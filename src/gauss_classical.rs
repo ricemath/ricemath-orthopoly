@@ -217,7 +217,7 @@ pub fn gauss_gen_laguerre<T: Float>(
 /// # See also
 ///
 /// [`crate::gauss_jacobi`] allows unequal endpoint powers;
-/// [`crate::gauss_legendre`] uses unit weight;
+/// [`crate::gauss_legendre()`] uses unit weight;
 /// [`crate::gegenbauer_c`] evaluates the polynomial instead of making a rule.
 pub fn gauss_gegenbauer<T: Float>(
     lambda: T,
@@ -232,7 +232,7 @@ pub fn gauss_gegenbauer<T: Float>(
 ///
 /// # Usage
 ///
-/// Integrate with endpoint powers; use [`crate::gauss_legendre`] for unit weight.
+/// Integrate with endpoint powers; use [`crate::gauss_legendre()`] for unit weight.
 /// Dimensionless `alpha` and `beta` must be finite and greater than `-1`.
 /// `alpha` belongs to the right endpoint factor `(1 - x)`, not `(1 + x)`.
 /// `n = nodes.len()` must be in `1..=crate::MAX_ORDER`; `weights` and
@@ -262,7 +262,7 @@ pub fn gauss_gegenbauer<T: Float>(
 ///
 /// # See also
 ///
-/// [`crate::gauss_legendre`] fixes both powers to zero;
+/// [`crate::gauss_legendre()`] fixes both powers to zero;
 /// [`crate::gauss_gegenbauer`] uses equal endpoint powers;
 /// [`crate::jacobi_p`] evaluates the polynomial instead of making a rule.
 pub fn gauss_jacobi<T: Float>(
