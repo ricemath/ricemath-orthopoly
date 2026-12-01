@@ -5,6 +5,7 @@ import (
 	"bufio"
 	"fmt"
 	"os"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -49,14 +50,7 @@ func Read(path string) (*Table, error) {
 }
 
 // Col returns the index of name, or -1 when it is absent.
-func (t *Table) Col(name string) int {
-	for i, column := range t.Columns {
-		if column == name {
-			return i
-		}
-	}
-	return -1
-}
+func (t *Table) Col(name string) int { return slices.Index(t.Columns, name) }
 
 // Float parses a scalar; a dash represents a missing reference value.
 func Float(field string) (v float64, ok bool, err error) {

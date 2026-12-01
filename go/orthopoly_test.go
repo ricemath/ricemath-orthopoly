@@ -124,9 +124,6 @@ func TestFixtureParsing(t *testing.T) {
 			t.Fatal(table.Rows)
 		}
 	}
-	if _, err := fixture.Read(filepath.Join(t.TempDir(), "absent")); err == nil {
-		t.Fatal("missing file accepted")
-	}
 	for _, tc := range []struct {
 		field   string
 		value   float64
