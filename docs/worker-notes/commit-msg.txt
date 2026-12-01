@@ -1,7 +1,0 @@
-ORTHOPOLY-DOCS-HOW-TO-GUIDES-PART-2-AND-INDEX: discrete-measure guide page and guide index
-
-Add the page for the last README task group, docs/guide/index.md with a
-"Which function do I need?" map, a README link fix, and doc example and
-link tests. No pages remain to write.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
