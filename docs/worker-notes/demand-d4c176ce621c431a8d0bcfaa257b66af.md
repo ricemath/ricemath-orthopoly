@@ -5,3 +5,5 @@ Run doctests, rustdoc link validation, and the declared gate, then record the ou
 Reviewed repository rules and existing task; checking gate and retained C lint findings before editing.
 Confirmed existing rustdoc sections; gate is running. Retained findings concern C example declarations and the smoke-test macro, so corrections will preserve behavior and checks.
 Reproduced gate exit 1 in clang-tidy. Split macro-expanded evaluation/rule checks into small helpers, isolated declarations, added braces and explicit double casts; no assertions removed.
+C clang-tidy now passes; C99 smoke retains 569 checks, all passing. All 51 Rust doctests pass. Full gate rerun in progress.
+Full gate progressed beyond clang-tidy, then cppcheck requested const for three read-only smoke arrays. Applied const without changing test inputs or assertions; rerunning gate.
