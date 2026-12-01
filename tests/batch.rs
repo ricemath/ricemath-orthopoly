@@ -65,10 +65,8 @@ fn fixtures<T: Float>(base: &str) {
             let scalar = [p::chebyshev_series::<T>, p::legendre_series::<T>][i];
             batch(&coeffs, &xs, &mut out).unwrap();
             for (&x, y) in xs.iter().zip(out) {
-                assert_eq!(
-                    y.to_f64().to_bits(),
-                    scalar(&coeffs, x).unwrap().to_f64().to_bits()
-                );
+                let expected = scalar(&coeffs, x).unwrap().to_f64().to_bits();
+                assert_eq!(y.to_f64().to_bits(), expected);
             }
         }
     }
@@ -140,10 +138,8 @@ fn errors() {
         (Family::Legendre, 2, Some(5)),
     ] {
         let error = scalar(f, n, xs[5]).unwrap_err();
-        assert_eq!(
-            eval_batch(f, n, &xs, &mut out),
-            Err(BatchError::Input { lane, error })
-        );
+        let expected = Err(BatchError::Input { lane, error });
+        assert_eq!(eval_batch(f, n, &xs, &mut out), expected);
         assert_eq!(out, [7.0; 70]);
     }
     assert_eq!(
