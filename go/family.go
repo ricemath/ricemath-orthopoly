@@ -62,16 +62,18 @@ func Jacobi[T Float](alpha, beta T) Family[T] {
 // Check validates finite parameters, checking Jacobi alpha before beta.
 func (f Family[T]) Check() error {
 	reason := "must be finite and greater than -1"
-	switch {
-	case f.Kind == KindLaguerre:
+	switch f.Kind {
+	case KindLegendre, KindChebyshevT, KindChebyshevU, KindHermiteH, KindHermiteHe:
+		return nil
+	case KindLaguerre:
 		return checkAbove("alpha", f.Alpha, -1, reason)
-	case f.Kind == KindGegenbauer:
+	case KindGegenbauer:
 		reason = "must be finite, greater than -1/2 and not 0"
 		if f.Lambda == 0 {
 			return &InvalidInputError{"lambda", reason}
 		}
 		return checkAbove("lambda", f.Lambda, -0.5, reason)
-	case f.Kind == KindJacobi:
+	case KindJacobi:
 		if e := checkAbove("alpha", f.Alpha, -1, reason); e != nil {
 			return e
 		}
@@ -82,10 +84,10 @@ func (f Family[T]) Check() error {
 
 // Support returns the ends of the weight's support.
 func (f Family[T]) Support() (T, T) {
-	switch {
-	case f.Kind == KindHermiteH || f.Kind == KindHermiteHe:
+	if f.Kind == KindHermiteH || f.Kind == KindHermiteHe {
 		return T(math.Inf(-1)), T(math.Inf(1))
-	case f.Kind == KindLaguerre:
+	}
+	if f.Kind == KindLaguerre {
 		return 0, T(math.Inf(1))
 	}
 	return -1, 1

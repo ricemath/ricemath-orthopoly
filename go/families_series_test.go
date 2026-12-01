@@ -95,21 +95,23 @@ func seriesReplays[T Float](t *testing.T) {
 }
 func TestSeriesReplays(t *testing.T) { seriesReplays[float64](t); seriesReplays[float32](t) }
 func TestFamilyRulesSupportSymmetry(t *testing.T) {
-	for _, f := range []Family[float64]{Legendre[float64](), ChebyshevFirst[float64](), ChebyshevSecond[float64](), HermitePhysicists[float64](), HermiteProbabilists[float64](), Laguerre(-0.5), Gegenbauer(-0.25), Jacobi(0.5, 0.5)} {
-		equal(t, f.Check(), error(nil))
+	for _, c := range []struct {
+		f      Family[float64]
+		lo, hi float64
+		sym    bool
+	}{
+		{Legendre[float64](), -1, 1, true}, {ChebyshevFirst[float64](), -1, 1, true}, {ChebyshevSecond[float64](), -1, 1, true}, {HermitePhysicists[float64](), -inf, inf, true}, {HermiteProbabilists[float64](), -inf, inf, true}, {Laguerre(-0.5), 0, inf, false}, {Laguerre(0.0), 0, inf, false}, {Gegenbauer(-0.25), -1, 1, true}, {Jacobi(0.5, 0.5), -1, 1, true}, {Jacobi(0.5, -0.5), -1, 1, false},
+	} {
+		equal(t, c.f.Check(), error(nil))
+		lo, hi := c.f.Support()
+		equal(t, []float64{lo, hi}, []float64{c.lo, c.hi})
+		equal(t, c.f.IsSymmetric(), c.sym)
 	}
 	equal(t, errors.Is(Laguerre(float32(-1)).Check(), ErrInvalidInput), true)
 	for _, v := range []float64{0, -0.5, math.NaN(), inf} {
 		equal(t, errorName(Gegenbauer(v).Check()), "lambda")
 	}
 	equal(t, errorName(Jacobi(0.0, -1.0).Check()), "beta")
-	lo, hi := ChebyshevFirst[float64]().Support()
-	equal(t, []float64{lo, hi}, []float64{-1, 1})
-	lo, hi = Laguerre(0.0).Support()
-	equal(t, []float64{lo, hi}, []float64{0, inf})
-	lo, hi = HermitePhysicists[float64]().Support()
-	equal(t, []float64{lo, hi}, []float64{-inf, inf})
-	equal(t, []bool{HermiteProbabilists[float64]().IsSymmetric(), Jacobi(0.5, -0.5).IsSymmetric(), Jacobi(0.5, 0.5).IsSymmetric(), Laguerre(0.0).IsSymmetric()}, []bool{true, false, true, false})
 }
 
 func TestLaguerreInvalidAlpha(t *testing.T) {
