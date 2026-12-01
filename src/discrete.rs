@@ -48,28 +48,40 @@ fn check<T: Float>(
 /// Two orthonormal polynomial vectors occupy `work`. The weighted residual norm
 /// gives each successive `beta`, and the weighted mean gives `alpha`.
 ///
-/// Nodes must be finite and weights finite and positive. There must be at least
-/// one node; `weights.len() == nodes.len()`, `1 <= alpha.len() <= nodes.len()`,
-/// `beta.len() == alpha.len()` and `work.len() == 2 * nodes.len()` are required.
-/// A measure with fewer distinct support points than requested coefficients
-/// terminates with [`Error::NoConvergence`].
-///
 /// Sources: Gautschi (2004), locator missing, read: none; DLMF 3.5.30,
 /// read directly by the spec author on 2026-11-29.
 ///
-/// # Examples
-/// ```
-/// use ricemath_orthopoly::discrete::stieltjes;
-/// let (mut alpha, mut beta, mut work) = ([0.0; 2], [0.0; 2], [0.0; 4]);
-/// stieltjes(&[-1.0, 1.0], &[1.0, 1.0], &mut alpha, &mut beta, &mut work)?;
-/// assert_eq!(alpha, [0.0, 0.0]);
-/// assert!((beta[0] - 2.0_f64).abs() < 1e-14);
-/// assert!((beta[1] - 1.0_f64).abs() < 1e-14);
-/// # Ok::<(), ricemath_orthopoly::Error>(())
-/// ```
+/// # Usage
+///
+/// Use for a finite discrete measure; [`lanczos`] uses plane rotations when Stieltjes loses accuracy.
+/// For `N` finite nodes, `1 <= N <= crate::MAX_ORDER`, supply `N` finite positive
+/// weights, `1 <= alpha.len() == beta.len() <= N`, and exactly `2 * N` work entries.
+/// Nodes are polynomial coordinates; weights are masses, not density samples.
+/// `beta[0]` is total mass, not a recurrence ratio; do not normalize it away.
 ///
 /// # Errors
-/// Returns an error for invalid inputs or failure of the numerical method.
+///
+/// - [`Error::EmptySlice`]: no nodes; [`Error::OrderTooLarge`]: too many nodes.
+/// - [`Error::LengthMismatch`]: any slice length violates the rules in Usage.
+/// - [`Error::InvalidInput`]: nonfinite nodes, or nonfinite/nonpositive weights.
+/// - [`Error::NoConvergence`]: a residual norm is nonpositive or nonfinite,
+///   including breakdown from too few distinct support points.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_orthopoly::stieltjes;
+/// let (mut alpha, mut beta, mut work) = ([0.0; 1], [0.0; 1], [0.0; 2]);
+/// stieltjes(&[0.5_f64], &[1.0], &mut alpha, &mut beta, &mut work).unwrap();
+/// assert_eq!(alpha, [0.5]);
+/// assert_eq!(beta, [1.0]);
+/// ```
+///
+/// # See also
+///
+/// [`lanczos`] reconstructs the same coefficients by another method.
+/// [`crate::recurrence_table`] handles classical families analytically;
+/// [`crate::gauss_from_recurrence`] builds a Gauss rule from the coefficients.
 pub fn stieltjes<T: Float>(
     nodes: &[T],
     weights: &[T],
@@ -120,24 +132,39 @@ pub fn stieltjes<T: Float>(
 /// Each node is inserted into the Jacobi matrix. Givens rotations align the
 /// square roots of the masses and chase the resulting bulge down the matrix.
 /// `work` holds its diagonal and off-diagonal; squared off-diagonals give `beta`.
-/// Input and workspace rules are the same as for [`stieltjes`].
 ///
 /// Sources: Gragg and Harrod (1984) and Gautschi (2004), locators missing,
 /// read: none; DLMF 3.5.30, read directly by the spec author on 2026-11-29.
 ///
-/// # Examples
-/// ```
-/// use ricemath_orthopoly::discrete::lanczos;
-/// let (mut alpha, mut beta, mut work) = ([0.0; 2], [0.0; 2], [0.0; 4]);
-/// lanczos(&[-1.0, 1.0], &[1.0, 1.0], &mut alpha, &mut beta, &mut work)?;
-/// assert!(alpha.iter().all(|x| f64::abs(*x) < 1e-14));
-/// assert_eq!(beta[0], 2.0);
-/// assert!((beta[1] - 1.0_f64).abs() < 1e-14);
-/// # Ok::<(), ricemath_orthopoly::Error>(())
-/// ```
+/// # Usage
+///
+/// Use for a finite discrete measure; [`stieltjes`] uses weighted polynomial residuals.
+/// For `N` finite nodes, `1 <= N <= crate::MAX_ORDER`, supply `N` finite positive
+/// weights, `1 <= alpha.len() == beta.len() <= N`, and exactly `2 * N` work entries.
+/// Nodes are polynomial coordinates; weights are masses, not density samples.
+/// `beta[0]` is total mass, not a recurrence ratio; do not normalize it away.
 ///
 /// # Errors
-/// Returns an error for invalid inputs or failure of the numerical method.
+///
+/// - [`Error::EmptySlice`]: no nodes; [`Error::OrderTooLarge`]: too many nodes.
+/// - [`Error::LengthMismatch`]: any slice length violates the rules in Usage.
+/// - [`Error::InvalidInput`]: nonfinite nodes, or nonfinite/nonpositive weights.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_orthopoly::lanczos;
+/// let (mut alpha, mut beta, mut work) = ([0.0; 1], [0.0; 1], [0.0; 2]);
+/// lanczos(&[0.5_f64], &[1.0], &mut alpha, &mut beta, &mut work).unwrap();
+/// assert_eq!(alpha, [0.5]);
+/// assert_eq!(beta, [1.0]);
+/// ```
+///
+/// # See also
+///
+/// [`stieltjes`] reconstructs the same coefficients by another method.
+/// [`crate::recurrence_table`] handles classical families analytically;
+/// [`crate::gauss_from_recurrence`] builds a Gauss rule from the coefficients.
 pub fn lanczos<T: Float>(
     nodes: &[T],
     weights: &[T],
