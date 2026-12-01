@@ -10,6 +10,19 @@
 //! - Discrete measures: the input is the oracle Gauss rule of `gauss.tsv` rounded to the type;
 //!   the output `alpha_0..alpha_{n-1}`, `beta_0..beta_{n-1}` must meet the rows of the method
 //!   with `|y_alpha - alpha| <= k_tol * eps * scale`, `|y_beta - beta| <= k_tol * eps * beta`.
+#![expect(
+    clippy::too_many_lines,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
+#![cfg_attr(
+    not(test),
+    expect(
+        clippy::indexing_slicing,
+        clippy::panic,
+        clippy::unwrap_used,
+        reason = "lint standard v1 baseline: refactory clears it"
+    )
+)]
 
 use ricemath_orthopoly::chebyshev::chebyshev_t;
 use ricemath_orthopoly::legendre::legendre_p;
@@ -19,7 +32,7 @@ use super::{Table, eps, expect_error, family, finish, gauss, less, num, opt, wit
 
 /// One row of a recurrence fixture file.
 #[derive(Clone, Debug)]
-pub struct RecRow {
+pub(crate) struct RecRow {
     pub family: String,
     pub a: Option<f64>,
     pub b: Option<f64>,
@@ -32,7 +45,7 @@ pub struct RecRow {
 }
 
 /// Every row of the recurrence file of `T`.
-pub fn rec_rows<T: Float>() -> (String, Vec<RecRow>) {
+pub(crate) fn rec_rows<T: Float>() -> (String, Vec<RecRow>) {
     let t = Table::read::<T>("recurrence");
     let c = t.index();
     let rows = t
@@ -79,7 +92,7 @@ fn check_ab(at: &str, ya: f64, yb: f64, r: &RecRow, sym: bool, e: f64, failures:
 }
 
 /// Replays every row through `f(family, k) -> (alpha_k, beta_k)`. Returns the rows replayed.
-pub fn replay_recurrence<T: Float, F: Fn(Family<T>, usize) -> Result<(T, T), Error>>(
+pub(crate) fn replay_recurrence<T: Float, F: Fn(Family<T>, usize) -> Result<(T, T), Error>>(
     f: F,
 ) -> usize {
     let (file, rows) = rec_rows::<T>();
@@ -114,7 +127,7 @@ pub fn replay_recurrence<T: Float, F: Fn(Family<T>, usize) -> Result<(T, T), Err
 /// length 65 for each family and parameter set), and checks the errors: empty slices
 /// (`EmptySlice` "alpha"), `beta.len() != alpha.len()` (`LengthMismatch` "beta"), a length
 /// above `MAX_ORDER + 1` (`OrderTooLarge` "alpha") and bad parameters. Returns the rows checked.
-pub fn replay_recurrence_table<
+pub(crate) fn replay_recurrence_table<
     T: Float,
     F: Fn(Family<T>, &mut [T], &mut [T]) -> Result<(), Error>,
 >(
@@ -203,7 +216,7 @@ pub fn replay_recurrence_table<
 
 /// The oracle `alpha_0..alpha_{n-1}`, `beta_0..beta_{n-1}` of a family (fixture family name),
 /// rounded to `T` (the input of the Golub-Welsch tests).
-pub fn coefficients<T: Float>(
+pub(crate) fn coefficients<T: Float>(
     family: &str,
     a: Option<f64>,
     b: Option<f64>,
@@ -231,7 +244,10 @@ pub fn coefficients<T: Float>(
 /// Replays every row of `function` (`chebyshev_series` or `legendre_series`) through
 /// `f(coeffs, x)`, and checks the errors: empty coefficients (`EmptySlice` "coeffs"), a NaN
 /// coefficient (`InvalidInput` "coeffs") and a NaN `x` (`InvalidInput` "x"). Returns the rows.
-pub fn replay_series<T: Float, F: Fn(&[T], T) -> Result<T, Error>>(function: &str, f: F) -> usize {
+pub(crate) fn replay_series<T: Float, F: Fn(&[T], T) -> Result<T, Error>>(
+    function: &str,
+    f: F,
+) -> usize {
     let t = Table::read::<T>("series");
     let c = t.index();
     let e = eps::<T>();
@@ -294,7 +310,10 @@ pub fn replay_series<T: Float, F: Fn(&[T], T) -> Result<T, Error>>(function: &st
 /// (`LengthMismatch` "weights"), `beta.len() != alpha.len()` (`LengthMismatch` "beta"),
 /// `alpha.len() > nodes.len()` (`LengthMismatch` "alpha"), a weight that is not greater than
 /// 0 (`InvalidInput` "weights") and a NaN node (`InvalidInput` "nodes"). Returns the rows.
-pub fn replay_discrete<T: Float, F: Fn(&[T], &[T], &mut [T], &mut [T]) -> Result<(), Error>>(
+pub(crate) fn replay_discrete<
+    T: Float,
+    F: Fn(&[T], &[T], &mut [T], &mut [T]) -> Result<(), Error>,
+>(
     method: &str,
     f: F,
 ) -> usize {

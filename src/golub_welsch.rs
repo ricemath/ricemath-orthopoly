@@ -3,6 +3,11 @@
 //! The symmetric Jacobi matrix is diagonalized by implicit QL iteration with a
 //! Wilkinson shift. Only the first row of the eigenvector matrix is carried.
 //! Newton refinement and Christoffel sums improve small-weight accuracy.
+#![expect(
+    clippy::indexing_slicing,
+    clippy::too_many_lines,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 
 use crate::error::{check_above, check_finite, check_len, check_slice};
 use crate::{Error, Float};
@@ -32,6 +37,9 @@ use crate::{Error, Float};
 /// assert!((x[0] + libm::sqrt(1.0 / 3.0)).abs() < 1e-15);
 /// assert!((w[0] - 1.0).abs() < 1e-15);
 /// ```
+///
+/// # Errors
+/// Returns an error for invalid inputs or failure of the numerical method.
 pub fn gauss_from_recurrence<T: Float>(
     alpha: &[T],
     beta: &[T],

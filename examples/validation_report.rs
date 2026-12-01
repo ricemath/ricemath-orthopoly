@@ -1,16 +1,36 @@
 //! Replay all fixture routes and write deterministic per-routine validation metrics.
 //! Evaluation errors use eps * mag (derivatives: eps * dmag); Gauss errors use
 //! eps * node scale and eps * weight. Other errors use the complete fixture bound.
+#![expect(
+    clippy::indexing_slicing,
+    clippy::needless_pass_by_value,
+    clippy::too_many_lines,
+    clippy::unwrap_used,
+    trivial_casts,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 
 #[path = "../tests/common/mod.rs"]
 mod common;
 
 use common::{Table, eps, eval, gauss, num, opt, tables};
-use ricemath_orthopoly::*;
+use ricemath_orthopoly::{
+    Error, Float, MAX_ORDER, chebyshev_series, chebyshev_t, chebyshev_t_all,
+    chebyshev_t_with_derivative, chebyshev_u, chebyshev_u_all, chebyshev_u_with_derivative,
+    gauss_chebyshev_t, gauss_chebyshev_u, gauss_from_recurrence, gauss_gegenbauer,
+    gauss_gen_laguerre, gauss_hermite, gauss_hermite_e, gauss_jacobi, gauss_laguerre,
+    gauss_legendre, gauss_lobatto_legendre, gauss_radau_legendre, gegenbauer_c, gegenbauer_c_all,
+    gegenbauer_c_with_derivative, gen_laguerre_l, gen_laguerre_l_all,
+    gen_laguerre_l_with_derivative, hermite_h, hermite_h_all, hermite_h_with_derivative,
+    hermite_he, hermite_he_all, hermite_he_with_derivative, jacobi_p, jacobi_p_all,
+    jacobi_p_with_derivative, laguerre_l, laguerre_l_all, laguerre_l_with_derivative, lanczos,
+    legendre_p, legendre_p_all, legendre_p_with_derivative, legendre_series,
+    recurrence_coefficients, recurrence_table, stieltjes,
+};
 use std::io;
 
 fn entry<T: Float>(out: &mut Vec<String>, name: &str, metrics: String) {
-    let ty = std::any::type_name::<T>();
+    let ty = core::any::type_name::<T>();
     out.push(format!(
         "  {{\"routine\":\"{name}\",\"type\":\"{ty}\",{metrics}}}"
     ));

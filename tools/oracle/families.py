@@ -105,7 +105,7 @@ def mp_value(fam, n, x, a, b):
         v = _safe(mpmath.hermite)(n, x)
         d = 2 * n * _safe(mpmath.hermite)(n - 1, x) if n else mpmath.mpf(0)
     elif fam == "hermite_he":
-        he = lambda m: _safe(mpmath.hermite)(m, x / S2) / S2**m  # noqa: E731
+        he = lambda m: _safe(mpmath.hermite)(m, x / S2) / S2**m
         v = he(n)
         d = n * he(n - 1) if n else mpmath.mpf(0)
     elif fam == "laguerre":
@@ -131,8 +131,8 @@ def monic(fam, k, a, b, one, lgamma=None):
     if isinstance(one, mpmath.mpf):
         sqrt, exp = mpmath.sqrt, mpmath.exp
     else:
-        sqrt = lambda t: type(one)(np.sqrt(type(one)(t)))  # noqa: E731
-        exp = lambda t: type(one)(np.exp(type(one)(t)))  # noqa: E731
+        sqrt = lambda t: type(one)(np.sqrt(type(one)(t)))
+        exp = lambda t: type(one)(np.exp(type(one)(t)))
     lg = lgamma or (lambda t: mpmath.loggamma(t))
     if fam == "legendre":
         return z, (2 * one if k == 0 else k1 * k1 / (4 * k1 * k1 - 1))

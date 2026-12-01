@@ -9,6 +9,10 @@
 //! `A_j x + B_j` for the steps that are left. This is the sign of the true value when `x` is
 //! outside the interval that holds the zeros, the only place where the fixtures ask for an
 //! infinity. The input checks are done by the caller; these helpers do not fail.
+#![expect(
+    clippy::indexing_slicing,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 
 use crate::float::Float;
 
@@ -110,7 +114,7 @@ pub(crate) fn fill<T: Float, F: Fn(usize) -> (T, T, T)>(x: T, out: &mut [T], coe
 mod tests {
     use super::{fill, value, value_and_derivative};
 
-    /// Chebyshev T: A_0 = 1, else A_k = 2; B = 0; C = 1.
+    /// Chebyshev T: `A_0` = 1, else `A_k` = 2; B = 0; C = 1.
     fn cheb(k: usize) -> (f64, f64, f64) {
         (if k == 0 { 1.0 } else { 2.0 }, 0.0, 1.0)
     }
