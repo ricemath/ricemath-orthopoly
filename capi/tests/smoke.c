@@ -51,9 +51,6 @@ static void check(int ok, const char *expression) {
     CHECK(FN(recurrence_coefficients, S)((FAMILY), (A), (B), 0, &alpha, &mass, &detail) == 0); \
     CHECK(fabs((double)sum - (double)mass) <= 8 * tol * fmax(1, fabs((double)mass))); \
 } while (0)
-#define HALF 0.5,
-#define LAMBDA 0.75,
-#define JACOBI 0.5, -0.25,
 #define DISCRETE(T, S, F) do { \
     context = #F #S; \
     CHECK(FN(F, S)(dn, dw, 2, a, b, 2, discrete_work, &detail) == 0); \
@@ -196,7 +193,7 @@ static void CAT(test_family, S)(double tol) { \
     T out = 0; \
     T lo = 0; \
     T hi = 0; \
-    T coeffs[3] = {1, 2, 3}; \
+    const T coeffs[3] = {1, 2, 3}; \
     int32_t symmetric = -1; \
     size_t i; \
     int32_t (*typed_value)(size_t, CAT(scalar, S), CAT(scalar, S) *, rm_orthopoly_error *) = FN(legendre_p, S); \
@@ -223,8 +220,8 @@ static void CAT(test_small_rules, S)(double tol) { \
     T b[5] = {0}; \
     T rn[5] = {0}; \
     T rw[5] = {0}; \
-    T dn[2] = {-1, 1}; \
-    T dw[2] = {1, 1}; \
+    const T dn[2] = {-1, 1}; \
+    const T dw[2] = {1, 1}; \
     T discrete_work[4] = {0}; \
     size_t i; \
     context = "small rules/from recurrence" #S; \
@@ -250,8 +247,8 @@ static void CAT(test_errors, S)(double tol) { \
     T b[5] = {0}; \
     T nodes[5] = {0}; \
     T weights[5] = {0}; \
-    T dn[2] = {-1, 1}; \
-    T dw[2] = {1, 1}; \
+    const T dn[2] = {-1, 1}; \
+    const T dw[2] = {1, 1}; \
     T discrete_work[4] = {0}; \
     (void)tol; \
     context = "errors" #S; \
