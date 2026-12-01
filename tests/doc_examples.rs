@@ -141,6 +141,7 @@ fn guide_pages_have_sections_and_executed_blocks() -> Result<(), Box<dyn core::e
         "compute-monic-recurrence-coefficients",
         "compute-gaussian-quadrature",
         "sum-chebyshev-and-legendre-series",
+        "compute-discrete-measure-recurrence",
     ] {
         let text = std::fs::read_to_string(format!(
             "{}/docs/guide/{page}.md",
@@ -223,6 +224,47 @@ fn sum_chebyshev_and_legendre_series_block_1() -> Result<(), ricemath_orthopoly:
     println!("Chebyshev sum = {chebyshev}; Legendre sum = {legendre}");
     assert_eq!(chebyshev, 0.5);
     assert_eq!(legendre, 1.625);
+    Ok(())
+}
+
+#[test]
+fn compute_discrete_measure_recurrence_block_1() -> Result<(), ricemath_orthopoly::Error> {
+    use ricemath_orthopoly::{lanczos, stieltjes};
+    let nodes = [-1.0_f64, 1.0]; // Node units.
+    let weights = [1.0_f64, 1.0]; // Measure units.
+    let (mut alpha, mut beta, mut work) = ([0.0_f64; 2], [0.0_f64; 2], [0.0_f64; 4]);
+    stieltjes(&nodes, &weights, &mut alpha, &mut beta, &mut work)?;
+    let (mut alpha_l, mut beta_l) = ([0.0_f64; 2], [0.0_f64; 2]);
+    lanczos(&nodes, &weights, &mut alpha_l, &mut beta_l, &mut work)?;
+    println!("alpha = {alpha:?}, beta = {beta:?}; Lanczos beta = {beta_l:?}");
+    assert!(alpha.iter().chain(&alpha_l).all(|a| a.abs() < 1e-14));
+    assert!((beta[0] - 2.0).abs() < 1e-14 && (beta[1] - 1.0).abs() < 1e-14);
+    assert!((beta_l[0] - 2.0).abs() < 1e-14 && (beta_l[1] - 1.0).abs() < 1e-14);
+    Ok(())
+}
+
+#[test]
+fn readme_and_guide_links_resolve() -> Result<(), Box<dyn core::error::Error>> {
+    // Given README and guide pages, when links are read, then each local target exists.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut pages = vec![root.join("README.md")];
+    for entry in std::fs::read_dir(root.join("docs/guide"))? {
+        pages.push(entry?.path());
+    }
+    for page in pages {
+        let text = std::fs::read_to_string(&page)?;
+        let dir = page.parent().unwrap_or(root);
+        for part in text.split("](").skip(1) {
+            let target = part.split(')').next().unwrap_or_default();
+            if target.starts_with("http") || target.is_empty() {
+                continue;
+            }
+            let path = target.split('#').next().unwrap_or_default();
+            if !path.is_empty() {
+                assert!(dir.join(path).exists(), "{}: {target}", page.display());
+            }
+        }
+    }
     Ok(())
 }
 
