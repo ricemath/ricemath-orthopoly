@@ -6,7 +6,16 @@ import "math"
 type FamilyKind int
 
 // Classical family identifiers.
-const KindLegendre, KindChebyshevT, KindChebyshevU, KindHermiteH, KindHermiteHe, KindLaguerre, KindGegenbauer, KindJacobi FamilyKind = 0, 1, 2, 3, 4, 5, 6, 7
+const (
+	KindLegendre FamilyKind = iota
+	KindChebyshevT
+	KindChebyshevU
+	KindHermiteH
+	KindHermiteHe
+	KindLaguerre
+	KindGegenbauer
+	KindJacobi
+)
 
 // Family describes a weight and its parameters; unused parameters are zero.
 //

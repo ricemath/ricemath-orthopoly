@@ -26,10 +26,7 @@ func familyReplays[T Float](t *testing.T) {
 		{"jacobi_p", JacobiP[T], JacobiPWithDerivative[T], JacobiPAll[T], 1296},
 	} {
 		t.Run(f.name, func(t *testing.T) {
-			want := f.count
-			if is32[T]() {
-				want = map[string]int{"hermite_h": 94, "hermite_he": 99, "laguerre_l": 143, "gen_laguerre_l": 572, "gegenbauer_c": 1079, "jacobi_p": 1295}[f.name]
-			}
+			want := map[bool]int{false: f.count, true: map[string]int{"hermite_h": 94, "hermite_he": 99, "laguerre_l": 143, "gen_laguerre_l": 572, "gegenbauer_c": 1079, "jacobi_p": 1295}[f.name]}[is32[T]()]
 			equal(t, []int{replayEval(t, f.name, f.v), replayEvalWithDerivative(t, f.name, f.d), replayEvalAll(t, f.name, f.all)}, []int{want, want, want})
 			nan := T(math.NaN())
 			_, e := f.v(MaxOrder+1, nan, nan, nan)
@@ -50,14 +47,9 @@ func TestHermiteLaguerreGegenbauerJacobiReplays(t *testing.T) {
 }
 
 func seriesReplays[T Float](t *testing.T) {
-	file := "../tests/fixtures/series.tsv"
-	if is32[T]() {
-		file = "../tests/fixtures/series_f32.tsv"
-	}
+	file := map[bool]string{false: "../tests/fixtures/series.tsv", true: "../tests/fixtures/series_f32.tsv"}[is32[T]()]
 	table, err := fixture.Read(file)
-	if err != nil {
-		t.Fatal(err)
-	}
+	equal(t, err, error(nil))
 	equal(t, len(table.Rows), 280)
 	var fails []string
 	for i, r := range table.Rows {
@@ -88,24 +80,7 @@ func seriesReplays[T Float](t *testing.T) {
 		within(&fails, at, "P", float64(y), sum, 2*bound)
 	}
 	equal(t, fails, []string(nil))
-	for _, f := range []func([]T, T) (T, error){ChebyshevSeries[T], LegendreSeries[T]} {
-		equal(t, []any{seriesResult(f([]T{1}, maxValue[T]())), seriesResult(f([]T{1, 1}, 2)), seriesResult(f([]T{1, 1}, -2))}, []any{T(1), T(3), T(-1)})
-		_, e := f(nil, 0)
-		equal(t, errors.Is(e, ErrEmptySlice), true)
-		for _, bad := range []T{T(inf), T(-inf), T(math.NaN())} {
-			_, e = f([]T{1, bad}, bad)
-			equal(t, errorName(e), "coeffs")
-			_, e = f([]T{1}, bad)
-			equal(t, errorName(e), "x")
-		}
-		c := make([]T, MaxOrder+2)
-		c[0] = 1
-		y, e := f(c[:MaxOrder+1], 0)
-		equal(t, e, error(nil))
-		equal(t, y, T(1))
-		_, e = f(c, 0)
-		equal(t, errors.Is(e, ErrOrderTooLarge) && errorName(e) == "coeffs", true)
-	}
+	seriesBoundaries[T](t)
 }
 
 func TestSeriesReplaysAndBoundaries(t *testing.T) {
@@ -140,9 +115,25 @@ func TestLaguerreInvalidAlpha(t *testing.T) {
 	equal(t, out, []float64{9, 9, 9})
 }
 
-func seriesResult[T Float](v T, e error) any {
-	if e != nil {
-		return e
+func seriesResult[T Float](v T, e error) []any { return []any{v, e} }
+
+func seriesBoundaries[T Float](t *testing.T) {
+	for _, f := range []func([]T, T) (T, error){ChebyshevSeries[T], LegendreSeries[T]} {
+		equal(t, []any{seriesResult(f([]T{1}, maxValue[T]())), seriesResult(f([]T{1, 1}, 2)), seriesResult(f([]T{1, 1}, -2))}, []any{[]any{T(1), nil}, []any{T(3), nil}, []any{T(-1), nil}})
+		_, e := f(nil, 0)
+		equal(t, errors.Is(e, ErrEmptySlice), true)
+		for _, bad := range []T{T(inf), T(-inf), T(math.NaN())} {
+			_, e = f([]T{1, bad}, bad)
+			equal(t, errorName(e), "coeffs")
+			_, e = f([]T{1}, bad)
+			equal(t, errorName(e), "x")
+		}
+		c := make([]T, MaxOrder+2)
+		c[0] = 1
+		y, e := f(c[:MaxOrder+1], 0)
+		equal(t, e, error(nil))
+		equal(t, y, T(1))
+		_, e = f(c, 0)
+		equal(t, errors.Is(e, ErrOrderTooLarge) && errorName(e) == "coeffs", true)
 	}
-	return v
 }
