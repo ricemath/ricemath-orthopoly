@@ -9,3 +9,5 @@ Strict Clippy exposed expectations that differ between tests and example builds;
 Strict workspace Clippy now passes. The gate has passed fixture/spec checks and lint self-tests and is running the C build and lint steps.
 Fixed C smoke macro shadowing and added explicit widening casts without changing arithmetic. Full gate rerun is in progress.
 C lint (including sanitizer smoke), JavaScript, Python and shell checks pass; clang-tidy and cppcheck explicitly skipped because absent. Cargo.lock and every fixture TSV are unchanged.
+Workspace tests, C ABI bitwise replays, thread tests and Rust doctests pass. The validation-report comparison is now running, followed by no_std and WebAssembly checks.
+Final review confirms only the authorized properties attribute and oracle comment removals; baseline total is 80. Waiting for the full gate remainder; no further implementation changes planned.
