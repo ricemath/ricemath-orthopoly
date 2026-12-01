@@ -28,7 +28,6 @@ fn scalar<T: Float>(f: Family<T>, n: usize, x: T) -> Result<T, Error> {
     }
 }
 fn bits<T: Float>(a: T, b: T) {
-    // Widening f32 is exact, including signed zero and infinities.
     assert_eq!(a.to_f64().to_bits(), b.to_f64().to_bits());
 }
 fn lanes<T: Float>(f: Family<T>, n: usize, xs: &[T]) {
@@ -55,12 +54,11 @@ fn groups<T: Float, const N: usize>(base: &str, keys: [&str; N]) -> BTreeMap<[St
 fn fixtures<T: Float>() {
     let groups = groups::<T, 4>("eval", ["function", "n", "a", "b"]);
     for ([name, n, a, b], xs) in groups {
-        let name = name.strip_prefix("gen_").unwrap_or(&name);
-        let name = name.strip_suffix("_l").unwrap_or(name);
         let name = name
-            .strip_suffix("_p")
-            .or_else(|| name.strip_suffix("_c"))
-            .unwrap_or(name);
+            .trim_start_matches("gen_")
+            .trim_end_matches("_l")
+            .trim_end_matches("_p")
+            .trim_end_matches("_c");
         let [a, b] = [a, b].map(|s| common::opt(&s).unwrap_or(0.0));
         lanes(common::family(name, a, b), n.parse().unwrap(), &xs);
     }
