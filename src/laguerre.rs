@@ -25,17 +25,32 @@ fn coef<T: Float>(k: usize, alpha: T) -> (T, T, T) {
 /// On overflow, returns infinity with the sign propagated from the last finite term
 /// by the remaining recurrence factors (correct outside the interval of zeros).
 ///
+/// # Usage
+///
+/// Use for the weight `exp(-x)` on `[0, infinity)` (generalized `alpha = 0`).
+/// Use [`laguerre_l_with_derivative`] for the value and first derivative together.
+/// `n` is a nonnegative integer order, at most [`crate::MAX_ORDER`].
+/// `x` is dimensionless; every finite `x` is accepted.
+/// Negative `x` is accepted even though it is outside the weight's support.
+/// Prefer `f64` when `f32` overflows; overflow is a result, not an error.
+///
 /// # Errors
 ///
-/// Checks `n <= MAX_ORDER`, then finite `x` (including negative `x`), returning
-/// [`Error::OrderTooLarge`] for `"n"` or [`Error::InvalidInput`] for `"x"`.
+/// - [`Error::OrderTooLarge`] (name `"n"`): `n > crate::MAX_ORDER`.
+/// - [`Error::InvalidInput`] (name `"x"`): `x` is NaN or infinite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_orthopoly::laguerre::laguerre_l;
-/// assert_eq!(laguerre_l(2, 1.0_f64), Ok(-0.5));
+/// use ricemath_orthopoly::laguerre_l;
+/// assert_eq!(laguerre_l(2, 1.0_f64).unwrap(), -0.5);
 /// ```
+///
+/// # See also
+///
+/// - [`laguerre_l_with_derivative`] for value and first derivative.
+/// - [`laguerre_l_all`] for all orders in a caller slice.
+/// - [`gen_laguerre_l`](crate::gen_laguerre_l) for nonzero `alpha`.
 pub fn laguerre_l<T: Float>(n: usize, x: T) -> Result<T, Error> {
     check_order("n", n)?;
     check_finite("x", x)?;
@@ -49,16 +64,33 @@ pub fn laguerre_l<T: Float>(n: usize, x: T) -> Result<T, Error> {
 /// Overflow returns infinities with signs propagated by the remaining recurrence
 /// factors from the last finite terms (correct outside the interval of zeros).
 ///
+/// # Usage
+///
+/// Use for the weight `exp(-x)` on `[0, infinity)` (generalized `alpha = 0`).
+/// Use [`laguerre_l`] for only the value.
+/// `n` is a nonnegative integer order, at most [`crate::MAX_ORDER`].
+/// `x` is dimensionless; every finite `x` is accepted.
+/// Negative `x` is accepted even though it is outside the weight's support.
+/// The returned derivative is with respect to `x`.
+/// Prefer `f64` when `f32` overflows; overflow is a result, not an error.
+///
 /// # Errors
 ///
-/// Checks `n <= MAX_ORDER`, then finite `x`; errors as in [`laguerre_l`].
+/// - [`Error::OrderTooLarge`] (name `"n"`): `n > crate::MAX_ORDER`.
+/// - [`Error::InvalidInput`] (name `"x"`): `x` is NaN or infinite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_orthopoly::laguerre::laguerre_l_with_derivative;
-/// assert_eq!(laguerre_l_with_derivative(2, 1.0_f64), Ok((-0.5, -1.0)));
+/// use ricemath_orthopoly::laguerre_l_with_derivative;
+/// assert_eq!(laguerre_l_with_derivative(2, 1.0_f64).unwrap(), (-0.5, -1.0));
 /// ```
+///
+/// # See also
+///
+/// - [`laguerre_l`] for one polynomial value.
+/// - [`laguerre_l_all`] for all orders in a caller slice.
+/// - [`gen_laguerre_l`](crate::gen_laguerre_l) for nonzero `alpha`.
 pub fn laguerre_l_with_derivative<T: Float>(n: usize, x: T) -> Result<(T, T), Error> {
     check_order("n", n)?;
     check_finite("x", x)?;
@@ -72,20 +104,38 @@ pub fn laguerre_l_with_derivative<T: Float>(n: usize, x: T) -> Result<(T, T), Er
 /// After overflow, fills with infinities whose signs follow the remaining recurrence
 /// factors from the last finite term (correct outside the interval of zeros).
 ///
+/// # Usage
+///
+/// Use for the weight `exp(-x)` on `[0, infinity)` (generalized `alpha = 0`).
+/// Use [`laguerre_l`] for just one order.
+/// `out` is caller-provided storage: lengths `1..=crate::MAX_ORDER + 1`
+/// give orders `0..out.len()`; include a slot for order zero.
+/// `x` is dimensionless; every finite `x` is accepted.
+/// Negative `x` is accepted even though it is outside the weight's support.
+/// Prefer `f64` when `f32` overflows; overflow is a result, not an error.
+///
 /// # Errors
 ///
-/// Checks nonempty `out` ([`Error::EmptySlice`]), `out.len()-1 <= MAX_ORDER`
-/// ([`Error::OrderTooLarge`], name `"out"`), then finite `x`
-/// ([`Error::InvalidInput`], name `"x"`). An error leaves `out` unchanged.
+/// - [`Error::EmptySlice`] (name `"out"`): `out` is empty.
+/// - [`Error::OrderTooLarge`] (name `"out"`): `out.len() - 1 > crate::MAX_ORDER`.
+/// - [`Error::InvalidInput`] (name `"x"`): `x` is NaN or infinite.
 ///
-/// # Example
+/// Checks the slice before parameters and `x`; errors leave `out` unchanged.
+///
+/// # Examples
 ///
 /// ```
-/// use ricemath_orthopoly::laguerre::laguerre_l_all;
+/// use ricemath_orthopoly::laguerre_l_all;
 /// let mut out = [0.0_f64; 3];
 /// laguerre_l_all(1.0, &mut out).unwrap();
 /// assert_eq!(out, [1.0, 0.0, -0.5]);
 /// ```
+///
+/// # See also
+///
+/// - [`laguerre_l`] for one polynomial value.
+/// - [`laguerre_l_with_derivative`] for value and first derivative.
+/// - [`gen_laguerre_l`](crate::gen_laguerre_l) for nonzero `alpha`.
 pub fn laguerre_l_all<T: Float>(x: T, out: &mut [T]) -> Result<(), Error> {
     check_slice("out", out.len(), 1)?;
     check_finite("x", x)?;
@@ -100,17 +150,33 @@ pub fn laguerre_l_all<T: Float>(x: T, out: &mut [T]) -> Result<(), Error> {
 /// On overflow, returns infinity with the sign propagated from the last finite term
 /// by the remaining recurrence factors (correct outside the interval of zeros).
 ///
+/// # Usage
+///
+/// Use for the weight `x^alpha exp(-x)` on `[0, infinity)`.
+/// Use [`gen_laguerre_l_with_derivative`] for the value and first derivative together.
+/// `n` is a nonnegative integer order, at most [`crate::MAX_ORDER`].
+/// `x` and `alpha` are dimensionless; every finite `x` is accepted.
+/// `alpha` must be finite and greater than `-1`; negative `x` is accepted.
+/// Prefer `f64` when `f32` overflows; overflow is a result, not an error.
+///
 /// # Errors
 ///
-/// Checks `n <= MAX_ORDER` ([`Error::OrderTooLarge`], name `"n"`), then finite
-/// `alpha > -1`, then finite `x` ([`Error::InvalidInput`], name `"alpha"` or `"x"`).
+/// - [`Error::OrderTooLarge`] (name `"n"`): `n > crate::MAX_ORDER`.
+/// - [`Error::InvalidInput`] (name `"alpha"`): `alpha` is NaN, infinite or at most `-1`.
+/// - [`Error::InvalidInput`] (name `"x"`): `x` is NaN or infinite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_orthopoly::laguerre::gen_laguerre_l;
-/// assert_eq!(gen_laguerre_l(2, 1.0_f64, 1.0), Ok(0.5));
+/// use ricemath_orthopoly::gen_laguerre_l;
+/// assert_eq!(gen_laguerre_l(2, 1.0_f64, 1.0).unwrap(), 0.5);
 /// ```
+///
+/// # See also
+///
+/// - [`gen_laguerre_l_with_derivative`] for value and first derivative.
+/// - [`gen_laguerre_l_all`] for all orders in a caller slice.
+/// - [`laguerre_l`](crate::laguerre_l) for `alpha = 0` specialization.
 pub fn gen_laguerre_l<T: Float>(n: usize, alpha: T, x: T) -> Result<T, Error> {
     check_order("n", n)?;
     Family::Laguerre { alpha }.check()?;
@@ -125,17 +191,34 @@ pub fn gen_laguerre_l<T: Float>(n: usize, alpha: T, x: T) -> Result<T, Error> {
 /// Overflow returns infinities with signs propagated by the remaining recurrence
 /// factors from the last finite terms (correct outside the interval of zeros).
 ///
+/// # Usage
+///
+/// Use for the weight `x^alpha exp(-x)` on `[0, infinity)`.
+/// Use [`gen_laguerre_l`] for only the value.
+/// `n` is a nonnegative integer order, at most [`crate::MAX_ORDER`].
+/// `x` and `alpha` are dimensionless; every finite `x` is accepted.
+/// `alpha` must be finite and greater than `-1`; negative `x` is accepted.
+/// The returned derivative is with respect to `x`.
+/// Prefer `f64` when `f32` overflows; overflow is a result, not an error.
+///
 /// # Errors
 ///
-/// Checks `n <= MAX_ORDER`, finite `alpha > -1`, then finite `x`;
-/// errors as in [`gen_laguerre_l`].
+/// - [`Error::OrderTooLarge`] (name `"n"`): `n > crate::MAX_ORDER`.
+/// - [`Error::InvalidInput`] (name `"alpha"`): `alpha` is NaN, infinite or at most `-1`.
+/// - [`Error::InvalidInput`] (name `"x"`): `x` is NaN or infinite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_orthopoly::laguerre::gen_laguerre_l_with_derivative;
-/// assert_eq!(gen_laguerre_l_with_derivative(2, 1.0_f64, 1.0), Ok((0.5, -2.0)));
+/// use ricemath_orthopoly::gen_laguerre_l_with_derivative;
+/// assert_eq!(gen_laguerre_l_with_derivative(2, 1.0_f64, 1.0).unwrap(), (0.5, -2.0));
 /// ```
+///
+/// # See also
+///
+/// - [`gen_laguerre_l`] for one polynomial value.
+/// - [`gen_laguerre_l_all`] for all orders in a caller slice.
+/// - [`laguerre_l`](crate::laguerre_l) for `alpha = 0` specialization.
 pub fn gen_laguerre_l_with_derivative<T: Float>(n: usize, alpha: T, x: T) -> Result<(T, T), Error> {
     check_order("n", n)?;
     Family::Laguerre { alpha }.check()?;
@@ -150,20 +233,39 @@ pub fn gen_laguerre_l_with_derivative<T: Float>(n: usize, alpha: T, x: T) -> Res
 /// After overflow, fills with infinities whose signs follow the remaining recurrence
 /// factors from the last finite term (correct outside the interval of zeros).
 ///
+/// # Usage
+///
+/// Use for the weight `x^alpha exp(-x)` on `[0, infinity)`.
+/// Use [`gen_laguerre_l`] for just one order.
+/// `out` is caller-provided storage: lengths `1..=crate::MAX_ORDER + 1`
+/// give orders `0..out.len()`; include a slot for order zero.
+/// `x` and `alpha` are dimensionless; every finite `x` is accepted.
+/// `alpha` must be finite and greater than `-1`; negative `x` is accepted.
+/// Prefer `f64` when `f32` overflows; overflow is a result, not an error.
+///
 /// # Errors
 ///
-/// Checks nonempty `out` ([`Error::EmptySlice`]), `out.len()-1 <= MAX_ORDER`
-/// ([`Error::OrderTooLarge`], name `"out"`), finite `alpha > -1`, then finite `x`
-/// ([`Error::InvalidInput`], name `"alpha"` or `"x"`). An error leaves `out` unchanged.
+/// - [`Error::EmptySlice`] (name `"out"`): `out` is empty.
+/// - [`Error::OrderTooLarge`] (name `"out"`): `out.len() - 1 > crate::MAX_ORDER`.
+/// - [`Error::InvalidInput`] (name `"alpha"`): `alpha` is NaN, infinite or at most `-1`.
+/// - [`Error::InvalidInput`] (name `"x"`): `x` is NaN or infinite.
 ///
-/// # Example
+/// Checks the slice before parameters and `x`; errors leave `out` unchanged.
+///
+/// # Examples
 ///
 /// ```
-/// use ricemath_orthopoly::laguerre::gen_laguerre_l_all;
+/// use ricemath_orthopoly::gen_laguerre_l_all;
 /// let mut out = [0.0_f64; 3];
 /// gen_laguerre_l_all(1.0, 1.0, &mut out).unwrap();
 /// assert_eq!(out, [1.0, 1.0, 0.5]);
 /// ```
+///
+/// # See also
+///
+/// - [`gen_laguerre_l`] for one polynomial value.
+/// - [`gen_laguerre_l_with_derivative`] for value and first derivative.
+/// - [`laguerre_l`](crate::laguerre_l) for `alpha = 0` specialization.
 pub fn gen_laguerre_l_all<T: Float>(alpha: T, x: T, out: &mut [T]) -> Result<(), Error> {
     check_slice("out", out.len(), 1)?;
     Family::Laguerre { alpha }.check()?;
