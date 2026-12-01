@@ -12,3 +12,4 @@ C lint (including sanitizer smoke), JavaScript, Python and shell checks pass; cl
 Workspace tests, C ABI bitwise replays, thread tests and Rust doctests pass. The validation-report comparison is now running, followed by no_std and WebAssembly checks.
 Final review confirms only the authorized properties attribute and oracle comment removals; baseline total is 80. Waiting for the full gate remainder; no further implementation changes planned.
 Validation report matched byte for byte. Ruff 0.17.3 emits E731 but no E402 for the existing sys.path bootstrap; its baseline records the actual diagnostic pairs as R5 requires.
+No_std tests, documentation, thumbv7em build, C headers and static/shared examples pass. WebAssembly release build and wrapper type check pass; final smoke/replay checks remain in progress.
