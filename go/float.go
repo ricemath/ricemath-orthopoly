@@ -22,7 +22,8 @@ func maxValue[T Float]() T {
 	if is32[T]() {
 		return T(math.MaxFloat32)
 	}
-	return T(math.MaxFloat64)
+	m := math.MaxFloat64
+	return T(m)
 }
 
 // fmax is the larger value; NaN is ignored as in the Rust Float trait.
