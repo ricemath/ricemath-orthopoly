@@ -15,3 +15,4 @@ C smoke (569 checks), static/shared example outputs and WebAssembly checks passe
 Gate rerun again passes C lint and workspace tests with no source changes. GOCACHE now points inside target; awaiting the remaining no_std and integration checks before the Go retry.
 Rerun again passes no_std, C smoke/examples and WebAssembly replay. The gate is now rebuilding Go with its writable local cache; all requested C findings and behavior checks remain clean.
 Go build/vet passed, but staticcheck stopped on its separate read-only default cache. Rerun with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target as well as GOCACHE; no configuration or baseline edits.
+- 2026-12-01T16:16:00Z launcher: no commit for 60 s; 607 s elapsed. Files changed so far: capi/examples/example.c, capi/tests/smoke.c, docs/worker-notes/demand-21fbb90376b24edcbb3cccda065bb982.md.
