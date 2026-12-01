@@ -33,13 +33,21 @@
 //! legendre_p_all(0.5, &mut p).unwrap();
 //! assert_eq!(p, [1.0, 0.5, -0.125]);
 //! ```
-#![forbid(unsafe_code)]
+#![deny(unsafe_code)]
 #![cfg_attr(not(feature = "std"), no_std)]
 
 mod error;
 mod family;
 mod float;
 mod recur;
+#[cfg_attr(
+    target_arch = "x86_64",
+    expect(
+        unsafe_code,
+        reason = "SIMD kernels: std::arch intrinsics, scalar kernels are the reference"
+    )
+)]
+mod simd;
 
 pub mod batch;
 pub mod chebyshev;
