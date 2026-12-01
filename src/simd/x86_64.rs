@@ -21,7 +21,7 @@ macro_rules! kernels {
                 // SAFETY: q1 contains exactly a full vector.
                 let old1 = unsafe { arch::$load(q1.as_ptr()) };
                 let p2 = arch::$sub(arch::$mul(arch::$add(arch::$mul(va, x), vb), old1), arch::$mul(vc, old0));
-                let finite = arch::$cmp::<arch::_CMP_LT_OQ>(arch::$andnot(arch::$set(-0.0), p2), arch::$set(<$t>::INFINITY));
+                let finite = arch::$cmp::<{ arch::_CMP_LT_OQ }>(arch::$andnot(arch::$set(-0.0), p2), arch::$set(<$t>::INFINITY));
                 let bits = i32::try_from((*done >> offset) & ((1 << $n) - 1)).unwrap_or(0);
                 let active = arch::$cast(arch::$icmp(arch::_mm256_and_si256(arch::$iset($($bit),+), arch::$broadcast(bits.into())), arch::_mm256_setzero_si256()));
                 let update = arch::$cast(arch::_mm256_and_si256(arch::$toint(finite), arch::$toint(active)));
