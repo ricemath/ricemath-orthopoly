@@ -135,8 +135,8 @@ def check_configs(root: Path, fault: Fault) -> None:
         for match in re.finditer(r"\bexpect\s*\(\s*unsafe_code\b", path.read_text())
     ]
     simd = re.search(
-        r'#\[cfg_attr\(target_arch = "x86_64",\s*expect\(unsafe_code,\s*'
-        r'reason = "[^"]+"\)\)\]\s*mod simd;',
+        r'#\[cfg_attr\(\s*target_arch = "x86_64",\s*expect\(\s*unsafe_code,\s*'
+        r'reason = "[^"]+"\s*\)\s*\)\]\s*mod simd;',
         lib,
     )
     if not (
