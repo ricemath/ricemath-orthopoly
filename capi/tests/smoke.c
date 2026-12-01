@@ -41,9 +41,9 @@ static void check(int ok, const char *expression) {
     T alpha = 0; \
     T mass = 0; \
     context = #F #S; \
-    CHECK(FN(F, S)(P nodes, weights, WORK 5, &detail) == 0); \
+    CHECK(FN(F, S)(P nodes, weights, WORK count, &detail) == 0); \
     CHECK(FN(recurrence_coefficients, S)(FAMILY, A, B, 0, &alpha, &mass, &detail) == 0); \
-    CHECK(fabs((double)CAT(rule_sum, S)(nodes, weights) - (double)mass) <= 8 * tol * fmax(1, fabs(mass))); \
+    CHECK(fabs((double)CAT(rule_sum, S)(nodes, weights) - (double)mass) <= 8 * tol * fmax(1, fabs((double)mass))); \
 }
 #define WORK work,
 #define HALF 0.5,
@@ -63,7 +63,8 @@ static void check(int ok, const char *expression) {
     T eval_derivatives[9] = {0}; \
     size_t i; \
     size_t eval_index = 0; \
-    int32_t (*typed_value)(size_t, T, T *, rm_orthopoly_error *) = FN(legendre_p, S); \
+    typedef T scalar; \
+    int32_t (*typed_value)(size_t, scalar, scalar *, rm_orthopoly_error *) = FN(legendre_p, S); \
     EVAL(T, S, legendre_p, NONE, -0.4375) \
     EVAL(T, S, chebyshev_t, NONE, -1) \
     EVAL(T, S, chebyshev_u, NONE, -1) \
@@ -122,7 +123,8 @@ static void check(int ok, const char *expression) {
     T nodes[5] = {0}; \
     T weights[5] = {0}; \
     T work[5] = {0}; \
-    RULE(T, S, gauss_legendre, NONE, NONE, 0, 0, 0) \
+    const size_t count = 5; \
+    RULE(T, S, gauss_legendre,NONE, NONE, 0, 0, 0) \
     RULE(T, S, gauss_chebyshev_t, NONE, NONE, 1, 0, 0) \
     RULE(T, S, gauss_chebyshev_u, NONE, NONE, 2, 0, 0) \
     RULE(T, S, gauss_lobatto_legendre, NONE, NONE, 0, 0, 0) \
@@ -160,8 +162,8 @@ static void check(int ok, const char *expression) {
     CHECK(FN(gauss_from_recurrence, S)(a, b, rn, rw, work, 5, &detail) == 0); \
     CHECK(FN(gauss_legendre, S)(nodes, weights, 5, &detail) == 0); \
     for (i = 0; i < 5; ++i) { \
-        CHECK(fabs((double)rn[i] - (double)nodes[i]) <= 8 * tol * fmax(1, fabs(nodes[i]))); \
-        CHECK(fabs((double)rw[i] - (double)weights[i]) <= 8 * tol * fmax(1, fabs(weights[i]))); \
+        CHECK(fabs((double)rn[i] - (double)nodes[i]) <= 8 * tol * fmax(1, fabs((double)nodes[i]))); \
+        CHECK(fabs((double)rw[i] - (double)weights[i]) <= 8 * tol * fmax(1, fabs((double)weights[i]))); \
     } \
     DISCRETE(T, S, stieltjes) \
     DISCRETE(T, S, lanczos) \
