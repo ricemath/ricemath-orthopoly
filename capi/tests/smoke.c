@@ -23,22 +23,23 @@ static void check(int ok, const char *expression) {
 #define ZERO 0,
 #define ONE 1,
 #define TWO_ZERO 0, 0,
-/* EXTRA is one more check that may use the derivative `d`. */
-#define EVAL_WITH(T, S, F, P, EXPECTED, EXTRA) do { \
+/* EXTRA is one more check that may use the derivative `d`. The extra parameters P come last
+   and are variadic, because P may expand to a comma list before EVAL passes it on. */
+#define EVAL_WITH(T, S, F, EXPECTED, EXTRA, ...) do { \
     T value = 0; \
     T v = 0; \
     T d = 0; \
     T eval_out[4] = {0}; \
     context = #F #S; \
-    CHECK(FN(F, S)(3, P (T)0.5, &value, &detail) == 0); \
+    CHECK(FN(F, S)(3, __VA_ARGS__ (T)0.5, &value, &detail) == 0); \
     CLOSE(value, EXPECTED); \
-    CHECK(FN(CAT(F, _with_derivative), S)(3, P (T)0.5, &v, &d, &detail) == 0); \
+    CHECK(FN(CAT(F, _with_derivative), S)(3, __VA_ARGS__ (T)0.5, &v, &d, &detail) == 0); \
     CLOSE(v, value); \
-    CHECK(FN(CAT(F, _all), S)(P (T)0.5, eval_out, 4, &detail) == 0); \
+    CHECK(FN(CAT(F, _all), S)(__VA_ARGS__ (T)0.5, eval_out, 4, &detail) == 0); \
     CHECK(eval_out[0] == 1); CLOSE(eval_out[3], value); eval_values[eval_index++] = value; \
     EXTRA; \
 } while (0)
-#define EVAL(T, S, F, P, EXPECTED) EVAL_WITH(T, S, F, P, EXPECTED, NONE)
+#define EVAL(T, S, F, P, EXPECTED) EVAL_WITH(T, S, F, EXPECTED, NONE, P)
 #define RULE(T, S, F, P, W_ARGS, FAMILY, A, B) do { \
     T sum = 0; \
     T mass = 0; \
@@ -57,7 +58,7 @@ static void check(int ok, const char *expression) {
 #define HALF 0.5,
 #define LAMBDA 0.75,
 #define JACOBI 0.5, -0.25,
-#define DISCRETE(T, S, F) { \
+#define DISCRETE(T, S, F) do { \
     context = #F #S; \
     CHECK(FN(F, S)(dn, dw, 2, a, b, 2, discrete_work, &detail) == 0); \
     CLOSE(a[0], 0); CLOSE(a[1], 0); CLOSE(b[0], 2); CLOSE(b[1], 1); \
@@ -67,7 +68,7 @@ typedef T CAT(scalar, S); \
 static void CAT(test_legendre_p, S)(double tol, T eval_values[1]) { \
     rm_orthopoly_error detail = {0}; \
     size_t eval_index = 0; \
-    EVAL_WITH(T, S, legendre_p, NONE, -0.4375, CLOSE(d, 0.375)); \
+    EVAL_WITH(T, S, legendre_p, -0.4375, CLOSE(d, 0.375), NONE); \
 } \
 static void CAT(test_chebyshev_t, S)(double tol, T eval_values[1]) { \
     rm_orthopoly_error detail = {0}; \
@@ -87,7 +88,7 @@ static void CAT(test_hermite_h, S)(double tol, T eval_values[1]) { \
 static void CAT(test_hermite_he, S)(double tol, T eval_values[1]) { \
     rm_orthopoly_error detail = {0}; \
     size_t eval_index = 0; \
-    EVAL_WITH(T, S, hermite_he, NONE, -1.375, CLOSE(d, -2.25)); \
+    EVAL_WITH(T, S, hermite_he, -1.375, CLOSE(d, -2.25), NONE); \
 } \
 static void CAT(test_laguerre_l, S)(double tol, T eval_values[1]) { \
     rm_orthopoly_error detail = {0}; \
