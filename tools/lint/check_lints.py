@@ -9,7 +9,7 @@ import subprocess
 import sys
 import tempfile
 import tomllib
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -80,6 +80,8 @@ CONFIGS = {
         "  readability-function-size.LineThreshold: 80\n"
     ),
 }
+Fault = Callable[[str | Path, str], None]
+
 OPTIONS = {
     "strict": True,
     "allowJs": True,
@@ -157,13 +159,8 @@ def ruff_pairs(root: Path, python_files: list[Path]) -> set[tuple[str, str]]:
     }
 
 
-def check(root: Path) -> bool:
-    """Check exact configuration, suppression rules and both baselines."""
-    faults = []
-
-    def fault(path: str | Path, message: str) -> None:
-        faults.append(f"check_lints: {path}: {message}")
-
+def check_configs(root: Path, fault: Fault) -> None:
+    """Check the exact standard configurations and workspace inheritance."""
     for path, expected in CONFIGS.items():
         if normalized((root / path).read_text()) != normalized(expected):
             fault(path, "configuration differs from lint standard v1")
@@ -188,6 +185,20 @@ def check(root: Path) -> bool:
         "../../wasm/js/*.d.ts",
     ]:
         fault("tools/lint/tsconfig.lint.json", "configuration differs")
+
+
+def check_attributes(text: str, relative: str, fault: Fault) -> None:
+    """Reject Rust allow attributes and expects without a reason."""
+    for attribute in re.findall(r"#\s*!?\s*\[(.*?)\]", text, re.DOTALL):
+        if re.search(r"\ballow\s*\(", attribute):
+            fault(relative, "allow attribute is forbidden")
+        for body in re.findall(r"\bexpect\s*\((.*?)\)", attribute, re.DOTALL):
+            if not re.search(r'\breason\s*=\s*"', body):
+                fault(relative, "expect attribute requires a reason string")
+
+
+def scan_sources(root: Path, fault: Fault) -> tuple[dict[str, int], list[Path]]:
+    """Collect exception counts and Python paths, checking source suppressions."""
     actual = {}
     python_files = []
     for path in files(root):
@@ -207,12 +218,7 @@ def check(root: Path) -> bool:
         text = path.read_text(encoding="utf-8")
         relative = path.relative_to(root).as_posix()
         if path.suffix == ".rs":
-            for attribute in re.findall(r"#\s*!?\s*\[(.*?)\]", text, re.DOTALL):
-                if re.search(r"\ballow\s*\(", attribute):
-                    fault(relative, "allow attribute is forbidden")
-                for body in re.findall(r"\bexpect\s*\((.*?)\)", attribute, re.DOTALL):
-                    if not re.search(r'\breason\s*=\s*"', body):
-                        fault(relative, "expect attribute requires a reason string")
+            check_attributes(text, relative, fault)
         if path.suffix == ".py":
             if re.search(r"#\s*noqa\b", text, re.IGNORECASE):
                 fault(relative, "noqa is forbidden")
@@ -221,6 +227,11 @@ def check(root: Path) -> bool:
         count = exceptions(text, path.suffix)
         if count:
             actual[relative] = count
+    return actual, python_files
+
+
+def check_counts(root: Path, actual: dict[str, int], fault: Fault) -> None:
+    """Compare counted exceptions with the shrink-only baseline."""
     baseline = {}
     for line in (root / "tools/lint/baseline.txt").read_text().splitlines():
         if not line.strip() or line.lstrip().startswith("#"):
@@ -236,6 +247,10 @@ def check(root: Path) -> bool:
                 f"exception count {actual.get(path, 0)} differs from baseline "
                 f"{baseline.get(path, 0)}",
             )
+
+
+def check_ruff(root: Path, python_files: list[Path], fault: Fault) -> None:
+    """Check the shape and exact diagnostic pairs of the Ruff baseline."""
     ruff = tomllib.loads((root / "tools/lint/ruff-baseline.toml").read_text())
     if (
         set(ruff) != {"extend", "lint"}
@@ -254,6 +269,19 @@ def check(root: Path) -> bool:
         actual_pairs = ruff_pairs(root, python_files)
         for path, code in sorted(actual_pairs ^ expected_pairs):
             fault(path, f"ruff baseline differs for {code}")
+
+
+def check(root: Path) -> bool:
+    """Check exact configuration, suppression rules and both baselines."""
+    faults = []
+
+    def fault(path: str | Path, message: str) -> None:
+        faults.append(f"check_lints: {path}: {message}")
+
+    check_configs(root, fault)
+    actual, python_files = scan_sources(root, fault)
+    check_counts(root, actual, fault)
+    check_ruff(root, python_files, fault)
     for message in faults:
         print(message)
     if not faults:
