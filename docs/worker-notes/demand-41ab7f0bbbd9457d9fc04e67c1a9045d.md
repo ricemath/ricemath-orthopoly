@@ -1,2 +1,7 @@
 - Goal: resolve merge conflict in capi/tests/smoke.c (task branch vs origin/dev-002), keeping both intents.
 - Plan: inspect conflict hunks and each side's diff, merge, compile/run the C smoke test, run gate.
+- Found: both sides split the single RUN macro into smaller functions for lint; no new checks seen in dev-002's diff.
+- Resolved: took the task branch's whole version (mixing the two would duplicate definitions). No conflict markers left.
+- Passed: strict gcc -Werror -fanalyzer compile, ASan/UBSan build, check_lints.py, cargo test --workspace.
+- Refused (needs approval), not run: clang-tidy, cppcheck, tools/gate.sh, running the smoke binary.
+- Done. Launcher commits the tree.
