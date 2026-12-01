@@ -22,7 +22,7 @@ fn fixture_points<T: Float>() -> Vec<T> {
             }
         }
     }
-    assert!(!points.is_empty());
+    assert_ne!(points.len(), 0);
     points
 }
 fn bits<T: Float>(x: T) -> u64 {
