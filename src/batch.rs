@@ -1,8 +1,8 @@
 //! Allocation-free evaluation at many points, preserving scalar result bits.
 pub(crate) mod kernel;
 use crate::error::{check_finite, check_order, check_slice};
+use crate::recur;
 use crate::{Error, Family, Float};
-use crate::{chebyshev, gegenbauer, hermite, jacobi, laguerre, legendre, recur};
 use core::fmt;
 /// Maximum number of stack lanes processed together.
 pub const BATCH_CHUNK: usize = 64;
@@ -54,16 +54,53 @@ fn validate<T: Float>(
     }
     Ok(())
 }
-pub(crate) fn coef_of<T: Float>(family: &Family<T>, k: usize) -> (T, T, T) {
+fn coef_of<T: Float>(family: &Family<T>, k: usize) -> (T, T, T) {
     match *family {
-        Family::Legendre => legendre::coef(k),
-        Family::ChebyshevT => chebyshev::coef_t(k),
-        Family::ChebyshevU => chebyshev::coef_u(k),
-        Family::HermiteH => hermite::coef_h(k),
-        Family::HermiteHe => hermite::coef_he(k),
-        Family::Laguerre { alpha } => laguerre::coef(k, alpha),
-        Family::Gegenbauer { lambda } => gegenbauer::coef(k, lambda),
-        Family::Jacobi { alpha, beta } => jacobi::coef(k, alpha, beta),
+        Family::Legendre => {
+            let k1 = T::from_usize(k + 1);
+            (
+                T::from_usize(2 * k + 1) / k1,
+                T::ZERO,
+                T::from_usize(k) / k1,
+            )
+        }
+        Family::ChebyshevT => (if k == 0 { T::ONE } else { T::TWO }, T::ZERO, T::ONE),
+        Family::ChebyshevU => (T::TWO, T::ZERO, T::ONE),
+        Family::HermiteH => (T::from_usize(2), T::ZERO, T::from_usize(2 * k)),
+        Family::HermiteHe => (T::ONE, T::ZERO, T::from_usize(k)),
+        Family::Laguerre { alpha } => {
+            let k1 = T::from_usize(k + 1);
+            (
+                -T::ONE / k1,
+                (T::from_usize(2 * k + 1) + alpha) / k1,
+                (T::from_usize(k) + alpha) / k1,
+            )
+        }
+        Family::Gegenbauer { lambda } => {
+            let j = T::from_usize(k);
+            let next = T::from_usize(k + 1);
+            let two = T::from_usize(2);
+            (
+                two * (j + lambda) / next,
+                T::ZERO,
+                (j + two * lambda - T::ONE) / next,
+            )
+        }
+        Family::Jacobi { alpha, beta } => {
+            let two = T::from_usize(2);
+            let sum = alpha + beta;
+            if k == 0 {
+                return ((sum + two) / two, (alpha - beta) / two, T::ZERO);
+            }
+            let j = T::from_usize(k);
+            let s = two * j + sum;
+            let den = two * T::from_usize(k + 1) * (j + sum + T::ONE);
+            (
+                (s + T::ONE) * (s + two) / den,
+                (s + T::ONE) * (alpha * alpha - beta * beta) / (den * s),
+                two * (j + alpha) * (j + beta) * (s + two) / (den * s),
+            )
+        }
     }
 }
 /// Evaluates one family and order at every point; overflow follows the scalar sign rule.

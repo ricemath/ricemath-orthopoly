@@ -9,7 +9,7 @@ use crate::error::{Error, check_finite, check_order, check_slice};
 use crate::float::Float;
 use crate::recur;
 
-pub(crate) fn coef<T: Float>(k: usize, alpha: T) -> (T, T, T) {
+fn coef<T: Float>(k: usize, alpha: T) -> (T, T, T) {
     let k1 = T::from_usize(k + 1);
     (
         -T::ONE / k1,
