@@ -20,6 +20,14 @@ use crate::legendre::{legendre_p, legendre_p_with_derivative};
 /// obtained from `(1 - x^2) P'' = 2x P' - n(n - 1) P`.
 /// Source: the formula note in `spec/gauss_lobatto.yaml` (`read: none`).
 ///
+/// # Usage
+///
+/// Integrate with unit weight on the dimensionless interval `[-1, 1]` when
+/// both endpoints must be sampled. Use [`crate::gauss_radau_legendre`] for
+/// only the fixed left endpoint, or [`crate::gauss_legendre()`] for interior nodes.
+/// Supply equal-length `nodes` and `weights`, with `2 <= nodes.len() <= MAX_ORDER`.
+/// A one-node rule is invalid; map nodes and scale weights for another interval.
+///
 /// # Errors
 ///
 /// Empty `nodes` gives [`Error::EmptySlice`]; more than [`crate::MAX_ORDER`]
@@ -29,15 +37,20 @@ use crate::legendre::{legendre_p, legendre_p_with_derivative};
 /// Newton iteration failing within 64 steps gives [`Error::NoConvergence`];
 /// outputs may then be partially written.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_orthopoly::gauss_lobatto::gauss_lobatto_legendre;
+/// use ricemath_orthopoly::gauss_lobatto_legendre;
 /// let (mut nodes, mut weights) = ([0.0_f64; 3], [0.0; 3]);
 /// gauss_lobatto_legendre(&mut nodes, &mut weights).unwrap();
 /// assert_eq!(nodes, [-1.0, 0.0, 1.0]);
 /// assert_eq!(weights, [1.0 / 3.0, 4.0 / 3.0, 1.0 / 3.0]);
 /// ```
+///
+/// # See also
+///
+/// [`crate::gauss_radau_legendre`] fixes only the left endpoint;
+/// [`crate::gauss_legendre()`] uses only interior nodes.
 pub fn gauss_lobatto_legendre<T: Float>(nodes: &mut [T], weights: &mut [T]) -> Result<(), Error> {
     let n = nodes.len();
     check_slice("nodes", n, 0)?;
@@ -97,6 +110,14 @@ pub fn gauss_lobatto_legendre<T: Float>(nodes: &mut [T], weights: &mut [T]) -> R
 /// quotient, excluding the fixed endpoint root of its numerator.
 /// Source: the formula note in `spec/gauss_lobatto.yaml` (`read: none`).
 ///
+/// # Usage
+///
+/// Integrate with unit weight on the dimensionless interval `[-1, 1]` when
+/// the left endpoint must be sampled. Use [`crate::gauss_lobatto_legendre`]
+/// when both endpoints must be nodes, or [`crate::gauss_legendre()`] for interior nodes.
+/// Supply equal-length `nodes` and `weights`, with `1 <= nodes.len() <= MAX_ORDER`.
+/// The fixed endpoint is `-1`, not `1`; map nodes and scale weights for another interval.
+///
 /// # Errors
 ///
 /// Empty `nodes` gives [`Error::EmptySlice`]; more than [`crate::MAX_ORDER`]
@@ -105,15 +126,20 @@ pub fn gauss_lobatto_legendre<T: Float>(nodes: &mut [T], weights: &mut [T]) -> R
 /// Newton iteration failing within 64 steps gives [`Error::NoConvergence`];
 /// outputs may then be partially written. One node is valid.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_orthopoly::gauss_lobatto::gauss_radau_legendre;
+/// use ricemath_orthopoly::gauss_radau_legendre;
 /// let (mut nodes, mut weights) = ([0.0_f32; 1], [0.0; 1]);
 /// gauss_radau_legendre(&mut nodes, &mut weights).unwrap();
 /// assert_eq!(nodes, [-1.0]);
 /// assert_eq!(weights, [2.0]);
 /// ```
+///
+/// # See also
+///
+/// [`crate::gauss_lobatto_legendre`] includes both endpoints;
+/// [`crate::gauss_legendre()`] uses only interior nodes.
 pub fn gauss_radau_legendre<T: Float>(nodes: &mut [T], weights: &mut [T]) -> Result<(), Error> {
     let n = nodes.len();
     check_slice("nodes", n, 0)?;

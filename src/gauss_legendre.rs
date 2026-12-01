@@ -15,6 +15,15 @@ use crate::legendre::legendre_p_with_derivative;
 /// `cos(pi (i + 3/4) / (n + 1/2))`; symmetric nodes share a weight.
 /// Source: DLMF 3.5.21 (spec author read 2026-11-29).
 ///
+/// # Usage
+///
+/// Integrate with unit weight on the dimensionless interval `[-1, 1]`.
+/// Use [`crate::gauss_lobatto_legendre`] when both endpoints must be nodes.
+/// Supply equal-length `nodes` and `weights`, with `1 <= nodes.len() <= MAX_ORDER`.
+/// Map nodes and scale weights for a different interval; the endpoints are not nodes.
+/// Both `f32` and `f64` are accepted; the spec's `f32` fixtures cover orders
+/// through 20. Prefer `f64` beyond that validated `f32` coverage.
+///
 /// # Errors
 ///
 /// Returns [`Error::EmptySlice`] for empty `nodes`, [`Error::OrderTooLarge`] for
@@ -22,10 +31,10 @@ use crate::legendre::legendre_p_with_derivative;
 /// These checks leave both slices unchanged. Returns [`Error::NoConvergence`] if
 /// a root needs more than 100 Newton steps; the slices may then be partly filled.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_orthopoly::gauss_legendre::gauss_legendre;
+/// use ricemath_orthopoly::gauss_legendre;
 /// let mut nodes = [0.0_f64; 2];
 /// let mut weights = [0.0_f64; 2];
 /// gauss_legendre(&mut nodes, &mut weights).unwrap();
@@ -34,6 +43,12 @@ use crate::legendre::legendre_p_with_derivative;
 /// assert!((nodes[1] - root).abs() < 1e-15);
 /// assert!(weights.iter().all(|w| (w - 1.0).abs() < 1e-15));
 /// ```
+///
+/// # See also
+///
+/// [`crate::gauss_lobatto_legendre`] includes both endpoints;
+/// [`crate::gauss_radau_legendre`] fixes the left endpoint;
+/// [`crate::gauss_from_recurrence`] accepts a general monic recurrence.
 pub fn gauss_legendre<T: Float>(nodes: &mut [T], weights: &mut [T]) -> Result<(), Error> {
     check_slice("nodes", nodes.len(), 0)?;
     check_len("weights", weights.len(), nodes.len())?;
