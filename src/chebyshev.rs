@@ -10,11 +10,11 @@ use crate::error::{Error, check_finite, check_order, check_slice};
 use crate::float::Float;
 use crate::recur;
 
-fn coef_t<T: Float>(k: usize) -> (T, T, T) {
+pub(crate) fn coef_t<T: Float>(k: usize) -> (T, T, T) {
     (if k == 0 { T::ONE } else { T::TWO }, T::ZERO, T::ONE)
 }
 
-fn coef_u<T: Float>(_k: usize) -> (T, T, T) {
+pub(crate) fn coef_u<T: Float>(_k: usize) -> (T, T, T) {
     (T::TWO, T::ZERO, T::ONE)
 }
 

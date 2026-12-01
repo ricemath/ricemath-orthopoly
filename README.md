@@ -10,7 +10,7 @@ Compute classical orthogonal polynomials and Gaussian quadrature in Rust for eng
 - [Sum Chebyshev and Legendre series with Clenshaw summation](docs/guide/sum-chebyshev-and-legendre-series.md).
 - [Recover recurrence coefficients from a discrete measure with Stieltjes or Lanczos](docs/guide/compute-discrete-measure-recurrence.md).
 
-These guide paths are reserved for the next documentation rows; the pages are not present yet.
+See the [guide index](docs/guide/index.md) for a "Which function do I need?" map.
 Use the function index below and [source rustdoc](src/lib.rs) for the current API.
 
 ## Install and compute a Gauss-Legendre integral
