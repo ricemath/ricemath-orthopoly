@@ -11,5 +11,5 @@ ec5b1b24c3aa5e77553a9c8ec908a54846d78c1c1d83fe23a126740f02d6561a  1533  tests/fi
 5573f9815695e0d44e197b7ea055adfce41e9c7b31f5f521f31f111b9a4cd44e  895  tests/fixtures/moments_f32.tsv
 2d23329fd4f25606f7da442a1f581ec6e1e0c4eea2a15a2b3143e06b8fc1b98a  2600  tests/fixtures/discrete_f32.tsv
 92c12ad3bd1b56a6c8a7bdcc9c072963f12b6dbf7f404794be728672d9fc28cc  280  tests/fixtures/series_f32.tsv
-5ab477134c225db420f18c52cb170f6c9754100ff07aa45ac80eb0766a5fb025  0  tools/oracle/families.py
-41d5fa368d6abff5685c9935099d10f4460dad594d5afe775fc8c244484bc2ea  0  tools/oracle/gen_fixtures.py
+7f5057c431c5c3e9b0f407a833da4f7e9f90e720a2d3e70771ae6aa43d43c391  0  tools/oracle/families.py
+0413ab728e4ec1b9ec6c2c855d43b354605586361454d172d87e5e2c1163281c  0  tools/oracle/gen_fixtures.py

@@ -1,4 +1,9 @@
 //! Concurrent calls through the public C boundary must reproduce every output bit.
+#![expect(
+    clippy::indexing_slicing,
+    clippy::multiple_unsafe_ops_per_block,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 use ricemath_orthopoly_capi::*;
 use std::{sync::Barrier, thread, time::Instant};
 
@@ -27,8 +32,15 @@ fn compute() -> Snapshot {
     // all writable arrays and detail records are exclusive and do not overlap.
     let statuses = unsafe {
         [
-            rm_orthopoly_jacobi_p_all(0.5, -0.25, 0.3, values.as_mut_ptr(), 64, &mut details[0]),
-            rm_orthopoly_gauss_legendre(ln.as_mut_ptr(), lw.as_mut_ptr(), 24, &mut details[1]),
+            rm_orthopoly_jacobi_p_all(
+                0.5,
+                -0.25,
+                0.3,
+                values.as_mut_ptr(),
+                64,
+                &raw mut details[0],
+            ),
+            rm_orthopoly_gauss_legendre(ln.as_mut_ptr(), lw.as_mut_ptr(), 24, &raw mut details[1]),
             rm_orthopoly_gauss_jacobi(
                 0.5,
                 -0.25,
@@ -36,14 +48,14 @@ fn compute() -> Snapshot {
                 jw.as_mut_ptr(),
                 jwork.as_mut_ptr(),
                 24,
-                &mut details[2],
+                &raw mut details[2],
             ),
             rm_orthopoly_gauss_hermite(
                 hn.as_mut_ptr(),
                 hw.as_mut_ptr(),
                 hwork.as_mut_ptr(),
                 24,
-                &mut details[3],
+                &raw mut details[3],
             ),
             rm_orthopoly_recurrence_table(
                 RM_ORTHOPOLY_FAMILY_JACOBI,
@@ -52,7 +64,7 @@ fn compute() -> Snapshot {
                 ra.as_mut_ptr(),
                 rb.as_mut_ptr(),
                 64,
-                &mut details[4],
+                &raw mut details[4],
             ),
             rm_orthopoly_stieltjes(
                 ln.as_ptr(),
@@ -62,7 +74,7 @@ fn compute() -> Snapshot {
                 db.as_mut_ptr(),
                 24,
                 dwork.as_mut_ptr(),
-                &mut details[5],
+                &raw mut details[5],
             ),
         ]
     };

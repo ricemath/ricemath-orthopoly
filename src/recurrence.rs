@@ -27,6 +27,9 @@ use crate::{Error, Family, Float};
 /// use ricemath_orthopoly::{Family, recurrence::recurrence_coefficients};
 /// assert_eq!(recurrence_coefficients(Family::<f64>::HermiteH, 2), Ok((0.0, 1.0)));
 /// ```
+///
+/// # Errors
+/// Returns an error for invalid inputs or failure of the numerical method.
 pub fn recurrence_coefficients<T: Float>(family: Family<T>, k: usize) -> Result<(T, T), Error> {
     check_order("k", k)?;
     family.check()?;
@@ -50,6 +53,9 @@ pub fn recurrence_coefficients<T: Float>(family: Family<T>, k: usize) -> Result<
 /// assert_eq!(alpha, [0.0; 3]);
 /// assert_eq!(beta[2], 1.0);
 /// ```
+///
+/// # Errors
+/// Returns an error for invalid inputs or failure of the numerical method.
 pub fn recurrence_table<T: Float>(
     family: Family<T>,
     alpha: &mut [T],

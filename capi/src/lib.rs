@@ -6,9 +6,27 @@
 //! Detail may be null. Status 0 writes outputs; other statuses leave scalar outputs
 //! unchanged, and output array contents are undefined. Every core call is inside
 //! `catch_unwind(AssertUnwindSafe(..))`; a caught panic returns 7.
+#![expect(
+    clippy::cast_possible_wrap,
+    clippy::indexing_slicing,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
+#![cfg_attr(
+    test,
+    expect(
+        clippy::cast_possible_truncation,
+        clippy::items_after_statements,
+        clippy::multiple_unsafe_ops_per_block,
+        clippy::undocumented_unsafe_blocks,
+        clippy::unreadable_literal,
+        trivial_numeric_casts,
+        reason = "lint standard v1 baseline: refactory clears it"
+    )
+)]
 use core::ffi::c_char;
+use core::panic::AssertUnwindSafe;
 use ricemath_orthopoly::{Error, Family, Float};
-use std::panic::{AssertUnwindSafe, catch_unwind};
+use std::panic::catch_unwind;
 macro_rules! codes {
     ($($name:ident = $value:literal: $doc:literal;)*) => {$(
         #[doc = $doc]
@@ -492,8 +510,8 @@ pub extern "C" fn rm_orthopoly_max_order() -> usize {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use core::{ffi::CStr, ptr::null_mut};
     use ricemath_orthopoly::MAX_ORDER;
-    use std::{ffi::CStr, ptr::null_mut};
     macro_rules! check_rules {
         ($test:ident, $t:ty, $from:ident, $lobatto:ident, $laguerre:ident;
          $($method:ident => $discrete:ident;)* @rules
@@ -804,7 +822,7 @@ mod tests {
             // SAFETY: pointers refer to distinct live local storage.
             unsafe {
                 assert_eq!(
-                    rm_orthopoly_gegenbauer_c(1, 0.0, 0.3, &mut v, &mut detail),
+                    rm_orthopoly_gegenbauer_c(1, 0.0, 0.3, &raw mut v, &raw mut detail),
                     1
                 );
                 assert_eq!(detail.name, text_bytes("lambda"));
@@ -813,7 +831,7 @@ mod tests {
                     text_bytes("must be finite, greater than -1/2 and not 0")
                 );
                 assert_eq!(
-                    rm_orthopoly_jacobi_p(1, 0.5, -1.0, 0.3, &mut v, &mut detail),
+                    rm_orthopoly_jacobi_p(1, 0.5, -1.0, 0.3, &raw mut v, &raw mut detail),
                     1
                 );
                 assert_eq!(detail.name, text_bytes("beta"));
@@ -843,7 +861,7 @@ mod tests {
             // SAFETY: pointers refer to distinct live local storage.
             unsafe {
                 assert_eq!(
-                    rm_orthopoly_gegenbauer_c_f32(1, 0.0, 0.3, &mut v, &mut detail),
+                    rm_orthopoly_gegenbauer_c_f32(1, 0.0, 0.3, &raw mut v, &raw mut detail),
                     1
                 );
                 assert_eq!(detail.name, text_bytes("lambda"));
@@ -852,7 +870,7 @@ mod tests {
                     text_bytes("must be finite, greater than -1/2 and not 0")
                 );
                 assert_eq!(
-                    rm_orthopoly_jacobi_p_f32(1, 0.5, -1.0, 0.3, &mut v, &mut detail),
+                    rm_orthopoly_jacobi_p_f32(1, 0.5, -1.0, 0.3, &raw mut v, &raw mut detail),
                     1
                 );
                 assert_eq!(detail.name, text_bytes("beta"));

@@ -13,11 +13,22 @@
 //!
 //! Items here are used by some test files and not by others, so dead-code warnings are
 //! switched off for this module only.
-#![allow(dead_code)]
+#![expect(
+    clippy::needless_pass_by_value,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
+#![cfg_attr(
+    not(test),
+    expect(
+        clippy::panic,
+        reason = "lint standard v1 baseline: refactory clears it"
+    )
+)]
+#![expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 
-pub mod eval;
-pub mod gauss;
-pub mod tables;
+pub(crate) mod eval;
+pub(crate) mod gauss;
+pub(crate) mod tables;
 
 use std::collections::HashMap;
 use std::fs;
@@ -26,7 +37,7 @@ use std::path::PathBuf;
 use ricemath_orthopoly::{Error, Family, Float};
 
 /// One fixture file: the column names and the data rows (the header lines `#` are skipped).
-pub struct Table {
+pub(crate) struct Table {
     pub name: String,
     pub columns: Vec<String>,
     pub rows: Vec<Vec<String>>,
@@ -34,7 +45,7 @@ pub struct Table {
 
 impl Table {
     /// Reads `tests/fixtures/<base>.tsv` (f64) or `<base>_f32.tsv` (f32).
-    pub fn read<T: Float>(base: &str) -> Self {
+    pub(crate) fn read<T: Float>(base: &str) -> Self {
         let name = if T::MANTISSA_DIGITS == 53 {
             format!("{base}.tsv")
         } else {
@@ -66,7 +77,7 @@ impl Table {
     }
 
     /// The index of a column.
-    pub fn col(&self, column: &str) -> usize {
+    pub(crate) fn col(&self, column: &str) -> usize {
         self.columns
             .iter()
             .position(|c| c == column)
@@ -74,7 +85,7 @@ impl Table {
     }
 
     /// A map from the column name to its index.
-    pub fn index(&self) -> HashMap<String, usize> {
+    pub(crate) fn index(&self) -> HashMap<String, usize> {
         self.columns
             .iter()
             .enumerate()
@@ -84,34 +95,34 @@ impl Table {
 }
 
 /// A number field (`inf`, `-inf` and shortest round-trip decimal text).
-pub fn num(field: &str) -> f64 {
+pub(crate) fn num(field: &str) -> f64 {
     field
         .parse()
         .unwrap_or_else(|e| panic!("bad number {field:?}: {e}"))
 }
 
 /// An optional number field (`-` is none).
-pub fn opt(field: &str) -> Option<f64> {
+pub(crate) fn opt(field: &str) -> Option<f64> {
     (field != "-").then(|| num(field))
 }
 
 /// `err <= bound` (false for NaN): the form of every bound check of the helpers.
-pub fn within(err: f64, bound: f64) -> bool {
+pub(crate) fn within(err: f64, bound: f64) -> bool {
     err <= bound
 }
 
 /// `a < b` (false for NaN).
-pub fn less(a: f64, b: f64) -> bool {
+pub(crate) fn less(a: f64, b: f64) -> bool {
     a < b
 }
 
 /// The machine epsilon of `T` as `f64`.
-pub fn eps<T: Float>() -> f64 {
+pub(crate) fn eps<T: Float>() -> f64 {
     T::EPSILON.to_f64()
 }
 
 /// The name in an error (`InvalidInput`, `OrderTooLarge`, `LengthMismatch`, `EmptySlice`).
-pub fn error_name(e: &Error) -> Option<&'static str> {
+pub(crate) fn error_name(e: &Error) -> Option<&'static str> {
     match e {
         Error::InvalidInput { name, .. }
         | Error::OrderTooLarge { name, .. }
@@ -122,7 +133,7 @@ pub fn error_name(e: &Error) -> Option<&'static str> {
 }
 
 /// Checks that `r` is an error that names `name`.
-pub fn expect_error<V: core::fmt::Debug>(
+pub(crate) fn expect_error<V: core::fmt::Debug>(
     at: &str,
     r: Result<V, Error>,
     name: &str,
@@ -137,7 +148,7 @@ pub fn expect_error<V: core::fmt::Debug>(
 }
 
 /// Panics with the list of failures, if there is one.
-pub fn finish(file: &str, failures: &[String]) {
+pub(crate) fn finish(file: &str, failures: &[String]) {
     assert!(
         failures.is_empty(),
         "{file}: {} failed rows:\n{}",
@@ -148,7 +159,7 @@ pub fn finish(file: &str, failures: &[String]) {
 
 /// The family of a fixture family name (`legendre`, `chebyshev_t`, `chebyshev_u`,
 /// `hermite_h`, `hermite_he`, `laguerre`, `gegenbauer`, `jacobi`) with the parameters `a`, `b`.
-pub fn family<T: Float>(name: &str, a: f64, b: f64) -> Family<T> {
+pub(crate) fn family<T: Float>(name: &str, a: f64, b: f64) -> Family<T> {
     let (a, b) = (T::from_f64(a), T::from_f64(b));
     match name {
         "legendre" => Family::Legendre,
@@ -164,7 +175,7 @@ pub fn family<T: Float>(name: &str, a: f64, b: f64) -> Family<T> {
 }
 
 /// The family of a Gauss rule name of `gauss.tsv`.
-pub fn rule_family(rule: &str) -> &'static str {
+pub(crate) fn rule_family(rule: &str) -> &'static str {
     match rule {
         "gauss_legendre" | "gauss_lobatto_legendre" | "gauss_radau_legendre" => "legendre",
         "gauss_chebyshev_t" => "chebyshev_t",

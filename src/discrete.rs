@@ -2,6 +2,10 @@
 //!
 //! Both methods return monic coefficients, with `beta[0]` equal to the total mass.
 //! They use caller-owned workspace and allocate nothing.
+#![expect(
+    clippy::indexing_slicing,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 
 use crate::error::{check_len, check_slice};
 use crate::{Error, Float};
@@ -63,6 +67,9 @@ fn check<T: Float>(
 /// assert!((beta[1] - 1.0_f64).abs() < 1e-14);
 /// # Ok::<(), ricemath_orthopoly::Error>(())
 /// ```
+///
+/// # Errors
+/// Returns an error for invalid inputs or failure of the numerical method.
 pub fn stieltjes<T: Float>(
     nodes: &[T],
     weights: &[T],
@@ -128,6 +135,9 @@ pub fn stieltjes<T: Float>(
 /// assert!((beta[1] - 1.0_f64).abs() < 1e-14);
 /// # Ok::<(), ricemath_orthopoly::Error>(())
 /// ```
+///
+/// # Errors
+/// Returns an error for invalid inputs or failure of the numerical method.
 pub fn lanczos<T: Float>(
     nodes: &[T],
     weights: &[T],

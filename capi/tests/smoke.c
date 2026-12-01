@@ -24,7 +24,7 @@ static void check(int ok, const char *expression) {
 #define ONE 1,
 #define TWO_ZERO 0, 0,
 #define EVAL(T, S, F, P, EXPECTED) do { \
-    T value = 0, v = 0, d = 0, out[4] = {0}; \
+    T value = 0, v = 0, d = 0, eval_out[4] = {0}; \
     context = #F #S; \
     CHECK(FN(F, S)(3, P (T)0.5, &value, &detail) == 0); \
     CLOSE(value, EXPECTED); \
@@ -32,8 +32,8 @@ static void check(int ok, const char *expression) {
     CLOSE(v, value); \
     if (strcmp(#F, "legendre_p") == 0) { CLOSE(d, 0.375); } \
     if (strcmp(#F, "hermite_he") == 0) { CLOSE(d, -2.25); } \
-    CHECK(FN(CAT(F, _all), S)(P (T)0.5, out, 4, &detail) == 0); \
-    CHECK(out[0] == 1); CLOSE(out[3], value); eval_values[eval_index++] = value; \
+    CHECK(FN(CAT(F, _all), S)(P (T)0.5, eval_out, 4, &detail) == 0); \
+    CHECK(eval_out[0] == 1); CLOSE(eval_out[3], value); eval_values[eval_index++] = value; \
 } while (0)
 #define RULE(T, S, F, P, WORK, FAMILY, A, B) do { \
     T sum = 0, mass = 0, alpha = 0; \
@@ -44,7 +44,7 @@ static void check(int ok, const char *expression) {
         CHECK(weights[i] > 0); sum += weights[i]; \
     } \
     CHECK(FN(recurrence_coefficients, S)(FAMILY, A, B, 0, &alpha, &mass, &detail) == 0); \
-    CHECK(fabs((double)sum - mass) <= 8 * tol * fmax(1, fabs(mass))); \
+    CHECK(fabs((double)sum - (double)mass) <= 8 * tol * fmax(1, fabs(mass))); \
 } while (0)
 #define WORK work,
 #define HALF 0.5,
@@ -111,8 +111,8 @@ static void check(int ok, const char *expression) {
     CHECK(FN(gauss_from_recurrence, S)(a, b, rn, rw, work, 5, &detail) == 0); \
     CHECK(FN(gauss_legendre, S)(nodes, weights, 5, &detail) == 0); \
     for (i = 0; i < 5; ++i) { \
-        CHECK(fabs((double)rn[i] - nodes[i]) <= 8 * tol * fmax(1, fabs(nodes[i]))); \
-        CHECK(fabs((double)rw[i] - weights[i]) <= 8 * tol * fmax(1, fabs(weights[i]))); \
+        CHECK(fabs((double)rn[i] - (double)nodes[i]) <= 8 * tol * fmax(1, fabs(nodes[i]))); \
+        CHECK(fabs((double)rw[i] - (double)weights[i]) <= 8 * tol * fmax(1, fabs(weights[i]))); \
     } \
     DISCRETE(T, S, stieltjes); DISCRETE(T, S, lanczos); \
     context = "errors" #S; \
