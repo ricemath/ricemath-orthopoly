@@ -6,6 +6,19 @@ use ricemath_orthopoly::batch::{
 use ricemath_orthopoly::{self as p, Family, Float, MAX_ORDER};
 use std::collections::BTreeMap;
 
+fn scalar<T: Float>(f: Family<T>, n: usize, x: T) -> Result<T, p::Error> {
+    match f {
+        Family::Legendre => p::legendre_p(n, x),
+        Family::ChebyshevT => p::chebyshev_t(n, x),
+        Family::ChebyshevU => p::chebyshev_u(n, x),
+        Family::HermiteH => p::hermite_h(n, x),
+        Family::HermiteHe => p::hermite_he(n, x),
+        Family::Laguerre { alpha } => p::gen_laguerre_l(n, alpha, x),
+        Family::Gegenbauer { lambda } => p::gegenbauer_c(n, lambda, x),
+        Family::Jacobi { alpha, beta } => p::jacobi_p(n, alpha, beta, x),
+        _ => panic!("unknown family"),
+    }
+}
 fn fixtures<T: Float>(base: &str) {
     let t = common::Table::read::<T>(base);
     let c = t.index();
@@ -39,18 +52,7 @@ fn fixtures<T: Float>(base: &str) {
             let n = key[1].parse().unwrap();
             eval_batch(f, n, &xs, &mut out).unwrap();
             for (&x, y) in xs.iter().zip(out) {
-                let scalar = match f {
-                    Family::Legendre => p::legendre_p(n, x),
-                    Family::ChebyshevT => p::chebyshev_t(n, x),
-                    Family::ChebyshevU => p::chebyshev_u(n, x),
-                    Family::HermiteH => p::hermite_h(n, x),
-                    Family::HermiteHe => p::hermite_he(n, x),
-                    Family::Laguerre { alpha } => p::gen_laguerre_l(n, alpha, x),
-                    Family::Gegenbauer { lambda } => p::gegenbauer_c(n, lambda, x),
-                    Family::Jacobi { alpha, beta } => p::jacobi_p(n, alpha, beta, x),
-                    _ => panic!("unknown family"),
-                }
-                .unwrap();
+                let scalar = scalar(f, n, x).unwrap();
                 assert_eq!(y.to_f64().to_bits(), scalar.to_f64().to_bits());
             }
         } else {
@@ -115,12 +117,7 @@ fn overflow_lanes() {
         let mut out = [0.0; 4];
         eval_batch(f, n, &xs, &mut out).unwrap();
         for (&x, y) in xs.iter().zip(out) {
-            let scalar = if f == Family::ChebyshevT {
-                p::chebyshev_t(n, x)
-            } else {
-                p::hermite_h(n, x)
-            }
-            .unwrap();
+            let scalar = scalar(f, n, x).unwrap();
             assert_eq!(y.to_bits(), scalar.to_bits());
         }
     }
@@ -142,12 +139,7 @@ fn errors() {
         (Family::Laguerre { alpha: -1.0 }, 2, None),
         (Family::Legendre, 2, Some(5)),
     ] {
-        let error = if let Family::Laguerre { alpha } = f {
-            p::gen_laguerre_l(n, alpha, xs[5])
-        } else {
-            p::legendre_p(n, xs[5])
-        }
-        .unwrap_err();
+        let error = scalar(f, n, xs[5]).unwrap_err();
         assert_eq!(
             eval_batch(f, n, &xs, &mut out),
             Err(BatchError::Input { lane, error })
