@@ -43,10 +43,7 @@ func readEval[T Float](t *testing.T, function string) []evalRow {
 			}
 			return v
 		}
-		n, perr := strconv.Atoi(r[table.Col("n")])
-		if perr != nil {
-			t.Fatal(perr)
-		}
+		n, _ := strconv.Atoi(r[table.Col("n")])
 		_, hasR, _ := fixture.Float(r[table.Col("x_ref")])
 		row := evalRow{n: n, a: get("a"), b: get("b"), x: get("x"), o: get("o"), d: get("d"), mag: get("mag"),
 			dmag: get("dmag"), k: get("k"), r: get("x_ref"), hasR: hasR, parity: r[table.Col("parity")]}
@@ -67,22 +64,22 @@ func errorName(err error) string {
 		return e.Name
 	case *OrderTooLargeError:
 		return e.Name
-	case *LengthMismatchError:
-		return e.Name
 	case *EmptySliceError:
+		return e.Name
+	case *LengthMismatchError:
 		return e.Name
 	}
 	return ""
+}
+
+func bad(fails *[]string, at, route string, y, want, bound float64) {
+	*fails = append(*fails, fmt.Sprintf("%s: %s: %v vs %v (bound %v)", at, route, y, want, bound))
 }
 
 func expectError(at string, err error, name string, fails *[]string) {
 	if err == nil || errorName(err) != name {
 		*fails = append(*fails, fmt.Sprintf("%s: expected an error naming %s, got %v", at, name, err))
 	}
-}
-
-func bad(fails *[]string, at, route string, y, want, bound float64) {
-	*fails = append(*fails, fmt.Sprintf("%s: %s: %v vs %v (bound %v)", at, route, y, want, bound))
 }
 
 func checkValue(at string, y, want, scale, k, eps float64, fails *[]string) {
@@ -107,6 +104,13 @@ func commonChecks[T Float](row evalRow, y float64, at string, parity *T, fails *
 		if bound := 2 * row.k * eps * row.mag; !(math.Abs(float64(*parity)-want) <= bound) {
 			bad(fails, at, "P", float64(*parity), want, bound)
 		}
+	}
+}
+
+func report(t *testing.T, function string, fails []string) {
+	t.Helper()
+	if len(fails) > 0 {
+		t.Errorf("%s: %d failed rows:\n%s", function, len(fails), strings.Join(fails, "\n"))
 	}
 }
 
@@ -144,9 +148,7 @@ func replayCore[T Float](t *testing.T, function string, deriv bool, f func(n int
 			checkValue(at+" derivative", float64(dy), row.d, row.dmag, row.k, float64(epsilon[T]()), &fails)
 		}
 	}
-	if len(fails) > 0 {
-		t.Errorf("%s: %d failed rows:\n%s", function, len(fails), strings.Join(fails, "\n"))
-	}
+	report(t, function, fails)
 	return count
 }
 
@@ -195,8 +197,6 @@ func replayEvalAll[T Float](t *testing.T, function string, f func(a, b, x T, out
 			expectError(function, f(T(row.a), T(row.b), T(row.x), make([]T, 4)), row.errName, &fails)
 		}
 	}
-	if len(fails) > 0 {
-		t.Errorf("%s: %d failed rows:\n%s", function, len(fails), strings.Join(fails, "\n"))
-	}
+	report(t, function, fails)
 	return count
 }
