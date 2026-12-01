@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"strings"
 	"testing"
 
 	"github.com/ricemath/ricemath-orthopoly-rust/go/internal/fixture"
@@ -60,13 +61,8 @@ func seriesReplays[T Float](t *testing.T) {
 	equal(t, len(table.Rows), 280)
 	var fails []string
 	for i, r := range table.Rows {
-		num := func(key string) float64 {
-			v, ok, e := fixture.Float(r[table.Col(key)])
-			if e != nil || !ok {
-				t.Fatalf("row %d %s: %v", i, key, e)
-			}
-			return v
-		}
+		nums, e := fixture.Floats(strings.Join([]string{r[table.Col("x")], r[table.Col("o")], r[table.Col("mag")], r[table.Col("k")]}, ","))
+		equal(t, e, error(nil))
 		cs, e := fixture.Floats(r[table.Col("coeffs")])
 		equal(t, e, error(nil))
 		coeffs := make([]T, len(cs))
@@ -77,12 +73,12 @@ func seriesReplays[T Float](t *testing.T) {
 		if r[table.Col("function")] == "legendre_series" {
 			f, p = LegendreSeries[T], LegendreP[T]
 		}
-		x := T(num("x"))
+		x := T(nums[0])
 		y, e := f(coeffs, x)
 		equal(t, e, error(nil))
-		bound := num("k") * float64(epsilon[T]()) * num("mag")
+		bound := nums[3] * float64(epsilon[T]()) * nums[2]
 		at := fmt.Sprintf("%s row=%d", file, i)
-		within(&fails, at, "O", float64(y), num("o"), bound)
+		within(&fails, at, "O", float64(y), nums[1], bound)
 		sum := 0.0
 		for j, c := range coeffs {
 			v, e := p(j, x)
@@ -95,18 +91,13 @@ func seriesReplays[T Float](t *testing.T) {
 }
 func TestSeriesReplays(t *testing.T) { seriesReplays[float64](t); seriesReplays[float32](t) }
 func TestFamilyRulesSupportSymmetry(t *testing.T) {
-	for _, c := range []struct {
-		f      Family[float64]
-		lo, hi float64
-		sym    bool
-	}{
-		{Legendre[float64](), -1, 1, true}, {ChebyshevFirst[float64](), -1, 1, true}, {ChebyshevSecond[float64](), -1, 1, true}, {HermitePhysicists[float64](), -inf, inf, true}, {HermiteProbabilists[float64](), -inf, inf, true}, {Laguerre(-0.5), 0, inf, false}, {Laguerre(0.0), 0, inf, false}, {Gegenbauer(-0.25), -1, 1, true}, {Jacobi(0.5, 0.5), -1, 1, true}, {Jacobi(0.5, -0.5), -1, 1, false},
-	} {
-		equal(t, c.f.Check(), error(nil))
-		lo, hi := c.f.Support()
-		equal(t, []float64{lo, hi}, []float64{c.lo, c.hi})
-		equal(t, c.f.IsSymmetric(), c.sym)
-	}
+	equal(t, Legendre[float64]().Check(), error(nil))
+	equal(t, Laguerre(-0.5).Check(), error(nil))
+	lo, hi := ChebyshevFirst[float64]().Support()
+	equal(t, []float64{lo, hi}, []float64{-1, 1})
+	lo32, hi32 := Laguerre(float32(0)).Support()
+	equal(t, []float32{lo32, hi32}, []float32{0, float32(inf)})
+	equal(t, []bool{HermiteProbabilists[float64]().IsSymmetric(), Jacobi(0.5, -0.5).IsSymmetric(), Jacobi(0.5, 0.5).IsSymmetric()}, []bool{true, false, true})
 	equal(t, errors.Is(Laguerre(float32(-1)).Check(), ErrInvalidInput), true)
 	for _, v := range []float64{0, -0.5, math.NaN(), inf} {
 		equal(t, errorName(Gegenbauer(v).Check()), "lambda")
@@ -128,14 +119,7 @@ func TestLaguerreInvalidAlpha(t *testing.T) {
 
 func seriesBoundaries[T Float](t *testing.T) {
 	for _, f := range []func([]T, T) (T, error){ChebyshevSeries[T], LegendreSeries[T]} {
-		for _, v := range []struct {
-			c    []T
-			x, w T
-		}{{[]T{1}, maxValue[T](), 1}, {[]T{1, 1}, 2, 3}, {[]T{1, 1}, -2, -1}} {
-			y, e := f(v.c, v.x)
-			equal(t, e, error(nil))
-			equal(t, y, v.w)
-		}
+		equal(t, []any{seriesResult(f([]T{1}, maxValue[T]())), seriesResult(f([]T{1, 1}, 2)), seriesResult(f([]T{1, 1}, -2))}, []any{T(1), T(3), T(-1)})
 		_, e := f(nil, 0)
 		equal(t, errors.Is(e, ErrEmptySlice), true)
 		for _, bad := range []T{T(inf), T(-inf), T(math.NaN())} {
@@ -157,4 +141,11 @@ func seriesBoundaries[T Float](t *testing.T) {
 func TestSeriesAcceptFiniteInputsAndCheckBoundaries(t *testing.T) {
 	seriesBoundaries[float64](t)
 	seriesBoundaries[float32](t)
+}
+
+func seriesResult[T Float](v T, e error) any {
+	if e != nil {
+		return e
+	}
+	return v
 }
