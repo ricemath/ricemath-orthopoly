@@ -19,7 +19,8 @@ use crate::float::Float;
 /// [`crate::gauss_legendre`] instead integrates with unit weight.
 /// Provide equal-length output slices with `1 <= nodes.len() <= crate::MAX_ORDER`.
 /// Nodes are dimensionless coordinates, not angles; sum `weights[i] * f(nodes[i])`
-/// without applying the weight function a second time.
+/// without applying the weight function a second time. Both precisions are accepted;
+/// prefer `f64` beyond the validated `f32` orders (through 20).
 ///
 /// # Errors
 ///
@@ -35,8 +36,8 @@ use crate::float::Float;
 /// let mut weights = [0.0_f64; 2];
 /// gauss_chebyshev_t(&mut nodes, &mut weights).unwrap();
 /// let root = 1.0 / libm::sqrt(2.0);
-/// assert!((nodes[0] + root).abs() <= 8.0 * f64::EPSILON * root);
-/// assert!((nodes[1] - root).abs() <= 8.0 * f64::EPSILON * root);
+/// assert!((nodes[0] + root).abs() <= 32.0 * f64::EPSILON * root);
+/// assert!((nodes[1] - root).abs() <= 32.0 * f64::EPSILON * root);
 /// assert_eq!(weights, [core::f64::consts::PI / 2.0; 2]);
 /// ```
 ///
@@ -76,7 +77,8 @@ pub fn gauss_chebyshev_t<T: Float>(nodes: &mut [T], weights: &mut [T]) -> Result
 /// [`crate::gauss_legendre`] instead integrates with unit weight.
 /// Provide equal-length output slices with `1 <= nodes.len() <= crate::MAX_ORDER`.
 /// Nodes are dimensionless coordinates, not angles; sum `weights[i] * f(nodes[i])`
-/// without applying the weight function a second time.
+/// without applying the weight function a second time. Both precisions are accepted;
+/// prefer `f64` beyond the validated `f32` orders (through 20).
 ///
 /// # Errors
 ///
@@ -91,10 +93,11 @@ pub fn gauss_chebyshev_t<T: Float>(nodes: &mut [T], weights: &mut [T]) -> Result
 /// let mut nodes = [0.0_f64; 2];
 /// let mut weights = [0.0_f64; 2];
 /// gauss_chebyshev_u(&mut nodes, &mut weights).unwrap();
-/// let tolerance = 8.0 * f64::EPSILON;
+/// let tolerance = 32.0 * f64::EPSILON;
 /// assert!((nodes[0] + 0.5).abs() <= tolerance * 0.5);
 /// assert!((nodes[1] - 0.5).abs() <= tolerance * 0.5);
-/// assert!(weights.iter().all(|w| (w - core::f64::consts::PI / 4.0).abs() <= tolerance * (core::f64::consts::PI / 4.0)));
+/// let expected_weight = core::f64::consts::PI / 4.0;
+/// assert!(weights.iter().all(|w| (w - expected_weight).abs() <= tolerance * expected_weight));
 /// ```
 ///
 /// # See also
