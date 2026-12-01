@@ -13,9 +13,7 @@ func coefU[T Float](int) (T, T, T) { return 2, 0, 1 }
 func ChebyshevT[T Float](n int, x T) (T, error) { return checkedValue(n, x, coefT[T]) }
 
 // ChebyshevTWithDerivative returns T_n(x) and T_n'(x), both by the recurrence.
-func ChebyshevTWithDerivative[T Float](n int, x T) (T, T, error) {
-	return checkedDerivative(n, x, coefT[T])
-}
+func ChebyshevTWithDerivative[T Float](n int, x T) (T, T, error) { return checkedDerivative(n, x, coefT[T]) }
 
 // ChebyshevTAll writes T_k(x) into out[k]; out is not changed on an error.
 func ChebyshevTAll[T Float](x T, out []T) error { return checkedFill(x, out, coefT[T]) }
@@ -24,9 +22,7 @@ func ChebyshevTAll[T Float](x T, out []T) error { return checkedFill(x, out, coe
 func ChebyshevU[T Float](n int, x T) (T, error) { return checkedValue(n, x, coefU[T]) }
 
 // ChebyshevUWithDerivative returns U_n(x) and U_n'(x), both by the recurrence.
-func ChebyshevUWithDerivative[T Float](n int, x T) (T, T, error) {
-	return checkedDerivative(n, x, coefU[T])
-}
+func ChebyshevUWithDerivative[T Float](n int, x T) (T, T, error) { return checkedDerivative(n, x, coefU[T]) }
 
 // ChebyshevUAll writes U_k(x) into out[k]; out is not changed on an error.
 func ChebyshevUAll[T Float](x T, out []T) error { return checkedFill(x, out, coefU[T]) }
