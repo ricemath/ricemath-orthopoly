@@ -32,13 +32,28 @@ type Family[T Float] struct {
 	Alpha, Beta, Lambda T
 }
 
-func Legendre[T Float]() Family[T]            { return Family[T]{Kind: KindLegendre} }
-func ChebyshevFirst[T Float]() Family[T]      { return Family[T]{Kind: KindChebyshevT} }
-func ChebyshevSecond[T Float]() Family[T]     { return Family[T]{Kind: KindChebyshevU} }
-func HermitePhysicists[T Float]() Family[T]   { return Family[T]{Kind: KindHermiteH} }
+// Legendre constructs the unit weight.
+func Legendre[T Float]() Family[T] { return Family[T]{Kind: KindLegendre} }
+
+// ChebyshevFirst constructs the first-kind Chebyshev weight.
+func ChebyshevFirst[T Float]() Family[T] { return Family[T]{Kind: KindChebyshevT} }
+
+// ChebyshevSecond constructs the second-kind Chebyshev weight.
+func ChebyshevSecond[T Float]() Family[T] { return Family[T]{Kind: KindChebyshevU} }
+
+// HermitePhysicists constructs the physicists’ Hermite weight.
+func HermitePhysicists[T Float]() Family[T] { return Family[T]{Kind: KindHermiteH} }
+
+// HermiteProbabilists constructs the probabilists’ Hermite weight.
 func HermiteProbabilists[T Float]() Family[T] { return Family[T]{Kind: KindHermiteHe} }
-func Laguerre[T Float](alpha T) Family[T]     { return Family[T]{Kind: KindLaguerre, Alpha: alpha} }
-func Gegenbauer[T Float](lambda T) Family[T]  { return Family[T]{Kind: KindGegenbauer, Lambda: lambda} }
+
+// Laguerre constructs the Laguerre weight with parameter alpha.
+func Laguerre[T Float](alpha T) Family[T] { return Family[T]{Kind: KindLaguerre, Alpha: alpha} }
+
+// Gegenbauer constructs the Gegenbauer weight with parameter lambda.
+func Gegenbauer[T Float](lambda T) Family[T] { return Family[T]{Kind: KindGegenbauer, Lambda: lambda} }
+
+// Jacobi constructs the Jacobi weight with parameters alpha and beta.
 func Jacobi[T Float](alpha, beta T) Family[T] {
 	return Family[T]{Kind: KindJacobi, Alpha: alpha, Beta: beta}
 }
