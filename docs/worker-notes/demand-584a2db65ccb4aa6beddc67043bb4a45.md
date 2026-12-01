@@ -8,3 +8,7 @@ The existing lint self-test passes with 80 Rust exceptions; optional oracle pack
 Reduced the checker to eight functions; required mutation tests pass. Offline oracle dependency setup failed because mpmath is not cached; the approved S603 baseline remains exact.
 
 Added edge-case mutations for cfg_attr, missing reasons and C suppression markers. Guarded both optional oracle arrays before indexing and refreshed only the generator source hash; fixtures still match. Gate is running.
+
+Focused checks pass: Ruff baseline exact, eight-function budget, all mutation tests and 14 fixture hashes. Pyright now reports only seven missing-import diagnostics for unavailable oracle dependencies; optional-array diagnostic is gone.
+
+Workspace tests passed; gate reached validation-report comparison. Fixture TSV files and Cargo.lock are unchanged from the supplied starting commit.
