@@ -31,7 +31,7 @@ use crate::{Error, Float};
 /// # Usage
 ///
 /// Build a rule for a custom measure from monic recurrence coefficients;
-/// use [`crate::gauss_legendre`] for unit weight on `[-1, 1]` without coefficients.
+/// use [`crate::gauss_legendre()`] for unit weight on `[-1, 1]` without coefficients.
 /// All five slices must have length `n`, with `1 <= n <= MAX_ORDER`.
 /// `alpha` must be finite; `beta` must be finite and strictly positive.
 /// Nodes have the coordinate units of `alpha`; `beta[k]` for `k >= 1` has squared
@@ -64,7 +64,7 @@ use crate::{Error, Float};
 ///
 /// [`crate::recurrence_table`] supplies coefficients for classical families;
 /// [`crate::stieltjes`] derives them from a discrete measure;
-/// [`crate::gauss_legendre`] directly constructs the unit-weight rule.
+/// [`crate::gauss_legendre()`] directly constructs the unit-weight rule.
 pub fn gauss_from_recurrence<T: Float>(
     alpha: &[T],
     beta: &[T],
