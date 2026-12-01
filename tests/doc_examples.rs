@@ -130,3 +130,34 @@ fn search_metadata_limits_and_terms() -> Result<(), Box<dyn core::error::Error>>
     assert_eq!(phrases.iter().collect::<BTreeSet<_>>().len(), phrases.len());
     Ok(())
 }
+
+#[test]
+fn guide_pages_have_sections_and_executed_blocks() -> Result<(), Box<dyn core::error::Error>> {
+    // Given each guide, when read, then its sections and Rust body match an example test.
+    let source = include_str!("doc_examples.rs");
+    let test_lines: Vec<_> = source.lines().map(str::trim).collect();
+    for page in [
+        "evaluate-orthogonal-polynomials",
+        "compute-monic-recurrence-coefficients",
+        "compute-gaussian-quadrature",
+        "sum-chebyshev-and-legendre-series",
+    ] {
+        let text = std::fs::read_to_string(format!(
+            "{}/docs/guide/{page}.md",
+            env!("CARGO_MANIFEST_DIR")
+        ))?;
+        assert!(text.lines().count() <= 70, "{page}");
+        for heading in ["## Compute", "## Inputs", "## Handle errors", "## Accuracy", "## Pitfalls", "## Related"] {
+            assert!(text.contains(heading), "{page}: {heading}");
+        }
+        let blocks: Vec<_> = text.split("```rust\n").skip(1).collect();
+        assert_eq!(blocks.len(), 1, "{page}");
+        let body = blocks[0].split("```").next().unwrap_or_default();
+        let body_lines: Vec<_> = body.lines().map(str::trim).collect();
+        assert!(!body_lines.is_empty());
+        assert!(test_lines.windows(body_lines.len()).any(|lines| lines == body_lines), "{page}");
+        let name = format!("fn {}_block_1()", page.replace('-', "_"));
+        assert!(source.contains(&name), "{page}: named example test");
+    }
+    Ok(())
+}
