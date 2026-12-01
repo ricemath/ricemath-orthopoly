@@ -108,7 +108,7 @@ pub fn eval_batch<T: Float>(
         let (mut p0, mut p1, mut done) = ([T::ZERO; BATCH_CHUNK], [T::ONE; BATCH_CHUNK], 0);
         for k in 0..n {
             let (a, b, c) = coef_of(&family, k);
-            T::recurrence_step([a, b, c], xs, &mut p0, &mut p1, &mut done);
+            T::recurrence_step([a, b, c], xs, (&mut p0, &mut p1), &mut done);
         }
         for (i, ((&x, slot), &p)) in xs.iter().zip(out).zip(&p1).enumerate() {
             *slot = if done & (1_u64 << i) == 0 {
