@@ -144,10 +144,8 @@ def scan_sources(root: Path, fault: Fault) -> dict[str, int]:
     suffixes = {".rs", ".c", ".h", ".cpp", ".hpp", ".js", ".mjs", ".ts", ".go"}
     for directory, dirs, names in os.walk(root):
         dirs[:] = sorted(name for name in dirs if name not in SKIP)
-        for name in sorted(names):
+        for name in sorted(name for name in names if Path(name).suffix in suffixes | {".py"}):
             path = Path(directory) / name
-            if path.suffix not in suffixes | {".py"}:
-                continue
             text = path.read_text(encoding="utf-8")
             relative = path.relative_to(root).as_posix()
             count = 0
@@ -167,9 +165,8 @@ def scan_sources(root: Path, fault: Fault) -> dict[str, int]:
                 count += len(
                     re.findall(r"\bNOLINT(?:NEXTLINE)?\b|\bcppcheck-suppress\b|//\s*nolint:", text)
                 )
-            if count:
-                actual[relative] = count
-    return actual
+            actual[relative] = count
+    return {path: count for path, count in actual.items() if count}
 
 
 def check_ruff(root: Path, fault: Fault) -> None:
