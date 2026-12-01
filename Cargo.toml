@@ -3,7 +3,7 @@ name = "ricemath-orthopoly"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
-description = "Classical orthogonal polynomials for f32 and f64: Legendre, Chebyshev, Hermite, Laguerre, Gegenbauer and Jacobi values and derivatives, recurrence coefficients, Gauss rules, Clenshaw series, Stieltjes and Lanczos; no_std, no  <<cut 58 chars by kit>>
+description = "Classical orthogonal polynomials for f32 and f64: Legendre, Chebyshev, Hermite, Laguerre, Gegenbauer and Jacobi values and derivatives, recurrence coefficients, Gauss rules, Clenshaw series, Stieltjes and Lanczos; no_std, no allocation, bit-identical on every platform through libm."
 license = "MIT OR Apache-2.0"
 readme = "README.md"
 keywords = ["orthogonal-polynomials", "gauss-quadrature", "legendre", "chebyshev", "no-std"]
@@ -34,5 +34,3 @@ all = { level = "warn", priority = -1 }
 [workspace]
 members = ["capi", "wasm"]
 resolver = "3"
-
-KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 34 bytes)
