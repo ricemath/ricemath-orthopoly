@@ -3,11 +3,18 @@
 #include <inttypes.h>
 #include <stdio.h>
 
-#define CHECK(call) do { if ((call) != RM_ORTHOPOLY_OK) return 1; } while (0)
+#define CHECK(call) do { if ((call) != RM_ORTHOPOLY_OK) { return 1; } } while (0)
 
 int main(void) {
-    double value, nodes[5], weights[5], work[5], alpha, beta, integral = 0;
-    float jvalue, derivative;
+    double value;
+    double nodes[5];
+    double weights[5];
+    double work[5];
+    double alpha;
+    double beta;
+    double integral = 0;
+    float jvalue;
+    float derivative;
     rm_orthopoly_error detail;
     int32_t status;
     size_t i;
@@ -19,11 +26,13 @@ int main(void) {
     printf("Jacobi f32: value = %.6g, derivative = %.6g\n",
            (double)jvalue, (double)derivative);
     CHECK(rm_orthopoly_gauss_legendre(nodes, weights, 3, &detail));
-    for (i = 0; i < 3; ++i)
+    for (i = 0; i < 3; ++i) {
         printf("Legendre: node = %.15g, weight = %.15g\n", nodes[i], weights[i]);
+    }
     CHECK(rm_orthopoly_gauss_hermite(nodes, weights, work, 5, &detail));
-    for (i = 0; i < 5; ++i)
+    for (i = 0; i < 5; ++i) {
         integral += weights[i] * nodes[i] * nodes[i] * nodes[i] * nodes[i];
+    }
     printf("Integral x^4 exp(-x^2) = %.15g\n", integral);
     CHECK(rm_orthopoly_recurrence_coefficients(
         RM_ORTHOPOLY_FAMILY_LAGUERRE, 0.5, 0, 2, &alpha, &beta, &detail));
