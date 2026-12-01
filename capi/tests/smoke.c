@@ -26,7 +26,10 @@ static void check(int ok, const char *expression) {
 #define EVAL(T, S, TOL, F, P, EXPECTED) static T CAT(test_, FN(F, S))(void) { \
     const double tol = (TOL); \
     rm_orthopoly_error detail = {0}; \
-    T value = 0; T v = 0; T d = 0; T eval_out[4] = {0}; \
+    T value = 0; \
+    T v = 0; \
+    T d = 0; \
+    T eval_out[4] = {0}; \
     context = #F #S; \
     CHECK(FN(F, S)(3, P (T)0.5, &value, &detail) == 0); \
     CLOSE(value, EXPECTED); \
@@ -40,10 +43,14 @@ static void check(int ok, const char *expression) {
 #define RULE(T, S, TOL, F, P, WARG, FAMILY, A, B) static void CAT(test_, FN(F, S))(void) { \
     const double tol = (TOL); \
     rm_orthopoly_error detail = {0}; \
-    T nodes[5] = {0}; T weights[5] = {0}; T work[5] = {0}; \
+    T nodes[5] = {0}; \
+    T weights[5] = {0}; \
+    T work[5] = {0}; \
     size_t i; \
     (void)work; \
-    T sum = 0; T mass = 0; T alpha = 0; \
+    T sum = 0; \
+    T mass = 0; \
+    T alpha = 0; \
     context = #F #S; \
     CHECK(FN(F, S)(P nodes, weights, WARG(5), &detail) == 0); \
     for (i = 0; i < 5; ++i) { \
@@ -66,12 +73,17 @@ static void check(int ok, const char *expression) {
 #define FAMILY(T, S, TOL) static void CAT(family, S)(void) { \
     const double tol = (TOL); \
     rm_orthopoly_error detail = {0}; \
-    T out = 0; T lo = 0; T hi = 0; \
-    T a[5] = {0}; T b[5] = {0}; \
+    T out = 0; \
+    T lo = 0; \
+    T hi = 0; \
+    T a[5] = {0}; \
+    T b[5] = {0}; \
     T coeffs[3] = {1, 2, 3}; \
-    int32_t symmetric = -1; size_t i; \
+    int32_t symmetric = -1; \
+    size_t i; \
     context = "family/recurrence/series" #S; \
-    CHECK(FN(legendre_p, S)(3, (T)0.5, &out, &detail) == 0); \
+    CAT(value_fn, S) typed_value = FN(legendre_p, S); \
+    CHECK(typed_value(3, (T)0.5, &out, &detail) == 0); \
     for (i = 0; i < 8; ++i) { CHECK(FN(family_check, S)((int32_t)i, (T)0.5, (T)0.5, &detail) == 0); } \
     CHECK(FN(family_support, S)(5, (T)0.5, (T)0.5, &lo, &hi) == 0); \
     CHECK(lo == 0); CHECK(isinf(hi) && hi > 0); \
@@ -87,9 +99,16 @@ static void check(int ok, const char *expression) {
 #define SMALL(T, S, TOL) static void CAT(small, S)(void) { \
     const double tol = (TOL); \
     rm_orthopoly_error detail = {0}; \
-    T nodes[5] = {0}; T weights[5] = {0}; T work[5] = {0}; \
-    T a[5] = {0}; T b[5] = {0}; T rn[5] = {0}; T rw[5] = {0}; \
-    T dn[2] = {-1, 1}; T dw[2] = {1, 1}; T discrete_work[4] = {0}; \
+    T nodes[5] = {0}; \
+    T weights[5] = {0}; \
+    T work[5] = {0}; \
+    T a[5] = {0}; \
+    T b[5] = {0}; \
+    T rn[5] = {0}; \
+    T rw[5] = {0}; \
+    T dn[2] = {-1, 1}; \
+    T dw[2] = {1, 1}; \
+    T discrete_work[4] = {0}; \
     size_t i; \
     context = "small rules/from recurrence" #S; \
     CHECK(FN(gauss_legendre, S)(nodes, weights, 2, &detail) == 0); \
@@ -110,8 +129,13 @@ static void check(int ok, const char *expression) {
 #define ERRORS(T, S, TOL) static void CAT(errors, S)(void) { \
     rm_orthopoly_error detail = {0}; \
     T out = 0; \
-    T nodes[5] = {0}; T weights[5] = {0}; T a[5] = {0}; T b[5] = {0}; \
-    T dn[2] = {-1, 1}; T dw[2] = {1, 1}; T discrete_work[4] = {0}; \
+    T nodes[5] = {0}; \
+    T weights[5] = {0}; \
+    T a[5] = {0}; \
+    T b[5] = {0}; \
+    T dn[2] = {-1, 1}; \
+    T dw[2] = {1, 1}; \
+    T discrete_work[4] = {0}; \
     context = "errors" #S; \
     CHECK(FN(legendre_p, S)(3, (T)0.5, NULL, &detail) == 6); \
     out = 123; \
@@ -126,6 +150,9 @@ static void check(int ok, const char *expression) {
     CHECK(detail.value == 3); CHECK(detail.limit == 2); \
     CHECK(FN(legendre_p, S)(3, (T)NAN, &out, NULL) == 1); \
 }
+typedef int32_t (*value_fn)(size_t, double, double *, rm_orthopoly_error *);
+typedef int32_t (*value_fn_f32)(size_t, float, float *, rm_orthopoly_error *);
+
 #define RUN(T, S, TOL) \
     EVAL(T, S, TOL, legendre_p, NONE, -0.4375) \
     EVAL(T, S, TOL, chebyshev_t, NONE, -1) \
