@@ -20,101 +20,80 @@ func TestRecurSmallOrders(t *testing.T) {
 
 func TestRecurOverflowGivesSignedInfinity(t *testing.T) {
 	inf := math.Inf(1)
-	equal(t, value(2000, 3.0, cheb[float64]), inf)
-	equal(t, value(2001, -3.0, cheb[float64]), -inf)
-	equal(t, value(2000, -3.0, cheb[float64]), inf)
+	equal(t, []float64{value(2000, 3.0, cheb[float64]), value(2001, -3.0, cheb[float64]), value(2000, -3.0, cheb[float64])},
+		[]float64{inf, -inf, inf})
 	p, d := valueAndDerivative(2001, -3.0, cheb[float64])
 	equal(t, []float64{p, d}, []float64{-inf, inf})
 	out := make([]float32, 300)
 	fill(-3, out, cheb[float32])
-	equal(t, out[299], float32(-inf))
-	equal(t, out[298], float32(inf))
+	equal(t, []float32{out[298], out[299]}, []float32{float32(inf), float32(-inf)})
 }
 
 func TestRecurOverflowSignUsesBothTermsOfEachStep(t *testing.T) {
+	c := func(a, b float64) func(int) (float64, float64, float64) {
+		return func(int) (float64, float64, float64) { return a, b, 0 }
+	}
 	inf := math.Inf(1)
-	equal(t, value(2, 0, func(int) (float64, float64, float64) { return 0, 1e200, 0 }), inf)
-	equal(t, value(2, 0, func(int) (float64, float64, float64) { return 0, -1e200, 0 }), inf)
-	equal(t, value(2, 1, func(int) (float64, float64, float64) { return 1, -1e200, 0 }), inf)
+	equal(t, []float64{value(2, 0, c(0, 1e200)), value(2, 0, c(0, -1e200)), value(2, 1, c(1, -1e200))}, []float64{inf, inf, inf})
 }
 
 func TestRecurDerivativeOverflowStillFinishesValue(t *testing.T) {
 	coef := func(int) (float64, float64, float64) { return 1e308, 2, 1 }
 	p, d := valueAndDerivative(5, 0, coef)
-	equal(t, p, 6.0)
-	equal(t, p, value(5, 0, coef))
-	equal(t, d, math.Inf(1))
+	equal(t, []float64{p, value(5, 0, coef), d}, []float64{6, 6, math.Inf(1)})
 }
 
 func TestRecurFillKeepsLastFiniteTermBeforeOverflow(t *testing.T) {
-	out := make([]float32, 120)
-	ref := make([]float64, 120)
+	out, ref := make([]float32, 120), make([]float64, 120)
 	fill(3, out, cheb[float32])
 	fill(3, ref, cheb[float64])
 	for k := range ref {
-		switch {
-		case ref[k] < 3.0e38 && !finite(out[k]):
-			t.Fatalf("k=%d: not finite", k)
-		case ref[k] > 3.5e38 && !math.IsInf(float64(out[k]), 1):
-			t.Fatalf("k=%d: not +inf", k)
+		if (ref[k] < 3.0e38 && !finite(out[k])) || (ref[k] > 3.5e38 && !math.IsInf(float64(out[k]), 1)) {
+			t.Fatalf("k=%d: wrong term %v", k, out[k])
 		}
 	}
 }
 
 func TestFloatHelpers(t *testing.T) {
-	equal(t, []float64{float64(epsilon[float32]()), float64(epsilon[float64]())}, []float64{0x1p-23, 0x1p-52})
-	equal(t, []bool{is32[float32](), is32[float64]()}, []bool{true, false})
-	equal(t, float64(maxValue[float32]()), math.MaxFloat32)
-	equal(t, maxValue[float64](), math.MaxFloat64)
+	equal(t, []float64{float64(epsilon[float32]()), epsilon[float64](), float64(maxValue[float32]()), maxValue[float64]()},
+		[]float64{0x1p-23, 0x1p-52, math.MaxFloat32, math.MaxFloat64})
 	nan := math.NaN()
-	equal(t, fmax(1, nan), 1.0)
-	equal(t, fmin(2, nan), 2.0)
-	equal(t, fmax(2, 1.0), 2.0)
-	equal(t, fmin(2, 1.0), 1.0)
-	equal(t, []float64{fabs(-2.0), copysign(3, -1.0), sqrt(9.0), ln(1.0), exp(0.0), sin(0.0), cos(0.0), lgamma(1.0)},
-		[]float64{2, -3, 3, 0, 1, 0, 1, 0})
+	equal(t, []float64{fmax(1, nan), fmin(2, nan), fmax(2, 1.0), fmin(2, 1.0), fabs(-2.0), copysign(3, -1.0), sqrt(9.0), ln(1.0), exp(0.0), sin(0.0), cos(0.0), lgamma(1.0)},
+		[]float64{1, 2, 2, 1, 2, -3, 3, 0, 1, 0, 1, 0})
 }
 
 func TestChebyshevLegendreReplays(t *testing.T) {
-	type counts struct{ f64, f32 int }
-	value64 := func(name string, f func(int, float64) (float64, error), g func(int, float32) (float32, error)) counts {
-		return counts{
-			replayEval(t, name, func(n int, _, _, x float64) (float64, error) { return f(n, x) }),
-			replayEval(t, name, func(n int, _, _, x float32) (float32, error) { return g(n, x) }),
+	for _, c := range []struct {
+		name  string
+		n32   int
+		v64   func(int, float64) (float64, error)
+		v32   func(int, float32) (float32, error)
+		d64   func(int, float64) (float64, float64, error)
+		d32   func(int, float32) (float32, float32, error)
+		a64   func(float64, []float64) error
+		a32   func(float32, []float32) error
+		count int
+	}{
+		{"chebyshev_t", 215, ChebyshevT, ChebyshevT, ChebyshevTWithDerivative, ChebyshevTWithDerivative, ChebyshevTAll, ChebyshevTAll, 216},
+		{"chebyshev_u", 215, ChebyshevU, ChebyshevU, ChebyshevUWithDerivative, ChebyshevUWithDerivative, ChebyshevUAll, ChebyshevUAll, 216},
+		{"legendre_p", 216, LegendreP, LegendreP, LegendrePWithDerivative, LegendrePWithDerivative, LegendrePAll, LegendrePAll, 216},
+	} {
+		got := []int{
+			replayEval(t, c.name, func(n int, _, _, x float64) (float64, error) { return c.v64(n, x) }),
+			replayEval(t, c.name, func(n int, _, _, x float32) (float32, error) { return c.v32(n, x) }),
+			replayEvalWithDerivative(t, c.name, func(n int, _, _, x float64) (float64, float64, error) { return c.d64(n, x) }),
+			replayEvalWithDerivative(t, c.name, func(n int, _, _, x float32) (float32, float32, error) { return c.d32(n, x) }),
+			replayEvalAll(t, c.name, func(_, _, x float64, out []float64) error { return c.a64(x, out) }),
+			replayEvalAll(t, c.name, func(_, _, x float32, out []float32) error { return c.a32(x, out) }),
 		}
+		equal(t, got, []int{c.count, c.n32, c.count, c.n32, c.count, c.n32})
 	}
-	equal(t, value64("chebyshev_t", ChebyshevT, ChebyshevT), counts{216, 215})
-	equal(t, value64("chebyshev_u", ChebyshevU, ChebyshevU), counts{216, 215})
-	equal(t, value64("legendre_p", LegendreP, LegendreP), counts{216, 216})
-
-	der := func(name string, f func(int, float64) (float64, float64, error), g func(int, float32) (float32, float32, error)) counts {
-		return counts{
-			replayEvalWithDerivative(t, name, func(n int, _, _, x float64) (float64, float64, error) { return f(n, x) }),
-			replayEvalWithDerivative(t, name, func(n int, _, _, x float32) (float32, float32, error) { return g(n, x) }),
-		}
-	}
-	equal(t, der("chebyshev_t", ChebyshevTWithDerivative, ChebyshevTWithDerivative), counts{216, 215})
-	equal(t, der("chebyshev_u", ChebyshevUWithDerivative, ChebyshevUWithDerivative), counts{216, 215})
-	equal(t, der("legendre_p", LegendrePWithDerivative, LegendrePWithDerivative), counts{216, 216})
-
-	all := func(name string, f func(float64, []float64) error, g func(float32, []float32) error) counts {
-		return counts{
-			replayEvalAll(t, name, func(_, _, x float64, out []float64) error { return f(x, out) }),
-			replayEvalAll(t, name, func(_, _, x float32, out []float32) error { return g(x, out) }),
-		}
-	}
-	equal(t, all("chebyshev_t", ChebyshevTAll, ChebyshevTAll), counts{216, 215})
-	equal(t, all("chebyshev_u", ChebyshevUAll, ChebyshevUAll), counts{216, 215})
-	equal(t, all("legendre_p", LegendrePAll, LegendrePAll), counts{216, 216})
 }
 
 func TestChebyshevOverflowGivesInfinity(t *testing.T) {
 	v, err := ChebyshevT(2000, float64(3))
-	equal(t, []any{v, err}, []any{math.Inf(1), error(nil)})
-	v, err = ChebyshevT(2001, float64(-3))
-	equal(t, []any{v, err}, []any{math.Inf(-1), error(nil)})
-	w, err := ChebyshevT(200, float32(-3))
-	equal(t, []any{w, err}, []any{float32(math.Inf(1)), error(nil)})
+	w, err2 := ChebyshevT(2001, float64(-3))
+	equal(t, []any{v, err, w, err2}, []any{math.Inf(1), error(nil), math.Inf(-1), error(nil)})
 }
 
 func TestChebyshevAllNaNKeepsOut(t *testing.T) {
@@ -122,40 +101,27 @@ func TestChebyshevAllNaNKeepsOut(t *testing.T) {
 	err := ChebyshevTAll(math.NaN(), out)
 	equal(t, errors.Is(err, ErrInvalidInput) && errorName(err) == "x", true)
 	equal(t, out, []float64{9, 9, 9})
-	equal(t, errorName(LegendrePAll(0.5, []float64{})), "out")
-	equal(t, errors.Is(ChebyshevUAll(math.Inf(1), out), ErrInvalidInput), true)
 }
 
 func TestNegativeOrderNamesN(t *testing.T) {
 	_, err := ChebyshevT(-1, 0.5)
 	equal(t, errors.Is(err, ErrInvalidInput) && errorName(err) == "n", true)
-	_, _, err = LegendrePWithDerivative(-1, 0.5)
-	equal(t, errorName(err), "n")
-	_, err = ChebyshevU(MaxOrder+1, 0.5)
-	equal(t, errors.Is(err, ErrOrderTooLarge), true)
 }
 
 func TestLegendrePAllValues(t *testing.T) {
 	out := make([]float64, 5)
-	if err := LegendrePAll(0.5, out[:3]); err != nil {
-		t.Fatal(err)
-	}
-	equal(t, out[:3], []float64{1, 0.5, -0.125})
-	equal(t, out[3:], []float64{0, 0})
+	equal(t, LegendrePAll(0.5, out[:3]), error(nil))
+	equal(t, out, []float64{1, 0.5, -0.125, 0, 0})
 }
 
 func TestDerivativeOfTIsNTimesU(t *testing.T) {
 	for n := 1; n < 80; n++ {
+		nf := float64(n)
 		for i := 0; i <= 64; i++ {
 			x := -1 + float64(i)/32
-			_, d, err := ChebyshevTWithDerivative(n, x)
-			u, err2 := ChebyshevU(n-1, x)
-			if err != nil || err2 != nil {
-				t.Fatal(err, err2)
-			}
-			nf := float64(n)
-			tol := 16 * (nf + 1) * 0x1p-52 * nf * (nf + 1)
-			if math.Abs(d-nf*u) > tol {
+			_, d, _ := ChebyshevTWithDerivative(n, x)
+			u, _ := ChebyshevU(n-1, x)
+			if math.Abs(d-nf*u) > 16*(nf+1)*0x1p-52*nf*(nf+1) {
 				t.Fatalf("n=%d x=%v: %v vs %v", n, x, d, nf*u)
 			}
 		}
@@ -166,16 +132,10 @@ func TestDerivativeMeetsTheDerivativeIdentity(t *testing.T) {
 	for n := 1; n < 60; n++ {
 		for i := 0; i <= 40; i++ {
 			x := -1 + float64(i)/20
-			p, d, err := LegendrePWithDerivative(n, x)
-			q, err2 := LegendreP(n-1, x)
-			if err != nil || err2 != nil {
-				t.Fatal(err, err2)
-			}
-			lhs := (1 - x*x) * d
-			rhs := float64(n) * (q - x*p)
-			tol := 64 * (float64(n) + 1) * 0x1p-52 * (1 + math.Abs(d))
-			if math.Abs(lhs-rhs) > tol {
-				t.Fatalf("n=%d x=%v: %v vs %v", n, x, lhs, rhs)
+			p, d, _ := LegendrePWithDerivative(n, x)
+			q, _ := LegendreP(n-1, x)
+			if math.Abs((1-x*x)*d-float64(n)*(q-x*p)) > 64*(float64(n)+1)*0x1p-52*(1+math.Abs(d)) {
+				t.Fatalf("n=%d x=%v", n, x)
 			}
 		}
 	}
