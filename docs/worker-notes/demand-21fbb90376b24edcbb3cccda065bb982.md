@@ -17,3 +17,4 @@ Rerun again passes no_std, C smoke/examples and WebAssembly replay. The gate is 
 Go build/vet passed, but staticcheck stopped on its separate read-only default cache. Rerun with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target as well as GOCACHE; no configuration or baseline edits.
 - 2026-12-01T16:16:00Z launcher: no commit for 60 s; 607 s elapsed. Files changed so far: capi/examples/example.c, capi/tests/smoke.c, docs/worker-notes/demand-21fbb90376b24edcbb3cccda065bb982.md.
 Third gate run passes C lint and workspace tests again with all tool caches redirected into target. Awaiting the remaining integration and Go checks; no source edits since the first clean C lint run.
+Third run again passes validation, no_std and all C integration checks; WebAssembly checks are finishing. The only previous stopping conditions were cache-directory permissions, now redirected locally.
