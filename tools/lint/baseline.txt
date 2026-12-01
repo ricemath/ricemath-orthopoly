@@ -8,6 +8,7 @@ go/chebyshev.go 1
 go/internal/fixture/fixture.go 1
 src/discrete.rs 1
 src/float.rs 2
+src/lib.rs 1
 src/gauss_chebyshev.rs 1
 src/gauss_classical.rs 1
 src/gauss_legendre.rs 1
