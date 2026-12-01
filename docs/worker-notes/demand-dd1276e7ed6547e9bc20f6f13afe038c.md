@@ -7,3 +7,5 @@ Gate now passes C compiler warnings, sanitizer run, clang-tidy, cppcheck, and la
 Workspace and no_std tests, validation report comparison, documentation, microcontroller build, and the final C99 smoke run all passed. Gate is running WebAssembly and Go checks; no further source edits are needed.
 WebAssembly smoke (40665 checks) and bitwise fixture replay passed. Gate stopped because the default Go build cache is read-only; rerunning unchanged gate with GOCACHE directed into target/go-cache.
 Final gate rerun uses a writable Go cache. C lint and workspace test groups are passing again; waiting for remaining gate steps without changing source.
+Gate rerun passed the validation report comparison and no_std host tests; remaining checks continue with the writable Go cache. Source remains unchanged after the const correction.
+Go build, vet, and formatting passed after redirecting GOCACHE. Staticcheck then hit its separate read-only cache; final rerun redirects XDG_CACHE_HOME and GOLANGCI_LINT_CACHE as well. No repository configuration changes are required.
