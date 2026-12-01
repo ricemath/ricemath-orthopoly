@@ -58,21 +58,15 @@ fn fixtures<T: Float>(base: &str) {
                 .split(',')
                 .map(|s| T::from_f64(common::num(s)))
                 .collect();
-            let cheb = key[0] == "chebyshev_series";
-            if cheb {
-                chebyshev_series_batch(&coeffs, &xs, &mut out)
-            } else {
-                legendre_series_batch(&coeffs, &xs, &mut out)
-            }
-            .unwrap();
+            let i = usize::from(key[0] != "chebyshev_series");
+            let batch = [chebyshev_series_batch::<T>, legendre_series_batch::<T>][i];
+            let scalar = [p::chebyshev_series::<T>, p::legendre_series::<T>][i];
+            batch(&coeffs, &xs, &mut out).unwrap();
             for (&x, y) in xs.iter().zip(out) {
-                let scalar = if cheb {
-                    p::chebyshev_series(&coeffs, x)
-                } else {
-                    p::legendre_series(&coeffs, x)
-                }
-                .unwrap();
-                assert_eq!(y.to_f64().to_bits(), scalar.to_f64().to_bits());
+                assert_eq!(
+                    y.to_f64().to_bits(),
+                    scalar(&coeffs, x).unwrap().to_f64().to_bits()
+                );
             }
         }
     }
@@ -99,22 +93,13 @@ fn chunk_edges() {
         for (&x, &y) in xs.iter().zip(&out) {
             assert_eq!(y.to_bits(), p::legendre_p(16, x).unwrap().to_bits());
         }
-        for cheb in [true, false] {
+        let batches = [chebyshev_series_batch::<f64>, legendre_series_batch::<f64>];
+        let scalars = [p::chebyshev_series::<f64>, p::legendre_series::<f64>];
+        for (batch, scalar) in batches.into_iter().zip(scalars) {
             for coeffs in [&[1.0][..], &[1.0, -2.0, 3.0][..]] {
-                if cheb {
-                    chebyshev_series_batch(coeffs, &xs, &mut out)
-                } else {
-                    legendre_series_batch(coeffs, &xs, &mut out)
-                }
-                .unwrap();
+                batch(coeffs, &xs, &mut out).unwrap();
                 for (&x, &y) in xs.iter().zip(&out) {
-                    let scalar = if cheb {
-                        p::chebyshev_series(coeffs, x)
-                    } else {
-                        p::legendre_series(coeffs, x)
-                    }
-                    .unwrap();
-                    assert_eq!(y.to_bits(), scalar.to_bits());
+                    assert_eq!(y.to_bits(), scalar(coeffs, x).unwrap().to_bits());
                 }
             }
         }
@@ -152,26 +137,17 @@ fn errors() {
     let mut xs = [0.0; 70];
     xs[5] = f64::NAN;
     let mut out = [7.0; 70];
-    for (f, n, lane, error) in [
-        (
-            Family::Legendre,
-            MAX_ORDER + 1,
-            None,
-            p::legendre_p(MAX_ORDER + 1, xs[5]).unwrap_err(),
-        ),
-        (
-            Family::Laguerre { alpha: -1.0 },
-            2,
-            None,
-            p::gen_laguerre_l(2, -1.0, xs[5]).unwrap_err(),
-        ),
-        (
-            Family::Legendre,
-            2,
-            Some(5),
-            p::legendre_p(2, xs[5]).unwrap_err(),
-        ),
+    for (f, n, lane) in [
+        (Family::Legendre, MAX_ORDER + 1, None),
+        (Family::Laguerre { alpha: -1.0 }, 2, None),
+        (Family::Legendre, 2, Some(5)),
     ] {
+        let error = if let Family::Laguerre { alpha } = f {
+            p::gen_laguerre_l(n, alpha, xs[5])
+        } else {
+            p::legendre_p(n, xs[5])
+        }
+        .unwrap_err();
         assert_eq!(
             eval_batch(f, n, &xs, &mut out),
             Err(BatchError::Input { lane, error })
@@ -182,28 +158,17 @@ fn errors() {
         eval_batch(Family::Legendre, MAX_ORDER + 1, &xs[..1], &mut out),
         Err(BatchError::LengthMismatch { xs: 1, out: 70 })
     );
-    for cheb in [true, false] {
+    let batches = [chebyshev_series_batch::<f64>, legendre_series_batch::<f64>];
+    let scalars = [p::chebyshev_series::<f64>, p::legendre_series::<f64>];
+    for (batch, scalar) in batches.into_iter().zip(scalars) {
         for coeffs in [&[][..], &[f64::INFINITY][..], &[1.0][..]] {
             let lane = if coeffs == [1.0] { Some(5) } else { None };
-            let error = if cheb {
-                p::chebyshev_series(coeffs, xs[5])
-            } else {
-                p::legendre_series(coeffs, xs[5])
-            }
-            .unwrap_err();
-            let result = if cheb {
-                chebyshev_series_batch(coeffs, &xs, &mut out)
-            } else {
-                legendre_series_batch(coeffs, &xs, &mut out)
-            };
+            let error = scalar(coeffs, xs[5]).unwrap_err();
+            let result = batch(coeffs, &xs, &mut out);
             assert_eq!(result, Err(BatchError::Input { lane, error }));
             assert_eq!(out, [7.0; 70]);
         }
-        let result = if cheb {
-            chebyshev_series_batch(&[], &[], &mut out)
-        } else {
-            legendre_series_batch(&[], &[], &mut out)
-        };
+        let result = batch(&[], &[], &mut out);
         assert_eq!(result, Err(BatchError::LengthMismatch { xs: 0, out: 70 }));
     }
     assert_eq!(out, [7.0; 70]);
