@@ -12,7 +12,7 @@ import (
 
 type coefFunc[T Float] func(int) (T, T, T)
 
-func finite[T Float](v T) bool { return v-v == 0 }
+func finite[T Float](v T) bool { f := float64(v); return !math.IsNaN(f) && !math.IsInf(f, 0) }
 
 func infinity[T Float](last T, k, n int, x T, coef coefFunc[T]) T {
 	negative := math.Signbit(float64(last))

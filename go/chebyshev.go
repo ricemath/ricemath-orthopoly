@@ -1,5 +1,6 @@
 package orthopoly
 
+//nolint:unparam // the middle coefficient is part of the shared coefficient signature.
 func coefT[T Float](k int) (T, T, T) {
 	if k == 0 {
 		return 1, 0, 1
