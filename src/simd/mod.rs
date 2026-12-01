@@ -2,7 +2,6 @@
 use crate::batch::kernel;
 #[cfg(target_arch = "x86_64")]
 mod x86_64;
-
 fn avx2() -> bool {
     #[cfg(all(target_arch = "x86_64", feature = "std"))]
     {
