@@ -25,9 +25,7 @@ func TestModule(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if string(data) != "module github.com/ricemath/ricemath-orthopoly-rust/go\n\ngo 1.24\n" {
-		t.Fatal("unexpected module definition")
-	}
+	equal(t, string(data), "module github.com/ricemath/ricemath-orthopoly-rust/go\n\ngo 1.24\n")
 	if _, err = os.Stat("go.sum"); !errors.Is(err, os.ErrNotExist) {
 		t.Fatalf("go.sum: %v", err)
 	}
@@ -47,9 +45,7 @@ func TestErrors(t *testing.T) {
 		{&NoConvergenceError{"iteration"}, "no convergence: iteration", new(*NoConvergenceError)},
 	}
 	for i, tc := range cases {
-		if tc.err.Error() != tc.text {
-			t.Fatal(tc.err)
-		}
+		equal(t, tc.err.Error(), tc.text)
 		wrapped := fmt.Errorf("wrapped: %w", tc.err)
 		for j, sentinel := range sentinels {
 			if errors.Is(wrapped, sentinel) != (i == j) {
@@ -84,9 +80,7 @@ func TestChecks(t *testing.T) {
 		{checkLen("weights", 3, 4), &LengthMismatchError{"weights", 4, 3}},
 	}
 	for _, tc := range cases {
-		if !reflect.DeepEqual(tc.err, tc.want) {
-			t.Fatalf("got %v, want %v", tc.err, tc.want)
-		}
+		equal(t, tc.err, tc.want)
 	}
 }
 
@@ -97,12 +91,9 @@ func TestFixtureCounts(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if len(table.Rows) != [2][6]int{{4012, 3321, 1115, 1533, 280, 2600}, {3976, 1517, 895, 1533, 280, 2600}}[j][i] {
-				t.Fatalf("%s%s: %d rows", name, suffix, len(table.Rows))
-			}
-			if table.Col(table.Columns[0]) != 0 || table.Col("absent") != -1 {
-				t.Fatal("column lookup")
-			}
+			equal(t, len(table.Rows), [2][6]int{{4012, 3321, 1115, 1533, 280, 2600}, {3976, 1517, 895, 1533, 280, 2600}}[j][i])
+			equal(t, table.Col(table.Columns[0]), 0)
+			equal(t, table.Col("absent"), -1)
 		}
 	}
 }
@@ -117,11 +108,9 @@ func TestFixtureParsing(t *testing.T) {
 			t.Fatal(err)
 		}
 		table, err := fixture.Read(path)
-		if (err != nil) != tc.bad {
-			t.Fatalf("Read: %v", err)
-		}
-		if !tc.bad && !reflect.DeepEqual(table.Rows, [][]string{{"1", "2"}}) {
-			t.Fatal(table.Rows)
+		equal(t, err != nil, tc.bad)
+		if !tc.bad {
+			equal(t, table.Rows, [][]string{{"1", "2"}})
 		}
 	}
 	for _, tc := range []struct {
@@ -130,16 +119,20 @@ func TestFixtureParsing(t *testing.T) {
 		ok, bad bool
 	}{{"-", 0, false, false}, {"inf", math.Inf(1), true, false}, {"-inf", math.Inf(-1), true, false}, {"1.25", 1.25, true, false}, {"bad", 0, false, true}} {
 		v, ok, err := fixture.Float(tc.field)
-		if (err != nil) != tc.bad || ok != tc.ok || v != tc.value {
-			t.Fatalf("Float(%q): %v %v %v", tc.field, v, ok, err)
-		}
+		equal(t, []any{v, ok, err != nil}, []any{tc.value, tc.ok, tc.bad})
 	}
 	if v, err := fixture.Floats("1,2,inf"); err != nil || !reflect.DeepEqual(v, []float64{1, 2, math.Inf(1)}) {
 		t.Fatalf("Floats: %v %v", v, err)
 	}
 	for _, field := range []string{"bad", "1,-", ""} {
-		if _, err := fixture.Floats(field); err == nil {
-			t.Fatalf("Floats accepted %q", field)
-		}
+		_, err := fixture.Floats(field)
+		equal(t, err == nil, false)
+	}
+}
+
+func equal(t *testing.T, got, want any) {
+	t.Helper()
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("got %v, want %v", got, want)
 	}
 }
