@@ -62,32 +62,21 @@ func TestFloatHelpers(t *testing.T) {
 		[]float64{1, 2, 2, 1, 2, -3, 3, 0, 1, 0, 1, 0})
 }
 
-func TestChebyshevLegendreReplays(t *testing.T) {
-	for _, c := range []struct {
-		name  string
-		n32   int
-		v64   func(int, float64) (float64, error)
-		v32   func(int, float32) (float32, error)
-		d64   func(int, float64) (float64, float64, error)
-		d32   func(int, float32) (float32, float32, error)
-		a64   func(float64, []float64) error
-		a32   func(float32, []float32) error
-		count int
-	}{
-		{"chebyshev_t", 215, ChebyshevT, ChebyshevT, ChebyshevTWithDerivative, ChebyshevTWithDerivative, ChebyshevTAll, ChebyshevTAll, 216},
-		{"chebyshev_u", 215, ChebyshevU, ChebyshevU, ChebyshevUWithDerivative, ChebyshevUWithDerivative, ChebyshevUAll, ChebyshevUAll, 216},
-		{"legendre_p", 216, LegendreP, LegendreP, LegendrePWithDerivative, LegendrePWithDerivative, LegendrePAll, LegendrePAll, 216},
-	} {
-		got := []int{
-			replayEval(t, c.name, func(n int, _, _, x float64) (float64, error) { return c.v64(n, x) }),
-			replayEval(t, c.name, func(n int, _, _, x float32) (float32, error) { return c.v32(n, x) }),
-			replayEvalWithDerivative(t, c.name, func(n int, _, _, x float64) (float64, float64, error) { return c.d64(n, x) }),
-			replayEvalWithDerivative(t, c.name, func(n int, _, _, x float32) (float32, float32, error) { return c.d32(n, x) }),
-			replayEvalAll(t, c.name, func(_, _, x float64, out []float64) error { return c.a64(x, out) }),
-			replayEvalAll(t, c.name, func(_, _, x float32, out []float32) error { return c.a32(x, out) }),
-		}
-		equal(t, got, []int{c.count, c.n32, c.count, c.n32, c.count, c.n32})
+func replays[T Float](t *testing.T, name string, v func(int, T) (T, error), d func(int, T) (T, T, error), a func(T, []T) error) []int {
+	return []int{
+		replayEval(t, name, func(n int, _, _, x T) (T, error) { return v(n, x) }),
+		replayEvalWithDerivative(t, name, func(n int, _, _, x T) (T, T, error) { return d(n, x) }),
+		replayEvalAll(t, name, func(_, _, x T, out []T) error { return a(x, out) }),
 	}
+}
+
+func TestChebyshevLegendreReplays(t *testing.T) {
+	equal(t, replays(t, "chebyshev_t", ChebyshevT[float64], ChebyshevTWithDerivative[float64], ChebyshevTAll[float64]), []int{216, 216, 216})
+	equal(t, replays(t, "chebyshev_t", ChebyshevT[float32], ChebyshevTWithDerivative[float32], ChebyshevTAll[float32]), []int{215, 215, 215})
+	equal(t, replays(t, "chebyshev_u", ChebyshevU[float64], ChebyshevUWithDerivative[float64], ChebyshevUAll[float64]), []int{216, 216, 216})
+	equal(t, replays(t, "chebyshev_u", ChebyshevU[float32], ChebyshevUWithDerivative[float32], ChebyshevUAll[float32]), []int{215, 215, 215})
+	equal(t, replays(t, "legendre_p", LegendreP[float64], LegendrePWithDerivative[float64], LegendrePAll[float64]), []int{216, 216, 216})
+	equal(t, replays(t, "legendre_p", LegendreP[float32], LegendrePWithDerivative[float32], LegendrePAll[float32]), []int{216, 216, 216})
 }
 
 func TestChebyshevOverflowGivesInfinity(t *testing.T) {
