@@ -20,18 +20,36 @@ use crate::{Error, Family, Float};
 
 /// Gauss-Hermite rule for `exp(-x^2)` on the real line.
 ///
-/// Uses the method, input checks and sources in the module documentation.
+/// # Usage
+///
+/// Integrate with `exp(-x^2)`; use [`crate::gauss_hermite_e`] for
+/// `exp(-x^2 / 2)` instead.
+/// `n = nodes.len()` must be in `1..=crate::MAX_ORDER`; `weights` and
+/// `work` must also have length `n`. `work` is overwritten scratch space.
+/// Nodes use the dimensionless coordinate of the weight above and are sorted;
+/// weights already include that weight, so do not multiply it in again.
+///
+/// # Errors
+///
+/// [`Error::EmptySlice`] for empty `nodes`; [`Error::OrderTooLarge`] for
+/// `n > crate::MAX_ORDER`; [`Error::LengthMismatch`] for a different `weights`
+/// or `work` length. [`Error::NoConvergence`] for failed iteration or
+/// unrepresentable intermediate values, nodes, or positive weights.
+///
+/// # Examples
 ///
 /// ```
-/// use ricemath_orthopoly::gauss_classical::gauss_hermite;
+/// use ricemath_orthopoly::gauss_hermite;
 /// let (mut x, mut w, mut work) = ([0.0_f64; 1], [0.0; 1], [0.0; 1]);
 /// gauss_hermite(&mut x, &mut w, &mut work).unwrap();
 /// assert_eq!(x[0], 0.0);
 /// assert_eq!(w[0], libm::sqrt(core::f64::consts::PI));
 /// ```
 ///
-/// # Errors
-/// Returns an error for invalid inputs or failure of the numerical method.
+/// # See also
+///
+/// [`crate::gauss_hermite_e`] uses the other Gaussian scale;
+/// [`crate::hermite_h`] evaluates the polynomial instead of making a rule.
 pub fn gauss_hermite<T: Float>(
     nodes: &mut [T],
     weights: &mut [T],
@@ -42,10 +60,36 @@ pub fn gauss_hermite<T: Float>(
 
 /// Gauss-Hermite-E rule for `exp(-x^2 / 2)` on the real line.
 ///
-/// Uses the method, input checks and sources in the module documentation.
+/// # Usage
+///
+/// Integrate with `exp(-x^2 / 2)`; use [`crate::gauss_hermite`] for
+/// `exp(-x^2)` instead. These weights are not normalized probabilities.
+/// `n = nodes.len()` must be in `1..=crate::MAX_ORDER`; `weights` and
+/// `work` must also have length `n`. `work` is overwritten scratch space.
+/// Nodes use the dimensionless coordinate of the weight above and are sorted;
+/// weights already include that weight, so do not multiply it in again.
 ///
 /// # Errors
-/// Returns an error for invalid inputs or failure of the numerical method.
+///
+/// [`Error::EmptySlice`] for empty `nodes`; [`Error::OrderTooLarge`] for
+/// `n > crate::MAX_ORDER`; [`Error::LengthMismatch`] for a different `weights`
+/// or `work` length. [`Error::NoConvergence`] for failed iteration or
+/// unrepresentable intermediate values, nodes, or positive weights.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_orthopoly::gauss_hermite_e;
+/// let (mut x, mut w, mut work) = ([0.0_f64; 1], [0.0; 1], [0.0; 1]);
+/// gauss_hermite_e(&mut x, &mut w, &mut work).unwrap();
+/// assert_eq!(x[0], 0.0);
+/// assert_eq!(w[0], libm::sqrt(2.0 * core::f64::consts::PI));
+/// ```
+///
+/// # See also
+///
+/// [`crate::gauss_hermite`] uses `exp(-x^2)`;
+/// [`crate::hermite_he`] evaluates the polynomial instead of making a rule.
 pub fn gauss_hermite_e<T: Float>(
     nodes: &mut [T],
     weights: &mut [T],
@@ -56,10 +100,36 @@ pub fn gauss_hermite_e<T: Float>(
 
 /// Gauss-Laguerre rule for `exp(-x)` on `[0, infinity)`.
 ///
-/// Uses the method, input checks and sources in the module documentation.
+/// # Usage
+///
+/// Integrate with `exp(-x)` on the positive half-line; use
+/// [`crate::gauss_gen_laguerre`] when the weight also contains `x^alpha`.
+/// `n = nodes.len()` must be in `1..=crate::MAX_ORDER`; `weights` and
+/// `work` must also have length `n`. `work` is overwritten scratch space.
+/// Nodes use the dimensionless coordinate of the weight above and are sorted;
+/// weights already include that weight, so do not multiply it in again.
 ///
 /// # Errors
-/// Returns an error for invalid inputs or failure of the numerical method.
+///
+/// [`Error::EmptySlice`] for empty `nodes`; [`Error::OrderTooLarge`] for
+/// `n > crate::MAX_ORDER`; [`Error::LengthMismatch`] for a different `weights`
+/// or `work` length. [`Error::NoConvergence`] for failed iteration or
+/// unrepresentable intermediate values, nodes, or positive weights.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_orthopoly::gauss_laguerre;
+/// let (mut x, mut w, mut work) = ([0.0_f64; 1], [0.0; 1], [0.0; 1]);
+/// gauss_laguerre(&mut x, &mut w, &mut work).unwrap();
+/// assert_eq!(x[0], 1.0);
+/// assert_eq!(w[0], 1.0);
+/// ```
+///
+/// # See also
+///
+/// [`crate::gauss_gen_laguerre`] adds a power at the origin;
+/// [`crate::laguerre_l`] evaluates the polynomial instead of making a rule.
 pub fn gauss_laguerre<T: Float>(
     nodes: &mut [T],
     weights: &mut [T],
@@ -70,16 +140,39 @@ pub fn gauss_laguerre<T: Float>(
 
 /// Generalized Gauss-Laguerre rule for `x^alpha exp(-x)` on `[0, infinity)`.
 ///
-/// Requires finite `alpha > -1`. Uses the method, slice checks and sources in
-/// the module documentation.
+/// # Usage
+///
+/// Integrate on the positive half-line with dimensionless, finite `alpha > -1`.
+/// Use [`crate::gauss_laguerre`] for `alpha = 0`; the boundary `alpha = -1` is invalid.
+/// `n = nodes.len()` must be in `1..=crate::MAX_ORDER`; `weights` and
+/// `work` must also have length `n`. `work` is overwritten scratch space.
+/// Nodes use the dimensionless coordinate of the weight above and are sorted;
+/// weights already include that weight, so do not multiply it in again.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] with the name `"alpha"` or `"beta"` also when an extreme parameter makes a
-/// recurrence coefficient not finite or not positive.
+/// [`Error::EmptySlice`] for empty `nodes`; [`Error::OrderTooLarge`] for
+/// `n > crate::MAX_ORDER`; [`Error::LengthMismatch`] for a different `weights`
+/// or `work` length. [`Error::NoConvergence`] for failed iteration or
+/// unrepresentable intermediate values, nodes, or positive weights.
+/// [`Error::InvalidInput`] for nonfinite `alpha` or `alpha <= -1`, or for
+/// nonfinite recurrence `alpha` coefficients or nonpositive/nonfinite recurrence
+/// `beta` coefficients produced by extreme parameters.
 ///
-/// # Errors
-/// Returns an error for invalid inputs or failure of the numerical method.
+/// # Examples
+///
+/// ```
+/// use ricemath_orthopoly::gauss_gen_laguerre;
+/// let (mut x, mut w, mut work) = ([0.0_f64; 1], [0.0; 1], [0.0; 1]);
+/// gauss_gen_laguerre(1.0, &mut x, &mut w, &mut work).unwrap();
+/// assert_eq!(x[0], 2.0);
+/// assert_eq!(w[0], 1.0);
+/// ```
+///
+/// # See also
+///
+/// [`crate::gauss_laguerre`] fixes `alpha = 0`;
+/// [`crate::gen_laguerre_l`] evaluates the polynomial instead of making a rule.
 pub fn gauss_gen_laguerre<T: Float>(
     alpha: T,
     nodes: &mut [T],
@@ -91,16 +184,41 @@ pub fn gauss_gen_laguerre<T: Float>(
 
 /// Gauss-Gegenbauer rule for `(1 - x^2)^(lambda - 1/2)` on `[-1, 1]`.
 ///
-/// Requires finite `lambda > -1/2`, `lambda != 0`. Uses the method, slice
-/// checks and sources in the module documentation.
+/// # Usage
+///
+/// Integrate with the symmetric weight above; use [`crate::gauss_jacobi`]
+/// for unequal endpoint powers. Dimensionless `lambda` must be finite,
+/// `lambda > -1/2` and nonzero; zero is excluded even though the weight is integrable.
+/// `n = nodes.len()` must be in `1..=crate::MAX_ORDER`; `weights` and
+/// `work` must also have length `n`. `work` is overwritten scratch space.
+/// Nodes use the dimensionless coordinate of the weight above and are sorted;
+/// weights already include that weight, so do not multiply it in again.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] with the name `"alpha"` or `"beta"` also when an extreme parameter makes a
-/// recurrence coefficient not finite or not positive.
+/// [`Error::EmptySlice`] for empty `nodes`; [`Error::OrderTooLarge`] for
+/// `n > crate::MAX_ORDER`; [`Error::LengthMismatch`] for a different `weights`
+/// or `work` length. [`Error::NoConvergence`] for failed iteration or
+/// unrepresentable intermediate values, nodes, or positive weights.
+/// [`Error::InvalidInput`] for nonfinite `lambda`, `lambda <= -1/2`, or zero;
+/// also for nonfinite recurrence `alpha` coefficients or nonpositive/nonfinite
+/// recurrence `beta` coefficients produced by extreme parameters.
 ///
-/// # Errors
-/// Returns an error for invalid inputs or failure of the numerical method.
+/// # Examples
+///
+/// ```
+/// use ricemath_orthopoly::gauss_gegenbauer;
+/// let (mut x, mut w, mut work) = ([0.0_f64; 1], [0.0; 1], [0.0; 1]);
+/// gauss_gegenbauer(0.5, &mut x, &mut w, &mut work).unwrap();
+/// assert_eq!(x[0], 0.0);
+/// assert!(w[0] > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`crate::gauss_jacobi`] allows unequal endpoint powers;
+/// [`crate::gauss_legendre()`] uses unit weight;
+/// [`crate::gegenbauer_c`] evaluates the polynomial instead of making a rule.
 pub fn gauss_gegenbauer<T: Float>(
     lambda: T,
     nodes: &mut [T],
@@ -112,16 +230,41 @@ pub fn gauss_gegenbauer<T: Float>(
 
 /// Gauss-Jacobi rule for `(1 - x)^alpha (1 + x)^beta` on `[-1, 1]`.
 ///
-/// Requires finite `alpha > -1` and `beta > -1`. Uses the method, slice checks
-/// and sources in the module documentation.
+/// # Usage
+///
+/// Integrate with endpoint powers; use [`crate::gauss_legendre()`] for unit weight.
+/// Dimensionless `alpha` and `beta` must be finite and greater than `-1`.
+/// `alpha` belongs to the right endpoint factor `(1 - x)`, not `(1 + x)`.
+/// `n = nodes.len()` must be in `1..=crate::MAX_ORDER`; `weights` and
+/// `work` must also have length `n`. `work` is overwritten scratch space.
+/// Nodes use the dimensionless coordinate of the weight above and are sorted;
+/// weights already include that weight, so do not multiply it in again.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] with the name `"alpha"` or `"beta"` also when an extreme parameter makes a
-/// recurrence coefficient not finite or not positive.
+/// [`Error::EmptySlice`] for empty `nodes`; [`Error::OrderTooLarge`] for
+/// `n > crate::MAX_ORDER`; [`Error::LengthMismatch`] for a different `weights`
+/// or `work` length. [`Error::NoConvergence`] for failed iteration or
+/// unrepresentable intermediate values, nodes, or positive weights.
+/// [`Error::InvalidInput`] for nonfinite `alpha` or `beta`, or either `<= -1`;
+/// also for nonfinite recurrence `alpha` coefficients or nonpositive/nonfinite
+/// recurrence `beta` coefficients produced by extreme parameters.
 ///
-/// # Errors
-/// Returns an error for invalid inputs or failure of the numerical method.
+/// # Examples
+///
+/// ```
+/// use ricemath_orthopoly::gauss_jacobi;
+/// let (mut x, mut w, mut work) = ([0.0_f64; 1], [0.0; 1], [0.0; 1]);
+/// gauss_jacobi(0.0, 0.0, &mut x, &mut w, &mut work).unwrap();
+/// assert_eq!(x[0], 0.0);
+/// assert!(w[0] > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`crate::gauss_legendre()`] fixes both powers to zero;
+/// [`crate::gauss_gegenbauer`] uses equal endpoint powers;
+/// [`crate::jacobi_p`] evaluates the polynomial instead of making a rule.
 pub fn gauss_jacobi<T: Float>(
     alpha: T,
     beta: T,
