@@ -1,0 +1,2 @@
+- Goal: resolve merge conflict in capi/tests/smoke.c (task branch vs origin/dev-002), keeping both intents.
+- Plan: inspect conflict hunks and each side's diff, merge, compile/run the C smoke test, run gate.
