@@ -18,7 +18,7 @@ type Table struct {
 
 // Read reads a fixture, rejecting inconsistent row widths or a missing header.
 func Read(path string) (*Table, error) {
-	file, err := os.Open(path) //nolint:gosec // Fixture paths are supplied by tests, not external input.
+	file, err := os.Open(path)
 	if err != nil {
 		return nil, err
 	}
