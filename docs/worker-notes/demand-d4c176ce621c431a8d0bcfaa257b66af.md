@@ -7,3 +7,4 @@ Confirmed existing rustdoc sections; gate is running. Retained findings concern 
 Reproduced gate exit 1 in clang-tidy. Split macro-expanded evaluation/rule checks into small helpers, isolated declarations, added braces and explicit double casts; no assertions removed.
 C clang-tidy now passes; C99 smoke retains 569 checks, all passing. All 51 Rust doctests pass. Full gate rerun in progress.
 Full gate progressed beyond clang-tidy, then cppcheck requested const for three read-only smoke arrays. Applied const without changing test inputs or assertions; rerunning gate.
+Verified documentation structure for all 13 functions. Initial structural checker required an exact single import and rejected a valid grouped import; corrected checker, all 13 pass.
