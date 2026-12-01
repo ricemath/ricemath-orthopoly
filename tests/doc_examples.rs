@@ -159,15 +159,10 @@ fn guide_pages_have_sections_and_executed_blocks() -> Result<(), Box<dyn core::e
         }
         let blocks: Vec<_> = text.split("```rust\n").skip(1).collect();
         assert_eq!(blocks.len(), 1, "{page}");
-        let body = blocks
-            .first()
-            .copied()
-            .unwrap_or_default()
-            .split("```")
-            .next()
-            .unwrap_or_default();
+        let block = blocks.first().copied().unwrap_or_default();
+        let body = block.split("```").next().unwrap_or_default();
         let body_lines: Vec<_> = body.lines().map(str::trim).collect();
-        assert!(!body_lines.is_empty());
+        assert_ne!(body_lines.len(), 0);
         assert!(
             test_lines
                 .windows(body_lines.len())
