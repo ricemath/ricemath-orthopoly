@@ -1,13 +1,14 @@
 #![doc = "Edge inputs: every public function with NaN, infinities, -0.0, subnormal, MAX, huge orders, empty or mismatched slices and bad family parameters gives a typed `Error` or a value, never a panic."]
-#![rustfmt::skip]
+#[rustfmt::skip]
+mod edge {
 
 use ricemath_orthopoly::*;
 use std::fmt::Debug;
-use std::panic::{catch_unwind, UnwindSafe};
+use std::panic::{catch_unwind, AssertUnwindSafe, UnwindSafe};
 
 /// Runs `f`; `catch_unwind` only adds the function name to the failure message.
-fn no_panic<R>(name: &str, f: impl FnOnce() -> R + UnwindSafe) -> R {
-    match catch_unwind(f) {
+fn no_panic<R>(name: &str, f: impl FnOnce() -> R) -> R {
+    match catch_unwind(AssertUnwindSafe(f)) {
         Ok(r) => r,
         Err(_) => panic!("panic in {name}"),
     }
@@ -391,4 +392,5 @@ fn recurrence_input_slices_body<T: Sp>() {
 fn recurrence_input_slices() {
     recurrence_input_slices_body::<f64>();
     recurrence_input_slices_body::<f32>();
+}
 }
