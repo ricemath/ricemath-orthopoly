@@ -1,16 +1,9 @@
-ORTHOPOLY-SIMD-2: fixture points in the dispatch test; drop the S603 subprocess
+ORTHOPOLY-SIMD-2: record the Go lint exceptions in the baseline; clippy fix
 
-tests/batch_kernels.rs now sends every non-error fixture point of the eval and
-series tables through the three batch functions in f64 and f32. It no longer
-includes tests/batch.rs as a module; that file runs as its own test target.
+check_lints.py and its self-test failed after the merge of the Go module: two
+reasoned //nolint lines in go/ had no entry in tools/lint/baseline.txt. Add the
+two entries. Also use assert_ne! in tests/batch_kernels.rs for clippy.
 
-Owner decision (changes outside the file set of the row):
-tools/lint/check_lints.py runs no subprocess, and the S603 pair is removed from
-tools/lint/ruff-baseline.toml. The checker now checks only the shape of the Ruff
-baseline; the Ruff step of tools/gate.sh still reports new diagnostics. A stale
-baseline pair is no longer detected.
-
-The crate keeps exactly one unsafe module, `mod simd`; the scalar kernels stay
-the bit-exact reference.
+The crate keeps exactly one unsafe module, `mod simd`.
 
 Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>

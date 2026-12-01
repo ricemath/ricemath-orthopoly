@@ -4,6 +4,8 @@ capi/tests/header.rs 2
 capi/tests/replay.rs 11
 capi/tests/threads.rs 2
 examples/validation_report.rs 5
+go/chebyshev.go 1
+go/internal/fixture/fixture.go 1
 src/discrete.rs 1
 src/float.rs 2
 src/lib.rs 1
