@@ -88,19 +88,20 @@ fn string_list<'a>(text: &'a str, key: &str) -> Vec<&'a str> {
 }
 
 #[test]
-fn search_metadata_limits_and_terms() -> Result<(), Box<dyn std::error::Error>> {
+fn search_metadata_limits_and_terms() -> Result<(), Box<dyn core::error::Error>> {
     // Given package metadata, when inspected, then descriptions and search terms fit limits.
     let cargo = include_str!("../Cargo.toml");
     assert!(env!("CARGO_PKG_DESCRIPTION").chars().count() <= 200);
     let keywords = string_list(cargo, "keywords");
     assert!(!keywords.is_empty() && keywords.len() <= 5);
+    assert!(keywords.iter().all(|word| word.len() <= 20));
     assert!(
         keywords
             .iter()
             .all(|word| word.chars().all(|c| c.is_ascii_lowercase() || c == '-'))
     );
     let categories = string_list(cargo, "categories");
-    assert!(!categories.is_empty());
+    assert_ne!(categories.len(), 0);
     assert!(
         categories
             .iter()
