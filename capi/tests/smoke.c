@@ -25,10 +25,7 @@ static void check(int ok, const char *expression) {
 #define TWO_ZERO 0, 0,
 #define EVAL(T, S, F, P, EXPECTED) static T CAT(CAT(eval_, F), S)(double tol) { \
     rm_orthopoly_error detail = {0}; \
-    T value = 0; \
-    T v = 0; \
-    T d = 0; \
-    T eval_out[4] = {0}; \
+    T value = 0; T v = 0; T d = 0; T eval_out[4] = {0}; \
     context = #F #S; \
     CHECK(FN(F, S)(3, P (T)0.5, &value, &detail) == 0); \
     CLOSE(value, EXPECTED); \
@@ -41,12 +38,8 @@ static void check(int ok, const char *expression) {
 }
 #define RULE(T, S, F, CALL, FAMILY, A, B) static void CAT(CAT(rule_, F), S)(double tol) { \
     rm_orthopoly_error detail = {0}; \
-    T nodes[5] = {0}; \
-    T weights[5] = {0}; \
-    T work[5] = {0}; \
-    T sum = 0; \
-    T mass = 0; \
-    T alpha = 0; \
+    T nodes[5] = {0}; T weights[5] = {0}; T work[5] = {0}; \
+    T sum = 0; T mass = 0; T alpha = 0; \
     size_t i; \
     (void)work; \
     context = #F #S; \
