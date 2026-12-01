@@ -3,3 +3,4 @@ Refactor only the C example and smoke checks, preserving checks and call order.
 Run the C checks and full gate; record unavailable tools and validation results here.
 This required worker record is the only additional task path.
 - 2026-12-01T16:07:23Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-21fbb90376b24edcbb3cccda065bb982.md.
+Baseline clang-tidy reproduces all listed findings; installed cppcheck reports none. Split evaluation and rule validation helpers and topic runners, retaining original assertions and order; next run the full C lint step.
