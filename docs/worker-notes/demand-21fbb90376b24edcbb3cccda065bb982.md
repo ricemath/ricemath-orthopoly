@@ -10,3 +10,4 @@ Original and revised smoke tests both execute 569 checks. Instrumented compariso
 Workspace tests and doctests passed. The example also produces byte-identical output to the original with the same successful exit; full gate is generating and comparing the validation report before no_std checks.
 - 2026-12-01T16:11:27Z launcher: no commit for 60 s; 335 s elapsed. Files changed so far: capi/examples/example.c, capi/tests/smoke.c, docs/worker-notes/demand-21fbb90376b24edcbb3cccda065bb982.md.
 Validation report matches; no_std host tests, documentation and microcontroller build passed. The gate has reached C integration checks; source diff remains confined to the requested C files plus these required notes.
+C smoke (569 checks), static/shared example outputs and WebAssembly checks passed. Gate stopped at Go because its default cache is read-only; rerun the unchanged gate with GOCACHE inside target to resolve the environment issue.
