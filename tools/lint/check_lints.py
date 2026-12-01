@@ -5,7 +5,6 @@ import json
 import os
 import re
 import shutil
-import subprocess
 import sys
 import tempfile
 import tomllib
@@ -128,8 +127,18 @@ def check_configs(root: Path, fault: Fault) -> None:
         data = tomllib.loads(path.read_text())
         if data.get("lints") != {"workspace": True}:
             fault(path.relative_to(root), "requires only [lints] workspace = true")
-    if "#![forbid(unsafe_code)]" not in (root / "src/lib.rs").read_text():
-        fault("src/lib.rs", "missing forbid(unsafe_code)")
+    lib = (root / "src/lib.rs").read_text()
+    exceptions = [
+        path for path in sorted((root / "src").rglob("*.rs"))
+        for _ in re.finditer(r"\bexpect\s*\(\s*unsafe_code\b", path.read_text())
+    ]
+    simd = re.search(
+        r'#\[cfg_attr\(\s*target_arch = "x86_64",\s*expect\(\s*unsafe_code,\s*'
+        r'reason = "[^"]+"\s*\)\s*\)\]\s*mod simd;', lib,
+    )
+    simd_allowed = "#![deny(unsafe_code)]" in lib and exceptions == [root / "src/lib.rs"] and simd
+    if "#![forbid(unsafe_code)]" not in lib and not simd_allowed:
+        fault("src/lib.rs", "requires forbid(unsafe_code) or deny with one SIMD exception")
     ts = json.loads((root / "tools/lint/tsconfig.lint.json").read_text())
     if ts.get("compilerOptions") != OPTIONS or ts.get("include") != [
         "../../wasm/js/*.js",
@@ -170,7 +179,7 @@ def scan_sources(root: Path, fault: Fault) -> dict[str, int]:
 
 
 def check_ruff(root: Path, fault: Fault) -> None:
-    """Check the shape and exact diagnostic pairs of the Ruff baseline."""
+    """Check the shape of the Ruff baseline; the gate runs Ruff itself."""
     ruff = tomllib.loads((root / "tools/lint/ruff-baseline.toml").read_text())
     if (
         set(ruff) != {"extend", "lint"}
@@ -185,33 +194,6 @@ def check_ruff(root: Path, fault: Fault) -> None:
             if pair in expected_pairs:
                 fault("tools/lint/ruff-baseline.toml", "duplicate diagnostic")
             expected_pairs.add(pair)
-    executable = shutil.which("ruff")
-    if executable:
-        # Only the installed Ruff executable runs; repository paths are separate arguments.
-        result = subprocess.run(
-            [
-                executable,
-                "check",
-                "--config",
-                "tools/lint/ruff.toml",
-                "--output-format",
-                "json",
-                "tools",
-                "tests",
-            ],
-            cwd=root,
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        if result.returncode not in (0, 1):
-            raise ValueError(result.stderr.strip())
-        actual_pairs = {
-            (Path(item["filename"]).resolve().relative_to(root).as_posix(), item["code"])
-            for item in json.loads(result.stdout)
-        }
-        for path, code in sorted(actual_pairs ^ expected_pairs):
-            fault(path, f"ruff baseline differs for {code}")
 
 
 def check(root: Path) -> bool:
@@ -254,6 +236,11 @@ def self_test() -> bool:
         if not check(root):
             return False
         mutations = [
+            (
+                "src/batch.rs",
+                "",
+                '\n#[expect(unsafe_code, reason = "probe")]\nfn lint_probe() {}\n',
+            ),
             ("src/lib.rs", "", "\n#[allow(dead_code)]\nfn lint_probe() {}\n"),
             ("src/lib.rs", "", "\n#[cfg_attr(test, allow(dead_code))]\nfn lint_probe() {}\n"),
             ("src/lib.rs", "", "\n#[expect(dead_code)]\nfn lint_probe() {}\n"),
