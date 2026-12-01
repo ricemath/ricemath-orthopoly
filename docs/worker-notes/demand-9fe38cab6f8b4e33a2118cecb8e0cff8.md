@@ -4,3 +4,4 @@ Validate routes O, X and P and all matching moments for both float types, then r
 The launcher owns commits; record replay counts here for its commit message.
 Read the Rust rules, fixture headers and existing Go helpers; wrote the rule replay and invalid-input test entry points first. The initial build is checking their expected failure before implementation.
 The tests failed as expected on missing APIs. Implemented all five rules and shared fixture replay; focused race tests are running. Newton rules use a validation pass to preserve outputs on convergence errors without allocation.
+Focused race tests passed: f64 Legendre/Chebyshev-T/Chebyshev-U/Radau each 11 rules, Lobatto 10; f32 each 9, Lobatto 8. All matching moments passed. Split the replay into short helpers and added count assertions; running the full gate next.
