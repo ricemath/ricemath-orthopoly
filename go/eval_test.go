@@ -146,40 +146,21 @@ func replayEvalWithDerivative[T Float](t *testing.T, function string, f func(n i
 	return replayCore(t, function, true, f)
 }
 
-// replayEvalAll fills out up to the largest order of the rows of each (a, b, x), checks out[n]
-// against each row, then checks the slice and input errors.
+// replayEvalAll replays the fill form: it fills out of length n+1 and takes out[n]; then it checks
+// the slice errors.
 func replayEvalAll[T Float](t *testing.T, function string, f func(a, b, x T, out []T) error) int {
 	t.Helper()
-	rows := readEval[T](t, function)
+	count := replayCore(t, function, false, func(n int, a, b, x T) (T, T, error) {
+		if err := checkOrder("n", n); err != nil {
+			return 0, 0, err
+		}
+		out := make([]T, n+1)
+		err := f(a, b, x, out)
+		return out[n], 0, err
+	})
 	var fails []string
-	nmax := map[[3]float64]int{}
-	key := func(r evalRow) [3]float64 { return [3]float64{r.v["a"], r.v["b"], r.v["x"]} }
-	for _, row := range rows {
-		if row.errName == "" {
-			nmax[key(row)] = max(nmax[key(row)], row.n)
-		}
-	}
-	count := 0
-	for kk, m := range nmax {
-		at, out := fmt.Sprintf("%s (fill) a,b,x=%v", function, kk), make([]T, m+1)
-		if err := f(T(kk[0]), T(kk[1]), T(kk[2]), out); err != nil {
-			fails = append(fails, at+": error "+err.Error())
-			continue
-		}
-		for _, row := range rows {
-			if row.errName == "" && key(row) == kk {
-				count++
-				commonChecks[T](row, float64(out[row.n]), fmt.Sprintf("%s n=%d", at, row.n), nil, &fails)
-			}
-		}
-	}
 	expectError(&fails, function, f(0, 0, 0.5, nil), "out")
 	expectError(&fails, function, f(0, 0, 0.5, make([]T, MaxOrder+2)), "out")
-	for _, row := range rows {
-		if row.errName != "" && row.errName != "n" {
-			expectError(&fails, function, f(T(row.v["a"]), T(row.v["b"]), T(row.v["x"]), make([]T, 4)), row.errName)
-		}
-	}
 	report(t, function, fails)
 	return count
 }
