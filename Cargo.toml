@@ -3,10 +3,10 @@ name = "ricemath-orthopoly"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
-description = "Classical orthogonal polynomials for f32 and f64: Legendre, Chebyshev, Hermite, Laguerre, Gegenbauer and Jacobi values and derivatives, recurrence coefficients, Gauss rules, Clenshaw series, Stieltjes and Lanczos; no_std, no allocation, bit-identical on every platform through libm."
+description = "Orthogonal polynomials, derivatives and Gaussian quadrature: Legendre, Chebyshev, Hermite, Laguerre, Gegenbauer, Jacobi; Golub-Welsch and Clenshaw methods for f32/f64, no_std, no allocation."
 license = "MIT OR Apache-2.0"
 readme = "README.md"
-keywords = ["orthogonal-polynomials", "gauss-quadrature", "legendre", "chebyshev", "no-std"]
+keywords = ["polynomials", "quadrature", "legendre", "chebyshev", "no-std"]
 categories = ["science", "mathematics", "no-std"]
 repository = "https://github.com/ricemath/ricemath-orthopoly-rust"
 # Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
