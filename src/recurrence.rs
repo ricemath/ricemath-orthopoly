@@ -23,13 +23,36 @@ use crate::{Error, Family, Float};
 /// of [`Family::check`]. Sources: DLMF 3.5.30 and Table 18.3.1 (spec read 2026-11-29),
 /// and the Jacobi recurrence in DLMF 18.9.2 (spec read 2026-11-29).
 ///
-/// ```
-/// use ricemath_orthopoly::{Family, recurrence::recurrence_coefficients};
-/// assert_eq!(recurrence_coefficients(Family::<f64>::HermiteH, 2), Ok((0.0, 1.0)));
-/// ```
+/// # Usage
+/// Use for one index `k`; use [`recurrence_table`] to fill `k = 0..n` in one call.
+/// `family` carries dimensionless parameters: `alpha > -1`, `beta > -1`, `lambda > -1/2`
+/// and `lambda != 0`. `k` is an index from 0 to [`MAX_ORDER`](crate::MAX_ORDER).
+/// Both `f32` and `f64` work; use `f64` when you need more digits.
+/// Common mistakes: these are the monic coefficients, not the `A_k`, `B_k`, `C_k` of the
+/// standard normalization; `beta_0` is the weight integral, not 0.
 ///
 /// # Errors
-/// Returns an error for invalid inputs or failure of the numerical method.
+/// - [`Error::OrderTooLarge`] (name `"k"`): `k > MAX_ORDER`.
+/// - [`Error::InvalidInput`] (name `"alpha"`, `"beta"` or `"lambda"`): a family parameter
+///   is NaN, infinite or outside its rule.
+///
+/// # Examples
+/// ```
+/// use ricemath_orthopoly::{Family, recurrence_coefficients};
+///
+/// fn main() -> Result<(), ricemath_orthopoly::Error> {
+///     // Laguerre, alpha = 0: alpha_k = 2k + 1, beta_k = k^2.
+///     let family = Family::Laguerre { alpha: 0.0_f64 };
+///     assert_eq!(recurrence_coefficients(family, 2)?, (5.0, 4.0));
+///     Ok(())
+/// }
+/// ```
+///
+/// # See also
+/// - [`recurrence_table`]: the batch form, into two caller slices.
+/// - [`gauss_from_recurrence`](crate::gauss_from_recurrence): makes a Gauss rule from these coefficients.
+/// - [`stieltjes`](crate::stieltjes): finds the coefficients of a discrete measure.
+/// - [`lanczos`](crate::lanczos): the same for a discrete measure, by the Lanczos method.
 pub fn recurrence_coefficients<T: Float>(family: Family<T>, k: usize) -> Result<(T, T), Error> {
     check_order("k", k)?;
     family.check()?;
@@ -46,16 +69,39 @@ pub fn recurrence_coefficients<T: Float>(family: Family<T>, k: usize) -> Result<
 /// then that `beta` has the same length, then checks [`Family::check`]. On an input
 /// error neither slice is changed. The slices belong to the caller; no allocation occurs.
 ///
-/// ```
-/// use ricemath_orthopoly::{Family, recurrence::recurrence_table};
-/// let (mut alpha, mut beta) = ([0.0_f32; 3], [0.0_f32; 3]);
-/// recurrence_table(Family::HermiteH, &mut alpha, &mut beta).unwrap();
-/// assert_eq!(alpha, [0.0; 3]);
-/// assert_eq!(beta[2], 1.0);
-/// ```
+/// # Usage
+/// Use to get `k = 0..n`; for a single index use [`recurrence_coefficients`].
+/// `family` carries dimensionless parameters: `alpha > -1`, `beta > -1`, `lambda > -1/2`
+/// and `lambda != 0`. The length `n` of `alpha` and `beta` is from 1 to `MAX_ORDER + 1`.
+/// Both `f32` and `f64` work; use `f64` when you need more digits.
+/// Common mistakes: slices of different lengths; reading these monic coefficients as the
+/// `A_k`, `B_k`, `C_k` of the standard normalization.
 ///
 /// # Errors
-/// Returns an error for invalid inputs or failure of the numerical method.
+/// - [`Error::EmptySlice`] (name `"alpha"`): `alpha` is empty.
+/// - [`Error::OrderTooLarge`] (name `"alpha"`): `alpha` has more than `MAX_ORDER + 1` entries.
+/// - [`Error::LengthMismatch`] (name `"beta"`): `beta` and `alpha` differ in length.
+/// - [`Error::InvalidInput`] (name `"alpha"`, `"beta"` or `"lambda"`): a family parameter
+///   is NaN, infinite or outside its rule.
+///
+/// # Examples
+/// ```
+/// use ricemath_orthopoly::{Family, recurrence_table};
+///
+/// fn main() -> Result<(), ricemath_orthopoly::Error> {
+///     let (mut alpha, mut beta) = ([0.0_f32; 3], [0.0_f32; 3]);
+///     recurrence_table(Family::HermiteH, &mut alpha, &mut beta)?;
+///     assert_eq!(alpha, [0.0; 3]);
+///     assert_eq!(beta[2], 1.0);
+///     Ok(())
+/// }
+/// ```
+///
+/// # See also
+/// - [`recurrence_coefficients`]: one index, returned by value.
+/// - [`gauss_from_recurrence`](crate::gauss_from_recurrence): makes a Gauss rule from these tables.
+/// - [`stieltjes`](crate::stieltjes): fills such tables for a discrete measure.
+/// - [`lanczos`](crate::lanczos): the same for a discrete measure, by the Lanczos method.
 pub fn recurrence_table<T: Float>(
     family: Family<T>,
     alpha: &mut [T],
