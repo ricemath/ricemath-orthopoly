@@ -72,7 +72,7 @@ fn emit<T: Float>(count: &mut usize, routine: &str, args: String, result: Result
             "-".to_owned(),
         ),
     };
-    let precision = std::any::type_name::<T>();
+    let precision = core::any::type_name::<T>();
     println!("CALL\t{precision}\t{routine}\t{args}\t{status}\t{output}");
     *count += 1;
 }

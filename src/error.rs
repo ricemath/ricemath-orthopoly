@@ -126,7 +126,7 @@ pub(crate) fn check_slice(name: &'static str, len: usize, extra: usize) -> Resul
 
 /// Checks that slice `name` has length `expected`.
 // Used by the slice routines that the rows write (design point O3 of `PLAN.md`).
-#[allow(dead_code)]
+#[expect(dead_code)]
 pub(crate) fn check_len(name: &'static str, found: usize, expected: usize) -> Result<(), Error> {
     if found == expected {
         Ok(())
@@ -175,7 +175,7 @@ mod tests {
     #[cfg(feature = "std")]
     #[test]
     fn errors_display() {
-        extern crate std;
+        use std;
         use std::string::ToString;
         let e = Error::OrderTooLarge {
             name: "n",

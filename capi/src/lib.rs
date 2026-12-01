@@ -493,7 +493,7 @@ pub extern "C" fn rm_orthopoly_max_order() -> usize {
 mod tests {
     use super::*;
     use ricemath_orthopoly::MAX_ORDER;
-    use std::{ffi::CStr, ptr::null_mut};
+    use core::{ffi::CStr, ptr::null_mut};
     macro_rules! check_rules {
         ($test:ident, $t:ty, $from:ident, $lobatto:ident, $laguerre:ident;
          $($method:ident => $discrete:ident;)* @rules
@@ -804,7 +804,7 @@ mod tests {
             // SAFETY: pointers refer to distinct live local storage.
             unsafe {
                 assert_eq!(
-                    rm_orthopoly_gegenbauer_c(1, 0.0, 0.3, &mut v, &mut detail),
+                    rm_orthopoly_gegenbauer_c(1, 0.0, 0.3, &raw mut v, &raw mut detail),
                     1
                 );
                 assert_eq!(detail.name, text_bytes("lambda"));
@@ -813,7 +813,7 @@ mod tests {
                     text_bytes("must be finite, greater than -1/2 and not 0")
                 );
                 assert_eq!(
-                    rm_orthopoly_jacobi_p(1, 0.5, -1.0, 0.3, &mut v, &mut detail),
+                    rm_orthopoly_jacobi_p(1, 0.5, -1.0, 0.3, &raw mut v, &raw mut detail),
                     1
                 );
                 assert_eq!(detail.name, text_bytes("beta"));
@@ -843,7 +843,7 @@ mod tests {
             // SAFETY: pointers refer to distinct live local storage.
             unsafe {
                 assert_eq!(
-                    rm_orthopoly_gegenbauer_c_f32(1, 0.0, 0.3, &mut v, &mut detail),
+                    rm_orthopoly_gegenbauer_c_f32(1, 0.0, 0.3, &raw mut v, &raw mut detail),
                     1
                 );
                 assert_eq!(detail.name, text_bytes("lambda"));
@@ -852,7 +852,7 @@ mod tests {
                     text_bytes("must be finite, greater than -1/2 and not 0")
                 );
                 assert_eq!(
-                    rm_orthopoly_jacobi_p_f32(1, 0.5, -1.0, 0.3, &mut v, &mut detail),
+                    rm_orthopoly_jacobi_p_f32(1, 0.5, -1.0, 0.3, &raw mut v, &raw mut detail),
                     1
                 );
                 assert_eq!(detail.name, text_bytes("beta"));
