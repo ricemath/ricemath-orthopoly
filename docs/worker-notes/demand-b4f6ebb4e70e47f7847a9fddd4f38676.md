@@ -15,3 +15,4 @@ Full gate continues through the project checks; no blocking failure reported. Wa
 Full gate continues through the project checks; no blocking failure reported. Waiting for completion.
 The full gate passed Rust, C, SIMD, and WebAssembly checks, including equal-bit replay, but Go staticcheck could not write its default cache outside the sandbox. Rerunning unchanged tools/gate.sh with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE in writable target/cache.
 Rerun continues with writable caches; waiting for remaining gate checks.
+Rerun continues with writable caches; waiting for remaining gate checks.
