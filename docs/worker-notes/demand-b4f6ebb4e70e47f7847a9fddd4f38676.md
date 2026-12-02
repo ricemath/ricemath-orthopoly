@@ -6,3 +6,4 @@ Focused validation passed: all Python Ruff checks and formatting, plus 125 PyO3 
 Replay covers 29,256 CALL lines. Full gate passed its lint stages and reached Rust tests; waiting for completion.
 Full gate continues successfully through workspace tests and doctests; no further source changes needed.
 Gate passed no_std tests, documentation, aarch64/QEMU batch tests and C checks; now running remaining language bindings.
+Gate stopped at Go staticcheck because the default cache is read-only. Retrying with XDG and Go lint caches under target/; source remains unchanged.
