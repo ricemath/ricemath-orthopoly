@@ -14,7 +14,7 @@ func marked(t *testing.T, src string) []string {
 	for _, line := range strings.Split(src, "\n") {
 		switch s := strings.TrimSpace(line); {
 		case s == "// docs:start":
-			in, cur = true, nil
+			in, cur = true, cur[:0]
 		case s == "// docs:end":
 			in = false
 			parts = append(parts, strings.Join(cur, "\n"))
