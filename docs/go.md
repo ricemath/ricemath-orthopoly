@@ -145,24 +145,15 @@ n = 1048577 is above the limit 1048576
 
 ## cgo package
 
-Import `github.com/ricemath/ricemath-orthopoly-rust/go/cgo` as `orthopolycgo`.
-Build the static library first: `cargo build --release -p ricemath-orthopoly-capi`.
-Requires cgo and a C compiler; linker flags use the Linux static library, `dl`, `pthread` and `m`.
-With `CGO_ENABLED=0`, only the package comment builds; pure Go supports the five cross targets.
-Wrappers: `GaussLegendre`, `GaussChebyshevT`, `GaussChebyshevU`, `GaussLobattoLegendre`, `GaussRadauLegendre`,
-`GaussHermite`, `GaussHermiteE`, `GaussLaguerre`, `GaussGenLaguerre`, `GaussGegenbauer`, `GaussJacobi`,
-`GaussFromRecurrence`, `RecurrenceTable`, `ChebyshevSeries`, `LegendreSeries`, `Stieltjes`, `Lanczos`.
-These use `float64`; suffix `F32` selects `float32`. Arguments, length rules and typed errors match pure Go.
-Writable slices must not overlap other arguments; C retains no Go pointers. Results have the Rust bits.
-Scalar functions are omitted because call overhead can exceed their work; slice routines amortize it.
-Run from `go/`: `go test -race ./cgo/`; benchmark with `go test -run '^$' -bench . -benchtime 1x ./cgo/`.
-One run on an Intel(R) Xeon(R) CPU @ 2.80GHz (single iterations include noise):
+Import `github.com/ricemath/ricemath-orthopoly-rust/go/cgo` as `orthopolycgo`. First build `cargo build --release -p ricemath-orthopoly-capi` from the repository root. Requires cgo and a C compiler; linker flags use the Linux static library, `dl`, `pthread` and `m`. With `CGO_ENABLED=0`, only the package comment builds; pure Go supports the five cross targets.
+
+Wrappers: `GaussLegendre`, `GaussChebyshevT`, `GaussChebyshevU`, `GaussLobattoLegendre`, `GaussRadauLegendre`, `GaussHermite`, `GaussHermiteE`, `GaussLaguerre`, `GaussGenLaguerre`, `GaussGegenbauer`, `GaussJacobi`, `GaussFromRecurrence`, `RecurrenceTable`, `ChebyshevSeries`, `LegendreSeries`, `Stieltjes`, `Lanczos`. These use `float64`; suffix `F32` selects `float32`. Arguments, length rules and typed errors match pure Go. Writable slices must not overlap other arguments; C retains no Go pointers.
+
+Results have the Rust bits. Scalar functions are omitted because call overhead can exceed their work; slice routines amortize it. Choose pure Go by default for simple builds and cross compilation; choose cgo for exact Rust bits or a measured speed benefit. Run from `go/`: `go test -race ./cgo/`; benchmark with `go test -run '^$' -bench . -benchtime 1x ./cgo/`. One run on an Intel(R) Xeon(R) CPU @ 2.80GHz (single iterations include noise):
 
 | Benchmark | Order | ns/op |
 | --- | --- | ---: |
-| `BenchmarkGaussJacobiGo` | 64 | 352502 |
-| `BenchmarkGaussJacobiCgo` | 64 | 533131 |
-| `BenchmarkGaussLegendreGo` | 128 | 924527 |
-| `BenchmarkGaussLegendreCgo` | 128 | 368814 |
-
-Choose pure Go by default for simple builds and cross compilation; choose cgo for exact Rust bits or a measured speed benefit.
+| `BenchmarkGaussJacobiGo` | 64 | 358851 |
+| `BenchmarkGaussJacobiCgo` | 64 | 485987 |
+| `BenchmarkGaussLegendreGo` | 128 | 1327091 |
+| `BenchmarkGaussLegendreCgo` | 128 | 251055 |

@@ -7,6 +7,7 @@ import (
 	"errors"
 	"math"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 
@@ -30,26 +31,21 @@ func TestErrors(t *testing.T) {
 	require(t, errors.Is(err, op.ErrLengthMismatch) && errors.As(err, &got) && errors.As(pure, &want) && *got == *want, err, pure)
 }
 
-func BenchmarkGaussJacobiGo(b *testing.B) {
-	benchmark(b, 64, func(x, w, s []float64) error { return op.GaussJacobi(0.25, 0.5, x, w, s) })
-}
-
-func BenchmarkGaussJacobiCgo(b *testing.B) {
-	benchmark(b, 64, func(x, w, s []float64) error { return GaussJacobi(0.25, 0.5, x, w, s) })
-}
-
-func BenchmarkGaussLegendreGo(b *testing.B) {
-	benchmark(b, 128, func(x, w, _ []float64) error { return op.GaussLegendre(x, w) })
-}
-
-func BenchmarkGaussLegendreCgo(b *testing.B) {
-	benchmark(b, 128, func(x, w, _ []float64) error { return GaussLegendre(x, w) })
-}
-
-func benchmark(b *testing.B, n int, run func(x, w, s []float64) error) {
-	x, w, s := make([]float64, n), make([]float64, n), make([]float64, n)
+func BenchmarkGaussJacobiGo(b *testing.B)    { benchmarkJacobi(b, op.GaussJacobi[float64]) }
+func BenchmarkGaussJacobiCgo(b *testing.B)   { benchmarkJacobi(b, GaussJacobi) }
+func BenchmarkGaussLegendreGo(b *testing.B)  { benchmarkLegendre(b, op.GaussLegendre[float64]) }
+func BenchmarkGaussLegendreCgo(b *testing.B) { benchmarkLegendre(b, GaussLegendre) }
+func benchmarkJacobi(b *testing.B, f func(float64, float64, []float64, []float64, []float64) error) {
+	x, w, s := make([]float64, 64), make([]float64, 64), make([]float64, 64)
 	for b.Loop() {
-		require(b, run(x, w, s) == nil, "benchmark failed")
+		require(b, f(0.25, 0.5, x, w, s) == nil, "benchmark failed")
+	}
+}
+
+func benchmarkLegendre(b *testing.B, f func([]float64, []float64) error) {
+	x, w := make([]float64, 128), make([]float64, 128)
+	for b.Loop() {
+		require(b, f(x, w) == nil, "benchmark failed")
 	}
 }
 
@@ -82,13 +78,7 @@ func evaluate(t *testing.T, f any, args ...any) []reflect.Value {
 	if len(out) == 2 {
 		return []reflect.Value{reflect.ValueOf([]float64{out[0].Float()})}
 	}
-	result := make([]reflect.Value, 0, len(in))
-	for _, v := range in {
-		if v.Kind() == reflect.Slice {
-			result = append(result, v)
-		}
-	}
-	return result
+	return slices.DeleteFunc(in, func(v reflect.Value) bool { return v.Kind() != reflect.Slice })
 }
 
 // Given every fixture row, when both public APIs run, then their values agree within row bounds.
@@ -154,15 +144,15 @@ func countValues(t *testing.T, name string, pair [2][]reflect.Value, index, offs
 }
 
 func gaussArgs(name string, n int, a, b float64) []any {
-	var args []any
-	if name == "gauss_gen_laguerre" || name == "gauss_gegenbauer" {
-		args = []any{a}
+	args := make([]any, reflect.TypeOf(routines[name][0]).NumIn())
+	for i := range args {
+		args[i] = make([]float64, n)
 	}
-	if name == "gauss_jacobi" {
-		args = []any{a, b}
-	}
-	for len(args) < reflect.TypeOf(routines[name][0]).NumIn() {
-		args = append(args, make([]float64, n))
+	switch name {
+	case "gauss_gen_laguerre", "gauss_gegenbauer":
+		args[0] = a
+	case "gauss_jacobi":
+		args[0], args[1] = a, b
 	}
 	return args
 }
