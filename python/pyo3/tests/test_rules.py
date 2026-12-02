@@ -18,12 +18,17 @@ equal = TestCase().assertEqual
 def test_rules(suffix: str) -> None:
     """Given the ctypes calls, when bound, then all 42 functions preserve bits."""
     for name, args in SOURCE["CALLS"].items():
-        actual, expected = getattr(op, name + suffix)(*args), getattr(reference, name + suffix)(*args)
+        actual, expected = (
+            getattr(op, name + suffix)(*args),
+            getattr(reference, name + suffix)(*args),
+        )
         if actual is None:
             equal(actual, expected)
         else:
-            equal([struct.pack("d", v) for v in SOURCE["flat"](actual)],
-                  [struct.pack("d", v) for v in SOURCE["flat"](expected)])
+            equal(
+                [struct.pack("d", v) for v in SOURCE["flat"](actual)],
+                [struct.pack("d", v) for v in SOURCE["flat"](expected)],
+            )
     for code, name in enumerate(reference.Family.__members__):
         family = getattr(op.Family, name)
         equal(family == code, second=True)
@@ -34,10 +39,13 @@ def test_rules(suffix: str) -> None:
 def test_errors(suffix: str) -> None:
     """Given invalid inputs, when bound, then error classes and fields match."""
     cases = [(f.__name__, args) for f, args, *_ in SOURCE["ERRORS"]]
-    cases += [("family_support", (99,)), ("family_is_symmetric", (99,)),
-              ("gauss_from_recurrence", ([1.0], [1.0, 2.0])),
-              ("stieltjes", ([1.0], [1.0], 2)),
-              ("stieltjes", ([1.0], [], 1))]
+    cases += [
+        ("family_support", (99,)),
+        ("family_is_symmetric", (99,)),
+        ("gauss_from_recurrence", ([1.0], [1.0, 2.0])),
+        ("stieltjes", ([1.0], [1.0], 2)),
+        ("stieltjes", ([1.0], [], 1)),
+    ]
     cases += [("gauss_hermite", (n,)) for n in (-1, 1.5, 2**100, op.max_order() + 2)]
     for name, args in cases:
         with pytest.raises(Exception, match=r".*") as expected:

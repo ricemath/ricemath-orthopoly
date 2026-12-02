@@ -1,4 +1,7 @@
-use pyo3::{exceptions::PyException, prelude::*};
+use pyo3::{
+    exceptions::{PyException, PyValueError},
+    prelude::*,
+};
 use ricemath_orthopoly::Error;
 pyo3::create_exception!(ricemath_orthopoly_pyo3, OrthopolyError, PyException);
 pyo3::create_exception!(ricemath_orthopoly_pyo3, InvalidInputError, OrthopolyError);
@@ -7,6 +10,7 @@ pyo3::create_exception!(ricemath_orthopoly_pyo3, LengthMismatchError, OrthopolyE
 pyo3::create_exception!(ricemath_orthopoly_pyo3, EmptySliceError, OrthopolyError);
 pyo3::create_exception!(ricemath_orthopoly_pyo3, NoConvergenceError, OrthopolyError);
 pyo3::create_exception!(ricemath_orthopoly_pyo3, UnknownFamilyError, OrthopolyError);
+pyo3::create_exception!(ricemath_orthopoly_pyo3, BatchLengthError, PyValueError);
 pub(super) fn map(error: Error) -> PyErr {
     Python::attach(|py| {
         let (mut nm, mut rs, mut val, mut lim) = ("", "", 0, 0);
@@ -55,6 +59,7 @@ pub(super) fn map(error: Error) -> PyErr {
 }
 pub(super) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
     let py = m.py();
+    m.add("BatchLengthError", py.get_type::<BatchLengthError>())?;
     m.add("OrthopolyError", py.get_type::<OrthopolyError>())?;
     m.add("InvalidInputError", py.get_type::<InvalidInputError>())?;
     m.add("OrderTooLargeError", py.get_type::<OrderTooLargeError>())?;

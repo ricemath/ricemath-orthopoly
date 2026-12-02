@@ -4,3 +4,4 @@ Add failing parity and buffer tests, implement the bindings, and run focused che
 Preserve the core API, dependency locks, fixtures, and task plan.
 
 Read ctypes contracts and added parity and buffer tests before implementation.
+Implemented rule wrappers, family conversion, typed batch errors, and detached buffer computation; building for the first compile check.

@@ -1,9 +1,9 @@
 #![forbid(unsafe_code)]
 //! Compiled Python bindings for classical polynomial evaluation.
-mod errors;
-mod rules;
 mod batch;
+mod errors;
 mod evaluate;
+mod rules;
 use pyo3::prelude::*;
 #[pymodule]
 fn ricemath_orthopoly_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
