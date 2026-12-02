@@ -45,9 +45,8 @@ def test_missing_library(tmp_path: Path) -> None:
         timeout=10,
     )
     equal(result.returncode != 0, second=True)
-    equal("LibraryNotFoundError" in result.stderr, second=True)
-    equal(missing in result.stderr, second=True)
-    equal("target/release" in result.stderr, second=True)
+    for text in ("LibraryNotFoundError", missing, "target/release"):
+        equal(text in result.stderr, second=True)
 
 
 if __name__ == "__main__":
