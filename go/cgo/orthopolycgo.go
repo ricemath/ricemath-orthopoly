@@ -111,105 +111,37 @@ func family[T op.Float](f op.Family[T]) (int, T) {
 	}
 	return kinds[f.Kind], a
 }
-
-// GaussLegendre calls the Rust gauss_legendre routine for float64.
-func GaussLegendre(x, w []float64) error { return call(0, 0, 0, 0, x, w) }
-
-// GaussLegendreF32 calls the Rust gauss_legendre routine for float32.
-func GaussLegendreF32(x, w []float32) error { return call(0, 0, 0, 0, x, w) }
-
-// GaussChebyshevT calls the Rust gauss_chebyshev_t routine for float64.
-func GaussChebyshevT(x, w []float64) error { return call(1, 0, 0, 0, x, w) }
-
-// GaussChebyshevTF32 calls the Rust gauss_chebyshev_t routine for float32.
-func GaussChebyshevTF32(x, w []float32) error { return call(1, 0, 0, 0, x, w) }
-
-// GaussChebyshevU calls the Rust gauss_chebyshev_u routine for float64.
-func GaussChebyshevU(x, w []float64) error { return call(2, 0, 0, 0, x, w) }
-
-// GaussChebyshevUF32 calls the Rust gauss_chebyshev_u routine for float32.
-func GaussChebyshevUF32(x, w []float32) error { return call(2, 0, 0, 0, x, w) }
-
-// GaussLobattoLegendre calls the Rust gauss_lobatto_legendre routine for float64.
-func GaussLobattoLegendre(x, w []float64) error { return call(3, 0, 0, 0, x, w) }
-
-// GaussLobattoLegendreF32 calls the Rust gauss_lobatto_legendre routine for float32.
-func GaussLobattoLegendreF32(x, w []float32) error { return call(3, 0, 0, 0, x, w) }
-
-// GaussRadauLegendre calls the Rust gauss_radau_legendre routine for float64.
-func GaussRadauLegendre(x, w []float64) error { return call(4, 0, 0, 0, x, w) }
-
-// GaussRadauLegendreF32 calls the Rust gauss_radau_legendre routine for float32.
-func GaussRadauLegendreF32(x, w []float32) error { return call(4, 0, 0, 0, x, w) }
-
-// GaussHermite calls the Rust gauss_hermite routine for float64.
-func GaussHermite(x, w, s []float64) error { return call(5, 0, 0, 0, x, w, s) }
-
-// GaussHermiteF32 calls the Rust gauss_hermite routine for float32.
-func GaussHermiteF32(x, w, s []float32) error { return call(5, 0, 0, 0, x, w, s) }
-
-// GaussHermiteE calls the Rust gauss_hermite_e routine for float64.
-func GaussHermiteE(x, w, s []float64) error { return call(6, 0, 0, 0, x, w, s) }
-
-// GaussHermiteEF32 calls the Rust gauss_hermite_e routine for float32.
-func GaussHermiteEF32(x, w, s []float32) error { return call(6, 0, 0, 0, x, w, s) }
-
-// GaussLaguerre calls the Rust gauss_laguerre routine for float64.
-func GaussLaguerre(x, w, s []float64) error { return call(7, 0, 0, 0, x, w, s) }
-
-// GaussLaguerreF32 calls the Rust gauss_laguerre routine for float32.
-func GaussLaguerreF32(x, w, s []float32) error { return call(7, 0, 0, 0, x, w, s) }
-
-// GaussGenLaguerre calls the Rust gauss_gen_laguerre routine for float64.
-func GaussGenLaguerre(a float64, x, w, s []float64) error { return call(8, a, 0, 0, x, w, s) }
-
-// GaussGenLaguerreF32 calls the Rust gauss_gen_laguerre routine for float32.
-func GaussGenLaguerreF32(a float32, x, w, s []float32) error { return call(8, a, 0, 0, x, w, s) }
-
-// GaussGegenbauer calls the Rust gauss_gegenbauer routine for float64.
-func GaussGegenbauer(a float64, x, w, s []float64) error { return call(9, a, 0, 0, x, w, s) }
-
-// GaussGegenbauerF32 calls the Rust gauss_gegenbauer routine for float32.
-func GaussGegenbauerF32(a float32, x, w, s []float32) error { return call(9, a, 0, 0, x, w, s) }
-
-// GaussJacobi calls the Rust gauss_jacobi routine for float64.
-func GaussJacobi(a, b float64, x, w, s []float64) error { return call(10, a, b, 0, x, w, s) }
-
-// GaussJacobiF32 calls the Rust gauss_jacobi routine for float32.
-func GaussJacobiF32(a, b float32, x, w, s []float32) error { return call(10, a, b, 0, x, w, s) }
-
-// GaussFromRecurrence calls the Rust gauss_from_recurrence routine for float64.
-func GaussFromRecurrence(a, b, x, w, s []float64) error { return call(11, 0, 0, 0, x, w, s, a, b) }
-
-// GaussFromRecurrenceF32 calls the Rust gauss_from_recurrence routine for float32.
-func GaussFromRecurrenceF32(a, b, x, w, s []float32) error { return call(11, 0, 0, 0, x, w, s, a, b) }
-
-// RecurrenceTable calls the Rust recurrence_table routine for float64.
-func RecurrenceTable(f op.Family[float64], a, b []float64) error { return table(f, a, b) }
-
-// RecurrenceTableF32 calls the Rust recurrence_table routine for float32.
+func GaussLegendre(x, w []float64) error                            { return call(0, 0, 0, 0, x, w) }
+func GaussLegendreF32(x, w []float32) error                         { return call(0, 0, 0, 0, x, w) }
+func GaussChebyshevT(x, w []float64) error                          { return call(1, 0, 0, 0, x, w) }
+func GaussChebyshevTF32(x, w []float32) error                       { return call(1, 0, 0, 0, x, w) }
+func GaussChebyshevU(x, w []float64) error                          { return call(2, 0, 0, 0, x, w) }
+func GaussChebyshevUF32(x, w []float32) error                       { return call(2, 0, 0, 0, x, w) }
+func GaussLobattoLegendre(x, w []float64) error                     { return call(3, 0, 0, 0, x, w) }
+func GaussLobattoLegendreF32(x, w []float32) error                  { return call(3, 0, 0, 0, x, w) }
+func GaussRadauLegendre(x, w []float64) error                       { return call(4, 0, 0, 0, x, w) }
+func GaussRadauLegendreF32(x, w []float32) error                    { return call(4, 0, 0, 0, x, w) }
+func GaussHermite(x, w, s []float64) error                          { return call(5, 0, 0, 0, x, w, s) }
+func GaussHermiteF32(x, w, s []float32) error                       { return call(5, 0, 0, 0, x, w, s) }
+func GaussHermiteE(x, w, s []float64) error                         { return call(6, 0, 0, 0, x, w, s) }
+func GaussHermiteEF32(x, w, s []float32) error                      { return call(6, 0, 0, 0, x, w, s) }
+func GaussLaguerre(x, w, s []float64) error                         { return call(7, 0, 0, 0, x, w, s) }
+func GaussLaguerreF32(x, w, s []float32) error                      { return call(7, 0, 0, 0, x, w, s) }
+func GaussGenLaguerre(a float64, x, w, s []float64) error           { return call(8, a, 0, 0, x, w, s) }
+func GaussGenLaguerreF32(a float32, x, w, s []float32) error        { return call(8, a, 0, 0, x, w, s) }
+func GaussGegenbauer(a float64, x, w, s []float64) error            { return call(9, a, 0, 0, x, w, s) }
+func GaussGegenbauerF32(a float32, x, w, s []float32) error         { return call(9, a, 0, 0, x, w, s) }
+func GaussJacobi(a, b float64, x, w, s []float64) error             { return call(10, a, b, 0, x, w, s) }
+func GaussJacobiF32(a, b float32, x, w, s []float32) error          { return call(10, a, b, 0, x, w, s) }
+func GaussFromRecurrence(a, b, x, w, s []float64) error             { return call(11, 0, 0, 0, x, w, s, a, b) }
+func GaussFromRecurrenceF32(a, b, x, w, s []float32) error          { return call(11, 0, 0, 0, x, w, s, a, b) }
+func RecurrenceTable(f op.Family[float64], a, b []float64) error    { return table(f, a, b) }
 func RecurrenceTableF32(f op.Family[float32], a, b []float32) error { return table(f, a, b) }
-
-// ChebyshevSeries calls the Rust chebyshev_series routine for float64.
-func ChebyshevSeries(c []float64, x float64) (float64, error) { return series(13, c, x) }
-
-// ChebyshevSeriesF32 calls the Rust chebyshev_series routine for float32.
-func ChebyshevSeriesF32(c []float32, x float32) (float32, error) { return series(13, c, x) }
-
-// LegendreSeries calls the Rust legendre_series routine for float64.
-func LegendreSeries(c []float64, x float64) (float64, error) { return series(14, c, x) }
-
-// LegendreSeriesF32 calls the Rust legendre_series routine for float32.
-func LegendreSeriesF32(c []float32, x float32) (float32, error) { return series(14, c, x) }
-
-// Stieltjes calls the Rust stieltjes routine for float64.
-func Stieltjes(x, w, a, b, s []float64) error { return call(15, 0, 0, len(a), x, w, a, b, s) }
-
-// StieltjesF32 calls the Rust stieltjes routine for float32.
-func StieltjesF32(x, w, a, b, s []float32) error { return call(15, 0, 0, len(a), x, w, a, b, s) }
-
-// Lanczos calls the Rust lanczos routine for float64.
-func Lanczos(x, w, a, b, s []float64) error { return call(16, 0, 0, len(a), x, w, a, b, s) }
-
-// LanczosF32 calls the Rust lanczos routine for float32.
-func LanczosF32(x, w, a, b, s []float32) error { return call(16, 0, 0, len(a), x, w, a, b, s) }
+func ChebyshevSeries(c []float64, x float64) (float64, error)       { return series(13, c, x) }
+func ChebyshevSeriesF32(c []float32, x float32) (float32, error)    { return series(13, c, x) }
+func LegendreSeries(c []float64, x float64) (float64, error)        { return series(14, c, x) }
+func LegendreSeriesF32(c []float32, x float32) (float32, error)     { return series(14, c, x) }
+func Stieltjes(x, w, a, b, s []float64) error                       { return call(15, 0, 0, len(a), x, w, a, b, s) }
+func StieltjesF32(x, w, a, b, s []float32) error                    { return call(15, 0, 0, len(a), x, w, a, b, s) }
+func Lanczos(x, w, a, b, s []float64) error                         { return call(16, 0, 0, len(a), x, w, a, b, s) }
+func LanczosF32(x, w, a, b, s []float32) error                      { return call(16, 0, 0, len(a), x, w, a, b, s) }
