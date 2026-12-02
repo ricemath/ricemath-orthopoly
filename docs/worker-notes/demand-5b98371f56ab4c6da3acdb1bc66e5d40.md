@@ -15,3 +15,4 @@ The gate rerun uses temporary writable caches. Its lint checks pass again; works
 The rerun still has no test failures. The explicit JavaScript regression passes with the built module; all public declaration files and baseline counts remain identical to the base.
 The cache-adjusted rerun passed Rust, no-std, aarch64, C, and enhanced Node type checks. It is repeating WebAssembly smoke before the remaining Go and Python checks.
 Writable caches resolved staticcheck: Go staticcheck/golangci-lint report zero issues and race tests pass. WebAssembly smoke and all bitwise replay calls pass again.
+Go cross-builds pass. Python lint and all 92 ctypes tests pass. The gate is compiling and testing the pyo3 package; no source changes were needed outside the JavaScript scope.
