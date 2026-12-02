@@ -56,7 +56,6 @@ func BenchmarkGaussLegendreCgo(b *testing.B) {
 
 func benchmark(b *testing.B, n int, f func([]float64, []float64, []float64) error) {
 	x, w, s := make([]float64, n), make([]float64, n), make([]float64, n)
-	b.ResetTimer()
 	for b.Loop() {
 		if err := f(x, w, s); err != nil {
 			b.Fatal(err)
@@ -65,23 +64,15 @@ func benchmark(b *testing.B, n int, f func([]float64, []float64, []float64) erro
 }
 
 var routines = map[string][4]any{
-	"gauss_legendre":         {op.GaussLegendre[float64], GaussLegendre, op.GaussLegendre[float32], GaussLegendreF32},
-	"gauss_chebyshev_t":      {op.GaussChebyshevT[float64], GaussChebyshevT, op.GaussChebyshevT[float32], GaussChebyshevTF32},
-	"gauss_chebyshev_u":      {op.GaussChebyshevU[float64], GaussChebyshevU, op.GaussChebyshevU[float32], GaussChebyshevUF32},
-	"gauss_lobatto_legendre": {op.GaussLobattoLegendre[float64], GaussLobattoLegendre, op.GaussLobattoLegendre[float32], GaussLobattoLegendreF32},
-	"gauss_radau_legendre":   {op.GaussRadauLegendre[float64], GaussRadauLegendre, op.GaussRadauLegendre[float32], GaussRadauLegendreF32},
-	"gauss_hermite":          {op.GaussHermite[float64], GaussHermite, op.GaussHermite[float32], GaussHermiteF32},
-	"gauss_hermite_e":        {op.GaussHermiteE[float64], GaussHermiteE, op.GaussHermiteE[float32], GaussHermiteEF32},
-	"gauss_laguerre":         {op.GaussLaguerre[float64], GaussLaguerre, op.GaussLaguerre[float32], GaussLaguerreF32},
-	"gauss_gen_laguerre":     {op.GaussGenLaguerre[float64], GaussGenLaguerre, op.GaussGenLaguerre[float32], GaussGenLaguerreF32},
-	"gauss_gegenbauer":       {op.GaussGegenbauer[float64], GaussGegenbauer, op.GaussGegenbauer[float32], GaussGegenbauerF32},
-	"gauss_jacobi":           {op.GaussJacobi[float64], GaussJacobi, op.GaussJacobi[float32], GaussJacobiF32},
-	"gauss_from_recurrence":  {op.GaussFromRecurrence[float64], GaussFromRecurrence, op.GaussFromRecurrence[float32], GaussFromRecurrenceF32},
-	"recurrence_table":       {op.RecurrenceTable[float64], RecurrenceTable, op.RecurrenceTable[float32], RecurrenceTableF32},
-	"chebyshev_series":       {op.ChebyshevSeries[float64], ChebyshevSeries, op.ChebyshevSeries[float32], ChebyshevSeriesF32},
-	"legendre_series":        {op.LegendreSeries[float64], LegendreSeries, op.LegendreSeries[float32], LegendreSeriesF32},
-	"stieltjes":              {op.Stieltjes[float64], Stieltjes, op.Stieltjes[float32], StieltjesF32},
-	"lanczos":                {op.Lanczos[float64], Lanczos, op.Lanczos[float32], LanczosF32},
+	"gauss_legendre": {op.GaussLegendre[float64], GaussLegendre, op.GaussLegendre[float32], GaussLegendreF32}, "gauss_chebyshev_t": {op.GaussChebyshevT[float64], GaussChebyshevT, op.GaussChebyshevT[float32], GaussChebyshevTF32},
+	"gauss_chebyshev_u": {op.GaussChebyshevU[float64], GaussChebyshevU, op.GaussChebyshevU[float32], GaussChebyshevUF32}, "gauss_lobatto_legendre": {op.GaussLobattoLegendre[float64], GaussLobattoLegendre, op.GaussLobattoLegendre[float32], GaussLobattoLegendreF32},
+	"gauss_radau_legendre": {op.GaussRadauLegendre[float64], GaussRadauLegendre, op.GaussRadauLegendre[float32], GaussRadauLegendreF32}, "gauss_hermite": {op.GaussHermite[float64], GaussHermite, op.GaussHermite[float32], GaussHermiteF32},
+	"gauss_hermite_e": {op.GaussHermiteE[float64], GaussHermiteE, op.GaussHermiteE[float32], GaussHermiteEF32}, "gauss_laguerre": {op.GaussLaguerre[float64], GaussLaguerre, op.GaussLaguerre[float32], GaussLaguerreF32},
+	"gauss_gen_laguerre": {op.GaussGenLaguerre[float64], GaussGenLaguerre, op.GaussGenLaguerre[float32], GaussGenLaguerreF32}, "gauss_gegenbauer": {op.GaussGegenbauer[float64], GaussGegenbauer, op.GaussGegenbauer[float32], GaussGegenbauerF32},
+	"gauss_jacobi": {op.GaussJacobi[float64], GaussJacobi, op.GaussJacobi[float32], GaussJacobiF32}, "gauss_from_recurrence": {op.GaussFromRecurrence[float64], GaussFromRecurrence, op.GaussFromRecurrence[float32], GaussFromRecurrenceF32},
+	"recurrence_table": {op.RecurrenceTable[float64], RecurrenceTable, op.RecurrenceTable[float32], RecurrenceTableF32}, "chebyshev_series": {op.ChebyshevSeries[float64], ChebyshevSeries, op.ChebyshevSeries[float32], ChebyshevSeriesF32},
+	"legendre_series": {op.LegendreSeries[float64], LegendreSeries, op.LegendreSeries[float32], LegendreSeriesF32}, "stieltjes": {op.Stieltjes[float64], Stieltjes, op.Stieltjes[float32], StieltjesF32},
+	"lanczos": {op.Lanczos[float64], Lanczos, op.Lanczos[float32], LanczosF32},
 }
 
 // evaluate adapts fixture arguments to each public precision and retains slice outputs.
