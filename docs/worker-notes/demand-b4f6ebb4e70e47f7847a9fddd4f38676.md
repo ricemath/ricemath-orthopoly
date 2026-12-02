@@ -8,3 +8,4 @@ Focused validation passed: all eight new tests in 3.03 seconds; all Python Ruff 
 Measured all four benchmark rows without --quick and documented the table and architecture/Python/kernel line. The transcript contains 29,256 CALL lines. A shell extraction of the focused gate step failed before checks ran; rerunning the exact section through Python avoids filtered shell text.
 Documentation diff is confined to Status and the new section before Example. Rust sources, Cargo manifests, both lockfiles, and tools/gate.sh remain unchanged; the focused step has passed fmt and clippy and is finishing wheel rebuild and package tests.
 The exact focused PyO3 gate step passed all 125 tests in 4.33 seconds after fmt, clippy, offline release build, and wheel extraction. The complete project gate is now running.
+The full gate passed fixture/spec checks, Rust clippy, lint self-tests, C analysis, and Python/shell lint. It is running the Rust tests; git diff --check is clean.
