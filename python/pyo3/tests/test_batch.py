@@ -62,11 +62,8 @@ def test_batch_errors(code: str, suffix: str) -> None:
     with pytest.raises(op.BatchLengthError) as caught:
         run(0, 2, xs, memoryview(out)[:1])
     equal((caught.value.xs, caught.value.out), (8, 1))
-    for bad in (
-        bytes(64),
-        array.array("f" if code == "d" else "d", range(8)),
-        memoryview(out)[::2],
-    ):
+    other = "f" if code == "d" else "d"
+    for bad in (bytes(64), array.array(other, range(8)), memoryview(out)[::2]):
         with pytest.raises(BufferError):
             run(0, 2, xs, bad)
         with pytest.raises(BufferError):
