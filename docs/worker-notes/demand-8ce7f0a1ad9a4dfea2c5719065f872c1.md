@@ -19,3 +19,4 @@ The binding change is complete; only gate completion and final status remain. Lo
 Ruff, formatting, and clippy pass after final cleanup. The gate passed host no_std and microcontroller builds and is running aarch64 tests under emulation.
 All host, no_std, and aarch64 checks passed; C smoke passed 569 checks. Waiting for WebAssembly, Python and Go gate sections.
 Final scope check confirms no changes to locks, core modules, fixtures, or tools/gate.sh; the binding diff adds 398 lines.
+WebAssembly fixture replay passed all f64 and f32 bit checks; the gate is now running Go validation.
