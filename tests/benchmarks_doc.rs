@@ -22,11 +22,14 @@ fn measured_document_covers_every_problem() -> Result<(), Box<dyn core::error::E
     for routine in ["Legendre", "Jacobi", "Chebyshev series"] {
         for ty in ["f64", "f32"] {
             for lanes in ["1000", "100000"] {
-                let matching: Vec<_> = rows.iter().filter(|row| {
-                    row.first() == Some(&routine)
-                        && row.get(1) == Some(&ty)
-                        && row.get(2) == Some(&lanes)
-                }).collect();
+                let matching: Vec<_> = rows
+                    .iter()
+                    .filter(|row| {
+                        row.first() == Some(&routine)
+                            && row.get(1) == Some(&ty)
+                            && row.get(2) == Some(&lanes)
+                    })
+                    .collect();
                 assert_eq!(matching.len(), 1, "{routine} {ty} {lanes}");
                 let row = matching.first().ok_or("missing row")?;
                 assert_eq!(row.len(), 7);
@@ -43,8 +46,14 @@ fn measured_document_covers_every_problem() -> Result<(), Box<dyn core::error::E
 #[test]
 fn harness_names_batch_api_and_kernel_override() -> Result<(), Box<dyn core::error::Error>> {
     // Given the harness source, when inspected, then it names the batch API and process override.
-    let source = fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("benches/batch.rs"))?;
-    for name in ["eval_batch", "chebyshev_series_batch", "legendre_series_batch", "RICEMATH_ORTHOPOLY_BATCH_KERNEL"] {
+    let source =
+        fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("benches/batch.rs"))?;
+    for name in [
+        "eval_batch",
+        "chebyshev_series_batch",
+        "legendre_series_batch",
+        "RICEMATH_ORTHOPOLY_BATCH_KERNEL",
+    ] {
         assert!(source.contains(name), "{name}");
     }
     Ok(())
