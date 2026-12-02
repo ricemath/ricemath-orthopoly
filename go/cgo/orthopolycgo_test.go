@@ -38,26 +38,25 @@ func TestErrors(t *testing.T) {
 	}
 }
 
-func BenchmarkGaussJacobiGo(b *testing.B) {
-	benchmark(b, 64, func(x, w, s []float64) error { return op.GaussJacobi(0.25, 0.5, x, w, s) })
-}
-
-func BenchmarkGaussJacobiCgo(b *testing.B) {
-	benchmark(b, 64, func(x, w, s []float64) error { return GaussJacobi(0.25, 0.5, x, w, s) })
-}
-
-func BenchmarkGaussLegendreGo(b *testing.B) {
-	benchmark(b, 128, func(x, w, _ []float64) error { return op.GaussLegendre(x, w) })
-}
-
-func BenchmarkGaussLegendreCgo(b *testing.B) {
-	benchmark(b, 128, func(x, w, _ []float64) error { return GaussLegendre(x, w) })
-}
-
-func benchmark(b *testing.B, n int, f func([]float64, []float64, []float64) error) {
+func BenchmarkGaussJacobiGo(b *testing.B)    { benchmark(b, 64, false) }
+func BenchmarkGaussJacobiCgo(b *testing.B)   { benchmark(b, 64, true) }
+func BenchmarkGaussLegendreGo(b *testing.B)  { benchmark(b, 128, false) }
+func BenchmarkGaussLegendreCgo(b *testing.B) { benchmark(b, 128, true) }
+func benchmark(b *testing.B, n int, cgo bool) {
 	x, w, s := make([]float64, n), make([]float64, n), make([]float64, n)
 	for b.Loop() {
-		if err := f(x, w, s); err != nil {
+		var err error
+		switch {
+		case n == 64 && cgo:
+			err = GaussJacobi(0.25, 0.5, x, w, s)
+		case n == 64:
+			err = op.GaussJacobi(0.25, 0.5, x, w, s)
+		case cgo:
+			err = GaussLegendre(x, w)
+		default:
+			err = op.GaussLegendre(x, w)
+		}
+		if err != nil {
 			b.Fatal(err)
 		}
 	}
@@ -191,44 +190,36 @@ func gaussArgs(name string, n int, a, b float64) []any {
 }
 
 func fixtureArgs(t *testing.T, file string, row []string, get func(string) string, num func(string) float64, rules map[string][2][]float64, eps float64) (string, []any, []float64, int) {
-	name := get(map[string]string{"gauss": "rule", "recurrence": "family", "series": "function", "discrete": "method"}[file])
+	name, index := row[0], 0
 	var args []any
 	var bounds []float64
-	index := 0
 	switch file {
 	case "gauss":
-		n, i := int(num("n")), int(num("i"))
-		index = i
-		ruleKey := strings.Join(row[:4], ":")
-		rule := rules[ruleKey]
-		rule[0] = append(rule[0], num("x"))
-		rule[1] = append(rule[1], num("w"))
-		rules[ruleKey] = rule
-		args = gaussArgs(name, n, num("a"), num("b"))
-		bounds = []float64{num("kx") * eps * num("s"), num("kw") * eps * num("w")}
+		key := strings.Join(row[:4], ":")
+		rule := rules[key]
+		rule[0], rule[1] = append(rule[0], num("x")), append(rule[1], num("w"))
+		rules[key] = rule
+		args, index, bounds = gaussArgs(name, int(num("n")), num("a"), num("b")), int(num("i")), []float64{num("kx") * eps * num("s"), num("kw") * eps * num("w")}
 	case "recurrence":
 		if get("error") != "-" || num("k") > 64 {
 			return "", nil, nil, 0
 		}
 		kinds := map[string]op.FamilyKind{"legendre": op.KindLegendre, "chebyshev_t": op.KindChebyshevT, "chebyshev_u": op.KindChebyshevU, "hermite_h": op.KindHermiteH, "hermite_he": op.KindHermiteHe, "laguerre": op.KindLaguerre, "gegenbauer": op.KindGegenbauer, "jacobi": op.KindJacobi}
-		f := op.Family[float64]{Kind: kinds[name], Alpha: num("a"), Beta: num("b"), Lambda: num("a")}
+		args = []any{op.Family[float64]{Kind: kinds[name], Alpha: num("a"), Beta: num("b"), Lambda: num("a")}, make([]float64, 65), make([]float64, 65)}
 		name = "recurrence_table"
-		index = int(num("k"))
-		args = []any{f, make([]float64, 65), make([]float64, 65)}
-		bounds = []float64{num("k_tol") * eps * num("scale"), num("k_tol") * eps * num("beta")}
 	case "series":
 		coeffs, e := fixture.Floats(get("coeffs"))
 		if e != nil {
 			t.Fatal(e)
 		}
-		args = []any{coeffs, num("x")}
-		bounds = []float64{num("k") * eps * num("mag")}
+		args, bounds = []any{coeffs, num("x")}, []float64{num("k") * eps * num("mag")}
 	case "discrete":
-		rule := rules[strings.Join([]string{get("rule"), get("a"), get("b"), get("n")}, ":")]
+		rule := rules[strings.Join(row[1:5], ":")]
 		n := int(num("n"))
-		index = int(num("k"))
 		args = []any{rule[0], rule[1], make([]float64, n), make([]float64, n), make([]float64, 2*n)}
-		bounds = []float64{num("k_tol") * eps * num("scale"), num("k_tol") * eps * num("beta")}
+	}
+	if file == "recurrence" || file == "discrete" {
+		index, bounds = int(num("k")), []float64{num("k_tol") * eps * num("scale"), num("k_tol") * eps * num("beta")}
 	}
 	return name, args, bounds, index
 }
