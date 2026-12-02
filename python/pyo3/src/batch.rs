@@ -6,26 +6,42 @@ use pyo3::{
     buffer::{Element, PyBuffer},
     exceptions::PyBufferError,
     prelude::*,
+    types::PyMemoryView,
 };
 use ricemath_orthopoly::batch as core;
 fn buffer<T: Element>(
     input: &Bound<'_, PyAny>,
     name: &str,
     writable: bool,
-) -> PyResult<PyBuffer<T>> {
+) -> PyResult<Option<PyBuffer<T>>> {
     let fail =
         || PyBufferError::new_err(format!("{name}: expected contiguous native float buffer"));
-    let buf = PyBuffer::<T>::get(input).map_err(|_| fail())?;
+    // Empty exporters may use an unaligned sentinel pointer; no element is read.
+    let view = PyMemoryView::from(input).map_err(|_| fail())?;
+    if view.getattr("nbytes")?.extract::<usize>()? == 0 {
+        let format = if core::mem::size_of::<T>() == 8 { "d" } else { "f" };
+        if view.getattr("format")?.extract::<&str>()? != format
+            || !view.getattr("c_contiguous")?.extract::<bool>()?
+            || (writable && view.getattr("readonly")?.extract::<bool>()?)
+        {
+            return Err(fail());
+        }
+        return Ok(None);
+    }
+    let buf = PyBuffer::<T>::get(view.as_any()).map_err(|_| fail())?;
     if !buf.is_c_contiguous() || (writable && buf.readonly()) {
         return Err(fail());
     }
-    Ok(buf)
+    Ok(Some(buf))
+}
+fn values<T: Element + Copy>(input: Option<PyBuffer<T>>, py: Python<'_>) -> PyResult<Vec<T>> {
+    input.map_or_else(|| Ok(Vec::new()), |buf| buf.to_vec(py))
 }
 macro_rules! execute {
     ($t:ty, $py:ident, $xs:ident, $out:ident, $call:expr) => {{
-        let xs = buffer::<$t>($xs, "xs", false)?.to_vec($py)?;
+        let xs = values(buffer::<$t>($xs, "xs", false)?, $py)?;
         let out = buffer::<$t>($out, "out", true)?;
-        let mut result = vec![0.0; out.item_count()];
+        let mut result = vec![0.0; out.as_ref().map_or(0, PyBuffer::item_count)];
         $py.detach(|| $call(&xs, &mut result))
             .map_err(|error| match error {
                 core::BatchError::LengthMismatch { xs, out } => {
@@ -42,7 +58,7 @@ macro_rules! execute {
                 }
                 _ => PyBufferError::new_err("unknown batch error"),
             })?;
-        out.copy_from_slice($py, &result)
+        out.map_or(Ok(()), |buf| buf.copy_from_slice($py, &result))
     }};
 }
 macro_rules! batches {
@@ -54,7 +70,7 @@ macro_rules! batches {
         }
         $(#[pyfunction]
         fn $series(py: Python<'_>, coeffs: &Bound<'_, PyAny>, xs: &Bound<'_, PyAny>, out: &Bound<'_, PyAny>) -> PyResult<()> {
-            let c = buffer::<$t>(coeffs, "coeffs", false)?.to_vec(py)?;
+            let c = values(buffer::<$t>(coeffs, "coeffs", false)?, py)?;
             execute!($t, py, xs, out, |xs, out| core::$native(&c, xs, out))
         })*)*
         pub(super) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
