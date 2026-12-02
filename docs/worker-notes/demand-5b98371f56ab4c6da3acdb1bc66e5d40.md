@@ -9,3 +9,4 @@ Full gate is running. The standalone Node type test reaches the missing WebAssem
 Verified the runtime AST matches the base after removing comments and redundant parentheses. Compiler-API checks report exactly 69 original diagnostics and zero current diagnostics. The regression compiler process has a 30-second timeout.
 The workspace fixture suite passed, and the no-default-features suite is progressing without failures. Review confirms only the wrapper, its existing Node type test, and the required worker notes changed.
 No-std host tests, rustdoc, microcontroller build, and scalar batch tests pass. The gate is building and checking the aarch64 target before the C and WebAssembly checks.
+The enhanced Node type check passes against the built WebAssembly module: all 3 exports, 9 declarations, and 48 routines match. C smoke passed all 569 checks. WebAssembly smoke and bitwise replay are running next.
