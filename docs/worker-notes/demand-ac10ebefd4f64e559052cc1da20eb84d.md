@@ -16,3 +16,4 @@ Gate stopped at Go staticcheck because its default cache directory is read-only 
 - 2026-12-02T07:20:41Z launcher: no commit for 60 s; 514 s elapsed. Files changed so far: Cargo.toml, benches/batch.rs, docs/benchmarks.md, docs/worker-notes/demand-ac10ebefd4f64e559052cc1da20eb84d.md, tests/benchmarks_doc.rs.
 The gate rerun with writable caches passed lint and resumed workspace tests; the benchmark files remain unchanged since successful measurement and focused tests.
 The rerun passed workspace tests and doctests again and is comparing the generated validation report before no_std/platform and binding checks. No code changes are pending.
+The rerun again passed aarch64 QEMU, C smoke/examples, and WebAssembly checks. Waiting for Go checks with the sandbox cache fix.
