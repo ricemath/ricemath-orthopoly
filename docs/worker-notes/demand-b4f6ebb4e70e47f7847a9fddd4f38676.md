@@ -1,0 +1,4 @@
+I will add the authorized PyO3 replay, wheel, and benchmark checks without changing Rust or Cargo files.
+I will reuse the existing transcript helper and verify scalar and buffer batch results against Rust bits.
+I will measure overhead, add the requested Python documentation section, and run focused checks and the project gate.
+The launcher owns commits; I will leave all changes on disk and record validation here.
