@@ -11,3 +11,5 @@ Gate workspace tests are passing, including SIMD random tests, batch scalar equi
 Workspace and documentation tests all passed. The gate has advanced through validation reporting toward no_std/platform checks; waiting for its final status.
 Gate no_std host tests, microcontroller build, forced-scalar tests, and aarch64 clippy/build passed. Aarch64 QEMU tests and remaining language binding checks are underway.
 - 2026-12-02T07:19:09Z launcher: no commit for 60 s; 423 s elapsed. Files changed so far: Cargo.toml, benches/batch.rs, docs/benchmarks.md, docs/worker-notes/demand-ac10ebefd4f64e559052cc1da20eb84d.md, tests/benchmarks_doc.rs.
+Aarch64 QEMU unit/batch/kernel tests and C header/smoke/example checks passed; WebAssembly build and type checks passed. Continuing the gate without code changes.
+Gate stopped at Go staticcheck because its default cache directory is read-only in the sandbox. All earlier stages passed; rerunning the unchanged gate with XDG and golangci caches under /tmp.
