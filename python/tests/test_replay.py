@@ -27,14 +27,21 @@ def test_every_routine_is_replayed() -> None:
 
 @pytest.mark.parametrize(
     "text",
-    ["END\t1\n", "", "CALL\tf16\tbad\t\t0\t\nEND\t1\n"],
-    ids=["wrong-count", "missing-end", "malformed-call"],
+    [
+        "END\t1\n",
+        "",
+        "CALL\tf16\tbad\t\t0\t\nEND\t1\n",
+        "CALL\tf64\tbad\txzz\t0\t\nEND\t1\n",
+        "CALL\tf32\tbad\t\t1\txnan\nEND\t1\n",
+        "END\t0\nEND\t0\n",
+    ],
+    ids=["wrong-count", "missing-end", "malformed-call", "bad-bits", "error-output", "after-end"],
 )
 def test_reader_rejects_bad_transcripts(tmp_path: Path, text: str) -> None:
     """Given an invalid transcript, when read, then validation raises ValueError."""
     path = tmp_path / "transcript.tsv"
     path.write_text(text, encoding="utf-8")
-    with pytest.raises(ValueError, match=r"END|malformed"):
+    with pytest.raises(ValueError, match=r"END|malformed|invalid|error output"):
         read_transcript(path)
 
 
