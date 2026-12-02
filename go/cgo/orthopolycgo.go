@@ -11,17 +11,11 @@ static int32_t length_error(rm_orthopoly_error *e, int code, const char *name, s
  memset(e,0,sizeof(*e)); e->status=code; e->value=found; e->limit=expected; strcpy(e->name,name); return code;
 }
 static int32_t check_lengths(int id, int count, const size_t *len, rm_orthopoly_error *e) {
- const char *names[5]={"nodes","weights","work","alpha","beta"};
- size_t n=len[0], extra=(id>=12 && id<=14), expected[5]={n,n,n,n,n};
- int order[5]={0,1,2,3,4};
- if(id==12) { names[0]="alpha"; names[1]="beta"; }
- if(id==13 || id==14) { names[0]="coeffs"; expected[1]=1; }
+ const char *names[5]={"nodes","weights","work","alpha","beta"}; size_t n=len[0], extra=(id>=12 && id<=14), expected[5]={n,n,n,n,n};
+ int order[5]={0,1,2,3,4}; if(id==12) { names[0]="alpha"; names[1]="beta"; } if(id==13 || id==14) { names[0]="coeffs"; expected[1]=1; }
  if(!n) return length_error(e,RM_ORTHOPOLY_EMPTY_SLICE,names[0],0,0);
  if(n-extra>rm_orthopoly_max_order()) return length_error(e,RM_ORTHOPOLY_ORDER_TOO_LARGE,names[0],n-extra,rm_orthopoly_max_order());
- if(id>=15) {
-  names[2]="alpha"; names[3]="beta"; names[4]="work";
-  expected[2]=(len[2]>0 && len[2]<=n)?len[2]:n; expected[3]=len[2]; expected[4]=2*n; order[2]=3; order[3]=2;
- }
+ if(id>=15) { names[2]="alpha"; names[3]="beta"; names[4]="work"; expected[2]=(len[2]>0 && len[2]<=n)?len[2]:n; expected[3]=len[2]; expected[4]=2*n; order[2]=3; order[3]=2; }
  for(int j=1;j<count;j++) { int i=order[j]; if(len[i]!=expected[i]) return length_error(e,RM_ORTHOPOLY_LENGTH_MISMATCH,names[i],len[i],expected[i]); }
  return RM_ORTHOPOLY_OK;
 }
@@ -86,11 +80,6 @@ func series[T op.Float](id int, coeffs []T, x T) (T, error) {
 }
 
 func table[T op.Float](f op.Family[T], alpha, beta []T) error {
-	kind, a := family(f)
-	return call(12, a, f.Beta, kind, alpha, beta)
-}
-
-func family[T op.Float](f op.Family[T]) (int, T) {
 	kinds := map[op.FamilyKind]int{op.KindLegendre: C.RM_ORTHOPOLY_FAMILY_LEGENDRE, op.KindChebyshevT: C.RM_ORTHOPOLY_FAMILY_CHEBYSHEV_T, op.KindChebyshevU: C.RM_ORTHOPOLY_FAMILY_CHEBYSHEV_U, op.KindHermiteH: C.RM_ORTHOPOLY_FAMILY_HERMITE_H, op.KindHermiteHe: C.RM_ORTHOPOLY_FAMILY_HERMITE_HE, op.KindLaguerre: C.RM_ORTHOPOLY_FAMILY_LAGUERRE, op.KindGegenbauer: C.RM_ORTHOPOLY_FAMILY_GEGENBAUER, op.KindJacobi: C.RM_ORTHOPOLY_FAMILY_JACOBI}
 	a := f.Alpha
 	if f.Kind == op.KindGegenbauer {
@@ -100,7 +89,7 @@ func family[T op.Float](f op.Family[T]) (int, T) {
 	if !ok {
 		kind = -1
 	}
-	return kind, a
+	return call(12, a, f.Beta, kind, alpha, beta)
 }
 
 // GaussLegendre calls the corresponding Rust routine.
