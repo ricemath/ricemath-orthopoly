@@ -111,29 +111,53 @@ func family[T op.Float](f op.Family[T]) (int, T) {
 	}
 	return kinds[f.Kind], a
 }
-func GaussLegendre(x, w []float64) error                            { return call(0, 0, 0, 0, x, w) }
-func GaussLegendreF32(x, w []float32) error                         { return call(0, 0, 0, 0, x, w) }
-func GaussChebyshevT(x, w []float64) error                          { return call(1, 0, 0, 0, x, w) }
-func GaussChebyshevTF32(x, w []float32) error                       { return call(1, 0, 0, 0, x, w) }
-func GaussChebyshevU(x, w []float64) error                          { return call(2, 0, 0, 0, x, w) }
-func GaussChebyshevUF32(x, w []float32) error                       { return call(2, 0, 0, 0, x, w) }
-func GaussLobattoLegendre(x, w []float64) error                     { return call(3, 0, 0, 0, x, w) }
-func GaussLobattoLegendreF32(x, w []float32) error                  { return call(3, 0, 0, 0, x, w) }
-func GaussRadauLegendre(x, w []float64) error                       { return call(4, 0, 0, 0, x, w) }
-func GaussRadauLegendreF32(x, w []float32) error                    { return call(4, 0, 0, 0, x, w) }
-func GaussHermite(x, w, s []float64) error                          { return call(5, 0, 0, 0, x, w, s) }
-func GaussHermiteF32(x, w, s []float32) error                       { return call(5, 0, 0, 0, x, w, s) }
-func GaussHermiteE(x, w, s []float64) error                         { return call(6, 0, 0, 0, x, w, s) }
-func GaussHermiteEF32(x, w, s []float32) error                      { return call(6, 0, 0, 0, x, w, s) }
-func GaussLaguerre(x, w, s []float64) error                         { return call(7, 0, 0, 0, x, w, s) }
-func GaussLaguerreF32(x, w, s []float32) error                      { return call(7, 0, 0, 0, x, w, s) }
-func GaussGenLaguerre(a float64, x, w, s []float64) error           { return call(8, a, 0, 0, x, w, s) }
-func GaussGenLaguerreF32(a float32, x, w, s []float32) error        { return call(8, a, 0, 0, x, w, s) }
-func GaussGegenbauer(a float64, x, w, s []float64) error            { return call(9, a, 0, 0, x, w, s) }
-func GaussGegenbauerF32(a float32, x, w, s []float32) error         { return call(9, a, 0, 0, x, w, s) }
-func GaussJacobi(a, b float64, x, w, s []float64) error             { return call(10, a, b, 0, x, w, s) }
-func GaussJacobiF32(a, b float32, x, w, s []float32) error          { return call(10, a, b, 0, x, w, s) }
-func GaussFromRecurrence(a, b, x, w, s []float64) error             { return call(11, 0, 0, 0, x, w, s, a, b) }
+
+func GaussLegendre(x, w []float64) error { return call(0, 0, 0, 0, x, w) }
+
+func GaussLegendreF32(x, w []float32) error { return call(0, 0, 0, 0, x, w) }
+
+func GaussChebyshevT(x, w []float64) error { return call(1, 0, 0, 0, x, w) }
+
+func GaussChebyshevTF32(x, w []float32) error { return call(1, 0, 0, 0, x, w) }
+
+func GaussChebyshevU(x, w []float64) error { return call(2, 0, 0, 0, x, w) }
+
+func GaussChebyshevUF32(x, w []float32) error { return call(2, 0, 0, 0, x, w) }
+
+func GaussLobattoLegendre(x, w []float64) error { return call(3, 0, 0, 0, x, w) }
+
+func GaussLobattoLegendreF32(x, w []float32) error { return call(3, 0, 0, 0, x, w) }
+
+func GaussRadauLegendre(x, w []float64) error { return call(4, 0, 0, 0, x, w) }
+
+func GaussRadauLegendreF32(x, w []float32) error { return call(4, 0, 0, 0, x, w) }
+
+func GaussHermite(x, w, s []float64) error { return call(5, 0, 0, 0, x, w, s) }
+
+func GaussHermiteF32(x, w, s []float32) error { return call(5, 0, 0, 0, x, w, s) }
+
+func GaussHermiteE(x, w, s []float64) error { return call(6, 0, 0, 0, x, w, s) }
+
+func GaussHermiteEF32(x, w, s []float32) error { return call(6, 0, 0, 0, x, w, s) }
+
+func GaussLaguerre(x, w, s []float64) error { return call(7, 0, 0, 0, x, w, s) }
+
+func GaussLaguerreF32(x, w, s []float32) error { return call(7, 0, 0, 0, x, w, s) }
+
+func GaussGenLaguerre(a float64, x, w, s []float64) error { return call(8, a, 0, 0, x, w, s) }
+
+func GaussGenLaguerreF32(a float32, x, w, s []float32) error { return call(8, a, 0, 0, x, w, s) }
+
+func GaussGegenbauer(a float64, x, w, s []float64) error { return call(9, a, 0, 0, x, w, s) }
+
+func GaussGegenbauerF32(a float32, x, w, s []float32) error { return call(9, a, 0, 0, x, w, s) }
+
+func GaussJacobi(a, b float64, x, w, s []float64) error { return call(10, a, b, 0, x, w, s) }
+
+func GaussJacobiF32(a, b float32, x, w, s []float32) error { return call(10, a, b, 0, x, w, s) }
+
+func GaussFromRecurrence(a, b, x, w, s []float64) error { return call(11, 0, 0, 0, x, w, s, a, b) }
+
 func GaussFromRecurrenceF32(a, b, x, w, s []float32) error          { return call(11, 0, 0, 0, x, w, s, a, b) }
 func RecurrenceTable(f op.Family[float64], a, b []float64) error    { return table(f, a, b) }
 func RecurrenceTableF32(f op.Family[float32], a, b []float32) error { return table(f, a, b) }
@@ -141,7 +165,10 @@ func ChebyshevSeries(c []float64, x float64) (float64, error)       { return ser
 func ChebyshevSeriesF32(c []float32, x float32) (float32, error)    { return series(13, c, x) }
 func LegendreSeries(c []float64, x float64) (float64, error)        { return series(14, c, x) }
 func LegendreSeriesF32(c []float32, x float32) (float32, error)     { return series(14, c, x) }
-func Stieltjes(x, w, a, b, s []float64) error                       { return call(15, 0, 0, len(a), x, w, a, b, s) }
-func StieltjesF32(x, w, a, b, s []float32) error                    { return call(15, 0, 0, len(a), x, w, a, b, s) }
-func Lanczos(x, w, a, b, s []float64) error                         { return call(16, 0, 0, len(a), x, w, a, b, s) }
-func LanczosF32(x, w, a, b, s []float32) error                      { return call(16, 0, 0, len(a), x, w, a, b, s) }
+func Stieltjes(x, w, a, b, s []float64) error { return call(15, 0, 0, len(a), x, w, a, b, s) }
+
+func StieltjesF32(x, w, a, b, s []float32) error { return call(15, 0, 0, len(a), x, w, a, b, s) }
+
+func Lanczos(x, w, a, b, s []float64) error { return call(16, 0, 0, len(a), x, w, a, b, s) }
+
+func LanczosF32(x, w, a, b, s []float32) error { return call(16, 0, 0, len(a), x, w, a, b, s) }
