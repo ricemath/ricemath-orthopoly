@@ -15,7 +15,8 @@ equal = TestCase().assertEqual
 def test_transcript_replays_with_equal_bits() -> None:
     """Given the core transcript, when replayed, then statuses and all bits agree."""
     failures = replay(op, transcript_path())
-    equal(failures[:10], [], msg=f"{len(failures)} replay failures")
+    if failures:
+        pytest.fail(f"{len(failures)} replay failures:\n" + "\n".join(failures[:10]))
 
 
 def test_every_routine_is_replayed() -> None:
@@ -34,8 +35,25 @@ def test_every_routine_is_replayed() -> None:
         "CALL\tf64\tbad\txzz\t0\t\nEND\t1\n",
         "CALL\tf32\tbad\t\t1\txnan\nEND\t1\n",
         "END\t0\nEND\t0\n",
+        "CALL\tf64\tbad\tFunknown\t0\t\nEND\t1\n",
+        "CALL\tf32\tbad\ta00000000,zz\t0\t\nEND\t1\n",
+        "CALL\tf64\tbad\t\t0\tx00000000\nEND\t1\n",
+        "CALL\tf64\tbad\t\t9\t-\nEND\t1\n",
+        "END\t0\textra\n",
     ],
-    ids=["wrong-count", "missing-end", "malformed-call", "bad-bits", "error-output", "after-end"],
+    ids=[
+        "wrong-count",
+        "missing-end",
+        "malformed-call",
+        "bad-bits",
+        "error-output",
+        "after-end",
+        "unknown-family",
+        "bad-array-bits",
+        "wrong-bit-width",
+        "unknown-status",
+        "extra-end-field",
+    ],
 )
 def test_reader_rejects_bad_transcripts(tmp_path: Path, text: str) -> None:
     """Given an invalid transcript, when read, then validation raises ValueError."""
