@@ -15,11 +15,7 @@ pub(super) fn map(error: Error) -> PyErr {
         let (err, status, status_name) = match error {
             Error::InvalidInput { name: n, reason: r } => {
                 (name, reason) = (n, r);
-                (
-                    InvalidInputError::new_err("invalid input"),
-                    1,
-                    "invalid_input",
-                )
+                (InvalidInputError::new_err(()), 1, "invalid_input")
             }
             Error::OrderTooLarge {
                 name: n,
@@ -27,11 +23,7 @@ pub(super) fn map(error: Error) -> PyErr {
                 max,
             } => {
                 (name, value, limit) = (n, v, max);
-                (
-                    OrderTooLargeError::new_err("order too large"),
-                    2,
-                    "order_too_large",
-                )
+                (OrderTooLargeError::new_err(()), 2, "order_too_large")
             }
             Error::LengthMismatch {
                 name: n,
@@ -39,25 +31,17 @@ pub(super) fn map(error: Error) -> PyErr {
                 found,
             } => {
                 (name, value, limit) = (n, found, expected);
-                (
-                    LengthMismatchError::new_err("length mismatch"),
-                    3,
-                    "length_mismatch",
-                )
+                (LengthMismatchError::new_err(()), 3, "length_mismatch")
             }
             Error::EmptySlice { name: n } => {
                 name = n;
-                (EmptySliceError::new_err("empty slice"), 4, "empty_slice")
+                (EmptySliceError::new_err(()), 4, "empty_slice")
             }
             Error::NoConvergence { reason: r } => {
                 reason = r;
-                (
-                    NoConvergenceError::new_err("no convergence"),
-                    5,
-                    "no_convergence",
-                )
+                (NoConvergenceError::new_err(()), 5, "no_convergence")
             }
-            _ => (OrthopolyError::new_err("unknown error"), 8, "unknown_error"),
+            _ => (OrthopolyError::new_err(()), 8, "unknown_error"),
         };
         let detail = err.value(py);
         let fields = || -> PyResult<()> {

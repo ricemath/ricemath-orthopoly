@@ -1,3 +1,4 @@
+# Copyright 2026 Kevin J. Rice
 __version__: str
 
 def max_order() -> int: ...
