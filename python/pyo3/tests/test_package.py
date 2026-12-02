@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright 2026 Kevin J. Rice
 """Public signatures, version, and isolated dependency contract."""
 
@@ -10,6 +11,8 @@ from unittest import TestCase
 import ricemath_orthopoly_pyo3 as op
 
 equal = TestCase().assertEqual
+contains = TestCase().assertIn
+subset = TestCase().assertLessEqual
 PACKAGE = Path(__file__).resolve().parents[1]
 
 
@@ -18,15 +21,13 @@ def test_public_stubs() -> None:
     tree = ast.parse((PACKAGE / "ricemath_orthopoly_pyo3.pyi").read_text())
     declarations = {node.name: node for node in tree.body if hasattr(node, "name")}
     for name in (name for name in dir(op) if not name.startswith("_")):
-        equal(name in declarations, True)
+        contains(name, declarations)
         if callable(value := getattr(op, name)) and not isinstance(value, type):
             equal(
                 list(inspect.signature(value).parameters),
                 [arg.arg for arg in declarations[name].args.args],
             )
-    assert (
-        op.__version__ == tomllib.loads((PACKAGE / "Cargo.toml").read_text())["package"]["version"]
-    )
+    equal(op.__version__, tomllib.loads((PACKAGE / "Cargo.toml").read_text())["package"]["version"])
 
 
 def test_lock_packages() -> None:
@@ -50,4 +51,4 @@ def test_lock_packages() -> None:
         "unicode-ident",
     }
     allowed = {p["name"] for p in root["package"]} | set(extra)
-    equal({p["name"] for p in lock["package"] if "source" in p} <= allowed, True)
+    subset({p["name"] for p in lock["package"] if "source" in p}, allowed)
