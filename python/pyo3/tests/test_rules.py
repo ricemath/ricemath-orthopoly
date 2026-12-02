@@ -19,14 +19,15 @@ equal = TestCase().assertEqual
 def test_rules(name: str, precision: str) -> None:
     """Given the ctypes calls and bits, when bound, then all 42 functions agree."""
     test = SOURCE["test_core_bits"]
+    test(name, precision)
     original = test.__globals__["op"]
     try:
         test.__globals__["op"] = op
         test(name, precision)
     finally:
         test.__globals__["op"] = original
-    for code, name in enumerate(reference.Family.__members__):
-        family = getattr(op.Family, name)
+    for code, member in enumerate(reference.Family.__members__):
+        family = getattr(op.Family, member)
         equal(family == code, second=True)
         equal(op.family_support(family), reference.family_support(code))
 
