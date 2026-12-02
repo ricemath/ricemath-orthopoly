@@ -53,87 +53,15 @@ macro_rules! evaluation {
         }
     };
 }
-evaluation!(
-    legendre_p,
-    legendre_p_with_derivative,
-    legendre_p_all,
-    legendre_p_f32,
-    legendre_p_with_derivative_f32,
-    legendre_p_all_f32,
-    []
-);
-evaluation!(
-    chebyshev_t,
-    chebyshev_t_with_derivative,
-    chebyshev_t_all,
-    chebyshev_t_f32,
-    chebyshev_t_with_derivative_f32,
-    chebyshev_t_all_f32,
-    []
-);
-evaluation!(
-    chebyshev_u,
-    chebyshev_u_with_derivative,
-    chebyshev_u_all,
-    chebyshev_u_f32,
-    chebyshev_u_with_derivative_f32,
-    chebyshev_u_all_f32,
-    []
-);
-evaluation!(
-    hermite_h,
-    hermite_h_with_derivative,
-    hermite_h_all,
-    hermite_h_f32,
-    hermite_h_with_derivative_f32,
-    hermite_h_all_f32,
-    []
-);
-evaluation!(
-    hermite_he,
-    hermite_he_with_derivative,
-    hermite_he_all,
-    hermite_he_f32,
-    hermite_he_with_derivative_f32,
-    hermite_he_all_f32,
-    []
-);
-evaluation!(
-    laguerre_l,
-    laguerre_l_with_derivative,
-    laguerre_l_all,
-    laguerre_l_f32,
-    laguerre_l_with_derivative_f32,
-    laguerre_l_all_f32,
-    []
-);
-evaluation!(
-    gen_laguerre_l,
-    gen_laguerre_l_with_derivative,
-    gen_laguerre_l_all,
-    gen_laguerre_l_f32,
-    gen_laguerre_l_with_derivative_f32,
-    gen_laguerre_l_all_f32,
-    [alpha]
-);
-evaluation!(
-    gegenbauer_c,
-    gegenbauer_c_with_derivative,
-    gegenbauer_c_all,
-    gegenbauer_c_f32,
-    gegenbauer_c_with_derivative_f32,
-    gegenbauer_c_all_f32,
-    [lam]
-);
-evaluation!(
-    jacobi_p,
-    jacobi_p_with_derivative,
-    jacobi_p_all,
-    jacobi_p_f32,
-    jacobi_p_with_derivative_f32,
-    jacobi_p_all_f32,
-    [alpha, beta]
-);
+evaluation! { legendre_p, legendre_p_with_derivative, legendre_p_all, legendre_p_f32, legendre_p_with_derivative_f32, legendre_p_all_f32, [] }
+evaluation! { chebyshev_t, chebyshev_t_with_derivative, chebyshev_t_all, chebyshev_t_f32, chebyshev_t_with_derivative_f32, chebyshev_t_all_f32, [] }
+evaluation! { chebyshev_u, chebyshev_u_with_derivative, chebyshev_u_all, chebyshev_u_f32, chebyshev_u_with_derivative_f32, chebyshev_u_all_f32, [] }
+evaluation! { hermite_h, hermite_h_with_derivative, hermite_h_all, hermite_h_f32, hermite_h_with_derivative_f32, hermite_h_all_f32, [] }
+evaluation! { hermite_he, hermite_he_with_derivative, hermite_he_all, hermite_he_f32, hermite_he_with_derivative_f32, hermite_he_all_f32, [] }
+evaluation! { laguerre_l, laguerre_l_with_derivative, laguerre_l_all, laguerre_l_f32, laguerre_l_with_derivative_f32, laguerre_l_all_f32, [] }
+evaluation! { gen_laguerre_l, gen_laguerre_l_with_derivative, gen_laguerre_l_all, gen_laguerre_l_f32, gen_laguerre_l_with_derivative_f32, gen_laguerre_l_all_f32, [alpha] }
+evaluation! { gegenbauer_c, gegenbauer_c_with_derivative, gegenbauer_c_all, gegenbauer_c_f32, gegenbauer_c_with_derivative_f32, gegenbauer_c_all_f32, [lam] }
+evaluation! { jacobi_p, jacobi_p_with_derivative, jacobi_p_all, jacobi_p_f32, jacobi_p_with_derivative_f32, jacobi_p_all_f32, [alpha, beta] }
 
 #[pyfunction]
 fn max_order() -> usize {
