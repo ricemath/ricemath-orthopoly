@@ -18,3 +18,4 @@ Final binding cleanup preserves passing parity checks; the full gate is now exer
 The binding change is complete; only gate completion and final status remain. Lockfiles, core routines, fixture files, and gate script are unchanged.
 Ruff, formatting, and clippy pass after final cleanup. The gate passed host no_std and microcontroller builds and is running aarch64 tests under emulation.
 All host, no_std, and aarch64 checks passed; C smoke passed 569 checks. Waiting for WebAssembly, Python and Go gate sections.
+Final scope check confirms no changes to locks, core modules, fixtures, or tools/gate.sh; the binding diff adds 398 lines.
