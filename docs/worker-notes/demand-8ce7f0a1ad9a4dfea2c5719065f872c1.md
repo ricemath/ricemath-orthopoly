@@ -14,3 +14,5 @@ Extended family-error tests and writable memoryviews pass the compile and lint c
 Family code propagation and negative unknown codes now match ctypes; the complete package replay still passes.
 Ruff ALL and formatting pass. The gate has passed the core tests and doctests; the final wheel replay includes both packages against the shared bit oracle.
 The 115-test wheel replay passed in 0.88 seconds. Consolidated shared conversion helpers with the binding generator and preserved existing stub text to keep the row small.
+Final binding cleanup preserves passing parity checks; the full gate is now exercising no_std mode.
+The binding change is complete; only gate completion and final status remain. Lockfiles, core routines, fixture files, and gate script are unchanged.
