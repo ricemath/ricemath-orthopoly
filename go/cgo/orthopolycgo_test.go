@@ -30,25 +30,26 @@ func TestErrors(t *testing.T) {
 	require(t, errors.Is(err, op.ErrLengthMismatch) && errors.As(err, &got) && errors.As(pure, &want) && *got == *want, err, pure)
 }
 
-func BenchmarkGaussJacobiGo(b *testing.B)    { benchmark(b, 64, false) }
-func BenchmarkGaussJacobiCgo(b *testing.B)   { benchmark(b, 64, true) }
-func BenchmarkGaussLegendreGo(b *testing.B)  { benchmark(b, 128, false) }
-func BenchmarkGaussLegendreCgo(b *testing.B) { benchmark(b, 128, true) }
-func benchmark(b *testing.B, n int, cgo bool) {
+func BenchmarkGaussJacobiGo(b *testing.B) {
+	benchmark(b, 64, func(x, w, s []float64) error { return op.GaussJacobi(0.25, 0.5, x, w, s) })
+}
+
+func BenchmarkGaussJacobiCgo(b *testing.B) {
+	benchmark(b, 64, func(x, w, s []float64) error { return GaussJacobi(0.25, 0.5, x, w, s) })
+}
+
+func BenchmarkGaussLegendreGo(b *testing.B) {
+	benchmark(b, 128, func(x, w, _ []float64) error { return op.GaussLegendre(x, w) })
+}
+
+func BenchmarkGaussLegendreCgo(b *testing.B) {
+	benchmark(b, 128, func(x, w, _ []float64) error { return GaussLegendre(x, w) })
+}
+
+func benchmark(b *testing.B, n int, run func(x, w, s []float64) error) {
 	x, w, s := make([]float64, n), make([]float64, n), make([]float64, n)
-	run := func() error { return op.GaussLegendre(x, w) }
-	if cgo {
-		run = func() error { return GaussLegendre(x, w) }
-	}
-	if n == 64 {
-		f := op.GaussJacobi[float64]
-		if cgo {
-			f = GaussJacobi
-		}
-		run = func() error { return f(0.25, 0.5, x, w, s) }
-	}
 	for b.Loop() {
-		require(b, run() == nil, "benchmark failed")
+		require(b, run(x, w, s) == nil, "benchmark failed")
 	}
 }
 
