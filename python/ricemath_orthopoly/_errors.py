@@ -1,4 +1,5 @@
 """Typed exceptions decoded from the C error detail."""
+
 from ._native import LIB, Detail
 
 
@@ -39,8 +40,14 @@ class UnknownFamilyError(OrthopolyError):
     """A family code is unknown."""
 
 
-ERRORS = {1: InvalidInputError, 2: OrderTooLargeError, 3: LengthMismatchError,
-          4: EmptySliceError, 5: NoConvergenceError, 9: UnknownFamilyError}
+ERRORS = {
+    1: InvalidInputError,
+    2: OrderTooLargeError,
+    3: LengthMismatchError,
+    4: EmptySliceError,
+    5: NoConvergenceError,
+    9: UnknownFamilyError,
+}
 
 
 def check(detail: Detail) -> None:
