@@ -12,7 +12,8 @@ import ricemath_orthopoly as op
 
 # docs/c-api.md: no global state; calls on separate data may run at the same time.
 # ctypes.CDLL releases the Python lock during each C call.
-check = TestCase()
+equal = TestCase().assertEqual
+less = TestCase().assertLess
 FAMILIES = (
     ("legendre_p", ()),
     ("chebyshev_t", ()),
@@ -74,7 +75,7 @@ def test_threads() -> None:
         invalid = pool.submit(op.legendre_p, 3, float("nan"))
         with pytest.raises(op.InvalidInputError) as caught:
             invalid.result()
-        check.assertEqual(caught.value.name, "x")
+        equal(caught.value.name, "x")
         for index, future in enumerate(futures):
-            check.assertEqual(future.result(), serial[index % len(jobs)])
-    check.assertLess(time.monotonic() - start, 20)
+            equal(future.result(), serial[index % len(jobs)])
+    less(time.monotonic() - start, 20)
