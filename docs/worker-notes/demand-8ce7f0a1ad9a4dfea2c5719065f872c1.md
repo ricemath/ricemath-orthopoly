@@ -23,3 +23,4 @@ WebAssembly fixture replay passed all f64 and f32 bit checks; the gate is now ru
 Full gate stopped at Go staticcheck because its default cache is outside the writable checkout. Rerunning the gate with XDG_CACHE_HOME and Go lint cache under target/.
 Gate rerun is using a writable cache; no source changes were needed for the environment failure.
 Gate rerun passed lint and the standard core tests again; waiting for remaining validation with writable caches configured.
+Gate rerun passed core tests and doctests; validation report comparison is still running. No implementation work remains.
