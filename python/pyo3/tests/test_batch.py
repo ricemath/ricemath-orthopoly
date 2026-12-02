@@ -24,7 +24,7 @@ NAMES = [
 
 @pytest.mark.parametrize(("code", "suffix"), [("d", ""), ("f", "_f32")])
 @pytest.mark.parametrize("lanes", [0, 1, 63, 64, 65, 200])
-def test_batches(code: str, suffix: str, lanes: int) -> None:
+def test_batches(code: Literal["d", "f"], suffix: str, lanes: int) -> None:
     """Given all families and chunk edges, when batched, then scalar bits agree."""
     xs = array.array(code, (-3 + 6 * k / max(1, lanes - 1) for k in range(lanes)))
     out = array.array(code, [0] * lanes)
@@ -47,7 +47,7 @@ def test_batches(code: str, suffix: str, lanes: int) -> None:
 
 
 @pytest.mark.parametrize(("code", "suffix"), [("d", ""), ("f", "_f32")])
-def test_batch_errors(code: str, suffix: str) -> None:
+def test_batch_errors(code: Literal["d", "f"], suffix: str) -> None:
     """Given bad buffers or inputs, when batched, then output is unchanged."""
     xs, out = array.array(code, range(8)), array.array(code, range(8))
     original = out.tobytes()
