@@ -200,16 +200,17 @@ mod tests {
                         ) & $mask,
                     )
                 };
+                let mut xs = [0.0; 9];
+                let mut p0 = [0.0; 9];
+                let mut p1 = [0.0; 9];
+                // Each iteration introduces a new random lane state; other lanes retain
+                // their independent states so masks and mixed lanes are exercised.
                 for state in 0..100_108 {
-                    let len = state % 9 + 1;
-                    let mut xs = [0.0; 9];
-                    let mut p0 = [0.0; 9];
-                    let mut p1 = [0.0; 9];
-                    for ((x, q0), q1) in xs.iter_mut().zip(&mut p0).zip(&mut p1) {
-                        *x = random();
-                        *q0 = random();
-                        *q1 = random();
-                    }
+                    let lane = state % 9;
+                    let len = lane + 1;
+                    xs[lane] = random();
+                    p0[lane] = random();
+                    p1[lane] = random();
                     if state < 108 {
                         xs.fill(special!($t, state / 9));
                     }
