@@ -8,3 +8,4 @@ Workspace clippy and lint-standard checks pass. The regression check initially r
 Full gate is running. The standalone Node type test reaches the missing WebAssembly artifact after its strict check; the gate builds that artifact before rerunning it. Public declarations and Rust baseline are unchanged.
 Verified the runtime AST matches the base after removing comments and redundant parentheses. Compiler-API checks report exactly 69 original diagnostics and zero current diagnostics. The regression compiler process has a 30-second timeout.
 The workspace fixture suite passed, and the no-default-features suite is progressing without failures. Review confirms only the wrapper, its existing Node type test, and the required worker notes changed.
+No-std host tests, rustdoc, microcontroller build, and scalar batch tests pass. The gate is building and checking the aarch64 target before the C and WebAssembly checks.
