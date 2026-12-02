@@ -10,3 +10,4 @@ Verified the runtime AST matches the base after removing comments and redundant 
 The workspace fixture suite passed, and the no-default-features suite is progressing without failures. Review confirms only the wrapper, its existing Node type test, and the required worker notes changed.
 No-std host tests, rustdoc, microcontroller build, and scalar batch tests pass. The gate is building and checking the aarch64 target before the C and WebAssembly checks.
 The enhanced Node type check passes against the built WebAssembly module: all 3 exports, 9 declarations, and 48 routines match. C smoke passed all 569 checks. WebAssembly smoke and bitwise replay are running next.
+WebAssembly smoke passed 40,665 checks; replay passed 14,724 f64 and 14,532 f32 calls with equal bits. The gate stopped at staticcheck because its default cache is read-only. I will rerun with writable temporary cache locations.
