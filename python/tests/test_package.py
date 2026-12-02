@@ -10,9 +10,10 @@ import sys
 from pathlib import Path
 from unittest import TestCase
 
+import pytest
 import ricemath_orthopoly as op
 
-CHECK = TestCase()
+equal = TestCase().assertEqual
 
 
 def test_surface() -> None:
@@ -22,13 +23,14 @@ def test_surface() -> None:
         node.name: node for node in stub.body if isinstance(node, ast.FunctionDef | ast.ClassDef)
     }
     for name in op.__all__:
-        assert name in names or name == "__version__"
+        equal(name in names or name == "__version__", True)
         if isinstance(names.get(name), ast.FunctionDef):
-            assert list(inspect.signature(getattr(op, name)).parameters) == [
-                arg.arg for arg in names[name].args.args
-            ]
+            equal(
+                list(inspect.signature(getattr(op, name)).parameters),
+                [arg.arg for arg in names[name].args.args],
+            )
     manifest = Path(__file__).resolve().parents[2] / "Cargo.toml"
-    assert f'version = "{op.__version__}"' in manifest.read_text()
+    equal(f'version = "{op.__version__}"' in manifest.read_text(), True)
 
 
 def test_missing_library(tmp_path: Path) -> None:
@@ -42,7 +44,11 @@ def test_missing_library(tmp_path: Path) -> None:
         check=False,
         timeout=10,
     )
-    assert result.returncode != 0
-    assert "LibraryNotFoundError" in result.stderr
-    assert missing in result.stderr
-    assert "target/release" in result.stderr
+    equal(result.returncode != 0, True)
+    equal("LibraryNotFoundError" in result.stderr, True)
+    equal(missing in result.stderr, True)
+    equal("target/release" in result.stderr, True)
+
+
+if __name__ == "__main__":
+    raise SystemExit(pytest.main([__file__]))

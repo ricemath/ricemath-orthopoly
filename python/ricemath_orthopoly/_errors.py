@@ -17,38 +17,18 @@ class OrthopolyError(Exception):
         super().__init__(f"{self.status_name}: {self.name} {self.reason}")
 
 
-class InvalidInputError(OrthopolyError):
-    """A point or family parameter is invalid."""
-
-
-class OrderTooLargeError(OrthopolyError):
-    """An order exceeds the core limit."""
-
-
-class LengthMismatchError(OrthopolyError):
-    """Two slice lengths differ."""
-
-
-class EmptySliceError(OrthopolyError):
-    """A required slice is empty."""
-
-
-class NoConvergenceError(OrthopolyError):
-    """An iteration did not converge."""
-
-
-class UnknownFamilyError(OrthopolyError):
-    """A family code is unknown."""
-
-
 ERRORS = {
-    1: InvalidInputError,
-    2: OrderTooLargeError,
-    3: LengthMismatchError,
-    4: EmptySliceError,
-    5: NoConvergenceError,
-    9: UnknownFamilyError,
+    status: type(name, (OrthopolyError,), {"__doc__": doc})
+    for status, name, doc in (
+        (1, "InvalidInputError", "A point or parameter is invalid."),
+        (2, "OrderTooLargeError", "An order exceeds the core limit."),
+        (3, "LengthMismatchError", "Two slice lengths differ."),
+        (4, "EmptySliceError", "A required slice is empty."),
+        (5, "NoConvergenceError", "An iteration did not converge."),
+        (9, "UnknownFamilyError", "A family code is unknown."),
+    )
 }
+globals().update({cls.__name__: cls for cls in ERRORS.values()})
 
 
 def check(detail: Detail) -> None:
