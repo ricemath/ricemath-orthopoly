@@ -12,3 +12,4 @@ Focused wheel replay passed all 19 new rules, batch, and signature tests; reduci
 All 75 package tests passed; full gate is running. Added negative unknown-code and parameterized family-error parity, plus writable memoryview success coverage.
 Extended family-error tests and writable memoryviews pass the compile and lint checks; waiting for the full gate while checking the final diff.
 Family code propagation and negative unknown codes now match ctypes; the complete package replay still passes.
+Ruff ALL and formatting pass. The gate has passed the core tests and doctests; the final wheel replay includes both packages against the shared bit oracle.
