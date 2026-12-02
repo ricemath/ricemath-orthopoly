@@ -36,41 +36,18 @@ pub(super) fn count(input: &Bound<'_, PyAny>) -> PyResult<usize> {
         "counts must be nonnegative integers representable as size_t",
     ))
 }
-fn size(input: &Bound<'_, PyAny>) -> PyResult<usize> {
-    let n = count(input)?;
-    if n > core::MAX_ORDER + 1 {
-        return Err(map(core::Error::OrderTooLarge {
-            name: "n",
-            value: n - 1,
-            max: core::MAX_ORDER,
-        }));
-    }
-    Ok(n)
-}
-fn same(name: &'static str, expected: usize, found: usize) -> PyResult<()> {
-    if expected != found {
-        return Err(map(core::Error::LengthMismatch {
-            name,
-            expected,
-            found,
-        }));
-    }
-    Ok(())
-}
-fn values<T: Float>(v: Vec<f64>) -> Vec<T> {
-    v.into_iter().map(T::from_f64).collect()
-}
-fn pair<T: Float>((a, b): (T, T)) -> (f64, f64) {
-    (a.to_f64(), b.to_f64())
-}
-fn lists<T: Float>(a: Vec<T>, b: Vec<T>) -> (Vec<f64>, Vec<f64>) {
-    (
-        a.into_iter().map(Float::to_f64).collect(),
-        b.into_iter().map(Float::to_f64).collect(),
-    )
-}
 macro_rules! bindings {
     ($(($v:ident, $vf:ident, [$($sig:tt)*], ($($arg:ident: $ty:ty),*) -> $ret:ty, $body:block));* $(;)?) => {
+        fn size(input: &Bound<'_, PyAny>) -> PyResult<usize> {
+            let n = count(input)?;
+            if n > core::MAX_ORDER + 1 { return Err(map(core::Error::OrderTooLarge { name: "n", value: n - 1, max: core::MAX_ORDER })); } Ok(n)
+        }
+        fn same(name: &'static str, expected: usize, found: usize) -> PyResult<()> {
+            if expected != found { return Err(map(core::Error::LengthMismatch { name, expected, found })); } Ok(())
+        }
+        fn values<T: Float>(v: Vec<f64>) -> Vec<T> { v.into_iter().map(T::from_f64).collect() }
+        fn pair<T: Float>((a, b): (T, T)) -> (f64, f64) { (a.to_f64(), b.to_f64()) }
+        fn lists<T: Float>(a: Vec<T>, b: Vec<T>) -> (Vec<f64>, Vec<f64>) { (a.into_iter().map(Float::to_f64).collect(), b.into_iter().map(Float::to_f64).collect()) }
         $(mod $v {
             use super::Float;
             use pyo3::prelude::*;
