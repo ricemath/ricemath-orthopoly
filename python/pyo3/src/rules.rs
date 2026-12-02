@@ -7,6 +7,11 @@ macro_rules! families {
         #[derive(Clone, Copy, Debug, PartialEq)]
         #[repr(i32)]
         pub(super) enum Family { $($variant),* }
+        fn family_error(error: core::Error, input: &Bound<'_, PyAny>) -> PyErr {
+            let err = map(error);
+            let code = input.extract::<PyRef<'_, Family>>().map(|v| *v as i32).or_else(|_| input.extract::<i32>());
+            code.and_then(|code| err.value(input.py()).setattr("family", code)).err().unwrap_or(err)
+        }
         pub(super) fn family<T: Float>(input: &Bound<'_, PyAny>, a: f64, b: f64) -> PyResult<core::Family<T>> {
             let code = input.extract::<PyRef<'_, Family>>().map(|v| *v as i32).or_else(|_| input.extract::<i32>())?;
             let a = T::from_f64(a); let b = T::from_f64(b);
@@ -30,16 +35,6 @@ pub(super) fn count(input: &Bound<'_, PyAny>) -> PyResult<usize> {
     Err(PyValueError::new_err(
         "counts must be nonnegative integers representable as size_t",
     ))
-}
-fn family_error(error: core::Error, input: &Bound<'_, PyAny>) -> PyErr {
-    let err = map(error);
-    let code = input
-        .extract::<PyRef<'_, Family>>()
-        .map(|v| *v as i32)
-        .or_else(|_| input.extract::<i32>());
-    code.and_then(|code| err.value(input.py()).setattr("family", code))
-        .err()
-        .unwrap_or(err)
 }
 fn size(input: &Bound<'_, PyAny>) -> PyResult<usize> {
     let n = count(input)?;
@@ -74,9 +69,9 @@ fn lists<T: Float>(a: Vec<T>, b: Vec<T>) -> (Vec<f64>, Vec<f64>) {
         b.into_iter().map(Float::to_f64).collect(),
     )
 }
-macro_rules! bind {
-    ($v:ident, $vf:ident, [$($sig:tt)*], ($($arg:ident: $ty:ty),*) -> $ret:ty, $body:block) => {
-        mod $v {
+macro_rules! bindings {
+    ($(($v:ident, $vf:ident, [$($sig:tt)*], ($($arg:ident: $ty:ty),*) -> $ret:ty, $body:block));* $(;)?) => {
+        $(mod $v {
             use super::Float;
             use pyo3::prelude::*;
             fn run<T: Float>($($arg: $ty),*) -> PyResult<$ret> $body
@@ -87,12 +82,7 @@ macro_rules! bind {
             pub(super) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
                 m.add_function(wrap_pyfunction!($v, m)?)?; m.add_function(wrap_pyfunction!($vf, m)?)
             }
-        }
-    };
-}
-macro_rules! bindings {
-    ($(($v:ident, $vf:ident, [$($sig:tt)*], ($($arg:ident: $ty:ty),*) -> $ret:ty, $body:block));* $(;)?) => {
-        $(bind!($v, $vf, [$($sig)*], ($($arg: $ty),*) -> $ret, $body);)*
+        })*
         pub(super) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
             m.add_class::<Family>()?; $($v::register(m)?;)* Ok(())
         }
