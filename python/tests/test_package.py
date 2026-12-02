@@ -36,17 +36,15 @@ def test_surface() -> None:
 def test_missing_library(tmp_path: Path) -> None:
     """Given a missing override, when imported, then both locations are named."""
     missing = str(tmp_path / "absent.so")
-    result = subprocess.run(
-        [sys.executable, "-c", "import ricemath_orthopoly"],
-        env={**os.environ, "RICEMATH_ORTHOPOLY_LIB": missing},
-        capture_output=True,
-        text=True,
-        check=False,
-        timeout=10,
-    )
-    equal(result.returncode != 0, second=True)
+    with pytest.raises(subprocess.CalledProcessError) as caught:
+        subprocess.check_output(
+            [sys.executable, "-c", "import ricemath_orthopoly"],
+            env={**os.environ, "RICEMATH_ORTHOPOLY_LIB": missing},
+            stderr=subprocess.STDOUT,
+            timeout=10,
+        )
     for text in ("LibraryNotFoundError", missing, "target/release"):
-        equal(text in result.stderr, second=True)
+        equal(text in caught.value.output.decode(), second=True)
 
 
 if __name__ == "__main__":

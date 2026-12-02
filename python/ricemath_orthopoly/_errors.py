@@ -17,17 +17,10 @@ class OrthopolyError(Exception):
         super().__init__(f"{self.status_name}: {self.name} {self.reason}")
 
 
-_names = [
-    "InvalidInput",
-    "OrderTooLarge",
-    "LengthMismatch",
-    "EmptySlice",
-    "NoConvergence",
-    "UnknownFamily",
-]
+_names = "InvalidInput OrderTooLarge LengthMismatch EmptySlice NoConvergence UnknownFamily"
 ERRORS = {
     status: type(f"{name}Error", (OrthopolyError,), {"__doc__": name})
-    for status, name in zip((1, 2, 3, 4, 5, 9), _names, strict=True)
+    for status, name in zip((1, 2, 3, 4, 5, 9), _names.split(), strict=True)
 }
 globals().update({cls.__name__: cls for cls in ERRORS.values()})
 
