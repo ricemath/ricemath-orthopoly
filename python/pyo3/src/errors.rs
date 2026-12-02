@@ -43,15 +43,11 @@ pub(super) fn map(error: Error) -> PyErr {
             detail.setattr("status_name", status_name)?;
             detail.setattr("name", nm)?;
             detail.setattr("reason", rs)?;
-            for (key, v) in [
-                ("value", val),
-                ("limit", lim),
-                ("found", val),
-                ("expected", lim),
-                ("family", 0),
-            ] {
-                detail.setattr(key, v)?;
-            }
+            detail.setattr("value", val)?;
+            detail.setattr("limit", lim)?;
+            detail.setattr("found", val)?;
+            detail.setattr("expected", lim)?;
+            detail.setattr("family", 0)?;
             Ok(())
         };
         fields().err().unwrap_or(err)
