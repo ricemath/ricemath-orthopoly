@@ -145,45 +145,11 @@ func agreementFile(t *testing.T, precision int, suffix string, eps float64, rule
 			}
 			return v
 		}
-		name := get(map[string]string{"gauss": "rule", "recurrence": "family", "series": "function", "discrete": "method"}[file])
-		var args []any
-		var bounds []float64
-		index := 0
-		switch file {
-		case "gauss":
-			n, i := int(num("n")), int(num("i"))
-			index = i
-			ruleKey := strings.Join(row[:4], ":")
-			rule := rules[ruleKey]
-			rule[0] = append(rule[0], num("x"))
-			rule[1] = append(rule[1], num("w"))
-			rules[ruleKey] = rule
-			args = gaussArgs(name, n, num("a"), num("b"))
-			bounds = []float64{num("kx") * eps * num("s"), num("kw") * eps * num("w")}
-		case "recurrence":
-			if get("error") != "-" || num("k") > 64 {
-				continue
-			}
-			kinds := map[string]op.FamilyKind{"legendre": op.KindLegendre, "chebyshev_t": op.KindChebyshevT, "chebyshev_u": op.KindChebyshevU, "hermite_h": op.KindHermiteH, "hermite_he": op.KindHermiteHe, "laguerre": op.KindLaguerre, "gegenbauer": op.KindGegenbauer, "jacobi": op.KindJacobi}
-			f := op.Family[float64]{Kind: kinds[name], Alpha: num("a"), Beta: num("b"), Lambda: num("a")}
-			name = "recurrence_table"
-			index = int(num("k"))
-			args = []any{f, make([]float64, 65), make([]float64, 65)}
-			bounds = []float64{num("k_tol") * eps * num("scale"), num("k_tol") * eps * num("beta")}
-		case "series":
-			coeffs, e := fixture.Floats(get("coeffs"))
-			if e != nil {
-				t.Fatal(e)
-			}
-			args = []any{coeffs, num("x")}
-			bounds = []float64{num("k") * eps * num("mag")}
-		case "discrete":
-			rule := rules[strings.Join([]string{get("rule"), get("a"), get("b"), get("n")}, ":")]
-			n := int(num("n"))
-			index = int(num("k"))
-			args = []any{rule[0], rule[1], make([]float64, n), make([]float64, n), make([]float64, 2*n)}
-			bounds = []float64{num("k_tol") * eps * num("scale"), num("k_tol") * eps * num("beta")}
+		name, args, bounds, index := fixtureArgs(t, file, row, get, num, rules, eps)
+		if name == "" {
+			continue
 		}
+
 		fs := routines[name]
 		pair := [2][]reflect.Value{evaluate(t, fs[2*precision], args...), evaluate(t, fs[2*precision+1], args...)}
 		offset := 0
@@ -231,4 +197,47 @@ func gaussArgs(name string, n int, a, b float64) []any {
 		args = append(args, make([]float64, n))
 	}
 	return args
+}
+
+func fixtureArgs(t *testing.T, file string, row []string, get func(string) string, num func(string) float64, rules map[string][2][]float64, eps float64) (string, []any, []float64, int) {
+	name := get(map[string]string{"gauss": "rule", "recurrence": "family", "series": "function", "discrete": "method"}[file])
+	var args []any
+	var bounds []float64
+	index := 0
+	switch file {
+	case "gauss":
+		n, i := int(num("n")), int(num("i"))
+		index = i
+		ruleKey := strings.Join(row[:4], ":")
+		rule := rules[ruleKey]
+		rule[0] = append(rule[0], num("x"))
+		rule[1] = append(rule[1], num("w"))
+		rules[ruleKey] = rule
+		args = gaussArgs(name, n, num("a"), num("b"))
+		bounds = []float64{num("kx") * eps * num("s"), num("kw") * eps * num("w")}
+	case "recurrence":
+		if get("error") != "-" || num("k") > 64 {
+			return "", nil, nil, 0
+		}
+		kinds := map[string]op.FamilyKind{"legendre": op.KindLegendre, "chebyshev_t": op.KindChebyshevT, "chebyshev_u": op.KindChebyshevU, "hermite_h": op.KindHermiteH, "hermite_he": op.KindHermiteHe, "laguerre": op.KindLaguerre, "gegenbauer": op.KindGegenbauer, "jacobi": op.KindJacobi}
+		f := op.Family[float64]{Kind: kinds[name], Alpha: num("a"), Beta: num("b"), Lambda: num("a")}
+		name = "recurrence_table"
+		index = int(num("k"))
+		args = []any{f, make([]float64, 65), make([]float64, 65)}
+		bounds = []float64{num("k_tol") * eps * num("scale"), num("k_tol") * eps * num("beta")}
+	case "series":
+		coeffs, e := fixture.Floats(get("coeffs"))
+		if e != nil {
+			t.Fatal(e)
+		}
+		args = []any{coeffs, num("x")}
+		bounds = []float64{num("k") * eps * num("mag")}
+	case "discrete":
+		rule := rules[strings.Join([]string{get("rule"), get("a"), get("b"), get("n")}, ":")]
+		n := int(num("n"))
+		index = int(num("k"))
+		args = []any{rule[0], rule[1], make([]float64, n), make([]float64, n), make([]float64, 2*n)}
+		bounds = []float64{num("k_tol") * eps * num("scale"), num("k_tol") * eps * num("beta")}
+	}
+	return name, args, bounds, index
 }
