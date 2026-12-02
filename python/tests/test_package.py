@@ -23,14 +23,14 @@ def test_surface() -> None:
         node.name: node for node in stub.body if isinstance(node, ast.FunctionDef | ast.ClassDef)
     }
     for name in op.__all__:
-        equal(name in names or name == "__version__", True)
+        equal(name in names or name == "__version__", second=True)
         if isinstance(names.get(name), ast.FunctionDef):
             equal(
                 list(inspect.signature(getattr(op, name)).parameters),
                 [arg.arg for arg in names[name].args.args],
             )
     manifest = Path(__file__).resolve().parents[2] / "Cargo.toml"
-    equal(f'version = "{op.__version__}"' in manifest.read_text(), True)
+    equal(f'version = "{op.__version__}"' in manifest.read_text(), second=True)
 
 
 def test_missing_library(tmp_path: Path) -> None:
@@ -44,10 +44,10 @@ def test_missing_library(tmp_path: Path) -> None:
         check=False,
         timeout=10,
     )
-    equal(result.returncode != 0, True)
-    equal("LibraryNotFoundError" in result.stderr, True)
-    equal(missing in result.stderr, True)
-    equal("target/release" in result.stderr, True)
+    equal(result.returncode != 0, second=True)
+    equal("LibraryNotFoundError" in result.stderr, second=True)
+    equal(missing in result.stderr, second=True)
+    equal("target/release" in result.stderr, second=True)
 
 
 if __name__ == "__main__":

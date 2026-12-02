@@ -3,94 +3,53 @@
 """Independent Rust-core bit patterns and evaluation error contracts."""
 
 import struct
-from unittest import TestCase
 
 import pytest
 import ricemath_orthopoly as op
 
 # Copied from one run of the Rust core's fixture_results example, not ctypes.
 CASES = """
-chebyshev_t i4 xbff|x3ff
-chebyshev_t_A xbff i4|a3ff,bff,3ff,bff
-chebyshev_t_A_f32 xbf8 i4|a3f8,bf8,3f8,bf8
-chebyshev_t_f32 i4 xbf8|x3f8
-chebyshev_t_D i4 xbff|x3ff xc03
-chebyshev_t_D_f32 i4 xbf8|x3f8 xc18
-chebyshev_u i4 xbff|x4014
-chebyshev_u_A xbff i4|a3ff,c,4008,c01
-chebyshev_u_A_f32 xbf8 i4|a3f8,c,404,c08
-chebyshev_u_f32 i4 xbf8|x40a
-chebyshev_u_D i4 xbff|x4014 xc044
-chebyshev_u_D_f32 i4 xbf8|x40a xc22
-gegenbauer_c i4 xbfd xbff|xbfa4000000000002
-gegenbauer_c_A xbfd xbff i4|a3ff,3fe,bfc,3fb0000000000001
-gegenbauer_c_A_f32 xbe8 xbf8 i4|a3f8,3f,be,3d7ffffe
-gegenbauer_c_f32 i4 xbe8 xbf8|xbd1ffffe
-gegenbauer_c_D i4 xbfd xbff|xbfa4000000000002 x3ff17fffffffffff
-gegenbauer_c_D_f32 i4 xbe8 xbf8|xbd1ffffe x3f8c0001
-gen_laguerre_l i4 xbfe x0|x3fd18
-gen_laguerre_l_A xbfe x0 i4|a3ff,3fe,3fd8,3fd4
-gen_laguerre_l_A_f32 xbf x0 i4|a3f8,3f,3ec,3ea
-gen_laguerre_l_f32 i4 xbf x0|x3e8c
-gen_laguerre_l_D i4 xbfe x0|x3fd18 xc0018
-gen_laguerre_l_D_f32 i4 xbf x0|x3e8c xc00c
-hermite_h i4 x0|x4028
-hermite_h_A x0 i4|a3ff,0,c,8
-hermite_h_A_f32 x0 i4|a3f8,0,c,8
-hermite_h_f32 i4 x0|x414
-hermite_h_D i4 x0|x4028 x8
-hermite_h_D_f32 i4 x0|x414 x8
-hermite_he i4 x0|x4008
-hermite_he_A x0 i4|a3ff,0,bff,8
-hermite_he_A_f32 x0 i4|a3f8,0,bf8,8
-hermite_he_f32 i4 x0|x404
-hermite_he_D i4 x0|x4008 x8
-hermite_he_D_f32 i4 x0|x404 x8
-jacobi_p i4 x0 x0 xbff|x3ff
-jacobi_p_A x0 x0 xbff i4|a3ff,bff,3ff,bff
-jacobi_p_A_f32 x0 x0 xbf8 i4|a3f8,bf8,3f8,bf7fffff
-jacobi_p_f32 i4 x0 x0 xbf8|x3f7ffffe
-jacobi_p_D i4 x0 x0 xbff|x3ff xc024
-jacobi_p_D_f32 i4 x0 x0 xbf8|x3f7ffffe xc12
-laguerre_l i4 x0|x3ff
-laguerre_l_A x0 i4|a3ff,3ff,3ff,3ff
-laguerre_l_A_f32 x0 i4|a3f8,3f8,3f8,3f7fffff
-laguerre_l_f32 i4 x0|x3f7ffffe
-laguerre_l_D i4 x0|x3ff xc010000000000001
-laguerre_l_D_f32 i4 x0|x3f7ffffe xc07ffffe
-legendre_p i4 xbff|x3ff
-legendre_p_A xbff i4|a3ff,bff,3ff,bff
-legendre_p_A_f32 xbf8 i4|a3f8,bf8,3f8,bf7fffff
-legendre_p_f32 i4 xbf8|x3f7ffffe
-legendre_p_D i4 xbff|x3ff xc024
-legendre_p_D_f32 i4 xbf8|x3f7ffffe xc12
+chebyshev_t xbff|x3ff|x3ff xc01|a3ff,bff,3ff
+chebyshev_t_f32 xbf8|x3f8|x3f8 xc08|a3f8,bf8,3f8
+chebyshev_u xbff|x4008|x4008 xc02|a3ff,c,4008
+chebyshev_u_f32 xbf8|x404|x404 xc1|a3f8,c,404
+gegenbauer_c xbfd xbff|xbfc|xbfc x3fe8|a3ff,3fe,bfc
+gegenbauer_c_f32 xbe8 xbf8|xbe|xbe x3f4|a3f8,3f,be
+gen_laguerre_l xbfe x0|x3fd8|x3fd8 xbff8|a3ff,3fe,3fd8
+gen_laguerre_l_f32 xbf x0|x3ec|x3ec xbfc|a3f8,3f,3ec
+hermite_h x0|xc|xc x0|a3ff,0,c
+hermite_h_f32 x0|xc|xc x0|a3f8,0,c
+hermite_he x0|xbff|xbff x0|a3ff,0,bff
+hermite_he_f32 x0|xbf8|xbf8 x0|a3f8,0,bf8
+jacobi_p x0 x0 xbff|x3ff|x3ff xc008|a3ff,bff,3ff
+jacobi_p_f32 x0 x0 xbf8|x3f8|x3f8 xc04|a3f8,bf8,3f8
+laguerre_l x0|x3ff|x3ff xc|a3ff,3ff,3ff
+laguerre_l_f32 x0|x3f8|x3f8 xc|a3f8,3f8,3f8
+legendre_p xbff|x3ff|x3ff xc008|a3ff,bff,3ff
+legendre_p_f32 xbf8|x3f8|x3f8 xc04|a3f8,bf8,3f8
 """.strip().splitlines()
-
-
-equal = TestCase().assertEqual
 
 
 @pytest.mark.parametrize("row", CASES)
 def test_core_bits(row: str) -> None:
     """Given a Rust call, when evaluated, then every output bit agrees."""
-    call, expected = row.split("|")
+    call, *expected = row.split("|")
     name, *tokens = call.split()
-    name = name.replace("_D", "_with_derivative").replace("_A", "_all")
-    precision = "f32" if name.endswith("_f32") else "f64"
-    width = 8 if precision == "f32" else 16
-    code = "<f" if precision == "f32" else "<d"
-    args = [
-        int(t[1:])
-        if t[0] == "i"
-        else struct.unpack(code, bytes.fromhex(t[1:].ljust(width, "0"))[::-1])[0]
-        for t in tokens
-    ]
-    result = getattr(op, name)(*args)
-    values = result if isinstance(result, list | tuple) else [result]
-    equal(
-        [struct.pack(code, v)[::-1].hex() for v in values],
-        [v.ljust(width, "0") for token in expected.split() for v in token[1:].split(",")],
-    )
+    suffix = "_f32" if name.endswith("_f32") else ""
+    base = name.removesuffix(suffix) if suffix else name
+    code, width = ("<f", 8) if suffix else ("<d", 16)
+    args = [struct.unpack(code, bytes.fromhex(t[1:].ljust(width, "0"))[::-1])[0] for t in tokens]
+    for kind, bits in zip(("", "_with_derivative", "_all"), expected, strict=True):
+        result = (
+            getattr(op, base + kind + suffix)(*args, 3)
+            if kind == "_all"
+            else getattr(op, base + kind + suffix)(2, *args)
+        )
+        values = result if isinstance(result, list | tuple) else [result]
+        equal(
+            [struct.pack(code, v)[::-1].hex() for v in values],
+            [v.ljust(width, "0") for token in bits.split() for v in token[1:].split(",")],
+        )
 
 
 def test_examples_and_errors() -> None:
