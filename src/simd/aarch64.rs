@@ -200,9 +200,9 @@ mod tests {
                         ) & $mask,
                     )
                 };
-                // 11,112 random groups of nine independent lane states exceed
-                // 100,000 states; 108 more groups cover each special at each length.
-                for state in 0..11_220 {
+                // 20,007 random groups exercise 100,035 active lane states;
+                // 108 more groups cover each special value at each length.
+                for state in 0..20_115 {
                     let len = state % 9 + 1;
                     let mut xs = [0.0; 9];
                     let mut p0 = [0.0; 9];
