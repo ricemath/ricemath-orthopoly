@@ -75,7 +75,10 @@ func implicitQL[T Float](x, w, e []T) error {
 	for l := range x {
 		for {
 			m := l
-			for m+1 < len(x) && !(fabs(e[m]) <= epsilon[T]()*fmax(fabs(x[m]), fabs(x[m+1]))) {
+			for m+1 < len(x) {
+				if fabs(e[m]) <= epsilon[T]()*fmax(fabs(x[m]), fabs(x[m+1])) {
+					break
+				}
 				m++
 			}
 			if m == l {
