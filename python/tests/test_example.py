@@ -10,7 +10,10 @@ from unittest import TestCase
 
 import ricemath_orthopoly as op
 
-check = TestCase()
+equal = TestCase().assertEqual
+contains = TestCase().assertIn
+truth = TestCase().assertTrue
+not_none = TestCase().assertIsNotNone
 ROOT = Path(__file__).resolve().parents[2]
 
 
@@ -18,23 +21,24 @@ def expected_output(path: Path, example: str) -> str:
     """Read a nonempty text block after the example's marker."""
     tail = path.read_text().split(f"<!-- expected output of {example} -->", 1)[1]
     match = re.match(r"\s*```text\n(.+?)```", tail, re.DOTALL)
-    check.assertIsNotNone(match)
+    not_none(match)
     output = match[1]
-    check.assertTrue(output.strip())
+    truth(output.strip())
     return output
 
 
 def test_example() -> None:
     """Given the example, when run, then its output equals both language documents."""
     output = subprocess.check_output(
-        [sys.executable, str(ROOT / "python/examples/example.py")],
+        [sys.executable, "python/examples/example.py"],
+        cwd=ROOT,
         stderr=subprocess.STDOUT,
         text=True,
         timeout=30,
     )
     expected = expected_output(ROOT / "docs/python.md", "python/examples/example.py")
-    check.assertEqual(output, expected)
-    check.assertEqual(expected, expected_output(ROOT / "docs/c-api.md", "capi/examples/example.c"))
+    equal(output, expected)
+    equal(expected, expected_output(ROOT / "docs/c-api.md", "capi/examples/example.c"))
 
 
 def test_documented_api() -> None:
@@ -50,7 +54,7 @@ def test_documented_api() -> None:
         "Equal bits",
         "Example",
     ):
-        check.assertIn(f"## {section}\n", document)
+        contains(f"## {section}\n", document)
     api = document.split("## API\n", 1)[1].split("## Arrays\n", 1)[0]
     for name in op.__all__:
-        check.assertIn(f"`{name}`", api)
+        contains(f"`{name}`", api)
