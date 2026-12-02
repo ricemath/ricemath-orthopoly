@@ -44,6 +44,10 @@ with tempfile.TemporaryDirectory() as tmp:
     link.symlink_to(Path('tests/fixtures').resolve(), target_is_directory=True)
     invalid = [[], ['--out', 'tests/fixtures'], ['--out', str(link)],
                ['--out', 'tests/fixtures/child'], ['--out', '.']]
+    files = Path(tmp) / 'files'
+    files.mkdir()
+    (files / 'eval.tsv').symlink_to(Path('tests/fixtures/eval.tsv').resolve())
+    invalid.append(['--out', str(files)])
     for args in invalid:
         try:
             parse_args(['--date', '2026-11-30', '--density', '10', *args])
