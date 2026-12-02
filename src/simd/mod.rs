@@ -1,5 +1,7 @@
 //! Safe dispatch; the scalar kernels remain the bit-exact reference.
 use crate::batch::kernel;
+#[cfg(all(target_arch = "aarch64", target_feature = "neon"))]
+mod aarch64;
 #[cfg(target_arch = "x86_64")]
 mod x86_64;
 fn avx2() -> bool {
