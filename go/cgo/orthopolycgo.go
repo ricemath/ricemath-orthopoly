@@ -6,6 +6,25 @@ package orthopolycgo
 #cgo CFLAGS: -I${SRCDIR}/../../capi/include
 #cgo LDFLAGS: ${SRCDIR}/../../target/release/libricemath_orthopoly_capi.a -ldl -lpthread -lm
 #include "ricemath_orthopoly.h"
+#include <string.h>
+static int32_t length_error(rm_orthopoly_error *e, int code, const char *name, size_t found, size_t expected) {
+ memset(e,0,sizeof(*e)); e->status=code; e->value=found; e->limit=expected; strcpy(e->name,name); return code;
+}
+static int32_t check_lengths(int id, int count, const size_t *len, rm_orthopoly_error *e) {
+ const char *names[5]={"nodes","weights","work","alpha","beta"};
+ size_t n=len[0], extra=(id>=12 && id<=14), expected[5]={n,n,n,n,n};
+ int order[5]={0,1,2,3,4};
+ if(id==12) { names[0]="alpha"; names[1]="beta"; }
+ if(id==13 || id==14) { names[0]="coeffs"; expected[1]=1; }
+ if(!n) return length_error(e,RM_ORTHOPOLY_EMPTY_SLICE,names[0],0,0);
+ if(n-extra>rm_orthopoly_max_order()) return length_error(e,RM_ORTHOPOLY_ORDER_TOO_LARGE,names[0],n-extra,rm_orthopoly_max_order());
+ if(id>=15) {
+  names[2]="alpha"; names[3]="beta"; names[4]="work";
+  expected[2]=(len[2]>0 && len[2]<=n)?len[2]:n; expected[3]=len[2]; expected[4]=2*n; order[2]=3; order[3]=2;
+ }
+ for(int j=1;j<count;j++) { int i=order[j]; if(len[i]!=expected[i]) return length_error(e,RM_ORTHOPOLY_LENGTH_MISMATCH,names[i],len[i],expected[i]); }
+ return RM_ORTHOPOLY_OK;
+}
 #define BRIDGE(T,S) \
 static int32_t bridge##S(int op, T a, T b, T *x, T *w, T *u, T *v, T *z, size_t n, int32_t m, rm_orthopoly_error *e) { \
 switch(op) { \
@@ -62,62 +81,33 @@ func status(code C.int32_t, e *C.rm_orthopoly_error) error {
 // pointer is used only during a C call; numeric backing arrays contain no pointers.
 func pointer[T op.Float](s []T) unsafe.Pointer { return unsafe.Pointer(unsafe.SliceData(s)) }
 
-// call checks lengths before C can access slices sharing one ABI length.
+// call checks slice lengths before passing numeric storage to C for this call only.
 func call[T op.Float](id int, a, b T, m int, xs ...[]T) error {
-	names := []string{"nodes", "weights", "work", "alpha", "beta"}
-	extra := 0
-	if id == 12 {
-		names = []string{"alpha", "beta"}
-		extra = 1
-	}
-	if id == 13 || id == 14 {
-		names = []string{"coeffs", "out"}
-		extra = 1
-	}
-	n := len(xs[0])
-	if n == 0 {
-		return &op.EmptySliceError{Name: names[0]}
-	}
-	if n-extra > op.MaxOrder {
-		return &op.OrderTooLargeError{Name: names[0], Value: n - extra, Max: op.MaxOrder}
-	}
-	if id >= 15 {
-		names = []string{"nodes", "weights", "alpha", "beta", "work"}
-	}
-	for i := 1; i < len(xs); i++ {
-		expected := n
-		if id == 13 || id == 14 {
-			expected = 1
-		}
-		if id >= 15 {
-			switch i {
-			case 2:
-				if len(xs[2]) > 0 && len(xs[2]) <= n {
-					continue
-				}
-			case 3:
-				expected = len(xs[2])
-			case 4:
-				expected = 2 * n
-			}
-			// Discrete beta length precedes the alpha range check.
-			if i == 2 && len(xs[3]) != len(xs[2]) {
-				return &op.LengthMismatchError{Name: "beta", Expected: len(xs[2]), Found: len(xs[3])}
-			}
-		}
-		if len(xs[i]) != expected {
-			return &op.LengthMismatchError{Name: names[i], Expected: expected, Found: len(xs[i])}
-		}
-	}
 	var p [5]unsafe.Pointer
+	var lengths [5]C.size_t
 	for i, s := range xs {
 		p[i] = pointer(s)
+		lengths[i] = C.size_t(len(s))
 	}
 	var e C.rm_orthopoly_error
-	if _, ok := any(a).(float32); ok {
-		return status(C.bridge_f32(C.int(id), C.float(a), C.float(b), (*C.float)(p[0]), (*C.float)(p[1]), (*C.float)(p[2]), (*C.float)(p[3]), (*C.float)(p[4]), C.size_t(n), C.int32_t(m), &e), &e)
+	if code := C.check_lengths(C.int(id), C.int(len(xs)), &lengths[0], &e); code != 0 {
+		return status(code, &e)
 	}
-	return status(C.bridge(C.int(id), C.double(a), C.double(b), (*C.double)(p[0]), (*C.double)(p[1]), (*C.double)(p[2]), (*C.double)(p[3]), (*C.double)(p[4]), C.size_t(n), C.int32_t(m), &e), &e)
+	if _, ok := any(a).(float32); ok {
+		return status(C.bridge_f32(C.int(id), C.float(a), C.float(b), (*C.float)(p[0]), (*C.float)(p[1]), (*C.float)(p[2]), (*C.float)(p[3]), (*C.float)(p[4]), lengths[0], C.int32_t(m), &e), &e)
+	}
+	return status(C.bridge(C.int(id), C.double(a), C.double(b), (*C.double)(p[0]), (*C.double)(p[1]), (*C.double)(p[2]), (*C.double)(p[3]), (*C.double)(p[4]), lengths[0], C.int32_t(m), &e), &e)
+}
+
+func series[T op.Float](id int, coeffs []T, x T) (T, error) {
+	var out [1]T
+	err := call(id, x, 0, 0, coeffs, out[:])
+	return out[0], err
+}
+
+func table[T op.Float](f op.Family[T], alpha, beta []T) error {
+	kind, a := family(f)
+	return call(12, a, f.Beta, kind, alpha, beta)
 }
 
 func family[T op.Float](f op.Family[T]) (int, T) {
@@ -215,44 +205,24 @@ func GaussFromRecurrenceF32(alpha, beta, x, w, s []float32) error {
 }
 
 // RecurrenceTable calls the Rust recurrence_table routine for float64.
-func RecurrenceTable(f op.Family[float64], alpha, beta []float64) error {
-	kind, a := family(f)
-	return call(12, a, f.Beta, kind, alpha, beta)
-}
+func RecurrenceTable(f op.Family[float64], alpha, beta []float64) error { return table(f, alpha, beta) }
 
 // RecurrenceTableF32 calls the Rust recurrence_table routine for float32.
 func RecurrenceTableF32(f op.Family[float32], alpha, beta []float32) error {
-	kind, a := family(f)
-	return call(12, a, f.Beta, kind, alpha, beta)
+	return table(f, alpha, beta)
 }
 
 // ChebyshevSeries calls the Rust chebyshev_series routine for float64.
-func ChebyshevSeries(coeffs []float64, x float64) (float64, error) {
-	var out [1]float64
-	err := call(13, x, 0, 0, coeffs, out[:])
-	return out[0], err
-}
+func ChebyshevSeries(coeffs []float64, x float64) (float64, error) { return series(13, coeffs, x) }
 
 // ChebyshevSeriesF32 calls the Rust chebyshev_series routine for float32.
-func ChebyshevSeriesF32(coeffs []float32, x float32) (float32, error) {
-	var out [1]float32
-	err := call(13, x, 0, 0, coeffs, out[:])
-	return out[0], err
-}
+func ChebyshevSeriesF32(coeffs []float32, x float32) (float32, error) { return series(13, coeffs, x) }
 
 // LegendreSeries calls the Rust legendre_series routine for float64.
-func LegendreSeries(coeffs []float64, x float64) (float64, error) {
-	var out [1]float64
-	err := call(14, x, 0, 0, coeffs, out[:])
-	return out[0], err
-}
+func LegendreSeries(coeffs []float64, x float64) (float64, error) { return series(14, coeffs, x) }
 
 // LegendreSeriesF32 calls the Rust legendre_series routine for float32.
-func LegendreSeriesF32(coeffs []float32, x float32) (float32, error) {
-	var out [1]float32
-	err := call(14, x, 0, 0, coeffs, out[:])
-	return out[0], err
-}
+func LegendreSeriesF32(coeffs []float32, x float32) (float32, error) { return series(14, coeffs, x) }
 
 // Stieltjes calls the Rust stieltjes routine for float64.
 func Stieltjes(x, w, alpha, beta, s []float64) error {
