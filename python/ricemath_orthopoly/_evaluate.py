@@ -18,15 +18,9 @@ def _make(name: str, parameters: tuple[str, ...], kind: str, suffix: str) -> Cal
     real = ct.c_float if suffix else ct.c_double
     names = (*parameters, "x", "length") if kind == "_all" else ("n", *parameters, "x")
     result = list[float] if kind == "_all" else tuple[float, float] if kind else float
+    typed = [(p, int if p in {"n", "length"} else float) for p in names]
     signature = Signature(
-        [
-            Parameter(
-                p,
-                Parameter.POSITIONAL_OR_KEYWORD,
-                annotation=int if p in {"n", "length"} else float,
-            )
-            for p in names
-        ],
+        [Parameter(p, Parameter.POSITIONAL_OR_KEYWORD, annotation=t) for p, t in typed],
         return_annotation=result,
     )
     native = getattr(LIB, f"rm_orthopoly_{name}")
