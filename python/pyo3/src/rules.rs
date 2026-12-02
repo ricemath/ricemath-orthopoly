@@ -1,46 +1,25 @@
 use super::errors::{map, unknown};
 use pyo3::{exceptions::PyValueError, prelude::*, types::PyInt};
 use ricemath_orthopoly::{self as core, Float};
-#[pyclass(eq, eq_int, rename_all = "SCREAMING_SNAKE_CASE")]
-#[derive(Clone, Copy, Debug, PartialEq)]
-#[repr(i32)]
-pub(super) enum Family {
-    Legendre,
-    ChebyshevT,
-    ChebyshevU,
-    HermiteH,
-    HermiteHe,
-    Laguerre,
-    Gegenbauer,
-    Jacobi,
+macro_rules! families {
+    ($($variant:ident => $value:expr),* $(,)?) => {
+        #[pyclass(eq, eq_int, rename_all = "SCREAMING_SNAKE_CASE")]
+        #[derive(Clone, Copy, Debug, PartialEq)]
+        #[repr(i32)]
+        pub(super) enum Family { $($variant),* }
+        pub(super) fn family<T: Float>(input: &Bound<'_, PyAny>, a: f64, b: f64) -> PyResult<core::Family<T>> {
+            let code = input.extract::<PyRef<'_, Family>>().map(|v| *v as i32).or_else(|_| input.extract::<i32>())?;
+            let a = T::from_f64(a); let b = T::from_f64(b);
+            $(if code == Family::$variant as i32 { return Ok($value(a, b)); })*
+            Err(unknown(code))
+        }
+    };
 }
-pub(super) fn family<T: Float>(
-    input: &Bound<'_, PyAny>,
-    a: f64,
-    b: f64,
-) -> PyResult<core::Family<T>> {
-    let code = input
-        .extract::<PyRef<'_, Family>>()
-        .map(|v| *v as i32)
-        .or_else(|_| input.extract::<i32>())?;
-    Ok(match code {
-        0 => core::Family::Legendre,
-        1 => core::Family::ChebyshevT,
-        2 => core::Family::ChebyshevU,
-        3 => core::Family::HermiteH,
-        4 => core::Family::HermiteHe,
-        5 => core::Family::Laguerre {
-            alpha: T::from_f64(a),
-        },
-        6 => core::Family::Gegenbauer {
-            lambda: T::from_f64(a),
-        },
-        7 => core::Family::Jacobi {
-            alpha: T::from_f64(a),
-            beta: T::from_f64(b),
-        },
-        _ => return Err(unknown(code)),
-    })
+families! {
+    Legendre => |_, _| core::Family::Legendre, ChebyshevT => |_, _| core::Family::ChebyshevT,
+    ChebyshevU => |_, _| core::Family::ChebyshevU, HermiteH => |_, _| core::Family::HermiteH,
+    HermiteHe => |_, _| core::Family::HermiteHe, Laguerre => |alpha, _| core::Family::Laguerre { alpha },
+    Gegenbauer => |lambda, _| core::Family::Gegenbauer { lambda }, Jacobi => |alpha, beta| core::Family::Jacobi { alpha, beta },
 }
 pub(super) fn count(input: &Bound<'_, PyAny>) -> PyResult<usize> {
     if input.is_instance_of::<PyInt>() {
