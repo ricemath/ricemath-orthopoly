@@ -4,7 +4,8 @@
 
 Parts 1 to 4 are done: evaluation, remaining routines, fixture replay, threads,
 and the checked example. `ricemath_orthopoly` is in [`python/`](../python/),
-unpublished. The separate pyo3 package follows in later rows.
+unpublished. The separate pyo3 package is complete, including scalar and batch
+fixture replay, wheel checks, and an overhead benchmark.
 
 ## Why ctypes
 
@@ -189,6 +190,63 @@ with the Rust-core transcript, including structured error details. This proves
 agreement on those calls; it does not extend numerical accuracy beyond the core's
 [fixture validation](validation-report.json). The gate generates the transcript
 and runs the replay, thread tests and example test without changing fixtures.
+
+## pyo3 package
+
+The separate package in [`python/pyo3/`](../python/pyo3/) provides the compiled
+module `ricemath_orthopoly_pyo3`. It has its own `Cargo.lock` and is not in the
+workspace. Nothing is published. Build from the repository root:
+
+```sh
+maturin build --offline --release -m python/pyo3/Cargo.toml
+```
+
+The result is an abi3 wheel for Python 3.11 and newer. Install the wheel in your
+Python environment, then `import ricemath_orthopoly_pyo3 as op`. The scalar API
+has the same names, parameters, f32 twins, and native exception classes as the
+ctypes package. It calls the Rust core directly and needs no separate C library.
+
+Batch calls fill a caller-owned output buffer:
+
+| Function | Parameters |
+|---|---|
+| `eval_batch`, `eval_batch_f32` | `family, n, xs, out, a=0.0, b=0.0` |
+| `chebyshev_series_batch`, `chebyshev_series_batch_f32` | `coeffs, xs, out` |
+| `legendre_series_batch`, `legendre_series_batch_f32` | `coeffs, xs, out` |
+
+Buffers use the Python buffer protocol: native format `d` for f64 calls and `f`
+for f32 calls. Use contiguous, aligned, one-dimensional buffers, such as
+`array.array("d", ...)`, `array.array("f", ...)`, or memoryviews. Output must be
+writable. NumPy arrays work through this protocol; NumPy is not needed.
+`xs` and `out` must have equal lengths, or `BatchLengthError` is raised with
+`xs` and `out` length attributes. Native errors expose `lane`: the failing point's
+zero-based index, or `None` for a shared input error. Validation finishes before
+output is changed. `batch_kernel()` names the selected kernel.
+
+[`test_replay.py`](../python/pyo3/tests/test_replay.py) replays all 29,256 fixture
+CALL lines through the scalar package in f64 and f32, comparing statuses and
+every successful result bit with the direct Rust transcript. It also groups
+successful value calls by family, order, parameters and precision, and series
+calls by coefficients and precision, then checks every batch lane against those
+same bits. Both replays require `RICEMATH_ORTHOPOLY_TRANSCRIPT` to name the
+transcript produced by the gate.
+
+Run [`overhead.py`](../python/pyo3/bench/overhead.py) with both packages available
+and the C library built. It reports the median of five repeats; `--quick` uses
+fewer calls. A measured run without `--quick` gave:
+
+| function | ctypes ns/call | pyo3 ns/call | ratio |
+|---|---:|---:|---:|
+| legendre_p(50, 0.3) | 6282.75 | 251.62 | 24.97 |
+| jacobi_p(50, 0.5, -0.5, 0.3) | 7767.68 | 423.35 | 18.35 |
+| gauss_legendre(20,) | 22908.33 | 9248.51 | 2.48 |
+| eval_batch (loop / batch, ns/point) | 323.23 | 80.15 | 4.03 |
+
+Machine: x86_64, Python 3.12.3, batch_kernel()=x86-64-v3 avx2
+
+The batch row compares a PyO3 Python loop (left) with one `eval_batch` call (right)
+over 10,000 points, per point, using `Family.LEGENDRE` and n = 50. Ratios are left
+divided by right. The numbers vary per machine and the gate does not compare them.
 
 ## Example
 
