@@ -40,9 +40,9 @@ CLIPPY = (
     'print_stderr = "deny"\n'
     'print_stdout = "deny"\n'
     'std_instead_of_core = "deny"\n'
-    'todo = "deny"\n' +
+    'todo = "deny"\n'
     'undocumented_unsafe_blocks = "deny"\n'
-    'unimplemented = "deny"\n' +
+    'unimplemented = "deny"\n'
     'unreachable = "deny"\n'
     'unwrap_used = "deny"\n'
 )
