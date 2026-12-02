@@ -16,11 +16,14 @@ here calls the crate.
 
 import argparse
 import hashlib
+import heapq
+import itertools
 import math
 import os
 import sys
 import time
 import warnings
+from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -112,6 +115,83 @@ REC_BAD = {"laguerre": [(-1.0, None, "alpha"), (math.nan, None, "alpha")],
 SERIES_N = [1, 2, 5, 16, 50]
 
 
+def dense_grid(values, density, *, integer=False):
+    """Refine the largest gaps, retaining seeds; finite integer grids saturate."""
+    if density == 1 or len(values) < 2:
+        return values
+    points = sorted(set(values))
+    target = len(points) * density
+    if integer:
+        target = min(target, points[-1] - points[0] + 1)
+    # Split the widest interval first; ties use the smaller left endpoint.
+    gaps = [(-(b - a), a, b) for a, b in itertools.pairwise(points)
+            if not integer or b - a > 1]
+    heapq.heapify(gaps)
+    while len(points) < target and gaps:
+        _, a, b = heapq.heappop(gaps)
+        mid = (a + b) // 2 if integer else a + (b - a) / 2
+        if not a < mid < b:
+            continue
+        points.append(mid)
+        for lo, hi in ((a, mid), (mid, b)):
+            if not integer or hi - lo > 1:
+                heapq.heappush(gaps, (-(hi - lo), lo, hi))
+    return sorted(points)
+
+
+def dense_params(values, density):
+    """Interpolate between parameter configurations without changing their domain."""
+    if density == 1 or len(values) < 2:
+        return values
+    rows = list(values)
+    for position in dense_grid(list(range(len(values))), density):
+        i = int(position)
+        fraction = position - i
+        if fraction == 0:
+            continue
+        rows.append(tuple(None if a is None else a + fraction * (b - a)
+                          for a, b in zip(values[i], values[i + 1], strict=True)))
+    return rows
+
+
+def sample_grid(orders, xs, density):
+    """Refine both axes independently, keeping the original Cartesian grid."""
+    rows = list(itertools.product(orders, xs))
+    if density > 1:
+        rows += [(n, x) for n in dense_grid(orders, density, integer=True)
+                 if n not in orders for x in xs]
+        rows += [(n, x) for x in dense_grid(xs, density) if x not in xs for n in orders]
+    return rows
+
+
+def parse_args(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--date", required=True)
+    ap.add_argument("--density", type=int, default=1)
+    ap.add_argument("--out")
+    args = ap.parse_args(argv)
+    if args.density < 1:
+        ap.error("--density must be a positive integer")
+    if args.density > 1:
+        if args.out is None:
+            ap.error("--out is required with --density > 1")
+        fixtures = os.path.realpath(os.path.join(os.path.dirname(__file__), "../../tests/fixtures"))
+        destination = os.path.realpath(args.out)
+        common = os.path.commonpath((fixtures, destination))
+        if common in (fixtures, destination):
+            ap.error("dense output must be separate from tests/fixtures")
+        names = [f"{name}{suffix}.tsv" for name in
+                 ("eval", "recurrence", "gauss", "moments", "discrete", "series")
+                 for suffix in ("", "_f32")] + ["MANIFEST"]
+        for name in names:
+            path = os.path.realpath(os.path.join(destination, name))
+            if os.path.commonpath((fixtures, path)) == fixtures:
+                ap.error("dense output file resolves into tests/fixtures")
+    if args.out is None:
+        args.out = "tests/fixtures"
+    return args
+
+
 def fmt(v):
     if v is None:
         return "-"
@@ -163,18 +243,20 @@ def numpy_run(fam, n, x, a, b, kind):
     return p, d
 
 
-def eval_rows(kind, notes, cache):
+def eval_rows(kind, notes, cache, density=1):
     rows, errs = [], {}
     eps = EPS[kind]
     for fn, (fam, npar, spname) in EVAL.items():
         parity = {"laguerre": "-", "jacobi": "swap"}.get(fam, "sym")
         xs = X_HERMITE if fam.startswith("hermite") else X_LAGUERRE if fam == "laguerre" else X_UNIT
-        grid = [(n, x) for n in N_EVAL for x in xs]
-        if fam.startswith("hermite"):
-            grid += [(300, 40.0), (300, -40.0)]
+
         worst = 0.0
         frows = []
-        for a0, b0 in PARAMS[fn]:
+        for a0, b0 in dense_params(PARAMS[fn], density):
+            refinement = density if (a0, b0) in PARAMS[fn] else 1
+            grid = sample_grid(N_EVAL, xs, refinement)
+            if fam.startswith("hermite"):
+                grid += [(300, x) for x in dense_grid([40.0, -40.0], refinement)]
             a, b = rnd(a0, kind), rnd(b0, kind)
             aa = a if a is not None else (0.0 if fam == "laguerre" else None)
             for n, x0 in grid:
@@ -242,16 +324,17 @@ def eval_oracle(fam, n, x, a, b):
 # ---------------------------------------------------------------- recurrence coefficients
 
 
-def rec_rows(kind, notes):
+def rec_rows(kind, notes, density=1):
     rows = []
     eps = EPS[kind]
     t = DT[kind]
     for fam in F.FAMILIES:
         params = REC_PARAMS.get(fam, [(None, None)])
         worst, frows = 0.0, []
-        for a0, b0 in params:
+        for a0, b0 in dense_params(params, density):
+            refinement = density if (a0, b0) in params else 1
             a, b = rnd(a0, kind), rnd(b0, kind)
-            for k in REC_K:
+            for k in dense_grid(REC_K, refinement, integer=True):
                 al, be = F.monic(fam, k, mpv(a), mpv(b), mpf(1))
                 scale = abs(al) + (mpmath.sqrt(be) if k else 1)
                 with np.errstate(all="ignore"):
@@ -406,13 +489,17 @@ def node_cond(fam, n, x, a, b, s):
     return m[n] / (abs(d[n]) * s) if d[n] else mpf(0)
 
 
-def gauss_rows(kind, notes, gcache):
+def gauss_rows(kind, notes, gcache, density=1):
     rows, mrows = [], []
-    eps = EPS[kind]
     for rule, (fam, spname) in RULES.items():
-        for a0, b0 in RULE_PARAMS.get(rule, [(None, None)]):
+        params = RULE_PARAMS.get(rule, [(None, None)])
+        for a0, b0 in dense_params(params, density):
+            refinement = density if (a0, b0) in params else 1
             a, b = rnd(a0, kind), rnd(b0, kind)
-            for n in N_GAUSS[kind]:
+            orders = dense_grid(N_GAUSS[kind], refinement, integer=True)
+            if density > 1:
+                orders = sorted(set(orders) | set(dense_grid(N_DISCRETE, refinement, integer=True)))
+            for n in orders:
                 if rule == "gauss_lobatto_legendre" and n < 2:
                     continue
                 key = (rule, a, b, n)
@@ -423,60 +510,76 @@ def gauss_rows(kind, notes, gcache):
                     notes.append(f"{rule} a={a} b={b} n={n}: not in the f32 file (a weight is outside "
                                  f"{F32_WEIGHT_RANGE})")
                     continue
-                s = max(abs(x) for x in X)
-                s = s if s > 0 else mpf(1)
-                xn, wn = numpy_gauss(rule, fam, n, a, b, kind)
-                meas_x = max(abs(float(xn[i]) - float(X[i])) / (eps * float(s)) for i in range(n))
-                meas_w = max(abs(float(wn[i]) - float(W[i])) / (eps * float(W[i])) for i in range(n))
-                if not (math.isfinite(meas_x) and math.isfinite(meas_w)):
-                    meas_x = meas_w = 0.0
-                    notes.append(f"{rule} a={a} b={b} n={n}: the float measure gave no finite value")
-                xr = wr = None
-                if spname:
-                    args = [n] + ([a] if a is not None and rule != "gauss_laguerre" else []) + \
-                        ([b] if b is not None else [])
-                    xr, wr = getattr(sp, spname)(*args)
-                if fam in ("legendre", "chebyshev_t", "chebyshev_u", "hermite_h", "hermite_he") or \
-                        rule.startswith("gauss_lob") or rule.startswith("gauss_rad"):
-                    cf, ca, cb = ("jacobi", 1.0, 1.0) if rule.startswith("gauss_lob") else \
-                        ("jacobi", 0.0, 1.0) if rule.startswith("gauss_rad") else (fam, None, None)
-                else:
-                    cf, ca, cb = fam, a, b
-                lo, hi = F.support(fam)
-                parity = "sym" if (F.FAMILIES[fam][2] and rule != "gauss_radau_legendre") or \
-                    (fam == "jacobi" and a == b) else "-"
-                kxs, kws = [], []
-                for i in range(n):
-                    if rule.startswith("gauss_lob") or rule.startswith("gauss_rad"):
-                        inner_n = n - 2 if rule.startswith("gauss_lob") else n - 1
-                        cx = node_cond(cf, inner_n, X[i], ca, cb, s) if abs(X[i]) != 1 else mpf(0)
-                        cw = mpf(2 * n)
-                    else:
-                        cx = node_cond(cf, n, X[i], ca, cb, s)
-                        cw = weight_cond(fam, n, X[i], a, b, s)
-                    kxs.append(max(32, pow2ceil(8 * (n + float(cx))), pow2ceil(4 * meas_x)))
-                    kws.append(max(32, pow2ceil(8 * (n + float(cw))), pow2ceil(4 * meas_w)))
-                for i in range(n):
-                    xri = wri = None
-                    if xr is not None and wr is not None:
-                        xri, wri = float(xr[i]), float(wr[i])
-                        if abs(xri - float(X[i])) > X_DROP * float(s):
-                            notes.append(f"{rule} a={a} b={b} n={n} i={i}: scipy node differs by "
-                                         f"{abs(xri - float(X[i])) / float(s):.2e} * s")
-                            xri = None
-                        if abs(wri - float(W[i])) > X_DROP * float(W[i]):
-                            notes.append(f"{rule} a={a} b={b} n={n} i={i}: scipy weight differs by "
-                                         f"{abs(wri - float(W[i])) / float(W[i]):.2e} (relative)")
-                            wri = None
-                    rows.append([rule, fmt(a), fmt(b), str(n), str(i), fmt(as_type(X[i], "f64")), dec(X[i]),
-                                 fmt(as_type(W[i], "f64")), dec(W[i]), fmt(s), str(kxs[i]), str(kws[i]),
-                                 fmt(lo), fmt(hi), parity, fmt(xri), fmt(wri)])
-                for j in sorted(j for j in {0, 1, 2, deg - 1, deg} if 0 <= j <= deg):
-                    mu = F.moment(fam, j, mpv(a) if a is not None else (mpf(0) if fam == "laguerre" else None), mpv(b))
-                    tsum = sum(W[i] * (kws[i] * abs(X[i]) ** j + (kxs[i] * s * j * abs(X[i]) ** (j - 1) if j else 0)
-                                       + 4 * (j + n) * abs(X[i]) ** j) for i in range(n))
-                    mrows.append([rule, fmt(a), fmt(b), str(n), str(j), fmt(as_type(mu, "f64")), dec(mu),
-                                  fmt(float(tsum))])
+                grows, moments = gauss_rule_rows(
+                    rule, fam, spname, n, a, b, X, W, deg, kind, notes, density)
+                rows.extend(grows)
+                mrows.extend(moments)
+    return rows, mrows
+
+
+def gauss_tolerances(rule, fam, n, a, b, X, s, meas_x, meas_w):
+    if fam in ("legendre", "chebyshev_t", "chebyshev_u", "hermite_h", "hermite_he") or \
+            rule.startswith("gauss_lob") or rule.startswith("gauss_rad"):
+        cf, ca, cb = ("jacobi", 1.0, 1.0) if rule.startswith("gauss_lob") else \
+            ("jacobi", 0.0, 1.0) if rule.startswith("gauss_rad") else (fam, None, None)
+    else:
+        cf, ca, cb = fam, a, b
+    kxs, kws = [], []
+    for i in range(n):
+        if rule.startswith("gauss_lob") or rule.startswith("gauss_rad"):
+            inner_n = n - 2 if rule.startswith("gauss_lob") else n - 1
+            cx = node_cond(cf, inner_n, X[i], ca, cb, s) if abs(X[i]) != 1 else mpf(0)
+            cw = mpf(2 * n)
+        else:
+            cx = node_cond(cf, n, X[i], ca, cb, s)
+            cw = weight_cond(fam, n, X[i], a, b, s)
+        kxs.append(max(32, pow2ceil(8 * (n + float(cx))), pow2ceil(4 * meas_x)))
+        kws.append(max(32, pow2ceil(8 * (n + float(cw))), pow2ceil(4 * meas_w)))
+    return kxs, kws
+
+
+def gauss_rule_rows(rule, fam, spname, n, a, b, X, W, deg, kind, notes, density):
+    rows, mrows = [], []
+    eps = EPS[kind]
+    s = max(abs(x) for x in X)
+    s = s if s > 0 else mpf(1)
+    xn, wn = numpy_gauss(rule, fam, n, a, b, kind)
+    meas_x = max(abs(float(xn[i]) - float(X[i])) / (eps * float(s)) for i in range(n))
+    meas_w = max(abs(float(wn[i]) - float(W[i])) / (eps * float(W[i])) for i in range(n))
+    if not (math.isfinite(meas_x) and math.isfinite(meas_w)):
+        meas_x = meas_w = 0.0
+        notes.append(f"{rule} a={a} b={b} n={n}: the float measure gave no finite value")
+    xr = wr = None
+    if spname:
+        args = [n] + ([a] if a is not None and rule != "gauss_laguerre" else []) + \
+            ([b] if b is not None else [])
+        xr, wr = getattr(sp, spname)(*args)
+    lo, hi = F.support(fam)
+    parity = "sym" if (F.FAMILIES[fam][2] and rule != "gauss_radau_legendre") or \
+        (fam == "jacobi" and a == b) else "-"
+    kxs, kws = gauss_tolerances(rule, fam, n, a, b, X, s, meas_x, meas_w)
+    for i in range(n):
+        xri = wri = None
+        if xr is not None and wr is not None:
+            xri, wri = float(xr[i]), float(wr[i])
+            if abs(xri - float(X[i])) > X_DROP * float(s):
+                notes.append(f"{rule} a={a} b={b} n={n} i={i}: scipy node differs by "
+                             f"{abs(xri - float(X[i])) / float(s):.2e} * s")
+                xri = None
+            if abs(wri - float(W[i])) > X_DROP * float(W[i]):
+                notes.append(f"{rule} a={a} b={b} n={n} i={i}: scipy weight differs by "
+                             f"{abs(wri - float(W[i])) / float(W[i]):.2e} (relative)")
+                wri = None
+        rows.append([rule, fmt(a), fmt(b), str(n), str(i), fmt(as_type(X[i], "f64")), dec(X[i]),
+                     fmt(as_type(W[i], "f64")), dec(W[i]), fmt(s), str(kxs[i]), str(kws[i]),
+                     fmt(lo), fmt(hi), parity, fmt(xri), fmt(wri)])
+    for j in dense_grid(sorted(j for j in {0, 1, 2, deg - 1, deg} if 0 <= j <= deg),
+                        density, integer=True):
+        mu = F.moment(fam, j, mpv(a) if a is not None else (mpf(0) if fam == "laguerre" else None), mpv(b))
+        tsum = sum(W[i] * (kws[i] * abs(X[i]) ** j + (kxs[i] * s * j * abs(X[i]) ** (j - 1) if j else 0)
+                           + 4 * (j + n) * abs(X[i]) ** j) for i in range(n))
+        mrows.append([rule, fmt(a), fmt(b), str(n), str(j), fmt(as_type(mu, "f64")), dec(mu),
+                      fmt(float(tsum))])
     return rows, mrows
 
 
@@ -545,16 +648,16 @@ def numpy_discrete(method, xs, ws, m, kind):
     return al, be
 
 
-def discrete_rows(kind, notes, gcache):
+def discrete_rows(kind, notes, gcache, density=1):
     rows = []
     eps = EPS[kind]
     for method in ("stieltjes", "lanczos"):
         for rule, (fam, _) in RULES.items():
             if rule.startswith("gauss_lob") or rule.startswith("gauss_rad"):
                 continue
-            for a0, b0 in RULE_PARAMS.get(rule, [(None, None)]):
+            for a0, b0 in dense_params(RULE_PARAMS.get(rule, [(None, None)]), density):
                 a, b = rnd(a0, kind), rnd(b0, kind)
-                for n in N_DISCRETE:
+                for n in dense_grid(N_DISCRETE, density, integer=True):
                     key = (rule, a, b, n)
                     if key not in gcache:
                         continue
@@ -590,7 +693,7 @@ def coeffs(pattern, n):
     return [(-1) ** k / 2 ** (k // 2) for k in range(n)]
 
 
-def series_rows(kind, notes):
+def series_rows(kind, notes, density=1):
     rows = []
     eps = EPS[kind]
     t = DT[kind]
@@ -599,9 +702,9 @@ def series_rows(kind, notes):
                            ("legendre_series", "legendre", mpmath.legendre)):
         worst, frows = 0.0, []
         for pattern in ("mixed", "decay"):
-            for n in SERIES_N:
+            for n in dense_grid(SERIES_N, density, integer=True):
                 c = coeffs(pattern, n)
-                for x0 in xs:
+                for x0 in (dense_grid(xs, density) if n in SERIES_N else xs):
                     x = rnd(x0, kind)
                     o = sum(mpf(c[k]) * mpfun(k, mpf(x)) for k in range(n))
                     mag = sum(abs(v) for v in c)
@@ -708,22 +811,22 @@ def sha256(path):
 
 
 def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--date", required=True)
-    ap.add_argument("--out", default="tests/fixtures")
-    args = ap.parse_args()
+    args = parse_args()
+    Path(args.out).mkdir(parents=True, exist_ok=True)
     warnings.simplefilter("ignore")
     mpmath.mp.dps = DPS
     t0 = time.time()
     versions = (f"python {sys.version.split()[0]}; mpmath {mpmath.__version__}; numpy {np.__version__}; "
                 f"scipy {scipy.__version__}; date {args.date}")
+    if args.density > 1:
+        versions += f"; density {args.density}"
     files = []
     ecache, gcache = {}, {}
     for kind in ("f64", "f32"):
         suf = "" if kind == "f64" else "_f32"
         out = lambda name: os.path.join(args.out, f"{name}{suf}.tsv")
         notes = []
-        rows, errs = eval_rows(kind, notes, ecache)
+        rows, errs = eval_rows(kind, notes, ecache, args.density)
         notes.insert(0, "largest straight-float error per function (eps * mag): " +
                      ", ".join(f"{k} {v:.1f}" for k, v in errs.items()))
         files.append(write(out("eval"), versions, f"{kind} polynomial values and derivatives",
@@ -731,21 +834,21 @@ def main():
                             "parity", "error"], rows, EVAL_RULES, notes))
         files.append(write(out("recurrence"), versions, f"{kind} monic recurrence coefficients",
                            ["family", "a", "b", "k", "alpha", "alpha_dec", "beta", "beta_dec", "scale", "k_tol",
-                            "error"], rec_rows(kind, []), REC_RULES, []))
+                            "error"], rec_rows(kind, [], args.density), REC_RULES, []))
         notes = []
-        grows, mrows = gauss_rows(kind, notes, gcache)
+        grows, mrows = gauss_rows(kind, notes, gcache, args.density)
         files.append(write(out("gauss"), versions, f"{kind} Gauss rules",
                            ["rule", "a", "b", "n", "i", "x", "x_dec", "w", "w_dec", "s", "kx", "kw", "lo", "hi",
                             "parity", "x_ref", "w_ref"], grows, GAUSS_RULES, notes))
         files.append(write(out("moments"), versions, f"{kind} moments of the Gauss rules",
                            ["rule", "a", "b", "n", "j", "mu", "mu_dec", "t"], mrows, MOMENT_RULES, []))
         notes = []
-        drows = discrete_rows(kind, notes, gcache)
+        drows = discrete_rows(kind, notes, gcache, args.density)
         files.append(write(out("discrete"), versions, f"{kind} coefficients from discrete measures",
                            ["method", "rule", "a", "b", "n", "k", "alpha", "beta", "scale", "k_tol"], drows,
                            DISCRETE_RULES, notes))
         files.append(write(out("series"), versions, f"{kind} Chebyshev and Legendre series",
-                           ["function", "set", "x", "coeffs", "o", "o_dec", "mag", "k"], series_rows(kind, []),
+                           ["function", "set", "x", "coeffs", "o", "o_dec", "mag", "k"], series_rows(kind, [], args.density),
                            SERIES_RULES, []))
         print(f"{kind}: {time.time() - t0:.1f} s")
     here = os.path.dirname(os.path.abspath(__file__))
