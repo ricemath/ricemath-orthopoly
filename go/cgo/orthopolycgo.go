@@ -21,8 +21,7 @@ case 7: return rm_orthopoly_gauss_laguerre##S(x,w,u,n,e); case 8: return rm_orth
 case 11: return rm_orthopoly_gauss_from_recurrence##S(v,z,x,w,u,n,e); case 12: return rm_orthopoly_recurrence_table##S(m,a,b,x,w,n,e); case 13: return rm_orthopoly_chebyshev_series##S(x,n,a,w,e); case 14: return rm_orthopoly_legendre_series##S(x,n,a,w,e); \
 case 15: return rm_orthopoly_stieltjes##S(x,w,n,u,v,m,z,e); case 16: return rm_orthopoly_lanczos##S(x,w,n,u,v,m,z,e); \
 default: return RM_ORTHOPOLY_UNKNOWN_ERROR; } }
-BRIDGE(double,)
-BRIDGE(float,_f32)
+BRIDGE(double,) BRIDGE(float,_f32)
 */
 import "C"
 

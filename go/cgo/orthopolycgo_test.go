@@ -77,7 +77,7 @@ func evaluate(t *testing.T, f any, args ...any) []reflect.Value {
 		in[i] = v.Elem()
 	}
 	out := fn.Call(in)
-	require(t, out[len(out)-1].IsNil(), "unexpected numerical error")
+	require(t, out[len(out)-1].IsNil(), out[len(out)-1].Interface())
 	if len(out) == 2 {
 		return []reflect.Value{reflect.ValueOf([]float64{out[0].Float()})}
 	}
