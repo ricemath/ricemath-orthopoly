@@ -34,7 +34,7 @@ def test_reader_rejects_bad_transcripts(tmp_path: Path, text: str) -> None:
     """Given an invalid transcript, when read, then validation raises ValueError."""
     path = tmp_path / "transcript.tsv"
     path.write_text(text, encoding="utf-8")
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="END|malformed"):
         read_transcript(path)
 
 
@@ -48,3 +48,7 @@ def test_transcript_is_required(
         monkeypatch.setenv("RICEMATH_ORTHOPOLY_TRANSCRIPT", str(tmp_path / "missing.tsv"))
     with pytest.raises(ValueError, match="RICEMATH_ORTHOPOLY_TRANSCRIPT"):
         transcript_path()
+
+
+if __name__ == "__main__":
+    raise SystemExit(pytest.main([__file__]))

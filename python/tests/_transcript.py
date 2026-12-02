@@ -22,9 +22,7 @@ EVALUATIONS = (
 )
 # Values describe the argument adapter; all functions are resolved on the supplied module.
 ADAPTERS = {
-    name + suffix: "direct"
-    for name in EVALUATIONS
-    for suffix in ("", "_with_derivative", "_all")
+    name + suffix: "direct" for name in EVALUATIONS for suffix in ("", "_with_derivative", "_all")
 }
 ADAPTERS |= {
     "family_check": "family",
@@ -138,6 +136,37 @@ class Call:
     output: str
 
 
+CALL_FIELDS = 6
+END_FIELDS = 2
+
+
+def parse_call(number: int, fields: list[str]) -> Call:
+    """Validate one CALL and all its numeric tokens."""
+    if (
+        len(fields) != CALL_FIELDS
+        or fields[0] != "CALL"
+        or fields[1] not in {"f64", "f32"}
+        or not re.fullmatch(r"[a-z][a-z_0-9]*", fields[2])
+        or fields[4] not in {"0", "1", "2", "3", "4", "5"}
+    ):
+        message = "malformed CALL"
+        raise ValueError(message)
+    _, precision, routine, args, status, output = fields
+    codec = Codec(precision)
+    for token in args.split(" ") if args else []:
+        codec.token(token)
+    if status == "0":
+        for token in output.split(" ") if output else []:
+            if token[:1] not in {"x", "a", "i"}:
+                message = "invalid output token"
+                raise ValueError(message)
+            codec.token(token)
+    elif output != "-":
+        message = "error output must be '-'"
+        raise ValueError(message)
+    return Call(number, precision, routine, args, int(status), output)
+
+
 def read_transcript(path: Path) -> list[Call]:
     """Read every CALL and require exactly one final, accurate END count."""
     calls = []
@@ -148,38 +177,17 @@ def read_transcript(path: Path) -> list[Call]:
             message = f"line {number}: data after END"
             raise ValueError(message)
         if fields[0] == "END":
-            if len(fields) != 2 or fields[1] != str(len(calls)):
+            if len(fields) != END_FIELDS or fields[1] != str(len(calls)):
                 message = f"line {number}: END count mismatch"
                 raise ValueError(message)
             ended = True
             continue
-        if (
-            len(fields) != 6
-            or fields[0] != "CALL"
-            or fields[1] not in {"f64", "f32"}
-            or not re.fullmatch(r"[a-z][a-z_0-9]*", fields[2])
-            or fields[4] not in {"0", "1", "2", "3", "4", "5"}
-        ):
-            message = f"line {number}: malformed CALL"
-            raise ValueError(message)
-        _, precision, routine, args, status, output = fields
-        codec = Codec(precision)
         try:
-            for token in args.split(" ") if args else []:
-                codec.token(token)
-            if status == "0":
-                for token in output.split(" ") if output else []:
-                    if token[:1] not in {"x", "a", "i"}:
-                        message = "invalid output token"
-                        raise ValueError(message)
-                    codec.token(token)
-            elif output != "-":
-                message = "error output must be '-'"
-                raise ValueError(message)
+            call = parse_call(number, fields)
         except ValueError as exc:
             message = f"line {number}: {exc}"
             raise ValueError(message) from exc
-        calls.append(Call(number, precision, routine, args, int(status), output))
+        calls.append(call)
     if not ended:
         message = "missing END line"
         raise ValueError(message)
@@ -222,6 +230,10 @@ def replay(module: ModuleType, path: Path) -> list[str]:
                     f"{at}: status {status}/{call.status}, output "
                     + ("equal" if output == call.output else "differs")
                 )
-        except Exception as exc:
+        except (AttributeError, KeyError, TypeError, ValueError, RuntimeError) as exc:
             failures.append(f"{at}: {type(exc).__name__}: {exc}")
     return failures
+
+
+if __name__ == "__main__":
+    read_transcript(transcript_path())
