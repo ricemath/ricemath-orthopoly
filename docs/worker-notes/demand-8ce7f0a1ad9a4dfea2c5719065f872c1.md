@@ -2,3 +2,5 @@ Implement the remaining PyO3 rules and buffer batch API within the assigned bind
 Read the repository plan, provenance, existing ctypes contracts and PyO3 helpers first.
 Add failing parity and buffer tests, implement the bindings, and run focused checks and the gate.
 Preserve the core API, dependency locks, fixtures, and task plan.
+
+Read ctypes contracts and added parity and buffer tests before implementation.
