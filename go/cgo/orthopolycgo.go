@@ -28,14 +28,10 @@ static int32_t check_lengths(int id, int count, const size_t *len, rm_orthopoly_
 #define BRIDGE(T,S) \
 static int32_t bridge##S(int op, T a, T b, T *x, T *w, T *u, T *v, T *z, size_t n, int32_t m, rm_orthopoly_error *e) { \
 switch(op) { \
-case 0: return rm_orthopoly_gauss_legendre##S(x,w,n,e); case 1: return rm_orthopoly_gauss_chebyshev_t##S(x,w,n,e); \
-case 2: return rm_orthopoly_gauss_chebyshev_u##S(x,w,n,e); case 3: return rm_orthopoly_gauss_lobatto_legendre##S(x,w,n,e); \
-case 4: return rm_orthopoly_gauss_radau_legendre##S(x,w,n,e); \
-case 5: return rm_orthopoly_gauss_hermite##S(x,w,u,n,e); case 6: return rm_orthopoly_gauss_hermite_e##S(x,w,u,n,e); \
-case 7: return rm_orthopoly_gauss_laguerre##S(x,w,u,n,e); case 8: return rm_orthopoly_gauss_gen_laguerre##S(a,x,w,u,n,e); \
-case 9: return rm_orthopoly_gauss_gegenbauer##S(a,x,w,u,n,e); case 10: return rm_orthopoly_gauss_jacobi##S(a,b,x,w,u,n,e); \
-case 11: return rm_orthopoly_gauss_from_recurrence##S(v,z,x,w,u,n,e); case 12: return rm_orthopoly_recurrence_table##S(m,a,b,x,w,n,e); \
-case 13: return rm_orthopoly_chebyshev_series##S(x,n,a,w,e); case 14: return rm_orthopoly_legendre_series##S(x,n,a,w,e); \
+case 0: return rm_orthopoly_gauss_legendre##S(x,w,n,e); case 1: return rm_orthopoly_gauss_chebyshev_t##S(x,w,n,e); case 2: return rm_orthopoly_gauss_chebyshev_u##S(x,w,n,e); case 3: return rm_orthopoly_gauss_lobatto_legendre##S(x,w,n,e); \
+case 4: return rm_orthopoly_gauss_radau_legendre##S(x,w,n,e); case 5: return rm_orthopoly_gauss_hermite##S(x,w,u,n,e); case 6: return rm_orthopoly_gauss_hermite_e##S(x,w,u,n,e); \
+case 7: return rm_orthopoly_gauss_laguerre##S(x,w,u,n,e); case 8: return rm_orthopoly_gauss_gen_laguerre##S(a,x,w,u,n,e); case 9: return rm_orthopoly_gauss_gegenbauer##S(a,x,w,u,n,e); case 10: return rm_orthopoly_gauss_jacobi##S(a,b,x,w,u,n,e); \
+case 11: return rm_orthopoly_gauss_from_recurrence##S(v,z,x,w,u,n,e); case 12: return rm_orthopoly_recurrence_table##S(m,a,b,x,w,n,e); case 13: return rm_orthopoly_chebyshev_series##S(x,n,a,w,e); case 14: return rm_orthopoly_legendre_series##S(x,n,a,w,e); \
 case 15: return rm_orthopoly_stieltjes##S(x,w,n,u,v,m,z,e); case 16: return rm_orthopoly_lanczos##S(x,w,n,u,v,m,z,e); \
 default: return RM_ORTHOPOLY_UNKNOWN_ERROR; } }
 BRIDGE(double,)
@@ -55,13 +51,7 @@ func status(code C.int32_t, e *C.rm_orthopoly_error) error {
 	if code == C.RM_ORTHOPOLY_OK {
 		return nil
 	}
-	errors := map[C.int32_t]error{
-		C.RM_ORTHOPOLY_INVALID_INPUT:   &op.InvalidInputError{Name: name, Reason: reason},
-		C.RM_ORTHOPOLY_ORDER_TOO_LARGE: &op.OrderTooLargeError{Name: name, Value: int(e.value), Max: int(e.limit)},
-		C.RM_ORTHOPOLY_LENGTH_MISMATCH: &op.LengthMismatchError{Name: name, Found: int(e.value), Expected: int(e.limit)},
-		C.RM_ORTHOPOLY_EMPTY_SLICE:     &op.EmptySliceError{Name: name},
-		C.RM_ORTHOPOLY_NO_CONVERGENCE:  &op.NoConvergenceError{Reason: reason},
-	}
+	errors := map[C.int32_t]error{C.RM_ORTHOPOLY_INVALID_INPUT: &op.InvalidInputError{Name: name, Reason: reason}, C.RM_ORTHOPOLY_ORDER_TOO_LARGE: &op.OrderTooLargeError{Name: name, Value: int(e.value), Max: int(e.limit)}, C.RM_ORTHOPOLY_LENGTH_MISMATCH: &op.LengthMismatchError{Name: name, Found: int(e.value), Expected: int(e.limit)}, C.RM_ORTHOPOLY_EMPTY_SLICE: &op.EmptySliceError{Name: name}, C.RM_ORTHOPOLY_NO_CONVERGENCE: &op.NoConvergenceError{Reason: reason}}
 	if err := errors[code]; err != nil {
 		return err
 	}
@@ -101,15 +91,16 @@ func table[T op.Float](f op.Family[T], alpha, beta []T) error {
 }
 
 func family[T op.Float](f op.Family[T]) (int, T) {
-	kinds := [...]int{C.RM_ORTHOPOLY_FAMILY_LEGENDRE, C.RM_ORTHOPOLY_FAMILY_CHEBYSHEV_T, C.RM_ORTHOPOLY_FAMILY_CHEBYSHEV_U, C.RM_ORTHOPOLY_FAMILY_HERMITE_H, C.RM_ORTHOPOLY_FAMILY_HERMITE_HE, C.RM_ORTHOPOLY_FAMILY_LAGUERRE, C.RM_ORTHOPOLY_FAMILY_GEGENBAUER, C.RM_ORTHOPOLY_FAMILY_JACOBI}
-	if f.Kind < 0 || int(f.Kind) >= len(kinds) {
-		return -1, 0
-	}
+	kinds := map[op.FamilyKind]int{op.KindLegendre: C.RM_ORTHOPOLY_FAMILY_LEGENDRE, op.KindChebyshevT: C.RM_ORTHOPOLY_FAMILY_CHEBYSHEV_T, op.KindChebyshevU: C.RM_ORTHOPOLY_FAMILY_CHEBYSHEV_U, op.KindHermiteH: C.RM_ORTHOPOLY_FAMILY_HERMITE_H, op.KindHermiteHe: C.RM_ORTHOPOLY_FAMILY_HERMITE_HE, op.KindLaguerre: C.RM_ORTHOPOLY_FAMILY_LAGUERRE, op.KindGegenbauer: C.RM_ORTHOPOLY_FAMILY_GEGENBAUER, op.KindJacobi: C.RM_ORTHOPOLY_FAMILY_JACOBI}
 	a := f.Alpha
 	if f.Kind == op.KindGegenbauer {
 		a = f.Lambda
 	}
-	return kinds[f.Kind], a
+	kind, ok := kinds[f.Kind]
+	if !ok {
+		kind = -1
+	}
+	return kind, a
 }
 
 // GaussLegendre calls the corresponding Rust routine.
