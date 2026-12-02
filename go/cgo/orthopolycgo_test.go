@@ -36,19 +36,19 @@ func BenchmarkGaussLegendreGo(b *testing.B)  { benchmark(b, 128, false) }
 func BenchmarkGaussLegendreCgo(b *testing.B) { benchmark(b, 128, true) }
 func benchmark(b *testing.B, n int, cgo bool) {
 	x, w, s := make([]float64, n), make([]float64, n), make([]float64, n)
-	for b.Loop() {
-		var err error
-		switch {
-		case n == 64 && cgo:
-			err = GaussJacobi(0.25, 0.5, x, w, s)
-		case n == 64:
-			err = op.GaussJacobi(0.25, 0.5, x, w, s)
-		case cgo:
-			err = GaussLegendre(x, w)
-		default:
-			err = op.GaussLegendre(x, w)
+	run := func() error { return op.GaussLegendre(x, w) }
+	if cgo {
+		run = func() error { return GaussLegendre(x, w) }
+	}
+	if n == 64 {
+		f := op.GaussJacobi[float64]
+		if cgo {
+			f = GaussJacobi
 		}
-		require(b, err == nil, err)
+		run = func() error { return f(0.25, 0.5, x, w, s) }
+	}
+	for b.Loop() {
+		require(b, run() == nil, "benchmark failed")
 	}
 }
 
@@ -93,10 +93,7 @@ func evaluate(t *testing.T, f any, args ...any) []reflect.Value {
 // Given every fixture row, when both public APIs run, then their values agree within row bounds.
 func TestAgreement(t *testing.T) {
 	for precision, suffix := range []string{".tsv", "_f32.tsv"} {
-		eps := math.Ldexp(1, -52)
-		if precision == 1 {
-			eps = math.Ldexp(1, -23)
-		}
+		eps := []float64{math.Ldexp(1, -52), math.Ldexp(1, -23)}[precision]
 		rules := map[string][2][]float64{}
 		for _, file := range []string{"gauss", "recurrence", "series", "discrete"} {
 			agreementFile(t, precision, suffix, eps, rules, file)
