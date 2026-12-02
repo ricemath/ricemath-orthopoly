@@ -1,4 +1,7 @@
 /** @typedef {Float64Array | Float32Array} NumericArray */
+/** @typedef {import('./orthopoly.d.ts').Family} Family */
+/** @typedef {WebAssembly.Exports & {memory: WebAssembly.Memory} & Record<`rm_orthopoly_wasm_${string}`, (...args: number[]) => number>} WasmExports */
+/** @typedef {Record<string, (...args: never[]) => unknown>} RoutineRegistry */
 /** @typedef {{version: string, maxOrder: number, exports: WebAssembly.Exports, f64: Object, f32: Object}} Orthopoly */
 /** Status values shared with the WebAssembly ABI. @type {Readonly<Record<string, number>>} */
 export const STATUS = Object.freeze({
@@ -36,30 +39,37 @@ export class OrthopolyError extends Error {
  * @returns {Promise<Orthopoly>} Metadata, raw exports, and both precision interfaces.
  */
 export async function load(source) {
-  const loaded = await WebAssembly.instantiate(source, {});
-  const e = (loaded instanceof WebAssembly.Instance ? loaded : loaded.instance).exports;
+  const loaded = /** @type {WebAssembly.Instance | WebAssembly.WebAssemblyInstantiatedSource} */ (await WebAssembly.instantiate(source, {}));
+  const e = /** @type {WasmExports} */ ((loaded instanceof WebAssembly.Instance ? loaded : loaded.instance).exports);
   const maxOrder = Number(e.rm_orthopoly_wasm_max_order());
+  /** @param {number} ptr @param {number} length */
   const text = (ptr, length) => {
     const bytes = new Uint8Array(e.memory.buffer, ptr, length);
     const end = bytes.indexOf(0);
     return new TextDecoder().decode(end < 0 ? bytes : bytes.subarray(0, end));
   };
+  /** @param {number} ptr */
   const cstring = ptr => text(ptr, e.memory.buffer.byteLength - ptr);
+  /** @param {number} status @returns {never} */
   const fail = (status, input = "", reason = "", value = 0, limit = 0) => {
     throw new OrthopolyError(status, statusNames[status], input, reason, value, limit);
   };
+  /** @param {number} n @param {string} name */
   const integer = (n, name) => {
     if (!Number.isInteger(n) || n < 0 || n > 4294967295) fail(1, name, "must be a u32 integer");
     return n;
   };
+  /** @param {number} n */
   const length = (n, name = "count") => {
     integer(n, name);
     if (n > maxOrder + 1) fail(2, name, "", n, maxOrder + 1);
     return n;
   };
+  /** @param {number} expected @param {number} found @param {string} name */
   const equal = (expected, found, name) => {
     if (expected !== found) fail(3, name, "", found, expected);
   };
+  /** @param {number} status */
   const check = status => {
     if (status === 0) return;
     const ptr = e.rm_orthopoly_wasm_error_ptr();
@@ -70,17 +80,28 @@ export async function load(source) {
     throw new OrthopolyError(recorded, cstring(e.rm_orthopoly_wasm_status_name(status)), input, reason, value, limit);
   };
   const familyNames = ["legendre", "chebyshevT", "chebyshevU", "hermiteH", "hermiteHe", "laguerre", "gegenbauer", "jacobi"];
+  /** @param {Family} f @returns {[number, number, number]} */
   const family = f => {
     const code = familyNames.indexOf(f?.name);
     if (code < 0) fail(9);
-    return [code, code === 6 ? f.lambda : code >= 5 ? f.alpha : 0, code === 7 ? f.beta : 0];
+    return [code, code === 6 ? /** @type {{lambda: number}} */ (f).lambda : code >= 5 ? /** @type {{alpha: number}} */ (f).alpha : 0, code === 7 ? /** @type {{beta: number}} */ (f).beta : 0];
   };
+  /** @param {Float64ArrayConstructor | Float32ArrayConstructor} ArrayType @param {string} suffix */
   const make = (ArrayType, suffix) => {
-    const r = {}, bytes = ArrayType.BYTES_PER_ELEMENT;
+    const r = /** @type {RoutineRegistry} */ ({}), bytes = ArrayType.BYTES_PER_ELEMENT;
+    /** @param {string} name @param {...number} args */
     const call = (name, ...args) => check(e[`rm_orthopoly_wasm_${name}${suffix}`](...args));
     const result = () => new ArrayType(e.memory.buffer, e[`rm_orthopoly_wasm_result_ptr${suffix}`](), 2);
     // Allocate everything before creating views: any allocation can grow memory.
+    /**
+     * @template T
+     * @param {number[]} sizes
+     * @param {[number, ArrayLike<number>][]} inputs
+     * @param {(ptrs: number[], copy: (i: number) => NumericArray) => T} action
+     * @returns {T}
+     */
     const buffers = (sizes, inputs, action) => {
+      /** @type {number[]} */
       const ptrs = [];
       try {
         for (const n of sizes) {
@@ -88,6 +109,7 @@ export async function load(source) {
           if (n > 0 && ptr === 0) throw new RangeError("out of memory");
           ptrs.push(ptr);
         }
+        /** @param {number} i */
         const view = i => new ArrayType(e.memory.buffer, ptrs[i], sizes[i]);
         for (const [i, input] of inputs) view(i).set(input);
         return action(ptrs, i => view(i).slice());
@@ -99,6 +121,7 @@ export async function load(source) {
     evaluation.forEach((name, code) => {
       const params = code === 8 ? 2 : code >= 6 ? 1 : 0;
       for (const [ending, operation] of [["", "value"], ["WithDerivative", "value_with_derivative"], ["All", "value_all"]]) {
+        /** @param {...number} args */
         r[name + ending] = (...args) => {
           const all = ending === "All", offset = all ? 0 : 1;
           const a = params > 0 ? args[offset] : 0, b = params === 2 ? args[offset + 1] : 0;
@@ -116,17 +139,19 @@ export async function load(source) {
         };
       }
     });
-    for (const [name, operation, convert] of [
+    for (const [name, operation, convert] of /** @type {[string, string, () => unknown][]} */ ([
       ["familyCheck", "family_check", () => undefined],
       ["familySupport", "family_support", () => Array.from(result())],
       ["familyIsSymmetric", "family_is_symmetric", () => result()[0] !== 0],
-    ]) r[name] = f => { call(operation, ...family(f)); return convert(); };
+    ])) r[name] = /** @param {Family} f */ f => { call(operation, ...family(f)); return convert(); };
+    /** @param {Family} f @param {number} k */
     r.recurrenceCoefficients = (f, k) => {
       integer(k, "k");
       call("recurrence_coefficients", ...family(f), k);
       const [alpha, beta] = result();
       return { alpha, beta };
     };
+    /** @param {Family} f @param {number} count */
     r.recurrenceTable = (f, count) => {
       length(count);
       const args = family(f);
@@ -136,6 +161,7 @@ export async function load(source) {
       });
     };
     ["chebyshevSeries", "legendreSeries"].forEach((name, code) => {
+      /** @param {ArrayLike<number>} coeffs @param {number} x */
       r[name] = (coeffs, x) => {
         const n = length(coeffs.length, "coeffs");
         return buffers([n], [[0, coeffs]], ([p]) => { call("series", code, p, n, x); return result()[0]; });
@@ -143,6 +169,7 @@ export async function load(source) {
     });
     const rules = ["gaussLegendre", "gaussChebyshevT", "gaussChebyshevU", "gaussLobattoLegendre", "gaussRadauLegendre", "gaussHermite", "gaussHermiteE", "gaussLaguerre", "gaussGenLaguerre", "gaussGegenbauer", "gaussJacobi"];
     rules.forEach((name, code) => {
+      /** @param {...number} args */
       r[name] = (...args) => {
         const n = length(args[args.length - 1], "n");
         const a = code >= 8 ? args[0] : 0, b = code === 10 ? args[1] : 0;
@@ -152,6 +179,7 @@ export async function load(source) {
         });
       };
     });
+    /** @param {ArrayLike<number>} alpha @param {ArrayLike<number>} beta */
     r.gaussFromRecurrence = (alpha, beta) => {
       const n = length(alpha.length, "alpha");
       length(beta.length, "beta");
@@ -162,6 +190,7 @@ export async function load(source) {
       });
     };
     ["stieltjes", "lanczos"].forEach((name, code) => {
+      /** @param {ArrayLike<number>} nodes @param {ArrayLike<number>} weights @param {number} count */
       r[name] = (nodes, weights, count) => {
         const n = length(nodes.length, "nodes");
         length(weights.length, "weights");
