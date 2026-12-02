@@ -4,3 +4,4 @@ Run focused checks and the project gate; record outcomes here.
 CodeGraph verified this checkout but has no relevant indexed symbols. Ruff passes; standalone Refurb is unavailable. Chained splitlines directly onto subprocess output, removing the intermediate assignment.
 Focused validation passed: all Python Ruff checks and formatting, plus 125 PyO3 tests in 3.12 seconds. Full project gate is running.
 Replay covers 29,256 CALL lines. Full gate passed its lint stages and reached Rust tests; waiting for completion.
+Full gate continues successfully through workspace tests and doctests; no further source changes needed.
