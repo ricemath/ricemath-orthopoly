@@ -22,7 +22,9 @@ def test_batches(code: str, suffix: str, lanes: int) -> None:
             params = (0.5, -0.25) if family == 7 else ((0.5,) if family in (5, 6) else ())
             for n in (0, 1, 7, 60, 2000):
                 getattr(op, "eval_batch" + suffix)(family, n, view, out, 0.5, -0.25)
-                expected = array.array(code, (getattr(op, name + suffix)(n, *params, x) for x in xs))
+                expected = array.array(
+                    code, (getattr(op, name + suffix)(n, *params, x) for x in xs)
+                )
                 equal(out.tobytes(), expected.tobytes())
         coeffs = array.array(code, (1 / (k + 1) for k in range(16)))
         for name in ("chebyshev_series", "legendre_series"):
@@ -49,7 +51,11 @@ def test_batch_errors(code: str, suffix: str) -> None:
     with pytest.raises(op.BatchLengthError) as caught:
         run(0, 2, xs, memoryview(out)[:1])
     equal((caught.value.xs, caught.value.out), (8, 1))
-    for bad in (bytes(64), array.array("f" if code == "d" else "d", range(8)), memoryview(out)[::2]):
+    for bad in (
+        bytes(64),
+        array.array("f" if code == "d" else "d", range(8)),
+        memoryview(out)[::2],
+    ):
         with pytest.raises(BufferError):
             run(0, 2, xs, bad)
         with pytest.raises(BufferError):
