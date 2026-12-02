@@ -15,7 +15,7 @@ It uses the Go standard library only. The module is not published.
 | 6 | Gauss-Legendre, Lobatto, Radau, Chebyshev and classical rules | done |
 | 7 | Stieltjes and Lanczos | done |
 | 8 | This document, the checked example and the README section | done |
-| 9 | cgo package over `capi/` | planned |
+| 9 | cgo package over `capi/` | done |
 
 ## Use
 
@@ -142,3 +142,14 @@ true true
 n 1048577 1048576
 n = 1048577 is above the limit 1048576
 ```
+
+## cgo package
+
+Import `github.com/ricemath/ricemath-orthopoly-rust/go/cgo` as `orthopolycgo`. First build `cargo build --release -p ricemath-orthopoly-capi` from the repository root. Requires cgo and a C compiler; linker flags use the Linux static library, `dl`, `pthread` and `m`. With `CGO_ENABLED=0`, only the package comment builds; pure Go supports the five cross targets. Wrappers: `GaussLegendre`, `GaussChebyshevT`, `GaussChebyshevU`, `GaussLobattoLegendre`, `GaussRadauLegendre`, `GaussHermite`, `GaussHermiteE`, `GaussLaguerre`, `GaussGenLaguerre`, `GaussGegenbauer`, `GaussJacobi`, `GaussFromRecurrence`, `RecurrenceTable`, `ChebyshevSeries`, `LegendreSeries`, `Stieltjes`, `Lanczos`. These use `float64`; suffix `F32` selects `float32`. Arguments, length rules and typed errors match pure Go. Writable slices must not overlap other arguments; C retains no Go pointers. Results have the Rust bits. Scalar functions are omitted because call overhead can exceed their work; slice routines amortize it. Choose pure Go by default for simple builds and cross compilation; choose cgo for exact Rust bits or a measured speed benefit. Run from `go/`: `go test -race ./cgo/`; benchmark with `go test -run '^$' -bench . -benchtime 1x ./cgo/`. One run on an Intel(R) Xeon(R) CPU @ 2.80GHz (single iterations include noise):
+
+| Benchmark | Order | ns/op |
+| --- | --- | ---: |
+| `BenchmarkGaussJacobiGo` | 64 | 354994 |
+| `BenchmarkGaussJacobiCgo` | 64 | 352492 |
+| `BenchmarkGaussLegendreGo` | 128 | 759343 |
+| `BenchmarkGaussLegendreCgo` | 128 | 199827 |
