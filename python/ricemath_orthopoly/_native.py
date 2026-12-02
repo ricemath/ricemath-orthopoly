@@ -1,3 +1,4 @@
+# Copyright 2026 Kevin J. Rice
 """C ABI declarations and shared-library discovery."""
 
 import ctypes as ct
@@ -52,7 +53,7 @@ for _family, _parameters in FAMILIES.items():
             _function.argtypes = (
                 _inputs + _outputs + [ct.c_size_t]
                 if _kind == "_all"
-                else [ct.c_size_t] + _inputs + _outputs
+                else [ct.c_size_t, *_inputs, *_outputs]
             ) + [ct.POINTER(Detail)]
             _function.restype = ct.c_int32
 for _name, _args, _result in (

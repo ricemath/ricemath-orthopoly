@@ -1,3 +1,4 @@
+# Copyright 2026 Kevin J. Rice
 """Typed exceptions decoded from the C error detail."""
 
 from ._native import LIB, Detail
