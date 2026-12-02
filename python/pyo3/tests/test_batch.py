@@ -29,7 +29,7 @@ def test_batches(code: str, suffix: str, lanes: int) -> None:
     out = array.array(code, [0] * lanes)
     for view in (xs, memoryview(xs)):
         for family, name in enumerate(NAMES):
-            params = (0.5, -0.25) if family == 7 else ((0.5,) if family in (5, 6) else ())
+            params = (0.5, -0.25) if name == "jacobi_p" else ((0.5,) if family in (5, 6) else ())
             for n in (0, 1, 7, 60, 2000):
                 getattr(op, "eval_batch" + suffix)(family, n, view, out, 0.5, -0.25)
                 expected = array.array(
