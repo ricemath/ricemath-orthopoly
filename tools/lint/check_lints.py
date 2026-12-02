@@ -133,8 +133,10 @@ def check_configs(root: Path, fault: Fault) -> None:
         for _ in re.finditer(r"\bexpect\s*\(\s*unsafe_code\b", path.read_text())
     ]
     simd = re.search(
-        r'#\[cfg_attr\(\s*target_arch = "x86_64",\s*expect\(\s*unsafe_code,\s*'
-        r'reason = "[^"]+"\s*\)\s*\)\]\s*mod simd;', lib,
+        r'#\[cfg_attr\(\s*(?:target_arch = "x86_64"|'
+        r'any\(\s*target_arch = "x86_64"\s*,\s*target_arch = "aarch64"\s*\)),'
+        r'\s*expect\(\s*unsafe_code,\s*reason = "[^"]+"\s*\)\s*\)\]'
+        r'\s*mod simd;', lib,
     )
     simd_allowed = "#![deny(unsafe_code)]" in lib and exceptions == [root / "src/lib.rs"] and simd
     if "#![forbid(unsafe_code)]" not in lib and not simd_allowed:
@@ -235,7 +237,41 @@ def self_test() -> bool:
         shutil.copytree(ROOT, root, ignore=shutil.ignore_patterns(*SKIP))
         if not check(root):
             return False
+        valid_simd = (
+            '#[cfg_attr(target_arch = "x86_64", expect(unsafe_code, '
+            'reason = "SIMD intrinsics"))]\nmod simd;'
+        )
+        valid_two_targets = (
+            '#[cfg_attr(any(target_arch = "x86_64", target_arch = "aarch64"), '
+            'expect(unsafe_code, reason = "SIMD intrinsics"))]\nmod simd;'
+        )
+        original_lib = (root / "src/lib.rs").read_text()
+        for exception in (valid_simd, valid_two_targets):
+            (root / "src/lib.rs").write_text(
+                original_lib.replace("mod simd;", exception)
+            )
+            if not check(root):
+                print("check_lints: self-test rejected an allowed SIMD exception")
+                return False
+        (root / "src/lib.rs").write_text(original_lib)
         mutations = [
+            ("src/lib.rs", "mod simd;", '#[cfg_attr(target_arch = "aarch64", '
+             'expect(unsafe_code, reason = "probe"))]\nmod simd;'),
+            ("src/lib.rs", "mod simd;", '#[cfg_attr(any(target_arch = "x86_64", '
+             'target_arch = "aarch64", target_arch = "wasm32"), '
+             'expect(unsafe_code, reason = "probe"))]\nmod simd;'),
+            ("src/lib.rs", "mod simd;", '#[cfg_attr(any(target_arch = "aarch64", '
+             'target_arch = "x86_64"), expect(unsafe_code, reason = "probe"))]\nmod simd;'),
+            ("src/lib.rs", "mod simd;", '#[cfg_attr(target_arch = "x86_64", '
+             'expect(unsafe_code, reason = "probe"))]\nmod simd;\n'
+             '#[cfg_attr(target_arch = "x86_64", expect(unsafe_code, '
+             'reason = "second"))]\nmod simd;'),
+            ("src/other.rs", "", '#[cfg_attr(target_arch = "x86_64", '
+             'expect(unsafe_code, reason = "probe"))]\nmod simd;'),
+            ("src/lib.rs", "mod simd;", '#[cfg_attr(target_arch = "x86_64", '
+             'expect(unsafe_code))]\nmod simd;'),
+            ("src/lib.rs", "mod simd;", '#[cfg_attr(target_arch = "x86_64", '
+             'expect(unsafe_code, reason = "probe"))]\nmod other;'),
             (
                 "src/batch.rs",
                 "",
