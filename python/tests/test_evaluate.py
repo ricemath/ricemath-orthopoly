@@ -5,8 +5,6 @@
 import struct
 from unittest import TestCase
 
-CHECK = TestCase()
-
 import pytest
 import ricemath_orthopoly as op
 
@@ -69,6 +67,9 @@ legendre_p_D_f32 i4 xbf8|x3f7ffffe xc12
 """.strip().splitlines()
 
 
+equal = TestCase().assertEqual
+
+
 @pytest.mark.parametrize("row", CASES)
 def test_core_bits(row: str) -> None:
     """Given a Rust call, when evaluated, then every output bit agrees."""
@@ -86,26 +87,26 @@ def test_core_bits(row: str) -> None:
     ]
     result = getattr(op, name)(*args)
     values = result if isinstance(result, list | tuple) else [result]
-    assert [struct.pack(code, v)[::-1].hex() for v in values] == [
-        v.ljust(width, "0") for token in expected.split() for v in token[1:].split(",")
-    ]
+    equal(
+        [struct.pack(code, v)[::-1].hex() for v in values],
+        [v.ljust(width, "0") for token in expected.split() for v in token[1:].split(",")],
+    )
 
 
 def test_examples_and_errors() -> None:
     """Given documented calls and invalid inputs, then values and details agree."""
-    assert op.legendre_p(2, 0.5) == -0.125
-    assert op.chebyshev_t(3, 0.5) == -1.0
-    assert op.hermite_h(2, 1.0) == 2.0
-    assert op.legendre_p_with_derivative(2, 1.0) == (1.0, 3.0)
-    assert op.hermite_h_with_derivative(2, 1.0) == (2.0, 8.0)
-    assert op.legendre_p_all(0.5, 3) == [1.0, 0.5, -0.125]
-    assert op.chebyshev_t(2000, 3.0) == float("inf")
+    equal(op.legendre_p(2, 0.5), -0.125)
+    equal(op.chebyshev_t(3, 0.5), -1.0)
+    equal(op.hermite_h(2, 1.0), 2.0)
+    equal(op.legendre_p_with_derivative(2, 1.0), (1.0, 3.0))
+    equal(op.hermite_h_with_derivative(2, 1.0), (2.0, 8.0))
+    equal(op.legendre_p_all(0.5, 3), [1.0, 0.5, -0.125])
+    equal(op.chebyshev_t(2000, 3.0), float("inf"))
     with pytest.raises(op.OrderTooLargeError) as caught:
         op.legendre_p(op.max_order() + 1, 0.5)
-    assert (caught.value.name, caught.value.value, caught.value.limit) == (
-        "n",
-        op.max_order() + 1,
-        op.max_order(),
+    equal(
+        (caught.value.name, caught.value.value, caught.value.limit),
+        ("n", op.max_order() + 1, op.max_order()),
     )
     for call, args, error, name in (
         (op.legendre_p, (2, float("nan")), op.InvalidInputError, "x"),
@@ -114,9 +115,13 @@ def test_examples_and_errors() -> None:
     ):
         with pytest.raises(error) as caught:
             call(*args)
-        assert caught.value.name == name
+        equal(caught.value.name, name)
     for invalid in (-1, 1.5, "2"):
         with pytest.raises(ValueError, match="nonnegative integers"):
             op.legendre_p(invalid, 0.5)
         with pytest.raises(ValueError, match="nonnegative integers"):
             op.legendre_p_all(0.5, invalid)
+
+
+if __name__ == "__main__":
+    raise SystemExit(pytest.main([__file__]))
