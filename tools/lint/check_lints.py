@@ -247,9 +247,9 @@ def self_test() -> bool:
         )
         original_lib = (root / "src/lib.rs").read_text()
         for exception in (valid_simd, valid_two_targets):
-            (root / "src/lib.rs").write_text(
-                original_lib.replace("mod simd;", exception)
-            )
+            attribute = exception.split("\n", 1)[0]
+            updated = re.sub(r"#\[cfg_attr\(.*?\)\]\s*mod simd;", attribute + "\nmod simd;", original_lib, flags=re.DOTALL)
+            (root / "src/lib.rs").write_text(updated)
             if not check(root):
                 print("check_lints: self-test rejected an allowed SIMD exception")
                 return False
