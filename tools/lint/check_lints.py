@@ -261,22 +261,22 @@ def self_test() -> bool:
         (root / "src/lib.rs").write_text(original_lib)
         mutations = [
             ("src/lib.rs", "mod simd;", '#[cfg_attr(target_arch = "aarch64", '
-             'expect(unsafe_code, reason = "probe"))]\nmod simd;'),
+             'expect(unsafe_code, reason = "probe"))]\nmod simd')),
             ("src/lib.rs", "mod simd;", '#[cfg_attr(any(target_arch = "x86_64", '
              'target_arch = "aarch64", target_arch = "wasm32"), ' +
-             'expect(unsafe_code, reason = "probe"))]\nmod simd;'),
+             'expect(unsafe_code, reason = "probe"))]\nmod simd')),
             ("src/lib.rs", "mod simd;", '#[cfg_attr(any(target_arch = "aarch64", '
              'target_arch = "x86_64"), expect(unsafe_code, reason = "probe"))]\nmod simd;'),
             ("src/lib.rs", "mod simd;", '#[cfg_attr(target_arch = "x86_64", '
              'expect(unsafe_code, reason = "probe"))]\nmod simd;\n' +
              '#[cfg_attr(target_arch = "x86_64", expect(unsafe_code, '
-             'reason = "second"))]\nmod simd;'),
+             'reason = "second"))]\nmod simd')),
             ("src/simd/mod.rs", "", '#[cfg_attr(target_arch = "x86_64", '
-             'expect(unsafe_code, reason = "probe"))]\n'),
+             'expect(unsafe_code, reason = "probe"))]\n')),
             ("src/lib.rs", "mod simd;", '#[cfg_attr(target_arch = "x86_64", '
-             'expect(unsafe_code))]\nmod simd;'),
+             'expect(unsafe_code))]\nmod simd')),
             ("src/lib.rs", "mod simd;", '#[cfg_attr(target_arch = "x86_64", '
-             'expect(unsafe_code, reason = "probe"))]\nmod other;'),
+             'expect(unsafe_code, reason = "probe"))]\nmod other')),
             (
                 "src/batch.rs",
                 "",
