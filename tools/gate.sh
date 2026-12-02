@@ -232,14 +232,10 @@ else
 fi
 
 step "Python: pyo3 package (python/pyo3): fmt, clippy, build, wheel, tests"
-if ! have python3 >/dev/null; then
-  echo "SKIPPED: python3 is not installed; pyo3 package"
-elif ! PY_INC=$(python3 -c 'import sysconfig; print(sysconfig.get_paths()["include"])') || [ ! -f "$PY_INC/Python.h" ]; then
-  echo "SKIPPED: Python.h is missing; pyo3 package"
-elif ! have maturin >/dev/null; then
-  echo "SKIPPED: maturin is not installed; pyo3 package"
-else
-  (
+if ! have python3 >/dev/null; then echo "SKIPPED: python3 is not installed; pyo3 package"
+elif ! PY_INC=$(python3 -c 'import sysconfig; print(sysconfig.get_paths()["include"])') || [ ! -f "$PY_INC/Python.h" ]; then echo "SKIPPED: Python.h is missing; pyo3 package"
+elif ! have maturin >/dev/null; then echo "SKIPPED: maturin is not installed; pyo3 package"
+else (
     export CARGO_TARGET_DIR="$PWD/target/pyo3"
     cargo fmt --manifest-path python/pyo3/Cargo.toml --check
     cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --all-targets -- -D warnings
@@ -252,7 +248,7 @@ else
     else
       echo "SKIPPED: pytest is not installed; pyo3 package tests"
     fi
-  )
+)
 fi
 
 printf '\nGATE GREEN\n'
