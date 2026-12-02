@@ -45,7 +45,7 @@ macro_rules! execute {
     ($t:ty, $py:ident, $xs:ident, $out:ident, $call:expr) => {{
         let xs = values(buffer::<$t>($xs, "xs", false)?, $py)?;
         let out = buffer::<$t>($out, "out", true)?;
-        let mut result = vec![0.0; out.as_ref().map_or(0, PyBuffer::item_count)];
+        let mut result = vec![0.0; out.as_ref().map_or(0, |buf| buf.item_count())];
         $py.detach(|| $call(&xs, &mut result))
             .map_err(|error| match error {
                 core::BatchError::LengthMismatch { xs, out } => {

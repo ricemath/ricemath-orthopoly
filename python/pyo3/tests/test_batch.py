@@ -80,6 +80,9 @@ def test_empty_batch_validation(code: str, suffix: str) -> None:
     """Given empty buffers, when batched, then shared input checks still apply."""
     empty = array.array(code)
     run = getattr(op, "eval_batch" + suffix)
+    # An offset empty view exercises exporters with unaligned sentinel pointers.
+    unaligned = memoryview(bytearray(9))[1:1].cast(code)
+    run(0, 1, unaligned, unaligned)
     with pytest.raises(op.OrderTooLargeError) as caught:
         run(0, op.max_order() + 1, empty, empty)
     equal(caught.value.lane, None)
@@ -93,6 +96,7 @@ def test_empty_batch_validation(code: str, suffix: str) -> None:
     with pytest.raises(BufferError, match="xs"):
         run(0, 1, array.array(other), empty)
     for name in ("chebyshev_series", "legendre_series"):
+        getattr(op, name + "_batch" + suffix)(array.array(code, [1]), unaligned, unaligned)
         with pytest.raises(op.EmptySliceError) as caught:
             getattr(op, name + "_batch" + suffix)(empty, empty, empty)
         equal(caught.value.lane, None)
