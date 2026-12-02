@@ -12,32 +12,42 @@ pyo3::create_exception!(ricemath_orthopoly_pyo3, NoConvergenceError, OrthopolyEr
 pyo3::create_exception!(ricemath_orthopoly_pyo3, UnknownFamilyError, OrthopolyError);
 pyo3::create_exception!(ricemath_orthopoly_pyo3, BatchLengthError, PyValueError);
 pub(super) fn map(error: Error) -> PyErr {
+    detail(Some(error), 0)
+}
+pub(super) fn unknown(family: i32) -> PyErr {
+    detail(None, family)
+}
+fn detail(error: Option<Error>, family: i32) -> PyErr {
     Python::attach(|py| {
         let (mut nm, mut rs, mut val, mut lim) = ("", "", 0, 0);
         let (err, status, status_name) = match error {
-            Error::InvalidInput { name, reason } => {
+            Some(Error::InvalidInput { name, reason }) => {
                 (nm, rs) = (name, reason);
                 (InvalidInputError::new_err(()), 1, "invalid_input")
             }
-            Error::OrderTooLarge { name, value, max } => {
+            Some(Error::OrderTooLarge { name, value, max }) => {
                 (nm, val, lim) = (name, value, max);
                 (OrderTooLargeError::new_err(()), 2, "order_too_large")
             }
-            Error::LengthMismatch {
+            Some(Error::LengthMismatch {
                 name,
                 expected,
                 found,
-            } => {
+            }) => {
                 (nm, val, lim) = (name, found, expected);
                 (LengthMismatchError::new_err(()), 3, "length_mismatch")
             }
-            Error::EmptySlice { name } => {
+            Some(Error::EmptySlice { name }) => {
                 nm = name;
                 (EmptySliceError::new_err(()), 4, "empty_slice")
             }
-            Error::NoConvergence { reason } => {
+            Some(Error::NoConvergence { reason }) => {
                 rs = reason;
                 (NoConvergenceError::new_err(()), 5, "no_convergence")
+            }
+            None => {
+                nm = "family";
+                (UnknownFamilyError::new_err(()), 9, "unknown_family")
             }
             _ => (OrthopolyError::new_err(()), 8, "unknown_error"),
         };
@@ -47,11 +57,16 @@ pub(super) fn map(error: Error) -> PyErr {
             detail.setattr("status_name", status_name)?;
             detail.setattr("name", nm)?;
             detail.setattr("reason", rs)?;
+            let val = if error.is_none() {
+                u64::from_ne_bytes(i64::from(family).to_ne_bytes())
+            } else {
+                u64::try_from(val).unwrap_or(0)
+            };
             detail.setattr("value", val)?;
             detail.setattr("limit", lim)?;
             detail.setattr("found", val)?;
             detail.setattr("expected", lim)?;
-            detail.setattr("family", 0)?;
+            detail.setattr("family", family)?;
             Ok(())
         };
         fields().err().unwrap_or(err)
