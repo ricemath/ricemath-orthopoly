@@ -133,28 +133,12 @@ func countValues(t *testing.T, name string, pair [2][]reflect.Value, index, offs
 	t.Helper()
 	for j, bound := range bounds {
 		a, b := pair[0][offset+j].Index(index).Float(), pair[1][offset+j].Index(index).Float()
-		if !(math.Abs(a-b) <= bound) {
-			t.Fatalf("%s: %v != %v (bound %g)", name, a, b, bound)
-		}
+		require(t, math.Abs(a-b) <= bound, name, a, b, "bound", bound)
 		if math.Float64bits(a) == math.Float64bits(b) {
 			counts[name]++
 		}
 		totals[name]++
 	}
-}
-
-func gaussArgs(name string, n int, a, b float64) []any {
-	args := make([]any, reflect.TypeOf(routines[name][0]).NumIn())
-	for i := range args {
-		args[i] = make([]float64, n)
-	}
-	switch name {
-	case "gauss_gen_laguerre", "gauss_gegenbauer":
-		args[0] = a
-	case "gauss_jacobi":
-		args[0], args[1] = a, b
-	}
-	return args
 }
 
 func fixtureArgs(t *testing.T, file string, row []string, get func(string) string, num func(string) float64, rules map[string][2][]float64, eps float64) (string, []any, []float64, int) {
@@ -167,7 +151,17 @@ func fixtureArgs(t *testing.T, file string, row []string, get func(string) strin
 		rule := rules[key]
 		rule[0], rule[1] = append(rule[0], num("x")), append(rule[1], num("w"))
 		rules[key] = rule
-		args, index, bounds = gaussArgs(name, int(num("n")), num("a"), num("b")), int(num("i")), []float64{num("kx") * eps * num("s"), num("kw") * eps * num("w")}
+		args = make([]any, reflect.TypeOf(routines[name][0]).NumIn())
+		for i := range args {
+			args[i] = make([]float64, int(num("n")))
+		}
+		switch name {
+		case "gauss_gen_laguerre", "gauss_gegenbauer":
+			args[0] = num("a")
+		case "gauss_jacobi":
+			args[0], args[1] = num("a"), num("b")
+		}
+		index, bounds = int(num("i")), []float64{num("kx") * eps * num("s"), num("kw") * eps * num("w")}
 	case "recurrence":
 		if get("error") != "-" || num("k") > 64 {
 			return "", nil, nil, 0
