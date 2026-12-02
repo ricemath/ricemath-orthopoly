@@ -641,11 +641,9 @@ def discrete_rows(kind, notes, gcache, density=1):
         for rule, (fam, _) in RULES.items():
             if rule.startswith("gauss_lob") or rule.startswith("gauss_rad"):
                 continue
-            params = RULE_PARAMS.get(rule, [(None, None)])
-            for a0, b0 in dense_params(params, density):
-                refinement = density if (a0, b0) in params else 1
+            for a0, b0 in dense_params(RULE_PARAMS.get(rule, [(None, None)]), density):
                 a, b = rnd(a0, kind), rnd(b0, kind)
-                for n in dense_grid(N_DISCRETE, refinement, integer=True):
+                for n in dense_grid(N_DISCRETE, density, integer=True):
                     key = (rule, a, b, n)
                     if key not in gcache:
                         continue
