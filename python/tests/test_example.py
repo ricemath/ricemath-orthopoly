@@ -13,7 +13,6 @@ import ricemath_orthopoly as op
 equal = TestCase().assertEqual
 contains = TestCase().assertIn
 truth = TestCase().assertTrue
-not_none = TestCase().assertIsNotNone
 ROOT = Path(__file__).resolve().parents[2]
 
 
@@ -21,7 +20,9 @@ def expected_output(path: Path, example: str) -> str:
     """Read a nonempty text block after the example's marker."""
     tail = path.read_text().split(f"<!-- expected output of {example} -->", 1)[1]
     match = re.match(r"\s*```text\n(.+?)```", tail, re.DOTALL)
-    not_none(match)
+    if match is None:
+        message = "Expected a nonempty text block after the example marker"
+        raise AssertionError(message)
     output = match[1]
     truth(output.strip())
     return output
@@ -56,5 +57,5 @@ def test_documented_api() -> None:
     ):
         contains(f"## {section}\n", document)
     api = document.split("## API\n", 1)[1].split("## Arrays\n", 1)[0]
-    for name in op.__all__:
+    for name in vars(op)["__all__"]:
         contains(f"`{name}`", api)
