@@ -5,7 +5,7 @@ use std::process::Command;
 fn density_grids_and_output_guards() {
     // Given the generator helpers, when density increases, then old samples remain,
     // integer domains saturate, and dense output cannot touch committed fixtures.
-    let script = r#"
+    let script = r"
 import argparse, ast, os, tempfile
 from pathlib import Path
 __file__ = str(Path('tools/oracle/gen_fixtures.py').resolve())
@@ -50,7 +50,7 @@ for density in ('0', '-1', '1.5'):
         assert error.code == 2
     else:
         raise AssertionError(density)
-"#;
+";
     let output = Command::new("python3")
         .args(["-I", "-c", script])
         .output()
