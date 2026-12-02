@@ -26,3 +26,4 @@ Gate rerun passed lint and the standard core tests again; waiting for remaining 
 Gate rerun passed core tests and doctests; validation report comparison is still running. No implementation work remains.
 Gate rerun passed no_std, aarch64 and C checks again; WebAssembly checks are running before Go lint.
 Writable caches resolved the gate failure: Go staticcheck and golangci-lint report zero issues. Race tests are running next.
+Go race tests and benchmark smoke passed; cross-platform builds are in progress before Python validation.
