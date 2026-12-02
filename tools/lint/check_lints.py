@@ -109,6 +109,16 @@ def normalized(text: str) -> list[str]:
     ]
 
 
+def check_excluded(root: Path, lints: dict, fault: Fault) -> None:
+    """Require workspace-equivalent lints and safe code in the isolated pyo3 package."""
+    excluded = root / "python/pyo3/Cargo.toml"
+    if excluded.exists():
+        if tomllib.loads(excluded.read_text()).get("lints") != lints:
+            fault("python/pyo3/Cargo.toml", "excluded package lint tables differ")
+        if "#![forbid(unsafe_code)]" not in (excluded.parent / "src/lib.rs").read_text():
+            fault("python/pyo3/src/lib.rs", "requires forbid(unsafe_code)")
+
+
 def check_configs(root: Path, fault: Fault) -> None:
     """Check the exact standard configurations and workspace inheritance."""
     for path, expected in CONFIGS.items():
@@ -127,12 +137,7 @@ def check_configs(root: Path, fault: Fault) -> None:
         data = tomllib.loads(path.read_text())
         if data.get("lints") != {"workspace": True}:
             fault(path.relative_to(root), "requires only [lints] workspace = true")
-    excluded = root / "python/pyo3/Cargo.toml"
-    if excluded.exists():
-        if tomllib.loads(excluded.read_text()).get("lints") != cargo["workspace"]["lints"]:
-            fault("python/pyo3/Cargo.toml", "excluded package lint tables differ")
-        if "#![forbid(unsafe_code)]" not in (excluded.parent / "src/lib.rs").read_text():
-            fault("python/pyo3/src/lib.rs", "requires forbid(unsafe_code)")
+    check_excluded(root, cargo["workspace"]["lints"], fault)
     lib = (root / "src/lib.rs").read_text()
     exceptions = [
         path for path in sorted((root / "src").rglob("*.rs"))
