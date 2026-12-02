@@ -3,6 +3,7 @@
 package orthopolycgo
 
 import (
+	"encoding/json"
 	"errors"
 	"math"
 	"reflect"
@@ -95,45 +96,34 @@ var routines = map[string][4]any{
 	"lanczos":                {op.Lanczos[float64], Lanczos, op.Lanczos[float32], LanczosF32},
 }
 
-// evaluate adapts the shared fixture inputs to either public precision signature.
-func evaluate(t *testing.T, f any, args ...any) [][]float64 {
+// evaluate adapts fixture arguments to each public precision and retains slice outputs.
+func evaluate(t *testing.T, f any, args ...any) []reflect.Value {
 	t.Helper()
 	fn := reflect.ValueOf(f)
 	in := make([]reflect.Value, len(args))
 	for i, arg := range args {
-		typ := fn.Type().In(i)
-		in[i] = reflect.New(typ).Elem()
-		switch v := arg.(type) {
-		case []float64:
-			in[i] = reflect.MakeSlice(typ, len(v), len(v))
-			for j, x := range v {
-				in[i].Index(j).SetFloat(x)
-			}
-		case op.Family[float64]:
-			in[i].FieldByName("Kind").SetInt(int64(v.Kind))
-			for name, x := range map[string]float64{"Alpha": v.Alpha, "Beta": v.Beta, "Lambda": v.Lambda} {
-				in[i].FieldByName(name).SetFloat(x)
-			}
-		default:
-			in[i].Set(reflect.ValueOf(arg).Convert(typ))
+		v := reflect.New(fn.Type().In(i))
+		data, err := json.Marshal(arg)
+		if err != nil {
+			t.Fatal(err)
 		}
+		if err = json.Unmarshal(data, v.Interface()); err != nil {
+			t.Fatal(err)
+		}
+		in[i] = v.Elem()
 	}
 	out := fn.Call(in)
 	if err := out[len(out)-1].Interface(); err != nil {
 		t.Fatal(err)
 	}
-	var result [][]float64
+	if len(out) == 2 {
+		return []reflect.Value{reflect.ValueOf([]float64{out[0].Float()})}
+	}
+	result := make([]reflect.Value, 0, len(in))
 	for _, v := range in {
 		if v.Kind() == reflect.Slice {
-			a := make([]float64, v.Len())
-			for j := range a {
-				a[j] = v.Index(j).Float()
-			}
-			result = append(result, a)
+			result = append(result, v)
 		}
-	}
-	if len(out) == 2 {
-		result = [][]float64{{out[0].Float()}}
 	}
 	return result
 }
@@ -158,7 +148,7 @@ func agreementFile(t *testing.T, precision int, suffix string, eps float64, rule
 		t.Fatal(err)
 	}
 	counts, totals := map[string]int{}, map[string]int{}
-	cache := map[string][2][][]float64{}
+	cache := map[string][2][]reflect.Value{}
 	for _, row := range tab.Rows {
 		get := func(s string) string { return row[tab.Col(s)] }
 		num := func(s string) float64 {
@@ -184,14 +174,14 @@ func agreementFile(t *testing.T, precision int, suffix string, eps float64, rule
 			rules[ruleKey] = rule
 			key = ruleKey
 			args = []any{make([]float64, n), make([]float64, n)}
-			if name == "gauss_hermite" || name == "gauss_hermite_e" || name == "gauss_laguerre" || name == "gauss_gen_laguerre" || name == "gauss_gegenbauer" || name == "gauss_jacobi" {
-				args = append(args, make([]float64, n))
-			}
 			if name == "gauss_gen_laguerre" || name == "gauss_gegenbauer" {
 				args = append([]any{num("a")}, args...)
 			}
 			if name == "gauss_jacobi" {
 				args = append([]any{num("a"), num("b")}, args...)
+			}
+			for len(args) < reflect.TypeOf(routines[name][0]).NumIn() {
+				args = append(args, make([]float64, n))
 			}
 			bounds = []float64{num("kx") * eps * num("s"), num("kw") * eps * num("w")}
 		case "recurrence":
@@ -226,7 +216,7 @@ func agreementFile(t *testing.T, precision int, suffix string, eps float64, rule
 			if !exists {
 				t.Fatal("unknown routine", name)
 			}
-			pair = [2][][]float64{evaluate(t, fs[2*precision], args...), evaluate(t, fs[2*precision+1], args...)}
+			pair = [2][]reflect.Value{evaluate(t, fs[2*precision], args...), evaluate(t, fs[2*precision+1], args...)}
 			cache[key] = pair
 		}
 		offset := 0
@@ -234,7 +224,7 @@ func agreementFile(t *testing.T, precision int, suffix string, eps float64, rule
 			offset = 2
 		}
 		for j, bound := range bounds {
-			counts[name] += compare(t, pair[0][offset+j][index], pair[1][offset+j][index], bound)
+			counts[name] += compare(t, pair[0][offset+j].Index(index).Float(), pair[1][offset+j].Index(index).Float(), bound)
 			totals[name]++
 		}
 	}

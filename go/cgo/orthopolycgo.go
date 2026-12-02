@@ -28,23 +28,15 @@ static int32_t check_lengths(int id, int count, const size_t *len, rm_orthopoly_
 #define BRIDGE(T,S) \
 static int32_t bridge##S(int op, T a, T b, T *x, T *w, T *u, T *v, T *z, size_t n, int32_t m, rm_orthopoly_error *e) { \
 switch(op) { \
-case 0: return rm_orthopoly_gauss_legendre##S(x,w,n,e); \
-case 1: return rm_orthopoly_gauss_chebyshev_t##S(x,w,n,e); \
-case 2: return rm_orthopoly_gauss_chebyshev_u##S(x,w,n,e); \
-case 3: return rm_orthopoly_gauss_lobatto_legendre##S(x,w,n,e); \
+case 0: return rm_orthopoly_gauss_legendre##S(x,w,n,e); case 1: return rm_orthopoly_gauss_chebyshev_t##S(x,w,n,e); \
+case 2: return rm_orthopoly_gauss_chebyshev_u##S(x,w,n,e); case 3: return rm_orthopoly_gauss_lobatto_legendre##S(x,w,n,e); \
 case 4: return rm_orthopoly_gauss_radau_legendre##S(x,w,n,e); \
-case 5: return rm_orthopoly_gauss_hermite##S(x,w,u,n,e); \
-case 6: return rm_orthopoly_gauss_hermite_e##S(x,w,u,n,e); \
-case 7: return rm_orthopoly_gauss_laguerre##S(x,w,u,n,e); \
-case 8: return rm_orthopoly_gauss_gen_laguerre##S(a,x,w,u,n,e); \
-case 9: return rm_orthopoly_gauss_gegenbauer##S(a,x,w,u,n,e); \
-case 10: return rm_orthopoly_gauss_jacobi##S(a,b,x,w,u,n,e); \
-case 11: return rm_orthopoly_gauss_from_recurrence##S(v,z,x,w,u,n,e); \
-case 12: return rm_orthopoly_recurrence_table##S(m,a,b,x,w,n,e); \
-case 13: return rm_orthopoly_chebyshev_series##S(x,n,a,w,e); \
-case 14: return rm_orthopoly_legendre_series##S(x,n,a,w,e); \
-case 15: return rm_orthopoly_stieltjes##S(x,w,n,u,v,m,z,e); \
-case 16: return rm_orthopoly_lanczos##S(x,w,n,u,v,m,z,e); \
+case 5: return rm_orthopoly_gauss_hermite##S(x,w,u,n,e); case 6: return rm_orthopoly_gauss_hermite_e##S(x,w,u,n,e); \
+case 7: return rm_orthopoly_gauss_laguerre##S(x,w,u,n,e); case 8: return rm_orthopoly_gauss_gen_laguerre##S(a,x,w,u,n,e); \
+case 9: return rm_orthopoly_gauss_gegenbauer##S(a,x,w,u,n,e); case 10: return rm_orthopoly_gauss_jacobi##S(a,b,x,w,u,n,e); \
+case 11: return rm_orthopoly_gauss_from_recurrence##S(v,z,x,w,u,n,e); case 12: return rm_orthopoly_recurrence_table##S(m,a,b,x,w,n,e); \
+case 13: return rm_orthopoly_chebyshev_series##S(x,n,a,w,e); case 14: return rm_orthopoly_legendre_series##S(x,n,a,w,e); \
+case 15: return rm_orthopoly_stieltjes##S(x,w,n,u,v,m,z,e); case 16: return rm_orthopoly_lanczos##S(x,w,n,u,v,m,z,e); \
 default: return RM_ORTHOPOLY_UNKNOWN_ERROR; } }
 BRIDGE(double,)
 BRIDGE(float,_f32)
@@ -60,22 +52,20 @@ import (
 
 func status(code C.int32_t, e *C.rm_orthopoly_error) error {
 	name, reason := C.GoString(&e.name[0]), C.GoString(&e.reason[0])
-	switch code {
-	case C.RM_ORTHOPOLY_OK:
+	if code == C.RM_ORTHOPOLY_OK {
 		return nil
-	case C.RM_ORTHOPOLY_INVALID_INPUT:
-		return &op.InvalidInputError{Name: name, Reason: reason}
-	case C.RM_ORTHOPOLY_ORDER_TOO_LARGE:
-		return &op.OrderTooLargeError{Name: name, Value: int(e.value), Max: int(e.limit)}
-	case C.RM_ORTHOPOLY_LENGTH_MISMATCH:
-		return &op.LengthMismatchError{Name: name, Found: int(e.value), Expected: int(e.limit)}
-	case C.RM_ORTHOPOLY_EMPTY_SLICE:
-		return &op.EmptySliceError{Name: name}
-	case C.RM_ORTHOPOLY_NO_CONVERGENCE:
-		return &op.NoConvergenceError{Reason: reason}
-	default:
-		return fmt.Errorf("orthopolycgo: C status %d (%s)", code, C.GoString(C.rm_orthopoly_status_name(code)))
 	}
+	errors := map[C.int32_t]error{
+		C.RM_ORTHOPOLY_INVALID_INPUT:   &op.InvalidInputError{Name: name, Reason: reason},
+		C.RM_ORTHOPOLY_ORDER_TOO_LARGE: &op.OrderTooLargeError{Name: name, Value: int(e.value), Max: int(e.limit)},
+		C.RM_ORTHOPOLY_LENGTH_MISMATCH: &op.LengthMismatchError{Name: name, Found: int(e.value), Expected: int(e.limit)},
+		C.RM_ORTHOPOLY_EMPTY_SLICE:     &op.EmptySliceError{Name: name},
+		C.RM_ORTHOPOLY_NO_CONVERGENCE:  &op.NoConvergenceError{Reason: reason},
+	}
+	if err := errors[code]; err != nil {
+		return err
+	}
+	return fmt.Errorf("orthopolycgo: C status %d (%s)", code, C.GoString(C.rm_orthopoly_status_name(code)))
 }
 
 // pointer is used only during a C call; numeric backing arrays contain no pointers.
@@ -171,75 +161,55 @@ func GaussLaguerre(x, w, s []float64) error { return call(7, 0, 0, 0, x, w, s) }
 func GaussLaguerreF32(x, w, s []float32) error { return call(7, 0, 0, 0, x, w, s) }
 
 // GaussGenLaguerre calls the Rust gauss_gen_laguerre routine for float64.
-func GaussGenLaguerre(alpha float64, x, w, s []float64) error { return call(8, alpha, 0, 0, x, w, s) }
+func GaussGenLaguerre(a float64, x, w, s []float64) error { return call(8, a, 0, 0, x, w, s) }
 
 // GaussGenLaguerreF32 calls the Rust gauss_gen_laguerre routine for float32.
-func GaussGenLaguerreF32(alpha float32, x, w, s []float32) error {
-	return call(8, alpha, 0, 0, x, w, s)
-}
+func GaussGenLaguerreF32(a float32, x, w, s []float32) error { return call(8, a, 0, 0, x, w, s) }
 
 // GaussGegenbauer calls the Rust gauss_gegenbauer routine for float64.
-func GaussGegenbauer(alpha float64, x, w, s []float64) error { return call(9, alpha, 0, 0, x, w, s) }
+func GaussGegenbauer(a float64, x, w, s []float64) error { return call(9, a, 0, 0, x, w, s) }
 
 // GaussGegenbauerF32 calls the Rust gauss_gegenbauer routine for float32.
-func GaussGegenbauerF32(alpha float32, x, w, s []float32) error { return call(9, alpha, 0, 0, x, w, s) }
+func GaussGegenbauerF32(a float32, x, w, s []float32) error { return call(9, a, 0, 0, x, w, s) }
 
 // GaussJacobi calls the Rust gauss_jacobi routine for float64.
-func GaussJacobi(alpha, beta float64, x, w, s []float64) error {
-	return call(10, alpha, beta, 0, x, w, s)
-}
+func GaussJacobi(a, b float64, x, w, s []float64) error { return call(10, a, b, 0, x, w, s) }
 
 // GaussJacobiF32 calls the Rust gauss_jacobi routine for float32.
-func GaussJacobiF32(alpha, beta float32, x, w, s []float32) error {
-	return call(10, alpha, beta, 0, x, w, s)
-}
+func GaussJacobiF32(a, b float32, x, w, s []float32) error { return call(10, a, b, 0, x, w, s) }
 
 // GaussFromRecurrence calls the Rust gauss_from_recurrence routine for float64.
-func GaussFromRecurrence(alpha, beta, x, w, s []float64) error {
-	return call(11, 0, 0, 0, x, w, s, alpha, beta)
-}
+func GaussFromRecurrence(a, b, x, w, s []float64) error { return call(11, 0, 0, 0, x, w, s, a, b) }
 
 // GaussFromRecurrenceF32 calls the Rust gauss_from_recurrence routine for float32.
-func GaussFromRecurrenceF32(alpha, beta, x, w, s []float32) error {
-	return call(11, 0, 0, 0, x, w, s, alpha, beta)
-}
+func GaussFromRecurrenceF32(a, b, x, w, s []float32) error { return call(11, 0, 0, 0, x, w, s, a, b) }
 
 // RecurrenceTable calls the Rust recurrence_table routine for float64.
-func RecurrenceTable(f op.Family[float64], alpha, beta []float64) error { return table(f, alpha, beta) }
+func RecurrenceTable(f op.Family[float64], a, b []float64) error { return table(f, a, b) }
 
 // RecurrenceTableF32 calls the Rust recurrence_table routine for float32.
-func RecurrenceTableF32(f op.Family[float32], alpha, beta []float32) error {
-	return table(f, alpha, beta)
-}
+func RecurrenceTableF32(f op.Family[float32], a, b []float32) error { return table(f, a, b) }
 
 // ChebyshevSeries calls the Rust chebyshev_series routine for float64.
-func ChebyshevSeries(coeffs []float64, x float64) (float64, error) { return series(13, coeffs, x) }
+func ChebyshevSeries(c []float64, x float64) (float64, error) { return series(13, c, x) }
 
 // ChebyshevSeriesF32 calls the Rust chebyshev_series routine for float32.
-func ChebyshevSeriesF32(coeffs []float32, x float32) (float32, error) { return series(13, coeffs, x) }
+func ChebyshevSeriesF32(c []float32, x float32) (float32, error) { return series(13, c, x) }
 
 // LegendreSeries calls the Rust legendre_series routine for float64.
-func LegendreSeries(coeffs []float64, x float64) (float64, error) { return series(14, coeffs, x) }
+func LegendreSeries(c []float64, x float64) (float64, error) { return series(14, c, x) }
 
 // LegendreSeriesF32 calls the Rust legendre_series routine for float32.
-func LegendreSeriesF32(coeffs []float32, x float32) (float32, error) { return series(14, coeffs, x) }
+func LegendreSeriesF32(c []float32, x float32) (float32, error) { return series(14, c, x) }
 
 // Stieltjes calls the Rust stieltjes routine for float64.
-func Stieltjes(x, w, alpha, beta, s []float64) error {
-	return call(15, 0, 0, len(alpha), x, w, alpha, beta, s)
-}
+func Stieltjes(x, w, a, b, s []float64) error { return call(15, 0, 0, len(a), x, w, a, b, s) }
 
 // StieltjesF32 calls the Rust stieltjes routine for float32.
-func StieltjesF32(x, w, alpha, beta, s []float32) error {
-	return call(15, 0, 0, len(alpha), x, w, alpha, beta, s)
-}
+func StieltjesF32(x, w, a, b, s []float32) error { return call(15, 0, 0, len(a), x, w, a, b, s) }
 
 // Lanczos calls the Rust lanczos routine for float64.
-func Lanczos(x, w, alpha, beta, s []float64) error {
-	return call(16, 0, 0, len(alpha), x, w, alpha, beta, s)
-}
+func Lanczos(x, w, a, b, s []float64) error { return call(16, 0, 0, len(a), x, w, a, b, s) }
 
 // LanczosF32 calls the Rust lanczos routine for float32.
-func LanczosF32(x, w, alpha, beta, s []float32) error {
-	return call(16, 0, 0, len(alpha), x, w, alpha, beta, s)
-}
+func LanczosF32(x, w, a, b, s []float32) error { return call(16, 0, 0, len(a), x, w, a, b, s) }
