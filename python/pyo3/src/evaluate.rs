@@ -16,7 +16,8 @@ fn count(input: &Bound<'_, PyAny>) -> PyResult<usize> {
 macro_rules! evaluation {
     ($v:ident, $d:ident, $a:ident, $vf:ident, $df:ident, $af:ident, [$($p:ident),*]) => {
         mod $v {
-            use super::*;
+            use super::{core, count, map, Float};
+            use pyo3::prelude::*;
             evaluation!(@impl $v, $d, $a, $v, $d, $a, f64, [$($p),*]);
             evaluation!(@impl $vf, $df, $af, $v, $d, $a, f32, [$($p),*]);
             pub(super) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
