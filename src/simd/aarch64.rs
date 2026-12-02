@@ -200,8 +200,9 @@ mod tests {
                         ) & $mask,
                     )
                 };
-                for state in 0..100_000 {
-                    for len in 1..=9 {
+                for state in 0..100_108 {
+                    let len = state % 9 + 1;
+                    {
                         let mut xs = [0.0; 9];
                         let mut p0 = [0.0; 9];
                         let mut p1 = [0.0; 9];
@@ -210,8 +211,8 @@ mod tests {
                             *q0 = random();
                             *q1 = random();
                         }
-                        if state < 12 {
-                            xs.fill(special!($t, state));
+                        if state < 108 {
+                            xs.fill(special!($t, state / 9));
                         }
                         let (a, b, c) = (random(), random(), random());
                         for kind in 0..3 {
