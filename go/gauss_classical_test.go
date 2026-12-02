@@ -52,7 +52,7 @@ func classicalReplay[T Float](t *testing.T, solver bool) {
 }
 
 // Given invalid slices or parameters, when wrappers run, then errors preserve all slices.
-func TestClassicalSliceAndParameterErrorsPreserveOutputs(t *testing.T) {
+func TestClassicalJacobiSliceAndParameterErrorsPreserveOutputs(t *testing.T) {
 	classicalInvalid[float64](t)
 	classicalInvalid[float32](t)
 }
@@ -94,13 +94,15 @@ func classicalInvalid[T Float](t *testing.T) {
 }
 
 // Given recurrence tables, when wrappers run, then both precisions match the public solver bitwise.
-func TestClassicalWrappersMatchPublicSolverBitwise(t *testing.T) {
+func TestClassicalWrappersMatchFromRecurrenceBitwise(t *testing.T) {
 	classicalBits[float64](t)
 	classicalBits[float32](t)
 }
 
 func classicalBits[T Float](t *testing.T) {
-	for _, c := range classicalCases(T(-0.25), T(0.5)) {
+	cases := classicalCases(T(-0.5), T(0.5))
+	cases[4] = classicalCases(T(-0.25), T(0.5))[4]
+	for _, c := range cases {
 		for _, n := range []int{1, 2, 5, 16} {
 			x, w, s := make([]T, n), make([]T, n), make([]T, n)
 			equal(t, c.fill(x, w, s), error(nil))
