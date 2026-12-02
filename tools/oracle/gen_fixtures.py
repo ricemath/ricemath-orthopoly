@@ -491,7 +491,6 @@ def node_cond(fam, n, x, a, b, s):
 
 def gauss_rows(kind, notes, gcache, density=1):
     rows, mrows = [], []
-    eps = EPS[kind]
     for rule, (fam, spname) in RULES.items():
         params = RULE_PARAMS.get(rule, [(None, None)])
         for a0, b0 in dense_params(params, density):
@@ -511,61 +510,76 @@ def gauss_rows(kind, notes, gcache, density=1):
                     notes.append(f"{rule} a={a} b={b} n={n}: not in the f32 file (a weight is outside "
                                  f"{F32_WEIGHT_RANGE})")
                     continue
-                s = max(abs(x) for x in X)
-                s = s if s > 0 else mpf(1)
-                xn, wn = numpy_gauss(rule, fam, n, a, b, kind)
-                meas_x = max(abs(float(xn[i]) - float(X[i])) / (eps * float(s)) for i in range(n))
-                meas_w = max(abs(float(wn[i]) - float(W[i])) / (eps * float(W[i])) for i in range(n))
-                if not (math.isfinite(meas_x) and math.isfinite(meas_w)):
-                    meas_x = meas_w = 0.0
-                    notes.append(f"{rule} a={a} b={b} n={n}: the float measure gave no finite value")
-                xr = wr = None
-                if spname:
-                    args = [n] + ([a] if a is not None and rule != "gauss_laguerre" else []) + \
-                        ([b] if b is not None else [])
-                    xr, wr = getattr(sp, spname)(*args)
-                if fam in ("legendre", "chebyshev_t", "chebyshev_u", "hermite_h", "hermite_he") or \
-                        rule.startswith("gauss_lob") or rule.startswith("gauss_rad"):
-                    cf, ca, cb = ("jacobi", 1.0, 1.0) if rule.startswith("gauss_lob") else \
-                        ("jacobi", 0.0, 1.0) if rule.startswith("gauss_rad") else (fam, None, None)
-                else:
-                    cf, ca, cb = fam, a, b
-                lo, hi = F.support(fam)
-                parity = "sym" if (F.FAMILIES[fam][2] and rule != "gauss_radau_legendre") or \
-                    (fam == "jacobi" and a == b) else "-"
-                kxs, kws = [], []
-                for i in range(n):
-                    if rule.startswith("gauss_lob") or rule.startswith("gauss_rad"):
-                        inner_n = n - 2 if rule.startswith("gauss_lob") else n - 1
-                        cx = node_cond(cf, inner_n, X[i], ca, cb, s) if abs(X[i]) != 1 else mpf(0)
-                        cw = mpf(2 * n)
-                    else:
-                        cx = node_cond(cf, n, X[i], ca, cb, s)
-                        cw = weight_cond(fam, n, X[i], a, b, s)
-                    kxs.append(max(32, pow2ceil(8 * (n + float(cx))), pow2ceil(4 * meas_x)))
-                    kws.append(max(32, pow2ceil(8 * (n + float(cw))), pow2ceil(4 * meas_w)))
-                for i in range(n):
-                    xri = wri = None
-                    if xr is not None and wr is not None:
-                        xri, wri = float(xr[i]), float(wr[i])
-                        if abs(xri - float(X[i])) > X_DROP * float(s):
-                            notes.append(f"{rule} a={a} b={b} n={n} i={i}: scipy node differs by "
-                                         f"{abs(xri - float(X[i])) / float(s):.2e} * s")
-                            xri = None
-                        if abs(wri - float(W[i])) > X_DROP * float(W[i]):
-                            notes.append(f"{rule} a={a} b={b} n={n} i={i}: scipy weight differs by "
-                                         f"{abs(wri - float(W[i])) / float(W[i]):.2e} (relative)")
-                            wri = None
-                    rows.append([rule, fmt(a), fmt(b), str(n), str(i), fmt(as_type(X[i], "f64")), dec(X[i]),
-                                 fmt(as_type(W[i], "f64")), dec(W[i]), fmt(s), str(kxs[i]), str(kws[i]),
-                                 fmt(lo), fmt(hi), parity, fmt(xri), fmt(wri)])
-                for j in dense_grid(sorted(j for j in {0, 1, 2, deg - 1, deg} if 0 <= j <= deg),
-                                    density, integer=True):
-                    mu = F.moment(fam, j, mpv(a) if a is not None else (mpf(0) if fam == "laguerre" else None), mpv(b))
-                    tsum = sum(W[i] * (kws[i] * abs(X[i]) ** j + (kxs[i] * s * j * abs(X[i]) ** (j - 1) if j else 0)
-                                       + 4 * (j + n) * abs(X[i]) ** j) for i in range(n))
-                    mrows.append([rule, fmt(a), fmt(b), str(n), str(j), fmt(as_type(mu, "f64")), dec(mu),
-                                  fmt(float(tsum))])
+                grows, moments = gauss_rule_rows(
+                    rule, fam, spname, n, a, b, X, W, deg, kind, notes, density)
+                rows.extend(grows)
+                mrows.extend(moments)
+    return rows, mrows
+
+
+def gauss_tolerances(rule, fam, n, a, b, X, s, meas_x, meas_w):
+    if fam in ("legendre", "chebyshev_t", "chebyshev_u", "hermite_h", "hermite_he") or \
+            rule.startswith("gauss_lob") or rule.startswith("gauss_rad"):
+        cf, ca, cb = ("jacobi", 1.0, 1.0) if rule.startswith("gauss_lob") else \
+            ("jacobi", 0.0, 1.0) if rule.startswith("gauss_rad") else (fam, None, None)
+    else:
+        cf, ca, cb = fam, a, b
+    kxs, kws = [], []
+    for i in range(n):
+        if rule.startswith("gauss_lob") or rule.startswith("gauss_rad"):
+            inner_n = n - 2 if rule.startswith("gauss_lob") else n - 1
+            cx = node_cond(cf, inner_n, X[i], ca, cb, s) if abs(X[i]) != 1 else mpf(0)
+            cw = mpf(2 * n)
+        else:
+            cx = node_cond(cf, n, X[i], ca, cb, s)
+            cw = weight_cond(fam, n, X[i], a, b, s)
+        kxs.append(max(32, pow2ceil(8 * (n + float(cx))), pow2ceil(4 * meas_x)))
+        kws.append(max(32, pow2ceil(8 * (n + float(cw))), pow2ceil(4 * meas_w)))
+    return kxs, kws
+
+
+def gauss_rule_rows(rule, fam, spname, n, a, b, X, W, deg, kind, notes, density):
+    rows, mrows = [], []
+    eps = EPS[kind]
+    s = max(abs(x) for x in X)
+    s = s if s > 0 else mpf(1)
+    xn, wn = numpy_gauss(rule, fam, n, a, b, kind)
+    meas_x = max(abs(float(xn[i]) - float(X[i])) / (eps * float(s)) for i in range(n))
+    meas_w = max(abs(float(wn[i]) - float(W[i])) / (eps * float(W[i])) for i in range(n))
+    if not (math.isfinite(meas_x) and math.isfinite(meas_w)):
+        meas_x = meas_w = 0.0
+        notes.append(f"{rule} a={a} b={b} n={n}: the float measure gave no finite value")
+    xr = wr = None
+    if spname:
+        args = [n] + ([a] if a is not None and rule != "gauss_laguerre" else []) + \
+            ([b] if b is not None else [])
+        xr, wr = getattr(sp, spname)(*args)
+    lo, hi = F.support(fam)
+    parity = "sym" if (F.FAMILIES[fam][2] and rule != "gauss_radau_legendre") or \
+        (fam == "jacobi" and a == b) else "-"
+    kxs, kws = gauss_tolerances(rule, fam, n, a, b, X, s, meas_x, meas_w)
+    for i in range(n):
+        xri = wri = None
+        if xr is not None and wr is not None:
+            xri, wri = float(xr[i]), float(wr[i])
+            if abs(xri - float(X[i])) > X_DROP * float(s):
+                notes.append(f"{rule} a={a} b={b} n={n} i={i}: scipy node differs by "
+                             f"{abs(xri - float(X[i])) / float(s):.2e} * s")
+                xri = None
+            if abs(wri - float(W[i])) > X_DROP * float(W[i]):
+                notes.append(f"{rule} a={a} b={b} n={n} i={i}: scipy weight differs by "
+                             f"{abs(wri - float(W[i])) / float(W[i]):.2e} (relative)")
+                wri = None
+        rows.append([rule, fmt(a), fmt(b), str(n), str(i), fmt(as_type(X[i], "f64")), dec(X[i]),
+                     fmt(as_type(W[i], "f64")), dec(W[i]), fmt(s), str(kxs[i]), str(kws[i]),
+                     fmt(lo), fmt(hi), parity, fmt(xri), fmt(wri)])
+    for j in dense_grid(sorted(j for j in {0, 1, 2, deg - 1, deg} if 0 <= j <= deg),
+                        density, integer=True):
+        mu = F.moment(fam, j, mpv(a) if a is not None else (mpf(0) if fam == "laguerre" else None), mpv(b))
+        tsum = sum(W[i] * (kws[i] * abs(X[i]) ** j + (kxs[i] * s * j * abs(X[i]) ** (j - 1) if j else 0)
+                           + 4 * (j + n) * abs(X[i]) ** j) for i in range(n))
+        mrows.append([rule, fmt(a), fmt(b), str(n), str(j), fmt(as_type(mu, "f64")), dec(mu),
+                      fmt(float(tsum))])
     return rows, mrows
 
 
