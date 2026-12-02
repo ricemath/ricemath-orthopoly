@@ -2,3 +2,4 @@ I will clear the JavaScript strict TypeScript findings with JSDoc types while pr
 I will inspect the repository rules and current lint configuration before changing the wrapper.
 I will run the strict TypeScript check before and after the change, then run the project gate.
 I will keep fixtures, public declarations, arithmetic, and unrelated files unchanged.
+Initial configured TypeScript check passes because the adjacent declaration shadows the JavaScript; an explicit source check will expose the missing types. The JavaScript has no baseline entry to lower.
