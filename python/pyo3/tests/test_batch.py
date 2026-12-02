@@ -3,6 +3,7 @@
 """Buffer batch results and transactional errors."""
 
 import array
+from typing import Literal
 from unittest import TestCase
 
 import pytest
@@ -76,7 +77,7 @@ def test_batch_errors(code: str, suffix: str) -> None:
 
 
 @pytest.mark.parametrize(("code", "suffix"), [("d", ""), ("f", "_f32")])
-def test_empty_batch_validation(code: str, suffix: str) -> None:
+def test_empty_batch_validation(code: Literal["d", "f"], suffix: str) -> None:
     """Given empty buffers, when batched, then shared input checks still apply."""
     empty = array.array(code)
     run = getattr(op, "eval_batch" + suffix)
