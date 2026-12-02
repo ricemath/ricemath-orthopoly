@@ -8,7 +8,8 @@ fn density_grids_and_output_guards() {
     let script = r#"
 import argparse, ast, os, tempfile
 from pathlib import Path
-source = Path('tools/oracle/gen_fixtures.py').read_text()
+__file__ = str(Path('tools/oracle/gen_fixtures.py').resolve())
+source = Path(__file__).read_text()
 tree = ast.parse(source)
 names = {'dense_grid', 'parse_args'}
 functions = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in names]
@@ -54,5 +55,9 @@ for density in ('0', '-1', '1.5'):
         .args(["-I", "-c", script])
         .output()
         .expect("python3 must be installed for the project gate");
-    assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
 }
