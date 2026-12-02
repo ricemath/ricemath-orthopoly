@@ -180,6 +180,13 @@ def parse_args(argv=None):
         common = os.path.commonpath((fixtures, destination))
         if common in (fixtures, destination):
             ap.error("dense output must be separate from tests/fixtures")
+        names = [f"{name}{suffix}.tsv" for name in
+                 ("eval", "recurrence", "gauss", "moments", "discrete", "series")
+                 for suffix in ("", "_f32")] + ["MANIFEST"]
+        for name in names:
+            path = os.path.realpath(os.path.join(destination, name))
+            if os.path.commonpath((fixtures, path)) == fixtures:
+                ap.error("dense output file resolves into tests/fixtures")
     if args.out is None:
         args.out = "tests/fixtures"
     return args
