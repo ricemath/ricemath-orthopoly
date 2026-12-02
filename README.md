@@ -3,20 +3,20 @@
 <!-- factory-progress:start -->
 ## Factory progress
 
-Updated: 2026-12-02 08:03:22 UTC
+Updated: 2026-12-02 16:21:54 UTC
 Development branch: `dev-002`
-Commits main..dev-002: 31
-Commits to the 500 close: 469
+Commits main..dev-002: 35
+Commits to the 500 close: 465
 
 | Done | Ready | Blocked | In work |
 | ---: | ---: | ---: | ---: |
-| 56 | 5 | 0 | 1 |
+| 60 | 3 | 0 | 0 |
 
 Last 10 merged tasks:
 - None recorded.
 
 In work now:
-- `ORTHOPOLY-PYTHON-2-FAMILY-RECURRENCE-SERIES-AND-GAUSS-RULES`
+- None.
 
 Last cycle close: none recorded.
 <!-- factory-progress:end -->
