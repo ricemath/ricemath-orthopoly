@@ -31,3 +31,4 @@ Cross-platform builds passed. Python ruff and formatting are green; ctypes repla
 Gate rerun reached Python: 91 ctypes tests passed, but the existing thread test exceeded its 20-second limit at 23.54 seconds with correct values. Rerunning it without changing the protected test.
 The unchanged ctypes thread test passed in 13.11 seconds on rerun. Final release build passed; retrying the full gate with warm writable caches.
 Final PyO3 wheel tests passed: 115 tests in 0.92 seconds. Full gate retry is running; all source files are final.
+Full gate retry is passing the standard core suite again; final PyO3 wheel already passed all 115 tests in 0.92 seconds.
