@@ -1,0 +1,219 @@
+# Python
+
+## Status
+
+Parts 1 to 4 of the ctypes binding are done: package and evaluation, remaining
+routines, fixture replay, and threads with a checked example and this document.
+`ricemath_orthopoly` is in [`python/`](../python/); it is not published.
+The separate pyo3 package follows in later rows.
+
+## Why ctypes
+
+The owner decision of 2026-12-01 is two packages. This pure-Python package uses
+only the standard library and needs no Python extension compiler or new crate.
+It loads the separately built C shared library; the Rust core performs the math.
+
+## Setup
+
+From the repository root, build the C library (a Rust toolchain is required for
+this build; Python users can instead use a compatible prebuilt shared library):
+
+```sh
+cargo build --release -p ricemath-orthopoly-capi
+PYTHONPATH=python python3 python/examples/example.py
+```
+
+Use Python 3.10 or later. Set `PYTHONPATH=python` to import from this checkout.
+By default the package loads the platform library from `target/release/`:
+`libricemath_orthopoly_capi.so` on Linux, `libricemath_orthopoly_capi.dylib` on
+macOS, or `ricemath_orthopoly_capi.dll` on Windows. To choose a different library,
+set `RICEMATH_ORTHOPOLY_LIB` to its path before importing:
+
+```sh
+PYTHONPATH=python RICEMATH_ORTHOPOLY_LIB=/path/to/libricemath_orthopoly_capi.so python3 python/examples/example.py
+```
+
+The override selects the library; Python must still be able to find the package.
+A failed load raises `LibraryNotFoundError` with the attempted paths.
+
+## API
+
+Import with `import ricemath_orthopoly as op`. The tables name every export in
+`__all__`. Every numerical function and family helper has an explicit `_f32`
+twin. Unsuffixed functions compute in f64; `_f32` converts inputs to f32 and
+returns the exact f32 values as Python floats. Lists contain Python floats too.
+For C signatures, parameter domains and weights, see [the C API](c-api.md).
+
+The C column gives the suffix after `rm_orthopoly_`; its `_f32` twin uses the
+same suffix as the Python twin. Python signatures and return types are in
+[`__init__.pyi`](../python/ricemath_orthopoly/__init__.pyi).
+Evaluation takes `(n, [family parameters,] x)` and returns a float;
+`_with_derivative` takes the same arguments and returns `(value, derivative)`.
+`_all` takes `([family parameters,] x, length)` and returns orders 0 through
+`length - 1`. Parameter order is `alpha` for generalized Laguerre, `lam` for
+Gegenbauer, and `alpha, beta` for Jacobi.
+
+| Python f64 function | Python f32 twin | C suffix |
+|---|---|---|
+| `legendre_p` | `legendre_p_f32` | `legendre_p` / `legendre_p_f32` |
+| `legendre_p_with_derivative` | `legendre_p_with_derivative_f32` | `legendre_p_with_derivative` / `legendre_p_with_derivative_f32` |
+| `legendre_p_all` | `legendre_p_all_f32` | `legendre_p_all` / `legendre_p_all_f32` |
+| `chebyshev_t` | `chebyshev_t_f32` | `chebyshev_t` / `chebyshev_t_f32` |
+| `chebyshev_t_with_derivative` | `chebyshev_t_with_derivative_f32` | `chebyshev_t_with_derivative` / `chebyshev_t_with_derivative_f32` |
+| `chebyshev_t_all` | `chebyshev_t_all_f32` | `chebyshev_t_all` / `chebyshev_t_all_f32` |
+| `chebyshev_u` | `chebyshev_u_f32` | `chebyshev_u` / `chebyshev_u_f32` |
+| `chebyshev_u_with_derivative` | `chebyshev_u_with_derivative_f32` | `chebyshev_u_with_derivative` / `chebyshev_u_with_derivative_f32` |
+| `chebyshev_u_all` | `chebyshev_u_all_f32` | `chebyshev_u_all` / `chebyshev_u_all_f32` |
+| `hermite_h` | `hermite_h_f32` | `hermite_h` / `hermite_h_f32` |
+| `hermite_h_with_derivative` | `hermite_h_with_derivative_f32` | `hermite_h_with_derivative` / `hermite_h_with_derivative_f32` |
+| `hermite_h_all` | `hermite_h_all_f32` | `hermite_h_all` / `hermite_h_all_f32` |
+| `hermite_he` | `hermite_he_f32` | `hermite_he` / `hermite_he_f32` |
+| `hermite_he_with_derivative` | `hermite_he_with_derivative_f32` | `hermite_he_with_derivative` / `hermite_he_with_derivative_f32` |
+| `hermite_he_all` | `hermite_he_all_f32` | `hermite_he_all` / `hermite_he_all_f32` |
+| `laguerre_l` | `laguerre_l_f32` | `laguerre_l` / `laguerre_l_f32` |
+| `laguerre_l_with_derivative` | `laguerre_l_with_derivative_f32` | `laguerre_l_with_derivative` / `laguerre_l_with_derivative_f32` |
+| `laguerre_l_all` | `laguerre_l_all_f32` | `laguerre_l_all` / `laguerre_l_all_f32` |
+| `gen_laguerre_l` | `gen_laguerre_l_f32` | `gen_laguerre_l` / `gen_laguerre_l_f32` |
+| `gen_laguerre_l_with_derivative` | `gen_laguerre_l_with_derivative_f32` | `gen_laguerre_l_with_derivative` / `gen_laguerre_l_with_derivative_f32` |
+| `gen_laguerre_l_all` | `gen_laguerre_l_all_f32` | `gen_laguerre_l_all` / `gen_laguerre_l_all_f32` |
+| `gegenbauer_c` | `gegenbauer_c_f32` | `gegenbauer_c` / `gegenbauer_c_f32` |
+| `gegenbauer_c_with_derivative` | `gegenbauer_c_with_derivative_f32` | `gegenbauer_c_with_derivative` / `gegenbauer_c_with_derivative_f32` |
+| `gegenbauer_c_all` | `gegenbauer_c_all_f32` | `gegenbauer_c_all` / `gegenbauer_c_all_f32` |
+| `jacobi_p` | `jacobi_p_f32` | `jacobi_p` / `jacobi_p_f32` |
+| `jacobi_p_with_derivative` | `jacobi_p_with_derivative_f32` | `jacobi_p_with_derivative` / `jacobi_p_with_derivative_f32` |
+| `jacobi_p_all` | `jacobi_p_all_f32` | `jacobi_p_all` / `jacobi_p_all_f32` |
+| `family_check` | `family_check_f32` | `family_check` / `family_check_f32` |
+| `family_support` | `family_support_f32` | `family_support` / `family_support_f32` |
+| `family_is_symmetric` | `family_is_symmetric_f32` | `family_is_symmetric` / `family_is_symmetric_f32` |
+| `recurrence_coefficients` | `recurrence_coefficients_f32` | `recurrence_coefficients` / `recurrence_coefficients_f32` |
+| `recurrence_table` | `recurrence_table_f32` | `recurrence_table` / `recurrence_table_f32` |
+| `chebyshev_series` | `chebyshev_series_f32` | `chebyshev_series` / `chebyshev_series_f32` |
+| `legendre_series` | `legendre_series_f32` | `legendre_series` / `legendre_series_f32` |
+| `gauss_legendre` | `gauss_legendre_f32` | `gauss_legendre` / `gauss_legendre_f32` |
+| `gauss_chebyshev_t` | `gauss_chebyshev_t_f32` | `gauss_chebyshev_t` / `gauss_chebyshev_t_f32` |
+| `gauss_chebyshev_u` | `gauss_chebyshev_u_f32` | `gauss_chebyshev_u` / `gauss_chebyshev_u_f32` |
+| `gauss_lobatto_legendre` | `gauss_lobatto_legendre_f32` | `gauss_lobatto_legendre` / `gauss_lobatto_legendre_f32` |
+| `gauss_radau_legendre` | `gauss_radau_legendre_f32` | `gauss_radau_legendre` / `gauss_radau_legendre_f32` |
+| `gauss_hermite` | `gauss_hermite_f32` | `gauss_hermite` / `gauss_hermite_f32` |
+| `gauss_hermite_e` | `gauss_hermite_e_f32` | `gauss_hermite_e` / `gauss_hermite_e_f32` |
+| `gauss_laguerre` | `gauss_laguerre_f32` | `gauss_laguerre` / `gauss_laguerre_f32` |
+| `gauss_gen_laguerre` | `gauss_gen_laguerre_f32` | `gauss_gen_laguerre` / `gauss_gen_laguerre_f32` |
+| `gauss_gegenbauer` | `gauss_gegenbauer_f32` | `gauss_gegenbauer` / `gauss_gegenbauer_f32` |
+| `gauss_jacobi` | `gauss_jacobi_f32` | `gauss_jacobi` / `gauss_jacobi_f32` |
+| `gauss_from_recurrence` | `gauss_from_recurrence_f32` | `gauss_from_recurrence` / `gauss_from_recurrence_f32` |
+| `stieltjes` | `stieltjes_f32` | `stieltjes` / `stieltjes_f32` |
+| `lanczos` | `lanczos_f32` | `lanczos` / `lanczos_f32` |
+
+The remaining call signatures and results (the same for their f32 twins) are:
+
+| Functions | Python arguments | Result |
+|---|---|---|
+| `family_check` | `family, a=0.0, b=0.0` | `None` after parameter validation |
+| `family_support` | `family, a=0.0, b=0.0` | `(low, high)`, without validating parameters |
+| `family_is_symmetric` | `family, a=0.0, b=0.0` | `bool` |
+| `recurrence_coefficients` | `family, k, a=0.0, b=0.0` | `(alpha_k, beta_k)`; beta_0 is weight integral |
+| `recurrence_table` | `family, length, a=0.0, b=0.0` | `(alpha, beta)` lists for indices below length |
+| `chebyshev_series`, `legendre_series` | `coeffs, x` | Float sum; coefficient 0 is not halved |
+| `gauss_legendre`, `gauss_chebyshev_t`, `gauss_chebyshev_u`, `gauss_lobatto_legendre`, `gauss_radau_legendre`, `gauss_hermite`, `gauss_hermite_e`, `gauss_laguerre` | `n` | `(nodes, weights)` lists |
+| `gauss_gen_laguerre` | `alpha, n` | `(nodes, weights)` lists |
+| `gauss_gegenbauer` | `lam, n` | `(nodes, weights)` lists |
+| `gauss_jacobi` | `alpha, beta, n` | `(nodes, weights)` lists |
+| `gauss_from_recurrence` | `alpha, beta` | `(nodes, weights)` lists; n is input length |
+| `stieltjes`, `lanczos` | `nodes, weights, m` | `(alpha, beta)` lists of length m |
+
+Metadata and types have no f32 twins:
+
+| Export | C counterpart | Meaning |
+|---|---|---|
+| `__version__` | `rm_orthopoly_version` | Core version string |
+| `max_order` | `rm_orthopoly_max_order` | Function returning the largest supported order |
+| `Family` | `RM_ORTHOPOLY_FAMILY_*` | Integer enum; codes below |
+| `LibraryNotFoundError` | None | `OSError` subclass for library loading |
+| `OrthopolyError` | `rm_orthopoly_error` | Base exception for native errors |
+| `InvalidInputError` | `INVALID_INPUT` | Status 1 |
+| `OrderTooLargeError` | `ORDER_TOO_LARGE` | Status 2 |
+| `LengthMismatchError` | `LENGTH_MISMATCH` | Status 3 |
+| `EmptySliceError` | `EMPTY_SLICE` | Status 4 |
+| `NoConvergenceError` | `NO_CONVERGENCE` | Status 5 |
+| `UnknownFamilyError` | `UNKNOWN_FAMILY` | Status 9 |
+
+`Family` or an integer code is accepted by the family helpers and recurrences:
+
+| Code | Family member | a | b |
+|---|---|---|---|
+| 0 | `Family.LEGENDRE` | ignored | ignored |
+| 1 | `Family.CHEBYSHEV_T` | ignored | ignored |
+| 2 | `Family.CHEBYSHEV_U` | ignored | ignored |
+| 3 | `Family.HERMITE_H` | ignored | ignored |
+| 4 | `Family.HERMITE_HE` | ignored | ignored |
+| 5 | `Family.LAGUERRE` | alpha | ignored |
+| 6 | `Family.GEGENBAUER` | lambda | ignored |
+| 7 | `Family.JACOBI` | alpha | beta |
+
+Status 0 returns normally. Statuses 1 to 5 and 9 raise the classes above;
+6 (null pointer), 7 (panic), 8 (unknown error), and any other nonzero status
+raise `OrthopolyError`. Native errors expose `status` (integer), `status_name`,
+`name` and `reason` (decoded strings), `value` and `limit` (integers),
+`found` and `expected` (aliases of value and limit), and `family` (the supplied
+family code for family calls, otherwise 0). Unused native detail fields are zero
+or empty. For status 9 the package supplies `name = "family"` and the code in
+`value` modulo 2^64. Status 2 uses value/limit for the order and maximum;
+status 3 uses found/expected for lengths. Status 1 has name/reason,
+status 4 has name, and status 5 has reason.
+Counts outside nonnegative integers representable by `size_t` raise `ValueError`
+before C is called. Python argument errors can also raise `TypeError`.
+
+## Arrays
+
+Pass lists (or numeric sequences) in; receive new lists out. Array lengths count
+elements, as in C. `length` is the number of outputs, so evaluation `_all(x, 61)`
+returns orders 0 through 60. Rule `n` is the number of nodes and weights.
+`gauss_from_recurrence` takes equal-length alpha and beta lists; their length is n.
+Discrete routines take equal-length nodes and weights, with `1 <= m <= n`.
+The package creates all outputs, C input copies and work arrays, including work
+of length n for Golub-Welsch rules and 2*n for discrete routines. It does not
+mutate the supplied lists. Invalid calls raise exceptions before returning outputs.
+Gauss nodes are increasing. The core uses no allocation; Python and ctypes do.
+
+## Threads
+
+The [C API](c-api.md#arrays-outputs-and-threads) has no global state: calls on
+separate data may run at the same time. Each Python call owns its arrays and error
+detail. `ctypes.CDLL` releases the Python lock during each C call.
+[`test_threads.py`](../python/tests/test_threads.py) uses eight workers and four
+repetitions, comparing bytes against serial results in both precisions. It covers
+nine evaluation families, orders 0 through 60 at 50 points in [-1, 1], both
+Gauss-Legendre and Gauss-Jacobi (0.5, -0.5) for n = 1 through 40, and Stieltjes
+on those rules. A NaN point raises `InvalidInputError` only in its own call.
+
+## Equal bits
+
+[`test_replay.py`](../python/tests/test_replay.py) replays every fixture call from
+[`wasm/examples/fixture_results.rs`](../wasm/examples/fixture_results.rs) through
+the Python package in f64 and f32. It compares every result bit and error status
+with the Rust-core transcript, including structured error details. This proves
+agreement on those calls; it does not extend numerical accuracy beyond the core's
+[fixture validation](validation-report.json). The gate generates the transcript
+and runs the replay, thread tests and example test without changing fixtures.
+
+## Example
+
+[`python/examples/example.py`](../python/examples/example.py) makes the same calls
+as [the C example](../capi/examples/example.c): Legendre and f32 Jacobi evaluation,
+a three-node Gauss-Legendre rule, the integral of `x^4 exp(-x^2)` over the real
+line using five Gauss-Hermite nodes, Laguerre recurrence coefficients and an
+invalid Gegenbauer parameter. Run it with the Setup command above.
+[`test_example.py`](../python/tests/test_example.py) runs it in a subprocess and
+compares the entire output with this block and the C document's output.
+
+<!-- expected output of python/examples/example.py -->
+```text
+P_3(0.5) = -0.4375
+Jacobi f32: value = -0.193288, derivative = -2.22106
+Legendre: node = -0.774596669241483, weight = 0.555555555555555
+Legendre: node = 0, weight = 0.888888888888889
+Legendre: node = 0.774596669241483, weight = 0.555555555555555
+Integral x^4 exp(-x^2) = 1.32934038817914
+Laguerre: alpha_2 = 5.5, beta_2 = 5
+Gegenbauer: status = 1 (invalid_input), name = lambda, reason = must be finite, greater than -1/2 and not 0
+```
