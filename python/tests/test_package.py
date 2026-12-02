@@ -19,9 +19,7 @@ equal = TestCase().assertEqual
 def test_surface() -> None:
     """Given exports, when parsed, then stubs and metadata agree."""
     stub = ast.parse(Path(op.__file__).with_suffix(".pyi").read_text())
-    names = {
-        node.name: node for node in stub.body if isinstance(node, ast.FunctionDef | ast.ClassDef)
-    }
+    names = {n.name: n for n in stub.body if isinstance(n, ast.FunctionDef | ast.ClassDef)}
     for name in op.__all__:
         equal(name in names or name == "__version__", second=True)
         if isinstance(names.get(name), ast.FunctionDef):
