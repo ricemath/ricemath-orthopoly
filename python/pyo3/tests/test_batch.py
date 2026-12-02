@@ -73,3 +73,27 @@ def test_batch_errors(code: str, suffix: str) -> None:
             getattr(op, name + "_batch" + suffix)(array.array(code, [float("nan")]), xs, out)
         equal(caught.value.lane, None)
     equal(out.tobytes(), original)
+
+
+@pytest.mark.parametrize(("code", "suffix"), [("d", ""), ("f", "_f32")])
+def test_empty_batch_validation(code: str, suffix: str) -> None:
+    """Given empty buffers, when batched, then shared input checks still apply."""
+    empty = array.array(code)
+    run = getattr(op, "eval_batch" + suffix)
+    with pytest.raises(op.OrderTooLargeError) as caught:
+        run(0, op.max_order() + 1, empty, empty)
+    equal(caught.value.lane, None)
+    with pytest.raises(op.BatchLengthError) as caught:
+        run(0, 1, empty, array.array(code, [7]))
+    equal((caught.value.xs, caught.value.out), (0, 1))
+    other = "f" if code == "d" else "d"
+    for bad in (array.array(other), memoryview(b"").cast(code)):
+        with pytest.raises(BufferError, match="out"):
+            run(0, 1, empty, bad)
+    with pytest.raises(BufferError, match="xs"):
+        run(0, 1, array.array(other), empty)
+    for name in ("chebyshev_series", "legendre_series"):
+        with pytest.raises(op.EmptySliceError) as caught:
+            getattr(op, name + "_batch" + suffix)(empty, empty, empty)
+        equal(caught.value.lane, None)
+    equal(empty.tobytes(), b"")
