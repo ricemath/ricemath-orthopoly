@@ -56,3 +56,33 @@ for _name, _args, _result in (
 ):
     _function = getattr(LIB, f"rm_orthopoly_{_name}")
     _function.argtypes, _function.restype = _args, _result
+_TOKENS = {"i": ct.c_int32, "n": ct.c_size_t, "q": ct.POINTER(ct.c_int32), "d": ct.POINTER(Detail)}
+RULES = {
+    "family_check": "irrd",
+    "family_support": "irrpp",
+    "family_is_symmetric": "irrq",
+    "recurrence_coefficients": "irrnppd",
+    "recurrence_table": "irrppnd",
+    "chebyshev_series": "pnrpd",
+    "legendre_series": "pnrpd",
+    "gauss_legendre": "ppnd",
+    "gauss_chebyshev_t": "ppnd",
+    "gauss_chebyshev_u": "ppnd",
+    "gauss_lobatto_legendre": "ppnd",
+    "gauss_radau_legendre": "ppnd",
+    "gauss_hermite": "pppnd",
+    "gauss_hermite_e": "pppnd",
+    "gauss_laguerre": "pppnd",
+    "gauss_gen_laguerre": "rpppnd",
+    "gauss_gegenbauer": "rpppnd",
+    "gauss_jacobi": "rrpppnd",
+    "gauss_from_recurrence": "pppppnd",
+    "stieltjes": "ppnppnpd",
+    "lanczos": "ppnppnpd",
+}
+for _name, _shape in RULES.items():
+    for _suffix, _real in (("", ct.c_double), ("_f32", ct.c_float)):
+        _function = getattr(LIB, f"rm_orthopoly_{_name}{_suffix}")
+        _kinds = {**_TOKENS, "r": _real, "p": ct.POINTER(_real)}
+        _function.argtypes = [_kinds[_token] for _token in _shape]
+        _function.restype = ct.c_int32
