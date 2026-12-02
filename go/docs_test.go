@@ -38,8 +38,9 @@ func outputLines(t *testing.T, src, name string) string {
 		t.Fatalf("no output of %s", name)
 	}
 	rest, _, _ = strings.Cut(rest, "\n}")
-	var out []string
-	for _, line := range strings.Split(rest, "\n")[1:] {
+	lines := strings.Split(rest, "\n")[1:]
+	out := make([]string, 0, len(lines))
+	for _, line := range lines {
 		out = append(out, strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(line), "//")))
 	}
 	return strings.Join(out, "\n")
