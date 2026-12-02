@@ -12,3 +12,4 @@ No-std host tests, rustdoc, microcontroller build, and scalar batch tests pass. 
 The enhanced Node type check passes against the built WebAssembly module: all 3 exports, 9 declarations, and 48 routines match. C smoke passed all 569 checks. WebAssembly smoke and bitwise replay are running next.
 WebAssembly smoke passed 40,665 checks; replay passed 14,724 f64 and 14,532 f32 calls with equal bits. The gate stopped at staticcheck because its default cache is read-only. I will rerun with writable temporary cache locations.
 The gate rerun uses temporary writable caches. Its lint checks pass again; workspace and no-std checks are replaying before the remaining Go and Python steps.
+The rerun still has no test failures. The explicit JavaScript regression passes with the built module; all public declaration files and baseline counts remain identical to the base.
