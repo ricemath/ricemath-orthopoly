@@ -200,17 +200,18 @@ mod tests {
                         ) & $mask,
                     )
                 };
-                let mut xs = [0.0; 9];
-                let mut p0 = [0.0; 9];
-                let mut p1 = [0.0; 9];
-                // Each iteration introduces a new random lane state; other lanes retain
-                // their independent states so masks and mixed lanes are exercised.
-                for state in 0..100_108 {
-                    let lane = state % 9;
-                    let len = lane + 1;
-                    xs[lane] = random();
-                    p0[lane] = random();
-                    p1[lane] = random();
+                // 11,112 random groups of nine independent lane states exceed
+                // 100,000 states; 108 more groups cover each special at each length.
+                for state in 0..11_220 {
+                    let len = state % 9 + 1;
+                    let mut xs = [0.0; 9];
+                    let mut p0 = [0.0; 9];
+                    let mut p1 = [0.0; 9];
+                    for ((x, q0), q1) in xs.iter_mut().zip(&mut p0).zip(&mut p1) {
+                        *x = random();
+                        *q0 = random();
+                        *q1 = random();
+                    }
                     if state < 108 {
                         xs.fill(special!($t, state / 9));
                     }
