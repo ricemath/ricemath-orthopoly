@@ -1,3 +1,5 @@
+#!/usr/bin/env python3
+# Copyright 2026 Kevin J. Rice
 """Package surface, metadata, and loader contract."""
 
 import ast
@@ -6,8 +8,11 @@ import os
 import subprocess
 import sys
 from pathlib import Path
+from unittest import TestCase
 
 import ricemath_orthopoly as op
+
+CHECK = TestCase()
 
 
 def test_surface() -> None:

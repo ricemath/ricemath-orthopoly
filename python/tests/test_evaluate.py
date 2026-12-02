@@ -1,66 +1,71 @@
+#!/usr/bin/env python3
+# Copyright 2026 Kevin J. Rice
 """Independent Rust-core bit patterns and evaluation error contracts."""
 
 import struct
+from unittest import TestCase
+
+CHECK = TestCase()
 
 import pytest
 import ricemath_orthopoly as op
 
 # Copied from one run of the Rust core's fixture_results example, not ctypes.
 CASES = """
-chebyshev_t f64 i4 xbff0000000000000|x3ff0000000000000
-chebyshev_t_all f64 xbff0000000000000 i4|a3ff0000000000000,bff0000000000000,3ff0000000000000,bff0000000000000
-chebyshev_t_all_f32 f32 xbf800000 i4|a3f800000,bf800000,3f800000,bf800000
-chebyshev_t_f32 f32 i4 xbf800000|x3f800000
-chebyshev_t_with_derivative f64 i4 xbff0000000000000|x3ff0000000000000 xc030000000000000
-chebyshev_t_with_derivative_f32 f32 i4 xbf800000|x3f800000 xc1800000
-chebyshev_u f64 i4 xbff0000000000000|x4014000000000000
-chebyshev_u_all f64 xbff0000000000000 i4|a3ff0000000000000,c000000000000000,4008000000000000,c010000000000000
-chebyshev_u_all_f32 f32 xbf800000 i4|a3f800000,c0000000,40400000,c0800000
-chebyshev_u_f32 f32 i4 xbf800000|x40a00000
-chebyshev_u_with_derivative f64 i4 xbff0000000000000|x4014000000000000 xc044000000000000
-chebyshev_u_with_derivative_f32 f32 i4 xbf800000|x40a00000 xc2200000
-gegenbauer_c f64 i4 xbfd0000000000000 xbff0000000000000|xbfa4000000000002
-gegenbauer_c_all f64 xbfd0000000000000 xbff0000000000000 i4|a3ff0000000000000,3fe0000000000000,bfc0000000000000,3fb0000000000001
-gegenbauer_c_all_f32 f32 xbe800000 xbf800000 i4|a3f800000,3f000000,be000000,3d7ffffe
-gegenbauer_c_f32 f32 i4 xbe800000 xbf800000|xbd1ffffe
-gegenbauer_c_with_derivative f64 i4 xbfd0000000000000 xbff0000000000000|xbfa4000000000002 x3ff17fffffffffff
-gegenbauer_c_with_derivative_f32 f32 i4 xbe800000 xbf800000|xbd1ffffe x3f8c0001
-gen_laguerre_l f64 i4 xbfe0000000000000 x0000000000000000|x3fd1800000000000
-gen_laguerre_l_all f64 xbfe0000000000000 x0000000000000000 i4|a3ff0000000000000,3fe0000000000000,3fd8000000000000,3fd4000000000000
-gen_laguerre_l_all_f32 f32 xbf000000 x00000000 i4|a3f800000,3f000000,3ec00000,3ea00000
-gen_laguerre_l_f32 f32 i4 xbf000000 x00000000|x3e8c0000
-gen_laguerre_l_with_derivative f64 i4 xbfe0000000000000 x0000000000000000|x3fd1800000000000 xc001800000000000
-gen_laguerre_l_with_derivative_f32 f32 i4 xbf000000 x00000000|x3e8c0000 xc00c0000
-hermite_h f64 i4 x0000000000000000|x4028000000000000
-hermite_h_all f64 x0000000000000000 i4|a3ff0000000000000,0000000000000000,c000000000000000,8000000000000000
-hermite_h_all_f32 f32 x00000000 i4|a3f800000,00000000,c0000000,80000000
-hermite_h_f32 f32 i4 x00000000|x41400000
-hermite_h_with_derivative f64 i4 x0000000000000000|x4028000000000000 x8000000000000000
-hermite_h_with_derivative_f32 f32 i4 x00000000|x41400000 x80000000
-hermite_he f64 i4 x0000000000000000|x4008000000000000
-hermite_he_all f64 x0000000000000000 i4|a3ff0000000000000,0000000000000000,bff0000000000000,8000000000000000
-hermite_he_all_f32 f32 x00000000 i4|a3f800000,00000000,bf800000,80000000
-hermite_he_f32 f32 i4 x00000000|x40400000
-hermite_he_with_derivative f64 i4 x0000000000000000|x4008000000000000 x8000000000000000
-hermite_he_with_derivative_f32 f32 i4 x00000000|x40400000 x80000000
-jacobi_p f64 i4 x0000000000000000 x0000000000000000 xbff0000000000000|x3ff0000000000000
-jacobi_p_all f64 x0000000000000000 x0000000000000000 xbff0000000000000 i4|a3ff0000000000000,bff0000000000000,3ff0000000000000,bff0000000000000
-jacobi_p_all_f32 f32 x00000000 x00000000 xbf800000 i4|a3f800000,bf800000,3f800000,bf7fffff
-jacobi_p_f32 f32 i4 x00000000 x00000000 xbf800000|x3f7ffffe
-jacobi_p_with_derivative f64 i4 x0000000000000000 x0000000000000000 xbff0000000000000|x3ff0000000000000 xc024000000000000
-jacobi_p_with_derivative_f32 f32 i4 x00000000 x00000000 xbf800000|x3f7ffffe xc1200000
-laguerre_l f64 i4 x0000000000000000|x3ff0000000000000
-laguerre_l_all f64 x0000000000000000 i4|a3ff0000000000000,3ff0000000000000,3ff0000000000000,3ff0000000000000
-laguerre_l_all_f32 f32 x00000000 i4|a3f800000,3f800000,3f800000,3f7fffff
-laguerre_l_f32 f32 i4 x00000000|x3f7ffffe
-laguerre_l_with_derivative f64 i4 x0000000000000000|x3ff0000000000000 xc010000000000001
-laguerre_l_with_derivative_f32 f32 i4 x00000000|x3f7ffffe xc07ffffe
-legendre_p f64 i4 xbff0000000000000|x3ff0000000000000
-legendre_p_all f64 xbff0000000000000 i4|a3ff0000000000000,bff0000000000000,3ff0000000000000,bff0000000000000
-legendre_p_all_f32 f32 xbf800000 i4|a3f800000,bf800000,3f800000,bf7fffff
-legendre_p_f32 f32 i4 xbf800000|x3f7ffffe
-legendre_p_with_derivative f64 i4 xbff0000000000000|x3ff0000000000000 xc024000000000000
-legendre_p_with_derivative_f32 f32 i4 xbf800000|x3f7ffffe xc1200000
+chebyshev_t i4 xbff|x3ff
+chebyshev_t_A xbff i4|a3ff,bff,3ff,bff
+chebyshev_t_A_f32 xbf8 i4|a3f8,bf8,3f8,bf8
+chebyshev_t_f32 i4 xbf8|x3f8
+chebyshev_t_D i4 xbff|x3ff xc03
+chebyshev_t_D_f32 i4 xbf8|x3f8 xc18
+chebyshev_u i4 xbff|x4014
+chebyshev_u_A xbff i4|a3ff,c,4008,c01
+chebyshev_u_A_f32 xbf8 i4|a3f8,c,404,c08
+chebyshev_u_f32 i4 xbf8|x40a
+chebyshev_u_D i4 xbff|x4014 xc044
+chebyshev_u_D_f32 i4 xbf8|x40a xc22
+gegenbauer_c i4 xbfd xbff|xbfa4000000000002
+gegenbauer_c_A xbfd xbff i4|a3ff,3fe,bfc,3fb0000000000001
+gegenbauer_c_A_f32 xbe8 xbf8 i4|a3f8,3f,be,3d7ffffe
+gegenbauer_c_f32 i4 xbe8 xbf8|xbd1ffffe
+gegenbauer_c_D i4 xbfd xbff|xbfa4000000000002 x3ff17fffffffffff
+gegenbauer_c_D_f32 i4 xbe8 xbf8|xbd1ffffe x3f8c0001
+gen_laguerre_l i4 xbfe x0|x3fd18
+gen_laguerre_l_A xbfe x0 i4|a3ff,3fe,3fd8,3fd4
+gen_laguerre_l_A_f32 xbf x0 i4|a3f8,3f,3ec,3ea
+gen_laguerre_l_f32 i4 xbf x0|x3e8c
+gen_laguerre_l_D i4 xbfe x0|x3fd18 xc0018
+gen_laguerre_l_D_f32 i4 xbf x0|x3e8c xc00c
+hermite_h i4 x0|x4028
+hermite_h_A x0 i4|a3ff,0,c,8
+hermite_h_A_f32 x0 i4|a3f8,0,c,8
+hermite_h_f32 i4 x0|x414
+hermite_h_D i4 x0|x4028 x8
+hermite_h_D_f32 i4 x0|x414 x8
+hermite_he i4 x0|x4008
+hermite_he_A x0 i4|a3ff,0,bff,8
+hermite_he_A_f32 x0 i4|a3f8,0,bf8,8
+hermite_he_f32 i4 x0|x404
+hermite_he_D i4 x0|x4008 x8
+hermite_he_D_f32 i4 x0|x404 x8
+jacobi_p i4 x0 x0 xbff|x3ff
+jacobi_p_A x0 x0 xbff i4|a3ff,bff,3ff,bff
+jacobi_p_A_f32 x0 x0 xbf8 i4|a3f8,bf8,3f8,bf7fffff
+jacobi_p_f32 i4 x0 x0 xbf8|x3f7ffffe
+jacobi_p_D i4 x0 x0 xbff|x3ff xc024
+jacobi_p_D_f32 i4 x0 x0 xbf8|x3f7ffffe xc12
+laguerre_l i4 x0|x3ff
+laguerre_l_A x0 i4|a3ff,3ff,3ff,3ff
+laguerre_l_A_f32 x0 i4|a3f8,3f8,3f8,3f7fffff
+laguerre_l_f32 i4 x0|x3f7ffffe
+laguerre_l_D i4 x0|x3ff xc010000000000001
+laguerre_l_D_f32 i4 x0|x3f7ffffe xc07ffffe
+legendre_p i4 xbff|x3ff
+legendre_p_A xbff i4|a3ff,bff,3ff,bff
+legendre_p_A_f32 xbf8 i4|a3f8,bf8,3f8,bf7fffff
+legendre_p_f32 i4 xbf8|x3f7ffffe
+legendre_p_D i4 xbff|x3ff xc024
+legendre_p_D_f32 i4 xbf8|x3f7ffffe xc12
 """.strip().splitlines()
 
 
@@ -68,16 +73,21 @@ legendre_p_with_derivative_f32 f32 i4 xbf800000|x3f7ffffe xc1200000
 def test_core_bits(row: str) -> None:
     """Given a Rust call, when evaluated, then every output bit agrees."""
     call, expected = row.split("|")
-    name, precision, *tokens = call.split()
+    name, *tokens = call.split()
+    name = name.replace("_D", "_with_derivative").replace("_A", "_all")
+    precision = "f32" if name.endswith("_f32") else "f64"
+    width = 8 if precision == "f32" else 16
     code = "<f" if precision == "f32" else "<d"
     args = [
-        int(t[1:]) if t[0] == "i" else struct.unpack(code, bytes.fromhex(t[1:])[::-1])[0]
+        int(t[1:])
+        if t[0] == "i"
+        else struct.unpack(code, bytes.fromhex(t[1:].ljust(width, "0"))[::-1])[0]
         for t in tokens
     ]
     result = getattr(op, name)(*args)
     values = result if isinstance(result, list | tuple) else [result]
     assert [struct.pack(code, v)[::-1].hex() for v in values] == [
-        v for token in expected.split() for v in token[1:].split(",")
+        v.ljust(width, "0") for token in expected.split() for v in token[1:].split(",")
     ]
 
 

@@ -1,3 +1,4 @@
+# Copyright 2026 Kevin J. Rice
 """Classical orthogonal polynomial evaluation through the native C library."""
 
 from . import _errors, _evaluate
@@ -16,10 +17,6 @@ _errors_public = [
 globals().update({name: getattr(_errors, name) for name in _errors_public})
 globals().update(_evaluate.FUNCTIONS)
 max_order = _evaluate.max_order
-__all__ = [
-    "__version__",
-    "max_order",
-    "LibraryNotFoundError",
-    *_errors_public,
-    *_evaluate.FUNCTIONS,
-]
+__all__: list[str] = ["LibraryNotFoundError", "__version__", "max_order"]
+__all__.extend(_errors_public)
+__all__.extend(_evaluate.FUNCTIONS)

@@ -1,3 +1,4 @@
+# Copyright 2026 Kevin J. Rice
 """Evaluation wrappers generated from the ABI family table."""
 
 import ctypes as ct
