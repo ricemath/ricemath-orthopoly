@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright 2026 Kevin J. Rice
 """Buffer batch results and transactional errors."""
 
@@ -8,7 +9,16 @@ import pytest
 import ricemath_orthopoly_pyo3 as op
 
 equal = TestCase().assertEqual
-NAMES = "legendre_p chebyshev_t chebyshev_u hermite_h hermite_he gen_laguerre_l gegenbauer_c jacobi_p".split()
+NAMES = [
+    "legendre_p",
+    "chebyshev_t",
+    "chebyshev_u",
+    "hermite_h",
+    "hermite_he",
+    "gen_laguerre_l",
+    "gegenbauer_c",
+    "jacobi_p",
+]
 
 
 @pytest.mark.parametrize(("code", "suffix"), [("d", ""), ("f", "_f32")])
@@ -23,7 +33,8 @@ def test_batches(code: str, suffix: str, lanes: int) -> None:
             for n in (0, 1, 7, 60, 2000):
                 getattr(op, "eval_batch" + suffix)(family, n, view, out, 0.5, -0.25)
                 expected = array.array(
-                    code, (getattr(op, name + suffix)(n, *params, x) for x in xs)
+                    code,
+                    (getattr(op, name + suffix)(n, *params, x) for x in xs),
                 )
                 equal(out.tobytes(), expected.tobytes())
         coeffs = array.array(code, (1 / (k + 1) for k in range(16)))
