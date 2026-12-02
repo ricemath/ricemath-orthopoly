@@ -157,13 +157,14 @@ Report maxima are scaled errors: evaluation uses epsilon times a magnitude, Gaus
 - [C library](docs/c-api.md): static and shared libraries in [capi/](capi/), with a C99 header.
 - [JavaScript and TypeScript through WebAssembly](docs/wasm.md): module and wrapper in [wasm/](wasm/).
 - [Go](go/): Go implementation using the standard library, with module path in [go.mod](go/go.mod).
+- [Python](docs/python.md): ctypes package `ricemath_orthopoly` in [python/](python/), standard library only.
 
 ### Go
 
 A pure Go port of every routine is in `go/` (package `orthopoly`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
 The Go module is not published.
 
-## Python
+### Python
 
 The `ricemath_orthopoly` package in `python/` binds the C library with ctypes
 (standard library only), with every routine in f64 and f32, replayed bit for bit
