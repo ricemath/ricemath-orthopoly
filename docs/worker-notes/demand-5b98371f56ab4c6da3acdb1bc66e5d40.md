@@ -16,3 +16,4 @@ The rerun still has no test failures. The explicit JavaScript regression passes 
 The cache-adjusted rerun passed Rust, no-std, aarch64, C, and enhanced Node type checks. It is repeating WebAssembly smoke before the remaining Go and Python checks.
 Writable caches resolved staticcheck: Go staticcheck/golangci-lint report zero issues and race tests pass. WebAssembly smoke and all bitwise replay calls pass again.
 Go cross-builds pass. Python lint and all 92 ctypes tests pass. The gate is compiling and testing the pyo3 package; no source changes were needed outside the JavaScript scope.
+Completed: the full cache-adjusted tools/gate.sh run ended with GATE GREEN, including 125 pyo3 tests. All 69 JavaScript findings are cleared, the runtime AST is unchanged, all replay bits match, and no JavaScript baseline entry existed to lower.
