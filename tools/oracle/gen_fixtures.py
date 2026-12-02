@@ -497,7 +497,10 @@ def gauss_rows(kind, notes, gcache, density=1):
         for a0, b0 in dense_params(params, density):
             refinement = density if (a0, b0) in params else 1
             a, b = rnd(a0, kind), rnd(b0, kind)
-            for n in dense_grid(N_GAUSS[kind], refinement, integer=True):
+            orders = dense_grid(N_GAUSS[kind], refinement, integer=True)
+            if density > 1:
+                orders = sorted(set(orders) | set(dense_grid(N_DISCRETE, refinement, integer=True)))
+            for n in orders:
                 if rule == "gauss_lobatto_legendre" and n < 2:
                     continue
                 key = (rule, a, b, n)
@@ -638,9 +641,11 @@ def discrete_rows(kind, notes, gcache, density=1):
         for rule, (fam, _) in RULES.items():
             if rule.startswith("gauss_lob") or rule.startswith("gauss_rad"):
                 continue
-            for a0, b0 in dense_params(RULE_PARAMS.get(rule, [(None, None)]), density):
+            params = RULE_PARAMS.get(rule, [(None, None)])
+            for a0, b0 in dense_params(params, density):
+                refinement = density if (a0, b0) in params else 1
                 a, b = rnd(a0, kind), rnd(b0, kind)
-                for n in dense_grid(N_DISCRETE, density, integer=True):
+                for n in dense_grid(N_DISCRETE, refinement, integer=True):
                     key = (rule, a, b, n)
                     if key not in gcache:
                         continue
