@@ -5,16 +5,21 @@
 import struct
 import time
 from concurrent.futures import ThreadPoolExecutor
+from functools import partial
+from typing import TYPE_CHECKING
 from unittest import TestCase
 
 import pytest
 import ricemath_orthopoly as op
 
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
 # docs/c-api.md: no global state; calls on separate data may run at the same time.
 # ctypes.CDLL releases the Python lock during each C call.
 equal = TestCase().assertEqual
 less = TestCase().assertLess
-FAMILIES = (
+FAMILIES: tuple[tuple[str, tuple[float, ...]], ...] = (
     ("legendre_p", ()),
     ("chebyshev_t", ()),
     ("chebyshev_u", ()),
@@ -64,14 +69,15 @@ def rule_bits(suffix: str) -> bytes:
 def test_threads() -> None:
     """Given eight threads, when calls repeat four times, then serial bits and errors persist."""
     start = time.monotonic()
-    jobs = [
-        (evaluation_bits, (name, parameters, suffix))
+    jobs: list[Callable[[], bytes]] = [
+        partial(evaluation_bits, name, parameters, suffix)
         for suffix in ("", "_f32")
         for name, parameters in FAMILIES
-    ] + [(rule_bits, (suffix,)) for suffix in ("", "_f32")]
-    serial = [function(*args) for function, args in jobs]
+    ]
+    jobs.extend(partial(rule_bits, suffix) for suffix in ("", "_f32"))
+    serial = [job() for job in jobs]
     with ThreadPoolExecutor(max_workers=8) as pool:
-        futures = [pool.submit(function, *args) for _ in range(4) for function, args in jobs]
+        futures = [pool.submit(job) for _ in range(4) for job in jobs]
         invalid = pool.submit(op.legendre_p, 3, float("nan"))
         with pytest.raises(op.InvalidInputError) as caught:
             invalid.result()
