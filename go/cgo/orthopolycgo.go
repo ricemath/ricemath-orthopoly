@@ -44,15 +44,14 @@ func status(code C.int32_t, e *C.rm_orthopoly_error) error {
 	return fmt.Errorf("orthopolycgo: C status %d (%s)", code, C.GoString(C.rm_orthopoly_status_name(code)))
 }
 
-// pointer is used only during a C call; numeric backing arrays contain no pointers.
-func pointer[T op.Float](s []T) unsafe.Pointer { return unsafe.Pointer(unsafe.SliceData(s)) }
-
 // call checks slice lengths before passing numeric storage to C for this call only.
 func call[T op.Float](id int, a, b T, m int, xs ...[]T) error {
 	var p [5]unsafe.Pointer
 	var lengths [5]C.size_t
 	for i, s := range xs {
-		p[i] = pointer(s)
+		if len(s) > 0 {
+			p[i] = unsafe.Pointer(&s[0])
+		}
 		lengths[i] = C.size_t(len(s))
 	}
 	var e C.rm_orthopoly_error
