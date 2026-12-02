@@ -1,15 +1,18 @@
+#!/usr/bin/env python3
 # Copyright 2026 Kevin J. Rice
 """Concurrent calls must preserve the serial floating-point bits and errors."""
 
 import struct
 import time
 from concurrent.futures import ThreadPoolExecutor
+from unittest import TestCase
 
 import pytest
 import ricemath_orthopoly as op
 
 # docs/c-api.md: no global state; calls on separate data may run at the same time.
 # ctypes.CDLL releases the Python lock during each C call.
+check = TestCase()
 FAMILIES = (
     ("legendre_p", ()),
     ("chebyshev_t", ()),
@@ -71,7 +74,7 @@ def test_threads() -> None:
         invalid = pool.submit(op.legendre_p, 3, float("nan"))
         with pytest.raises(op.InvalidInputError) as caught:
             invalid.result()
-        assert caught.value.name == "x"
+        check.assertEqual(caught.value.name, "x")
         for index, future in enumerate(futures):
-            assert future.result() == serial[index % len(jobs)]
-    assert time.monotonic() - start < 20
+            check.assertEqual(future.result(), serial[index % len(jobs)])
+    check.assertLess(time.monotonic() - start, 20)
