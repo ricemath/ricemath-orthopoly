@@ -7,21 +7,14 @@ package orthopolycgo
 #cgo LDFLAGS: ${SRCDIR}/../../target/release/libricemath_orthopoly_capi.a -ldl -lpthread -lm
 #include "ricemath_orthopoly.h"
 #include <string.h>
-static int32_t length_error(rm_orthopoly_error *e, int code, const char *name, size_t found, size_t expected) {
- memset(e,0,sizeof(*e)); e->status=code; e->value=found; e->limit=expected; strcpy(e->name,name); return code;
-}
-static int32_t check_lengths(int id, int count, const size_t *len, rm_orthopoly_error *e) {
- const char *names[5]={"nodes","weights","work","alpha","beta"}; size_t n=len[0], extra=(id>=12 && id<=14), expected[5]={n,n,n,n,n};
- int order[5]={0,1,2,3,4}; if(id==12) { names[0]="alpha"; names[1]="beta"; } if(id==13 || id==14) { names[0]="coeffs"; expected[1]=1; }
+static int32_t length_error(rm_orthopoly_error *e, int code, const char *name, size_t found, size_t expected) { memset(e,0,sizeof(*e)); e->status=code; e->value=found; e->limit=expected; strcpy(e->name,name); return code; }
+static int32_t check_lengths(int id, int count, const size_t *len, rm_orthopoly_error *e) { const char *names[5]={"nodes","weights","work","alpha","beta"}; size_t n=len[0], extra=(id>=12 && id<=14), expected[5]={n,n,n,n,n}; int order[5]={0,1,2,3,4}; if(id==12) { names[0]="alpha"; names[1]="beta"; } if(id==13 || id==14) { names[0]="coeffs"; expected[1]=1; }
  if(!n) return length_error(e,RM_ORTHOPOLY_EMPTY_SLICE,names[0],0,0);
  if(n-extra>rm_orthopoly_max_order()) return length_error(e,RM_ORTHOPOLY_ORDER_TOO_LARGE,names[0],n-extra,rm_orthopoly_max_order());
  if(id>=15) { names[2]="alpha"; names[3]="beta"; names[4]="work"; expected[2]=(len[2]>0 && len[2]<=n)?len[2]:n; expected[3]=len[2]; expected[4]=2*n; order[2]=3; order[3]=2; }
  for(int j=1;j<count;j++) { int i=order[j]; if(len[i]!=expected[i]) return length_error(e,RM_ORTHOPOLY_LENGTH_MISMATCH,names[i],len[i],expected[i]); }
- return RM_ORTHOPOLY_OK;
-}
-#define BRIDGE(T,S) \
-static int32_t bridge##S(int op, T a, T b, T *x, T *w, T *u, T *v, T *z, size_t n, int32_t m, rm_orthopoly_error *e) { \
-switch(op) { \
+ return RM_ORTHOPOLY_OK; }
+#define BRIDGE(T,S) static int32_t bridge##S(int op, T a, T b, T *x, T *w, T *u, T *v, T *z, size_t n, int32_t m, rm_orthopoly_error *e) { switch(op) { \
 case 0: return rm_orthopoly_gauss_legendre##S(x,w,n,e); case 1: return rm_orthopoly_gauss_chebyshev_t##S(x,w,n,e); case 2: return rm_orthopoly_gauss_chebyshev_u##S(x,w,n,e); case 3: return rm_orthopoly_gauss_lobatto_legendre##S(x,w,n,e); \
 case 4: return rm_orthopoly_gauss_radau_legendre##S(x,w,n,e); case 5: return rm_orthopoly_gauss_hermite##S(x,w,u,n,e); case 6: return rm_orthopoly_gauss_hermite_e##S(x,w,u,n,e); \
 case 7: return rm_orthopoly_gauss_laguerre##S(x,w,u,n,e); case 8: return rm_orthopoly_gauss_gen_laguerre##S(a,x,w,u,n,e); case 9: return rm_orthopoly_gauss_gegenbauer##S(a,x,w,u,n,e); case 10: return rm_orthopoly_gauss_jacobi##S(a,b,x,w,u,n,e); \

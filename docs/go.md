@@ -15,7 +15,7 @@ It uses the Go standard library only. The module is not published.
 | 6 | Gauss-Legendre, Lobatto, Radau, Chebyshev and classical rules | done |
 | 7 | Stieltjes and Lanczos | done |
 | 8 | This document, the checked example and the README section | done |
-| 9 | cgo package over `capi/` | planned |
+| 9 | cgo package over `capi/` | done |
 
 ## Use
 
@@ -142,3 +142,48 @@ true true
 n 1048577 1048576
 n = 1048577 is above the limit 1048576
 ```
+
+## cgo package
+
+The optional package `orthopolycgo` has import path
+`github.com/ricemath/ricemath-orthopoly-rust/go/cgo`. Build the static library from the
+repository root before building or testing the package:
+
+```sh
+cargo build --release -p ricemath-orthopoly-capi
+cd go
+go test -race ./cgo/
+go test -run '^$' -bench . -benchtime 1x ./cgo/
+```
+
+It requires cgo and a C compiler. With `CGO_ENABLED=0`, only the package comment is
+built; the pure Go API remains available, including the five cross targets in the gate.
+The cgo linker flags target the Linux static library and its `dl`, `pthread` and `m` libraries.
+
+The wrappers are `GaussLegendre`, `GaussChebyshevT`, `GaussChebyshevU`,
+`GaussLobattoLegendre`, `GaussRadauLegendre`, `GaussHermite`, `GaussHermiteE`,
+`GaussLaguerre`, `GaussGenLaguerre`, `GaussGegenbauer`, `GaussJacobi`,
+`GaussFromRecurrence`, `RecurrenceTable`, `ChebyshevSeries`, `LegendreSeries`,
+`Stieltjes` and `Lanczos`. These names use `float64`; their `F32` forms use `float32`.
+They accept the same arguments as the corresponding pure Go functions, including
+`orthopoly.Family[float64]` or `orthopoly.Family[float32]` for a recurrence table.
+Slice lengths, scratch requirements and parameter rules are the same. Writable slices
+must not overlap any other argument, as required by the C API. No Go pointer is retained.
+Errors support the same `errors.Is` sentinels and `errors.As` types and fields.
+
+A call returns the bits of the Rust code, including rules whose transcendental functions
+can differ in pure Go. Scalar polynomial functions are not wrapped because a cgo call
+can cost more than one value; routines processing slices amortize that cost.
+
+One `-benchtime 1x` run on an Intel(R) Xeon(R) CPU @ 2.80GHz gave:
+
+| Benchmark | Order | ns/op |
+| --- | --- | ---: |
+| `BenchmarkGaussJacobiGo` | 64 | 495256 |
+| `BenchmarkGaussJacobiCgo` | 64 | 458820 |
+| `BenchmarkGaussLegendreGo` | 128 | 779613 |
+| `BenchmarkGaussLegendreCgo` | 128 | 218809 |
+
+These single-iteration timings include noise and are not a general performance guarantee.
+Choose pure Go by default for simple builds and cross compilation. Choose cgo when exact
+Rust bits are required or repeated measurements show a benefit for the application's rule sizes.
