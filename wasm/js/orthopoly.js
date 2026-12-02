@@ -1,7 +1,12 @@
 /** @typedef {Float64Array | Float32Array} NumericArray */
 /** @typedef {import('./orthopoly.d.ts').Family} Family */
-/** @typedef {WebAssembly.Exports & {memory: WebAssembly.Memory} & Record<`rm_orthopoly_wasm_${string}`, (...args: number[]) => number>} WasmExports */
-/** @typedef {Record<string, (...args: never[]) => unknown>} RoutineRegistry */
+/**
+ * @typedef {WebAssembly.Exports & {memory: WebAssembly.Memory} &
+ * Record<`rm_orthopoly_wasm_${string}`, (...args: number[]) => number>} WasmExports
+ */
+/** Heterogeneous routines are registered here, not invoked through this type.
+ * @typedef {Record<string, (...args: never[]) => unknown>} RoutineRegistry
+ */
 /** @typedef {{version: string, maxOrder: number, exports: WebAssembly.Exports, f64: Object, f32: Object}} Orthopoly */
 /** Status values shared with the WebAssembly ABI. @type {Readonly<Record<string, number>>} */
 export const STATUS = Object.freeze({
@@ -84,7 +89,10 @@ export async function load(source) {
   const family = f => {
     const code = familyNames.indexOf(f?.name);
     if (code < 0) fail(9);
-    return [code, code === 6 ? /** @type {{lambda: number}} */ (f).lambda : code >= 5 ? /** @type {{alpha: number}} */ (f).alpha : 0, code === 7 ? /** @type {{beta: number}} */ (f).beta : 0];
+    // The validated family code selects which parameter properties exist.
+    return [code,
+      code === 6 ? /** @type {{lambda: number}} */ (f).lambda : code >= 5 ? /** @type {{alpha: number}} */ (f).alpha : 0,
+      code === 7 ? /** @type {{beta: number}} */ (f).beta : 0];
   };
   /** @param {Float64ArrayConstructor | Float32ArrayConstructor} ArrayType @param {string} suffix */
   const make = (ArrayType, suffix) => {
