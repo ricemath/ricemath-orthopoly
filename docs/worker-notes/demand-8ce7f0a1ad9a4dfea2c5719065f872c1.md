@@ -28,3 +28,4 @@ Gate rerun passed no_std, aarch64 and C checks again; WebAssembly checks are run
 Writable caches resolved the gate failure: Go staticcheck and golangci-lint report zero issues. Race tests are running next.
 Go race tests and benchmark smoke passed; cross-platform builds are in progress before Python validation.
 Cross-platform builds passed. Python ruff and formatting are green; ctypes replay is running before the final PyO3 build and tests.
+Gate rerun reached Python: 91 ctypes tests passed, but the existing thread test exceeded its 20-second limit at 23.54 seconds with correct values. Rerunning it without changing the protected test.
