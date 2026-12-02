@@ -4,3 +4,4 @@ I will run the strict TypeScript check before and after the change, then run the
 I will keep fixtures, public declarations, arithmetic, and unrelated files unchanged.
 Initial configured TypeScript check passes because the adjacent declaration shadows the JavaScript; an explicit source check will expose the missing types. The JavaScript has no baseline entry to lower.
 The explicit strict source check now passes after JSDoc-only annotations and type assertions. I am adding a regression check to the existing Node type test so adjacent declarations cannot hide future source errors.
+Workspace clippy and lint-standard checks pass. The regression check initially rejected an empty CLI --types argument; I replaced it with an isolated type root and preserved the optional-tsc behavior.
