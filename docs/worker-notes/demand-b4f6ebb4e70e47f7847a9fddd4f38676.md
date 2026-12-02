@@ -10,3 +10,4 @@ Gate stopped at Go staticcheck because the default cache is read-only. Retrying 
 Gate retry remains running with writable local caches; monitoring its checks.
 Gate retry remains running with writable local caches; monitoring its checks.
 Gate retry remains running with writable local caches; monitoring its checks.
+Complete: benchmark output is split directly in the subprocess assignment. Ruff and formatting passed; 29,256 CALL lines replayed; full gate exited 0 with GATE GREEN, including 92 ctypes and 125 PyO3 tests. Standalone Refurb is unavailable.
