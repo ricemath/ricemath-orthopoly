@@ -4,3 +4,4 @@ Start with failing tests; verify ruff, Python tests, and the configured project 
 Keep fixture sources, library code, gate, and dependency lock unchanged; the launcher handles commits.
 Inspected the binding signatures, error mapping, gate configuration, and C example; added example/API tests first and confirmed they fail before the new example and document exist.
 Built the native C library after the initial test run exposed its absence; example tests now fail for the intended missing files. The thread test exercises scalar, derivative, and all-order forms plus rules and Stieltjes in both precisions; measuring its runtime before finalizing.
+Thread proof passed in the focused run (11.46 s including expected example failures); wrote the example, full export tables, usage/error/thread documentation, and the isolated README section. Resolving strict ruff findings using existing unittest and subprocess conventions.

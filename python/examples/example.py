@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright 2026 Kevin J. Rice
 """Run the computations of capi/examples/example.c through ctypes."""
 
@@ -24,5 +25,5 @@ try:
 except op.InvalidInputError as error:
     sys.stdout.write(
         f"Gegenbauer: status = {error.status} ({error.status_name}), "
-        f"name = {error.name}, reason = {error.reason}\n"
+        f"name = {error.name}, reason = {error.reason}\n",
     )
