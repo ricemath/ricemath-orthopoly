@@ -20,9 +20,9 @@ def test_public_stubs() -> None:
             assert list(inspect.signature(value).parameters) == [
                 arg.arg for arg in declarations[name].args.args
             ]
-    assert op.__version__ == tomllib.loads((PACKAGE / "Cargo.toml").read_text())["package"][
-        "version"
-    ]
+    assert (
+        op.__version__ == tomllib.loads((PACKAGE / "Cargo.toml").read_text())["package"]["version"]
+    )
 
 
 def test_lock_packages() -> None:
