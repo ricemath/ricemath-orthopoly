@@ -20,3 +20,4 @@ Rerun continues with writable caches; waiting for remaining gate checks.
 Rerun continues with writable caches; waiting for remaining gate checks.
 Rerun continues with writable caches; waiting for remaining gate checks.
 Rerun continues with writable caches; waiting for remaining gate checks.
+Final result: COMPLETE. With writable XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/cache, tools/gate.sh exited 0 and ended GATE GREEN. All 92 ctypes and 125 PyO3 tests passed; scalar replay matched 29,256 CALL lines and grouped batch lanes matched their Rust bits. The full benchmark table is in docs/python.md. No Rust, Cargo, fixture, or gate files were changed; the launcher owns commits.
