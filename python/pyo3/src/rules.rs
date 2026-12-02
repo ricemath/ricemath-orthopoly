@@ -31,6 +31,16 @@ pub(super) fn count(input: &Bound<'_, PyAny>) -> PyResult<usize> {
         "counts must be nonnegative integers representable as size_t",
     ))
 }
+fn family_error(error: core::Error, input: &Bound<'_, PyAny>) -> PyErr {
+    let err = map(error);
+    let code = input
+        .extract::<PyRef<'_, Family>>()
+        .map(|v| *v as i32)
+        .or_else(|_| input.extract::<i32>());
+    code.and_then(|code| err.value(input.py()).setattr("family", code))
+        .err()
+        .unwrap_or(err)
+}
 fn size(input: &Bound<'_, PyAny>) -> PyResult<usize> {
     let n = count(input)?;
     if n > core::MAX_ORDER + 1 {
@@ -89,11 +99,11 @@ macro_rules! bindings {
     };
 }
 bindings! {
-(family_check, family_check_f32, [family, a=0.0, b=0.0], (family: &Bound<'_, PyAny>, a: f64, b: f64) -> (), { super::family::<T>(family, a, b)?.check().map_err(super::map) });
+(family_check, family_check_f32, [family, a=0.0, b=0.0], (family: &Bound<'_, PyAny>, a: f64, b: f64) -> (), { super::family::<T>(family, a, b)?.check().map_err(|e| super::family_error(e, family)) });
 (family_support, family_support_f32, [family, a=0.0, b=0.0], (family: &Bound<'_, PyAny>, a: f64, b: f64) -> (f64, f64), { Ok(super::pair(super::family::<T>(family, a, b)?.support())) });
 (family_is_symmetric, family_is_symmetric_f32, [family, a=0.0, b=0.0], (family: &Bound<'_, PyAny>, a: f64, b: f64) -> bool, { Ok(super::family::<T>(family, a, b)?.is_symmetric()) });
-(recurrence_coefficients, recurrence_coefficients_f32, [family, k, a=0.0, b=0.0], (family: &Bound<'_, PyAny>, k: &Bound<'_, PyAny>, a: f64, b: f64) -> (f64, f64), { super::core::recurrence_coefficients(super::family::<T>(family, a, b)?, super::count(k)?).map(super::pair).map_err(super::map) });
-(recurrence_table, recurrence_table_f32, [family, length, a=0.0, b=0.0], (family: &Bound<'_, PyAny>, length: &Bound<'_, PyAny>, a: f64, b: f64) -> (Vec<f64>, Vec<f64>), { let n = super::size(length)?; let (mut al, mut be) = (vec![T::ZERO; n], vec![T::ZERO; n]); super::core::recurrence_table(super::family::<T>(family, a, b)?, &mut al, &mut be).map_err(super::map)?; Ok(super::lists(al, be)) });
+(recurrence_coefficients, recurrence_coefficients_f32, [family, k, a=0.0, b=0.0], (family: &Bound<'_, PyAny>, k: &Bound<'_, PyAny>, a: f64, b: f64) -> (f64, f64), { super::core::recurrence_coefficients(super::family::<T>(family, a, b)?, super::count(k)?).map(super::pair).map_err(|e| super::family_error(e, family)) });
+(recurrence_table, recurrence_table_f32, [family, length, a=0.0, b=0.0], (family: &Bound<'_, PyAny>, length: &Bound<'_, PyAny>, a: f64, b: f64) -> (Vec<f64>, Vec<f64>), { let n = super::size(length)?; let (mut al, mut be) = (vec![T::ZERO; n], vec![T::ZERO; n]); super::core::recurrence_table(super::family::<T>(family, a, b)?, &mut al, &mut be).map_err(|e| super::family_error(e, family))?; Ok(super::lists(al, be)) });
 (chebyshev_series, chebyshev_series_f32, [coeffs, x], (coeffs: Vec<f64>, x: f64) -> f64, { super::core::chebyshev_series(&super::values::<T>(coeffs), T::from_f64(x)).map(Float::to_f64).map_err(super::map) });
 (legendre_series, legendre_series_f32, [coeffs, x], (coeffs: Vec<f64>, x: f64) -> f64, { super::core::legendre_series(&super::values::<T>(coeffs), T::from_f64(x)).map(Float::to_f64).map_err(super::map) });
 (gauss_legendre, gauss_legendre_f32, [n], (n: &Bound<'_, PyAny>) -> (Vec<f64>, Vec<f64>), { let n = super::size(n)?; let (mut x, mut w) = (vec![T::ZERO; n], vec![T::ZERO; n]); super::core::gauss_legendre(&mut x, &mut w).map_err(super::map)?; Ok(super::lists(x, w)) });

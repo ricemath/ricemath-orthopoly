@@ -42,6 +42,9 @@ def test_errors(suffix: str) -> None:
     cases = [(f.__name__, args) for f, args, *_ in SOURCE["ERRORS"]]
     cases += [
         ("family_support", (99,)),
+        ("family_check", (-1,)),
+        ("family_check", (6, 0.0)),
+        ("recurrence_coefficients", (7, 2, -1.0)),
         ("family_is_symmetric", (99,)),
         ("gauss_from_recurrence", ([1.0], [1.0, 2.0])),
         ("stieltjes", ([1.0], [1.0], 2)),

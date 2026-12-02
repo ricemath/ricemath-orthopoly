@@ -49,69 +49,29 @@ macro_rules! execute {
     }};
 }
 macro_rules! batches {
-    ($t:ty, $eval:ident, $cheb:ident, $leg:ident) => {
-        #[pyfunction(signature = (family, n, xs, out, a=0.0, b=0.0))]
-        fn $eval(
-            py: Python<'_>,
-            family: &Bound<'_, PyAny>,
-            n: &Bound<'_, PyAny>,
-            xs: &Bound<'_, PyAny>,
-            out: &Bound<'_, PyAny>,
-            a: f64,
-            b: f64,
-        ) -> PyResult<()> {
-            let f = self::family::<$t>(family, a, b)?;
-            let n = count(n)?;
+    ($($t:ty, $eval:ident, [$($series:ident => $native:ident),*]);* $(;)?) => {
+        $(#[pyfunction(signature = (family, n, xs, out, a=0.0, b=0.0))]
+        fn $eval(py: Python<'_>, family: &Bound<'_, PyAny>, n: &Bound<'_, PyAny>, xs: &Bound<'_, PyAny>, out: &Bound<'_, PyAny>, a: f64, b: f64) -> PyResult<()> {
+            let f = self::family::<$t>(family, a, b)?; let n = count(n)?;
             execute!($t, py, xs, out, |xs, out| core::eval_batch(f, n, xs, out))
         }
-        #[pyfunction]
-        fn $cheb(
-            py: Python<'_>,
-            coeffs: &Bound<'_, PyAny>,
-            xs: &Bound<'_, PyAny>,
-            out: &Bound<'_, PyAny>,
-        ) -> PyResult<()> {
+        $(#[pyfunction]
+        fn $series(py: Python<'_>, coeffs: &Bound<'_, PyAny>, xs: &Bound<'_, PyAny>, out: &Bound<'_, PyAny>) -> PyResult<()> {
             let c = buffer::<$t>(coeffs, "coeffs", false)?.to_vec(py)?;
-            execute!($t, py, xs, out, |xs, out| {
-                core::chebyshev_series_batch(&c, xs, out)
-            })
-        }
-        #[pyfunction]
-        fn $leg(
-            py: Python<'_>,
-            coeffs: &Bound<'_, PyAny>,
-            xs: &Bound<'_, PyAny>,
-            out: &Bound<'_, PyAny>,
-        ) -> PyResult<()> {
-            let c = buffer::<$t>(coeffs, "coeffs", false)?.to_vec(py)?;
-            execute!($t, py, xs, out, |xs, out| {
-                core::legendre_series_batch(&c, xs, out)
-            })
+            execute!($t, py, xs, out, |xs, out| core::$native(&c, xs, out))
+        })*)*
+        pub(super) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
+            $(m.add_function(wrap_pyfunction!($eval, m)?)?;
+            $(m.add_function(wrap_pyfunction!($series, m)?)?;)*)*
+            m.add_function(wrap_pyfunction!(batch_kernel, m)?)
         }
     };
 }
-batches!(
-    f64,
-    eval_batch,
-    chebyshev_series_batch,
-    legendre_series_batch
-);
-batches!(
-    f32,
-    eval_batch_f32,
-    chebyshev_series_batch_f32,
-    legendre_series_batch_f32
-);
+batches! {
+    f64, eval_batch, [chebyshev_series_batch => chebyshev_series_batch, legendre_series_batch => legendre_series_batch];
+    f32, eval_batch_f32, [chebyshev_series_batch_f32 => chebyshev_series_batch, legendre_series_batch_f32 => legendre_series_batch];
+}
 #[pyfunction]
 fn batch_kernel() -> &'static str {
     core::batch_kernel()
-}
-pub(super) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
-    m.add_function(wrap_pyfunction!(eval_batch, m)?)?;
-    m.add_function(wrap_pyfunction!(eval_batch_f32, m)?)?;
-    m.add_function(wrap_pyfunction!(chebyshev_series_batch, m)?)?;
-    m.add_function(wrap_pyfunction!(chebyshev_series_batch_f32, m)?)?;
-    m.add_function(wrap_pyfunction!(legendre_series_batch, m)?)?;
-    m.add_function(wrap_pyfunction!(legendre_series_batch_f32, m)?)?;
-    m.add_function(wrap_pyfunction!(batch_kernel, m)?)
 }
