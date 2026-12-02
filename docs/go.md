@@ -149,7 +149,7 @@ Import `github.com/ricemath/ricemath-orthopoly-rust/go/cgo` as `orthopolycgo`. F
 
 | Benchmark | Order | ns/op |
 | --- | --- | ---: |
-| `BenchmarkGaussJacobiGo` | 64 | 358851 |
-| `BenchmarkGaussJacobiCgo` | 64 | 485987 |
-| `BenchmarkGaussLegendreGo` | 128 | 1327091 |
-| `BenchmarkGaussLegendreCgo` | 128 | 251055 |
+| `BenchmarkGaussJacobiGo` | 64 | 354994 |
+| `BenchmarkGaussJacobiCgo` | 64 | 352492 |
+| `BenchmarkGaussLegendreGo` | 128 | 759343 |
+| `BenchmarkGaussLegendreCgo` | 128 | 199827 |
