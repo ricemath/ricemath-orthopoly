@@ -236,7 +236,7 @@ fn series<T: Float>(coeffs: &[T], xs: &[T], out: &mut [T], cheb: bool) -> Result
 ///
 /// ```
 /// use ricemath_orthopoly::batch::batch_kernel;
-/// assert!(matches!(batch_kernel(), "scalar" | "x86-64-v3 avx2"));
+/// assert!(matches!(batch_kernel(), "scalar" | "x86-64-v3 avx2" | "aarch64 neon"));
 /// ```
 ///
 /// # See also

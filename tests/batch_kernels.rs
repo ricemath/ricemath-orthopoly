@@ -5,7 +5,10 @@ use ricemath_orthopoly::{self as p, Family, Float};
 #[test]
 fn dispatch_matches_scalar_routines() {
     println!("{}", batch_kernel());
-    assert!(matches!(batch_kernel(), "scalar" | "x86-64-v3 avx2"));
+    assert!(matches!(
+        batch_kernel(),
+        "scalar" | "x86-64-v3 avx2" | "aarch64 neon"
+    ));
     check::<f64>(&fixture_points::<f64>());
     check::<f32>(&fixture_points::<f32>());
 }
