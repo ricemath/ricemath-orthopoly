@@ -14,3 +14,4 @@ WebAssembly smoke passed 40,665 checks; replay passed 14,724 f64 and 14,532 f32 
 The gate rerun uses temporary writable caches. Its lint checks pass again; workspace and no-std checks are replaying before the remaining Go and Python steps.
 The rerun still has no test failures. The explicit JavaScript regression passes with the built module; all public declaration files and baseline counts remain identical to the base.
 The cache-adjusted rerun passed Rust, no-std, aarch64, C, and enhanced Node type checks. It is repeating WebAssembly smoke before the remaining Go and Python checks.
+Writable caches resolved staticcheck: Go staticcheck/golangci-lint report zero issues and race tests pass. WebAssembly smoke and all bitwise replay calls pass again.
