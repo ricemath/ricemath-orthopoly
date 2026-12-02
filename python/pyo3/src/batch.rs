@@ -19,7 +19,11 @@ fn buffer<T: Element>(
     // Empty exporters may use an unaligned sentinel pointer; no element is read.
     let view = PyMemoryView::from(input).map_err(|_| fail())?;
     if view.getattr("nbytes")?.extract::<usize>()? == 0 {
-        let format = if core::mem::size_of::<T>() == 8 { "d" } else { "f" };
+        let format = if ::core::mem::size_of::<T>() == 8 {
+            "d"
+        } else {
+            "f"
+        };
         if view.getattr("format")?.extract::<&str>()? != format
             || !view.getattr("c_contiguous")?.extract::<bool>()?
             || (writable && view.getattr("readonly")?.extract::<bool>()?)
