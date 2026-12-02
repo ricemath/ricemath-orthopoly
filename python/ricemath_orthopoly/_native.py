@@ -6,10 +6,12 @@ import os
 import sys
 from pathlib import Path
 
-FAMILIES = dict.fromkeys(
-    ("legendre_p", "chebyshev_t", "chebyshev_u", "hermite_h", "hermite_he", "laguerre_l"),
-    (),
-) | {"gen_laguerre_l": ("alpha",), "gegenbauer_c": ("lam",), "jacobi_p": ("alpha", "beta")}
+_simple = "legendre_p chebyshev_t chebyshev_u hermite_h hermite_he laguerre_l"
+FAMILIES = dict.fromkeys(_simple.split(), ()) | {
+    "gen_laguerre_l": ("alpha",),
+    "gegenbauer_c": ("lam",),
+    "jacobi_p": ("alpha", "beta"),
+}
 
 
 class LibraryNotFoundError(OSError):

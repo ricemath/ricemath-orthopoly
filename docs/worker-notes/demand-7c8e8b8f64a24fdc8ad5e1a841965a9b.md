@@ -5,3 +5,4 @@ Record any scope or validation blocker here; leave all work correct on disk for 
 Implemented the ABI table, typed exception mapping, and signature-bearing wrapper factory; initial package contract tests failed before implementation as required.
 All 54 independent bit comparisons and package/error tests passed; refining strict ALL lint compliance and reducing the change to the 400-line limit before the gate.
 Grouped the Rust transcript samples by family and precision while still invoking all 54 routines; focused checks pass and strict lint is nearly finalized.
+Strict ruff ALL and the 21 grouped pytest cases now pass; the groups cover all 54 routines. Starting the complete offline project gate.
