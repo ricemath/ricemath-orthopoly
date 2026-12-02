@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright 2026 Kevin J. Rice
 """Bit parity and error contracts for the compiled evaluation API."""
 
@@ -26,7 +27,7 @@ def test_evaluation_bits(name: str) -> None:
             actual, expected = getattr(op, name)(*args), getattr(reference, name)(*args)
             if not isinstance(actual, list | tuple):
                 actual, expected = [actual], [expected]
-            assert [struct.pack("d", v) for v in actual] == [struct.pack("d", v) for v in expected]
+            equal([struct.pack("d", v) for v in actual], [struct.pack("d", v) for v in expected])
 
 
 @pytest.mark.parametrize("suffix", ["", "_f32"])
@@ -47,9 +48,9 @@ def test_errors(suffix: str) -> None:
     cases += [("legendre_p_all", (0.5, n)) for n in (0, -1, 1.5, "2", op.max_order() + 2)]
     cases += [("gen_laguerre_l", (2, -1.0, 0.5))]
     for name, args in cases:
-        with pytest.raises(Exception, match=".*") as expected:
+        with pytest.raises(Exception, match=r".*") as expected:
             getattr(reference, name + suffix)(*args)
-        with pytest.raises(Exception, match=".*") as actual:
+        with pytest.raises(Exception, match=r".*") as actual:
             getattr(op, name + suffix)(*args)
         equal(type(actual.value).__name__, type(expected.value).__name__)
         equal(vars(actual.value), vars(expected.value))
