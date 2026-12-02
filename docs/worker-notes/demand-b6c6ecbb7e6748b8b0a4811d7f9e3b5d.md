@@ -3,3 +3,4 @@ Read PLAN.md and repository rules first, then inspect the existing binding and C
 Start with failing tests; verify ruff, Python tests, and the configured project gate.
 Keep fixture sources, library code, gate, and dependency lock unchanged; the launcher handles commits.
 Inspected the binding signatures, error mapping, gate configuration, and C example; added example/API tests first and confirmed they fail before the new example and document exist.
+Built the native C library after the initial test run exposed its absence; example tests now fail for the intended missing files. The thread test exercises scalar, derivative, and all-order forms plus rules and Stieltjes in both precisions; measuring its runtime before finalizing.
