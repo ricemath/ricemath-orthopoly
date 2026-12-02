@@ -1,7 +1,5 @@
-use pyo3::{
-    exceptions::{PyException, PyValueError},
-    prelude::*,
-};
+use pyo3::exceptions::PyValueError;
+use pyo3::{exceptions::PyException, prelude::*};
 use ricemath_orthopoly::Error;
 pyo3::create_exception!(ricemath_orthopoly_pyo3, OrthopolyError, PyException);
 pyo3::create_exception!(ricemath_orthopoly_pyo3, InvalidInputError, OrthopolyError);
