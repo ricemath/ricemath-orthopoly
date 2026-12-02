@@ -64,8 +64,7 @@ var routines = map[string][4]any{
 // evaluate adapts fixture arguments to each public precision and retains slice outputs.
 func evaluate(t *testing.T, f any, args ...any) []reflect.Value {
 	t.Helper()
-	fn := reflect.ValueOf(f)
-	in := make([]reflect.Value, len(args))
+	fn, in := reflect.ValueOf(f), make([]reflect.Value, len(args))
 	for i, arg := range args {
 		v := reflect.New(fn.Type().In(i))
 		data, err := json.Marshal(arg)
@@ -107,7 +106,6 @@ func agreementFile(t *testing.T, precision int, suffix string, eps float64, rule
 		if name == "" {
 			continue
 		}
-
 		fs := routines[name]
 		pair := [2][]reflect.Value{evaluate(t, fs[2*precision], args...), evaluate(t, fs[2*precision+1], args...)}
 		offset := 0
