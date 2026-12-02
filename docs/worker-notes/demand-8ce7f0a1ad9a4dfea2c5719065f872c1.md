@@ -6,3 +6,4 @@ Preserve the core API, dependency locks, fixtures, and task plan.
 Read ctypes contracts and added parity and buffer tests before implementation.
 Implemented rule wrappers, family conversion, typed batch errors, and detached buffer computation; building for the first compile check.
 Baseline native build succeeded; the new tests fail on missing APIs as expected. Resolving macro naming and strict lint findings before parity replay.
+- 2026-12-02T18:18:21Z launcher: no commit for 61 s; 339 s elapsed. Files changed so far: docs/worker-notes/demand-8ce7f0a1ad9a4dfea2c5719065f872c1.md, python/pyo3/ricemath_orthopoly_pyo3.pyi, python/pyo3/src/batch.rs, python/pyo3/src/errors.rs, python/pyo3/src/lib.rs, python/pyo3/src/rules.rs, python/pyo3/tests/test_batch.py, python/pyo3/tests/test_rules.py.
