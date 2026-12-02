@@ -20,7 +20,6 @@ jacobi_p x0 x0 xbff|x3ff|x3ff xc008|a3ff,bff,3ff;x0 x0 xbf8|x3f8|x3f8 xc04|a3f8,
 laguerre_l x0|x3ff|x3ff xc|a3ff,3ff,3ff;x0|x3f8|x3f8 xc|a3f8,3f8,3f8
 legendre_p xbff|x3ff|x3ff xc008|a3ff,bff,3ff;xbf8|x3f8|x3f8 xc04|a3f8,bf8,3f8
 """.strip().splitlines()
-
 equal = TestCase().assertEqual
 
 
