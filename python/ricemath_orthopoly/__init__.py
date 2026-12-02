@@ -17,7 +17,7 @@ _errors_public = [
 globals().update({name: getattr(_errors, name) for name in _errors_public})
 globals().update(_evaluate.FUNCTIONS)
 max_order = _evaluate.max_order
-__all__ = sorted(
-    ["__version__", "max_order", "LibraryNotFoundError", *_errors_public]
-    + list(_evaluate.FUNCTIONS)
-)
+_function_names = list(_evaluate.FUNCTIONS)
+__all__ = ["LibraryNotFoundError", "__version__", "max_order"]
+__all__ += _errors_public
+__all__ += _function_names
