@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright 2026 Kevin J. Rice
 """Strict Rust transcript reader and adapters shared by Python binding replays."""
 
@@ -226,10 +227,8 @@ def replay(module: ModuleType, path: Path) -> list[str]:
             except module.OrthopolyError as exc:
                 output, status = "-", exc.status
             if status != call.status or output != call.output:
-                failures.append(
-                    f"{at}: status {status}/{call.status}, output "
-                    + ("equal" if output == call.output else "differs")
-                )
+                comparison = "equal" if output == call.output else "differs"
+                failures.append(f"{at}: status {status}/{call.status}, output {comparison}")
         except (AttributeError, KeyError, TypeError, ValueError, RuntimeError) as exc:
             failures.append(f"{at}: {type(exc).__name__}: {exc}")
     return failures

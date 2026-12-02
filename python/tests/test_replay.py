@@ -34,13 +34,16 @@ def test_reader_rejects_bad_transcripts(tmp_path: Path, text: str) -> None:
     """Given an invalid transcript, when read, then validation raises ValueError."""
     path = tmp_path / "transcript.tsv"
     path.write_text(text, encoding="utf-8")
-    with pytest.raises(ValueError, match="END|malformed"):
+    with pytest.raises(ValueError, match=r"END|malformed"):
         read_transcript(path)
 
 
 @pytest.mark.parametrize("missing", [False, True], ids=["unset", "missing-file"])
 def test_transcript_is_required(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, *, missing: bool
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    *,
+    missing: bool,
 ) -> None:
     """Given no usable transcript, when located, then the error names the variable."""
     monkeypatch.delenv("RICEMATH_ORTHOPOLY_TRANSCRIPT", raising=False)
