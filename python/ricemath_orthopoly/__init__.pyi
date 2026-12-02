@@ -1,5 +1,4 @@
 # Copyright 2026 Kevin J. Rice
-
 from typing import TypeAlias
 
 _Pair: TypeAlias = tuple[float, float]
