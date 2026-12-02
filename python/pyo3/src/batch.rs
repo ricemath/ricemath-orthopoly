@@ -15,8 +15,7 @@ fn buffer<T: Element>(
 ) -> PyResult<PyBuffer<T>> {
     let fail = || {
         PyBufferError::new_err(format!(
-            "{name}: expected a C-contiguous buffer of the native float format{}",
-            if writable { ", writable" } else { "" }
+            "{name}: expected contiguous native floats, writable for out"
         ))
     };
     let buf = PyBuffer::<T>::get(input).map_err(|_| fail())?;
