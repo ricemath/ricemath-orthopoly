@@ -3,7 +3,6 @@
 """Rule and error parity with the ctypes package."""
 
 import runpy
-import struct
 from pathlib import Path
 from unittest import TestCase
 
@@ -15,21 +14,17 @@ SOURCE = runpy.run_path(str(Path(__file__).resolve().parents[2] / "tests/test_ru
 equal = TestCase().assertEqual
 
 
-@pytest.mark.parametrize("suffix", ["", "_f32"])
-def test_rules(suffix: str) -> None:
-    """Given the ctypes calls, when bound, then all 42 functions preserve bits."""
-    for name, args in SOURCE["CALLS"].items():
-        actual, expected = (
-            getattr(op, name + suffix)(*args),
-            getattr(reference, name + suffix)(*args),
-        )
-        if actual is None:
-            equal(actual, expected)
-        else:
-            equal(
-                [struct.pack("d", v) for v in SOURCE["flat"](actual)],
-                [struct.pack("d", v) for v in SOURCE["flat"](expected)],
-            )
+@pytest.mark.parametrize("precision", ["f64", "f32"])
+@pytest.mark.parametrize("name", SOURCE["CALLS"])
+def test_rules(name: str, precision: str) -> None:
+    """Given the ctypes calls and bits, when bound, then all 42 functions agree."""
+    test = SOURCE["test_core_bits"]
+    original = test.__globals__["op"]
+    try:
+        test.__globals__["op"] = op
+        test(name, precision)
+    finally:
+        test.__globals__["op"] = original
     for code, name in enumerate(reference.Family.__members__):
         family = getattr(op.Family, name)
         equal(family == code, second=True)
