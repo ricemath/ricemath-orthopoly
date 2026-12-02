@@ -200,14 +200,14 @@ mod tests {
                         ) & $mask,
                     )
                 };
-                // 20,007 random groups exercise 100,035 active lane states;
-                // 108 more groups cover each special value at each length.
-                for state in 0..20_115 {
-                    let len = state % 9 + 1;
-                    let mut xs = [0.0; 9];
-                    let mut p0 = [0.0; 9];
-                    let mut p1 = [0.0; 9];
-                    for ((x, q0), q1) in xs.iter_mut().zip(&mut p0).zip(&mut p1) {
+                // 1,563 full chunks exercise 100,032 independent random lane states;
+                // 108 more groups cover each special value at each tail length.
+                for state in 0..1_671 {
+                    let len = if state < 108 { state % 9 + 1 } else { 64 };
+                    let mut xs = [0.0; 64];
+                    let mut p0 = [0.0; 64];
+                    let mut p1 = [0.0; 64];
+                    for ((x, q0), q1) in xs[..len].iter_mut().zip(&mut p0).zip(&mut p1) {
                         *x = random();
                         *q0 = random();
                         *q1 = random();
