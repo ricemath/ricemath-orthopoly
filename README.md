@@ -163,6 +163,12 @@ Report maxima are scaled errors: evaluation uses epsilon times a magnitude, Gaus
 A pure Go port of every routine is in `go/` (package `orthopoly`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
 The Go module is not published.
 
+## Python
+
+The `ricemath_orthopoly` package in `python/` binds the C library with ctypes
+(standard library only), with every routine in f64 and f32, replayed bit for bit
+against the fixture transcript. It is not published. See [the Python guide](docs/python.md).
+
 ## Check citations and licence
 
 Read states below are the repository's recorded states, not new source readings.
