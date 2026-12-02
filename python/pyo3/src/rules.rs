@@ -13,8 +13,8 @@ pub(super) enum Family {
     ChebyshevU,
     #[pyo3(name = "HERMITE_H")]
     HermiteH,
-    #[pyo3(name = "HERMITE_H")]
-    HermiteHE,
+    #[pyo3(name = "HERMITE_HE")]
+    HermiteHe,
     #[pyo3(name = "LAGUERRE")]
     Laguerre,
     #[pyo3(name = "GEGENBAUER")]
@@ -117,7 +117,8 @@ fn lists<T: Float>(a: Vec<T>, b: Vec<T>) -> (Vec<f64>, Vec<f64>) {
 macro_rules! bind {
     ($v:ident, $vf:ident, [$($sig:tt)*], ($($arg:ident: $ty:ty),*) -> $ret:ty, $body:block) => {
         mod $v {
-            use super::*;
+            use super::{core, Float, map, count, size, pair, lists, values, same};
+            use pyo3::prelude::*;
             fn run<T: Float>($($arg: $ty),*) -> PyResult<$ret> $body
             #[pyfunction(signature = ($($sig)*))]
             fn $v($($arg: $ty),*) -> PyResult<$ret> { run::<f64>($($arg),*) }
