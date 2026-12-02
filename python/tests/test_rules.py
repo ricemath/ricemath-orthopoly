@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright 2026 Kevin J. Rice
 """Rust-core bit patterns and error contracts of the rule, series and recurrence bindings."""
 
@@ -163,7 +164,7 @@ def test_core_bits(name: str, precision: str) -> None:
         return
     packed, code = ("<d", "Q") if precision == "f64" else ("<f", "I")
     if name == "family_is_symmetric":
-        equal(result, True)
+        equal(result, second=True)
         return
     bits = []
     for value in flat(result):
@@ -188,14 +189,14 @@ def test_documented_example() -> None:
     alpha, beta = op.recurrence_coefficients(F.LAGUERRE, 2, 0.5)
     got.append(f"Laguerre: alpha_2 = {alpha:.15g}, beta_2 = {beta:.15g}")
     for line in got:
-        equal(line in lines, True, line)
+        equal(line in lines, second=True, msg=line)
 
 
 def test_family_helpers() -> None:
     """Given family codes, when asked, then support and symmetry follow the table."""
     equal(op.family_support(F.HERMITE_H), (-math.inf, math.inf))
-    equal(op.family_is_symmetric(F.JACOBI, 2.0, 2.0), True)
-    equal(op.family_is_symmetric(F.LAGUERRE, 0.5), False)
+    equal(op.family_is_symmetric(F.JACOBI, 2.0, 2.0), second=True)
+    equal(op.family_is_symmetric(F.LAGUERRE, 0.5), second=False)
     equal(op.family_support(int(F.LEGENDRE)), (-1.0, 1.0))
 
 
@@ -230,7 +231,7 @@ def test_argument_checks() -> None:
         op.family_support(99)
     with pytest.raises(op.LengthMismatchError):
         op.gauss_from_recurrence([1.0], [1.0, 2.0])
-    equal(re.fullmatch(r"[a-z_0-9]+", op.stieltjes_f32.__name__) is not None, True)
+    equal(re.fullmatch(r"[a-z_0-9]+", op.stieltjes_f32.__name__) is not None, second=True)
 
 
 if __name__ == "__main__":
