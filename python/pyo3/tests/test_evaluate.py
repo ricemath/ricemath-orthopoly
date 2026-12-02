@@ -11,8 +11,10 @@ from ricemath_orthopoly._evaluate import FUNCTIONS
 @pytest.mark.parametrize("name", FUNCTIONS)
 def test_evaluation_bits(name: str) -> None:
     """Given each evaluation, when called on the grid, then ctypes bits agree."""
-    params = (0.5, -0.25) if name.startswith("jacobi") else (
-        (0.5,) if name.startswith(("gen_laguerre", "gegenbauer")) else ()
+    params = (
+        (0.5, -0.25)
+        if name.startswith("jacobi")
+        else ((0.5,) if name.startswith(("gen_laguerre", "gegenbauer")) else ())
     )
     for n in (0, 1, 2, 7, 60):
         for x in (-1, -0.3, 0, 0.5, 1, 3):
@@ -20,18 +22,24 @@ def test_evaluation_bits(name: str) -> None:
             actual, expected = getattr(op, name)(*args), getattr(reference, name)(*args)
             if not isinstance(actual, list | tuple):
                 actual, expected = [actual], [expected]
-            assert [struct.pack("d", v) for v in actual] == [
-                struct.pack("d", v) for v in expected
-            ]
+            assert [struct.pack("d", v) for v in actual] == [struct.pack("d", v) for v in expected]
 
 
 @pytest.mark.parametrize("suffix", ["", "_f32"])
 def test_errors(suffix: str) -> None:
     """Given invalid arguments, when evaluated, then exception fields match ctypes."""
-    cases = [("legendre_p", (n, x)) for n, x in (
-        (2, float("nan")), (2, float("inf")), (op.max_order() + 1, 0.5),
-        (-1, 0.5), (1.5, 0.5), ("2", 0.5), (2**100, 0.5),
-    )]
+    cases = [
+        ("legendre_p", (n, x))
+        for n, x in (
+            (2, float("nan")),
+            (2, float("inf")),
+            (op.max_order() + 1, 0.5),
+            (-1, 0.5),
+            (1.5, 0.5),
+            ("2", 0.5),
+            (2**100, 0.5),
+        )
+    ]
     cases += [("legendre_p_all", (0.5, n)) for n in (0, -1, 1.5, "2", op.max_order() + 2)]
     cases += [("gen_laguerre_l", (2, -1.0, 0.5))]
     for name, args in cases:

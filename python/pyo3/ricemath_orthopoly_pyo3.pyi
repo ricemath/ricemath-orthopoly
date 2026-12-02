@@ -1,25 +1,34 @@
 __version__: str
+
 def max_order() -> int: ...
+
 class OrthopolyError(Exception):
     status: int
     status_name: str
+
 class InvalidInputError(OrthopolyError):
     name: str
     reason: str
+
 class OrderTooLargeError(OrthopolyError):
     name: str
     value: int
     limit: int
+
 class LengthMismatchError(OrthopolyError):
     name: str
     expected: int
     found: int
+
 class EmptySliceError(OrthopolyError):
     name: str
+
 class NoConvergenceError(OrthopolyError):
     reason: str
+
 class UnknownFamilyError(OrthopolyError):
     family: int
+
 def legendre_p(n: int, x: float) -> float: ...
 def legendre_p_with_derivative(n: int, x: float) -> tuple[float, float]: ...
 def legendre_p_all(x: float, length: int) -> list[float]: ...
@@ -69,8 +78,12 @@ def gegenbauer_c_f32(n: int, lam: float, x: float) -> float: ...
 def gegenbauer_c_with_derivative_f32(n: int, lam: float, x: float) -> tuple[float, float]: ...
 def gegenbauer_c_all_f32(lam: float, x: float, length: int) -> list[float]: ...
 def jacobi_p(n: int, alpha: float, beta: float, x: float) -> float: ...
-def jacobi_p_with_derivative(n: int, alpha: float, beta: float, x: float) -> tuple[float, float]: ...
+def jacobi_p_with_derivative(
+    n: int, alpha: float, beta: float, x: float
+) -> tuple[float, float]: ...
 def jacobi_p_all(alpha: float, beta: float, x: float, length: int) -> list[float]: ...
 def jacobi_p_f32(n: int, alpha: float, beta: float, x: float) -> float: ...
-def jacobi_p_with_derivative_f32(n: int, alpha: float, beta: float, x: float) -> tuple[float, float]: ...
+def jacobi_p_with_derivative_f32(
+    n: int, alpha: float, beta: float, x: float
+) -> tuple[float, float]: ...
 def jacobi_p_all_f32(alpha: float, beta: float, x: float, length: int) -> list[float]: ...
