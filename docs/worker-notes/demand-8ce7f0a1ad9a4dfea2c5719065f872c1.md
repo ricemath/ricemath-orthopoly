@@ -25,3 +25,4 @@ Gate rerun is using a writable cache; no source changes were needed for the envi
 Gate rerun passed lint and the standard core tests again; waiting for remaining validation with writable caches configured.
 Gate rerun passed core tests and doctests; validation report comparison is still running. No implementation work remains.
 Gate rerun passed no_std, aarch64 and C checks again; WebAssembly checks are running before Go lint.
+Writable caches resolved the gate failure: Go staticcheck and golangci-lint report zero issues. Race tests are running next.
