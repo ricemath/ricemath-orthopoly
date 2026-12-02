@@ -18,3 +18,6 @@ The gate rerun with writable caches passed lint and resumed workspace tests; the
 The rerun passed workspace tests and doctests again and is comparing the generated validation report before no_std/platform and binding checks. No code changes are pending.
 The rerun again passed aarch64 QEMU, C smoke/examples, and WebAssembly checks. Waiting for Go checks with the sandbox cache fix.
 Writable caches resolved the environment failure: Go staticcheck/golangci-lint reported zero issues. The gate is running Go race tests and benchmark smoke checks.
+Go race tests and benchmark smoke checks passed; cross-platform Go builds are still running. All task implementation and measurements are complete, pending the final gate line.
+Final: the gate exited 0 with last line GATE GREEN using writable /tmp tool caches; quick/full benchmarks, document tests, and all gate checks passed. Implementation complete; launcher owns commits.
+Measured SIMD speed-ups (1000 / 100000 lanes): Legendre f64 1.032 / 0.938, f32 1.155 / 1.766; Jacobi f64 0.990 / 0.994, f32 1.717 / 1.721; Chebyshev series f64 1.617 / 1.636, f32 1.339 / 1.047. Slower rows are preserved and identified in the generated document.
