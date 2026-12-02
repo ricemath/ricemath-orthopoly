@@ -24,10 +24,13 @@ try {
   const { compilerOptions } = JSON.parse(await read('../../tools/lint/tsconfig.lint.json'));
   const options = Object.entries(compilerOptions)
     // Empty --types is not accepted on the CLI; an isolated type root also excludes ambient packages.
-    .filter(([name]) => name !== 'types').flatMap(([name, value]) => [
-    `--${name}`, Array.isArray(value) ? value.join(',') : String(value),
-  ]);
-  const checked = spawnSync('tsc', [...options, '--typeRoots', fileURLToPath(new URL('../js', import.meta.url)), fileURLToPath(wrapperUrl)], { encoding: 'utf8' });
+    .filter(([name]) => name !== 'types')
+    .flatMap(([name, value]) => [
+      `--${name}`, Array.isArray(value) ? value.join(',') : String(value),
+    ]);
+  const checked = spawnSync('tsc', [
+    ...options, '--typeRoots', fileURLToPath(new URL('../js', import.meta.url)), fileURLToPath(wrapperUrl),
+  ], { encoding: 'utf8', timeout: 30_000 });
   if (checked.error?.code === 'ENOENT') {
     console.log('SKIPPED: tsc is not installed; JavaScript strict types');
   } else {

@@ -5,3 +5,4 @@ I will keep fixtures, public declarations, arithmetic, and unrelated files uncha
 Initial configured TypeScript check passes because the adjacent declaration shadows the JavaScript; an explicit source check will expose the missing types. The JavaScript has no baseline entry to lower.
 The explicit strict source check now passes after JSDoc-only annotations and type assertions. I am adding a regression check to the existing Node type test so adjacent declarations cannot hide future source errors.
 Workspace clippy and lint-standard checks pass. The regression check initially rejected an empty CLI --types argument; I replaced it with an isolated type root and preserved the optional-tsc behavior.
+Full gate is running. The standalone Node type test reaches the missing WebAssembly artifact after its strict check; the gate builds that artifact before rerunning it. Public declarations and Rust baseline are unchanged.
