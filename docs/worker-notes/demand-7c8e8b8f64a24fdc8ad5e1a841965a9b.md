@@ -7,3 +7,4 @@ All 54 independent bit comparisons and package/error tests passed; refining stri
 Grouped the Rust transcript samples by family and precision while still invoking all 54 routines; focused checks pass and strict lint is nearly finalized.
 Strict ruff ALL and the 21 grouped pytest cases now pass; the groups cover all 54 routines. Starting the complete offline project gate.
 Final formatting iteration is clean under both exact ruff commands; gate remains running. No Cargo, C ABI, lint configuration, or fixture changes.
+- 2026-12-02T07:21:11Z launcher: no commit for 60 s; 547 s elapsed. Files changed so far: docs/worker-notes/demand-7c8e8b8f64a24fdc8ad5e1a841965a9b.md, python/ricemath_orthopoly/__init__.py, python/ricemath_orthopoly/__init__.pyi, python/ricemath_orthopoly/_errors.py, python/ricemath_orthopoly/_evaluate.py, python/ricemath_orthopoly/_native.py, python/ricemath_orthopoly/py.typed, python/tests/test_evaluate.py, python/tests/test_package.py, tools/gate.sh.
