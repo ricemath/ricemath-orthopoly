@@ -2,10 +2,9 @@
 
 ## Status
 
-Parts 1 to 4 of the ctypes binding are done: package and evaluation, remaining
-routines, fixture replay, and threads with a checked example and this document.
-`ricemath_orthopoly` is in [`python/`](../python/); it is not published.
-The separate pyo3 package follows in later rows.
+Parts 1 to 4 are done: evaluation, remaining routines, fixture replay, threads,
+and the checked example. `ricemath_orthopoly` is in [`python/`](../python/),
+unpublished. The separate pyo3 package follows in later rows.
 
 ## Why ctypes
 
@@ -15,19 +14,17 @@ It loads the separately built C shared library; the Rust core performs the math.
 
 ## Setup
 
-From the repository root, build the C library (a Rust toolchain is required for
-this build; Python users can instead use a compatible prebuilt shared library):
+Build the C library from the repository root with a Rust toolchain:
 
 ```sh
 cargo build --release -p ricemath-orthopoly-capi
 PYTHONPATH=python python3 python/examples/example.py
 ```
 
-Use Python 3.10 or later. Set `PYTHONPATH=python` to import from this checkout.
-By default the package loads the platform library from `target/release/`:
-`libricemath_orthopoly_capi.so` on Linux, `libricemath_orthopoly_capi.dylib` on
-macOS, or `ricemath_orthopoly_capi.dll` on Windows. To choose a different library,
-set `RICEMATH_ORTHOPOLY_LIB` to its path before importing:
+Use Python 3.10 or later and `PYTHONPATH=python` to import from this checkout.
+The default library in `target/release/` is `libricemath_orthopoly_capi.so` (Linux),
+`libricemath_orthopoly_capi.dylib` (macOS), or `ricemath_orthopoly_capi.dll` (Windows).
+For a compatible prebuilt library, set `RICEMATH_ORTHOPOLY_LIB` before importing:
 
 ```sh
 PYTHONPATH=python RICEMATH_ORTHOPOLY_LIB=/path/to/libricemath_orthopoly_capi.so python3 python/examples/example.py
@@ -38,15 +35,12 @@ A failed load raises `LibraryNotFoundError` with the attempted paths.
 
 ## API
 
-Import with `import ricemath_orthopoly as op`. The tables name every export in
-`__all__`. Every numerical function and family helper has an explicit `_f32`
-twin. Unsuffixed functions compute in f64; `_f32` converts inputs to f32 and
-returns the exact f32 values as Python floats. Lists contain Python floats too.
-For C signatures, parameter domains and weights, see [the C API](c-api.md).
-
-The C column gives the suffix after `rm_orthopoly_`; its `_f32` twin uses the
-same suffix as the Python twin. Python signatures and return types are in
-[`__init__.pyi`](../python/ricemath_orthopoly/__init__.pyi).
+Import with `import ricemath_orthopoly as op`. The tables cover `__all__`.
+Numerical functions and family helpers have `_f32` twins; unsuffixed calls use
+f64. Both return Python floats, with `_f32` inputs and results rounded to f32.
+See [the C API](c-api.md) for domains and weights and
+[`__init__.pyi`](../python/ricemath_orthopoly/__init__.pyi) for Python signatures.
+The C column omits the `rm_orthopoly_` prefix.
 Evaluation takes `(n, [family parameters,] x)` and returns a float;
 `_with_derivative` takes the same arguments and returns `(value, derivative)`.
 `_all` takes `([family parameters,] x, length)` and returns orders 0 through

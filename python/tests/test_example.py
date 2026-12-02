@@ -45,16 +45,8 @@ def test_example() -> None:
 def test_documented_api() -> None:
     """Given the Python document, when inspected, then sections and all exports appear."""
     document = (ROOT / "docs/python.md").read_text()
-    for section in (
-        "Status",
-        "Why ctypes",
-        "Setup",
-        "API",
-        "Arrays",
-        "Threads",
-        "Equal bits",
-        "Example",
-    ):
+    sections = "Status,Why ctypes,Setup,API,Arrays,Threads,Equal bits,Example"
+    for section in sections.split(","):
         contains(f"## {section}\n", document)
     api = document.split("## API\n", 1)[1].split("## Arrays\n", 1)[0]
     for name in vars(op)["__all__"]:
