@@ -20,3 +20,4 @@ Ruff, formatting, and clippy pass after final cleanup. The gate passed host no_s
 All host, no_std, and aarch64 checks passed; C smoke passed 569 checks. Waiting for WebAssembly, Python and Go gate sections.
 Final scope check confirms no changes to locks, core modules, fixtures, or tools/gate.sh; the binding diff adds 398 lines.
 WebAssembly fixture replay passed all f64 and f32 bit checks; the gate is now running Go validation.
+Full gate stopped at Go staticcheck because its default cache is outside the writable checkout. Rerunning the gate with XDG_CACHE_HOME and Go lint cache under target/.
