@@ -14,35 +14,35 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 SKIP = {"target", ".git", "node_modules", ".codegraph", "__pycache__"}
 RUST = (
-    'rust_2018_idioms = { level = "deny", priority = -1 }\n'
+    'rust_2018_idioms = { level = "deny", priority = -1 }\n' +
     'missing_docs = "deny"\n'
-    'missing_debug_implementations = "deny"\n'
+    'missing_debug_implementations = "deny"\n' +
     'unreachable_pub = "deny"\n'
-    'trivial_casts = "deny"\n'
+    'trivial_casts = "deny"\n' +
     'trivial_numeric_casts = "deny"\n'
-    'unused_qualifications = "deny"\n'
+    'unused_qualifications = "deny"\n' +
     'unsafe_op_in_unsafe_fn = "deny"\n'
 )
 CLIPPY = (
-    'all = { level = "deny", priority = -1 }\n'
+    'all = { level = "deny", priority = -1 }\n' +
     'pedantic = { level = "deny", priority = -1 }\n'
-    'many_single_char_names = "allow"\n'
+    'many_single_char_names = "allow"\n' +
     'allow_attributes = "deny"\n'
-    'allow_attributes_without_reason = "deny"\n'
+    'allow_attributes_without_reason = "deny"\n' +
     'cognitive_complexity = "deny"\n'
-    'dbg_macro = "deny"\n'
+    'dbg_macro = "deny"\n' +
     'expect_used = "deny"\n'
-    'float_cmp_const = "deny"\n'
+    'float_cmp_const = "deny"\n' +
     'indexing_slicing = "deny"\n'
-    'lossy_float_literal = "deny"\n'
+    'lossy_float_literal = "deny"\n' +
     'multiple_unsafe_ops_per_block = "deny"\n'
-    'panic = "deny"\n'
+    'panic = "deny"\n' +
     'print_stderr = "deny"\n'
-    'print_stdout = "deny"\n'
+    'print_stdout = "deny"\n' +
     'std_instead_of_core = "deny"\n'
-    'todo = "deny"\n'
+    'todo = "deny"\n' +
     'undocumented_unsafe_blocks = "deny"\n'
-    'unimplemented = "deny"\n'
+    'unimplemented = "deny"\n' +
     'unreachable = "deny"\n'
     'unwrap_used = "deny"\n'
 )
@@ -62,7 +62,7 @@ CONFIGS = {
         "line-length = 100\n"
         "\n"
         "[lint]\n"
-        'select = ["ALL"]\n'
+        'select = ["ALL"]\n' +
         'ignore = ["D203", "D213", "COM812", "ISC001", "N802", "N803", "N806", '
         '"PLR2004", "CPY001", "INP001", "S101", "T201"]\n'
     ),
@@ -238,17 +238,22 @@ def self_test() -> bool:
         if not check(root):
             return False
         valid_simd = (
-            '#[cfg_attr(target_arch = "x86_64", expect(unsafe_code, '
+            '#[cfg_attr(target_arch = "x86_64", expect(unsafe_code, ' +
             'reason = "SIMD intrinsics"))]\nmod simd;'
         )
         valid_two_targets = (
-            '#[cfg_attr(any(target_arch = "x86_64", target_arch = "aarch64"), '
+            '#[cfg_attr(any(target_arch = "x86_64", target_arch = "aarch64"), ' +
             'expect(unsafe_code, reason = "SIMD intrinsics"))]\nmod simd;'
         )
         original_lib = (root / "src/lib.rs").read_text()
         for exception in (valid_simd, valid_two_targets):
             attribute = exception.split("\n", 1)[0]
-            updated = re.sub(r"#\[cfg_attr\(.*?\)\]\s*mod simd;", attribute + "\nmod simd;", original_lib, flags=re.DOTALL)
+            updated = re.sub(
+                r"#\[cfg_attr\(.*?\)\]\s*mod simd;",
+                attribute + "\nmod simd;",
+                original_lib,
+                flags=re.DOTALL,
+            )
             (root / "src/lib.rs").write_text(updated)
             if not check(root):
                 print("check_lints: self-test rejected an allowed SIMD exception")
@@ -258,12 +263,12 @@ def self_test() -> bool:
             ("src/lib.rs", "mod simd;", '#[cfg_attr(target_arch = "aarch64", '
              'expect(unsafe_code, reason = "probe"))]\nmod simd;'),
             ("src/lib.rs", "mod simd;", '#[cfg_attr(any(target_arch = "x86_64", '
-             'target_arch = "aarch64", target_arch = "wasm32"), '
+             'target_arch = "aarch64", target_arch = "wasm32"), ' +
              'expect(unsafe_code, reason = "probe"))]\nmod simd;'),
             ("src/lib.rs", "mod simd;", '#[cfg_attr(any(target_arch = "aarch64", '
              'target_arch = "x86_64"), expect(unsafe_code, reason = "probe"))]\nmod simd;'),
             ("src/lib.rs", "mod simd;", '#[cfg_attr(target_arch = "x86_64", '
-             'expect(unsafe_code, reason = "probe"))]\nmod simd;\n'
+             'expect(unsafe_code, reason = "probe"))]\nmod simd;\n' +
              '#[cfg_attr(target_arch = "x86_64", expect(unsafe_code, '
              'reason = "second"))]\nmod simd;'),
             ("src/simd/mod.rs", "", '#[cfg_attr(target_arch = "x86_64", '
