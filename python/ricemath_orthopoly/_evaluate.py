@@ -1,10 +1,11 @@
 """Evaluation wrappers generated from the ABI family table."""
+
 import ctypes as ct
 from collections.abc import Callable
 from inspect import Parameter, Signature
 
 from ._errors import check
-from ._native import LIB, FAMILIES, Detail
+from ._native import FAMILIES, LIB, Detail
 
 
 def max_order() -> int:
@@ -16,9 +17,17 @@ def _make(name: str, parameters: tuple[str, ...], kind: str, suffix: str) -> Cal
     real = ct.c_float if suffix else ct.c_double
     names = (*parameters, "x", "length") if kind == "_all" else ("n", *parameters, "x")
     result = list[float] if kind == "_all" else tuple[float, float] if kind else float
-    signature = Signature([Parameter(p, Parameter.POSITIONAL_OR_KEYWORD,
-                           annotation=int if p in {"n", "length"} else float) for p in names],
-                          return_annotation=result)
+    signature = Signature(
+        [
+            Parameter(
+                p,
+                Parameter.POSITIONAL_OR_KEYWORD,
+                annotation=int if p in {"n", "length"} else float,
+            )
+            for p in names
+        ],
+        return_annotation=result,
+    )
     native = getattr(LIB, f"rm_orthopoly_{name}")
 
     def evaluate(*args: float, **kwargs: float) -> float | tuple[float, float] | list[float]:
@@ -50,7 +59,10 @@ def _make(name: str, parameters: tuple[str, ...], kind: str, suffix: str) -> Cal
     return evaluate
 
 
-FUNCTIONS = {f"{family}{kind}{suffix}": _make(f"{family}{kind}{suffix}", params, kind, suffix)
-             for family, params in FAMILIES.items() for kind in ("", "_with_derivative", "_all")
-             for suffix in ("", "_f32")}
+FUNCTIONS = {
+    f"{family}{kind}{suffix}": _make(f"{family}{kind}{suffix}", params, kind, suffix)
+    for family, params in FAMILIES.items()
+    for kind in ("", "_with_derivative", "_all")
+    for suffix in ("", "_f32")
+}
 globals().update(FUNCTIONS)
