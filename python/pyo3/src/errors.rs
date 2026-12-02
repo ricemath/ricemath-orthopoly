@@ -11,34 +11,30 @@ pyo3::create_exception!(ricemath_orthopoly_pyo3, UnknownFamilyError, OrthopolyEr
 
 pub(super) fn map(error: Error) -> PyErr {
     Python::attach(|py| {
-        let (mut name, mut reason, mut value, mut limit) = ("", "", 0, 0);
+        let (mut nm, mut rs, mut val, mut lim) = ("", "", 0, 0);
         let (err, status, status_name) = match error {
-            Error::InvalidInput { name: n, reason: r } => {
-                (name, reason) = (n, r);
+            Error::InvalidInput { name, reason } => {
+                (nm, rs) = (name, reason);
                 (InvalidInputError::new_err(()), 1, "invalid_input")
             }
-            Error::OrderTooLarge {
-                name: n,
-                value: v,
-                max,
-            } => {
-                (name, value, limit) = (n, v, max);
+            Error::OrderTooLarge { name, value, max } => {
+                (nm, val, lim) = (name, value, max);
                 (OrderTooLargeError::new_err(()), 2, "order_too_large")
             }
             Error::LengthMismatch {
-                name: n,
+                name,
                 expected,
                 found,
             } => {
-                (name, value, limit) = (n, found, expected);
+                (nm, val, lim) = (name, found, expected);
                 (LengthMismatchError::new_err(()), 3, "length_mismatch")
             }
-            Error::EmptySlice { name: n } => {
-                name = n;
+            Error::EmptySlice { name } => {
+                nm = name;
                 (EmptySliceError::new_err(()), 4, "empty_slice")
             }
-            Error::NoConvergence { reason: r } => {
-                reason = r;
+            Error::NoConvergence { reason } => {
+                rs = reason;
                 (NoConvergenceError::new_err(()), 5, "no_convergence")
             }
             _ => (OrthopolyError::new_err(()), 8, "unknown_error"),
@@ -47,13 +43,18 @@ pub(super) fn map(error: Error) -> PyErr {
         let fields = || -> PyResult<()> {
             detail.setattr("status", status)?;
             detail.setattr("status_name", status_name)?;
-            detail.setattr("name", name)?;
-            detail.setattr("reason", reason)?;
-            detail.setattr("value", value)?;
-            detail.setattr("limit", limit)?;
-            detail.setattr("found", value)?;
-            detail.setattr("expected", limit)?;
-            detail.setattr("family", 0)
+            detail.setattr("name", nm)?;
+            detail.setattr("reason", rs)?;
+            for (key, v) in [
+                ("value", val),
+                ("limit", lim),
+                ("found", val),
+                ("expected", lim),
+                ("family", 0),
+            ] {
+                detail.setattr(key, v)?;
+            }
+            Ok(())
         };
         fields().err().unwrap_or(err)
     })
