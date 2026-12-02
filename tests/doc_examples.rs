@@ -21,6 +21,7 @@ fn readme_sections_and_root_function_index() {
     // Given the root exports, when the README is read, then every function has one row.
     let readme = include_str!("../README.md");
     let expected = [
+        "## Factory progress",
         "## What you can compute",
         "## Install and compute a Gauss-Legendre integral",
         "## Find a public function",
