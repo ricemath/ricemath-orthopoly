@@ -19,13 +19,8 @@ class LibraryNotFoundError(OSError):
 class Detail(ct.Structure):
     """Mirror of rm_orthopoly_error, including native alignment."""
 
-    _fields_ = list(
-        zip(
-            ("value", "limit", "status", "name", "reason"),
-            (ct.c_uint64, ct.c_uint64, ct.c_int32, ct.c_char * 20, ct.c_char * 64),
-            strict=True,
-        )
-    )
+    _types = (ct.c_uint64, ct.c_uint64, ct.c_int32, ct.c_char * 20, ct.c_char * 64)
+    _fields_ = list(zip(["value", "limit", "status", "name", "reason"], _types, strict=True))
 
 
 def load() -> ct.CDLL:
