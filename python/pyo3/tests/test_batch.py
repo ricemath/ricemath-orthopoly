@@ -27,11 +27,11 @@ def test_batches(code: str, suffix: str, lanes: int) -> None:
     """Given all families and chunk edges, when batched, then scalar bits agree."""
     xs = array.array(code, (-3 + 6 * k / max(1, lanes - 1) for k in range(lanes)))
     out = array.array(code, [0] * lanes)
-    for view in (xs, memoryview(xs)):
+    for view, output in ((xs, out), (memoryview(xs), memoryview(out))):
         for family, name in enumerate(NAMES):
             params = (0.5, -0.25) if name == "jacobi_p" else ((0.5,) if family in (5, 6) else ())
             for n in (0, 1, 7, 60, 2000):
-                getattr(op, "eval_batch" + suffix)(family, n, view, out, 0.5, -0.25)
+                getattr(op, "eval_batch" + suffix)(family, n, view, output, 0.5, -0.25)
                 expected = array.array(
                     code,
                     (getattr(op, name + suffix)(n, *params, x) for x in xs),
@@ -39,7 +39,7 @@ def test_batches(code: str, suffix: str, lanes: int) -> None:
                 equal(out.tobytes(), expected.tobytes())
         coeffs = array.array(code, (1 / (k + 1) for k in range(16)))
         for name in ("chebyshev_series", "legendre_series"):
-            getattr(op, name + "_batch" + suffix)(coeffs, view, out)
+            getattr(op, name + "_batch" + suffix)(coeffs, view, output)
             expected = array.array(code, (getattr(op, name + suffix)(list(coeffs), x) for x in xs))
             equal(out.tobytes(), expected.tobytes())
     equal(bool(op.batch_kernel()), second=True)

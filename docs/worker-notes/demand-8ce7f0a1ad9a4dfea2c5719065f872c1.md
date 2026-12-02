@@ -9,3 +9,4 @@ Baseline native build succeeded; the new tests fail on missing APIs as expected.
 - 2026-12-02T18:18:21Z launcher: no commit for 61 s; 339 s elapsed. Files changed so far: docs/worker-notes/demand-8ce7f0a1ad9a4dfea2c5719065f872c1.md, python/pyo3/ricemath_orthopoly_pyo3.pyi, python/pyo3/src/batch.rs, python/pyo3/src/errors.rs, python/pyo3/src/lib.rs, python/pyo3/src/rules.rs, python/pyo3/tests/test_batch.py, python/pyo3/tests/test_rules.py.
 Strict Rust lint passes; consolidating duplicate export registration and error initialization to meet the row size limit.
 Focused wheel replay passed all 19 new rules, batch, and signature tests; reducing repeated buffer plumbing and family dispatch.
+All 75 package tests passed; full gate is running. Added negative unknown-code and parameterized family-error parity, plus writable memoryview success coverage.
