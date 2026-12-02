@@ -3,6 +3,7 @@
 """Independent Rust-core bit patterns and evaluation error contracts."""
 
 import struct
+from unittest import TestCase
 
 import pytest
 import ricemath_orthopoly as op
@@ -28,6 +29,9 @@ laguerre_l_f32 x0|x3f8|x3f8 xc|a3f8,3f8,3f8
 legendre_p xbff|x3ff|x3ff xc008|a3ff,bff,3ff
 legendre_p_f32 xbf8|x3f8|x3f8 xc04|a3f8,bf8,3f8
 """.strip().splitlines()
+
+
+equal = TestCase().assertEqual
 
 
 @pytest.mark.parametrize("row", CASES)
