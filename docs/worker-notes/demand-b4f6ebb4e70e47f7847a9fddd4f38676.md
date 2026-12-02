@@ -4,3 +4,4 @@ I will measure overhead, add the requested Python documentation section, and run
 The launcher owns commits; I will leave all changes on disk and record validation here.
 The existing helper validates every transcript line and supplies codecs; the gate already builds and extracts the abi3 wheel. CodeGraph has no relevant indexed source, so direct reads supply the missing context.
 Added scalar and grouped batch replays, missing-transcript checks, wheel inspection, and the quick benchmark test. The benchmark test failed before its script existed; builds now prepare the real fixtures and abi3 package.
+Focused validation passed: all eight new tests in 3.03 seconds; all Python Ruff checks and formatting pass. The offline maturin build produced the cp311-abi3 wheel with the existing stub; the full benchmark is running for documentation.
