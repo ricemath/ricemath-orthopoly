@@ -7,10 +7,10 @@ import (
 )
 
 type classicalCase[T Float] struct {
-	name string
+	name   string
 	family Family[T]
-	fill func([]T, []T, []T) error
-	mult int
+	fill   func([]T, []T, []T) error
+	mult   int
 }
 
 func classicalCases[T Float](a, b T) []classicalCase[T] {
@@ -36,9 +36,13 @@ func classicalReplay[T Float](t *testing.T, solver bool) {
 			count := replayRule(t, c.name, func(a, b T, x, w []T) error {
 				r := classicalCases(a, b)[i]
 				s := make([]T, len(x))
-				if !solver { return r.fill(x, w, s) }
+				if !solver {
+					return r.fill(x, w, s)
+				}
 				alpha, beta := make([]T, len(x)), make([]T, len(x))
-				if err := RecurrenceTable(r.family, alpha, beta); err != nil { return err }
+				if err := RecurrenceTable(r.family, alpha, beta); err != nil {
+					return err
+				}
 				return GaussFromRecurrence(alpha, beta, x, w, s)
 			})
 			equal(t, count, c.mult*map[bool]int{true: 9, false: 11}[is32[T]()])
@@ -60,22 +64,30 @@ func classicalInvalid[T Float](t *testing.T) {
 				x, w, s := []T{7, 7}, []T{8, 8}, []T{9, 9}
 				want, name := ErrLengthMismatch, "weights"
 				switch {
-				case lens[0] == 0: want, name = ErrEmptySlice, "nodes"
-				case lens[1] == 2 && lens[2] == 1: name = "work"
+				case lens[0] == 0:
+					want, name = ErrEmptySlice, "nodes"
+				case lens[1] == 2 && lens[2] == 1:
+					name = "work"
 				case lens[2] == 2:
 					err := c.family.Check()
-					if err == nil { continue }
+					if err == nil {
+						continue
+					}
 					want, name = ErrInvalidInput, errorName(err)
 				}
 				err := c.fill(x[:lens[0]], w[:lens[1]], s[:lens[2]])
-				if !errors.Is(err, want) || errorName(err) != name { t.Fatalf("%s: %v", c.name, err) }
+				if !errors.Is(err, want) || errorName(err) != name {
+					t.Fatalf("%s: %v", c.name, err)
+				}
 				equal(t, [][]T{x, w, s}, [][]T{{7, 7}, {8, 8}, {9, 9}})
 			}
 		}
 		x, w, s := []T{7}, []T{8}, []T{9}
 		err := GaussJacobi(T(0), T(v), x, w, s)
 		if v <= -1 || math.IsNaN(v) || math.IsInf(v, 0) {
-			if !errors.Is(err, ErrInvalidInput) || errorName(err) != "beta" { t.Fatal(err) }
+			if !errors.Is(err, ErrInvalidInput) || errorName(err) != "beta" {
+				t.Fatal(err)
+			}
 			equal(t, [][]T{x, w, s}, [][]T{{7}, {8}, {9}})
 		}
 	}
