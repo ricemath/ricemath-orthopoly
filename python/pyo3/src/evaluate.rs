@@ -1,7 +1,6 @@
 use super::errors::map;
 use pyo3::{exceptions::PyValueError, prelude::*, types::PyInt};
 use ricemath_orthopoly::{self as core, Float};
-
 fn count(input: &Bound<'_, PyAny>) -> PyResult<usize> {
     if input.is_instance_of::<PyInt>() {
         if let Ok(value) = input.extract::<usize>() {
@@ -12,7 +11,6 @@ fn count(input: &Bound<'_, PyAny>) -> PyResult<usize> {
         "n and length must be nonnegative integers representable as size_t",
     ))
 }
-
 macro_rules! evaluation {
     ($(($v:ident, $d:ident, $a:ident, $vf:ident, $df:ident, $af:ident, [$($p:ident),*]));* $(;)?) => {
         $(evaluation!(@impl $v, $d, $a, $v, $d, $a, f64, [$($p),*]);
@@ -51,12 +49,10 @@ macro_rules! evaluation {
         }
     };
 }
-
 #[pyfunction]
 fn max_order() -> usize {
     core::MAX_ORDER
 }
-
 evaluation! {
     (legendre_p, legendre_p_with_derivative, legendre_p_all, legendre_p_f32, legendre_p_with_derivative_f32, legendre_p_all_f32, []);
     (chebyshev_t, chebyshev_t_with_derivative, chebyshev_t_all, chebyshev_t_f32, chebyshev_t_with_derivative_f32, chebyshev_t_all_f32, []);

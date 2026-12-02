@@ -1,6 +1,5 @@
 use pyo3::{exceptions::PyException, prelude::*};
 use ricemath_orthopoly::Error;
-
 pyo3::create_exception!(ricemath_orthopoly_pyo3, OrthopolyError, PyException);
 pyo3::create_exception!(ricemath_orthopoly_pyo3, InvalidInputError, OrthopolyError);
 pyo3::create_exception!(ricemath_orthopoly_pyo3, OrderTooLargeError, OrthopolyError);
@@ -8,7 +7,6 @@ pyo3::create_exception!(ricemath_orthopoly_pyo3, LengthMismatchError, OrthopolyE
 pyo3::create_exception!(ricemath_orthopoly_pyo3, EmptySliceError, OrthopolyError);
 pyo3::create_exception!(ricemath_orthopoly_pyo3, NoConvergenceError, OrthopolyError);
 pyo3::create_exception!(ricemath_orthopoly_pyo3, UnknownFamilyError, OrthopolyError);
-
 pub(super) fn map(error: Error) -> PyErr {
     Python::attach(|py| {
         let (mut nm, mut rs, mut val, mut lim) = ("", "", 0, 0);
@@ -59,7 +57,6 @@ pub(super) fn map(error: Error) -> PyErr {
         fields().err().unwrap_or(err)
     })
 }
-
 pub(super) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
     let py = m.py();
     m.add("OrthopolyError", py.get_type::<OrthopolyError>())?;
