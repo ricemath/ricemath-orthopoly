@@ -8,6 +8,7 @@ import (
 	"reflect"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -50,9 +51,11 @@ func discreteReplay[T Float](t *testing.T, method string, f discreteMethod[T]) i
 			continue
 		}
 		count++
-		var n, k int
-		fmt.Sscan(get("n"), &n)
-		fmt.Sscan(get("k"), &k)
+		n, errN := strconv.Atoi(get("n"))
+		k, errK := strconv.Atoi(get("k"))
+		if errN != nil || errK != nil {
+			t.Fatal(errors.Join(errN, errK))
+		}
 		at := fmt.Sprintf("%s %s a=%s b=%s n=%d k=%d", method, get("rule"), get("a"), get("b"), n, k)
 		if k == 0 {
 			rule, ok := rules[strings.Join([]string{get("rule"), get("a"), get("b"), get("n")}, ":")]
@@ -165,7 +168,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		}
 	}
 	ports := goPorts()
-	var keys []string
+	keys := make([]string, 0, len(ports))
 	for name, f := range ports {
 		keys = append(keys, name)
 		if reflect.TypeOf(f).Kind() != reflect.Func {
