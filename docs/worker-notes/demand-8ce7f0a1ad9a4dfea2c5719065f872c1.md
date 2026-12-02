@@ -16,3 +16,4 @@ Ruff ALL and formatting pass. The gate has passed the core tests and doctests; t
 The 115-test wheel replay passed in 0.88 seconds. Consolidated shared conversion helpers with the binding generator and preserved existing stub text to keep the row small.
 Final binding cleanup preserves passing parity checks; the full gate is now exercising no_std mode.
 The binding change is complete; only gate completion and final status remain. Lockfiles, core routines, fixture files, and gate script are unchanged.
+Ruff, formatting, and clippy pass after final cleanup. The gate passed host no_std and microcontroller builds and is running aarch64 tests under emulation.
