@@ -21,3 +21,5 @@ All host, no_std, and aarch64 checks passed; C smoke passed 569 checks. Waiting 
 Final scope check confirms no changes to locks, core modules, fixtures, or tools/gate.sh; the binding diff adds 398 lines.
 WebAssembly fixture replay passed all f64 and f32 bit checks; the gate is now running Go validation.
 Full gate stopped at Go staticcheck because its default cache is outside the writable checkout. Rerunning the gate with XDG_CACHE_HOME and Go lint cache under target/.
+Gate rerun is using a writable cache; no source changes were needed for the environment failure.
+Gate rerun passed lint and the standard core tests again; waiting for remaining validation with writable caches configured.
