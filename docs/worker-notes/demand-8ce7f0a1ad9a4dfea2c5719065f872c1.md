@@ -24,3 +24,4 @@ Full gate stopped at Go staticcheck because its default cache is outside the wri
 Gate rerun is using a writable cache; no source changes were needed for the environment failure.
 Gate rerun passed lint and the standard core tests again; waiting for remaining validation with writable caches configured.
 Gate rerun passed core tests and doctests; validation report comparison is still running. No implementation work remains.
+Gate rerun passed no_std, aarch64 and C checks again; WebAssembly checks are running before Go lint.
