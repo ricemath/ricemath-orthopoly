@@ -202,57 +202,55 @@ mod tests {
                 };
                 for state in 0..100_108 {
                     let len = state % 9 + 1;
-                    {
-                        let mut xs = [0.0; 9];
-                        let mut p0 = [0.0; 9];
-                        let mut p1 = [0.0; 9];
-                        for ((x, q0), q1) in xs.iter_mut().zip(&mut p0).zip(&mut p1) {
-                            *x = random();
-                            *q0 = random();
-                            *q1 = random();
-                        }
-                        if state < 108 {
-                            xs.fill(special!($t, state / 9));
-                        }
-                        let (a, b, c) = (random(), random(), random());
-                        for kind in 0..3 {
-                            let (mut q0, mut q1) = (p0, p1);
-                            let (mut v0, mut v1) = (p0, p1);
-                            let mut done = u64::try_from(state % 257).unwrap() << (state % 8);
-                            let mut vd = done;
-                            match kind {
-                                0 => {
-                                    kernel::recurrence_step(
-                                        a,
-                                        b,
-                                        c,
-                                        &xs[..len],
-                                        &mut q0,
-                                        &mut q1,
-                                        &mut done,
-                                    );
-                                    // SAFETY: NEON is enabled for this module; arrays hold all lanes.
-                                    unsafe { $r(a, b, c, &xs[..len], &mut v0, &mut v1, &mut vd) };
-                                }
-                                1 => {
-                                    kernel::chebyshev_step(c, &xs[..len], &mut q0, &mut q1);
-                                    // SAFETY: NEON is enabled for this module; arrays hold all lanes.
-                                    unsafe { $ch(c, &xs[..len], &mut v0, &mut v1) };
-                                }
-                                _ => {
-                                    kernel::legendre_step(c, a, b, &xs[..len], &mut q0, &mut q1);
-                                    // SAFETY: NEON is enabled for this module; arrays hold all lanes.
-                                    unsafe { $le(c, a, b, &xs[..len], &mut v0, &mut v1) };
-                                }
-                            }
-                            assert_eq!(done, vd);
-                            for (x, y) in q0.iter().chain(&q1).zip(v0.iter().chain(&v1)) {
-                                assert_eq!(
-                                    x.to_bits(),
-                                    y.to_bits(),
-                                    "length={len}, state={state}, kind={kind}"
+                    let mut xs = [0.0; 9];
+                    let mut p0 = [0.0; 9];
+                    let mut p1 = [0.0; 9];
+                    for ((x, q0), q1) in xs.iter_mut().zip(&mut p0).zip(&mut p1) {
+                        *x = random();
+                        *q0 = random();
+                        *q1 = random();
+                    }
+                    if state < 108 {
+                        xs.fill(special!($t, state / 9));
+                    }
+                    let (a, b, c) = (random(), random(), random());
+                    for kind in 0..3 {
+                        let (mut q0, mut q1) = (p0, p1);
+                        let (mut v0, mut v1) = (p0, p1);
+                        let mut done = u64::try_from(state % 257).unwrap() << (state % 8);
+                        let mut vd = done;
+                        match kind {
+                            0 => {
+                                kernel::recurrence_step(
+                                    a,
+                                    b,
+                                    c,
+                                    &xs[..len],
+                                    &mut q0,
+                                    &mut q1,
+                                    &mut done,
                                 );
+                                // SAFETY: NEON is enabled for this module; arrays hold all lanes.
+                                unsafe { $r(a, b, c, &xs[..len], &mut v0, &mut v1, &mut vd) };
                             }
+                            1 => {
+                                kernel::chebyshev_step(c, &xs[..len], &mut q0, &mut q1);
+                                // SAFETY: NEON is enabled for this module; arrays hold all lanes.
+                                unsafe { $ch(c, &xs[..len], &mut v0, &mut v1) };
+                            }
+                            _ => {
+                                kernel::legendre_step(c, a, b, &xs[..len], &mut q0, &mut q1);
+                                // SAFETY: NEON is enabled for this module; arrays hold all lanes.
+                                unsafe { $le(c, a, b, &xs[..len], &mut v0, &mut v1) };
+                            }
+                        }
+                        assert_eq!(done, vd);
+                        for (x, y) in q0.iter().chain(&q1).zip(v0.iter().chain(&v1)) {
+                            assert_eq!(
+                                x.to_bits(),
+                                y.to_bits(),
+                                "length={len}, state={state}, kind={kind}"
+                            );
                         }
                     }
                 }
