@@ -35,3 +35,4 @@ Full gate retry is passing the standard core suite again; final PyO3 wheel alrea
 Full gate retry passed core tests and doctests and is comparing the validation report; no files need further edits.
 Validation report and no_std tests passed again; documentation and cross-platform sections are running.
 Full gate retry passed documentation, microcontroller, aarch64 and C checks; WebAssembly replay is running again.
+WebAssembly and Go validation passed again with zero lint issues. The gate is now running ctypes tests and will then run the final PyO3 step.
