@@ -179,10 +179,10 @@ One `-benchtime 1x` run on an Intel(R) Xeon(R) CPU @ 2.80GHz gave:
 
 | Benchmark | Order | ns/op |
 | --- | --- | ---: |
-| `BenchmarkGaussJacobiGo` | 64 | 495256 |
-| `BenchmarkGaussJacobiCgo` | 64 | 458820 |
-| `BenchmarkGaussLegendreGo` | 128 | 779613 |
-| `BenchmarkGaussLegendreCgo` | 128 | 218809 |
+| `BenchmarkGaussJacobiGo` | 64 | 352502 |
+| `BenchmarkGaussJacobiCgo` | 64 | 533131 |
+| `BenchmarkGaussLegendreGo` | 128 | 924527 |
+| `BenchmarkGaussLegendreCgo` | 128 | 368814 |
 
 These single-iteration timings include noise and are not a general performance guarantee.
 Choose pure Go by default for simple builds and cross compilation. Choose cgo when exact
