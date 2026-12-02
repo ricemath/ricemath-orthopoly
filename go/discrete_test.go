@@ -147,7 +147,7 @@ func discreteEdges[T Float](t *testing.T) {
 // Given a measure with one support point, when Stieltjes needs two coefficients, then it reports
 // no convergence.
 func TestStieltjesBreakdown(t *testing.T) {
-	err := Stieltjes([]float64{1, 1}, []float64{1, 1}, make([]float64, 2), make([]float64, 2), make([]float64, 4))
+	err := Stieltjes([]float64{0, 0}, []float64{1, 1}, make([]float64, 2), make([]float64, 2), make([]float64, 4))
 	equal(t, errors.Is(err, ErrNoConvergence), true)
 }
 
