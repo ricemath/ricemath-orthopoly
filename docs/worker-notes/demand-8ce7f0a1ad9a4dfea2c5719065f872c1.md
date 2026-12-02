@@ -11,3 +11,4 @@ Strict Rust lint passes; consolidating duplicate export registration and error i
 Focused wheel replay passed all 19 new rules, batch, and signature tests; reducing repeated buffer plumbing and family dispatch.
 All 75 package tests passed; full gate is running. Added negative unknown-code and parameterized family-error parity, plus writable memoryview success coverage.
 Extended family-error tests and writable memoryviews pass the compile and lint checks; waiting for the full gate while checking the final diff.
+Family code propagation and negative unknown codes now match ctypes; the complete package replay still passes.
