@@ -4,6 +4,19 @@ use crate::batch::kernel;
 mod aarch64;
 #[cfg(target_arch = "x86_64")]
 mod x86_64;
+fn neon() -> bool {
+    #[cfg(all(target_arch = "aarch64", target_feature = "neon", feature = "std"))]
+    {
+        static ENABLED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+        *ENABLED.get_or_init(|| {
+            std::env::var("RICEMATH_ORTHOPOLY_BATCH_KERNEL").as_deref() != Ok("scalar")
+        })
+    }
+    #[cfg(not(all(target_arch = "aarch64", target_feature = "neon", feature = "std")))]
+    {
+        cfg!(all(target_arch = "aarch64", target_feature = "neon"))
+    }
+}
 fn avx2() -> bool {
     #[cfg(all(target_arch = "x86_64", feature = "std"))]
     {
@@ -20,7 +33,13 @@ fn avx2() -> bool {
     }
 }
 pub(crate) fn kernel_name() -> &'static str {
-    if avx2() { "x86-64-v3 avx2" } else { "scalar" }
+    if neon() {
+        "aarch64 neon"
+    } else if avx2() {
+        "x86-64-v3 avx2"
+    } else {
+        "scalar"
+    }
 }
 macro_rules! dispatch {
     ($name:ident, $scalar:ident, $($arg:ident: $ty:ty),+) => {
@@ -29,6 +48,11 @@ macro_rules! dispatch {
             if avx2() {
                 // SAFETY: dispatch checks AVX2; slices are checked inside the kernel.
                 return unsafe { x86_64::$name($($arg),+) };
+            }
+            #[cfg(all(target_arch = "aarch64", target_feature = "neon"))]
+            if neon() {
+                // SAFETY: NEON is enabled at compile time; kernels check slice lengths.
+                return unsafe { aarch64::$name($($arg),+) };
             }
             kernel::$scalar($($arg),+);
         }
