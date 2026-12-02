@@ -6,3 +6,4 @@ Initial configured TypeScript check passes because the adjacent declaration shad
 The explicit strict source check now passes after JSDoc-only annotations and type assertions. I am adding a regression check to the existing Node type test so adjacent declarations cannot hide future source errors.
 Workspace clippy and lint-standard checks pass. The regression check initially rejected an empty CLI --types argument; I replaced it with an isolated type root and preserved the optional-tsc behavior.
 Full gate is running. The standalone Node type test reaches the missing WebAssembly artifact after its strict check; the gate builds that artifact before rerunning it. Public declarations and Rust baseline are unchanged.
+Verified the runtime AST matches the base after removing comments and redundant parentheses. Compiler-API checks report exactly 69 original diagnostics and zero current diagnostics. The regression compiler process has a 30-second timeout.
