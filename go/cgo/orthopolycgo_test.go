@@ -19,15 +19,15 @@ func TestErrors(t *testing.T) {
 	x, w, s := []float64{7, 7, 7}, []float64{8, 8, 8}, []float64{9, 9, 9}
 	err := GaussJacobi(-1, 0, x, w, s)
 	var invalid *op.InvalidInputError
-	require(t, !(!errors.Is(err, op.ErrInvalidInput) || !errors.As(err, &invalid) || invalid.Name != "alpha"), err)
-	require(t, !(!reflect.DeepEqual(x, []float64{7, 7, 7}) || !reflect.DeepEqual(w, []float64{8, 8, 8}) || !reflect.DeepEqual(s, []float64{9, 9, 9})), "outputs changed")
+	require(t, errors.Is(err, op.ErrInvalidInput) && errors.As(err, &invalid) && invalid.Name == "alpha", err)
+	require(t, reflect.DeepEqual(x, []float64{7, 7, 7}) && reflect.DeepEqual(w, []float64{8, 8, 8}) && reflect.DeepEqual(s, []float64{9, 9, 9}), "outputs changed")
 	var empty *op.EmptySliceError
 	err = GaussLegendre(nil, nil)
-	require(t, !(!errors.Is(err, op.ErrEmptySlice) || !errors.As(err, &empty) || empty.Name != "nodes"), err)
+	require(t, errors.Is(err, op.ErrEmptySlice) && errors.As(err, &empty) && empty.Name == "nodes", err)
 	var got, want *op.LengthMismatchError
 	err = GaussLegendre(x, w[:2])
 	pure := op.GaussLegendre(x, w[:2])
-	require(t, !(!errors.Is(err, op.ErrLengthMismatch) || !errors.As(err, &got) || !errors.As(pure, &want) || *got != *want), err, pure)
+	require(t, errors.Is(err, op.ErrLengthMismatch) && errors.As(err, &got) && errors.As(pure, &want) && *got == *want, err, pure)
 }
 
 func BenchmarkGaussJacobiGo(b *testing.B)    { benchmark(b, 64, false) }
@@ -48,7 +48,7 @@ func benchmark(b *testing.B, n int, cgo bool) {
 		default:
 			err = op.GaussLegendre(x, w)
 		}
-		require(b,err==nil,err)
+		require(b, err == nil, err)
 	}
 }
 
@@ -72,12 +72,12 @@ func evaluate(t *testing.T, f any, args ...any) []reflect.Value {
 	for i, arg := range args {
 		v := reflect.New(fn.Type().In(i))
 		data, err := json.Marshal(arg)
-		require(t, !(err != nil), err)
-		require(t, !(err = json.Unmarshal(data, v.Interface()); err != nil), err)
+		require(t, err == nil, err)
+		require(t, json.Unmarshal(data, v.Interface()) == nil, "argument conversion failed")
 		in[i] = v.Elem()
 	}
 	out := fn.Call(in)
-	require(t, !(err := out[len(out)-1].Interface(); err != nil), err)
+	require(t, out[len(out)-1].IsNil(), "unexpected numerical error")
 	if len(out) == 2 {
 		return []reflect.Value{reflect.ValueOf([]float64{out[0].Float()})}
 	}
@@ -106,13 +106,13 @@ func TestAgreement(t *testing.T) {
 
 func agreementFile(t *testing.T, precision int, suffix string, eps float64, rules map[string][2][]float64, file string) {
 	tab, err := fixture.Read("../../tests/fixtures/" + file + suffix)
-	require(t, !(err != nil), err)
+	require(t, err == nil, err)
 	counts, totals := map[string]int{}, map[string]int{}
 	for _, row := range tab.Rows {
 		get := func(s string) string { return row[tab.Col(s)] }
 		num := func(s string) float64 {
 			v, _, e := fixture.Float(get(s))
-			require(t, !(e != nil), e)
+			require(t, e == nil, e)
 			return v
 		}
 		name, args, bounds, index := fixtureArgs(t, file, row, get, num, rules, eps)
@@ -189,7 +189,7 @@ func fixtureArgs(t *testing.T, file string, row []string, get func(string) strin
 		name = "recurrence_table"
 	case "series":
 		coeffs, e := fixture.Floats(get("coeffs"))
-		require(t, !(e != nil), e)
+		require(t, e == nil, e)
 		args, bounds = []any{coeffs, num("x")}, []float64{num("k") * eps * num("mag")}
 	case "discrete":
 		rule := rules[strings.Join(row[1:5], ":")]
@@ -202,7 +202,9 @@ func fixtureArgs(t *testing.T, file string, row []string, get func(string) strin
 	return name, args, bounds, index
 }
 
-func require(t testing.TB,ok bool,values ...any) {
- t.Helper()
- if !ok { t.Fatal(values...) }
+func require(t testing.TB, ok bool, values ...any) {
+	t.Helper()
+	if !ok {
+		t.Fatal(values...)
+	}
 }
