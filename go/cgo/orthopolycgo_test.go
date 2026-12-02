@@ -147,93 +147,98 @@ func TestAgreement(t *testing.T) {
 		}
 		rules := map[string][2][]float64{}
 		for _, file := range []string{"gauss", "recurrence", "series", "discrete"} {
-			tab, err := fixture.Read("../../tests/fixtures/" + file + suffix)
-			if err != nil {
-				t.Fatal(err)
-			}
-			counts, totals := map[string]int{}, map[string]int{}
-			cache := map[string][2][][]float64{}
-			for _, row := range tab.Rows {
-				get := func(s string) string { return row[tab.Col(s)] }
-				num := func(s string) float64 {
-					v, _, e := fixture.Float(get(s))
-					if e != nil {
-						t.Fatal(e)
-					}
-					return v
-				}
-				key := strings.Join(row[:min(4, len(row))], ":")
-				name := get(map[string]string{"gauss": "rule", "recurrence": "family", "series": "function", "discrete": "method"}[file])
-				var args []any
-				var bounds []float64
-				index := 0
-				switch file {
-				case "gauss":
-					n, i := int(num("n")), int(num("i"))
-					index = i
-					ruleKey := strings.Join([]string{name, get("a"), get("b"), get("n")}, ":")
-					rule := rules[ruleKey]
-					rule[0] = append(rule[0], num("x"))
-					rule[1] = append(rule[1], num("w"))
-					rules[ruleKey] = rule
-					key = ruleKey
-					args = []any{make([]float64, n), make([]float64, n)}
-					if name == "gauss_hermite" || name == "gauss_hermite_e" || name == "gauss_laguerre" || name == "gauss_gen_laguerre" || name == "gauss_gegenbauer" || name == "gauss_jacobi" {
-						args = append(args, make([]float64, n))
-					}
-					if name == "gauss_gen_laguerre" || name == "gauss_gegenbauer" {
-						args = append([]any{num("a")}, args...)
-					}
-					if name == "gauss_jacobi" {
-						args = append([]any{num("a"), num("b")}, args...)
-					}
-					bounds = []float64{num("kx") * eps * num("s"), num("kw") * eps * num("w")}
-				case "recurrence":
-					if get("error") != "-" || num("k") > 64 {
-						continue
-					}
-					kinds := map[string]op.FamilyKind{"legendre": op.KindLegendre, "chebyshev_t": op.KindChebyshevT, "chebyshev_u": op.KindChebyshevU, "hermite_h": op.KindHermiteH, "hermite_he": op.KindHermiteHe, "laguerre": op.KindLaguerre, "gegenbauer": op.KindGegenbauer, "jacobi": op.KindJacobi}
-					f := op.Family[float64]{Kind: kinds[name], Alpha: num("a"), Beta: num("b"), Lambda: num("a")}
-					name = "recurrence_table"
-					index = int(num("k"))
-					args = []any{f, make([]float64, 65), make([]float64, 65)}
-					bounds = []float64{num("k_tol") * eps * num("scale"), num("k_tol") * eps * num("beta")}
-				case "series":
-					coeffs, e := fixture.Floats(get("coeffs"))
-					if e != nil {
-						t.Fatal(e)
-					}
-					args = []any{coeffs, num("x")}
-					bounds = []float64{num("k") * eps * num("mag")}
-					key = strings.Join(row, ":")
-				case "discrete":
-					rule := rules[strings.Join([]string{get("rule"), get("a"), get("b"), get("n")}, ":")]
-					n := int(num("n"))
-					index = int(num("k"))
-					args = []any{rule[0], rule[1], make([]float64, n), make([]float64, n), make([]float64, 2*n)}
-					bounds = []float64{num("k_tol") * eps * num("scale"), num("k_tol") * eps * num("beta")}
-				}
-				pair, ok := cache[key]
-				if !ok {
-					fs, exists := routines[name]
-					if !exists {
-						t.Fatal("unknown routine", name)
-					}
-					pair = [2][][]float64{evaluate(t, fs[2*precision], args...), evaluate(t, fs[2*precision+1], args...)}
-					cache[key] = pair
-				}
-				offset := 0
-				if file == "discrete" {
-					offset = 2
-				}
-				for j, bound := range bounds {
-					counts[name] += compare(t, pair[0][offset+j][index], pair[1][offset+j][index], bound)
-					totals[name]++
-				}
-			}
-			for name, count := range counts {
-				t.Logf("%s%s: equal bits %d/%d", name, suffix, count, totals[name])
-			}
+			agreementFile(t, precision, suffix, eps, rules, file)
 		}
+	}
+}
+
+func agreementFile(t *testing.T, precision int, suffix string, eps float64, rules map[string][2][]float64, file string) {
+	tab, err := fixture.Read("../../tests/fixtures/" + file + suffix)
+	if err != nil {
+		t.Fatal(err)
+	}
+	counts, totals := map[string]int{}, map[string]int{}
+	cache := map[string][2][][]float64{}
+	for _, row := range tab.Rows {
+		get := func(s string) string { return row[tab.Col(s)] }
+		num := func(s string) float64 {
+			v, _, e := fixture.Float(get(s))
+			if e != nil {
+				t.Fatal(e)
+			}
+			return v
+		}
+		key := strings.Join(row[:min(4, len(row))], ":")
+		name := get(map[string]string{"gauss": "rule", "recurrence": "family", "series": "function", "discrete": "method"}[file])
+		var args []any
+		var bounds []float64
+		index := 0
+		switch file {
+		case "gauss":
+			n, i := int(num("n")), int(num("i"))
+			index = i
+			ruleKey := strings.Join([]string{name, get("a"), get("b"), get("n")}, ":")
+			rule := rules[ruleKey]
+			rule[0] = append(rule[0], num("x"))
+			rule[1] = append(rule[1], num("w"))
+			rules[ruleKey] = rule
+			key = ruleKey
+			args = []any{make([]float64, n), make([]float64, n)}
+			if name == "gauss_hermite" || name == "gauss_hermite_e" || name == "gauss_laguerre" || name == "gauss_gen_laguerre" || name == "gauss_gegenbauer" || name == "gauss_jacobi" {
+				args = append(args, make([]float64, n))
+			}
+			if name == "gauss_gen_laguerre" || name == "gauss_gegenbauer" {
+				args = append([]any{num("a")}, args...)
+			}
+			if name == "gauss_jacobi" {
+				args = append([]any{num("a"), num("b")}, args...)
+			}
+			bounds = []float64{num("kx") * eps * num("s"), num("kw") * eps * num("w")}
+		case "recurrence":
+			if get("error") != "-" || num("k") > 64 {
+				continue
+			}
+			kinds := map[string]op.FamilyKind{"legendre": op.KindLegendre, "chebyshev_t": op.KindChebyshevT, "chebyshev_u": op.KindChebyshevU, "hermite_h": op.KindHermiteH, "hermite_he": op.KindHermiteHe, "laguerre": op.KindLaguerre, "gegenbauer": op.KindGegenbauer, "jacobi": op.KindJacobi}
+			f := op.Family[float64]{Kind: kinds[name], Alpha: num("a"), Beta: num("b"), Lambda: num("a")}
+			name = "recurrence_table"
+			index = int(num("k"))
+			args = []any{f, make([]float64, 65), make([]float64, 65)}
+			bounds = []float64{num("k_tol") * eps * num("scale"), num("k_tol") * eps * num("beta")}
+		case "series":
+			coeffs, e := fixture.Floats(get("coeffs"))
+			if e != nil {
+				t.Fatal(e)
+			}
+			args = []any{coeffs, num("x")}
+			bounds = []float64{num("k") * eps * num("mag")}
+			key = strings.Join(row, ":")
+		case "discrete":
+			rule := rules[strings.Join([]string{get("rule"), get("a"), get("b"), get("n")}, ":")]
+			n := int(num("n"))
+			key = strings.Join(row[:5], ":")
+			index = int(num("k"))
+			args = []any{rule[0], rule[1], make([]float64, n), make([]float64, n), make([]float64, 2*n)}
+			bounds = []float64{num("k_tol") * eps * num("scale"), num("k_tol") * eps * num("beta")}
+		}
+		pair, ok := cache[key]
+		if !ok {
+			fs, exists := routines[name]
+			if !exists {
+				t.Fatal("unknown routine", name)
+			}
+			pair = [2][][]float64{evaluate(t, fs[2*precision], args...), evaluate(t, fs[2*precision+1], args...)}
+			cache[key] = pair
+		}
+		offset := 0
+		if file == "discrete" {
+			offset = 2
+		}
+		for j, bound := range bounds {
+			counts[name] += compare(t, pair[0][offset+j][index], pair[1][offset+j][index], bound)
+			totals[name]++
+		}
+	}
+	for name, count := range counts {
+		t.Logf("%s%s: equal bits %d/%d", name, suffix, count, totals[name])
 	}
 }
