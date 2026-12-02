@@ -17,3 +17,4 @@ Gate stopped at Go staticcheck because its default cache directory is read-only 
 The gate rerun with writable caches passed lint and resumed workspace tests; the benchmark files remain unchanged since successful measurement and focused tests.
 The rerun passed workspace tests and doctests again and is comparing the generated validation report before no_std/platform and binding checks. No code changes are pending.
 The rerun again passed aarch64 QEMU, C smoke/examples, and WebAssembly checks. Waiting for Go checks with the sandbox cache fix.
+Writable caches resolved the environment failure: Go staticcheck/golangci-lint reported zero issues. The gate is running Go race tests and benchmark smoke checks.
