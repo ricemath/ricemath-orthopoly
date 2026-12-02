@@ -266,8 +266,8 @@ def self_test() -> bool:
              'expect(unsafe_code, reason = "probe"))]\nmod simd;\n'
              '#[cfg_attr(target_arch = "x86_64", expect(unsafe_code, '
              'reason = "second"))]\nmod simd;'),
-            ("src/other.rs", "", '#[cfg_attr(target_arch = "x86_64", '
-             'expect(unsafe_code, reason = "probe"))]\nmod simd;'),
+            ("src/simd/mod.rs", "", '#[cfg_attr(target_arch = "x86_64", '
+             'expect(unsafe_code, reason = "probe"))]\n'),
             ("src/lib.rs", "mod simd;", '#[cfg_attr(target_arch = "x86_64", '
              'expect(unsafe_code))]\nmod simd;'),
             ("src/lib.rs", "mod simd;", '#[cfg_attr(target_arch = "x86_64", '
