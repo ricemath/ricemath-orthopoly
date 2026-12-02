@@ -11,3 +11,5 @@ Next I am running the declared repository gate and will check the final diff.
 - 2026-12-02T19:40:24Z launcher: no commit for 60 s; 336 s elapsed. Files changed so far: AGENTS.md, docs/worker-notes/demand-e56dcf7ab322464e8c954ba678f9aaac.md.
 - 2026-12-02T19:41:25Z launcher: no commit for 60 s; 398 s elapsed. Files changed so far: AGENTS.md, docs/worker-notes/demand-e56dcf7ab322464e8c954ba678f9aaac.md.
 - 2026-12-02T19:42:28Z launcher: no commit for 60 s; 460 s elapsed. Files changed so far: AGENTS.md, docs/worker-notes/demand-e56dcf7ab322464e8c954ba678f9aaac.md.
+The gate passed through Rust, C, WebAssembly, and Go build checks, but stopped at staticcheck because its cache path is read-only.
+Next I am confirming the exact diff and recording this gate limitation.
