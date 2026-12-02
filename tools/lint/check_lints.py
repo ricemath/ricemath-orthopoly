@@ -14,7 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 SKIP = {"target", ".git", "node_modules", ".codegraph", "__pycache__"}
 RUST = (
-    'rust_2018_idioms = { level = "deny", priority = -1 }\n' +
+    'rust_2018_idioms = { level = "deny", priority = -1 }\n'
     'missing_docs = "deny"\n'
     'missing_debug_implementations = "deny"\n' +
     'unreachable_pub = "deny"\n'
@@ -24,7 +24,7 @@ RUST = (
     'unsafe_op_in_unsafe_fn = "deny"\n'
 )
 CLIPPY = (
-    'all = { level = "deny", priority = -1 }\n' +
+    'all = { level = "deny", priority = -1 }\n'
     'pedantic = { level = "deny", priority = -1 }\n'
     'many_single_char_names = "allow"\n' +
     'allow_attributes = "deny"\n'
@@ -62,7 +62,7 @@ CONFIGS = {
         "line-length = 100\n"
         "\n"
         "[lint]\n"
-        'select = ["ALL"]\n' +
+        'select = ["ALL"]\n'
         'ignore = ["D203", "D213", "COM812", "ISC001", "N802", "N803", "N806", '
         '"PLR2004", "CPY001", "INP001", "S101", "T201"]\n'
     ),
@@ -238,11 +238,11 @@ def self_test() -> bool:
         if not check(root):
             return False
         valid_simd = (
-            '#[cfg_attr(target_arch = "x86_64", expect(unsafe_code, ' +
+            '#[cfg_attr(target_arch = "x86_64", expect(unsafe_code, '
             'reason = "SIMD intrinsics"))]\nmod simd;'
         )
         valid_two_targets = (
-            '#[cfg_attr(any(target_arch = "x86_64", target_arch = "aarch64"), ' +
+            '#[cfg_attr(any(target_arch = "x86_64", target_arch = "aarch64"), '
             'expect(unsafe_code, reason = "SIMD intrinsics"))]\nmod simd;'
         )
         original_lib = (root / "src/lib.rs").read_text()
