@@ -16,11 +16,14 @@ here calls the crate.
 
 import argparse
 import hashlib
+import heapq
+import itertools
 import math
 import os
 import sys
 import time
 import warnings
+from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -112,7 +115,7 @@ REC_BAD = {"laguerre": [(-1.0, None, "alpha"), (math.nan, None, "alpha")],
 SERIES_N = [1, 2, 5, 16, 50]
 
 
-def dense_grid(values, density, integer=False):
+def dense_grid(values, density, *, integer=False):
     """Refine the largest gaps, retaining seeds; finite integer grids saturate."""
     if density == 1 or len(values) < 2:
         return values
@@ -121,9 +124,7 @@ def dense_grid(values, density, integer=False):
     if integer:
         target = min(target, points[-1] - points[0] + 1)
     # Split the widest interval first; ties use the smaller left endpoint.
-    import heapq
-
-    gaps = [(-(b - a), a, b) for a, b in zip(points, points[1:])
+    gaps = [(-(b - a), a, b) for a, b in itertools.pairwise(points)
             if not integer or b - a > 1]
     heapq.heapify(gaps)
     while len(points) < target and gaps:
@@ -136,6 +137,31 @@ def dense_grid(values, density, integer=False):
             if not integer or hi - lo > 1:
                 heapq.heappush(gaps, (-(hi - lo), lo, hi))
     return sorted(points)
+
+
+def dense_params(values, density):
+    """Interpolate between parameter configurations without changing their domain."""
+    if density == 1 or len(values) < 2:
+        return values
+    rows = list(values)
+    for position in dense_grid(list(range(len(values))), density):
+        i = int(position)
+        fraction = position - i
+        if fraction == 0:
+            continue
+        rows.append(tuple(None if a is None else a + fraction * (b - a)
+                          for a, b in zip(values[i], values[i + 1], strict=True)))
+    return rows
+
+
+def sample_grid(orders, xs, density):
+    """Refine both axes independently, keeping the original Cartesian grid."""
+    rows = list(itertools.product(orders, xs))
+    if density > 1:
+        rows += [(n, x) for n in dense_grid(orders, density, integer=True)
+                 if n not in orders for x in xs]
+        rows += [(n, x) for x in dense_grid(xs, density) if x not in xs for n in orders]
+    return rows
 
 
 def parse_args(argv=None):
@@ -216,13 +242,14 @@ def eval_rows(kind, notes, cache, density=1):
     for fn, (fam, npar, spname) in EVAL.items():
         parity = {"laguerre": "-", "jacobi": "swap"}.get(fam, "sym")
         xs = X_HERMITE if fam.startswith("hermite") else X_LAGUERRE if fam == "laguerre" else X_UNIT
-        grid = [(n, x) for n in dense_grid(N_EVAL, density, integer=True)
-                for x in dense_grid(xs, density)]
-        if fam.startswith("hermite"):
-            grid += [(300, x) for x in dense_grid([40.0, -40.0], density)]
+
         worst = 0.0
         frows = []
-        for a0, b0 in PARAMS[fn]:
+        for a0, b0 in dense_params(PARAMS[fn], density):
+            refinement = density if (a0, b0) in PARAMS[fn] else 1
+            grid = sample_grid(N_EVAL, xs, refinement)
+            if fam.startswith("hermite"):
+                grid += [(300, x) for x in dense_grid([40.0, -40.0], refinement)]
             a, b = rnd(a0, kind), rnd(b0, kind)
             aa = a if a is not None else (0.0 if fam == "laguerre" else None)
             for n, x0 in grid:
@@ -297,9 +324,10 @@ def rec_rows(kind, notes, density=1):
     for fam in F.FAMILIES:
         params = REC_PARAMS.get(fam, [(None, None)])
         worst, frows = 0.0, []
-        for a0, b0 in params:
+        for a0, b0 in dense_params(params, density):
+            refinement = density if (a0, b0) in params else 1
             a, b = rnd(a0, kind), rnd(b0, kind)
-            for k in dense_grid(REC_K, density, integer=True):
+            for k in dense_grid(REC_K, refinement, integer=True):
                 al, be = F.monic(fam, k, mpv(a), mpv(b), mpf(1))
                 scale = abs(al) + (mpmath.sqrt(be) if k else 1)
                 with np.errstate(all="ignore"):
@@ -458,9 +486,11 @@ def gauss_rows(kind, notes, gcache, density=1):
     rows, mrows = [], []
     eps = EPS[kind]
     for rule, (fam, spname) in RULES.items():
-        for a0, b0 in RULE_PARAMS.get(rule, [(None, None)]):
+        params = RULE_PARAMS.get(rule, [(None, None)])
+        for a0, b0 in dense_params(params, density):
+            refinement = density if (a0, b0) in params else 1
             a, b = rnd(a0, kind), rnd(b0, kind)
-            for n in dense_grid(N_GAUSS[kind], density, integer=True):
+            for n in dense_grid(N_GAUSS[kind], refinement, integer=True):
                 if rule == "gauss_lobatto_legendre" and n < 2:
                     continue
                 key = (rule, a, b, n)
@@ -601,7 +631,7 @@ def discrete_rows(kind, notes, gcache, density=1):
         for rule, (fam, _) in RULES.items():
             if rule.startswith("gauss_lob") or rule.startswith("gauss_rad"):
                 continue
-            for a0, b0 in RULE_PARAMS.get(rule, [(None, None)]):
+            for a0, b0 in dense_params(RULE_PARAMS.get(rule, [(None, None)]), density):
                 a, b = rnd(a0, kind), rnd(b0, kind)
                 for n in dense_grid(N_DISCRETE, density, integer=True):
                     key = (rule, a, b, n)
@@ -643,14 +673,14 @@ def series_rows(kind, notes, density=1):
     rows = []
     eps = EPS[kind]
     t = DT[kind]
-    xs = dense_grid([x for x in X_UNIT if abs(x) <= 1], density)
+    xs = [x for x in X_UNIT if abs(x) <= 1]
     for fn, fam, mpfun in (("chebyshev_series", "chebyshev_t", mpmath.chebyt),
                            ("legendre_series", "legendre", mpmath.legendre)):
         worst, frows = 0.0, []
         for pattern in ("mixed", "decay"):
             for n in dense_grid(SERIES_N, density, integer=True):
                 c = coeffs(pattern, n)
-                for x0 in xs:
+                for x0 in (dense_grid(xs, density) if n in SERIES_N else xs):
                     x = rnd(x0, kind)
                     o = sum(mpf(c[k]) * mpfun(k, mpf(x)) for k in range(n))
                     mag = sum(abs(v) for v in c)
@@ -758,7 +788,7 @@ def sha256(path):
 
 def main():
     args = parse_args()
-    os.makedirs(args.out, exist_ok=True)
+    Path(args.out).mkdir(parents=True, exist_ok=True)
     warnings.simplefilter("ignore")
     mpmath.mp.dps = DPS
     t0 = time.time()
