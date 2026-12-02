@@ -32,8 +32,7 @@ def _make(name: str, parameters: tuple[str, ...], kind: str, suffix: str) -> Cal
             message = "n and length must be nonnegative integers representable as size_t"
             raise ValueError(message)
         if kind == "_all" and count > max_order() + 1:
-            detail = Detail(value=count - 1, limit=max_order(), status=2, name=b"n")
-            check(detail)
+            check(Detail(value=count - 1, limit=max_order(), status=2, name=b"n"))
         inputs = [real(bound[p]) for p in (*parameters, "x")]
         detail = Detail()
         if kind == "_all":
