@@ -2,3 +2,4 @@ Implement the authorized ctypes evaluation package and its public typing surface
 Read repository rules and the existing C ABI before writing tests and bindings.
 Use focused Python checks, then the project gate, without changing Cargo or fixtures.
 Record any scope or validation blocker here; leave all work correct on disk for the launcher.
+Implemented the ABI table, typed exception mapping, and signature-bearing wrapper factory; initial package contract tests failed before implementation as required.
