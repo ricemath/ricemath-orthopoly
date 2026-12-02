@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 
 const wrapperUrl = new URL('../js/orthopoly.js', import.meta.url);
 const read = path => readFile(new URL(path, import.meta.url), 'utf8');
@@ -17,6 +19,21 @@ function members(text, name) {
 }
 try {
   assert.equal(process.argv.length, 3, 'usage: node wasm/tests/check-types.mjs <module.wasm>');
+  // Given strict lint options and adjacent declarations, when tsc checks the explicit
+  // JavaScript source, then the implementation must pass without declaration shadowing.
+  const { compilerOptions } = JSON.parse(await read('../../tools/lint/tsconfig.lint.json'));
+  const options = Object.entries(compilerOptions)
+    // Empty --types is not accepted on the CLI; an isolated type root also excludes ambient packages.
+    .filter(([name]) => name !== 'types').flatMap(([name, value]) => [
+    `--${name}`, Array.isArray(value) ? value.join(',') : String(value),
+  ]);
+  const checked = spawnSync('tsc', [...options, '--typeRoots', fileURLToPath(new URL('../js', import.meta.url)), fileURLToPath(wrapperUrl)], { encoding: 'utf8' });
+  if (checked.error?.code === 'ENOENT') {
+    console.log('SKIPPED: tsc is not installed; JavaScript strict types');
+  } else {
+    assert.ifError(checked.error);
+    assert.equal(checked.status, 0, `JavaScript strict types: ${checked.stdout}${checked.stderr}`);
+  }
   const js = await read('../js/orthopoly.js');
   assert.ok(!/^export\s+(?:\{|default\b)/m.test(js), 'unsupported export list or default export');
   const values = [...js.matchAll(/^export\s+(?:async\s+)?(?:function|const|let|class)\s+([A-Za-z_$][\w$]*)/gm)].map(m => m[1]);
