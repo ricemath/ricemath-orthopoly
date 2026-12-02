@@ -5,3 +5,4 @@ I will run tools/gate.sh and record its result.
 Changed the sole AGENTS.md row cap from 400 to 800; found no tools/tests check for the number.
 Next I am running the declared repository gate and will check the final diff.
 - 2026-12-02T19:36:18Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: AGENTS.md, docs/worker-notes/demand-e56dcf7ab322464e8c954ba678f9aaac.md.
+- 2026-12-02T19:37:21Z launcher: no commit for 60 s; 153 s elapsed. Files changed so far: AGENTS.md, docs/worker-notes/demand-e56dcf7ab322464e8c954ba678f9aaac.md.
