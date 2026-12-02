@@ -145,37 +145,18 @@ n = 1048577 is above the limit 1048576
 
 ## cgo package
 
-The optional package `orthopolycgo` has import path
-`github.com/ricemath/ricemath-orthopoly-rust/go/cgo`. Build the static library from the
-repository root before building or testing the package:
-
-```sh
-cargo build --release -p ricemath-orthopoly-capi
-cd go
-go test -race ./cgo/
-go test -run '^$' -bench . -benchtime 1x ./cgo/
-```
-
-It requires cgo and a C compiler. With `CGO_ENABLED=0`, only the package comment is
-built; the pure Go API remains available, including the five cross targets in the gate.
-The cgo linker flags target the Linux static library and its `dl`, `pthread` and `m` libraries.
-
-The wrappers are `GaussLegendre`, `GaussChebyshevT`, `GaussChebyshevU`,
-`GaussLobattoLegendre`, `GaussRadauLegendre`, `GaussHermite`, `GaussHermiteE`,
-`GaussLaguerre`, `GaussGenLaguerre`, `GaussGegenbauer`, `GaussJacobi`,
-`GaussFromRecurrence`, `RecurrenceTable`, `ChebyshevSeries`, `LegendreSeries`,
-`Stieltjes` and `Lanczos`. These names use `float64`; their `F32` forms use `float32`.
-They accept the same arguments as the corresponding pure Go functions, including
-`orthopoly.Family[float64]` or `orthopoly.Family[float32]` for a recurrence table.
-Slice lengths, scratch requirements and parameter rules are the same. Writable slices
-must not overlap any other argument, as required by the C API. No Go pointer is retained.
-Errors support the same `errors.Is` sentinels and `errors.As` types and fields.
-
-A call returns the bits of the Rust code, including rules whose transcendental functions
-can differ in pure Go. Scalar polynomial functions are not wrapped because a cgo call
-can cost more than one value; routines processing slices amortize that cost.
-
-One `-benchtime 1x` run on an Intel(R) Xeon(R) CPU @ 2.80GHz gave:
+Import `github.com/ricemath/ricemath-orthopoly-rust/go/cgo` as `orthopolycgo`.
+Build the static library first: `cargo build --release -p ricemath-orthopoly-capi`.
+Requires cgo and a C compiler; linker flags use the Linux static library, `dl`, `pthread` and `m`.
+With `CGO_ENABLED=0`, only the package comment builds; pure Go supports the five cross targets.
+Wrappers: `GaussLegendre`, `GaussChebyshevT`, `GaussChebyshevU`, `GaussLobattoLegendre`, `GaussRadauLegendre`,
+`GaussHermite`, `GaussHermiteE`, `GaussLaguerre`, `GaussGenLaguerre`, `GaussGegenbauer`, `GaussJacobi`,
+`GaussFromRecurrence`, `RecurrenceTable`, `ChebyshevSeries`, `LegendreSeries`, `Stieltjes`, `Lanczos`.
+These use `float64`; suffix `F32` selects `float32`. Arguments, length rules and typed errors match pure Go.
+Writable slices must not overlap other arguments; C retains no Go pointers. Results have the Rust bits.
+Scalar functions are omitted because call overhead can exceed their work; slice routines amortize it.
+Run from `go/`: `go test -race ./cgo/`; benchmark with `go test -run '^$' -bench . -benchtime 1x ./cgo/`.
+One run on an Intel(R) Xeon(R) CPU @ 2.80GHz (single iterations include noise):
 
 | Benchmark | Order | ns/op |
 | --- | --- | ---: |
@@ -184,6 +165,4 @@ One `-benchtime 1x` run on an Intel(R) Xeon(R) CPU @ 2.80GHz gave:
 | `BenchmarkGaussLegendreGo` | 128 | 924527 |
 | `BenchmarkGaussLegendreCgo` | 128 | 368814 |
 
-These single-iteration timings include noise and are not a general performance guarantee.
-Choose pure Go by default for simple builds and cross compilation. Choose cgo when exact
-Rust bits are required or repeated measurements show a benefit for the application's rule sizes.
+Choose pure Go by default for simple builds and cross compilation; choose cgo for exact Rust bits or a measured speed benefit.
