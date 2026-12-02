@@ -2,6 +2,7 @@
 """Family helpers, recurrences, series, Gauss rules and discrete measures."""
 
 import ctypes as ct
+import dataclasses
 import enum
 from collections.abc import Callable, Sequence
 from inspect import Signature, signature
@@ -12,6 +13,14 @@ from ._native import LIB, RULES, Detail
 Pair = tuple[float, float]
 Lists = tuple[list[float], list[float]]
 UNKNOWN_FAMILY = 9
+
+
+@dataclasses.dataclass(frozen=True)
+class Kit:
+    """Real type and native function of one binding."""
+
+    real: type
+    native: Callable
 
 
 class Family(enum.IntEnum):
@@ -54,166 +63,217 @@ def _same(first: Sequence[float], second: Sequence[float], name: bytes) -> int:
 
 
 def family_check(
-    real: type, native: Callable, family: Family | int, a: float = 0.0, b: float = 0.0
+    kit: Kit,
+    family: Family | int,
+    a: float = 0.0,
+    b: float = 0.0,
 ) -> None:
     """Check family parameters."""
     detail = Detail()
-    _fail(native(int(family), real(a), real(b), ct.byref(detail)), detail, int(family))
+    _fail(kit.native(int(family), kit.real(a), kit.real(b), ct.byref(detail)), detail, int(family))
 
 
 def family_support(
-    real: type, native: Callable, family: Family | int, a: float = 0.0, b: float = 0.0
+    kit: Kit,
+    family: Family | int,
+    a: float = 0.0,
+    b: float = 0.0,
 ) -> Pair:
     """Return the support endpoints."""
-    low, high = real(), real()
+    low, high = kit.real(), kit.real()
     _fail(
-        native(int(family), real(a), real(b), ct.byref(low), ct.byref(high)), Detail(), int(family)
+        kit.native(int(family), kit.real(a), kit.real(b), ct.byref(low), ct.byref(high)),
+        Detail(),
+        int(family),
     )
     return low.value, high.value
 
 
 def family_is_symmetric(
-    real: type, native: Callable, family: Family | int, a: float = 0.0, b: float = 0.0
+    kit: Kit,
+    family: Family | int,
+    a: float = 0.0,
+    b: float = 0.0,
 ) -> bool:
     """Return whether the weight is symmetric."""
     out = ct.c_int32()
-    _fail(native(int(family), real(a), real(b), ct.byref(out)), Detail(), int(family))
+    _fail(kit.native(int(family), kit.real(a), kit.real(b), ct.byref(out)), Detail(), int(family))
     return bool(out.value)
 
 
 def recurrence_coefficients(
-    real: type, native: Callable, family: Family | int, k: int, a: float = 0.0, b: float = 0.0
+    kit: Kit,
+    family: Family | int,
+    k: int,
+    a: float = 0.0,
+    b: float = 0.0,
 ) -> Pair:
     """Return the monic recurrence pair at k."""
-    alpha, beta, detail = real(), real(), Detail()
+    alpha, beta, detail = kit.real(), kit.real(), Detail()
     args = (
         int(family),
-        real(a),
-        real(b),
+        kit.real(a),
+        kit.real(b),
         _count(k),
         ct.byref(alpha),
         ct.byref(beta),
         ct.byref(detail),
     )
-    _fail(native(*args), detail, int(family))
+    _fail(kit.native(*args), detail, int(family))
     return alpha.value, beta.value
 
 
 def recurrence_table(
-    real: type, native: Callable, family: Family | int, length: int, a: float = 0.0, b: float = 0.0
+    kit: Kit,
+    family: Family | int,
+    length: int,
+    a: float = 0.0,
+    b: float = 0.0,
 ) -> Lists:
     """Return the monic recurrence pairs for orders below length."""
-    alpha, beta, detail = (real * _count(length, limit=True))(), (real * length)(), Detail()
-    args = (int(family), real(a), real(b), alpha, beta, length, ct.byref(detail))
-    _fail(native(*args), detail, int(family))
+    alpha, beta, detail = (kit.real * _count(length, limit=True))(), (kit.real * length)(), Detail()
+    args = (int(family), kit.real(a), kit.real(b), alpha, beta, length, ct.byref(detail))
+    _fail(kit.native(*args), detail, int(family))
     return list(alpha), list(beta)
 
 
-def _series(real: type, native: Callable, coeffs: Sequence[float], x: float) -> float:
-    out, detail = real(), Detail()
+def _series(kit: Kit, coeffs: Sequence[float], x: float) -> float:
+    out, detail = kit.real(), Detail()
     _fail(
-        native(
-            (real * len(coeffs))(*coeffs), len(coeffs), real(x), ct.byref(out), ct.byref(detail)
+        kit.native(
+            (kit.real * len(coeffs))(*coeffs),
+            len(coeffs),
+            kit.real(x),
+            ct.byref(out),
+            ct.byref(detail),
         ),
         detail,
     )
     return out.value
 
 
-def chebyshev_series(real: type, native: Callable, coeffs: Sequence[float], x: float) -> float:
+def chebyshev_series(kit: Kit, coeffs: Sequence[float], x: float) -> float:
     """Sum a Chebyshev T series."""
-    return _series(real, native, coeffs, x)
+    return _series(kit, coeffs, x)
 
 
-def legendre_series(real: type, native: Callable, coeffs: Sequence[float], x: float) -> float:
+def legendre_series(kit: Kit, coeffs: Sequence[float], x: float) -> float:
     """Sum a Legendre P series."""
-    return _series(real, native, coeffs, x)
+    return _series(kit, coeffs, x)
 
 
-def _rule(real: type, native: Callable, n: int, args: tuple[float, ...], *, work: bool) -> Lists:
+def _rule(kit: Kit, n: int, args: tuple[float, ...], *, work: bool) -> Lists:
     nodes, weights, scratch, detail = (
-        (real * _count(n, limit=True))(),
-        (real * n)(),
-        (real * n)(),
+        (kit.real * _count(n, limit=True))(),
+        (kit.real * n)(),
+        (kit.real * n)(),
         Detail(),
     )
     arrays = (nodes, weights, scratch) if work else (nodes, weights)
-    _fail(native(*map(real, args), *arrays, n, ct.byref(detail)), detail)
+    _fail(kit.native(*map(kit.real, args), *arrays, n, ct.byref(detail)), detail)
     return list(nodes), list(weights)
 
 
-def plain_rule(real: type, native: Callable, n: int) -> Lists:
+def plain_rule(kit: Kit, n: int) -> Lists:
     """Return nodes and weights of a rule without work storage."""
-    return _rule(real, native, n, (), work=False)
+    return _rule(kit, n, (), work=False)
 
 
-def worked_rule(real: type, native: Callable, n: int) -> Lists:
+def worked_rule(kit: Kit, n: int) -> Lists:
     """Return nodes and weights of a rule that needs work storage."""
-    return _rule(real, native, n, (), work=True)
+    return _rule(kit, n, (), work=True)
 
 
-def gauss_gen_laguerre(real: type, native: Callable, alpha: float, n: int) -> Lists:
+def gauss_gen_laguerre(kit: Kit, alpha: float, n: int) -> Lists:
     """Return the generalized Gauss-Laguerre rule."""
-    return _rule(real, native, n, (alpha,), work=True)
+    return _rule(kit, n, (alpha,), work=True)
 
 
-def gauss_gegenbauer(real: type, native: Callable, lam: float, n: int) -> Lists:
+def gauss_gegenbauer(kit: Kit, lam: float, n: int) -> Lists:
     """Return the Gauss-Gegenbauer rule."""
-    return _rule(real, native, n, (lam,), work=True)
+    return _rule(kit, n, (lam,), work=True)
 
 
-def gauss_jacobi(real: type, native: Callable, alpha: float, beta: float, n: int) -> Lists:
+def gauss_jacobi(kit: Kit, alpha: float, beta: float, n: int) -> Lists:
     """Return the Gauss-Jacobi rule."""
-    return _rule(real, native, n, (alpha, beta), work=True)
+    return _rule(kit, n, (alpha, beta), work=True)
 
 
 def gauss_from_recurrence(
-    real: type, native: Callable, alpha: Sequence[float], beta: Sequence[float]
+    kit: Kit,
+    alpha: Sequence[float],
+    beta: Sequence[float],
 ) -> Lists:
     """Return the Gauss rule of a recurrence."""
     n, detail = _same(alpha, beta, b"beta"), Detail()
-    nodes, weights, scratch = (real * n)(), (real * n)(), (real * n)()
-    args = ((real * n)(*alpha), (real * n)(*beta), nodes, weights, scratch, n, ct.byref(detail))
-    _fail(native(*args), detail)
+    nodes, weights, scratch = (kit.real * n)(), (kit.real * n)(), (kit.real * n)()
+    args = (
+        (kit.real * n)(*alpha),
+        (kit.real * n)(*beta),
+        nodes,
+        weights,
+        scratch,
+        n,
+        ct.byref(detail),
+    )
+    _fail(kit.native(*args), detail)
     return list(nodes), list(weights)
 
 
 def _discrete(
-    real: type, native: Callable, nodes: Sequence[float], weights: Sequence[float], m: int
+    kit: Kit,
+    nodes: Sequence[float],
+    weights: Sequence[float],
+    m: int,
 ) -> Lists:
     n, detail = _same(nodes, weights, b"weights"), Detail()
     if _count(m) > n:
         _fail(3, Detail(value=m, limit=n, name=b"m"))
-    alpha, beta, scratch = (real * m)(), (real * m)(), (real * (2 * n))()
-    args = ((real * n)(*nodes), (real * n)(*weights), n, alpha, beta, m, scratch, ct.byref(detail))
-    _fail(native(*args), detail)
+    alpha, beta, scratch = (kit.real * m)(), (kit.real * m)(), (kit.real * (2 * n))()
+    args = (
+        (kit.real * n)(*nodes),
+        (kit.real * n)(*weights),
+        n,
+        alpha,
+        beta,
+        m,
+        scratch,
+        ct.byref(detail),
+    )
+    _fail(kit.native(*args), detail)
     return list(alpha), list(beta)
 
 
 def stieltjes(
-    real: type, native: Callable, nodes: Sequence[float], weights: Sequence[float], m: int
+    kit: Kit,
+    nodes: Sequence[float],
+    weights: Sequence[float],
+    m: int,
 ) -> Lists:
     """Return Stieltjes monic pairs of a discrete measure."""
-    return _discrete(real, native, nodes, weights, m)
+    return _discrete(kit, nodes, weights, m)
 
 
 def lanczos(
-    real: type, native: Callable, nodes: Sequence[float], weights: Sequence[float], m: int
+    kit: Kit,
+    nodes: Sequence[float],
+    weights: Sequence[float],
+    m: int,
 ) -> Lists:
     """Return Lanczos monic pairs of a discrete measure."""
-    return _discrete(real, native, nodes, weights, m)
+    return _discrete(kit, nodes, weights, m)
 
 
 def _bind(name: str, run: Callable, suffix: str) -> Callable:
     real = ct.c_float if suffix else ct.c_double
-    native = getattr(LIB, f"rm_orthopoly_{name}{suffix}")
-    parameters = list(signature(run).parameters.values())[2:]
+    kit = Kit(real, getattr(LIB, f"rm_orthopoly_{name}{suffix}"))
+    parameters = list(signature(run).parameters.values())[1:]
     sig = Signature(parameters, return_annotation=signature(run).return_annotation)
 
     def call(*args: object, **kwargs: object) -> object:
         bound = sig.bind(*args, **kwargs)
         bound.apply_defaults()
-        return run(real, native, *bound.args, **bound.kwargs)
+        return run(kit, *bound.args, **bound.kwargs)
 
     call.__name__, call.__doc__ = f"{name}{suffix}", run.__doc__
     call.__dict__["__signature__"] = sig
