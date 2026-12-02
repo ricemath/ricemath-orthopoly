@@ -26,8 +26,7 @@ class Detail(ct.Structure):
 def load() -> ct.CDLL:
     """Load the explicit override, or the platform's repository release library."""
     suffix = {"darwin": ".dylib", "win32": ".dll"}.get(sys.platform, ".so")
-    prefix = "" if sys.platform == "win32" else "lib"
-    filename = f"{prefix}ricemath_orthopoly_capi{suffix}"
+    filename = f"{'' if sys.platform == 'win32' else 'lib'}ricemath_orthopoly_capi{suffix}"
     default = Path(__file__).resolve().parents[2] / "target" / "release" / filename
     override = os.environ.get("RICEMATH_ORTHOPOLY_LIB")
     try:
