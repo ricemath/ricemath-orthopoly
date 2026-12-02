@@ -16,27 +16,27 @@ SKIP = {"target", ".git", "node_modules", ".codegraph", "__pycache__"}
 RUST = (
     'rust_2018_idioms = { level = "deny", priority = -1 }\n'
     'missing_docs = "deny"\n'
-    'missing_debug_implementations = "deny"\n' +
+    'missing_debug_implementations = "deny"\n'
     'unreachable_pub = "deny"\n'
-    'trivial_casts = "deny"\n' +
+    'trivial_casts = "deny"\n'
     'trivial_numeric_casts = "deny"\n'
-    'unused_qualifications = "deny"\n' +
+    'unused_qualifications = "deny"\n'
     'unsafe_op_in_unsafe_fn = "deny"\n'
 )
 CLIPPY = (
     'all = { level = "deny", priority = -1 }\n'
     'pedantic = { level = "deny", priority = -1 }\n'
-    'many_single_char_names = "allow"\n' +
+    'many_single_char_names = "allow"\n'
     'allow_attributes = "deny"\n'
-    'allow_attributes_without_reason = "deny"\n' +
+    'allow_attributes_without_reason = "deny"\n'
     'cognitive_complexity = "deny"\n'
-    'dbg_macro = "deny"\n' +
+    'dbg_macro = "deny"\n'
     'expect_used = "deny"\n'
-    'float_cmp_const = "deny"\n' +
+    'float_cmp_const = "deny"\n'
     'indexing_slicing = "deny"\n'
-    'lossy_float_literal = "deny"\n' +
+    'lossy_float_literal = "deny"\n'
     'multiple_unsafe_ops_per_block = "deny"\n'
-    'panic = "deny"\n' +
+    'panic = "deny"\n'
     'print_stderr = "deny"\n'
     'print_stdout = "deny"\n' +
     'std_instead_of_core = "deny"\n'
