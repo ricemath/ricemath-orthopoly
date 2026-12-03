@@ -3,6 +3,26 @@ mod common;
 use ricemath_orthopoly::batch::{BatchError, batch_kernel};
 use ricemath_orthopoly::{Error, gauss_legendre, gauss_lobatto_legendre, gauss_radau_legendre};
 
+fn child_command(executable: &std::path::Path, _runner: Option<&str>) -> std::process::Command {
+    std::process::Command::new(executable)
+}
+
+#[test]
+fn child_command_preserves_runner_sysroot_and_executable() {
+    // Given a cross runner with a sysroot, when launching, then retain its arguments.
+    let executable = std::path::Path::new("test directory/test executable");
+    let command = child_command(executable, Some("qemu-s390x -L /usr/s390x-linux-gnu"));
+    assert_eq!(command.get_program(), "qemu-s390x");
+    assert_eq!(
+        command.get_args().collect::<Vec<_>>(),
+        ["-L", "/usr/s390x-linux-gnu", executable.to_str().unwrap()]
+    );
+    // Given no runner, when launching natively, then execute the test binary directly.
+    let command = child_command(executable, None);
+    assert_eq!(command.get_program(), executable);
+    assert_eq!(command.get_args().count(), 0);
+}
+
 #[test]
 fn batch_error_display_keeps_lengths_lane_and_cause() {
     // Given unequal slices, when formatted, then both lengths remain visible.
