@@ -31,3 +31,5 @@ Cargo-mutants' diff shows the supplied Radau line 174 mutation changes the degre
 The overlapping manual test replaced the shared test executable while the gate was running, causing its test run to use a temporary mutant binary; I will rerun the gate after all manual mutations are finished.
 Added the order-5 index-3 Radau oracle weight and a three-second subprocess deadline for the Lobatto guard regression; production code remains unchanged.
 Focused tests, clippy, and an isolated two-mutant verification are running before the clean final gate rerun.
+Both corrected regressions now catch their exact supplied mutants: the Lobatto guard fails within three seconds and the Radau degree mutation fails the oracle weight check.
+Fixed clippy's std-instead-of-core Duration finding; rerunning the full 23-survivor scan and the gate with final test sources.
