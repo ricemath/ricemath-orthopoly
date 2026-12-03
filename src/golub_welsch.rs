@@ -236,6 +236,36 @@ mod tests {
     use core::cell::Cell;
 
     #[test]
+    fn ql_deflates_at_epsilon_times_larger_neighbor() {
+        let edge = 4.0 * f64::EPSILON;
+        let (mut nodes, mut weights, mut work) = ([1.0_f64, 4.0], [0.0; 2], [edge, 0.0]);
+        let failure = Error::NoConvergence {
+            reason: "coefficient unavailable",
+        };
+        assert_eq!(
+            gauss_in_place(&mut nodes, &mut weights, &mut work, 5.0, |_| Err(failure)),
+            Err(failure)
+        );
+        assert_eq!(nodes.map(f64::to_bits), [1.0_f64, 4.0].map(f64::to_bits));
+        assert_eq!(weights.map(f64::to_bits), [5.0_f64, 0.0].map(f64::to_bits));
+        assert_eq!(work[0].to_bits(), edge.to_bits());
+    }
+
+    #[test]
+    fn probe_subnormal_sweep_limit() {
+        for bits in 1..32 {
+            let edge = f64::from_bits(bits);
+            let (mut nodes, mut weights, mut work) = ([0.0_f64; 2], [0.0; 2], [edge, 0.0]);
+            let result = gauss_in_place(&mut nodes, &mut weights, &mut work, 1.0, |_| {
+                Err(Error::NoConvergence {
+                    reason: "coefficient unavailable",
+                })
+            });
+            println!("{bits}: {result:?}");
+        }
+    }
+
+    #[test]
     fn ql_eigenpairs_survive_coefficient_failure() {
         // Stop before refinement: these exact matrices have eigenvalues 0 and 5.
         // Their first eigenvector components squared are (4/5, 1/5), or reversed.
