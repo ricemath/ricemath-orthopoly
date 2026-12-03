@@ -54,3 +54,15 @@ fn exact_small_rules_preserve_nodes_weights_and_zero_bits() {
     assert_eq!(w[0], 0.5);
     assert!((w[1] - 1.5).abs() <= 2.0 * f64::EPSILON);
 }
+
+#[test]
+fn probe() {
+    let rules: [(&str, fn(&mut [f64], &mut [f64]) -> Result<(), Error>); 3] = [("gl", gauss_legendre::<f64>), ("lo", gauss_lobatto_legendre::<f64>), ("ra", gauss_radau_legendre::<f64>)];
+    for (name, rule) in rules {
+        for n in 2..=128 {
+            let (mut x, mut w) = (vec![0.0; n], vec![0.0; n]);
+            let r=rule(&mut x, &mut w);
+            println!("{name} {n} {r:?} {:?} {:?}", x.iter().map(|v|v.to_bits()).collect::<Vec<_>>(), w.iter().map(|v|v.to_bits()).collect::<Vec<_>>());
+        }
+    }
+}
