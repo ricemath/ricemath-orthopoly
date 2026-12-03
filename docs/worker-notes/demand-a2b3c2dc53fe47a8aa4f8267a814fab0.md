@@ -41,3 +41,4 @@ All workspace Rust tests and doctests passed in the clean gate, including the se
 - 2026-12-03T05:19:46Z launcher: no commit for 60 s; 1390 s elapsed. Files changed so far: docs/mutants/4-gauss-lobatto-src-mod.md, docs/worker-notes/demand-a2b3c2dc53fe47a8aa4f8267a814fab0.md, tests/mutants_4_gauss_lobatto_src_mod.rs.
 The committed validation report matches exactly; the gate is now compiling and running no-default-features tests. No further code changes are planned.
 The no-default-features run has passed all seven new tests in 0.04 seconds and is finishing the remaining existing integration tests.
+No_std tests, rustdoc, forced-scalar tests and C checks passed; missing aarch64 and WebAssembly targets were skipped by the gate. Go and Python binding checks remain in the running gate.
