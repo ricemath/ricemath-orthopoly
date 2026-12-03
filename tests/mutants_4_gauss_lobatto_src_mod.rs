@@ -89,7 +89,7 @@ fn radau_selected_nodes_keep_correctly_rounded_oracle_bits() {
     // Given independent 60-digit oracle nodes, when built, then these nodes round correctly.
     let table = common::Table::read::<f64>("gauss");
     let cols = table.index();
-    for (n, i) in [(5, 4), (8, 2), (20, 10)] {
+    for (n, i, column) in [(5, 4, "x"), (8, 2, "x"), (20, 10, "x"), (5, 3, "w")] {
         let row = table
             .rows
             .iter()
@@ -99,16 +99,44 @@ fn radau_selected_nodes_keep_correctly_rounded_oracle_bits() {
                     && r[cols["i"]] == i.to_string()
             })
             .unwrap();
-        let expected = common::num(&row[cols["x"]]);
+        let expected = common::num(&row[cols[column]]);
         let (mut x, mut w) = (vec![0.0_f64; n], vec![0.0; n]);
         gauss_radau_legendre(&mut x, &mut w).unwrap();
-        assert_eq!(x[i].to_bits(), expected.to_bits(), "n={n}, i={i}");
+        let actual = if column == "x" { x[i] } else { w[i] };
+        assert_eq!(
+            actual.to_bits(),
+            expected.to_bits(),
+            "n={n}, i={i}, {column}"
+        );
     }
 }
 
 #[test]
 fn rounded_endpoint_seeds_report_newton_failure() {
-    // Given a first f32 seed rounded to -1, when iterated, then reject its nonfinite step.
+    // Given a first f32 seed rounded to -1, when iterated, then fail promptly.
+    const CHILD: &str = "ORTHOPOLY_MUTANTS_ENDPOINT_CHILD";
+    if std::env::var_os(CHILD).is_none() {
+        let mut child = std::process::Command::new(std::env::current_exe().unwrap())
+            .args(["--exact", "rounded_endpoint_seeds_report_newton_failure"])
+            .env(CHILD, "1")
+            .stdout(std::process::Stdio::null())
+            .stderr(std::process::Stdio::null())
+            .spawn()
+            .unwrap();
+        let start = std::time::Instant::now();
+        loop {
+            if let Some(status) = child.try_wait().unwrap() {
+                assert!(status.success(), "endpoint child returned {status}");
+                return;
+            }
+            if start.elapsed() >= std::time::Duration::from_secs(3) {
+                child.kill().unwrap();
+                child.wait().unwrap();
+                panic!("endpoint Newton failure exceeded three seconds");
+            }
+            std::thread::sleep(std::time::Duration::from_millis(10));
+        }
+    }
     let n = 1 << 15;
     let (mut x, mut w) = (vec![0.0_f32; n], vec![0.0; n]);
     assert_eq!(
