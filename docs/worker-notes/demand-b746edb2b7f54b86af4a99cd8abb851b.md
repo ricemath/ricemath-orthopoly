@@ -17,3 +17,5 @@ Gate passed host no_std tests, documentation, validation report comparison, scal
 Aarch64 clippy/build and qemu SIMD tests passed; C99 smoke passed 569 checks. Gate is now running WebAssembly wrapper and replay checks.
 WebAssembly smoke passed 40,665 checks; replay passed 14,724 f64 and 14,532 f32 calls with equal bits. Gate stopped only because staticcheck tried to write its read-only default cache. Rerunning gate with cache directories under target/.
 Gate rerun uses XDG_CACHE_HOME=target/gate-cache and GOLANGCI_LINT_CACHE=target/gate-cache/golangci-lint to keep tool caches writable without repository configuration changes.
+Cache-adjusted full gate rerun passed workspace tests and reached validation report comparison. No further source changes were needed.
+Cache-adjusted gate passed no_std, documentation, cross-platform SIMD, C smoke, and WebAssembly smoke again; remaining replay and Go checks are running.
