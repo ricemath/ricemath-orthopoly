@@ -33,3 +33,5 @@ Added the order-5 index-3 Radau oracle weight and a three-second subprocess dead
 Focused tests, clippy, and an isolated two-mutant verification are running before the clean final gate rerun.
 Both corrected regressions now catch their exact supplied mutants: the Lobatto guard fails within three seconds and the Radau degree mutation fails the oracle weight check.
 Fixed clippy's std-instead-of-core Duration finding; rerunning the full 23-survivor scan and the gate with final test sources.
+Final survivor verification completed: 23 tested in 36 seconds, 14 caught, nine documented misses (seven output equivalences and two NEON-only changes), with no timeouts.
+All seven unmutated regressions pass in 0.11 seconds, focused clippy passes, and the clean final gate is compiling workspace tests.

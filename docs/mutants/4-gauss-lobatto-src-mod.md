@@ -47,3 +47,10 @@ first result because one mutant took 45 seconds to build and 160 seconds to test
 A bounded rerun selects exactly the 23 supplied survivors and runs the new test
 file, retaining all assertions described above. The two NEON-only mutants require
 an aarch64 NEON runner; they are explicitly excluded from the equivalence count.
+
+Final survivor rerun: 23 tested in 36 seconds, 14 caught, 9 missed, no timeouts;
+the nine misses are the seven specified-output equivalences and two target-inactive
+NEON mutations in the table. The rerun passed
+`--cargo-arg=--test=mutants_4_gauss_lobatto_src_mod` to restrict both compilation
+and execution to this regression suite. Its exit status was 2 because documented
+survivors remain. The unmutated suite passed all seven tests in 0.11 seconds.
