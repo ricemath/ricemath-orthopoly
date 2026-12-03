@@ -18,3 +18,4 @@ All six focused tests pass in 0.08 seconds and focused clippy passes; the endpoi
 Stopped the broad scan after its first result because its per-mutant runtime exceeds the session budget; next validation will target the 23 supplied survivors explicitly.
 Added an independent compensated integer-polynomial rounding-interval test for the Legendre tolerance mutant; all seven tests and clippy pass.
 Documented all 23 supplied locations, distinguishing true output equivalences from the two NEON-only mutants that this x86_64 target cannot exercise.
+The exact 23-survivor cargo-mutants rerun completed its unmutated baseline successfully; the full repository gate is now running against unchanged production code.
