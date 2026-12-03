@@ -1,4 +1,4 @@
-"Write the fixtures of tests/fixtures/ and their MANIFEST.  Run from the repository root (needs mpmath, numpy and scipy; the gate does not run this file):      nice -n 10 python3 -I tools/oracle/gen_fixtures.py --date YYYY-MM-DD  Route O: mpmath at DPS digits. Polynomial values from the mpmath functions (legendre, chebyt, chebyu, hermite, laguerre, gegenbauer, jacobi) and from the recurrence of families.py in mpmath arithmetic; the run fails when the two differ. Gauss nodes: the zeros of the monic polynomial, found by Newton iteration in mpmath from a float64 start; weights from the closed form h_{n-1} / (p_{n-1}(x) p_n'(x)), checked against the Christoffel sum and against the closed-form moments. Route X: scipy.special at the same inputs (float64). The tolerance factor k of each row is defined in the RULES text of each file below. Nothing here calls the crate."
+"""Write the fixtures of tests/fixtures/ and their MANIFEST.  Run from the repository root (needs mpmath, numpy and scipy; the gate does not run this file):      nice -n 10 python3 -I tools/oracle/gen_fixtures.py --date YYYY-MM-DD  Route O: mpmath at DPS digits. Polynomial values from the mpmath functions (legendre, chebyt, chebyu, hermite, laguerre, gegenbauer, jacobi) and from the recurrence of families.py in mpmath arithmetic; the run fails when the two differ. Gauss nodes: the zeros of the monic polynomial, found by Newton iteration in mpmath from a float64 start; weights from the closed form h_{n-1} / (p_{n-1}(x) p_n'(x)), checked against the Christoffel sum and against the closed-form moments. Route X: scipy.special at the same inputs (float64). The tolerance factor k of each row is defined in the RULES text of each file below. Nothing here calls the crate."""
 
 from __future__ import annotations
 
@@ -11,9 +11,8 @@ import os
 import sys
 import time
 import warnings
-from collections.abc import Sequence
 from pathlib import Path
-from typing import Literal
+from typing import TYPE_CHECKING, Literal
 
 from numpy.typing import NDArray
 
@@ -25,6 +24,9 @@ import numpy as np
 import scipy
 import scipy.special as sp
 from mpmath import mpf
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
 
 Number = float | int | mpf | np.floating
 Parameter = float | None
@@ -566,7 +568,7 @@ def monic_eval(
 def gauss_from_family(
     fam: str, n: int, a: Parameter, b: Parameter
 ) -> tuple[list[mpf], list[mpf], list[mpf], list[mpf]]:
-    "Return oracle Gauss nodes, weights, and monic coefficients (mpmath).      Coefficients: alpha_0..alpha_{n-1}, beta_0..beta_{n-1}."
+    """Return oracle Gauss nodes, weights, and monic coefficients (mpmath).      Coefficients: alpha_0..alpha_{n-1}, beta_0..beta_{n-1}."""
     coef = [families.monic(fam, k, mpv(a), mpv(b), mpf(1)) for k in range(n + 1)]
     alpha, beta = [c[0] for c in coef], [c[1] for c in coef]
     J = np.diag([float(v) for v in alpha[:n]])
@@ -603,7 +605,7 @@ def gauss_from_family(
 
 
 def special_rule(rule: str, n: int) -> GaussValues:
-    "Return Lobatto (n >= 2) or Radau (n >= 1) rules for the Legendre weight.      Ends: -1 and 1 for Lobatto, -1 for Radau.     Interior nodes: the Gauss-Jacobi (1, 1) and (0, 1) nodes."
+    """Return Lobatto (n >= 2) or Radau (n >= 1) rules for the Legendre weight.      Ends: -1 and 1 for Lobatto, -1 for Radau.     Interior nodes: the Gauss-Jacobi (1, 1) and (0, 1) nodes."""
     leg = mpmath.legendre
     if rule == "gauss_lobatto_legendre":
         inner = gauss_from_family("jacobi", n - 2, 1.0, 1.0)[0] if n > 2 else []
@@ -639,8 +641,25 @@ def numpy_endpoint_rule(case: GaussCase, kind: Kind) -> tuple[FloatArray, FloatA
     return xs, np.array(ws, dtype=t)
 
 
+def numpy_orth(
+    x: Number, coefficients: tuple[FloatArray, FloatArray], kind: Kind, n: int
+) -> tuple[Number, Number, Number]:
+    """Evaluate an orthonormal recurrence, its derivative, and Christoffel sum."""
+    al, sq = coefficients
+    t = DT[kind]
+    q0, q1, d0, d1 = t(0), t(1) / sq[0], t(0), t(0)
+    s = q1 * q1
+    for k in range(n):
+        q2 = ((x - al[k]) * q1 - (sq[k] * q0 if k else t(0))) / sq[k + 1]
+        d2 = (q1 + (x - al[k]) * d1 - (sq[k] * d0 if k else t(0))) / sq[k + 1]
+        q0, q1, d0, d1 = q1, q2, d1, d2
+        if k < n - 1:
+            s += q1 * q1
+    return q1, d1, s
+
+
 def numpy_gauss(case: GaussCase, kind: Kind) -> tuple[FloatArray, FloatArray]:
-    "Measure tolerances with a straight float Gauss implementation.      Use Golub-Welsch eigenvalues of the Jacobi matrix in the type,     two Newton steps on the orthonormal polynomial, Christoffel     weights. Lobatto and Radau: the same for the inner Jacobi rule, weights by formula."
+    """Measure tolerances with a straight float Gauss implementation.      Use Golub-Welsch eigenvalues of the Jacobi matrix in the type,     two Newton steps on the orthonormal polynomial, Christoffel     weights. Lobatto and Radau: the same for the inner Jacobi rule, weights by formula."""
     rule, fam, n, a, b = case
     t = DT[kind]
     with np.errstate(all="ignore"):
@@ -674,26 +693,15 @@ def numpy_gauss(case: GaussCase, kind: Kind) -> tuple[FloatArray, FloatArray]:
         xs = np.linalg.eigvalsh(J).astype(t)
         sq = np.sqrt(be)
 
-        def orth(x: Number) -> tuple[Number, Number, Number]:
-            q0, q1, d0, d1 = t(0), t(1) / sq[0], t(0), t(0)
-            s = q1 * q1
-            for k in range(n):
-                q2 = ((x - al[k]) * q1 - (sq[k] * q0 if k else t(0))) / sq[k + 1]
-                d2 = (q1 + (x - al[k]) * d1 - (sq[k] * d0 if k else t(0))) / sq[k + 1]
-                q0, q1, d0, d1 = q1, q2, d1, d2
-                if k < n - 1:
-                    s += q1 * q1
-            return q1, d1, s
-
         out_x, out_w = [], []
         for x0 in xs:
             x = x0
             for _ in range(2):
-                q, d, _ = orth(x)
+                q, d, _ = numpy_orth(x, (al, sq), kind, n)
                 if d != 0 and np.isfinite(q / d):
                     x = t(x - q / d)
             out_x.append(x)
-            out_w.append(t(1) / orth(x)[2])
+            out_w.append(t(1) / numpy_orth(x, (al, sq), kind, n)[2])
         return np.array(out_x, dtype=t), np.array(out_w, dtype=t)
 
 
@@ -747,11 +755,13 @@ def gauss_tolerances(
 ) -> tuple[list[int], list[int]]:
     """Calculate node and weight tolerance factors."""
     rule, fam, n, a, b = case
-    if (
-        fam in ("legendre", "chebyshev_t", "chebyshev_u", "hermite_h", "hermite_he")
-        or rule.startswith("gauss_lob")
-        or rule.startswith("gauss_rad")
-    ):
+    if fam in (
+        "legendre",
+        "chebyshev_t",
+        "chebyshev_u",
+        "hermite_h",
+        "hermite_he",
+    ) or rule.startswith(("gauss_lob", "gauss_rad")):
         cf, ca, cb = (
             ("jacobi", 1.0, 1.0)
             if rule.startswith("gauss_lob")
@@ -983,26 +993,27 @@ def discrete_rows(kind: Kind, notes: list[str], gcache: GaussCache, density: int
                     worst = max(ma, mb)
                     if not math.isfinite(worst) or worst * eps > 1e-3:
                         notes.append(
-                            f"{method} {rule} a={a} b={b} n={n}: not in the file (the float measure "
+                            f"{method} {rule} a={a} b={b} n={n}: not in the file "
+                            "(the float measure "
                             f"error is {worst * eps:.1e}, relative)"
                         )
                         continue
                     kk = str(max(64, pow2ceil(4 * worst)))
-                    for k in range(n):
-                        rows.append(
-                            [
-                                method,
-                                rule,
-                                fmt(a),
-                                fmt(b),
-                                str(n),
-                                str(k),
-                                fmt(as_type(exp[k][0], "f64")),
-                                fmt(as_type(exp[k][1], "f64")),
-                                fmt(scale[k]),
-                                kk,
-                            ]
-                        )
+                    rows.extend(
+                        [
+                            method,
+                            rule,
+                            fmt(a),
+                            fmt(b),
+                            str(n),
+                            str(k),
+                            fmt(as_type(exp[k][0], "f64")),
+                            fmt(as_type(exp[k][1], "f64")),
+                            fmt(scale[k]),
+                            kk,
+                        ]
+                        for k in range(n)
+                    )
     return rows
 
 
