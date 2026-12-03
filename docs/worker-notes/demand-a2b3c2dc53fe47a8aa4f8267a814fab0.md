@@ -25,3 +25,4 @@ The targeted scan has caught all three AVX2 dispatch mutants and BatchError Disp
 - 2026-12-03T05:09:41Z launcher: no commit for 60 s; 784 s elapsed. Files changed so far: docs/mutants/4-gauss-lobatto-src-mod.md, docs/worker-notes/demand-a2b3c2dc53fe47a8aa4f8267a814fab0.md, tests/mutants_4_gauss_lobatto_src_mod.rs.
 The independent P15 rounding-interval test catches the Legendre tolerance mutant; all three central-node shortcut mutants survive, consistent with the documented identical central-node output.
 The targeted scan has caught both Lobatto derivative mutations and all four Radau correction mutations; the gate has compiled workspace tests and is executing them.
+The targeted scan finished with 12 caught, 10 missed and one timeout, differing from the expected classification: I am investigating the Radau weight survivor and Lobatto guard timeout before finalizing counts.
