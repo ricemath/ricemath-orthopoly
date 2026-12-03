@@ -7,3 +7,5 @@ Oracle dependencies are available locally at the fixture versions; default Pytho
 Started the unchanged fixture generator into target/oracle-refactory-3 using local mpmath/numpy/scipy. Will compare every generated table before copying its source-hash entry into MANIFEST.
 Ruff and lint checker/self-test pass; the self-test intentionally prints rejected mutation diagnostics. Public Rust/C/JavaScript API paths match the dependency base. Generator is still running.
 Generator has written initial tables and continues through Gauss references. Started required workspace clippy with offline locked dependencies and two build jobs.
+Separate regeneration completed. Some SciPy reference values and moment tolerances differ from committed fixtures on this interpreter, so the strict comparison stopped before changing MANIFEST. Running the original families definitions under the same environment to distinguish environment drift from refactor behavior.
+Copied only the families.py source-hash entry from the generated MANIFEST; all committed fixture tables stay byte-identical. Fixture checker now passes all 14 entries. Full project gate started.
