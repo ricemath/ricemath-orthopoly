@@ -21,3 +21,4 @@ Documented all 23 supplied locations, distinguishing true output equivalences fr
 The exact 23-survivor cargo-mutants rerun completed its unmutated baseline successfully; the full repository gate is now running against unchanged production code.
 The gate has passed fixture integrity, specification checks, formatting, workspace clippy, and lint self-tests; no production-source diff remains.
 Targeted mutation results confirm both NEON-only changes survive on x86_64 and AVX2=true is caught; the gate is progressing through C lint and release checks.
+The targeted scan has caught all three AVX2 dispatch mutants and BatchError Display, while the batch fallback mutation survives as documented; workspace Rust tests are compiling in the gate.
