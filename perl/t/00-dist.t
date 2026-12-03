@@ -1,3 +1,5 @@
+package main;
+
 use strict;
 use warnings;
 use Test2::V0;
@@ -16,7 +18,7 @@ File::Find::find(
         wanted   => sub {
             return if -d $File::Find::name;
             my $rel = File::Spec->abs2rel( $File::Find::name, $perl_dir );
-            $rel =~ s{\\}{/}g;
+            $rel =~ s{\\}{/}gxms;
             $on_disk{$rel} = 1;
         },
     },
