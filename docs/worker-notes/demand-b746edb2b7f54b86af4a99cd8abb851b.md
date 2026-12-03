@@ -21,3 +21,5 @@ Cache-adjusted full gate rerun passed workspace tests and reached validation rep
 Cache-adjusted gate passed no_std, documentation, cross-platform SIMD, C smoke, and WebAssembly smoke again; remaining replay and Go checks are running.
 Go staticcheck and golangci-lint now pass with 0 issues using writable caches. JavaScript replay again matches Rust core bits; Go race tests and benchmarks are the remaining gate steps.
 Go race tests passed for native and cgo packages; benchmark checks passed. Gate continues through Go cross builds.
+Go cross builds passed; Python ctypes suite passed all 92 tests. PyO3 fmt/clippy and release build passed; gate is completing wheel build and package tests.
+Finished: full tools/gate.sh exited 0 with GATE GREEN using writable cache environment variables. PyO3 tests passed 125/125. Only the generated families.py source hash was refreshed; fixture bytes and public APIs remain unchanged. Same-environment baseline/refactored oracle comparison passed for all 12 tables.
