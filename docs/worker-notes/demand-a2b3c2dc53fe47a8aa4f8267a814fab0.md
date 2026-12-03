@@ -6,3 +6,5 @@ The mutation tool is installed; the baseline scan is running with two jobs to ob
 Initial inspection suggests several survivors preserve outputs (constant 2*2 versus 2+2 and batch scalar fallback); I will verify rather than invent behavioral assertions.
 Added initial regression tests for BatchError text, fresh-process scalar dispatch, exact endpoint rules and positive-zero middle nodes; focused tests are compiling.
 The first focused run exposed Lobatto's negative zero at its middle node; changed that assertion to mathematical zero while retaining the Gauss-Legendre positive-zero check.
+The three focused regressions pass; the full mutation baseline took 24 seconds to build and 55 seconds to test.
+I am comparing numerical mutations directly to identify exact cases that distinguish them without copying the implementation into assertions.
