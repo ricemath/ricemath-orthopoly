@@ -1,4 +1,18 @@
-"""Write the fixtures of tests/fixtures/ and their MANIFEST.  Run from the repository root (needs mpmath, numpy and scipy; the gate does not run this file):      nice -n 10 python3 -I tools/oracle/gen_fixtures.py --date YYYY-MM-DD  Route O: mpmath at DPS digits. Polynomial values from the mpmath functions (legendre, chebyt, chebyu, hermite, laguerre, gegenbauer, jacobi) and from the recurrence of families.py in mpmath arithmetic; the run fails when the two differ. Gauss nodes: the zeros of the monic polynomial, found by Newton iteration in mpmath from a float64 start; weights from the closed form h_{n-1} / (p_{n-1}(x) p_n'(x)), checked against the Christoffel sum and against the closed-form moments. Route X: scipy.special at the same inputs (float64). The tolerance factor k of each row is defined in the RULES text of each file below. Nothing here calls the crate."""
+"""Write the fixtures of tests/fixtures/ and their MANIFEST.
+
+Run from the repository root (needs mpmath, numpy and scipy; the gate does not run this file):
+
+    nice -n 10 python3 -I tools/oracle/gen_fixtures.py --date YYYY-MM-DD
+
+Route O: mpmath at DPS digits. Polynomial values from the mpmath functions (legendre,
+chebyt, chebyu, hermite, laguerre, gegenbauer, jacobi) and from the recurrence of
+families.py in mpmath arithmetic; the run fails when the two differ. Gauss nodes: the zeros
+of the monic polynomial, found by Newton iteration in mpmath from a float64 start; weights
+from the closed form h_{n-1} / (p_{n-1}(x) p_n'(x)), checked against the Christoffel sum
+and against the closed-form moments. Route X: scipy.special at the same inputs (float64).
+The tolerance factor k of each row is defined in the RULES text of each file below. Nothing
+here calls the crate.
+"""
 
 from __future__ import annotations
 
@@ -568,7 +582,10 @@ def monic_eval(
 def gauss_from_family(
     fam: str, n: int, a: Parameter, b: Parameter
 ) -> tuple[list[mpf], list[mpf], list[mpf], list[mpf]]:
-    """Return oracle Gauss nodes, weights, and monic coefficients (mpmath).      Coefficients: alpha_0..alpha_{n-1}, beta_0..beta_{n-1}."""
+    """Return oracle Gauss nodes, weights, and monic coefficients (mpmath).
+
+    Coefficients: alpha_0..alpha_{n-1}, beta_0..beta_{n-1}.
+    """
     coef = [families.monic(fam, k, mpv(a), mpv(b), mpf(1)) for k in range(n + 1)]
     alpha, beta = [c[0] for c in coef], [c[1] for c in coef]
     J = np.diag([float(v) for v in alpha[:n]])
@@ -605,7 +622,11 @@ def gauss_from_family(
 
 
 def special_rule(rule: str, n: int) -> GaussValues:
-    """Return Lobatto (n >= 2) or Radau (n >= 1) rules for the Legendre weight.      Ends: -1 and 1 for Lobatto, -1 for Radau.     Interior nodes: the Gauss-Jacobi (1, 1) and (0, 1) nodes."""
+    """Return Lobatto (n >= 2) or Radau (n >= 1) rules for the Legendre weight.
+
+    Ends: -1 and 1 for Lobatto, -1 for Radau.
+    Interior nodes: the Gauss-Jacobi (1, 1) and (0, 1) nodes.
+    """
     leg = mpmath.legendre
     if rule == "gauss_lobatto_legendre":
         inner = gauss_from_family("jacobi", n - 2, 1.0, 1.0)[0] if n > 2 else []
@@ -659,7 +680,12 @@ def numpy_orth(
 
 
 def numpy_gauss(case: GaussCase, kind: Kind) -> tuple[FloatArray, FloatArray]:
-    """Measure tolerances with a straight float Gauss implementation.      Use Golub-Welsch eigenvalues of the Jacobi matrix in the type,     two Newton steps on the orthonormal polynomial, Christoffel     weights. Lobatto and Radau: the same for the inner Jacobi rule, weights by formula."""
+    """Measure tolerances with a straight float Gauss implementation.
+
+    Use Golub-Welsch eigenvalues of the Jacobi matrix in the type,
+    two Newton steps on the orthonormal polynomial, and Christoffel weights.
+    Lobatto and Radau use the inner Jacobi rule and weights by formula.
+    """
     rule, fam, n, a, b = case
     t = DT[kind]
     with np.errstate(all="ignore"):
