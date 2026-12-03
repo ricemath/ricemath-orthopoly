@@ -26,3 +26,4 @@ The targeted scan has caught all three AVX2 dispatch mutants and BatchError Disp
 The independent P15 rounding-interval test catches the Legendre tolerance mutant; all three central-node shortcut mutants survive, consistent with the documented identical central-node output.
 The targeted scan has caught both Lobatto derivative mutations and all four Radau correction mutations; the gate has compiled workspace tests and is executing them.
 The targeted scan finished with 12 caught, 10 missed and one timeout, differing from the expected classification: I am investigating the Radau weight survivor and Lobatto guard timeout before finalizing counts.
+A direct temporary Radau weight mutation fails the exact two-point weight test as intended; the source was restored immediately. I am checking why the parallel cargo-mutants run reported it missed.
