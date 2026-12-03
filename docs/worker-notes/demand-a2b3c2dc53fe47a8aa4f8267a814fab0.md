@@ -43,3 +43,4 @@ The committed validation report matches exactly; the gate is now compiling and r
 The no-default-features run has passed all seven new tests in 0.04 seconds and is finishing the remaining existing integration tests.
 No_std tests, rustdoc, forced-scalar tests and C checks passed; missing aarch64 and WebAssembly targets were skipped by the gate. Go and Python binding checks remain in the running gate.
 The gate reached Go staticcheck but failed because its default cache is read-only in the sandbox; rerunning with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/ requires no repository configuration change.
+Adjusted the dispatch test to expect environment overrides only with the std feature, so its future aarch64 no_std execution agrees with the documented compile-time dispatch behavior; focused clippy and no_std checks verify the change.
