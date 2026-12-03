@@ -155,8 +155,8 @@ SERIES_N = [1, 2, 5, 16, 50]
 
 
 def dense_grid(
-    values: Sequence[Number], density: int, *, integer: bool = False
-) -> Sequence[Number]:
+    values: list[float], density: int, *, integer: bool = False
+) -> list[float]:
     """Refine the largest gaps, retaining seeds; finite integer grids saturate."""
     if density == 1 or len(values) < 2:
         return values
@@ -180,8 +180,8 @@ def dense_grid(
 
 
 def dense_params(
-    values: list[tuple[Parameter, Parameter]], density: int
-) -> list[tuple[Parameter, Parameter]]:
+    values: list[tuple[float | None, float | None]], density: int
+) -> list[tuple[float | None, float | None]]:
     """Interpolate between parameter configurations without changing their domain."""
     if density == 1 or len(values) < 2:
         return values
@@ -201,7 +201,7 @@ def dense_params(
 
 
 def sample_grid(
-    orders: Sequence[int], xs: Sequence[float], density: int
+    orders: list[int], xs: list[float], density: int
 ) -> list[tuple[int, float]]:
     """Refine both axes independently, keeping the original Cartesian grid."""
     rows = list(itertools.product(orders, xs))
@@ -213,7 +213,7 @@ def sample_grid(
     return rows
 
 
-def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     """Parse output, date, and grid density options."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--date", required=True)
