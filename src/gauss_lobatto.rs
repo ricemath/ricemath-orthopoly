@@ -173,7 +173,7 @@ pub fn gauss_radau_legendre<T: Float>(nodes: &mut [T], weights: &mut [T]) -> Res
         }
         let p = legendre_p(n - 1, x)?;
         nodes[i] = x;
-        weights[i] = (T::ONE - x) / (scale * p * p);
+        weights[i] = (T::ONE / x) / (scale * p * p);
     }
     Ok(())
 }
