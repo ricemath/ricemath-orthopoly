@@ -3,6 +3,64 @@ mod common;
 use ricemath_orthopoly::batch::{BatchError, batch_kernel};
 use ricemath_orthopoly::{Error, gauss_legendre, gauss_lobatto_legendre, gauss_radau_legendre};
 
+fn child_command(executable: &std::path::Path, runner: Option<&str>) -> std::process::Command {
+    if let Some(runner) = runner {
+        // Cargo runner environment values use whitespace-separated program arguments.
+        let mut words = runner.split_whitespace();
+        let mut command = std::process::Command::new(words.next().unwrap());
+        command.args(words).arg(executable);
+        command
+    } else {
+        std::process::Command::new(executable)
+    }
+}
+
+fn fresh_test_command() -> std::process::Command {
+    // Command does not inherit Cargo's runner invocation or QEMU's -L argument.
+    let runner_key = match (std::env::consts::ARCH, std::env::consts::OS) {
+        ("aarch64", "linux") => Some("CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER"),
+        ("riscv64", "linux") => Some("CARGO_TARGET_RISCV64GC_UNKNOWN_LINUX_GNU_RUNNER"),
+        ("s390x", "linux") => Some("CARGO_TARGET_S390X_UNKNOWN_LINUX_GNU_RUNNER"),
+        _ => None,
+    };
+    let runner = runner_key.and_then(|key| std::env::var(key).ok());
+    child_command(&std::env::current_exe().unwrap(), runner.as_deref())
+}
+
+#[test]
+fn child_command_preserves_runner_sysroot_and_executable() {
+    // Given a cross runner with a sysroot, when launching, then retain its arguments.
+    let executable = std::path::Path::new("test directory/test executable");
+    for (runner, program, sysroot) in [
+        (
+            "qemu-aarch64-static -L /usr/aarch64-linux-gnu",
+            "qemu-aarch64-static",
+            "/usr/aarch64-linux-gnu",
+        ),
+        (
+            "qemu-riscv64-static -L /usr/riscv64-linux-gnu",
+            "qemu-riscv64-static",
+            "/usr/riscv64-linux-gnu",
+        ),
+        (
+            "qemu-s390x-static -L /usr/s390x-linux-gnu",
+            "qemu-s390x-static",
+            "/usr/s390x-linux-gnu",
+        ),
+    ] {
+        let command = child_command(executable, Some(runner));
+        assert_eq!(command.get_program(), program);
+        assert_eq!(
+            command.get_args().collect::<Vec<_>>(),
+            ["-L", sysroot, executable.to_str().unwrap()]
+        );
+    }
+    // Given no runner, when launching natively, then execute the test binary directly.
+    let command = child_command(executable, None);
+    assert_eq!(command.get_program(), executable);
+    assert_eq!(command.get_args().count(), 0);
+}
+
 #[test]
 fn batch_error_display_keeps_lengths_lane_and_cause() {
     // Given unequal slices, when formatted, then both lengths remain visible.
@@ -40,7 +98,7 @@ fn dispatch_override_in_fresh_process() {
         return;
     }
     for mode in ["scalar", "native"] {
-        let mut command = std::process::Command::new(std::env::current_exe().unwrap());
+        let mut command = fresh_test_command();
         command
             .args(["--exact", "dispatch_override_in_fresh_process"])
             .env(CHILD, mode)
@@ -116,7 +174,7 @@ fn rounded_endpoint_seeds_report_newton_failure() {
     // Given a first f32 seed rounded to -1, when iterated, then fail promptly.
     const CHILD: &str = "ORTHOPOLY_MUTANTS_ENDPOINT_CHILD";
     if std::env::var_os(CHILD).is_none() {
-        let mut child = std::process::Command::new(std::env::current_exe().unwrap())
+        let mut child = fresh_test_command()
             .args(["--exact", "rounded_endpoint_seeds_report_newton_failure"])
             .env(CHILD, "1")
             .stdout(std::process::Stdio::null())
