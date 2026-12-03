@@ -106,3 +106,48 @@ fn rounded_endpoint_seeds_report_newton_failure() {
         })
     );
 }
+
+// Two-component arithmetic keeps cancellation in the independent integer polynomial
+// below from hiding which side of an adjacent-float midpoint contains its root.
+fn precise_product(a: (f64, f64), b: (f64, f64)) -> (f64, f64) {
+    let hi = a.0 * b.0;
+    let lo = libm::fma(a.0, b.0, -hi) + a.0 * b.1 + a.1 * b.0 + a.1 * b.1;
+    let sum = hi + lo;
+    (sum, lo - (sum - hi))
+}
+
+fn precise_sum(a: (f64, f64), b: f64) -> (f64, f64) {
+    let hi = a.0 + b;
+    let v = hi - a.0;
+    let lo = (a.0 - (hi - v)) + (b - v) + a.1;
+    let sum = hi + lo;
+    (sum, lo - (sum - hi))
+}
+
+#[test]
+fn legendre_fifteen_node_brackets_exact_polynomial_root() {
+    // Given 2048*P15(x)/x, when evaluated at rounding midpoints, then it changes sign.
+    // These integer coefficients follow the polynomial definition, not Newton iteration.
+    let coefficients = [
+        9_694_845.0,
+        -35_102_025.0,
+        50_702_925.0,
+        -37_182_145.0,
+        14_549_535.0,
+        -2_909_907.0,
+        255_255.0,
+        -6_435.0,
+    ];
+    let (mut x, mut w) = ([0.0_f64; 15], [0.0; 15]);
+    gauss_legendre(&mut x, &mut w).unwrap();
+    let root = x[9];
+    let half_ulp = (f64::from_bits(root.to_bits() + 1) - root) / 2.0;
+    let residuals = [-half_ulp, half_ulp].map(|offset| {
+        let z = precise_product((root, offset), (root, offset));
+        let result = coefficients
+            .into_iter()
+            .fold((0.0, 0.0), |p, c| precise_sum(precise_product(p, z), c));
+        result.0 + result.1
+    });
+    assert!(residuals[0] * residuals[1] < 0.0, "{residuals:?}");
+}
