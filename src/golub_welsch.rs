@@ -253,6 +253,7 @@ mod tests {
 
     #[test]
     fn ql_subnormal_stagnation_stops_at_sweep_limit() {
+        #[cfg(not(feature = "std"))]
         extern crate std;
         // A watchdog also makes a broken sweep counter fail promptly.
         let (send, receive) = std::sync::mpsc::channel();
