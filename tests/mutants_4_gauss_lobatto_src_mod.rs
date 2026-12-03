@@ -72,13 +72,17 @@ fn radau_selected_nodes_keep_correctly_rounded_oracle_bits() {
     let table = common::Table::read::<f64>("gauss");
     let cols = table.index();
     for (n, i) in [(5, 4), (8, 2), (20, 10)] {
-        let row = table.rows.iter().find(|r| {
-            r[cols["rule"]] == "gauss_radau_legendre"
-                && r[cols["n"]] == n.to_string()
-                && r[cols["i"]] == i.to_string()
-        }).unwrap();
+        let row = table
+            .rows
+            .iter()
+            .find(|r| {
+                r[cols["rule"]] == "gauss_radau_legendre"
+                    && r[cols["n"]] == n.to_string()
+                    && r[cols["i"]] == i.to_string()
+            })
+            .unwrap();
         let expected = common::num(&row[cols["x"]]);
-        let (mut x, mut w) = (vec![0.0; n], vec![0.0; n]);
+        let (mut x, mut w) = (vec![0.0_f64; n], vec![0.0; n]);
         gauss_radau_legendre(&mut x, &mut w).unwrap();
         assert_eq!(x[i].to_bits(), expected.to_bits(), "n={n}, i={i}");
     }
@@ -89,10 +93,16 @@ fn rounded_endpoint_seeds_report_newton_failure() {
     // Given a first f32 seed rounded to -1, when iterated, then reject its nonfinite step.
     let n = 1 << 15;
     let (mut x, mut w) = (vec![0.0_f32; n], vec![0.0; n]);
-    assert_eq!(gauss_lobatto_legendre(&mut x, &mut w), Err(Error::NoConvergence {
-        reason: "Lobatto node Newton iteration",
-    }));
-    assert_eq!(gauss_radau_legendre(&mut x, &mut w), Err(Error::NoConvergence {
-        reason: "Radau node Newton iteration",
-    }));
+    assert_eq!(
+        gauss_lobatto_legendre(&mut x, &mut w),
+        Err(Error::NoConvergence {
+            reason: "Lobatto node Newton iteration",
+        })
+    );
+    assert_eq!(
+        gauss_radau_legendre(&mut x, &mut w),
+        Err(Error::NoConvergence {
+            reason: "Radau node Newton iteration",
+        })
+    );
 }
