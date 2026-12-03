@@ -8,3 +8,4 @@ Added initial regression tests for BatchError text, fresh-process scalar dispatc
 The first focused run exposed Lobatto's negative zero at its middle node; changed that assertion to mathematical zero while retaining the Gauss-Legendre positive-zero check.
 The three focused regressions pass; the full mutation baseline took 24 seconds to build and 55 seconds to test.
 I am comparing numerical mutations directly to identify exact cases that distinguish them without copying the implementation into assertions.
+A temporary numerical probe first failed to compile because function items need explicit function-pointer coercion; corrected the probe and retained no probe code in the final tests.
