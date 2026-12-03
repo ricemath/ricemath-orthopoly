@@ -273,20 +273,48 @@ mod tests {
     }
 
     #[test]
-    fn probe_exact_zero_roots() {
-        for p in 1..=12 {
-            for q in 1..=12 {
-                let p = f64::from(p);
-                let q = f64::from(q);
-                let (mut nodes, mut weights, mut work) = ([p * p, q * q], [0.0; 2], [p * q, 0.0]);
-                let _ = gauss_in_place(&mut nodes, &mut weights, &mut work, 1.0, |_| {
-                    Err(Error::NoConvergence { reason: "callback" })
-                });
-                if nodes.contains(&0.0) {
-                    println!("exact {p} {q}");
-                }
-            }
+    fn rank_one_ql_preserves_exact_zero_eigenvalues() {
+        // Outer products [p,q]^T [p,q] have an exact zero eigenvalue.
+        for (p, q) in [
+            (1, 2),
+            (2, 11),
+            (3, 7),
+            (4, 5),
+            (5, 11),
+            (6, 7),
+            (7, 8),
+            (9, 12),
+            (10, 11),
+            (12, 5),
+        ] {
+            let (p, q) = (f64::from(p), f64::from(q));
+            let (mut nodes, mut weights, mut work) = ([p * p, q * q], [0.0; 2], [p * q, 0.0]);
+            let failure = Error::NoConvergence {
+                reason: "coefficient unavailable",
+            };
+            assert_eq!(
+                gauss_in_place(&mut nodes, &mut weights, &mut work, 1.0, |_| Err(failure)),
+                Err(failure)
+            );
+            let zero = nodes[0].abs().min(nodes[1].abs());
+            assert_eq!(zero.to_bits(), 0.0_f64.to_bits(), "p={p}, q={q}");
         }
+    }
+
+    #[test]
+    fn christoffel_rejects_nonfinite_weight_with_finite_node() {
+        // Exercise the internal result guard directly; the public entry checks mass.
+        let (mut nodes, mut weights, mut work) = ([2.0_f64], [0.0], [0.0]);
+        assert_eq!(
+            gauss_in_place(&mut nodes, &mut weights, &mut work, f64::INFINITY, |_| Ok(
+                (2.0, 1.0)
+            )),
+            Err(Error::NoConvergence {
+                reason: "Christoffel weight overflow or underflow"
+            })
+        );
+        assert!(nodes[0].is_finite());
+        assert!(!weights[0].is_finite());
     }
 
     #[test]
