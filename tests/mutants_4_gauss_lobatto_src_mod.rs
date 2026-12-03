@@ -3,8 +3,28 @@ mod common;
 use ricemath_orthopoly::batch::{BatchError, batch_kernel};
 use ricemath_orthopoly::{Error, gauss_legendre, gauss_lobatto_legendre, gauss_radau_legendre};
 
-fn child_command(executable: &std::path::Path, _runner: Option<&str>) -> std::process::Command {
-    std::process::Command::new(executable)
+fn child_command(executable: &std::path::Path, runner: Option<&str>) -> std::process::Command {
+    if let Some(runner) = runner {
+        // Cargo runner environment values use whitespace-separated program arguments.
+        let mut words = runner.split_whitespace();
+        let mut command = std::process::Command::new(words.next().unwrap());
+        command.args(words).arg(executable);
+        command
+    } else {
+        std::process::Command::new(executable)
+    }
+}
+
+fn fresh_test_command() -> std::process::Command {
+    // Command does not inherit Cargo's runner invocation or QEMU's -L argument.
+    let runner_key = match (std::env::consts::ARCH, std::env::consts::OS) {
+        ("aarch64", "linux") => Some("CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER"),
+        ("riscv64", "linux") => Some("CARGO_TARGET_RISCV64GC_UNKNOWN_LINUX_GNU_RUNNER"),
+        ("s390x", "linux") => Some("CARGO_TARGET_S390X_UNKNOWN_LINUX_GNU_RUNNER"),
+        _ => None,
+    };
+    let runner = runner_key.and_then(|key| std::env::var(key).ok());
+    child_command(&std::env::current_exe().unwrap(), runner.as_deref())
 }
 
 #[test]
@@ -60,7 +80,7 @@ fn dispatch_override_in_fresh_process() {
         return;
     }
     for mode in ["scalar", "native"] {
-        let mut command = std::process::Command::new(std::env::current_exe().unwrap());
+        let mut command = fresh_test_command();
         command
             .args(["--exact", "dispatch_override_in_fresh_process"])
             .env(CHILD, mode)
@@ -136,7 +156,7 @@ fn rounded_endpoint_seeds_report_newton_failure() {
     // Given a first f32 seed rounded to -1, when iterated, then fail promptly.
     const CHILD: &str = "ORTHOPOLY_MUTANTS_ENDPOINT_CHILD";
     if std::env::var_os(CHILD).is_none() {
-        let mut child = std::process::Command::new(std::env::current_exe().unwrap())
+        let mut child = fresh_test_command()
             .args(["--exact", "rounded_endpoint_seeds_report_newton_failure"])
             .env(CHILD, "1")
             .stdout(std::process::Stdio::null())
