@@ -16,3 +16,32 @@ Both changes can make an unlimited loop; production code is unchanged.
 The original scan advances to `n - 1`, and original sorting decreases `j` to zero.
 The sweep-counter test uses a one-second watchdog to fail promptly if a mutation
 removes the effective QL iteration budget.
+
+## Equivalent mutation
+
+| Location | Mutation | Reason |
+|---|---|---|
+| `gauss_in_place`, line 194 | `nodes[j - 1] > x` → `nodes[j - 1] >= x` | Only ties move additionally, and tied nodes carry the same weight because each weight is recomputed from the same mass and the Christoffel sum at that node. |
+
+## Tests for the original list
+
+| Location | Mutation(s) | Test |
+|---|---|---|
+| 112:56 | `+` → `*` | `ql_deflates_at_epsilon_times_larger_neighbor` |
+| 126:20 | `+=` → `*=` | `ql_subnormal_stagnation_stops_at_sweep_limit` |
+| 128:34,39,51 | `+` → `*`; `-` → `+`; `*` → `+`, `/` | `rank_one_ql_preserves_exact_zero_eigenvalues` |
+| 130:44; 131:47 | `/` → `*`; `+` → `-` | `rank_one_ql_preserves_exact_zero_eigenvalues` |
+| 151:35 | `+` → `*` | `ql_eigenpairs_survive_coefficient_failure`, `ql_three_by_three_eigenvectors_before_refinement` |
+| 152:27,36,49,53 | `+` → `*`; `*` → `+`, `/`; `+` → `*`, `-`; `*` → `+`, `/` | QL eigenpair tests before refinement |
+| 153:32,45,49 | `*` → `+`, `/`; `-` → `+`, `/`; `*` → `+`, `/` | QL eigenpair tests before refinement |
+| 158:38 | `||` → `&&` | `ql_rejects_infinite_node_with_finite_residual` |
+| 166:19,24 | `*` → `+`, `/` at either multiplication | QL eigenpair tests before refinement |
+| 185:27 | `||` → `&&` | `christoffel_rejects_nonfinite_weight_with_finite_node` |
+
+Locations refer to the production implementation; all internal tests are in its
+`#[cfg(test)]` module. The public exact-rule, maximum-finite singleton and weight
+underflow tests are in `tests/mutants_3_golub_welsch.rs`.
+The two direct internal guard cases bypass public validation deliberately:
+the QL matrix has finite entries but its squared off-diagonal is unrepresentable,
+and the weight guard receives infinite mass with a finite node. They test the
+internal guards without claiming these inputs pass public input validation.
