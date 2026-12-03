@@ -10,3 +10,5 @@ Generator has written initial tables and continues through Gauss references. Sta
 Separate regeneration completed. Some SciPy reference values and moment tolerances differ from committed fixtures on this interpreter, so the strict comparison stopped before changing MANIFEST. Running the original families definitions under the same environment to distinguish environment drift from refactor behavior.
 Copied only the families.py source-hash entry from the generated MANIFEST; all committed fixture tables stay byte-identical. Fixture checker now passes all 14 entries. Full project gate started.
 - 2026-12-03T04:32:52Z launcher: no commit for 60 s; 240 s elapsed. Files changed so far: docs/worker-notes/demand-b746edb2b7f54b86af4a99cd8abb851b.md, tests/fixtures/MANIFEST.
+Gate has passed manifest, specs, formatting, clippy, lint checks, and reached workspace tests. Same-environment baseline generation remains in progress.
+Same-environment baseline and refactored generators produce all 12 tables byte-identically; observed committed-fixture differences are environment-dependent. Committed fixture tables remain untouched. Gate workspace tests are passing.
