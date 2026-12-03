@@ -16,3 +16,4 @@ All 12 baseline/refactored generated tables compare byte-identically. Workspace 
 Gate passed host no_std tests, documentation, validation report comparison, scalar SIMD tests, and microcontroller build; cross-platform SIMD checks are running.
 Aarch64 clippy/build and qemu SIMD tests passed; C99 smoke passed 569 checks. Gate is now running WebAssembly wrapper and replay checks.
 WebAssembly smoke passed 40,665 checks; replay passed 14,724 f64 and 14,532 f32 calls with equal bits. Gate stopped only because staticcheck tried to write its read-only default cache. Rerunning gate with cache directories under target/.
+Gate rerun uses XDG_CACHE_HOME=target/gate-cache and GOLANGCI_LINT_CACHE=target/gate-cache/golangci-lint to keep tool caches writable without repository configuration changes.
