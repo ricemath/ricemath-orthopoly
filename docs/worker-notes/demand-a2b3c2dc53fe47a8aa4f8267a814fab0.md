@@ -27,3 +27,5 @@ The independent P15 rounding-interval test catches the Legendre tolerance mutant
 The targeted scan has caught both Lobatto derivative mutations and all four Radau correction mutations; the gate has compiled workspace tests and is executing them.
 The targeted scan finished with 12 caught, 10 missed and one timeout, differing from the expected classification: I am investigating the Radau weight survivor and Lobatto guard timeout before finalizing counts.
 A direct temporary Radau weight mutation fails the exact two-point weight test as intended; the source was restored immediately. I am checking why the parallel cargo-mutants run reported it missed.
+Cargo-mutants' diff shows the supplied Radau line 174 mutation changes the degree n-1 to n, not the weight subtraction; I corrected that interpretation and am selecting an oracle-weight case for it.
+The overlapping manual test replaced the shared test executable while the gate was running, causing its test run to use a temporary mutant binary; I will rerun the gate after all manual mutations are finished.
