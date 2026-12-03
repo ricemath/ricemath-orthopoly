@@ -19,3 +19,4 @@ WebAssembly smoke passed 40,665 checks; replay passed 14,724 f64 and 14,532 f32 
 Gate rerun uses XDG_CACHE_HOME=target/gate-cache and GOLANGCI_LINT_CACHE=target/gate-cache/golangci-lint to keep tool caches writable without repository configuration changes.
 Cache-adjusted full gate rerun passed workspace tests and reached validation report comparison. No further source changes were needed.
 Cache-adjusted gate passed no_std, documentation, cross-platform SIMD, C smoke, and WebAssembly smoke again; remaining replay and Go checks are running.
+Go staticcheck and golangci-lint now pass with 0 issues using writable caches. JavaScript replay again matches Rust core bits; Go race tests and benchmarks are the remaining gate steps.
