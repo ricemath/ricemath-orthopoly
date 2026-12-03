@@ -252,33 +252,59 @@ mod tests {
     }
 
     #[test]
-    fn probe_subnormal_sweep_limit() {
+    fn ql_subnormal_stagnation_stops_at_sweep_limit() {
+        // At this scale rounded rotations stagnate; the sweep budget must stop them.
         let tiny = f64::from_bits(1);
-        for a in -3..=3 {
-            for b in -3..=3 {
-                for c in -3..=3 {
-                    for u in 1..=4 {
-                        for v in 1..=4 {
-                            let mut nodes = [
-                                f64::from(a) * tiny,
-                                f64::from(b) * tiny,
-                                f64::from(c) * tiny,
-                            ];
-                            let mut weights = [0.0; 3];
-                            let mut work = [f64::from(u) * tiny, f64::from(v) * tiny, 0.0];
-                            let result =
+        let (mut nodes, mut weights, mut work) = ([-3.0 * tiny; 3], [0.0; 3], [tiny, tiny, 0.0]);
+        let calls = Cell::new(0);
+        assert_eq!(
+            gauss_in_place(&mut nodes, &mut weights, &mut work, 1.0, |_| {
+                calls.set(calls.get() + 1);
+                Ok((0.0, 1.0))
+            }),
+            Err(Error::NoConvergence {
+                reason: "implicit QL sweep limit"
+            })
+        );
+        assert_eq!(calls.get(), 0);
+    }
+
+    #[test]
+    fn probe_ql_overflow() {
+        let values = [
+            -f64::MAX,
+            -libm::sqrt(f64::MAX),
+            -1.0,
+            0.0,
+            1.0,
+            libm::sqrt(f64::MAX),
+            f64::MAX,
+        ];
+        for a in values {
+            for b in values {
+                for c in values {
+                    for u in [1.0, libm::sqrt(f64::MAX), f64::MAX] {
+                        for v in [1.0, libm::sqrt(f64::MAX), f64::MAX] {
+                            let (mut nodes, mut weights, mut work) =
+                                ([a, b, c], [0.0; 3], [u, v, 0.0]);
+                            let r =
                                 gauss_in_place(&mut nodes, &mut weights, &mut work, 1.0, |_| {
-                                    Err(Error::NoConvergence {
-                                        reason: "coefficient unavailable",
-                                    })
+                                    Err(Error::NoConvergence { reason: "callback" })
                                 });
-                            if result
-                                == Err(Error::NoConvergence {
-                                    reason: "implicit QL sweep limit",
-                                })
-                            {
-                                println!("limit: {a} {b} {c} {u} {v}");
-                                return;
+                            if r == Err(Error::NoConvergence {
+                                reason: "implicit QL overflow",
+                            }) {
+                                for (&x, &g) in nodes.iter().zip(&work) {
+                                    if !x.is_finite() || !g.is_finite() {
+                                        if x.is_finite() != g.is_finite() {
+                                            println!(
+                                                "single overflow {a:?} {b:?} {c:?} {u:?} {v:?}: {nodes:?} {work:?}"
+                                            );
+                                            return;
+                                        }
+                                        break;
+                                    }
+                                }
                             }
                         }
                     }
