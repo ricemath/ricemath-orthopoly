@@ -10,6 +10,7 @@ measured tolerance factor k). Nothing here calls the crate.
 
 import math
 from collections.abc import Callable
+from typing import Any
 
 import mpmath
 import numpy as np
@@ -276,7 +277,7 @@ def _monic_jacobi(
 
 
 def _monic_gegenbauer(
-    k: int, a: Num, one: Num, fns: tuple[Callable[[Num], Num], ...],
+    k: int, a: Num, one: Num, fns: tuple[Any, ...],
 ) -> tuple[Num, Num]:
     """Return alpha_k, beta_k of the monic Gegenbauer recurrence; `fns` is (pi, sqrt, exp, lg)."""
     pi, sqrt, exp, lg = fns
@@ -288,7 +289,7 @@ def _monic_gegenbauer(
 
 
 def _monic_simple(
-    fam: str, k: int, one: Num, fns: tuple[Callable[[Num], Num], ...],
+    fam: str, k: int, one: Num, fns: tuple[Any, ...],
 ) -> tuple[Num, Num]:
     """Return alpha_k, beta_k of the families that have no parameter; `fns` is (pi, sqrt)."""
     pi, sqrt = fns
@@ -337,7 +338,7 @@ def support(fam: str) -> tuple[float, float]:
     return (-1.0, 1.0)
 
 
-def zero_bound(fam: str, n: int, a: Num) -> float:
+def zero_bound(fam: str, n: int, a: Num) -> Num:
     """Return a bound B such that every zero of p_n lies in (-B, B) (Laguerre: in (0, B))."""
     if fam == "hermite_h":
         return math.sqrt(2 * n + 1)
@@ -352,8 +353,8 @@ def beyond_zeros(fam: str, n: int, x: Num, a: Num) -> bool:
     """Return True when x is outside the interval that holds every zero of p_n."""
     bound = zero_bound(fam, n, a)
     if fam == "laguerre":
-        return x < 0 or x > bound
-    return abs(x) > bound
+        return bool(x < 0 or x > bound)
+    return bool(abs(x) > bound)
 
 
 def _jacobi_moment(j: int, a: Num, b: Num) -> Num:
