@@ -287,7 +287,9 @@ def _monic_gegenbauer(
     return z, k1 * (k1 + 2 * a - 1) / (4 * (k1 + a) * (k1 + a - 1))
 
 
-def _monic_simple(fam: str, k: int, one: Num, fns: tuple[Callable[[Num], Num], ...]) -> tuple[Num, Num]:
+def _monic_simple(
+    fam: str, k: int, one: Num, fns: tuple[Callable[[Num], Num], ...],
+) -> tuple[Num, Num]:
     """Return alpha_k, beta_k of the families that have no parameter; `fns` is (pi, sqrt)."""
     pi, sqrt = fns
     k1 = one * k
@@ -313,19 +315,10 @@ def monic(
     """
     (one,) = rest
     k1 = one * k
-    z = one * 0
     pi, sqrt, exp = _float_ops(one)
     lg = lgamma or mpmath.loggamma
-    if fam == "legendre":
-        return z, (2 * one if k == 0 else k1 * k1 / (4 * k1 * k1 - 1))
-    if fam == "chebyshev_t":
-        return z, (pi if k == 0 else (one / 2 if k == 1 else one / 4))
-    if fam == "chebyshev_u":
-        return z, (pi / 2 if k == 0 else one / 4)
-    if fam == "hermite_h":
-        return z, (sqrt(pi) if k == 0 else k1 / 2)
-    if fam == "hermite_he":
-        return z, (sqrt(2 * pi) if k == 0 else k1)
+    if fam in ("legendre", "chebyshev_t", "chebyshev_u", "hermite_h", "hermite_he"):
+        return _monic_simple(fam, k, one, (pi, sqrt))
     if fam == "laguerre":
         return 2 * k1 + a + 1, (exp(lg(a + 1)) if k == 0 else k1 * (k1 + a))
     if fam == "gegenbauer":
