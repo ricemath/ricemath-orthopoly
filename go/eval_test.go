@@ -37,7 +37,11 @@ func readEval[T Float](t *testing.T, function string) []evalRow {
 			continue
 		}
 		row := evalRow{v: map[string]float64{}, parity: r[table.Col("parity")], errName: r[table.Col("error")]}
-		row.n, _ = strconv.Atoi(r[table.Col("n")])
+		var nerr error
+		row.n, nerr = strconv.Atoi(r[table.Col("n")])
+		if nerr != nil {
+			t.Fatal(nerr)
+		}
 		for _, name := range []string{"a", "b", "x", "o", "d", "mag", "dmag", "k", "x_ref"} {
 			v, ok, perr := fixture.Float(r[table.Col(name)])
 			if perr != nil {
@@ -103,7 +107,11 @@ func replayCore[T Float](t *testing.T, function string, deriv bool, f func(n int
 			if row.parity == "swap" {
 				a, b = b, a
 			}
-			p, _, _ := f(row.n, T(a), T(b), T(-v["x"]))
+			p, _, err := f(row.n, T(a), T(b), T(-v["x"]))
+			if err != nil {
+				fails = append(fails, at+": P: error "+err.Error())
+				continue
+			}
 			within(&fails, at, "P", float64(p), v["o"]*float64(1-2*(row.n%2)), 2*bound)
 		}
 		if deriv {
