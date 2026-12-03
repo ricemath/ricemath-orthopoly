@@ -36,3 +36,4 @@ Fixed clippy's std-instead-of-core Duration finding; rerunning the full 23-survi
 Final survivor verification completed: 23 tested in 36 seconds, 14 caught, nine documented misses (seven output equivalences and two NEON-only changes), with no timeouts.
 All seven unmutated regressions pass in 0.11 seconds, focused clippy passes, and the clean final gate is compiling workspace tests.
 - 2026-12-03T05:16:45Z launcher: no commit for 61 s; 1208 s elapsed. Files changed so far: docs/mutants/4-gauss-lobatto-src-mod.md, docs/worker-notes/demand-a2b3c2dc53fe47a8aa4f8267a814fab0.md, tests/mutants_4_gauss_lobatto_src_mod.rs.
+The clean gate has passed all core unit tests, including the existing SIMD random tests, and is replaying the integration suites; final mutation counts remain 14 caught and nine documented misses.
