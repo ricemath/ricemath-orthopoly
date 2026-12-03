@@ -25,9 +25,9 @@ import time
 import warnings
 from pathlib import Path
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import families as F
+import families
 import mpmath
 import numpy as np
 import scipy
@@ -225,8 +225,8 @@ def parse_args(argv=None):
     if args.density > 1:
         if args.out is None:
             ap.error("--out is required with --density > 1")
-        fixtures = os.path.realpath(os.path.join(os.path.dirname(__file__), "../../tests/fixtures"))
-        destination = os.path.realpath(args.out)
+        fixtures = str((Path(__file__).parent / "../../tests/fixtures").resolve())
+        destination = str(Path(args.out).resolve())
         common = os.path.commonpath((fixtures, destination))
         if common in (fixtures, destination):
             ap.error("dense output must be separate from tests/fixtures")
@@ -236,7 +236,7 @@ def parse_args(argv=None):
             for suffix in ("", "_f32")
         ] + ["MANIFEST"]
         for name in names:
-            path = os.path.realpath(os.path.join(destination, name))
+            path = str((Path(destination) / name).resolve())
             if os.path.commonpath((fixtures, path)) == fixtures:
                 ap.error("dense output file resolves into tests/fixtures")
     if args.out is None:
@@ -288,10 +288,11 @@ def rel_err(y, o, unit):
     return e / unit
 
 
-def numpy_run(fam, n, x, a, b, kind):
+def numpy_run(point, kind):
+    fam, n, x, a, b = point
     t = DT[kind]
     with np.errstate(all="ignore"):
-        p, d, _, _ = F.run(
+        p, d, _, _ = families.run(
             fam, n, t(x), None if a is None else t(a), None if b is None else t(b), t(1)
         )
     return p, d
@@ -320,7 +321,7 @@ def eval_rows(kind, notes, cache, density=1):
                     cache[key] = eval_oracle(fam, n, x, aa, b)
                 v, d, mag, dmag = cache[key]
                 big = TMAX[kind]
-                outside = F.beyond_zeros(fam, n, x, aa or 0.0)
+                outside = families.beyond_zeros(fam, n, x, aa or 0.0)
                 if (abs(v) > big or abs(d) > big) and not outside:
                     continue
                 if (abs(v) > big) != (abs(d) > big):
@@ -329,7 +330,7 @@ def eval_rows(kind, notes, cache, density=1):
                     continue
                 vo = as_type(v, "f64") if abs(v) <= big else math.copysign(math.inf, v)
                 do = as_type(d, "f64") if abs(d) <= big else math.copysign(math.inf, d)
-                pn, dn = numpy_run(fam, n, x, aa, b, kind)
+                pn, dn = numpy_run((fam, n, x, aa, b), kind)
                 if math.isfinite(vo) and math.isfinite(float(pn[n])):
                     worst = max(worst, rel_err(pn[n], v, eps * float(mag)))
                 if math.isfinite(do) and math.isfinite(float(dn[n])) and n > 0:
@@ -404,8 +405,8 @@ def eval_rows(kind, notes, cache, density=1):
 
 def eval_oracle(fam, n, x, a, b):
     xm, am, bm = mpf(x), mpv(a), mpv(b)
-    p, d, m, md = F.run(fam, n, xm, am, bm, mpf(1))
-    v, dv = F.mp_value(fam, n, xm, am, bm)
+    p, d, m, md = families.run(fam, n, xm, am, bm, mpf(1))
+    v, dv = families.mp_value(fam, n, xm, am, bm)
     tol = mpf(10) ** (-(DPS - 15))
     if abs(v - p[n]) > tol * m[n] or abs(dv - d[n]) > tol * max(md[n], mpf(1)):
         raise SystemExit(
@@ -418,21 +419,21 @@ def eval_oracle(fam, n, x, a, b):
 # ---------------------------------------------------------------- recurrence coefficients
 
 
-def rec_rows(kind, notes, density=1):
+def rec_rows(kind, _notes, density=1):
     rows = []
     eps = EPS[kind]
     t = DT[kind]
-    for fam in F.FAMILIES:
+    for fam in families.FAMILIES:
         params = REC_PARAMS.get(fam, [(None, None)])
         worst, frows = 0.0, []
         for a0, b0 in dense_params(params, density):
             refinement = density if (a0, b0) in params else 1
             a, b = rnd(a0, kind), rnd(b0, kind)
             for k in dense_grid(REC_K, refinement, integer=True):
-                al, be = F.monic(fam, k, mpv(a), mpv(b), mpf(1))
+                al, be = families.monic(fam, k, mpv(a), mpv(b), mpf(1))
                 scale = abs(al) + (mpmath.sqrt(be) if k else 1)
                 with np.errstate(all="ignore"):
-                    ta, tb = F.monic(
+                    ta, tb = families.monic(
                         fam,
                         k,
                         None if a is None else t(a),
@@ -505,7 +506,7 @@ def gauss_from_family(fam, n, a, b):
     """Oracle nodes and weights of the Gauss rule of n points (mpmath), and the monic
     coefficients alpha_0..alpha_{n-1}, beta_0..beta_{n-1}.
     """
-    coef = [F.monic(fam, k, mpv(a), mpv(b), mpf(1)) for k in range(n + 1)]
+    coef = [families.monic(fam, k, mpv(a), mpv(b), mpf(1)) for k in range(n + 1)]
     alpha, beta = [c[0] for c in coef], [c[1] for c in coef]
     J = np.diag([float(v) for v in alpha[:n]])
     for k in range(1, n):
@@ -543,7 +544,7 @@ def special_rule(rule, n):
     """Gauss-Lobatto (n >= 2, ends -1 and 1) and Gauss-Radau (n >= 1, end -1) for the
     Legendre weight. Interior nodes: the Gauss-Jacobi (1, 1) and (0, 1) nodes.
     """
-    leg = lambda m, x: mpmath.legendre(m, x)
+    leg = mpmath.legendre
     if rule == "gauss_lobatto_legendre":
         inner = gauss_from_family("jacobi", n - 2, 1.0, 1.0)[0] if n > 2 else []
         nodes = [mpf(-1)] + inner + [mpf(1)]
@@ -556,11 +557,12 @@ def special_rule(rule, n):
     return nodes, weights, 2 * n - 2
 
 
-def numpy_gauss(rule, fam, n, a, b, kind):
+def numpy_gauss(case, kind):
     """A straight float implementation (the tolerance measure): Golub-Welsch eigenvalues of
     the Jacobi matrix in the type, two Newton steps on the orthonormal polynomial, Christoffel
     weights. Lobatto and Radau: the same for the inner Jacobi rule, weights by formula.
     """
+    rule, fam, n, a, b = case
     t = DT[kind]
     with np.errstate(all="ignore"):
         if rule == "gauss_chebyshev_t":
@@ -576,21 +578,21 @@ def numpy_gauss(rule, fam, n, a, b, kind):
             lob = rule == "gauss_lobatto_legendre"
             m = n - 2 if lob else n - 1
             inner = (
-                numpy_gauss("gauss_jacobi", "jacobi", m, 1.0 if lob else 0.0, 1.0, kind)[0]
+                numpy_gauss(('gauss_jacobi', 'jacobi', m, 1.0 if lob else 0.0, 1.0), kind)[0]
                 if m > 0
                 else np.zeros(0, t)
             )
             xs = np.concatenate([[t(-1)], inner] + ([[t(1)]] if lob else [])).astype(t)
             ws = []
             for x in xs:
-                p = numpy_run("legendre", n - 1, x, None, None, kind)[0][n - 1]
+                p = numpy_run(('legendre', n - 1, x, None, None), kind)[0][n - 1]
                 if lob:
                     ws.append(t(2) / t(n * (n - 1)) / (p * p if abs(x) != 1 else t(1)))
                 else:
                     ws.append(t(2) / t(n * n) if x == -1 else (t(1) - x) / (t(n * n) * p * p))
             return xs, np.array(ws, dtype=t)
         coef = [
-            F.monic(
+            families.monic(
                 fam,
                 k,
                 None if a is None else t(a),
@@ -620,7 +622,8 @@ def numpy_gauss(rule, fam, n, a, b, kind):
             return q1, d1, s
 
         out_x, out_w = [], []
-        for x in xs:
+        for x0 in xs:
+            x = x0
             for _ in range(2):
                 q, d, _ = orth(x)
                 if d != 0 and np.isfinite(q / d):
@@ -630,10 +633,11 @@ def numpy_gauss(rule, fam, n, a, b, kind):
         return np.array(out_x, dtype=t), np.array(out_w, dtype=t)
 
 
-def node_cond(fam, n, x, a, b, s):
+def node_cond(point, s):
+    fam, n, x, a, b = point
     if n == 0:
         return mpf(0)
-    p, d, m, _ = F.run(fam, n, x, mpv(a), mpv(b), mpf(1))
+    _, d, m, _ = families.run(fam, n, x, mpv(a), mpv(b), mpf(1))
     return m[n] / (abs(d[n]) * s) if d[n] else mpf(0)
 
 
@@ -662,15 +666,14 @@ def gauss_rows(kind, notes, gcache, density=1):
                         f"{F32_WEIGHT_RANGE})"
                     )
                     continue
-                grows, moments = gauss_rule_rows(
-                    rule, fam, spname, n, a, b, X, W, deg, kind, notes, density
-                )
+                grows, moments = gauss_rule_rows((rule, fam, n, a, b), spname, (X, W, deg), (kind, notes, density))
                 rows.extend(grows)
                 mrows.extend(moments)
     return rows, mrows
 
 
-def gauss_tolerances(rule, fam, n, a, b, X, s, meas_x, meas_w):
+def gauss_tolerances(case, X, s, meas_x, meas_w):
+    rule, fam, n, a, b = case
     if (
         fam in ("legendre", "chebyshev_t", "chebyshev_u", "hermite_h", "hermite_he")
         or rule.startswith("gauss_lob")
@@ -689,22 +692,25 @@ def gauss_tolerances(rule, fam, n, a, b, X, s, meas_x, meas_w):
     for i in range(n):
         if rule.startswith("gauss_lob") or rule.startswith("gauss_rad"):
             inner_n = n - 2 if rule.startswith("gauss_lob") else n - 1
-            cx = node_cond(cf, inner_n, X[i], ca, cb, s) if abs(X[i]) != 1 else mpf(0)
+            cx = node_cond((cf, inner_n, X[i], ca, cb), s) if abs(X[i]) != 1 else mpf(0)
             cw = mpf(2 * n)
         else:
-            cx = node_cond(cf, n, X[i], ca, cb, s)
-            cw = weight_cond(fam, n, X[i], a, b, s)
+            cx = node_cond((cf, n, X[i], ca, cb), s)
+            cw = weight_cond((fam, n, X[i], a, b), s)
         kxs.append(max(32, pow2ceil(8 * (n + float(cx))), pow2ceil(4 * meas_x)))
         kws.append(max(32, pow2ceil(8 * (n + float(cw))), pow2ceil(4 * meas_w)))
     return kxs, kws
 
 
-def gauss_rule_rows(rule, fam, spname, n, a, b, X, W, deg, kind, notes, density):
+def gauss_rule_rows(case, spname, oracle, settings):
+    rule, fam, n, a, b = case
+    X, W, deg = oracle
+    kind, notes, density = settings
     rows, mrows = [], []
     eps = EPS[kind]
     s = max(abs(x) for x in X)
     s = s if s > 0 else mpf(1)
-    xn, wn = numpy_gauss(rule, fam, n, a, b, kind)
+    xn, wn = numpy_gauss((rule, fam, n, a, b), kind)
     meas_x = max(abs(float(xn[i]) - float(X[i])) / (eps * float(s)) for i in range(n))
     meas_w = max(abs(float(wn[i]) - float(W[i])) / (eps * float(W[i])) for i in range(n))
     if not (math.isfinite(meas_x) and math.isfinite(meas_w)):
@@ -718,13 +724,13 @@ def gauss_rule_rows(rule, fam, spname, n, a, b, X, W, deg, kind, notes, density)
             + ([b] if b is not None else [])
         )
         xr, wr = getattr(sp, spname)(*args)
-    lo, hi = F.support(fam)
+    lo, hi = families.support(fam)
     parity = (
         "sym"
-        if (F.FAMILIES[fam][2] and rule != "gauss_radau_legendre") or (fam == "jacobi" and a == b)
+        if (families.FAMILIES[fam][2] and rule != "gauss_radau_legendre") or (fam == "jacobi" and a == b)
         else "-"
     )
-    kxs, kws = gauss_tolerances(rule, fam, n, a, b, X, s, meas_x, meas_w)
+    kxs, kws = gauss_tolerances((rule, fam, n, a, b), X, s, meas_x, meas_w)
     for i in range(n):
         xri = wri = None
         if xr is not None and wr is not None:
@@ -765,7 +771,7 @@ def gauss_rule_rows(rule, fam, spname, n, a, b, X, W, deg, kind, notes, density)
     for j in dense_grid(
         sorted(j for j in {0, 1, 2, deg - 1, deg} if 0 <= j <= deg), density, integer=True
     ):
-        mu = F.moment(
+        mu = families.moment(
             fam, j, mpv(a) if a is not None else (mpf(0) if fam == "laguerre" else None), mpv(b)
         )
         tsum = sum(
@@ -792,9 +798,10 @@ def gauss_rule_rows(rule, fam, spname, n, a, b, X, W, deg, kind, notes, density)
     return rows, mrows
 
 
-def weight_cond(fam, n, x, a, b, s):
+def weight_cond(point, s):
     """S * |d ln(lambda)/dx| at x, lambda = 1 / sum_k q_k(x)^2 the Christoffel function."""
-    coef = [F.monic(fam, k, mpv(a), mpv(b), mpf(1)) for k in range(n + 1)]
+    fam, n, x, a, b = point
+    coef = [families.monic(fam, k, mpv(a), mpv(b), mpf(1)) for k in range(n + 1)]
     alpha, beta = [c[0] for c in coef], [c[1] for c in coef]
     p0, p1, d0, d1 = mpf(0), mpf(1), mpf(0), mpf(0)
     hk, s2, sd = beta[0], 1 / beta[0], mpf(0)
@@ -817,7 +824,7 @@ def gauss_oracle(rule, fam, n, a, b):
         deg = 2 * n - 1
     am = mpv(a) if a is not None else (mpf(0) if fam == "laguerre" else None)
     for j in range(deg + 1):
-        mu = F.moment(fam, j, am, mpv(b))
+        mu = families.moment(fam, j, am, mpv(b))
         got = sum(W[i] * X[i] ** j for i in range(n))
         size = sum(W[i] * abs(X[i]) ** j for i in range(n))
         if abs(got - mu) > mpf(10) ** (-DPS + 20) * size:
@@ -878,7 +885,7 @@ def discrete_rows(kind, notes, gcache, density=1):
                     xs = np.array([float(v) for v in X])
                     ws = np.array([float(v) for v in W])
                     aa = 0.0 if rule == "gauss_laguerre" else a
-                    exp = [F.monic(fam, k, mpv(aa), mpv(b), mpf(1)) for k in range(n)]
+                    exp = [families.monic(fam, k, mpv(aa), mpv(b), mpf(1)) for k in range(n)]
                     al, be = numpy_discrete(method, xs, ws, n, kind)
                     scale = [abs(e[0]) + (mpmath.sqrt(e[1]) if k else 1) for k, e in enumerate(exp)]
                     ma = max(
@@ -924,7 +931,7 @@ def coeffs(pattern, n):
     return [(-1) ** k / 2 ** (k // 2) for k in range(n)]
 
 
-def series_rows(kind, notes, density=1):
+def series_rows(kind, _notes, density=1):
     rows = []
     eps = EPS[kind]
     t = DT[kind]
@@ -944,8 +951,8 @@ def series_rows(kind, notes, density=1):
                     with np.errstate(all="ignore"):
                         b1, b2 = t(0), t(0)
                         for k in range(n - 1, -1, -1):
-                            A, _, _ = F.abc(fam, k, None, None, t(1))
-                            _, _, C1 = F.abc(fam, k + 1, None, None, t(1))
+                            A, _, _ = families.abc(fam, k, None, None, t(1))
+                            _, _, C1 = families.abc(fam, k + 1, None, None, t(1))
                             b1, b2 = t(c[k]) + A * t(x) * b1 - C1 * b2, b1
                     worst = max(worst, abs(float(b1) - float(o)) / (eps * mag))
                     frows.append(
@@ -970,8 +977,9 @@ def series_rows(kind, notes, density=1):
 # ---------------------------------------------------------------- output
 
 
-def write(path, versions, what, columns, rows, rules, notes):
-    with open(path, "w", encoding="utf-8", newline="\n") as fh:
+def write(path, header, rows, notes):
+    versions, what, columns, rules = header
+    with Path(path).open("w", encoding="utf-8", newline="\n") as fh:
         fh.write(f"# generator: tools/oracle/gen_fixtures.py {GENERATOR_VERSION}; {versions}\n")
         fh.write(f"# file: {what}; {len(rows)} rows\n")
         fh.write(
@@ -1050,7 +1058,7 @@ SERIES_RULES = [
 
 
 def sha256(path):
-    with open(path, "rb") as fh:
+    with Path(path).open("rb") as fh:
         return hashlib.sha256(fh.read()).hexdigest()
 
 
@@ -1070,7 +1078,8 @@ def main():
     ecache, gcache = {}, {}
     for kind in ("f64", "f32"):
         suf = "" if kind == "f64" else "_f32"
-        out = lambda name: os.path.join(args.out, f"{name}{suf}.tsv")
+        def out(name: str, suffix: str = suf) -> Path:
+            return Path(args.out) / f"{name}{suffix}.tsv"
         notes = []
         rows, errs = eval_rows(kind, notes, ecache, args.density)
         notes.insert(
@@ -1079,132 +1088,39 @@ def main():
             + ", ".join(f"{k} {v:.1f}" for k, v in errs.items()),
         )
         files.append(
-            write(
-                out("eval"),
-                versions,
-                f"{kind} polynomial values and derivatives",
-                [
-                    "function",
-                    "n",
-                    "a",
-                    "b",
-                    "x",
-                    "o",
-                    "o_dec",
-                    "d",
-                    "mag",
-                    "dmag",
-                    "k",
-                    "x_ref",
-                    "parity",
-                    "error",
-                ],
-                rows,
-                EVAL_RULES,
-                notes,
-            )
+            write(out('eval'), (versions, f'{kind} polynomial values and derivatives', ['function', 'n', 'a', 'b', 'x', 'o', 'o_dec', 'd', 'mag', 'dmag', 'k', 'x_ref', 'parity', 'error'], EVAL_RULES), rows, notes)
         )
         files.append(
-            write(
-                out("recurrence"),
-                versions,
-                f"{kind} monic recurrence coefficients",
-                [
-                    "family",
-                    "a",
-                    "b",
-                    "k",
-                    "alpha",
-                    "alpha_dec",
-                    "beta",
-                    "beta_dec",
-                    "scale",
-                    "k_tol",
-                    "error",
-                ],
-                rec_rows(kind, [], args.density),
-                REC_RULES,
-                [],
-            )
+            write(out('recurrence'), (versions, f'{kind} monic recurrence coefficients', ['family', 'a', 'b', 'k', 'alpha', 'alpha_dec', 'beta', 'beta_dec', 'scale', 'k_tol', 'error'], REC_RULES), rec_rows(kind, [], args.density), [])
         )
         notes = []
         grows, mrows = gauss_rows(kind, notes, gcache, args.density)
         files.append(
-            write(
-                out("gauss"),
-                versions,
-                f"{kind} Gauss rules",
-                [
-                    "rule",
-                    "a",
-                    "b",
-                    "n",
-                    "i",
-                    "x",
-                    "x_dec",
-                    "w",
-                    "w_dec",
-                    "s",
-                    "kx",
-                    "kw",
-                    "lo",
-                    "hi",
-                    "parity",
-                    "x_ref",
-                    "w_ref",
-                ],
-                grows,
-                GAUSS_RULES,
-                notes,
-            )
+            write(out('gauss'), (versions, f'{kind} Gauss rules', ['rule', 'a', 'b', 'n', 'i', 'x', 'x_dec', 'w', 'w_dec', 's', 'kx', 'kw', 'lo', 'hi', 'parity', 'x_ref', 'w_ref'], GAUSS_RULES), grows, notes)
         )
         files.append(
-            write(
-                out("moments"),
-                versions,
-                f"{kind} moments of the Gauss rules",
-                ["rule", "a", "b", "n", "j", "mu", "mu_dec", "t"],
-                mrows,
-                MOMENT_RULES,
-                [],
-            )
+            write(out('moments'), (versions, f'{kind} moments of the Gauss rules', ['rule', 'a', 'b', 'n', 'j', 'mu', 'mu_dec', 't'], MOMENT_RULES), mrows, [])
         )
         notes = []
         drows = discrete_rows(kind, notes, gcache, args.density)
         files.append(
-            write(
-                out("discrete"),
-                versions,
-                f"{kind} coefficients from discrete measures",
-                ["method", "rule", "a", "b", "n", "k", "alpha", "beta", "scale", "k_tol"],
-                drows,
-                DISCRETE_RULES,
-                notes,
-            )
+            write(out('discrete'), (versions, f'{kind} coefficients from discrete measures', ['method', 'rule', 'a', 'b', 'n', 'k', 'alpha', 'beta', 'scale', 'k_tol'], DISCRETE_RULES), drows, notes)
         )
         files.append(
-            write(
-                out("series"),
-                versions,
-                f"{kind} Chebyshev and Legendre series",
-                ["function", "set", "x", "coeffs", "o", "o_dec", "mag", "k"],
-                series_rows(kind, [], args.density),
-                SERIES_RULES,
-                [],
-            )
+            write(out('series'), (versions, f'{kind} Chebyshev and Legendre series', ['function', 'set', 'x', 'coeffs', 'o', 'o_dec', 'mag', 'k'], SERIES_RULES), series_rows(kind, [], args.density), [])
         )
         print(f"{kind}: {time.time() - t0:.1f} s")
-    here = os.path.dirname(os.path.abspath(__file__))
-    tracked = files + [(os.path.join(here, "families.py"), 0), (os.path.abspath(__file__), 0)]
-    root = os.path.abspath(os.path.join(here, "..", ".."))
-    with open(os.path.join(args.out, "MANIFEST"), "w", encoding="utf-8", newline="\n") as fh:
+    here = Path(__file__).resolve().parent
+    tracked = [*files, (here / "families.py", 0), (Path(__file__).resolve(), 0)]
+    root = here.parent.parent
+    with (Path(args.out) / "MANIFEST").open("w", encoding="utf-8", newline="\n") as fh:
         fh.write(
             "# sha256 of each fixture file and of the generator sources; rows = data rows "
             "(0 for a source file). Written by tools/oracle/gen_fixtures.py; checked by "
             "tools/check_fixtures.py.\n"
         )
         fh.writelines(
-            f"{sha256(path)}  {n}  {os.path.relpath(os.path.abspath(path), root)}\n"
+            f"{sha256(path)}  {n}  {os.path.relpath(Path(path).resolve(), root)}\n"
             for path, n in tracked
         )
 
