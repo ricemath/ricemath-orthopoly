@@ -9,3 +9,4 @@ Ruff and lint checker/self-test pass; the self-test intentionally prints rejecte
 Generator has written initial tables and continues through Gauss references. Started required workspace clippy with offline locked dependencies and two build jobs.
 Separate regeneration completed. Some SciPy reference values and moment tolerances differ from committed fixtures on this interpreter, so the strict comparison stopped before changing MANIFEST. Running the original families definitions under the same environment to distinguish environment drift from refactor behavior.
 Copied only the families.py source-hash entry from the generated MANIFEST; all committed fixture tables stay byte-identical. Fixture checker now passes all 14 entries. Full project gate started.
+- 2026-12-03T04:32:52Z launcher: no commit for 60 s; 240 s elapsed. Files changed so far: docs/worker-notes/demand-b746edb2b7f54b86af4a99cd8abb851b.md, tests/fixtures/MANIFEST.
