@@ -70,3 +70,6 @@ integration tests and unit tests, with unrelated SIMD tests skipped.
 The initial gate reached Go staticcheck after passing Rust (default and no_std),
 ARM emulation, C and WebAssembly checks, then hit a read-only default lint cache.
 The unchanged gate is retried with `XDG_CACHE_HOME` under `target/`.
+The cache-adjusted continuation passed Go staticcheck and golangci-lint (zero
+issues) and reached race tests. The full gate retry and remaining Go/Python
+checks had not finished before the session limit; no `GATE GREEN` is claimed.
