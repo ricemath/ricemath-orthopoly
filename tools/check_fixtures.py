@@ -16,9 +16,14 @@ FIX = ROOT / "tests" / "fixtures"
 HEADER = "# generator: tools/oracle/gen_fixtures.py "
 
 
-def _check_fixture(path: pathlib.Path, data: bytes, rows: str, errors: list[str]) -> None:
+def _check_fixture(
+    path: pathlib.Path,
+    data: bytes,
+    rows: str,
+    rel: str,
+    errors: list[str],
+) -> None:
     """Check a fixture's generator header and data row count."""
-    rel = path.relative_to(ROOT)
     if path.parent == FIX:
         text = data.decode("utf-8").splitlines()
         if not text or not text[0].startswith(HEADER):
@@ -45,7 +50,7 @@ def main() -> None:
         data = path.read_bytes()
         if hashlib.sha256(data).hexdigest() != digest:
             errors.append(f"{rel}: sha256 differs from MANIFEST (hand edit, or generator not run)")
-        _check_fixture(path, data, rows, errors)
+        _check_fixture(path, data, rows, rel, errors)
     errors.extend(
         f"{path.relative_to(ROOT)}: not listed in tests/fixtures/MANIFEST"
         for path in sorted(FIX.iterdir())
