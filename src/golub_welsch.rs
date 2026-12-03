@@ -228,3 +228,181 @@ fn christoffel<T: Float, F: Fn(usize) -> Result<(T, T), Error>>(
     }
     Ok((q, dq, sum))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::gauss_in_place;
+    use crate::Error;
+    use core::cell::Cell;
+
+    #[test]
+    fn ql_deflates_at_epsilon_times_larger_neighbor() {
+        let edge = 4.0 * f64::EPSILON;
+        let (mut nodes, mut weights, mut work) = ([1.0_f64, 4.0], [0.0; 2], [edge, 0.0]);
+        let failure = Error::NoConvergence {
+            reason: "coefficient unavailable",
+        };
+        assert_eq!(
+            gauss_in_place(&mut nodes, &mut weights, &mut work, 5.0, |_| Err(failure)),
+            Err(failure)
+        );
+        assert_eq!(nodes.map(f64::to_bits), [1.0_f64, 4.0].map(f64::to_bits));
+        assert_eq!(weights.map(f64::to_bits), [5.0_f64, 0.0].map(f64::to_bits));
+        assert_eq!(work[0].to_bits(), edge.to_bits());
+    }
+
+    #[test]
+    fn ql_rejects_infinite_node_with_finite_residual() {
+        // This finite symmetric matrix has an eigenvalue below -MAX.
+        let (mut nodes, mut weights, mut work) = ([-f64::MAX; 2], [0.0; 2], [f64::MAX / 2.0, 0.0]);
+        let calls = Cell::new(0);
+        assert_eq!(
+            gauss_in_place(&mut nodes, &mut weights, &mut work, 1.0, |_| {
+                calls.set(calls.get() + 1);
+                Err(Error::NoConvergence {
+                    reason: "coefficient unavailable",
+                })
+            }),
+            Err(Error::NoConvergence {
+                reason: "implicit QL overflow"
+            })
+        );
+        assert_eq!(calls.get(), 0);
+        assert!(!nodes[0].is_finite());
+        assert!(work[0].is_finite());
+    }
+
+    #[test]
+    fn rank_one_ql_preserves_exact_zero_eigenvalues() {
+        // Outer products [p,q]^T [p,q] have an exact zero eigenvalue.
+        for (p, q) in [
+            (1, 2),
+            (2, 11),
+            (3, 7),
+            (4, 5),
+            (5, 11),
+            (6, 7),
+            (7, 8),
+            (9, 12),
+            (10, 11),
+            (12, 5),
+        ] {
+            let (p, q) = (f64::from(p), f64::from(q));
+            let (mut nodes, mut weights, mut work) = ([p * p, q * q], [0.0; 2], [p * q, 0.0]);
+            let failure = Error::NoConvergence {
+                reason: "coefficient unavailable",
+            };
+            assert_eq!(
+                gauss_in_place(&mut nodes, &mut weights, &mut work, 1.0, |_| Err(failure)),
+                Err(failure)
+            );
+            let zero = nodes[0].abs().min(nodes[1].abs());
+            assert_eq!(zero.to_bits(), 0.0_f64.to_bits(), "p={p}, q={q}");
+        }
+    }
+
+    #[test]
+    fn christoffel_rejects_nonfinite_weight_with_finite_node() {
+        // Exercise the internal result guard directly; the public entry checks mass.
+        let (mut nodes, mut weights, mut work) = ([2.0_f64], [0.0], [0.0]);
+        assert_eq!(
+            gauss_in_place(&mut nodes, &mut weights, &mut work, f64::INFINITY, |_| Ok(
+                (2.0, 1.0)
+            )),
+            Err(Error::NoConvergence {
+                reason: "Christoffel weight overflow or underflow"
+            })
+        );
+        assert!(nodes[0].is_finite());
+        assert!(!weights[0].is_finite());
+    }
+
+    #[test]
+    fn ql_subnormal_stagnation_stops_at_sweep_limit() {
+        #[cfg(not(feature = "std"))]
+        extern crate std;
+        // A watchdog also makes a broken sweep counter fail promptly.
+        let (send, receive) = std::sync::mpsc::channel();
+        let worker = std::thread::spawn(move || {
+            // Rounded rotations stagnate for this subnormal symmetric matrix.
+            let tiny = f64::from_bits(1);
+            let (mut nodes, mut weights, mut work) =
+                ([-3.0 * tiny; 3], [0.0; 3], [tiny, tiny, 0.0]);
+            let calls = Cell::new(0);
+            let result = gauss_in_place(&mut nodes, &mut weights, &mut work, 1.0, |_| {
+                calls.set(calls.get() + 1);
+                Ok((0.0, 1.0))
+            });
+            send.send((result, calls.get())).unwrap();
+        });
+        let (result, calls) = receive
+            .recv_timeout(core::time::Duration::from_secs(1))
+            .unwrap();
+        worker.join().unwrap();
+        assert_eq!(
+            result,
+            Err(Error::NoConvergence {
+                reason: "implicit QL sweep limit"
+            })
+        );
+        assert_eq!(calls, 0);
+    }
+
+    #[test]
+    fn ql_eigenpairs_survive_coefficient_failure() {
+        // Stop before refinement: these exact matrices have eigenvalues 0 and 5.
+        // Their first eigenvector components squared are (4/5, 1/5), or reversed.
+        for (diagonal, expected) in [([1.0_f64, 4.0], [4.0, 1.0]), ([4.0, 1.0], [1.0, 4.0])] {
+            let (mut nodes, mut weights, mut work) = (diagonal, [0.0; 2], [2.0, 0.0]);
+            let calls = Cell::new(0);
+            let failure = Error::NoConvergence {
+                reason: "coefficient unavailable",
+            };
+            let result = gauss_in_place(&mut nodes, &mut weights, &mut work, 5.0, |_| {
+                calls.set(calls.get() + 1);
+                Err(failure)
+            });
+            assert_eq!(result, Err(failure));
+            assert_eq!(calls.get(), 1);
+            for (&x, &w) in nodes.iter().zip(&weights) {
+                let (root, weight) = if x < 2.5 {
+                    (0.0, expected[0])
+                } else {
+                    (5.0, expected[1])
+                };
+                assert!((x - root).abs() <= 32.0 * f64::EPSILON);
+                assert!((w - weight).abs() <= 64.0 * f64::EPSILON);
+            }
+            assert!((nodes[0] - nodes[1]).abs() > 4.0);
+        }
+    }
+
+    #[test]
+    fn ql_three_by_three_eigenvectors_before_refinement() {
+        // Diagonal 2, off-diagonal 1: roots 2-sqrt(2), 2, 2+sqrt(2).
+        // With mass 4 the corresponding first-component weights are 1, 2, 1.
+        let (mut nodes, mut weights, mut work) = ([2.0_f64; 3], [0.0; 3], [1.0, 1.0, 0.0]);
+        let failure = Error::NoConvergence {
+            reason: "coefficient unavailable",
+        };
+        assert_eq!(
+            gauss_in_place(&mut nodes, &mut weights, &mut work, 4.0, |_| Err(failure)),
+            Err(failure)
+        );
+        let mut pairs = [
+            (nodes[0], weights[0]),
+            (nodes[1], weights[1]),
+            (nodes[2], weights[2]),
+        ];
+        pairs.sort_by(|a, b| a.0.total_cmp(&b.0));
+        let radius = libm::sqrt(2.0);
+        for ((x, w), (root, weight)) in
+            pairs
+                .into_iter()
+                .zip([(2.0 - radius, 1.0), (2.0, 2.0), (2.0 + radius, 1.0)])
+        {
+            assert!((x - root).abs() <= 64.0 * f64::EPSILON);
+            assert!((w - weight).abs() <= 64.0 * f64::EPSILON);
+        }
+    }
+}
