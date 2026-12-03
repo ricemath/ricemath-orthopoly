@@ -76,11 +76,17 @@ func TestChebyshevLegendreReplays(t *testing.T) {
 }
 
 func TestChebyshevErrorsAndOverflow(t *testing.T) {
-	v, _ := ChebyshevT(2000, float64(3))
-	w, _ := ChebyshevT(2001, float64(-3))
+	v, err := ChebyshevT(2000, float64(3))
+	if err != nil {
+		t.Fatal(err)
+	}
+	w, err := ChebyshevT(2001, float64(-3))
+	if err != nil {
+		t.Fatal(err)
+	}
 	equal(t, []float64{v, w}, []float64{inf, -inf})
 	out := []float64{9, 9, 9}
-	err := ChebyshevTAll(math.NaN(), out)
+	err = ChebyshevTAll(math.NaN(), out)
 	equal(t, errors.Is(err, ErrInvalidInput) && errorName(err) == "x", true)
 	equal(t, out, []float64{9, 9, 9})
 	_, err = ChebyshevT(-1, 0.5)
@@ -98,10 +104,22 @@ func TestDerivativeIdentities(t *testing.T) {
 		nf := float64(n)
 		for i := 0; i <= 64; i++ {
 			x := -1 + float64(i)/32
-			_, d, _ := ChebyshevTWithDerivative(n, x)
-			u, _ := ChebyshevU(n-1, x)
-			p, e, _ := LegendrePWithDerivative(n, x)
-			q, _ := LegendreP(n-1, x)
+			_, d, err := ChebyshevTWithDerivative(n, x)
+			if err != nil {
+				t.Fatal(err)
+			}
+			u, err := ChebyshevU(n-1, x)
+			if err != nil {
+				t.Fatal(err)
+			}
+			p, e, err := LegendrePWithDerivative(n, x)
+			if err != nil {
+				t.Fatal(err)
+			}
+			q, err := LegendreP(n-1, x)
+			if err != nil {
+				t.Fatal(err)
+			}
 			if math.Abs(d-nf*u) > 16*(nf+1)*0x1p-52*nf*(nf+1) ||
 				math.Abs((1-x*x)*e-nf*(q-x*p)) > 64*(nf+1)*0x1p-52*(1+math.Abs(e)) {
 				t.Fatalf("n=%d x=%v: %v vs %v", n, x, d, nf*u)
