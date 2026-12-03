@@ -251,4 +251,34 @@ else (
 )
 fi
 
+PATH="$PATH:$HOME/perl5/bin"; export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
+PERL_FILES=$(find perl \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) 2>/dev/null | sort)
+step "Perl: perl -c and podchecker (perl/)"
+if have perl; then
+  for f in $PERL_FILES; do perl -Iperl/lib -c "$f"; done
+  if have podchecker; then
+    for f in $(find perl -name '*.pm' | sort); do podchecker -warnings -warnings "$f"; done
+  fi
+fi
+step "Perl: perlcritic severity 3 with perl/.perlcriticrc"
+if have perl; then
+  if [ -n "$PERL_FILES" ] && grep -nE '## *no critic' $PERL_FILES | grep -vE '## *no critic \([A-Za-z]+::[A-Za-z:]+\) -- .+'; then
+    echo "FAIL: a no critic line needs a named policy and a ' -- ' reason"; exit 1
+  fi
+  if have perlcritic; then perlcritic --profile perl/.perlcriticrc $PERL_FILES; fi
+fi
+step "Perl: perltidy -st shows no change"
+if have perltidy; then
+  for f in $PERL_FILES; do perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -; done
+fi
+step "Perl: tests under prove"
+if ! perl -MFFI::Platypus=2.00 -e1 2>/dev/null; then echo "SKIPPED: FFI::Platypus 2.00 is not installed; Perl tests"
+elif ! perl -MTest2::V0 -e1 2>/dev/null; then echo "SKIPPED: Test2::V0 is not installed; Perl tests"
+else
+  cargo build --offline --locked $J --release -p ricemath-orthopoly-capi
+  mkdir -p target/perl
+  cargo run --offline --locked $J --quiet -p ricemath-orthopoly-wasm --example fixture_results > target/perl/fixture_results.tsv
+  RICEMATH_ORTHOPOLY_LIB="$PWD/target/release/libricemath_orthopoly_capi.so" RICEMATH_ORTHOPOLY_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+fi
+
 printf '\nGATE GREEN\n'
