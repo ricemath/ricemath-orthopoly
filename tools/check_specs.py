@@ -99,7 +99,6 @@ def _check_citations(text: str, where: pathlib.Path, errors: list[str]) -> None:
 def _check_validation(
     text: str,
     top: dict[str, str],
-    listed: list[str],
     fns: dict[str, str],
     where: pathlib.Path,
     errors: list[str],
@@ -110,6 +109,7 @@ def _check_validation(
     tests = re.findall(r"^\s+test:\s*(\S+)", text, re.MULTILINE)
     if sorted(routes) != ["O", "P", "X"] or len(tests) != 3:
         errors.append(f"{where}: needs the routes O, X and P, each with a test")
+    listed = [f.strip() for f in top["functions"].strip("[]").split(",") if f.strip()]
     exist = [fns.get(f) == mod for f in listed]
     if status not in ("planned", "implemented"):
         errors.append(f"{where}: status must be planned or implemented")
@@ -155,7 +155,7 @@ def _check_spec(
             errors.append(f"{where}: signatures do not name pub fn {f}")
     _check_fixture(top["fixture"], where, errors)
     _check_citations(text, where, errors)
-    _check_validation(text, top, listed, fns, where, errors)
+    _check_validation(text, top, fns, where, errors)
 
 
 def main() -> None:
@@ -174,7 +174,8 @@ def main() -> None:
     if errors:
         sys.exit(1)
     print(
-        f"check_specs: {len(specs)} specs, {len(owner)} routines, {len(fns)} implemented, all consistent"
+        f"check_specs: {len(specs)} specs, {len(owner)} routines, "
+        f"{len(fns)} implemented, all consistent"
     )
 
 
