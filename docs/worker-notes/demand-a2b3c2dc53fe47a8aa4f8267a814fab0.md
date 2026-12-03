@@ -12,3 +12,5 @@ A temporary numerical probe first failed to compile because function items need 
 Direct comparisons show both Lobatto derivative mutants alter the exact four-node rule, and the Legendre tolerance mutant changes some larger-order outputs; I will assert independent roots and selected oracle rows.
 Four-node Lobatto roots can be checked against 1/sqrt(5); targeted fixture comparisons are selecting rows whose correctly rounded oracle bits distinguish the Radau and Legendre tolerance mutants.
 I will also exercise f32 orders whose first cosine rounds to an endpoint to test the nonfinite Newton guard without computing a whole large rule.
+Added four-point Lobatto exact-root checks, three Radau oracle-bit checks, and a large-order f32 first-step failure boundary test.
+The broad mutation scan reports the x86_64-inactive NEON=false mutant as missed; its first mutant alone took over three minutes, so a complete 495-mutant scan will exceed this session.
