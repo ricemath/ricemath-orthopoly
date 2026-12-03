@@ -19,20 +19,38 @@ fn batch_error_display_keeps_lengths_lane_and_cause() {
 }
 
 #[test]
-fn forced_scalar_dispatch_in_fresh_process() {
-    // Given a fresh dispatch cache and a scalar override, when queried, then scalar wins.
+fn dispatch_override_in_fresh_process() {
+    // Given a fresh cache, when the override is scalar or absent, then dispatch honors it.
     const CHILD: &str = "ORTHOPOLY_MUTANTS_DISPATCH_CHILD";
-    if std::env::var_os(CHILD).is_some() {
-        assert_eq!(batch_kernel(), "scalar");
+    if let Ok(mode) = std::env::var(CHILD) {
+        #[cfg(all(target_arch = "x86_64", feature = "std"))]
+        let avx2 = std::is_x86_feature_detected!("avx2") && std::is_x86_feature_detected!("fma");
+        #[cfg(not(all(target_arch = "x86_64", feature = "std")))]
+        let avx2 = cfg!(all(target_arch = "x86_64", target_feature = "avx2"));
+        let expected = if mode == "scalar" {
+            "scalar"
+        } else if cfg!(all(target_arch = "aarch64", target_feature = "neon")) {
+            "aarch64 neon"
+        } else if avx2 {
+            "x86-64-v3 avx2"
+        } else {
+            "scalar"
+        };
+        assert_eq!(batch_kernel(), expected);
         return;
     }
-    let output = std::process::Command::new(std::env::current_exe().unwrap())
-        .args(["--exact", "forced_scalar_dispatch_in_fresh_process"])
-        .env(CHILD, "1")
-        .env("RICEMATH_ORTHOPOLY_BATCH_KERNEL", "scalar")
-        .output()
-        .unwrap();
-    assert!(output.status.success(), "{output:?}");
+    for mode in ["scalar", "native"] {
+        let mut command = std::process::Command::new(std::env::current_exe().unwrap());
+        command
+            .args(["--exact", "dispatch_override_in_fresh_process"])
+            .env(CHILD, mode)
+            .env_remove("RICEMATH_ORTHOPOLY_BATCH_KERNEL");
+        if mode == "scalar" {
+            command.env("RICEMATH_ORTHOPOLY_BATCH_KERNEL", "scalar");
+        }
+        let output = command.output().unwrap();
+        assert!(output.status.success(), "{output:?}");
+    }
 }
 
 #[test]
