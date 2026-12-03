@@ -77,9 +77,9 @@ EVAL = {
            "jacobi_p": ("jacobi", 2, "eval_jacobi"),
        }
 X_UNIT = [
-            -1.0, -0.96875, -0.875, -0.7, -0.375, -0.125, 0.0, 0.0625, 0.3, 0.5, 0.75, 0.9375,
-            0.999, 1.0, -3.0, -1.25, 1.5, 10.0,
-        ]
+             -1.0, -0.96875, -0.875, -0.7, -0.375, -0.125, 0.0, 0.0625, 0.3, 0.5, 0.75, 0.9375,
+             0.999, 1.0, -3.0, -1.25, 1.5, 10.0,
+         ]
 X_HERMITE = [0.0, 0.5, -1.0, 1.75, -3.7, 5.0, 8.0, -12.5, 20.0]
 X_LAGUERRE = [0.0, 0.125, 0.5, 1.0, 2.5, 7.0, 15.0, 40.0, 100.0, 300.0, -1.0, -6.0]
 N_EVAL = [0, 1, 2, 3, 4, 5, 8, 13, 20, 33, 50, 100]
@@ -96,21 +96,21 @@ PARAMS = {
 }
 BAD = {  # (n, a, b, x, name of the bad input)
     "common": [
-            (3, None, None, math.nan, "x"), (3, None, None, math.inf, "x"),
-            (3, None, None, -math.inf, "x"), (MAX_ORDER + 1, None, None, 0.5, "n"),
-        ],
+                  (3, None, None, math.nan, "x"), (3, None, None, math.inf, "x"),
+                  (3, None, None, -math.inf, "x"), (MAX_ORDER + 1, None, None, 0.5, "n"),
+              ],
     "gen_laguerre_l": [
-            (3, -1.0, None, 0.5, "alpha"), (3, -3.0, None, 0.5, "alpha"),
-            (3, math.nan, None, 0.5, "alpha"), (3, math.inf, None, 0.5, "alpha"),
-        ],
+                          (3, -1.0, None, 0.5, "alpha"), (3, -3.0, None, 0.5, "alpha"),
+                          (3, math.nan, None, 0.5, "alpha"), (3, math.inf, None, 0.5, "alpha"),
+                      ],
     "gegenbauer_c": [
-            (3, -0.5, None, 0.5, "lambda"), (3, 0.0, None, 0.5, "lambda"),
-            (3, -2.0, None, 0.5, "lambda"), (3, math.nan, None, 0.5, "lambda"),
-        ],
+                        (3, -0.5, None, 0.5, "lambda"), (3, 0.0, None, 0.5, "lambda"),
+                        (3, -2.0, None, 0.5, "lambda"), (3, math.nan, None, 0.5, "lambda"),
+                    ],
     "jacobi_p": [
-            (3, -1.0, 0.0, 0.5, "alpha"), (3, math.nan, 0.0, 0.5, "alpha"),
-            (3, 0.0, -1.5, 0.5, "beta"), (3, 0.0, math.inf, 0.5, "beta"),
-        ],
+                    (3, -1.0, 0.0, 0.5, "alpha"), (3, math.nan, 0.0, 0.5, "alpha"),
+                    (3, 0.0, -1.5, 0.5, "beta"), (3, 0.0, math.inf, 0.5, "beta"),
+                ],
 }
 GOOD_PARAM = {"gen_laguerre_l": (0.75, None), "gegenbauer_c": (2.75, None), "jacobi_p": (2.0, 3.0)}
 
@@ -142,15 +142,15 @@ REC_PARAMS = {
     "laguerre": [(0.0, None), (-0.5, None), (0.75, None), (3.0, None), (12.5, None)],
     "gegenbauer": [(-0.25, None), (0.5, None), (1.0, None), (2.75, None), (10.0, None)],
     "jacobi": [
-            (0.0, 0.0), (-0.5, -0.5), (0.5, -0.5), (2.0, 3.0), (-0.75, 1.25), (10.0, 0.5),
-            (-0.5, 0.5),
-        ],
+                  (0.0, 0.0), (-0.5, -0.5), (0.5, -0.5), (2.0, 3.0), (-0.75, 1.25), (10.0, 0.5),
+                  (-0.5, 0.5),
+              ],
 }
 REC_BAD = {
-            "laguerre": [(-1.0, None, "alpha"), (math.nan, None, "alpha")],
-            "gegenbauer": [(0.0, None, "lambda"), (-0.5, None, "lambda")],
-            "jacobi": [(-1.0, 0.0, "alpha"), (0.0, -1.0, "beta"), (0.0, math.nan, "beta")],
-        }
+              "laguerre": [(-1.0, None, "alpha"), (math.nan, None, "alpha")],
+              "gegenbauer": [(0.0, None, "lambda"), (-0.5, None, "lambda")],
+              "jacobi": [(-1.0, 0.0, "alpha"), (0.0, -1.0, "beta"), (0.0, math.nan, "beta")],
+          }
 SERIES_N = [1, 2, 5, 16, 50]
 
 
@@ -414,9 +414,9 @@ def eval_rows(
                 a = b = None
             frows.append(
                 [
-            fn, str(n), fmt(rnd(a, kind)), fmt(rnd(b, kind)), fmt(rnd(x0, kind)), "-", "-", "-",
-            "-", "-", k, "-", parity, name,
-        ]
+                    fn, str(n), fmt(rnd(a, kind)), fmt(rnd(b, kind)), fmt(rnd(x0, kind)), "-", "-",
+                    "-", "-", "-", k, "-", parity, name,
+                ]
             )
         rows += frows
     return rows, errs
@@ -470,9 +470,9 @@ def rec_rows(kind: Kind, _notes: list[str], density: int = 1) -> Rows:
                 )
                 frows.append(
                     [
-            fam, fmt(a), fmt(b), str(k), fmt(as_type(al, "f64")), dec(al), fmt(as_type(be, "f64")),
-            dec(be), fmt(scale), None, "-",
-        ]
+                        fam, fmt(a), fmt(b), str(k), fmt(as_type(al, "f64")), dec(al),
+                        fmt(as_type(be, "f64")), dec(be), fmt(scale), None, "-",
+                    ]
                 )
         k = str(max(16, pow2ceil(4 * worst)))
         for r in frows:
@@ -483,8 +483,9 @@ def rec_rows(kind: Kind, _notes: list[str], density: int = 1) -> Rows:
             kk = MAX_ORDER + 1 if name == "k" else 2
             frows.append(
                 [
-            fam, fmt(rnd(a0, kind)), fmt(rnd(b0, kind)), str(kk), "-", "-", "-", "-", "-", k, name,
-        ]
+                    fam, fmt(rnd(a0, kind)), fmt(rnd(b0, kind)), str(kk), "-", "-", "-", "-", "-",
+                    k, name,
+                ]
             )
         rows += frows
     return rows
@@ -620,9 +621,9 @@ def numpy_gauss(case: GaussCase, kind: Kind) -> tuple[FloatArray, FloatArray]:
         if rule == "gauss_chebyshev_t":
             i = np.arange(n, 0, -1, dtype=t)
             return (
-            np.cos((2 * i - 1) * t(math.pi) / (2 * n)).astype(t),
-            np.full(n, t(math.pi) / n, dtype=t),
-        )
+                       np.cos((2 * i - 1) * t(math.pi) / (2 * n)).astype(t),
+                       np.full(n, t(math.pi) / n, dtype=t),
+                   )
         if rule == "gauss_chebyshev_u":
             i = np.arange(n, 0, -1, dtype=t)
             th = i * t(math.pi) / (n + 1)
@@ -711,8 +712,8 @@ def gauss_tolerances(
     """Calculate node and weight tolerance factors."""
     rule, fam, n, a, b = case
     if fam in (
-            "legendre", "chebyshev_t", "chebyshev_u", "hermite_h", "hermite_he",
-        ) or rule.startswith(("gauss_lob", "gauss_rad")):
+                  "legendre", "chebyshev_t", "chebyshev_u", "hermite_h", "hermite_he",
+              ) or rule.startswith(("gauss_lob", "gauss_rad")):
         cf, ca, cb = (
             ("jacobi", 1.0, 1.0)
             if rule.startswith("gauss_lob")
@@ -787,10 +788,10 @@ def gauss_rule_rows(
                 wri = None
         rows.append(
             [
-            rule, fmt(a), fmt(b), str(n), str(i), fmt(as_type(X[i], "f64")), dec(X[i]),
-            fmt(as_type(W[i], "f64")), dec(W[i]), fmt(s), str(kxs[i]), str(kws[i]), fmt(lo),
-            fmt(hi), parity, fmt(xri), fmt(wri),
-        ]
+                rule, fmt(a), fmt(b), str(n), str(i), fmt(as_type(X[i], "f64")), dec(X[i]),
+                fmt(as_type(W[i], "f64")), dec(W[i]), fmt(s), str(kxs[i]), str(kws[i]), fmt(lo),
+                fmt(hi), parity, fmt(xri), fmt(wri),
+            ]
         )
     for j in dense_grid(
         sorted(j for j in {0, 1, 2, deg - 1, deg} if 0 <= j <= deg), density, integer=True
@@ -809,9 +810,9 @@ def gauss_rule_rows(
         )
         mrows.append(
             [
-            rule, fmt(a), fmt(b), str(n), str(j), fmt(as_type(mu, "f64")), dec(mu),
-            fmt(float(tsum)),
-        ]
+                rule, fmt(a), fmt(b), str(n), str(j), fmt(as_type(mu, "f64")), dec(mu),
+                fmt(float(tsum)),
+            ]
         )
     return rows, mrows
 
@@ -932,9 +933,10 @@ def discrete_rows(kind: Kind, notes: list[str], gcache: GaussCache, density: int
                     kk = str(max(64, pow2ceil(4 * worst)))
                     rows.extend(
                         [
-            method, rule, fmt(a), fmt(b), str(n), str(k), fmt(as_type(exp[k][0], "f64")),
-            fmt(as_type(exp[k][1], "f64")), fmt(scale[k]), kk,
-        ]
+                            method, rule, fmt(a), fmt(b), str(n), str(k),
+                            fmt(as_type(exp[k][0], "f64")), fmt(as_type(exp[k][1], "f64")),
+                            fmt(scale[k]), kk,
+                        ]
                         for k in range(n)
                     )
     return rows
@@ -957,9 +959,9 @@ def series_rows(kind: Kind, _notes: list[str], density: int = 1) -> Rows:
     t = DT[kind]
     xs = [x for x in X_UNIT if abs(x) <= 1]
     for fn, fam, mpfun in (
-            ("chebyshev_series", "chebyshev_t", mpmath.chebyt),
-            ("legendre_series", "legendre", mpmath.legendre),
-        ):
+                              ("chebyshev_series", "chebyshev_t", mpmath.chebyt),
+                              ("legendre_series", "legendre", mpmath.legendre),
+                          ):
         worst, frows = 0.0, []
         for pattern in ("mixed", "decay"):
             for n in dense_grid(SERIES_N, density, integer=True):
@@ -977,9 +979,9 @@ def series_rows(kind: Kind, _notes: list[str], density: int = 1) -> Rows:
                     worst = max(worst, abs(float(b1) - float(o)) / (eps * mag))
                     frows.append(
                         [
-            fn, f"{pattern}{n}", fmt(x), ",".join(repr(v) for v in c), fmt(as_type(o, "f64")),
-            dec(o), fmt(mag), None,
-        ]
+                            fn, f"{pattern}{n}", fmt(x), ",".join(repr(v) for v in c),
+                            fmt(as_type(o, "f64")), dec(o), fmt(mag), None,
+                        ]
                     )
         k = str(max(16, pow2ceil(4 * worst)))
         for r in frows:
@@ -1165,9 +1167,9 @@ def main() -> None:
                     versions,
                     f"{kind} polynomial values and derivatives",
                     [
-            "function", "n", "a", "b", "x", "o", "o_dec", "d", "mag", "dmag", "k", "x_ref",
-            "parity", "error",
-        ],
+                        "function", "n", "a", "b", "x", "o", "o_dec", "d", "mag", "dmag", "k",
+                        "x_ref", "parity", "error",
+                    ],
                     EVAL_RULES,
                 ),
                 rows,
@@ -1181,9 +1183,9 @@ def main() -> None:
                     versions,
                     f"{kind} monic recurrence coefficients",
                     [
-            "family", "a", "b", "k", "alpha", "alpha_dec", "beta", "beta_dec", "scale", "k_tol",
-            "error",
-        ],
+                        "family", "a", "b", "k", "alpha", "alpha_dec", "beta", "beta_dec", "scale",
+                        "k_tol", "error",
+                    ],
                     REC_RULES,
                 ),
                 rec_rows(kind, [], args.density),
@@ -1199,9 +1201,9 @@ def main() -> None:
                     versions,
                     f"{kind} Gauss rules",
                     [
-            "rule", "a", "b", "n", "i", "x", "x_dec", "w", "w_dec", "s", "kx", "kw", "lo", "hi",
-            "parity", "x_ref", "w_ref",
-        ],
+                        "rule", "a", "b", "n", "i", "x", "x_dec", "w", "w_dec", "s", "kx", "kw",
+                        "lo", "hi", "parity", "x_ref", "w_ref",
+                    ],
                     GAUSS_RULES,
                 ),
                 grows,
@@ -1212,9 +1214,9 @@ def main() -> None:
             write(
                 out("moments"),
                 (
-            versions, f"{kind} moments of the Gauss rules",
-            ["rule", "a", "b", "n", "j", "mu", "mu_dec", "t"], MOMENT_RULES,
-        ),
+                    versions, f"{kind} moments of the Gauss rules",
+                    ["rule", "a", "b", "n", "j", "mu", "mu_dec", "t"], MOMENT_RULES,
+                ),
                 mrows,
                 [],
             )
@@ -1225,10 +1227,10 @@ def main() -> None:
             write(
                 out("discrete"),
                 (
-            versions, f"{kind} coefficients from discrete measures",
-            ["method", "rule", "a", "b", "n", "k", "alpha", "beta", "scale", "k_tol"],
-            DISCRETE_RULES,
-        ),
+                    versions, f"{kind} coefficients from discrete measures",
+                    ["method", "rule", "a", "b", "n", "k", "alpha", "beta", "scale", "k_tol"],
+                    DISCRETE_RULES,
+                ),
                 drows,
                 notes,
             )
@@ -1237,9 +1239,9 @@ def main() -> None:
             write(
                 out("series"),
                 (
-            versions, f"{kind} Chebyshev and Legendre series",
-            ["function", "set", "x", "coeffs", "o", "o_dec", "mag", "k"], SERIES_RULES,
-        ),
+                    versions, f"{kind} Chebyshev and Legendre series",
+                    ["function", "set", "x", "coeffs", "o", "o_dec", "mag", "k"], SERIES_RULES,
+                ),
                 series_rows(kind, [], args.density),
                 [],
             )
@@ -1252,7 +1254,7 @@ def main() -> None:
         fh.write(
             "# sha256 of each fixture file and of the generator sources; rows = data rows (0 for "
             "a source file). Written by tools/oracle/gen_fixtures.py; checked by "
-            "tools/check_fixtures.py. "
+            "tools/check_fixtures.py.\n"
         )
         fh.writelines(
             f"{sha256(path)}  {n}  {os.path.relpath(Path(path).resolve(), root)}\n"
