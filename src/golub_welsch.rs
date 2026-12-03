@@ -252,6 +252,27 @@ mod tests {
     }
 
     #[test]
+    fn ql_rejects_infinite_node_with_finite_residual() {
+        // This finite symmetric matrix has an eigenvalue below -MAX.
+        let (mut nodes, mut weights, mut work) = ([-f64::MAX; 2], [0.0; 2], [f64::MAX / 2.0, 0.0]);
+        let calls = Cell::new(0);
+        assert_eq!(
+            gauss_in_place(&mut nodes, &mut weights, &mut work, 1.0, |_| {
+                calls.set(calls.get() + 1);
+                Err(Error::NoConvergence {
+                    reason: "coefficient unavailable",
+                })
+            }),
+            Err(Error::NoConvergence {
+                reason: "implicit QL overflow"
+            })
+        );
+        assert_eq!(calls.get(), 0);
+        assert!(!nodes[0].is_finite());
+        assert!(work[0].is_finite());
+    }
+
+    #[test]
     fn ql_subnormal_stagnation_stops_at_sweep_limit() {
         #[cfg(not(feature = "std"))]
         extern crate std;
