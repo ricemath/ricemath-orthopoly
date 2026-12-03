@@ -1,4 +1,4 @@
-Before: 29 uncaught; killed by this row: verification pending; equivalent: verification pending.
+Before: 29 uncaught; killed by this row: 28; equivalent: 1.
 
 The tests use exact two- and three-dimensional symmetric matrices, their spectral
 masses, an exact epsilon deflation boundary, and a subnormal stagnation case.
@@ -45,3 +45,19 @@ The two direct internal guard cases bypass public validation deliberately:
 the QL matrix has finite entries but its squared off-diagonal is unrepresentable,
 and the weight guard receives infinite mass with a finite node. They test the
 internal guards without claiming these inputs pass public input validation.
+
+## Verification
+
+Cargo-mutants 27.1.0 checked 57 mutations at the reported production lines with
+all seven new internal tests and both focused integration test files: 55 caught,
+one unviable, and only the documented line-194 tie comparison missed. All 28
+nonequivalent mutations from the original 29 are caught. The original two timeout
+sites are audited separately above. New internal tests also pass without default
+features, finishing together in less than 0.01 seconds.
+
+The initial unrestricted command was stopped because unrelated SIMD randomized
+tests run for every mutation. Subsequent commands use two mutation workers and
+two compiler tasks, as required by the repository, and skip SIMD tests during
+mutation analysis; the project gate retains the full suite. A scratch copy avoids
+a transient race while cargo-mutants copies the code index. The full 162-mutation
+Golub–Welsch sweep includes the existing fixture replay tests.
