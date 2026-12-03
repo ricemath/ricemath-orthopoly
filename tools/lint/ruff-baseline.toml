@@ -3,4 +3,3 @@ extend = "ruff.toml"
 [lint.extend-per-file-ignores]
 "tools/check_fixtures.py" = ["ANN201", "C901", "D103", "D400", "D415", "PERF401"]
 "tools/check_specs.py" = ["ANN001", "ANN201", "C901", "D103", "D400", "D415", "E501", "PLR0912", "PLR0915"]
-"tools/oracle/families.py" = ["ANN001", "ANN002", "ANN201", "ANN202", "C901", "D103", "D205", "D209", "D401", "E501", "E731", "PLR0911", "PLR0912", "PLR0913", "PLR0917", "PLW0108"]
