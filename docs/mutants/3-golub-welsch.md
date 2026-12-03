@@ -66,3 +66,7 @@ The full 162-mutation sweep completed: **151 caught, 1 missed (line 194 above),
 8 unviable, 2 timeouts (lines 116 and 197 above)**. No other MISSED mutation
 remains. This run used the fixture replay plus the existing and new focused
 integration tests and unit tests, with unrelated SIMD tests skipped.
+
+The initial gate reached Go staticcheck after passing Rust (default and no_std),
+ARM emulation, C and WebAssembly checks, then hit a read-only default lint cache.
+The unchanged gate is retried with `XDG_CACHE_HOME` under `target/`.
