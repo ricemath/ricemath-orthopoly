@@ -239,7 +239,7 @@ mod tests {
     fn ql_eigenpairs_survive_coefficient_failure() {
         // Stop before refinement: these exact matrices have eigenvalues 0 and 5.
         // Their first eigenvector components squared are (4/5, 1/5), or reversed.
-        for (diagonal, expected) in [([1.0, 4.0], [4.0, 1.0]), ([4.0, 1.0], [1.0, 4.0])] {
+        for (diagonal, expected) in [([1.0_f64, 4.0], [4.0, 1.0]), ([4.0, 1.0], [1.0, 4.0])] {
             let (mut nodes, mut weights, mut work) = (diagonal, [0.0; 2], [2.0, 0.0]);
             let calls = Cell::new(0);
             let failure = Error::NoConvergence {
@@ -268,7 +268,7 @@ mod tests {
     fn ql_three_by_three_eigenvectors_before_refinement() {
         // Diagonal 2, off-diagonal 1: roots 2-sqrt(2), 2, 2+sqrt(2).
         // With mass 4 the corresponding first-component weights are 1, 2, 1.
-        let (mut nodes, mut weights, mut work) = ([2.0; 3], [0.0; 3], [1.0, 1.0, 0.0]);
+        let (mut nodes, mut weights, mut work) = ([2.0_f64; 3], [0.0; 3], [1.0, 1.0, 0.0]);
         let failure = Error::NoConvergence {
             reason: "coefficient unavailable",
         };
@@ -276,14 +276,18 @@ mod tests {
             gauss_in_place(&mut nodes, &mut weights, &mut work, 4.0, |_| Err(failure)),
             Err(failure)
         );
-        let mut pairs = [(nodes[0], weights[0]), (nodes[1], weights[1]), (nodes[2], weights[2])];
+        let mut pairs = [
+            (nodes[0], weights[0]),
+            (nodes[1], weights[1]),
+            (nodes[2], weights[2]),
+        ];
         pairs.sort_by(|a, b| a.0.total_cmp(&b.0));
         let radius = libm::sqrt(2.0);
-        for ((x, w), (root, weight)) in pairs.into_iter().zip([
-            (2.0 - radius, 1.0),
-            (2.0, 2.0),
-            (2.0 + radius, 1.0),
-        ]) {
+        for ((x, w), (root, weight)) in
+            pairs
+                .into_iter()
+                .zip([(2.0 - radius, 1.0), (2.0, 2.0), (2.0 + radius, 1.0)])
+        {
             assert!((x - root).abs() <= 64.0 * f64::EPSILON);
             assert!((w - weight).abs() <= 64.0 * f64::EPSILON);
         }

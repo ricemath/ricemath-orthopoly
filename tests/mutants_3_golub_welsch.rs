@@ -18,10 +18,9 @@ fn rank_one_matrix_has_exact_nodes_and_masses() {
 }
 
 #[test]
-fn unrepresentable_singleton_weight_is_rejected() {
+fn largest_finite_singleton_node_and_weight_are_preserved() {
     let (mut x, mut w, mut work) = ([0.0_f32], [0.0], [0.0]);
-    // No rotation or Newton displacement is needed; mass itself overflows.
-    // This boundary is internal because the public API rejects nonfinite beta.
+    // An order-one rule has exactly its diagonal as node and mass as weight.
     let result = gauss_from_recurrence(&[f32::MAX], &[f32::MAX], &mut x, &mut w, &mut work);
     assert_eq!(result, Ok(()));
     assert_eq!(x[0].to_bits(), f32::MAX.to_bits());
@@ -29,16 +28,18 @@ fn unrepresentable_singleton_weight_is_rejected() {
 }
 
 #[test]
-fn overflowing_ql_returns_its_specific_error() {
+fn unrepresentable_positive_weight_returns_specific_error() {
     let (mut x, mut w, mut work) = ([0.0; 2], [0.0; 2], [0.0; 2]);
     assert_eq!(
         gauss_from_recurrence(
-            &[-f64::MAX, f64::MAX],
-            &[1.0, 1.0],
+            &[0.0, 1.0],
+            &[f64::from_bits(1), 1.0],
             &mut x,
             &mut w,
             &mut work,
         ),
-        Err(Error::NoConvergence { reason: "implicit QL overflow" })
+        Err(Error::NoConvergence {
+            reason: "Christoffel weight overflow or underflow"
+        })
     );
 }
