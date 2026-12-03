@@ -61,3 +61,8 @@ two compiler tasks, as required by the repository, and skip SIMD tests during
 mutation analysis; the project gate retains the full suite. A scratch copy avoids
 a transient race while cargo-mutants copies the code index. The full 162-mutation
 Golub–Welsch sweep includes the existing fixture replay tests.
+
+The full 162-mutation sweep completed: **151 caught, 1 missed (line 194 above),
+8 unviable, 2 timeouts (lines 116 and 197 above)**. No other MISSED mutation
+remains. This run used the fixture replay plus the existing and new focused
+integration tests and unit tests, with unrelated SIMD tests skipped.
