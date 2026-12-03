@@ -42,3 +42,4 @@ All workspace Rust tests and doctests passed in the clean gate, including the se
 The committed validation report matches exactly; the gate is now compiling and running no-default-features tests. No further code changes are planned.
 The no-default-features run has passed all seven new tests in 0.04 seconds and is finishing the remaining existing integration tests.
 No_std tests, rustdoc, forced-scalar tests and C checks passed; missing aarch64 and WebAssembly targets were skipped by the gate. Go and Python binding checks remain in the running gate.
+The gate reached Go staticcheck but failed because its default cache is read-only in the sandbox; rerunning with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/ requires no repository configuration change.
