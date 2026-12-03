@@ -2,3 +2,7 @@ I will inspect the plan and the six target modules, then add tests for the liste
 I will keep production code unchanged and use exact mathematical cases or existing fixture helpers.
 I will check mutations with cargo-mutants if available, otherwise with temporary manual changes.
 I will run focused Rust tests and the repository gate, and document equivalent mutations and limitations.
+The mutation tool is installed; the baseline scan is running with two jobs to obey the repository CPU limit.
+Initial inspection suggests several survivors preserve outputs (constant 2*2 versus 2+2 and batch scalar fallback); I will verify rather than invent behavioral assertions.
+Added initial regression tests for BatchError text, fresh-process scalar dispatch, exact endpoint rules and positive-zero middle nodes; focused tests are compiling.
+The first focused run exposed Lobatto's negative zero at its middle node; changed that assertion to mathematical zero while retaining the Gauss-Legendre positive-zero check.
