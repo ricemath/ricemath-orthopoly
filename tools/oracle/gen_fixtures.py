@@ -14,6 +14,9 @@ The tolerance factor k of each row is defined in the RULES text of each file bel
 here calls the crate.
 """
 
+from __future__ import annotations
+
+
 import argparse
 import hashlib
 import heapq
@@ -23,7 +26,11 @@ import os
 import sys
 import time
 import warnings
+from collections.abc import Sequence
 from pathlib import Path
+from typing import Literal
+
+from numpy.typing import NDArray
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -33,6 +40,20 @@ import numpy as np
 import scipy
 import scipy.special as sp
 from mpmath import mpf
+
+Number = float | int | mpf | np.floating
+Parameter = float | None
+Kind = Literal["f64", "f32"]
+Rows = list[list[str | None]]
+EvalPoint = tuple[str, int, Number, Parameter, Parameter]
+GaussCase = tuple[str, str, int, Parameter, Parameter]
+OracleValues = tuple[mpf, mpf, mpf, mpf]
+GaussValues = tuple[list[mpf], list[mpf], int]
+EvalCache = dict[tuple[str, int, Parameter, Parameter, float], OracleValues]
+GaussCache = dict[tuple[str, Parameter, Parameter, int], GaussValues]
+FloatArray = NDArray[np.float32 | np.float64]
+RowSettings = tuple[Kind, list[str], int]
+OutputHeader = tuple[str, str, list[str], list[str]]
 
 GENERATOR_VERSION = "1.0"
 DPS = 60
@@ -161,7 +182,7 @@ REC_BAD = {
 SERIES_N = [1, 2, 5, 16, 50]
 
 
-def dense_grid(values, density, *, integer=False):
+def dense_grid(values: Sequence[Number], density: int, *, integer: bool=False) -> Sequence[Number]:
     """Refine the largest gaps, retaining seeds; finite integer grids saturate."""
     if density == 1 or len(values) < 2:
         return values
@@ -184,7 +205,7 @@ def dense_grid(values, density, *, integer=False):
     return sorted(points)
 
 
-def dense_params(values, density):
+def dense_params(values: list[tuple[Parameter, Parameter]], density: int) -> list[tuple[Parameter, Parameter]]:
     """Interpolate between parameter configurations without changing their domain."""
     if density == 1 or len(values) < 2:
         return values
@@ -203,7 +224,7 @@ def dense_params(values, density):
     return rows
 
 
-def sample_grid(orders, xs, density):
+def sample_grid(orders: Sequence[int], xs: Sequence[float], density: int) -> list[tuple[int, float]]:
     """Refine both axes independently, keeping the original Cartesian grid."""
     rows = list(itertools.product(orders, xs))
     if density > 1:
@@ -214,7 +235,8 @@ def sample_grid(orders, xs, density):
     return rows
 
 
-def parse_args(argv=None):
+def parse_args(argv: Sequence[str] | None=None) -> argparse.Namespace:
+    """Parse output, date, and grid density options."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--date", required=True)
     ap.add_argument("--density", type=int, default=1)
@@ -244,7 +266,8 @@ def parse_args(argv=None):
     return args
 
 
-def fmt(v):
+def fmt(v: Number | None) -> str:
+    """Format a binary64 value or the missing-value marker."""
     if v is None:
         return "-"
     v = float(v)
@@ -253,27 +276,30 @@ def fmt(v):
     return repr(v)
 
 
-def dec(v):
+def dec(v: Number | None) -> str:
+    """Format an oracle value with 30 decimal digits."""
     return mpmath.nstr(v, 30) if v is not None else "-"
 
 
-def rnd(v, kind):
+def rnd(v: Number | None, kind: Kind) -> float | None:
     """V rounded to the type (f32 inputs of the f32 files), as a Python float."""
     if v is None:
         return None
     return float(np.float32(v)) if kind == "f32" else float(v)
 
 
-def pow2ceil(v):
+def pow2ceil(v: Number | None) -> int:
+    """Return the smallest power of two at least as large as the value."""
     return 1 if v <= 1 else 2 ** math.ceil(math.log2(v))
 
 
-def mpv(v):
+def mpv(v: Number | None) -> mpf | None:
+    """Convert an optional parameter to mpmath."""
     return None if v is None else mpf(v)
 
 
-def as_type(v, kind):
-    """The value as the nearest value of the type, as a Python float (inf on overflow)."""
+def as_type(v: Number | None, kind: Kind) -> float:
+    """Return the nearest value of the type as a Python float (inf on overflow)."""
     with np.errstate(all="ignore"):
         return float(DT[kind](float(v)))
 
@@ -281,14 +307,16 @@ def as_type(v, kind):
 # ---------------------------------------------------------------- evaluation
 
 
-def rel_err(y, o, unit):
+def rel_err(y: Number, o: Number, unit: float) -> float:
+    """Measure absolute error in units of the supplied scale."""
     e = abs(float(y) - float(o))
     if unit == 0:
         return 0.0 if e == 0 else math.inf
     return e / unit
 
 
-def numpy_run(point, kind):
+def numpy_run(point: EvalPoint, kind: Kind) -> tuple[list[Number], list[Number]]:
+    """Evaluate the recurrence and its derivative in the selected float type."""
     fam, n, x, a, b = point
     t = DT[kind]
     with np.errstate(all="ignore"):
@@ -298,7 +326,8 @@ def numpy_run(point, kind):
     return p, d
 
 
-def eval_rows(kind, notes, cache, density=1):
+def eval_rows(kind: Kind, notes: list[str], cache: EvalCache, density: int=1) -> tuple[Rows, dict[str, float]]:
+    """Build evaluation rows and track each function’s largest float error."""
     rows, errs = [], {}
     eps = EPS[kind]
     for fn, (fam, npar, spname) in EVAL.items():
@@ -403,7 +432,8 @@ def eval_rows(kind, notes, cache, density=1):
     return rows, errs
 
 
-def eval_oracle(fam, n, x, a, b):
+def eval_oracle(fam: str, n: int, x: Number, a: Parameter, b: Parameter) -> OracleValues:
+    """Cross-check mpmath function values against the recurrence."""
     xm, am, bm = mpf(x), mpv(a), mpv(b)
     p, d, m, md = families.run(fam, n, xm, am, bm, mpf(1))
     v, dv = families.mp_value(fam, n, xm, am, bm)
@@ -419,7 +449,8 @@ def eval_oracle(fam, n, x, a, b):
 # ---------------------------------------------------------------- recurrence coefficients
 
 
-def rec_rows(kind, _notes, density=1):
+def rec_rows(kind: Kind, _notes: list[str], density: int=1) -> Rows:
+    """Build monic recurrence coefficient rows and error bounds."""
     rows = []
     eps = EPS[kind]
     t = DT[kind]
@@ -490,8 +521,8 @@ def rec_rows(kind, _notes, density=1):
 # ---------------------------------------------------------------- Gauss rules
 
 
-def monic_eval(alpha, beta, n, x):
-    """pi_0..pi_n at x and pi_n' (monic recurrence), in mpmath."""
+def monic_eval(alpha: Sequence[mpf], beta: Sequence[mpf], n: int, x: Number) -> tuple[list[mpf], mpf]:
+    """Evaluate pi_0..pi_n at x and pi_n' (monic recurrence), in mpmath."""
     p0, p1, d0, d1 = mpf(0), mpf(1), mpf(0), mpf(0)
     ps = [p1]
     for k in range(n):
@@ -502,9 +533,10 @@ def monic_eval(alpha, beta, n, x):
     return ps, d1
 
 
-def gauss_from_family(fam, n, a, b):
-    """Oracle nodes and weights of the Gauss rule of n points (mpmath), and the monic
-    coefficients alpha_0..alpha_{n-1}, beta_0..beta_{n-1}.
+def gauss_from_family(fam: str, n: int, a: Parameter, b: Parameter) -> tuple[list[mpf], list[mpf], list[mpf], list[mpf]]:
+    """Return oracle Gauss nodes, weights, and monic coefficients (mpmath).
+
+    Coefficients: alpha_0..alpha_{n-1}, beta_0..beta_{n-1}.
     """
     coef = [families.monic(fam, k, mpv(a), mpv(b), mpf(1)) for k in range(n + 1)]
     alpha, beta = [c[0] for c in coef], [c[1] for c in coef]
@@ -540,9 +572,11 @@ def gauss_from_family(fam, n, a, b):
     return nodes, weights, alpha[:n], beta[:n]
 
 
-def special_rule(rule, n):
-    """Gauss-Lobatto (n >= 2, ends -1 and 1) and Gauss-Radau (n >= 1, end -1) for the
-    Legendre weight. Interior nodes: the Gauss-Jacobi (1, 1) and (0, 1) nodes.
+def special_rule(rule: str, n: int) -> GaussValues:
+    """Return Lobatto (n >= 2) or Radau (n >= 1) rules for the Legendre weight.
+
+    Ends: -1 and 1 for Lobatto, -1 for Radau.
+    Interior nodes: the Gauss-Jacobi (1, 1) and (0, 1) nodes.
     """
     leg = mpmath.legendre
     if rule == "gauss_lobatto_legendre":
@@ -557,9 +591,11 @@ def special_rule(rule, n):
     return nodes, weights, 2 * n - 2
 
 
-def numpy_gauss(case, kind):
-    """A straight float implementation (the tolerance measure): Golub-Welsch eigenvalues of
-    the Jacobi matrix in the type, two Newton steps on the orthonormal polynomial, Christoffel
+def numpy_gauss(case: GaussCase, kind: Kind) -> tuple[FloatArray, FloatArray]:
+    """Measure tolerances with a straight float Gauss implementation.
+
+    Use Golub-Welsch eigenvalues of the Jacobi matrix in the type,
+    two Newton steps on the orthonormal polynomial, Christoffel
     weights. Lobatto and Radau: the same for the inner Jacobi rule, weights by formula.
     """
     rule, fam, n, a, b = case
@@ -610,7 +646,7 @@ def numpy_gauss(case, kind):
         xs = np.linalg.eigvalsh(J).astype(t)
         sq = np.sqrt(be)
 
-        def orth(x):
+        def orth(x: Number) -> tuple[Number, Number, Number]:
             q0, q1, d0, d1 = t(0), t(1) / sq[0], t(0), t(0)
             s = q1 * q1
             for k in range(n):
@@ -633,7 +669,8 @@ def numpy_gauss(case, kind):
         return np.array(out_x, dtype=t), np.array(out_w, dtype=t)
 
 
-def node_cond(point, s):
+def node_cond(point: EvalPoint, s: Number) -> mpf:
+    """Measure the node sensitivity using the recurrence magnitude."""
     fam, n, x, a, b = point
     if n == 0:
         return mpf(0)
@@ -641,7 +678,8 @@ def node_cond(point, s):
     return m[n] / (abs(d[n]) * s) if d[n] else mpf(0)
 
 
-def gauss_rows(kind, notes, gcache, density=1):
+def gauss_rows(kind: Kind, notes: list[str], gcache: GaussCache, density: int=1) -> tuple[Rows, Rows]:
+    """Build Gauss node and moment rows across rules and parameters."""
     rows, mrows = [], []
     for rule, (fam, spname) in RULES.items():
         params = RULE_PARAMS.get(rule, [(None, None)])
@@ -672,7 +710,8 @@ def gauss_rows(kind, notes, gcache, density=1):
     return rows, mrows
 
 
-def gauss_tolerances(case, X, s, meas_x, meas_w):
+def gauss_tolerances(case: GaussCase, X: Sequence[mpf], s: Number, meas_x: float, meas_w: float) -> tuple[list[int], list[int]]:
+    """Calculate node and weight tolerance factors."""
     rule, fam, n, a, b = case
     if (
         fam in ("legendre", "chebyshev_t", "chebyshev_u", "hermite_h", "hermite_he")
@@ -702,7 +741,8 @@ def gauss_tolerances(case, X, s, meas_x, meas_w):
     return kxs, kws
 
 
-def gauss_rule_rows(case, spname, oracle, settings):
+def gauss_rule_rows(case: GaussCase, spname: str | None, oracle: GaussValues, settings: RowSettings) -> tuple[Rows, Rows]:
+    """Build node and moment rows for one Gauss rule."""
     rule, fam, n, a, b = case
     X, W, deg = oracle
     kind, notes, density = settings
@@ -798,7 +838,7 @@ def gauss_rule_rows(case, spname, oracle, settings):
     return rows, mrows
 
 
-def weight_cond(point, s):
+def weight_cond(point: EvalPoint, s: Number) -> mpf:
     """S * |d ln(lambda)/dx| at x, lambda = 1 / sum_k q_k(x)^2 the Christoffel function."""
     fam, n, x, a, b = point
     coef = [families.monic(fam, k, mpv(a), mpv(b), mpf(1)) for k in range(n + 1)]
@@ -815,7 +855,8 @@ def weight_cond(point, s):
     return s * abs(2 * sd / s2)
 
 
-def gauss_oracle(rule, fam, n, a, b):
+def gauss_oracle(rule: str, fam: str, n: int, a: Parameter, b: Parameter) -> GaussValues:
+    """Generate Gauss nodes and weights and verify their moments."""
     if rule in ("gauss_lobatto_legendre", "gauss_radau_legendre"):
         X, W, deg = special_rule(rule, n)
     else:
@@ -837,7 +878,8 @@ def gauss_oracle(rule, fam, n, a, b):
 # ---------------------------------------------------------------- discrete measures
 
 
-def numpy_discrete(method, xs, ws, m, kind):
+def numpy_discrete(method: str, xs: FloatArray, ws: FloatArray, m: int, kind: Kind) -> tuple[FloatArray, FloatArray]:
+    """Compute discrete recurrence coefficients in the selected float type."""
     t = DT[kind]
     x = xs.astype(t)
     w = ws.astype(t)
@@ -864,7 +906,8 @@ def numpy_discrete(method, xs, ws, m, kind):
     return al, be
 
 
-def discrete_rows(kind, notes, gcache, density=1):
+def discrete_rows(kind: Kind, notes: list[str], gcache: GaussCache, density: int=1) -> Rows:
+    """Build discrete recurrence rows from cached Gauss rules."""
     rows = []
     eps = EPS[kind]
     for method in ("stieltjes", "lanczos"):
@@ -925,13 +968,15 @@ def discrete_rows(kind, notes, gcache, density=1):
 # ---------------------------------------------------------------- series
 
 
-def coeffs(pattern, n):
+def coeffs(pattern: str, n: int) -> list[float]:
+    """Return the selected deterministic series coefficients."""
     if pattern == "mixed":
         return [((k * 37) % 17 - 8) / 16 for k in range(n)]
     return [(-1) ** k / 2 ** (k // 2) for k in range(n)]
 
 
-def series_rows(kind, _notes, density=1):
+def series_rows(kind: Kind, _notes: list[str], density: int=1) -> Rows:
+    """Build series rows and measure Clenshaw rounding error."""
     rows = []
     eps = EPS[kind]
     t = DT[kind]
@@ -977,7 +1022,8 @@ def series_rows(kind, _notes, density=1):
 # ---------------------------------------------------------------- output
 
 
-def write(path, header, rows, notes):
+def write(path: str | Path, header: OutputHeader, rows: Rows, notes: list[str]) -> tuple[str | Path, int]:
+    """Write a fixture header and rows, preserving newline conventions."""
     versions, what, columns, rules = header
     with Path(path).open("w", encoding="utf-8", newline="\n") as fh:
         fh.write(f"# generator: tools/oracle/gen_fixtures.py {GENERATOR_VERSION}; {versions}\n")
@@ -1057,12 +1103,14 @@ SERIES_RULES = [
 ]
 
 
-def sha256(path):
+def sha256(path: str | Path) -> str:
+    """Return the SHA-256 digest of a file."""
     with Path(path).open("rb") as fh:
         return hashlib.sha256(fh.read()).hexdigest()
 
 
-def main():
+def main() -> None:
+    """Generate the fixture tables and their source manifest."""
     args = parse_args()
     Path(args.out).mkdir(parents=True, exist_ok=True)
     warnings.simplefilter("ignore")
