@@ -107,16 +107,18 @@ def abc(fam: str, k: int, a: Num, b: Num, one: Num) -> tuple[Num, Num, Num]:
     return _ABC[fam](k, a, b, one)
 
 
-def run(  # noqa: PLR0913, PLR0917 (the six positional arguments are the call form of the generator)
-    fam: str, n: int, x: Num, a: Num, b: Num, one: Num,
+def run(
+    fam: str, n: int, x: Num, *params: Num,
 ) -> tuple[list[Num], list[Num], list[Num], list[Num]]:
     """Return p_0..p_n, p'_0..p'_n at x and the error scales, four lists of length n + 1.
 
+    Call as run(fam, n, x, a, b, one): `params` is (a, b, one).
     The values come from the recurrence and its derivative. The error scales are
     M_k = (k + 1) * max_{j <= k} |p_j(x)| and M'_k = (k + 1) * max_{j <= k} |p_j'(x)| (k steps
     of a forward recurrence, each with a rounding error of the order of eps times the largest
     term met so far).
     """
+    a, b, one = params
     p, d = [one], [one * 0]
     pm, dm = one * 0, one * 0
     for k in range(n):
@@ -285,14 +287,31 @@ def _monic_gegenbauer(
     return z, k1 * (k1 + 2 * a - 1) / (4 * (k1 + a) * (k1 + a - 1))
 
 
-def monic(  # noqa: PLR0911, PLR0913, PLR0917 (one return per family; the call form of the generator)
-    fam: str, k: int, a: Num, b: Num, one: Num, lgamma: Callable[[Num], Num] | None = None,
+def _monic_simple(fam: str, k: int, one: Num, fns: tuple[Callable[[Num], Num], ...]) -> tuple[Num, Num]:
+    """Return alpha_k, beta_k of the families that have no parameter; `fns` is (pi, sqrt)."""
+    pi, sqrt = fns
+    k1 = one * k
+    z = one * 0
+    if fam == "legendre":
+        return z, (2 * one if k == 0 else k1 * k1 / (4 * k1 * k1 - 1))
+    if fam == "chebyshev_t":
+        return z, (pi if k == 0 else (one / 2 if k == 1 else one / 4))
+    if fam == "chebyshev_u":
+        return z, (pi / 2 if k == 0 else one / 4)
+    if fam == "hermite_h":
+        return z, (sqrt(pi) if k == 0 else k1 / 2)
+    return z, (sqrt(2 * pi) if k == 0 else k1)
+
+
+def monic(
+    fam: str, k: int, a: Num, b: Num, *rest: Num, lgamma: Callable[[Num], Num] | None = None,
 ) -> tuple[Num, Num]:
     """Return alpha_k, beta_k of the monic recurrence (DLMF 3.5.30).
 
-    beta_0 is the integral of the weight (Table 18.3.1, h_0). `lgamma` is the log-gamma
-    function of the number type.
+    Call as monic(fam, k, a, b, one, lgamma=None): `rest` is (one,). beta_0 is the integral
+    of the weight (Table 18.3.1, h_0). `lgamma` is the log-gamma function of the number type.
     """
+    (one,) = rest
     k1 = one * k
     z = one * 0
     pi, sqrt, exp = _float_ops(one)
