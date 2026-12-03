@@ -273,6 +273,23 @@ mod tests {
     }
 
     #[test]
+    fn probe_exact_zero_roots() {
+        for p in 1..=12 {
+            for q in 1..=12 {
+                let p = f64::from(p);
+                let q = f64::from(q);
+                let (mut nodes, mut weights, mut work) = ([p * p, q * q], [0.0; 2], [p * q, 0.0]);
+                let _ = gauss_in_place(&mut nodes, &mut weights, &mut work, 1.0, |_| {
+                    Err(Error::NoConvergence { reason: "callback" })
+                });
+                if nodes.contains(&0.0) {
+                    println!("exact {p} {q}");
+                }
+            }
+        }
+    }
+
+    #[test]
     fn ql_subnormal_stagnation_stops_at_sweep_limit() {
         #[cfg(not(feature = "std"))]
         extern crate std;
