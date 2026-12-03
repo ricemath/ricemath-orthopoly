@@ -54,3 +54,9 @@ NEON mutations in the table. The rerun passed
 `--cargo-arg=--test=mutants_4_gauss_lobatto_src_mod` to restrict both compilation
 and execution to this regression suite. Its exit status was 2 because documented
 survivors remain. The unmutated suite passed all seven tests in 0.11 seconds.
+
+The repository gate exited 0 with final line `GATE GREEN`. It passed workspace
+Rust tests, no-default-features tests, lint checks and the available binding checks;
+its cross-target skips include aarch64 NEON. Writable tool caches under `target/`
+were supplied through process environment variables because the default staticcheck
+cache is read-only. Production source and fixtures remain unchanged.
