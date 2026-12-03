@@ -177,3 +177,41 @@ pub fn gauss_radau_legendre<T: Float>(nodes: &mut [T], weights: &mut [T]) -> Res
     }
     Ok(())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::interior_newton;
+    use crate::Error;
+
+    #[test]
+    fn invalid_interior_seeds_fail_before_evaluation() {
+        // Given a rounded endpoint or nonfinite seed, when solving, then do no recurrence work.
+        for seed in [-1.0_f32, 1.0, f32::NAN, f32::NEG_INFINITY, f32::INFINITY] {
+            let mut evaluations = 0;
+            let result = interior_newton(seed, "endpoint seed", |_| {
+                evaluations += 1;
+                Ok(0.0)
+            });
+            assert_eq!(evaluations, 0);
+            assert_eq!(result, Err(Error::NoConvergence { reason: "endpoint seed" }));
+        }
+    }
+
+    #[test]
+    fn interior_newton_rejects_invalid_steps_and_exhaustion() {
+        // Given a valid seed, when its next iterate leaves the interior, then fail.
+        for step in [-1.0_f64, 1.0, f64::NAN, f64::INFINITY] {
+            assert!(interior_newton(0.0, "invalid step", |_| Ok(step)).is_err());
+        }
+        // Given an oscillating step, when 64 iterations elapse, then fail without looping.
+        let mut evaluations = 0;
+        let result = interior_newton(0.25_f64, "iteration limit", |x| {
+            evaluations += 1;
+            Ok(2.0 * x)
+        });
+        assert_eq!(evaluations, 64);
+        assert_eq!(result, Err(Error::NoConvergence { reason: "iteration limit" }));
+        // Given a stationary interior root, when solving, then retain its exact bits.
+        assert_eq!(interior_newton(0.0_f64, "root", |_| Ok(0.0)), Ok(0.0));
+    }
+}
