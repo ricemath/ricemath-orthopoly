@@ -1,4 +1,5 @@
 //! Observable regressions for quadrature, batch diagnostics and CPU dispatch.
+mod common;
 use ricemath_orthopoly::batch::{BatchError, batch_kernel};
 use ricemath_orthopoly::{Error, gauss_legendre, gauss_lobatto_legendre, gauss_radau_legendre};
 
@@ -53,4 +54,45 @@ fn exact_small_rules_preserve_nodes_weights_and_zero_bits() {
     assert!((x[1] - 1.0 / 3.0).abs() <= f64::EPSILON);
     assert_eq!(w[0], 0.5);
     assert!((w[1] - 1.5).abs() <= 2.0 * f64::EPSILON);
+}
+
+#[test]
+fn lobatto_four_nodes_have_the_exact_quadratic_roots() {
+    // Given P3'(x) = (15*x*x - 3)/2, when built, then its roots are +/-1/sqrt(5).
+    let (mut x, mut w) = ([0.0_f64; 4], [0.0; 4]);
+    gauss_lobatto_legendre(&mut x, &mut w).unwrap();
+    let root = 1.0 / libm::sqrt(5.0);
+    assert_eq!(x[1].to_bits(), (-root).to_bits());
+    assert_eq!(x[2].to_bits(), root.to_bits());
+}
+
+#[test]
+fn radau_selected_nodes_keep_correctly_rounded_oracle_bits() {
+    // Given independent 60-digit oracle nodes, when built, then these nodes round correctly.
+    let table = common::Table::read::<f64>("gauss");
+    let cols = table.index();
+    for (n, i) in [(5, 4), (8, 2), (20, 10)] {
+        let row = table.rows.iter().find(|r| {
+            r[cols["rule"]] == "gauss_radau_legendre"
+                && r[cols["n"]] == n.to_string()
+                && r[cols["i"]] == i.to_string()
+        }).unwrap();
+        let expected = common::num(&row[cols["x"]]);
+        let (mut x, mut w) = (vec![0.0; n], vec![0.0; n]);
+        gauss_radau_legendre(&mut x, &mut w).unwrap();
+        assert_eq!(x[i].to_bits(), expected.to_bits(), "n={n}, i={i}");
+    }
+}
+
+#[test]
+fn rounded_endpoint_seeds_report_newton_failure() {
+    // Given a first f32 seed rounded to -1, when iterated, then reject its nonfinite step.
+    let n = 1 << 15;
+    let (mut x, mut w) = (vec![0.0_f32; n], vec![0.0; n]);
+    assert_eq!(gauss_lobatto_legendre(&mut x, &mut w), Err(Error::NoConvergence {
+        reason: "Lobatto node Newton iteration",
+    }));
+    assert_eq!(gauss_radau_legendre(&mut x, &mut w), Err(Error::NoConvergence {
+        reason: "Radau node Newton iteration",
+    }));
 }
