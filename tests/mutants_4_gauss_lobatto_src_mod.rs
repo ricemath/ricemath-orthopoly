@@ -129,12 +129,12 @@ fn rounded_endpoint_seeds_report_newton_failure() {
                 assert!(status.success(), "endpoint child returned {status}");
                 return;
             }
-            if start.elapsed() >= std::time::Duration::from_secs(3) {
+            if start.elapsed() >= core::time::Duration::from_secs(3) {
                 child.kill().unwrap();
                 child.wait().unwrap();
                 panic!("endpoint Newton failure exceeded three seconds");
             }
-            std::thread::sleep(std::time::Duration::from_millis(10));
+            std::thread::sleep(core::time::Duration::from_millis(10));
         }
     }
     let n = 1 << 15;

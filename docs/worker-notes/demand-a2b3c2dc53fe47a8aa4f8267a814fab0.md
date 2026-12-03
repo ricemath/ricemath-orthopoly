@@ -29,3 +29,5 @@ The targeted scan finished with 12 caught, 10 missed and one timeout, differing 
 A direct temporary Radau weight mutation fails the exact two-point weight test as intended; the source was restored immediately. I am checking why the parallel cargo-mutants run reported it missed.
 Cargo-mutants' diff shows the supplied Radau line 174 mutation changes the degree n-1 to n, not the weight subtraction; I corrected that interpretation and am selecting an oracle-weight case for it.
 The overlapping manual test replaced the shared test executable while the gate was running, causing its test run to use a temporary mutant binary; I will rerun the gate after all manual mutations are finished.
+Added the order-5 index-3 Radau oracle weight and a three-second subprocess deadline for the Lobatto guard regression; production code remains unchanged.
+Focused tests, clippy, and an isolated two-mutant verification are running before the clean final gate rerun.
