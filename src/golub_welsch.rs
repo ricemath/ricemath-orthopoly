@@ -253,15 +253,37 @@ mod tests {
 
     #[test]
     fn probe_subnormal_sweep_limit() {
-        for bits in 1..32 {
-            let edge = f64::from_bits(bits);
-            let (mut nodes, mut weights, mut work) = ([0.0_f64; 2], [0.0; 2], [edge, 0.0]);
-            let result = gauss_in_place(&mut nodes, &mut weights, &mut work, 1.0, |_| {
-                Err(Error::NoConvergence {
-                    reason: "coefficient unavailable",
-                })
-            });
-            println!("{bits}: {result:?}");
+        let tiny = f64::from_bits(1);
+        for a in -3..=3 {
+            for b in -3..=3 {
+                for c in -3..=3 {
+                    for u in 1..=4 {
+                        for v in 1..=4 {
+                            let mut nodes = [
+                                f64::from(a) * tiny,
+                                f64::from(b) * tiny,
+                                f64::from(c) * tiny,
+                            ];
+                            let mut weights = [0.0; 3];
+                            let mut work = [f64::from(u) * tiny, f64::from(v) * tiny, 0.0];
+                            let result =
+                                gauss_in_place(&mut nodes, &mut weights, &mut work, 1.0, |_| {
+                                    Err(Error::NoConvergence {
+                                        reason: "coefficient unavailable",
+                                    })
+                                });
+                            if result
+                                == Err(Error::NoConvergence {
+                                    reason: "implicit QL sweep limit",
+                                })
+                            {
+                                println!("limit: {a} {b} {c} {u} {v}");
+                                return;
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 
