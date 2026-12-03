@@ -268,9 +268,16 @@ mod tests {
             });
             send.send((result, calls.get())).unwrap();
         });
-        let (result, calls) = receive.recv_timeout(core::time::Duration::from_secs(1)).unwrap();
+        let (result, calls) = receive
+            .recv_timeout(core::time::Duration::from_secs(1))
+            .unwrap();
         worker.join().unwrap();
-        assert_eq!(result, Err(Error::NoConvergence { reason: "implicit QL sweep limit" }));
+        assert_eq!(
+            result,
+            Err(Error::NoConvergence {
+                reason: "implicit QL sweep limit"
+            })
+        );
         assert_eq!(calls, 0);
     }
 
