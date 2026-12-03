@@ -10,3 +10,5 @@ The three focused regressions pass; the full mutation baseline took 24 seconds t
 I am comparing numerical mutations directly to identify exact cases that distinguish them without copying the implementation into assertions.
 A temporary numerical probe first failed to compile because function items need explicit function-pointer coercion; corrected the probe and retained no probe code in the final tests.
 Direct comparisons show both Lobatto derivative mutants alter the exact four-node rule, and the Legendre tolerance mutant changes some larger-order outputs; I will assert independent roots and selected oracle rows.
+Four-node Lobatto roots can be checked against 1/sqrt(5); targeted fixture comparisons are selecting rows whose correctly rounded oracle bits distinguish the Radau and Legendre tolerance mutants.
+I will also exercise f32 orders whose first cosine rounds to an endpoint to test the nonfinite Newton guard without computing a whole large rule.
