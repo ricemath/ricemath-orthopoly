@@ -22,3 +22,4 @@ The exact 23-survivor cargo-mutants rerun completed its unmutated baseline succe
 The gate has passed fixture integrity, specification checks, formatting, workspace clippy, and lint self-tests; no production-source diff remains.
 Targeted mutation results confirm both NEON-only changes survive on x86_64 and AVX2=true is caught; the gate is progressing through C lint and release checks.
 The targeted scan has caught all three AVX2 dispatch mutants and BatchError Display, while the batch fallback mutation survives as documented; workspace Rust tests are compiling in the gate.
+- 2026-12-03T05:09:41Z launcher: no commit for 60 s; 784 s elapsed. Files changed so far: docs/mutants/4-gauss-lobatto-src-mod.md, docs/worker-notes/demand-a2b3c2dc53fe47a8aa4f8267a814fab0.md, tests/mutants_4_gauss_lobatto_src_mod.rs.
