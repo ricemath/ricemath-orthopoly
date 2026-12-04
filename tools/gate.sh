@@ -161,6 +161,11 @@ step "WebAssembly: example of docs/wasm.md, output as in the document"
   diff -u target/wasm/example.expected target/wasm/example.actual
 
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
+# Keep validation caches writable when the home directory is read-only.
+export XDG_CACHE_HOME="$PWD/target/cache"
+export GOCACHE="$XDG_CACHE_HOME/go-build"
+export GOLANGCI_LINT_CACHE="$XDG_CACHE_HOME/golangci-lint"
+mkdir -p "$XDG_CACHE_HOME" "$GOCACHE" "$GOLANGCI_LINT_CACHE"
 
 step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum
