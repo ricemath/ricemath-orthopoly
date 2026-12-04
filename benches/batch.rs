@@ -10,6 +10,7 @@ use std::{env, fs, io::Write, process::Command, time::Instant};
 type Result<T> = core::result::Result<T, Box<dyn core::error::Error>>;
 const OVERRIDE: &str = "RICEMATH_ORTHOPOLY_BATCH_KERNEL";
 const RERUN: &str = "cargo bench --offline --locked --features simd --bench batch -- --write docs/benchmarks.md --note \"$(rustc -V)\"";
+const SCALAR_RERUN: &str = "cargo bench --offline --locked --bench batch -- --write docs/benchmarks.md --note \"$(rustc -V)\"";
 const HEADER: &str = "| routine | type | lanes | scalar loop ns/lane | batch scalar kernel ns/lane | batch SIMD kernel ns/lane | SIMD speed-up |";
 const ROUTINES: [&str; 3] = ["Legendre", "Jacobi", "Chebyshev series"];
 
@@ -193,7 +194,7 @@ fn document(options: &Options) -> Result<String> {
     let mut doc = Vec::new();
     writeln!(
         doc,
-        "# Benchmarks of the batch API\n\nRerun with:\n\n```sh\n{RERUN}\n```\n"
+        "# Benchmarks of the batch API\n\nSIMD timings require the opt-in `simd` feature; without it the benchmark reports `scalar`.\n\nRerun with:\n\n```sh\n{RERUN}\n```\n\nFor scalar-only timings, run without the feature:\n\n```sh\n{SCALAR_RERUN}\n```\n"
     )?;
     writeln!(
         doc,
