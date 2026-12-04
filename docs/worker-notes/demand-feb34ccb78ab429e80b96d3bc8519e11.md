@@ -6,3 +6,4 @@ Initial inspection: feature dispatch and documentation already exist in the chec
 Regression reproduced: lint self-test accepted duplicate unsafe-policy attributes; require each policy attribute exactly once. Existing SIMD implementation and bit-comparison tests are retained.
 Required unsafe probe: temporarily inserted unsafe {} in scalar batch_kernel; default cargo build failed with usage of an unsafe block and forbid(unsafe_code). Restored the source immediately. Include this result in the launcher commit message.
 Default focused batch tests passed (10 tests); lint self-tests now reject duplicate policy attributes and old deny-only policy. SIMD focused tests and the full gate are next.
+SIMD focused tests passed (11 tests), including child-process forced-scalar bit equality. Full gate passed formatting, workspace clippy, lint policy self-tests, and fixture/spec checks; remaining gate steps continue.
