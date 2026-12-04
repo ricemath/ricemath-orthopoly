@@ -8,3 +8,4 @@ Required unsafe probe: temporarily inserted unsafe {} in scalar batch_kernel; de
 Default focused batch tests passed (10 tests); lint self-tests now reject duplicate policy attributes and old deny-only policy. SIMD focused tests and the full gate are next.
 SIMD focused tests passed (11 tests), including child-process forced-scalar bit equality. Full gate passed formatting, workspace clippy, lint policy self-tests, and fixture/spec checks; remaining gate steps continue.
 Gate continues through workspace tests; default batch and integration tests pass. No arithmetic, dependency, fixture, or lockfile changes were needed.
+Workspace tests passed. Gate is computing the committed validation report comparison; waiting for no_std and SIMD matrix steps.
