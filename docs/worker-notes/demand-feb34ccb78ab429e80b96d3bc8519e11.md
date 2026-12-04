@@ -16,3 +16,4 @@ Failure is environmental: staticcheck and golangci-lint try writing read-only ho
 Gate rerun with writable Go lint caches continues; no source changes during verification.
 Gate rerun with writable Go lint caches continues; no source changes during verification.
 Gate rerun with writable Go lint caches continues; no source changes during verification.
+Gate rerun with writable Go lint caches continues; no source changes during verification.
