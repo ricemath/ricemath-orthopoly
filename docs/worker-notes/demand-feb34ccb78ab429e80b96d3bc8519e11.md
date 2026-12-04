@@ -15,3 +15,4 @@ Gate passed SIMD aarch64 qemu, C, and WebAssembly checks, then exited in Go stat
 Failure is environmental: staticcheck and golangci-lint try writing read-only home caches. Rerun the unchanged gate with STATICCHECK_CACHE and GOLANGCI_LINT_CACHE under /tmp.
 Gate rerun with writable Go lint caches continues; no source changes during verification.
 Gate rerun with writable Go lint caches continues; no source changes during verification.
+Gate rerun with writable Go lint caches continues; no source changes during verification.
