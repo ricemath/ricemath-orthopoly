@@ -155,10 +155,12 @@ def check_configs(root: Path, fault: Fault) -> None:
         '#![cfg_attr(feature = "simd", deny(unsafe_code))]'
     )
     if (
-        policy not in lib or '#![deny(unsafe_code)]' in lib
+        policy not in lib or "#![deny(unsafe_code)]" in lib
         or exceptions != [root / "src/lib.rs"] or not simd
     ):
-        fault("src/lib.rs", "requires default forbid and feature-gated deny with one SIMD exception")
+        fault(
+            "src/lib.rs", "requires default forbid and feature-gated deny with one SIMD exception"
+        )
     ts = json.loads((root / "tools/lint/tsconfig.lint.json").read_text())
     if ts.get("compilerOptions") != OPTIONS or ts.get("include") != [
         "../../wasm/js/*.js",
@@ -257,14 +259,14 @@ def self_test() -> bool:
             return False
         mutations = [
             ("src/lib.rs",
-             '#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]\n'
-             '#![cfg_attr(feature = "simd", deny(unsafe_code))]', '#![deny(unsafe_code)]'),
+             ('#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]\n'
+              '#![cfg_attr(feature = "simd", deny(unsafe_code))]'), "#![deny(unsafe_code)]"),
             ("src/lib.rs", 'any(target_arch = "x86_64", target_arch = "aarch64")',
              'target_arch = "x86_64"'),
             ("src/lib.rs", '#[cfg(feature = "simd")]\n', ""),
             ("src/lib.rs", '#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]', ""),
             ("src/lib.rs", '#![cfg_attr(feature = "simd", deny(unsafe_code))]',
-             '#![deny(unsafe_code)]'),
+             "#![deny(unsafe_code)]"),
             ("python/pyo3/Cargo.toml", 'missing_docs = "deny"', 'missing_docs = "warn"'),
             ("python/pyo3/src/lib.rs", "#![forbid(unsafe_code)]", ""),
             ("src/lib.rs", "mod simd;", ('#[cfg_attr(target_arch = "aarch64", '
