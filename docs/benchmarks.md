@@ -8,6 +8,12 @@ Rerun with:
 cargo bench --offline --locked --features simd --bench batch -- --write docs/benchmarks.md --note "$(rustc -V)"
 ```
 
+For scalar-only timings, run without the feature:
+
+```sh
+cargo bench --offline --locked --bench batch -- --write docs/benchmarks.md --note "$(rustc -V)"
+```
+
 Points: `x_k = -1 + 2 * k / lanes` for `0 <= k < lanes`. Legendre and Jacobi (`alpha = 0.5`, `beta = -0.5`) use `eval_batch`, order 50. Chebyshev uses `chebyshev_series_batch`, 64 coefficients `c_j = 1 / (j + 1)`.
 
 For f64 and f32, each row reports the median of 7 runs in nanoseconds per lane. The three ways are the scalar loop (`legendre_p`, `jacobi_p`, or `chebyshev_series` per point), batch with the scalar kernel, and batch with the SIMD kernel. Allocations and bit checks precede timing; inputs and outputs pass through `black_box`. Each batch way runs in a fresh child process because kernel selection is cached. The scalar child sets `RICEMATH_ORTHOPOLY_BATCH_KERNEL=scalar` (kernel: scalar); the SIMD child removes the override. A target without SIMD reports its scalar fallback.
