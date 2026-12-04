@@ -3,3 +3,6 @@ I will first add regression tests, then update dispatch, lint policy, gate steps
 I will verify default unsafe rejection and run focused tests and the project gate.
 No kernel arithmetic, fixtures, dependencies, or Git metadata will change.
 Initial inspection: feature dispatch and documentation already exist in the checkout; checking regression coverage and lint exactness before changes.
+Regression reproduced: lint self-test accepted duplicate unsafe-policy attributes; require each policy attribute exactly once. Existing SIMD implementation and bit-comparison tests are retained.
+Required unsafe probe: temporarily inserted unsafe {} in scalar batch_kernel; default cargo build failed with usage of an unsafe block and forbid(unsafe_code). Restored the source immediately. Include this result in the launcher commit message.
+Default focused batch tests passed (10 tests); lint self-tests now reject duplicate policy attributes and old deny-only policy. SIMD focused tests and the full gate are next.
