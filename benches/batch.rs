@@ -9,7 +9,7 @@ use std::{env, fs, io::Write, process::Command, time::Instant};
 
 type Result<T> = core::result::Result<T, Box<dyn core::error::Error>>;
 const OVERRIDE: &str = "RICEMATH_ORTHOPOLY_BATCH_KERNEL";
-const RERUN: &str = "cargo bench --offline --locked --bench batch -- --write docs/benchmarks.md --note \"$(rustc -V)\"";
+const RERUN: &str = "cargo bench --offline --locked --features simd --bench batch -- --write docs/benchmarks.md --note \"$(rustc -V)\"";
 const HEADER: &str = "| routine | type | lanes | scalar loop ns/lane | batch scalar kernel ns/lane | batch SIMD kernel ns/lane | SIMD speed-up |";
 const ROUTINES: [&str; 3] = ["Legendre", "Jacobi", "Chebyshev series"];
 
@@ -201,7 +201,7 @@ fn document(options: &Options) -> Result<String> {
     )?;
     writeln!(
         doc,
-        "\nFor f64 and f32, each row reports the median of {} runs in nanoseconds per lane. The three ways are the scalar loop (`legendre_p`, `jacobi_p`, or `chebyshev_series` per point), batch with the scalar kernel, and batch with the SIMD kernel. Allocations and bit checks precede timing; inputs and outputs pass through `black_box`. Each batch way runs in a fresh child process because kernel selection is cached. The scalar child sets `{OVERRIDE}=scalar` (kernel: {scalar_kernel}); the SIMD child removes the override. A target without SIMD reports its scalar fallback.",
+        "\nFor f64 and f32, each row reports the median of {} runs in nanoseconds per lane. The three ways are the scalar loop (`legendre_p`, `jacobi_p`, or `chebyshev_series` per point), batch with the scalar kernel, and batch with the SIMD kernel. Allocations and bit checks precede timing; inputs and outputs pass through `black_box`. Each batch way runs in a fresh child process because kernel selection is cached. The scalar child sets `{OVERRIDE}=scalar` (kernel: {scalar_kernel}); the SIMD child removes the override. Without the `simd` feature, or on a target without SIMD, the kernel reports `scalar`.",
         options.runs()
     )?;
     writeln!(

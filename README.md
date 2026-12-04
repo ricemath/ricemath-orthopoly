@@ -139,8 +139,10 @@ Discrete routines require `N` finite nodes, positive finite weights, `1 â‰¤ m â‰
 See [the routine specs](spec/) for check order and output behavior on errors.
 
 The sealed `Float` trait supports only `f32` and `f64`; choose the type with a literal suffix or type parameter.
-The Rust core allocates nothing and forbids unsafe code. Arrays and workspace belong to the caller.
+The Rust core allocates nothing and forbids unsafe code in the default build. Arrays and workspace belong to the caller.
 Disable default features for `no_std`: `ricemath-orthopoly = { path = "../ricemath-orthopoly", default-features = false }`.
+Batch SIMD kernels are opt-in: `cargo add ricemath-orthopoly --features simd`; unsafe code is compiled only in `src/simd/` with this feature.
+The default batch kernels are scalar and preserve the same result bits.
 All transcendental math uses `libm`. See [platform checks and limitations](docs/platforms.md).
 
 ## Understand accuracy and validation

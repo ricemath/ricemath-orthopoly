@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- SIMD batch kernels now require the opt-in `simd` feature; default builds use scalar kernels and forbid unsafe code.
+
 - C library `capi/` (static and shared library, header `capi/include/ricemath_orthopoly.h`, a C function for every public routine in f64 and f32, not published).
 - WebAssembly module `wasm/` and JavaScript wrapper `wasm/js/` (`@ricemath/orthopoly`, private, not published); the fixture inputs replay under Node with the bits of the Rust core.
 
