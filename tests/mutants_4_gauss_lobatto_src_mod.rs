@@ -85,7 +85,7 @@ fn dispatch_override_in_fresh_process() {
         let avx2 = std::is_x86_feature_detected!("avx2") && std::is_x86_feature_detected!("fma");
         #[cfg(not(all(target_arch = "x86_64", feature = "std")))]
         let avx2 = cfg!(all(target_arch = "x86_64", target_feature = "avx2"));
-        let expected = if mode == "scalar" && cfg!(feature = "std") {
+        let expected = if !cfg!(feature = "simd") || (mode == "scalar" && cfg!(feature = "std")) {
             "scalar"
         } else if cfg!(all(target_arch = "aarch64", target_feature = "neon")) {
             "aarch64 neon"
