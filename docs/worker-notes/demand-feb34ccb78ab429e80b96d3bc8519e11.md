@@ -17,3 +17,5 @@ Gate rerun with writable Go lint caches continues; no source changes during veri
 Gate rerun with writable Go lint caches continues; no source changes during verification.
 Gate rerun with writable Go lint caches continues; no source changes during verification.
 Gate rerun with writable Go lint caches continues; no source changes during verification.
+Gate rerun with writable Go lint caches continues; no source changes during verification.
+COMPLETE: tools/gate.sh exited 0 with last line GATE GREEN using writable temporary Go lint caches. Default/SIMD tests, no_std, aarch64 QEMU, C/Wasm/Go/Python integration checks all passed. Unsafe scalar probe failed as required and was restored. Final changes tighten exact lint-policy enforcement and default scalar regression coverage; launcher owns Git commits.
