@@ -139,19 +139,32 @@ def check_configs(root: Path, fault: Fault) -> None:
             fault(path.relative_to(root), "requires only [lints] workspace = true")
     check_excluded(root, cargo["workspace"]["lints"], fault)
     lib = (root / "src/lib.rs").read_text()
+    # Commented attributes cannot establish the crate's unsafe policy.
+    lib = re.sub(r"/\*.*?\*/|//[^\n]*", "", lib, flags=re.DOTALL)
     exceptions = [
         path for path in sorted((root / "src").rglob("*.rs"))
         for _ in re.finditer(r"\bexpect\s*\(\s*unsafe_code\b", path.read_text())
     ]
     simd = re.search(
-        r'#\[cfg_attr\(\s*(?:target_arch = "x86_64"|'
-        r'any\(\s*target_arch = "x86_64"\s*,\s*target_arch = "aarch64"\s*\)),'
+        r'#\[cfg\(feature = "simd"\)\]\s*'
+        r'#\[cfg_attr\(\s*'
+        r'any\(\s*target_arch = "x86_64"\s*,\s*target_arch = "aarch64"\s*\),'
         r'\s*expect\(\s*unsafe_code,\s*reason = "[^"]+"\s*\)\s*\)\]'
         r'\s*mod simd;', lib,
     )
-    simd_allowed = "#![deny(unsafe_code)]" in lib and exceptions == [root / "src/lib.rs"] and simd
-    if "#![forbid(unsafe_code)]" not in lib and not simd_allowed:
-        fault("src/lib.rs", "requires forbid(unsafe_code) or deny with one SIMD exception")
+    policy = (
+        '#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]\n'
+        '#![cfg_attr(feature = "simd", deny(unsafe_code))]'
+    )
+    if (
+        policy not in lib
+        or any(lib.count(line) != 1 for line in policy.splitlines())
+        or "#![deny(unsafe_code)]" in lib
+        or exceptions != [root / "src/lib.rs"] or not simd
+    ):
+        fault(
+            "src/lib.rs", "requires default forbid and feature-gated deny with one SIMD exception"
+        )
     ts = json.loads((root / "tools/lint/tsconfig.lint.json").read_text())
     if ts.get("compilerOptions") != OPTIONS or ts.get("include") != [
         "../../wasm/js/*.js",
@@ -248,29 +261,27 @@ def self_test() -> bool:
         shutil.copytree(ROOT, root, ignore=shutil.ignore_patterns(*SKIP))
         if not check(root):
             return False
-        valid_simd = (
-            '#[cfg_attr(target_arch = "x86_64", expect(unsafe_code, '
-            'reason = "SIMD intrinsics"))]\nmod simd;'
-        )
-        valid_two_targets = (
-            '#[cfg_attr(any(target_arch = "x86_64", target_arch = "aarch64"), '
-            'expect(unsafe_code, reason = "SIMD intrinsics"))]\nmod simd;'
-        )
-        original_lib = (root / "src/lib.rs").read_text()
-        for exception in (valid_simd, valid_two_targets):
-            attribute = exception.split("\n", 1)[0]
-            updated = re.sub(
-                r"#\[cfg_attr\(.*?\)\]\s*mod simd;",
-                attribute + "\nmod simd;",
-                original_lib,
-                flags=re.DOTALL,
-            )
-            (root / "src/lib.rs").write_text(updated)
-            if not check(root):
-                print("check_lints: self-test rejected an allowed SIMD exception")
-                return False
-        (root / "src/lib.rs").write_text(original_lib)
         mutations = [
+            ("src/lib.rs", '#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]',
+             ('#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]\n'
+              '#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]')),
+            ("src/lib.rs", '#![cfg_attr(feature = "simd", deny(unsafe_code))]',
+             ('#![cfg_attr(feature = "simd", deny(unsafe_code))]\n'
+              '#![cfg_attr(feature = "simd", deny(unsafe_code))]')),
+            ("src/lib.rs",
+             ('#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]\n'
+              '#![cfg_attr(feature = "simd", deny(unsafe_code))]'),
+             ('/*\n#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]\n'
+              '#![cfg_attr(feature = "simd", deny(unsafe_code))]\n*/')),
+            ("src/lib.rs",
+             ('#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]\n'
+              '#![cfg_attr(feature = "simd", deny(unsafe_code))]'), "#![deny(unsafe_code)]"),
+            ("src/lib.rs", 'any(target_arch = "x86_64", target_arch = "aarch64")',
+             'target_arch = "x86_64"'),
+            ("src/lib.rs", '#[cfg(feature = "simd")]\n', ""),
+            ("src/lib.rs", '#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]', ""),
+            ("src/lib.rs", '#![cfg_attr(feature = "simd", deny(unsafe_code))]',
+             "#![deny(unsafe_code)]"),
             ("python/pyo3/Cargo.toml", 'missing_docs = "deny"', 'missing_docs = "warn"'),
             ("python/pyo3/src/lib.rs", "#![forbid(unsafe_code)]", ""),
             ("src/lib.rs", "mod simd;", ('#[cfg_attr(target_arch = "aarch64", '
