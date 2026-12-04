@@ -95,6 +95,77 @@ if (process.argv[2] === '--check-workflows') {
     assert.doesNotMatch(workflow, /gate\.log|tee /);
     checkWorkflowPins(join(root, '.github/workflows'));
   });
+  test('push and pull request CI runs the gate with pinned actions', () => {
+    const workflow = readFileSync(join(root, '.github/workflows/ci.yml'), 'utf8');
+    assert.match(workflow, /^name: gate$/m);
+    assert.match(workflow, /^on: \[push, pull_request\]$/m);
+    assert.match(workflow, /permissions:\n  contents: read/);
+    assert.match(workflow, /jobs:\n  gate:\n    runs-on: ubuntu-24\.04/);
+    assert.equal((workflow.match(/^  \w+:$/gm) ?? []).length, 1);
+    assert.match(workflow, /rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt\n\s+rustup default 1\.100\.1/);
+    assert.doesNotMatch(workflow, /dtolnay\/rust-toolchain/);
+    assert.match(workflow, /node-version: 22/);
+    assert.match(workflow, /go-version: '1\.26\.11'\n\s+cache: false/);
+    assert.match(workflow, /run: bash \.github\/workflows\/gate-setup\.sh[\s\S]*run: node --test \.github\/workflows\/gate-prerequisites\.mjs[\s\S]*run: nice -n 10 tools\/gate\.sh/);
+    checkWorkflowPins(join(root, '.github/workflows'));
+  });
+
+  function releaseFilesCase(change = () => {}) {
+    const gate = readFileSync(join(root, 'tools/gate.sh'), 'utf8');
+    const check = gate.match(/step "release files: CITATION\.cff and \.zenodo\.json"\npython3 -I - <<'PY'\n([\s\S]*?)\nPY\n/);
+    assert.ok(check, 'gate must contain the isolated release-file validation step');
+    const folder = mkdtempSync(join(tmpdir(), 'gate-release-files-'));
+    try {
+      for (const file of ['CITATION.cff', '.zenodo.json']) {
+        copyFileSync(join(root, file), join(folder, file));
+      }
+      change(folder);
+      return spawnSync('python3', ['-I', '-'], {
+        input: check[1], cwd: folder, encoding: 'utf8', timeout: 5000,
+      });
+    } finally {
+      rmSync(folder, { recursive: true, force: true });
+    }
+  }
+
+  test('real release files pass the gate step', () => {
+    const result = releaseFilesCase();
+    assert.equal(result.status, 0, result.stderr);
+  });
+  for (const field of ['doi', 'date-released', 'orcid']) {
+    test(`filled CITATION.cff ${field} fails the gate step`, () => {
+      const result = releaseFilesCase((folder) => {
+        const file = join(folder, 'CITATION.cff');
+        writeFileSync(file, readFileSync(file, 'utf8') + `${field}: "filled"\n`);
+      });
+      assert.equal(result.status, 1, result.stderr);
+      assert.match(result.stderr, /CITATION\.cff/);
+    });
+  }
+  for (const field of ['doi', 'publication_date', 'orcid', 'title', 'license']) {
+    test(`invalid .zenodo.json ${field} fails the gate step`, () => {
+      const result = releaseFilesCase((folder) => {
+        const file = join(folder, '.zenodo.json');
+        const metadata = JSON.parse(readFileSync(file, 'utf8'));
+        if (field === 'orcid') metadata.creators.push({ name: 'Rice, Kevin J.', orcid: 'filled' });
+        else metadata[field] = 'filled';
+        writeFileSync(file, JSON.stringify(metadata));
+      });
+      assert.equal(result.status, 1, result.stderr);
+      assert.match(result.stderr, /\.zenodo\.json/);
+    });
+  }
+  test('explicitly blank CFF owner fields pass the gate step', () => {
+    const result = releaseFilesCase((folder) => {
+      const file = join(folder, 'CITATION.cff');
+      writeFileSync(file, readFileSync(file, 'utf8') + 'doi: ""\ndate-released: ""\norcid: ""\n');
+    });
+    assert.equal(result.status, 0, result.stderr);
+  });
+  test('malformed Zenodo JSON fails the gate step', () => {
+    const result = releaseFilesCase((folder) => writeFileSync(join(folder, '.zenodo.json'), '{'));
+    assert.equal(result.status, 1, result.stderr);
+  });
   for (const [name, line, passes] of [
     ['unpinned action', '      - uses: actions/checkout@v4', false],
     ['pinned action', '      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2', true],
