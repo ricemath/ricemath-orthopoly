@@ -40,8 +40,8 @@ macro_rules! recurrence_error_test {
             // Given finite extreme coefficients, when QL overflows, then the C
             // status and complete detail match the core NoConvergence error.
             let alpha = [-<$float>::MAX, <$float>::MAX];
-            let beta = [1.0 as $float; 2];
-            let (mut nodes, mut weights, mut work) = ([0.0 as $float; 2], [0.0; 2], [0.0; 2]);
+            let beta: [$float; 2] = [1.0; 2];
+            let (mut nodes, mut weights, mut work) = ([<$float>::default(); 2], [0.0; 2], [0.0; 2]);
             let (mut core_nodes, mut core_weights, mut core_work) = (nodes, weights, work);
             let error = ricemath_orthopoly::gauss_from_recurrence(
                 &alpha,
@@ -86,7 +86,7 @@ macro_rules! recurrence_error_test {
             // Given the largest finite diagonal and order one, when no iteration
             // is needed, then the boundary succeeds and output bits match the core.
             let alpha = [<$float>::MAX];
-            let beta = [1.0 as $float];
+            let beta: [$float; 1] = [1.0];
             ricemath_orthopoly::gauss_from_recurrence(
                 &alpha,
                 &beta,
