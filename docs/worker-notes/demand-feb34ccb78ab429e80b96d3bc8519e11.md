@@ -10,3 +10,4 @@ SIMD focused tests passed (11 tests), including child-process forced-scalar bit 
 Gate continues through workspace tests; default batch and integration tests pass. No arithmetic, dependency, fixture, or lockfile changes were needed.
 Workspace tests passed. Gate is computing the committed validation report comparison; waiting for no_std and SIMD matrix steps.
 Gate passed validation report comparison, no_std host tests, thumb microcontroller build, docs, and SIMD clippy. SIMD full tests and cross-target checks continue.
+SIMD full tests, forced-scalar tests, and aarch64 NEON clippy/no_std builds passed. The gate is now testing aarch64 batches under qemu-user.
