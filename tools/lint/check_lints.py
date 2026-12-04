@@ -157,7 +157,9 @@ def check_configs(root: Path, fault: Fault) -> None:
         '#![cfg_attr(feature = "simd", deny(unsafe_code))]'
     )
     if (
-        policy not in lib or "#![deny(unsafe_code)]" in lib
+        policy not in lib
+        or any(lib.count(line) != 1 for line in policy.splitlines())
+        or "#![deny(unsafe_code)]" in lib
         or exceptions != [root / "src/lib.rs"] or not simd
     ):
         fault(
