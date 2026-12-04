@@ -256,6 +256,9 @@ def self_test() -> bool:
         if not check(root):
             return False
         mutations = [
+            ("src/lib.rs",
+             '#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]\n'
+             '#![cfg_attr(feature = "simd", deny(unsafe_code))]', '#![deny(unsafe_code)]'),
             ("src/lib.rs", 'any(target_arch = "x86_64", target_arch = "aarch64")',
              'target_arch = "x86_64"'),
             ("src/lib.rs", '#[cfg(feature = "simd")]\n', ""),
