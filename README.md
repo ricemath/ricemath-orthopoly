@@ -3,22 +3,20 @@
 <!-- factory-progress:start -->
 ## Factory progress
 
-Updated: 2026-12-04 16:18:53 UTC
+Updated: 2026-12-04 22:28:40 UTC
 Development branch: `dev-002`
-Commits main..dev-002: 48
-Commits to the 500 close: 452
+Commits main..dev-002: 53
+Commits to the 500 close: 447
 
 | Done | Ready | Blocked | In work |
 | ---: | ---: | ---: | ---: |
-| 74 | 12 | 0 | 3 |
+| 79 | 13 | 0 | 0 |
 
 Last 10 merged tasks:
 - None recorded.
 
 In work now:
-- `ORTHOPOLY-CAPI-MUTANTS-1-ERROR-DETAIL`
-- `ORTHOPOLY-D58-SIMD-FEATURE-GATE`
-- `ORTHOPOLY-PERL-1-FFI-DIST-LINT-CONFIGS-AND-GATE`
+- None.
 
 Last cycle close: none recorded.
 <!-- factory-progress:end -->
