@@ -97,7 +97,21 @@ fn feature_dispatch_matches_forced_scalar_bits() {
         return;
     }
     let run = |scalar| {
-        let mut command = std::process::Command::new(std::env::current_exe().unwrap());
+        let executable = std::env::current_exe().unwrap();
+        // Cross-target children need the same qemu runner as the parent test.
+        let runner = if cfg!(target_arch = "aarch64") {
+            std::env::var("CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER").ok()
+        } else {
+            None
+        };
+        let mut command = if let Some(runner) = runner {
+            let mut args = runner.split_whitespace();
+            let mut command = std::process::Command::new(args.next().unwrap());
+            command.args(args).arg(executable);
+            command
+        } else {
+            std::process::Command::new(executable)
+        };
         command
             .args([
                 "--exact",
