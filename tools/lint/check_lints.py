@@ -145,8 +145,8 @@ def check_configs(root: Path, fault: Fault) -> None:
     ]
     simd = re.search(
         r'#\[cfg\(feature = "simd"\)\]\s*'
-        r'#\[cfg_attr\(\s*(?:target_arch = "x86_64"|'
-        r'any\(\s*target_arch = "x86_64"\s*,\s*target_arch = "aarch64"\s*\)),'
+        r'#\[cfg_attr\(\s*'
+        r'any\(\s*target_arch = "x86_64"\s*,\s*target_arch = "aarch64"\s*\),'
         r'\s*expect\(\s*unsafe_code,\s*reason = "[^"]+"\s*\)\s*\)\]'
         r'\s*mod simd;', lib,
     )
@@ -256,6 +256,8 @@ def self_test() -> bool:
         if not check(root):
             return False
         mutations = [
+            ("src/lib.rs", 'any(target_arch = "x86_64", target_arch = "aarch64")',
+             'target_arch = "x86_64"'),
             ("src/lib.rs", '#[cfg(feature = "simd")]\n', ""),
             ("src/lib.rs", '#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]', ""),
             ("src/lib.rs", '#![cfg_attr(feature = "simd", deny(unsafe_code))]',
