@@ -1,6 +1,14 @@
 # Benchmarks of the batch API
 
+SIMD timings require the opt-in `simd` feature; without it the benchmark reports `scalar`.
+
 Rerun with:
+
+```sh
+cargo bench --offline --locked --features simd --bench batch -- --write docs/benchmarks.md --note "$(rustc -V)"
+```
+
+For scalar-only timings, run without the feature:
 
 ```sh
 cargo bench --offline --locked --bench batch -- --write docs/benchmarks.md --note "$(rustc -V)"

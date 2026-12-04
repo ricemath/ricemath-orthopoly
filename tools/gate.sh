@@ -137,15 +137,20 @@ step "no_std build for a microcontroller target (thumbv7em-none-eabihf)"
 cargo build --offline --locked $J --no-default-features --target thumbv7em-none-eabihf
 
 
+step "SIMD feature: clippy and tests with --features simd"
+cargo clippy --offline --locked $J -p ricemath-orthopoly --all-targets --features simd -- -D warnings
+cargo test --offline --locked $J -p ricemath-orthopoly --features simd
+cargo build --offline --locked $J -p ricemath-orthopoly --no-default-features --features simd
+
 step "SIMD: batch tests with the scalar kernel forced"
-RICEMATH_ORTHOPOLY_BATCH_KERNEL=scalar cargo test --offline --locked $J -p ricemath-orthopoly --test batch --test batch_kernels
+RICEMATH_ORTHOPOLY_BATCH_KERNEL=scalar cargo test --offline --locked $J -p ricemath-orthopoly --features simd --test batch --test batch_kernels
 
 step "SIMD: aarch64 NEON kernels pass clippy and build without std (aarch64-unknown-linux-gnu)"
-cargo clippy --offline --locked $J -p ricemath-orthopoly --target aarch64-unknown-linux-gnu --all-targets -- -D warnings
-cargo build --offline --locked $J -p ricemath-orthopoly --lib --no-default-features --target aarch64-unknown-linux-gnu
+cargo clippy --offline --locked $J -p ricemath-orthopoly --features simd --target aarch64-unknown-linux-gnu --all-targets -- -D warnings
+cargo build --offline --locked $J -p ricemath-orthopoly --features simd --lib --no-default-features --target aarch64-unknown-linux-gnu
 
 step "SIMD: aarch64 batch tests under qemu-user"
-CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="qemu-aarch64 -L /usr/aarch64-linux-gnu" cargo test --offline --locked $J -p ricemath-orthopoly --target aarch64-unknown-linux-gnu --lib --test batch --test batch_kernels
+CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="qemu-aarch64 -L /usr/aarch64-linux-gnu" cargo test --offline --locked $J -p ricemath-orthopoly --features simd --target aarch64-unknown-linux-gnu --lib --test batch --test batch_kernels
 
 step "C library: release build"
 cargo build --offline --locked $J --release -p ricemath-orthopoly-capi
@@ -199,6 +204,11 @@ step "WebAssembly: example of docs/wasm.md, output as in the document"
   diff -u target/wasm/example.expected target/wasm/example.actual
 
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
+# Keep validation caches writable when the home directory is read-only.
+export XDG_CACHE_HOME="$PWD/target/cache"
+export GOCACHE="$XDG_CACHE_HOME/go-build"
+export GOLANGCI_LINT_CACHE="$XDG_CACHE_HOME/golangci-lint"
+mkdir -p "$XDG_CACHE_HOME" "$GOCACHE" "$GOLANGCI_LINT_CACHE"
 
 step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum

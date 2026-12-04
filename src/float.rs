@@ -34,14 +34,23 @@ mod private {
                     done: &mut u64,
                 ) {
                     let [a, b, c] = abc;
+                    #[cfg(feature = "simd")]
                     crate::simd::$r(a, b, c, xs, state.0, state.1, done);
+                    #[cfg(not(feature = "simd"))]
+                    crate::batch::kernel::recurrence_step(a, b, c, xs, state.0, state.1, done);
                 }
                 fn chebyshev_step(c: Self, xs: &[Self], b1: &mut [Self], b2: &mut [Self]) {
+                    #[cfg(feature = "simd")]
                     crate::simd::$c(c, xs, b1, b2);
+                    #[cfg(not(feature = "simd"))]
+                    crate::batch::kernel::chebyshev_step(c, xs, b1, b2);
                 }
                 fn legendre_step(coeffs: [Self; 3], xs: &[Self], b1: &mut [Self], b2: &mut [Self]) {
                     let [c, a, cn] = coeffs;
+                    #[cfg(feature = "simd")]
                     crate::simd::$l(c, a, cn, xs, b1, b2);
+                    #[cfg(not(feature = "simd"))]
+                    crate::batch::kernel::legendre_step(c, a, cn, xs, b1, b2);
                 }
             }
         };
