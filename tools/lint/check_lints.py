@@ -139,6 +139,8 @@ def check_configs(root: Path, fault: Fault) -> None:
             fault(path.relative_to(root), "requires only [lints] workspace = true")
     check_excluded(root, cargo["workspace"]["lints"], fault)
     lib = (root / "src/lib.rs").read_text()
+    # Commented attributes cannot establish the crate's unsafe policy.
+    lib = re.sub(r"/\*.*?\*/|//[^\n]*", "", lib, flags=re.DOTALL)
     exceptions = [
         path for path in sorted((root / "src").rglob("*.rs"))
         for _ in re.finditer(r"\bexpect\s*\(\s*unsafe_code\b", path.read_text())
