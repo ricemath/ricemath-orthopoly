@@ -13,3 +13,4 @@ Gate passed validation report comparison, no_std host tests, thumb microcontroll
 SIMD full tests, forced-scalar tests, and aarch64 NEON clippy/no_std builds passed. The gate is now testing aarch64 batches under qemu-user.
 Gate passed SIMD aarch64 qemu, C, and WebAssembly checks, then exited in Go staticcheck/golangci-lint. Reproducing the tool failure before deciding the narrow next step.
 Failure is environmental: staticcheck and golangci-lint try writing read-only home caches. Rerun the unchanged gate with STATICCHECK_CACHE and GOLANGCI_LINT_CACHE under /tmp.
+Gate rerun with writable Go lint caches continues; no source changes during verification.
