@@ -91,58 +91,58 @@ step "cargo doc, warnings are errors"
 RUSTDOCFLAGS="-D warnings" cargo doc --offline --locked $J --workspace --no-deps
 
 step "no_std build for a microcontroller target (thumbv7em-none-eabihf)"
-  cargo build --offline --locked $J --no-default-features --target thumbv7em-none-eabihf
+cargo build --offline --locked $J --no-default-features --target thumbv7em-none-eabihf
 
 
 step "SIMD: batch tests with the scalar kernel forced"
 RICEMATH_ORTHOPOLY_BATCH_KERNEL=scalar cargo test --offline --locked $J -p ricemath-orthopoly --test batch --test batch_kernels
 
 step "SIMD: aarch64 NEON kernels pass clippy and build without std (aarch64-unknown-linux-gnu)"
-  cargo clippy --offline --locked $J -p ricemath-orthopoly --target aarch64-unknown-linux-gnu --all-targets -- -D warnings
-  cargo build --offline --locked $J -p ricemath-orthopoly --lib --no-default-features --target aarch64-unknown-linux-gnu
+cargo clippy --offline --locked $J -p ricemath-orthopoly --target aarch64-unknown-linux-gnu --all-targets -- -D warnings
+cargo build --offline --locked $J -p ricemath-orthopoly --lib --no-default-features --target aarch64-unknown-linux-gnu
 
 step "SIMD: aarch64 batch tests under qemu-user"
-  CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="qemu-aarch64 -L /usr/aarch64-linux-gnu" cargo test --offline --locked $J -p ricemath-orthopoly --target aarch64-unknown-linux-gnu --lib --test batch --test batch_kernels
+CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="qemu-aarch64 -L /usr/aarch64-linux-gnu" cargo test --offline --locked $J -p ricemath-orthopoly --target aarch64-unknown-linux-gnu --lib --test batch --test batch_kernels
 
 step "C library: release build"
 cargo build --offline --locked $J --release -p ricemath-orthopoly-capi
 mkdir -p target/capi
 
 step "C library: header is valid C99"
-  printf '#include "ricemath_orthopoly.h"\n' | cc -std=c99 -Wall -Wextra -Werror -pedantic -fsyntax-only -I capi/include -x c -
+printf '#include "ricemath_orthopoly.h"\n' | cc -std=c99 -Wall -Wextra -Werror -pedantic -fsyntax-only -I capi/include -x c -
 
 step "C library: header is valid C++11"
-  printf '#include "ricemath_orthopoly.h"\n' | c++ -std=c++11 -Wall -Wextra -Werror -fsyntax-only -I capi/include -x c++ -
+printf '#include "ricemath_orthopoly.h"\n' | c++ -std=c++11 -Wall -Wextra -Werror -fsyntax-only -I capi/include -x c++ -
 
 step "C library: C99 smoke test"
-  cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_orthopoly_capi.a -ldl -lpthread -lm -o target/capi/smoke
-  target/capi/smoke
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_orthopoly_capi.a -ldl -lpthread -lm -o target/capi/smoke
+target/capi/smoke
 
 step "C library: example of docs/c-api.md, static and shared library, output as in the document"
-  cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c target/release/libricemath_orthopoly_capi.a -ldl -lpthread -lm -o target/capi/example
-  cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c -L target/release -lricemath_orthopoly_capi -lm -o target/capi/example-shared
-  awk '
-    $0 == "<!-- expected output of capi/examples/example.c -->" { marked = 1; next }
-    marked && $0 == "```text" { output = 1; next }
-    output && $0 == "```" { exit }
-    output { print }
-  ' docs/c-api.md > target/capi/example.expected
-  test -s target/capi/example.expected
-  target/capi/example > target/capi/example.actual
-  diff -u target/capi/example.expected target/capi/example.actual
-  LD_LIBRARY_PATH=target/release target/capi/example-shared > target/capi/example-shared.actual
-  diff -u target/capi/example.expected target/capi/example-shared.actual
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c target/release/libricemath_orthopoly_capi.a -ldl -lpthread -lm -o target/capi/example
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c -L target/release -lricemath_orthopoly_capi -lm -o target/capi/example-shared
+awk '
+  $0 == "<!-- expected output of capi/examples/example.c -->" { marked = 1; next }
+  marked && $0 == "```text" { output = 1; next }
+  output && $0 == "```" { exit }
+  output { print }
+' docs/c-api.md > target/capi/example.expected
+test -s target/capi/example.expected
+target/capi/example > target/capi/example.actual
+diff -u target/capi/example.expected target/capi/example.actual
+LD_LIBRARY_PATH=target/release target/capi/example-shared > target/capi/example-shared.actual
+diff -u target/capi/example.expected target/capi/example-shared.actual
 
 step "WebAssembly: module builds; wrapper smoke test and types check under Node"
-  cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-orthopoly-wasm
-  mkdir -p target/wasm
-  cp target/wasm32-unknown-unknown/release/ricemath_orthopoly_wasm.wasm target/wasm/ricemath_orthopoly_wasm.wasm
-  node wasm/tests/check-types.mjs target/wasm/ricemath_orthopoly_wasm.wasm
-  node wasm/tests/smoke.mjs target/wasm/ricemath_orthopoly_wasm.wasm
+cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-orthopoly-wasm
+mkdir -p target/wasm
+cp target/wasm32-unknown-unknown/release/ricemath_orthopoly_wasm.wasm target/wasm/ricemath_orthopoly_wasm.wasm
+node wasm/tests/check-types.mjs target/wasm/ricemath_orthopoly_wasm.wasm
+node wasm/tests/smoke.mjs target/wasm/ricemath_orthopoly_wasm.wasm
 
 step "WebAssembly: fixture replay under Node, same bits as the Rust core (f64 and f32)"
-  cargo run --offline --locked $J --quiet --release -p ricemath-orthopoly-wasm --example fixture_results > target/wasm/fixture_results.tsv
-  node wasm/tests/replay.mjs target/wasm/ricemath_orthopoly_wasm.wasm < target/wasm/fixture_results.tsv
+cargo run --offline --locked $J --quiet --release -p ricemath-orthopoly-wasm --example fixture_results > target/wasm/fixture_results.tsv
+node wasm/tests/replay.mjs target/wasm/ricemath_orthopoly_wasm.wasm < target/wasm/fixture_results.tsv
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
   node wasm/js/example.mjs target/wasm/ricemath_orthopoly_wasm.wasm > target/wasm/example.actual
@@ -158,27 +158,28 @@ step "WebAssembly: example of docs/wasm.md, output as in the document"
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
 
 step "Go: build, vet, standard library only (go/)"
-  test ! -e go/go.sum
-  ! grep -q '^require' go/go.mod || exit 1
-  (cd go && go build ./... && go vet ./...)
+test ! -e go/go.sum
+! grep -q '^require' go/go.mod || exit 1
+(cd go && go build ./... && go vet ./...)
 step "Go: gofumpt -l and goimports -l print nothing"
-  for tool in gofumpt goimports; do
-      out=$("$tool" -l go)
-      if [ -n "$out" ]; then printf '%s\n' "$out"; exit 1; fi
-  done
+for tool in gofumpt goimports; do
+    out=$("$tool" -l go)
+    if [ -n "$out" ]; then printf '%s\n' "$out"; exit 1; fi
+done
 step "Go: staticcheck and golangci-lint"
-  (cd go && staticcheck ./...)
-  (cd go && golangci-lint run ./...)
+(cd go && staticcheck ./...)
+(cd go && golangci-lint run ./...)
 step "Go: tests with the race detector, benchmarks once"
-    (cd go && CGO_ENABLED=1 go test -race -count=1 ./... && CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...)
+  (cd go && CGO_ENABLED=1 go test -race -count=1 ./... && CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...)
 step "Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x"
-  for pair in linux/arm64 darwin/arm64 windows/amd64 js/wasm linux/s390x; do
-    (cd go && CGO_ENABLED=0 GOOS=${pair%/*} GOARCH=${pair#*/} go build ./...)
-  done
-  (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
+for pair in linux/arm64 darwin/arm64 windows/amd64 js/wasm linux/s390x; do
+  (cd go && CGO_ENABLED=0 GOOS=${pair%/*} GOARCH=${pair#*/} go build ./...)
+done
+(cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
 
 step "Python: ruff check and ruff format --check (python/)"
-ruff check --config tools/lint/ruff.toml --select ALL python && ruff format --config tools/lint/ruff.toml --check python;
+ruff check --config tools/lint/ruff.toml --select ALL python
+ruff format --config tools/lint/ruff.toml --check python
 step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet --release -p ricemath-orthopoly-wasm --example fixture_results > target/python/fixture_results.tsv
@@ -186,14 +187,14 @@ cargo run --offline --locked $J --quiet --release -p ricemath-orthopoly-wasm --e
 
 step "Python: pyo3 package (python/pyo3): fmt, clippy, build, wheel, tests"
 (
-    export CARGO_TARGET_DIR="$PWD/target/pyo3"
-    cargo fmt --manifest-path python/pyo3/Cargo.toml --check
-    cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --all-targets -- -D warnings
-    cargo build --offline --locked $J --release --manifest-path python/pyo3/Cargo.toml
-    python3 -c 'import shutil; shutil.rmtree("target/pyo3/wheels", ignore_errors=True); shutil.rmtree("target/pyo3/site", ignore_errors=True)'
-    maturin build --offline --locked --release -m python/pyo3/Cargo.toml -i python3 -o target/pyo3/wheels
-    python3 -I -m zipfile -e target/pyo3/wheels/*.whl target/pyo3/site
-      PYTHONPATH="$PWD/target/pyo3/site:$PWD/python" PYTHONDONTWRITEBYTECODE=1 RICEMATH_ORTHOPOLY_LIB="$PWD/target/release/libricemath_orthopoly_capi.so" RICEMATH_ORTHOPOLY_TRANSCRIPT="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/pyo3/tests
+  export CARGO_TARGET_DIR="$PWD/target/pyo3"
+  cargo fmt --manifest-path python/pyo3/Cargo.toml --check
+  cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --all-targets -- -D warnings
+  cargo build --offline --locked $J --release --manifest-path python/pyo3/Cargo.toml
+  python3 -c 'import shutil; shutil.rmtree("target/pyo3/wheels", ignore_errors=True); shutil.rmtree("target/pyo3/site", ignore_errors=True)'
+  maturin build --offline --locked --release -m python/pyo3/Cargo.toml -i python3 -o target/pyo3/wheels
+  python3 -I -m zipfile -e target/pyo3/wheels/*.whl target/pyo3/site
+    PYTHONPATH="$PWD/target/pyo3/site:$PWD/python" PYTHONDONTWRITEBYTECODE=1 RICEMATH_ORTHOPOLY_LIB="$PWD/target/release/libricemath_orthopoly_capi.so" RICEMATH_ORTHOPOLY_TRANSCRIPT="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/pyo3/tests
 )
 
 printf '\nGATE GREEN\n'
