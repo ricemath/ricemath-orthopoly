@@ -1,9 +1,11 @@
 # Benchmarks of the batch API
 
+SIMD timings require the opt-in `simd` feature; without it the benchmark reports `scalar`.
+
 Rerun with:
 
 ```sh
-cargo bench --offline --locked --bench batch -- --write docs/benchmarks.md --note "$(rustc -V)"
+cargo bench --offline --locked --features simd --bench batch -- --write docs/benchmarks.md --note "$(rustc -V)"
 ```
 
 Points: `x_k = -1 + 2 * k / lanes` for `0 <= k < lanes`. Legendre and Jacobi (`alpha = 0.5`, `beta = -0.5`) use `eval_batch`, order 50. Chebyshev uses `chebyshev_series_batch`, 64 coefficients `c_j = 1 / (j + 1)`.

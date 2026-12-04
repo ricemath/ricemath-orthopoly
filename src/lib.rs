@@ -33,13 +33,15 @@
 //! legendre_p_all(0.5, &mut p).unwrap();
 //! assert_eq!(p, [1.0, 0.5, -0.125]);
 //! ```
-#![deny(unsafe_code)]
+#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]
+#![cfg_attr(feature = "simd", deny(unsafe_code))]
 #![cfg_attr(not(feature = "std"), no_std)]
 
 mod error;
 mod family;
 mod float;
 mod recur;
+#[cfg(feature = "simd")]
 #[cfg_attr(
     any(target_arch = "x86_64", target_arch = "aarch64"),
     expect(
