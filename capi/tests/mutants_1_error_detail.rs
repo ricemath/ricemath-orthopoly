@@ -1,4 +1,4 @@
-//! Regression coverage for the NoConvergence error-detail match arm.
+//! Regression coverage for the `NoConvergence` error-detail match arm.
 use core::ffi::CStr;
 use core::ptr::null_mut;
 use ricemath_orthopoly::Error;
@@ -15,8 +15,9 @@ fn poisoned_detail() -> capi::RmOrthopolyError {
 }
 
 fn check_no_convergence(status: i32, detail: &capi::RmOrthopolyError, error: Error) {
+    assert!(matches!(error, Error::NoConvergence { .. }), "{error:?}");
     let Error::NoConvergence { reason } = error else {
-        panic!("expected core NoConvergence, got {error:?}");
+        return;
     };
     assert_eq!(status, 5);
     assert_eq!(status, capi::RM_ORTHOPOLY_NO_CONVERGENCE);
@@ -26,7 +27,7 @@ fn check_no_convergence(status: i32, detail: &capi::RmOrthopolyError, error: Err
     assert_eq!(detail.name, [0; 20]);
     let expected = reason.bytes().take(63).chain(core::iter::repeat(0));
     for (&actual, expected) in detail.reason.iter().zip(expected) {
-        assert_eq!(u8::try_from(actual).unwrap(), expected);
+        assert_eq!(u8::try_from(actual), Ok(expected));
     }
     // SAFETY: the exported status helper returns a static nul-terminated string.
     let name = unsafe { CStr::from_ptr(capi::rm_orthopoly_status_name(status)) };
