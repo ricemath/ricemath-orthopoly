@@ -3,3 +3,4 @@ The repository is ricemath-orthopoly; PLAN.md was read as required and the READM
 I will leave all other files untouched and run the project gate after the edit.
 The progress block is updated to the supplied timestamp and counts; other README content remains intact.
 Next I will run tools/gate.sh and inspect the README-only diff.
+- 2026-12-05T11:28:55Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-4fd963bab1eb45fda6ab22227ae8b98f.md.
