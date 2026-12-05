@@ -12,3 +12,5 @@ Next I will run tools/gate.sh and inspect the README-only diff.
 - 2026-12-05T11:34:57Z launcher: no commit for 60 s; 452 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-4fd963bab1eb45fda6ab22227ae8b98f.md.
 - 2026-12-05T11:35:57Z launcher: no commit for 60 s; 512 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-4fd963bab1eb45fda6ab22227ae8b98f.md.
 - 2026-12-05T11:36:58Z launcher: no commit for 60 s; 572 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-4fd963bab1eb45fda6ab22227ae8b98f.md.
+The full project gate completed with GATE GREEN, including Rust, C, WebAssembly, Go, Python, and pyo3 checks.
+The requested README block is exact and appears once; I am recording completion now.
