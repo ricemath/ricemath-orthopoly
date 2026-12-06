@@ -2,10 +2,6 @@
 //! gives a helper a broken result and expects the panic with the list of failed rows. The
 //! accept tests feed the helpers the fixture values themselves (no routine of the crate), so
 //! they prove that the bounds and the properties of the fixtures hold for exact data.
-#![expect(
-    clippy::cast_precision_loss,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 
 mod common;
 
@@ -167,7 +163,7 @@ fn recurrence_rejects_a_wrong_beta() {
             Family::Legendre => 0.25,
             _ => 1.0,
         };
-        Ok((0.0, beta + k as f64))
+        Ok((0.0, beta + f64::from(u32::try_from(k).unwrap())))
     });
 }
 

@@ -16,10 +16,6 @@
 //!   `weights.len() != nodes.len()` (`LengthMismatch` "weights"), `nodes.len() > MAX_ORDER`
 //!   (`OrderTooLarge` "nodes"), a bad parameter (`InvalidInput` with its name), and for
 //!   Gauss-Lobatto one node (`InvalidInput` "nodes").
-#![expect(
-    clippy::struct_field_names,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 #![cfg_attr(
     not(test),
     expect(
@@ -37,7 +33,7 @@ use super::{Table, eps, expect_error, finish, less, num, opt, within};
 /// One Gauss rule of a fixture file.
 #[derive(Clone, Debug)]
 pub(crate) struct Rule {
-    pub rule: String,
+    pub name: String,
     pub a: Option<f64>,
     pub b: Option<f64>,
     pub x: Vec<f64>,
@@ -71,7 +67,7 @@ pub(crate) fn rules<T: Float>(rule: &str) -> (String, Vec<Rule>) {
         let (a, b, i) = (opt(f("a")), opt(f("b")), f("i").parse::<usize>().unwrap());
         if i == 0 {
             out.push(Rule {
-                rule: rule.to_string(),
+                name: rule.to_string(),
                 a,
                 b,
                 x: Vec::new(),
@@ -140,10 +136,10 @@ pub(crate) fn check_rule(
     report: &mut Report,
     failures: &mut Vec<String>,
 ) {
-    let at = format!("{} a={:?} b={:?} n={}", g.rule, g.a, g.b, g.n());
+    let at = format!("{} a={:?} b={:?} n={}", g.name, g.a, g.b, g.n());
     let n = g.n();
     report.rules += 1;
-    let ends = g.rule.contains("lobatto") || g.rule.contains("radau");
+    let ends = g.name.contains("lobatto") || g.name.contains("radau");
     for i in 0..n {
         report.nodes += 1;
         let (x, w) = (y_x[i], y_w[i]);
