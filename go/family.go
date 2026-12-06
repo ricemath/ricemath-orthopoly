@@ -55,7 +55,7 @@ func Laguerre[T Float](alpha T) Family[T] { return Family[T]{Kind: KindLaguerre,
 func Gegenbauer[T Float](lambda T) Family[T] { return Family[T]{Kind: KindGegenbauer, Lambda: lambda} }
 
 // Jacobi constructs the Jacobi weight with parameters alpha and beta.
-func Jacobi[T Float](a, b T) Family[T] { return Family[T]{KindJacobi, a, b, 0} }
+func Jacobi[T Float](a, b T) Family[T] { return Family[T]{Kind: KindJacobi, Alpha: a, Beta: b} }
 
 // Check validates finite parameters, checking Jacobi alpha before beta.
 func (f Family[T]) Check() error {

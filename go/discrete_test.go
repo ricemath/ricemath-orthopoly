@@ -101,7 +101,7 @@ func discreteEdges[T Float](t *testing.T) {
 		sentinel := T(7)
 		a, b, work := []T{sentinel, sentinel}, []T{sentinel, sentinel}, slices.Repeat([]T{sentinel}, 4)
 		x, w, nan, inf := []T{-1, 1}, []T{1, 1}, T(math.NaN()), T(math.Inf(1))
-		for i, c := range []struct {
+		cases := []struct {
 			nodes, weights, alpha, beta, work []T
 			want                              error
 			field                             string
@@ -117,7 +117,9 @@ func discreteEdges[T Float](t *testing.T) {
 			{[]T{inf, inf}, []T{nan, 1}, a, b, work, ErrInvalidInput, "weights"},
 			{[]T{inf, 1}, w, a, b, work, ErrInvalidInput, "nodes"},
 			{[]T{nan, 1}, w, a, b, work, ErrInvalidInput, "nodes"},
-		} {
+		}
+		for i := range cases {
+			c := &cases[i]
 			err := method(c.nodes, c.weights, c.alpha, c.beta, c.work)
 			if !errors.Is(err, c.want) || errorName(err) != c.field {
 				t.Fatalf("%s case %d: got %v, want %v naming %s", name, i, err, c.want, c.field)
