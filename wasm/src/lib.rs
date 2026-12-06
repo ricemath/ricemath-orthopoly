@@ -164,7 +164,7 @@ macro_rules! exports {
             let mut v = 0;
             let status = $c::family_is_symmetric(family, a, b, &mut v);
             detail.write(blank(status));
-            if status == 0 { (*BUFFERS.$field.get())[0] = v as $t; }
+            if status == 0 { (*BUFFERS.$field.get())[0] = if v == 0 { 0.0 } else { 1.0 }; }
             status
         });
         boundary!($rc(family: i32, a: $t, b: $t, k: usize); "Returns recurrence coefficients; unknown families return 9."; detail; {

@@ -63,7 +63,7 @@ pub struct RmOrthopolyError {
 fn text_bytes<const N: usize>(text: &str) -> [c_char; N] {
     let mut bytes = [0; N];
     for (dst, src) in bytes.iter_mut().take(N.saturating_sub(1)).zip(text.bytes()) {
-        *dst = src as c_char;
+        *dst = c_char::from_ne_bytes([src]);
     }
     bytes
 }
@@ -485,13 +485,16 @@ pub extern "C" fn rm_orthopoly_status_name(status: i32) -> *const c_char {
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_orthopoly_version() -> *const c_char {
     static VERSION: [u8; 32] = const {
-        let source = ricemath_orthopoly::VERSION.as_bytes();
+        let mut source = ricemath_orthopoly::VERSION.as_bytes();
         assert!(source.len() < 32);
         let mut bytes = [0; 32];
-        let mut i = 0;
-        while i < source.len() {
-            bytes[i] = source[i];
-            i += 1;
+        let mut destination = bytes.as_mut_slice();
+        while let (Some((src, rest)), Some((dst, remaining))) =
+            (source.split_first(), destination.split_first_mut())
+        {
+            *dst = *src;
+            source = rest;
+            destination = remaining;
         }
         bytes
     };
