@@ -111,6 +111,50 @@ pub(crate) fn gauss_in_place<T: Float, F: Fn(usize) -> Result<(T, T), Error>>(
     coefficients: F,
 ) -> Result<(), Error> {
     let n = nodes.len();
+    implicit_ql(nodes, weights, work)?;
+    for z in weights.iter_mut() {
+        *z = mass * *z * *z;
+    }
+    // Work now holds the recurrence denominators, rather than QL off-diagonals.
+    for (k, root) in work.iter_mut().enumerate().skip(1) {
+        *root = coefficients(k)?.1.sqrt();
+    }
+    for (x, w) in nodes.iter_mut().zip(weights.iter_mut()) {
+        for _ in 0..2 {
+            let (p, dp, _) = christoffel(&coefficients, work, *x)?;
+            let step = p / dp;
+            if !step.is_finite() {
+                return Err(Error::NoConvergence {
+                    reason: "Newton refinement overflow",
+                });
+            }
+            *x = *x - step;
+        }
+        let (_, _, sum) = christoffel(&coefficients, work, *x)?;
+        *w = mass / sum;
+        if !x.is_finite() || !w.is_finite() || *w <= T::ZERO {
+            return Err(Error::NoConvergence {
+                reason: "Christoffel weight overflow or underflow",
+            });
+        }
+    }
+    for i in 1..n {
+        let (x, w) = (entry(nodes, i)?, entry(weights, i)?);
+        let mut j = i;
+        while j > 0 && entry(nodes, j - 1)? > x {
+            *entry_mut(nodes, j)? = entry(nodes, j - 1)?;
+            *entry_mut(weights, j)? = entry(weights, j - 1)?;
+            j -= 1;
+        }
+        *entry_mut(nodes, j)? = x;
+        *entry_mut(weights, j)? = w;
+    }
+    Ok(())
+}
+
+// Diagonalize the Jacobi matrix while carrying its first eigenvector row.
+fn implicit_ql<T: Float>(nodes: &mut [T], weights: &mut [T], work: &mut [T]) -> Result<(), Error> {
+    let n = nodes.len();
     weights.fill(T::ZERO);
     *entry_mut(weights, 0)? = T::ONE;
     *entry_mut(work, n - 1)? = T::ZERO;
@@ -171,43 +215,6 @@ pub(crate) fn gauss_in_place<T: Float, F: Fn(usize) -> Result<(T, T), Error>>(
                 });
             }
         }
-    }
-    for z in weights.iter_mut() {
-        *z = mass * *z * *z;
-    }
-    // Work now holds the recurrence denominators, rather than QL off-diagonals.
-    for (k, root) in work.iter_mut().enumerate().skip(1) {
-        *root = coefficients(k)?.1.sqrt();
-    }
-    for (x, w) in nodes.iter_mut().zip(weights.iter_mut()) {
-        for _ in 0..2 {
-            let (p, dp, _) = christoffel(&coefficients, work, *x)?;
-            let step = p / dp;
-            if !step.is_finite() {
-                return Err(Error::NoConvergence {
-                    reason: "Newton refinement overflow",
-                });
-            }
-            *x = *x - step;
-        }
-        let (_, _, sum) = christoffel(&coefficients, work, *x)?;
-        *w = mass / sum;
-        if !x.is_finite() || !w.is_finite() || *w <= T::ZERO {
-            return Err(Error::NoConvergence {
-                reason: "Christoffel weight overflow or underflow",
-            });
-        }
-    }
-    for i in 1..n {
-        let (x, w) = (entry(nodes, i)?, entry(weights, i)?);
-        let mut j = i;
-        while j > 0 && entry(nodes, j - 1)? > x {
-            *entry_mut(nodes, j)? = entry(nodes, j - 1)?;
-            *entry_mut(weights, j)? = entry(weights, j - 1)?;
-            j -= 1;
-        }
-        *entry_mut(nodes, j)? = x;
-        *entry_mut(weights, j)? = w;
     }
     Ok(())
 }
