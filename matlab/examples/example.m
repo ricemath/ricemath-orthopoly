@@ -6,5 +6,5 @@ fprintf('H_3(1) = %.12g\n', ricemath.orthopoly.hermite_h(3, 1));
 fprintf('L_2(2) = %.12g\n', ricemath.orthopoly.laguerre_l(2, 2));
 rule = ricemath.orthopoly.gauss_legendre(3);
 fprintf('weights sum = %.12g\n', sum(rule.weights));
-[value, err] = ricemath.orthopoly.legendre_p(2, NaN);
+[~, err] = ricemath_orthopoly_call('legendre_p', false, 2, NaN);
 fprintf('status %d %s: %s\n', err.status, err.kind_name, err.message);
