@@ -119,12 +119,12 @@ is( [ $error->field, $error->found, $error->expected ], [ 'weights', 0, 1 ], 'le
     like( "$missing", qr{repository\s library: .*/target/release/}xms, 'and default' );
 }
 {
-    local $ENV{RICEMATH_ORTHOPOLY_LIB};
+    local $ENV{RICEMATH_ORTHOPOLY_LIB} = undef;
     my $cwd = getcwd();
     chdir File::Spec->tmpdir() or croak "chdir: $!";
-    my $error = dies { Math::RiceMath::Orthopoly::FFI::load() };
+    my $load_error = dies { Math::RiceMath::Orthopoly::FFI::load() };
     chdir $cwd or croak "restore directory: $!";
-    is( $error, undef, 'default library remains anchored after changing directory' );
+    is( $load_error, undef, 'default library remains anchored after changing directory' );
 }
 open my $pod, '<', File::Spec->catfile( $FindBin::Bin, '../lib/Math/RiceMath/Orthopoly.pm' )
     or croak "POD: $!";
