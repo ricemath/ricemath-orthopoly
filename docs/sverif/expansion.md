@@ -42,6 +42,8 @@ implementation into bounded rows; no writing session exceeds 40 minutes.
 B is the additional binding budget per independent function: C 1m, wasm 1m,
 Go pure 1m, Go cgo 1m, ctypes 1m, pyo3 1m (6m total), with replay and docs.
 These are conservative planning units; none of the estimates silently includes B.
+No new runtime dependency or lint checker is proposed; oracle work extends the
+existing generator only after authorization, with no code porting.
 Perl and MATLAB are present project obligations too; owner must decide their added
 rows before scheduling a full-surface release (not included in B).
 O means mpmath at 60 digits on the actual rounded inputs; X means scipy float64
