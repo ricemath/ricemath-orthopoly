@@ -49,7 +49,10 @@ end
 %!             args{end + 1} = values(:);
 %!         case 'F'
 %!             parts = strsplit(token(2:end), ':');
-%!             extra = cellfun(@(s) decode_one(s, single_precision), parts(2:end));
+%!             extra = zeros(1, 2);
+%!             for index = 2:numel(parts)
+%!                 extra(index - 1) = decode_one(parts{index}, single_precision);
+%!             end
 %!             extra(end + 1:2) = 0;
 %!             args = [args, {find(strcmp(family_ids, parts{1})) - 1, extra(1), extra(2)}];
 %!         otherwise
@@ -142,6 +145,9 @@ end
 %!     well_formed = ~ended && numel(columns) == 6 && strcmp(columns{1}, 'CALL');
 %!     assert(well_formed, 'Malformed line %d', row);
 %!     count = count + 1;
+%!     if mod(count, 5000) == 0
+%!         printf('replay: %d calls completed\n', count);
+%!     end
 %!     name = columns{3};
 %!     single_precision = strcmp(columns{2}, 'f32');
 %!     if ~any(strcmp(seen, name))
