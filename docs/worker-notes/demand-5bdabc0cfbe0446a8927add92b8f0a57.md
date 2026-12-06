@@ -12,3 +12,4 @@ Gate completed Rust/C/JavaScript/Python/shell lint and is running Rust tests. Al
 Rust fixture, edge, property and documentation checks reported so far pass. The diff remains limited to the SVERIF checklist and mandatory worker note; continuing the required gate without changing protected sources.
 - 2026-12-06T22:11:30Z launcher: no commit for 60 s; 488 s elapsed. Files changed so far: docs/sverif/dod.md, docs/worker-notes/demand-5bdabc0cfbe0446a8927add92b8f0a57.md.
 Core Rust tests and 54 doctests passed; the gate reached validation-report comparison. Waiting for the remaining build and binding checks; no code or fixture changes made.
+Validation-report comparison passed; no-default-features host tests are passing through the numerical fixture groups. Gate remains running; the checklist is complete and unchanged.
