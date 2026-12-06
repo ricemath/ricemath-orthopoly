@@ -2,14 +2,12 @@ function test_part1()
     % Verify scalar bindings, broadcasting, errors, and generated wrappers.
     % Copyright (c) 2026 Kevin J. Rice
 end
-
 %!test
 %! assert(ricemath.orthopoly.legendre_p(2, 0.5), -0.125);
 %! assert(size(ricemath.orthopoly.legendre_p([1; 2], [0, 0.5, 1])), [2, 3]);
 %! assert(ricemath.orthopoly.legendre_p([1; 2], [0, 0.5, 1]), ...
 %!        [0, 0.5, 1; -0.5, -0.125, 1]);
 %! assert(isempty(ricemath.orthopoly.legendre_p(2, zeros(0, 3))));
-
 %!test
 %! try
 %!     ricemath.orthopoly.legendre_p(2, Inf);
@@ -17,7 +15,6 @@ end
 %! catch exception
 %!     assert(exception.identifier, 'ricemath:orthopoly:invalid_input');
 %! end
-
 %!test
 %! text = fileread('Cargo.toml');
 %! version = regexp(text, 'version = "([^"]+)"', 'tokens', 'once');
@@ -30,7 +27,6 @@ end
 %!     assert(exist(fullfile('matlab/generated/+ricemath/+orthopoly', ...
 %!                           [names{index}, '.m']), 'file'), 2);
 %! end
-
 %!test
 %! % Expected bits come from one direct Rust run of the fixture_results example.
 %! lines = strsplit(fileread(getenv('RICEMATH_ORTHOPOLY_RESULTS')), '\n');
@@ -63,7 +59,6 @@ end
 %!         assert(found);
 %!     end
 %! end
-
 %!test
 %! result = ricemath.orthopoly.legendre_p_with_derivative(2, single([0, 0.5]));
 %! assert(result.value, single([-0.5, -0.125]));
