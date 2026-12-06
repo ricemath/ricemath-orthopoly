@@ -16,10 +16,6 @@
 //!   `weights.len() != nodes.len()` (`LengthMismatch` "weights"), `nodes.len() > MAX_ORDER`
 //!   (`OrderTooLarge` "nodes"), a bad parameter (`InvalidInput` with its name), and for
 //!   Gauss-Lobatto one node (`InvalidInput` "nodes").
-#![expect(
-    clippy::struct_field_names,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 #![cfg_attr(
     not(test),
     expect(
