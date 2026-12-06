@@ -7,3 +7,4 @@ Found the required aarch64 target in the already-installed 1.99.1 toolchain. I w
 Cross-target SIMD tests and the full gate are queued using installed Rust 1.99.1; the shared build directory is currently locked by the workspace test build. No production code changed.
 Both aarch64 SIMD tests now pass under QEMU (0.60 seconds total), including the formerly failing scalar override child. The full gate has passed prerequisites and reached clippy.
 Rust 1.99.1 cross-target tests pass, but that older clippy does not honor the repository test lint configuration and rejects existing tests/common code. Switching the gate to installed Rust 1.100.1, matching the native compiler and supplying the required cross targets.
+The mutation baseline passed (47 seconds build, 87 seconds tests); the full 360-mutant run is underway. Rust 1.100.1 gate prerequisites pass and its clippy is running.
