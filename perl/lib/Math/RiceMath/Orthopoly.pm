@@ -142,11 +142,6 @@ __END__
 
 Math::RiceMath::Orthopoly - orthogonal polynomials over the ricemath-orthopoly C library
 
-=head1 SYNOPSIS
-
-    use Math::RiceMath::Orthopoly ();
-    print "version $Math::RiceMath::Orthopoly::VERSION\n";
-
 =head1 DESCRIPTION
 
 L<FFI::Platypus> binds the C library. Functions take positional Rust arguments.
