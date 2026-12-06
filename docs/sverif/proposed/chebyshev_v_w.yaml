@@ -1,0 +1,32 @@
+# Draft normalization derived algebraically; pinned V/W documentation is unavailable.
+name: chebyshev_v_w
+module: chebyshev
+status: proposed
+row: PROPOSED-CHEBYSHEV-THIRD-FOURTH
+functions: [chebyshev_v, chebyshev_w]
+signatures: |
+  pub fn chebyshev_v<T: Float>(n: usize, x: T) -> Result<T, Error>
+  pub fn chebyshev_w<T: Float>(n: usize, x: T) -> Result<T, Error>
+summary: "Third/fourth-kind candidates V_n and W_n: V_0=W_0=1, V_1=2x-1, W_1=2x+1."
+fixture: "proposed: chebyshev_v_w.tsv and chebyshev_v_w_f32.tsv; generated, not present"
+formula: "For either basis p_{k+1}=2x*p_k-p_{k-1} with the stated initial values. Independent definition for oracles: V_n=P_n^(-1/2,1/2)(x)/P_n^(-1/2,1/2)(1); W_n=(-1)^n P_n^(1/2,-1/2)(x)/P_n^(1/2,-1/2)(-1). Derive normalization factors independently from endpoint gamma formulas; verify against permitted documentation before implementing."
+range_note: "Initial proposal n<=MAX_ORDER then finite x in [-1,1], O3 errors n/x. Cover endpoints without singular trigonometric quotients. No new Family variants, derivatives, fills or Gauss rules in this first group; each is separate scope. Wider-domain overflow behavior awaits approval."
+citations:
+  - source: "PLAN.md later-release third/fourth-kind topic"
+    locator: "Scope of release 0.1, Later, not in 0.1 paragraph"
+    read: direct
+  - source: "DLMF Chebyshev/Jacobi recurrence and normalization background"
+    locator: "eq. 18.9.1, Table 18.9.1 and Table 18.3.1; seed read 2026-11-29, inherited only"
+    read: via
+    via: "spec/chebyshev_t.yaml and spec/jacobi_p.yaml citations; V/W naming-specific upstream documentation SKIPPED"
+validation:
+  - route: O
+    what: "mpmath 60-digit Jacobi values with independent high-precision endpoint normalizations, never the new recurrence as oracle. Generate O6-style magnitudes and factors for both bases/types after normalization checks; no current fixture covers these functions."
+    test: tests/chebyshev_v_w.rs
+  - route: X
+    what: "scipy 1.16.3 eval_jacobi with independently computed normalization using gammaln and endpoint parity; no claim of a dedicated V/W API. Avoid ratios of underflowed gamma values."
+    test: tests/chebyshev_v_w.rs
+  - route: P
+    what: "Given n=0/1 and fresh higher degrees, when both bases are evaluated, then recurrence, W_n(x)=(-1)^n V_n(-x), V_n(1)=1 and W_n(1)=2n+1 hold. Given invalid n/x, when called, then named O3 errors occur. Test both endpoints, signed zero, MAX_ORDER boundaries and nonfinite values; each test <1 minute."
+    test: tests/chebyshev_v_w.rs
+types: [f32, f64]
