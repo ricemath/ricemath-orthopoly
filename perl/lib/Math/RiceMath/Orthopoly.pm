@@ -130,6 +130,7 @@ sub _install {
         }
     }
 
+    return;
 }
 _install();
 1;
