@@ -70,31 +70,31 @@ Rules for the arguments:
 | `version` | `rm_orthopoly_version` | `version()` | none | library version |
 | `max_order` | `rm_orthopoly_max_order` | `max_order()` | none | largest order |
 | `status_name` | `rm_orthopoly_status_name` | `status_name(status)` | status code | name text |
-| `legendre_p` | `rm_orthopoly_legendre_p` | `legendre_p(n, x)` | n, x | value |
+| `legendre_p` | `rm_orthopoly_legendre_p` | `legendre_p(n, x)` | n, x | out |
 | `legendre_p_with_derivative` | `rm_orthopoly_legendre_p_with_derivative` | `legendre_p_with_derivative(n, x)` | n, x | value, derivative |
 | `legendre_p_all` | `rm_orthopoly_legendre_p_all` | `legendre_p_all(x, len)` | x, len | out |
-| `chebyshev_t` | `rm_orthopoly_chebyshev_t` | `chebyshev_t(n, x)` | n, x | value |
+| `chebyshev_t` | `rm_orthopoly_chebyshev_t` | `chebyshev_t(n, x)` | n, x | out |
 | `chebyshev_t_with_derivative` | `rm_orthopoly_chebyshev_t_with_derivative` | `chebyshev_t_with_derivative(n, x)` | n, x | value, derivative |
 | `chebyshev_t_all` | `rm_orthopoly_chebyshev_t_all` | `chebyshev_t_all(x, len)` | x, len | out |
-| `chebyshev_u` | `rm_orthopoly_chebyshev_u` | `chebyshev_u(n, x)` | n, x | value |
+| `chebyshev_u` | `rm_orthopoly_chebyshev_u` | `chebyshev_u(n, x)` | n, x | out |
 | `chebyshev_u_with_derivative` | `rm_orthopoly_chebyshev_u_with_derivative` | `chebyshev_u_with_derivative(n, x)` | n, x | value, derivative |
 | `chebyshev_u_all` | `rm_orthopoly_chebyshev_u_all` | `chebyshev_u_all(x, len)` | x, len | out |
-| `hermite_h` | `rm_orthopoly_hermite_h` | `hermite_h(n, x)` | n, x | value |
+| `hermite_h` | `rm_orthopoly_hermite_h` | `hermite_h(n, x)` | n, x | out |
 | `hermite_h_with_derivative` | `rm_orthopoly_hermite_h_with_derivative` | `hermite_h_with_derivative(n, x)` | n, x | value, derivative |
 | `hermite_h_all` | `rm_orthopoly_hermite_h_all` | `hermite_h_all(x, len)` | x, len | out |
-| `hermite_he` | `rm_orthopoly_hermite_he` | `hermite_he(n, x)` | n, x | value |
+| `hermite_he` | `rm_orthopoly_hermite_he` | `hermite_he(n, x)` | n, x | out |
 | `hermite_he_with_derivative` | `rm_orthopoly_hermite_he_with_derivative` | `hermite_he_with_derivative(n, x)` | n, x | value, derivative |
 | `hermite_he_all` | `rm_orthopoly_hermite_he_all` | `hermite_he_all(x, len)` | x, len | out |
-| `laguerre_l` | `rm_orthopoly_laguerre_l` | `laguerre_l(n, x)` | n, x | value |
+| `laguerre_l` | `rm_orthopoly_laguerre_l` | `laguerre_l(n, x)` | n, x | out |
 | `laguerre_l_with_derivative` | `rm_orthopoly_laguerre_l_with_derivative` | `laguerre_l_with_derivative(n, x)` | n, x | value, derivative |
 | `laguerre_l_all` | `rm_orthopoly_laguerre_l_all` | `laguerre_l_all(x, len)` | x, len | out |
-| `gen_laguerre_l` | `rm_orthopoly_gen_laguerre_l` | `gen_laguerre_l(n, alpha, x)` | n, alpha, x | value |
+| `gen_laguerre_l` | `rm_orthopoly_gen_laguerre_l` | `gen_laguerre_l(n, alpha, x)` | n, alpha, x | out |
 | `gen_laguerre_l_with_derivative` | `rm_orthopoly_gen_laguerre_l_with_derivative` | `gen_laguerre_l_with_derivative(n, alpha, x)` | n, alpha, x | value, derivative |
 | `gen_laguerre_l_all` | `rm_orthopoly_gen_laguerre_l_all` | `gen_laguerre_l_all(alpha, x, len)` | alpha, x, len | out |
-| `gegenbauer_c` | `rm_orthopoly_gegenbauer_c` | `gegenbauer_c(n, lambda, x)` | n, lambda, x | value |
+| `gegenbauer_c` | `rm_orthopoly_gegenbauer_c` | `gegenbauer_c(n, lambda, x)` | n, lambda, x | out |
 | `gegenbauer_c_with_derivative` | `rm_orthopoly_gegenbauer_c_with_derivative` | `gegenbauer_c_with_derivative(n, lambda, x)` | n, lambda, x | value, derivative |
 | `gegenbauer_c_all` | `rm_orthopoly_gegenbauer_c_all` | `gegenbauer_c_all(lambda, x, len)` | lambda, x, len | out |
-| `jacobi_p` | `rm_orthopoly_jacobi_p` | `jacobi_p(n, alpha, beta, x)` | n, alpha, beta, x | value |
+| `jacobi_p` | `rm_orthopoly_jacobi_p` | `jacobi_p(n, alpha, beta, x)` | n, alpha, beta, x | out |
 | `jacobi_p_with_derivative` | `rm_orthopoly_jacobi_p_with_derivative` | `jacobi_p_with_derivative(n, alpha, beta, x)` | n, alpha, beta, x | value, derivative |
 | `jacobi_p_all` | `rm_orthopoly_jacobi_p_all` | `jacobi_p_all(alpha, beta, x, len)` | alpha, beta, x, len | out |
 | `family_check` | `rm_orthopoly_family_check` | `family_check(family, a, b)` | family, a, b | status |
