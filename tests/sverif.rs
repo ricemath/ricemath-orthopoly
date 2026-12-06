@@ -168,12 +168,12 @@ fn skipped_tables<T: Float>() {
     assert!(common::tables::replay_recurrence::<T, _>(recurrence_coefficients) > 0);
     assert!(common::tables::replay_recurrence_table::<T, _>(recurrence_table) > 0);
     for (name, method) in [
-        ("chebyshev_series", chebyshev_series::<T>),
+        ("chebyshev_series", chebyshev_series::<T> as fn(&[T], T) -> R<T>),
         ("legendre_series", legendre_series::<T>),
     ] {
         assert!(common::tables::replay_series::<T, _>(name, method) > 0);
     }
-    for (name, method) in [("stieltjes", stieltjes::<T>), ("lanczos", lanczos::<T>)] {
+    for (name, method) in [("stieltjes", stieltjes::<T> as fn(&[T], &[T], &mut [T], &mut [T], &mut [T]) -> R<()>), ("lanczos", lanczos::<T>)] {
         assert!(common::tables::replay_discrete::<T, _>(name, |x, w, a, b| {
             let mut work = vec![T::ZERO; 2 * x.len()];
             method(x, w, a, b, &mut work)
