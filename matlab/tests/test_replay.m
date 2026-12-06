@@ -166,7 +166,9 @@ end
 %!         end
 %!         status = status_of(exception.identifier(numel(prefix) + 1:end));
 %!     end
-%!     if status ~= str2double(columns{5}) || ~strcmp(actual, columns{6})
+%!     same_output = strcmp(actual, columns{6}) || ...
+%!                   (isempty(actual) && isempty(columns{6}));
+%!     if status ~= str2double(columns{5}) || ~same_output
 %!         differences(end + 1, :) = {row, name, sprintf('status %d/%s', status, columns{5})};
 %!     end
 %! end
