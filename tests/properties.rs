@@ -15,15 +15,16 @@ impl XorShift64 {
         x
     }
     /// A value in [0, 1).
+    #[expect(clippy::cast_precision_loss, reason = "The shifted random integer has at most 53 bits, exactly representable by f64")]
     fn unit(&mut self) -> f64 {
-        (self.next_u64() >> 11) as f64 / (1u64 << 53) as f64
+        (self.next_u64() >> 11) as f64 / (f64::from(1u32 << 26) * f64::from(1u32 << 27))
     }
     fn range(&mut self, lo: f64, hi: f64) -> f64 {
         lo + (hi - lo) * self.unit()
     }
     /// An order in 0..=max.
     fn order(&mut self, max: usize) -> usize {
-        (self.next_u64() % (max as u64 + 1)) as usize
+        usize::try_from(self.next_u64() % (u64::try_from(max).unwrap() + 1)).unwrap()
     }
 }
 
@@ -130,7 +131,7 @@ fn special_values<T: Float>(r: &mut XorShift64) {
     let (one, e) = (T::ONE, eps::<T>());
     for _ in 0..CASES {
         let n = r.order(40);
-        let nf = (n + 1) as f64;
+        let nf = f64::from(u32::try_from(n + 1).unwrap());
         close(
             "P_n(1)",
             legendre_p(n, one).unwrap().to_f64(),
@@ -150,7 +151,7 @@ fn special_values<T: Float>(r: &mut XorShift64) {
             64.0 * e * nf * nf,
         );
         let th = t::<T>(r.range(0.0, core::f64::consts::PI));
-        let want = (t::<T>(n as f64) * th).cos().to_f64();
+        let want = (t::<T>(f64::from(u32::try_from(n).unwrap())) * th).cos().to_f64();
         let got = chebyshev_t(n, th.cos()).unwrap().to_f64();
         close("T_n(cos t)", got, want, 64.0 * e * nf * nf);
     }
@@ -201,7 +202,7 @@ fn derivative_identity<T: Float>(r: &mut XorShift64) {
         let pa = table::<T>(n, |o| legendre_p_all(xt, o).unwrap());
         let (p, d) = legendre_p_with_derivative(n, xt).unwrap();
         let (p, d) = (p.to_f64(), d.to_f64());
-        let nf = n as f64;
+        let nf = f64::from(u32::try_from(n).unwrap());
         close(
             "legendre",
             (1.0 - x * x) * d,
@@ -266,7 +267,7 @@ fn exact<T: Float>(name: &str, rule: &Rule<T>, top: usize) {
             0.0
         };
         // k = 64 n: each node and weight carries a few eps of error, summed over n terms.
-        let tol = 64.0 * n as f64 * eps::<T>() * abs;
+        let tol = 64.0 * f64::from(u32::try_from(n).unwrap()) * eps::<T>() * abs;
         close(&format!("{name} n={n} j={j}"), sgn, want, tol);
     }
 }
@@ -331,7 +332,7 @@ fn rule_symmetry<T: Float>(r: &mut XorShift64) {
                 let (xa, xb) = (x[k].to_f64(), x[n - 1 - k].to_f64());
                 close("node mirror", xa, -xb, 256.0 * e * s);
                 let (wa, wb) = (w[k].to_f64(), w[n - 1 - k].to_f64());
-                let wtol = 64.0 * (n * n) as f64 * e * wa.max(wb);
+                let wtol = 64.0 * f64::from(u32::try_from(n * n).unwrap()) * e * wa.max(wb);
                 close("weight mirror", wa, wb, wtol);
                 assert!(w[k] > T::ZERO, "rule {i} weight");
                 if k + 1 < n {
@@ -367,7 +368,7 @@ fn recurrence_round_trip<T: Float>(r: &mut XorShift64) {
         let (mut x, mut w, mut work) = (vec![T::ZERO; n], vec![T::ZERO; n], vec![T::ZERO; 2 * n]);
         gauss_from_recurrence(&a, &b, &mut x, &mut w, &mut work[..n]).unwrap();
         let s = x.iter().fold(0.0_f64, |m, v| m.max(v.to_f64().abs()));
-        let tol = 64.0 * n as f64 * e;
+        let tol = 64.0 * f64::from(u32::try_from(n).unwrap()) * e;
         for method in 0..2 {
             let (mut a2, mut b2) = (vec![T::ZERO; n], vec![T::ZERO; n]);
             if method == 0 {

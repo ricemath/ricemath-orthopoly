@@ -11,8 +11,7 @@
 //! `failed rows` and the list. `tests/replay_guard.rs` proves that the helpers reject wrong
 //! results.
 //!
-//! Items here are used by some test files and not by others, so dead-code warnings are
-//! switched off for this module only.
+//! Each integration target compiles its own copy of these helpers.
 #![cfg_attr(
     not(test),
     expect(
@@ -20,6 +19,8 @@
         reason = "lint standard v1 baseline: refactory clears it"
     )
 )]
+
+#![expect(dead_code, reason = "Each integration target uses a different subset of the shared fixture helpers")]
 
 pub(crate) mod eval;
 pub(crate) mod gauss;
@@ -134,8 +135,8 @@ pub(crate) fn expect_error<V: core::fmt::Debug>(
     name: &str,
     failures: &mut Vec<String>,
 ) {
-    match &r {
-        Err(e) if error_name(e) == Some(name) => {}
+    match r {
+        Err(e) if error_name(&e) == Some(name) => {}
         _ => failures.push(format!(
             "{at}: expected an error that names {name}, got {r:?}"
         )),

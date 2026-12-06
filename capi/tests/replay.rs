@@ -89,9 +89,10 @@ impl Replay {
             Err(Error::NoConvergence { .. }) => 5,
             Err(e) => panic!("unmapped core error: {e:?}"),
         };
+        let actual = actual.into_boxed_slice();
         let matches = status == code
             && match expected {
-                Ok(bits) => bits == actual,
+                Ok(bits) => bits.as_slice() == actual.as_ref(),
                 Err(e) => {
                     detail.status == code
                         && common::error_name(&e).is_none_or(|name| {
@@ -99,7 +100,7 @@ impl Replay {
                                 .name
                                 .iter()
                                 .take_while(|&&c| c != 0)
-                                .map(|&c| c as u8)
+                                .map(|&c| c.to_ne_bytes()[0])
                                 .eq(name.bytes())
                         })
                 }
@@ -125,8 +126,8 @@ fn detail() -> RmOrthopolyError {
 // Aliases keep the replay body identical for both C symbol suffixes.
 macro_rules! aliases {
     ($($name:ident => $double:ident, $single:ident;)*) => {
-        mod double { $(pub use ricemath_orthopoly_capi::$double as $name;)* pub const EXPORTS: &[&str] = &[$(stringify!($double)),*]; }
-        mod single { $(pub use ricemath_orthopoly_capi::$single as $name;)* pub const EXPORTS: &[&str] = &[$(stringify!($single)),*]; }
+        mod double { $(pub(super) use ricemath_orthopoly_capi::$double as $name;)* pub(super) const EXPORTS: &[&str] = &[$(stringify!($double)),*]; }
+        mod single { $(pub(super) use ricemath_orthopoly_capi::$single as $name;)* pub(super) const EXPORTS: &[&str] = &[$(stringify!($single)),*]; }
     };
 }
 aliases! {
@@ -189,7 +190,7 @@ macro_rules! evaluate {
         let s = c::$der($n, $($param,)* $x, &mut $v, &mut $dv, &mut $d);
         $replay.check(concat!("rm_orthopoly_", stringify!($der), $ending), s, &$d, r.map(|($v, $dv)| vec![$v.to_bits(), $dv.to_bits()]), vec![$v.to_bits(), $dv.to_bits()]);
         if $n <= 300 {
-            let (mut out, mut expected) = (vec![0.0 as $t; $n + 1], vec![0.0 as $t; $n + 1]);
+            let (mut out, mut expected) = (vec![<$t as rust::Float>::ZERO; $n + 1], vec![<$t as rust::Float>::ZERO; $n + 1]);
             let r = rust::$all($($param,)* $x, &mut expected);
             let s = c::$all($($param,)* $x, out.as_mut_ptr(), $n + 1, &mut $d);
             $replay.check(concat!("rm_orthopoly_", stringify!($all), $ending), s, &$d, r.map(|()| expected.iter().map(|$v| $v.to_bits()).collect()), out.iter().map(|$v| $v.to_bits()).collect());
@@ -205,7 +206,7 @@ macro_rules! replay {
             let started = std::time::Instant::now();
             let mut replay = Replay::default();
             let mut d = detail();
-            let (mut v, mut dv) = (0.0 as $t, 0.0 as $t);
+            let (mut v, mut dv) = (<$t as rust::Float>::ZERO, <$t as rust::Float>::ZERO);
             // SAFETY: every pointer refers to distinct live storage of the specified size.
             // Input arrays remain readable and all output arrays are exclusively borrowed.
             unsafe {
@@ -213,9 +214,9 @@ macro_rules! replay {
                 for (line, row) in &table.rows {
                     replay.at = format!("{}:{line}", table.name);
                     let n = table.field(row, "n").parse::<usize>().unwrap();
-                    let a = common::opt(table.field(row, "a")).unwrap_or(0.0) as $t;
-                    let b = common::opt(table.field(row, "b")).unwrap_or(0.0) as $t;
-                    let x = common::num(table.field(row, "x")) as $t;
+                    let a = <$t as rust::Float>::from_f64(common::opt(table.field(row, "a")).unwrap_or(0.0));
+                    let b = <$t as rust::Float>::from_f64(common::opt(table.field(row, "b")).unwrap_or(0.0));
+                    let x = <$t as rust::Float>::from_f64(common::num(table.field(row, "x")));
                     match table.field(row, "function") {
                         "legendre_p" => evaluate!($t, replay, d, n, x, v, dv, $ending; legendre_p, legendre_p_with_derivative, legendre_p_all),
                         "chebyshev_t" => evaluate!($t, replay, d, n, x, v, dv, $ending; chebyshev_t, chebyshev_t_with_derivative, chebyshev_t_all),
@@ -240,28 +241,28 @@ macro_rules! replay {
                     let code = ["legendre", "chebyshev_t", "chebyshev_u", "hermite_h", "hermite_he", "laguerre", "gegenbauer", "jacobi"].iter().position(|&s| s == name).unwrap() as i32;
                     let k = table.field(row, "k").parse::<usize>().unwrap();
                     let r = rust::recurrence_coefficients(family, k);
-                    let s = c::recurrence_coefficients(code, a as $t, b as $t, k, &mut v, &mut dv, &mut d);
+                    let s = c::recurrence_coefficients(code, <$t as rust::Float>::from_f64(a), <$t as rust::Float>::from_f64(b), k, &mut v, &mut dv, &mut d);
                     replay.check(concat!("rm_orthopoly_recurrence_coefficients", $ending), s, &d, r.map(|(a,b)| vec![a.to_bits(),b.to_bits()]), vec![v.to_bits(),dv.to_bits()]);
                     if seen.insert(table.key(row, &["family", "a", "b"])) {
-                        let (mut ca, mut cb, mut ra, mut rb) = (vec![0.0 as $t; 65], vec![0.0 as $t; 65], vec![0.0 as $t; 65], vec![0.0 as $t; 65]);
+                        let (mut ca, mut cb, mut ra, mut rb) = (vec![<$t as rust::Float>::ZERO; 65], vec![<$t as rust::Float>::ZERO; 65], vec![<$t as rust::Float>::ZERO; 65], vec![<$t as rust::Float>::ZERO; 65]);
                         let r = rust::recurrence_table(family, &mut ra, &mut rb);
-                        let s = c::recurrence_table(code, a as $t, b as $t, ca.as_mut_ptr(), cb.as_mut_ptr(), 65, &mut d);
+                        let s = c::recurrence_table(code, <$t as rust::Float>::from_f64(a), <$t as rust::Float>::from_f64(b), ca.as_mut_ptr(), cb.as_mut_ptr(), 65, &mut d);
                         replay.check(concat!("rm_orthopoly_recurrence_table", $ending), s, &d, r.map(|()| ra.iter().chain(&rb).map(|v| v.to_bits()).collect()), ca.iter().chain(&cb).map(|v| v.to_bits()).collect());
-                        let s = c::family_check(code, a as $t, b as $t, &mut d);
+                        let s = c::family_check(code, <$t as rust::Float>::from_f64(a), <$t as rust::Float>::from_f64(b), &mut d);
                         replay.check(concat!("rm_orthopoly_family_check", $ending), s, &d, family.check().map(|()| Vec::<i32>::new()), vec![]);
-                        let s = c::family_support(code, a as $t, b as $t, &mut v, &mut dv);
+                        let s = c::family_support(code, <$t as rust::Float>::from_f64(a), <$t as rust::Float>::from_f64(b), &mut v, &mut dv);
                         let (lo, hi) = family.support();
                         replay.check(concat!("rm_orthopoly_family_support", $ending), s, &d, Ok(vec![lo.to_bits(),hi.to_bits()]), vec![v.to_bits(),dv.to_bits()]);
                         let mut symmetric = -1;
-                        let s = c::family_is_symmetric(code, a as $t, b as $t, &mut symmetric);
+                        let s = c::family_is_symmetric(code, <$t as rust::Float>::from_f64(a), <$t as rust::Float>::from_f64(b), &mut symmetric);
                         replay.check(concat!("rm_orthopoly_family_is_symmetric", $ending), s, &d, Ok(vec![i32::from(family.is_symmetric())]), vec![symmetric]);
                     }
                 }
                 let table = Fixture::read("series", $ending);
                 for (line, row) in &table.rows {
                     replay.at = format!("{}:{line}", table.name);
-                    let x = common::num(table.field(row, "x")) as $t;
-                    let coeffs: Vec<$t> = table.field(row, "coeffs").split(',').map(|v| common::num(v) as $t).collect();
+                    let x = <$t as rust::Float>::from_f64(common::num(table.field(row, "x")));
+                    let coeffs: Vec<$t> = table.field(row, "coeffs").split(',').map(|v| <$t as rust::Float>::from_f64(common::num(v))).collect();
                     let (r, s) = match table.field(row, "function") {
                         "chebyshev_series" => (rust::chebyshev_series(&coeffs, x), c::chebyshev_series(coeffs.as_ptr(), coeffs.len(), x, &mut v, &mut d)),
                         "legendre_series" => (rust::legendre_series(&coeffs, x), c::legendre_series(coeffs.as_ptr(), coeffs.len(), x, &mut v, &mut d)),
@@ -274,17 +275,17 @@ macro_rules! replay {
                 for (line, row) in &table.rows {
                     let key = table.key(row, &["rule", "a", "b", "n"]);
                     let entry = rules.entry(key).or_insert_with(|| (*line, Vec::<$t>::new(), Vec::<$t>::new()));
-                    entry.1.push(common::num(table.field(row, "x")) as $t);
-                    entry.2.push(common::num(table.field(row, "w")) as $t);
+                    entry.1.push(<$t as rust::Float>::from_f64(common::num(table.field(row, "x"))));
+                    entry.2.push(<$t as rust::Float>::from_f64(common::num(table.field(row, "w"))));
                 }
                 for (key, (line, oracle_x, oracle_w)) in &rules {
                     replay.at = format!("{}:{line}", table.name);
                     let rule = key[0].as_str();
-                    let a = common::opt(&key[1]).unwrap_or(0.0) as $t;
-                    let b = common::opt(&key[2]).unwrap_or(0.0) as $t;
+                    let a = <$t as rust::Float>::from_f64(common::opt(&key[1]).unwrap_or(0.0));
+                    let b = <$t as rust::Float>::from_f64(common::opt(&key[2]).unwrap_or(0.0));
                     let n = key[3].parse::<usize>().unwrap();
                     assert_eq!((oracle_x.len(), oracle_w.len()), (n,n));
-                    let (mut cx, mut cw, mut work, mut rx, mut rw, mut rwork) = (vec![0.0 as $t; n], vec![0.0 as $t; n], vec![0.0 as $t; n], vec![0.0 as $t; n], vec![0.0 as $t; n], vec![0.0 as $t; n]);
+                    let (mut cx, mut cw, mut work, mut rx, mut rw, mut rwork) = (vec![<$t as rust::Float>::ZERO; n], vec![<$t as rust::Float>::ZERO; n], vec![<$t as rust::Float>::ZERO; n], vec![<$t as rust::Float>::ZERO; n], vec![<$t as rust::Float>::ZERO; n], vec![<$t as rust::Float>::ZERO; n]);
                     let (r, s) = match rule {
                         "gauss_legendre" => (rust::gauss_legendre(&mut rx, &mut rw), c::gauss_legendre(cx.as_mut_ptr(), cw.as_mut_ptr(), n, &mut d)),
                         "gauss_chebyshev_t" => (rust::gauss_chebyshev_t(&mut rx, &mut rw), c::gauss_chebyshev_t(cx.as_mut_ptr(), cw.as_mut_ptr(), n, &mut d)),
@@ -301,8 +302,8 @@ macro_rules! replay {
                     };
                     replay.check(&format!("rm_orthopoly_{rule}{}", $ending), s, &d, r.map(|()| rx.iter().chain(&rw).map(|v| v.to_bits()).collect()), cx.iter().chain(&cw).map(|v| v.to_bits()).collect());
                     if !matches!(rule, "gauss_lobatto_legendre" | "gauss_radau_legendre") {
-                        let (mut alpha, mut beta) = (vec![0.0 as $t; n], vec![0.0 as $t; n]);
-                        rust::recurrence_table(common::family(common::rule_family(rule), a as f64, b as f64), &mut alpha, &mut beta).unwrap();
+                        let (mut alpha, mut beta) = (vec![<$t as rust::Float>::ZERO; n], vec![<$t as rust::Float>::ZERO; n]);
+                        rust::recurrence_table(common::family(common::rule_family(rule), rust::Float::to_f64(a), rust::Float::to_f64(b)), &mut alpha, &mut beta).unwrap();
                         cx.fill(0.0); cw.fill(0.0); work.fill(0.0); rx.fill(0.0); rw.fill(0.0); rwork.fill(0.0);
                         let r = rust::gauss_from_recurrence(&alpha, &beta, &mut rx, &mut rw, &mut rwork);
                         let s = c::gauss_from_recurrence(alpha.as_ptr(), beta.as_ptr(), cx.as_mut_ptr(), cw.as_mut_ptr(), work.as_mut_ptr(), n, &mut d);
@@ -317,7 +318,7 @@ macro_rules! replay {
                     let key = table.key(row, &["rule", "a", "b", "n"]);
                     let (_, nodes, weights) = &rules[&key];
                     let n = key[3].parse::<usize>().unwrap();
-                    let (mut ca, mut cb, mut work, mut ra, mut rb, mut rwork) = (vec![0.0 as $t; n], vec![0.0 as $t; n], vec![0.0 as $t; 2*n], vec![0.0 as $t; n], vec![0.0 as $t; n], vec![0.0 as $t; 2*n]);
+                    let (mut ca, mut cb, mut work, mut ra, mut rb, mut rwork) = (vec![<$t as rust::Float>::ZERO; n], vec![<$t as rust::Float>::ZERO; n], vec![<$t as rust::Float>::ZERO; 2*n], vec![<$t as rust::Float>::ZERO; n], vec![<$t as rust::Float>::ZERO; n], vec![<$t as rust::Float>::ZERO; 2*n]);
                     let (r, s) = match table.field(row, "method") {
                         "stieltjes" => (rust::stieltjes(nodes, weights, &mut ra, &mut rb, &mut rwork), c::stieltjes(nodes.as_ptr(), weights.as_ptr(), n, ca.as_mut_ptr(), cb.as_mut_ptr(), n, work.as_mut_ptr(), &mut d)),
                         "lanczos" => (rust::lanczos(nodes, weights, &mut ra, &mut rb, &mut rwork), c::lanczos(nodes.as_ptr(), weights.as_ptr(), n, ca.as_mut_ptr(), cb.as_mut_ptr(), n, work.as_mut_ptr(), &mut d)),
