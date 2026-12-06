@@ -1,10 +1,4 @@
 #![doc = "Fixed-seed property tests: parity, special values, derivative identities, rule exactness, weight sums and recurrence round trips, in f64 and f32."]
-#![expect(
-    clippy::cast_possible_truncation,
-    clippy::cast_precision_loss,
-    clippy::cognitive_complexity,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 
 use ricemath_orthopoly::*;
 
@@ -21,6 +15,10 @@ impl XorShift64 {
         x
     }
     /// A value in [0, 1).
+    #[expect(
+        clippy::cast_precision_loss,
+        reason = "Both integers have at most 53 significant bits and are exactly representable in f64"
+    )]
     fn unit(&mut self) -> f64 {
         (self.next_u64() >> 11) as f64 / (1u64 << 53) as f64
     }
@@ -29,7 +27,7 @@ impl XorShift64 {
     }
     /// An order in 0..=max.
     fn order(&mut self, max: usize) -> usize {
-        (self.next_u64() % (max as u64 + 1)) as usize
+        usize::try_from(self.next_u64() % (u64::try_from(max).unwrap() + 1)).unwrap()
     }
 }
 
@@ -56,7 +54,7 @@ fn close(what: &str, got: f64, want: f64, tol: f64) {
 }
 /// The fixture magnitude `(n + 1) * max_{k <= n} |p_k|` from an `_all` table.
 fn mag(all: &[f64]) -> f64 {
-    (all.len() as f64) * all.iter().fold(0.0_f64, |m, v| m.max(v.abs()))
+    f64::from(u32::try_from(all.len()).unwrap()) * all.iter().fold(0.0_f64, |m, v| m.max(v.abs()))
 }
 fn table<T: Float>(n: usize, f: impl Fn(&mut [T])) -> Vec<f64> {
     let mut out = vec![T::ZERO; n + 1];
@@ -136,7 +134,7 @@ fn special_values<T: Float>(r: &mut XorShift64) {
     let (one, e) = (T::ONE, eps::<T>());
     for _ in 0..CASES {
         let n = r.order(40);
-        let nf = (n + 1) as f64;
+        let nf = f64::from(u32::try_from(n + 1).unwrap());
         close(
             "P_n(1)",
             legendre_p(n, one).unwrap().to_f64(),
@@ -156,12 +154,28 @@ fn special_values<T: Float>(r: &mut XorShift64) {
             64.0 * e * nf * nf,
         );
         let th = t::<T>(r.range(0.0, core::f64::consts::PI));
-        let want = (t::<T>(n as f64) * th).cos().to_f64();
+        let want = (t::<T>(f64::from(u32::try_from(n).unwrap())) * th)
+            .cos()
+            .to_f64();
         let got = chebyshev_t(n, th.cos()).unwrap().to_f64();
         close("T_n(cos t)", got, want, 64.0 * e * nf * nf);
     }
 }
 property!(special_values, 0x1003);
+
+fn check_all_value<T: Float>(
+    value: T,
+    single: T,
+    derivative_value: T,
+    derivative_single: T,
+    k: usize,
+) {
+    assert!(same(value, single), "all vs single k={k}");
+    assert!(
+        same(derivative_value, derivative_single),
+        "derivative value k={k}"
+    );
+}
 
 macro_rules! all_vs_single {
     ($out:ident, $m:ident, $all:expr, $one:expr, $der:expr) => {{
@@ -169,11 +183,10 @@ macro_rules! all_vs_single {
         $all.unwrap();
         for (k, v) in $out.iter().enumerate() {
             let $m = k;
-            assert!(same(*v, $one.unwrap()), "all vs single k={k}");
-            assert!(
-                same($der.unwrap().0, $one.unwrap()),
-                "derivative value k={k}"
-            );
+            let single = $one.unwrap();
+            let derivative_value = $der.unwrap().0;
+            let derivative_single = $one.unwrap();
+            check_all_value(*v, single, derivative_value, derivative_single, k);
         }
     }};
 }
@@ -207,7 +220,7 @@ fn derivative_identity<T: Float>(r: &mut XorShift64) {
         let pa = table::<T>(n, |o| legendre_p_all(xt, o).unwrap());
         let (p, d) = legendre_p_with_derivative(n, xt).unwrap();
         let (p, d) = (p.to_f64(), d.to_f64());
-        let nf = n as f64;
+        let nf = f64::from(u32::try_from(n).unwrap());
         close(
             "legendre",
             (1.0 - x * x) * d,
@@ -267,12 +280,12 @@ fn exact<T: Float>(name: &str, rule: &Rule<T>, top: usize) {
     for j in 0..=top {
         let (abs, sgn) = moment(rule, j);
         let want = if j % 2 == 0 {
-            2.0 / (j as f64 + 1.0)
+            2.0 / (f64::from(u32::try_from(j).unwrap()) + 1.0)
         } else {
             0.0
         };
         // k = 64 n: each node and weight carries a few eps of error, summed over n terms.
-        let tol = 64.0 * n as f64 * eps::<T>() * abs;
+        let tol = 64.0 * f64::from(u32::try_from(n).unwrap()) * eps::<T>() * abs;
         close(&format!("{name} n={n} j={j}"), sgn, want, tol);
     }
 }
@@ -282,7 +295,7 @@ fn new_rule<T: Float>(n: usize, f: impl Fn(&mut [T], &mut [T], &mut [T])) -> Rul
     (x, w)
 }
 fn weight_sum<T: Float>(name: &str, rule: &Rule<T>, f: Family<T>) {
-    let n = rule.0.len() as f64;
+    let n = f64::from(u32::try_from(rule.0.len()).unwrap());
     let sum: f64 = rule.1.iter().map(|w| w.to_f64()).sum();
     let b0 = recurrence_coefficients(f, 0).unwrap().1.to_f64();
     close(name, sum, b0, 64.0 * n * eps::<T>() * b0);
@@ -337,7 +350,7 @@ fn rule_symmetry<T: Float>(r: &mut XorShift64) {
                 let (xa, xb) = (x[k].to_f64(), x[n - 1 - k].to_f64());
                 close("node mirror", xa, -xb, 256.0 * e * s);
                 let (wa, wb) = (w[k].to_f64(), w[n - 1 - k].to_f64());
-                let wtol = 64.0 * (n * n) as f64 * e * wa.max(wb);
+                let wtol = 64.0 * f64::from(u32::try_from(n * n).unwrap()) * e * wa.max(wb);
                 close("weight mirror", wa, wb, wtol);
                 assert!(w[k] > T::ZERO, "rule {i} weight");
                 if k + 1 < n {
@@ -373,7 +386,7 @@ fn recurrence_round_trip<T: Float>(r: &mut XorShift64) {
         let (mut x, mut w, mut work) = (vec![T::ZERO; n], vec![T::ZERO; n], vec![T::ZERO; 2 * n]);
         gauss_from_recurrence(&a, &b, &mut x, &mut w, &mut work[..n]).unwrap();
         let s = x.iter().fold(0.0_f64, |m, v| m.max(v.to_f64().abs()));
-        let tol = 64.0 * n as f64 * e;
+        let tol = 64.0 * f64::from(u32::try_from(n).unwrap()) * e;
         for method in 0..2 {
             let (mut a2, mut b2) = (vec![T::ZERO; n], vec![T::ZERO; n]);
             if method == 0 {
