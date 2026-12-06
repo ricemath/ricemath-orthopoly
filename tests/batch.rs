@@ -161,6 +161,7 @@ fn errors() {
     }
     assert_eq!(out, [7.0; 70]);
 }
+#[cfg(feature = "simd")]
 #[test]
 fn kernel_name() {
     #[cfg(all(target_arch = "x86_64", feature = "std"))]
@@ -182,4 +183,10 @@ fn kernel_name() {
             "scalar"
         }
     );
+}
+
+#[cfg(not(feature = "simd"))]
+#[test]
+fn default_kernel_is_scalar() {
+    assert_eq!(batch_kernel(), "scalar");
 }

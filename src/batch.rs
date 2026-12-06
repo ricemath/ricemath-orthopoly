@@ -228,7 +228,8 @@ fn series<T: Float>(coeffs: &[T], xs: &[T], out: &mut [T], cheb: bool) -> Result
 /// # Usage
 ///
 /// Use to identify the implementation used by the batch routines. It takes no
-/// inputs and returns `"scalar"` or `"x86-64-v3 avx2"`, depending on the target
+/// inputs and returns `"scalar"` by default. With the opt-in `simd` feature it
+/// can return `"x86-64-v3 avx2"` or `"aarch64 neon"`, depending on the target
 /// and available CPU features; call [`eval_batch`] to evaluate points.
 /// The name describes the kernel, not a polynomial family or a precision setting.
 ///
@@ -245,5 +246,12 @@ fn series<T: Float>(coeffs: &[T], xs: &[T], out: &mut [T], cheb: bool) -> Result
 /// [`legendre_series_batch`] sum series with this kernel.
 #[must_use]
 pub fn batch_kernel() -> &'static str {
-    crate::simd::kernel_name()
+    #[cfg(feature = "simd")]
+    {
+        crate::simd::kernel_name()
+    }
+    #[cfg(not(feature = "simd"))]
+    {
+        "scalar"
+    }
 }

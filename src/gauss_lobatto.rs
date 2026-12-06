@@ -4,14 +4,37 @@
 //! `spec/gauss_lobatto.yaml`: no source text was read for the Lobatto and Radau
 //! formulas (`read: none`, locator missing); independent closed-form moments
 //! validate them. The routines allocate nothing.
-#![expect(
-    clippy::indexing_slicing,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
+
+const INDEX_ERROR: Error = Error::NoConvergence {
+    reason: "quadrature output index out of bounds",
+};
 
 use crate::error::{Error, check_len, check_slice};
 use crate::float::Float;
 use crate::legendre::{legendre_p, legendre_p_with_derivative};
+
+// Interior Newton formulas are singular at the endpoints. A cosine seed can
+// round to an endpoint in f32; reject it before evaluating an O(n) recurrence.
+fn interior_newton<T: Float>(
+    mut x: T,
+    reason: &'static str,
+    mut step_at: impl FnMut(T) -> Result<T, Error>,
+) -> Result<T, Error> {
+    if x.is_finite() && x.abs() < T::ONE {
+        for _ in 0..64 {
+            let step = step_at(x)?;
+            let next = x - step;
+            if !next.is_finite() || next.abs() >= T::ONE {
+                break;
+            }
+            x = next;
+            if step.abs() <= T::from_f64(4.0) * T::EPSILON {
+                return Ok(x);
+            }
+        }
+    }
+    Err(Error::NoConvergence { reason })
+}
 
 /// Fills the `n`-point Gauss-Lobatto rule, exact through degree `2n - 3`.
 ///
@@ -62,42 +85,28 @@ pub fn gauss_lobatto_legendre<T: Float>(nodes: &mut [T], weights: &mut [T]) -> R
         });
     }
     let scale = T::from_usize(n) * T::from_usize(n - 1);
-    nodes[0] = -T::ONE;
-    nodes[n - 1] = T::ONE;
-    weights[0] = T::TWO / scale;
-    weights[n - 1] = weights[0];
+    *nodes.get_mut(0).ok_or(INDEX_ERROR)? = -T::ONE;
+    *nodes.get_mut(n - 1).ok_or(INDEX_ERROR)? = T::ONE;
+    let endpoint_weight = T::TWO / scale;
+    *weights.get_mut(0).ok_or(INDEX_ERROR)? = endpoint_weight;
+    *weights.get_mut(n - 1).ok_or(INDEX_ERROR)? = endpoint_weight;
     for i in 1..n.div_ceil(2) {
-        let mut x = if 2 * i == n - 1 {
+        let seed = if 2 * i == n - 1 {
             T::ZERO
         } else {
             -(T::PI * T::from_usize(i) / T::from_usize(n - 1)).cos()
         };
-        let mut converged = false;
-        for _ in 0..64 {
+        let x = interior_newton(seed, "Lobatto node Newton iteration", |x| {
             let (p, dp) = legendre_p_with_derivative(n - 1, x)?;
             let ddp = (T::TWO * x * dp - scale * p) / (T::ONE - x * x);
-            let step = dp / ddp;
-            let next = x - step;
-            if !next.is_finite() || next.abs() >= T::ONE {
-                break;
-            }
-            x = next;
-            if step.abs() <= T::from_f64(4.0) * T::EPSILON {
-                converged = true;
-                break;
-            }
-        }
-        if !converged {
-            return Err(Error::NoConvergence {
-                reason: "Lobatto node Newton iteration",
-            });
-        }
+            Ok(dp / ddp)
+        })?;
         let p = legendre_p(n - 1, x)?;
         let weight = T::TWO / (scale * p * p);
-        nodes[i] = x;
-        nodes[n - 1 - i] = -x;
-        weights[i] = weight;
-        weights[n - 1 - i] = weight;
+        *nodes.get_mut(i).ok_or(INDEX_ERROR)? = x;
+        *nodes.get_mut(n - 1 - i).ok_or(INDEX_ERROR)? = -x;
+        *weights.get_mut(i).ok_or(INDEX_ERROR)? = weight;
+        *weights.get_mut(n - 1 - i).ok_or(INDEX_ERROR)? = weight;
     }
     Ok(())
 }
@@ -146,34 +155,67 @@ pub fn gauss_radau_legendre<T: Float>(nodes: &mut [T], weights: &mut [T]) -> Res
     check_len("weights", weights.len(), n)?;
     let nf = T::from_usize(n);
     let scale = nf * nf;
-    nodes[0] = -T::ONE;
-    weights[0] = T::TWO / scale;
+    *nodes.get_mut(0).ok_or(INDEX_ERROR)? = -T::ONE;
+    *weights.get_mut(0).ok_or(INDEX_ERROR)? = T::TWO / scale;
     for i in 1..n {
-        let mut x = -(T::PI * (T::from_usize(i) + T::from_f64(0.25)) / nf).cos();
-        let mut converged = false;
-        for _ in 0..64 {
+        let seed = -(T::PI * (T::from_usize(i) + T::from_f64(0.25)) / nf).cos();
+        let x = interior_newton(seed, "Radau node Newton iteration", |x| {
             let (p, dp) = legendre_p_with_derivative(n - 1, x)?;
             let (pn, dpn) = legendre_p_with_derivative(n, x)?;
             let sum = p + pn;
-            let step = sum / (dp + dpn - sum / (T::ONE + x));
-            let next = x - step;
-            if !next.is_finite() || next.abs() >= T::ONE {
-                break;
-            }
-            x = next;
-            if step.abs() <= T::from_f64(4.0) * T::EPSILON {
-                converged = true;
-                break;
-            }
-        }
-        if !converged {
-            return Err(Error::NoConvergence {
-                reason: "Radau node Newton iteration",
-            });
-        }
+            Ok(sum / (dp + dpn - sum / (T::ONE + x)))
+        })?;
         let p = legendre_p(n - 1, x)?;
-        nodes[i] = x;
-        weights[i] = (T::ONE - x) / (scale * p * p);
+        *nodes.get_mut(i).ok_or(INDEX_ERROR)? = x;
+        *weights.get_mut(i).ok_or(INDEX_ERROR)? = (T::ONE - x) / (scale * p * p);
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::interior_newton;
+    use crate::Error;
+
+    #[test]
+    fn invalid_interior_seeds_fail_before_evaluation() {
+        // Given a rounded endpoint or nonfinite seed, when solving, then do no recurrence work.
+        for seed in [-1.0_f32, 1.0, f32::NAN, f32::NEG_INFINITY, f32::INFINITY] {
+            let mut evaluations = 0;
+            let result = interior_newton(seed, "endpoint seed", |_| {
+                evaluations += 1;
+                Ok(0.0)
+            });
+            assert_eq!(evaluations, 0);
+            assert_eq!(
+                result,
+                Err(Error::NoConvergence {
+                    reason: "endpoint seed"
+                })
+            );
+        }
+    }
+
+    #[test]
+    fn interior_newton_rejects_invalid_steps_and_exhaustion() {
+        // Given a valid seed, when its next iterate leaves the interior, then fail.
+        for step in [-1.0_f64, 1.0, f64::NAN, f64::INFINITY] {
+            assert!(interior_newton(0.0, "invalid step", |_| Ok(step)).is_err());
+        }
+        // Given an oscillating step, when 64 iterations elapse, then fail without looping.
+        let mut evaluations = 0;
+        let result = interior_newton(0.25_f64, "iteration limit", |x| {
+            evaluations += 1;
+            Ok(2.0 * x)
+        });
+        assert_eq!(evaluations, 64);
+        assert_eq!(
+            result,
+            Err(Error::NoConvergence {
+                reason: "iteration limit"
+            })
+        );
+        // Given a stationary interior root, when solving, then retain its exact bits.
+        assert_eq!(interior_newton(0.0_f64, "root", |_| Ok(0.0)), Ok(0.0));
+    }
 }
