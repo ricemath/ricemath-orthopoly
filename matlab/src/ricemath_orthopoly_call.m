@@ -66,6 +66,7 @@ function err = error_struct(kind, text)
     if isempty(parts)
         return
     end
+    parts(end + 1:5) = {''};
     name = parts{1};
     reason = parts{2};
     value = [];
