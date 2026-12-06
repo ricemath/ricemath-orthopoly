@@ -1,6 +1,7 @@
 package Math::RiceMath::Orthopoly::Error;
 use strict;
 use warnings;
+use Carp qw(croak);
 use overload q{""} => sub { return $_[0]->{message} }, fallback => 1;
 my @kinds = qw(OK InvalidInput OrderTooLarge LengthMismatch EmptySlice NoConvergence
     NullPointer Panic UnknownError UnknownFamily LibraryNotFound);
@@ -9,21 +10,24 @@ for my $kind (@kinds) {
     no strict 'refs';
     @{ __PACKAGE__ . "::${kind}::ISA" } = (__PACKAGE__);
 }
-for my $field (qw(status kind kind_name field reason position value limit max found expected message)) {
+for my $field (
+    qw(status kind kind_name field reason position value limit max found expected message))
+{
     ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install documented read-only accessors.
     no strict 'refs';
     *{$field} = sub { return $_[0]->{$field} };
 }
+
 sub throw {
     my ( $class, %data ) = @_;
     my $status = $data{status};
-    my $kind = $kinds[$status] // 'UnknownError';
-    $data{kind} = $status;
-    $data{kind_name} = $kind;
-    $data{max} = $data{limit} if $status == 2;
+    my $kind   = $kinds[$status] // 'UnknownError';
+    $data{kind}               = $status;
+    $data{kind_name}          = $kind;
+    $data{max}                = $data{limit}           if $status == 2;
     @data{qw(found expected)} = @data{qw(value limit)} if $status == 3;
     $data{message} //= join q{ }, $kind, $data{field} // q{}, $data{reason} // q{};
-    die bless \%data, __PACKAGE__ . "::$kind";
+    croak bless \%data, __PACKAGE__ . "::$kind";
 }
 1;
 __END__
