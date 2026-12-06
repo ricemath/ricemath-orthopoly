@@ -104,6 +104,12 @@ fn edge_cases<T: Float>() {
         assert_eq!(b, [sentinel; 2]);
         assert_eq!(work, [sentinel; 4]);
 
+    }
+}
+
+fn small_measures<T: Float>() {
+    for method in [stieltjes::<T>, lanczos::<T>] {
+        let (mut a, mut b, mut work) = ([T::ZERO; 2], [T::ZERO; 2], [T::ZERO; 4]);
         method(
             &[T::HALF],
             &[T::ONE],
@@ -134,4 +140,6 @@ fn edge_cases<T: Float>() {
 fn discrete_input_contract_and_small_measures() {
     edge_cases::<f32>();
     edge_cases::<f64>();
+    small_measures::<f32>();
+    small_measures::<f64>();
 }

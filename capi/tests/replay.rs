@@ -1,9 +1,12 @@
 //! Fixture inputs replayed through the C ABI and compared bit for bit with the Rust core.
 
+#[path = "../../tests/common/mod.rs"]
+#[cfg(test)]
+mod common;
+
 #[cfg(test)]
 mod tests {
-#[path = "../../../tests/common/mod.rs"]
-mod common;
+use super::common;
 
 use ricemath_orthopoly::{self as rust, Error};
 use ricemath_orthopoly_capi::RmOrthopolyError;
@@ -241,7 +244,7 @@ macro_rules! replay {
                     let a = common::opt(table.field(row, "a")).unwrap_or(0.0);
                     let b = common::opt(table.field(row, "b")).unwrap_or(0.0);
                     let family = common::family::<$t>(name, a, b);
-                    let code = ["legendre", "chebyshev_t", "chebyshev_u", "hermite_h", "hermite_he", "laguerre", "gegenbauer", "jacobi"].iter().position(|&s| s == name).unwrap() as i32;
+                    let code = i32::try_from(["legendre", "chebyshev_t", "chebyshev_u", "hermite_h", "hermite_he", "laguerre", "gegenbauer", "jacobi"].iter().position(|&s| s == name).unwrap()).unwrap();
                     let k = table.field(row, "k").parse::<usize>().unwrap();
                     let r = rust::recurrence_coefficients(family, k);
                     let s = c::recurrence_coefficients(code, <$t as rust::Float>::from_f64(a), <$t as rust::Float>::from_f64(b), k, &mut v, &mut dv, &mut d);
