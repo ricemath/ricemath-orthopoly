@@ -103,7 +103,6 @@ def main() -> None:
                 a = 0.0
             for x0 in candidates(fn, n, rng):
                 x = f32(x0)
-                key = (fn, n, "-" if a is None else None, None, x)
                 if any(k[0] == fn and k[1] == n and k[4] == x for k in seen):
                     continue
                 seen.add((fn, n, "-", "-", x))
