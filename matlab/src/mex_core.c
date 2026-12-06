@@ -157,7 +157,7 @@ static void *copy_vector(const mxArray *input, int single, size_t item_size) {
 static void slice_outputs(const slice_binding *entry, slice_data *data, mxArray **result,
                           size_t length, mxClassID precision) {
     mxArray *outputs[2] = {NULL, NULL};
-    for (int field = 0; field < entry->fields; ++field) {
+    for (int field = 0; field < entry->fields && field < 2; ++field) {
         outputs[field] = mxCreateNumericMatrix(entry->scalar_output ? 1 : (mwSize)length,
                                                1, precision, mxREAL);
         data->outputs[field] = mxGetData(outputs[field]);
