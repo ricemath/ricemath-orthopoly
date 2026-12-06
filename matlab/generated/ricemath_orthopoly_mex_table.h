@@ -27,6 +27,12 @@ static int32_t call_legendre_p_with_derivative_f32(const double *in, double *res
     results[1] = (double)derivative;
     return status;
 }
+static int32_t slice_legendre_p_all(const slice_data *s, rm_orthopoly_error *detail) {
+    return rm_orthopoly_legendre_p_all((double)s->scalars[0], (double *)s->outputs[0], (size_t)s->scalars[1], detail);
+}
+static int32_t slice_legendre_p_all_f32(const slice_data *s, rm_orthopoly_error *detail) {
+    return rm_orthopoly_legendre_p_all_f32((float)s->scalars[0], (float *)s->outputs[0], (size_t)s->scalars[1], detail);
+}
 static int32_t call_chebyshev_t(const double *in, double *results, rm_orthopoly_error *detail) {
     double  out = 0;
     int32_t status = rm_orthopoly_chebyshev_t((size_t)in[0], (double)in[1], &out, detail);
@@ -54,6 +60,12 @@ static int32_t call_chebyshev_t_with_derivative_f32(const double *in, double *re
     results[0] = (double)value;
     results[1] = (double)derivative;
     return status;
+}
+static int32_t slice_chebyshev_t_all(const slice_data *s, rm_orthopoly_error *detail) {
+    return rm_orthopoly_chebyshev_t_all((double)s->scalars[0], (double *)s->outputs[0], (size_t)s->scalars[1], detail);
+}
+static int32_t slice_chebyshev_t_all_f32(const slice_data *s, rm_orthopoly_error *detail) {
+    return rm_orthopoly_chebyshev_t_all_f32((float)s->scalars[0], (float *)s->outputs[0], (size_t)s->scalars[1], detail);
 }
 static int32_t call_chebyshev_u(const double *in, double *results, rm_orthopoly_error *detail) {
     double  out = 0;
@@ -83,6 +95,12 @@ static int32_t call_chebyshev_u_with_derivative_f32(const double *in, double *re
     results[1] = (double)derivative;
     return status;
 }
+static int32_t slice_chebyshev_u_all(const slice_data *s, rm_orthopoly_error *detail) {
+    return rm_orthopoly_chebyshev_u_all((double)s->scalars[0], (double *)s->outputs[0], (size_t)s->scalars[1], detail);
+}
+static int32_t slice_chebyshev_u_all_f32(const slice_data *s, rm_orthopoly_error *detail) {
+    return rm_orthopoly_chebyshev_u_all_f32((float)s->scalars[0], (float *)s->outputs[0], (size_t)s->scalars[1], detail);
+}
 static int32_t call_hermite_h(const double *in, double *results, rm_orthopoly_error *detail) {
     double  out = 0;
     int32_t status = rm_orthopoly_hermite_h((size_t)in[0], (double)in[1], &out, detail);
@@ -110,6 +128,12 @@ static int32_t call_hermite_h_with_derivative_f32(const double *in, double *resu
     results[0] = (double)value;
     results[1] = (double)derivative;
     return status;
+}
+static int32_t slice_hermite_h_all(const slice_data *s, rm_orthopoly_error *detail) {
+    return rm_orthopoly_hermite_h_all((double)s->scalars[0], (double *)s->outputs[0], (size_t)s->scalars[1], detail);
+}
+static int32_t slice_hermite_h_all_f32(const slice_data *s, rm_orthopoly_error *detail) {
+    return rm_orthopoly_hermite_h_all_f32((float)s->scalars[0], (float *)s->outputs[0], (size_t)s->scalars[1], detail);
 }
 static int32_t call_hermite_he(const double *in, double *results, rm_orthopoly_error *detail) {
     double  out = 0;
@@ -139,6 +163,12 @@ static int32_t call_hermite_he_with_derivative_f32(const double *in, double *res
     results[1] = (double)derivative;
     return status;
 }
+static int32_t slice_hermite_he_all(const slice_data *s, rm_orthopoly_error *detail) {
+    return rm_orthopoly_hermite_he_all((double)s->scalars[0], (double *)s->outputs[0], (size_t)s->scalars[1], detail);
+}
+static int32_t slice_hermite_he_all_f32(const slice_data *s, rm_orthopoly_error *detail) {
+    return rm_orthopoly_hermite_he_all_f32((float)s->scalars[0], (float *)s->outputs[0], (size_t)s->scalars[1], detail);
+}
 static int32_t call_laguerre_l(const double *in, double *results, rm_orthopoly_error *detail) {
     double  out = 0;
     int32_t status = rm_orthopoly_laguerre_l((size_t)in[0], (double)in[1], &out, detail);
@@ -166,6 +196,12 @@ static int32_t call_laguerre_l_with_derivative_f32(const double *in, double *res
     results[0] = (double)value;
     results[1] = (double)derivative;
     return status;
+}
+static int32_t slice_laguerre_l_all(const slice_data *s, rm_orthopoly_error *detail) {
+    return rm_orthopoly_laguerre_l_all((double)s->scalars[0], (double *)s->outputs[0], (size_t)s->scalars[1], detail);
+}
+static int32_t slice_laguerre_l_all_f32(const slice_data *s, rm_orthopoly_error *detail) {
+    return rm_orthopoly_laguerre_l_all_f32((float)s->scalars[0], (float *)s->outputs[0], (size_t)s->scalars[1], detail);
 }
 static int32_t call_gen_laguerre_l(const double *in, double *results, rm_orthopoly_error *detail) {
     double  out = 0;
@@ -195,6 +231,12 @@ static int32_t call_gen_laguerre_l_with_derivative_f32(const double *in, double 
     results[1] = (double)derivative;
     return status;
 }
+static int32_t slice_gen_laguerre_l_all(const slice_data *s, rm_orthopoly_error *detail) {
+    return rm_orthopoly_gen_laguerre_l_all((double)s->scalars[0], (double)s->scalars[1], (double *)s->outputs[0], (size_t)s->scalars[2], detail);
+}
+static int32_t slice_gen_laguerre_l_all_f32(const slice_data *s, rm_orthopoly_error *detail) {
+    return rm_orthopoly_gen_laguerre_l_all_f32((float)s->scalars[0], (float)s->scalars[1], (float *)s->outputs[0], (size_t)s->scalars[2], detail);
+}
 static int32_t call_gegenbauer_c(const double *in, double *results, rm_orthopoly_error *detail) {
     double  out = 0;
     int32_t status = rm_orthopoly_gegenbauer_c((size_t)in[0], (double)in[1], (double)in[2], &out, detail);
@@ -223,6 +265,12 @@ static int32_t call_gegenbauer_c_with_derivative_f32(const double *in, double *r
     results[1] = (double)derivative;
     return status;
 }
+static int32_t slice_gegenbauer_c_all(const slice_data *s, rm_orthopoly_error *detail) {
+    return rm_orthopoly_gegenbauer_c_all((double)s->scalars[0], (double)s->scalars[1], (double *)s->outputs[0], (size_t)s->scalars[2], detail);
+}
+static int32_t slice_gegenbauer_c_all_f32(const slice_data *s, rm_orthopoly_error *detail) {
+    return rm_orthopoly_gegenbauer_c_all_f32((float)s->scalars[0], (float)s->scalars[1], (float *)s->outputs[0], (size_t)s->scalars[2], detail);
+}
 static int32_t call_jacobi_p(const double *in, double *results, rm_orthopoly_error *detail) {
     double  out = 0;
     int32_t status = rm_orthopoly_jacobi_p((size_t)in[0], (double)in[1], (double)in[2], (double)in[3], &out, detail);
@@ -250,6 +298,12 @@ static int32_t call_jacobi_p_with_derivative_f32(const double *in, double *resul
     results[0] = (double)value;
     results[1] = (double)derivative;
     return status;
+}
+static int32_t slice_jacobi_p_all(const slice_data *s, rm_orthopoly_error *detail) {
+    return rm_orthopoly_jacobi_p_all((double)s->scalars[0], (double)s->scalars[1], (double)s->scalars[2], (double *)s->outputs[0], (size_t)s->scalars[3], detail);
+}
+static int32_t slice_jacobi_p_all_f32(const slice_data *s, rm_orthopoly_error *detail) {
+    return rm_orthopoly_jacobi_p_all_f32((float)s->scalars[0], (float)s->scalars[1], (float)s->scalars[2], (float *)s->outputs[0], (size_t)s->scalars[3], detail);
 }
 static int32_t call_family_check(const double *in, double *results, rm_orthopoly_error *detail) {
     int32_t status = rm_orthopoly_family_check((int32_t)in[0], (double)in[1], (double)in[2], detail);
@@ -309,6 +363,136 @@ static int32_t call_recurrence_coefficients_f32(const double *in, double *result
     results[1] = (double)beta;
     return status;
 }
+static int32_t slice_recurrence_table(const slice_data *s, rm_orthopoly_error *detail) {
+    return rm_orthopoly_recurrence_table((int32_t)s->scalars[0], (double)s->scalars[1], (double)s->scalars[2], (double *)s->outputs[0], (double *)s->outputs[1], (size_t)s->scalars[3], detail);
+}
+static int32_t slice_recurrence_table_f32(const slice_data *s, rm_orthopoly_error *detail) {
+    return rm_orthopoly_recurrence_table_f32((int32_t)s->scalars[0], (float)s->scalars[1], (float)s->scalars[2], (float *)s->outputs[0], (float *)s->outputs[1], (size_t)s->scalars[3], detail);
+}
+static int32_t slice_chebyshev_series(const slice_data *s, rm_orthopoly_error *detail) {
+    return rm_orthopoly_chebyshev_series((const double *)s->vectors[0], s->count, (double)s->scalars[1], (double *)s->outputs[0], detail);
+}
+static int32_t slice_chebyshev_series_f32(const slice_data *s, rm_orthopoly_error *detail) {
+    return rm_orthopoly_chebyshev_series_f32((const float *)s->vectors[0], s->count, (float)s->scalars[1], (float *)s->outputs[0], detail);
+}
+static int32_t slice_legendre_series(const slice_data *s, rm_orthopoly_error *detail) {
+    return rm_orthopoly_legendre_series((const double *)s->vectors[0], s->count, (double)s->scalars[1], (double *)s->outputs[0], detail);
+}
+static int32_t slice_legendre_series_f32(const slice_data *s, rm_orthopoly_error *detail) {
+    return rm_orthopoly_legendre_series_f32((const float *)s->vectors[0], s->count, (float)s->scalars[1], (float *)s->outputs[0], detail);
+}
+static int32_t slice_gauss_legendre(const slice_data *s, rm_orthopoly_error *detail) {
+    return rm_orthopoly_gauss_legendre((double *)s->outputs[0], (double *)s->outputs[1], (size_t)s->scalars[0], detail);
+}
+static int32_t slice_gauss_legendre_f32(const slice_data *s, rm_orthopoly_error *detail) {
+    return rm_orthopoly_gauss_legendre_f32((float *)s->outputs[0], (float *)s->outputs[1], (size_t)s->scalars[0], detail);
+}
+static int32_t slice_gauss_chebyshev_t(const slice_data *s, rm_orthopoly_error *detail) {
+    return rm_orthopoly_gauss_chebyshev_t((double *)s->outputs[0], (double *)s->outputs[1], (size_t)s->scalars[0], detail);
+}
+static int32_t slice_gauss_chebyshev_t_f32(const slice_data *s, rm_orthopoly_error *detail) {
+    return rm_orthopoly_gauss_chebyshev_t_f32((float *)s->outputs[0], (float *)s->outputs[1], (size_t)s->scalars[0], detail);
+}
+static int32_t slice_gauss_chebyshev_u(const slice_data *s, rm_orthopoly_error *detail) {
+    return rm_orthopoly_gauss_chebyshev_u((double *)s->outputs[0], (double *)s->outputs[1], (size_t)s->scalars[0], detail);
+}
+static int32_t slice_gauss_chebyshev_u_f32(const slice_data *s, rm_orthopoly_error *detail) {
+    return rm_orthopoly_gauss_chebyshev_u_f32((float *)s->outputs[0], (float *)s->outputs[1], (size_t)s->scalars[0], detail);
+}
+static int32_t slice_gauss_lobatto_legendre(const slice_data *s, rm_orthopoly_error *detail) {
+    return rm_orthopoly_gauss_lobatto_legendre((double *)s->outputs[0], (double *)s->outputs[1], (size_t)s->scalars[0], detail);
+}
+static int32_t slice_gauss_lobatto_legendre_f32(const slice_data *s, rm_orthopoly_error *detail) {
+    return rm_orthopoly_gauss_lobatto_legendre_f32((float *)s->outputs[0], (float *)s->outputs[1], (size_t)s->scalars[0], detail);
+}
+static int32_t slice_gauss_radau_legendre(const slice_data *s, rm_orthopoly_error *detail) {
+    return rm_orthopoly_gauss_radau_legendre((double *)s->outputs[0], (double *)s->outputs[1], (size_t)s->scalars[0], detail);
+}
+static int32_t slice_gauss_radau_legendre_f32(const slice_data *s, rm_orthopoly_error *detail) {
+    return rm_orthopoly_gauss_radau_legendre_f32((float *)s->outputs[0], (float *)s->outputs[1], (size_t)s->scalars[0], detail);
+}
+static int32_t slice_gauss_hermite(const slice_data *s, rm_orthopoly_error *detail) {
+    return rm_orthopoly_gauss_hermite((double *)s->outputs[0], (double *)s->outputs[1], (double *)s->work, (size_t)s->scalars[0], detail);
+}
+static int32_t slice_gauss_hermite_f32(const slice_data *s, rm_orthopoly_error *detail) {
+    return rm_orthopoly_gauss_hermite_f32((float *)s->outputs[0], (float *)s->outputs[1], (float *)s->work, (size_t)s->scalars[0], detail);
+}
+static int32_t slice_gauss_hermite_e(const slice_data *s, rm_orthopoly_error *detail) {
+    return rm_orthopoly_gauss_hermite_e((double *)s->outputs[0], (double *)s->outputs[1], (double *)s->work, (size_t)s->scalars[0], detail);
+}
+static int32_t slice_gauss_hermite_e_f32(const slice_data *s, rm_orthopoly_error *detail) {
+    return rm_orthopoly_gauss_hermite_e_f32((float *)s->outputs[0], (float *)s->outputs[1], (float *)s->work, (size_t)s->scalars[0], detail);
+}
+static int32_t slice_gauss_laguerre(const slice_data *s, rm_orthopoly_error *detail) {
+    return rm_orthopoly_gauss_laguerre((double *)s->outputs[0], (double *)s->outputs[1], (double *)s->work, (size_t)s->scalars[0], detail);
+}
+static int32_t slice_gauss_laguerre_f32(const slice_data *s, rm_orthopoly_error *detail) {
+    return rm_orthopoly_gauss_laguerre_f32((float *)s->outputs[0], (float *)s->outputs[1], (float *)s->work, (size_t)s->scalars[0], detail);
+}
+static int32_t slice_gauss_gen_laguerre(const slice_data *s, rm_orthopoly_error *detail) {
+    return rm_orthopoly_gauss_gen_laguerre((double)s->scalars[0], (double *)s->outputs[0], (double *)s->outputs[1], (double *)s->work, (size_t)s->scalars[1], detail);
+}
+static int32_t slice_gauss_gen_laguerre_f32(const slice_data *s, rm_orthopoly_error *detail) {
+    return rm_orthopoly_gauss_gen_laguerre_f32((float)s->scalars[0], (float *)s->outputs[0], (float *)s->outputs[1], (float *)s->work, (size_t)s->scalars[1], detail);
+}
+static int32_t slice_gauss_gegenbauer(const slice_data *s, rm_orthopoly_error *detail) {
+    return rm_orthopoly_gauss_gegenbauer((double)s->scalars[0], (double *)s->outputs[0], (double *)s->outputs[1], (double *)s->work, (size_t)s->scalars[1], detail);
+}
+static int32_t slice_gauss_gegenbauer_f32(const slice_data *s, rm_orthopoly_error *detail) {
+    return rm_orthopoly_gauss_gegenbauer_f32((float)s->scalars[0], (float *)s->outputs[0], (float *)s->outputs[1], (float *)s->work, (size_t)s->scalars[1], detail);
+}
+static int32_t slice_gauss_jacobi(const slice_data *s, rm_orthopoly_error *detail) {
+    return rm_orthopoly_gauss_jacobi((double)s->scalars[0], (double)s->scalars[1], (double *)s->outputs[0], (double *)s->outputs[1], (double *)s->work, (size_t)s->scalars[2], detail);
+}
+static int32_t slice_gauss_jacobi_f32(const slice_data *s, rm_orthopoly_error *detail) {
+    return rm_orthopoly_gauss_jacobi_f32((float)s->scalars[0], (float)s->scalars[1], (float *)s->outputs[0], (float *)s->outputs[1], (float *)s->work, (size_t)s->scalars[2], detail);
+}
+static int32_t slice_gauss_from_recurrence(const slice_data *s, rm_orthopoly_error *detail) {
+    return rm_orthopoly_gauss_from_recurrence((const double *)s->vectors[0], (const double *)s->vectors[1], (double *)s->outputs[0], (double *)s->outputs[1], (double *)s->work, s->count, detail);
+}
+static int32_t slice_gauss_from_recurrence_f32(const slice_data *s, rm_orthopoly_error *detail) {
+    return rm_orthopoly_gauss_from_recurrence_f32((const float *)s->vectors[0], (const float *)s->vectors[1], (float *)s->outputs[0], (float *)s->outputs[1], (float *)s->work, s->count, detail);
+}
+static int32_t slice_stieltjes(const slice_data *s, rm_orthopoly_error *detail) {
+    return rm_orthopoly_stieltjes((const double *)s->vectors[0], (const double *)s->vectors[1], s->count, (double *)s->outputs[0], (double *)s->outputs[1], (size_t)s->scalars[2], (double *)s->work, detail);
+}
+static int32_t slice_stieltjes_f32(const slice_data *s, rm_orthopoly_error *detail) {
+    return rm_orthopoly_stieltjes_f32((const float *)s->vectors[0], (const float *)s->vectors[1], s->count, (float *)s->outputs[0], (float *)s->outputs[1], (size_t)s->scalars[2], (float *)s->work, detail);
+}
+static int32_t slice_lanczos(const slice_data *s, rm_orthopoly_error *detail) {
+    return rm_orthopoly_lanczos((const double *)s->vectors[0], (const double *)s->vectors[1], s->count, (double *)s->outputs[0], (double *)s->outputs[1], (size_t)s->scalars[2], (double *)s->work, detail);
+}
+static int32_t slice_lanczos_f32(const slice_data *s, rm_orthopoly_error *detail) {
+    return rm_orthopoly_lanczos_f32((const float *)s->vectors[0], (const float *)s->vectors[1], s->count, (float *)s->outputs[0], (float *)s->outputs[1], (size_t)s->scalars[2], (float *)s->work, detail);
+}
+static const slice_binding slice_bindings[] = {
+    {"legendre_p_all", "dn", {"out"}, slice_legendre_p_all, slice_legendre_p_all_f32, 1, 1, 0, 1},
+    {"chebyshev_t_all", "dn", {"out"}, slice_chebyshev_t_all, slice_chebyshev_t_all_f32, 1, 1, 0, 1},
+    {"chebyshev_u_all", "dn", {"out"}, slice_chebyshev_u_all, slice_chebyshev_u_all_f32, 1, 1, 0, 1},
+    {"hermite_h_all", "dn", {"out"}, slice_hermite_h_all, slice_hermite_h_all_f32, 1, 1, 0, 1},
+    {"hermite_he_all", "dn", {"out"}, slice_hermite_he_all, slice_hermite_he_all_f32, 1, 1, 0, 1},
+    {"laguerre_l_all", "dn", {"out"}, slice_laguerre_l_all, slice_laguerre_l_all_f32, 1, 1, 0, 1},
+    {"gen_laguerre_l_all", "ddn", {"out"}, slice_gen_laguerre_l_all, slice_gen_laguerre_l_all_f32, 1, 2, 0, 1},
+    {"gegenbauer_c_all", "ddn", {"out"}, slice_gegenbauer_c_all, slice_gegenbauer_c_all_f32, 1, 2, 0, 1},
+    {"jacobi_p_all", "dddn", {"out"}, slice_jacobi_p_all, slice_jacobi_p_all_f32, 1, 3, 0, 1},
+    {"recurrence_table", "iddn", {"alpha", "beta"}, slice_recurrence_table, slice_recurrence_table_f32, 2, 3, 0, 1},
+    {"chebyshev_series", "vd", {"out"}, slice_chebyshev_series, slice_chebyshev_series_f32, 1, -1, 1, 1},
+    {"legendre_series", "vd", {"out"}, slice_legendre_series, slice_legendre_series_f32, 1, -1, 1, 1},
+    {"gauss_legendre", "n", {"nodes", "weights"}, slice_gauss_legendre, slice_gauss_legendre_f32, 2, 0, 0, 1},
+    {"gauss_chebyshev_t", "n", {"nodes", "weights"}, slice_gauss_chebyshev_t, slice_gauss_chebyshev_t_f32, 2, 0, 0, 1},
+    {"gauss_chebyshev_u", "n", {"nodes", "weights"}, slice_gauss_chebyshev_u, slice_gauss_chebyshev_u_f32, 2, 0, 0, 1},
+    {"gauss_lobatto_legendre", "n", {"nodes", "weights"}, slice_gauss_lobatto_legendre, slice_gauss_lobatto_legendre_f32, 2, 0, 0, 1},
+    {"gauss_radau_legendre", "n", {"nodes", "weights"}, slice_gauss_radau_legendre, slice_gauss_radau_legendre_f32, 2, 0, 0, 1},
+    {"gauss_hermite", "n", {"nodes", "weights"}, slice_gauss_hermite, slice_gauss_hermite_f32, 2, 0, 0, 1},
+    {"gauss_hermite_e", "n", {"nodes", "weights"}, slice_gauss_hermite_e, slice_gauss_hermite_e_f32, 2, 0, 0, 1},
+    {"gauss_laguerre", "n", {"nodes", "weights"}, slice_gauss_laguerre, slice_gauss_laguerre_f32, 2, 0, 0, 1},
+    {"gauss_gen_laguerre", "dn", {"nodes", "weights"}, slice_gauss_gen_laguerre, slice_gauss_gen_laguerre_f32, 2, 1, 0, 1},
+    {"gauss_gegenbauer", "dn", {"nodes", "weights"}, slice_gauss_gegenbauer, slice_gauss_gegenbauer_f32, 2, 1, 0, 1},
+    {"gauss_jacobi", "ddn", {"nodes", "weights"}, slice_gauss_jacobi, slice_gauss_jacobi_f32, 2, 2, 0, 1},
+    {"gauss_from_recurrence", "vv", {"nodes", "weights"}, slice_gauss_from_recurrence, slice_gauss_from_recurrence_f32, 2, -1, 0, 1},
+    {"stieltjes", "vvn", {"alpha", "beta"}, slice_stieltjes, slice_stieltjes_f32, 2, 2, 0, 2},
+    {"lanczos", "vvn", {"alpha", "beta"}, slice_lanczos, slice_lanczos_f32, 2, 2, 0, 2}
+};
 static const binding bindings[] = {
     {"legendre_p", "nd", 1, {"out"}, call_legendre_p, call_legendre_p_f32},
     {"legendre_p_with_derivative", "nd", 2, {"value", "derivative"}, call_legendre_p_with_derivative, call_legendre_p_with_derivative_f32},
@@ -333,4 +517,4 @@ static const binding bindings[] = {
     {"family_is_symmetric", "idd", 1, {"out"}, call_family_is_symmetric, call_family_is_symmetric_f32},
     {"recurrence_coefficients", "iddn", 2, {"alpha", "beta"}, call_recurrence_coefficients, call_recurrence_coefficients_f32}
 };
-static const char *const names[] = {"version", "max_order", "status_name", "legendre_p", "legendre_p_with_derivative", "chebyshev_t", "chebyshev_t_with_derivative", "chebyshev_u", "chebyshev_u_with_derivative", "hermite_h", "hermite_h_with_derivative", "hermite_he", "hermite_he_with_derivative", "laguerre_l", "laguerre_l_with_derivative", "gen_laguerre_l", "gen_laguerre_l_with_derivative", "gegenbauer_c", "gegenbauer_c_with_derivative", "jacobi_p", "jacobi_p_with_derivative", "family_check", "family_support", "family_is_symmetric", "recurrence_coefficients"};
+static const char *const names[] = {"version", "max_order", "status_name", "legendre_p", "legendre_p_with_derivative", "legendre_p_all", "chebyshev_t", "chebyshev_t_with_derivative", "chebyshev_t_all", "chebyshev_u", "chebyshev_u_with_derivative", "chebyshev_u_all", "hermite_h", "hermite_h_with_derivative", "hermite_h_all", "hermite_he", "hermite_he_with_derivative", "hermite_he_all", "laguerre_l", "laguerre_l_with_derivative", "laguerre_l_all", "gen_laguerre_l", "gen_laguerre_l_with_derivative", "gen_laguerre_l_all", "gegenbauer_c", "gegenbauer_c_with_derivative", "gegenbauer_c_all", "jacobi_p", "jacobi_p_with_derivative", "jacobi_p_all", "family_check", "family_support", "family_is_symmetric", "recurrence_coefficients", "recurrence_table", "chebyshev_series", "legendre_series", "gauss_legendre", "gauss_chebyshev_t", "gauss_chebyshev_u", "gauss_lobatto_legendre", "gauss_radau_legendre", "gauss_hermite", "gauss_hermite_e", "gauss_laguerre", "gauss_gen_laguerre", "gauss_gegenbauer", "gauss_jacobi", "gauss_from_recurrence", "stieltjes", "lanczos"};

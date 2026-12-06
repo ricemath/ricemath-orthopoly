@@ -1,4 +1,4 @@
-"""Generate scalar MEX adapters and namespace wrappers from the C declarations."""
+"""Generate MEX adapters and namespace wrappers from the C declarations."""
 
 import argparse
 import difflib
@@ -35,9 +35,7 @@ def adapters(
             "rm_orthopoly_error *detail) {"
         )
         for t, n in outputs:
-            code.append(
-                f"    {t.replace('double', precision).replace('*', '')} {n} = 0;"
-            )
+            code.append(f"    {t.replace('double', precision).replace('*', '')} {n} = 0;")
         call, index = [], 0
         for t, n in args:
             if n == "detail":
@@ -56,15 +54,63 @@ def adapters(
     return code
 
 
+def slice_adapter(
+    name: str,
+    args: list[tuple[str, str]],
+) -> tuple[list[str], str, list[tuple[str, str]], list[str]]:
+    """Derive slice lengths, scratch storage and outputs from the C contract."""
+    vectors = [n for t, n in args if t.startswith("const")]
+    inputs = [(t, n) for t, n in args if t.startswith("const") or "*" not in t]
+    inputs = [(t, n) for t, n in inputs if not (vectors and n in {"n", "len"})]
+    outputs = [
+        n for t, n in args if "*" in t and not t.startswith("const") and n not in {"detail", "work"}
+    ]
+    series = name.endswith("_series")
+    discrete = name in {"stieltjes", "lanczos"}
+    code = []
+    for precision, suffix in (("double", ""), ("float", "_f32")):
+        call = []
+        for t, n in args:
+            if n == "detail":
+                value = "detail"
+            elif n in vectors:
+                value = f"(const {precision} *)s->vectors[{vectors.index(n)}]"
+            elif n == "work":
+                value = f"({precision} *)s->work"
+            elif n in outputs:
+                value = f"({precision} *)s->outputs[{outputs.index(n)}]"
+            elif n in {"n", "len"} and vectors:
+                value = "s->count"
+            else:
+                index = [v for _, v in inputs].index(n)
+                value = f"({t.replace('double', precision)})s->scalars[{index}]"
+            call.append(value)
+        code.append(
+            f"static int32_t slice_{name}{suffix}(const slice_data *s, "
+            "rm_orthopoly_error *detail) {\n"
+            f"    return rm_orthopoly_{name}{suffix}({', '.join(call)});\n}}"
+        )
+    kinds = "".join(
+        "v" if t.startswith("const") else {"size_t": "n", "int32_t": "i", "double": "d"}[t]
+        for t, _ in inputs
+    )
+    length_index = next((i for i, (_, n) in enumerate(inputs) if n in {"n", "len", "m"}), -1)
+    labels = ", ".join(f'"{n}"' for n in outputs)
+    entry = (
+        f'    {{"{name}", "{kinds}", {{{labels}}}, slice_{name}, slice_{name}_f32, '
+        f"{len(outputs)}, {length_index}, {int(series)}, {2 if discrete else 1}}}"
+    )
+    return code, entry, inputs, outputs
+
+
 def generate() -> tuple[dict[str, str], list[str], list[str]]:
     """Return deterministic output text, bound names, and skipped names."""
     header = (ROOT / "capi/include/ricemath_orthopoly.h").read_text()
     files = {"miss_hit.cfg": "enable: false\n"}
     code, entries, skipped = [], [], []
+    slice_entries = []
     names = ["version", "max_order", "status_name"]
-    for name, signature in re.findall(
-        r"int32_t rm_orthopoly_(\w+)\(([^;]+)\);", header
-    ):
+    for name, signature in re.findall(r"int32_t rm_orthopoly_(\w+)\(([^;]+)\);", header):
         if name.endswith("_f32"):
             continue
         args: list[tuple[str, str]] = []
@@ -73,36 +119,42 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
             if match is None:
                 raise InvalidParameterError(argument)
             args.append((match[1], match[2]))
-        if any(
-            t.startswith("const") or n in {"len", "nodes", "work", "coeffs"}
-            for t, n in args
-        ):
-            skipped.append(name)
-            continue
-        inputs = [(t, n) for t, n in args if "*" not in t]
-        outputs = [(t, n) for t, n in args if "*" in t and n != "detail"]
-        fields = [n for _, n in outputs] or ["status"]
-        code.extend(adapters(name, args, outputs, fields))
-        kinds = "".join(
-            {"size_t": "n", "int32_t": "i", "double": "d"}[t] for t, _ in inputs
+        is_slice = any(
+            t.startswith("const") or n in {"len", "nodes", "work", "coeffs"} for t, n in args
         )
-        field_text = ", ".join(f'"{f}"' for f in fields)
-        entries.append(
-            f'    {{"{name}", "{kinds}", {len(fields)}, '
-            f"{{{field_text}}}, call_{name}, call_{name}_f32}}"
-        )
+        if is_slice:
+            generated, entry, inputs, fields = slice_adapter(name, args)
+            code.extend(generated)
+            slice_entries.append(entry)
+        else:
+            inputs = [(t, n) for t, n in args if "*" not in t]
+            outputs = [(t, n) for t, n in args if "*" in t and n != "detail"]
+            fields = [n for _, n in outputs] or ["status"]
+            code.extend(adapters(name, args, outputs, fields))
+            kinds = "".join({"size_t": "n", "int32_t": "i", "double": "d"}[t] for t, _ in inputs)
+            field_text = ", ".join(f'"{f}"' for f in fields)
+            entries.append(
+                f'    {{"{name}", "{kinds}", {len(fields)}, '
+                f"{{{field_text}}}, call_{name}, call_{name}_f32}}"
+            )
         names.append(name)
         usage = ", ".join(n for _, n in inputs)
         help_inputs = "".join(
-            f"%   {n}: real array, dimensionless ({t}).\n" for t, n in inputs
+            f"%   {n}: real "
+            f"{'vector' if t.startswith('const') else 'scalar' if is_slice else 'array'}, "
+            f"dimensionless ({t}).\n"
+            for t, n in inputs
         )
+        if is_slice:
+            help_inputs += "%   Slice lengths are inferred; n, m or len sizes the output columns.\n"
         files[f"+ricemath/+orthopoly/{name}.m"] = (
-            f"function result = {name}({usage})\n% {name.upper()} C library scalar binding.\n"
+            f"function result = {name}({usage})\n% {name.upper()} C library binding.\n"
             f"%   result = ricemath.orthopoly.{name}({usage})\n{help_inputs}"
             f"%   Output: {', '.join(fields)}; multiple fields form a struct.\n"
             "%   Single inputs select f32. Errors: ricemath:orthopoly:<C status name>.\n"
             + COPYRIGHT
-            + f"    result = ricemath_orthopoly_call('{name}', {usage});\nend\n"
+            + f"    result = ricemath_orthopoly_call('{name}', {str(is_slice).lower()}, "
+            + f"{usage});\nend\n"
         )
     for name in names[:3]:
         arg = "status" if name == "status_name" else ""
@@ -117,10 +169,11 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
         )
     code.extend(
         (
+            "static const slice_binding slice_bindings[] = {\n"
+            + ",\n".join(slice_entries)
+            + "\n};",
             "static const binding bindings[] = {\n" + ",\n".join(entries) + "\n};",
-            "static const char *const names[] = {"
-            + ", ".join(f'"{n}"' for n in names)
-            + "};",
+            "static const char *const names[] = {" + ", ".join(f'"{n}"' for n in names) + "};",
         )
     )
     files["ricemath_orthopoly_mex_table.h"] = (
@@ -138,11 +191,11 @@ def main() -> int:
     options = parser.parse_args()
     files, names, skipped = generate()
     if options.list or options.list_skipped:
-        print("\n".join(skipped if options.list_skipped else names))
+        values = skipped if options.list_skipped else names
+        if values:
+            print("\n".join(values))
         return 0
-    existing = {
-        str(p.relative_to(DEST)): p.read_text() for p in DEST.rglob("*") if p.is_file()
-    }
+    existing = {str(p.relative_to(DEST)): p.read_text() for p in DEST.rglob("*") if p.is_file()}
     if options.check:
         for name in sorted(files.keys() | existing.keys()):
             print(
