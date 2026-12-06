@@ -103,6 +103,13 @@ function err = error_struct(kind, text)
     end
 end
 
+function err = add_numbers(err, value, limit)
+    if ~isempty(value)
+        err.value = value;
+        err.limit = limit;
+    end
+end
+
 function code = status_code(kind)
     names = {'ok', 'invalid_input', 'order_too_large', 'length_mismatch', 'empty_slice', ...
              'no_convergence', 'null_pointer', 'panic', 'unknown_error', 'unknown_family'};
