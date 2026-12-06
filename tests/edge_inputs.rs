@@ -28,7 +28,7 @@ impl Sp for f32 {
 }
 const ORDERS: [usize; 4] = [0, 1, 5, 50];
 fn named(e: &Error, want: &str) -> bool {
-    matches!(e, Error::InvalidInput { name, .. } if name == want)
+    matches!(e, Error::InvalidInput { name, .. } if *name == want)
 }
 /// Checks the result for one special `x`.
 fn check_x<T: Sp>(what: &str, x: T, r: Result<T, Error>) {

@@ -217,9 +217,9 @@ fn replay_gauss<T: Float>(count: &mut usize) -> ReplayResult<Rules<T>> {
             .push(T::from_f64(common::num(table.field(row, "w")?)));
     }
     for (key, (nodes, weights)) in &rules {
-        let rule = key.get(0).ok_or("missing rule key field")?.as_str();
-        let a = T::from_f64(common::opt(&key.get(1).ok_or("missing rule key field")?).unwrap_or(0.0));
-        let b = T::from_f64(common::opt(&key.get(2).ok_or("missing rule key field")?).unwrap_or(0.0));
+        let rule = key.first().ok_or("missing rule key field")?.as_str();
+        let a = T::from_f64(common::opt(key.get(1).ok_or("missing rule key field")?).unwrap_or(0.0));
+        let b = T::from_f64(common::opt(key.get(2).ok_or("missing rule key field")?).unwrap_or(0.0));
         let n = key.get(3).ok_or("missing rule key field")?.parse::<usize>()?;
         assert_eq!((nodes.len(), weights.len()), (n, n));
         let (mut x, mut w, mut work) = (vec![T::ZERO; n], vec![T::ZERO; n], vec![T::ZERO; n]);
