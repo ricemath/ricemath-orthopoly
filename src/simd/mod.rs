@@ -104,7 +104,22 @@ mod tests {
             assert_eq!(kernel_name(), "scalar");
             return;
         }
-        let output = std::process::Command::new(std::env::current_exe().unwrap())
+        let executable = std::env::current_exe().unwrap();
+        // Cross-target children need the same runner as the parent test.
+        let runner = if cfg!(target_arch = "aarch64") {
+            std::env::var("CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER").ok()
+        } else {
+            None
+        };
+        let mut command = if let Some(runner) = runner {
+            let mut args = runner.split_whitespace();
+            let mut command = std::process::Command::new(args.next().unwrap());
+            command.args(args).arg(executable);
+            command
+        } else {
+            std::process::Command::new(executable)
+        };
+        let output = command
             .args([
                 "--exact",
                 "simd::tests::scalar_override_disables_both_flags",
@@ -113,6 +128,6 @@ mod tests {
             .env("RICEMATH_ORTHOPOLY_BATCH_KERNEL", "scalar")
             .output()
             .unwrap();
-        assert!(output.status.success(), "child failed");
+        assert!(output.status.success(), "{output:?}");
     }
 }
