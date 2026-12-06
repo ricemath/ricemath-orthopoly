@@ -47,8 +47,12 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
     for name, signature in re.findall(r"int32_t rm_orthopoly_(\w+)\(([^;]+)\);", header):
         if name.endswith("_f32"):
             continue
-        args = [re.fullmatch(r"(.+?)\s*\b(\w+)", a.strip()).groups()
-                for a in signature.split(",")]
+        args: list[tuple[str, str]] = []
+        for argument in signature.split(","):
+            match = re.fullmatch(r"(.+?)\s*\b(\w+)", argument.strip())
+            if match is None:
+                raise ValueError(f"Invalid C parameter: {argument!r}")
+            args.append((match[1], match[2]))
         if any(t.startswith("const") or n in {"len", "nodes", "work", "coeffs"}
                for t, n in args):
             skipped.append(name)
@@ -80,8 +84,8 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
             "%   Status is a dimensionless integer. Output is text or the maximum order.\n"
             "%   Errors: ricemath:orthopoly:invalid_input for invalid arguments.\n"
             + COPYRIGHT + f"    result = ricemath_orthopoly_mex('{name}'{tail});\nend\n")
-    code.append("static const binding bindings[] = {\n" + ",\n".join(entries) + "\n};")
-    code.append("static const char *const names[] = {" + ", ".join(f'"{n}"' for n in names) + "};")
+    code.extend(("static const binding bindings[] = {\n" + ",\n".join(entries) + "\n};",
+                 "static const char *const names[] = {" + ", ".join(f'"{n}"' for n in names) + "};"))
     files["ricemath_orthopoly_mex_table.h"] = (
         "/* Generated; do not edit. */\n" + "\n".join(code) + "\n")
     return files, names, skipped
