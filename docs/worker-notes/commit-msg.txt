@@ -1,7 +1,0 @@
-ORTHOPOLY-PERL-3: Perl binding of the 22 laguerre, legendre, gauss and series functions
-
-Add the functions to the Orthopoly sub table (both precisions), with POD,
-MANIFEST entry and perl/t/03-part3.t. Update the part-2 export count.
-Not run in this session: gate tools were unavailable.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
