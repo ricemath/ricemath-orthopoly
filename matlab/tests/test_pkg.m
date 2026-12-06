@@ -3,12 +3,14 @@ function test_pkg()
     % Copyright (c) 2026 Kevin J. Rice
 end
 
-%!function restore_pkg(work, saved_prefix, saved_arch, saved_list)
+%!function restore_pkg(work, saved_prefix, saved_arch, saved_list, saved_path)
 %! % Put the pkg settings back and remove the temporary folder.
 %! try
 %!     pkg('unload', 'ricemath-orthopoly');
 %! catch
 %! end
+%! path(saved_path);
+%! rehash();
 %! pkg('prefix', saved_prefix, saved_arch);
 %! pkg('local_list', saved_list);
 %! if exist(work, 'dir') == 7
@@ -32,7 +34,8 @@ end
 %! mkdir(work);
 %! [saved_prefix, saved_arch] = pkg('prefix');
 %! saved_list = pkg('local_list');
-%! cleanup = onCleanup(@() restore_pkg(work, saved_prefix, saved_arch, saved_list));
+%! saved_path = path();
+%! cleanup = onCleanup(@() restore_pkg(work, saved_prefix, saved_arch, saved_list, saved_path));
 %! addpath(fullfile(root, 'matlab', 'pkg'));
 %! tarball = build_pkg(fullfile(work, 'out'), mex_path);
 %! assert(exist(tarball, 'file'), 2);
