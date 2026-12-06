@@ -37,10 +37,8 @@ Math::RiceMath::Orthopoly::Error - structured C library errors
 
 =head1 DESCRIPTION
 
-Errors stringify to their message. Accessors: status, kind (C status), kind_name
-(subclass suffix), field, reason, position, value, limit, max, found, expected.
-Absent C fields are undefined. Each C kind has a subclass; LibraryNotFound
-names both library locations. C<throw> takes fields and selects by status.
+Errors stringify to their message. Accessors: status, kind (C status), kind_name (subclass suffix), field, reason, position, value, limit, max, found, expected. Absent C fields are undefined.
+Each C kind has a subclass; LibraryNotFound names both library locations. C<throw> takes fields and selects by status.
 
 =head1 LICENSE
 
