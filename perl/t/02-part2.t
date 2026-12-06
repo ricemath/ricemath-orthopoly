@@ -2,9 +2,93 @@ package main;
 use strict;
 use warnings;
 use Test2::V0;
+use Carp qw(croak);
+use File::Spec ();
+use FindBin ();
 use Math::RiceMath::Orthopoly ();
+use Math::RiceMath::Orthopoly::FFI ();
 
 is( scalar @Math::RiceMath::Orthopoly::EXPORT_OK, 46, '23 functions in both precisions' );
-ok( Math::RiceMath::Orthopoly->can('chebyshev_t'), 'table installs functions' );
+my %public = map { $_ => 1 } @Math::RiceMath::Orthopoly::EXPORT_OK;
+my %seen;
+# One run of the direct Rust core example fixture_results supplies these bits.
+# No expected floating-point value is entered by hand or obtained through C.
+my $path = $ENV{RICEMATH_ORTHOPOLY_RESULTS}
+    // File::Spec->catfile($FindBin::Bin, '../../target/perl/fixture_results.tsv');
+open my $fh, '<', $path or croak "Rust transcript: $!";
+sub decode {
+    my ($token, $format) = @_;
+    my $tag = substr $token, 0, 1, q{};
+    return 0 + $token if $tag eq 'i';
+    return [ map { unpack $format, pack 'H*', $_ } split /,/xms, $token ] if $tag eq 'a';
+    return unpack $format, pack 'H*', $token;
+}
+sub encode {
+    my ($value, $format) = @_;
+    return join q{,}, map { unpack 'H*', pack $format, $_ } @{$value} if ref $value eq 'ARRAY';
+    return unpack 'H*', pack $format, $value;
+}
+while (my $line = <$fh>) {
+    chomp $line;
+    my ($tag, $precision, $routine, $input, $status, $output) = split /\t/xms, $line;
+    next if $tag ne 'CALL' || $status;
+    my $name = $routine . ($precision eq 'f32' ? '_f32' : q{});
+    next if !$public{$name} || ($seen{$name} // 0) >= 2;
+    my $format = $precision eq 'f32' ? 'f>' : 'd>';
+    my @args = map { decode($_, $format) } split /\s+/xms, $input;
+    if ($routine =~ /_all\z/xms) { $args[-1] = [(0) x $args[-1]] }
+    if ($routine =~ /\Agauss_chebyshev/xms) { @args = map { [(0) x $args[0]] } 1 .. 2 }
+    if ($routine eq 'gauss_from_recurrence') { push @args, map { [(0) x @{$args[0]}] } 1 .. 3 }
+    if ($routine eq 'stieltjes' || $routine eq 'lanczos') {
+        my $n = pop @args;
+        push @args, [(0) x $n], [(0) x $n], [(0) x (2 * @{$args[0]})];
+    }
+    my $result = Math::RiceMath::Orthopoly->can($name)->(@args);
+    my @actual = $routine =~ /_with_derivative\z/xms ? @{$result}{qw(value derivative)}
+        : $routine =~ /_all\z/xms ? ($args[-1])
+        : $routine =~ /\Agauss_chebyshev/xms ? @args
+        : $routine eq 'gauss_from_recurrence' || $routine eq 'stieltjes' || $routine eq 'lanczos'
+            ? @args[2,3] : ($result);
+    my @expected = map { substr $_, 1 } split /\s+/xms, $output;
+    is([map { encode($_, $format) } @actual], \@expected, "$name Rust bits");
+    $seen{$name}++;
+}
+close $fh or croak "Rust transcript: $!";
+is(\%seen, {map { $_ => 2 } keys %public}, 'two valid inputs per exported function');
+for my $case (
+    ['chebyshev_t', [1_048_577, 0], 'OrderTooLarge', 'n', 2],
+    ['hermite_h_all', [0, []], 'EmptySlice', 'out', 4],
+    ['gegenbauer_c', [1, -1, 0], 'InvalidInput', 'lambda', 1],
+    ['jacobi_p', [1, -1, 0, 0], 'InvalidInput', 'alpha', 1],
+    ['gauss_chebyshev_t', [[], []], 'EmptySlice', 'nodes', 4],
+    ['gauss_from_recurrence', [[], [], [], [], []], 'EmptySlice', 'nodes', 4],
+    ['stieltjes', [[], [], [], [], []], 'EmptySlice', 'nodes', 4],
+) {
+    my ($name, $args, $kind, $field, $status) = @{$case};
+    for my $suffix (q{}, '_f32') {
+        my $error = dies { Math::RiceMath::Orthopoly->can("$name$suffix")->(@{$args}) };
+        isa_ok($error, ["Math::RiceMath::Orthopoly::Error::$kind"]);
+        is([$error->status, $error->kind, $error->kind_name, $error->field],
+            [$status, $status, $kind, $field], "$name$suffix detail fields");
+        ok(length "$error", 'error stringifies');
+        if ($status == 2) { is([$error->value, $error->max], [1_048_577, 1_048_576], 'order numbers') }
+        if ($status == 1) { ok(length $error->reason, 'C reason is retained') }
+        is($error->position, undef, 'ABI has no position');
+    }
+}
+my $error = dies { Math::RiceMath::Orthopoly::gauss_chebyshev_t([0], []) };
+isa_ok($error, ['Math::RiceMath::Orthopoly::Error::LengthMismatch']);
+is([$error->field, $error->found, $error->expected], ['weights', 0, 1], 'length guard');
+{
+    local $ENV{RICEMATH_ORTHOPOLY_LIB} = '/nonexistent/orthopoly';
+    my $missing = dies { Math::RiceMath::Orthopoly::FFI::load() };
+    isa_ok($missing, ['Math::RiceMath::Orthopoly::Error::LibraryNotFound']);
+    like("$missing", qr{RICEMATH_ORTHOPOLY_LIB=/nonexistent/orthopoly; repository library: .*/target/release/}xms,
+        'missing library names both places');
+}
+open my $pod, '<', File::Spec->catfile($FindBin::Bin, '../lib/Math/RiceMath/Orthopoly.pm') or croak "POD: $!";
+my $text = do { local $/; <$pod> };
+close $pod or croak "POD: $!";
+for my $name (sort keys %public) { like($text, qr/\b\Q$name\E\b/xms, "$name has POD") }
 done_testing;
 1;
