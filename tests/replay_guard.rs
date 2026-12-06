@@ -163,7 +163,7 @@ fn recurrence_rejects_a_wrong_beta() {
             Family::Legendre => 0.25,
             _ => 1.0,
         };
-        Ok((0.0, beta + k as f64))
+        Ok((0.0, beta + f64::from(u32::try_from(k).unwrap())))
     });
 }
 

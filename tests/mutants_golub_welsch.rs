@@ -17,7 +17,8 @@ fn legendre(n: usize) -> (Vec<f64>, Vec<f64>) {
             if k == 0 {
                 2.0
             } else {
-                (k * k) as f64 / (4 * k * k - 1) as f64
+                f64::from(u32::try_from(k * k).unwrap())
+                    / f64::from(u32::try_from(4 * k * k - 1).unwrap())
             }
         })
         .collect();

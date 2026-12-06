@@ -40,10 +40,16 @@ fn chebyshev_rules_are_symmetric_in_closed_form() {
             assert_eq!(y[i], -y[n - 1 - i]);
             assert_eq!(w[i].to_bits(), w[n - 1 - i].to_bits());
             assert_eq!(v[i].to_bits(), v[n - 1 - i].to_bits());
-            let t = libm::cos(pi * (2 * i + 1) as f64 / (2 * n) as f64);
+            let t = libm::cos(
+                pi * f64::from(u32::try_from(2 * i + 1).unwrap())
+                    / f64::from(u32::try_from(2 * n).unwrap()),
+            );
             assert!((x[n - 1 - i] - t).abs() < 1e-15);
-            let s = libm::sin(pi * (i + 1) as f64 / (n + 1) as f64);
-            assert!((v[i] - pi / (n + 1) as f64 * s * s).abs() < 1e-15);
+            let s = libm::sin(
+                pi * f64::from(u32::try_from(i + 1).unwrap())
+                    / f64::from(u32::try_from(n + 1).unwrap()),
+            );
+            assert!((v[i] - pi / f64::from(u32::try_from(n + 1).unwrap()) * s * s).abs() < 1e-15);
         }
         assert!(x.windows(2).all(|p| p[0] < p[1]));
         assert!(y.windows(2).all(|p| p[0] < p[1]));
@@ -54,7 +60,7 @@ fn moment(k: usize) -> f64 {
     if k % 2 == 1 {
         0.0
     } else {
-        2.0 / (k + 1) as f64
+        2.0 / f64::from(u32::try_from(k + 1).unwrap())
     }
 }
 
@@ -63,7 +69,7 @@ fn exact_through(x: &[f64], w: &[f64], degree: usize) {
         let q: f64 = x
             .iter()
             .zip(w)
-            .map(|(x, w)| w * libm::pow(*x, k as f64))
+            .map(|(x, w)| w * libm::pow(*x, f64::from(u32::try_from(k).unwrap())))
             .sum();
         assert!((q - moment(k)).abs() < 1e-12, "n={} k={k}: {q}", x.len());
     }

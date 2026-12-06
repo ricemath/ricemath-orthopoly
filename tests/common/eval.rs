@@ -104,7 +104,7 @@ fn check_value(
     f: &mut Vec<String>,
 ) -> f64 {
     if want.is_infinite() {
-        if y != want {
+        if y.to_bits() != want.to_bits() {
             f.push(format!("{at}: O: expected {want}, got {y:e}"));
         }
         return 0.0;

@@ -50,8 +50,11 @@ fn derivative_meets_the_derivative_identity() {
             let (p, d) = legendre_p_with_derivative(n, x).unwrap();
             let q = legendre_p(n - 1, x).unwrap();
             let lhs = (1.0 - x * x) * d;
-            let rhs = n as f64 * (q - x * p);
-            let tol = 64.0 * (n as f64 + 1.0) * f64::EPSILON * (1.0 + d.abs());
+            let rhs = f64::from(u32::try_from(n).unwrap()) * (q - x * p);
+            let tol = 64.0
+                * (f64::from(u32::try_from(n).unwrap()) + 1.0)
+                * f64::EPSILON
+                * (1.0 + d.abs());
             assert!((lhs - rhs).abs() <= tol, "n = {n}, x = {x}: {lhs} vs {rhs}");
         }
     }

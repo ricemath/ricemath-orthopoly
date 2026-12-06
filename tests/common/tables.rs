@@ -369,36 +369,34 @@ pub(crate) fn replay_discrete<
         }
         i += n;
     }
+    check_discrete_errors(method, &f, &mut failures);
+    finish(&t.name, &failures);
+    rows.len()
+}
+
+fn check_discrete_errors<T: Float, F: Fn(&[T], &[T], &mut [T], &mut [T]) -> Result<(), Error>>(
+    method: &str,
+    f: &F,
+    failures: &mut Vec<String>,
+) {
     let at = format!("{method} errors");
     let (x, w) = ([-T::HALF, T::ZERO, T::HALF], [T::ONE; 3]);
     let (mut a2, mut b2) = ([T::ZERO; 2], [T::ZERO; 2]);
-    expect_error(&at, f(&[], &[], &mut a2, &mut b2), "nodes", &mut failures);
-    expect_error(
-        &at,
-        f(&x, &w[..2], &mut a2, &mut b2),
-        "weights",
-        &mut failures,
-    );
-    expect_error(
-        &at,
-        f(&x, &w, &mut a2, &mut [T::ZERO; 1]),
-        "beta",
-        &mut failures,
-    );
+    expect_error(&at, f(&[], &[], &mut a2, &mut b2), "nodes", failures);
+    expect_error(&at, f(&x, &w[..2], &mut a2, &mut b2), "weights", failures);
+    expect_error(&at, f(&x, &w, &mut a2, &mut [T::ZERO; 1]), "beta", failures);
     expect_error(
         &at,
         f(&x, &w, &mut [T::ZERO; 4], &mut [T::ZERO; 4]),
         "alpha",
-        &mut failures,
+        failures,
     );
     expect_error(
         &at,
         f(&x, &[T::ONE, T::ZERO, T::ONE], &mut a2, &mut b2),
         "weights",
-        &mut failures,
+        failures,
     );
     let bad = [-T::HALF, T::from_f64(f64::NAN), T::HALF];
-    expect_error(&at, f(&bad, &w, &mut a2, &mut b2), "nodes", &mut failures);
-    finish(&t.name, &failures);
-    rows.len()
+    expect_error(&at, f(&bad, &w, &mut a2, &mut b2), "nodes", failures);
 }
