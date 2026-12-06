@@ -64,3 +64,70 @@ dispatch!(chebyshev_step_f64, chebyshev_step, c: f64, xs: &[f64], b1: &mut [f64]
 dispatch!(chebyshev_step_f32, chebyshev_step, c: f32, xs: &[f32], b1: &mut [f32], b2: &mut [f32]);
 dispatch!(legendre_step_f64, legendre_step, c: f64, a: f64, cn: f64, xs: &[f64], b1: &mut [f64], b2: &mut [f64]);
 dispatch!(legendre_step_f32, legendre_step, c: f32, a: f32, cn: f32, xs: &[f32], b1: &mut [f32], b2: &mut [f32]);
+#[cfg(test)]
+mod tests {
+    use super::{avx2, kernel_name, neon};
+    const CHILD: &str = "RICEMATH_SIMD_TEST_CHILD";
+    fn scalar_requested() -> bool {
+        std::env::var("RICEMATH_ORTHOPOLY_BATCH_KERNEL").as_deref() == Ok("scalar")
+    }
+    #[test]
+    fn dispatch_flags_match_the_machine() {
+        // Given the process environment, when asking the flags, then they match detection.
+        let want_neon =
+            cfg!(all(target_arch = "aarch64", target_feature = "neon")) && !scalar_requested();
+        assert_eq!(neon(), want_neon);
+        #[cfg(target_arch = "x86_64")]
+        assert_eq!(
+            avx2(),
+            !scalar_requested()
+                && std::is_x86_feature_detected!("avx2")
+                && std::is_x86_feature_detected!("fma")
+        );
+        #[cfg(not(target_arch = "x86_64"))]
+        assert!(!avx2());
+        let want = if neon() {
+            "aarch64 neon"
+        } else if avx2() {
+            "x86-64-v3 avx2"
+        } else {
+            "scalar"
+        };
+        assert_eq!(kernel_name(), want);
+    }
+    #[test]
+    fn scalar_override_disables_both_flags() {
+        // Given the scalar override in a fresh process, when asking, then both flags are off.
+        if std::env::var(CHILD).is_ok() {
+            assert!(!neon());
+            assert!(!avx2());
+            assert_eq!(kernel_name(), "scalar");
+            return;
+        }
+        let executable = std::env::current_exe().unwrap();
+        // Cross-target children need the same runner as the parent test.
+        let runner = if cfg!(target_arch = "aarch64") {
+            std::env::var("CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER").ok()
+        } else {
+            None
+        };
+        let mut command = if let Some(runner) = runner {
+            let mut args = runner.split_whitespace();
+            let mut command = std::process::Command::new(args.next().unwrap());
+            command.args(args).arg(executable);
+            command
+        } else {
+            std::process::Command::new(executable)
+        };
+        let output = command
+            .args([
+                "--exact",
+                "simd::tests::scalar_override_disables_both_flags",
+            ])
+            .env(CHILD, "1")
+            .env("RICEMATH_ORTHOPOLY_BATCH_KERNEL", "scalar")
+            .output()
+            .unwrap();
+        assert!(output.status.success(), "{output:?}");
+    }
+}

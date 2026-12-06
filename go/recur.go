@@ -39,7 +39,7 @@ func value[T Float](n int, x T, coef coefFunc[T]) T {
 	return p1
 }
 
-func valueAndDerivative[T Float](n int, x T, coef coefFunc[T]) (T, T) {
+func valueAndDerivative[T Float](n int, x T, coef coefFunc[T]) (val, deriv T) {
 	p0, p1, d0, d1 := T(0), T(1), T(0), T(0)
 	for k := range n {
 		a, b, c := coef(k)
@@ -82,12 +82,12 @@ func checkedValue[T Float](n int, x T, coef coefFunc[T]) (T, error) {
 	return value(n, x, coef), nil
 }
 
-func checkedDerivative[T Float](n int, x T, coef coefFunc[T]) (T, T, error) {
-	if _, err := checkedValue(n, x, coef); err != nil {
+func checkedDerivative[T Float](n int, x T, coef coefFunc[T]) (val, deriv T, err error) {
+	if _, err = checkedValue(n, x, coef); err != nil {
 		return 0, 0, err
 	}
-	p, d := valueAndDerivative(n, x, coef)
-	return p, d, nil
+	val, deriv = valueAndDerivative(n, x, coef)
+	return val, deriv, nil
 }
 
 func checkedFill[T Float](x T, out []T, coef coefFunc[T]) error {

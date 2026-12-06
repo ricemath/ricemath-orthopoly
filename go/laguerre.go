@@ -13,7 +13,7 @@ func familyValue[T Float](n int, x T, f Family[T], c coefFunc[T]) (T, error) {
 	return value(n, x, c), nil
 }
 
-func familyDerivative[T Float](n int, x T, f Family[T], c coefFunc[T]) (T, T, error) {
+func familyDerivative[T Float](n int, x T, f Family[T], c coefFunc[T]) (val, deriv T, err error) {
 	if e := cmp.Or(checkOrder("n", n), f.Check(), checkFinite("x", x)); e != nil {
 		return 0, 0, e
 	}
@@ -33,7 +33,7 @@ func familyFill[T Float](x T, out []T, f Family[T], c coefFunc[T]) error {
 func LaguerreL[T Float](n int, x T) (T, error) { return checkedValue(n, x, coefL(T(0))) }
 
 // LaguerreLWithDerivative returns L_n(x) and its derivative.
-func LaguerreLWithDerivative[T Float](n int, x T) (T, T, error) {
+func LaguerreLWithDerivative[T Float](n int, x T) (val, deriv T, err error) {
 	return checkedDerivative(n, x, coefL(T(0)))
 }
 
@@ -46,7 +46,7 @@ func GenLaguerreL[T Float](n int, alpha, x T) (T, error) {
 }
 
 // GenLaguerreLWithDerivative returns L_n^(alpha)(x) and its derivative.
-func GenLaguerreLWithDerivative[T Float](n int, alpha, x T) (T, T, error) {
+func GenLaguerreLWithDerivative[T Float](n int, alpha, x T) (val, deriv T, err error) {
 	return familyDerivative(n, x, Laguerre(alpha), coefL(alpha))
 }
 
