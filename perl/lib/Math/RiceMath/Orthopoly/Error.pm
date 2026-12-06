@@ -21,7 +21,7 @@ for my $field (
 sub throw {
     my ( $class, %data ) = @_;
     my $status = $data{status};
-    my $kind   = $kinds[$status] // 'UnknownError';
+    my $kind   = $status >= 0 && $status < @kinds ? $kinds[$status] : 'UnknownError';
     $data{kind}               = $status;
     $data{kind_name}          = $kind;
     $data{max}                = $data{limit}           if $status == 2;
@@ -38,7 +38,7 @@ Math::RiceMath::Orthopoly::Error - structured C library errors
 =head1 DESCRIPTION
 
 Errors stringify to their message. Accessors: status, kind (C status), kind_name (subclass suffix), field, reason, position, value, limit, max, found, expected. Absent C fields are undefined.
-Each C kind has a subclass; LibraryNotFound names both library locations. C<throw> takes fields and selects by status.
+Each C kind has a subclass; LibraryNotFound names both library locations. C<throw> takes fields and selects by status. Unknown status codes use UnknownError and retain the original status.
 
 =head1 LICENSE
 
