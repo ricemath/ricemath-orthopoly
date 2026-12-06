@@ -161,3 +161,83 @@ fn parity_symmetry() {
         }
     }
 }
+
+// Given generated reference tables, when replayed through the public API, then
+// recurrence, series and discrete outputs satisfy their declared O/X/P bounds.
+fn skipped_tables<T: Float>() {
+    assert!(common::tables::replay_recurrence::<T, _>(recurrence_coefficients) > 0);
+    assert!(common::tables::replay_recurrence_table::<T, _>(recurrence_table) > 0);
+    for (name, method) in [
+        ("chebyshev_series", chebyshev_series::<T>),
+        ("legendre_series", legendre_series::<T>),
+    ] {
+        assert!(common::tables::replay_series::<T, _>(name, method) > 0);
+    }
+    for (name, method) in [("stieltjes", stieltjes::<T>), ("lanczos", lanczos::<T>)] {
+        assert!(common::tables::replay_discrete::<T, _>(name, |x, w, a, b| {
+            let mut work = vec![T::ZERO; 2 * x.len()];
+            method(x, w, a, b, &mut work)
+        }) > 0);
+    }
+}
+
+#[test]
+fn skipped_tables_f64() {
+    skipped_tables::<f64>();
+}
+
+#[test]
+fn skipped_tables_f32() {
+    skipped_tables::<f32>();
+}
+
+fn error_details<T: Float>() {
+    let errors = [
+        (
+            legendre_p(0, T::from_f64(f64::NAN)).unwrap_err(),
+            Error::InvalidInput { name: "x", reason: "must be finite" },
+            "invalid input x: must be finite".to_owned(),
+            Some("x"),
+        ),
+        (
+            legendre_p(MAX_ORDER + 1, T::ZERO).unwrap_err(),
+            Error::OrderTooLarge { name: "n", value: MAX_ORDER + 1, max: MAX_ORDER },
+            format!("n = {} is above the limit {MAX_ORDER}", MAX_ORDER + 1),
+            Some("n"),
+        ),
+        (
+            gauss_legendre(&mut [T::ZERO; 2], &mut [T::ZERO; 1]).unwrap_err(),
+            Error::LengthMismatch { name: "weights", expected: 2, found: 1 },
+            "slice weights has length 1, it must have length 2".to_owned(),
+            Some("weights"),
+        ),
+        (
+            legendre_series::<T>(&[], T::ZERO).unwrap_err(),
+            Error::EmptySlice { name: "coeffs" },
+            "slice coeffs is empty".to_owned(),
+            Some("coeffs"),
+        ),
+        (
+            stieltjes(&[T::ZERO; 2], &[T::ONE; 2], &mut [T::ZERO; 2],
+                &mut [T::ZERO; 2], &mut [T::ZERO; 4]).unwrap_err(),
+            Error::NoConvergence { reason: "discrete Stieltjes residual has no positive finite norm" },
+            "no convergence: discrete Stieltjes residual has no positive finite norm".to_owned(),
+            None,
+        ),
+    ];
+    for (actual, expected, display, name) in errors {
+        assert_eq!(actual, expected);
+        assert_eq!(common::error_name(&actual), name);
+        assert_eq!(actual.to_string(), display);
+        let error: &dyn core::error::Error = &actual;
+        assert!(error.source().is_none());
+    }
+}
+
+// Given reachable public failures, when inspected, then all five variants retain
+// their exact payloads and Display text (NoConvergence has no name field).
+#[test]
+fn all_error_variants_payload_and_display() {
+    error_details::<f64>();
+    error_details::<f32>();
+}
