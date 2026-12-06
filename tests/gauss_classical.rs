@@ -140,7 +140,7 @@ fn wrappers_match_public_solver_bitwise() {
                     Family::Jacobi { alpha, beta } => {
                         gauss_classical::gauss_jacobi(alpha, beta, &mut x, &mut w, &mut work)
                     }
-                    _ => unreachable!(),
+                    _ => panic!("unsupported classical family: {family:?}"),
                 }
                 .unwrap();
                 let (mut alpha, mut beta) = (vec![T::ZERO; n], vec![T::ZERO; n]);
