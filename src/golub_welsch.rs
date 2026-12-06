@@ -7,6 +7,19 @@
 use crate::error::{check_above, check_finite, check_len, check_slice};
 use crate::{Error, Float};
 
+// A failed access indicates an internal length/index invariant was violated.
+const INDEX_ERROR: Error = Error::NoConvergence {
+    reason: "recurrence workspace index out of bounds",
+};
+
+fn entry<T: Copy>(values: &[T], index: usize) -> Result<T, Error> {
+    values.get(index).copied().ok_or(INDEX_ERROR)
+}
+
+fn entry_mut<T>(values: &mut [T], index: usize) -> Result<&mut T, Error> {
+    values.get_mut(index).ok_or(INDEX_ERROR)
+}
+
 /// Computes a Gauss rule from the monic three-term recurrence.
 ///
 /// `alpha` is the Jacobi diagonal; `sqrt(beta[k])`, for `k >= 1`, is its
@@ -81,9 +94,11 @@ pub fn gauss_from_recurrence<T: Float>(
     }
     nodes.copy_from_slice(alpha);
     for k in 1..n {
-        work[k - 1] = beta[k].sqrt();
+        *entry_mut(work, k - 1)? = entry(beta, k)?.sqrt();
     }
-    gauss_in_place(nodes, weights, work, beta[0], |k| Ok((alpha[k], beta[k])))
+    gauss_in_place(nodes, weights, work, entry(beta, 0)?, |k| {
+        Ok((entry(alpha, k)?, entry(beta, k)?))
+    })
 }
 
 // Inputs are validated by the caller. Nodes hold the diagonal and work holds
@@ -97,15 +112,15 @@ pub(crate) fn gauss_in_place<T: Float, F: Fn(usize) -> Result<(T, T), Error>>(
 ) -> Result<(), Error> {
     let n = nodes.len();
     weights.fill(T::ZERO);
-    weights[0] = T::ONE;
-    work[n - 1] = T::ZERO;
+    *entry_mut(weights, 0)? = T::ONE;
+    *entry_mut(work, n - 1)? = T::ZERO;
     let mut sweeps = 0;
     for l in 0..n {
         loop {
             let mut m = l;
             while m + 1 < n {
-                let scale = nodes[m].abs().max(nodes[m + 1].abs());
-                if work[m].abs() <= T::EPSILON * scale {
+                let scale = entry(nodes, m)?.abs().max(entry(nodes, m + 1)?.abs());
+                if entry(work, m)?.abs() <= T::EPSILON * scale {
                     break;
                 }
                 m += 1;
@@ -120,17 +135,17 @@ pub(crate) fn gauss_in_place<T: Float, F: Fn(usize) -> Result<(T, T), Error>>(
             }
             sweeps += 1;
             // The eigenvalue of the leading 2 by 2 block nearest nodes[l].
-            let delta = (nodes[l + 1] - nodes[l]) * T::HALF;
-            let radius = delta.hypot(work[l]);
-            let shift = work[l] * (work[l] / (delta + radius.copysign(delta)));
-            let mut g = (nodes[m] - nodes[l]) + shift;
+            let delta = (entry(nodes, l + 1)? - entry(nodes, l)?) * T::HALF;
+            let radius = delta.hypot(entry(work, l)?);
+            let shift = entry(work, l)? * (entry(work, l)? / (delta + radius.copysign(delta)));
+            let mut g = (entry(nodes, m)? - entry(nodes, l)?) + shift;
             let (mut s, mut c, mut p) = (T::ONE, T::ONE, T::ZERO);
             for i in (l..m).rev() {
                 // Rotate away the bulge, propagating it towards the leading end.
-                let f = s * work[i];
-                let b = c * work[i];
+                let f = s * entry(work, i)?;
+                let b = c * entry(work, i)?;
                 let radius = f.hypot(g);
-                work[i + 1] = radius;
+                *entry_mut(work, i + 1)? = radius;
                 if radius == T::ZERO {
                     c = T::ONE;
                     s = T::ZERO;
@@ -138,19 +153,19 @@ pub(crate) fn gauss_in_place<T: Float, F: Fn(usize) -> Result<(T, T), Error>>(
                     s = f / radius;
                     c = g / radius;
                 }
-                g = nodes[i + 1] - p;
-                let r = (nodes[i] - g) * s + T::TWO * c * b;
+                g = entry(nodes, i + 1)? - p;
+                let r = (entry(nodes, i)? - g) * s + T::TWO * c * b;
                 p = s * r;
-                nodes[i + 1] = g + p;
+                *entry_mut(nodes, i + 1)? = g + p;
                 g = c * r - b;
-                let z = weights[i + 1];
-                weights[i + 1] = s * weights[i] + c * z;
-                weights[i] = c * weights[i] - s * z;
+                let z = entry(weights, i + 1)?;
+                *entry_mut(weights, i + 1)? = s * entry(weights, i)? + c * z;
+                *entry_mut(weights, i)? = c * entry(weights, i)? - s * z;
             }
-            nodes[l] = nodes[l] - p;
-            work[l] = g;
-            work[m] = T::ZERO;
-            if !nodes[l].is_finite() || !g.is_finite() {
+            *entry_mut(nodes, l)? = entry(nodes, l)? - p;
+            *entry_mut(work, l)? = g;
+            *entry_mut(work, m)? = T::ZERO;
+            if !entry(nodes, l)?.is_finite() || !g.is_finite() {
                 return Err(Error::NoConvergence {
                     reason: "implicit QL overflow",
                 });
@@ -184,15 +199,15 @@ pub(crate) fn gauss_in_place<T: Float, F: Fn(usize) -> Result<(T, T), Error>>(
         }
     }
     for i in 1..n {
-        let (x, w) = (nodes[i], weights[i]);
+        let (x, w) = (entry(nodes, i)?, entry(weights, i)?);
         let mut j = i;
-        while j > 0 && nodes[j - 1] > x {
-            nodes[j] = nodes[j - 1];
-            weights[j] = weights[j - 1];
+        while j > 0 && entry(nodes, j - 1)? > x {
+            *entry_mut(nodes, j)? = entry(nodes, j - 1)?;
+            *entry_mut(weights, j)? = entry(weights, j - 1)?;
             j -= 1;
         }
-        nodes[j] = x;
-        weights[j] = w;
+        *entry_mut(nodes, j)? = x;
+        *entry_mut(weights, j)? = w;
     }
     Ok(())
 }
@@ -209,7 +224,11 @@ fn christoffel<T: Float, F: Fn(usize) -> Result<(T, T), Error>>(
     let mut sum = T::ONE;
     for k in 0..root_beta.len() {
         let alpha = coefficients(k)?.0;
-        let b = if k == 0 { T::ZERO } else { root_beta[k] };
+        let b = if k == 0 {
+            T::ZERO
+        } else {
+            entry(root_beta, k)?
+        };
         let p = (x - alpha) * q - b * prev;
         let dp = q + (x - alpha) * dq - b * dprev;
         if k + 1 == root_beta.len() {
@@ -217,8 +236,8 @@ fn christoffel<T: Float, F: Fn(usize) -> Result<(T, T), Error>>(
         }
         prev = q;
         dprev = dq;
-        q = p / root_beta[k + 1];
-        dq = dp / root_beta[k + 1];
+        q = p / entry(root_beta, k + 1)?;
+        dq = dp / entry(root_beta, k + 1)?;
         sum = sum + q * q;
     }
     Ok((q, dq, sum))

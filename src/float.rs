@@ -247,7 +247,10 @@ impl_float!(
     f32,
     u32,
     |v: f64| {
-        #[expect(clippy::cast_possible_truncation, reason = "The public f64-to-f32 conversion intentionally uses native IEEE rounding, including overflow and underflow.")]
+        #[expect(
+            clippy::cast_possible_truncation,
+            reason = "The public f64-to-f32 conversion intentionally uses native IEEE rounding, including overflow and underflow."
+        )]
         let rounded = v as f32;
         rounded
     },
