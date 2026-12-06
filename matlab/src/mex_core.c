@@ -46,11 +46,12 @@ static int validate_shapes(int nrhs, const mxArray **prhs) {
 static void evaluate(const binding *entry, mxArray **result, int nrhs, const mxArray **prhs) {
     if ((size_t)(nrhs - 1) != strlen(entry->kinds) || nrhs < 2 || nrhs > 5 ||
         entry->fields < 1 || entry->fields > 2) { invalid(); return; }
+    const int fields = entry->fields;
     const int single = validate_shapes(nrhs, prhs);
     const mxArray *shape = prhs[1];
     const size_t count = mxGetNumberOfElements(shape);
     mxArray *outputs[2] = {NULL, NULL};
-    for (int field = 0; field < entry->fields; ++field) {
+    for (int field = 0; field < fields && field < 2; ++field) {
         outputs[field] = mxCreateNumericArray(mxGetNumberOfDimensions(shape), mxGetDimensions(shape),
                                              single ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL);
     }
@@ -58,7 +59,7 @@ static void evaluate(const binding *entry, mxArray **result, int nrhs, const mxA
     if (entry->fields > 1) {
         const char *labels[2] = {entry->labels[0], entry->labels[1]};
         *result = mxCreateStructMatrix(1, 1, entry->fields, labels);
-        for (int field = 0; field < entry->fields; ++field) {
+        for (int field = 0; field < fields && field < 2; ++field) {
             mxSetFieldByNumber(*result, 0, field, outputs[field]);
         }
     }
@@ -79,7 +80,7 @@ static void evaluate(const binding *entry, mxArray **result, int nrhs, const mxA
                                detail.reason, (unsigned long long)detail.value,
                                (unsigned long long)detail.limit);
         }
-        for (int field = 0; field < entry->fields; ++field) {
+        for (int field = 0; field < fields && field < 2; ++field) {
             if (single) { ((float *)mxGetData(outputs[field]))[index] = (float)values[field]; }
             else { ((double *)mxGetData(outputs[field]))[index] = values[field]; }
         }
