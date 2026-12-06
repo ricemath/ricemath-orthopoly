@@ -276,7 +276,7 @@ unsafe {
 }
 fn series(replay: &mut Replay) {
 let mut d = detail();
-let (mut v, mut dv) = (<$t as rust::Float>::ZERO, <$t as rust::Float>::ZERO);
+let mut v = <$t as rust::Float>::ZERO;
 // SAFETY: inputs and exclusive outputs remain live for each C call.
 unsafe {
                 let table = Fixture::read("series", $ending);

@@ -9,6 +9,7 @@ struct Snapshot {
     details: [RmOrthopolyError; 6],
 }
 
+#[cfg(test)]
 fn compute() -> Snapshot {
     let mut values = [0.0; 64];
     let (mut ln, mut lw) = ([0.0; 24], [0.0; 24]);
