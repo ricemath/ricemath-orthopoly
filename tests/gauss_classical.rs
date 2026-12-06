@@ -1,8 +1,4 @@
 //! Classical Gauss replay, input validation, and shared-solver equivalence checks.
-#![expect(
-    clippy::unreachable,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 
 mod common;
 

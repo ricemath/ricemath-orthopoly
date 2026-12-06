@@ -10,10 +10,6 @@
 //! - Discrete measures: the input is the oracle Gauss rule of `gauss.tsv` rounded to the type;
 //!   the output `alpha_0..alpha_{n-1}`, `beta_0..beta_{n-1}` must meet the rows of the method
 //!   with `|y_alpha - alpha| <= k_tol * eps * scale`, `|y_beta - beta| <= k_tol * eps * beta`.
-#![expect(
-    clippy::too_many_lines,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 #![cfg_attr(
     not(test),
     expect(

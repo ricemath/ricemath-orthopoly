@@ -1,9 +1,5 @@
 //! `legendre_p`, `legendre_p_with_derivative` and `legendre_p_all` against every fixture row
 //! (routes O, X and P; see `tests/common/eval.rs`).
-#![expect(
-    clippy::cast_precision_loss,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 
 mod common;
 
