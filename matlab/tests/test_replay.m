@@ -88,6 +88,23 @@ end
 %! text = strjoin(parts, ' ');
 %!endfunction
 
+%!function code = status_of(kind)
+%! % Map a status name back to its C code through the gateway names.
+%! code = -1;
+%! for candidate = 1:9
+%!     if strcmp(ricemath.orthopoly.status_name(candidate), kind)
+%!         code = candidate;
+%!     end
+%! end
+%!endfunction
+
+%!function path = results_path()
+%! path = getenv('RICEMATH_ORTHOPOLY_RESULTS');
+%! if isempty(path)
+%!     error('test:unset', 'RICEMATH_ORTHOPOLY_RESULTS is not set');
+%! end
+%!endfunction
+
 %!function [count, differences, seen] = replay(path)
 %! % Replay all CALL lines; differences holds {line, function, text} rows.
 %! lines = strsplit(fileread(path), "\n");
@@ -128,10 +145,8 @@ end
 %!endfunction
 
 %!test
-%! path = getenv('RICEMATH_ORTHOPOLY_RESULTS');
-%! assert(~isempty(path), 'RICEMATH_ORTHOPOLY_RESULTS is not set');
 %! started = tic();
-%! [count, differences, seen] = replay(path);
+%! [count, differences, seen] = replay(results_path());
 %! generated = dir(fullfile(fileparts(which('ricemath_orthopoly_call')), '..', 'generated', ...
 %!                          '+ricemath', '+orthopoly', '*.m'));
 %! bound = setdiff(strrep({generated.name}, '.m', ''), {'max_order', 'status_name', 'version'});
@@ -147,17 +162,10 @@ end
 %! saved = getenv('RICEMATH_ORTHOPOLY_RESULTS');
 %! setenv('RICEMATH_ORTHOPOLY_RESULTS', '');
 %! try
-%!     test_replay_body();
-%!     restored = false;
+%!     results_path();
+%!     message = '';
 %! catch exception
-%!     restored = true;
 %!     message = exception.message;
 %! end
 %! setenv('RICEMATH_ORTHOPOLY_RESULTS', saved);
-%! assert(restored);
 %! assert(~isempty(strfind(message, 'RICEMATH_ORTHOPOLY_RESULTS')));
-
-%!function test_replay_body()
-%! path = getenv('RICEMATH_ORTHOPOLY_RESULTS');
-%! assert(~isempty(path), 'RICEMATH_ORTHOPOLY_RESULTS is not set');
-%!endfunction
