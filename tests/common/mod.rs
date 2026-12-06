@@ -135,10 +135,11 @@ pub(crate) fn expect_error<V: core::fmt::Debug>(
     name: &str,
     failures: &mut Vec<String>,
 ) {
-    match r {
-        Err(e) if error_name(&e) == Some(name) => {}
+    let diagnostic = format!("{r:?}");
+    match r.err() {
+        Some(e) if error_name(&e) == Some(name) => {}
         _ => failures.push(format!(
-            "{at}: expected an error that names {name}, got {r:?}"
+            "{at}: expected an error that names {name}, got {diagnostic}"
         )),
     }
 }
