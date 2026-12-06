@@ -16,3 +16,4 @@ Validation-report comparison passed; no-default-features host tests are passing 
 Host no_std tests, warnings-as-errors documentation and microcontroller build passed. SIMD checks are running next, followed by remaining binding stages; no protected files changed.
 SIMD clippy passed and SIMD-enabled tests are running without a reported failure. Continue waiting for the required full gate; document content is frozen.
 SIMD tests, forced-scalar checks and ARM cross-build passed. The gate reached emulated ARM tests; continue waiting for binding checks and GATE GREEN.
+Emulated ARM checks and C header/smoke/example stages passed; wasm built and its declarations matched. Continue waiting for the remaining binding verification.
