@@ -11,11 +11,26 @@ use Math::RiceMath::Orthopoly::FFI ();
 my $error_class = 'Math::RiceMath::Orthopoly::Error';
 my $ffi         = Math::RiceMath::Orthopoly::FFI::load();
 my @table;
-for my $family (qw(chebyshev_t chebyshev_u hermite_h hermite_he gegenbauer_c jacobi_p)) {
+my %family_code = (
+    legendre    => 0,
+    chebyshev_t => 1,
+    chebyshev_u => 2,
+    hermite_h   => 3,
+    hermite_he  => 4,
+    laguerre    => 5,
+    gegenbauer  => 6,
+    jacobi      => 7
+);
+for my $family (
+    qw(chebyshev_t chebyshev_u hermite_h hermite_he gegenbauer_c jacobi_p
+    laguerre_l gen_laguerre_l legendre_p)
+    )
+{
     my @params
-        = $family eq 'gegenbauer_c' ? ('lambda')
-        : $family eq 'jacobi_p'     ? qw(alpha beta)
-        :                             ();
+        = $family eq 'gegenbauer_c'  ? ('lambda')
+        : $family eq 'gen_laguerre_l' ? ('alpha')
+        : $family eq 'jacobi_p'      ? qw(alpha beta)
+        :                              ();
     push @table, map {
         [   "$family$_", "rm_orthopoly_$family$_",
             [ ( $_ eq '_all' ? () : 'n' ), @params, 'x', ( $_ eq '_all' ? 'out' : () ) ]
@@ -31,6 +46,55 @@ push @table,
     ];
 push @table,
     map { [ $_, "rm_orthopoly_$_", [qw(nodes weights alpha beta work)] ] } qw(stieltjes lanczos);
+my %rules = (
+    gauss_legendre         => [qw(nodes weights)],
+    gauss_lobatto_legendre => [qw(nodes weights)],
+    gauss_radau_legendre   => [qw(nodes weights)],
+    gauss_hermite          => [qw(nodes weights work)],
+    gauss_hermite_e        => [qw(nodes weights work)],
+    gauss_laguerre         => [qw(nodes weights work)],
+    gauss_gen_laguerre     => [qw(alpha nodes weights work)],
+    gauss_gegenbauer       => [qw(lambda nodes weights work)],
+    gauss_jacobi           => [qw(alpha beta nodes weights work)],
+    recurrence_coefficients => [qw(family k)],
+    recurrence_table        => [qw(family alpha beta)],
+    chebyshev_series        => [qw(coeffs x)],
+    legendre_series         => [qw(coeffs x)],
+);
+push @table, map { [ $_, "rm_orthopoly_$_", $rules{$_} ] } sort keys %rules;
+
+sub _family {
+    my ($family) = @_;
+    my ( $name, @param ) = ref $family eq 'ARRAY' ? @{$family} : ($family);
+    return ( $family_code{ $name // q{} } // -1, $param[0] // 0, $param[1] // 0 );
+}
+
+sub _prepare {
+    my ( $args, $list, $mode ) = @_;
+    if ( exists $args->{family} ) { splice @{$list}, 0, 1, _family( $args->{family} ) }
+    if ( exists $args->{out} )    { push @{$list}, _length( 'out', $args->{out} ) }
+    if ( exists $args->{coeffs} ) { splice @{$list}, 1, 0, _length( 'coeffs', $args->{coeffs} ) }
+    if ( $mode eq 'table' ) {
+        my $len = _length( 'alpha', $args->{alpha} );
+        _length( 'beta', $args->{beta}, $len );
+        push @{$list}, $len;
+    }
+    return if !exists $args->{nodes};
+    my $n = _length( 'nodes', $args->{nodes} );
+    _length( 'weights', $args->{weights}, $n );
+    if ( $mode eq 'discrete' ) {
+        my $m = _length( 'alpha', $args->{alpha} );
+        _length( 'beta', $args->{beta}, $m );
+        _length( 'work', $args->{work}, 2 * $n );
+        splice @{$list}, 2, 0, $n;
+        splice @{$list}, 5, 0, $m;
+        return;
+    }
+    if ( $mode eq 'recurrence' ) { _length( $_, $args->{$_}, $n ) for qw(alpha beta work) }
+    elsif ( exists $args->{work} ) { _length( 'work', $args->{work}, $n ) }
+    push @{$list}, $n;
+    return;
+}
 
 sub _length {
     my ( $name, $array, $expected ) = @_;
@@ -64,27 +128,12 @@ sub _call {
     }
     my %args;
     @args{ @{$names} } = @args;
-    if ( exists $args{out} ) { push @args, _length( 'out', $args{out} ) }
-    if ( exists $args{nodes} ) {
-        my $n = _length( 'nodes', $args{nodes} );
-        _length( 'weights', $args{weights}, $n );
-        if ( $mode eq 'discrete' ) {
-            my $m = _length( 'alpha', $args{alpha} );
-            _length( 'beta', $args{beta}, $m );
-            _length( 'work', $args{work}, 2 * $n );
-            splice @args, 2, 0, $n;
-            splice @args, 5, 0, $m;
-        }
-        else {
-            if ( exists $args{alpha} ) {
-                _length( $_, $args{$_}, $n ) for qw(alpha beta work);
-            }
-            push @args, $n;
-        }
-    }
+    _prepare( \%args, \@args, $mode );
     my ( $value, $derivative ) = ( 0, 0 );
-    push @args, \$value      if $mode eq 'scalar' || $mode eq 'pair';
-    push @args, \$derivative if $mode eq 'pair';
+    my $pair = $mode eq 'pair' || $mode eq 'coef';
+    my $one  = $mode eq 'scalar' || $mode eq 'series';
+    push @args, \$value      if $one || $pair;
+    push @args, \$derivative if $pair;
     my $detail = Math::RiceMath::Orthopoly::FFI::Detail->new();
     my $status = $function->call( @args, $detail );
     if ($status) {
