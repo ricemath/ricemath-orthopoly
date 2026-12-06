@@ -7,9 +7,11 @@ use File::Spec                ();
 use FindBin                   ();
 use Math::RiceMath::Orthopoly ();
 
-my $part3 = qr{\A(?:gen_)?laguerre_l|\Alegendre_p|\Arecurrence_|_series
-    |\Agauss_(?:legendre|lobatto|radau|hermite|laguerre|gen_|gegenbauer|jacobi)}xms;
-my %public = map { $_ => 1 } grep { /$part3/xms } @Math::RiceMath::Orthopoly::EXPORT_OK;
+my $gauss_re = qr/\Agauss_(?:legendre|lobatto|radau)/xms;
+my $gauss_cl = qr/\Agauss_(?:hermite|laguerre|gen_|gegenbauer|jacobi)/xms;
+my $other_re = qr/\A(?:gen_)?laguerre_l|\Alegendre_p|\Arecurrence_|_series/xms;
+my %public   = map { $_ => 1 }
+    grep { $_ =~ $gauss_re || $_ =~ $gauss_cl || $_ =~ $other_re } @Math::RiceMath::Orthopoly::EXPORT_OK;
 is( scalar keys %public, 44, '22 functions in both precisions' );
 my %seen;
 
