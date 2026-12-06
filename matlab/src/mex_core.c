@@ -154,6 +154,23 @@ static void *copy_vector(const mxArray *input, int single, size_t item_size) {
     }
     return buffer;
 }
+static void slice_outputs(const slice_binding *entry, slice_data *data, mxArray **result,
+                          size_t length, mxClassID precision) {
+    mxArray *outputs[2] = {NULL, NULL};
+    for (int field = 0; field < entry->fields; ++field) {
+        outputs[field] = mxCreateNumericMatrix(entry->scalar_output ? 1 : (mwSize)length,
+                                               1, precision, mxREAL);
+        data->outputs[field] = mxGetData(outputs[field]);
+    }
+    *result = outputs[0];
+    if (entry->fields == 2) {
+        const char *labels[2] = {entry->labels[0], entry->labels[1]};
+        *result = mxCreateStructMatrix(1, 1, 2, labels);
+        for (int field = 0; field < 2; ++field) {
+            mxSetFieldByNumber(*result, 0, field, outputs[field]);
+        }
+    }
+}
 static void evaluate_slice(const slice_binding *entry, mxArray **result,
                            int nrhs, const mxArray **prhs) {
     if ((size_t)(nrhs - 1) != strlen(entry->kinds) || nrhs > 6) { invalid(); return; }
@@ -172,20 +189,7 @@ static void evaluate_slice(const slice_binding *entry, mxArray **result,
     if (work_count > SIZE_MAX / (2 * sizeof(double))) { invalid(); }
     const mxClassID precision = single ? mxSINGLE_CLASS : mxDOUBLE_CLASS;
     const size_t item_size = single ? sizeof(float) : sizeof(double);
-    mxArray *outputs[2] = {NULL, NULL};
-    for (int field = 0; field < entry->fields; ++field) {
-        outputs[field] = mxCreateNumericMatrix(entry->scalar_output ? 1 : (mwSize)length,
-                                               1, precision, mxREAL);
-        data.outputs[field] = mxGetData(outputs[field]);
-    }
-    *result = outputs[0];
-    if (entry->fields == 2) {
-        const char *labels[2] = {entry->labels[0], entry->labels[1]};
-        *result = mxCreateStructMatrix(1, 1, 2, labels);
-        for (int field = 0; field < 2; ++field) {
-            mxSetFieldByNumber(*result, 0, field, outputs[field]);
-        }
-    }
+    slice_outputs(entry, &data, result, length, precision);
     void *vectors[2] = {NULL, NULL};
     int vector = 0;
     for (int arg = 1; arg < nrhs; ++arg) {
