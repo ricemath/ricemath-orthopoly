@@ -138,6 +138,10 @@ The full gate exited 0 with final line `GATE GREEN`, using run-local temporary/c
 The installed stable toolchain lacks the required aarch64 target; 1.99.1 rejects unchanged shared
 tests in Clippy. Installed 1.100.1 passes every gate stage without configuration changes.
 
+The retained Refurb FURB142 finding is resolved with `set.update` over the two rounding
+functions. `refurb tools/sverif/fresh_points.py` exits 0. A comparison with the former
+loop confirms all 4,567 fixture keys are preserved, including NaN representations.
+
 ## Tools
 
 - mpmath 1.3.0, numpy 2.3.5 and scipy 1.16.3 came from one pip download into target/sverif-venv (worked, no SKIPPED).
