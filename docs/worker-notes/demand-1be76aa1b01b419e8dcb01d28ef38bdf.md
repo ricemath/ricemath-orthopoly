@@ -25,3 +25,6 @@ Continuing the full gate after successful native/QEMU regression tests and the c
 Continuing the full gate after successful native/QEMU regression tests and the completed focused SIMD mutation run; no further code changes are needed.
 Continuing the full gate after successful native/QEMU regression tests and the completed focused SIMD mutation run; no further code changes are needed.
 Continuing the full gate after successful native/QEMU regression tests and the completed focused SIMD mutation run; no further code changes are needed.
+Continuing the full gate after successful native/QEMU regression tests and the completed focused SIMD mutation run; no further code changes are needed.
+Continuing the full gate after successful native/QEMU regression tests and the completed focused SIMD mutation run; no further code changes are needed.
+Final: RUSTUP_TOOLCHAIN=1.100.1 nice -n 10 tools/gate.sh exited 0 with final line GATE GREEN. The retained scalar override failure is fixed solely in its test module; workspace, native SIMD, and aarch64 QEMU tests pass. The focused SIMD mutation run caught 8 of 10, with both target-dependent misses documented; the broad sweep was not completed.

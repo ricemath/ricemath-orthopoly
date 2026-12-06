@@ -14,3 +14,5 @@ Mutants not caught before this row: 18; killed by this row: 9 (the Lobatto one b
 Killed by new tests: `recurrence_step` `*` to `/` (kernel.rs test `recurrence_step_uses_the_product_c_times_previous`); `interior_newton` `||` to `&&` (gauss_lobatto.rs test `step_leaving_the_open_interval_is_rejected`); avx2 and kernel_name constants and `&&` to `||` (simd tests `dispatch_flags_match_the_machine` and `scalar_override_disables_both_flags`).
 
 Review follow-up validation: cargo-mutants 27.1.0 with `--features simd -- --lib simd::tests` tested 10 mutations: 8 caught and 2 missed (`neon` replaced with `false`, and its `!=` replaced with `==`), both covered by the target-dependent entries above. The native test and the aarch64 QEMU test both pass; the scalar-override child now uses the same aarch64 runner as its parent. The broad default-feature sweep was stopped after its baseline and first missed SIMD mutation because that command does not compile the SIMD module.
+
+The review follow-up gate, `RUSTUP_TOOLCHAIN=1.100.1 nice -n 10 tools/gate.sh`, exited 0 with final line `GATE GREEN`, including the aarch64 QEMU unit and batch tests.
