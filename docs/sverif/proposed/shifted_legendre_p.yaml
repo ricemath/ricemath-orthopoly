@@ -1,0 +1,31 @@
+# Draft only; compact initial domain is a proposed API decision.
+name: shifted_legendre_p
+module: legendre
+status: proposed
+row: PROPOSED-SHIFTED-LEGENDRE
+functions: [shifted_legendre_p]
+signatures: |
+  pub fn shifted_legendre_p<T: Float>(n: usize, x: T) -> Result<T, Error>
+summary: "Shifted Legendre basis P_n(2x-1) on [0,1], with value 1 at x=1; no additional normalization."
+fixture: "proposed: shifted_eval.tsv and shifted_eval_f32.tsv; generated, not present"
+formula: "Derive the affine change of variable from the Legendre recurrence; evaluate at z=2x-1 using caller-type arithmetic, no allocation or new dependency. This proposal does not add a Family variant, derivative/fill forms or recurrence/Gauss wrappers."
+range_note: "Check n<=MAX_ORDER first (OrderTooLarge n), then x finite and 0<=x<=1 (InvalidInput x). Initial domain is deliberately narrower than existing legendre_p. Endpoints and signed zero are valid. A broader domain and overflow promise need an owner decision. Fixture orders follow O6 with fresh unit-interval inputs."
+citations:
+  - source: "DLMF Legendre recurrence and normalization"
+    locator: "eq. 18.9.1, Table 18.9.1 and Table 18.3.1; seed read 2026-11-29, inherited only"
+    read: via
+    via: "spec/legendre_p.yaml citations; variable substitution derived for this proposal"
+  - source: "scipy 1.16.3 eval_legendre documentation, BSD-3-Clause"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits, transforming rounded input in high precision. Use O6 magnitude and independently propagate input-mapping error using a high-precision derivative bound; measure factors before generating fixtures."
+    test: tests/shifted_legendre.rs
+  - route: X
+    what: "scipy eval_legendre with independently mapped input; account separately for float64 mapping and f32 input rounding. Include points whose 2x-1 rounds differently between precisions."
+    test: tests/shifted_legendre.rs
+  - route: P
+    what: "Given degree zero, endpoints and interior points, when evaluated, then the shifted recurrence, reflection and unit-interval orthogonality hold within propagated bounds. Given n>MAX_ORDER, nonfinite or out-of-domain x, when called, then the named error occurs in argument order. Cover n=0/1/MAX_ORDER and signed zero; each test <1 minute."
+    test: tests/shifted_legendre.rs
+types: [f32, f64]
