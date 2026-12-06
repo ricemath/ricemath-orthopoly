@@ -300,7 +300,7 @@ else
     clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $M_WARN $M_INC -isystem "$M_SYS"
   else echo "SKIPPED: clang-tidy is not installed"; fi
   if command -v cppcheck >/dev/null 2>&1; then
-    cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $M_INC -isystem "$M_SYS" '-D__has_builtin(x)=0' matlab/src/mex_core.c
+    cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $M_INC -isystem "$M_SYS" -U__cplusplus '-D__has_builtin(x)=0' matlab/src/mex_core.c
   else echo "SKIPPED: cppcheck is not installed"; fi
 fi
 step "MATLAB: mkoctfile --mex build and Octave tests"
