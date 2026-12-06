@@ -149,15 +149,12 @@ Math::RiceMath::Orthopoly - orthogonal polynomials over the ricemath-orthopoly C
 
 =head1 DESCRIPTION
 
-This module binds the C library of the ricemath-orthopoly crate with
-L<FFI::Platypus>. Functions accept positional arguments with the Rust names.
-Array arguments are array references, filled in place; scratch arrays must be
-preallocated. Array routines return undef. Derivative routines return a hash
-with C<value> and C<derivative>. Each function has an C<_f32> twin.
+L<FFI::Platypus> binds the C library. Functions take positional Rust arguments.
+Array references are filled in place; preallocate outputs and scratch storage.
+Array routines return undef; derivatives return a C<value>, C<derivative> hash.
+Each function has the listed C<_f32> twin.
 
 =head1 FUNCTIONS
-
-The signatures below also have the listed single precision variants.
 
     chebyshev_t(n, x); chebyshev_t_f32
     chebyshev_t_with_derivative(n, x); chebyshev_t_with_derivative_f32

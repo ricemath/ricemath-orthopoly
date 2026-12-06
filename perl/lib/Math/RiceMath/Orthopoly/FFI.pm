@@ -40,8 +40,7 @@ Math::RiceMath::Orthopoly::FFI - internal loader and ABI record
 =head1 DESCRIPTION
 
 Loads RICEMATH_ORTHOPOLY_LIB when set, otherwise the repository release library.
-The detail record matches rm_orthopoly_error in the C header, including its
-20-byte name and 64-byte reason. The ABI returns scalar outputs through pointers.
+The record matches rm_orthopoly_error (20-byte name, 64-byte reason).
 
 =head1 LICENSE
 
