@@ -23,7 +23,7 @@ validation:
     what: "mpmath 60-digit direct basis and analytic derivative sums, not differentiated Clenshaw. Generate cancellation and endpoint cases in both precisions. Preserve O10 value policy; derive slope bound from sum |c_k| k^2 and measured straight-recurrence errors, including rounding propagation. No unmeasured fixed multiplier."
     test: tests/series_derivative.rs
   - route: X
-    what: "Independent scipy eval_chebyt direct sum and analytic derivatives via shifted-Jacobi eval_jacobi and its normalization. Include constant mode explicitly; do not use finite differences as the oracle."
+    what: "Independent scipy eval_chebyt direct sum; slope uses k*eval_chebyu(k-1,x) for k>=1, with constant derivative zero. Do not use finite differences as the oracle."
     test: tests/series_derivative.rs
   - route: P
     what: "Given constants, zero/one-hot or cancelling coefficients, when called, then value and slope obey linearity, endpoint limits and basis identities. Given empty/oversized/nonfinite coefficients or invalid x, when called, then O3 errors occur before evaluation. Test signed zero, x=-1/0/1, NaN and infinities; each test <1 minute."
