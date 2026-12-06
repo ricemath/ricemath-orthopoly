@@ -57,7 +57,7 @@ await test("Given errors, when mapped, then factory receives codes and other exc
     (error: unknown): boolean => error === other,
   );
   setErrorFactory((code, message): Error => Object.assign(new Error(message), { code }));
-  for (const status of [STATUS.INVALID_INPUT, STATUS.NO_CONVERGENCE]) {
+  for (const status of [STATUS.INVALID_INPUT, STATUS.ORDER_TOO_LARGE, STATUS.NO_CONVERGENCE]) {
     assert.throws(
       (): never =>
         call((): never => {
@@ -70,4 +70,18 @@ await test("Given errors, when mapped, then factory receives codes and other exc
         error.message.includes("x"),
     );
   }
+});
+
+await test("Given no value, when mapped, then NUM preserves the input name", (): void => {
+  assert.throws(
+    (): never =>
+      call((): never => {
+        throw new OrthopolyError(STATUS.UNKNOWN_ERROR, "no_value", "x");
+      }),
+    (error: unknown): boolean =>
+      error instanceof Error &&
+      "code" in error &&
+      error.code === "#NUM!" &&
+      error.message.includes("x"),
+  );
 });
