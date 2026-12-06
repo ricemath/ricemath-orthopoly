@@ -24,13 +24,13 @@ typedef int32_t (*slice_invoke)(const slice_data *, rm_orthopoly_error *);
 typedef struct {
     const char *name;
     const char *kinds;
-    int fields;
     const char *labels[2];
+    slice_invoke f64;
+    slice_invoke f32;
+    int fields;
     int length_index;
     int scalar_output;
     int work_factor;
-    slice_invoke f64;
-    slice_invoke f32;
 } slice_binding;
 #include "ricemath_orthopoly_mex_table.h"
 static void invalid(void) {
@@ -145,6 +145,15 @@ static int slice_inputs(const slice_binding *entry, slice_data *data,
     }
     return single;
 }
+static void *copy_vector(const mxArray *input, int single, size_t item_size) {
+    const size_t count = mxGetNumberOfElements(input);
+    void *buffer = mxCalloc(count + 1, item_size);
+    for (size_t index = 0; index < count; ++index) {
+        if (single) { ((float *)buffer)[index] = (float)number(input, index); }
+        else { ((double *)buffer)[index] = number(input, index); }
+    }
+    return buffer;
+}
 static void evaluate_slice(const slice_binding *entry, mxArray **result,
                            int nrhs, const mxArray **prhs) {
     if ((size_t)(nrhs - 1) != strlen(entry->kinds) || nrhs > 6) { invalid(); return; }
@@ -181,11 +190,7 @@ static void evaluate_slice(const slice_binding *entry, mxArray **result,
     int vector = 0;
     for (int arg = 1; arg < nrhs; ++arg) {
         if (entry->kinds[arg - 1] != 'v') { continue; }
-        vectors[vector] = mxCalloc(data.count + 1, item_size);
-        for (size_t index = 0; index < data.count; ++index) {
-            if (single) { ((float *)vectors[vector])[index] = (float)number(prhs[arg], index); }
-            else { ((double *)vectors[vector])[index] = number(prhs[arg], index); }
-        }
+        vectors[vector] = copy_vector(prhs[arg], single, item_size);
         data.vectors[vector] = vectors[vector];
         ++vector;
     }
