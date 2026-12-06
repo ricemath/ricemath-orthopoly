@@ -276,7 +276,6 @@ mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-orthopoly-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_ORTHOPOLY_LIB="$PWD/target/release/libricemath_orthopoly_capi.so" RICEMATH_ORTHOPOLY_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 
-
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
 step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
