@@ -133,6 +133,10 @@ uses NumPy's seeded generator; oracle formulas and checked-in reference rows are
 The focused SVERIF run passes all seven tests; the ignored run contains zero tests. A separate
 collision check confirms all 54 inputs remain absent from the evaluation fixtures in both types.
 The generator was not rerun: mpmath and scipy are unavailable in the current environment.
+The full gate exited 0 with final line `GATE GREEN`, using run-local temporary/cache folders:
+`TMPDIR="$PWD/target/sverif-tmp" XDG_CACHE_HOME="$PWD/target/sverif-cache" RUSTUP_TOOLCHAIN=1.100.1 nice -n 10 bash tools/gate.sh`.
+The installed stable toolchain lacks the required aarch64 target; 1.99.1 rejects unchanged shared
+tests in Clippy. Installed 1.100.1 passes every gate stage without configuration changes.
 
 ## Tools
 
