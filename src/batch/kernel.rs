@@ -37,3 +37,23 @@ pub(crate) fn legendre_step<T: Float>(c: T, a: T, c_next: T, xs: &[T], b1: &mut 
         *q1 = b;
     }
 }
+#[cfg(test)]
+mod tests {
+    use super::recurrence_step;
+
+    #[test]
+    fn recurrence_step_uses_the_product_c_times_previous() {
+        // Given a=1, b=0, c=2, x=0.5, p0=3, p1=1, when stepping, then p2 = 0.5 - 6.
+        let (mut p0, mut p1, mut done) = ([3.0_f64], [1.0_f64], 0_u64);
+        recurrence_step(1.0, 0.0, 2.0, &[0.5], &mut p0, &mut p1, &mut done);
+        assert_eq!((p0, p1, done), ([1.0], [-5.5], 0));
+    }
+
+    #[test]
+    fn recurrence_step_marks_overflow_and_skips_done_lanes() {
+        // Given an overflowing lane and a finished lane, when stepping, then flag and skip.
+        let (mut p0, mut p1, mut done) = ([0.0_f64; 2], [f64::MAX; 2], 0b10_u64);
+        recurrence_step(4.0, 0.0, 0.0, &[1.0, 1.0], &mut p0, &mut p1, &mut done);
+        assert_eq!((p0, p1, done), ([0.0; 2], [f64::MAX; 2], 0b11));
+    }
+}
