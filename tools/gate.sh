@@ -276,4 +276,42 @@ mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-orthopoly-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_ORTHOPOLY_LIB="$PWD/target/release/libricemath_orthopoly_capi.so" RICEMATH_ORTHOPOLY_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 
+
+step "MATLAB: generated files match the C header"
+python3 -I tools/matlab/gen_mex.py --check
+step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
+if grep -rnE 'mh:ignore_style|pragma Justify' matlab --include='*.m' | grep -vE 'mh:ignore_style -- .+|pragma Justify\(mh_metric, "[^"]+", "[^"]+"\);'; then
+  fail "MATLAB lint exceptions need a reason"
+fi
+for tool in mh_style mh_lint mh_metric; do
+  if command -v "$tool" >/dev/null 2>&1; then
+    if "$tool" --help | grep -q -- --ci; then "$tool" --ci matlab/;
+    else "$tool" --brief matlab/; fi
+  else echo "SKIPPED: $tool is not installed"; fi
+done
+step "MATLAB: MEX gateway C lint"
+if ! command -v mkoctfile >/dev/null 2>&1; then echo "SKIPPED: mkoctfile is not installed"
+else
+  M_INC="-Icapi/include -Imatlab/src -Imatlab/generated"
+  M_SYS=$(mkoctfile -p OCTINCLUDEDIR)
+  M_WARN="-Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla"
+  gcc -std=c99 $M_WARN -fanalyzer $M_INC -isystem "$M_SYS" -c matlab/src/mex_core.c -o /dev/null
+  if command -v clang-tidy >/dev/null 2>&1; then
+    clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $M_WARN $M_INC -isystem "$M_SYS"
+  else echo "SKIPPED: clang-tidy is not installed"; fi
+  if command -v cppcheck >/dev/null 2>&1; then
+    cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $M_INC -isystem "$M_SYS" matlab/src/mex_core.c
+  else echo "SKIPPED: cppcheck is not installed"; fi
+fi
+step "MATLAB: mkoctfile --mex build and Octave tests"
+if ! command -v octave >/dev/null 2>&1 || ! command -v mkoctfile >/dev/null 2>&1; then
+  echo "SKIPPED: octave or mkoctfile is not installed"
+else
+  cargo build --offline --locked $J --release -p ricemath-orthopoly-capi
+  mkdir -p target/matlab
+  CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_orthopoly_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_orthopoly_mex.mex
+  cargo run --offline --locked $J --quiet -p ricemath-orthopoly-wasm --example fixture_results > target/matlab/fixture_results.tsv
+  RICEMATH_ORTHOPOLY_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
+fi
+
 printf '\nGATE GREEN\n'

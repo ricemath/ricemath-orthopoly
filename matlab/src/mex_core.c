@@ -50,7 +50,8 @@ static void evaluate(const binding *entry, mxArray **result, int nrhs, const mxA
     }
     *result = outputs[0];
     if (entry->fields > 1) {
-        *result = mxCreateStructMatrix(1, 1, entry->fields, entry->labels);
+        const char *labels[2] = {entry->labels[0], entry->labels[1]};
+        *result = mxCreateStructMatrix(1, 1, entry->fields, labels);
         for (int field = 0; field < entry->fields; ++field) {
             mxSetFieldByNumber(*result, 0, field, outputs[field]);
         }
