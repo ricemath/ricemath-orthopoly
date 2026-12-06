@@ -8,7 +8,8 @@ use Exporter 'import';
 our $VERSION = '0.1.0';
 our @EXPORT_OK;
 use Math::RiceMath::Orthopoly::FFI ();
-my $ffi = Math::RiceMath::Orthopoly::FFI::load();
+my $error_class = 'Math::RiceMath::Orthopoly::Error';
+my $ffi         = Math::RiceMath::Orthopoly::FFI::load();
 my @table;
 for my $family (qw(chebyshev_t chebyshev_u hermite_h hermite_he gegenbauer_c jacobi_p)) {
     my @params
@@ -34,14 +35,14 @@ push @table,
 sub _length {
     my ( $name, $array, $expected ) = @_;
     if ( ref $array ne 'ARRAY' ) {
-        Math::RiceMath::Orthopoly::Error->throw(
+        $error_class->throw(
             status => 1,
             field  => $name,
             reason => 'must be an array reference'
         );
     }
     if ( defined $expected && @{$array} != $expected ) {
-        Math::RiceMath::Orthopoly::Error->throw(
+        $error_class->throw(
             status => 3,
             field  => $name,
             value  => scalar @{$array},
@@ -54,7 +55,7 @@ sub _length {
 sub _call {
     my ( $function, $names, $mode, @args ) = @_;
     if ( @args != @{$names} ) {
-        Math::RiceMath::Orthopoly::Error->throw(
+        $error_class->throw(
             status => 3,
             field  => 'arguments',
             value  => scalar @args,
@@ -92,7 +93,7 @@ sub _call {
         $data{reason} = ( split /\0/xms, $detail->reason )[0] if $status == 1 || $status == 5;
         @data{qw(value limit)} = ( $detail->value, $detail->limit )
             if $status == 2 || $status == 3;
-        Math::RiceMath::Orthopoly::Error->throw(%data);
+        $error_class->throw(%data);
     }
     return { value => $value, derivative => $derivative } if $mode eq 'pair';
     return $mode eq 'scalar' ? $value : undef;

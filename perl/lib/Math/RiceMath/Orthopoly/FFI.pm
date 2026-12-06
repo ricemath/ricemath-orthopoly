@@ -29,13 +29,7 @@ sub load {
     ## no critic (Modules::ProhibitMultiplePackages) -- Keep the sole ABI record beside its internal loader.
     package Math::RiceMath::Orthopoly::FFI::Detail;
     use FFI::Platypus::Record;
-    record_layout_1(
-        'uint64'     => 'value',
-        'uint64'     => 'limit',
-        'sint32'     => 'status',
-        'string(20)' => 'name',
-        'string(64)' => 'reason'
-    );
+    record_layout_1(qw(uint64 value uint64 limit sint32 status string(20) name string(64) reason));
 }
 1;
 __END__

@@ -104,11 +104,9 @@ is( [ $error->field, $error->found, $error->expected ], [ 'weights', 0, 1 ], 'le
     local $ENV{RICEMATH_ORTHOPOLY_LIB} = '/nonexistent/orthopoly';
     my $missing = dies { Math::RiceMath::Orthopoly::FFI::load() };
     isa_ok( $missing, ['Math::RiceMath::Orthopoly::Error::LibraryNotFound'] );
-    like(
-        "$missing",
-        qr{RICEMATH_ORTHOPOLY_LIB=/nonexistent/orthopoly;}xms,
-        'missing library names both places'
-    );
+    my $override = qr{RICEMATH_ORTHOPOLY_LIB=/nonexistent/orthopoly;}xms;
+    like( "$missing", $override, 'missing library names override' );
+    like( "$missing", qr{repository\s library: .*/target/release/}xms, 'and default' );
 }
 open my $pod, '<', File::Spec->catfile( $FindBin::Bin, '../lib/Math/RiceMath/Orthopoly.pm' )
     or croak "POD: $!";
