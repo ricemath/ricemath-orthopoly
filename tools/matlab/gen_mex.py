@@ -97,9 +97,8 @@ def slice_adapter(
     length_index = next((i for i, (_, n) in enumerate(inputs) if n in {"n", "len", "m"}), -1)
     labels = ", ".join(f'"{n}"' for n in outputs)
     entry = (
-        f'    {{"{name}", "{kinds}", {len(outputs)}, {{{labels}}}, '
-        f"{length_index}, {int(series)}, {2 if discrete else 1}, "
-        f"slice_{name}, slice_{name}_f32}}"
+        f'    {{"{name}", "{kinds}", {{{labels}}}, slice_{name}, slice_{name}_f32, '
+        f"{len(outputs)}, {length_index}, {int(series)}, {2 if discrete else 1}}}"
     )
     return code, entry, inputs, outputs
 
@@ -141,7 +140,8 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
         names.append(name)
         usage = ", ".join(n for _, n in inputs)
         help_inputs = "".join(
-            f"%   {n}: real {'vector' if t.startswith('const') else 'scalar' if is_slice else 'array'}, "
+            f"%   {n}: real "
+            f"{'vector' if t.startswith('const') else 'scalar' if is_slice else 'array'}, "
             f"dimensionless ({t}).\n"
             for t, n in inputs
         )
