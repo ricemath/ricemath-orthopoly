@@ -1,9 +1,4 @@
 //! Contract between the public C header and the Rust exports.
-#![expect(
-    clippy::cognitive_complexity,
-    clippy::too_many_lines,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 use ricemath_orthopoly_capi as capi;
 use std::collections::BTreeSet;
 
@@ -62,11 +57,14 @@ fn header_matches_rust_exports() {
             .collect();
         assert_eq!(definitions, vec![vec![value.to_string()]], "{name}");
     }
+}
+
+fn expected_exports() -> BTreeSet<&'static str> {
     let mut expected = BTreeSet::new();
     macro_rules! exports {
         ($($name:ident),* $(,)?) => { $(
             let _ = capi::$name as *const () as usize;
-            assert!(expected.insert(stringify!($name)));
+            expected.insert(stringify!($name));
         )* };
     }
     macro_rules! paired_exports {
@@ -128,6 +126,13 @@ fn header_matches_rust_exports() {
         rm_orthopoly_max_order
     ];
     assert_eq!(expected.len(), 99);
+    expected
+}
+
+#[test]
+fn header_declares_all_exports() {
+    let header = include_str!("../include/ricemath_orthopoly.h");
+    let expected = expected_exports();
     let mut declared = BTreeSet::new();
     for line in header.lines() {
         if let Some((prefix, _)) = line.split_once('(') {

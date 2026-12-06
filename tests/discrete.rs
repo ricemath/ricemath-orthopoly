@@ -1,9 +1,4 @@
 //! Discrete-measure replay and input-contract checks.
-#![expect(
-    clippy::cognitive_complexity,
-    clippy::too_many_lines,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 
 mod common;
 
@@ -108,7 +103,12 @@ fn edge_cases<T: Float>() {
         assert_eq!(a, [sentinel; 2]);
         assert_eq!(b, [sentinel; 2]);
         assert_eq!(work, [sentinel; 4]);
+    }
+}
 
+fn small_measures<T: Float>() {
+    for method in [stieltjes::<T>, lanczos::<T>] {
+        let (mut a, mut b, mut work) = ([T::ZERO; 2], [T::ZERO; 2], [T::ZERO; 4]);
         method(
             &[T::HALF],
             &[T::ONE],
@@ -139,4 +139,6 @@ fn edge_cases<T: Float>() {
 fn discrete_input_contract_and_small_measures() {
     edge_cases::<f32>();
     edge_cases::<f64>();
+    small_measures::<f32>();
+    small_measures::<f64>();
 }
