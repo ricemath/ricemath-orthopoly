@@ -83,12 +83,6 @@ for my $case (
 {
     my ( $name, $args, $kind, $field, $status ) = @{$case};
     for my $suffix ( q{}, '_f32' ) {
-        my $c_error = dies { Math::RiceMath::Orthopoly::lanczos( [1], [1], [], [], [ 0, 0 ] ) };
-        isa_ok( $c_error, ['Math::RiceMath::Orthopoly::Error::LengthMismatch'] );
-        is( [ $c_error->field, $c_error->found, $c_error->expected ],
-            [ 'alpha',         0,               1 ],
-            'C length detail'
-        );
         my $error = dies { Math::RiceMath::Orthopoly->can("$name$suffix")->( @{$args} ) };
         isa_ok( $error, ["Math::RiceMath::Orthopoly::Error::$kind"] );
         is( [ $error->status, $error->kind, $error->kind_name, $error->field ],
@@ -99,13 +93,14 @@ for my $case (
         if ( $status == 2 ) {
             is( [ $error->value, $error->max ], [ 1_048_577, 1_048_576 ], 'order numbers' );
         }
-        if ( $status == 3 ) {
-            is( [ $error->found, $error->expected ], [ 0, 1 ], 'C length detail' );
-        }
         if ( $status == 1 ) { ok( length $error->reason, 'C reason is retained' ) }
         is( $error->position, undef, 'ABI has no position' );
     }
 }
+my $c_error = dies { Math::RiceMath::Orthopoly::lanczos( [1], [1], [], [], [ 0, 0 ] ) };
+isa_ok( $c_error, ['Math::RiceMath::Orthopoly::Error::LengthMismatch'] );
+is( [ $c_error->field, $c_error->found, $c_error->expected ], [ 'alpha', 0, 1 ],
+    'C length detail' );
 my $error = dies { Math::RiceMath::Orthopoly::gauss_chebyshev_t( [0], [] ) };
 isa_ok( $error, ['Math::RiceMath::Orthopoly::Error::LengthMismatch'] );
 is( [ $error->field, $error->found, $error->expected ], [ 'weights', 0, 1 ], 'length guard' );
