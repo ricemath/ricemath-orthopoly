@@ -16,8 +16,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "oracle"))
-import families  # noqa: E402
-import mpmath  # noqa: E402
+import families
+import mpmath
 
 # function: (family, parameter count, scipy name, has a, has b)
 FUNCS = {
