@@ -1,25 +1,26 @@
 """Fresh oracle points for SVERIF: inputs that are not in tests/fixtures/.
 
-Run: python3 tools/sverif/fresh_points.py [--upstream-src PATH] (needs mpmath; numpy and scipy for
+Run: python3 tools/sverif/fresh_points.py [--upstream-src PATH] (needs mpmath and numpy; scipy for
 route X). Imports tools/oracle/families.py (route O definitions, not changed). Writes
 tests/sverif/generated/fresh_points.tsv: function, n, a, b, x, o (17 digits), d, mag, dmag, x_ref.
 Every x is exactly representable in f32, so one row serves f32 and f64. Evaluation functions only.
 """
 
 import argparse
-import datetime
+import datetime as dt
+import importlib
 import math
-import random
 import struct
 import sys
 from pathlib import Path
+from types import ModuleType
+
+import mpmath
+import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "tools" / "oracle"))
-import families
-import mpmath
 
-# function: (family, parameter count, scipy name, has a, has b)
+# function: (family, scipy name, parameter count)
 FUNCS = {
     "legendre_p": ("legendre", "eval_legendre", 0),
     "chebyshev_t": ("chebyshev_t", "eval_chebyt", 0),
@@ -35,10 +36,12 @@ ORDERS = [3, 6, 11, 17, 29, 41]
 
 
 def f32(v: float) -> float:
+    """Round an input to the caller's f32 representation."""
     return struct.unpack("f", struct.pack("f", v))[0]
 
 
 def fixture_keys() -> set:
+    """Collect fixture inputs after rounding to each supported float type."""
     keys = set()
     for name in ("eval.tsv", "eval_f32.tsv"):
         for line in (ROOT / "tests" / "fixtures" / name).read_text().splitlines():
@@ -46,14 +49,11 @@ def fixture_keys() -> set:
             if line.startswith("#") or len(f) < 5 or f[0] == "function":
                 continue
             for rnd in (float, f32):
-                try:
-                    keys.add((f[0], int(f[1]), f[2], f[3], rnd(float(f[4]))))
-                except ValueError:
-                    pass
+                keys.add((f[0], int(f[1]), f[2], f[3], rnd(float(f[4]))))
     return keys
 
 
-def candidates(fn: str, n: int, rng: random.Random) -> list[float]:
+def candidates(fn: str, n: int, rng: np.random.Generator) -> list[float]:
     """Interior, near each end of the main range, and each side of the turning point."""
     r = rng.random
     if fn in ("legendre_p", "chebyshev_t", "chebyshev_u", "gegenbauer_c", "jacobi_p"):
@@ -66,38 +66,33 @@ def candidates(fn: str, n: int, rng: random.Random) -> list[float]:
     return [r() * t * 0.5, t * (1 - 0.02 * r()), t * (1 + 0.02 * r()), r() * 0.01]
 
 
-def param(fn: str, rng: random.Random) -> tuple:
+def param(fn: str, rng: np.random.Generator) -> tuple:
+    """Select exactly representable parameters inside the accepted domains."""
     if fn == "gen_laguerre_l":
-        return (rng.choice([0.5, 1.25, 2.75, -0.5]), None)
+        return (float(rng.choice([0.5, 1.25, 2.75, -0.5])), None)
     if fn == "gegenbauer_c":
-        return (rng.choice([0.25, 0.75, 1.5, 3.25]), None)
+        return (float(rng.choice([0.25, 0.75, 1.5, 3.25])), None)
     if fn == "jacobi_p":
-        return (rng.choice([0.5, 1.5, -0.25]), rng.choice([0.75, -0.5, 2.5]))
+        return (float(rng.choice([0.5, 1.5, -0.25])), float(rng.choice([0.75, -0.5, 2.5])))
     return (None, None)
 
 
-def main() -> None:
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--upstream-src", default=None)
-    args = ap.parse_args()
-    if args.upstream_src:
-        sys.path.insert(0, args.upstream_src)
-    try:
-        import scipy
-        import scipy.special as sp
-        up = scipy.__version__
-    except ImportError:
-        sp, up = None, "none"
-    mpmath.mp.dps = 60
-    rng = random.Random(20261206)
+def _reference(sp: ModuleType | None, sname: str, args: tuple, expected: tuple) -> str:
+    if sp is None:
+        return "-"
+    v, mag = expected
+    ref = float(getattr(sp, sname)(*args))
+    return repr(ref) if abs(ref - float(v)) <= 1e-9 * float(mag) else "-"
+
+
+def _rows(families: ModuleType, sp: ModuleType | None) -> list[str]:
+    rng = np.random.default_rng(20261206)
     seen = fixture_keys()
-    out = [f"# generator: tools/sverif/fresh_points.py {datetime.date.today()} mpmath "
-           f"{mpmath.__version__} upstream {up}",
-           "function\tn\ta\tb\tx\to\td\tmag\tdmag\tx_ref"]
+    out = []
     for fn, (fam, sname, npar) in FUNCS.items():
         got = 0
         for _ in range(200):
-            n = rng.choice(ORDERS)
+            n = int(rng.choice(ORDERS))
             a, b = param(fn, rng)
             if fn == "laguerre_l":
                 a = 0.0
@@ -112,12 +107,8 @@ def main() -> None:
                 v = p[n]
                 if max(m[n], md[n]) > 1e28 or abs(v) < 1e-30:
                     continue
-                ref = "-"
-                if sp is not None:
-                    args_ = {0: (n, x), 1: (n, a, x), 2: (n, a, b, x)}[npar]
-                    ref = repr(float(getattr(sp, sname)(*args_)))
-                    if abs(float(ref) - float(v)) > 1e-9 * float(m[n]):
-                        ref = "-"
+                args = {0: (n, x), 1: (n, a, x), 2: (n, a, b, x)}[npar]
+                ref = _reference(sp, sname, args, (v, m[n]))
                 fa = "-" if a is None else repr(a)
                 fb = "-" if b is None else repr(b)
                 out.append("\t".join([fn, str(n), fa, fb, repr(x), mpmath.nstr(v, 17),
@@ -128,6 +119,29 @@ def main() -> None:
                     break
             if got >= 6:
                 break
+    return out
+
+
+def main() -> None:
+    """Write independent evaluation references using the repository oracle definitions."""
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--upstream-src", default=None)
+    args = ap.parse_args()
+    if args.upstream_src:
+        sys.path.insert(0, args.upstream_src)
+    try:
+        scipy = importlib.import_module("scipy")
+        sp = importlib.import_module("scipy.special")
+        up = scipy.__version__
+    except ImportError:
+        sp, up = None, "none"
+    sys.path.insert(0, str(ROOT / "tools" / "oracle"))
+    families = importlib.import_module("families")
+    mpmath.mp.dps = 60
+    date = dt.datetime.now(tz=dt.UTC).date()
+    out = [(f"# generator: tools/sverif/fresh_points.py {date} mpmath "
+            f"{mpmath.__version__} upstream {up}"),
+           "function\tn\ta\tb\tx\to\td\tmag\tdmag\tx_ref", *_rows(families, sp)]
     (ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv").write_text("\n".join(out) + "\n")
     print(len(out) - 2, "rows")
 
