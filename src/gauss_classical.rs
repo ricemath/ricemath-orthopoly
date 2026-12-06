@@ -9,10 +9,6 @@
 //! equal weights and work lengths, then finite family parameters in their
 //! domains, before changing any slice. Nodes are returned in increasing order.
 //! Unrepresentable results or failed iteration return [`Error::NoConvergence`].
-#![expect(
-    clippy::indexing_slicing,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 
 use crate::error::{check_above, check_finite, check_len, check_slice};
 use crate::recurrence::{recurrence_coefficients, recurrence_table};
@@ -293,9 +289,11 @@ fn rule<T: Float>(
     for &b in weights.iter() {
         check_above("beta", b, T::ZERO, "must be finite and positive")?;
     }
-    let mass = weights[0];
-    for k in 1..n {
-        work[k - 1] = weights[k].sqrt();
+    let mass = *weights
+        .first()
+        .ok_or(Error::EmptySlice { name: "weights" })?;
+    for (slot, &beta) in work.iter_mut().zip(weights.iter().skip(1)) {
+        *slot = beta.sqrt();
     }
     crate::golub_welsch::gauss_in_place(nodes, weights, work, mass, |k| {
         recurrence_coefficients(family, k)
