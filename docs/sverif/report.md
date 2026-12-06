@@ -141,6 +141,8 @@ tests in Clippy. Installed 1.100.1 passes every gate stage without configuration
 The retained Refurb FURB142 finding is resolved with `set.update` over the two rounding
 functions. `refurb tools/sverif/fresh_points.py` exits 0. A comparison with the former
 loop confirms all 4,567 fixture keys are preserved, including NaN representations.
+After this change, the full gate again exited 0 with final line `GATE GREEN` using
+the run-local folders and toolchain command above.
 
 ## Tools
 
