@@ -2,10 +2,6 @@
 //!
 //! Both methods return monic coefficients, with `beta[0]` equal to the total mass.
 //! They use caller-owned workspace and allocate nothing.
-#![expect(
-    clippy::indexing_slicing,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 
 use crate::error::{check_len, check_slice};
 use crate::{Error, Float};
@@ -41,6 +37,19 @@ fn check<T: Float>(
         });
     }
     Ok(())
+}
+
+// A failed access indicates an internal length/index invariant was violated.
+const INDEX_ERROR: Error = Error::NoConvergence {
+    reason: "recurrence workspace index out of bounds",
+};
+
+fn entry<T: Copy>(values: &[T], index: usize) -> Result<T, Error> {
+    values.get(index).copied().ok_or(INDEX_ERROR)
+}
+
+fn entry_mut<T>(values: &mut [T], index: usize) -> Result<&mut T, Error> {
+    values.get_mut(index).ok_or(INDEX_ERROR)
 }
 
 /// Computes monic recurrence coefficients by the discrete Stieltjes procedure.
@@ -94,34 +103,36 @@ pub fn stieltjes<T: Float>(
     let (previous, current) = work.split_at_mut(nodes.len());
     previous.fill(T::ZERO);
     current.fill(T::ONE / mass.sqrt());
-    beta[0] = mass;
+    *entry_mut(beta, 0)? = mass;
     let mut coupling = T::ZERO;
     for k in 0..alpha.len() {
         let mut mean = T::ZERO;
         for i in 0..nodes.len() {
-            mean = mean + weights[i] * nodes[i] * current[i] * current[i];
+            mean = mean
+                + entry(weights, i)? * entry(nodes, i)? * entry(current, i)? * entry(current, i)?;
         }
-        alpha[k] = mean;
+        *entry_mut(alpha, k)? = mean;
         if k + 1 == alpha.len() {
             break;
         }
         let mut norm = T::ZERO;
         for i in 0..nodes.len() {
-            let residual = (nodes[i] - mean) * current[i] - coupling * previous[i];
-            previous[i] = residual;
-            norm = norm + weights[i] * residual * residual;
+            let residual =
+                (entry(nodes, i)? - mean) * entry(current, i)? - coupling * entry(previous, i)?;
+            *entry_mut(previous, i)? = residual;
+            norm = norm + entry(weights, i)? * residual * residual;
         }
         if !norm.is_finite() || norm <= T::ZERO {
             return Err(Error::NoConvergence {
                 reason: "discrete Stieltjes residual has no positive finite norm",
             });
         }
-        beta[k + 1] = norm;
+        *entry_mut(beta, k + 1)? = norm;
         coupling = norm.sqrt();
         for i in 0..nodes.len() {
-            let next = previous[i] / coupling;
-            previous[i] = current[i];
-            current[i] = next;
+            let next = entry(previous, i)? / coupling;
+            *entry_mut(previous, i)? = entry(current, i)?;
+            *entry_mut(current, i)? = next;
         }
     }
     Ok(())
@@ -174,47 +185,47 @@ pub fn lanczos<T: Float>(
 ) -> Result<(), Error> {
     check(nodes, weights, alpha, beta, work)?;
     let (diagonal, off) = work.split_at_mut(nodes.len());
-    diagonal[0] = nodes[0];
+    *entry_mut(diagonal, 0)? = entry(nodes, 0)?;
     off.fill(T::ZERO);
-    let mut mass = weights[0];
+    let mut mass = entry(weights, 0)?;
     for m in 1..nodes.len() {
         diagonal.copy_within(..m, 1);
         off.copy_within(..m, 1);
-        diagonal[0] = nodes[m];
-        off[0] = T::ZERO;
-        let root = weights[m].sqrt().hypot(mass.sqrt());
-        let mut c = weights[m].sqrt() / root;
+        *entry_mut(diagonal, 0)? = entry(nodes, m)?;
+        *entry_mut(off, 0)? = T::ZERO;
+        let root = entry(weights, m)?.sqrt().hypot(mass.sqrt());
+        let mut c = entry(weights, m)?.sqrt() / root;
         let mut s = mass.sqrt() / root;
-        mass = mass + weights[m];
+        mass = mass + entry(weights, m)?;
         for j in 0..m {
-            let a = diagonal[j];
-            let b = diagonal[j + 1];
-            let t = off[j];
+            let a = entry(diagonal, j)?;
+            let b = entry(diagonal, j + 1)?;
+            let t = entry(off, j)?;
             let cc = c * c;
             let ss = s * s;
             let cs = c * s;
-            diagonal[j] = cc * a + T::TWO * cs * t + ss * b;
-            diagonal[j + 1] = ss * a - T::TWO * cs * t + cc * b;
-            off[j] = cs * (b - a) + (cc - ss) * t;
+            *entry_mut(diagonal, j)? = cc * a + T::TWO * cs * t + ss * b;
+            *entry_mut(diagonal, j + 1)? = ss * a - T::TWO * cs * t + cc * b;
+            *entry_mut(off, j)? = cs * (b - a) + (cc - ss) * t;
             if j + 1 < m {
-                let bulge = s * off[j + 1];
-                off[j + 1] = c * off[j + 1];
-                let radius = off[j].hypot(bulge);
+                let bulge = s * entry(off, j + 1)?;
+                *entry_mut(off, j + 1)? = c * entry(off, j + 1)?;
+                let radius = entry(off, j)?.hypot(bulge);
                 if radius == T::ZERO {
                     c = T::ONE;
                     s = T::ZERO;
                 } else {
-                    c = off[j] / radius;
+                    c = entry(off, j)? / radius;
                     s = bulge / radius;
                 }
-                off[j] = radius;
+                *entry_mut(off, j)? = radius;
             }
         }
     }
-    alpha.copy_from_slice(&diagonal[..alpha.len()]);
-    beta[0] = mass;
+    alpha.copy_from_slice(diagonal.get(..alpha.len()).ok_or(INDEX_ERROR)?);
+    *entry_mut(beta, 0)? = mass;
     for k in 1..beta.len() {
-        beta[k] = off[k - 1] * off[k - 1];
+        *entry_mut(beta, k)? = entry(off, k - 1)? * entry(off, k - 1)?;
     }
     Ok(())
 }

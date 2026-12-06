@@ -4,16 +4,8 @@ capi/tests/header.rs 2
 capi/tests/replay.rs 11
 capi/tests/threads.rs 2
 examples/validation_report.rs 5
-src/discrete.rs 1
 src/float.rs 2
 src/lib.rs 1
-src/gauss_chebyshev.rs 1
-src/gauss_classical.rs 1
-src/gauss_legendre.rs 1
-src/gauss_lobatto.rs 1
-src/golub_welsch.rs 2
-src/recur.rs 1
-src/series.rs 1
 tests/chebyshev.rs 1
 tests/common/eval.rs 3
 tests/common/gauss.rs 4
