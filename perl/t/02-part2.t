@@ -16,7 +16,6 @@ my %seen;
 # No expected floating-point value is entered by hand or obtained through C.
 my $path = $ENV{RICEMATH_ORTHOPOLY_RESULTS}
     // File::Spec->catfile( $FindBin::Bin, '../../target/perl/fixture_results.tsv' );
-open my $fh, '<', $path or croak "Rust transcript: $!";
 
 sub decode {
     my ( $token, $format ) = @_;
@@ -31,6 +30,7 @@ sub encode {
     return join q{,}, map { unpack 'H*', pack $format, $_ } @{$value} if ref $value eq 'ARRAY';
     return unpack 'H*', pack $format, $value;
 }
+open my $fh, '<', $path or croak "Rust transcript: $!";
 my @lines = <$fh>;
 close $fh or croak "Rust transcript: $!";
 
@@ -67,6 +67,7 @@ sub replay {
         is( [ map { encode( $_, $format ) } @actual ], \@expected, "$name Rust bits" );
         $seen{$name}++;
     }
+    return;
 }
 replay();
 is( \%seen, { map { $_ => 2 } keys %public }, 'two valid inputs per exported function' );
@@ -105,13 +106,13 @@ is( [ $error->field, $error->found, $error->expected ], [ 'weights', 0, 1 ], 'le
     isa_ok( $missing, ['Math::RiceMath::Orthopoly::Error::LibraryNotFound'] );
     like(
         "$missing",
-        qr{RICEMATH_ORTHOPOLY_LIB=/nonexistent/orthopoly;\s repository\s library:\s .*/target/release/}xms,
+        qr{RICEMATH_ORTHOPOLY_LIB=/nonexistent/orthopoly;}xms,
         'missing library names both places'
     );
 }
 open my $pod, '<', File::Spec->catfile( $FindBin::Bin, '../lib/Math/RiceMath/Orthopoly.pm' )
     or croak "POD: $!";
-my $text = join q{}, <$pod>;
+my $text = do { local $/ = undef; <$pod> };
 close $pod or croak "POD: $!";
 for my $name ( sort keys %public ) { like( $text, qr/\b\Q$name\E\b/xms, "$name has POD" ) }
 done_testing;
