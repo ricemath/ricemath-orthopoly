@@ -250,4 +250,30 @@ step "Python: pyo3 package (python/pyo3): fmt, clippy, build, wheel, tests"
     PYTHONPATH="$PWD/target/pyo3/site:$PWD/python" PYTHONDONTWRITEBYTECODE=1 RICEMATH_ORTHOPOLY_LIB="$PWD/target/release/libricemath_orthopoly_capi.so" RICEMATH_ORTHOPOLY_TRANSCRIPT="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/pyo3/tests
 )
 
+PATH="$PATH:$HOME/perl5/bin"; export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
+PERL_FILES=$(find perl \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) 2>/dev/null | sort)
+for tool in perl podchecker perlcritic perltidy prove; do
+  require_tool "$tool"
+done
+perl -e 'use FFI::Platypus 2.00; 1' 2>/dev/null || fail "required Perl module FFI::Platypus 2.00 is missing"
+perl -e 'use Test2::V0; 1' 2>/dev/null || fail "required Perl module Test2::V0 is missing"
+step "Perl: perl -c and podchecker (perl/)"
+for f in $PERL_FILES; do perl -Iperl/lib -c "$f"; done
+for f in $(find perl -name '*.pm' | sort); do
+  pod=$(podchecker -warnings -warnings "$f" 2>&1) || fail "podchecker: $pod"
+  case $pod in *WARNING*) fail "podchecker: $pod" ;; esac
+done
+step "Perl: perlcritic severity 3 with perl/.perlcriticrc"
+if [ -n "$PERL_FILES" ] && grep -nE '## *no critic' $PERL_FILES | grep -vE '## *no critic \([A-Za-z]+::[A-Za-z:]+\) -- .+'; then
+  fail "a no critic line needs a named policy and a ' -- ' reason"
+fi
+perlcritic --profile perl/.perlcriticrc $PERL_FILES
+step "Perl: perltidy -st shows no change"
+for f in $PERL_FILES; do perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -; done
+step "Perl: tests under prove"
+cargo build --offline --locked $J --release -p ricemath-orthopoly-capi
+mkdir -p target/perl
+cargo run --offline --locked $J --quiet -p ricemath-orthopoly-wasm --example fixture_results > target/perl/fixture_results.tsv
+RICEMATH_ORTHOPOLY_LIB="$PWD/target/release/libricemath_orthopoly_capi.so" RICEMATH_ORTHOPOLY_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+
 printf '\nGATE GREEN\n'
