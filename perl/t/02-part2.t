@@ -4,6 +4,7 @@ use warnings;
 use Test2::V0;
 use Carp                           qw(croak);
 use File::Spec                     ();
+use Cwd                            qw(getcwd);
 use FindBin                        ();
 use Math::RiceMath::Orthopoly      ();
 use Math::RiceMath::Orthopoly::FFI ();
@@ -112,9 +113,18 @@ is( [ $error->field, $error->found, $error->expected ], [ 'weights', 0, 1 ], 'le
     like( "$missing", $override, 'missing library names override' );
     like( "$missing", qr{repository\s library: .*/target/release/}xms, 'and default' );
 }
+{
+    local $ENV{RICEMATH_ORTHOPOLY_LIB};
+    my $cwd = getcwd();
+    chdir File::Spec->tmpdir() or croak "chdir: $!";
+    my $error = dies { Math::RiceMath::Orthopoly::FFI::load() };
+    chdir $cwd or croak "restore directory: $!";
+    is( $error, undef, 'default library remains anchored after changing directory' );
+}
 open my $pod, '<', File::Spec->catfile( $FindBin::Bin, '../lib/Math/RiceMath/Orthopoly.pm' )
     or croak "POD: $!";
 my $text = do { local $/ = undef; <$pod> };
+$text = ( split /^__END__$/xms, $text, 2 )[1];
 close $pod or croak "POD: $!";
 for my $name ( sort keys %public ) { like( $text, qr/\b\Q$name\E\b/xms, "$name has POD" ) }
 done_testing;
