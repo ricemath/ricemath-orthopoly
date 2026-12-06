@@ -11,7 +11,9 @@ import {
 } from "../src/functions.ts";
 
 await test("Given no engine, when read, then initialization fails", (): void => {
-  assert.throws((): void => { engine(); }, /engine/i);
+  assert.throws((): void => {
+    engine();
+  }, /engine/i);
 });
 const path = process.env.RICEMATH_ORTHOPOLY_WASM;
 assert.ok(path, "RICEMATH_ORTHOPOLY_WASM must name the wasm module");
@@ -22,11 +24,18 @@ await test("Given wasm, when dispatched, then all four functions match f64 bits"
   for (const x of [-1.5, -1, -0, 0.25, 1, 1.5]) {
     for (const n of [0, 1, 2, 17]) {
       assert.equal(chebyshev_t(n, x), wrapper.f64.chebyshevT(n, x));
-      assert.deepEqual(chebyshev_t_with_derivative(n, x), [wrapper.f64.chebyshevTWithDerivative(n, x)]);
+      assert.deepEqual(chebyshev_t_with_derivative(n, x), [
+        wrapper.f64.chebyshevTWithDerivative(n, x),
+      ]);
       assert.equal(chebyshev_u(n, x), wrapper.f64.chebyshevU(n, x));
     }
-    assert.deepEqual(chebyshev_t_all(x, [[0, 0], [0, 0]]),
-      Array.from(wrapper.f64.chebyshevTAll(x, 4), (value: number): number[] => [value]));
+    assert.deepEqual(
+      chebyshev_t_all(x, [
+        [0, 0],
+        [0, 0],
+      ]),
+      Array.from(wrapper.f64.chebyshevTAll(x, 4), (value: number): number[] => [value]),
+    );
   }
 });
 
@@ -40,11 +49,25 @@ await test("Given invalid inputs, when called, then NUM names the input", (): vo
 
 await test("Given errors, when mapped, then factory receives codes and other exceptions pass", (): void => {
   const other = new Error("other");
-  assert.throws((): never => call((): never => { throw other; }), (error: unknown): boolean => error === other);
+  assert.throws(
+    (): never =>
+      call((): never => {
+        throw other;
+      }),
+    (error: unknown): boolean => error === other,
+  );
   setErrorFactory((code, message): Error => Object.assign(new Error(message), { code }));
   for (const status of [STATUS.INVALID_INPUT, STATUS.NO_CONVERGENCE]) {
-    assert.throws((): never => call((): never => { throw new OrthopolyError(status, undefined, "x"); }),
-      (error: unknown): boolean => error instanceof Error && "code" in error &&
-        error.code === (status === STATUS.INVALID_INPUT ? "#NUM!" : "#VALUE!") && error.message.includes("x"));
+    assert.throws(
+      (): never =>
+        call((): never => {
+          throw new OrthopolyError(status, undefined, "x");
+        }),
+      (error: unknown): boolean =>
+        error instanceof Error &&
+        "code" in error &&
+        error.code === (status === STATUS.INVALID_INPUT ? "#NUM!" : "#VALUE!") &&
+        error.message.includes("x"),
+    );
   }
 });
