@@ -19,3 +19,4 @@ SIMD tests, forced-scalar checks and ARM cross-build passed. The gate reached em
 Emulated ARM checks and C header/smoke/example stages passed; wasm built and its declarations matched. Continue waiting for the remaining binding verification.
 Wasm smoke and both-precision fixture replay passed with equal Rust bits. Go build/vet/format stages passed and Go lint is running; awaiting final gate status.
 Go lint reported zero issues and the main Go race-enabled tests passed. Remaining gate stages continue; no change to the completed checklist.
+Go cgo race tests and benchmark checks passed. Go cross-build stages are now running, including the big-endian target; awaiting Python stages and final gate result.
