@@ -127,7 +127,7 @@ fn order_limits() {
 }
 /// A parameter result is a value, or `InvalidInput` naming one of `names`.
 fn param_ok<R>(what: &str, r: Result<R, Error>, names: &[&str]) {
-    if let Err(e) = r {
+    if let Some(e) = r.err() {
         assert!(names.iter().any(|n| named(&e, n)), "{what}: unexpected error {e:?}");
     }
 }

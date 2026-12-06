@@ -108,7 +108,10 @@ fn report_recurrence<T: Float>(out: &mut Vec<String>) -> ReportResult<()> {
             let (a, b) = if table {
                 let (mut a, mut b) = ([T::ZERO; 65], [T::ZERO; 65]);
                 recurrence_table(f, &mut a, &mut b)?;
-                (*a.get(r.k).ok_or("recurrence index out of bounds")?, *b.get(r.k).ok_or("recurrence index out of bounds")?)
+                (
+                    *a.get(r.k).ok_or("recurrence index out of bounds")?,
+                    *b.get(r.k).ok_or("recurrence index out of bounds")?,
+                )
             } else {
                 recurrence_coefficients(f, r.k)?
             };
@@ -208,12 +211,18 @@ fn report_series<T: Float>(out: &mut Vec<String>) -> ReportResult<()> {
         let rows = tables::replay_series::<T, _>(name, f);
         let t = Table::read::<T>("series");
         let field = |row: &Vec<String>, name: &str| -> ReportResult<String> {
-            let index = t.columns.iter().position(|c| c == name).ok_or("missing column")?;
+            let index = t
+                .columns
+                .iter()
+                .position(|c| c == name)
+                .ok_or("missing column")?;
             Ok(row.get(index).ok_or("missing field")?.clone())
         };
         let mut max = 0.0_f64;
         for r in &t.rows {
-            if field(r, "function")? != name { continue; }
+            if field(r, "function")? != name {
+                continue;
+            }
             let coeffs: Vec<T> = field(r, "coeffs")?
                 .split(',')
                 .map(|v| T::from_f64(num(v)))
@@ -231,29 +240,38 @@ fn report_series<T: Float>(out: &mut Vec<String>) -> ReportResult<()> {
 }
 
 fn report_discrete<T: Float>(out: &mut Vec<String>) -> ReportResult<()> {
-    let functions: [(&str, Discrete<T>); 2] = [
-        ("stieltjes", stieltjes::<T>),
-        ("lanczos", lanczos::<T>),
-    ];
+    let functions: [(&str, Discrete<T>); 2] =
+        [("stieltjes", stieltjes::<T>), ("lanczos", lanczos::<T>)];
     for (name, f) in functions {
         let rows = tables::replay_discrete::<T, _>(name, |x, w, a, b| {
             f(x, w, a, b, &mut vec![T::ZERO; 2 * x.len()])
         });
         let t = Table::read::<T>("discrete");
         let field = |row: &Vec<String>, name: &str| -> ReportResult<String> {
-            let index = t.columns.iter().position(|c| c == name).ok_or("missing column")?;
+            let index = t
+                .columns
+                .iter()
+                .position(|c| c == name)
+                .ok_or("missing column")?;
             Ok(row.get(index).ok_or("missing field")?.clone())
         };
         let mut data = Vec::new();
         for r in &t.rows {
-            if field(r, "method")? == name { data.push(r); }
+            if field(r, "method")? == name {
+                data.push(r);
+            }
         }
         let (mut i, mut max) = (0, 0.0_f64);
         while i < data.len() {
             let r = data.get(i).ok_or("missing rule row")?;
             let n: usize = field(r, "n")?.parse()?;
-            let (x, w) =
-                gauss::oracle::<T>(&field(r, "rule")?, opt(&field(r, "a")?), opt(&field(r, "b")?), n).ok_or("missing oracle value")?;
+            let (x, w) = gauss::oracle::<T>(
+                &field(r, "rule")?,
+                opt(&field(r, "a")?),
+                opt(&field(r, "b")?),
+                n,
+            )
+            .ok_or("missing oracle value")?;
             let (mut a, mut b, mut work) =
                 (vec![T::ZERO; n], vec![T::ZERO; n], vec![T::ZERO; 2 * n]);
             f(&x, &w, &mut a, &mut b, &mut work)?;
@@ -295,5 +313,8 @@ fn main() -> ReportResult<()> {
     report::<f64>(&mut entries)?;
     report::<f32>(&mut entries)?;
     assert_eq!(entries.len(), 90);
-    Ok(std::fs::write(path, format!("[\n{}\n]\n", entries.join(",\n")))?)
+    Ok(std::fs::write(
+        path,
+        format!("[\n{}\n]\n", entries.join(",\n")),
+    )?)
 }

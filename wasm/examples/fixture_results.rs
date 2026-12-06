@@ -1,9 +1,9 @@
 //! Print fixture inputs and direct Rust core results as exact-bit replay calls.
 #[path = "../../tests/common/mod.rs"]
 mod common;
+use core::fmt::Write as _;
 use ricemath_orthopoly::{self as rust, Error, Float};
 use std::collections::{BTreeMap, BTreeSet};
-use core::fmt::Write as _;
 use std::io::Write as _;
 type ReplayResult<T> = Result<T, Box<dyn core::error::Error>>;
 type Rules<T> = BTreeMap<Vec<String>, (Vec<T>, Vec<T>)>;
@@ -18,8 +18,7 @@ impl Fixture {
         let text = std::fs::read_to_string(format!(
             "{}{base}{ending}.tsv",
             concat!(env!("CARGO_MANIFEST_DIR"), "/../tests/fixtures/")
-        ))
-        ?;
+        ))?;
         let mut lines = text.lines().filter(|l| !l.starts_with('#'));
         let fields = |line: &str| line.split('\t').map(str::to_owned).collect::<Vec<_>>();
         let columns = fields(lines.next().ok_or("missing fixture columns")?);
@@ -28,7 +27,11 @@ impl Fixture {
         Ok(Self { columns, rows })
     }
     fn field<'a>(&self, row: &'a [String], name: &str) -> ReplayResult<&'a str> {
-        let index = self.columns.iter().position(|c| c == name).ok_or_else(|| format!("missing column {name}"))?;
+        let index = self
+            .columns
+            .iter()
+            .position(|c| c == name)
+            .ok_or_else(|| format!("missing column {name}"))?;
         Ok(row.get(index).ok_or("missing row field")?.as_str())
     }
     fn key(&self, row: &[String], names: &[&str]) -> ReplayResult<Vec<String>> {
@@ -62,7 +65,12 @@ fn pair<T: Float>((a, b): (T, T)) -> String {
 fn arrays<T: Float>(a: &[T], b: &[T]) -> String {
     format!("{} {}", array(a), array(b))
 }
-fn emit<T: Float>(count: &mut usize, routine: &str, args: impl core::fmt::Display, result: Result<String, Error>) -> ReplayResult<()> {
+fn emit<T: Float>(
+    count: &mut usize,
+    routine: &str,
+    args: impl core::fmt::Display,
+    result: Result<String, Error>,
+) -> ReplayResult<()> {
     let (status, output) = match result {
         Ok(s) => (0, s),
         Err(e) => (
@@ -78,7 +86,10 @@ fn emit<T: Float>(count: &mut usize, routine: &str, args: impl core::fmt::Displa
         ),
     };
     let precision = core::any::type_name::<T>();
-    writeln!(std::io::stdout().lock(), "CALL\t{precision}\t{routine}\t{args}\t{status}\t{output}")?;
+    writeln!(
+        std::io::stdout().lock(),
+        "CALL\t{precision}\t{routine}\t{args}\t{status}\t{output}"
+    )?;
     *count += 1;
     Ok(())
 }
@@ -218,9 +229,14 @@ fn replay_gauss<T: Float>(count: &mut usize) -> ReplayResult<Rules<T>> {
     }
     for (key, (nodes, weights)) in &rules {
         let rule = key.first().ok_or("missing rule key field")?.as_str();
-        let a = T::from_f64(common::opt(key.get(1).ok_or("missing rule key field")?).unwrap_or(0.0));
-        let b = T::from_f64(common::opt(key.get(2).ok_or("missing rule key field")?).unwrap_or(0.0));
-        let n = key.get(3).ok_or("missing rule key field")?.parse::<usize>()?;
+        let a =
+            T::from_f64(common::opt(key.get(1).ok_or("missing rule key field")?).unwrap_or(0.0));
+        let b =
+            T::from_f64(common::opt(key.get(2).ok_or("missing rule key field")?).unwrap_or(0.0));
+        let n = key
+            .get(3)
+            .ok_or("missing rule key field")?
+            .parse::<usize>()?;
         assert_eq!((nodes.len(), weights.len()), (n, n));
         let (mut x, mut w, mut work) = (vec![T::ZERO; n], vec![T::ZERO; n], vec![T::ZERO; n]);
         let mut args = Vec::new();
@@ -255,8 +271,7 @@ fn replay_gauss<T: Float>(count: &mut usize) -> ReplayResult<Rules<T>> {
                 common::family(common::rule_family(rule), a.to_f64(), b.to_f64()),
                 &mut alpha,
                 &mut beta,
-            )
-            ?;
+            )?;
             x.fill(T::ZERO);
             w.fill(T::ZERO);
             work.fill(T::ZERO);
@@ -280,7 +295,10 @@ fn replay_discrete<T: Float>(count: &mut usize, rules: &Rules<T>) -> ReplayResul
         }
         let key = table.key(row, &["rule", "a", "b", "n"])?;
         let (nodes, weights) = rules.get(&key).ok_or("missing discrete rule")?;
-        let n = key.get(3).ok_or("missing rule key field")?.parse::<usize>()?;
+        let n = key
+            .get(3)
+            .ok_or("missing rule key field")?
+            .parse::<usize>()?;
         let (mut alpha, mut beta, mut work) =
             (vec![T::ZERO; n], vec![T::ZERO; n], vec![T::ZERO; 2 * n]);
         let method = table.field(row, "method")?;

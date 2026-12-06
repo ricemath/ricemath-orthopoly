@@ -19,8 +19,10 @@
         reason = "lint standard v1 baseline: refactory clears it"
     )
 )]
-
-#![expect(dead_code, reason = "Each integration target uses a different subset of the shared fixture helpers")]
+#![expect(
+    dead_code,
+    reason = "Each integration target uses a different subset of the shared fixture helpers"
+)]
 
 pub(crate) mod eval;
 pub(crate) mod gauss;

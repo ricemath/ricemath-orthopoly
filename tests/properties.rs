@@ -15,8 +15,12 @@ impl XorShift64 {
         x
     }
     /// A value in [0, 1).
+    #[expect(
+        clippy::cast_precision_loss,
+        reason = "Both integers have at most 53 significant bits and are exactly representable in f64"
+    )]
     fn unit(&mut self) -> f64 {
-        f64::from_usize(usize::try_from(self.next_u64() >> 11).unwrap()) / 9_007_199_254_740_992.0
+        (self.next_u64() >> 11) as f64 / (1u64 << 53) as f64
     }
     fn range(&mut self, lo: f64, hi: f64) -> f64 {
         lo + (hi - lo) * self.unit()
@@ -150,16 +154,27 @@ fn special_values<T: Float>(r: &mut XorShift64) {
             64.0 * e * nf * nf,
         );
         let th = t::<T>(r.range(0.0, core::f64::consts::PI));
-        let want = (t::<T>(f64::from(u32::try_from(n).unwrap())) * th).cos().to_f64();
+        let want = (t::<T>(f64::from(u32::try_from(n).unwrap())) * th)
+            .cos()
+            .to_f64();
         let got = chebyshev_t(n, th.cos()).unwrap().to_f64();
         close("T_n(cos t)", got, want, 64.0 * e * nf * nf);
     }
 }
 property!(special_values, 0x1003);
 
-fn check_all_value<T: Float>(value: T, single: T, derivative_value: T, derivative_single: T, k: usize) {
+fn check_all_value<T: Float>(
+    value: T,
+    single: T,
+    derivative_value: T,
+    derivative_single: T,
+    k: usize,
+) {
     assert!(same(value, single), "all vs single k={k}");
-    assert!(same(derivative_value, derivative_single), "derivative value k={k}");
+    assert!(
+        same(derivative_value, derivative_single),
+        "derivative value k={k}"
+    );
 }
 
 macro_rules! all_vs_single {

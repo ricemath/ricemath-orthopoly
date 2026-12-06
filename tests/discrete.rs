@@ -103,7 +103,6 @@ fn edge_cases<T: Float>() {
         assert_eq!(a, [sentinel; 2]);
         assert_eq!(b, [sentinel; 2]);
         assert_eq!(work, [sentinel; 4]);
-
     }
 }
 
