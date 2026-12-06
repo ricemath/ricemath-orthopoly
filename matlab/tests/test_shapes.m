@@ -79,3 +79,40 @@ end
 %! catch exception
 %!     assert(exception.identifier, 'ricemath:orthopoly:length_mismatch');
 %! end
+
+%!test
+%! % Row and column slices select the same C slice; any single selects f32.
+%! for name = {'chebyshev_series', 'legendre_series'}
+%!     call = ['ricemath.orthopoly.', name{1}];
+%!     assert(feval(call, [1, 2, 3], 0.25), feval(call, [1; 2; 3], 0.25));
+%!     assert(isa(feval(call, single([1, 2]), 0.25), 'single'));
+%! end
+%! for args = {{[], 0}, {ones(2), 0}, {[1, 2], [0, 1]}}
+%!     try
+%!         ricemath.orthopoly.chebyshev_series(args{1}{:});
+%!         error('test:missing', 'Expected a slice error');
+%!     catch exception
+%!         if isempty(args{1}{1})
+%!             assert(exception.identifier, 'ricemath:orthopoly:empty_slice');
+%!         else
+%!             assert(exception.identifier, 'ricemath:orthopoly:invalid_input');
+%!         end
+%!     end
+%! end
+%!test
+%! for args = {{[0, 1], [1, 1], 0}, {[0, 1], [1, 1], 3}}
+%!     try
+%!         ricemath.orthopoly.stieltjes(args{1}{:});
+%!         error('test:missing', 'Expected a length error');
+%!     catch exception
+%!         assert(exception.identifier, 'ricemath:orthopoly:length_mismatch');
+%!     end
+%! end
+%! for length = [-1, 1.5, Inf]
+%!     try
+%!         ricemath.orthopoly.legendre_p_all(0.5, length);
+%!         error('test:missing', 'Expected an invalid length');
+%!     catch exception
+%!         assert(exception.identifier, 'ricemath:orthopoly:invalid_input');
+%!     end
+%! end
