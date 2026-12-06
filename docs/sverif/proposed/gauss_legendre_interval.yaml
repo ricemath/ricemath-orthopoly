@@ -1,0 +1,31 @@
+# Draft only; fixture and test destinations require separately authorized oracle work.
+name: gauss_legendre_interval
+module: gauss_legendre
+status: proposed
+row: PROPOSED-GAUSS-LEGENDRE-INTERVAL
+functions: [gauss_legendre_interval]
+signatures: |
+  pub fn gauss_legendre_interval<T: Float>(a: T, b: T, nodes: &mut [T], weights: &mut [T]) -> Result<(), Error>
+summary: "Integrate unit weight on finite [a,b], a < b; ascending nodes and positive unnormalized integration weights."
+fixture: "proposed: interval_gauss.tsv and interval_gauss_f32.tsv; generated, not present"
+formula: "Derive by affine substitution from the Legendre rule: h=(b-a)/2, x_i=a+h*(1+t_i), w_i=h*v_i. Compute in caller type with libm through Float; no allocation. Reject unrepresentable width/half-width; detect nonfinite outputs, nonpositive weights or collapsed/outside nodes as NoConvergence rather than successful invalid rules."
+range_note: "Validate a then b finite; require b>a, finite b-a and positive representable half-width (InvalidInput b); then O3 nodes length 1..MAX_ORDER and matching weights. Domain/length failures precede writes. A post-computation representability failure may leave partial outputs; document this. n=1 is midpoint with total weight b-a. Initial oracle orders 1..20 in both types, plus 32/50 in f64."
+citations:
+  - source: "DLMF Gauss-Legendre mathematical definition"
+    locator: "eq. 3.5.21; seed read 2026-11-29, inherited only"
+    read: via
+    via: "spec/gauss_legendre.yaml citations; affine substitution derived for this proposal"
+  - source: "scipy 1.16.3 roots_legendre documentation, BSD-3-Clause"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "Generate 60-digit mpmath roots/weights and map independently using actual rounded endpoints. Propagate O7 node/weight bounds plus transformation rounding; measure oracle factors before accepting fixtures. Cover asymmetric intervals and representability failures."
+    test: tests/gauss_legendre_interval.rs
+  - route: X
+    what: "Independently map scipy roots_legendre float64; include endpoint input rounding and mapping error for f32. No call to crate during generation."
+    test: tests/gauss_legendre_interval.rs
+  - route: P
+    what: "Given valid intervals and n=1/odd/even orders, when rules are formed, then nodes rise inside (a,b), weights are positive and moments through 2n-1 hold under propagated bounds. Given nonfinite/reversed/equal endpoints, empty/oversized/mismatched buffers or unrepresentable mapping, when called, then the named error occurs. Each test <1 minute."
+    test: tests/gauss_legendre_interval.rs
+types: [f32, f64]
