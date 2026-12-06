@@ -105,7 +105,10 @@ mod tests {
             return;
         }
         let output = std::process::Command::new(std::env::current_exe().unwrap())
-            .args(["--exact", "simd::tests::scalar_override_disables_both_flags"])
+            .args([
+                "--exact",
+                "simd::tests::scalar_override_disables_both_flags",
+            ])
             .env(CHILD, "1")
             .env("RICEMATH_ORTHOPOLY_BATCH_KERNEL", "scalar")
             .output()

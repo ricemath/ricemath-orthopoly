@@ -1,0 +1,14 @@
+Mutants not caught before this row: 18; killed by this row: 10 (checked by hand: the Lobatto and kernel ones; the simd ones by reasoning); listed as equivalent: 8 (the cargo-mutants tool was not run on this machine).
+
+| Location | Mutation | Why no test can tell it apart |
+| --- | --- | --- |
+| src/batch.rs eval_batch, `done & (1_u64 << i) == 0` | `&` to `\|` | `done \| mask` is never 0, so every lane takes `recur::value`, which runs the same finite-case arithmetic as the kernel step, so the bits are equal. |
+| src/discrete.rs lanczos, `if j + 1 < m` | `<` to `<=` | At `j = m - 1` the entry `off[m]` is still zero after `copy_within`, so the bulge is zero and only the sign of `off[j]` can change, which `beta` squares away. |
+| src/discrete.rs lanczos, `if j + 1 < m` | `+` to `*` | `j * 1 < m` is true for every `j < m`, so it acts as the `<=` case above. |
+| src/gauss_legendre.rs gauss_legendre, `n - 1 - i` | `-` to `+` (col 29) | The middle node is then found by Newton from a seed near zero, and for the odd function the first step gives exactly +0 (tested for n = 1 to 21 in f32 and f64). |
+| src/gauss_legendre.rs gauss_legendre, `n - 1 - i` | `-` to `/` (col 29) | `n / 1 - i == i` is false in the loop range, so it acts as the `+` case above. |
+| src/gauss_legendre.rs gauss_legendre, `n - 1 - i` | `-` to `+` (col 33) | `n - 1 + i == i` is false in the loop range, so it acts as the `+` case above. |
+| src/simd/mod.rs neon, `!=` to `==` (line 12) | `!=` to `==` | The line is compiled only for aarch64 with NEON; this x86-64 machine cannot run it, and the new test `dispatch_flags_match_the_machine` plus the child test check it on aarch64. |
+| src/simd/mod.rs neon | replace with `true` / `false` | Same: tested on aarch64 only by `dispatch_flags_match_the_machine`; on x86-64 the `false` result is the real one, so the `false` mutant is equal there. |
+
+Killed by new tests: `recurrence_step` `*` to `/` (kernel.rs test `recurrence_step_uses_the_product_c_times_previous`); `interior_newton` `||` to `&&` (gauss_lobatto.rs test `step_leaving_the_open_interval_is_rejected`); avx2 and kernel_name constants and `&&` to `||` (simd tests `dispatch_flags_match_the_machine` and `scalar_override_disables_both_flags`).
