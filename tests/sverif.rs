@@ -1,5 +1,5 @@
-//! SVERIF checks: fresh oracle points (tests/sverif/generated/fresh_points.tsv, made by
-//! tools/sverif/fresh_points.py) and edge, error and property checks of the dod statements.
+//! SVERIF checks: fresh oracle points (`tests/sverif/generated/fresh_points.tsv`, made by
+//! `tools/sverif/fresh_points.py`) and edge, error and property checks of the dod statements.
 mod common;
 
 use common::{eps, finish, num, opt, within};
@@ -138,7 +138,10 @@ fn special_values() {
     for n in [0usize, 1, 5, 20] {
         assert_eq!(legendre_p(n, 1.0f64).unwrap(), 1.0);
         assert_eq!(chebyshev_t(n, 1.0f64).unwrap(), 1.0);
-        assert_eq!(chebyshev_u(n, 1.0f64).unwrap(), (n + 1) as f64);
+        assert_eq!(
+            chebyshev_u(n, 1.0f64).unwrap(),
+            f64::from(u32::try_from(n + 1).unwrap())
+        );
         assert_eq!(laguerre_l(n, 0.0f64).unwrap(), 1.0);
         let (p, d) = legendre_p_with_derivative(n, 0.25f64).unwrap();
         assert!(p.is_finite() && (n > 0 || d == 0.0));
