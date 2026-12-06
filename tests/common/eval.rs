@@ -13,10 +13,6 @@
 //!   P_n^(b,a)(x)`) within `2 * k * eps * mag`; the value of the derivative form and of the fill
 //!   form agree with route O as the value form does; `p_0' = 0` exactly.
 //! - Errors: a row with `error = name` must give an error that names that input.
-#![expect(
-    clippy::float_cmp,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 #![cfg_attr(
     not(test),
     expect(
@@ -108,7 +104,7 @@ fn check_value(
     f: &mut Vec<String>,
 ) -> f64 {
     if want.is_infinite() {
-        if y != want {
+        if y.to_bits() != want.to_bits() {
             f.push(format!("{at}: O: expected {want}, got {y:e}"));
         }
         return 0.0;

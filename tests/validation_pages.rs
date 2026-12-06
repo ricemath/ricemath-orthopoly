@@ -1,8 +1,4 @@
 #![doc = "Check validation pages against the specs, fixture rows, public API, and report."]
-#![expect(
-    clippy::case_sensitive_file_extension_comparisons,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 
 use std::{collections::BTreeSet, fs, path::PathBuf};
 
@@ -50,7 +46,11 @@ fn functions(spec: &str) -> Vec<&str> {
 fn specs() -> Vec<String> {
     let names: Vec<_> = files("spec")
         .into_iter()
-        .filter(|n| n.ends_with(".yaml"))
+        .filter(|n| {
+            std::path::Path::new(n)
+                .extension()
+                .is_some_and(|ext| ext == "yaml")
+        })
         .collect();
     assert!(!names.is_empty(), "no specs found");
     names
