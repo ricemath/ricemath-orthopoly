@@ -3,7 +3,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 sudo apt-get update
-sudo apt-get install -y build-essential clang-tidy cppcheck gcc-aarch64-linux-gnu libc6-dev-arm64-cross python3-dev qemu-user
+sudo apt-get install -y build-essential clang-tidy cppcheck gcc-aarch64-linux-gnu libc6-dev-arm64-cross python3-dev qemu-user perl cpanminus libperl-critic-perl perltidy libtest2-suite-perl
+cpanm --notest --local-lib="$HOME/perl5" FFI::Platypus@2.08
 rustup component add rustfmt clippy
 rustup target add aarch64-unknown-linux-gnu thumbv7em-none-eabihf wasm32-unknown-unknown
 sudo npm install --global typescript@5.9.3
