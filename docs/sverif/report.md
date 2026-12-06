@@ -124,6 +124,16 @@ Base: de478823a76320ef42baa9eae815abf950cb2c8b. Date 2026-12-06. Grade B.
 - Unsafe under src/simd/: allowed by src/lib.rs (`expect(unsafe_code)` on `mod simd`, feature simd) and AGENTS.md section 3 item 4; not a finding.
 - Run-time `cargo test --offline --test sverif`: 7 passed, 0 failed.
 
+## Retained review validation (2026-12-06)
+
+The generator's 14 Ruff violations were corrected without lint exceptions. Imports are loaded
+at the proper stage, helpers document their contracts, and the header uses a UTC date. Sampling
+uses NumPy's seeded generator; oracle formulas and checked-in reference rows are unchanged.
+`ruff check --config tools/lint/ruff-baseline.toml tools tests` reports `All checks passed!`.
+The focused SVERIF run passes all seven tests; the ignored run contains zero tests. A separate
+collision check confirms all 54 inputs remain absent from the evaluation fixtures in both types.
+The generator was not rerun: mpmath and scipy are unavailable in the current environment.
+
 ## Tools
 
 - mpmath 1.3.0, numpy 2.3.5 and scipy 1.16.3 came from one pip download into target/sverif-venv (worked, no SKIPPED).
