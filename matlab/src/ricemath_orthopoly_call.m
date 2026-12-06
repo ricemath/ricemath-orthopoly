@@ -19,6 +19,16 @@ function [result, err] = ricemath_orthopoly_call(name, slice, varargin)
 end
 
 function result = call_gateway(name, slice, args)
+    if ~slice && all(cellfun(@isscalar, args))
+        for index = 1:numel(args)
+            check_real(args{index});
+            if ~isa(args{index}, 'single')
+                args{index} = double(args{index});
+            end
+        end
+        result = ricemath_orthopoly_mex(name, args{:});
+        return
+    end
     if slice
         use_single = any(cellfun(@(v) isa(v, 'single'), args));
         for index = 1:numel(args)
