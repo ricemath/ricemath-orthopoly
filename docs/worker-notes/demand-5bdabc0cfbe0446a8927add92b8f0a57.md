@@ -9,3 +9,4 @@ Wrote the scope, numerical, edge and property definitions from specs; signature 
 Finished all seven classes and validated statement count, unique IDs, table shape, line limit and spec-name coverage. Next run the project gate with local temporary/cache directories; no fixture or test source was read.
 Document validation passed for 97 consecutive IDs across D1–D7 and all 45 routine names. Gate prerequisite tests, fixture/spec integrity, formatting, clippy and standard lint have passed so far; waiting for remaining gate stages.
 Gate completed Rust/C/JavaScript/Python/shell lint and is running Rust tests. Aligned the core safety statement with the existing opt-in SIMD exception; remaining work is gate completion and final diff validation.
+Rust fixture, edge, property and documentation checks reported so far pass. The diff remains limited to the SVERIF checklist and mandatory worker note; continuing the required gate without changing protected sources.
