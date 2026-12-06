@@ -20,28 +20,29 @@ use ricemath_orthopoly::{
     recurrence_coefficients, recurrence_table, stieltjes,
 };
 use std::io;
+type ReportResult<T> = Result<T, Box<dyn core::error::Error>>;
 
-fn entry<T: Float>(out: &mut Vec<String>, name: &str, metrics: String) {
+fn entry<T: Float>(out: &mut Vec<String>, name: &str, metrics: &str) {
     let ty = core::any::type_name::<T>();
     out.push(format!(
         "  {{\"routine\":\"{name}\",\"type\":\"{ty}\",{metrics}}}"
     ));
 }
 
-fn eval_entry<T: Float>(out: &mut Vec<String>, name: &str, r: eval::Report) {
+fn eval_entry<T: Float>(out: &mut Vec<String>, name: &str, r: &eval::Report) {
     let metrics = format!(
         "\"rows\":{},\"error_rows\":{},\"infinite_rows\":{},\"max_o_err\":{:.3e},\"max_d_err\":{:.3e}",
         r.rows, r.error_rows, r.infinite_rows, r.max_o_err, r.max_d_err
     );
-    entry::<T>(out, name, metrics);
+    entry::<T>(out, name, &metrics);
 }
 
-fn gauss_entry<T: Float>(out: &mut Vec<String>, name: &str, r: gauss::Report) {
+fn gauss_entry<T: Float>(out: &mut Vec<String>, name: &str, r: &gauss::Report) {
     let metrics = format!(
         "\"rules\":{},\"nodes\":{},\"moments\":{},\"max_x_err\":{:.3e},\"max_w_err\":{:.3e}",
         r.rules, r.nodes, r.moments, r.max_x_err, r.max_w_err
     );
-    entry::<T>(out, name, metrics);
+    entry::<T>(out, name, &metrics);
 }
 
 fn bound_error(actual: f64, oracle: f64, bound: f64) -> f64 {
@@ -53,10 +54,10 @@ fn bound_error(actual: f64, oracle: f64, bound: f64) -> f64 {
 fn table_entry<T: Float>(out: &mut Vec<String>, name: &str, rows: usize, max: f64) {
     assert!(rows > 0 && max.is_finite());
     let metrics = format!("\"rows\":{rows},\"max_o_err\":{max:.3e}");
-    entry::<T>(out, name, metrics);
+    entry::<T>(out, name, &metrics);
 }
 
-fn report<T: Float>(out: &mut Vec<String>) {
+fn report_eval<T: Float>(out: &mut Vec<String>) {
     macro_rules! eval {
         ($v:ident, $d:ident, $all:ident; $a:ident, $b:ident; $($p:ident),*) => {
             let value = eval::replay::<T, _>(stringify!($v), |n, $a, $b, x| {
@@ -71,9 +72,9 @@ fn report<T: Float>(out: &mut Vec<String>) {
                 let _ = ($a, $b);
                 $all($($p,)* x, o)
             });
-            eval_entry::<T>(out, stringify!($v), value);
-            eval_entry::<T>(out, stringify!($d), deriv);
-            eval_entry::<T>(out, stringify!($all), fill);
+            eval_entry::<T>(out, stringify!($v), &value);
+            eval_entry::<T>(out, stringify!($d), &deriv);
+            eval_entry::<T>(out, stringify!($all), &fill);
         };
     }
     eval!(legendre_p, legendre_p_with_derivative, legendre_p_all; a, b;);
@@ -85,6 +86,9 @@ fn report<T: Float>(out: &mut Vec<String>) {
     eval!(gen_laguerre_l, gen_laguerre_l_with_derivative, gen_laguerre_l_all; a, b; a);
     eval!(gegenbauer_c, gegenbauer_c_with_derivative, gegenbauer_c_all; a, b; a);
     eval!(jacobi_p, jacobi_p_with_derivative, jacobi_p_all; a, b; a, b);
+}
+
+fn report_recurrence<T: Float>(out: &mut Vec<String>) -> ReportResult<()> {
     for table in [false, true] {
         let rows = if table {
             tables::replay_recurrence_table::<T, _>(recurrence_table)
@@ -101,20 +105,20 @@ fn report<T: Float>(out: &mut Vec<String>) {
                 common::family::<T>(&r.family, r.a.unwrap_or(f64::NAN), r.b.unwrap_or(f64::NAN));
             let (a, b) = if table {
                 let (mut a, mut b) = ([T::ZERO; 65], [T::ZERO; 65]);
-                recurrence_table(f, &mut a, &mut b).unwrap();
-                (a[r.k], b[r.k])
+                recurrence_table(f, &mut a, &mut b)?;
+                (*a.get(r.k).ok_or("recurrence index out of bounds")?, *b.get(r.k).ok_or("recurrence index out of bounds")?)
             } else {
-                recurrence_coefficients(f, r.k).unwrap()
+                recurrence_coefficients(f, r.k)?
             };
             max = max.max(bound_error(
                 a.to_f64(),
-                r.alpha.unwrap(),
+                r.alpha.ok_or("missing oracle value")?,
                 r.k_tol * eps::<T>() * r.scale,
             ));
             max = max.max(bound_error(
                 b.to_f64(),
-                r.beta.unwrap(),
-                r.k_tol * eps::<T>() * r.beta.unwrap(),
+                r.beta.ok_or("missing oracle value")?,
+                r.k_tol * eps::<T>() * r.beta.ok_or("missing oracle value")?,
             ));
         }
         table_entry::<T>(
@@ -128,6 +132,10 @@ fn report<T: Float>(out: &mut Vec<String>) {
             max,
         );
     }
+    Ok(())
+}
+
+fn report_gauss<T: Float>(out: &mut Vec<String>) {
     macro_rules! gauss {
         ($name:ident; $a:ident, $b:ident; $($p:ident),*; $($work:ident)?) => {
             let r = gauss::replay::<T, _>(stringify!($name), |$a, $b, x, w| {
@@ -135,7 +143,7 @@ fn report<T: Float>(out: &mut Vec<String>) {
                 $(let mut $work = vec![T::ZERO; x.len()];)?
                 $name($($p,)* x, w $(, &mut $work)?)
             });
-            gauss_entry::<T>(out, stringify!($name), r);
+            gauss_entry::<T>(out, stringify!($name), &r);
         };
     }
     gauss!(gauss_legendre; a, b;;);
@@ -149,6 +157,9 @@ fn report<T: Float>(out: &mut Vec<String>) {
     gauss!(gauss_gen_laguerre; a, b; a; work);
     gauss!(gauss_gegenbauer; a, b; a; work);
     gauss!(gauss_jacobi; a, b; a, b; work);
+}
+
+fn report_golub_welsch<T: Float>(out: &mut Vec<String>) -> ReportResult<()> {
     let mut total = gauss::Report::default();
     for rule in [
         "gauss_legendre",
@@ -183,32 +194,42 @@ fn report<T: Float>(out: &mut Vec<String>) {
         total.max_x_err = total.max_x_err.max(r.max_x_err);
         total.max_w_err = total.max_w_err.max(r.max_w_err);
     }
-    gauss_entry::<T>(out, "gauss_from_recurrence", total);
-    for (name, f) in [
-        (
-            "chebyshev_series",
-            chebyshev_series::<T> as fn(&[T], T) -> Result<T, Error>,
-        ),
+    gauss_entry::<T>(out, "gauss_from_recurrence", &total);
+    Ok(())
+}
+
+fn report_series<T: Float>(out: &mut Vec<String>) -> ReportResult<()> {
+    let functions: [(_, fn(&[T], T) -> Result<T, Error>); 2] = [
+        ("chebyshev_series", chebyshev_series::<T>),
         ("legendre_series", legendre_series::<T>),
-    ] {
+    ];
+    for (name, f) in functions {
         let rows = tables::replay_series::<T, _>(name, f);
         let t = Table::read::<T>("series");
-        let c = t.index();
+        let field = |row: &Vec<String>, name: &str| -> ReportResult<String> {
+            let index = t.columns.iter().position(|c| c == name).ok_or("missing column")?;
+            Ok(row.get(index).ok_or("missing field")?.clone())
+        };
         let mut max = 0.0_f64;
-        for r in t.rows.iter().filter(|r| r[c["function"]] == name) {
-            let coeffs: Vec<T> = r[c["coeffs"]]
+        for r in &t.rows {
+            if field(r, "function")? != name { continue; }
+            let coeffs: Vec<T> = field(r, "coeffs")?
                 .split(',')
                 .map(|v| T::from_f64(num(v)))
                 .collect();
-            let y = f(&coeffs, T::from_f64(num(&r[c["x"]]))).unwrap();
+            let y = f(&coeffs, T::from_f64(num(&field(r, "x")?)))?;
             max = max.max(bound_error(
                 y.to_f64(),
-                num(&r[c["o"]]),
-                num(&r[c["k"]]) * eps::<T>() * num(&r[c["mag"]]),
+                num(&field(r, "o")?),
+                num(&field(r, "k")?) * eps::<T>() * num(&field(r, "mag")?),
             ));
         }
         table_entry::<T>(out, name, rows, max);
     }
+    Ok(())
+}
+
+fn report_discrete<T: Float>(out: &mut Vec<String>) -> ReportResult<()> {
     for (name, f) in [
         (
             "stieltjes",
@@ -220,44 +241,60 @@ fn report<T: Float>(out: &mut Vec<String>) {
             f(x, w, a, b, &mut vec![T::ZERO; 2 * x.len()])
         });
         let t = Table::read::<T>("discrete");
-        let c = t.index();
-        let data: Vec<_> = t.rows.iter().filter(|r| r[c["method"]] == name).collect();
+        let field = |row: &Vec<String>, name: &str| -> ReportResult<String> {
+            let index = t.columns.iter().position(|c| c == name).ok_or("missing column")?;
+            Ok(row.get(index).ok_or("missing field")?.clone())
+        };
+        let mut data = Vec::new();
+        for r in &t.rows {
+            if field(r, "method")? == name { data.push(r); }
+        }
         let (mut i, mut max) = (0, 0.0_f64);
         while i < data.len() {
-            let r = data[i];
-            let n: usize = r[c["n"]].parse().unwrap();
+            let r = data.get(i).ok_or("missing rule row")?;
+            let n: usize = field(r, "n")?.parse()?;
             let (x, w) =
-                gauss::oracle::<T>(&r[c["rule"]], opt(&r[c["a"]]), opt(&r[c["b"]]), n).unwrap();
+                gauss::oracle::<T>(&field(r, "rule")?, opt(&field(r, "a")?), opt(&field(r, "b")?), n).ok_or("missing oracle value")?;
             let (mut a, mut b, mut work) =
                 (vec![T::ZERO; n], vec![T::ZERO; n], vec![T::ZERO; 2 * n]);
-            f(&x, &w, &mut a, &mut b, &mut work).unwrap();
+            f(&x, &w, &mut a, &mut b, &mut work)?;
             for k in 0..n {
-                let r = data[i + k];
-                let scale = num(&r[c["k_tol"]]) * eps::<T>();
+                let r = data.get(i + k).ok_or("missing coefficient row")?;
+                let scale = num(&field(r, "k_tol")?) * eps::<T>();
                 max = max.max(bound_error(
-                    a[k].to_f64(),
-                    num(&r[c["alpha"]]),
-                    scale * num(&r[c["scale"]]),
+                    a.get(k).ok_or("missing alpha")?.to_f64(),
+                    num(&field(r, "alpha")?),
+                    scale * num(&field(r, "scale")?),
                 ));
                 max = max.max(bound_error(
-                    b[k].to_f64(),
-                    num(&r[c["beta"]]),
-                    scale * num(&r[c["beta"]]),
+                    b.get(k).ok_or("missing beta")?.to_f64(),
+                    num(&field(r, "beta")?),
+                    scale * num(&field(r, "beta")?),
                 ));
             }
             i += n;
         }
         table_entry::<T>(out, name, rows, max);
     }
+    Ok(())
 }
 
-fn main() -> io::Result<()> {
+fn report<T: Float>(out: &mut Vec<String>) -> ReportResult<()> {
+    report_eval::<T>(out);
+    report_recurrence::<T>(out)?;
+    report_gauss::<T>(out);
+    report_golub_welsch::<T>(out)?;
+    report_series::<T>(out)?;
+    report_discrete::<T>(out)
+}
+
+fn main() -> ReportResult<()> {
     let path = std::env::args_os()
         .nth(1)
         .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, "expected output path"))?;
     let mut entries = Vec::new();
-    report::<f64>(&mut entries);
-    report::<f32>(&mut entries);
+    report::<f64>(&mut entries)?;
+    report::<f32>(&mut entries)?;
     assert_eq!(entries.len(), 90);
-    std::fs::write(path, format!("[\n{}\n]\n", entries.join(",\n")))
+    Ok(std::fs::write(path, format!("[\n{}\n]\n", entries.join(",\n")))?)
 }
