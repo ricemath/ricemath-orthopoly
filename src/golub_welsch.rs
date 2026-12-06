@@ -3,11 +3,6 @@
 //! The symmetric Jacobi matrix is diagonalized by implicit QL iteration with a
 //! Wilkinson shift. Only the first row of the eigenvector matrix is carried.
 //! Newton refinement and Christoffel sums improve small-weight accuracy.
-#![expect(
-    clippy::indexing_slicing,
-    clippy::too_many_lines,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 
 use crate::error::{check_above, check_finite, check_len, check_slice};
 use crate::{Error, Float};

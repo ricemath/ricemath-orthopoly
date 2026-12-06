@@ -4,11 +4,6 @@
 //! Every function that is not exact in IEEE 754 arithmetic (`sqrt`, `ln`, `exp`, `sin`, `cos`,
 //! `hypot`, `ln_gamma`, `powf`) goes through the crate `libm`, so a routine gives the same bits
 //! on every platform.
-#![expect(
-    clippy::cast_possible_truncation,
-    clippy::cast_precision_loss,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 
 use core::fmt::{Debug, Display};
 use core::ops::{Add, Div, Mul, Neg, Sub};
@@ -168,6 +163,7 @@ macro_rules! impl_float {
                 ($from_f64)(v)
             }
             #[inline]
+            #[expect(clippy::cast_precision_loss, reason = "The public conversion rounds arbitrary usize values to the nearest native float; validated orders are exact.")]
             fn from_usize(n: usize) -> Self {
                 n as $t
             }
@@ -250,7 +246,11 @@ macro_rules! impl_float {
 impl_float!(
     f32,
     u32,
-    |v: f64| v as f32,
+    |v: f64| {
+        #[expect(clippy::cast_possible_truncation, reason = "The public f64-to-f32 conversion intentionally uses native IEEE rounding, including overflow and underflow.")]
+        let rounded = v as f32;
+        rounded
+    },
     core::f32::consts::PI,
     libm::copysignf,
     libm::sqrtf,
