@@ -10,7 +10,35 @@ DEST = ROOT / "matlab/generated"
 COPYRIGHT = "% Copyright (c) 2026 Kevin J. Rice\n"
 
 
-def generate():
+def adapters(name: str, args: list[tuple[str, str]],
+             outputs: list[tuple[str, str]], fields: list[str]) -> list[str]:
+    """Emit one adapter per precision from scalar C argument types."""
+    code = []
+    for precision, suffix in (("double", ""), ("float", "_f32")):
+        adapter = name + suffix
+        code.append(f"static int32_t call_{adapter}(const double *in, double *out, "
+                    "rm_orthopoly_error *detail) {")
+        for t, n in outputs:
+            code.append(f"    {t.replace('double', precision).replace('*', '')} {n} = 0;")
+        call, index = [], 0
+        for t, n in args:
+            if n == "detail":
+                call.append("detail")
+            elif "*" in t:
+                call.append(f"&{n}")
+            else:
+                call.append(f"({t.replace('double', precision)})in[{index}]")
+                index += 1
+        code.append(f"    int32_t status = rm_orthopoly_{adapter}({', '.join(call)});")
+        if not any(n == "detail" for _, n in args):
+            code.append("    (void)detail;")
+        for j, field in enumerate(fields):
+            code.append(f"    out[{j}] = (double){field};")
+        code.append("    return status;\n}")
+    return code
+
+
+def generate() -> tuple[dict[str, str], list[str], list[str]]:
     """Return deterministic output text, bound names, and skipped names."""
     header = (ROOT / "capi/include/ricemath_orthopoly.h").read_text()
     files = {"miss_hit.cfg": "enable: false\n"}
@@ -28,27 +56,7 @@ def generate():
         inputs = [(t, n) for t, n in args if "*" not in t]
         outputs = [(t, n) for t, n in args if "*" in t and n != "detail"]
         fields = [n for _, n in outputs] or ["status"]
-        for precision, suffix in (("double", ""), ("float", "_f32")):
-            adapter = name + suffix
-            code.append(f"static int32_t call_{adapter}(const double *in, double *out, "
-                        "rm_orthopoly_error *detail) {")
-            for t, n in outputs:
-                code.append(f"    {t.replace('double', precision).replace('*', '')} {n} = 0;")
-            call, index = [], 0
-            for t, n in args:
-                if n == "detail":
-                    call.append("detail")
-                elif "*" in t:
-                    call.append(f"&{n}")
-                else:
-                    call.append(f"({t.replace('double', precision)})in[{index}]")
-                    index += 1
-            code.append(f"    int32_t status = rm_orthopoly_{adapter}({', '.join(call)});")
-            if not any(n == "detail" for _, n in args):
-                code.append("    (void)detail;")
-            for j, field in enumerate(fields):
-                code.append(f"    out[{j}] = (double){field};")
-            code.append("    return status;\n}")
+        code.extend(adapters(name, args, outputs, fields))
         kinds = "".join({"size_t": "n", "int32_t": "i", "double": "d"}[t]
                         for t, _ in inputs)
         field_text = ", ".join(f'"{f}"' for f in fields)
@@ -74,11 +82,12 @@ def generate():
             + COPYRIGHT + f"    result = ricemath_orthopoly_mex('{name}'{tail});\nend\n")
     code.append("static const binding bindings[] = {\n" + ",\n".join(entries) + "\n};")
     code.append("static const char *const names[] = {" + ", ".join(f'"{n}"' for n in names) + "};")
-    files["ricemath_orthopoly_mex_table.h"] = "/* Generated; do not edit. */\n" + "\n".join(code) + "\n"
+    files["ricemath_orthopoly_mex_table.h"] = (
+        "/* Generated; do not edit. */\n" + "\n".join(code) + "\n")
     return files, names, skipped
 
 
-def main():
+def main() -> int:
     """Write outputs, list signatures, or check both changed and stale files."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
@@ -92,8 +101,8 @@ def main():
     existing = {str(p.relative_to(DEST)): p.read_text() for p in DEST.rglob("*") if p.is_file()}
     if options.check:
         for name in sorted(files.keys() | existing.keys()):
-            print("".join(difflib.unified_diff(existing.get(name, "").splitlines(True),
-                                             files.get(name, "").splitlines(True),
+            print("".join(difflib.unified_diff(existing.get(name, "").splitlines(keepends=True),
+                                             files.get(name, "").splitlines(keepends=True),
                                              fromfile=name, tofile=name + " (generated)")), end="")
         return int(existing != files)
     for name in existing.keys() - files.keys():
