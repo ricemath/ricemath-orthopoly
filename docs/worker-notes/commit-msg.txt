@@ -1,0 +1,6 @@
+ORTHOPOLY-MATLAB-4: document MATLAB/Octave package, Octave package builder and tests
+
+Adds docs/matlab.md with a checked example, matlab/examples/example.m,
+matlab/pkg/{DESCRIPTION,build_pkg.m}, test_docs.m, test_pkg.m and one README bullet.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
