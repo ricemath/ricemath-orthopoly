@@ -48,8 +48,7 @@ def fixture_keys() -> set:
             f = line.split("\t")
             if line.startswith("#") or len(f) < 5 or f[0] == "function":
                 continue
-            for rnd in (float, f32):
-                keys.add((f[0], int(f[1]), f[2], f[3], rnd(float(f[4]))))
+            keys.update((f[0], int(f[1]), f[2], f[3], rnd(float(f[4]))) for rnd in (float, f32))
     return keys
 
 
