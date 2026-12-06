@@ -23,20 +23,20 @@ fn compute() -> Snapshot {
         name: [0; 20],
         reason: [0; 64],
     }; 6];
-    // SAFETY: each pointer refers to a live, aligned array of the stated size;
-    // all writable arrays and detail records are exclusive and do not overlap.
-    let statuses = unsafe {
-        [
-            rm_orthopoly_jacobi_p_all(
+    let statuses = [
+        // SAFETY: all pointers refer to distinct live arrays and exclusive detail storage.
+        unsafe { rm_orthopoly_jacobi_p_all(
                 0.5,
                 -0.25,
                 0.3,
                 values.as_mut_ptr(),
                 64,
                 &raw mut details[0],
-            ),
-            rm_orthopoly_gauss_legendre(ln.as_mut_ptr(), lw.as_mut_ptr(), 24, &raw mut details[1]),
-            rm_orthopoly_gauss_jacobi(
+            ) },
+        // SAFETY: all pointers refer to distinct live arrays and exclusive detail storage.
+        unsafe { rm_orthopoly_gauss_legendre(ln.as_mut_ptr(), lw.as_mut_ptr(), 24, &raw mut details[1]) },
+        // SAFETY: all pointers refer to distinct live arrays and exclusive detail storage.
+        unsafe { rm_orthopoly_gauss_jacobi(
                 0.5,
                 -0.25,
                 jn.as_mut_ptr(),
@@ -44,15 +44,17 @@ fn compute() -> Snapshot {
                 jwork.as_mut_ptr(),
                 24,
                 &raw mut details[2],
-            ),
-            rm_orthopoly_gauss_hermite(
+            ) },
+        // SAFETY: all pointers refer to distinct live arrays and exclusive detail storage.
+        unsafe { rm_orthopoly_gauss_hermite(
                 hn.as_mut_ptr(),
                 hw.as_mut_ptr(),
                 hwork.as_mut_ptr(),
                 24,
                 &raw mut details[3],
-            ),
-            rm_orthopoly_recurrence_table(
+            ) },
+        // SAFETY: all pointers refer to distinct live arrays and exclusive detail storage.
+        unsafe { rm_orthopoly_recurrence_table(
                 RM_ORTHOPOLY_FAMILY_JACOBI,
                 0.5,
                 -0.25,
@@ -60,8 +62,9 @@ fn compute() -> Snapshot {
                 rb.as_mut_ptr(),
                 64,
                 &raw mut details[4],
-            ),
-            rm_orthopoly_stieltjes(
+            ) },
+        // SAFETY: all pointers refer to distinct live arrays and exclusive detail storage.
+        unsafe { rm_orthopoly_stieltjes(
                 ln.as_ptr(),
                 lw.as_ptr(),
                 24,
@@ -70,9 +73,8 @@ fn compute() -> Snapshot {
                 24,
                 dwork.as_mut_ptr(),
                 &raw mut details[5],
-            ),
-        ]
-    };
+            ) },
+    ];
     assert_eq!(statuses, [0; 6]);
     let mut bits = [0; 480];
     let arrays: [&[f64]; 14] = [
@@ -81,7 +83,8 @@ fn compute() -> Snapshot {
     let mut offset = 0;
     for array in arrays {
         for value in array {
-            bits[offset] = value.to_bits();
+            let slot = bits.get_mut(offset).expect("snapshot has space for each output");
+            *slot = value.to_bits();
             offset += 1;
         }
     }

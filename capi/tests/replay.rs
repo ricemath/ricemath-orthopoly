@@ -206,16 +206,15 @@ macro_rules! evaluate {
 
 macro_rules! replay {
     ($test:ident, $t:ty, $c:ident, $ending:literal) => {
-        #[test]
-        fn $test() {
+        mod $test {
+            use super::*;
             use $c as c;
-            let started = std::time::Instant::now();
-            let mut replay = Replay::default();
-            let mut d = detail();
-            let (mut v, mut dv) = (<$t as rust::Float>::ZERO, <$t as rust::Float>::ZERO);
-            // SAFETY: every pointer refers to distinct live storage of the specified size.
-            // Input arrays remain readable and all output arrays are exclusively borrowed.
-            unsafe {
+            type Rules = BTreeMap<Vec<String>, (usize, Vec<$t>, Vec<$t>)>;
+fn eval(replay: &mut Replay) {
+let mut d = detail();
+let (mut v, mut dv) = (<$t as rust::Float>::ZERO, <$t as rust::Float>::ZERO);
+// SAFETY: inputs and exclusive outputs remain live for each C call.
+unsafe {
                 let table = Fixture::read("eval", $ending);
                 for (line, row) in &table.rows {
                     replay.at = format!("{}:{line}", table.name);
@@ -236,6 +235,14 @@ macro_rules! replay {
                         name => panic!("unknown evaluation {name}"),
                     }
                 }
+
+}
+}
+fn recurrence(replay: &mut Replay) {
+let mut d = detail();
+let (mut v, mut dv) = (<$t as rust::Float>::ZERO, <$t as rust::Float>::ZERO);
+// SAFETY: inputs and exclusive outputs remain live for each C call.
+unsafe {
                 let table = Fixture::read("recurrence", $ending);
                 let mut seen = BTreeSet::new();
                 for (line, row) in &table.rows {
@@ -264,6 +271,14 @@ macro_rules! replay {
                         replay.check(concat!("rm_orthopoly_family_is_symmetric", $ending), s, &d, Ok(vec![i32::from(family.is_symmetric())]), vec![symmetric]);
                     }
                 }
+
+}
+}
+fn series(replay: &mut Replay) {
+let mut d = detail();
+let (mut v, mut dv) = (<$t as rust::Float>::ZERO, <$t as rust::Float>::ZERO);
+// SAFETY: inputs and exclusive outputs remain live for each C call.
+unsafe {
                 let table = Fixture::read("series", $ending);
                 for (line, row) in &table.rows {
                     replay.at = format!("{}:{line}", table.name);
@@ -276,6 +291,13 @@ macro_rules! replay {
                     };
                     replay.check(&format!("rm_orthopoly_{}{}", table.field(row, "function"), $ending), s, &d, r.map(|v| vec![v.to_bits()]), vec![v.to_bits()]);
                 }
+
+}
+}
+fn gauss(replay: &mut Replay) -> Rules {
+let mut d = detail();
+// SAFETY: inputs and exclusive outputs remain live for each C call.
+unsafe {
                 let table = Fixture::read("gauss", $ending);
                 let mut rules = BTreeMap::new();
                 for (line, row) in &table.rows {
@@ -316,6 +338,14 @@ macro_rules! replay {
                         replay.check(concat!("rm_orthopoly_gauss_from_recurrence", $ending), s, &d, r.map(|()| rx.iter().chain(&rw).map(|v| v.to_bits()).collect()), cx.iter().chain(&cw).map(|v| v.to_bits()).collect());
                     }
                 }
+
+rules
+}
+}
+fn discrete(replay: &mut Replay, rules: &Rules) {
+let mut d = detail();
+// SAFETY: inputs and exclusive outputs remain live for each C call.
+unsafe {
                 let table = Fixture::read("discrete", $ending);
                 let mut seen = BTreeSet::new();
                 for (line, row) in &table.rows {
@@ -332,12 +362,24 @@ macro_rules! replay {
                     };
                     replay.check(&format!("rm_orthopoly_{}{}", table.field(row, "method"), $ending), s, &d, r.map(|()| ra.iter().chain(&rb).map(|v| v.to_bits()).collect()), ca.iter().chain(&cb).map(|v| v.to_bits()).collect());
                 }
-            }
+}
+}
+
+            #[test]
+            fn replay() {
+                let started = std::time::Instant::now();
+                let mut replay = Replay::default();
+                eval(&mut replay);
+                recurrence(&mut replay);
+                series(&mut replay);
+                let rules = gauss(&mut replay);
+                discrete(&mut replay, &rules);
             assert_eq!(replay.calls.len(), 48, "every routine for this type must be called");
             for function in c::EXPORTS { assert!(replay.calls.get(*function).is_some_and(|&n| n > 0), "uncalled export {function}"); }
             println!("{}: {} calls across {} exports in {:.3}s", stringify!($t), replay.calls.values().sum::<usize>(), replay.calls.len(), started.elapsed().as_secs_f64());
             assert!(started.elapsed().as_secs() < 60, "replay exceeded one minute");
             assert!(replay.failures.is_empty(), "{} differences:\n{}", replay.failures.len(), replay.failures.iter().take(20).cloned().collect::<Vec<_>>().join("\n"));
+            }
         }
     };
 }
