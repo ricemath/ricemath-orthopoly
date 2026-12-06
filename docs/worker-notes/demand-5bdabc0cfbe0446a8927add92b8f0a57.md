@@ -8,3 +8,4 @@ Wrote the scope, numerical, edge and property definitions from specs; signature 
 - 2026-12-06T22:07:57Z launcher: no commit for 60 s; 274 s elapsed. Files changed so far: docs/sverif/dod.md, docs/worker-notes/demand-5bdabc0cfbe0446a8927add92b8f0a57.md.
 Finished all seven classes and validated statement count, unique IDs, table shape, line limit and spec-name coverage. Next run the project gate with local temporary/cache directories; no fixture or test source was read.
 Document validation passed for 97 consecutive IDs across D1–D7 and all 45 routine names. Gate prerequisite tests, fixture/spec integrity, formatting, clippy and standard lint have passed so far; waiting for remaining gate stages.
+Gate completed Rust/C/JavaScript/Python/shell lint and is running Rust tests. Aligned the core safety statement with the existing opt-in SIMD exception; remaining work is gate completion and final diff validation.
