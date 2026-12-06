@@ -2,6 +2,7 @@ function test_part1()
     % Verify scalar bindings, broadcasting, errors, and generated wrappers.
     % Copyright (c) 2026 Kevin J. Rice
 end
+
 %!test
 %! assert(ricemath.orthopoly.legendre_p(2, 0.5), -0.125);
 %! assert(size(ricemath.orthopoly.legendre_p([1; 2], [0, 0.5, 1])), [2, 3]);
