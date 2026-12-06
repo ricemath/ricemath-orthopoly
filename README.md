@@ -3,20 +3,20 @@
 <!-- factory-progress:start -->
 ## Factory progress
 
-Updated: 2026-12-05 22:58:48 UTC
+Updated: 2026-12-06 05:50:12 UTC
 Development branch: `dev-002`
-Commits main..dev-002: 57
-Commits to the 500 close: 443
+Commits main..dev-002: 58
+Commits to the 500 close: 442
 
 | Done | Ready | Blocked | In work |
 | ---: | ---: | ---: | ---: |
-| 83 | 16 | 2 | 0 |
+| 84 | 16 | 1 | 1 |
 
 Last 10 merged tasks:
 - None recorded.
 
 In work now:
-- None.
+- `ORTHOPOLY-REFACTORY-6-FLOAT-GOLUB-WELSCH-DISCRETE`
 
 Last cycle close: none recorded.
 <!-- factory-progress:end -->
