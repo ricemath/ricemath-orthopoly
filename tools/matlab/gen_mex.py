@@ -140,7 +140,13 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
             )
         names.append(name)
         usage = ", ".join(n for _, n in inputs)
-        help_inputs = "".join(f"%   {n}: real input, dimensionless ({t}).\n" for t, n in inputs)
+        help_inputs = "".join(
+            f"%   {n}: real {'vector' if t.startswith('const') else 'scalar' if is_slice else 'array'}, "
+            f"dimensionless ({t}).\n"
+            for t, n in inputs
+        )
+        if is_slice:
+            help_inputs += "%   Slice lengths are inferred; n, m or len sizes the output columns.\n"
         files[f"+ricemath/+orthopoly/{name}.m"] = (
             f"function result = {name}({usage})\n% {name.upper()} C library binding.\n"
             f"%   result = ricemath.orthopoly.{name}({usage})\n{help_inputs}"

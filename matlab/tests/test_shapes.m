@@ -46,6 +46,12 @@ end
 %!                 continue;
 %!             end
 %!             args = cellfun(@(s) decode(s, is_single), tokens, 'UniformOutput', false);
+%!             if strcmp(name{1}, 'gauss_from_recurrence')
+%!                 if numel(args{1}) < 3; continue; end
+%!             elseif strncmp(name{1}, 'gauss_', 6) || ...
+%!                    any(strcmp(name{1}, {'stieltjes', 'lanczos'}))
+%!                 if args{end} < 3; continue; end
+%!             end
 %!             if is_single
 %!                 args = cellfun(@single, args, 'UniformOutput', false);
 %!             end
