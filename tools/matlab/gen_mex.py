@@ -13,6 +13,7 @@ class InvalidParameterError(ValueError):
     """A C parameter the generator cannot parse."""
 
     def __init__(self, argument: str) -> None:
+        """Name the argument text that failed."""
         super().__init__(f"Invalid C parameter: {argument!r}")
 
 
