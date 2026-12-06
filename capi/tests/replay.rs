@@ -1,5 +1,8 @@
 //! Fixture inputs replayed through the C ABI and compared bit for bit with the Rust core.
-#[path = "../../tests/common/mod.rs"]
+
+#[cfg(test)]
+mod tests {
+#[path = "../../../tests/common/mod.rs"]
 mod common;
 
 use ricemath_orthopoly::{self as rust, Error};
@@ -337,3 +340,5 @@ macro_rules! replay {
 }
 replay!(replay_f64, f64, double, "");
 replay!(replay_f32, f32, single, "_f32");
+
+}
