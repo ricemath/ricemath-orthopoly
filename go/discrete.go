@@ -121,7 +121,7 @@ func rotate[T Float](diagonal, off []T, j int, c, s T) {
 }
 
 // chase moves the bulge of off[j+1] and returns the next rotation.
-func chase[T Float](off []T, j int, c, s T) (T, T) {
+func chase[T Float](off []T, j int, c, s T) (nextC, nextS T) {
 	bulge := s * off[j+1]
 	off[j+1] = c * off[j+1]
 	radius := hypotT(off[j], bulge)

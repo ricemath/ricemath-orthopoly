@@ -35,7 +35,7 @@ func RecurrenceTable[T Float](family Family[T], alpha, beta []T) error {
 	return nil
 }
 
-func recurrenceCoefficients[T Float](f Family[T], k int) (T, T) {
+func recurrenceCoefficients[T Float](f Family[T], k int) (alpha, beta T) {
 	n, pi := T(k), T(math.Pi)
 	switch f.Kind {
 	case KindLegendre:
@@ -87,7 +87,7 @@ func recurrenceCoefficients[T Float](f Family[T], k int) (T, T) {
 	return 0, 0
 }
 
-func jacobiCoefficients[T Float](a, b, n T, k int) (T, T) {
+func jacobiCoefficients[T Float](a, b, n T, k int) (alpha, beta T) {
 	s := a + b
 	t := T(2*n) + s
 	al := T(0)
