@@ -30,19 +30,25 @@ static void check_integer(double value, char kind) {
         (kind == 'n' && (value < 0 || value >= (double)SIZE_MAX)) ||
         (kind == 'i' && (value < INT32_MIN || value > INT32_MAX))) { invalid(); }
 }
-static void evaluate(const binding *entry, mxArray **result, int nrhs, const mxArray **prhs) {
-    if ((size_t)(nrhs - 1) != strlen(entry->kinds)) { invalid(); }
+static int validate_shapes(int nrhs, const mxArray **prhs) {
     const mxArray *shape = prhs[1];
-    const size_t count = mxGetNumberOfElements(shape);
     int single = 0;
     for (int arg = 1; arg < nrhs; ++arg) {
         const mxArray *input = prhs[arg];
         if ((!mxIsDouble(input) && !mxIsSingle(input)) || mxIsComplex(input) || mxIsSparse(input) ||
             mxGetNumberOfDimensions(input) != mxGetNumberOfDimensions(shape) ||
             memcmp(mxGetDimensions(input), mxGetDimensions(shape),
-                   mxGetNumberOfDimensions(shape) * sizeof(mwSize)) != 0) { invalid(); }
+                   (size_t)mxGetNumberOfDimensions(shape) * sizeof(mwSize)) != 0) { invalid(); }
         single |= mxIsSingle(input);
     }
+    return single;
+}
+static void evaluate(const binding *entry, mxArray **result, int nrhs, const mxArray **prhs) {
+    if ((size_t)(nrhs - 1) != strlen(entry->kinds) || nrhs < 2 || nrhs > 5 ||
+        entry->fields < 1 || entry->fields > 2) { invalid(); return; }
+    const int single = validate_shapes(nrhs, prhs);
+    const mxArray *shape = prhs[1];
+    const size_t count = mxGetNumberOfElements(shape);
     mxArray *outputs[2] = {NULL, NULL};
     for (int field = 0; field < entry->fields; ++field) {
         outputs[field] = mxCreateNumericArray(mxGetNumberOfDimensions(shape), mxGetDimensions(shape),
@@ -57,7 +63,8 @@ static void evaluate(const binding *entry, mxArray **result, int nrhs, const mxA
         }
     }
     for (size_t index = 0; index < count; ++index) {
-        double inputs[4] = {0}, values[2] = {0};
+        double inputs[4] = {0};
+        double values[2] = {0};
         for (int arg = 1; arg < nrhs; ++arg) {
             inputs[arg - 1] = number(prhs[arg], index);
             check_integer(inputs[arg - 1], entry->kinds[arg - 1]);
@@ -101,9 +108,9 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
         plhs[0] = mxCreateDoubleScalar((double)rm_orthopoly_max_order());
     } else if (strcmp(command, "functions") == 0) {
         const size_t count = sizeof(names) / sizeof(names[0]);
-        plhs[0] = mxCreateCellMatrix(count, 1);
+        plhs[0] = mxCreateCellMatrix((mwSize)count, 1);
         for (size_t index = 0; index < count; ++index) {
-            mxSetCell(plhs[0], index, mxCreateString(names[index]));
+            mxSetCell(plhs[0], (mwIndex)index, mxCreateString(names[index]));
         }
     } else { invalid(); }
 }
