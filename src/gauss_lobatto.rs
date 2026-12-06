@@ -178,6 +178,18 @@ mod tests {
     use crate::Error;
 
     #[test]
+    fn step_leaving_the_open_interval_is_rejected() {
+        // Given a Newton step that lands outside (-1, 1), when solving, then fail at once.
+        let mut calls = 0;
+        let result = interior_newton(0.75_f64, "outside", |x| {
+            calls += 1;
+            Ok(if x < 1.0 { -0.5 } else { 0.0 })
+        });
+        assert_eq!(result, Err(Error::NoConvergence { reason: "outside" }));
+        assert_eq!(calls, 1);
+    }
+
+    #[test]
     fn invalid_interior_seeds_fail_before_evaluation() {
         // Given a rounded endpoint or nonfinite seed, when solving, then do no recurrence work.
         for seed in [-1.0_f32, 1.0, f32::NAN, f32::NEG_INFINITY, f32::INFINITY] {
