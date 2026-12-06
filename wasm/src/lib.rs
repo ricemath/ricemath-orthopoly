@@ -15,10 +15,6 @@
 //! Array contents on error follow the C API contract. Unknown selectors return
 //! 100 and clear all error fields except status, without calling the C API.
 //! A Rust panic traps (`WebAssembly.RuntimeError`). Allocation alignment is 8; use matching free.
-#![expect(
-    clippy::cast_precision_loss,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 #![cfg_attr(
     test,
     expect(
