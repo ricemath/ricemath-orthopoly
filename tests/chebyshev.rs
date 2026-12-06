@@ -63,7 +63,7 @@ fn derivative_of_t_is_n_times_u() {
             let x = -1.0 + f64::from(i) / 32.0;
             let (_, d) = chebyshev_t_with_derivative(n, x).unwrap();
             let u = chebyshev_u(n - 1, x).unwrap();
-            let nf = n as f64;
+            let nf = f64::from(u32::try_from(n).unwrap());
             let tol = 16.0 * (nf + 1.0) * f64::EPSILON * nf * (nf + 1.0);
             assert!(
                 (d - nf * u).abs() <= tol,

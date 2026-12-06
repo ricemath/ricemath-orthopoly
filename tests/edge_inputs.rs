@@ -9,7 +9,7 @@ use std::panic::catch_unwind;
 fn no_panic<R>(name: &str, f: impl FnOnce() -> R) -> R {
     match catch_unwind(AssertUnwindSafe(f)) {
         Ok(r) => r,
-        Err(_) => panic!("panic in {name}"),
+        Err(payload) => panic!("panic in {name}: {payload:?}"),
     }
 }
 /// Float types under test, with the special values `S`.
@@ -27,14 +27,14 @@ impl Sp for f32 {
     }
 }
 const ORDERS: [usize; 4] = [0, 1, 5, 50];
-fn named(e: Error, want: &str) -> bool {
+fn named(e: &Error, want: &str) -> bool {
     matches!(e, Error::InvalidInput { name, .. } if name == want)
 }
 /// Checks the result for one special `x`.
 fn check_x<T: Sp>(what: &str, x: T, r: Result<T, Error>) {
     let bad = x.is_nan() || !x.is_finite();
     match r {
-        Err(e) => assert!(bad && named(e, "x"), "{what}: x={x:?} gave {e:?}"),
+        Err(e) => assert!(bad && named(&e, "x"), "{what}: x={x:?} gave {e:?}"),
         Ok(v) => {
             assert!(!bad, "{what}: x={x:?} gave a value");
             // Overflow gives an infinity of the right sign; NaN is not allowed.
@@ -128,7 +128,7 @@ fn order_limits() {
 /// A parameter result is a value, or `InvalidInput` naming one of `names`.
 fn param_ok<R>(what: &str, r: Result<R, Error>, names: &[&str]) {
     if let Err(e) = r {
-        assert!(names.iter().any(|n| named(e, n)), "{what}: unexpected error {e:?}");
+        assert!(names.iter().any(|n| named(&e, n)), "{what}: unexpected error {e:?}");
     }
 }
 fn family_parameters_body<T: Sp>() {
@@ -140,7 +140,7 @@ fn family_parameters_body<T: Sp>() {
             let bad_alpha = p.is_nan() || !p.is_finite() || p <= -T::ONE;
             let r = no_panic("gen_laguerre_l", || gen_laguerre_l(n, p, x));
             if bad_alpha {
-                assert!(named(r.unwrap_err(), "alpha"), "gen_laguerre_l alpha={p:?}");
+                assert!(named(&r.unwrap_err(), "alpha"), "gen_laguerre_l alpha={p:?}");
             }
             let r = no_panic("gen_laguerre_l_all", || {
                 let mut o = [T::ZERO; 6];
