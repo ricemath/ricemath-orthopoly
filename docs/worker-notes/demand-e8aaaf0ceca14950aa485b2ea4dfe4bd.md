@@ -1,0 +1,1 @@
+Cleared gocritic rangeValCopy (discrete_test.go), keyed Jacobi literal (family.go), errcheck in fixture.go via named-return close. baseline.txt has no go lines, so unchanged. go test passes except cgo (needs C lib, preexisting).
