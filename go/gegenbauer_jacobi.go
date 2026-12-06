@@ -23,7 +23,7 @@ func GegenbauerC[T Float](n int, lambda, x T) (T, error) {
 }
 
 // GegenbauerCWithDerivative returns C_n^(lambda)(x) and its derivative.
-func GegenbauerCWithDerivative[T Float](n int, lambda, x T) (T, T, error) {
+func GegenbauerCWithDerivative[T Float](n int, lambda, x T) (val, deriv T, err error) {
 	return familyDerivative(n, x, Gegenbauer(lambda), coefC(lambda))
 }
 
@@ -38,7 +38,7 @@ func JacobiP[T Float](n int, alpha, beta, x T) (T, error) {
 }
 
 // JacobiPWithDerivative returns P_n^(alpha,beta)(x) and its derivative.
-func JacobiPWithDerivative[T Float](n int, alpha, beta, x T) (T, T, error) {
+func JacobiPWithDerivative[T Float](n int, alpha, beta, x T) (val, deriv T, err error) {
 	return familyDerivative(n, x, Jacobi(alpha, beta), coefJ(alpha, beta))
 }
 
