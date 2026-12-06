@@ -2,7 +2,7 @@
 //! Reference values come from exact mathematics: the Legendre rule is symmetric,
 //! its weights sum to 2 and its nodes are strictly increasing.
 
-use ricemath_orthopoly::{gauss_from_recurrence, recurrence_table, Family};
+use ricemath_orthopoly::{Family, gauss_from_recurrence, recurrence_table};
 
 #[test]
 fn legendre_rule_is_sorted_symmetric_and_has_mass_two() {
@@ -16,7 +16,10 @@ fn legendre_rule_is_sorted_symmetric_and_has_mass_two() {
     }
     for i in 0..N {
         assert!((x[i] + x[N - 1 - i]).abs() < 1e-13, "node symmetry at {i}");
-        assert!((w[i] - w[N - 1 - i]).abs() < 1e-13, "weight symmetry at {i}");
+        assert!(
+            (w[i] - w[N - 1 - i]).abs() < 1e-13,
+            "weight symmetry at {i}"
+        );
     }
     assert!(x[N / 2].abs() < 1e-14);
     let sum: f64 = w.iter().sum();
