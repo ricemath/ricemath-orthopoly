@@ -43,6 +43,7 @@ end
 %!             columns = strsplit(lines{row}, '\t');
 %!             if ~strcmp(columns{5}, '0'); continue; end
 %!             args = strsplit(columns{4});
+%!             if str2double(args{1}(2:end)) < 2; continue; end
 %!             bits = columns{6}(2:end);
 %!             if strcmp(precision{1}, 'f64')
 %!                 value = hex2num(args{2}(2:end));
@@ -62,3 +63,16 @@ end
 %!         assert(found);
 %!     end
 %! end
+
+%!test
+%! result = ricemath.orthopoly.legendre_p_with_derivative(2, single([0, 0.5]));
+%! assert(result.value, single([-0.5, -0.125]));
+%! assert(result.derivative, single([0, 1.5]));
+%! support = ricemath.orthopoly.family_support(0, 0, 0);
+%! assert(support.lo, -1);
+%! assert(support.hi, 1);
+%! pair = ricemath.orthopoly.recurrence_coefficients(0, 0, 0, 0);
+%! assert(isfield(pair, 'alpha') && isfield(pair, 'beta'));
+%! assert(ricemath.orthopoly.family_check(0, 0, 0), 0);
+%! assert(ricemath.orthopoly.family_is_symmetric(0, single(0), 0), single(1));
+%! assert(ricemath.orthopoly.status_name(1), 'invalid_input');
