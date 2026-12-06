@@ -25,9 +25,13 @@ fn lanczos_of_a_legendre_rule_gives_the_legendre_recurrence() {
         lanczos(&x, &w, &mut alpha, &mut beta, &mut work).unwrap();
         assert!(alpha.iter().all(|a| a.abs() < 1e-13), "n = {n}: {alpha:?}");
         assert!((beta[0] - 2.0).abs() < 1e-13);
-        for (k, b) in beta.iter().enumerate().skip(1) {
-            let k = k as f64;
-            assert!((b - k * k / (4.0 * k * k - 1.0)).abs() < 1e-13, "n = {n}, k = {k}");
+        let mut k = 0.0_f64;
+        for b in beta.iter().skip(1) {
+            k += 1.0;
+            assert!(
+                (b - k * k / (4.0 * k * k - 1.0)).abs() < 1e-13,
+                "n = {n}, k = {k}"
+            );
         }
     }
 }
