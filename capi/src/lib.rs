@@ -6,11 +6,6 @@
 //! Detail may be null. Status 0 writes outputs; other statuses leave scalar outputs
 //! unchanged, and output array contents are undefined. Every core call is inside
 //! `catch_unwind(AssertUnwindSafe(..))`; a caught panic returns 7.
-#![expect(
-    clippy::cast_possible_wrap,
-    clippy::indexing_slicing,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 #![cfg_attr(
     test,
     expect(
