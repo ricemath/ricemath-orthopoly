@@ -43,7 +43,7 @@ static int validate_shapes(int nrhs, const mxArray **prhs) {
     }
     return single;
 }
-static void store(mxArray *output, size_t index, double value) {
+static void store(const mxArray *output, size_t index, double value) {
     if (mxIsSingle(output)) { ((float *)mxGetData(output))[index] = (float)value; }
     else { ((double *)mxGetData(output))[index] = value; }
 }
