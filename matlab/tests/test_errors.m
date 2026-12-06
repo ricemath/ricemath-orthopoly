@@ -10,13 +10,13 @@ end
 %!     error('test:missing', 'Expected an error');
 %! catch exception
 %!     assert(exception.identifier, ['ricemath:orthopoly:', kind]);
-%!     assert(~isempty(exception.message));
+%!     thrown_message = exception.message;
 %! end
 %! [result, err] = ricemath_orthopoly_call(name, slice, args{:});
 %! assert(isempty(result));
 %! assert(err.status, status);
 %! assert(err.kind_name, kind);
-%! assert(ischar(err.message) && ~isempty(err.message));
+%! assert(err.message, thrown_message);
 %! assert(sort(fieldnames(err)), sort([{'status'; 'kind_name'; 'message'}; fields(:)]));
 %!endfunction
 
@@ -27,11 +27,16 @@ end
 
 %!test
 %! check_form('invalid_input', 1, 'chebyshev_t', false, {2, NaN}, {'name'; 'reason'});
+%! [~, err] = ricemath_orthopoly_call('chebyshev_t', false, 2, NaN);
+%! assert(err.name, 'x');
+%! assert(err.reason, 'must be finite');
+%! assert(err.message, 'invalid input x: must be finite');
 
 %!test
 %! check_form('order_too_large', 2, 'chebyshev_t', false, {2000000, 0.5}, ...
 %!            {'name'; 'value'; 'limit'});
 %! [~, err] = ricemath_orthopoly_call('chebyshev_t', false, 2000000, 0.5);
+%! assert(err.name, 'n');
 %! assert(err.value, 2000000);
 %! assert(err.limit, 1048576);
 %! assert(err.message, [err.name, ' = 2000000 is above the limit 1048576']);
@@ -41,3 +46,8 @@ end
 
 %!test
 %! check_form('empty_slice', 4, 'chebyshev_series', true, {[], 0}, {'name'});
+
+%!test
+%! [~, err] = ricemath_orthopoly_call('chebyshev_series', true, [], 0);
+%! assert(err.name, 'coeffs');
+%! assert(err.message, 'slice coeffs is empty');

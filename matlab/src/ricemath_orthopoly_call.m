@@ -59,6 +59,7 @@ end
 
 function err = error_struct(kind, text)
     % Build err from the gateway text "name: reason (value=V, limit=L)".
+    text = regexprep(text, '^ricemath_orthopoly_mex:\s*', '');
     pattern = '^([^:]*):\s*(.*?)\s*(\(value=(\d+), limit=(\d+)\))?$';
     parts = regexp(text, pattern, 'tokens', 'once');
     err = struct('status', status_code(kind), 'kind_name', kind, 'message', text);
@@ -120,15 +121,6 @@ function code = status_code(kind)
 end
 
 function text = number_text(value)
-    % Shortest %.17g text that reads back the same value.
-    if isempty(value)
-        text = '0';
-        return
-    end
-    for digits = 1:17
-        text = sprintf('%.*g', digits, value);
-        if str2double(text) == value
-            return
-        end
-    end
+    % Match Rust integer Display without switching to scientific notation.
+    text = sprintf('%.17g', value);
 end
