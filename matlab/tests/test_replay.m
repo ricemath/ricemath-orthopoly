@@ -7,6 +7,9 @@ end
 %! % A token is "nan" or the hex bits of one value.
 %! if strcmp(token, 'nan')
 %!     value = NaN;
+%!     if single_precision
+%!         value = single(value);
+%!     end
 %! elseif single_precision
 %!     value = typecast(uint32(hex2dec(token)), 'single');
 %! else
@@ -31,7 +34,18 @@ end
 %!             args{end + 1} = decode_one(token(2:end), single_precision);
 %!         case 'a'
 %!             parts = strsplit(token(2:end), ',');
-%!             values = cellfun(@(s) decode_one(s, single_precision), parts);
+%!             nan_bits = '7ff8000000000000';
+%!             if single_precision
+%!                 nan_bits = '7fc00000';
+%!             end
+%!             parts(strcmp(parts, 'nan')) = {nan_bits};
+%!             if numel(token) == 1
+%!                 values = [];
+%!             elseif single_precision
+%!                 values = typecast(uint32(hex2dec(char(parts))), 'single');
+%!             else
+%!                 values = hex2num(char(parts));
+%!             end
 %!             args{end + 1} = values(:);
 %!         case 'F'
 %!             parts = strsplit(token(2:end), ':');
@@ -52,13 +66,10 @@ end
 %! value = value(:);
 %! if single_precision
 %!     value = single(value);
-%!     width = 4;
 %! else
 %!     value = double(value);
-%!     width = 8;
 %! end
-%! bytes = flipud(reshape(typecast(value, 'uint8'), width, []));
-%! hex = cellstr(reshape(sprintf('%02x', bytes), 2 * width, [])');
+%! hex = cellstr(num2hex(value));
 %! hex(isnan(value)) = {'nan'};
 %! text = strjoin(hex', ',');
 %!endfunction
@@ -126,7 +137,9 @@ end
 %!     count = count + 1;
 %!     name = columns{3};
 %!     single_precision = strcmp(columns{2}, 'f32');
-%!     seen{end + 1} = name;
+%!     if ~any(strcmp(seen, name))
+%!         seen{end + 1} = name;
+%!     end
 %!     args = decode_args(columns{4}, single_precision);
 %!     status = 0;
 %!     actual = '-';
