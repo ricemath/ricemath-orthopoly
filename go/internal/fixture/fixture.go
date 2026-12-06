@@ -18,13 +18,18 @@ type Table struct {
 }
 
 // Read reads a fixture, rejecting inconsistent row widths or a missing header.
-func Read(path string) (*Table, error) {
-	file, err := os.Open(filepath.Clean(path))
+func Read(path string) (table *Table, err error) {
+	var file *os.File
+	file, err = os.Open(filepath.Clean(path))
 	if err != nil {
 		return nil, err
 	}
-	defer func() { _ = file.Close() }()
-	table := &Table{}
+	defer func() {
+		if cerr := file.Close(); cerr != nil && err == nil {
+			table, err = nil, cerr
+		}
+	}()
+	table = &Table{}
 	scanner := bufio.NewScanner(file)
 	for scanner.Scan() {
 		line := scanner.Text()
