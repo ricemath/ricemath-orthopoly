@@ -1,9 +1,4 @@
 //! Contract between the public C header and the Rust exports.
-#![expect(
-    clippy::cognitive_complexity,
-    clippy::too_many_lines,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 use ricemath_orthopoly_capi as capi;
 use std::collections::BTreeSet;
 

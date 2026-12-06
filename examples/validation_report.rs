@@ -1,14 +1,6 @@
 //! Replay all fixture routes and write deterministic per-routine validation metrics.
 //! Evaluation errors use eps * mag (derivatives: eps * dmag); Gauss errors use
 //! eps * node scale and eps * weight. Other errors use the complete fixture bound.
-#![expect(
-    clippy::indexing_slicing,
-    clippy::needless_pass_by_value,
-    clippy::too_many_lines,
-    clippy::unwrap_used,
-    trivial_casts,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 
 #[path = "../tests/common/mod.rs"]
 mod common;

@@ -1,9 +1,4 @@
 //! Concurrent calls through the public C boundary must reproduce every output bit.
-#![expect(
-    clippy::indexing_slicing,
-    clippy::multiple_unsafe_ops_per_block,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 use ricemath_orthopoly_capi::*;
 use std::{sync::Barrier, thread, time::Instant};
 

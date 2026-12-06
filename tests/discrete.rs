@@ -1,9 +1,4 @@
 //! Discrete-measure replay and input-contract checks.
-#![expect(
-    clippy::cognitive_complexity,
-    clippy::too_many_lines,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 
 mod common;
 
