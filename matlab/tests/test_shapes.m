@@ -1,0 +1,73 @@
+function test_shapes()
+    % Verify slice inputs and caller buffers against direct Rust results.
+    % Copyright (c) 2026 Kevin J. Rice
+end
+
+%!function value = decode(token, single_precision)
+%! if token(1) == 'i'
+%!     value = str2double(token(2:end));
+%!     return;
+%! end
+%! parts = strsplit(token(2:end), ',');
+%! if single_precision
+%!     value = typecast(uint32(hex2dec(parts')), 'single');
+%! else
+%!     value = hex2num(char(parts));
+%! end
+%!endfunction
+
+%!test
+%! % Expected bits are from one direct Rust run of the fixture_results example.
+%! lines = strsplit(fileread(getenv('RICEMATH_ORTHOPOLY_RESULTS')), '\n');
+%! names = {'chebyshev_t_all', 'chebyshev_u_all', 'stieltjes', 'lanczos', ...
+%!          'gauss_chebyshev_t', 'gauss_chebyshev_u', 'gegenbauer_c_all', ...
+%!          'gauss_from_recurrence', 'hermite_h_all', 'hermite_he_all', ...
+%!          'jacobi_p_all', 'laguerre_l_all', 'gen_laguerre_l_all', ...
+%!          'legendre_p_all', 'gauss_legendre', 'gauss_lobatto_legendre', ...
+%!          'gauss_radau_legendre', 'recurrence_table', 'gauss_hermite', ...
+%!          'gauss_hermite_e', 'gauss_laguerre', 'gauss_gen_laguerre', ...
+%!          'gauss_gegenbauer', 'gauss_jacobi', 'chebyshev_series', 'legendre_series'};
+%! for precision = {'f64', 'f32'}
+%!     is_single = strcmp(precision{1}, 'f32');
+%!     for name = names
+%!         prefix = sprintf('CALL\t%s\t%s\t', precision{1}, name{1});
+%!         selected = find(strncmp(lines, prefix, numel(prefix)));
+%!         found = false;
+%!         for row = selected
+%!             columns = strsplit(lines{row}, '\t');
+%!             if ~strcmp(columns{5}, '0'); continue; end
+%!             tokens = strsplit(columns{4});
+%!             args = cellfun(@(s) decode(s, is_single), tokens, 'UniformOutput', false);
+%!             if is_single
+%!                 args = cellfun(@single, args, 'UniformOutput', false);
+%!             end
+%!             actual = feval(['ricemath.orthopoly.', name{1}], args{:});
+%!             if isstruct(actual)
+%!                 actual = struct2cell(actual);
+%!             else
+%!                 actual = {actual};
+%!             end
+%!             expected = strsplit(columns{6});
+%!             for field = 1:numel(expected)
+%!                 value = decode(expected{field}, is_single);
+%!                 assert(size(actual{field}), [numel(value), 1]);
+%!                 if is_single
+%!                     assert(typecast(actual{field}(:), 'uint32'), typecast(value(:), 'uint32'));
+%!                 else
+%!                     assert(typecast(actual{field}(:), 'uint64'), typecast(value(:), 'uint64'));
+%!                 end
+%!             end
+%!             found = true;
+%!             break;
+%!         end
+%!         assert(found);
+%!     end
+%! end
+
+%!test
+%! try
+%!     ricemath.orthopoly.gauss_from_recurrence([0, 0], 2);
+%!     error('test:missing', 'Expected a length error');
+%! catch exception
+%!     assert(exception.identifier, 'ricemath:orthopoly:length_mismatch');
+%! end
