@@ -1,0 +1,31 @@
+# Draft only; no fixture tolerance has been measured for this new output.
+name: chebyshev_series_with_derivative
+module: series
+status: proposed
+row: PROPOSED-CHEBYSHEV-SERIES-DERIVATIVE
+functions: [chebyshev_series_with_derivative]
+signatures: |
+  pub fn chebyshev_series_with_derivative<T: Float>(coeffs: &[T], x: T) -> Result<(T, T), Error>
+summary: "Return (sum c_k T_k(x), sum c_k T'_k(x)); c_0 is included in full."
+fixture: "proposed: series_derivative.tsv and series_derivative_f32.tsv, Chebyshev rows; generated, not present"
+formula: "Differentiate Clenshaw: b_N=b_{N+1}=d_N=d_{N+1}=0; for k=N-1 down to 1, b_k=c_k+2x*b_{k+1}-b_{k+2}, d_k=2*b_{k+1}+2x*d_{k+1}-d_{k+2}. Return (c_0+x*b_1-b_2, b_1+x*d_1-d_2); singleton returns (c_0,0). Caller-type arithmetic, no allocation."
+range_note: "Validate coeffs first: nonempty, length<=MAX_ORDER, all finite; then x finite in [-1,1]. Use O3 named errors coeffs/x. Initial compact domain is proposed, not inherited from existing series API. Overflow outside the promised finite-result regime requires a documented policy before implementation."
+citations:
+  - source: "DLMF Chebyshev recurrence"
+    locator: "eq. 18.9.1 and Table 18.9.1; seed read 2026-11-29, inherited only"
+    read: via
+    via: "spec/chebyshev_series.yaml citations; differentiated recurrence derived for this proposal"
+  - source: "Clenshaw (1955), A note on the summation of Chebyshev series; paper, not code"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath 60-digit direct basis and analytic derivative sums, not differentiated Clenshaw. Generate cancellation and endpoint cases in both precisions. Preserve O10 value policy; derive slope bound from sum |c_k| k^2 and measured straight-recurrence errors, including rounding propagation. No unmeasured fixed multiplier."
+    test: tests/series_derivative.rs
+  - route: X
+    what: "Independent scipy eval_chebyt direct sum; slope uses k*eval_chebyu(k-1,x) for k>=1, with constant derivative zero. Do not use finite differences as the oracle."
+    test: tests/series_derivative.rs
+  - route: P
+    what: "Given constants, zero/one-hot or cancelling coefficients, when called, then value and slope obey linearity, endpoint limits and basis identities. Given empty/oversized/nonfinite coefficients or invalid x, when called, then O3 errors occur before evaluation. Test signed zero, x=-1/0/1, NaN and infinities; each test <1 minute."
+    test: tests/series_derivative.rs
+types: [f32, f64]
