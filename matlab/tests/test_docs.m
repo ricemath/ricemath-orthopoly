@@ -20,7 +20,7 @@ end
 %! root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
 %! example = fullfile(root, 'matlab', 'examples', 'example.m');
 %! expected = fenced(doc_text(), 'text', '<!-- expected output of matlab/examples/example.m -->');
-%! actual = evalc('run(example)');
+%! actual = evalc('source(example)');
 %! expected_lines = strsplit(strtrim(expected), "\n");
 %! actual_lines = strsplit(strtrim(actual), "\n");
 %! for index = 1:min(numel(expected_lines), numel(actual_lines))
