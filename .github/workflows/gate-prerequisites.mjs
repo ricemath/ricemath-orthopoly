@@ -85,8 +85,17 @@ if (process.argv[2] === '--check-workflows') {
     const gate = readFileSync(join(root, 'tools/gate.sh'), 'utf8');
     assert.doesNotMatch(gate, /\bhave(?:_go)?\b|qemu-aarch64-static/);
     const skips = gate.split('\n').filter((line) => line.includes('SKIPPED'));
-    assert.equal(skips.length, 1);
+    assert.equal(skips.length, 6);
     assert.match(skips[0], /if \[ -z "\$C_FILES" \]; then echo "SKIPPED: no C files"/);
+    // The five optional MATLAB steps may skip when their tool is missing.
+    const matlabSkips = [
+      /SKIPPED: \$tool is not installed/,
+      /SKIPPED: mkoctfile is not installed/,
+      /SKIPPED: clang-tidy is not installed/,
+      /SKIPPED: cppcheck is not installed/,
+      /SKIPPED: octave or mkoctfile is not installed/,
+    ];
+    matlabSkips.forEach((pattern, index) => assert.match(skips[index + 1], pattern));
     assert.match(gate, /CGO_ENABLED=1 go test -race/);
   });
   test('CI installs prerequisites, tests them, then runs the gate directly', () => {
