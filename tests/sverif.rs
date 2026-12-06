@@ -15,9 +15,18 @@ fn value<T: Float>(f: &str, n: usize, a: T, b: T, x: T) -> R<(T, T)> {
         "hermite_h" => (hermite_h(n, x)?, hermite_h_with_derivative(n, x)?.1),
         "hermite_he" => (hermite_he(n, x)?, hermite_he_with_derivative(n, x)?.1),
         "laguerre_l" => (laguerre_l(n, x)?, laguerre_l_with_derivative(n, x)?.1),
-        "gen_laguerre_l" => (gen_laguerre_l(n, a, x)?, gen_laguerre_l_with_derivative(n, a, x)?.1),
-        "gegenbauer_c" => (gegenbauer_c(n, a, x)?, gegenbauer_c_with_derivative(n, a, x)?.1),
-        "jacobi_p" => (jacobi_p(n, a, b, x)?, jacobi_p_with_derivative(n, a, b, x)?.1),
+        "gen_laguerre_l" => (
+            gen_laguerre_l(n, a, x)?,
+            gen_laguerre_l_with_derivative(n, a, x)?.1,
+        ),
+        "gegenbauer_c" => (
+            gegenbauer_c(n, a, x)?,
+            gegenbauer_c_with_derivative(n, a, x)?.1,
+        ),
+        "jacobi_p" => (
+            jacobi_p(n, a, b, x)?,
+            jacobi_p_with_derivative(n, a, b, x)?.1,
+        ),
         _ => panic!("unknown function {f}"),
     };
     Ok(v)
@@ -25,15 +34,27 @@ fn value<T: Float>(f: &str, n: usize, a: T, b: T, x: T) -> R<(T, T)> {
 
 /// Largest k of the fixture rows of `f` for the type (the route tolerance factor).
 fn kmax<T: Float>(f: &str) -> f64 {
-    common::eval::rows::<T>(f).1.iter().map(|r| r.k).fold(32.0, f64::max)
+    common::eval::rows::<T>(f)
+        .1
+        .iter()
+        .map(|r| r.k)
+        .fold(32.0, f64::max)
 }
 
 fn fresh<T: Float>() {
-    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/sverif/generated/fresh_points.tsv");
+    let path = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/sverif/generated/fresh_points.tsv"
+    );
     let text = std::fs::read_to_string(path).unwrap();
     let mut lines = text.lines();
-    assert!(lines.next().unwrap().starts_with("# generator: tools/sverif/fresh_points.py"));
-    lines.next(); // columns
+    assert!(
+        lines
+            .next()
+            .unwrap()
+            .starts_with("# generator: tools/sverif/fresh_points.py")
+    );
+    lines.next();
     let e = eps::<T>();
     let mut failures = Vec::new();
     let mut count = 0;
@@ -100,7 +121,10 @@ fn non_finite_and_domain_errors() {
 #[test]
 fn fill_forms_reject_empty_slice_and_match_values() {
     let mut empty: [f64; 0] = [];
-    assert!(matches!(legendre_p_all(0.3, &mut empty), Err(Error::EmptySlice { .. })));
+    assert!(matches!(
+        legendre_p_all(0.3, &mut empty),
+        Err(Error::EmptySlice { .. })
+    ));
     let mut out = [0.0f64; 8];
     hermite_h_all(0.7, &mut out).unwrap();
     for (n, v) in out.iter().enumerate() {
@@ -127,7 +151,10 @@ fn parity_symmetry() {
         let s = if n % 2 == 0 { 1.0 } else { -1.0 };
         for x in [0.3f64, 0.77] {
             let (p, q) = (legendre_p(n, x).unwrap(), legendre_p(n, -x).unwrap());
-            assert!((q - s * p).abs() <= 64.0 * f64::EPSILON * 12.0, "legendre n={n}");
+            assert!(
+                (q - s * p).abs() <= 64.0 * f64::EPSILON * 12.0,
+                "legendre n={n}"
+            );
         }
     }
 }
