@@ -4,10 +4,6 @@
 //! `spec/gauss_lobatto.yaml`: no source text was read for the Lobatto and Radau
 //! formulas (`read: none`, locator missing); independent closed-form moments
 //! validate them. The routines allocate nothing.
-#![expect(
-    clippy::indexing_slicing,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 
 use crate::error::{Error, check_len, check_slice};
 use crate::float::Float;

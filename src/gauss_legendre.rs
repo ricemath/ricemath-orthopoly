@@ -1,8 +1,4 @@
 //! The Gauss-Legendre rule, computed by Newton iteration on `P_n`.
-#![expect(
-    clippy::indexing_slicing,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 
 use crate::error::{Error, check_len, check_slice};
 use crate::float::Float;
