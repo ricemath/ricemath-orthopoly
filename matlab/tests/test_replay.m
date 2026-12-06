@@ -22,7 +22,7 @@ end
 %! args = {};
 %! family_ids = {'legendre', 'chebyshev_t', 'chebyshev_u', 'hermite_h', 'hermite_he', ...
 %!               'laguerre', 'gegenbauer', 'jacobi'};
-%! for token = strsplit(text, ' ')
+%! for token = ostrsplit(text, ' ')
 %!     token = token{1};
 %!     if isempty(token)
 %!         continue;
@@ -33,7 +33,7 @@ end
 %!         case 'x'
 %!             args{end + 1} = decode_one(token(2:end), single_precision);
 %!         case 'a'
-%!             parts = strsplit(token(2:end), ',');
+%!             parts = ostrsplit(token(2:end), ',');
 %!             nan_bits = '7ff8000000000000';
 %!             if single_precision
 %!                 nan_bits = '7fc00000';
@@ -48,7 +48,7 @@ end
 %!             end
 %!             args{end + 1} = values(:);
 %!         case 'F'
-%!             parts = strsplit(token(2:end), ':');
+%!             parts = ostrsplit(token(2:end), ':');
 %!             extra = zeros(1, 2);
 %!             for index = 2:numel(parts)
 %!                 extra(index - 1) = decode_one(parts{index}, single_precision);
@@ -136,7 +136,7 @@ end
 %!         break;
 %!     end
 %!     row = row + 1;
-%!     columns = strsplit(line, char(9), 'CollapseDelimiters', false);
+%!     columns = ostrsplit(line, char(9), false);
 %!     if strcmp(columns{1}, 'END')
 %!         ended = true;
 %!         assert(str2double(columns{2}), count, 'END count differs from the CALL lines');
