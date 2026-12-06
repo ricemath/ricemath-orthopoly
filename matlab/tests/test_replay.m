@@ -119,14 +119,21 @@ end
 
 %!function [count, differences, seen] = replay(path)
 %! % Replay all CALL lines; differences holds {line, function, text} rows.
-%! lines = strsplit(fileread(path), "\n");
-%! lines = lines(~cellfun(@isempty, lines));
+%! stream = fopen(path, 'r');
+%! assert(stream >= 0, 'Cannot open RICEMATH_ORTHOPOLY_RESULTS');
+%! cleanup = onCleanup(@() fclose(stream));
 %! count = 0;
 %! differences = {};
 %! seen = {};
 %! ended = false;
-%! for row = 1:numel(lines)
-%!     columns = strsplit(lines{row}, "\t", 'CollapseDelimiters', false);
+%! row = 0;
+%! while true
+%!     line = fgetl(stream);
+%!     if ~ischar(line)
+%!         break;
+%!     end
+%!     row = row + 1;
+%!     columns = strsplit(line, char(9), 'CollapseDelimiters', false);
 %!     if strcmp(columns{1}, 'END')
 %!         ended = true;
 %!         assert(str2double(columns{2}), count, 'END count differs from the CALL lines');
