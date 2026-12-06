@@ -1,0 +1,31 @@
+# Draft only; route references and tolerance factors need oracle authorization.
+name: legendre_series_with_derivative
+module: series
+status: proposed
+row: PROPOSED-LEGENDRE-SERIES-DERIVATIVE
+functions: [legendre_series_with_derivative]
+signatures: |
+  pub fn legendre_series_with_derivative<T: Float>(coeffs: &[T], x: T) -> Result<(T, T), Error>
+summary: "Return (sum c_k P_k(x), sum c_k P'_k(x)) in the conventional Legendre normalization."
+fixture: "proposed: series_derivative.tsv and series_derivative_f32.tsv, Legendre rows; generated, not present"
+formula: "Differentiate Legendre Clenshaw with A_k=(2k+1)/(k+1), C_{k+1}=(k+1)/(k+2). Set b_N=b_{N+1}=d_N=d_{N+1}=0; descend k=N-1..0 using b_k=c_k+A_k*x*b_{k+1}-C_{k+1}*b_{k+2}, d_k=A_k*(b_{k+1}+x*d_{k+1})-C_{k+1}*d_{k+2}. Return (b_0,d_0). Caller-type arithmetic, no allocation."
+range_note: "Validate nonempty coeffs, length<=MAX_ORDER and finite elements before x; x must be finite and in [-1,1]. Return named O3 errors coeffs/x. Compact initial domain and finite-result overflow policy require approval; do not silently inherit a wider promise from existing series."
+citations:
+  - source: "DLMF Legendre recurrence and derivative identity"
+    locator: "eq. 18.9.1, Table 18.9.1 and eq. 18.9.15; seed read 2026-11-29, inherited only"
+    read: via
+    via: "spec/legendre_series.yaml and spec/legendre_p.yaml citations; differentiated Clenshaw derived for this proposal"
+  - source: "Clenshaw (1955), A note on the summation of Chebyshev series; paper, not code"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "60-digit mpmath direct Legendre and analytic derivative sums on rounded inputs. Retain O10 value bound; measure derivative factors using sum |c_k| k(k+1)/2 and independent rounding propagation. Include cancellation and both endpoints, not a relative slope tolerance near zero."
+    test: tests/series_derivative.rs
+  - route: X
+    what: "Independent scipy eval_legendre value sum; derivative sum uses (k+1)/2 times eval_jacobi(k-1,1,1,x) for k>=1. Constant derivative is exactly zero. No crate reference generation or finite-difference oracle."
+    test: tests/series_derivative.rs
+  - route: P
+    what: "Given constant/one-hot/cancelling coefficient vectors, when evaluated, then values and slopes satisfy basis selection, endpoint identities, parity and linearity within generated bounds. Given invalid coefficients, lengths or x, when called, then O3 errors occur in argument order. Include singleton, signed zero, threshold lengths and NaN/infinities; each test <1 minute."
+    test: tests/series_derivative.rs
+types: [f32, f64]

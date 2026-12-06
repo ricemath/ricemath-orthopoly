@@ -1,0 +1,3 @@
+ORTHOPOLY-MUTANTS-6: list 2 equivalent mutants, add boundary tests
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
