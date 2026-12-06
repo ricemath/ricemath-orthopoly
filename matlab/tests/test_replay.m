@@ -1,0 +1,163 @@
+function test_replay()
+    % Replay every fixture result line through the public wrappers and compare exact bits.
+    % Copyright (c) 2026 Kevin J. Rice
+end
+
+%!function value = decode_one(token, single_precision)
+%! % A token is "nan" or the hex bits of one value.
+%! if strcmp(token, 'nan')
+%!     value = NaN;
+%! elseif single_precision
+%!     value = typecast(uint32(hex2dec(token)), 'single');
+%! else
+%!     value = hex2num(token);
+%! end
+%!endfunction
+
+%!function args = decode_args(text, single_precision)
+%! % Turn the argument column into wrapper arguments; F tokens are family, a and b.
+%! args = {};
+%! family_ids = {'legendre', 'chebyshev_t', 'chebyshev_u', 'hermite_h', 'hermite_he', ...
+%!               'laguerre', 'gegenbauer', 'jacobi'};
+%! for token = strsplit(text, ' ')
+%!     token = token{1};
+%!     if isempty(token)
+%!         continue;
+%!     end
+%!     switch token(1)
+%!         case 'i'
+%!             args{end + 1} = str2double(token(2:end));
+%!         case 'x'
+%!             args{end + 1} = decode_one(token(2:end), single_precision);
+%!         case 'a'
+%!             parts = strsplit(token(2:end), ',');
+%!             values = cellfun(@(s) decode_one(s, single_precision), parts);
+%!             args{end + 1} = values(:);
+%!         case 'F'
+%!             parts = strsplit(token(2:end), ':');
+%!             extra = cellfun(@(s) decode_one(s, single_precision), parts(2:end));
+%!             extra(end + 1:2) = 0;
+%!             args = [args, {find(strcmp(family_ids, parts{1})) - 1, extra(1), extra(2)}];
+%!         otherwise
+%!             error('test:format', 'Unknown argument token %s', token);
+%!     end
+%! end
+%! if single_precision
+%!     args = cellfun(@single, args, 'UniformOutput', false);
+%! end
+%!endfunction
+
+%!function text = encode(value, single_precision)
+%! % The same text as the Rust core: hex bits, or nan for any NaN.
+%! value = value(:);
+%! if single_precision
+%!     value = single(value);
+%!     width = 4;
+%! else
+%!     value = double(value);
+%!     width = 8;
+%! end
+%! bytes = flipud(reshape(typecast(value, 'uint8'), width, []));
+%! hex = cellstr(reshape(sprintf('%02x', bytes), 2 * width, [])');
+%! hex(isnan(value)) = {'nan'};
+%! text = strjoin(hex', ',');
+%!endfunction
+
+%!function text = output_text(name, result, single_precision)
+%! % Render the wrapper result like the output column of the results file.
+%! if strcmp(name, 'family_check')
+%!     text = '';
+%!     return;
+%! end
+%! if isstruct(result)
+%!     result = struct2cell(result);
+%! else
+%!     result = {result};
+%! end
+%! is_array = ~isempty(regexp(name, '(_all$|^gauss_|^recurrence_table$|^stieltjes$|^lanczos$)', 'once'));
+%! parts = cell(size(result));
+%! for index = 1:numel(result)
+%!     if strcmp(name, 'family_is_symmetric')
+%!         parts{index} = sprintf('i%d', result{index});
+%!     elseif is_array
+%!         parts{index} = ['a', encode(result{index}, single_precision)];
+%!     else
+%!         parts{index} = ['x', encode(result{index}, single_precision)];
+%!     end
+%! end
+%! text = strjoin(parts, ' ');
+%!endfunction
+
+%!function [count, differences, seen] = replay(path)
+%! % Replay all CALL lines; differences holds {line, function, text} rows.
+%! lines = strsplit(fileread(path), "\n");
+%! lines = lines(~cellfun(@isempty, lines));
+%! count = 0;
+%! differences = {};
+%! seen = {};
+%! ended = false;
+%! for row = 1:numel(lines)
+%!     columns = strsplit(lines{row}, "\t", 'CollapseDelimiters', false);
+%!     if strcmp(columns{1}, 'END')
+%!         ended = true;
+%!         assert(str2double(columns{2}), count, 'END count differs from the CALL lines');
+%!         continue;
+%!     end
+%!     assert(~ended && numel(columns) == 6 && strcmp(columns{1}, 'CALL'), 'Malformed line %d', row);
+%!     count = count + 1;
+%!     name = columns{3};
+%!     single_precision = strcmp(columns{2}, 'f32');
+%!     seen{end + 1} = name;
+%!     args = decode_args(columns{4}, single_precision);
+%!     status = 0;
+%!     actual = '-';
+%!     try
+%!         actual = output_text(name, feval(['ricemath.orthopoly.', name], args{:}), single_precision);
+%!     catch exception
+%!         prefix = 'ricemath:orthopoly:';
+%!         if ~strncmp(exception.identifier, prefix, numel(prefix))
+%!             rethrow(exception);
+%!         end
+%!         status = status_of(exception.identifier(numel(prefix) + 1:end));
+%!     end
+%!     if status ~= str2double(columns{5}) || ~strcmp(actual, columns{6})
+%!         differences(end + 1, :) = {row, name, sprintf('status %d/%s', status, columns{5})};
+%!     end
+%! end
+%! assert(ended, 'Missing END line');
+%!endfunction
+
+%!test
+%! path = getenv('RICEMATH_ORTHOPOLY_RESULTS');
+%! assert(~isempty(path), 'RICEMATH_ORTHOPOLY_RESULTS is not set');
+%! started = tic();
+%! [count, differences, seen] = replay(path);
+%! generated = dir(fullfile(fileparts(which('ricemath_orthopoly_call')), '..', 'generated', ...
+%!                          '+ricemath', '+orthopoly', '*.m'));
+%! bound = setdiff(strrep({generated.name}, '.m', ''), {'max_order', 'status_name', 'version'});
+%! missing = setdiff(bound, seen);
+%! printf('replayed %d lines in %.1f s, %d differences\n', count, toc(started), rows(differences));
+%! for index = 1:min(10, rows(differences))
+%!     printf('line %d, %s: %s\n', differences{index, :});
+%! end
+%! assert(rows(differences), 0);
+%! assert(isempty(missing), ['No result line for: ', strjoin(missing, ', ')]);
+
+%!test
+%! saved = getenv('RICEMATH_ORTHOPOLY_RESULTS');
+%! setenv('RICEMATH_ORTHOPOLY_RESULTS', '');
+%! try
+%!     test_replay_body();
+%!     restored = false;
+%! catch exception
+%!     restored = true;
+%!     message = exception.message;
+%! end
+%! setenv('RICEMATH_ORTHOPOLY_RESULTS', saved);
+%! assert(restored);
+%! assert(~isempty(strfind(message, 'RICEMATH_ORTHOPOLY_RESULTS')));
+
+%!function test_replay_body()
+%! path = getenv('RICEMATH_ORTHOPOLY_RESULTS');
+%! assert(~isempty(path), 'RICEMATH_ORTHOPOLY_RESULTS is not set');
+%!endfunction
