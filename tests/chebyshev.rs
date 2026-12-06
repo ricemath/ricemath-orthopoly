@@ -1,9 +1,5 @@
 //! `chebyshev_t` and `chebyshev_u` (value, derivative and fill forms) against every fixture
 //! row (routes O, X and P; see `tests/common/eval.rs`).
-#![expect(
-    clippy::cast_precision_loss,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 
 mod common;
 
