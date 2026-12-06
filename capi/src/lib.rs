@@ -488,7 +488,7 @@ pub extern "C" fn rm_orthopoly_version() -> *const c_char {
         let mut source = ricemath_orthopoly::VERSION.as_bytes();
         assert!(source.len() < 32);
         let mut bytes = [0; 32];
-        let mut destination = bytes.as_mut_slice();
+        let mut destination: &mut [u8] = &mut bytes;
         while let (Some((src, rest)), Some((dst, remaining))) =
             (source.split_first(), destination.split_first_mut())
         {
@@ -733,8 +733,8 @@ mod tests {
                 // SAFETY: pointers are null or refer to distinct live storage of the stated length.
                 unsafe {
                     for (code, f) in families.into_iter().enumerate() {
-                        assert_eq!(codes[code], code as i32);
-                        let code = code as i32;
+                        assert_eq!(codes[code], i32::try_from(code).unwrap());
+                        let code = i32::try_from(code).unwrap();
                         assert_eq!($fc(code, 0.5, -0.25, &mut detail), 0);
                         assert_eq!(f.check(), Ok(()));
                         assert_eq!(detail, blank(0));
@@ -904,7 +904,7 @@ mod tests {
         {
             // SAFETY: status_name returns a static nul-terminated string.
             assert_eq!(
-                unsafe { CStr::from_ptr(rm_orthopoly_status_name(status as i32)) }
+                unsafe { CStr::from_ptr(rm_orthopoly_status_name(i32::try_from(status).unwrap())) }
                     .to_str()
                     .unwrap(),
                 *name
@@ -925,7 +925,7 @@ mod tests {
         assert_eq!(core::mem::offset_of!(RmOrthopolyError, name), 20);
         assert_eq!(core::mem::offset_of!(RmOrthopolyError, reason), 40);
         let bytes = text_bytes::<20>("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa");
-        assert_eq!(&bytes[..19], &[b'a' as c_char; 19]);
+        assert_eq!(&bytes[..19], &[c_char::from_ne_bytes([b'a']); 19]);
         assert_eq!(bytes[19], 0);
     }
 }
