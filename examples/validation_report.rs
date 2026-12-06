@@ -21,6 +21,8 @@ use ricemath_orthopoly::{
 };
 use std::io;
 type ReportResult<T> = Result<T, Box<dyn core::error::Error>>;
+type Series<T> = fn(&[T], T) -> Result<T, Error>;
+type Discrete<T> = fn(&[T], &[T], &mut [T], &mut [T], &mut [T]) -> Result<(), Error>;
 
 fn entry<T: Float>(out: &mut Vec<String>, name: &str, metrics: &str) {
     let ty = core::any::type_name::<T>();
@@ -159,7 +161,7 @@ fn report_gauss<T: Float>(out: &mut Vec<String>) {
     gauss!(gauss_jacobi; a, b; a, b; work);
 }
 
-fn report_golub_welsch<T: Float>(out: &mut Vec<String>) -> ReportResult<()> {
+fn report_golub_welsch<T: Float>(out: &mut Vec<String>) {
     let mut total = gauss::Report::default();
     for rule in [
         "gauss_legendre",
@@ -195,11 +197,10 @@ fn report_golub_welsch<T: Float>(out: &mut Vec<String>) -> ReportResult<()> {
         total.max_w_err = total.max_w_err.max(r.max_w_err);
     }
     gauss_entry::<T>(out, "gauss_from_recurrence", &total);
-    Ok(())
 }
 
 fn report_series<T: Float>(out: &mut Vec<String>) -> ReportResult<()> {
-    let functions: [(_, fn(&[T], T) -> Result<T, Error>); 2] = [
+    let functions: [(&str, Series<T>); 2] = [
         ("chebyshev_series", chebyshev_series::<T>),
         ("legendre_series", legendre_series::<T>),
     ];
@@ -230,13 +231,11 @@ fn report_series<T: Float>(out: &mut Vec<String>) -> ReportResult<()> {
 }
 
 fn report_discrete<T: Float>(out: &mut Vec<String>) -> ReportResult<()> {
-    for (name, f) in [
-        (
-            "stieltjes",
-            stieltjes::<T> as fn(&[T], &[T], &mut [T], &mut [T], &mut [T]) -> Result<(), Error>,
-        ),
+    let functions: [(&str, Discrete<T>); 2] = [
+        ("stieltjes", stieltjes::<T>),
         ("lanczos", lanczos::<T>),
-    ] {
+    ];
+    for (name, f) in functions {
         let rows = tables::replay_discrete::<T, _>(name, |x, w, a, b| {
             f(x, w, a, b, &mut vec![T::ZERO; 2 * x.len()])
         });
@@ -283,7 +282,7 @@ fn report<T: Float>(out: &mut Vec<String>) -> ReportResult<()> {
     report_eval::<T>(out);
     report_recurrence::<T>(out)?;
     report_gauss::<T>(out);
-    report_golub_welsch::<T>(out)?;
+    report_golub_welsch::<T>(out);
     report_series::<T>(out)?;
     report_discrete::<T>(out)
 }
