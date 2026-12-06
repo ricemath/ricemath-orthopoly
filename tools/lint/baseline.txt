@@ -1,24 +1,16 @@
 # Only shrinks; a new exception adds its line in the same change.
 capi/src/lib.rs 5
-capi/tests/header.rs 2
-capi/tests/replay.rs 11
-capi/tests/threads.rs 2
-examples/validation_report.rs 5
 src/float.rs 2
 src/lib.rs 1
-tests/chebyshev.rs 1
 tests/common/eval.rs 3
 tests/common/gauss.rs 4
-tests/common/mod.rs 3
+tests/common/mod.rs 2
 tests/common/tables.rs 4
-tests/discrete.rs 2
-tests/edge_inputs.rs 2
 tests/gauss_classical.rs 1
 tests/legendre.rs 1
 tests/mutants_golub_welsch.rs 1
 tests/mutants_rules_and_recurrences.rs 1
-tests/properties.rs 3
+tests/properties.rs 1
 tests/replay_guard.rs 1
 tests/validation_pages.rs 1
-wasm/examples/fixture_results.rs 9
 wasm/src/lib.rs 3
