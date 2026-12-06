@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { load, OrthopolyError, STATUS } from "../../wasm/js/orthopoly.js";
@@ -84,4 +85,57 @@ await test("Given no value, when mapped, then NUM preserves the input name", ():
       error.code === "#NUM!" &&
       error.message.includes("x"),
   );
+});
+
+const gate = await readFile(new URL("../../tools/gate.sh", import.meta.url), "utf8");
+
+await test("Given missing optional tools, when Excel steps run, then skips name each tool", (): void => {
+  const section = gate.slice(gate.indexOf('JS_TOOLS="${RICEMATH_JS_TOOLS:'));
+  const result = spawnSync("bash", [], {
+    input: `set -euo pipefail
+step() { printf '\n== %s\n' "$*"; }
+command() {
+  case "$*" in
+    "-v tsc"|"-v eslint"|"-v prettier"|"-v node") return 1 ;;
+    *) builtin command "$@" ;;
+  esac
+}
+${section}`,
+    encoding: "utf8",
+    timeout: 5000,
+  });
+  assert.equal(result.status, 0, result.stderr);
+  for (const tool of ["tsc", "eslint", "prettier", "node"]) {
+    assert.ok(result.stdout.includes(`SKIPPED: ${tool} is not installed`), result.stdout);
+  }
+  assert.ok(result.stdout.trimEnd().endsWith("GATE GREEN"));
+});
+
+await test("Given invalid lint exceptions, when checked, then the file and line are reported", (): void => {
+  const checker = gate.split("<<'EXCEL_PY'\n")[1]?.split("\nEXCEL_PY")[0];
+  assert.ok(checker);
+  for (const suffix of ["", "-next-line", "-next-line no-console"]) {
+    const directive = "// eslint-" + "disable" + suffix;
+    const result = spawnSync(
+      "python3",
+      [
+        "-I",
+        "-c",
+        `
+from pathlib import Path
+from unittest.mock import patch
+original = Path.read_text
+def read(path, *args, **kwargs):
+    if path == Path("excel/src/engine.ts"):
+        return ${JSON.stringify(directive)}
+    return original(path, *args, **kwargs)
+with patch.object(Path, "read_text", read):
+    exec(${JSON.stringify(checker)})
+`,
+      ],
+      { encoding: "utf8", timeout: 5000 },
+    );
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /excel\/src\/engine.ts:1: lint exception needs/);
+  }
 });
