@@ -6,15 +6,9 @@
 //! Detail may be null. Status 0 writes outputs; other statuses leave scalar outputs
 //! unchanged, and output array contents are undefined. Every core call is inside
 //! `catch_unwind(AssertUnwindSafe(..))`; a caught panic returns 7.
-#![expect(
-    clippy::cast_possible_wrap,
-    clippy::indexing_slicing,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 #![cfg_attr(
     test,
     expect(
-        clippy::cast_possible_truncation,
         clippy::items_after_statements,
         clippy::multiple_unsafe_ops_per_block,
         clippy::undocumented_unsafe_blocks,
@@ -68,7 +62,7 @@ pub struct RmOrthopolyError {
 fn text_bytes<const N: usize>(text: &str) -> [c_char; N] {
     let mut bytes = [0; N];
     for (dst, src) in bytes.iter_mut().take(N.saturating_sub(1)).zip(text.bytes()) {
-        *dst = src as c_char;
+        *dst = c_char::from_ne_bytes([src]);
     }
     bytes
 }
@@ -490,13 +484,16 @@ pub extern "C" fn rm_orthopoly_status_name(status: i32) -> *const c_char {
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_orthopoly_version() -> *const c_char {
     static VERSION: [u8; 32] = const {
-        let source = ricemath_orthopoly::VERSION.as_bytes();
+        let mut source = ricemath_orthopoly::VERSION.as_bytes();
         assert!(source.len() < 32);
         let mut bytes = [0; 32];
-        let mut i = 0;
-        while i < source.len() {
-            bytes[i] = source[i];
-            i += 1;
+        let mut destination: &mut [u8] = &mut bytes;
+        while let (Some((src, rest)), Some((dst, remaining))) =
+            (source.split_first(), destination.split_first_mut())
+        {
+            *dst = *src;
+            source = rest;
+            destination = remaining;
         }
         bytes
     };
@@ -735,8 +732,8 @@ mod tests {
                 // SAFETY: pointers are null or refer to distinct live storage of the stated length.
                 unsafe {
                     for (code, f) in families.into_iter().enumerate() {
-                        assert_eq!(codes[code], code as i32);
-                        let code = code as i32;
+                        assert_eq!(codes[code], i32::try_from(code).unwrap());
+                        let code = i32::try_from(code).unwrap();
                         assert_eq!($fc(code, 0.5, -0.25, &mut detail), 0);
                         assert_eq!(f.check(), Ok(()));
                         assert_eq!(detail, blank(0));
@@ -906,7 +903,7 @@ mod tests {
         {
             // SAFETY: status_name returns a static nul-terminated string.
             assert_eq!(
-                unsafe { CStr::from_ptr(rm_orthopoly_status_name(status as i32)) }
+                unsafe { CStr::from_ptr(rm_orthopoly_status_name(i32::try_from(status).unwrap())) }
                     .to_str()
                     .unwrap(),
                 *name
@@ -927,7 +924,7 @@ mod tests {
         assert_eq!(core::mem::offset_of!(RmOrthopolyError, name), 20);
         assert_eq!(core::mem::offset_of!(RmOrthopolyError, reason), 40);
         let bytes = text_bytes::<20>("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa");
-        assert_eq!(&bytes[..19], &[b'a' as c_char; 19]);
+        assert_eq!(&bytes[..19], &[c_char::from_ne_bytes(*b"a"); 19]);
         assert_eq!(bytes[19], 0);
     }
 }

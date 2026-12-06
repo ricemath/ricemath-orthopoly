@@ -15,10 +15,6 @@
 //! Array contents on error follow the C API contract. Unknown selectors return
 //! 100 and clear all error fields except status, without calling the C API.
 //! A Rust panic traps (`WebAssembly.RuntimeError`). Allocation alignment is 8; use matching free.
-#![expect(
-    clippy::cast_precision_loss,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 #![cfg_attr(
     test,
     expect(
@@ -168,7 +164,7 @@ macro_rules! exports {
             let mut v = 0;
             let status = $c::family_is_symmetric(family, a, b, &mut v);
             detail.write(blank(status));
-            if status == 0 { (*BUFFERS.$field.get())[0] = v as $t; }
+            if status == 0 { (*BUFFERS.$field.get())[0] = if v == 0 { 0.0 } else { 1.0 }; }
             status
         });
         boundary!($rc(family: i32, a: $t, b: $t, k: usize); "Returns recurrence coefficients; unknown families return 9."; detail; {
