@@ -6,7 +6,8 @@ function result = ricemath_orthopoly_call(name, slice, varargin)
         for index = 1:numel(varargin)
             value = varargin{index};
             if ~isnumeric(value) || ~isreal(value) || issparse(value)
-                error('ricemath:orthopoly:invalid_input', 'Inputs must be full real numeric arrays');
+                error('ricemath:orthopoly:invalid_input', ...
+                      'Inputs must be full real numeric arrays');
             end
             if use_single
                 varargin{index} = single(value);
@@ -15,7 +16,7 @@ function result = ricemath_orthopoly_call(name, slice, varargin)
             end
         end
         result = ricemath_orthopoly_mex(name, varargin{:});
-        return;
+        return
     end
     shape = 0;
     for index = 1:numel(varargin)
