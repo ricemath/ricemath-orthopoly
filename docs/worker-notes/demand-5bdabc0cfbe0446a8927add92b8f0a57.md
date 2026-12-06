@@ -15,3 +15,4 @@ Core Rust tests and 54 doctests passed; the gate reached validation-report compa
 Validation-report comparison passed; no-default-features host tests are passing through the numerical fixture groups. Gate remains running; the checklist is complete and unchanged.
 Host no_std tests, warnings-as-errors documentation and microcontroller build passed. SIMD checks are running next, followed by remaining binding stages; no protected files changed.
 SIMD clippy passed and SIMD-enabled tests are running without a reported failure. Continue waiting for the required full gate; document content is frozen.
+SIMD tests, forced-scalar checks and ARM cross-build passed. The gate reached emulated ARM tests; continue waiting for binding checks and GATE GREEN.
