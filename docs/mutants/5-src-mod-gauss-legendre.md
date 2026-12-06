@@ -1,4 +1,4 @@
-Mutants not caught before this row: 18; killed by this row: 10 (checked by hand: the Lobatto and kernel ones; the simd ones by reasoning); listed as equivalent: 8 (the cargo-mutants tool was not run on this machine).
+Mutants not caught before this row: 18; killed by this row: 9 (the Lobatto one by hand-mutation; the kernel and x86-64 simd ones by reasoning); listed as equivalent: 6, plus 3 NEON mutants that only an aarch64 run can test (cargo-mutants was not run on this machine).
 
 | Location | Mutation | Why no test can tell it apart |
 | --- | --- | --- |
