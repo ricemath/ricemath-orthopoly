@@ -89,10 +89,19 @@ fn compute() -> Snapshot {
         },
     ];
     assert_eq!(statuses, [0; 6]);
-    let mut bits = [0; 480];
-    let arrays: [&[f64]; 14] = [
+    let bits = snapshot_bits([
         &values, &ln, &lw, &jn, &jw, &jwork, &hn, &hw, &hwork, &ra, &rb, &da, &db, &dwork,
-    ];
+    ]);
+    Snapshot {
+        bits,
+        statuses,
+        details,
+    }
+}
+
+#[cfg(test)]
+fn snapshot_bits(arrays: [&[f64]; 14]) -> [u64; 480] {
+    let mut bits = [0; 480];
     let mut offset = 0;
     for array in arrays {
         for value in array {
@@ -104,11 +113,7 @@ fn compute() -> Snapshot {
         }
     }
     assert_eq!(offset, bits.len());
-    Snapshot {
-        bits,
-        statuses,
-        details,
-    }
+    bits
 }
 
 #[test]
