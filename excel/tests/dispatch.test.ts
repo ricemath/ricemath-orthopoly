@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import type { SpawnSyncReturns } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { load, OrthopolyError, STATUS } from "../../wasm/js/orthopoly.js";
@@ -91,7 +92,7 @@ const gate = await readFile(new URL("../../tools/gate.sh", import.meta.url), "ut
 
 await test("Given missing optional tools, when Excel steps run, then skips name each tool", (): void => {
   const section = gate.slice(gate.indexOf('JS_TOOLS="${RICEMATH_JS_TOOLS:'));
-  const result = spawnSync("bash", [], {
+  const result: SpawnSyncReturns<string> = spawnSync("bash", [], {
     input: `set -euo pipefail
 step() { printf '\n== %s\n' "$*"; }
 command() {
@@ -116,7 +117,7 @@ await test("Given invalid lint exceptions, when checked, then the file and line 
   assert.ok(checker);
   for (const suffix of ["", "-next-line", "-next-line no-console"]) {
     const directive = "// eslint-" + "disable" + suffix;
-    const result = spawnSync(
+    const result: SpawnSyncReturns<string> = spawnSync(
       "python3",
       [
         "-I",
