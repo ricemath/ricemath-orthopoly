@@ -16,3 +16,4 @@ Validation monitoring continues: the retained test correction has passed native 
 Validation monitoring continues: the retained test correction has passed native and QEMU checks; waiting for the full gate and SIMD mutation results.
 Validation monitoring continues: the retained test correction has passed native and QEMU checks; waiting for the full gate and SIMD mutation results.
 Validation monitoring continues: the retained test correction has passed native and QEMU checks; waiting for the full gate and SIMD mutation results.
+Focused SIMD mutation testing finished: 10 tested, 8 caught, 2 missed in NEON paths excluded on x86. Recorded the actual run and broad-sweep limitation in the mutation document. The gate passed validation-report comparison and is running no_std tests.
