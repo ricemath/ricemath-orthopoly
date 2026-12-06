@@ -11,7 +11,8 @@ my $gauss_re = qr/\Agauss_(?:legendre|lobatto|radau)/xms;
 my $gauss_cl = qr/\Agauss_(?:hermite|laguerre|gen_|gegenbauer|jacobi)/xms;
 my $other_re = qr/\A(?:gen_)?laguerre_l|\Alegendre_p|\Arecurrence_|_series/xms;
 my %public   = map { $_ => 1 }
-    grep { $_ =~ $gauss_re || $_ =~ $gauss_cl || $_ =~ $other_re } @Math::RiceMath::Orthopoly::EXPORT_OK;
+    grep { $_ =~ $gauss_re || $_ =~ $gauss_cl || $_ =~ $other_re }
+    @Math::RiceMath::Orthopoly::EXPORT_OK;
 is( scalar keys %public, 44, '22 functions in both precisions' );
 my %seen;
 
@@ -24,8 +25,8 @@ sub decode {
     my ( $token, $format ) = @_;
     my $tag = substr $token, 0, 1, q{};
     my $one = sub { return unpack $format, pack 'H*', $_[0] };
-    return 0 + $token                                    if $tag eq 'i';
-    return [ map { $one->($_) } split /,/xms, $token ]   if $tag eq 'a';
+    return 0 + $token if $tag eq 'i';
+    return [ map { $one->($_) } split /,/xms, $token ] if $tag eq 'a';
     return [ map { /\A[[:lower:]_]+\z/xms ? $_ : $one->($_) } split /:/xms, $token ]
         if $tag eq 'F';
     return $one->($token);
@@ -40,12 +41,15 @@ sub encode {
 # Build the Perl arguments and the list of values to compare for one transcript row.
 sub shape {
     my ( $routine, $args ) = @_;
-    my @args = @{$args};
+    my @args  = @{$args};
     my $zeros = sub { return [ (0) x $_[0] ] };
-    if ( $routine =~ /_all\z/xms ) { $args[-1] = $zeros->( $args[-1] ) }
-    elsif ( $routine =~ /\Arecurrence_table\z/xms ) { push @args, $zeros->( $args[1] ), $zeros->( $args[1] ); splice @args, 1, 1 }
+    if    ( $routine =~ /_all\z/xms ) { $args[-1] = $zeros->( $args[-1] ) }
+    elsif ( $routine =~ /\Arecurrence_table\z/xms ) {
+        push @args, $zeros->( $args[1] ), $zeros->( $args[1] );
+        splice @args, 1, 1;
+    }
     elsif ( $routine =~ /\Agauss_/xms ) {
-        my $n = pop @args;
+        my $n     = pop @args;
         my $count = $routine =~ /\Agauss_(?:legendre|lobatto|radau)/xms ? 2 : 3;
         push @args, map { $zeros->($n) } 1 .. $count;
     }
@@ -73,11 +77,11 @@ for my $line (@lines) {
     next if $tag ne 'CALL' || $status;
     my $name = $routine . ( $precision eq 'f32' ? '_f32' : q{} );
     next if !$public{$name} || ( $seen{$name} // 0 ) >= 2;
-    my $format = $precision eq 'f32' ? 'f>' : 'd>';
-    my @args   = shape( $routine, [ map { decode( $_, $format ) } split /\s+/xms, $input ] );
-    my $result = Math::RiceMath::Orthopoly->can($name)->(@args);
+    my $format   = $precision eq 'f32' ? 'f>' : 'd>';
+    my @args     = shape( $routine, [ map { decode( $_, $format ) } split /\s+/xms, $input ] );
+    my $result   = Math::RiceMath::Orthopoly->can($name)->(@args);
     my @expected = map { substr $_, 1 } split /\s+/xms, $output;
-    my @actual = pick( $routine, $result, @args );
+    my @actual   = pick( $routine, $result, @args );
     is( [ map { encode( $_, $format ) } @actual ], \@expected, "$name Rust bits" );
     $seen{$name}++;
 }
@@ -85,13 +89,13 @@ is( \%seen, { map { $_ => 2 } keys %public }, 'two valid inputs per function' );
 
 # One error case per module: class, C status and the detail fields.
 for my $case (
-    [ 'laguerre_l',             [ 1_048_577, 0 ],         'OrderTooLarge', 'n',      2 ],
-    [ 'legendre_p',             [ 1_048_577, 0 ],         'OrderTooLarge', 'n',      2 ],
-    [ 'gauss_legendre',         [ [], [] ],               'EmptySlice',    'nodes',  4 ],
-    [ 'gauss_lobatto_legendre', [ [], [] ],               'EmptySlice',    'nodes',  4 ],
-    [ 'recurrence_coefficients', [ [ 'jacobi', -1, 0 ], 1 ], 'InvalidInput', 'alpha', 1 ],
-    [ 'gauss_hermite',          [ [], [], [] ],           'EmptySlice',    'nodes',  4 ],
-    [ 'chebyshev_series',       [ [], 0 ],                'EmptySlice',    'coeffs', 4 ],
+    [ 'laguerre_l',              [ 1_048_577, 0 ],           'OrderTooLarge', 'n',      2 ],
+    [ 'legendre_p',              [ 1_048_577, 0 ],           'OrderTooLarge', 'n',      2 ],
+    [ 'gauss_legendre',          [ [], [] ],                 'EmptySlice',    'nodes',  4 ],
+    [ 'gauss_lobatto_legendre',  [ [], [] ],                 'EmptySlice',    'nodes',  4 ],
+    [ 'recurrence_coefficients', [ [ 'jacobi', -1, 0 ], 1 ], 'InvalidInput',  'alpha',  1 ],
+    [ 'gauss_hermite',           [ [], [], [] ],             'EmptySlice',    'nodes',  4 ],
+    [ 'chebyshev_series',        [ [], 0 ],                  'EmptySlice',    'coeffs', 4 ],
     )
 {
     my ( $name, $args, $kind, $field, $status ) = @{$case};
