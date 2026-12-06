@@ -9,7 +9,6 @@
 #![cfg_attr(
     test,
     expect(
-        clippy::cast_possible_truncation,
         clippy::items_after_statements,
         clippy::multiple_unsafe_ops_per_block,
         clippy::undocumented_unsafe_blocks,
@@ -925,7 +924,7 @@ mod tests {
         assert_eq!(core::mem::offset_of!(RmOrthopolyError, name), 20);
         assert_eq!(core::mem::offset_of!(RmOrthopolyError, reason), 40);
         let bytes = text_bytes::<20>("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa");
-        assert_eq!(&bytes[..19], &[c_char::from_ne_bytes([b'a']); 19]);
+        assert_eq!(&bytes[..19], &[c_char::from_ne_bytes(*b"a"); 19]);
         assert_eq!(bytes[19], 0);
     }
 }
