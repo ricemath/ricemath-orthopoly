@@ -145,7 +145,41 @@ sub _call {
         $error_class->throw(%data);
     }
     return { value => $value, derivative => $derivative } if $mode eq 'pair';
-    return $mode eq 'scalar' ? $value : undef;
+    return { alpha => $value, beta     => $derivative } if $mode eq 'coef';
+    return $one ? $value : undef;
+}
+
+sub _mode {
+    my ($name) = @_;
+    return
+          $name =~ /_with_derivative\z/xms          ? 'pair'
+        : $name =~ /_all\z/xms                      ? 'array'
+        : $name =~ /\A(?:stieltjes|lanczos)\z/xms   ? 'discrete'
+        : $name eq 'gauss_from_recurrence'          ? 'recurrence'
+        : $name eq 'recurrence_coefficients'        ? 'coef'
+        : $name eq 'recurrence_table'               ? 'table'
+        : $name =~ /_series\z/xms                   ? 'series'
+        : $name =~ /\Agauss_/xms                    ? 'arrays'
+        :                                             'scalar';
+}
+
+sub _types {
+    my ( $mode, $real, $names ) = @_;
+    my $arrays = $mode =~ /\A(?:discrete|recurrence|table)\z/xms;
+    my @types  = map {
+              $_ eq 'n' || $_ eq 'k'                           ? 'size_t'
+            : $_ eq 'family'                                   ? ( 'sint32', $real, $real )
+            : /\A(?:nodes|weights|work|out|coeffs)\z/xms || $arrays ? "$real\[\]"
+            :                                                    $real
+    } @{$names};
+    push @types, 'size_t' if $mode =~ /\A(?:array|arrays|recurrence|table)\z/xms;
+    if ( $mode eq 'discrete' ) {
+        splice @types, 2, 0, 'size_t';
+        splice @types, 5, 0, 'size_t';
+    }
+    splice @types, 1, 0, 'size_t' if $mode eq 'series';
+    my $outputs = $mode eq 'pair' || $mode eq 'coef' ? 2 : $mode =~ /\A(?:scalar|series)\z/xms ? 1 : 0;
+    return ( @types, ("$real*") x $outputs );
 }
 
 sub _install {
@@ -153,25 +187,8 @@ sub _install {
         my ( $name, $cname, $names ) = @{$row};
         for my $suffix ( q{}, '_f32' ) {
             my $real = $suffix ? 'float' : 'double';
-            my $mode
-                = $name =~ /_with_derivative\z/xms        ? 'pair'
-                : $name =~ /_all\z/xms                    ? 'array'
-                : $name =~ /\A(?:stieltjes|lanczos)\z/xms ? 'discrete'
-                : $name =~ /\Agauss_/xms                  ? 'arrays'
-                :                                           'scalar';
-            my @types = map {
-                $_ eq 'n' ? 'size_t'
-                    : /\A(?:nodes|weights|work|out)\z/xms
-                    || ( $mode eq 'discrete' || $name eq 'gauss_from_recurrence' ) ? "$real\[\]"
-                    : $real
-            } @{$names};
-            push @types, 'size_t' if $mode eq 'array' || $mode eq 'arrays';
-            if ( $mode eq 'discrete' ) {
-                splice @types, 2, 0, 'size_t';
-                splice @types, 5, 0, 'size_t';
-            }
-            push @types, "$real*" if $mode eq 'scalar' || $mode eq 'pair';
-            push @types, "$real*" if $mode eq 'pair';
+            my $mode     = _mode($name);
+            my @types    = _types( $mode, $real, $names );
             my $function = $ffi->function( "$cname$suffix", [ @types, 'detail*' ], 'sint32' );
             push @EXPORT_OK, "$name$suffix";
             ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install only names from the fixed public function table.
@@ -223,6 +240,33 @@ Each function has the listed C<_f32> twin.
     gauss_from_recurrence(alpha, beta, nodes, weights, work); gauss_from_recurrence_f32
     stieltjes(nodes, weights, alpha, beta, work); stieltjes_f32
     lanczos(nodes, weights, alpha, beta, work); lanczos_f32
+    laguerre_l(n, x); laguerre_l_f32
+    laguerre_l_with_derivative(n, x); laguerre_l_with_derivative_f32
+    laguerre_l_all(x, out); laguerre_l_all_f32
+    gen_laguerre_l(n, alpha, x); gen_laguerre_l_f32
+    gen_laguerre_l_with_derivative(n, alpha, x); gen_laguerre_l_with_derivative_f32
+    gen_laguerre_l_all(alpha, x, out); gen_laguerre_l_all_f32
+    legendre_p(n, x); legendre_p_f32
+    legendre_p_with_derivative(n, x); legendre_p_with_derivative_f32
+    legendre_p_all(x, out); legendre_p_all_f32
+    gauss_legendre(nodes, weights); gauss_legendre_f32
+    gauss_lobatto_legendre(nodes, weights); gauss_lobatto_legendre_f32
+    gauss_radau_legendre(nodes, weights); gauss_radau_legendre_f32
+    recurrence_coefficients(family, k); recurrence_coefficients_f32
+    recurrence_table(family, alpha, beta); recurrence_table_f32
+    gauss_hermite(nodes, weights, work); gauss_hermite_f32
+    gauss_hermite_e(nodes, weights, work); gauss_hermite_e_f32
+    gauss_laguerre(nodes, weights, work); gauss_laguerre_f32
+    gauss_gen_laguerre(alpha, nodes, weights, work); gauss_gen_laguerre_f32
+    gauss_gegenbauer(lambda, nodes, weights, work); gauss_gegenbauer_f32
+    gauss_jacobi(alpha, beta, nodes, weights, work); gauss_jacobi_f32
+    chebyshev_series(coeffs, x); chebyshev_series_f32
+    legendre_series(coeffs, x); legendre_series_f32
+
+A family is a name (legendre, chebyshev_t, chebyshev_u, hermite_h, hermite_he,
+laguerre, gegenbauer, jacobi) or an array reference of the name and its
+parameters, for example C<['jacobi', alpha, beta]>. C<recurrence_coefficients>
+returns a C<alpha>, C<beta> hash. An unknown name throws UnknownFamily.
 
 =head1 ERRORS
 

@@ -9,8 +9,12 @@ use FindBin                        ();
 use Math::RiceMath::Orthopoly      ();
 use Math::RiceMath::Orthopoly::FFI ();
 
-is( scalar @Math::RiceMath::Orthopoly::EXPORT_OK, 46, '23 functions in both precisions' );
-my %public = map { $_ => 1 } @Math::RiceMath::Orthopoly::EXPORT_OK;
+is( scalar @Math::RiceMath::Orthopoly::EXPORT_OK, 90, '45 functions in both precisions' );
+
+# Part 3 names are replayed by 03-part3.t.
+my $part3 = qr{\A(?:gen_)?laguerre_l|\Alegendre_p|\Arecurrence_|_series
+    |\Agauss_(?:legendre|lobatto|radau|hermite|laguerre|gen_|gegenbauer|jacobi)}xms;
+my %public = map { $_ => 1 } grep { !/$part3/xms } @Math::RiceMath::Orthopoly::EXPORT_OK;
 my %seen;
 
 # One run of the direct Rust core example fixture_results supplies these bits.
