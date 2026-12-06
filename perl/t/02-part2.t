@@ -98,6 +98,11 @@ for my $case (
         is( $error->position, undef, 'ABI has no position' );
     }
 }
+for my $status ( -1, 11 ) {
+    my $error = dies { Math::RiceMath::Orthopoly::Error->throw( status => $status ) };
+    isa_ok( $error, ['Math::RiceMath::Orthopoly::Error::UnknownError'] );
+    is( $error->status, $status, 'unknown status is retained' );
+}
 my $c_error = dies { Math::RiceMath::Orthopoly::lanczos( [1], [1], [], [], [ 0, 0 ] ) };
 isa_ok( $c_error, ['Math::RiceMath::Orthopoly::Error::LengthMismatch'] );
 is( [ $c_error->field, $c_error->found, $c_error->expected ], [ 'alpha', 0, 1 ],
