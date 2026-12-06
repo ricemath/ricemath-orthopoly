@@ -5,3 +5,4 @@ Native SIMD tests pass; the child launch omitted the aarch64 runner used by exis
 The corrected native SIMD tests and both integration regressions pass in under a second; SIMD clippy and rustfmt pass. Workspace tests and the requested 360-mutant sweep are running with two build jobs per command.
 Found the required aarch64 target in the already-installed 1.99.1 toolchain. I will run cross-target validation and the gate with that toolchain without installing or changing any configuration.
 Cross-target SIMD tests and the full gate are queued using installed Rust 1.99.1; the shared build directory is currently locked by the workspace test build. No production code changed.
+Both aarch64 SIMD tests now pass under QEMU (0.60 seconds total), including the formerly failing scalar override child. The full gate has passed prerequisites and reached clippy.
