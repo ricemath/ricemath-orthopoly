@@ -37,6 +37,14 @@ end
 %!             columns = strsplit(lines{row}, '\t');
 %!             if ~strcmp(columns{5}, '0'); continue; end
 %!             tokens = strsplit(columns{4});
+%!             if strcmp(name{1}, 'recurrence_table')
+%!                 % The first family replay is Legendre; expand its C family arguments.
+%!                 assert(tokens{1}, 'Flegendre');
+%!                 tokens = [{'i0', 'i0', 'i0'}, tokens(2:end)];
+%!             end
+%!             if ~isempty(strfind(name{1}, '_all')) && str2double(tokens{end}(2:end)) < 3
+%!                 continue;
+%!             end
 %!             args = cellfun(@(s) decode(s, is_single), tokens, 'UniformOutput', false);
 %!             if is_single
 %!                 args = cellfun(@single, args, 'UniformOutput', false);

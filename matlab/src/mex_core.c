@@ -171,7 +171,8 @@ static void evaluate_slice(const slice_binding *entry, mxArray **result,
     }
     *result = outputs[0];
     if (entry->fields == 2) {
-        *result = mxCreateStructMatrix(1, 1, 2, entry->labels);
+        const char *labels[2] = {entry->labels[0], entry->labels[1]};
+        *result = mxCreateStructMatrix(1, 1, 2, labels);
         for (int field = 0; field < 2; ++field) {
             mxSetFieldByNumber(*result, 0, field, outputs[field]);
         }
