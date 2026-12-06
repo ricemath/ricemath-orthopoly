@@ -21,16 +21,17 @@ my %family_code = (
     gegenbauer  => 6,
     jacobi      => 7
 );
+
 for my $family (
     qw(chebyshev_t chebyshev_u hermite_h hermite_he gegenbauer_c jacobi_p
     laguerre_l gen_laguerre_l legendre_p)
     )
 {
     my @params
-        = $family eq 'gegenbauer_c'  ? ('lambda')
+        = $family eq 'gegenbauer_c'   ? ('lambda')
         : $family eq 'gen_laguerre_l' ? ('alpha')
-        : $family eq 'jacobi_p'      ? qw(alpha beta)
-        :                              ();
+        : $family eq 'jacobi_p'       ? qw(alpha beta)
+        :                               ();
     push @table, map {
         [   "$family$_", "rm_orthopoly_$family$_",
             [ ( $_ eq '_all' ? () : 'n' ), @params, 'x', ( $_ eq '_all' ? 'out' : () ) ]
@@ -47,15 +48,15 @@ push @table,
 push @table,
     map { [ $_, "rm_orthopoly_$_", [qw(nodes weights alpha beta work)] ] } qw(stieltjes lanczos);
 my %rules = (
-    gauss_legendre         => [qw(nodes weights)],
-    gauss_lobatto_legendre => [qw(nodes weights)],
-    gauss_radau_legendre   => [qw(nodes weights)],
-    gauss_hermite          => [qw(nodes weights work)],
-    gauss_hermite_e        => [qw(nodes weights work)],
-    gauss_laguerre         => [qw(nodes weights work)],
-    gauss_gen_laguerre     => [qw(alpha nodes weights work)],
-    gauss_gegenbauer       => [qw(lambda nodes weights work)],
-    gauss_jacobi           => [qw(alpha beta nodes weights work)],
+    gauss_legendre          => [qw(nodes weights)],
+    gauss_lobatto_legendre  => [qw(nodes weights)],
+    gauss_radau_legendre    => [qw(nodes weights)],
+    gauss_hermite           => [qw(nodes weights work)],
+    gauss_hermite_e         => [qw(nodes weights work)],
+    gauss_laguerre          => [qw(nodes weights work)],
+    gauss_gen_laguerre      => [qw(alpha nodes weights work)],
+    gauss_gegenbauer        => [qw(lambda nodes weights work)],
+    gauss_jacobi            => [qw(alpha beta nodes weights work)],
     recurrence_coefficients => [qw(family k)],
     recurrence_table        => [qw(family alpha beta)],
     chebyshev_series        => [qw(coeffs x)],
@@ -90,8 +91,8 @@ sub _prepare {
         splice @{$list}, 5, 0, $m;
         return;
     }
-    if ( $mode eq 'recurrence' ) { _length( $_, $args->{$_}, $n ) for qw(alpha beta work) }
-    elsif ( exists $args->{work} ) { _length( 'work', $args->{work}, $n ) }
+    if    ( $mode eq 'recurrence' ) { _length( $_,     $args->{$_},   $n ) for qw(alpha beta work) }
+    elsif ( exists $args->{work} )  { _length( 'work', $args->{work}, $n ) }
     push @{$list}, $n;
     return;
 }
@@ -130,12 +131,13 @@ sub _call {
     @args{ @{$names} } = @args;
     _prepare( \%args, \@args, $mode );
     my ( $value, $derivative ) = ( 0, 0 );
-    my $pair = $mode eq 'pair' || $mode eq 'coef';
+    my $pair = $mode eq 'pair'   || $mode eq 'coef';
     my $one  = $mode eq 'scalar' || $mode eq 'series';
-    push @args, \$value      if $one || $pair;
+    push @args, \$value if $one || $pair;
     push @args, \$derivative if $pair;
     my $detail = Math::RiceMath::Orthopoly::FFI::Detail->new();
     my $status = $function->call( @args, $detail );
+
     if ($status) {
         my %data = ( status => $status );
         $data{field}  = ( split /\0/xms, $detail->name )[0]   if $status >= 1 && $status <= 4;
@@ -145,32 +147,32 @@ sub _call {
         $error_class->throw(%data);
     }
     return { value => $value, derivative => $derivative } if $mode eq 'pair';
-    return { alpha => $value, beta     => $derivative } if $mode eq 'coef';
+    return { alpha => $value, beta       => $derivative } if $mode eq 'coef';
     return $one ? $value : undef;
 }
 
 sub _mode {
     my ($name) = @_;
     return
-          $name =~ /_with_derivative\z/xms          ? 'pair'
-        : $name =~ /_all\z/xms                      ? 'array'
-        : $name =~ /\A(?:stieltjes|lanczos)\z/xms   ? 'discrete'
-        : $name eq 'gauss_from_recurrence'          ? 'recurrence'
-        : $name eq 'recurrence_coefficients'        ? 'coef'
-        : $name eq 'recurrence_table'               ? 'table'
-        : $name =~ /_series\z/xms                   ? 'series'
-        : $name =~ /\Agauss_/xms                    ? 'arrays'
-        :                                             'scalar';
+          $name =~ /_with_derivative\z/xms        ? 'pair'
+        : $name =~ /_all\z/xms                    ? 'array'
+        : $name =~ /\A(?:stieltjes|lanczos)\z/xms ? 'discrete'
+        : $name eq 'gauss_from_recurrence'        ? 'recurrence'
+        : $name eq 'recurrence_coefficients'      ? 'coef'
+        : $name eq 'recurrence_table'             ? 'table'
+        : $name =~ /_series\z/xms                 ? 'series'
+        : $name =~ /\Agauss_/xms                  ? 'arrays'
+        :                                           'scalar';
 }
 
 sub _types {
     my ( $mode, $real, $names ) = @_;
     my $arrays = $mode =~ /\A(?:discrete|recurrence|table)\z/xms;
     my @types  = map {
-              $_ eq 'n' || $_ eq 'k'                           ? 'size_t'
-            : $_ eq 'family'                                   ? ( 'sint32', $real, $real )
+              $_ eq 'n' || $_ eq 'k'                                ? 'size_t'
+            : $_ eq 'family'                                        ? ( 'sint32', $real, $real )
             : /\A(?:nodes|weights|work|out|coeffs)\z/xms || $arrays ? "$real\[\]"
-            :                                                    $real
+            : $real
     } @{$names};
     push @types, 'size_t' if $mode =~ /\A(?:array|arrays|recurrence|table)\z/xms;
     if ( $mode eq 'discrete' ) {
@@ -178,7 +180,8 @@ sub _types {
         splice @types, 5, 0, 'size_t';
     }
     splice @types, 1, 0, 'size_t' if $mode eq 'series';
-    my $outputs = $mode eq 'pair' || $mode eq 'coef' ? 2 : $mode =~ /\A(?:scalar|series)\z/xms ? 1 : 0;
+    my $outputs
+        = $mode eq 'pair' || $mode eq 'coef' ? 2 : $mode =~ /\A(?:scalar|series)\z/xms ? 1 : 0;
     return ( @types, ("$real*") x $outputs );
 }
 
@@ -186,7 +189,7 @@ sub _install {
     for my $row (@table) {
         my ( $name, $cname, $names ) = @{$row};
         for my $suffix ( q{}, '_f32' ) {
-            my $real = $suffix ? 'float' : 'double';
+            my $real     = $suffix ? 'float' : 'double';
             my $mode     = _mode($name);
             my @types    = _types( $mode, $real, $names );
             my $function = $ffi->function( "$cname$suffix", [ @types, 'detail*' ], 'sint32' );
