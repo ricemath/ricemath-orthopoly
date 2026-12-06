@@ -15,9 +15,8 @@ impl XorShift64 {
         x
     }
     /// A value in [0, 1).
-    #[expect(clippy::cast_precision_loss, reason = "The shifted random integer has at most 53 bits, exactly representable by f64")]
     fn unit(&mut self) -> f64 {
-        (self.next_u64() >> 11) as f64 / (f64::from(1u32 << 26) * f64::from(1u32 << 27))
+        f64::from_usize(usize::try_from(self.next_u64() >> 11).unwrap()) / 9_007_199_254_740_992.0
     }
     fn range(&mut self, lo: f64, hi: f64) -> f64 {
         lo + (hi - lo) * self.unit()
@@ -51,7 +50,7 @@ fn close(what: &str, got: f64, want: f64, tol: f64) {
 }
 /// The fixture magnitude `(n + 1) * max_{k <= n} |p_k|` from an `_all` table.
 fn mag(all: &[f64]) -> f64 {
-    (all.len() as f64) * all.iter().fold(0.0_f64, |m, v| m.max(v.abs()))
+    f64::from(u32::try_from(all.len()).unwrap()) * all.iter().fold(0.0_f64, |m, v| m.max(v.abs()))
 }
 fn table<T: Float>(n: usize, f: impl Fn(&mut [T])) -> Vec<f64> {
     let mut out = vec![T::ZERO; n + 1];
@@ -158,17 +157,21 @@ fn special_values<T: Float>(r: &mut XorShift64) {
 }
 property!(special_values, 0x1003);
 
+fn check_all_value<T: Float>(value: T, single: T, derivative_value: T, derivative_single: T, k: usize) {
+    assert!(same(value, single), "all vs single k={k}");
+    assert!(same(derivative_value, derivative_single), "derivative value k={k}");
+}
+
 macro_rules! all_vs_single {
     ($out:ident, $m:ident, $all:expr, $one:expr, $der:expr) => {{
         let mut $out = vec![T::ZERO; $m + 1];
         $all.unwrap();
         for (k, v) in $out.iter().enumerate() {
             let $m = k;
-            assert!(same(*v, $one.unwrap()), "all vs single k={k}");
-            assert!(
-                same($der.unwrap().0, $one.unwrap()),
-                "derivative value k={k}"
-            );
+            let single = $one.unwrap();
+            let derivative_value = $der.unwrap().0;
+            let derivative_single = $one.unwrap();
+            check_all_value(*v, single, derivative_value, derivative_single, k);
         }
     }};
 }
@@ -262,7 +265,7 @@ fn exact<T: Float>(name: &str, rule: &Rule<T>, top: usize) {
     for j in 0..=top {
         let (abs, sgn) = moment(rule, j);
         let want = if j % 2 == 0 {
-            2.0 / (j as f64 + 1.0)
+            2.0 / (f64::from(u32::try_from(j).unwrap()) + 1.0)
         } else {
             0.0
         };
@@ -277,7 +280,7 @@ fn new_rule<T: Float>(n: usize, f: impl Fn(&mut [T], &mut [T], &mut [T])) -> Rul
     (x, w)
 }
 fn weight_sum<T: Float>(name: &str, rule: &Rule<T>, f: Family<T>) {
-    let n = rule.0.len() as f64;
+    let n = f64::from(u32::try_from(rule.0.len()).unwrap());
     let sum: f64 = rule.1.iter().map(|w| w.to_f64()).sum();
     let b0 = recurrence_coefficients(f, 0).unwrap().1.to_f64();
     close(name, sum, b0, 64.0 * n * eps::<T>() * b0);
