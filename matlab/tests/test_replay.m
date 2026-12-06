@@ -74,7 +74,8 @@ end
 %! else
 %!     result = {result};
 %! end
-%! is_array = ~isempty(regexp(name, '(_all$|^gauss_|^recurrence_table$|^stieltjes$|^lanczos$)', 'once'));
+%! pattern = '(_all$|^gauss_|^recurrence_table$|^stieltjes$|^lanczos$)';
+%! is_array = ~isempty(regexp(name, pattern, 'once'));
 %! parts = cell(size(result));
 %! for index = 1:numel(result)
 %!     if strcmp(name, 'family_is_symmetric')
@@ -120,7 +121,8 @@ end
 %!         assert(str2double(columns{2}), count, 'END count differs from the CALL lines');
 %!         continue;
 %!     end
-%!     assert(~ended && numel(columns) == 6 && strcmp(columns{1}, 'CALL'), 'Malformed line %d', row);
+%!     well_formed = ~ended && numel(columns) == 6 && strcmp(columns{1}, 'CALL');
+%!     assert(well_formed, 'Malformed line %d', row);
 %!     count = count + 1;
 %!     name = columns{3};
 %!     single_precision = strcmp(columns{2}, 'f32');
@@ -129,7 +131,8 @@ end
 %!     status = 0;
 %!     actual = '-';
 %!     try
-%!         actual = output_text(name, feval(['ricemath.orthopoly.', name], args{:}), single_precision);
+%!         value = feval(['ricemath.orthopoly.', name], args{:});
+%!         actual = output_text(name, value, single_precision);
 %!     catch exception
 %!         prefix = 'ricemath:orthopoly:';
 %!         if ~strncmp(exception.identifier, prefix, numel(prefix))
