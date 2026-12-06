@@ -289,9 +289,11 @@ fn rule<T: Float>(
     for &b in weights.iter() {
         check_above("beta", b, T::ZERO, "must be finite and positive")?;
     }
-    let mass = weights[0];
-    for k in 1..n {
-        work[k - 1] = weights[k].sqrt();
+    let mass = *weights
+        .first()
+        .ok_or(Error::EmptySlice { name: "weights" })?;
+    for (slot, &beta) in work.iter_mut().zip(weights.iter().skip(1)) {
+        *slot = beta.sqrt();
     }
     crate::golub_welsch::gauss_in_place(nodes, weights, work, mass, |k| {
         recurrence_coefficients(family, k)

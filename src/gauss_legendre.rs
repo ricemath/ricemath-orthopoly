@@ -1,5 +1,9 @@
 //! The Gauss-Legendre rule, computed by Newton iteration on `P_n`.
 
+const INDEX_ERROR: Error = Error::NoConvergence {
+    reason: "quadrature output index out of bounds",
+};
+
 use crate::error::{Error, check_len, check_slice};
 use crate::float::Float;
 use crate::legendre::legendre_p_with_derivative;
@@ -75,10 +79,10 @@ pub fn gauss_legendre<T: Float>(nodes: &mut [T], weights: &mut [T]) -> Result<()
         }
         let (_, dp) = legendre_p_with_derivative(n, x)?;
         let w = T::TWO / ((T::ONE - x * x) * dp * dp);
-        nodes[i] = -x;
-        nodes[n - 1 - i] = x;
-        weights[i] = w;
-        weights[n - 1 - i] = w;
+        *nodes.get_mut(i).ok_or(INDEX_ERROR)? = -x;
+        *nodes.get_mut(n - 1 - i).ok_or(INDEX_ERROR)? = x;
+        *weights.get_mut(i).ok_or(INDEX_ERROR)? = w;
+        *weights.get_mut(n - 1 - i).ok_or(INDEX_ERROR)? = w;
     }
     Ok(())
 }

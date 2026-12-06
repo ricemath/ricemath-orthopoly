@@ -85,22 +85,23 @@ pub(crate) fn value_and_derivative<T: Float, F: Fn(usize) -> (T, T, T)>(
 
 /// `out[k] = p_k(x)` for `k < out.len()`.
 pub(crate) fn fill<T: Float, F: Fn(usize) -> (T, T, T)>(x: T, out: &mut [T], coef: F) {
-    let n = out.len();
-    if n == 0 {
+    let Some((first, rest)) = out.split_first_mut() else {
         return;
-    }
-    out[0] = T::ONE;
+    };
+    *first = T::ONE;
     let (mut p0, mut p1) = (T::ZERO, T::ONE);
-    for k in 0..n - 1 {
+    let mut slots = rest.iter_mut().enumerate();
+    while let Some((k, slot)) = slots.next() {
         let (a, b, c) = coef(k);
         let p2 = (a * x + b) * p1 - c * p0;
         if !p2.is_finite() {
-            for (j, slot) in out.iter_mut().enumerate().skip(k + 1) {
-                *slot = infinity(p1, k, j, x, &coef);
+            *slot = infinity(p1, k, k + 1, x, &coef);
+            for (j, slot) in slots {
+                *slot = infinity(p1, k, j + 1, x, &coef);
             }
             return;
         }
-        out[k + 1] = p2;
+        *slot = p2;
         p0 = p1;
         p1 = p2;
     }

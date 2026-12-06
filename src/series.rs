@@ -57,12 +57,15 @@ pub fn chebyshev_series<T: Float>(coeffs: &[T], x: T) -> Result<T, Error> {
     check_inputs(coeffs, x)?;
     let mut b1 = T::ZERO;
     let mut b2 = T::ZERO;
-    for &c in coeffs[1..].iter().rev() {
+    let (&first, rest) = coeffs
+        .split_first()
+        .ok_or(Error::EmptySlice { name: "coeffs" })?;
+    for &c in rest.iter().rev() {
         let b = c + T::TWO * (x * b1) - b2;
         b2 = b1;
         b1 = b;
     }
-    Ok(coeffs[0] + x * b1 - b2)
+    Ok(first + x * b1 - b2)
 }
 
 /// Computes `sum_{k=0}^{N-1} coeffs[k] P_k(x)`, with `N = coeffs.len()`.

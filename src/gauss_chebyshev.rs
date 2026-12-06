@@ -1,5 +1,9 @@
 //! Gauss-Chebyshev rules of the first and second kind, in closed form.
 
+const INDEX_ERROR: Error = Error::NoConvergence {
+    reason: "quadrature output index out of bounds",
+};
+
 use crate::error::{Error, check_len, check_slice};
 use crate::float::Float;
 
@@ -53,10 +57,10 @@ pub fn gauss_chebyshev_t<T: Float>(nodes: &mut [T], weights: &mut [T]) -> Result
         } else {
             (T::PI * (T::from_usize(i) + T::HALF) / T::from_usize(n)).cos()
         };
-        nodes[i] = -x;
-        nodes[n - 1 - i] = x;
-        weights[i] = w;
-        weights[n - 1 - i] = w;
+        *nodes.get_mut(i).ok_or(INDEX_ERROR)? = -x;
+        *nodes.get_mut(n - 1 - i).ok_or(INDEX_ERROR)? = x;
+        *weights.get_mut(i).ok_or(INDEX_ERROR)? = w;
+        *weights.get_mut(n - 1 - i).ok_or(INDEX_ERROR)? = w;
     }
     Ok(())
 }
@@ -114,10 +118,10 @@ pub fn gauss_chebyshev_u<T: Float>(nodes: &mut [T], weights: &mut [T]) -> Result
             (angle.cos(), angle.sin())
         };
         let w = scale * s * s;
-        nodes[i] = -x;
-        nodes[n - 1 - i] = x;
-        weights[i] = w;
-        weights[n - 1 - i] = w;
+        *nodes.get_mut(i).ok_or(INDEX_ERROR)? = -x;
+        *nodes.get_mut(n - 1 - i).ok_or(INDEX_ERROR)? = x;
+        *weights.get_mut(i).ok_or(INDEX_ERROR)? = w;
+        *weights.get_mut(n - 1 - i).ok_or(INDEX_ERROR)? = w;
     }
     Ok(())
 }

@@ -5,6 +5,10 @@
 //! formulas (`read: none`, locator missing); independent closed-form moments
 //! validate them. The routines allocate nothing.
 
+const INDEX_ERROR: Error = Error::NoConvergence {
+    reason: "quadrature output index out of bounds",
+};
+
 use crate::error::{Error, check_len, check_slice};
 use crate::float::Float;
 use crate::legendre::{legendre_p, legendre_p_with_derivative};
@@ -81,10 +85,11 @@ pub fn gauss_lobatto_legendre<T: Float>(nodes: &mut [T], weights: &mut [T]) -> R
         });
     }
     let scale = T::from_usize(n) * T::from_usize(n - 1);
-    nodes[0] = -T::ONE;
-    nodes[n - 1] = T::ONE;
-    weights[0] = T::TWO / scale;
-    weights[n - 1] = weights[0];
+    *nodes.get_mut(0).ok_or(INDEX_ERROR)? = -T::ONE;
+    *nodes.get_mut(n - 1).ok_or(INDEX_ERROR)? = T::ONE;
+    let endpoint_weight = T::TWO / scale;
+    *weights.get_mut(0).ok_or(INDEX_ERROR)? = endpoint_weight;
+    *weights.get_mut(n - 1).ok_or(INDEX_ERROR)? = endpoint_weight;
     for i in 1..n.div_ceil(2) {
         let seed = if 2 * i == n - 1 {
             T::ZERO
@@ -98,10 +103,10 @@ pub fn gauss_lobatto_legendre<T: Float>(nodes: &mut [T], weights: &mut [T]) -> R
         })?;
         let p = legendre_p(n - 1, x)?;
         let weight = T::TWO / (scale * p * p);
-        nodes[i] = x;
-        nodes[n - 1 - i] = -x;
-        weights[i] = weight;
-        weights[n - 1 - i] = weight;
+        *nodes.get_mut(i).ok_or(INDEX_ERROR)? = x;
+        *nodes.get_mut(n - 1 - i).ok_or(INDEX_ERROR)? = -x;
+        *weights.get_mut(i).ok_or(INDEX_ERROR)? = weight;
+        *weights.get_mut(n - 1 - i).ok_or(INDEX_ERROR)? = weight;
     }
     Ok(())
 }
@@ -150,8 +155,8 @@ pub fn gauss_radau_legendre<T: Float>(nodes: &mut [T], weights: &mut [T]) -> Res
     check_len("weights", weights.len(), n)?;
     let nf = T::from_usize(n);
     let scale = nf * nf;
-    nodes[0] = -T::ONE;
-    weights[0] = T::TWO / scale;
+    *nodes.get_mut(0).ok_or(INDEX_ERROR)? = -T::ONE;
+    *weights.get_mut(0).ok_or(INDEX_ERROR)? = T::TWO / scale;
     for i in 1..n {
         let seed = -(T::PI * (T::from_usize(i) + T::from_f64(0.25)) / nf).cos();
         let x = interior_newton(seed, "Radau node Newton iteration", |x| {
@@ -161,8 +166,8 @@ pub fn gauss_radau_legendre<T: Float>(nodes: &mut [T], weights: &mut [T]) -> Res
             Ok(sum / (dp + dpn - sum / (T::ONE + x)))
         })?;
         let p = legendre_p(n - 1, x)?;
-        nodes[i] = x;
-        weights[i] = (T::ONE - x) / (scale * p * p);
+        *nodes.get_mut(i).ok_or(INDEX_ERROR)? = x;
+        *weights.get_mut(i).ok_or(INDEX_ERROR)? = (T::ONE - x) / (scale * p * p);
     }
     Ok(())
 }
