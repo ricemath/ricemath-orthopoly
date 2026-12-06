@@ -16,7 +16,7 @@ def adapters(name: str, args: list[tuple[str, str]],
     code = []
     for precision, suffix in (("double", ""), ("float", "_f32")):
         adapter = name + suffix
-        code.append(f"static int32_t call_{adapter}(const double *in, double *out, "
+        code.append(f"static int32_t call_{adapter}(const double *in, double *results, "
                     "rm_orthopoly_error *detail) {")
         for t, n in outputs:
             code.append(f"    {t.replace('double', precision).replace('*', '')} {n} = 0;")
@@ -33,7 +33,7 @@ def adapters(name: str, args: list[tuple[str, str]],
         if not any(n == "detail" for _, n in args):
             code.append("    (void)detail;")
         for j, field in enumerate(fields):
-            code.append(f"    out[{j}] = (double){field};")
+            code.append(f"    results[{j}] = (double){field};")
         code.append("    return status;\n}")
     return code
 

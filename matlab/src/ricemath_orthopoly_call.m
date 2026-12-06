@@ -1,6 +1,6 @@
 function result = ricemath_orthopoly_call(name, varargin)
-% Broadcast real inputs and call the common MEX gateway.
-% Copyright (c) 2026 Kevin J. Rice
+    % Broadcast real inputs and call the common MEX gateway.
+    % Copyright (c) 2026 Kevin J. Rice
     shape = 0;
     for index = 1:numel(varargin)
         value = varargin{index};

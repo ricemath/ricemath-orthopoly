@@ -1,6 +1,6 @@
 function test_part1()
-% Verify scalar bindings, broadcasting, errors, and generated wrappers.
-% Copyright (c) 2026 Kevin J. Rice
+    % Verify scalar bindings, broadcasting, errors, and generated wrappers.
+    % Copyright (c) 2026 Kevin J. Rice
 end
 
 %!test
@@ -29,4 +29,36 @@ end
 %! for index = 1:numel(names)
 %!     assert(exist(fullfile('matlab/generated/+ricemath/+orthopoly', ...
 %!                           [names{index}, '.m']), 'file'), 2);
+%! end
+
+%!test
+%! % Expected bits come from one direct Rust run of the fixture_results example.
+%! lines = strsplit(fileread(getenv('RICEMATH_ORTHOPOLY_RESULTS')), '\n');
+%! for precision = {'f64', 'f32'}
+%!     for name = {'legendre_p', 'hermite_h', 'laguerre_l'}
+%!         prefix = sprintf('CALL\t%s\t%s\t', precision{1}, name{1});
+%!         selected = find(strncmp(lines, prefix, numel(prefix)));
+%!         found = false;
+%!         for row = selected
+%!             columns = strsplit(lines{row}, '\t');
+%!             if ~strcmp(columns{5}, '0'); continue; end
+%!             args = strsplit(columns{4});
+%!             bits = columns{6}(2:end);
+%!             if strcmp(precision{1}, 'f64')
+%!                 value = hex2num(args{2}(2:end));
+%!                 expected = typecast(hex2num(bits), 'uint64');
+%!                 actual = typecast(feval(['ricemath.orthopoly.', name{1}], ...
+%!                                   str2double(args{1}(2:end)), value), 'uint64');
+%!             else
+%!                 value = typecast(uint32(hex2dec(args{2}(2:end))), 'single');
+%!                 expected = uint32(hex2dec(bits));
+%!                 actual = typecast(feval(['ricemath.orthopoly.', name{1}], ...
+%!                                   str2double(args{1}(2:end)), value), 'uint32');
+%!             end
+%!             assert(actual, expected);
+%!             found = true;
+%!             break;
+%!         end
+%!         assert(found);
+%!     end
 %! end
