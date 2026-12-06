@@ -1,0 +1,5 @@
+ORTHOPOLY-REFACTORY-10: name multi-value results in Go (gocritic unnamedResult)
+
+Names the results of 17 Go functions with several unnamed results of one type. Bodies and arithmetic are unchanged.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
