@@ -3,20 +3,22 @@
 <!-- factory-progress:start -->
 ## Factory progress
 
-Updated: 2026-12-06 12:03:55 UTC
+Updated: 2026-12-06 18:27:43 UTC
 Development branch: `dev-002`
-Commits main..dev-002: 61
-Commits to the 500 close: 439
+Commits main..dev-002: 65
+Commits to the 500 close: 435
 
 | Done | Ready | Blocked | In work |
 | ---: | ---: | ---: | ---: |
-| 87 | 15 | 2 | 0 |
+| 91 | 11 | 1 | 3 |
 
 Last 10 merged tasks:
 - None recorded.
 
 In work now:
-- None.
+- `ORTHOPOLY-GITHUB-CI-GATE-SETUP-INSTALLS-THE-PERL-TOOLS-AND-M`
+- `ORTHOPOLY-MATLAB-1-MEX-GATEWAY-GENERATOR-LINT-AND-GATE`
+- `ORTHOPOLY-PERL-2-FFI-ERRORS-CHEBYSHEV-DISCRETE`
 
 Last cycle close: none recorded.
 <!-- factory-progress:end -->
