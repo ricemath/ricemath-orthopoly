@@ -24,7 +24,8 @@ export function call<T>(fn: () => T): T {
     return fn();
   } catch (error) {
     if (!(error instanceof OrthopolyError)) throw error;
-    const code = error.status === STATUS.INVALID_INPUT || error.code === "no_value" ? "#NUM!" : "#VALUE!";
+    const code =
+      error.status === STATUS.INVALID_INPUT || error.code === "no_value" ? "#NUM!" : "#VALUE!";
     throw errorFactory(code, `${error.input}: ${error.reason || error.code}`);
   }
 }
@@ -32,7 +33,12 @@ export function call<T>(fn: () => T): T {
 /** Check a dimensionless degree before invoking the wrapper. */
 export function degree(n: number): number {
   if (!Number.isInteger(n) || n < 0 || n > engine().maxOrder) {
-    throw new OrthopolyError(STATUS.INVALID_INPUT, undefined, "n", "must be an integer in 0..MAX_ORDER");
+    throw new OrthopolyError(
+      STATUS.INVALID_INPUT,
+      undefined,
+      "n",
+      "must be an integer in 0..MAX_ORDER",
+    );
   }
   return n;
 }

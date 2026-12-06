@@ -31,7 +31,9 @@ export function chebyshev_t_with_derivative(n: number, x: number): number[][] {
  */
 export function chebyshev_t_all(x: number, out: number[][]): number[][] {
   return call((): number[][] =>
-    Array.from(engine().f64.chebyshevTAll(x, out.flat().length), (value: number): number[] => [value]),
+    Array.from(engine().f64.chebyshevTAll(x, out.flat().length), (value: number): number[] => [
+      value,
+    ]),
   );
 }
 
