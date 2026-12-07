@@ -138,6 +138,10 @@ unsigned run_replay(HMODULE dll, const char *path);
 #include "replay.c"
 #endif
 static XLOPER12 *none_q[5];
+unsigned run_docs(HMODULE dll, const char *path);
+#ifndef __clang__ /* the document check is textually part of the same translation unit */
+#include "docs.c"
+#endif
 #define TEST_value(name) \
     double expected[6] = {0}; \
     typedef XLOPER12 * (WINAPI *fn_type)(double, double); fn_type fn = NULL; \
@@ -247,6 +251,7 @@ int argc, char **argv) {
     for (size_t i = 0; i < sizeof udf_tests / sizeof udf_tests[0]; ++i) { if (udf_tests[i](dll) != 0) { return 1; } }
     check_exports();
     if (argc > 2) { failures += run_replay(dll, argv[2]); } else { check(0); }
+    failures += run_docs(dll, "docs/excel-xll.md");
     reject_registration = 1; check(open_fn() == 0); check(close_fn() == 1);
     check(FreeLibrary(dll) != 0);
     (void)printf("XLL harness: %u failures, %u UDFs checked\n", failures, (unsigned)(sizeof rows / sizeof rows[0]));
