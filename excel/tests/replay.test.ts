@@ -51,7 +51,8 @@ function excelArguments(routine: string, args: string[]): unknown[] {
     const [name = "", a = "0", b = "0"] = first.slice(1).split(":");
     const parameters = [a, b].map((t: string): number => (t === "0" ? 0 : num("x" + t)));
     const code = families.indexOf(name);
-    if (routine === "recurrence_coefficients") return [code, Number(second.slice(1)), ...parameters];
+    if (routine === "recurrence_coefficients")
+      return [code, Number(second.slice(1)), ...parameters];
     return [code, zeros(count), zeros(count), ...parameters];
   }
   if (routine.endsWith("_series")) return [list(first), num(second)];
@@ -69,7 +70,8 @@ function excelArguments(routine: string, args: string[]): unknown[] {
 function encode(routine: string, result: unknown): string {
   if (typeof result === "number") return hex(result);
   const rows = result as number[][];
-  if (routine.endsWith("_with_derivative") || routine === "recurrence_coefficients") return (rows[0] ?? []).map(hex).join(" ");
+  if (routine.endsWith("_with_derivative") || routine === "recurrence_coefficients")
+    return (rows[0] ?? []).map(hex).join(" ");
   return Array.from({ length: rows[0]?.length ?? 0 }, (_: unknown, i: number): string => {
     return "a" + rows.map((row: number[]): string => toBits(row[i] ?? NaN)).join(",");
   }).join(" ");

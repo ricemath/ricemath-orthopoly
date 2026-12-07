@@ -48,7 +48,10 @@ await test("Given two sizes, when rules are built, then they equal the wrapper b
     assert.deepEqual(f.gauss_gegenbauer(1.5, z, y, v), two(w.gaussGegenbauer(1.5, n)));
     assert.deepEqual(f.gauss_jacobi(0.5, 1.5, z, y, v), two(w.gaussJacobi(0.5, 1.5, n)));
     const t = w.recurrenceTable({ name: "jacobi", alpha: 0.5, beta: 1.5 }, n);
-    assert.deepEqual(f.recurrence_table(7, z, y, 0.5, 1.5), two({ nodes: t.alpha, weights: t.beta }));
+    assert.deepEqual(
+      f.recurrence_table(7, z, y, 0.5, 1.5),
+      two({ nodes: t.alpha, weights: t.beta }),
+    );
   }
   const c = w.recurrenceCoefficients({ name: "laguerre", alpha: 0.5 }, 4);
   assert.deepEqual(f.recurrence_coefficients(5, 4, 0.5), [[c.alpha, c.beta]]);
