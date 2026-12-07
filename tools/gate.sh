@@ -316,19 +316,18 @@ fi
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
 PATH="$JS_TOOLS/node_modules/.bin:$PATH"
 
+for tool in eslint prettier tsc; do
+  require_tool "$tool"
+done
+[ -d "$JS_TOOLS/node_modules/typescript-eslint" ] || fail "required package typescript-eslint is missing under $JS_TOOLS"
+[ -d "$JS_TOOLS/node_modules/@types/node" ] || fail "required package @types/node is missing under $JS_TOOLS"
+
 step "Excel: functions.json matches the JSDoc"
-if [ ! -f excel/tools/addin.mjs ]; then echo "SKIPPED: excel/tools/addin.mjs is not present"
-elif ! command -v node >/dev/null 2>&1; then echo "SKIPPED: node is not installed"
-else node excel/tools/addin.mjs functions-json --check; fi
+if [ -f excel/tools/addin.mjs ]; then node excel/tools/addin.mjs functions-json --check; fi
 
 step "Excel: tsc --strict --noEmit"
-if ! command -v tsc >/dev/null 2>&1; then echo "SKIPPED: tsc is not installed"
-else
-  tsc -p excel/tsconfig.json --noEmit
-  if [ -d "$JS_TOOLS/node_modules/@types/node" ]; then
-    tsc --strict --noEmit --target ES2022 --module NodeNext --erasableSyntaxOnly --rewriteRelativeImportExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
-  else echo "SKIPPED: @types/node is not installed (Excel test types)"; fi
-fi
+tsc -p excel/tsconfig.json --noEmit
+tsc --strict --noEmit --target ES2022 --module NodeNext --erasableSyntaxOnly --rewriteRelativeImportExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
 
 step "Excel: eslint (typescript-eslint strict) and prettier --check"
 python3 -I - <<'EXCEL_PY'
@@ -344,28 +343,16 @@ for path in sorted(Path("excel").rglob("*")):
         ):
             raise SystemExit(f"{path}:{line_number}: lint exception needs a named rule and ' -- ' reason")
 EXCEL_PY
-if ! command -v eslint >/dev/null 2>&1; then echo "SKIPPED: eslint is not installed"
-elif [ ! -d "$JS_TOOLS/node_modules/typescript-eslint" ]; then echo "SKIPPED: typescript-eslint is not installed"
-else eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests; fi
-if ! command -v prettier >/dev/null 2>&1; then echo "SKIPPED: prettier is not installed"
-else prettier --config excel/package.json --check excel; fi
+eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
+prettier --config excel/package.json --check excel
 
 step "Excel: manifest check"
-if [ ! -f excel/manifest.xml ]; then echo "SKIPPED: excel/manifest.xml is not present"
-elif ! command -v node >/dev/null 2>&1; then echo "SKIPPED: node is not installed"
-else node excel/tools/addin.mjs check-manifest; fi
+if [ -f excel/manifest.xml ]; then node excel/tools/addin.mjs check-manifest; fi
 
 step "Excel: custom functions under Node over the wasm module"
-if ! command -v node >/dev/null 2>&1; then echo "SKIPPED: node is not installed"
-elif [ ! -f target/wasm/ricemath_orthopoly_wasm.wasm ]; then echo "SKIPPED: WebAssembly target is not present"
-else
-  RICEMATH_ORTHOPOLY_WASM="$PWD/target/wasm/ricemath_orthopoly_wasm.wasm" RICEMATH_ORTHOPOLY_RESULTS="$PWD/target/wasm/fixture_results.tsv" node --experimental-strip-types --test excel/tests/*.test.ts
-fi
+RICEMATH_ORTHOPOLY_WASM="$PWD/target/wasm/ricemath_orthopoly_wasm.wasm" RICEMATH_ORTHOPOLY_RESULTS="$PWD/target/wasm/fixture_results.tsv" node --experimental-strip-types --test excel/tests/*.test.ts
 
 step "Excel: add-in build"
-if [ ! -f excel/tools/addin.mjs ]; then echo "SKIPPED: excel/tools/addin.mjs is not present"
-elif ! command -v tsc >/dev/null 2>&1; then echo "SKIPPED: tsc is not installed"
-elif ! command -v node >/dev/null 2>&1; then echo "SKIPPED: node is not installed"
-else node excel/tools/addin.mjs build target/excel/dist; fi
+if [ -f excel/tools/addin.mjs ]; then node excel/tools/addin.mjs build target/excel/dist; fi
 
 printf '\nGATE GREEN\n'
