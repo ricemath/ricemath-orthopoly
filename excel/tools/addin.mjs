@@ -26,7 +26,8 @@ function fail(message) {
 function parseBlocks() {
   const found = [];
   const dir = join(root, "src");
-  const pattern = /\/\*\*((?:(?!\*\/)[\s\S])*)\*\/\s*export function (\w+)\(([\s\S]*?)\)\s*:\s*([^{]+?)\s*\{/g;
+  const pattern =
+    /\/\*\*((?:(?!\*\/)[\s\S])*)\*\/\s*export function (\w+)\(([\s\S]*?)\)\s*:\s*([^{]+?)\s*\{/g;
   for (const file of readdirSync(dir).filter((name) => name.endsWith(".ts")).sort()) {
     const text = readFileSync(join(dir, file), "utf8");
     for (const m of text.matchAll(pattern)) {
@@ -148,7 +149,9 @@ function build(out) {
   const wasm = join(repo, "target/wasm/ricemath_orthopoly_wasm.wasm");
   if (existsSync(wasm)) copy(wasm, join(dist, "excel/src/ricemath_orthopoly_wasm.wasm"));
   else console.log("the wasm module is not built; skipping it");
-  for (const file of OUTPUTS) if (!existsSync(join(dist, file))) fail(`build did not write ${file}`);
+  for (const file of OUTPUTS) {
+    if (!existsSync(join(dist, file))) fail(`build did not write ${file}`);
+  }
   console.log(`built ${dist}`);
 }
 
