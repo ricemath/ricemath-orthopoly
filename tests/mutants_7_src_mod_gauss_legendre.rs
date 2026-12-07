@@ -6,7 +6,14 @@ fn lanczos_full_length_matches_the_exact_three_point_recurrence() {
     // Given nodes -1, 0, 1 with unit weights, when alpha and beta have length N = 3, then
     // alpha = 0 and beta = [3, 2/3, 1/3] (monic p2 = x^2 - 2/3, |p1|^2 = 2, |p2|^2 = 2/3).
     let (mut alpha, mut beta, mut work) = ([9.0_f64; 3], [9.0; 3], [0.0; 6]);
-    lanczos(&[-1.0, 0.0, 1.0], &[1.0, 1.0, 1.0], &mut alpha, &mut beta, &mut work).unwrap();
+    lanczos(
+        &[-1.0, 0.0, 1.0],
+        &[1.0, 1.0, 1.0],
+        &mut alpha,
+        &mut beta,
+        &mut work,
+    )
+    .unwrap();
     for a in alpha {
         assert!(a.abs() < 1e-15, "alpha={alpha:?}");
     }
@@ -27,6 +34,8 @@ fn nodes_that_round_to_equal_values_are_rejected_before_the_sort() {
     let result = gauss_from_recurrence(&alpha, &beta, &mut x, &mut w, &mut work);
     assert_eq!(
         result,
-        Err(ricemath_orthopoly::Error::NoConvergence { reason: "Newton refinement overflow" })
+        Err(ricemath_orthopoly::Error::NoConvergence {
+            reason: "Newton refinement overflow"
+        })
     );
 }
