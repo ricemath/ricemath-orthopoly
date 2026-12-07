@@ -2101,3 +2101,28 @@ wasm replay: 14727 f64 calls and 14535 f32 calls with equal bits
 
 == Go: tests with the race detector, benchmarks once
 ok  	github.com/ricemath/ricemath-orthopoly-rust/go	7.251s
+ok  	github.com/ricemath/ricemath-orthopoly-rust/go/cgo	21.114s
+?   	github.com/ricemath/ricemath-orthopoly-rust/go/internal/fixture	[no test files]
+PASS
+ok  	github.com/ricemath/ricemath-orthopoly-rust/go	0.005s
+goos: linux
+goarch: amd64
+pkg: github.com/ricemath/ricemath-orthopoly-rust/go/cgo
+cpu: Intel(R) Xeon(R) CPU E5-2699 v4 @ 2.20GHz
+BenchmarkGaussJacobiGo-88       	       1	    798574 ns/op
+BenchmarkGaussJacobiCgo-88      	       1	    647617 ns/op
+BenchmarkGaussLegendreGo-88     	       1	   1783728 ns/op
+BenchmarkGaussLegendreCgo-88    	       1	    587720 ns/op
+PASS
+ok  	github.com/ricemath/ricemath-orthopoly-rust/go/cgo	0.018s
+?   	github.com/ricemath/ricemath-orthopoly-rust/go/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== Python: ruff check and ruff format --check (python/)
+All checks passed!
+26 files already formatted
+
+== Python: package tests under pytest (ctypes over the C library)
+........................................................................ [ 78%]
+...................
