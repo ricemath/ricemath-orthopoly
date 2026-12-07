@@ -4,7 +4,7 @@
 
 import sys
 
-import ricemath_orthopoly as op
+import pyrmorthopoly as op
 
 value = op.legendre_p(3, 0.5)
 sys.stdout.write(f"P_3(0.5) = {value:.15g}\n")

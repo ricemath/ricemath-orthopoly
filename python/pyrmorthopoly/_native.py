@@ -24,16 +24,28 @@ class Detail(ct.Structure):
 
 
 def load() -> ct.CDLL:
-    """Load the explicit override, or the platform's repository release library."""
+    """Load the explicit override, else the wheel's bundled library, else the repository one.
+
+    A set ``RICEMATH_ORTHOPOLY_LIB`` is the only candidate, so a bad override is never hidden.
+    """
     suffix = {"darwin": ".dylib", "win32": ".dll"}.get(sys.platform, ".so")
     filename = f"{'' if sys.platform == 'win32' else 'lib'}ricemath_orthopoly_capi{suffix}"
-    default = Path(__file__).resolve().parents[2] / "target" / "release" / filename
+    here = Path(__file__).resolve().parent
+    bundled = here / "_lib" / filename
+    default = here.parents[1] / "target" / "release" / filename
     override = os.environ.get("RICEMATH_ORTHOPOLY_LIB")
-    try:
-        return ct.CDLL(override if override is not None else str(default))
-    except OSError as exc:
-        message = f"Cannot load RICEMATH_ORTHOPOLY_LIB={override!r}; repository library: {default}"
-        raise LibraryNotFoundError(message) from exc
+    candidates = [override] if override is not None else [str(bundled), str(default)]
+    errors = []
+    for candidate in candidates:
+        try:
+            return ct.CDLL(candidate)
+        except OSError as exc:
+            errors.append(f"{candidate}: {exc}")
+    message = (
+        f"Cannot load RICEMATH_ORTHOPOLY_LIB={override!r}; installed library: {bundled}; "
+        f"repository library: {default} ({'; '.join(errors)})"
+    )
+    raise LibraryNotFoundError(message)
 
 
 LIB = load()

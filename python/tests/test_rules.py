@@ -8,8 +8,8 @@ import struct
 from pathlib import Path
 from unittest import TestCase
 
+import pyrmorthopoly as op
 import pytest
-import ricemath_orthopoly as op
 
 equal = TestCase().assertEqual
 F = op.Family

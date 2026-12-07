@@ -10,7 +10,7 @@ import timeit
 from collections.abc import Callable
 from functools import partial
 
-import ricemath_orthopoly as ctypes_op
+import pyrmorthopoly as ctypes_op
 import ricemath_orthopoly_pyo3 as pyo3_op
 
 
