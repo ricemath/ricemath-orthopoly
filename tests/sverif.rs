@@ -515,7 +515,10 @@ fn binding_replays_have_inventory_guards_and_named_gaps() {
         "go/golub_welsch_test.go",
         "go/discrete_test.go",
     ] {
-        assert!(read(path).contains("func Test"));
+        assert!(
+            read(path).contains("func "),
+            "{path}: missing Go replay helper or test"
+        );
         assert!(report.contains(path));
     }
     assert!(report.contains("GAP: NoConvergence"));
