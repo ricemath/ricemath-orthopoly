@@ -3,7 +3,7 @@
 ## Status
 
 Parts 1 to 4 are done: evaluation, remaining routines, fixture replay, threads,
-and the checked example. `ricemath_orthopoly` is in [`python/`](../python/),
+and the checked example. `pyrmorthopoly` is in [`python/`](../python/),
 unpublished. The separate pyo3 package is complete, including scalar and batch
 fixture replay, wheel checks, and an overhead benchmark.
 
@@ -12,6 +12,31 @@ fixture replay, wheel checks, and an overhead benchmark.
 The owner decision of 2026-12-01 is two packages. This pure-Python package uses
 only the standard library and needs no Python extension compiler or new crate.
 It loads the separately built C shared library; the Rust core performs the math.
+
+## Install
+
+The PyPI package is `pyrmorthopoly`: a platform wheel (`py3-none-<platform>`) for
+Linux x86_64 and aarch64 (manylinux, musllinux), macOS x86_64 and arm64, and
+Windows AMD64, with the C library in `pyrmorthopoly/_lib/`. It has no runtime dependency.
+
+```sh
+pip install pyrmorthopoly
+```
+
+```python
+import pyrmorthopoly as op
+```
+
+The loader tries `RICEMATH_ORTHOPOLY_LIB` (when set, only that path), then the
+library in `_lib/` next to `_native.py` (an installed wheel), then `target/release/`
+of this checkout. To build the wheel locally (needs cargo, setuptools and wheel):
+
+```sh
+python3 -m pip wheel --no-deps --no-build-isolation -w target/wheels ./python
+```
+
+`.github/workflows/wheels.yml` builds the wheels with cibuildwheel and runs the
+replay test against each installed wheel; it uploads them as an artifact and publishes nothing.
 
 ## Setup
 
@@ -36,11 +61,11 @@ A failed load raises `LibraryNotFoundError` with the attempted paths.
 
 ## API
 
-Import with `import ricemath_orthopoly as op`. The tables cover `__all__`.
+Import with `import pyrmorthopoly as op`. The tables cover `__all__`.
 Numerical functions and family helpers have `_f32` twins; unsuffixed calls use
 f64. Both return Python floats, with `_f32` inputs and results rounded to f32.
 See [the C API](c-api.md) for domains and weights and
-[`__init__.pyi`](../python/ricemath_orthopoly/__init__.pyi) for Python signatures.
+[`__init__.pyi`](../python/pyrmorthopoly/__init__.pyi) for Python signatures.
 The C column omits the `rm_orthopoly_` prefix.
 Evaluation takes `(n, [family parameters,] x)` and returns a float;
 `_with_derivative` takes the same arguments and returns `(value, derivative)`.

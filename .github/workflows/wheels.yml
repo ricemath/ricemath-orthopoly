@@ -1,0 +1,70 @@
+name: wheels
+
+# Platform wheels of the Python package pyrmorthopoly (python/), with the C library of capi/ inside.
+# The wheels are uploaded as a workflow artifact only. This workflow publishes nothing and uses no secret.
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: never
+
+jobs:
+  wheels:
+    name: wheels ${{ matrix.runner }} ${{ matrix.archs }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-latest
+            archs: x86_64
+          - runner: ubuntu-24.04-arm
+            archs: aarch64
+          - runner: macos-13
+            archs: x86_64
+          - runner: macos-14
+            archs: arm64
+          - runner: windows-latest
+            archs: AMD64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master 2026-11-15
+        with:
+          toolchain: 1.100.1
+      - uses: pypa/cibuildwheel@ee63bf16da6cddfb925f542f2c7b59ad50e93969 # v2.22.0
+        with:
+          package-dir: python
+          output-dir: wheelhouse
+        env:
+          # The wheel is py3-none-<platform>: one build per platform serves every Python 3.10 or later.
+          CIBW_BUILD: 'cp312-manylinux_* cp312-musllinux_* cp312-macosx_* cp312-win_amd64'
+          CIBW_ARCHS: ${{ matrix.archs }}
+          MACOSX_DEPLOYMENT_TARGET: '11.0'
+          # Rust and the fixture transcript of the replay test. Linux builds run in a container.
+          CIBW_BEFORE_ALL_LINUX: >-
+            curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain 1.100.1 &&
+            mkdir -p target &&
+            $HOME/.cargo/bin/cargo run --release --locked --quiet -p ricemath-orthopoly-wasm --example fixture_results > target/fixture_results.tsv
+          CIBW_BEFORE_ALL_MACOS: >-
+            mkdir -p target &&
+            cargo run --release --locked --quiet -p ricemath-orthopoly-wasm --example fixture_results > target/fixture_results.tsv
+          CIBW_BEFORE_ALL_WINDOWS: >-
+            (if not exist target mkdir target) &&
+            cargo run --release --locked --quiet -p ricemath-orthopoly-wasm --example fixture_results > target\fixture_results.tsv
+          CIBW_ENVIRONMENT_LINUX: 'PATH="$HOME/.cargo/bin:$PATH" RICEMATH_ORTHOPOLY_TRANSCRIPT=/project/target/fixture_results.tsv'
+          CIBW_ENVIRONMENT_MACOS: 'RICEMATH_ORTHOPOLY_TRANSCRIPT=${{ github.workspace }}/target/fixture_results.tsv'
+          CIBW_ENVIRONMENT_WINDOWS: 'RICEMATH_ORTHOPOLY_TRANSCRIPT="${{ github.workspace }}\target\fixture_results.tsv"'
+          # The replay test of the gate, against the installed wheel, outside the checkout.
+          CIBW_TEST_REQUIRES: pytest
+          CIBW_TEST_COMMAND: python -m pytest -q -p no:cacheprovider {project}/python/tests/test_replay.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: wheels-${{ matrix.runner }}-${{ matrix.archs }}
+          path: wheelhouse/*.whl
+          if-no-files-found: error
