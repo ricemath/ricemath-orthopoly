@@ -469,9 +469,22 @@ fn binding_replays_have_inventory_guards_and_named_gaps() {
         if let Some(start) = line.find("rm_orthopoly_") {
             let tail = &line[start..];
             if let Some((name, _)) = tail.split_once('(') {
+                let marker = format!("| `{name}` |");
+                let row = report
+                    .lines()
+                    .find(|row| row.starts_with(&marker))
+                    .unwrap_or_else(|| panic!("unaccounted binding function {name}"));
+                let cells: Vec<_> = row.split('|').map(str::trim).collect();
+                assert_eq!(
+                    cells.len(),
+                    11,
+                    "{name}: expected eight binding dispositions"
+                );
                 assert!(
-                    report.contains(&format!("| `{name}` |")),
-                    "unaccounted binding function {name}"
+                    cells[2..10]
+                        .iter()
+                        .all(|cell| ["R", "N", "U"].contains(cell)),
+                    "{name}: unknown binding disposition"
                 );
                 declarations += 1;
             }
