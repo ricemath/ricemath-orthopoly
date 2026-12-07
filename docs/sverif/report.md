@@ -1,155 +1,140 @@
 # SVERIF report: release 0.1 check against docs/sverif/dod.md
 
-Base: de478823a76320ef42baa9eae815abf950cb2c8b. Date 2026-12-06. Grade B.
+Recheck 1 base: 9bb6fb1a4962386365d982cc791664aee4afd471. Date 2026-12-06. Grade B.
 
 ## Statements
 
 | Id | Result | Evidence |
 |---|---|---|
-| D1.1 | SKIPPED | not checked in this run (F1) |
+| D1.1 | yes | spec signatures compared with declarations; tests/sverif.rs fresh/fill, skipped_gauss_both_precisions and skipped_tables_both_precisions compile and pass in both types |
 | D1.2 | yes | names re-exported in src/lib.rs; signature read in full from src/*.rs |
 | D1.3 | yes | names re-exported in src/lib.rs; signature read in full from src/*.rs |
 | D1.4 | yes | names re-exported in src/lib.rs; signature read in full from src/*.rs |
-| D1.5 | SKIPPED | not checked in this run (F1) |
-| D1.6 | SKIPPED | not checked in this run (F1) |
-| D1.7 | SKIPPED | not checked in this run (F1) |
-| D1.8 | SKIPPED | not checked in this run (F1) |
-| D1.9 | SKIPPED | not checked in this run (F1) |
+| D1.5 | yes | spec signatures compared with declarations; tests/sverif.rs fresh/fill, skipped_gauss_both_precisions and skipped_tables_both_precisions compile and pass in both types |
+| D1.6 | yes | spec signatures compared with declarations; tests/sverif.rs fresh/fill, skipped_gauss_both_precisions and skipped_tables_both_precisions compile and pass in both types |
+| D1.7 | yes | spec signatures compared with declarations; tests/sverif.rs fresh/fill, skipped_gauss_both_precisions and skipped_tables_both_precisions compile and pass in both types |
+| D1.8 | yes | spec signatures compared with declarations; tests/sverif.rs fresh/fill, skipped_gauss_both_precisions and skipped_tables_both_precisions compile and pass in both types |
+| D1.9 | yes | spec signatures compared with declarations; tests/sverif.rs fresh/fill, skipped_gauss_both_precisions and skipped_tables_both_precisions compile and pass in both types |
 | D1.10 | yes | names re-exported in src/lib.rs; signature read in full from src/*.rs |
 | D1.11 | yes | names re-exported in src/lib.rs; signature read in full from src/*.rs |
 | D1.12 | yes | names re-exported in src/lib.rs; signature read in full from src/*.rs |
 | D1.13 | yes | names re-exported in src/lib.rs; signature read in full from src/*.rs |
 | D1.14 | yes | names re-exported in src/lib.rs; signature read in full from src/*.rs |
 | D1.15 | yes | names re-exported in src/lib.rs; signature read in full from src/*.rs |
-| D1.16 | SKIPPED | not checked in this run (F1) |
+| D1.16 | yes | spec signatures compared with declarations; tests/sverif.rs fresh/fill, skipped_gauss_both_precisions and skipped_tables_both_precisions compile and pass in both types |
 | D1.17 | yes | names re-exported in src/lib.rs; signature read in full from src/*.rs |
-| D1.18 | SKIPPED | not checked in this run (F1) |
+| D1.18 | yes | spec signatures compared with declarations; tests/sverif.rs fresh/fill, skipped_gauss_both_precisions and skipped_tables_both_precisions compile and pass in both types |
 | D1.19 | yes | names re-exported in src/lib.rs; signature read in full from src/*.rs |
-| D1.20 | SKIPPED | not checked in this run (F1) |
-| D1.21 | SKIPPED | not checked in this run (F1) |
-| D1.22 | SKIPPED | not checked in this run (F1) |
-| D1.23 | SKIPPED | not checked in this run (F1) |
-| D1.24 | SKIPPED | not checked in this run (F1) |
-| D1.25 | SKIPPED | not checked in this run (F1) |
-| D1.26 | SKIPPED | not checked in this run (F1) |
+| D1.20 | yes | spec signatures compared with declarations; tests/sverif.rs fresh/fill, skipped_gauss_both_precisions and skipped_tables_both_precisions compile and pass in both types |
+| D1.21 | yes | spec signatures compared with declarations; tests/sverif.rs fresh/fill, skipped_gauss_both_precisions and skipped_tables_both_precisions compile and pass in both types |
+| D1.22 | yes | spec signatures compared with declarations; tests/sverif.rs fresh/fill, skipped_gauss_both_precisions and skipped_tables_both_precisions compile and pass in both types |
+| D1.23 | yes | src/float.rs private::Sealed, complete Float declaration and f32/f64 implementations; float::tests passes in gate |
+| D1.24 | yes | src/error.rs non_exhaustive enum and trait implementations; all_error_variants_payload_and_display passes in both types |
+| D1.25 | yes | src/family.rs variants and check/support/is_symmetric; family::tests passes in gate |
+| D1.26 | yes | src/error.rs MAX_ORDER = 1 << 20; root re-exports and VERSION; crate version test and module-qualified fixture tests pass |
 | D1.27 | yes | grep of src/ for todo!/unimplemented!/panic! finds nothing; gate runs tools/check_specs.py |
-| D1.28 | SKIPPED | not checked in this run (F1) |
-| D1.29 | SKIPPED | not checked in this run (F1) |
-| D1.30 | SKIPPED | not checked in this run (F1) |
-| D2.1 | SKIPPED | partial: value and derivative form at fresh points pass; fill form only checked for hermite_h; rest not checked (F1) |
-| D2.2 | yes | 54 fresh rows (6 per evaluation function) vs scipy 1.16.3 eval_*, f64 and f32 (tests/sverif.rs fresh_points_f64, fresh_points_f32) |
-| D2.3 | SKIPPED | not checked in this run (F1) |
-| D2.4 | SKIPPED | not checked in this run (F1) |
-| D2.5 | SKIPPED | not checked in this run (F1) |
-| D2.6 | SKIPPED | not checked in this run (F1) |
-| D2.7 | SKIPPED | not checked in this run (F1) |
-| D2.8 | SKIPPED | not checked in this run (F1) |
-| D2.9 | SKIPPED | not checked in this run (F1) |
-| D2.10 | SKIPPED | not checked in this run (F1) |
-| D2.11 | SKIPPED | not checked in this run (F1) |
-| D3.1 | SKIPPED | not checked in this run (F1) |
-| D3.2 | SKIPPED | partial: MAX_ORDER+1 checked for 3 functions only; rest not checked (F1) |
-| D3.3 | SKIPPED | not checked in this run (F1) |
-| D3.4 | SKIPPED | partial: alpha, beta, lambda domain checked for 4 calls only; rest not checked (F1) |
-| D3.5 | SKIPPED | not checked in this run (F1) |
-| D3.6 | SKIPPED | not checked in this run (F1) |
-| D3.7 | SKIPPED | not checked in this run (F1) |
-| D3.8 | SKIPPED | not checked in this run (F1) |
-| D3.9 | SKIPPED | not checked in this run (F1) |
-| D3.10 | SKIPPED | not checked in this run (F1) |
-| D3.11 | SKIPPED | not checked in this run (F1) |
-| D3.12 | SKIPPED | not checked in this run (F1) |
-| D3.13 | SKIPPED | not checked in this run (F1) |
-| D3.14 | SKIPPED | not checked in this run (F1) |
-| D3.15 | SKIPPED | partial: InvalidInput, OrderTooLarge, EmptySlice reached; LengthMismatch, NoConvergence not reached here; rest not checked (F1) |
-| D4.1 | SKIPPED | partial: hermite_h fill form only; rest not checked (F1) |
-| D4.2 | SKIPPED | partial: parity checked for legendre_p only; rest not checked (F1) |
-| D4.3 | SKIPPED | not checked in this run (F1) |
-| D4.4 | SKIPPED | not checked in this run (F1) |
-| D4.5 | SKIPPED | not checked in this run (F1) |
-| D4.6 | SKIPPED | not checked in this run (F1) |
-| D4.7 | SKIPPED | not checked in this run (F1) |
-| D4.8 | SKIPPED | not checked in this run (F1) |
-| D4.9 | SKIPPED | not checked in this run (F1) |
-| D4.10 | SKIPPED | not checked in this run (F1) |
-| D4.11 | SKIPPED | not checked in this run (F1) |
-| D4.12 | SKIPPED | not checked in this run (F1) |
-| D4.13 | SKIPPED | not checked in this run (F1) |
+| D1.28 | SKIPPED | F1: pinned upstream public-name documentation is not vendored; external retrieval is outside this run. Numerical module imports do not establish an upstream inventory |
+| D1.29 | yes | PLAN.md Later, not in 0.1 lists the exclusions; present later bindings are audited below rather than excluded |
+| D1.30 | SKIPPED | F1: Cargo.toml has libm only, publish=false; default/no_std/SIMD gate builds check compilation. Full no-allocation/source-boundary audit remains unproved |
+| D2.1 | yes | fresh_points_f64/f32 now compare scalar, derivative and all nine fill terminal values with 54 independent route O rows at O6 bounds |
+| D2.2 | yes | 54 retained route X rows replay in both types; repeated scipy 1.18.1 calls agree with 60-digit O within 2.04e-16 times magnitude |
+| D2.3 | SKIPPED | F1: skipped_tables_both_precisions passes O/X/P coefficient fixtures; fresh coefficient indices/parameters beyond fixtures still missing |
+| D2.4 | yes | fresh_gauss_orders_both_precisions: generated n=6 Legendre and Chebyshev T/U absent from fixtures; all nodes and relative weights meet O7 in both types |
+| D2.5 | yes | fresh_gauss_orders_both_precisions: generated n=6 Legendre and Chebyshev T/U absent from fixtures; all nodes and relative weights meet O7 in both types |
+| D2.6 | SKIPPED | F1: skipped_gauss_both_precisions passes Lobatto/Radau O/X/P fixtures; no fresh endpoint/interior-root oracle case added by the fix |
+| D2.7 | SKIPPED | F1: skipped_gauss_both_precisions uses independent fixture coefficients; no fresh arbitrary positive-beta matrix/eigenvector oracle comparison |
+| D2.8 | SKIPPED | F1: fresh n=6 Hermite/Hermite-E meet O7; Laguerre/generalized/Gegenbauer/Jacobi have passing fixture replay only, not fresh oracle rules |
+| D2.9 | SKIPPED | F1: skipped_tables_both_precisions passes series O/X/P fixtures; properties::series_is_linear passes, but fresh O10 oracle vectors not supplied |
+| D2.10 | SKIPPED | F1: both discrete methods pass O/X/P fixtures; discrete_input_contract_and_small_measures passes, but no fresh independent O11 measure oracle |
+| D2.11 | SKIPPED | F1: series Clenshaw and solver method descriptions inspected; full implementation-to-formula review of every module remains absent |
+| D3.1 | SKIPPED | F1: edge_inputs special-value tests pass; its special() omits negative subnormal and does not exhaust every float argument position |
+| D3.2 | SKIPPED | F1: edge_inputs::order_limits and SVERIF order test pass; all-family scalar/derivative/coefficient MAX_ORDER payload matrix is incomplete |
+| D3.3 | SKIPPED | F1: empty/oversized fixture helper checks pass; guarded maximum-length output-storage checks for all slice forms are missing |
+| D3.4 | SKIPPED | F1: edge_inputs::family_parameters passes domains and signed-zero checks; adjacent representable threshold matrix across every parameterized entry point is absent |
+| D3.5 | SKIPPED | F1: Jacobi and recurrence fixtures pass singular parameter sums; fresh limiting-formula/continuity checks at k=0/1 not supplied |
+| D3.6 | SKIPPED | F1: evaluation fixture replays pass; a complete spec range-note-to-assertion inventory was not established by the fix |
+| D3.7 | SKIPPED | F1: recur overflow unit tests and evaluation fixtures pass; fresh high-precision signed overflow/turning-point matrix is missing |
+| D3.8 | SKIPPED | F1: recur overflow unit tests and evaluation fixtures pass; fresh high-precision signed overflow/turning-point matrix is missing |
+| D3.9 | yes | skipped_gauss_both_precisions runs helper empty/n=1 Lobatto checks; Gauss replay and exact_small_rules_preserve_nodes_weights_and_zero_bits pass singleton/Radau endpoints |
+| D3.10 | SKIPPED | F1: solver validates_lengths_in_spec_order and discrete_input_contract_and_small_measures pass; exact expected/found payloads not exhaustive in all methods/types |
+| D3.11 | SKIPPED | F1: solver validates_all_coefficients_before_writing and singleton mutant tests pass; first/middle/last invalid coefficient matrix in both types is incomplete |
+| D3.12 | SKIPPED | F1: discrete input contract and SVERIF duplicate-node NoConvergence pass; all-position invalid-node/weight and exhausted-support checks remain incomplete |
+| D3.13 | SKIPPED | F1: series_accept_finite_inputs_and_check_boundaries passes; first/middle/last invalid coefficients and fresh cancellation at O10 are not exhaustive |
+| D3.14 | SKIPPED | F1: recurrence, Laguerre, solver and discrete validation-order tests pass; complete multiple-fault matrix for every public call is missing |
+| D3.15 | yes | all_error_variants_payload_and_display triggers all five variants through public calls in f32/f64 and checks exact payload, Display and source |
+| D4.1 | SKIPPED | F1: all_matches_single passes eight families and fresh fill checks cover all nine terminal values; generalized Laguerre fresh prefix/derivative-value matrix remains absent |
+| D4.2 | SKIPPED | F1: properties::parity passes seven symmetric families; reversed derivative parity is not covered for every family |
+| D4.3 | SKIPPED | F1: properties::derivative_identity covers Legendre and Chebyshev T; independent derivative/recurrence identities for the other families remain missing |
+| D4.4 | SKIPPED | F1: fixture comparisons pass, but no fresh all-form parameter-reduction matrix is present |
+| D4.5 | SKIPPED | F1: properties::jacobi_reflection passes values; Hermite scaling and reflected derivative normalization checks are missing |
+| D4.6 | SKIPPED | F1: recurrence table/scalar fixture replay passes positivity and symmetric alpha; fresh negative admissible lambda/property matrix remains missing |
+| D4.7 | SKIPPED | F1: five fresh order-6 rules and all fixture rules pass order/positivity/support; fresh remaining-rule/parameter cases are absent |
+| D4.8 | SKIPPED | F1: properties::rule_symmetry passes five families; fresh Hermite-E and equal-parameter Jacobi cases with O7 bounds remain absent |
+| D4.9 | SKIPPED | F1: skipped_gauss_both_precisions passes fixture moments; properties::rule_exactness adds random cases, but not every family at all promised top degrees |
+| D4.10 | SKIPPED | F1: total-mass assertions pass; no cumulative normalized-mass assertions in the reviewed fix tests |
+| D4.11 | SKIPPED | F1: properties::recurrence_round_trip passes family-generated rules; arbitrary distinct finite-measure reconstruction remains absent |
+| D4.12 | SKIPPED | F1: discrete small measures pass unequal/reversed inputs; explicit independent permutation and positive mass-scaling comparisons are absent |
+| D4.13 | SKIPPED | F1: properties::series_is_linear checks direct sums/scaling; no complete one-hot/additivity/cancellation matrix at O10 |
 | D5.1 | yes | capi, wasm, go, go/cgo, python, python/pyo3 are present on the base; C replay tests name every rm_orthopoly_* function of the header |
-| D5.2 | SKIPPED | not checked in this run (F1) |
-| D5.3 | SKIPPED | not checked in this run (F1) |
-| D5.4 | SKIPPED | not checked in this run (F1) |
-| D5.5 | SKIPPED | not checked in this run (F1) |
-| D5.6 | SKIPPED | not checked in this run (F1) |
-| D5.7 | SKIPPED | not checked in this run (F1) |
-| D5.8 | SKIPPED | not checked in this run (F1) |
-| D5.9 | SKIPPED | not checked in this run (F1) |
-| D5.10 | SKIPPED | not checked in this run (F1) |
-| D5.11 | SKIPPED | not checked in this run (F1) |
-| D5.12 | SKIPPED | not checked in this run (F1) |
-| D5.13 | SKIPPED | not checked in this run (F1) |
-| D5.14 | SKIPPED | not checked in this run (F1) |
-| D5.15 | SKIPPED | not checked in this run (F1) |
-| D5.16 | SKIPPED | not checked in this run (F1) |
-| D6.1 | SKIPPED | not checked in this run (F1) |
-| D6.2 | SKIPPED | not checked in this run (F1) |
-| D6.3 | SKIPPED | not checked in this run (F1) |
-| D6.4 | SKIPPED | not checked in this run (F1) |
-| D6.5 | SKIPPED | not checked in this run (F1) |
-| D6.6 | SKIPPED | not checked in this run (F1) |
-| D7.1 | SKIPPED | not checked in this run (F1) |
-| D7.2 | SKIPPED | not checked in this run (F1) |
-| D7.3 | SKIPPED | not checked in this run (F1) |
-| D7.4 | SKIPPED | not checked in this run (F1) |
-| D7.5 | yes | fresh_points.tsv rows are not in tests/fixtures/ (checked after f64 and f32 rounding); oracle is mpmath 1.3.0 route O |
-| D7.6 | yes | gate run at the head: see the last line of this report's gate note |
+| D5.2 | SKIPPED | F1: numerical replay inventory below covers both precisions; gate runs binding replays. Full exact-signature and utility/API-shape assertions remain gaps |
+| D5.3 | SKIPPED | F1: binding inventory test passes and gate runs error/smoke tests; per-binding status/payload/boundary exhaustiveness remains GAP as recorded below |
+| D5.4 | SKIPPED | F1: binding inventory test passes and gate runs error/smoke tests; per-binding status/payload/boundary exhaustiveness remains GAP as recorded below |
+| D5.5 | SKIPPED | F1: numerical replay inventory below covers both precisions; gate runs binding replays. Full exact-signature and utility/API-shape assertions remain gaps |
+| D5.6 | SKIPPED | F1: binding inventory test passes and gate runs error/smoke tests; per-binding status/payload/boundary exhaustiveness remains GAP as recorded below |
+| D5.7 | SKIPPED | F1: numerical replay inventory below covers both precisions; gate runs binding replays. Full exact-signature and utility/API-shape assertions remain gaps |
+| D5.8 | SKIPPED | F1: binding inventory test passes and gate runs error/smoke tests; per-binding status/payload/boundary exhaustiveness remains GAP as recorded below |
+| D5.9 | SKIPPED | F1: numerical replay inventory below covers both precisions; gate runs binding replays. Full exact-signature and utility/API-shape assertions remain gaps |
+| D5.10 | SKIPPED | F1: binding inventory test passes and gate runs error/smoke tests; per-binding status/payload/boundary exhaustiveness remains GAP as recorded below |
+| D5.11 | SKIPPED | F1: numerical replay inventory below covers both precisions; gate runs binding replays. Full exact-signature and utility/API-shape assertions remain gaps |
+| D5.12 | SKIPPED | F1: binding inventory test passes and gate runs error/smoke tests; per-binding status/payload/boundary exhaustiveness remains GAP as recorded below |
+| D5.13 | SKIPPED | F1: numerical replay inventory below covers both precisions; gate runs binding replays. Full exact-signature and utility/API-shape assertions remain gaps |
+| D5.14 | SKIPPED | F1: binding inventory test passes and gate runs error/smoke tests; per-binding status/payload/boundary exhaustiveness remains GAP as recorded below |
+| D5.15 | SKIPPED | F1: PyO3 test_transcript_batch covers numerical batches; batch error/buffer/selector completeness remains a named GAP below |
+| D5.16 | SKIPPED | F1: surface-by-function replay matrix retained below; expected errors and utilities are explicitly GAP, so complete surface-by-fixture/error coverage is not yes |
+| D6.1 | SKIPPED | F1: check_fn_docs passes structural sections; sampled Family/series/solver docs contain domains/units/errors, but no complete item-by-item content audit |
+| D6.2 | SKIPPED | F1: sampled spec citations retain honest read values; complete public-item citation map and permitted-source content check unavailable |
+| D6.3 | SKIPPED | F1: generic Float arithmetic inspected in series; no complete per-function f32 policy/rounding-sensitive-case audit |
+| D6.4 | SKIPPED | F1: gate runs doctests and binding examples; successful existing examples do not establish an example for every public item |
+| D6.5 | SKIPPED | F1: sampled series docs distinguish finite domain from fixture accuracy; complete item-specific overflow/type-limit audit remains missing |
+| D6.6 | SKIPPED | F1: PLAN contains historical later-language exclusions; actual bindings and gate checked here, but complete scope/build-document consistency audit remains missing |
+| D7.1 | yes | check_fixtures: 14 files match MANIFEST; generator/families route flow and headers inspected: 60-digit O, scipy X, no core call in oracle definitions |
+| D7.2 | SKIPPED | F1: scoped fixture replays and common helper route docs inspected; full public function/type/alternative-route assertion map remains missing |
+| D7.3 | SKIPPED | F1: common eval/Gauss use declared relative bounds; 13 replay_guard tests pass, but just-outside-each-bound perturbations are not exhaustive |
+| D7.4 | SKIPPED | F1: all 12 SVERIF tests active and passing; enhanced fresh tests add only fill calls; whole-project per-test duration/skip and behavior inventory remains incomplete |
+| D7.5 | yes | 54 retained inputs rechecked absent after f32/f64 rounding; 60-digit O values match recorded digits. Recheck dependencies differ from original pins; see oracle note |
+| D7.6 | SKIPPED | gate recheck running; final exit status pending |
 
-## Findings
+## Findings (recheck 1)
 
-- F1 (grade B): SKIPPED statements. Every row above marked SKIPPED was not checked in this run (time and
-  turn budget of the row; the fresh-point tool covers the nine evaluation functions only, not Gauss rules,
-  series, recurrence or discrete routines). Missing checks: argument order of multi-line signatures
-  (D1.1, D1.5 to D1.9, D1.16, D1.18, D1.20 to D1.22), D1.23 to D1.26, D1.28 to D1.30, D2.3 to D2.11, D3.x,
-  D4.x, D5.2 to D5.16 (replay tests of wasm, Go, Go cgo, python and pyo3 were not read), D6.x, D7.1 to D7.4.
-  The rows were not run, so they are not yes. Proof: this table. Follow-up: SVERIF-FIX-1.
-- No finding of grade C, D or F: no wrong value was found. `cargo test --offline --test sverif -- --ignored`
-  runs 0 tests (nothing is ignored).
+- F1 (grade B, still open): the executable checks added by the fix all pass. Closed portions are
+  D1 signature/trait/error checks, D2.1/D2.4/D2.5, D3.9/D3.15 and D7.1; evidence is in the table.
+  Remaining SKIPPED statements each name their missing proof above. Passing fixture replays do not
+  close requirements explicitly demanding fresh inputs, every argument position, or a complete audit.
+  There is no ignored failing numerical test: this finding concerns missing verification, not a
+  demonstrated numerical defect. Six follow-up blocks partition the remaining work in followups.md.
+- No open C, D or F finding and no wrong computed value established in this recheck.
+  Core, C and WASM crate grades remain B: core proof gaps and binding utility/error gaps prevent A.
+  Present Go/Python/Perl/MATLAB surfaces retain the same B verification limitation.
 
-## Other checks
+## Recheck evidence
 
-- Stubs: `grep -rnE 'todo!|unimplemented!|panic!' src/` prints nothing.
-- API list: `cargo public-api` is not installed; the `pub use` lines of src/lib.rs were used.
-- Coverage: `cargo llvm-cov --summary-only`: lines 93.66 percent (not correctness evidence).
-- Docs: `python3 -I tools/lint/check_fn_docs.py` prints `check_fn_docs: ok`. The text of each doc was not read (D6 SKIPPED).
-- Unsafe under src/simd/: allowed by src/lib.rs (`expect(unsafe_code)` on `mod simd`, feature simd) and AGENTS.md section 3 item 4; not a finding.
-- Run-time `cargo test --offline --test sverif`: 7 passed, 0 failed.
-
-## Retained review validation (2026-12-06)
-
-The generator's 14 Ruff violations were corrected without lint exceptions. Imports are loaded
-at the proper stage, helpers document their contracts, and the header uses a UTC date. Sampling
-uses NumPy's seeded generator; oracle formulas and checked-in reference rows are unchanged.
-`ruff check --config tools/lint/ruff-baseline.toml tools tests` reports `All checks passed!`.
-The focused SVERIF run passes all seven tests; the ignored run contains zero tests. A separate
-collision check confirms all 54 inputs remain absent from the evaluation fixtures in both types.
-The generator was not rerun: mpmath and scipy are unavailable in the current environment.
-The full gate exited 0 with final line `GATE GREEN`, using run-local temporary/cache folders:
-`TMPDIR="$PWD/target/sverif-tmp" XDG_CACHE_HOME="$PWD/target/sverif-cache" RUSTUP_TOOLCHAIN=1.100.1 nice -n 10 bash tools/gate.sh`.
-The installed stable toolchain lacks the required aarch64 target; 1.99.1 rejects unchanged shared
-tests in Clippy. Installed 1.100.1 passes every gate stage without configuration changes.
-
-The retained Refurb FURB142 finding is resolved with `set.update` over the two rounding
-functions. `refurb tools/sverif/fresh_points.py` exits 0. A comparison with the former
-loop confirms all 4,567 fixture keys are preserved, including NaN representations.
-After this change, the full gate again exited 0 with final line `GATE GREEN` using
-the run-local folders and toolchain command above.
-
-## Tools
-
-- mpmath 1.3.0, numpy 2.3.5 and scipy 1.16.3 came from one pip download into target/sverif-venv (worked, no SKIPPED).
-- Missing: cargo public-api. Upstream documentation pages were not read.
-
-SVERIF: B 2026-12-06 de478823a76320ef42baa9eae815abf950cb2c8b
+- `nice -n 10 cargo test --offline --locked -j 2 --test sverif`: original 12 passed, zero ignored,
+  22.68 seconds. With all nine fresh fill forms added: 12 passed, zero ignored, 41.57 seconds while
+  the gate ran concurrently. No test was disabled and no tolerance changed.
+- Standard isolated Python cannot import mpmath. The available isolated oracle environment imports
+  mpmath 1.4.1, NumPy 2.5.5 and SciPy 1.18.1. At 60 digits, `families.run` independently recomputes
+  all 54 retained inputs: values/derivatives match all 17 recorded digits; magnitude columns match
+  all six digits. The generator's fixture-key checks find no collision after either rounding.
+  Repeated `scipy.special.eval_*` calls give a maximum discrepancy/magnitude of
+  2.0354088784794536e-16. This is a newer-version recheck, not a claim to have rerun the pinned stack.
+- Calling the fresh-point generator's `_rows` in memory selects different inputs with the installed
+  versions. The retained generated TSV is unchanged; no reference was typed or replaced. Stored
+  generator provenance remains mpmath 1.3.0 / SciPy 1.16.3. No upstream documentation or source was
+  retrieved; inherited DLMF locators are via the seed specs, not newly read citations.
+- Gate command: `TMPDIR="$PWD/target/sverif-tmp" XDG_CACHE_HOME="$PWD/target/sverif-cache" RUSTUP_TOOLCHAIN=1.100.1 nice -n 10 bash tools/gate.sh`.
+  Installed 1.100.1 supplies the required targets; the default stable lacks aarch64. No toolchain,
+  gate configuration, product source, spec, fixture or shared helper was changed.
+- Gate result: pending.
 
 ## F1 follow-up: executable checks and binding replay audit
 
@@ -161,7 +146,7 @@ SVERIF: B 2026-12-06 de478823a76320ef42baa9eae815abf950cb2c8b
 - `all_error_variants_payload_and_display`: public failures check all five core variants, exact payload/name, Display and source in both precisions.
 - `binding_replays_have_inventory_guards_and_named_gaps`: checks every C export and status against this audit and the existing replay inventory guards.
 
-Historical SKIPPED entries above remain historical; other checks stay open. The table applies to both precisions, including each C `_f32` declaration. R = replay source covers the function; N = not exported; U = utility replay GAP.
+The statement table above is the current disposition; partial checks remain open. The table applies to both precisions, including each C `_f32` declaration. R = replay source covers the function; N = not exported; U = utility replay GAP.
 
 C (`capi/tests/replay.rs`), WASM (`wasm/tests/replay.mjs`), ctypes (`python/tests/test_replay.py`), PyO3 (`python/pyo3/tests/test_replay.py`), Perl (`perl/t/02-part2.t`, `perl/t/03-part3.t`) and MATLAB (`matlab/tests/test_replay.m`) use Rust transcript/status or bit comparisons. Go fixture O/X/P: `go/eval_test.go`, `go/recurrence_test.go`, `go/rules_test.go`, `go/gauss_classical_test.go`, `go/golub_welsch_test.go`, `go/discrete_test.go`. Go cgo uses TestAgreement in `go/cgo/orthopolycgo_test.go` for its 17 exported numerical functions.
 
@@ -198,6 +183,5 @@ Binding adapters compare numeric statuses, not exception names/Display. For ever
 | `RM_ORTHOPOLY_UNKNOWN_ERROR` | GAP: per-binding replay occurrence/payload not established. |
 | `RM_ORTHOPOLY_UNKNOWN_FAMILY` | GAP: per-binding replay occurrence/payload not established. |
 Additional named utility/error replay gaps: WASM `load`, `OrthopolyError`; PyO3 `batch_kernel`, `BatchLengthError`, lane input errors, `PyBufferError`; ctypes/PyO3 `OrthopolyError`, `InvalidInputError`, `OrderTooLargeError`, `LengthMismatchError`, `EmptySliceError`, `NoConvergenceError`, `UnknownFamilyError`. Go family constructors and `Check`/`Support`/`IsSymmetric`, error `Error`/`Is`; Perl `throw`, stringification, all error detail accessors and `LibraryNotFound`.
-The independent merged Perl implementation is retained; this follow-up edits tests, this audit and required notes only, with no product or gate changes.
 
-Validation: all 12 SVERIF tests pass in default, no_std and SIMD builds; the full `tools/gate.sh` exits 0 with last line `GATE GREEN` using `TMPDIR="$PWD/target/sverif-tmp" XDG_CACHE_HOME="$PWD/target/sverif-cache" RUSTUP_TOOLCHAIN=1.100.1 nice -n 10 bash tools/gate.sh`. MATLAB/Octave replay: 29,256 lines, zero differences.
+SVERIF: B 2026-12-06 9bb6fb1a4962386365d982cc791664aee4afd471
