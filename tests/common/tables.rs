@@ -41,7 +41,25 @@ pub(crate) struct RecRow {
 }
 
 /// Every row of the recurrence file of `T`.
+/// The file is parsed once per precision in a test process; later calls get a copy.
 pub(crate) fn rec_rows<T: Float>() -> (String, Vec<RecRow>) {
+    use std::collections::HashMap;
+    use std::sync::{Mutex, OnceLock};
+    type Cache = Mutex<HashMap<u32, (String, Vec<RecRow>)>>;
+    static CACHE: OnceLock<Cache> = OnceLock::new();
+    let cache = CACHE.get_or_init(|| Mutex::new(HashMap::new()));
+    if let Some(hit) = cache.lock().unwrap().get(&T::MANTISSA_DIGITS) {
+        return hit.clone();
+    }
+    let parsed = parse_rec_rows::<T>();
+    cache
+        .lock()
+        .unwrap()
+        .insert(T::MANTISSA_DIGITS, parsed.clone());
+    parsed
+}
+
+fn parse_rec_rows<T: Float>() -> (String, Vec<RecRow>) {
     let t = Table::read::<T>("recurrence");
     let c = t.index();
     let rows = t

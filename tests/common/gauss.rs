@@ -58,7 +58,23 @@ impl Rule {
 }
 
 /// Every rule named `rule` in the gauss file of `T`, with its moment rows.
+/// The files are parsed once per (rule, precision) in a test process; later calls get a copy.
 pub(crate) fn rules<T: Float>(rule: &str) -> (String, Vec<Rule>) {
+    use std::collections::HashMap;
+    use std::sync::{Mutex, OnceLock};
+    type Cache = Mutex<HashMap<(String, u32), (String, Vec<Rule>)>>;
+    static CACHE: OnceLock<Cache> = OnceLock::new();
+    let key = (rule.to_owned(), T::MANTISSA_DIGITS);
+    let cache = CACHE.get_or_init(|| Mutex::new(HashMap::new()));
+    if let Some(hit) = cache.lock().unwrap().get(&key) {
+        return hit.clone();
+    }
+    let parsed = parse_rules::<T>(rule);
+    cache.lock().unwrap().insert(key, parsed.clone());
+    parsed
+}
+
+fn parse_rules<T: Float>(rule: &str) -> (String, Vec<Rule>) {
     let t = Table::read::<T>("gauss");
     let c = t.index();
     let mut out: Vec<Rule> = Vec::new();

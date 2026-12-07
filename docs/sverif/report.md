@@ -62,11 +62,11 @@ Recheck 1 base: 9bb6fb1a4962386365d982cc791664aee4afd471. Date 2026-12-06. Grade
 | D3.13 | yes | tests/sverif.rs d3_13_series_validation: Chebyshev/Legendre series reject non-finite coefficients at first/middle/last position before x; exact cancellation to zero and exact n=2 values, both types |
 | D3.14 | yes | tests/sverif.rs d3_14_multiple_fault_order plus fault blocks of d3_10_11, d3_12, d3_13: evaluation n, parameter, x order; fill slice before values; rule nodes, weights, work, then parameters; solver/discrete lengths before values, both types |
 | D3.15 | yes | all_error_variants_payload_and_display triggers all five variants through public calls in f32/f64 and checks exact payload, Display and source |
-| D4.1 | SKIPPED | F1: all_matches_single passes eight families and fresh fill checks cover all nine terminal values; generalized Laguerre fresh prefix/derivative-value matrix remains absent |
-| D4.2 | SKIPPED | F1: properties::parity passes seven symmetric families; reversed derivative parity is not covered for every family |
-| D4.3 | SKIPPED | F1: properties::derivative_identity covers Legendre and Chebyshev T; independent derivative/recurrence identities for the other families remain missing |
-| D4.4 | SKIPPED | F1: fixture comparisons pass, but no fresh all-form parameter-reduction matrix is present |
-| D4.5 | SKIPPED | F1: properties::jacobi_reflection passes values; Hermite scaling and reflected derivative normalization checks are missing |
+| D4.1 | PASS | F1 closed by tests/sverif.rs d4_1_prefix_and_derivative_value_both_precisions: all nine families at fresh points, scalar, derivative-form value and every fill prefix agree in f64 and f32 |
+| D4.2 | PASS | F1 closed by d4_2_reversed_derivative_parity_both_precisions: value and derivative parity for seven symmetric families, Jacobi with swapped parameters |
+| D4.3 | PASS | F1 closed by d4_3_recurrence_and_shifted_parameter_identities_both_precisions: three-term recurrence and shifted-parameter derivative identity for all nine families at orders 0, 1, 2, 5, 9 |
+| D4.4 | PASS | F1 closed by d4_4_d4_5_reductions_scaling_and_reflection_both_precisions: Jacobi to Legendre, Gegenbauer, Chebyshev; Laguerre; end-point normalization; value and derivative forms |
+| D4.5 | PASS | F1 closed by the same test: Hermite scaling He(x) = 2^(-n/2) H(x/sqrt 2) with derivative scaling, and Jacobi reflection with derivative sign |
 | D4.6 | yes | fresh_recurrence_both_precisions: beta positive for all fresh rows (including negative admissible lambda -0.375); alpha exactly zero for symmetric families and equal Jacobi parameters |
 | D4.7 | yes | fresh_remaining_rules_both_precisions: fresh remaining rules have n rising nodes, positive weights and support inside the weight interval |
 | D4.8 | yes | fresh_remaining_rules_both_precisions: fresh Lobatto, Hermite-E, Gegenbauer and equal-parameter Jacobi rules are mirror-symmetric within O7 bounds |
