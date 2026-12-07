@@ -1,7 +1,8 @@
 # WebAssembly module and JavaScript wrapper
 
 The module in `wasm/` is a thin layer over `capi/`, with no algorithm of its own
-and no host imports. The module and JavaScript wrapper are not published.
+and no host imports. The module and JavaScript wrapper are packaged as the npm
+package `@ricemath/orthopoly` (see "npm package" below).
 
 ## Build
 
@@ -142,7 +143,9 @@ views after allocation or growth, and do not use freed storage.
 `wasm/js/orthopoly.js` exports `load`, `OrthopolyError` and `STATUS`.
 `load(source)` accepts a `BufferSource` or compiled `WebAssembly.Module`, and
 returns a Promise of `{ version, maxOrder, exports, f64, f32 }`. It instantiates
-without imports or network access. `exports` gives the raw module exports;
+without imports. `load()` with no argument loads `orthopoly.wasm` (the
+`WASM_FILE` export) next to `orthopoly.js`: Node reads the file, a browser
+fetches it from that URL. `exports` gives the raw module exports;
 `version` is the core version and `maxOrder` is the order limit.
 
 Each precision interface has the same 48 members below. All scalar arguments and
@@ -253,8 +256,19 @@ console.log(o.f64.legendreP(3, 0.5));
 One instance is for one thread; serialize all calls and buffer access. Each result
 array is a new typed array that the caller owns, independent of later calls.
 A Rust panic is a `WebAssembly.RuntimeError` (a trap), rather than a recoverable
-status. `@ricemath/orthopoly` in `wasm/js/package.json` is private and not published.
-A browser example page is not made yet.
+status. A browser example page is not made yet.
+
+## npm package
+
+`wasm/js/package.json` describes the npm package `@ricemath/orthopoly`
+(`npm install @ricemath/orthopoly`); its version equals the root `Cargo.toml`
+version. `bash wasm/build-npm.sh` builds the module and copies it as
+`wasm/js/orthopoly.wasm`, with `LICENSE-MIT`, `LICENSE-APACHE` and `NOTICE`;
+these copies are git-ignored. `node --test wasm/tests/package.mjs` packs the
+package, installs the tarball offline into a temporary folder, calls `load()` with
+no argument and checks the tarball file list. `.github/workflows/npm.yml`
+publishes on a tag `npm-v*` with npm trusted publishing (OIDC), without a token
+secret.
 
 ## Tests
 
@@ -265,7 +279,7 @@ WebAssembly target is absent. The gate installs neither prerequisite.
   builds and copies the module. `wasm/tests/smoke.mjs` checks both precisions,
   errors, all methods, no imports, array ownership and stable memory after warmup.
   `wasm/tests/check-types.mjs` compares wrapper exports and all 48 members with
-  the declarations, and checks private package metadata; it is not a TypeScript compiler.
+  the declarations, and checks the package metadata; it is not a TypeScript compiler.
 - `WebAssembly: fixture replay under Node, same bits as the Rust core (f64 and f32)`
   runs `wasm/tests/replay.mjs` on the Rust core transcript. It checks statuses and
   exact result bits, every wrapper member, and the transcript's final call count.
