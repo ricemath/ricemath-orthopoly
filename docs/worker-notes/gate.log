@@ -1,3 +1,781 @@
 
 == gate prerequisite regression tests
 TAP version 13
+# Subtest: missing tool aarch64-linux-gnu-gcc fails before cargo
+ok 1 - missing tool aarch64-linux-gnu-gcc fails before cargo
+  ---
+  duration_ms: 21.569603
+  type: 'test'
+  ...
+# Subtest: missing tool c++ fails before cargo
+ok 2 - missing tool c++ fails before cargo
+  ---
+  duration_ms: 13.604628
+  type: 'test'
+  ...
+# Subtest: missing tool cargo fails before cargo
+ok 3 - missing tool cargo fails before cargo
+  ---
+  duration_ms: 10.794624
+  type: 'test'
+  ...
+# Subtest: missing tool cc fails before cargo
+ok 4 - missing tool cc fails before cargo
+  ---
+  duration_ms: 13.297404
+  type: 'test'
+  ...
+# Subtest: missing tool clang-tidy fails before cargo
+ok 5 - missing tool clang-tidy fails before cargo
+  ---
+  duration_ms: 14.998186
+  type: 'test'
+  ...
+# Subtest: missing tool cppcheck fails before cargo
+ok 6 - missing tool cppcheck fails before cargo
+  ---
+  duration_ms: 12.503694
+  type: 'test'
+  ...
+# Subtest: missing tool g++ fails before cargo
+ok 7 - missing tool g++ fails before cargo
+  ---
+  duration_ms: 14.437227
+  type: 'test'
+  ...
+# Subtest: missing tool gcc fails before cargo
+ok 8 - missing tool gcc fails before cargo
+  ---
+  duration_ms: 12.202627
+  type: 'test'
+  ...
+# Subtest: missing tool go fails before cargo
+ok 9 - missing tool go fails before cargo
+  ---
+  duration_ms: 10.056724
+  type: 'test'
+  ...
+# Subtest: missing tool gofumpt fails before cargo
+ok 10 - missing tool gofumpt fails before cargo
+  ---
+  duration_ms: 12.870814
+  type: 'test'
+  ...
+# Subtest: missing tool goimports fails before cargo
+ok 11 - missing tool goimports fails before cargo
+  ---
+  duration_ms: 10.733632
+  type: 'test'
+  ...
+# Subtest: missing tool golangci-lint fails before cargo
+ok 12 - missing tool golangci-lint fails before cargo
+  ---
+  duration_ms: 11.88988
+  type: 'test'
+  ...
+# Subtest: missing tool maturin fails before cargo
+ok 13 - missing tool maturin fails before cargo
+  ---
+  duration_ms: 10.662008
+  type: 'test'
+  ...
+# Subtest: missing tool node fails before cargo
+ok 14 - missing tool node fails before cargo
+  ---
+  duration_ms: 12.66125
+  type: 'test'
+  ...
+# Subtest: missing tool python3 fails before cargo
+ok 15 - missing tool python3 fails before cargo
+  ---
+  duration_ms: 11.877007
+  type: 'test'
+  ...
+# Subtest: missing tool qemu-aarch64 fails before cargo
+ok 16 - missing tool qemu-aarch64 fails before cargo
+  ---
+  duration_ms: 14.511278
+  type: 'test'
+  ...
+# Subtest: missing tool ruff fails before cargo
+ok 17 - missing tool ruff fails before cargo
+  ---
+  duration_ms: 19.123618
+  type: 'test'
+  ...
+# Subtest: missing tool rustup fails before cargo
+ok 18 - missing tool rustup fails before cargo
+  ---
+  duration_ms: 16.925156
+  type: 'test'
+  ...
+# Subtest: missing tool staticcheck fails before cargo
+ok 19 - missing tool staticcheck fails before cargo
+  ---
+  duration_ms: 14.262037
+  type: 'test'
+  ...
+# Subtest: missing tool tsc fails before cargo
+ok 20 - missing tool tsc fails before cargo
+  ---
+  duration_ms: 14.762788
+  type: 'test'
+  ...
+# Subtest: missing target aarch64-unknown-linux-gnu fails before cargo
+ok 21 - missing target aarch64-unknown-linux-gnu fails before cargo
+  ---
+  duration_ms: 13.779036
+  type: 'test'
+  ...
+# Subtest: missing target thumbv7em-none-eabihf fails before cargo
+ok 22 - missing target thumbv7em-none-eabihf fails before cargo
+  ---
+  duration_ms: 18.448178
+  type: 'test'
+  ...
+# Subtest: missing target wasm32-unknown-unknown fails before cargo
+ok 23 - missing target wasm32-unknown-unknown fails before cargo
+  ---
+  duration_ms: 22.526219
+  type: 'test'
+  ...
+# Subtest: rustup failure is reported before cargo
+ok 24 - rustup failure is reported before cargo
+  ---
+  duration_ms: 13.298625
+  type: 'test'
+  ...
+# Subtest: missing Python header fails before cargo
+ok 25 - missing Python header fails before cargo
+  ---
+  duration_ms: 23.866729
+  type: 'test'
+  ...
+# Subtest: missing pytest fails before cargo
+ok 26 - missing pytest fails before cargo
+  ---
+  duration_ms: 30.867674
+  type: 'test'
+  ...
+# Subtest: gate has no missing-tool skip paths
+ok 27 - gate has no missing-tool skip paths
+  ---
+  duration_ms: 1.277417
+  type: 'test'
+  ...
+# Subtest: CI installs prerequisites, tests them, then runs the gate directly
+ok 28 - CI installs prerequisites, tests them, then runs the gate directly
+  ---
+  duration_ms: 1.525172
+  type: 'test'
+  ...
+# Subtest: push and pull request CI runs the gate with pinned actions
+ok 29 - push and pull request CI runs the gate with pinned actions
+  ---
+  duration_ms: 1.339877
+  type: 'test'
+  ...
+# Subtest: real release files pass the gate step
+ok 30 - real release files pass the gate step
+  ---
+  duration_ms: 52.281797
+  type: 'test'
+  ...
+# Subtest: filled CITATION.cff doi fails the gate step
+ok 31 - filled CITATION.cff doi fails the gate step
+  ---
+  duration_ms: 61.918487
+  type: 'test'
+  ...
+# Subtest: filled CITATION.cff date-released fails the gate step
+ok 32 - filled CITATION.cff date-released fails the gate step
+  ---
+  duration_ms: 64.77313
+  type: 'test'
+  ...
+# Subtest: filled CITATION.cff orcid fails the gate step
+ok 33 - filled CITATION.cff orcid fails the gate step
+  ---
+  duration_ms: 54.297561
+  type: 'test'
+  ...
+# Subtest: invalid .zenodo.json doi fails the gate step
+ok 34 - invalid .zenodo.json doi fails the gate step
+  ---
+  duration_ms: 48.710545
+  type: 'test'
+  ...
+# Subtest: invalid .zenodo.json publication_date fails the gate step
+ok 35 - invalid .zenodo.json publication_date fails the gate step
+  ---
+  duration_ms: 69.827623
+  type: 'test'
+  ...
+# Subtest: invalid .zenodo.json orcid fails the gate step
+ok 36 - invalid .zenodo.json orcid fails the gate step
+  ---
+  duration_ms: 49.336823
+  type: 'test'
+  ...
+# Subtest: invalid .zenodo.json title fails the gate step
+ok 37 - invalid .zenodo.json title fails the gate step
+  ---
+  duration_ms: 57.839926
+  type: 'test'
+  ...
+# Subtest: invalid .zenodo.json license fails the gate step
+ok 38 - invalid .zenodo.json license fails the gate step
+  ---
+  duration_ms: 49.260866
+  type: 'test'
+  ...
+# Subtest: explicitly blank CFF owner fields pass the gate step
+ok 39 - explicitly blank CFF owner fields pass the gate step
+  ---
+  duration_ms: 50.421106
+  type: 'test'
+  ...
+# Subtest: malformed Zenodo JSON fails the gate step
+ok 40 - malformed Zenodo JSON fails the gate step
+  ---
+  duration_ms: 232.137056
+  type: 'test'
+  ...
+# Subtest: crates.io package: the list of this repository passes
+ok 41 - crates.io package: the list of this repository passes
+  ---
+  duration_ms: 234.621972
+  type: 'test'
+  ...
+# Subtest: crates.io package: an extra path fails and is named
+ok 42 - crates.io package: an extra path fails and is named
+  ---
+  duration_ms: 230.267366
+  type: 'test'
+  ...
+# Subtest: crates.io package: a list without LICENSE-MIT fails
+ok 43 - crates.io package: a list without LICENSE-MIT fails
+  ---
+  duration_ms: 209.499869
+  type: 'test'
+  ...
+# Subtest: crates.io package: a failing cargo fails
+ok 44 - crates.io package: a failing cargo fails
+  ---
+  duration_ms: 98.886259
+  type: 'test'
+  ...
+# Subtest: release workflow: tag trigger, trusted publishing, pinned actions, no secrets
+ok 45 - release workflow: tag trigger, trusted publishing, pinned actions, no secrets
+  ---
+  duration_ms: 3.061928
+  type: 'test'
+  ...
+# Subtest: unpinned action
+ok 46 - unpinned action
+  ---
+  duration_ms: 66.712804
+  type: 'test'
+  ...
+# Subtest: pinned action
+ok 47 - pinned action
+  ---
+  duration_ms: 72.895188
+  type: 'test'
+  ...
+# Subtest: missing workflow folder passes
+ok 48 - missing workflow folder passes
+  ---
+  duration_ms: 0.869755
+  type: 'test'
+  ...
+1..48
+# tests 48
+# suites 0
+# pass 48
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2274.34826
+
+== workflow actions are pinned by full commit hash
+
+== release files: CITATION.cff and .zenodo.json
+
+== crates.io package: file list and size
+crates.io package: 80 files, archive 742692 bytes
+
+== fixtures match tests/fixtures/MANIFEST (standard-library check)
+check_fixtures: 14 files match tests/fixtures/MANIFEST
+
+== each public routine is in a spec, each spec names a routine module (standard-library check)
+check_specs: 22 specs, 45 routines, 45 implemented, all consistent
+
+== cargo fmt --check
+
+== cargo clippy -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.53s
+
+== lint standard v1
+lint standard v1: ok, 22 baseline exceptions
+lint standard v1: ok, 22 baseline exceptions
+check_lints: src/lib.rs: requires default forbid and feature-gated deny with one SIMD exception
+check_lints: src/lib.rs: requires default forbid and feature-gated deny with one SIMD exception
+check_lints: src/lib.rs: requires default forbid and feature-gated deny with one SIMD exception
+check_lints: src/lib.rs: requires default forbid and feature-gated deny with one SIMD exception
+check_lints: src/lib.rs: requires default forbid and feature-gated deny with one SIMD exception
+check_lints: src/lib.rs: requires default forbid and feature-gated deny with one SIMD exception
+check_lints: src/lib.rs: requires default forbid and feature-gated deny with one SIMD exception
+check_lints: src/lib.rs: requires default forbid and feature-gated deny with one SIMD exception
+check_lints: python/pyo3/Cargo.toml: excluded package lint tables differ
+check_lints: python/pyo3/src/lib.rs: requires forbid(unsafe_code)
+check_lints: src/lib.rs: requires default forbid and feature-gated deny with one SIMD exception
+check_lints: src/lib.rs: exception count 2 differs from baseline 1
+check_lints: src/lib.rs: requires default forbid and feature-gated deny with one SIMD exception
+check_lints: src/lib.rs: exception count 2 differs from baseline 1
+check_lints: src/lib.rs: requires default forbid and feature-gated deny with one SIMD exception
+check_lints: src/lib.rs: exception count 2 differs from baseline 1
+check_lints: src/lib.rs: requires default forbid and feature-gated deny with one SIMD exception
+check_lints: src/lib.rs: exception count 3 differs from baseline 1
+check_lints: src/lib.rs: requires default forbid and feature-gated deny with one SIMD exception
+check_lints: src/simd/mod.rs: exception count 1 differs from baseline 0
+check_lints: src/lib.rs: requires default forbid and feature-gated deny with one SIMD exception
+check_lints: src/lib.rs: expect attribute requires a reason string
+check_lints: src/lib.rs: exception count 2 differs from baseline 1
+check_lints: src/lib.rs: requires default forbid and feature-gated deny with one SIMD exception
+check_lints: src/lib.rs: exception count 2 differs from baseline 1
+check_lints: src/lib.rs: requires default forbid and feature-gated deny with one SIMD exception
+check_lints: src/batch.rs: exception count 1 differs from baseline 0
+check_lints: src/lib.rs: allow attribute is forbidden
+check_lints: src/lib.rs: allow attribute is forbidden
+check_lints: src/lib.rs: expect attribute requires a reason string
+check_lints: src/lib.rs: exception count 2 differs from baseline 1
+check_lints: capi/tests/smoke.c: exception count 2 differs from baseline 0
+check_lints: Cargo.toml: workspace clippy lint table differs
+check_lints: python/pyo3/Cargo.toml: excluded package lint tables differ
+check_lints: src/lib.rs: exception count 2 differs from baseline 1
+lint standard v1: self-test ok
+
+== every public function has Usage, Examples, See also (and Errors) rustdoc sections
+check_fn_docs: ok
+
+== C lint v1
+    Finished `release` profile [optimized] target(s) in 0.06s
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-103053-6bbe1fe4ca1047dd94f0f3116eedfdf1/demand-7ff98b2492974522b28f2e68d807bb10-20261207-150349/work/capi/examples/example.c.
+1512 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-103053-6bbe1fe4ca1047dd94f0f3116eedfdf1/demand-7ff98b2492974522b28f2e68d807bb10-20261207-150349/work/capi/tests/smoke.c.
+5611 warnings generated.
+
+== JavaScript lint v1
+
+== Python lint v1
+All checks passed!
+
+== shell lint v1
+
+== cargo test
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.55s
+     Running unittests src/lib.rs (target/debug/build/ricemath-orthopoly/7ecf02b419fa0711/out/ricemath_orthopoly-7ecf02b419fa0711)
+
+running 27 tests
+test batch::kernel::tests::recurrence_step_marks_overflow_and_skips_done_lanes ... ok
+test batch::kernel::tests::recurrence_step_uses_the_product_c_times_previous ... ok
+test chebyshev::tests::values_and_errors ... ok
+test error::tests::checks ... ok
+test error::tests::errors_display ... ok
+test family::tests::parameter_rules ... ok
+test family::tests::support_and_symmetry ... ok
+test float::tests::conversions_flags_and_order ... ok
+test float::tests::libm_functions_are_used ... ok
+test gauss_lobatto::tests::interior_newton_rejects_invalid_steps_and_exhaustion ... ok
+test gauss_lobatto::tests::invalid_interior_seeds_fail_before_evaluation ... ok
+test gauss_lobatto::tests::step_leaving_the_open_interval_is_rejected ... ok
+test golub_welsch::tests::christoffel_rejects_nonfinite_weight_with_finite_node ... ok
+test golub_welsch::tests::ql_deflates_at_epsilon_times_larger_neighbor ... ok
+test golub_welsch::tests::ql_eigenpairs_survive_coefficient_failure ... ok
+test golub_welsch::tests::ql_rejects_infinite_node_with_finite_residual ... ok
+test golub_welsch::tests::ql_three_by_three_eigenvectors_before_refinement ... ok
+test golub_welsch::tests::rank_one_ql_preserves_exact_zero_eigenvalues ... ok
+test legendre::tests::values_and_errors ... ok
+test golub_welsch::tests::ql_subnormal_stagnation_stops_at_sweep_limit ... ok
+test recur::tests::derivative_overflow_still_finishes_value ... ok
+test recur::tests::fill_keeps_last_finite_term_before_overflow ... ok
+test recur::tests::overflow_sign_uses_both_terms_of_each_step ... ok
+test recur::tests::overflow_tail_sign_counts_every_later_coefficient ... ok
+test recur::tests::small_orders ... ok
+test tests::version_is_set ... ok
+test recur::tests::overflow_gives_signed_infinity ... ok
+
+test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/batch.rs (target/debug/build/ricemath-orthopoly/9735b207dd67b58d/out/batch-9735b207dd67b58d)
+
+running 7 tests
+test default_kernel_is_scalar ... ok
+test errors ... ok
+test chunk_edges ... ok
+test fixture_lanes_equal_scalar_f64 ... ok
+test fixture_lanes_equal_scalar_f32 ... ok
+test overflow_lanes ... ok
+test series_lanes_equal_scalar ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests/batch_kernels.rs (target/debug/build/ricemath-orthopoly/21d13d9db1f318c0/out/batch_kernels-21d13d9db1f318c0)
+
+running 3 tests
+test odd_lane_counts ... ok
+test special_values ... ok
+test dispatch_matches_scalar_routines ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+
+     Running tests/benchmarks_doc.rs (target/debug/build/ricemath-orthopoly/8ea23eda73040eec/out/benchmarks_doc-8ea23eda73040eec)
+
+running 2 tests
+test harness_names_batch_api_and_kernel_override ... ok
+test measured_document_covers_every_problem ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/chebyshev.rs (target/debug/build/ricemath-orthopoly/4cca00af7657db96/out/chebyshev-4cca00af7657db96)
+
+running 3 tests
+test chebyshev_u_replays_the_fixtures ... ok
+test chebyshev_t_replays_the_fixtures ... ok
+test derivative_of_t_is_n_times_u ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+
+     Running tests/discrete.rs (target/debug/build/ricemath-orthopoly/c7631dd55c2f7f39/out/discrete-c7631dd55c2f7f39)
+
+running 3 tests
+test discrete_input_contract_and_small_measures ... ok
+test lanczos_replays_the_fixtures ... ok
+test stieltjes_replays_the_fixtures ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.58s
+
+     Running tests/doc_examples.rs (target/debug/build/ricemath-orthopoly/819ae637303763e4/out/doc_examples-819ae637303763e4)
+
+running 12 tests
+test compute_discrete_measure_recurrence_block_1 ... ok
+test compute_gaussian_quadrature_block_1 ... ok
+test compute_monic_recurrence_coefficients_block_1 ... ok
+test evaluate_orthogonal_polynomials_block_1 ... ok
+test guide_documented_edge_inputs ... ok
+test readme_and_guide_links_resolve ... ok
+test readme_quick_start_block_1 ... ok
+test guide_pages_have_sections_and_executed_blocks ... ok
+test readme_sections_and_root_function_index ... ok
+test readme_rust_blocks_match_test_bodies ... ok
+test sum_chebyshev_and_legendre_series_block_1 ... ok
+test search_metadata_limits_and_terms ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/edge_inputs.rs (target/debug/build/ricemath-orthopoly/b4ffc81f17af74b5/out/edge_inputs-b4ffc81f17af74b5)
+
+running 6 tests
+test edge::order_limits ... ok
+test edge::family_parameters ... ok
+test edge::recurrence_input_slices ... ok
+test edge::rule_slices ... ok
+test edge::series_slices ... ok
+test edge::polynomial_special_x ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/fixtures.rs (target/debug/build/ricemath-orthopoly/4f55e23f34767aba/out/fixtures-4f55e23f34767aba)
+
+running 2 tests
+test tolerance_factors_have_their_floors ... ok
+test both_files_of_each_pair_hold_the_plan ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+
+     Running tests/gauss_classical.rs (target/debug/build/ricemath-orthopoly/ecb9730cb59a48c4/out/gauss_classical-ecb9730cb59a48c4)
+
+running 9 tests
+test gauss_gegenbauer ... ok
+test gauss_gen_laguerre ... ok
+test gauss_hermite ... ok
+test gauss_hermite_e ... ok
+test gauss_laguerre ... ok
+test parameter_errors_preserve_outputs ... ok
+test slice_errors_preserve_outputs ... ok
+test wrappers_match_public_solver_bitwise ... ok
+test gauss_jacobi ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.39s
+
+     Running tests/gauss_legendre_chebyshev.rs (target/debug/build/ricemath-orthopoly/b47d837ef0ab3054/out/gauss_legendre_chebyshev-b47d837ef0ab3054)
+
+running 6 tests
+test gauss_chebyshev_t_f32_replay ... ok
+test gauss_chebyshev_t_f64_replay ... ok
+test gauss_chebyshev_u_f32_replay ... ok
+test gauss_chebyshev_u_f64_replay ... ok
+test gauss_legendre_f32_replay ... ok
+test gauss_legendre_f64_replay ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+     Running tests/gauss_lobatto.rs (target/debug/build/ricemath-orthopoly/7762f0941f9eff39/out/gauss_lobatto-7762f0941f9eff39)
+
+running 3 tests
+test invalid_inputs_leave_outputs_unchanged ... ok
+test rules_replay_f32 ... ok
+test rules_replay_f64 ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/gegenbauer_jacobi.rs (target/debug/build/ricemath-orthopoly/fddddb5c8a9579ca/out/gegenbauer_jacobi-fddddb5c8a9579ca)
+
+running 12 tests
+test gegenbauer_c_all_replays_f32 ... ok
+test gegenbauer_c_all_replays_f64 ... ok
+test gegenbauer_c_replays_f32 ... ok
+test gegenbauer_c_replays_f64 ... ok
+test gegenbauer_c_with_derivative_replays_f32 ... ok
+test gegenbauer_c_with_derivative_replays_f64 ... ok
+test jacobi_p_all_replays_f32 ... ok
+test jacobi_p_all_replays_f64 ... ok
+test jacobi_p_replays_f32 ... ok
+test jacobi_p_replays_f64 ... ok
+test jacobi_p_with_derivative_replays_f32 ... ok
+test jacobi_p_with_derivative_replays_f64 ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+
+     Running tests/golub_welsch.rs (target/debug/build/ricemath-orthopoly/5451abdc9e9f0e31/out/golub_welsch-5451abdc9e9f0e31)
+
+running 11 tests
+test gauss_chebyshev_t ... ok
+test gauss_chebyshev_u ... ok
+test gauss_gegenbauer ... ok
+test gauss_gen_laguerre ... ok
+test gauss_hermite ... ok
+test gauss_hermite_e ... ok
+test gauss_laguerre ... ok
+test gauss_jacobi ... ok
+test validates_all_coefficients_before_writing ... ok
+test validates_lengths_in_spec_order ... ok
+test gauss_legendre ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.65s
+
+     Running tests/hermite.rs (target/debug/build/ricemath-orthopoly/d254eb139d9beac7/out/hermite-d254eb139d9beac7)
+
+running 13 tests
+test hermite_h_all_replays_f64_fixtures ... ok
+test hermite_h_all_replays_f32_fixtures ... ok
+test hermite_h_value_replays_f32_fixtures ... ok
+test hermite_h_value_replays_f64_fixtures ... ok
+test hermite_h_with_derivative_replays_f32_fixtures ... ok
+test hermite_he_all_replays_f32_fixtures ... ok
+test hermite_h_with_derivative_replays_f64_fixtures ... ok
+test hermite_he_all_replays_f64_fixtures ... ok
+test hermite_he_value_replays_f32_fixtures ... ok
+test hermite_he_with_derivative_replays_f32_fixtures ... ok
+test hermite_he_value_replays_f64_fixtures ... ok
+test validation_order_and_unchanged_output ... ok
+test hermite_he_with_derivative_replays_f64_fixtures ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+
+     Running tests/laguerre.rs (target/debug/build/ricemath-orthopoly/6dc5372215cb0a37/out/laguerre-6dc5372215cb0a37)
+
+running 13 tests
+test gen_laguerre_l_all_replays_f32 ... ok
+test gen_laguerre_l_all_replays_f64 ... ok
+test gen_laguerre_l_value_replays_f32 ... ok
+test gen_laguerre_l_value_replays_f64 ... ok
+test gen_laguerre_l_with_derivative_replays_f32 ... ok
+test input_errors_follow_validation_order_and_preserve_output ... ok
+test gen_laguerre_l_with_derivative_replays_f64 ... ok
+test laguerre_l_all_replays_f32 ... ok
+test laguerre_l_all_replays_f64 ... ok
+test laguerre_l_value_replays_f32 ... ok
+test laguerre_l_value_replays_f64 ... ok
+test laguerre_l_with_derivative_replays_f32 ... ok
+test laguerre_l_with_derivative_replays_f64 ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s
+
+     Running tests/legendre.rs (target/debug/build/ricemath-orthopoly/7ee97df0b6942089/out/legendre-7ee97df0b6942089)
+
+running 5 tests
+test derivative_meets_the_derivative_identity ... ok
+test legendre_p_replays_the_f32_fixtures ... ok
+test legendre_p_all_replays_the_fixtures ... ok
+test legendre_p_replays_the_f64_fixtures ... ok
+test legendre_p_with_derivative_replays_the_fixtures ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests/mutants_3_golub_welsch.rs (target/debug/build/ricemath-orthopoly/53a19170b765514b/out/mutants_3_golub_welsch-53a19170b765514b)
+
+running 3 tests
+test largest_finite_singleton_node_and_weight_are_preserved ... ok
+test rank_one_matrix_has_exact_nodes_and_masses ... ok
+test unrepresentable_positive_weight_returns_specific_error ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_4_gauss_lobatto_src_mod.rs (target/debug/build/ricemath-orthopoly/68aec0e77d252107/out/mutants_4_gauss_lobatto_src_mod-68aec0e77d252107)
+
+running 8 tests
+test batch_error_display_keeps_lengths_lane_and_cause ... ok
+test child_command_preserves_runner_sysroot_and_executable ... ok
+test exact_small_rules_preserve_nodes_weights_and_zero_bits ... ok
+test legendre_fifteen_node_brackets_exact_polynomial_root ... ok
+test lobatto_four_nodes_have_the_exact_quadratic_roots ... ok
+test dispatch_override_in_fresh_process ... ok
+test rounded_endpoint_seeds_report_newton_failure ... ok
+test radau_selected_nodes_keep_correctly_rounded_oracle_bits ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/mutants_5_src_mod_gauss_legendre.rs (target/debug/build/ricemath-orthopoly/9e5a3146fb7a6f14/out/mutants_5_src_mod_gauss_legendre-9e5a3146fb7a6f14)
+
+running 2 tests
+test lanczos_of_a_legendre_rule_gives_the_legendre_recurrence ... ok
+test legendre_middle_node_is_exactly_positive_zero ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_6_golub_welsch_recurrence.rs (target/debug/build/ricemath-orthopoly/ed46eb5ef50047ee/out/mutants_6_golub_welsch_recurrence-ed46eb5ef50047ee)
+
+running 2 tests
+test chebyshev_t_table_has_exact_quarter_entries ... ok
+test legendre_rule_is_sorted_symmetric_and_has_mass_two ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_7_src_mod_gauss_legendre.rs (target/debug/build/ricemath-orthopoly/3d08cc32b29396af/out/mutants_7_src_mod_gauss_legendre-3d08cc32b29396af)
+
+running 2 tests
+test lanczos_full_length_matches_the_exact_three_point_recurrence ... ok
+test nodes_that_round_to_equal_values_are_rejected_before_the_sort ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_golub_welsch.rs (target/debug/build/ricemath-orthopoly/bcf93c080a25a1fa/out/mutants_golub_welsch-bcf93c080a25a1fa)
+
+running 8 tests
+test equal_diagonal_with_coupling_is_sorted ... ok
+test legendre_rules_match_closed_forms ... ok
+test overflow_is_reported ... ok
+test mass_scales_the_weights_only ... ok
+test tiny_coupling_deflates ... ok
+test unrepresentable_weight_is_reported ... ok
+test unsorted_diagonal_gives_increasing_nodes_with_their_weights ... ok
+test weights_sum_to_mass_for_larger_rules ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/mutants_rules_and_recurrences.rs (target/debug/build/ricemath-orthopoly/989121901123aefc/out/mutants_rules_and_recurrences-989121901123aefc)
+
+running 7 tests
+test chebyshev_rules_are_symmetric_in_closed_form ... ok
+test family_support_per_family ... ok
+test lanczos_matches_stieltjes_on_uneven_measure ... ok
+test legendre_nodes_are_accurate_near_zero ... ok
+test middle_node_of_odd_rules_is_exactly_zero ... ok
+test stieltjes_rejects_overflowing_norm ... ok
+test legendre_lobatto_radau_are_exact_and_ordered ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/oracle_density.rs (target/debug/build/ricemath-orthopoly/297eecb840a4fb4e/out/oracle_density-297eecb840a4fb4e)
+
+running 1 test
+test density_grids_and_output_guards ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+
+     Running tests/properties.rs (target/debug/build/ricemath-orthopoly/0420df3c90d792d6/out/properties-0420df3c90d792d6)
+
+running 18 tests
+test all_matches_single::f64 ... ok
+test derivative_identity::f32 ... ok
+test derivative_identity::f64 ... ok
+test jacobi_reflection::f32 ... ok
+test jacobi_reflection::f64 ... ok
+test parity::f32 ... ok
+test parity::f64 ... ok
+test all_matches_single::f32 ... ok
+test recurrence_round_trip::f64 ... ok
+test recurrence_round_trip::f32 ... ok
+test rule_exactness::f32 ... ok
+test rule_exactness::f64 ... ok
+test rule_symmetry::f32 ... ok
+test series_is_linear::f32 ... ok
+test rule_symmetry::f64 ... ok
+test series_is_linear::f64 ... ok
+test special_values::f32 ... ok
+test special_values::f64 ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.33s
+
+     Running tests/recurrence.rs (target/debug/build/ricemath-orthopoly/cb17c096ab0d33c7/out/recurrence-cb17c096ab0d33c7)
+
+running 5 tests
+test coefficients_replay_f64 ... ok
+test coefficients_replay_f32 ... ok
+test table_replays_f64 ... ok
+test validation_order_preserves_output_on_error ... ok
+test table_replays_f32 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/replay_guard.rs (target/debug/build/ricemath-orthopoly/b2c513f3f3885468/out/replay_guard-b2c513f3f3885468)
+
+running 13 tests
+test discrete_accepts_a_plain_stieltjes ... ok
+test discrete_rejects_zero_coefficients - should panic ... ok
+test eval_rejects_a_fill_form_that_skips_the_last_order - should panic ... ok
+test eval_rejects_a_missing_input_check - should panic ... ok
+test eval_rejects_a_wrong_derivative - should panic ... ok
+test eval_rejects_a_value_off_by_a_small_factor - should panic ... ok
+test gauss_rejects_a_missing_parameter_check - should panic ... ok
+test gauss_rejects_weights_off_by_a_small_factor - should panic ... ok
+test gauss_accepts_the_oracle ... ok
+test recurrence_rejects_a_wrong_beta - should panic ... ok
+test series_accepts_the_direct_sum ... ok
+test recurrence_accepts_the_oracle ... ok
+test series_rejects_a_dropped_last_term - should panic ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.45s
+
+     Running tests/series.rs (target/debug/build/ricemath-orthopoly/11e8e872c4cee896/out/series-11e8e872c4cee896)
+
+running 3 tests
+test chebyshev_series_replays_the_fixtures ... ok
+test legendre_series_replays_the_fixtures ... ok
+test series_accept_finite_inputs_and_check_boundaries ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.39s
+
+     Running tests/sverif.rs (target/debug/build/ricemath-orthopoly/ae21136f4206f8d9/out/sverif-ae21136f4206f8d9)
+
+running 39 tests
+test all_error_variants_payload_and_display ... ok
+test core_sources_allocate_nothing_and_confine_unsafe ... ok
+test d3_10_11_solver_validation ... ok
+test d3_12_discrete_validation ... ok
+test d3_13_series_validation ... ok
+test d3_14_multiple_fault_order ... ok
+test d3_1_float_positions_both_types ... ok
+test binding_replays_have_inventory_guards_and_named_gaps ... ok
+test d3_3_output_slice_limits ... ok
+test d3_4_parameter_thresholds ... ok
+test d3_5_jacobi_singular_sums ... ok
+test d3_6_to_8_signed_overflow ... ok
+test d4_1_prefix_and_derivative_value_both_precisions ... ok
+test d4_2_reversed_derivative_parity_both_precisions ... ok
+test d4_3_recurrence_and_shifted_parameter_identities_both_precisions ... ok
+test d4_4_d4_5_reductions_scaling_and_reflection_both_precisions ... ok
+test d3_2_order_limits_all_families ... ok
