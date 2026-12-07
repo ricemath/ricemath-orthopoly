@@ -518,3 +518,191 @@ fn binding_replays_have_inventory_guards_and_named_gaps() {
     assert!(report.contains("RM_ORTHOPOLY_NO_CONVERGENCE` | GAP:"));
     assert!(report.contains("GAP: utility functions"));
 }
+
+// ---- R2 core boundary proofs (D3.1-D3.8, D3.10-D3.14) ----
+
+/// Adjacent representable values, per type.
+trait Edge: Float {
+    fn up(self) -> Self;
+    fn down(self) -> Self;
+}
+impl Edge for f64 {
+    fn up(self) -> Self {
+        libm::nextafter(self, f64::INFINITY)
+    }
+    fn down(self) -> Self {
+        libm::nextafter(self, f64::NEG_INFINITY)
+    }
+}
+impl Edge for f32 {
+    fn up(self) -> Self {
+        libm::nextafterf(self, f32::INFINITY)
+    }
+    fn down(self) -> Self {
+        libm::nextafterf(self, f32::NEG_INFINITY)
+    }
+}
+
+fn bad(name: &'static str, reason: &'static str) -> Error {
+    Error::InvalidInput { name, reason }
+}
+
+const FAMILIES: [&str; 9] = [
+    "legendre_p",
+    "chebyshev_t",
+    "chebyshev_u",
+    "hermite_h",
+    "hermite_he",
+    "laguerre_l",
+    "gen_laguerre_l",
+    "gegenbauer_c",
+    "jacobi_p",
+];
+
+fn d31<T: Edge>() {
+    let nonfinite = [
+        T::from_f64(f64::NAN),
+        T::from_f64(f64::INFINITY),
+        T::from_f64(f64::NEG_INFINITY),
+    ];
+    let sub = T::MIN_POSITIVE.down();
+    let finite = [
+        T::ZERO,
+        -T::ZERO,
+        sub,
+        -sub,
+        T::MAX,
+        -T::MAX,
+        T::MIN_POSITIVE,
+        -T::MIN_POSITIVE,
+        T::EPSILON,
+    ];
+    let half = T::from_f64(0.5);
+    for f in FAMILIES {
+        let mut out = [T::ZERO; 3];
+        for x in nonfinite {
+            let e = bad("x", "must be finite");
+            assert_eq!(value::<T>(f, 2, half, half, x).unwrap_err(), e, "{f} x");
+            assert_eq!(fill::<T>(f, half, half, x, &mut out).unwrap_err(), e, "{f} fill x");
+        }
+        for x in finite {
+            // a finite x is never an input error (the value may overflow to infinity)
+            value::<T>(f, 3, half, half, x).unwrap();
+            fill::<T>(f, half, half, x, &mut out).unwrap();
+        }
+    }
+    for p in nonfinite {
+        let e = bad("alpha", "must be finite and greater than -1");
+        assert_eq!(gen_laguerre_l(2, p, half).unwrap_err(), e);
+        assert_eq!(gen_laguerre_l_with_derivative(2, p, half).unwrap_err(), e);
+        assert_eq!(common::error_name(&jacobi_p(2, p, half, half).unwrap_err()), Some("alpha"));
+        assert_eq!(common::error_name(&jacobi_p(2, half, p, half).unwrap_err()), Some("beta"));
+        assert_eq!(common::error_name(&gegenbauer_c(2, p, half).unwrap_err()), Some("lambda"));
+        // parameters are checked before x
+        assert_eq!(common::error_name(&jacobi_p(2, p, half, p).unwrap_err()), Some("alpha"));
+    }
+}
+
+// Given every float position and signed extreme, when called in both types, then payloads are exact (D3.1).
+#[test]
+fn d3_1_float_positions_both_types() {
+    d31::<f64>();
+    d31::<f32>();
+}
+
+fn order_errors<T: Edge>() {
+    let h = T::from_f64(0.5);
+    let n = MAX_ORDER + 1;
+    let e = |name, value| Error::OrderTooLarge { name, value, max: MAX_ORDER };
+    for f in FAMILIES {
+        assert_eq!(value::<T>(f, n, h, h, h).unwrap_err(), e("n", n), "{f}");
+        // the order is checked before the float arguments
+        let nan = T::from_f64(f64::NAN);
+        assert_eq!(value::<T>(f, n, nan, h, nan).unwrap_err(), e("n", n), "{f} order first");
+        assert_eq!(value::<T>(f, usize::MAX, h, h, h).unwrap_err(), e("n", usize::MAX), "{f}");
+        assert!(value::<T>(f, MAX_ORDER, h, h, T::ZERO).is_ok(), "{f} at limit");
+    }
+    assert_eq!(recurrence_coefficients::<T>(Family::Legendre, n).unwrap_err(), e("k", n));
+    assert_eq!(recurrence_coefficients::<T>(Family::Legendre, usize::MAX).unwrap_err(), e("k", usize::MAX));
+    assert!(recurrence_coefficients::<T>(Family::Legendre, MAX_ORDER).is_ok());
+}
+
+// Given MAX_ORDER and one above, when every scalar and coefficient entry runs, then n/k payloads are exact (D3.2).
+#[test]
+fn d3_2_order_limits_all_families() {
+    order_errors::<f64>();
+    order_errors::<f32>();
+}
+
+fn slice_limits<T: Edge>() {
+    let h = T::from_f64(0.5);
+    for f in FAMILIES {
+        assert_eq!(fill::<T>(f, h, h, h, &mut []).unwrap_err(), Error::EmptySlice { name: "out" }, "{f}");
+        let mut out = vec![T::ZERO; MAX_ORDER + 1];
+        fill::<T>(f, h, h, h, &mut out).unwrap();
+        let (last, _) = value::<T>(f, MAX_ORDER, h, h, h).unwrap();
+        assert_eq!(out[MAX_ORDER].to_f64().to_bits(), last.to_f64().to_bits(), "{f} last");
+        let mut over = vec![T::ONE; MAX_ORDER + 2];
+        assert_eq!(
+            fill::<T>(f, h, h, h, &mut over).unwrap_err(),
+            Error::OrderTooLarge { name: "out", value: MAX_ORDER + 1, max: MAX_ORDER },
+            "{f} over"
+        );
+        assert!(over.iter().all(|&v| v == T::ONE), "{f} untouched on error");
+    }
+}
+
+// Given empty, maximum and oversized output slices, when every fill form runs, then errors are exact and output is guarded (D3.3).
+#[test]
+fn d3_3_output_slice_limits() {
+    slice_limits::<f64>();
+    slice_limits::<f32>();
+}
+
+fn param_thresholds<T: Edge>() {
+    let m1 = -T::ONE;
+    let above = m1.up();
+    let h = T::from_f64(0.5);
+    let x = T::from_f64(0.25);
+    let mut o = [T::ZERO; 3];
+    let rej = |name: &'static str, r: R<()>| assert_eq!(common::error_name(&r.unwrap_err()), Some(name));
+    gen_laguerre_l(2, above, x).unwrap();
+    gen_laguerre_l_with_derivative(2, above, x).unwrap();
+    gen_laguerre_l_all(above, x, &mut o).unwrap();
+    jacobi_p(2, above, h, x).unwrap();
+    jacobi_p(2, h, above, x).unwrap();
+    jacobi_p_with_derivative(2, h, above, x).unwrap();
+    jacobi_p_all(above, above, x, &mut o).unwrap();
+    for p in [m1, m1.down(), -T::MAX] {
+        rej("alpha", gen_laguerre_l(2, p, x).map(drop));
+        rej("alpha", gen_laguerre_l_with_derivative(2, p, x).map(drop));
+        rej("alpha", gen_laguerre_l_all(p, x, &mut o));
+        rej("alpha", jacobi_p(2, p, h, x).map(drop));
+        rej("beta", jacobi_p(2, h, p, x).map(drop));
+        rej("beta", jacobi_p_with_derivative(2, h, p, x).map(drop));
+        rej("alpha", jacobi_p_all(p, h, x, &mut o));
+        rej("beta", jacobi_p_all(h, p, x, &mut o));
+        rej("alpha", gauss_gen_laguerre(p, &mut [T::ZERO; 2], &mut [T::ZERO; 2], &mut [T::ZERO; 2]));
+    }
+    let mh = -h;
+    gegenbauer_c(2, mh.up(), x).unwrap();
+    gegenbauer_c_with_derivative(2, mh.up(), x).unwrap();
+    gegenbauer_c_all(mh.up(), x, &mut o).unwrap();
+    for p in [mh, mh.down(), m1] {
+        rej("lambda", gegenbauer_c(2, p, x).map(drop));
+        rej("lambda", gegenbauer_c_with_derivative(2, p, x).map(drop));
+        rej("lambda", gegenbauer_c_all(p, x, &mut o));
+    }
+    // signed zero is the same parameter as zero
+    assert_eq!(
+        jacobi_p(3, -T::ZERO, -T::ZERO, x).unwrap().to_f64().to_bits(),
+        jacobi_p(3, T::ZERO, T::ZERO, x).unwrap().to_f64().to_bits()
+    );
+}
+
+// Given parameters at and adjacent to their thresholds, when every parameterized entry runs, then accept/reject and names are exact (D3.4).
+#[test]
+fn d3_4_parameter_thresholds() {
+    param_thresholds::<f64>();
+    param_thresholds::<f32>();
+}
