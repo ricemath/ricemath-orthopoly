@@ -190,6 +190,8 @@ export function gegenbauer_c_all(lambda: number, x: number, out: number[][]): nu
 export function gauss_from_recurrence(alpha: Rows, beta: Rows, nodes: Rows, weights: Rows, work: Rows): Rows {
   return call((): number[][] => {
     same(alpha, beta, "beta");
+    same(nodes, weights, "weights");
+    same(nodes, work, "work");
     const built = engine().f64.gaussFromRecurrence(alpha.flat(), beta.flat());
     return table(built.nodes, built.weights);
   });
