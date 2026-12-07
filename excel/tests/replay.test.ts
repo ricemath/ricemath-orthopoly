@@ -5,7 +5,6 @@ import { load } from "../../wasm/js/orthopoly.js";
 import { setEngine, setErrorFactory } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
 import { fromBits, readFixture, readResults, toBits } from "./lib/fixtures.ts";
-
 type Bound = (...args: unknown[]) => unknown;
 const bound: Record<string, unknown> = { ...functions };
 const resultsPath = process.env.RICEMATH_ORTHOPOLY_RESULTS;
@@ -17,7 +16,6 @@ await test("Given no results file, when the replay starts, then it fails", (): v
 assert.ok(resultsPath && wasmPath);
 setEngine(await load(await readFile(wasmPath)));
 setErrorFactory((code, message): Error => Object.assign(new Error(message), { code }));
-
 const num = (token: string): number => fromBits(token.slice(1)) ?? NaN;
 const zeros = (count: number): number[][] => Array.from({ length: count }, (): number[] => [0]);
 const list = (token: string): number[][] =>
@@ -28,7 +26,6 @@ const list = (token: string): number[][] =>
         .split(",")
         .map((hex: string): number[] => [num("x" + hex)]);
 const hex = (value: number): string => "x" + toBits(value);
-
 /** Build the Excel arguments of one results line; output ranges are zero filled. */
 function excelArguments(routine: string, args: string[]): unknown[] {
   const count = Number(args.at(-1)?.slice(1));
@@ -44,7 +41,6 @@ function excelArguments(routine: string, args: string[]): unknown[] {
   if (routine.endsWith("_all")) return [...args.slice(0, -1).map(num), zeros(count)];
   return args.map((t: string): number => (t.startsWith("i") ? Number(t.slice(1)) : num(t)));
 }
-
 /** Write a result in the form of the results file. */
 function encode(routine: string, result: unknown): string {
   if (typeof result === "number") return hex(result);
@@ -54,7 +50,6 @@ function encode(routine: string, result: unknown): string {
     return "a" + rows.map((row: number[]): string => toBits(row[i] ?? NaN)).join(",");
   }).join(" ");
 }
-
 const replayed = new Map<string, number>();
 const unbound = new Map<string, number>();
 await test("Given the results file, when bound functions replay, then bits are equal", (): void => {
