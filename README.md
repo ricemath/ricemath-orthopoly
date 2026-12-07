@@ -3,22 +3,21 @@
 <!-- factory-progress:start -->
 ## Factory progress
 
-Updated: 2026-12-07 00:39:08 UTC
+Updated: 2026-12-07 06:50:07 UTC
 Development branch: `dev-002`
-Commits main..dev-002: 80
-Commits to the 500 close: 420
+Commits main..dev-002: 93
+Commits to the 500 close: 407
 
 | Done | Ready | Blocked | In work |
 | ---: | ---: | ---: | ---: |
-| 107 | 9 | 0 | 3 |
+| 120 | 4 | 0 | 2 |
 
 Last 10 merged tasks:
 - None recorded.
 
 In work now:
-- `ORTHOPOLY-EXCEL-1-TS-PACKAGE-ENGINE-LINT-AND-GATE`
-- `ORTHOPOLY-PERL-4-FIXTURE-REPLAY-WITH-EQUAL-BITS`
-- `ORTHOPOLY-SVERIF-FIX-1-SKIPPED-CHECKS`
+- `ORTHOPOLY-EXCEL-5-EXCEL-DOCUMENT-EXAMPLE-AND-README`
+- `ORTHOPOLY-XLL-3-XLL-DOCUMENT-UNBLOCK-AND-README`
 
 Last cycle close: none recorded.
 <!-- factory-progress:end -->
