@@ -263,7 +263,8 @@ def _gauss_tables(families: ModuleType) -> list[str]:
     for rule, fam, n, a, b in rules:
         xs, ws, deg = gf.gauss_oracle(rule, fam, n, a, b)
         s = max(abs(v) for v in xs)
-        kxs, kws = gf.gauss_tolerances((rule, fam, n, a, b), xs, s, 0.0, 0.0)
+        ta = 0.0 if rule == "gauss_laguerre" else a
+        kxs, kws = gf.gauss_tolerances((rule, fam, n, ta, b), xs, s, 0.0, 0.0)
         am = mpmath.mpf(0) if fam == "laguerre" and a is None else gf.mpv(a)
         mass = families.moment(fam, 0, am, gf.mpv(b))
         top = families.moment(fam, deg, am, gf.mpv(b))
