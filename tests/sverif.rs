@@ -755,7 +755,7 @@ fn overflow<T: Edge>() {
     assert_eq!(sign_of(laguerre_l(3, big).unwrap()), -1);
     assert_eq!(sign_of(laguerre_l(3, -big).unwrap()), 1);
     assert_eq!(sign_of(laguerre_l(4, -big).unwrap()), 1);
-    assert!(hermite_h(1, big).unwrap().is_finite());
+    assert_eq!(hermite_he(1, big).unwrap(), big);
     assert_eq!(sign_of(hermite_h(2, big).unwrap()), 1);
 }
 
@@ -853,7 +853,7 @@ fn discrete_validation<T: Edge>() {
         run(&x3, &[o; 3], 3, 3, 6).unwrap(); // maximal alpha length equals the node count
     }
     // Stieltjes exhausted support: more coefficients than distinct nodes
-    let r = stieltjes(&[z, z, o], &[o; 3], &mut [z; 3], &mut [z; 3], &mut [z; 6]);
+    let r = stieltjes(&[o, o], &[T::from_f64(0.5); 2], &mut [z; 2], &mut [z; 2], &mut [z; 4]);
     let reason = "discrete Stieltjes residual has no positive finite norm";
     assert_eq!(r.unwrap_err(), Error::NoConvergence { reason });
 }
