@@ -5,8 +5,8 @@
 from pathlib import Path
 from unittest import TestCase
 
-import pytest
 import pyrmorthopoly as op
+import pytest
 from _transcript import ADAPTERS, read_transcript, replay, transcript_path
 
 equal = TestCase().assertEqual

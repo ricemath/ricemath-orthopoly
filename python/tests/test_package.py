@@ -10,8 +10,8 @@ import sys
 from pathlib import Path
 from unittest import TestCase
 
-import pytest
 import pyrmorthopoly as op
+import pytest
 
 equal = TestCase().assertEqual
 

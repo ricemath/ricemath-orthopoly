@@ -5,8 +5,8 @@
 import struct
 from unittest import TestCase
 
-import pytest
 import pyrmorthopoly as reference
+import pytest
 import ricemath_orthopoly_pyo3 as op
 from pyrmorthopoly._evaluate import FUNCTIONS
 

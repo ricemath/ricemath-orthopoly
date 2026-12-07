@@ -6,8 +6,8 @@ import runpy
 from pathlib import Path
 from unittest import TestCase
 
-import pytest
 import pyrmorthopoly as reference
+import pytest
 import ricemath_orthopoly_pyo3 as op
 
 SOURCE = runpy.run_path(str(Path(__file__).resolve().parents[2] / "tests/test_rules.py"))

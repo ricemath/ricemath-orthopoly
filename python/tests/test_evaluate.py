@@ -5,8 +5,8 @@
 import struct
 from unittest import TestCase
 
-import pytest
 import pyrmorthopoly as op
+import pytest
 
 # Rust-core fixture_results output, one run; trailing zero nibbles omitted.
 CASES = """

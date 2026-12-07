@@ -9,8 +9,8 @@ from functools import partial
 from typing import TYPE_CHECKING
 from unittest import TestCase
 
-import pytest
 import pyrmorthopoly as op
+import pytest
 
 if TYPE_CHECKING:
     from collections.abc import Callable
