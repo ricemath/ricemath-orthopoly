@@ -116,3 +116,42 @@ The required worker notes are included too. Review this list again before publis
 - `tools/oracle/README.md`
 - `tools/oracle/families.py`
 - `tools/oracle/gen_fixtures.py`
+
+## crates.io package
+
+The `include` key of `Cargo.toml` now sets the package. The list above is from before it was added.
+
+Output line of the gate step `crates.io package: file list and size`:
+
+    crates.io package: 80 files, archive 742755 bytes
+
+Extra paths in `include` (the tuple `EXTRA` of the gate step): none. No test of the crate's functions
+reads a file outside `src/`, `tests/` and `examples/`.
+
+Left out of the package (`"!/tests/<file>.rs"` entries at the end of `include`). Each is a test of the
+repository, not of the crate's functions; each fails in the packed copy:
+
+- `tests/benchmarks_doc.rs`: reads `docs/benchmarks.md` and `benches/batch.rs`.
+- `tests/doc_examples.rs`: reads `docs/guide/`, `docs/metadata.toml`, and checks the links of `README.md`
+  to `capi/`, `wasm/` and the other language folders.
+- `tests/oracle_density.rs`: runs `tools/oracle/gen_fixtures.py`.
+- `tests/sverif.rs`: reads `docs/sverif/`, `capi/`, `wasm/`, `go/`, `python/`, `perl/`, `matlab/`, and
+  parses the `[dependencies]` table of `Cargo.toml`, which cargo rewrites in the package.
+- `tests/validation_pages.rs`: reads `spec/`, `docs/validation/` and `docs/validation-report.json`.
+
+The gate step `cargo test` still runs these tests in the repository.
+
+Owner steps for trusted publishing, after the first publish by hand:
+
+1. crates.io, crate `ricemath-orthopoly`, Settings, Trusted Publishing: add GitHub repository
+   `ricemath/ricemath-orthopoly-rust`, workflow `release.yml`, environment `crates-io`.
+2. GitHub, repository Settings, Environments: add the environment `crates-io` with required reviewers.
+3. Later versions: set the version in `Cargo.toml`, merge, and push the tag `v<version>`.
+
+Proof, run once (not a gate step):
+
+- `cargo package --allow-dirty --offline`, last line:
+  ``Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.59s``
+- `cargo test --offline` in a copy of `target/package/ricemath-orthopoly-0.1.0/` in a temporary folder
+  outside the repository: exit 0, 27 test targets with `test result: ok`, no failure. Last line:
+  `all doctests ran in 1.04s; merged doctests compilation took 0.97s`
