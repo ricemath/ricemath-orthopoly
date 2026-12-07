@@ -21,8 +21,8 @@ sub slurp {
     return $text;
 }
 
-my $doc = slurp( File::Spec->catfile( $root, 'docs', 'perl.md' ) );
-my ($perl_block) = $doc =~ m{ ```perl \n (.*?) ``` }xms;
+my $doc          = slurp( File::Spec->catfile( $root, 'docs', 'perl.md' ) );
+my ($perl_block) = $doc =~ m{ ^\#\#\ Example\n.*?```perl \n (.*?) ``` }xms;
 my ($after)      = $doc =~ m{ \Q$marker\E \s* ```text \n (.*?) ``` }xms;
 ok( defined $perl_block, 'the document has a perl block' );
 ok( defined $after,      'the document has a text block after the marker' );
