@@ -706,3 +706,248 @@ fn d3_4_parameter_thresholds() {
     param_thresholds::<f64>();
     param_thresholds::<f32>();
 }
+
+fn jacobi_singular<T: Edge>() {
+    // alpha = beta = -1/2 (alpha + beta = -1): P_n = T_n * binom(2n, n) / 4^n.
+    let m = T::from_f64(-0.5);
+    let tol = 16.0 * eps::<T>();
+    let scale = [1.0, 0.5, 0.375, 0.3125, 0.2734375];
+    for x in [-0.75, -0.25, 0.0, 0.3, 0.9] {
+        let xt = T::from_f64(x);
+        for (n, s) in scale.iter().enumerate() {
+            let got = jacobi_p(n, m, m, xt).unwrap().to_f64();
+            let want = s * chebyshev_t(n, xt).unwrap().to_f64();
+            assert!((got - want).abs() <= tol * (1.0 + want.abs()), "n={n} x={x}: {got} vs {want}");
+        }
+    }
+    // k = 0 and k = 1 coefficients are finite on and next to the singular sum.
+    for (a, b) in [(m, m), (m.up(), m), (m.down(), m), (m, m.up()), (T::from_f64(-0.25), T::from_f64(-0.75))] {
+        for k in 0..3 {
+            let (al, be) = recurrence_coefficients(Family::Jacobi { alpha: a, beta: b }, k).unwrap();
+            assert!(al.is_finite() && be.is_finite(), "k={k}");
+        }
+        let (a0, b0) = recurrence_coefficients(Family::Jacobi { alpha: a, beta: b }, 0).unwrap();
+        let (an, bn) = recurrence_coefficients(Family::Jacobi { alpha: m, beta: m }, 0).unwrap();
+        assert!((a0.to_f64() - an.to_f64()).abs() <= 1e-3 && (b0.to_f64() - bn.to_f64()).abs() <= 1e-3);
+    }
+    // limiting formula at k = 0: alpha_0 = (beta - alpha)/(alpha + beta + 2).
+    let (a0, _) = recurrence_coefficients(Family::Jacobi { alpha: T::from_f64(0.25), beta: T::from_f64(0.75) }, 0).unwrap();
+    assert!((a0.to_f64() - 0.5 / 3.0).abs() <= tol);
+}
+
+// Given Jacobi singular parameter sums, when evaluated, then limiting formulas and continuity hold (D3.5).
+#[test]
+fn d3_5_jacobi_singular_sums() {
+    jacobi_singular::<f64>();
+    jacobi_singular::<f32>();
+}
+
+fn sign_of<T: Float>(v: T) -> i8 {
+    if v.to_f64() == f64::INFINITY {
+        1
+    } else if v.to_f64() == f64::NEG_INFINITY {
+        -1
+    } else {
+        0
+    }
+}
+
+fn overflow<T: Edge>() {
+    let big = T::MAX;
+    for n in [3usize, 4, 5] {
+        let odd = n % 2 == 1;
+        for (f, v) in [("hermite_h", 1), ("hermite_he", 1), ("chebyshev_t", 1), ("chebyshev_u", 1), ("legendre_p", 1)] {
+            let (p, d) = value::<T>(f, n, T::ZERO, T::ZERO, big).unwrap();
+            assert_eq!(sign_of(p), v, "{f} {n} +");
+            let (m, _) = value::<T>(f, n, T::ZERO, T::ZERO, -big).unwrap();
+            assert_eq!(sign_of(m), if odd { -1 } else { 1 }, "{f} {n} -");
+            assert!(!d.is_nan() || f == "hermite_h", "{f} derivative");
+        }
+    }
+    // Laguerre: (-x)^n / n! dominates for large |x|.
+    assert_eq!(sign_of(laguerre_l(3, big).unwrap()), -1);
+    assert_eq!(sign_of(laguerre_l(3, -big).unwrap()), 1);
+    assert_eq!(sign_of(laguerre_l(4, big).unwrap()), 1);
+    assert_eq!(sign_of(laguerre_l(4, -big).unwrap()), 1);
+    // just inside the range stays finite for a low order.
+    assert!(legendre_p(2, T::from_f64(1e3)).unwrap().is_finite());
+    assert!(hermite_h(1, big).unwrap().is_finite());
+    assert_eq!(sign_of(hermite_h(2, big).unwrap()), 1);
+    // n = 0 and n = 1 never overflow for finite x
+    assert_eq!(hermite_h(0, big).unwrap(), T::ONE);
+}
+
+// Given signed overflow regimes, when evaluated, then infinities carry the correct sign per type (D3.6-D3.8).
+#[test]
+fn d3_6_to_8_signed_overflow() {
+    overflow::<f64>();
+    overflow::<f32>();
+}
+
+fn solver_validation<T: Edge>() {
+    let z = T::ZERO;
+    let o = T::ONE;
+    let ls = |name, expected, found| Error::LengthMismatch { name, expected, found };
+    // gauss_from_recurrence: spec order nodes, weights, work, alpha, beta
+    let r = |a: &[T], b: &[T], n: usize, w: usize, k: usize| {
+        gauss_from_recurrence(a, b, &mut vec![z; n], &mut vec![z; w], &mut vec![z; k])
+    };
+    assert_eq!(r(&[z; 3], &[o; 3], 0, 3, 3).unwrap_err(), Error::EmptySlice { name: "nodes" });
+    assert_eq!(r(&[z; 3], &[o; 3], 3, 2, 3).unwrap_err(), ls("weights", 3, 2));
+    assert_eq!(r(&[z; 3], &[o; 3], 3, 3, 4).unwrap_err(), ls("work", 3, 4));
+    assert_eq!(r(&[z; 2], &[o; 3], 3, 3, 3).unwrap_err(), ls("alpha", 3, 2));
+    assert_eq!(r(&[z; 3], &[o; 4], 3, 3, 3).unwrap_err(), ls("beta", 3, 4));
+    // multiple faults: the first in spec order wins
+    assert_eq!(r(&[z; 1], &[o; 1], 3, 2, 5).unwrap_err(), ls("weights", 3, 2));
+    assert_eq!(r(&[z; 1], &[o; 1], 3, 3, 5).unwrap_err(), ls("work", 3, 5));
+    let nan = T::from_f64(f64::NAN);
+    let inf = T::from_f64(f64::INFINITY);
+    // invalid coefficient at first / middle / last position
+    for pos in 0..3 {
+        for badv in [nan, inf, -inf] {
+            let mut a = [z; 3];
+            a[pos] = badv;
+            assert_eq!(r(&a, &[o; 3], 3, 3, 3).unwrap_err(), bad("alpha", "must be finite"), "alpha {pos}");
+        }
+        for badv in [nan, inf, z, -o, -inf] {
+            let mut b = [o; 3];
+            b[pos] = badv;
+            assert_eq!(common::error_name(&r(&[z; 3], &b, 3, 3, 3).unwrap_err()), Some("beta"), "beta {pos}");
+        }
+    }
+    // alpha faults are reported before beta faults
+    assert_eq!(r(&[nan; 3], &[nan; 3], 3, 3, 3).unwrap_err(), bad("alpha", "must be finite"));
+
+    // recurrence_table: empty alpha, then beta length, then family
+    let bad_family = Family::Jacobi { alpha: -o, beta: -o };
+    assert_eq!(recurrence_table::<T>(Family::Legendre, &mut [], &mut []).unwrap_err(), Error::EmptySlice { name: "alpha" });
+    assert_eq!(recurrence_table(bad_family, &mut [z; 2], &mut [z; 3]).unwrap_err(), ls("beta", 2, 3));
+    assert_eq!(common::error_name(&recurrence_table(bad_family, &mut [z; 2], &mut [z; 2]).unwrap_err()), Some("alpha"));
+    let mut a = [o; 2];
+    let _ = recurrence_table(bad_family, &mut a, &mut [z; 2]);
+    assert_eq!(a, [o; 2], "no write on error");
+}
+
+// Given mismatched slices, bad coefficients and multiple faults, when solver calls run, then payloads and first failure are exact (D3.10-D3.11).
+#[test]
+fn d3_10_11_solver_validation() {
+    solver_validation::<f64>();
+    solver_validation::<f32>();
+}
+
+fn discrete_validation<T: Edge>() {
+    let z = T::ZERO;
+    let o = T::ONE;
+    let nan = T::from_f64(f64::NAN);
+    let inf = T::from_f64(f64::INFINITY);
+    let ls = |name, expected, found| Error::LengthMismatch { name, expected, found };
+    type M<T> = fn(&[T], &[T], &mut [T], &mut [T], &mut [T]) -> R<()>;
+    let methods: [M<T>; 2] = [stieltjes::<T>, lanczos::<T>];
+    for m in methods {
+        let run = |nodes: &[T], w: &[T], na: usize, nb: usize, nw: usize| {
+            m(nodes, w, &mut vec![z; na], &mut vec![z; nb], &mut vec![z; nw])
+        };
+        let x3 = [z, o, o + o];
+        assert_eq!(run(&[], &[], 1, 1, 0).unwrap_err(), Error::EmptySlice { name: "nodes" });
+        assert_eq!(run(&x3, &[o; 2], 2, 2, 6).unwrap_err(), ls("weights", 3, 2));
+        assert_eq!(run(&x3, &[o; 3], 2, 3, 6).unwrap_err(), ls("beta", 2, 3));
+        assert_eq!(run(&x3, &[o; 3], 4, 4, 6).unwrap_err(), ls("alpha", 3, 4));
+        assert_eq!(run(&x3, &[o; 3], 0, 0, 6).unwrap_err(), ls("alpha", 3, 0));
+        assert_eq!(run(&x3, &[o; 3], 2, 2, 5).unwrap_err(), ls("work", 6, 5));
+        // multiple faults: lengths before values, weights before nodes
+        assert_eq!(run(&[nan; 3], &[nan; 2], 2, 2, 6).unwrap_err(), ls("weights", 3, 2));
+        assert_eq!(run(&[nan; 3], &[nan; 3], 2, 2, 6).unwrap_err(), bad("weights", "must be finite and positive"));
+        assert_eq!(run(&[nan; 3], &[o; 3], 2, 2, 6).unwrap_err(), bad("nodes", "must be finite"));
+        for pos in 0..3 {
+            for w in [nan, inf, z, -o] {
+                let mut ws = [o; 3];
+                ws[pos] = w;
+                assert_eq!(run(&x3, &ws, 2, 2, 6).unwrap_err(), bad("weights", "must be finite and positive"), "w {pos}");
+            }
+            for xv in [nan, inf, -inf] {
+                let mut xs = x3;
+                xs[pos] = xv;
+                assert_eq!(run(&xs, &[o; 3], 2, 2, 6).unwrap_err(), bad("nodes", "must be finite"), "x {pos}");
+            }
+        }
+        // valid, maximal alpha length equals the node count
+        run(&x3, &[o; 3], 3, 3, 6).unwrap();
+    }
+    // Stieltjes exhausted support: more coefficients than distinct nodes
+    let r = stieltjes(&[z, o], &[o, o], &mut [z; 2], &mut [z; 2], &mut [z; 4]);
+    assert!(r.is_ok());
+    let r = stieltjes(&[z, z, o], &[o; 3], &mut [z; 3], &mut [z; 3], &mut [z; 6]);
+    assert_eq!(
+        r.unwrap_err(),
+        Error::NoConvergence { reason: "discrete Stieltjes residual has no positive finite norm" }
+    );
+}
+
+// Given invalid discrete inputs at each position and multiple faults, when called, then payloads and first failure are exact (D3.12).
+#[test]
+fn d3_12_discrete_validation() {
+    discrete_validation::<f64>();
+    discrete_validation::<f32>();
+}
+
+fn series_validation<T: Edge>() {
+    let z = T::ZERO;
+    let o = T::ONE;
+    let nan = T::from_f64(f64::NAN);
+    let inf = T::from_f64(f64::INFINITY);
+    type S<T> = fn(&[T], T) -> R<T>;
+    for s in [chebyshev_series::<T> as S<T>, legendre_series::<T>] {
+        assert_eq!(s(&[], z).unwrap_err(), Error::EmptySlice { name: "coeffs" });
+        // an empty slice is reported before a bad x
+        assert_eq!(s(&[], nan).unwrap_err(), Error::EmptySlice { name: "coeffs" });
+        for pos in 0..3 {
+            for badv in [nan, inf, -inf] {
+                let mut c = [o; 3];
+                c[pos] = badv;
+                assert_eq!(s(&c, z).unwrap_err(), bad("coeffs", "must be finite"), "{pos}");
+                // coefficients before x
+                assert_eq!(s(&c, nan).unwrap_err(), bad("coeffs", "must be finite"), "{pos}");
+            }
+        }
+        assert_eq!(s(&[o; 3], nan).unwrap_err(), bad("x", "must be finite"));
+        assert_eq!(s(&[o; 3], -inf).unwrap_err(), bad("x", "must be finite"));
+        // cancellation: c_0 P_0 + c_1 P_1 at x = 1 with c = [1, -1] is exactly zero (T_k(1) = P_k(1) = 1)
+        assert_eq!(s(&[o, -o], o).unwrap(), z);
+        assert_eq!(s(&[o, o, -o - o], o).unwrap(), z);
+    }
+    assert_eq!(chebyshev_series(&[z, z, o], T::from_f64(0.5)).unwrap().to_f64(), -0.5);
+    assert_eq!(legendre_series(&[z, z, o], T::from_f64(0.5)).unwrap().to_f64(), -0.125);
+}
+
+// Given invalid series coefficients at each position and exact cancellation, when evaluated, then payloads and sums are exact (D3.13).
+#[test]
+fn d3_13_series_validation() {
+    series_validation::<f64>();
+    series_validation::<f32>();
+}
+
+// Given multiple simultaneous faults across public calls, when run, then the first fault in documented order is reported (D3.14).
+#[test]
+fn d3_14_multiple_fault_order() {
+    let nan = f64::NAN;
+    // evaluation: n, then parameters (alpha before beta), then x
+    assert_eq!(common::error_name(&jacobi_p(MAX_ORDER + 1, nan, nan, nan).unwrap_err()), Some("n"));
+    assert_eq!(common::error_name(&jacobi_p(1, nan, nan, nan).unwrap_err()), Some("alpha"));
+    assert_eq!(common::error_name(&jacobi_p(1, 0.0, nan, nan).unwrap_err()), Some("beta"));
+    assert_eq!(common::error_name(&jacobi_p(1, 0.0, 0.0, nan).unwrap_err()), Some("x"));
+    // fill: empty slice reported before a bad x
+    assert_eq!(legendre_p_all(nan, &mut []).unwrap_err(), Error::EmptySlice { name: "out" });
+    assert_eq!(
+        legendre_p_all(nan, &mut vec![0.0; MAX_ORDER + 2]).unwrap_err(),
+        Error::OrderTooLarge { name: "out", value: MAX_ORDER + 1, max: MAX_ORDER }
+    );
+    // rule: nodes then weights length
+    assert_eq!(
+        gauss_legendre(&mut [0.0; 0], &mut [0.0; 2]).unwrap_err(),
+        Error::EmptySlice { name: "nodes" }
+    );
+    assert_eq!(
+        gauss_legendre(&mut [0.0; 3], &mut [0.0; 2]).unwrap_err(),
+        Error::LengthMismatch { name: "weights", expected: 3, found: 2 }
+    );
+}
