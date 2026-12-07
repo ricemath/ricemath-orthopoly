@@ -63,7 +63,7 @@ static size_t range_read(XLOPER12 *input, double *dst) {
         size_t total = (size_t)coerced.val.array.rows * (size_t)coerced.val.array.columns;
         if (total <= CAP) {
             count = total;
-            for (size_t i = 0; dst != NULL && i < count; ++i) { dst[i] = coerced.val.array.lparray[i].xltype == xltypeNum ? coerced.val.array.lparray[i].val.num : NAN; }
+            for (size_t i = 0; dst != NULL && i < count; ++i) { dst[i] = coerced.val.array.lparray[i].xltype == xltypeNum ? coerced.val.array.lparray[i].val.num : (double)NAN; }
         }
     }
     XLOPER12 *free_args[] = {&coerced}; (void)excel12v(xlFree, NULL, 1, free_args);
