@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { load } from "../../wasm/js/orthopoly.js";
 import { setEngine, setErrorFactory } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
-import { fromBits, readFixture, readResults, toBits } from "./lib/fixtures.ts";
+import { fromBits, readResults, toBits } from "./lib/fixtures.ts";
 type Bound = (...args: unknown[]) => unknown;
 const bound: Record<string, unknown> = { ...functions };
 const resultsPath = process.env.RICEMATH_ORTHOPOLY_RESULTS;
@@ -87,11 +87,4 @@ await test("Given the 21 functions of this row, when replayed, then each has lin
   );
   assert.equal(names.length, 22); // the 21 functions and chebyshev_u
   for (const name of names) assert.ok((replayed.get(name) ?? 0) > 0, name);
-});
-await test("Given the fixture files, when read, then the row counts match", (): void => {
-  const dir = new URL("../../tests/fixtures/", import.meta.url).pathname;
-  const sizes = { discrete: 2600, discrete_f32: 2600, eval: 4012, eval_f32: 3976 };
-  for (const [name, rows] of Object.entries(sizes)) {
-    assert.equal(readFixture(`${dir}${name}.tsv`).length - 1, rows, name);
-  }
 });

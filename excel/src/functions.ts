@@ -41,7 +41,6 @@ export function chebyshev_u(n: number, x: number): number {
   return call((): number => engine().f64.chebyshevU(degree(n), x));
 }
 type Rows = number[][];
-// Helpers: cell count of a range (row by row), a result list as a column or a two-column table.
 const cells = (range: number[][]): number => range.flat().length;
 const column = (values: ArrayLike<number>): number[][] =>
   Array.from(values, (value: number): number[] => [value]);
