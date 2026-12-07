@@ -84,7 +84,8 @@ await test("Given the document, when read, then the ts block equals the example 
 
 await test("Given functions.json, when the document is read, then it names every id", (): void => {
   const json = readFileSync(join(repo, "excel/generated/functions.json"), "utf8");
-  const ids = (JSON.parse(json) as { functions: { id: string }[] }).functions.map((fn) => fn.id);
+  type Fn = { id: string };
+  const ids = (JSON.parse(json) as { functions: Fn[] }).functions.map((f: Fn): string => f.id);
   const text = doc();
   const named = (id: string): boolean => text.includes(`| \`ORTHOPOLY.${id}\` |`);
   assert.deepEqual(ids.filter((id: string): boolean => !named(id)), []);
