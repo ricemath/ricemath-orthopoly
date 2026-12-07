@@ -28,7 +28,9 @@ function parseBlocks() {
   const dir = join(root, "src");
   const pattern =
     /\/\*\*((?:(?!\*\/)[\s\S])*)\*\/\s*export function (\w+)\(([\s\S]*?)\)\s*:\s*([^{]+?)\s*\{/g;
-  for (const file of readdirSync(dir).filter((name) => name.endsWith(".ts")).sort()) {
+  for (const file of readdirSync(dir)
+    .filter((name) => name.endsWith(".ts"))
+    .sort()) {
     const text = readFileSync(join(dir, file), "utf8");
     for (const m of text.matchAll(pattern)) {
       const lines = (m[1] ?? "").split("\n").map((l) => l.replace(/^\s*\*? ?/, "").trim());
