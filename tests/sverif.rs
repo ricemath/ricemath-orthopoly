@@ -545,13 +545,21 @@ fn bad(name: &'static str, reason: &'static str) -> Error {
     Error::InvalidInput { name, reason }
 }
 fn ls(name: &'static str, expected: usize, found: usize) -> Error {
-    Error::LengthMismatch { name, expected, found }
+    Error::LengthMismatch {
+        name,
+        expected,
+        found,
+    }
 }
 fn empty(name: &'static str) -> Error {
     Error::EmptySlice { name }
 }
 fn big(name: &'static str, value: usize) -> Error {
-    Error::OrderTooLarge { name, value, max: MAX_ORDER }
+    Error::OrderTooLarge {
+        name,
+        value,
+        max: MAX_ORDER,
+    }
 }
 /// The call failed with exactly `e`.
 #[track_caller]
@@ -570,7 +578,17 @@ const FAMILIES: &str = "legendre_p chebyshev_t chebyshev_u hermite_h hermite_he 
 fn d31<T: Edge>() {
     let (nan, inf) = (T::from_f64(f64::NAN), T::from_f64(f64::INFINITY));
     let (sub, tiny) = (T::MIN_POSITIVE.down(), T::MIN_POSITIVE);
-    let finite = [T::ZERO, -T::ZERO, sub, -sub, T::MAX, -T::MAX, tiny, -tiny, T::EPSILON];
+    let finite = [
+        T::ZERO,
+        -T::ZERO,
+        sub,
+        -sub,
+        T::MAX,
+        -T::MAX,
+        tiny,
+        -tiny,
+        T::EPSILON,
+    ];
     let (h, mut out) = (T::from_f64(0.5), [T::ZERO; 3]);
     for f in FAMILIES.split_whitespace() {
         for x in [nan, inf, -inf] {
@@ -667,7 +685,10 @@ fn jacobi_singular<T: Edge>() {
         for (n, s) in [1.0, 0.5, 0.375, 0.3125, 0.273_437_5].iter().enumerate() {
             let got = jacobi_p(n, m, m, xt).unwrap().to_f64();
             let want = s * chebyshev_t(n, xt).unwrap().to_f64();
-            assert!((got - want).abs() <= tol * (1.0 + want.abs()), "n={n} x={x}");
+            assert!(
+                (got - want).abs() <= tol * (1.0 + want.abs()),
+                "n={n} x={x}"
+            );
         }
     }
     // k = 0..2 coefficients are finite on and next to the singular sum.
@@ -737,12 +758,21 @@ fn solver_validation<T: Edge>() {
             ckn(r(&[z; 3], &b, 3, 3, 3), "beta");
         }
     }
-    ck(r(&[nan; 3], &[nan; 3], 3, 3, 3), bad("alpha", "must be finite")); // alpha first
+    ck(
+        r(&[nan; 3], &[nan; 3], 3, 3, 3),
+        bad("alpha", "must be finite"),
+    ); // alpha first
     // recurrence_table: empty alpha, then beta length, then family
     let (alpha, beta) = (-o, -o);
     let fam = Family::Jacobi { alpha, beta };
-    ck(recurrence_table::<T>(Family::Legendre, &mut [], &mut []), empty("alpha"));
-    ck(recurrence_table(fam, &mut [z; 2], &mut [z; 3]), ls("beta", 2, 3));
+    ck(
+        recurrence_table::<T>(Family::Legendre, &mut [], &mut []),
+        empty("alpha"),
+    );
+    ck(
+        recurrence_table(fam, &mut [z; 2], &mut [z; 3]),
+        ls("beta", 2, 3),
+    );
     let mut a = [o; 2];
     ckn(recurrence_table(fam, &mut a, &mut [z; 2]), "alpha");
     assert_eq!(a, [o; 2], "no write on error");
@@ -839,7 +869,10 @@ fn fault_order<T: Edge>() {
     ckn(jacobi_p_all(nan, nan, nan, &mut [z; 2]), "alpha");
     // rule: nodes, then weights length, then work length, then family parameter
     ck(gauss_legendre::<T>(&mut [], &mut [z; 2]), empty("nodes"));
-    ck(gauss_legendre(&mut [z; 3], &mut [z; 2]), ls("weights", 3, 2));
+    ck(
+        gauss_legendre(&mut [z; 3], &mut [z; 2]),
+        ls("weights", 3, 2),
+    );
     let g = |a: T, b: T, n: usize, w: usize, k: usize| {
         gauss_jacobi(a, b, &mut vec![z; n], &mut vec![z; w], &mut vec![z; k])
     };
