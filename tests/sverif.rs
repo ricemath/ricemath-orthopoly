@@ -530,7 +530,10 @@ fn core_files() -> Vec<String> {
     for dir in ["src", "src/batch"] {
         for entry in std::fs::read_dir(root.join(dir)).unwrap() {
             let name = entry.unwrap().file_name().into_string().unwrap();
-            if name.ends_with(".rs") {
+            if std::path::Path::new(&name)
+                .extension()
+                .is_some_and(|ext| ext.eq_ignore_ascii_case("rs"))
+            {
                 files.push(format!("{dir}/{name}"));
             }
         }
