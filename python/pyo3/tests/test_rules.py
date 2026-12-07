@@ -9,6 +9,7 @@ from unittest import TestCase
 
 import pytest
 from pyrmorthopoly import _ctypes_api as reference
+from pyrmorthopoly import _rules
 from pyrmorthopoly import _native_pyo3 as op
 
 SOURCE = runpy.run_path(str(Path(__file__).resolve().parents[2] / "tests/test_rules.py"))
@@ -27,7 +28,7 @@ def test_rules(name: str, precision: str) -> None:
     for code, member in enumerate(reference.Family.__members__):
         family = getattr(op.Family, member)
         equal(family == code, second=True)
-        equal(op.family_support(family), reference.family_support(code))
+        equal(op.family_support(family), _rules.family_support(code))
 
 
 @pytest.mark.parametrize("suffix", ["", "_f32"])
