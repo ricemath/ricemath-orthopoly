@@ -1,5 +1,4 @@
 import { readFileSync } from "node:fs";
-
 export interface Call {
   routine: string;
   args: string[];

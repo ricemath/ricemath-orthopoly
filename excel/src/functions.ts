@@ -1,6 +1,5 @@
 import { OrthopolyError, STATUS } from "../../wasm/js/orthopoly.js";
 import { call, degree, engine } from "./engine.ts";
-
 /**
  * Evaluate the Chebyshev polynomial of the first kind.
  * @customfunction CHEBYSHEV_T
@@ -11,7 +10,6 @@ import { call, degree, engine } from "./engine.ts";
 export function chebyshev_t(n: number, x: number): number {
   return call((): number => engine().f64.chebyshevT(degree(n), x));
 }
-
 /**
  * Evaluate the first-kind polynomial and its derivative with respect to x.
  * @customfunction CHEBYSHEV_T_WITH_DERIVATIVE
@@ -22,7 +20,6 @@ export function chebyshev_t(n: number, x: number): number {
 export function chebyshev_t_with_derivative(n: number, x: number): number[][] {
   return call((): number[][] => [engine().f64.chebyshevTWithDerivative(degree(n), x)]);
 }
-
 /**
  * Evaluate consecutive first-kind degrees using the range size.
  * @customfunction CHEBYSHEV_T_ALL
@@ -31,13 +28,8 @@ export function chebyshev_t_with_derivative(n: number, x: number): number[][] {
  * @returns Dimensionless column of values for degrees 0..cell count minus one.
  */
 export function chebyshev_t_all(x: number, out: number[][]): number[][] {
-  return call((): number[][] =>
-    Array.from(engine().f64.chebyshevTAll(x, out.flat().length), (value: number): number[] => [
-      value,
-    ]),
-  );
+  return call((): number[][] => column(engine().f64.chebyshevTAll(x, cells(out))));
 }
-
 /**
  * Evaluate the Chebyshev polynomial of the second kind.
  * @customfunction CHEBYSHEV_U
@@ -48,7 +40,6 @@ export function chebyshev_t_all(x: number, out: number[][]): number[][] {
 export function chebyshev_u(n: number, x: number): number {
   return call((): number => engine().f64.chebyshevU(degree(n), x));
 }
-
 type Rows = number[][];
 // Helpers: cell count of a range (row by row), a result list as a column or a two-column table.
 const cells = (range: number[][]): number => range.flat().length;
