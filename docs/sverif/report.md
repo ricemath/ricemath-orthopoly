@@ -102,7 +102,7 @@ Recheck 1 base: 9bb6fb1a4962386365d982cc791664aee4afd471. Date 2026-12-06. Grade
 | D7.3 | SKIPPED | F1: common eval/Gauss use declared relative bounds; 13 replay_guard tests pass, but just-outside-each-bound perturbations are not exhaustive |
 | D7.4 | SKIPPED | F1: all 12 SVERIF tests active and passing; enhanced fresh tests add only fill calls; whole-project per-test duration/skip and behavior inventory remains incomplete |
 | D7.5 | yes | 54 retained inputs rechecked absent after f32/f64 rounding; 60-digit O values match recorded digits. Recheck dependencies differ from original pins; see oracle note |
-| D7.6 | SKIPPED | gate recheck running; final exit status pending |
+| D7.6 | yes | run-local gate exits 0; final output line GATE GREEN; default/no_std/SIMD, QEMU and all present binding stages pass |
 
 ## Findings (recheck 1)
 
@@ -136,7 +136,10 @@ Recheck 1 base: 9bb6fb1a4962386365d982cc791664aee4afd471. Date 2026-12-06. Grade
 - Gate command: `TMPDIR="$PWD/target/sverif-tmp" XDG_CACHE_HOME="$PWD/target/sverif-cache" RUSTUP_TOOLCHAIN=1.100.1 nice -n 10 bash tools/gate.sh`.
   Installed 1.100.1 supplies the required targets; the default stable lacks aarch64. No toolchain,
   gate configuration, product source, spec, fixture or shared helper was changed.
-- Gate result: pending.
+- Gate result: exit 0; final line `GATE GREEN`. Default/no_std/SIMD and aarch64/QEMU pass;
+  C/WASM/Go replay checks pass; ctypes reports 92 tests and PyO3 125 tests passed; Perl and
+  MATLAB/Octave checks pass. No unavailable-tool/source gate stage was skipped. The added oracle
+  checker also passes dedicated Ruff and positive/negative checks after the gate lint stage.
 
 ## Historical validation before recheck 1 (2026-12-06)
 
