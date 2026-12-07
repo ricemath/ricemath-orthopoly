@@ -517,4 +517,41 @@ fn binding_replays_have_inventory_guards_and_named_gaps() {
     }
     assert!(report.contains("RM_ORTHOPOLY_NO_CONVERGENCE` | GAP:"));
     assert!(report.contains("GAP: utility functions"));
+    // Each contract test the D5 matrix names exists in the named file.
+    for (path, test) in [
+        (
+            "capi/tests/sverif_contracts.rs",
+            "fn utility_shapes_status_names_version_and_max_order",
+        ),
+        (
+            "capi/tests/sverif_contracts.rs",
+            "fn independent_calls_refill_detail_and_null_detail_is_allowed",
+        ),
+        (
+            "capi/tests/sverif_contracts.rs",
+            "RM_ORTHOPOLY_NULL_POINTER",
+        ),
+        (
+            "capi/tests/sverif_contracts.rs",
+            "RM_ORTHOPOLY_UNKNOWN_FAMILY",
+        ),
+        (
+            "python/pyo3/tests/test_replay.py",
+            "def test_batch_selectors_agree_with_scalars",
+        ),
+        (
+            "python/pyo3/tests/test_replay.py",
+            "def test_batch_selector_and_payload_errors",
+        ),
+        ("python/pyo3/tests/test_batch.py", "def test_batch_errors"),
+    ] {
+        assert!(read(path).contains(test), "{path}: {test} removed");
+        assert!(report.contains(path), "{path}: missing D5 evidence");
+    }
+    for status in ["PANIC", "UNKNOWN_ERROR"] {
+        assert!(
+            report.contains(&format!("RM_ORTHOPOLY_{status}` | Unreachable fallback")),
+            "{status}: fallback must be recorded separately"
+        );
+    }
 }
