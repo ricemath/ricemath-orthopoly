@@ -50,7 +50,7 @@ This example evaluates a Legendre polynomial and integrates `x²` over `[-1, 1]`
 All inputs and outputs here are dimensionless. Its body runs in [the example tests](tests/doc_examples.rs).
 
 ```rust
-    use pyrmorthopoly::{gauss_legendre, legendre_p_with_derivative};
+    use ricemath_orthopoly::{gauss_legendre, legendre_p_with_derivative};
     let (value, derivative) = legendre_p_with_derivative(2, 1.0_f64)?;
     assert_eq!((value, derivative), (1.0, 3.0));
     let mut nodes = [0.0_f64; 4];
@@ -62,7 +62,7 @@ All inputs and outputs here are dimensionless. Its body runs in [the example tes
     Ok(())
 ```
 
-Run this body in a function returning `Result<(), pyrmorthopoly::Error>`.
+Run this body in a function returning `Result<(), ricemath_orthopoly::Error>`.
 
 ## Find a public function
 
