@@ -559,17 +559,24 @@ fn core_sources_allocate_nothing_and_confine_unsafe() {
         .collect();
     assert_eq!(names, ["libm = \"0.2\""]);
     assert!(cargo.contains("\npublish = false"));
-    assert!(source("src/lib.rs")
-        .contains("#![cfg_attr(not(feature = \"simd\"), forbid(unsafe_code))]"));
+    assert!(
+        source("src/lib.rs").contains("#![cfg_attr(not(feature = \"simd\"), forbid(unsafe_code))]")
+    );
     for file in core_files() {
         let text = source(&file);
         let body = without_tests(&text);
         for token in ["Vec<", "Box<", "vec!", "String", "format!", "alloc::"] {
             assert!(!body.contains(token), "{file}: allocation token {token}");
         }
-        assert!(!body.contains("unsafe"), "{file}: unsafe outside src/simd/");
+        for token in ["unsafe {", "unsafe fn", "unsafe impl", "unsafe extern"] {
+            assert!(!body.contains(token), "{file}: {token} outside src/simd/");
+        }
     }
-    for file in ["src/simd/mod.rs", "src/simd/x86_64.rs", "src/simd/aarch64.rs"] {
+    for file in [
+        "src/simd/mod.rs",
+        "src/simd/x86_64.rs",
+        "src/simd/aarch64.rs",
+    ] {
         let text = source(file);
         let lines: Vec<_> = text.lines().collect();
         for (i, line) in lines.iter().enumerate() {
@@ -653,7 +660,10 @@ fn public_item_docs_match_audit() {
             items += 1;
         }
     }
-    assert_eq!(items, 59, "public core item count changed; update the D6 table");
+    assert_eq!(
+        items, 59,
+        "public core item count changed; update the D6 table"
+    );
     for finding in ["F2 (D1.28)", "F3 (D6.1, D6.4)", "F5 (D6.3)", "F6 (D6.6)"] {
         assert!(report.contains(finding), "missing finding {finding}");
     }

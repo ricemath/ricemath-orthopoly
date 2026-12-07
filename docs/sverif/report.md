@@ -94,7 +94,7 @@ Recheck 1 base: 9bb6fb1a4962386365d982cc791664aee4afd471. Date 2026-12-06. Grade
 | D6.1 | SKIPPED | F3: item table in "R2 source and documentation audit" covers all 59 public core items (public_item_docs_match_audit); every fallible public function has an `# Errors` section; batch_kernel has none and the non-function items named in F3 have no domain or error text of their own |
 | D6.2 | SKIPPED | F4: module docs cite DLMF and the papers as inherited from the seed specs (DLMF read 2026-11-29; papers `read: none`); this audit read no citation source directly and adds no locator |
 | D6.3 | SKIPPED | F5: 30 public functions have no f32 statement in their own doc (listed in the item table, checked by public_item_docs_match_audit); core arithmetic is generic caller-type `Float` arithmetic; no rounding-sensitive f32 case was added |
-| D6.4 | SKIPPED | F3: every public function has a doc example except batch_kernel; BATCH_CHUNK, BatchError, MAX_ORDER, Error, Family, Float and VERSION have none in their own doc. Doctests compile in the gate |
+| D6.4 | SKIPPED | F3: every public function has a doc example; BATCH_CHUNK, BatchError, MAX_ORDER, Error, Family, Float and VERSION have none in their own doc. Doctests compile in the gate |
 | D6.5 | SKIPPED | F1: every evaluation module documents overflow sign and the inside-zero limit; rule, discrete and series item docs were not compared with the edge matrix |
 | D6.6 | SKIPPED | F6: PLAN.md lists "other languages" as later work while capi, wasm, go, python, perl, matlab, excel and excel-xll exist; README.md names no excel or excel-xll; neither is in the D5 replay table |
 | D7.1 | yes | check_fixtures: 14 files match MANIFEST; generator/families route flow and headers inspected: 60-digit O, scipy X, no core call in oracle definitions |
@@ -268,7 +268,7 @@ E = own doc has `# Errors`; X = own doc has an example; F = own doc names f32. C
 | batch | `eval_batch` | scope gap | y | y | n |
 | batch | `chebyshev_series_batch` | scope gap | y | y | n |
 | batch | `legendre_series_batch` | scope gap | y | y | n |
-| batch | `batch_kernel` | scope gap | n | n | n |
+| batch | `batch_kernel` | scope gap | n | y | n |
 | chebyshev | `chebyshev_t` | seed | y | y | n |
 | chebyshev | `chebyshev_t_with_derivative` | seed | y | y | n |
 | chebyshev | `chebyshev_t_all` | seed | y | y | y |
@@ -326,7 +326,7 @@ E = own doc has `# Errors`; X = own doc has an example; F = own doc names f32. C
 ### Findings of R2 (documentation findings; no product doc was changed)
 
 - F2 (D1.28): upstream inventory unavailable; see above.
-- F3 (D6.1, D6.4): `batch_kernel` has no `# Errors` and no example; `BATCH_CHUNK`, `BatchError`,
+- F3 (D6.1, D6.4): `batch_kernel` has no `# Errors` section; `BATCH_CHUNK`, `BatchError`,
   `MAX_ORDER`, `Error`, `Family`, `Float` and `VERSION` have no example in their own doc. Module or
   crate prose may cover them; this audit does not count inherited prose.
 - F4 (D6.2): citations in item docs are inherited from the seed specs; no source was read by this audit.
