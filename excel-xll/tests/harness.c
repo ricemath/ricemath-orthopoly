@@ -251,7 +251,7 @@ int argc, char **argv) {
     for (size_t i = 0; i < sizeof udf_tests / sizeof udf_tests[0]; ++i) { if (udf_tests[i](dll) != 0) { return 1; } }
     check_exports();
     if (argc > 2) { failures += run_replay(dll, argv[2]); } else { check(0); }
-    failures += run_docs(dll, argc > 3 ? argv[3] : "docs/excel-xll.md");
+    failures += run_docs(dll, "docs/excel-xll.md");
     reject_registration = 1; check(open_fn() == 0); check(close_fn() == 1);
     check(FreeLibrary(dll) != 0);
     (void)printf("XLL harness: %u failures, %u UDFs checked\n", failures, (unsigned)(sizeof rows / sizeof rows[0]));

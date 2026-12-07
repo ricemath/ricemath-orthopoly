@@ -59,12 +59,12 @@ static unsigned doc_example(char lines[][160], size_t count) {
 }
 unsigned run_docs(HMODULE dll, const char *path) {
     static const double legendre[5] = {5, 0.3};
-    static const double hermite[5] = {4, 1.5};
+    static const double hermite[5] = {4, 0.7};
     static const double jacobi[5] = {3, 0.5, 0.25, 0.3};
     static const double bad[5] = {-1, 0.3};
     char lines[4][160];
     doc_line(lines[0], sizeof lines[0], dll, "xll_legendre_p", "BB", "LEGENDRE_P(5, 0.3)", legendre);
-    doc_line(lines[1], sizeof lines[1], dll, "xll_hermite_h", "BB", "HERMITE_H(4, 1.5)", hermite);
+    doc_line(lines[1], sizeof lines[1], dll, "xll_hermite_h", "BB", "HERMITE_H(4, 0.7)", hermite);
     doc_line(lines[2], sizeof lines[2], dll, "xll_jacobi_p", "BBBB", "JACOBI_P(3, 0.5, 0.25, 0.3)", jacobi);
     doc_line(lines[3], sizeof lines[3], dll, "xll_legendre_p", "BB", "LEGENDRE_P(-1, 0.3)", bad);
     for (size_t i = 0; i < 4; ++i) { (void)printf("%s\n", lines[i]); }
