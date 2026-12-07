@@ -6,6 +6,7 @@ from typing import TypeAlias
 _Pair: TypeAlias = tuple[float, float]
 _Lists: TypeAlias = tuple[list[float], list[float]]
 __version__: str
+BACKEND: str
 
 class LibraryNotFoundError(OSError): ...
 

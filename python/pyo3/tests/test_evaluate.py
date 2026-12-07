@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # Copyright 2026 Kevin J. Rice
+# pyright: reportMissingModuleSource=false
 """Bit parity and error contracts for the compiled evaluation API."""
 
 import struct
@@ -7,7 +8,7 @@ from unittest import TestCase
 
 import pyrmorthopoly as reference
 import pytest
-import ricemath_orthopoly_pyo3 as op
+from pyrmorthopoly import _native_pyo3 as op
 from pyrmorthopoly._evaluate import FUNCTIONS
 
 equal = TestCase().assertEqual
