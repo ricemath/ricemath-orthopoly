@@ -518,3 +518,169 @@ fn binding_replays_have_inventory_guards_and_named_gaps() {
     assert!(report.contains("RM_ORTHOPOLY_NO_CONVERGENCE` | GAP:"));
     assert!(report.contains("GAP: utility functions"));
 }
+
+// ---- R2 core boundary proofs (D3.1-D3.8, D3.10-D3.14) ----
+
+/// Adjacent representable values, per type.
+trait Edge: Float {
+    fn up(self) -> Self;
+    fn down(self) -> Self;
+}
+macro_rules! edge {
+    ($t:ty, $next:path) => {
+        impl Edge for $t {
+            fn up(self) -> Self {
+                $next(self, <$t>::INFINITY)
+            }
+            fn down(self) -> Self {
+                $next(self, <$t>::NEG_INFINITY)
+            }
+        }
+    };
+}
+edge!(f64, libm::nextafter);
+edge!(f32, libm::nextafterf);
+
+fn bad(name: &'static str, reason: &'static str) -> Error {
+    Error::InvalidInput { name, reason }
+}
+fn ls(name: &'static str, expected: usize, found: usize) -> Error {
+    Error::LengthMismatch { name, expected, found }
+}
+fn empty(name: &'static str) -> Error {
+    Error::EmptySlice { name }
+}
+fn big(name: &'static str, value: usize) -> Error {
+    Error::OrderTooLarge { name, value, max: MAX_ORDER }
+}
+/// The call failed with exactly `e`.
+#[track_caller]
+fn ck<V: core::fmt::Debug>(r: R<V>, e: Error) {
+    assert_eq!(r.unwrap_err(), e);
+}
+/// The call failed and the error names argument `name`.
+#[track_caller]
+fn ckn<V: core::fmt::Debug>(r: R<V>, name: &str) {
+    assert_eq!(common::error_name(&r.unwrap_err()), Some(name));
+}
+
+const FAMILIES: &str = "legendre_p chebyshev_t chebyshev_u hermite_h hermite_he laguerre_l \
+                        gen_laguerre_l gegenbauer_c jacobi_p";
+
+fn d31<T: Edge>() {
+    let (nan, inf) = (T::from_f64(f64::NAN), T::from_f64(f64::INFINITY));
+    let (sub, tiny) = (T::MIN_POSITIVE.down(), T::MIN_POSITIVE);
+    let finite = [T::ZERO, -T::ZERO, sub, -sub, T::MAX, -T::MAX, tiny, -tiny, T::EPSILON];
+    let (h, mut out) = (T::from_f64(0.5), [T::ZERO; 3]);
+    for f in FAMILIES.split_whitespace() {
+        for x in [nan, inf, -inf] {
+            ck(value::<T>(f, 2, h, h, x), bad("x", "must be finite"));
+            ck(fill::<T>(f, h, h, x, &mut out), bad("x", "must be finite"));
+        }
+        for x in finite {
+            // a finite x is never an input error (the value may overflow to infinity)
+            value::<T>(f, 3, h, h, x).unwrap();
+            fill::<T>(f, h, h, x, &mut out).unwrap();
+        }
+    }
+    let pbad = || bad("alpha", "must be finite and greater than -1");
+    for p in [nan, inf, -inf] {
+        ck(gen_laguerre_l(2, p, h), pbad());
+        ck(gen_laguerre_l_with_derivative(2, p, h), pbad());
+        ckn(jacobi_p(2, p, h, h), "alpha");
+        ckn(jacobi_p(2, h, p, h), "beta");
+        ckn(gegenbauer_c(2, p, h), "lambda");
+        ckn(jacobi_p(2, p, h, p), "alpha"); // parameters are checked before x
+    }
+}
+
+fn order_errors<T: Edge>() {
+    let (h, n, nan) = (T::from_f64(0.5), MAX_ORDER + 1, T::from_f64(f64::NAN));
+    for f in FAMILIES.split_whitespace() {
+        ck(value::<T>(f, n, h, h, h), big("n", n));
+        ck(value::<T>(f, n, nan, h, nan), big("n", n)); // the order is checked first
+        ck(value::<T>(f, usize::MAX, h, h, h), big("n", usize::MAX));
+        value::<T>(f, MAX_ORDER, h, h, T::ZERO).unwrap();
+    }
+    let rc = |k| recurrence_coefficients::<T>(Family::Legendre, k);
+    ck(rc(n), big("k", n));
+    ck(rc(usize::MAX), big("k", usize::MAX));
+    rc(MAX_ORDER).unwrap();
+}
+
+fn slice_limits<T: Edge>() {
+    let h = T::from_f64(0.5);
+    for f in FAMILIES.split_whitespace() {
+        ck(fill::<T>(f, h, h, h, &mut []), empty("out"));
+        let mut over = vec![T::ONE; MAX_ORDER + 2];
+        ck(fill::<T>(f, h, h, h, &mut over), big("out", MAX_ORDER + 1));
+        assert!(over.iter().all(|&v| v == T::ONE), "{f} untouched on error");
+    }
+    // a full MAX_ORDER + 1 slice is accepted; one family keeps the debug run short
+    let mut out = vec![T::ZERO; MAX_ORDER + 1];
+    fill::<T>("legendre_p", h, h, h, &mut out).unwrap();
+    let (last, _) = value::<T>("legendre_p", MAX_ORDER, h, h, h).unwrap();
+    assert_eq!(out[MAX_ORDER].to_f64().to_bits(), last.to_f64().to_bits());
+}
+
+fn param_thresholds<T: Edge>() {
+    let (m1, h, x) = (-T::ONE, T::from_f64(0.5), T::from_f64(0.25));
+    let (above, mut o) = (m1.up(), [T::ZERO; 3]);
+    gen_laguerre_l(2, above, x).unwrap();
+    gen_laguerre_l_with_derivative(2, above, x).unwrap();
+    gen_laguerre_l_all(above, x, &mut o).unwrap();
+    jacobi_p(2, above, h, x).unwrap();
+    jacobi_p(2, h, above, x).unwrap();
+    jacobi_p_with_derivative(2, h, above, x).unwrap();
+    jacobi_p_all(above, above, x, &mut o).unwrap();
+    for p in [m1, m1.down(), -T::MAX] {
+        ckn(gen_laguerre_l(2, p, x), "alpha");
+        ckn(gen_laguerre_l_with_derivative(2, p, x), "alpha");
+        ckn(gen_laguerre_l_all(p, x, &mut o), "alpha");
+        ckn(jacobi_p(2, p, h, x), "alpha");
+        ckn(jacobi_p(2, h, p, x), "beta");
+        ckn(jacobi_p_with_derivative(2, h, p, x), "beta");
+        ckn(jacobi_p_all(p, h, x, &mut o), "alpha");
+        ckn(jacobi_p_all(h, p, x, &mut o), "beta");
+        let [a, b, c] = &mut [[T::ZERO; 2]; 3];
+        ckn(gauss_gen_laguerre(p, a, b, c), "alpha");
+    }
+    let mh = -h;
+    gegenbauer_c(2, mh.up(), x).unwrap();
+    gegenbauer_c_with_derivative(2, mh.up(), x).unwrap();
+    gegenbauer_c_all(mh.up(), x, &mut o).unwrap();
+    for p in [mh, mh.down(), m1] {
+        ckn(gegenbauer_c(2, p, x), "lambda");
+        ckn(gegenbauer_c_with_derivative(2, p, x), "lambda");
+        ckn(gegenbauer_c_all(p, x, &mut o), "lambda");
+    }
+    // signed zero is the same parameter as zero
+    let j3 = |a: T| jacobi_p(3, a, a, x).unwrap().to_f64().to_bits();
+    assert_eq!(j3(-T::ZERO), j3(T::ZERO));
+}
+
+fn jacobi_singular<T: Edge>() {
+    // alpha = beta = -1/2 (alpha + beta = -1): P_n = T_n * binom(2n, n) / 4^n.
+    let (m, tol) = (T::from_f64(-0.5), 16.0 * eps::<T>());
+    for x in [-0.75, -0.25, 0.0, 0.3, 0.9] {
+        let xt = T::from_f64(x);
+        for (n, s) in [1.0, 0.5, 0.375, 0.3125, 0.273_437_5].iter().enumerate() {
+            let got = jacobi_p(n, m, m, xt).unwrap().to_f64();
+            let want = s * chebyshev_t(n, xt).unwrap().to_f64();
+            assert!((got - want).abs() <= tol * (1.0 + want.abs()), "n={n} x={x}");
+        }
+    }
+    // k = 0..2 coefficients are finite on and next to the singular sum.
+    let q = T::from_f64(-0.25);
+    for (alpha, beta) in [(m, m), (m.up(), m), (m.down(), m), (m, m.up()), (q, q + m)] {
+        for k in 0..3 {
+            let (a, b) = recurrence_coefficients(Family::Jacobi { alpha, beta }, k).unwrap();
+            assert!(a.is_finite() && b.is_finite(), "k={k}");
+        }
+    }
+    // limiting formula at k = 0: alpha_0 = (beta - alpha)/(alpha + beta + 2).
+    let (alpha, beta) = (T::from_f64(0.25), T::from_f64(0.75));
+    let (a0, _) = recurrence_coefficients(Family::Jacobi { alpha, beta }, 0).unwrap();
+    assert!((a0.to_f64() - 0.5 / 3.0).abs() <= tol);
+}
+// R2-PART-2
