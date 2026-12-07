@@ -455,3 +455,69 @@ fn fresh_gauss_orders_f64() {
 fn fresh_gauss_orders_f32() {
     fresh_gauss::<f32>();
 }
+
+// Given each binding's replay source, when its inventory guard is inspected,
+// then the report accounts for every C declaration and status, including gaps.
+#[test]
+fn binding_replays_have_inventory_guards_and_named_gaps() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let read = |path: &str| std::fs::read_to_string(root.join(path)).unwrap();
+    let report = read("docs/sverif/report.md");
+    let header = read("capi/include/ricemath_orthopoly.h");
+    let mut declarations = 0;
+    for line in header.lines().filter(|line| !line.starts_with("/*")) {
+        if let Some(start) = line.find("rm_orthopoly_") {
+            let tail = &line[start..];
+            if let Some((name, _)) = tail.split_once('(') {
+                assert!(
+                    report.contains(&format!("| `{name}` |")),
+                    "unaccounted binding function {name}"
+                );
+                declarations += 1;
+            }
+        }
+        if line.starts_with("#define RM_ORTHOPOLY_") && !line.contains("FAMILY_") {
+            let status = line.split_whitespace().nth(1).unwrap();
+            assert!(
+                report.contains(&format!("| `{status}` |")),
+                "unaccounted status {status}"
+            );
+        }
+    }
+    assert!(declarations >= 96);
+    for (path, guard) in [
+        ("capi/tests/replay.rs", "for function in c::EXPORTS"),
+        ("wasm/tests/replay.mjs", "if (!seen[type].has(member))"),
+        ("go/cgo/orthopolycgo_test.go", "func TestAgreement"),
+        ("python/tests/test_replay.py", "set(ADAPTERS)"),
+        (
+            "python/pyo3/tests/test_replay.py",
+            "set(transcript.ADAPTERS)",
+        ),
+        ("perl/t/02-part2.t", "keys %public"),
+        ("perl/t/03-part3.t", "keys %public"),
+        (
+            "matlab/tests/test_replay.m",
+            "missing = setdiff(bound, seen)",
+        ),
+    ] {
+        assert!(
+            read(path).contains(guard),
+            "{path}: inventory guard removed"
+        );
+        assert!(report.contains(path), "{path}: missing audit evidence");
+    }
+    for path in [
+        "go/eval_test.go",
+        "go/recurrence_test.go",
+        "go/rules_test.go",
+        "go/gauss_classical_test.go",
+        "go/golub_welsch_test.go",
+        "go/discrete_test.go",
+    ] {
+        assert!(read(path).contains("func Test"));
+        assert!(report.contains(path));
+    }
+    assert!(report.contains("GAP: NoConvergence"));
+    assert!(report.contains("GAP: utility functions"));
+}
