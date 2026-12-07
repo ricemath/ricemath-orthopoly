@@ -116,7 +116,7 @@ static XLOPER12 *rule_result(int32_t status, size_t count) {
     return rule_result(rm_orthopoly_##name(bufc, bufd, bufa, bufb, bufw, n, NULL), n); }
 #define SHAPE_disc(name) DECL(name, XLOPER12 *nodes, XLOPER12 *weights, XLOPER12 *alpha, XLOPER12 *beta, XLOPER12 *work) { \
     size_t n = range_read(nodes, bufc); size_t m = range_n(alpha, beta, NULL); \
-    if (n == 0 || m == 0 || range_read(weights, bufd) != n || range_read(work, NULL) != 2 * n) { return error_result(xlerrValue); } \
+    if (n == 0 || m == 0 || range_read(weights, bufd) != n || range_read(work, NULL) == 0) { return error_result(xlerrValue); } \
     return rule_result(rm_orthopoly_##name(bufc, bufd, n, bufa, bufb, m, bufw, NULL), m); }
 #define SHAPE_series(name) DECL(name, XLOPER12 *coeffs, double x) { \
     size_t n = range_read(coeffs, bufc); \
