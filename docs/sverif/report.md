@@ -121,8 +121,9 @@ Recheck 1 base: 9bb6fb1a4962386365d982cc791664aee4afd471. Date 2026-12-06. Grade
 - `nice -n 10 cargo test --offline --locked -j 2 --test sverif`: original 12 passed, zero ignored,
   22.68 seconds. With all nine fresh fill forms added: 12 passed, zero ignored, 41.57 seconds while
   the gate ran concurrently. No test was disabled and no tolerance changed.
-- Standard isolated Python cannot import mpmath. The available isolated oracle environment imports
-  mpmath 1.4.1, NumPy 2.5.5 and SciPy 1.18.1. At 60 digits, `families.run` independently recomputes
+- `python3 -I -c "import mpmath"` fails with `ModuleNotFoundError`. The available isolated oracle environment imports
+  mpmath 1.4.1, NumPy 2.5.5 and SciPy 1.18.1. Run the environment's Python with
+  `-I tools/sverif/fresh_points.py --check` (read-only). Output: `check: 54 retained rows match oracle digits; no fixture collisions`. At 60 digits, `families.run` independently recomputes
   all 54 retained inputs: values/derivatives match all 17 recorded digits; magnitude columns match
   all six digits. The generator's fixture-key checks find no collision after either rounding.
   Repeated `scipy.special.eval_*` calls give a maximum discrepancy/magnitude of
