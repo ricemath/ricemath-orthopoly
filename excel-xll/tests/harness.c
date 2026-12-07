@@ -56,6 +56,7 @@ static void check_result(const XLOPER12 *result, const double *expected, size_t 
     check(result->xltype == xltypeMulti);
     if (result->xltype != xltypeMulti) { return; }
     check(result->val.array.rows == (column ? (int32_t)len : 1) && result->val.array.columns == (column ? 1 : (int32_t)len));
+    if (result->val.array.lparray == NULL || result->val.array.rows != (column ? (int32_t)len : 1) || result->val.array.columns != (column ? 1 : (int32_t)len)) { check(0); return; }
     for (size_t i = 0; i < len; ++i) {
         check(result->val.array.lparray[i].xltype == xltypeNum);
         check(same_bits(result->val.array.lparray[i].val.num, expected[i]));
@@ -75,12 +76,19 @@ int main(int argc, char **argv) {
     if (open_fn == NULL || close_fn == NULL) { return 1; }
     check(open_fn() == 1); check(frees == 1);
     for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) { check(seen[i] == 1); }
+    typedef XLOPER12 * (WINAPI *manager_type)(const XLOPER12 *);
+    manager_type manager = NULL; symbol = GetProcAddress(dll, "xlAddInManagerInfo12");
+    memcpy((void *)&manager, (const void *)&symbol, sizeof manager);
+    if (manager == NULL) { return 1; }
+    XLOPER12 action = {.val.num = 1, .xltype = xltypeNum};
+    check(text_is(manager(&action), "ricemath orthopoly")); check_error(manager(NULL), xlerrValue);
     double expected[6] = {0};
 #define TEST_value(name) \
     typedef XLOPER12 * (WINAPI *fn_type)(double, double); fn_type fn = NULL; \
     memcpy((void *)&fn, (const void *)&symbol, sizeof fn); if (fn == NULL) { return 1; } \
     check(rm_orthopoly_##name(5, 0.3, expected, NULL) == 0); check_result(fn(5, 0.3), expected, 1, 0); \
-    check_error(fn(-1, 0.3), xlerrNum); check_error(fn(0.5, 0.3), xlerrNum); check_error(fn(NAN, 0.3), xlerrNum)
+    check_error(fn(-1, 0.3), xlerrNum); check_error(fn(0.5, 0.3), xlerrNum); check_error(fn(NAN, 0.3), xlerrNum); check_error(fn(1048577, 0.3), xlerrNum); \
+    check(rm_orthopoly_##name(0, 0.3, expected, NULL) == 0); check_result(fn(0, 0.3), expected, 1, 0)
 #define TEST_pair(name) \
     typedef XLOPER12 * (WINAPI *fn_type)(double, double); fn_type fn = NULL; \
     memcpy((void *)&fn, (const void *)&symbol, sizeof fn); if (fn == NULL) { return 1; } \
@@ -92,7 +100,10 @@ int main(int argc, char **argv) {
     XLOPER12 cells[6] = {0}; XLOPER12 input = {.val.array = {cells, 2, 3}, .xltype = xltypeMulti}; \
     check(rm_orthopoly_##name(0.3, expected, 6, NULL) == 0); check_result(fn(0.3, &input), expected, 6, 1); \
     check_error(fn(INFINITY, &input), xlerrNum); input.val.array.rows = 0; check_error(fn(0.3, &input), xlerrValue); \
-    input.val.array.rows = 2; reject_coercion = 1; check_error(fn(0.3, &input), xlerrValue); reject_coercion = 0
+    input.val.array.rows = 2; reject_coercion = 1; check_error(fn(0.3, &input), xlerrValue); reject_coercion = 0; \
+    input.val.array.rows = 1; input.val.array.columns = 1; check(rm_orthopoly_##name(0.3, expected, 1, NULL) == 0); check_result(fn(0.3, &input), expected, 1, 1); \
+    input.val.array.rows = 1048577; input.val.array.columns = 2; check_error(fn(0.3, &input), xlerrValue); \
+    input.xltype = xltypeNum; check_error(fn(0.3, &input), xlerrValue)
 #define UDF(name, id, shape, help) { symbol = GetProcAddress(dll, "xll_" #name); TEST_##shape(name); }
 #include "udf_list.h"
 #undef UDF
