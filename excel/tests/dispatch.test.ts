@@ -90,27 +90,34 @@ await test("Given no value, when mapped, then NUM preserves the input name", ():
 
 const gate = await readFile(new URL("../../tools/gate.sh", import.meta.url), "utf8");
 
-await test("Given missing optional tools, when Excel steps run, then skips name each tool", (): void => {
-  const section = gate.slice(gate.indexOf('JS_TOOLS="${RICEMATH_JS_TOOLS:'));
-  const result: SpawnSyncReturns<string> = spawnSync("bash", [], {
-    input: `set -euo pipefail
-step() { printf '\n== %s\n' "$*"; }
+const helpers = gate.slice(gate.indexOf("fail() {"), gate.indexOf("for tool in aarch64"));
+const prerequisites = gate.slice(
+  gate.indexOf('JS_TOOLS="${RICEMATH_JS_TOOLS:'),
+  gate.indexOf('step "Excel: functions.json'),
+);
+assert.ok(helpers.includes("require_tool()"));
+assert.ok(prerequisites.includes('require_tool "$tool"'));
+
+for (const tool of ["eslint", "prettier", "tsc"]) {
+  await test(`Given missing ${tool}, when Excel prerequisites run, then the gate fails`, (): void => {
+    const result: SpawnSyncReturns<string> = spawnSync("bash", [], {
+      input: `set -euo pipefail
+${helpers}
 command() {
   case "$*" in
-    "-v tsc"|"-v eslint"|"-v prettier"|"-v node") return 1 ;;
-    *) builtin command "$@" ;;
+    "-v ${tool}") return 1 ;;
+    *) return 0 ;;
   esac
 }
-${section}`,
-    encoding: "utf8",
-    timeout: 5000,
+${prerequisites}`,
+      encoding: "utf8",
+      timeout: 5000,
+    });
+    assert.equal(result.status, 1, result.stderr);
+    assert.match(result.stderr, new RegExp(`gate: ERROR: required tool ${tool} is not installed`));
+    assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|GATE GREEN/);
   });
-  assert.equal(result.status, 0, result.stderr);
-  for (const tool of ["tsc", "eslint", "prettier", "node"]) {
-    assert.ok(result.stdout.includes(`SKIPPED: ${tool} is not installed`), result.stdout);
-  }
-  assert.ok(result.stdout.trimEnd().endsWith("GATE GREEN"));
-});
+}
 
 await test("Given invalid lint exceptions, when checked, then the file and line are reported", (): void => {
   const checker = gate.split("<<'EXCEL_PY'\n")[1]?.split("\nEXCEL_PY")[0];
