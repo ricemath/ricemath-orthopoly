@@ -2002,3 +2002,20 @@ wasm replay: 14724 f64 calls and 14532 f32 calls with equal bits
 
 == Go: tests with the race detector, benchmarks once
 ok  	github.com/ricemath/ricemath-orthopoly-rust/go	6.172s
+ok  	github.com/ricemath/ricemath-orthopoly-rust/go/cgo	19.134s
+?   	github.com/ricemath/ricemath-orthopoly-rust/go/internal/fixture	[no test files]
+PASS
+ok  	github.com/ricemath/ricemath-orthopoly-rust/go	0.007s
+goos: linux
+goarch: amd64
+pkg: github.com/ricemath/ricemath-orthopoly-rust/go/cgo
+cpu: Intel(R) Xeon(R) CPU E5-2699 v4 @ 2.20GHz
+BenchmarkGaussJacobiGo-88       	       1	   1001032 ns/op
+BenchmarkGaussJacobiCgo-88      	       1	    477569 ns/op
+BenchmarkGaussLegendreGo-88     	       1	   2237296 ns/op
+BenchmarkGaussLegendreCgo-88    	       1	    767391 ns/op
+PASS
+ok  	github.com/ricemath/ricemath-orthopoly-rust/go/cgo	0.020s
+?   	github.com/ricemath/ricemath-orthopoly-rust/go/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
