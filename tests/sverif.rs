@@ -772,153 +772,183 @@ fn poch_ratio(c: f64, d: f64, n: usize) -> f64 {
     (0..n).map(|j| (c + fl(j)) / (d + fl(j))).product()
 }
 
-// Given the reductions, Hermite scaling and Jacobi reflection of D4.4 and D4.5, when value
-// and derivative forms run, then normalization and derivative scaling agree.
-fn reductions<T: Float>() {
-    let e = eps::<T>();
-    let mut failures = Vec::new();
-    let xs = [-0.8125f64, -0.3125, 0.1875, 0.6875, 0.96875];
-    let mut chk = |what: &str, n: usize, x: f64, l: (f64, f64), r: (f64, f64), slack: f64| {
-        let tol = 32.0 * e * (fl(n) + 2.0).powi(2);
+/// Collects the failed comparisons of D4.4 and D4.5 for one float type.
+struct Cmp {
+    e: f64,
+    failures: Vec<String>,
+}
+
+impl Cmp {
+    fn chk(&mut self, what: &str, n: usize, x: f64, l: (f64, f64), r: (f64, f64), slack: f64) {
+        let tol = 32.0 * self.e * (fl(n) + 2.0).powi(2);
         for (name, p, q) in [("value", l.0, r.0), ("derivative", l.1, r.1)] {
             if !within((p - q).abs(), tol * (p.abs().max(q.abs()) + 1.0) + slack) {
-                failures.push(format!("{what} n={n} x={x}: {name} {p} vs {q}"));
+                self.failures
+                    .push(format!("{what} n={n} x={x}: {name} {p} vs {q}"));
             }
-        }
-    };
-    for &x in &xs {
-        for n in [0usize, 1, 2, 3, 6, 11] {
-            let nf = fl(n);
-            let v = |f: &str, a: f64, b: f64| val::<T>(f, n, a, b, x);
-            let sc = |s: f64, p: (f64, f64)| (s * p.0, s * p.1);
-            chk(
-                "jacobi(0,0)=legendre",
-                n,
-                x,
-                v("jacobi_p", 0.0, 0.0),
-                v("legendre_p", 0.0, 0.0),
-                0.0,
-            );
-            chk(
-                "gen_laguerre(0)=laguerre",
-                n,
-                x,
-                v("gen_laguerre_l", 0.0, 0.0),
-                v("laguerre_l", 0.0, 0.0),
-                0.0,
-            );
-            chk(
-                "gegenbauer(1/2)=legendre",
-                n,
-                x,
-                v("gegenbauer_c", 0.5, 0.0),
-                v("legendre_p", 0.0, 0.0),
-                0.0,
-            );
-            chk(
-                "gegenbauer(1)=chebyshev_u",
-                n,
-                x,
-                v("gegenbauer_c", 1.0, 0.0),
-                v("chebyshev_u", 0.0, 0.0),
-                0.0,
-            );
-            let t = poch_ratio(0.5, 1.0, n);
-            chk(
-                "jacobi(-1/2)=t",
-                n,
-                x,
-                v("jacobi_p", -0.5, -0.5),
-                sc(t, v("chebyshev_t", 0.0, 0.0)),
-                0.0,
-            );
-            let u = poch_ratio(1.5, 2.0, n);
-            chk(
-                "jacobi(1/2)=u",
-                n,
-                x,
-                v("jacobi_p", 0.5, 0.5),
-                sc(u, v("chebyshev_u", 0.0, 0.0)),
-                0.0,
-            );
-            for a in [-0.25f64, 0.5, 1.5] {
-                let c = poch_ratio(a + 1.0, 2.0 * a + 1.0, n);
-                chk(
-                    "jacobi(a,a)=gegenbauer",
-                    n,
-                    x,
-                    v("jacobi_p", a, a),
-                    sc(c, v("gegenbauer_c", a + 0.5, 0.0)),
-                    0.0,
-                );
-            }
-            // Jacobi reflection: P(a,b)(-x) = (-1)^n P(b,a)(x); the derivative flips the sign.
-            for (a, b) in [(0.5f64, -0.5f64), (1.5, 0.75), (-0.25, 2.5)] {
-                let l = val::<T>("jacobi_p", n, b, a, x);
-                let rv = val::<T>("jacobi_p", n, a, b, -x);
-                chk(
-                    "jacobi reflection",
-                    n,
-                    x,
-                    rv,
-                    (sign(n) * l.0, -sign(n) * l.1),
-                    0.0,
-                );
-            }
-            // Hermite scaling: He_n(x) = 2^(-n/2) H_n(x/sqrt 2); y is rounded, so the
-            // rounding of y times the derivative is added as slack.
-            let y = T::from_f64(x * core::f64::consts::FRAC_1_SQRT_2).to_f64();
-            let h = val::<T>("hermite_h", n, 0.0, 0.0, y);
-            let s = 2f64.powf(-nf / 2.0);
-            let rhs = (s * h.0, s * h.1 * core::f64::consts::FRAC_1_SQRT_2);
-            let slack = 4.0 * e * y.abs().max(1.0) * h.1.abs() * s;
-            chk(
-                "hermite scaling",
-                n,
-                x,
-                v("hermite_he", 0.0, 0.0),
-                rhs,
-                slack,
-            );
-            // Normalization: end-point values and end-point derivatives.
-            let one = |f: &str, a: f64, b: f64| val::<T>(f, n, a, b, 1.0);
-            let pj = poch_ratio(1.75, 1.0, n);
-            chk(
-                "jacobi p(1)",
-                n,
-                1.0,
-                (one("jacobi_p", 0.75, -0.5).0, 0.0),
-                (pj, 0.0),
-                0.0,
-            );
-            let pl = poch_ratio(2.25, 1.0, n);
-            chk(
-                "gen laguerre l(0)",
-                n,
-                0.0,
-                (val::<T>("gen_laguerre_l", n, 1.25, 0.0, 0.0).0, 0.0),
-                (pl, 0.0),
-                0.0,
-            );
-            chk(
-                "legendre p'(1)",
-                n,
-                1.0,
-                (0.0, one("legendre_p", 0.0, 0.0).1),
-                (0.0, nf * (nf + 1.0) / 2.0),
-                0.0,
-            );
-            chk(
-                "chebyshev t'(1)",
-                n,
-                1.0,
-                (0.0, one("chebyshev_t", 0.0, 0.0).1),
-                (0.0, nf * nf),
-                0.0,
-            );
         }
     }
-    finish("d4.4 d4.5 reductions", &failures);
+}
+
+// Given the reductions of D4.4, when all evaluation forms run, then values and derivatives agree.
+fn reduce_identities<T: Float>(c: &mut Cmp, x: f64, n: usize) {
+    let v = |f: &str, a: f64, b: f64| val::<T>(f, n, a, b, x);
+    let sc = |s: f64, p: (f64, f64)| (s * p.0, s * p.1);
+    let nf = fl(n);
+    let v = |f: &str, a: f64, b: f64| val::<T>(f, n, a, b, x);
+    let sc = |s: f64, p: (f64, f64)| (s * p.0, s * p.1);
+    c.chk(
+        "jacobi(0,0)=legendre",
+        n,
+        x,
+        v("jacobi_p", 0.0, 0.0),
+        v("legendre_p", 0.0, 0.0),
+        0.0,
+    );
+    c.chk(
+        "gen_laguerre(0)=laguerre",
+        n,
+        x,
+        v("gen_laguerre_l", 0.0, 0.0),
+        v("laguerre_l", 0.0, 0.0),
+        0.0,
+    );
+    c.chk(
+        "gegenbauer(1/2)=legendre",
+        n,
+        x,
+        v("gegenbauer_c", 0.5, 0.0),
+        v("legendre_p", 0.0, 0.0),
+        0.0,
+    );
+    c.chk(
+        "gegenbauer(1)=chebyshev_u",
+        n,
+        x,
+        v("gegenbauer_c", 1.0, 0.0),
+        v("chebyshev_u", 0.0, 0.0),
+        0.0,
+    );
+    let t = poch_ratio(0.5, 1.0, n);
+    c.chk(
+        "jacobi(-1/2)=t",
+        n,
+        x,
+        v("jacobi_p", -0.5, -0.5),
+        sc(t, v("chebyshev_t", 0.0, 0.0)),
+        0.0,
+    );
+    let u = poch_ratio(1.5, 2.0, n);
+    c.chk(
+        "jacobi(1/2)=u",
+        n,
+        x,
+        v("jacobi_p", 0.5, 0.5),
+        sc(u, v("chebyshev_u", 0.0, 0.0)),
+        0.0,
+    );
+    for a in [-0.25f64, 0.5, 1.5] {
+        let coef = poch_ratio(a + 1.0, 2.0 * a + 1.0, n);
+        c.chk(
+            "jacobi(a,a)=gegenbauer",
+            n,
+            x,
+            v("jacobi_p", a, a),
+            sc(coef, v("gegenbauer_c", a + 0.5, 0.0)),
+            0.0,
+        );
+    }
+}
+
+// Given the Jacobi reflection and Hermite scaling of D4.5, when run, then they agree.
+fn reduce_reflection_scaling<T: Float>(c: &mut Cmp, x: f64, n: usize) {
+    let e = c.e;
+    let nf = fl(n);
+    let v = |f: &str, a: f64, b: f64| val::<T>(f, n, a, b, x);
+    // Jacobi reflection: P(a,b)(-x) = (-1)^n P(b,a)(x); the derivative flips the sign.
+    for (a, b) in [(0.5f64, -0.5f64), (1.5, 0.75), (-0.25, 2.5)] {
+        let l = val::<T>("jacobi_p", n, b, a, x);
+        let rv = val::<T>("jacobi_p", n, a, b, -x);
+        c.chk(
+            "jacobi reflection",
+            n,
+            x,
+            rv,
+            (sign(n) * l.0, -sign(n) * l.1),
+            0.0,
+        );
+    }
+    // Hermite scaling: He_n(x) = 2^(-n/2) H_n(x/sqrt 2); y is rounded, so the
+    // rounding of y times the derivative is added as slack.
+    let y = T::from_f64(x * core::f64::consts::FRAC_1_SQRT_2).to_f64();
+    let h = val::<T>("hermite_h", n, 0.0, 0.0, y);
+    let s = 2f64.powf(-nf / 2.0);
+    let rhs = (s * h.0, s * h.1 * core::f64::consts::FRAC_1_SQRT_2);
+    let slack = 4.0 * e * y.abs().max(1.0) * h.1.abs() * s;
+    c.chk(
+        "hermite scaling",
+        n,
+        x,
+        v("hermite_he", 0.0, 0.0),
+        rhs,
+        slack,
+    );
+}
+
+// Given end points, when evaluated, then normalization and derivative values match formulas.
+fn reduce_normalization<T: Float>(c: &mut Cmp, n: usize) {
+    let nf = fl(n);
+    // Normalization: end-point values and end-point derivatives.
+    let one = |f: &str, a: f64, b: f64| val::<T>(f, n, a, b, 1.0);
+    let pj = poch_ratio(1.75, 1.0, n);
+    c.chk(
+        "jacobi p(1)",
+        n,
+        1.0,
+        (one("jacobi_p", 0.75, -0.5).0, 0.0),
+        (pj, 0.0),
+        0.0,
+    );
+    let pl = poch_ratio(2.25, 1.0, n);
+    c.chk(
+        "gen laguerre l(0)",
+        n,
+        0.0,
+        (val::<T>("gen_laguerre_l", n, 1.25, 0.0, 0.0).0, 0.0),
+        (pl, 0.0),
+        0.0,
+    );
+    c.chk(
+        "legendre p'(1)",
+        n,
+        1.0,
+        (0.0, one("legendre_p", 0.0, 0.0).1),
+        (0.0, nf * (nf + 1.0) / 2.0),
+        0.0,
+    );
+    c.chk(
+        "chebyshev t'(1)",
+        n,
+        1.0,
+        (0.0, one("chebyshev_t", 0.0, 0.0).1),
+        (0.0, nf * nf),
+        0.0,
+    );
+}
+
+fn reductions<T: Float>() {
+    let mut c = Cmp {
+        e: eps::<T>(),
+        failures: Vec::new(),
+    };
+    for x in [-0.8125f64, -0.3125, 0.1875, 0.6875, 0.96875] {
+        for n in [0usize, 1, 2, 3, 6, 11] {
+            reduce_identities::<T>(&mut c, x, n);
+            reduce_reflection_scaling::<T>(&mut c, x, n);
+            reduce_normalization::<T>(&mut c, n);
+        }
+    }
+    finish("d4.4 d4.5 reductions", &c.failures);
 }
 
 #[test]
