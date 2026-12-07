@@ -19,3 +19,4 @@
 - stack overflow from on-stack MAX_ORDER array fixed with heap vec; full gate running (long: QEMU/bindings)
 - 2026-12-07T06:01:09Z launcher: no commit for 60 s; 936 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-26022affbfc24fecafaf9e9d6543da9b.md, excel/src/functions.ts, excel/tests/part3.test.ts, excel/tests/replay.test.ts, tests/sverif.rs.
 - 2026-12-07T06:02:10Z launcher: no commit for 60 s; 997 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-26022affbfc24fecafaf9e9d6543da9b.md, excel/src/functions.ts, excel/tests/part3.test.ts, excel/tests/replay.test.ts, tests/sverif.rs.
+- final: tools/gate.sh ends GATE GREEN; diff vs 50ef77 limited to tests/sverif.rs and docs/sverif/report.md (excel/ changes come from launcher merge). Done.
