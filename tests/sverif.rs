@@ -1102,7 +1102,7 @@ fn fault_order_slices<T: Edge>() {
     assert_eq!(
         legendre_p_all(
             nan,
-            &mut std::iter::repeat_n(z, MAX_ORDER + 2).collect::<Vec<T>>()
+            &mut core::iter::repeat_n(z, MAX_ORDER + 2).collect::<Vec<T>>()
         )
         .unwrap_err(),
         e
