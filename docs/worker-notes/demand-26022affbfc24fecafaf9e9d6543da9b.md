@@ -4,3 +4,4 @@
 - Plan: read report gaps, add missing tests, update report, run gate.
 - turn 8: D3.1-D3.13 tests already pass (22 ok); extended D3.14 to both types and rule/fill/param fault order; next: run, update report
 - updated report D3.1-D3.8, D3.10-D3.14 to yes with test evidence; next: run gate
+- gate failed on cargo fmt (prior attempt's code too); ran rustfmt edition 2024 on tests/sverif.rs only; rerunning gate
