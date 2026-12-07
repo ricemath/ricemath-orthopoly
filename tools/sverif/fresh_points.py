@@ -163,6 +163,181 @@ def _check(families: ModuleType, sp: ModuleType | None, upstream: str) -> None:
           else "SKIPPED: scipy comparison (module unavailable)")
 
 
+def _bits(v: float) -> float:
+    """Round to a dyadic value that f32 holds exactly."""
+    return f32(round(v * 64) / 64)
+
+
+def _g(v: object) -> str:
+    """Print 17 significant digits for mpmath values and repr for floats."""
+    if isinstance(v, mpmath.mpf):
+        return mpmath.nstr(v, 17, min_fixed=-mpmath.inf, max_fixed=mpmath.inf)
+    return repr(v)
+
+
+def _p2(v: float) -> int:
+    return 2 ** math.ceil(math.log2(max(v, 1.0)))
+
+
+def _straight(kind: type, al: list, be: list) -> tuple:
+    """Golub-Welsch in plain float of `kind` (measurement only, O7 factor 4)."""
+    n = len(al)
+    j = np.diag(np.array(al, dtype=kind))
+    off = np.sqrt(np.array(be[1:n], dtype=kind))
+    j = j + np.diag(off, 1) + np.diag(off, -1)
+    x, v = np.linalg.eigh(j)
+    return x, kind(be[0]) * v[0] ** 2
+
+
+def _eig(al: list, be: list) -> tuple:
+    """60-digit nodes and weights of the Jacobi matrix; beta_0 is the mass."""
+    n = len(al)
+    j = mpmath.matrix(n, n)
+    for i in range(n):
+        j[i, i] = mpmath.mpf(al[i])
+        if i + 1 < n:
+            j[i, i + 1] = j[i + 1, i] = mpmath.sqrt(mpmath.mpf(be[i + 1]))
+    e, q = mpmath.eigsy(j)
+    order = sorted(range(n), key=lambda i: e[i])
+    return [e[i] for i in order], [mpmath.mpf(be[0]) * q[0, i] ** 2 for i in order]
+
+
+def _stieltjes(xs: list, ws: list, n: int, kind: type | None = None) -> tuple:
+    """Discrete Stieltjes procedure, monic form; mpmath when kind is None, else plain float."""
+    conv = (lambda v: mpmath.mpf(v)) if kind is None else kind
+    x, w = [conv(v) for v in xs], [conv(v) for v in ws]
+    p0, pm = [conv(1)] * len(x), [conv(0)] * len(x)
+    al, be, norm0 = [], [], conv(1)
+    for k in range(n):
+        norm = sum((wi * p * p for wi, p in zip(w, p0)), conv(0))
+        a = sum((wi * xi * p * p for wi, xi, p in zip(w, x, p0)), conv(0)) / norm
+        b = norm if k == 0 else norm / norm0
+        al.append(a)
+        be.append(b)
+        bk = b if k else conv(0)
+        p0, pm, norm0 = [(xi - a) * p - bk * q for xi, p, q in zip(x, p0, pm)], p0, norm
+    return al, be
+
+
+def _fixture_set(name: str, width: int) -> set:
+    keys = set()
+    for line in (ROOT / "tests" / "fixtures" / name).read_text().splitlines():
+        f = line.split("\t")
+        if not line.startswith("#") and len(f) > width:
+            keys.add(tuple(f[:width]))
+    return keys
+
+
+def _recurrence_tables(families: ModuleType, rng: np.random.Generator) -> list[str]:
+    known = _fixture_set("recurrence.tsv", 4)
+    out = []
+    cases = [("legendre", None, None), ("chebyshev_t", None, None), ("hermite_he", None, None),
+             ("laguerre", 2.625, None), ("gegenbauer", -0.375, None), ("gegenbauer", 4.125, None),
+             ("jacobi", 0.625, -0.375), ("jacobi", 1.75, 1.75), ("jacobi", -0.875, 3.5)]
+    for fam, a, b in cases:
+        for k in sorted({0, 1, 2, *(int(v) for v in rng.integers(3, 4000, 3))}):
+            fa, fb = ("-" if v is None else repr(v) for v in (a, b))
+            if any(set(key) >= {fam, str(k), fa} for key in known) and k > 2:
+                continue
+            am, bm = (None if v is None else mpmath.mpf(v) for v in (a, b))
+            al, be = families.monic(fam, k, am, bm, mpmath.mpf(1))
+            if be <= 0:
+                message = f"{fam} k={k}: beta not positive"
+                raise ValueError(message)
+            out.append("\t".join(["R", fam, fa, fb, str(k), _g(al), _g(be)]))
+    return out
+
+
+def _gauss_tables(families: ModuleType) -> list[str]:
+    gf = importlib.import_module("gen_fixtures")
+    rules = [("gauss_lobatto_legendre", "legendre", 7, None, None),
+             ("gauss_radau_legendre", "legendre", 7, None, None),
+             ("gauss_hermite_e", "hermite_he", 9, None, None),
+             ("gauss_laguerre", "laguerre", 7, None, None),
+             ("gauss_gen_laguerre", "laguerre", 7, 1.375, None),
+             ("gauss_gegenbauer", "gegenbauer", 7, -0.375, None),
+             ("gauss_gegenbauer", "gegenbauer", 9, 2.625, None),
+             ("gauss_jacobi", "jacobi", 7, 0.625, -0.375),
+             ("gauss_jacobi", "jacobi", 9, 1.75, 1.75)]
+    out = []
+    for rule, fam, n, a, b in rules:
+        xs, ws, deg = gf.gauss_oracle(rule, fam, n, a, b)
+        s = max(abs(v) for v in xs)
+        kxs, kws = gf.gauss_tolerances((rule, fam, n, a, b), xs, s, 0.0, 0.0)
+        am = mpmath.mpf(0) if fam == "laguerre" and a is None else gf.mpv(a)
+        mass = families.moment(fam, 0, am, gf.mpv(b))
+        top = families.moment(fam, deg, am, gf.mpv(b))
+        fa, fb = ("-" if v is None else repr(v) for v in (a, b))
+        out.extend("\t".join(["G", rule, fa, fb, str(n), str(i), _g(xs[i]), _g(ws[i]), _g(s),
+                              str(kxs[i]), str(kws[i]), str(deg), _g(top), _g(mass)])
+                   for i in range(n))
+    return out
+
+
+def _matrix_tables(rng: np.random.Generator) -> list[str]:
+    out = []
+    for m, n in enumerate((5, 8)):
+        al = [_bits(rng.uniform(-1, 1)) for _ in range(n)]
+        be = [_bits(rng.uniform(0.5, 2))] + [_bits(rng.uniform(0.25, 1)) for _ in range(n - 1)]
+        xs, ws = _eig(al, be)
+        s = max(abs(v) for v in xs)
+        kx, kw = 32, 32
+        for kind, eps in ((np.float64, 2.0**-52), (np.float32, 2.0**-23)):
+            x, w = _straight(kind, al, be)
+            ex = max(abs(float(x[i]) - xs[i]) / s for i in range(n)) / eps
+            ew = max(abs(float(w[i]) - ws[i]) / ws[i] for i in range(n)) / eps
+            kx, kw = max(kx, _p2(8 * n), _p2(4 * float(ex))), max(kw, _p2(8 * n), _p2(4 * float(ew)))
+        out.extend("\t".join(["M", str(m), tag, *map(_g, vals)])
+                   for tag, vals in (("A", al), ("B", be), ("X", xs), ("W", ws), ("K", [kx, kw])))
+    return out
+
+
+def _series_tables(rng: np.random.Generator) -> list[str]:
+    out = []
+    for s, n in enumerate((3, 7, 12)):
+        c = [_bits(rng.uniform(-2, 2)) for _ in range(n)]
+        out.append("\t".join(["S", str(s), "C", *map(repr, c)]))
+        for _ in range(3):
+            x = _bits(rng.uniform(-1, 1))
+            xm = mpmath.mpf(x)
+            leg = mpmath.fsum(mpmath.mpf(ck) * mpmath.legendre(k, xm) for k, ck in enumerate(c))
+            che = mpmath.fsum(mpmath.mpf(ck) * mpmath.chebyt(k, xm) for k, ck in enumerate(c))
+            out.append("\t".join(["S", str(s), "V", repr(x), _g(leg), _g(che)]))
+    return out
+
+
+def _discrete_tables(rng: np.random.Generator) -> list[str]:
+    out = []
+    for d, (m, n) in enumerate(((6, 6), (9, 5), (12, 12))):
+        pool = sorted({_bits(rng.uniform(-2, 3)) for _ in range(4 * m)})
+        xs = sorted(float(v) for v in rng.choice(pool, m, replace=False))
+        ws = [_bits(rng.uniform(0.125, 2)) for _ in range(m)]
+        al, be = _stieltjes(xs, ws, n)
+        k = 64
+        for kind, eps in ((np.float64, 2.0**-52), (np.float32, 2.0**-23)):
+            fa, fb = _stieltjes(xs, ws, n, kind)
+            for i in range(n):
+                ea = abs(float(fa[i]) - al[i]) / (abs(al[i]) + mpmath.sqrt(be[i])) / eps
+                eb = abs(float(fb[i]) - be[i]) / be[i] / eps
+                k = max(k, _p2(4 * float(ea)), _p2(4 * float(eb)))
+        out.extend("\t".join(["D", str(d), tag, *map(_g, vals)])
+                   for tag, vals in (("X", xs), ("W", ws), ("A", al), ("B", be), ("K", [k])))
+    return out
+
+
+def tables() -> None:
+    """Print FRESH_TABLES rows for tests/sverif.rs (nothing is written)."""
+    sys.path.insert(0, str(ROOT / "tools" / "oracle"))
+    families = importlib.import_module("families")
+    mpmath.mp.dps = 60
+    rng = np.random.default_rng(20261207)
+    rows = [*_recurrence_tables(families, rng), *_gauss_tables(families),
+            *_matrix_tables(rng), *_series_tables(rng), *_discrete_tables(rng)]
+    print(f"// generator: tools/sverif/fresh_points.py --tables; mpmath {mpmath.__version__}; "
+          f"numpy {np.__version__}; 60 digits; {dt.datetime.now(tz=dt.UTC).date()}")
+    print("\n".join(rows))
+
+
 def main() -> None:
     """Write independent evaluation references using the repository oracle definitions."""
     ap = argparse.ArgumentParser()
