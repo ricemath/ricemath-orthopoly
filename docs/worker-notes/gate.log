@@ -2085,3 +2085,15 @@ C99 smoke: 569 checks
 == WebAssembly: module builds; wrapper smoke test and types check under Node
     Finished `release` profile [optimized] target(s) in 0.05s
 types check: 3 exports, 9 declarations, 48 members match
+wasm smoke: 40665 checks passed
+
+== WebAssembly: fixture replay under Node, same bits as the Rust core (f64 and f32)
+wasm replay: 14727 f64 calls and 14535 f32 calls with equal bits
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+
+== Go: build, vet, standard library only (go/)
+
+== Go: gofumpt -l and goimports -l print nothing
+
+== Go: staticcheck and golangci-lint
