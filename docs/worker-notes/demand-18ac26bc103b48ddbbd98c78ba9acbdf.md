@@ -3,3 +3,4 @@ Fix review finding: prettier --check fails on excel/tools/addin.mjs.
 Plan: run prettier --write on that file, run gate, commit.
 - prettier --write on excel/tools/addin.mjs (line wrap only); next: run gate
 - 2026-12-07T05:17:32Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-18ac26bc103b48ddbbd98c78ba9acbdf.md, excel/tools/addin.mjs.
+- 2026-12-07T05:18:32Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-18ac26bc103b48ddbbd98c78ba9acbdf.md, excel/tools/addin.mjs.
