@@ -178,4 +178,21 @@ mod tests {
             }
         }
     }
+
+    #[test]
+    fn overflow_tail_sign_counts_every_later_coefficient() {
+        // Given A_k = +2 for even k and -2 for odd k (B = C = 0) at x = 3, p_n has the sign
+        // (-1)^(count of odd k < n); after the f32 values overflow, each later slot keeps that sign.
+        let mut out = [0.0_f32; 80];
+        fill(3.0, &mut out, |k| (if k % 2 == 0 { 2.0 } else { -2.0 }, 0.0, 0.0));
+        let mut overflowed = 0;
+        for (n, &got) in out.iter().enumerate() {
+            let negative = (n / 2) % 2 == 1;
+            assert_eq!(got.is_sign_negative(), negative, "n={n}");
+            if got.is_infinite() {
+                overflowed += 1;
+            }
+        }
+        assert!(overflowed > 20, "overflowed={overflowed}");
+    }
 }
