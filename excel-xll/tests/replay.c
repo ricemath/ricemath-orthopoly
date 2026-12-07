@@ -50,7 +50,7 @@ static XLOPER12 *make_range(size_t i, const double *v, size_t n) {
     return &rop[i];
 }
 static double decode_bits(const char *hex) {
-    if (strcmp(hex, "nan") == 0) { return NAN; }
+    if (strcmp(hex, "nan") == 0) { return (double)NAN; }
     uint64_t b = strtoull(hex, NULL, 16); double v; memcpy(&v, &b, sizeof v); return v;
 }
 static char *next_field(char **p, char sep) {
