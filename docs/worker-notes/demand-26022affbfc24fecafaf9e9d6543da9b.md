@@ -1,3 +1,4 @@
 # demand-26022aff notes
 - Goal: fix bloat finding (tests/sverif.rs +638 lines > 400 budget) by compacting the new R2 boundary tests into table-driven helpers, keep all D3 assertions.
 - Then run tools/gate.sh, commit.
+- compacting sverif.rs R2 section with ck/ckn helpers and a both_types! macro
