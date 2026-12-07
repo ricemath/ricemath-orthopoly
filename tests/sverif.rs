@@ -519,7 +519,6 @@ fn binding_replays_have_inventory_guards_and_named_gaps() {
     assert!(report.contains("GAP: utility functions"));
 }
 
-<<<<<<< tests/sverif.rs
 // ---- R2 core boundary proofs (D3.1-D3.8, D3.10-D3.14) ----
 
 /// Adjacent representable values, per type.
@@ -902,7 +901,8 @@ both_types! {
     d3_13_series_validation => series_validation;
     /// Given multiple simultaneous faults, then the first documented fault is reported (D3.14).
     d3_14_multiple_fault_order => fault_order;
-=======
+}
+
 // generator: tools/sverif/fresh_points.py --tables; mpmath 1.3.0; numpy 2.3.5; 60 digits; 2026-12-07
 // Pasted output of `python3 -I tools/sverif/fresh_points.py --tables` (no value typed).
 // Tags: R recurrence (O9), G remaining Gauss rules (O7), M Jacobi matrices, S series (O10),
@@ -1513,7 +1513,6 @@ fn fresh_discrete<T: Float>() {
 fn fresh_discrete_measures_both_precisions() {
     fresh_discrete::<f64>();
     fresh_discrete::<f32>();
->>>>>>> target/mf475/theirs.rs
 }
 
 fn source(path: &str) -> String {
