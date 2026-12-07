@@ -518,3 +518,300 @@ fn binding_replays_have_inventory_guards_and_named_gaps() {
     assert!(report.contains("RM_ORTHOPOLY_NO_CONVERGENCE` | GAP:"));
     assert!(report.contains("GAP: utility functions"));
 }
+
+// ---- D4.1 to D4.5: evaluation identities at fresh oracle inputs ----
+
+/// One fresh row: function, order, parameters, x and the oracle magnitudes.
+struct Fresh {
+    f: String,
+    n: usize,
+    a: f64,
+    b: f64,
+    x: f64,
+    mag: f64,
+    dmag: f64,
+}
+
+fn fresh_rows() -> Vec<Fresh> {
+    let path = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/sverif/generated/fresh_points.tsv"
+    );
+    let text = std::fs::read_to_string(path).unwrap();
+    text.lines()
+        .skip(2)
+        .map(|l| {
+            let f: Vec<&str> = l.split('\t').collect();
+            Fresh {
+                f: f[0].to_string(),
+                n: f[1].parse().unwrap(),
+                a: opt(f[2]).unwrap_or(0.0),
+                b: opt(f[3]).unwrap_or(0.0),
+                x: num(f[4]),
+                mag: num(f[7]),
+                dmag: num(f[8]),
+            }
+        })
+        .collect()
+}
+
+fn val<T: Float>(f: &str, n: usize, a: f64, b: f64, x: f64) -> (f64, f64) {
+    let (v, d) = value::<T>(f, n, T::from_f64(a), T::from_f64(b), T::from_f64(x)).unwrap();
+    (v.to_f64(), d.to_f64())
+}
+
+fn sign(n: usize) -> f64 {
+    if n % 2 == 0 { 1.0 } else { -1.0 }
+}
+
+/// The value returned by the `_with_derivative` form (first member).
+fn dvalue<T: Float>(f: &str, n: usize, a: f64, b: f64, x: f64) -> f64 {
+    let (a, b, x) = (T::from_f64(a), T::from_f64(b), T::from_f64(x));
+    let v = match f {
+        "legendre_p" => legendre_p_with_derivative(n, x),
+        "chebyshev_t" => chebyshev_t_with_derivative(n, x),
+        "chebyshev_u" => chebyshev_u_with_derivative(n, x),
+        "hermite_h" => hermite_h_with_derivative(n, x),
+        "hermite_he" => hermite_he_with_derivative(n, x),
+        "laguerre_l" => laguerre_l_with_derivative(n, x),
+        "gen_laguerre_l" => gen_laguerre_l_with_derivative(n, a, x),
+        "gegenbauer_c" => gegenbauer_c_with_derivative(n, a, x),
+        _ => jacobi_p_with_derivative(n, a, b, x),
+    };
+    v.unwrap().0.to_f64()
+}
+
+// Given all nine families at fresh inputs, when scalar, derivative-value and every fill
+// prefix run, then D4.1 holds: all agree for each k <= n within a bound from the largest
+// prefix magnitude.
+fn prefix_and_derivative_value<T: Float>() {
+    let e = eps::<T>();
+    let mut failures = Vec::new();
+    let mut seen = std::collections::BTreeSet::new();
+    for r in fresh_rows() {
+        seen.insert(r.f.clone());
+        let k = kmax::<T>(&r.f);
+        let mut out = vec![T::ZERO; r.n + 1];
+        let (a, b, x) = (T::from_f64(r.a), T::from_f64(r.b), T::from_f64(r.x));
+        fill(&r.f, a, b, x, &mut out).unwrap();
+        let mut scale = 1.0f64;
+        for (j, o) in out.iter().enumerate() {
+            let s = val::<T>(&r.f, j, r.a, r.b, r.x).0;
+            scale = scale.max(s.abs());
+            let v = dvalue::<T>(&r.f, j, r.a, r.b, r.x);
+            let tol = k * e * (r.n as f64 + 1.0) * scale.max(r.mag);
+            if !within((o.to_f64() - s).abs(), tol) {
+                failures.push(format!("{} n={} j={j}: fill {o} scalar {s}", r.f, r.n));
+            }
+            if !within((v - s).abs(), tol) {
+                failures.push(format!("{} n={} j={j}: derivative-form value {v} scalar {s}", r.f, r.n));
+            }
+        }
+    }
+    assert_eq!(seen.len(), 9, "all nine families");
+    finish("d4.1 prefixes", &failures);
+}
+
+#[test]
+fn d4_1_prefix_and_derivative_value_both_precisions() {
+    prefix_and_derivative_value::<f64>();
+    prefix_and_derivative_value::<f32>();
+}
+
+// Given reversed x, when values and derivatives run, then D4.2 holds: the derivative parity
+// is (-1)^(n+1) for the symmetric families; Jacobi swaps its two parameters.
+fn derivative_parity<T: Float>() {
+    let e = eps::<T>();
+    let mut failures = Vec::new();
+    let mut seen = std::collections::BTreeSet::new();
+    for r in fresh_rows() {
+        if r.f == "laguerre_l" || r.f == "gen_laguerre_l" {
+            continue;
+        }
+        seen.insert(r.f.clone());
+        let k = kmax::<T>(&r.f);
+        let (a2, b2) = if r.f == "jacobi_p" { (r.b, r.a) } else { (r.a, r.b) };
+        for n in [0usize, 1, 2, r.n] {
+            let (v, d) = val::<T>(&r.f, n, r.a, r.b, r.x);
+            let (vr, dr) = val::<T>(&r.f, n, a2, b2, -r.x);
+            let nf = n as f64 + 1.0;
+            let tv = 8.0 * k * e * nf * (v.abs().max(vr.abs()) + 1.0);
+            let mut td = 8.0 * k * e * nf * (d.abs().max(dr.abs()) + 1.0);
+            if n == r.n {
+                td = td.max(8.0 * k * e * r.dmag);
+            }
+            if !within((vr - sign(n) * v).abs(), tv) {
+                failures.push(format!("{} n={n} x={}: value parity {vr} vs {v}", r.f, r.x));
+            }
+            if !within((dr + sign(n) * d).abs(), td) {
+                failures.push(format!("{} n={n} x={}: derivative parity {dr} vs {d}", r.f, r.x));
+            }
+        }
+    }
+    assert_eq!(seen.len(), 7, "seven symmetric families");
+    finish("d4.2 parity", &failures);
+}
+
+#[test]
+fn d4_2_reversed_derivative_parity_both_precisions() {
+    derivative_parity::<f64>();
+    derivative_parity::<f32>();
+}
+
+/// Left side, right side and magnitude of the three-term recurrence that makes p(n+1).
+fn recurrence_sides<T: Float>(r: &Fresh, n: usize) -> (f64, f64, f64) {
+    let (a, b, x) = (r.a, r.b, r.x);
+    let nf = n as f64;
+    let at = |m: usize| val::<T>(&r.f, m, a, b, x).0;
+    let (p1, p0) = (at(n + 1), at(n));
+    let pm = if n == 0 { 0.0 } else { at(n - 1) };
+    if r.f == "jacobi_p" && n == 0 {
+        // Degree one written directly: (a+1) + (a+b+2)(x-1)/2.
+        let direct = (a + 1.0) + (a + b + 2.0) * (x - 1.0) / 2.0;
+        return (p1, direct, direct.abs() + p1.abs());
+    }
+    let (lhs, c0, c1) = match r.f.as_str() {
+        "legendre_p" => ((nf + 1.0) * p1, (2.0 * nf + 1.0) * x, nf),
+        "chebyshev_t" | "chebyshev_u" => (p1, 2.0 * x, 1.0),
+        "hermite_h" => (p1, 2.0 * x, 2.0 * nf),
+        "hermite_he" => (p1, x, nf),
+        "laguerre_l" => ((nf + 1.0) * p1, 2.0 * nf + 1.0 - x, nf),
+        "gen_laguerre_l" => ((nf + 1.0) * p1, 2.0 * nf + 1.0 + a - x, nf + a),
+        "gegenbauer_c" => ((nf + 1.0) * p1, 2.0 * (nf + a) * x, nf + 2.0 * a - 1.0),
+        _ => {
+            let s = 2.0 * nf + a + b;
+            (
+                2.0 * (nf + 1.0) * (nf + a + b + 1.0) * s * p1,
+                (s + 1.0) * ((s + 2.0) * s * x + a * a - b * b),
+                2.0 * (nf + a) * (nf + b) * (s + 2.0),
+            )
+        }
+    };
+    let rhs = c0 * p0 - c1 * pm;
+    (lhs, rhs, (c0 * p0).abs() + (c1 * pm).abs() + lhs.abs())
+}
+
+/// Right side of the derivative identity with shifted parameter or order (n >= 1).
+fn shifted_rhs<T: Float>(r: &Fresh, n: usize) -> f64 {
+    let nf = n as f64;
+    let g = |f: &str, a: f64, b: f64| val::<T>(f, n - 1, a, b, r.x).0;
+    match r.f.as_str() {
+        "legendre_p" => (nf + 1.0) / 2.0 * g("jacobi_p", 1.0, 1.0),
+        "chebyshev_t" => nf * g("chebyshev_u", 0.0, 0.0),
+        "chebyshev_u" => 2.0 * g("gegenbauer_c", 2.0, 0.0),
+        "hermite_h" => 2.0 * nf * g("hermite_h", 0.0, 0.0),
+        "hermite_he" => nf * g("hermite_he", 0.0, 0.0),
+        "laguerre_l" => -g("gen_laguerre_l", 1.0, 0.0),
+        "gen_laguerre_l" => -g("gen_laguerre_l", r.a + 1.0, 0.0),
+        "gegenbauer_c" => 2.0 * r.a * g("gegenbauer_c", r.a + 1.0, 0.0),
+        _ => (nf + r.a + r.b + 1.0) / 2.0 * g("jacobi_p", r.a + 1.0, r.b + 1.0),
+    }
+}
+
+// Given fresh orders including zero and one, when recurrence and shifted-parameter
+// derivative identities are compared, then D4.3 holds for every family.
+fn recurrence_and_shift<T: Float>() {
+    let e = eps::<T>();
+    let mut failures = Vec::new();
+    let mut seen = std::collections::BTreeSet::new();
+    for r in fresh_rows() {
+        seen.insert(r.f.clone());
+        let k = kmax::<T>(&r.f);
+        for n in [0usize, 1, 2, 5, 9] {
+            let (l, rh, sc) = recurrence_sides::<T>(&r, n);
+            let tol = 16.0 * k * e * (n as f64 + 2.0) * (sc + 1.0);
+            if !within((l - rh).abs(), tol) {
+                failures.push(format!("{} n={n} x={}: recurrence {l} vs {rh}", r.f, r.x));
+            }
+            let d = val::<T>(&r.f, n, r.a, r.b, r.x).1;
+            if n == 0 {
+                if d != 0.0 {
+                    failures.push(format!("{} n=0 x={}: derivative {d} not zero", r.f, r.x));
+                }
+                continue;
+            }
+            let s = shifted_rhs::<T>(&r, n);
+            let tol = 16.0 * k * e * (n as f64 + 2.0).powi(2) * (d.abs().max(s.abs()) + 1.0);
+            if !within((d - s).abs(), tol) {
+                failures.push(format!("{} n={n} x={}: shifted derivative {d} vs {s}", r.f, r.x));
+            }
+        }
+    }
+    assert_eq!(seen.len(), 9, "all nine families");
+    finish("d4.3 identities", &failures);
+}
+
+#[test]
+fn d4_3_recurrence_and_shifted_parameter_identities_both_precisions() {
+    recurrence_and_shift::<f64>();
+    recurrence_and_shift::<f32>();
+}
+
+/// Pochhammer ratio prod_{j<n} (c + j) / (d + j).
+fn poch_ratio(c: f64, d: f64, n: usize) -> f64 {
+    (0..n).map(|j| (c + j as f64) / (d + j as f64)).product()
+}
+
+// Given the reductions, Hermite scaling and Jacobi reflection of D4.4 and D4.5, when value
+// and derivative forms run, then normalization and derivative scaling agree.
+fn reductions<T: Float>() {
+    let e = eps::<T>();
+    let mut failures = Vec::new();
+    let xs = [-0.8125f64, -0.3125, 0.1875, 0.6875, 0.96875];
+    let mut chk = |what: &str, n: usize, x: f64, l: (f64, f64), r: (f64, f64), slack: f64| {
+        let tol = 32.0 * e * (n as f64 + 2.0).powi(2);
+        for (name, p, q) in [("value", l.0, r.0), ("derivative", l.1, r.1)] {
+            if !within((p - q).abs(), tol * (p.abs().max(q.abs()) + 1.0) + slack) {
+                failures.push(format!("{what} n={n} x={x}: {name} {p} vs {q}"));
+            }
+        }
+    };
+    for &x in &xs {
+        for n in [0usize, 1, 2, 3, 6, 11] {
+            let nf = n as f64;
+            let v = |f: &str, a: f64, b: f64| val::<T>(f, n, a, b, x);
+            let sc = |s: f64, p: (f64, f64)| (s * p.0, s * p.1);
+            chk("jacobi(0,0)=legendre", n, x, v("jacobi_p", 0.0, 0.0), v("legendre_p", 0.0, 0.0), 0.0);
+            chk("gen_laguerre(0)=laguerre", n, x, v("gen_laguerre_l", 0.0, 0.0), v("laguerre_l", 0.0, 0.0), 0.0);
+            chk("gegenbauer(1/2)=legendre", n, x, v("gegenbauer_c", 0.5, 0.0), v("legendre_p", 0.0, 0.0), 0.0);
+            chk("gegenbauer(1)=chebyshev_u", n, x, v("gegenbauer_c", 1.0, 0.0), v("chebyshev_u", 0.0, 0.0), 0.0);
+            let t = poch_ratio(0.5, 1.0, n);
+            chk("jacobi(-1/2)=t", n, x, v("jacobi_p", -0.5, -0.5), sc(t, v("chebyshev_t", 0.0, 0.0)), 0.0);
+            let u = poch_ratio(1.5, 2.0, n);
+            chk("jacobi(1/2)=u", n, x, v("jacobi_p", 0.5, 0.5), sc(u, v("chebyshev_u", 0.0, 0.0)), 0.0);
+            for a in [-0.25f64, 0.5, 1.5] {
+                let c = poch_ratio(a + 1.0, 2.0 * a + 1.0, n);
+                chk("jacobi(a,a)=gegenbauer", n, x, v("jacobi_p", a, a), sc(c, v("gegenbauer_c", a + 0.5, 0.0)), 0.0);
+            }
+            // Jacobi reflection: P(a,b)(-x) = (-1)^n P(b,a)(x); the derivative flips the sign.
+            for (a, b) in [(0.5f64, -0.5f64), (1.5, 0.75), (-0.25, 2.5)] {
+                let l = val::<T>("jacobi_p", n, b, a, x);
+                let rv = val::<T>("jacobi_p", n, a, b, -x);
+                chk("jacobi reflection", n, x, rv, (sign(n) * l.0, -sign(n) * l.1), 0.0);
+            }
+            // Hermite scaling: He_n(x) = 2^(-n/2) H_n(x/sqrt 2); y is rounded, so the
+            // rounding of y times the derivative is added as slack.
+            let y = T::from_f64(x * core::f64::consts::FRAC_1_SQRT_2).to_f64();
+            let h = val::<T>("hermite_h", n, 0.0, 0.0, y);
+            let s = 2f64.powf(-nf / 2.0);
+            let rhs = (s * h.0, s * h.1 * core::f64::consts::FRAC_1_SQRT_2);
+            let slack = 4.0 * e * y.abs().max(1.0) * h.1.abs() * s;
+            chk("hermite scaling", n, x, v("hermite_he", 0.0, 0.0), rhs, slack);
+            // Normalization: end-point values and end-point derivatives.
+            let one = |f: &str, a: f64, b: f64| val::<T>(f, n, a, b, 1.0);
+            let pj = poch_ratio(1.75, 1.0, n);
+            chk("jacobi p(1)", n, 1.0, (one("jacobi_p", 0.75, -0.5).0, 0.0), (pj, 0.0), 0.0);
+            let pl = poch_ratio(2.25, 1.0, n);
+            chk("gen laguerre l(0)", n, 0.0, (val::<T>("gen_laguerre_l", n, 1.25, 0.0, 0.0).0, 0.0), (pl, 0.0), 0.0);
+            chk("legendre p'(1)", n, 1.0, (0.0, one("legendre_p", 0.0, 0.0).1), (0.0, nf * (nf + 1.0) / 2.0), 0.0);
+            chk("chebyshev t'(1)", n, 1.0, (0.0, one("chebyshev_t", 0.0, 0.0).1), (0.0, nf * nf), 0.0);
+        }
+    }
+    finish("d4.4 d4.5 reductions", &failures);
+}
+
+#[test]
+fn d4_4_d4_5_reductions_scaling_and_reflection_both_precisions() {
+    reductions::<f64>();
+    reductions::<f32>();
+}
