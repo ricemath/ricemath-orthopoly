@@ -58,7 +58,10 @@ sub encode {
     return sprintf '%0*x', $w->{digits}, unpack $w->{word}, pack $w->{real}, $value;
 }
 
-sub scalar_out { return 'x' . encode(@_) }
+sub scalar_out {
+    my ( $type, $value ) = @_;
+    return 'x' . encode( $type, $value );
+}
 
 sub array_out {
     my ( $type, $array ) = @_;
@@ -78,7 +81,10 @@ sub parse_arg {
     return croak "unknown argument token $token";
 }
 
-sub zeros { return [ (0) x $_[0] ] }
+sub zeros {
+    my ($count) = @_;
+    return [ (0) x $count ];
+}
 
 # Each plan maps the parsed transcript arguments to the Perl arguments and a renderer.
 my %plan = (
@@ -165,8 +171,8 @@ sub family_call {
     $ffi //= Math::RiceMath::Orthopoly::FFI::load();
     my $function = $ffi->function( "rm_orthopoly_$name$width{$type}{suffix}",
         [ $family_types{$name}->($real) ] => 'sint32' );
-    my ( $family, $first, $second ) = @{ $args->[0] };
-    my @head = ( $family_code{$family} // -1, $first // 0, $second // 0 );
+    my ( $family, $param_a, $param_b ) = @{ $args->[0] };
+    my @head = ( $family_code{$family} // -1, $param_a // 0, $param_b // 0 );
     if ( $name eq 'family_check' ) {
         my $status = $function->call( @head, Math::RiceMath::Orthopoly::FFI::Detail->new );
         return ( $status, $status ? q{-} : q{} );
@@ -199,7 +205,7 @@ sub detail_problems {
 sub replay_call {
     my ($call) = @_;
     my ( $type, $name ) = @{$call}{qw(type routine)};
-    my @args = map { parse_arg( $type, $_ ) } split / /xms, $call->{args};
+    my @args = map { parse_arg( $type, $_ ) } split /[ ]/xms, $call->{args};
     my $kind = kind_of($name);
     return family_call( $type, $name, \@args ) if $kind eq 'family';
     my ( $list, $render ) = $plan{$kind}->( $type, $name, \@args );
