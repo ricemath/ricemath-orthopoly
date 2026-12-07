@@ -1,0 +1,8 @@
+ORTHOPOLY-EXCEL-2: 21 custom functions and the Node replay of the results file
+
+Adds chebyshev_u_with_derivative, chebyshev_u_all, stieltjes, lanczos,
+gauss_chebyshev_t/u, gegenbauer_c (3), gauss_from_recurrence, hermite (6),
+jacobi (3) and laguerre (2) to excel/src/functions.ts, a results and fixture
+reader in excel/tests/lib/fixtures.ts, and excel/tests/replay.test.ts.
+The replayed line count could not be measured on this host (no cargo, no
+wasm module, no prettier); the gate was not run.
