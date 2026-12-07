@@ -3055,3 +3055,13 @@ built /home/kevin/.cache/skybuild-keeper-runs/run-103258-a4f3a1cba3324ea79c6a1a5
 
 == XLL: capi static library (windows-gnu)
    Compiling libm v0.2.16
+   Compiling ricemath-orthopoly v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-103258-a4f3a1cba3324ea79c6a1a55bd4bbca3/demand-8a456864a8a042308b97cfeab9be4c57-20261207-153617/work)
+   Compiling ricemath-orthopoly-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-103258-a4f3a1cba3324ea79c6a1a55bd4bbca3/demand-8a456864a8a042308b97cfeab9be4c57-20261207-153617/work/capi)
+    Finished `release` profile [optimized] target(s) in 5.83s
+
+== XLL: cross build with -Werror
+
+== XLL: clang-tidy and cppcheck
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-103258-a4f3a1cba3324ea79c6a1a55bd4bbca3/demand-8a456864a8a042308b97cfeab9be4c57-20261207-153617/work/excel-xll/src/xll.c.
+80681 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-103258-a4f3a1cba3324ea79c6a1a55bd4bbca3/demand-8a456864a8a042308b97cfeab9be4c57-20261207-153617/work/excel-xll/tests/harness.c.
