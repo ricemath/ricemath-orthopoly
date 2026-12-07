@@ -24,7 +24,7 @@ func gaussReplay[T Float](t *testing.T) {
 	for name, rule := range gaussRules[T]() {
 		t.Run(name+map[bool]string{true: "/f32", false: "/f64"}[is32[T]()], func(t *testing.T) {
 			count := replayRule(t, name, func(_, _ T, nodes, weights []T) error { return rule(nodes, weights) })
-			want := map[bool]int{true: 9, false: 11}[is32[T]()]
+			want := map[bool]int{true: 10, false: 12}[is32[T]()]
 			if name == "gauss_lobatto_legendre" {
 				want--
 			}
