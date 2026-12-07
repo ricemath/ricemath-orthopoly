@@ -98,9 +98,9 @@ Recheck 1 base: 9bb6fb1a4962386365d982cc791664aee4afd471. Date 2026-12-06. Grade
 | D6.5 | SKIPPED | F1: every evaluation module documents overflow sign and the inside-zero limit; rule, discrete and series item docs were not compared with the edge matrix |
 | D6.6 | SKIPPED | F6: PLAN.md lists "other languages" as later work while capi, wasm, go, python, perl, matlab, excel and excel-xll exist; README.md names no excel or excel-xll; neither is in the D5 replay table |
 | D7.1 | yes | check_fixtures: 14 files match MANIFEST; generator/families route flow and headers inspected: 60-digit O, scipy X, no core call in oracle definitions |
-| D7.2 | SKIPPED | F1: scoped fixture replays and common helper route docs inspected; full public function/type/alternative-route assertion map remains missing |
-| D7.3 | SKIPPED | F1: common eval/Gauss use declared relative bounds; 13 replay_guard tests pass, but just-outside-each-bound perturbations are not exhaustive |
-| D7.4 | SKIPPED | F1: all 12 SVERIF tests active and passing; enhanced fresh tests add only fill calls; whole-project per-test duration/skip and behavior inventory remains incomplete |
+| D7.2 | yes | R2-6 map in "D7.2-D7.4 route and bound audit": every public routine in f64 and f32 has fixture O and P assertions through tests/common; X (scipy) exists for the nine evaluators and nine Gauss rules; routes without scipy (Lobatto, Radau, recurrence, series, discrete, Golub-Welsch) name their independent alternative, not scipy |
+| D7.3 | yes | R2-6: five tests in tests/sverif.rs shift oracle values to 1.5 times each declared bound (value, derivative scale, node, relative small weight, moment, alpha, beta, series) and observe rejection; 0.5 times is accepted; no tolerance changed |
+| D7.4 | yes | R2-6: all 24 tests of tests/sverif.rs timed one by one (largest 25.40 s, new tests at most 2.77 s); zero ignored or skipped tests in tests/*.rs, so no ignore needs an open finding |
 | D7.5 | yes | 54 retained inputs rechecked absent after f32/f64 rounding; 60-digit O values match recorded digits. Recheck dependencies differ from original pins; see oracle note |
 | D7.6 | yes | run-local gate exits 0; final output line GATE GREEN; default/no_std/SIMD, QEMU and all present binding stages pass |
 
