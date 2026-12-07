@@ -85,17 +85,20 @@ static void check_result(const XLOPER12 *result, const double *expected, size_t 
 static void check_error(const XLOPER12 *result, int error) { check(result != NULL && result->xltype == xltypeErr && result->val.err == error); }
 #include "replay.c" // NOLINT(bugprone-suspicious-include)
 #define TEST_value(name) \
+    double expected[6] = {0}; \
     typedef XLOPER12 * (WINAPI *fn_type)(double, double); fn_type fn = NULL; \
     memcpy((void *)&fn, (const void *)&symbol, sizeof fn); if (fn == NULL) { return 1; } \
     check(rm_orthopoly_##name(5, 0.3, expected, NULL) == 0); check_result(fn(5, 0.3), expected, 1, 0); \
     check_error(fn(-1, 0.3), xlerrNum); check_error(fn(0.5, 0.3), xlerrNum); check_error(fn(NAN, 0.3), xlerrNum); check_error(fn(1048577, 0.3), xlerrNum); \
     check(rm_orthopoly_##name(0, 0.3, expected, NULL) == 0); check_result(fn(0, 0.3), expected, 1, 0)
 #define TEST_pair(name) \
+    double expected[6] = {0}; \
     typedef XLOPER12 * (WINAPI *fn_type)(double, double); fn_type fn = NULL; \
     memcpy((void *)&fn, (const void *)&symbol, sizeof fn); if (fn == NULL) { return 1; } \
     check(rm_orthopoly_##name(5, 0.3, expected, expected + 1, NULL) == 0); check_result(fn(5, 0.3), expected, 2, 0); \
     check_error(fn(-1, 0.3), xlerrNum); check_error(fn(5, INFINITY), xlerrNum)
 #define TEST_all(name) \
+    double expected[6] = {0}; \
     typedef XLOPER12 * (WINAPI *fn_type)(double, XLOPER12 *); fn_type fn = NULL; \
     memcpy((void *)&fn, (const void *)&symbol, sizeof fn); if (fn == NULL) { return 1; } \
     XLOPER12 cells[6] = {0}; XLOPER12 input = {.val.array = {cells, 2, 3}, .xltype = xltypeMulti}; \
@@ -147,7 +150,7 @@ static void check_error(const XLOPER12 *result, int error) { check(result != NUL
 #define TEST_rectable(name) { double e[16]; const double d[5] = {0}; XLOPER12 *q[5] = {NULL, make_range(1, NULL, 5), make_range(2, NULL, 5), NULL, NULL}; \
     check(rm_orthopoly_##name(0, 0, 0, e, e + 5, 5, NULL) == 0); check_result(call_udf(symbol, "BQQ", d, q), e, 10, 0); \
     q[2] = make_range(2, NULL, 4); check_error(call_udf(symbol, "BQQ", d, q), xlerrValue); }
-#define UDF(name, id, shape, help) static int test_##name(HMODULE dll) { double expected[6] = {0}; FARPROC symbol = GetProcAddress(dll, "xll_" #name); if (symbol == NULL) { return 1; } TEST_##shape(name); return 0; }
+#define UDF(name, id, shape, help) static int test_##name(HMODULE dll) { FARPROC symbol = GetProcAddress(dll, "xll_" #name); if (symbol == NULL) { return 1; } TEST_##shape(name); return 0; }
 #include "udf_list.h"
 #undef UDF
 #define UDF(name, id, shape, help) test_##name,
