@@ -14,7 +14,7 @@ static void doc_value(char *out, size_t size, const XLOPER12 *op) {
 static void doc_line(char *out, size_t size, HMODULE dll, const char *proc, const char *sig, const char *call, const double *d) {
     char value[64];
     FARPROC symbol = GetProcAddress(dll, proc);
-    XLOPER12 *result = symbol == NULL ? NULL : call_udf(symbol, sig, d, none_q);
+    const XLOPER12 *result = symbol == NULL ? NULL : call_udf(symbol, sig, d, none_q);
     doc_value(value, sizeof value, result);
     (void)snprintf(out, size, "=ORTHOPOLY.%s -> %s", call, value);
 }
