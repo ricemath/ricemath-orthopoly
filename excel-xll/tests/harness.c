@@ -83,8 +83,28 @@ static void check_result(const XLOPER12 *result, const double *expected, size_t 
     }
 }
 static void check_error(const XLOPER12 *result, int error) { check(result != NULL && result->xltype == xltypeErr && result->val.err == error); }
-#include "replay.c" // NOLINT(bugprone-suspicious-include)
-int main( // NOLINT(readability-function-cognitive-complexity,readability-function-size)
+#define UDF(name, id, shape, help) static int test_##name(HMODULE dll) { double expected[6] = {0}; FARPROC symbol = GetProcAddress(dll, "xll_" #name); if (symbol == NULL) { return 1; } TEST_##shape(name); return 0; }
+#include "udf_list.h"
+#undef UDF
+#define UDF(name, id, shape, help) test_##name,
+static int (*const udf_tests[])(HMODULE) = {
+#include "udf_list.h"
+};
+#undef UDF
+static void check_exports(void) {
+    static const char *const exports[] = {"legendre_p", "legendre_p_with_derivative", "legendre_p_all", "chebyshev_t", "chebyshev_t_with_derivative", "chebyshev_t_all",
+        "chebyshev_u", "chebyshev_u_with_derivative", "chebyshev_u_all", "hermite_h", "hermite_h_with_derivative", "hermite_h_all", "hermite_he", "hermite_he_with_derivative", "hermite_he_all",
+        "laguerre_l", "laguerre_l_with_derivative", "laguerre_l_all", "gen_laguerre_l", "gen_laguerre_l_with_derivative", "gen_laguerre_l_all", "gegenbauer_c", "gegenbauer_c_with_derivative", "gegenbauer_c_all",
+        "jacobi_p", "jacobi_p_with_derivative", "jacobi_p_all", "recurrence_coefficients", "recurrence_table", "chebyshev_series", "legendre_series", "gauss_legendre", "gauss_chebyshev_t", "gauss_chebyshev_u",
+        "gauss_lobatto_legendre", "gauss_radau_legendre", "gauss_hermite", "gauss_hermite_e", "gauss_laguerre", "gauss_gen_laguerre", "gauss_gegenbauer", "gauss_jacobi", "gauss_from_recurrence", "stieltjes", "lanczos"};
+    for (size_t i = 0; i < sizeof exports / sizeof exports[0]; ++i) {
+        int found = 0; char proc[96]; (void)snprintf(proc, sizeof proc, "xll_%s", exports[i]);
+        for (size_t j = 0; j < sizeof rows / sizeof rows[0]; ++j) { if (strcmp(rows[j].proc, proc) == 0) { found = 1; } }
+        if (!found) { (void)fprintf(stderr, "no UDF row for C export %s\n", exports[i]); check(0); }
+    }
+}
+#include "replay.c"
+int main(
 int argc, char **argv) {
     if (argc < 2) { return 2; }
     wchar_t path[1024];
@@ -104,83 +124,8 @@ int argc, char **argv) {
     if (manager == NULL) { return 1; }
     XLOPER12 action = {.val.num = 1, .xltype = xltypeNum};
     check(text_is(manager(&action), "ricemath orthopoly")); check_error(manager(NULL), xlerrValue);
-    double expected[6] = {0};
-#define TEST_value(name) \
-    typedef XLOPER12 * (WINAPI *fn_type)(double, double); fn_type fn = NULL; \
-    memcpy((void *)&fn, (const void *)&symbol, sizeof fn); if (fn == NULL) { return 1; } \
-    check(rm_orthopoly_##name(5, 0.3, expected, NULL) == 0); check_result(fn(5, 0.3), expected, 1, 0); \
-    check_error(fn(-1, 0.3), xlerrNum); check_error(fn(0.5, 0.3), xlerrNum); check_error(fn(NAN, 0.3), xlerrNum); check_error(fn(1048577, 0.3), xlerrNum); \
-    check(rm_orthopoly_##name(0, 0.3, expected, NULL) == 0); check_result(fn(0, 0.3), expected, 1, 0)
-#define TEST_pair(name) \
-    typedef XLOPER12 * (WINAPI *fn_type)(double, double); fn_type fn = NULL; \
-    memcpy((void *)&fn, (const void *)&symbol, sizeof fn); if (fn == NULL) { return 1; } \
-    check(rm_orthopoly_##name(5, 0.3, expected, expected + 1, NULL) == 0); check_result(fn(5, 0.3), expected, 2, 0); \
-    check_error(fn(-1, 0.3), xlerrNum); check_error(fn(5, INFINITY), xlerrNum)
-#define TEST_all(name) \
-    typedef XLOPER12 * (WINAPI *fn_type)(double, XLOPER12 *); fn_type fn = NULL; \
-    memcpy((void *)&fn, (const void *)&symbol, sizeof fn); if (fn == NULL) { return 1; } \
-    XLOPER12 cells[6] = {0}; XLOPER12 input = {.val.array = {cells, 2, 3}, .xltype = xltypeMulti}; \
-    check(rm_orthopoly_##name(0.3, expected, 6, NULL) == 0); check_result(fn(0.3, &input), expected, 6, 1); \
-    check_error(fn(INFINITY, &input), xlerrNum); input.val.array.rows = 0; check_error(fn(0.3, &input), xlerrValue); \
-    input.val.array.rows = 2; reject_coercion = 1; check_error(fn(0.3, &input), xlerrValue); reject_coercion = 0; \
-    input.val.array.rows = 1; input.val.array.columns = 1; check(rm_orthopoly_##name(0.3, expected, 1, NULL) == 0); check_result(fn(0.3, &input), expected, 1, 1); \
-    input.val.array.rows = 1048577; input.val.array.columns = 2; check_error(fn(0.3, &input), xlerrValue); \
-    input.xltype = xltypeNum; check_error(fn(0.3, &input), xlerrValue)
-#define TEST_value1(name) { double e[16]; const double a[3] = {5, 0.7, 0.3}; const double b[3] = {-1, 0.7, 0.3}; \
-    check(rm_orthopoly_##name(5, 0.7, 0.3, e, NULL) == 0); check_result(call_udf(symbol, "BBB", a, NULL), e, 1, 0); check_error(call_udf(symbol, "BBB", b, NULL), xlerrNum); }
-#define TEST_pair1(name) { double e[16]; const double a[3] = {5, 0.7, 0.3}; const double b[3] = {-1, 0.7, 0.3}; \
-    check(rm_orthopoly_##name(5, 0.7, 0.3, e, e + 1, NULL) == 0); check_result(call_udf(symbol, "BBB", a, NULL), e, 2, 0); check_error(call_udf(symbol, "BBB", b, NULL), xlerrNum); }
-#define TEST_value2(name) { double e[16]; const double a[4] = {5, 0.5, 0.25, 0.3}; const double b[4] = {-1, 0.5, 0.25, 0.3}; \
-    check(rm_orthopoly_##name(5, 0.5, 0.25, 0.3, e, NULL) == 0); check_result(call_udf(symbol, "BBBB", a, NULL), e, 1, 0); check_error(call_udf(symbol, "BBBB", b, NULL), xlerrNum); }
-#define TEST_pair2(name) { double e[16]; const double a[4] = {5, 0.5, 0.25, 0.3}; const double b[4] = {-1, 0.5, 0.25, 0.3}; \
-    check(rm_orthopoly_##name(5, 0.5, 0.25, 0.3, e, e + 1, NULL) == 0); check_result(call_udf(symbol, "BBBB", a, NULL), e, 2, 0); check_error(call_udf(symbol, "BBBB", b, NULL), xlerrNum); }
-#define TEST_all1(name) { double e[16]; const double a[2] = {0.7, 0.3}; const double b[2] = {0.7, INFINITY}; XLOPER12 *q[5] = {0}; q[2] = make_range(0, NULL, 6); \
-    check(rm_orthopoly_##name(0.7, 0.3, e, 6, NULL) == 0); check_result(call_udf(symbol, "BBQ", a, q), e, 6, 1); check_error(call_udf(symbol, "BBQ", b, q), xlerrNum); \
-    q[2] = make_range(0, NULL, 0); check_error(call_udf(symbol, "BBQ", a, q), xlerrValue); }
-#define TEST_all2(name) { double e[16]; const double a[3] = {0.5, 0.25, 0.3}; const double b[3] = {0.5, 0.25, INFINITY}; XLOPER12 *q[5] = {0}; q[3] = make_range(0, NULL, 6); \
-    check(rm_orthopoly_##name(0.5, 0.25, 0.3, e, 6, NULL) == 0); check_result(call_udf(symbol, "BBBQ", a, q), e, 6, 1); check_error(call_udf(symbol, "BBBQ", b, q), xlerrNum); \
-    q[3] = make_range(0, NULL, 0); check_error(call_udf(symbol, "BBBQ", a, q), xlerrValue); }
-#define TEST_rule0(name) { double e[16]; const double d[5] = {0}; XLOPER12 *q[5] = {make_range(0, NULL, 4), make_range(1, NULL, 4), NULL, NULL, NULL}; \
-    check(rm_orthopoly_##name(e, e + 4, 4, NULL) == 0); check_result(call_udf(symbol, "QQ", d, q), e, 8, 0); \
-    q[1] = make_range(1, NULL, 3); check_error(call_udf(symbol, "QQ", d, q), xlerrValue); }
-#define TEST_rule0w(name) { double e[16]; double w[16]; const double d[5] = {0}; XLOPER12 *q[5] = {make_range(0, NULL, 4), make_range(1, NULL, 4), make_range(2, NULL, 4), NULL, NULL}; \
-    check(rm_orthopoly_##name(e, e + 4, w, 4, NULL) == 0); check_result(call_udf(symbol, "QQQ", d, q), e, 8, 0); \
-    q[2] = make_range(2, NULL, 3); check_error(call_udf(symbol, "QQQ", d, q), xlerrValue); }
-#define TEST_rule1w(name) { double e[16]; double w[16]; const double d[5] = {0.5}; XLOPER12 *q[5] = {NULL, make_range(1, NULL, 4), make_range(2, NULL, 4), make_range(3, NULL, 4), NULL}; \
-    check(rm_orthopoly_##name(0.5, e, e + 4, w, 4, NULL) == 0); check_result(call_udf(symbol, "BQQQ", d, q), e, 8, 0); \
-    q[3] = make_range(3, NULL, 3); check_error(call_udf(symbol, "BQQQ", d, q), xlerrValue); }
-#define TEST_rule2w(name) { double e[16]; double w[16]; const double d[5] = {0.5, 0.25}; XLOPER12 *q[5] = {NULL, NULL, make_range(2, NULL, 4), make_range(3, NULL, 4), make_range(4, NULL, 4)}; \
-    check(rm_orthopoly_##name(0.5, 0.25, e, e + 4, w, 4, NULL) == 0); check_result(call_udf(symbol, "BBQQQ", d, q), e, 8, 0); \
-    q[4] = make_range(4, NULL, 3); check_error(call_udf(symbol, "BBQQQ", d, q), xlerrValue); }
-#define TEST_fromrec(name) { double e[16]; double w[16]; double al[4]; double be[4]; const double d[5] = {0}; \
-    check(rm_orthopoly_recurrence_table(RM_ORTHOPOLY_FAMILY_LEGENDRE, 0, 0, al, be, 4, NULL) == 0); check(rm_orthopoly_##name(al, be, e, e + 4, w, 4, NULL) == 0); \
-    XLOPER12 *q[5] = {make_range(0, al, 4), make_range(1, be, 4), make_range(2, NULL, 4), make_range(3, NULL, 4), make_range(4, NULL, 4)}; \
-    check_result(call_udf(symbol, "QQQQQ", d, q), e, 8, 0); q[1] = make_range(1, be, 3); check_error(call_udf(symbol, "QQQQQ", d, q), xlerrValue); }
-#define TEST_disc(name) { double e[16]; double w[16]; double nd[4]; double wt[4]; const double d[5] = {0}; \
-    check(rm_orthopoly_gauss_legendre(nd, wt, 4, NULL) == 0); check(rm_orthopoly_##name(nd, wt, 4, e, e + 4, 4, w, NULL) == 0); \
-    XLOPER12 *q[5] = {make_range(0, nd, 4), make_range(1, wt, 4), make_range(2, NULL, 4), make_range(3, NULL, 4), make_range(4, NULL, 8)}; \
-    check_result(call_udf(symbol, "QQQQQ", d, q), e, 8, 0); q[1] = make_range(1, wt, 3); check_error(call_udf(symbol, "QQQQQ", d, q), xlerrValue); }
-#define TEST_series(name) { double e[16]; const double c[3] = {1, 2, 3}; const double d[2] = {0, 0.3}; XLOPER12 *q[5] = {make_range(0, c, 3), NULL, NULL, NULL, NULL}; \
-    check(rm_orthopoly_##name(c, 3, 0.3, e, NULL) == 0); check_result(call_udf(symbol, "QB", d, q), e, 1, 0); \
-    q[0] = make_range(0, c, 0); check_error(call_udf(symbol, "QB", d, q), xlerrValue); }
-#define TEST_reccoef(name) { double e[16]; const double a[2] = {1, 3}; const double b[2] = {1.5, 3}; \
-    check(rm_orthopoly_##name(1, 0, 0, 3, e, e + 1, NULL) == 0); check_result(call_udf(symbol, "BB", a, NULL), e, 2, 0); check_error(call_udf(symbol, "BB", b, NULL), xlerrNum); }
-#define TEST_rectable(name) { double e[16]; const double d[5] = {0}; XLOPER12 *q[5] = {NULL, make_range(1, NULL, 5), make_range(2, NULL, 5), NULL, NULL}; \
-    check(rm_orthopoly_##name(0, 0, 0, e, e + 5, 5, NULL) == 0); check_result(call_udf(symbol, "BQQ", d, q), e, 10, 0); \
-    q[2] = make_range(2, NULL, 4); check_error(call_udf(symbol, "BQQ", d, q), xlerrValue); }
-#define UDF(name, id, shape, help) { symbol = GetProcAddress(dll, "xll_" #name); if (symbol == NULL) { return 1; } TEST_##shape(name); }
-#include "udf_list.h"
-#undef UDF
-    static const char *const exports[] = {"legendre_p", "legendre_p_with_derivative", "legendre_p_all", "chebyshev_t", "chebyshev_t_with_derivative", "chebyshev_t_all",
-        "chebyshev_u", "chebyshev_u_with_derivative", "chebyshev_u_all", "hermite_h", "hermite_h_with_derivative", "hermite_h_all", "hermite_he", "hermite_he_with_derivative", "hermite_he_all",
-        "laguerre_l", "laguerre_l_with_derivative", "laguerre_l_all", "gen_laguerre_l", "gen_laguerre_l_with_derivative", "gen_laguerre_l_all", "gegenbauer_c", "gegenbauer_c_with_derivative", "gegenbauer_c_all",
-        "jacobi_p", "jacobi_p_with_derivative", "jacobi_p_all", "recurrence_coefficients", "recurrence_table", "chebyshev_series", "legendre_series", "gauss_legendre", "gauss_chebyshev_t", "gauss_chebyshev_u",
-        "gauss_lobatto_legendre", "gauss_radau_legendre", "gauss_hermite", "gauss_hermite_e", "gauss_laguerre", "gauss_gen_laguerre", "gauss_gegenbauer", "gauss_jacobi", "gauss_from_recurrence", "stieltjes", "lanczos"};
-    for (size_t i = 0; i < sizeof exports / sizeof exports[0]; ++i) {
-        int found = 0; char proc[96]; (void)snprintf(proc, sizeof proc, "xll_%s", exports[i]);
-        for (size_t j = 0; j < sizeof rows / sizeof rows[0]; ++j) { if (strcmp(rows[j].proc, proc) == 0) { found = 1; } }
-        if (!found) { (void)fprintf(stderr, "no UDF row for C export %s\n", exports[i]); check(0); }
-    }
+    for (size_t i = 0; i < sizeof udf_tests / sizeof udf_tests[0]; ++i) { if (udf_tests[i](dll) != 0) { return 1; } }
+    check_exports();
     if (argc > 2) { failures += run_replay(dll, argv[2]); } else { check(0); }
     reject_registration = 1; check(open_fn() == 0); check(close_fn() == 1);
     check(FreeLibrary(dll) != 0);
