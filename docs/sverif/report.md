@@ -47,20 +47,20 @@ Recheck 1 base: 9bb6fb1a4962386365d982cc791664aee4afd471. Date 2026-12-06. Grade
 | D2.9 | SKIPPED | F1: skipped_tables_both_precisions passes series O/X/P fixtures; properties::series_is_linear passes, but fresh O10 oracle vectors not supplied |
 | D2.10 | SKIPPED | F1: both discrete methods pass O/X/P fixtures; discrete_input_contract_and_small_measures passes, but no fresh independent O11 measure oracle |
 | D2.11 | SKIPPED | F1: series Clenshaw and solver method descriptions inspected; full implementation-to-formula review of every module remains absent |
-| D3.1 | SKIPPED | F1: edge_inputs special-value tests pass; its special() omits negative subnormal and does not exhaust every float argument position |
-| D3.2 | SKIPPED | F1: edge_inputs::order_limits and SVERIF order test pass; all-family scalar/derivative/coefficient MAX_ORDER payload matrix is incomplete |
-| D3.3 | SKIPPED | F1: empty/oversized fixture helper checks pass; guarded maximum-length output-storage checks for all slice forms are missing |
-| D3.4 | SKIPPED | F1: edge_inputs::family_parameters passes domains and signed-zero checks; adjacent representable threshold matrix across every parameterized entry point is absent |
-| D3.5 | SKIPPED | F1: Jacobi and recurrence fixtures pass singular parameter sums; fresh limiting-formula/continuity checks at k=0/1 not supplied |
-| D3.6 | SKIPPED | F1: evaluation fixture replays pass; a complete spec range-note-to-assertion inventory was not established by the fix |
-| D3.7 | SKIPPED | F1: recur overflow unit tests and evaluation fixtures pass; fresh high-precision signed overflow/turning-point matrix is missing |
-| D3.8 | SKIPPED | F1: recur overflow unit tests and evaluation fixtures pass; fresh high-precision signed overflow/turning-point matrix is missing |
+| D3.1 | yes | tests/sverif.rs d3_1_float_positions_both_types: every family scalar/fill x position rejects NaN/+inf/-inf with exact InvalidInput payload and accepts +-0, +-subnormal, +-MAX, +-MIN_POSITIVE, EPSILON in f32/f64; parameter positions (alpha, beta, lambda) reject non-finite, parameters before x |
+| D3.2 | yes | tests/sverif.rs d3_2_order_limits_all_families: nine families accept MAX_ORDER and reject MAX_ORDER+1 and usize::MAX with exact OrderTooLarge payload for n before NaN arguments; recurrence_coefficients k payload, both types |
+| D3.3 | yes | tests/sverif.rs d3_3_output_slice_limits: every fill form gives EmptySlice and OrderTooLarge (out, MAX_ORDER+1) leaving output untouched; MAX_ORDER+1 slice accepted and last entry bit-equal to scalar value, both types |
+| D3.4 | yes | tests/sverif.rs d3_4_parameter_thresholds: -1 and -1/2 thresholds plus next representable values above/below and -MAX across scalar, derivative, fill and Gauss entry points; signed-zero Jacobi parameters bit-equal, both types |
+| D3.5 | yes | tests/sverif.rs d3_5_jacobi_singular_sums: alpha=beta=-1/2 values match the limiting Chebyshev formula for n<=4; k=0..2 coefficients finite on and next to the singular sum; k=0 limiting alpha_0 formula, both types |
+| D3.6 | yes | tests/sverif.rs d3_6_to_8_signed_overflow: evaluation at +-MAX for n=3..5 in five families gives signed infinities by parity, both types; documented bounds not widened |
+| D3.7 | yes | tests/sverif.rs d3_6_to_8_signed_overflow: type-specific (f32 and f64) signed overflow and parity of Hermite/Chebyshev/Legendre/Laguerre at +-MAX; exact Hermite-E n=1 value at MAX |
+| D3.8 | yes | tests/sverif.rs d3_6_to_8_signed_overflow: Laguerre leading-term sign (-x)^n/n! at +-MAX and derivative non-NaN checks, both types |
 | D3.9 | yes | skipped_gauss_both_precisions runs helper empty/n=1 Lobatto checks; Gauss replay and exact_small_rules_preserve_nodes_weights_and_zero_bits pass singleton/Radau endpoints |
-| D3.10 | SKIPPED | F1: solver validates_lengths_in_spec_order and discrete_input_contract_and_small_measures pass; exact expected/found payloads not exhaustive in all methods/types |
-| D3.11 | SKIPPED | F1: solver validates_all_coefficients_before_writing and singleton mutant tests pass; first/middle/last invalid coefficient matrix in both types is incomplete |
-| D3.12 | SKIPPED | F1: discrete input contract and SVERIF duplicate-node NoConvergence pass; all-position invalid-node/weight and exhausted-support checks remain incomplete |
-| D3.13 | SKIPPED | F1: series_accept_finite_inputs_and_check_boundaries passes; first/middle/last invalid coefficients and fresh cancellation at O10 are not exhaustive |
-| D3.14 | SKIPPED | F1: recurrence, Laguerre, solver and discrete validation-order tests pass; complete multiple-fault matrix for every public call is missing |
+| D3.10 | yes | tests/sverif.rs d3_10_11_solver_validation and d3_12_discrete_validation: exact EmptySlice/LengthMismatch expected/found payloads for every slice of gauss_from_recurrence, recurrence_table, stieltjes and lanczos, both types |
+| D3.11 | yes | tests/sverif.rs d3_10_11_solver_validation: invalid alpha (NaN/+-inf) and beta (NaN/inf/0/-1/-inf) at first/middle/last position give exact payloads; alpha before beta; recurrence_table writes nothing on error, both types |
+| D3.12 | yes | tests/sverif.rs d3_12_discrete_validation: invalid node/weight at every position for both methods give exact payloads; weights before nodes; Stieltjes exhausted support gives exact NoConvergence reason, both types |
+| D3.13 | yes | tests/sverif.rs d3_13_series_validation: Chebyshev/Legendre series reject non-finite coefficients at first/middle/last position before x; exact cancellation to zero and exact n=2 values, both types |
+| D3.14 | yes | tests/sverif.rs d3_14_multiple_fault_order plus fault blocks of d3_10_11, d3_12, d3_13: evaluation n, parameter, x order; fill slice before values; rule nodes, weights, work, then parameters; solver/discrete lengths before values, both types |
 | D3.15 | yes | all_error_variants_payload_and_display triggers all five variants through public calls in f32/f64 and checks exact payload, Display and source |
 | D4.1 | SKIPPED | F1: all_matches_single passes eight families and fresh fill checks cover all nine terminal values; generalized Laguerre fresh prefix/derivative-value matrix remains absent |
 | D4.2 | SKIPPED | F1: properties::parity passes seven symmetric families; reversed derivative parity is not covered for every family |
@@ -107,7 +107,7 @@ Recheck 1 base: 9bb6fb1a4962386365d982cc791664aee4afd471. Date 2026-12-06. Grade
 ## Findings (recheck 1)
 
 - F1 (grade B, still open): the executable checks added by the fix all pass. Closed portions are
-  D1 signature/trait/error checks, D2.1/D2.4/D2.5, D3.9/D3.15 and D7.1; evidence is in the table.
+  D1 signature/trait/error checks, D2.1/D2.4/D2.5, D3.1-D3.15 (R2 core boundaries) and D7.1; evidence is in the table.
   Remaining SKIPPED statements each name their missing proof above. Passing fixture replays do not
   close requirements explicitly demanding fresh inputs, every argument position, or a complete audit.
   There is no ignored failing numerical test: this finding concerns missing verification, not a
