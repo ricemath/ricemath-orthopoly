@@ -12,7 +12,7 @@ our @EXPORT_OK = qw(results_path read_results replay_call public_names);
 
 my %width = (
     f64 => { digits => 16, word => 'Q<', real => 'd<', nan => '7ff8000000000000', suffix => q{} },
-    f32 => { digits => 8,  word => 'L<', real => 'f<', nan => '7fc00000',         suffix => '_f32' },
+    f32 => { digits => 8,  word => 'L<', real => 'f<', nan => '7fc00000', suffix => '_f32' },
 );
 my %family_code = (
     legendre    => 0,
@@ -70,9 +70,9 @@ sub array_out {
 
 sub parse_arg {
     my ( $type, $token ) = @_;
-    my ( $tag, $text ) = ( substr( $token, 0, 1 ), substr $token, 1 );
-    return 0 + $text if $tag eq 'i';
-    return decode( $type, $text ) if $tag eq 'x';
+    my ( $tag,  $text )  = ( substr( $token, 0, 1 ), substr $token, 1 );
+    return 0 + $text                                           if $tag eq 'i';
+    return decode( $type, $text )                              if $tag eq 'x';
     return [ map { decode( $type, $_ ) } split /,/xms, $text ] if $tag eq 'a';
     if ( $tag eq 'F' ) {
         my ( $name, @param ) = split /:/xms, $text;
@@ -114,10 +114,8 @@ my %plan = (
         my @list = @{$args};
         my $len  = pop @list;
         my ( $alpha, $beta ) = ( zeros($len), zeros($len) );
-        return (
-            [ @list, $alpha, $beta ],
-            sub { return join q{ }, array_out( $type, $alpha ), array_out( $type, $beta ) }
-        );
+        return ( [ @list, $alpha, $beta ],
+            sub { return join q{ }, array_out( $type, $alpha ), array_out( $type, $beta ) } );
     },
     rule => sub {
         my ( $type, $name, $args ) = @_;
@@ -226,14 +224,17 @@ sub public_names {
     my $suffix = $width{$type}{suffix};
     my @names  = map { s/\Q$suffix\E\z//xmsr } grep { ( /_f32\z/xms ? '_f32' : q{} ) eq $suffix }
         @Math::RiceMath::Orthopoly::EXPORT_OK;
-    return sort @names, @family_names;
+    my @sorted = sort @names, @family_names;
+    return @sorted;
 }
 
 sub read_results {
     my ($path) = @_;
     open my $fh, '<', $path or croak "cannot read $path: $!";
+    my @lines = <$fh>;
+    close $fh or croak "cannot close $path: $!";
     my ( @calls, $end, $number );
-    while ( my $line = <$fh> ) {
+    for my $line (@lines) {
         $number++;
         chomp $line;
         croak "line $number: data after END" if defined $end;
@@ -249,7 +250,6 @@ sub read_results {
         push @calls, { line => $number };
         @{ $calls[-1] }{qw(type routine args status output)} = @field[ 1 .. 5 ];
     }
-    close $fh or croak "cannot close $path: $!";
     croak "missing END line in $path" if !defined $end;
     return ( \@calls, $end );
 }
