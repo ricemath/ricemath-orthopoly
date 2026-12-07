@@ -683,13 +683,17 @@ D	2	A	0.33640301165803109	0.41207751824600942	0.89658945675982569	0.982981921110
 D	2	B	12.0625	2.4404032225192654	1.3092587213260045	0.83521155918887647	0.45920588929834372	1.3846823495935711	0.99832923930492934	1.1877723384416612	0.68291985231178368	0.98879468228171461	0.17406881512872134	1.2466217343570168
 D	2	K	256";
 
-/// Rows of FRESH_TABLES with the given tag, split into fields (tag dropped).
+/// Rows of `FRESH_TABLES` with the given tag, split into fields (tag dropped).
 fn table(tag: &str) -> Vec<Vec<&'static str>> {
     FRESH_TABLES
         .lines()
         .filter(|l| l.split('\t').next() == Some(tag))
         .map(|l| l.split('\t').skip(1).collect())
         .collect()
+}
+
+fn count(n: usize) -> f64 {
+    f64::from(u32::try_from(n).unwrap())
 }
 
 fn floats<T: Float>(fields: &[&str]) -> Vec<T> {
@@ -810,69 +814,83 @@ fn fresh_rules<T: Float>() {
             cum_y += yw / mass;
             cum_o += ow / mass;
             assert!(
-                within((cum_y - cum_o).abs(), kw * e * (i as f64 + 1.0) * cum_o),
+                within((cum_y - cum_o).abs(), kw * e * (count(i) + 1.0) * cum_o),
                 "{at} i={i}: cumulative mass {cum_y} oracle {cum_o}"
             );
-            assert!(cum_y > 0.0 && cum_y <= 1.0 + kwmax * e * n as f64);
+            assert!(cum_y > 0.0 && cum_y <= 1.0 + kwmax * e * count(n));
         }
         assert!(
-            within((cum_y - 1.0).abs(), kwmax * e * n as f64),
+            within((cum_y - 1.0).abs(), kwmax * e * count(n)),
             "{at}: total mass"
         );
         assert!(x.windows(2).all(|p| p[0] < p[1]), "{at}: nodes not rising");
-        // D4.7: support of the weight.
-        let (lo, hi) = if name.contains("laguerre") {
-            (0.0, f64::INFINITY)
-        } else if name.contains("hermite") {
-            (f64::NEG_INFINITY, f64::INFINITY)
-        } else {
-            (-1.0, 1.0)
-        };
-        assert!(
-            x.iter().all(|v| v.to_f64() >= lo && v.to_f64() <= hi),
-            "{at}: support"
-        );
-        if name.contains("lobatto") {
-            assert!(x[0] == -T::ONE && x[n - 1] == T::ONE, "{at}: Lobatto ends");
-        }
-        if name.contains("radau") {
-            assert!(x[0] == -T::ONE, "{at}: Radau end");
-        }
-        // D4.8: symmetric weights give mirrored nodes and equal mirrored weights.
-        let symmetric = name.contains("lobatto")
-            || name.contains("hermite")
-            || name == "gauss_gegenbauer"
-            || (name == "gauss_jacobi" && pa == pb);
-        if symmetric {
-            for i in 0..n {
-                let (kx, kw) = (num(group[i][8]), num(group[i][9]));
-                let (u, v) = (x[i].to_f64(), x[n - 1 - i].to_f64());
-                assert!(
-                    within((u + v).abs(), 2.0 * kx * e * s),
-                    "{at} i={i}: node symmetry"
-                );
-                let (p, q) = (w[i].to_f64(), w[n - 1 - i].to_f64());
-                assert!(
-                    within((p - q).abs(), 2.0 * kw * e * p),
-                    "{at} i={i}: weight symmetry"
-                );
-            }
-        }
-        // D4.9: the top two promised degrees integrate exactly (to rounding).
-        let deg: i32 = group[0][10].parse().unwrap();
-        for (j, mu) in [(deg, num(group[0][11])), (deg - 1, num(group[0][12]))] {
-            let got: f64 = (0..n).map(|i| w[i].to_f64() * x[i].to_f64().powi(j)).sum();
-            let size: f64 = (0..n)
-                .map(|i| w[i].to_f64() * x[i].to_f64().abs().powi(j))
-                .sum();
-            let k = kwmax.max(num(group[0][8])) * (j as f64 + n as f64);
+        rule_shape(name, (pa, pb), group, (&x, &w), (s, kwmax));
+    }
+    assert_eq!(rules, 9);
+}
+
+/// Support, symmetry and top-degree moment checks of one fresh rule (D4.7-D4.9).
+fn rule_shape<T: Float>(
+    name: &str,
+    (pa, pb): (&str, &str),
+    group: &[Vec<&str>],
+    (x, w): (&[T], &[T]),
+    (s, kwmax): (f64, f64),
+) {
+    let e = eps::<T>();
+    let n = x.len();
+    let at = format!("{name} a={pa} b={pb} n={n}");
+    // D4.7: support of the weight.
+    let (lo, hi) = if name.contains("laguerre") {
+        (0.0, f64::INFINITY)
+    } else if name.contains("hermite") {
+        (f64::NEG_INFINITY, f64::INFINITY)
+    } else {
+        (-1.0, 1.0)
+    };
+    assert!(
+        x.iter().all(|v| v.to_f64() >= lo && v.to_f64() <= hi),
+        "{at}: support"
+    );
+    if name.contains("lobatto") {
+        assert!(x[0] == -T::ONE && x[n - 1] == T::ONE, "{at}: Lobatto ends");
+    }
+    if name.contains("radau") {
+        assert!(x[0] == -T::ONE, "{at}: Radau end");
+    }
+    // D4.8: symmetric weights give mirrored nodes and equal mirrored weights.
+    let symmetric = name.contains("lobatto")
+        || name.contains("hermite")
+        || name == "gauss_gegenbauer"
+        || (name == "gauss_jacobi" && pa == pb);
+    if symmetric {
+        for i in 0..n {
+            let (kx, kw) = (num(group[i][8]), num(group[i][9]));
+            let (u, v) = (x[i].to_f64(), x[n - 1 - i].to_f64());
             assert!(
-                within((got - mu).abs(), k * e * size),
-                "{at} j={j}: moment {got} oracle {mu}"
+                within((u + v).abs(), 2.0 * kx * e * s),
+                "{at} i={i}: node symmetry"
+            );
+            let (p, q) = (w[i].to_f64(), w[n - 1 - i].to_f64());
+            assert!(
+                within((p - q).abs(), 2.0 * kw * e * p),
+                "{at} i={i}: weight symmetry"
             );
         }
     }
-    assert_eq!(rules, 9);
+    // D4.9: the top two promised degrees integrate exactly (to rounding).
+    let deg: i32 = group[0][10].parse().unwrap();
+    for (j, mu) in [(deg, num(group[0][11])), (deg - 1, num(group[0][12]))] {
+        let got: f64 = (0..n).map(|i| w[i].to_f64() * x[i].to_f64().powi(j)).sum();
+        let size: f64 = (0..n)
+            .map(|i| w[i].to_f64() * x[i].to_f64().abs().powi(j))
+            .sum();
+        let k = kwmax.max(num(group[0][8])) * (f64::from(j) + count(n));
+        assert!(
+            within((got - mu).abs(), k * e * size),
+            "{at} j={j}: moment {got} oracle {mu}"
+        );
+    }
 }
 
 // Given fresh orders and parameters of the remaining rules, when every Gauss rule runs in
@@ -1091,7 +1109,7 @@ fn fresh_discrete<T: Float>() {
                 let mass: f64 = w.iter().map(|v| v.to_f64()).sum();
                 for i in 0..m {
                     let (dx, dw) = ((gx[i] - x[i]).to_f64().abs(), (gw[i] - w[i]).to_f64().abs());
-                    if !within(dx, k * m as f64 * e * s) || !within(dw, k * m as f64 * e * mass) {
+                    if !within(dx, k * count(m) * e * s) || !within(dw, k * count(m) * e * mass) {
                         failures.push(format!(
                             "{at} i={i}: reconstruction {} {} of {} {}",
                             gx[i], gw[i], x[i], w[i]
