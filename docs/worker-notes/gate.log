@@ -1756,3 +1756,148 @@ test recurrence_accepts_the_oracle ... ok
 test recurrence_rejects_a_wrong_beta - should panic ... ok
 test series_accepts_the_direct_sum ... ok
 test series_rejects_a_dropped_last_term - should panic ... ok
+test gauss_accepts_the_oracle ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.87s
+
+     Running tests/series.rs (target/debug/build/ricemath-orthopoly/d5e3c3d583408798/out/series-d5e3c3d583408798)
+
+running 3 tests
+test chebyshev_series_replays_the_fixtures ... ok
+test legendre_series_replays_the_fixtures ... ok
+test series_accept_finite_inputs_and_check_boundaries ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.40s
+
+     Running tests/sverif.rs (target/debug/build/ricemath-orthopoly/d48027da1e6023c4/out/sverif-d48027da1e6023c4)
+
+running 17 tests
+test all_error_variants_payload_and_display ... ok
+test fill_forms_reject_empty_slice_and_match_values ... ok
+test fresh_discrete_measures_both_precisions ... ok
+test binding_replays_have_inventory_guards_and_named_gaps ... ok
+test fresh_jacobi_matrices_both_precisions ... ok
+test fresh_gauss_orders_both_precisions ... ok
+test fresh_points_f32 ... ok
+test fresh_recurrence_both_precisions ... ok
+test fresh_remaining_rules_both_precisions ... ok
+test fresh_series_both_precisions ... ok
+test non_finite_and_domain_errors ... ok
+test order_too_large_names_n ... ok
+test parity_symmetry ... ok
+test fresh_points_f64 ... ok
+test skipped_gauss_both_precisions ... ok
+test special_values ... ok
+test skipped_tables_both_precisions ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 17.77s
+
+     Running tests/validation_pages.rs (target/debug/build/ricemath-orthopoly/3274f6d7747bf828/out/validation_pages-3274f6d7747bf828)
+
+running 7 tests
+test every_public_function_has_a_page ... ok
+test no_page_without_spec ... ok
+test every_spec_has_a_page ... ok
+test routes_match_specs ... ok
+test report_values_match ... ok
+test sources_match_specs ... ok
+test row_counts_match_fixtures ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
+
+   Doc-tests ricemath_orthopoly
+
+running 54 tests
+test src/batch.rs - batch::chebyshev_series_batch (line 143) ... ok
+test src/batch.rs - batch::batch_kernel (line 238) ... ok
+test src/batch.rs - batch::eval_batch (line 86) ... ok
+test src/batch.rs - batch::legendre_series_batch (line 181) ... ok
+test src/chebyshev.rs - chebyshev::chebyshev_t (line 37) ... ok
+test src/chebyshev.rs - chebyshev::chebyshev_t_all (line 98) ... ok
+test src/chebyshev.rs - chebyshev::chebyshev_t_with_derivative (line 67) ... ok
+test src/chebyshev.rs - chebyshev::chebyshev_u (line 131) ... ok
+test src/chebyshev.rs - chebyshev::chebyshev_u_with_derivative (line 161) ... ok
+test src/chebyshev.rs - chebyshev::chebyshev_u_all (line 192) ... ok
+test src/discrete.rs - discrete::lanczos (line 166) ... ok
+test src/discrete.rs - discrete::stieltjes (line 81) ... ok
+test src/family.rs - family::Family<T>::check (line 72) ... ok
+test src/family.rs - family::Family<T>::is_symmetric (line 151) ... ok
+test src/family.rs - family::Family<T>::support (line 123) ... ok
+test src/gauss_chebyshev.rs - gauss_chebyshev::gauss_chebyshev_t (line 33) ... ok
+test src/gauss_chebyshev.rs - gauss_chebyshev::gauss_chebyshev_u (line 91) ... ok
+test src/gauss_classical.rs - gauss_classical::gauss_gen_laguerre (line 160) ... ok
+test src/gauss_classical.rs - gauss_classical::gauss_gegenbauer (line 205) ... ok
+test src/gauss_classical.rs - gauss_classical::gauss_hermite (line 37) ... ok
+test src/gauss_classical.rs - gauss_classical::gauss_jacobi (line 251) ... ok
+test src/gauss_classical.rs - gauss_classical::gauss_hermite_e (line 77) ... ok
+test src/gauss_classical.rs - gauss_classical::gauss_laguerre (line 117) ... ok
+test src/gauss_legendre.rs - gauss_legendre::gauss_legendre (line 36) ... ok
+test src/gauss_lobatto.rs - gauss_lobatto::gauss_lobatto_legendre (line 65) ... ok
+test src/gauss_lobatto.rs - gauss_lobatto::gauss_radau_legendre (line 140) ... ok
+test src/gegenbauer.rs - gegenbauer::gegenbauer_c (line 44) ... ok
+test src/gegenbauer.rs - gegenbauer::gegenbauer_c_with_derivative (line 85) ... ok
+test src/golub_welsch.rs - golub_welsch::gauss_from_recurrence (line 61) ... ok
+test src/gegenbauer.rs - gegenbauer::gegenbauer_c_all (line 127) ... ok
+test src/hermite.rs - hermite::hermite_h (line 45) ... ok
+test src/hermite.rs - hermite::hermite_h_all (line 137) ... ok
+test src/hermite.rs - hermite::hermite_h_with_derivative (line 90) ... ok
+test src/hermite.rs - hermite::hermite_he (line 183) ... ok
+test src/hermite.rs - hermite::hermite_he_all (line 275) ... ok
+test src/hermite.rs - hermite::hermite_he_with_derivative (line 228) ... ok
+test src/jacobi.rs - jacobi::jacobi_p (line 50) ... ok
+test src/jacobi.rs - jacobi::jacobi_p_with_derivative (line 94) ... ok
+test src/jacobi.rs - jacobi::jacobi_p_all (line 146) ... ok
+test src/laguerre.rs - laguerre::gen_laguerre_l (line 170) ... ok
+test src/laguerre.rs - laguerre::gen_laguerre_l_all (line 257) ... ok
+test src/laguerre.rs - laguerre::laguerre_l (line 44) ... ok
+test src/laguerre.rs - laguerre::gen_laguerre_l_with_derivative (line 212) ... ok
+test src/laguerre.rs - laguerre::laguerre_l_all (line 127) ... ok
+test src/laguerre.rs - laguerre::laguerre_l_with_derivative (line 84) ... ok
+test src/legendre.rs - legendre::legendre_p (line 42) ... ok
+test src/legendre.rs - legendre::legendre_p_all (line 116) ... ok
+test src/legendre.rs - legendre::legendre_p_with_derivative (line 78) ... ok
+test src/lib.rs - (line 12) ... ok
+test src/lib.rs - (line 28) ... ok
+test src/recurrence.rs - recurrence::recurrence_coefficients (line 40) ... ok
+test src/series.rs - series::chebyshev_series (line 42) ... ok
+test src/recurrence.rs - recurrence::recurrence_table (line 88) ... ok
+test src/series.rs - series::legendre_series (line 97) ... ok
+
+test result: ok. 54 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+all doctests ran in 0.79s; merged doctests compilation took 0.72s
+   Compiling ricemath-orthopoly v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-91047-47a2afba27ac4427831b7675d3a058ec/demand-7698cb2605e94496a0c22a91cefb8e34-20261206-234534/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.71s
+
+== SIMD: batch tests with the scalar kernel forced
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.02s
+     Running tests/batch.rs (target/debug/build/ricemath-orthopoly/02d454ebd28cee38/out/batch-02d454ebd28cee38)
+
+running 7 tests
+test errors ... ok
+test chunk_edges ... ok
+test fixture_lanes_equal_scalar_f32 ... ok
+test kernel_name ... ok
+test fixture_lanes_equal_scalar_f64 ... ok
+test overflow_lanes ... ok
+test series_lanes_equal_scalar ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/batch_kernels.rs (target/debug/build/ricemath-orthopoly/2acdbea18620d5bc/out/batch_kernels-2acdbea18620d5bc)
+
+running 4 tests
+test feature_dispatch_matches_forced_scalar_bits ... ok
+test odd_lane_counts ... ok
+test special_values ... ok
+test dispatch_matches_scalar_routines ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+
+
+== SIMD: aarch64 NEON kernels pass clippy and build without std (aarch64-unknown-linux-gnu)
+   Compiling libm v0.2.16
+    Checking ricemath-orthopoly v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-91047-47a2afba27ac4427831b7675d3a058ec/demand-7698cb2605e94496a0c22a91cefb8e34-20261206-234534/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.48s
+   Compiling libm v0.2.16
+   Compiling ricemath-orthopoly v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-91047-47a2afba27ac4427831b7675d3a058ec/demand-7698cb2605e94496a0c22a91cefb8e34-20261206-234534/work)
