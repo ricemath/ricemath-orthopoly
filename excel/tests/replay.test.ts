@@ -14,7 +14,8 @@ await test("Given no results file, when the replay starts, then it fails", (): v
   assert.ok(wasmPath, "RICEMATH_ORTHOPOLY_WASM must name the wasm module");
 });
 assert.ok(resultsPath && wasmPath);
-setEngine(await load(await readFile(wasmPath)));
+const wrapper = await load(await readFile(wasmPath));
+setEngine(wrapper);
 setErrorFactory((code, message): Error => Object.assign(new Error(message), { code }));
 const num = (token: string): number => fromBits(token.slice(1)) ?? NaN;
 const zeros = (count: number): number[][] => Array.from({ length: count }, (): number[] => [0]);
@@ -25,12 +26,35 @@ const list = (token: string): number[][] =>
         .slice(1)
         .split(",")
         .map((hex: string): number[] => [num("x" + hex)]);
+const families = [
+  "legendre",
+  "chebyshev_t",
+  "chebyshev_u",
+  "hermite_h",
+  "hermite_he",
+  "laguerre",
+  "gegenbauer",
+  "jacobi",
+];
 const hex = (value: number): string => "x" + toBits(value);
 /** Build the Excel arguments of one results line; output ranges are zero filled. */
 function excelArguments(routine: string, args: string[]): unknown[] {
   const count = Number(args.at(-1)?.slice(1));
   const [first = "", second = ""] = args;
-  if (/^gauss_chebyshev_[tu]$/.test(routine)) return [zeros(count), zeros(count)];
+  if (/^gauss_(chebyshev_[tu]|legendre|lobatto_legendre|radau_legendre)$/.test(routine)) {
+    return [zeros(count), zeros(count)];
+  }
+  if (/^gauss_(hermite|hermite_e|laguerre|gen_laguerre|gegenbauer|jacobi)$/.test(routine)) {
+    return [...args.slice(0, -1).map(num), zeros(count), zeros(count), zeros(count)];
+  }
+  if (routine === "recurrence_coefficients" || routine === "recurrence_table") {
+    const [name = "", a = "0", b = "0"] = first.slice(1).split(":");
+    const parameters = [a, b].map((t: string): number => (t === "0" ? 0 : num("x" + t)));
+    const code = families.indexOf(name);
+    if (routine === "recurrence_coefficients") return [code, Number(second.slice(1)), ...parameters];
+    return [code, zeros(count), zeros(count), ...parameters];
+  }
+  if (routine.endsWith("_series")) return [list(first), num(second)];
   if (routine === "stieltjes" || routine === "lanczos") {
     return [list(first), list(second), zeros(count), zeros(count), zeros(2 * count)];
   }
@@ -45,7 +69,7 @@ function excelArguments(routine: string, args: string[]): unknown[] {
 function encode(routine: string, result: unknown): string {
   if (typeof result === "number") return hex(result);
   const rows = result as number[][];
-  if (routine.endsWith("_with_derivative")) return (rows[0] ?? []).map(hex).join(" ");
+  if (routine.endsWith("_with_derivative") || routine === "recurrence_coefficients") return (rows[0] ?? []).map(hex).join(" ");
   return Array.from({ length: rows[0]?.length ?? 0 }, (_: unknown, i: number): string => {
     return "a" + rows.map((row: number[]): string => toBits(row[i] ?? NaN)).join(",");
   }).join(" ");
@@ -65,7 +89,7 @@ await test("Given the results file, when bound functions replay, then bits are e
       continue;
     }
     // The degree check of the wrapper functions turns an order above MAX_ORDER into #NUM!.
-    const checked = /^[a-z]+_[a-z]+(_with_derivative)?$/.test(call.routine);
+    const checked = !/^(gauss|stieltjes|lanczos)/.test(call.routine);
     const range = call.status === 2 && checked && call.args[0]?.startsWith("i");
     const code = call.status === 1 || range ? "#NUM!" : "#VALUE!";
     assert.throws(
@@ -81,10 +105,13 @@ await test("Given the results file, when bound functions replay, then bits are e
   );
   assert.ok(total > 0);
 });
-await test("Given the 21 functions of this row, when replayed, then each has lines", (): void => {
-  const names = Object.keys(bound).filter(
-    (name: string): boolean => !name.startsWith("chebyshev_t"),
-  );
-  assert.equal(names.length, 22); // the 21 functions and chebyshev_u
-  for (const name of names) assert.ok((replayed.get(name) ?? 0) > 0, name);
+await test("Given each f64 member of the wrapper, when replayed, then it has a function", (): void => {
+  // The three family queries are not custom functions of any row so far.
+  const skip = ["family_check", "family_support", "family_is_symmetric"];
+  for (const member of Object.keys(wrapper.f64)) {
+    const name = member.replace(/[A-Z]/g, (c: string): string => "_" + c.toLowerCase());
+    if (skip.includes(name)) continue;
+    assert.equal(typeof bound[name], "function", `no custom function for ${member}`);
+    assert.ok((replayed.get(name) ?? 0) > 0, `no replayed line for ${name}`);
+  }
 });
