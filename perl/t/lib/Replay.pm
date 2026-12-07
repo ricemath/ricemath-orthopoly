@@ -122,10 +122,13 @@ my %plan = (
         my @list = @{$args};
         my $n    = pop @list;
         my @out  = ( zeros($n), zeros($n) );
-        my @work = $name =~ /\Agauss_(?:legendre|\w+_legendre|chebyshev_[tu])\z/xms ? () : zeros($n);
+        my @work
+            = $name =~ /\Agauss_(?:legendre|\w+_legendre|chebyshev_[tu])\z/xms ? () : zeros($n);
         return (
             [ @list, @out, @work ],
-            sub { return join q{ }, map { array_out( $type, $_ ) } @out }
+            sub {
+                return join q{ }, map { array_out( $type, $_ ) } @out;
+            }
         );
     },
     from_recurrence => sub {
@@ -134,7 +137,9 @@ my %plan = (
         my @out = ( zeros($n), zeros($n) );
         return (
             [ @{$args}, @out, zeros($n) ],
-            sub { return join q{ }, map { array_out( $type, $_ ) } @out }
+            sub {
+                return join q{ }, map { array_out( $type, $_ ) } @out;
+            }
         );
     },
     discrete => sub {
@@ -144,7 +149,9 @@ my %plan = (
         my @out  = ( zeros($n), zeros($n) );
         return (
             [ @list, @out, zeros( 2 * $n ) ],
-            sub { return join q{ }, map { array_out( $type, $_ ) } @out }
+            sub {
+                return join q{ }, map { array_out( $type, $_ ) } @out;
+            }
         );
     },
 );
@@ -152,15 +159,15 @@ my %plan = (
 sub kind_of {
     my ($name) = @_;
     return
-          $name =~ /\Afamily_/xms                         ? 'family'
-        : $name =~ /_with_derivative\z/xms                ? 'pair'
-        : $name eq 'recurrence_coefficients'              ? 'pair'
-        : $name =~ /_all\z/xms                            ? 'all'
-        : $name eq 'recurrence_table'                     ? 'table'
-        : $name eq 'gauss_from_recurrence'                ? 'from_recurrence'
-        : $name =~ /\A(?:stieltjes|lanczos)\z/xms         ? 'discrete'
-        : $name =~ /\Agauss_/xms                          ? 'rule'
-        :                                                   'scalar';
+          $name =~ /\Afamily_/xms                 ? 'family'
+        : $name =~ /_with_derivative\z/xms        ? 'pair'
+        : $name eq 'recurrence_coefficients'      ? 'pair'
+        : $name =~ /_all\z/xms                    ? 'all'
+        : $name eq 'recurrence_table'             ? 'table'
+        : $name eq 'gauss_from_recurrence'        ? 'from_recurrence'
+        : $name =~ /\A(?:stieltjes|lanczos)\z/xms ? 'discrete'
+        : $name =~ /\Agauss_/xms                  ? 'rule'
+        :                                           'scalar';
 }
 
 sub family_call {
@@ -178,8 +185,12 @@ sub family_call {
     my ( $one, $two ) = ( 0, 0 );
     if ( $name eq 'family_support' ) {
         my $status = $function->call( @head, \$one, \$two );
-        return ( $status, $status ? q{-} : join q{ }, scalar_out( $type, $one ),
-            scalar_out( $type, $two ) );
+        return (
+            $status,
+            $status ? q{-} : join q{ },
+            scalar_out( $type, $one ),
+            scalar_out( $type, $two )
+        );
     }
     $one = -1;
     my $status = $function->call( @head, \$one );
@@ -196,7 +207,8 @@ sub detail_problems {
         4 => [qw(field)],
         5 => [qw(reason)],
     );
-    return map {"status $status lacks detail $_"} grep { !defined $error->$_ } @{ $need{$status} // [] };
+    return map {"status $status lacks detail $_"}
+        grep { !defined $error->$_ } @{ $need{$status} // [] };
 }
 
 # Returns the status, the output text and a list of problems with the error detail fields.
@@ -210,6 +222,7 @@ sub replay_call {
     my $public = Math::RiceMath::Orthopoly->can( $name . $width{$type}{suffix} )
         or croak "no public sub for $name";
     my $result;
+
     if ( !eval { $result = $public->( @{$list} ); 1 } ) {
         my $error = $@;
         croak $error if !blessed $error || !$error->isa('Math::RiceMath::Orthopoly::Error');
@@ -222,8 +235,8 @@ sub replay_call {
 sub public_names {
     my ($type) = @_;
     my $suffix = $width{$type}{suffix};
-    my @names  = map { s/\Q$suffix\E\z//xmsr } grep { ( /_f32\z/xms ? '_f32' : q{} ) eq $suffix }
-        @Math::RiceMath::Orthopoly::EXPORT_OK;
+    my @names  = map {s/\Q$suffix\E\z//xmsr}
+        grep { ( /_f32\z/xms ? '_f32' : q{} ) eq $suffix } @Math::RiceMath::Orthopoly::EXPORT_OK;
     my @sorted = sort @names, @family_names;
     return @sorted;
 }
