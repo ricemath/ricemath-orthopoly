@@ -238,6 +238,33 @@ mkdir -p target/python
 cargo run --offline --locked $J --quiet --release -p ricemath-orthopoly-wasm --example fixture_results > target/python/fixture_results.tsv
   PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_ORTHOPOLY_LIB="$PWD/target/release/libricemath_orthopoly_capi.so" RICEMATH_ORTHOPOLY_TRANSCRIPT="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 
+step "Python: wheel build, install and replay"
+if python3 -c 'import setuptools, wheel' 2>/dev/null; then
+  python3 -c 'import shutil; [shutil.rmtree(p, ignore_errors=True) for p in ("target/wheels", "target/wheel-venv", "target/wheel-run", "python/build")]'
+  CARGO_NET_OFFLINE=true python3 -m pip wheel -q --no-deps --no-build-isolation --no-index -w target/wheels ./python
+  python3 -I - <<'PY' || fail "wheel check failed"
+import pathlib, sys, zipfile
+wheels = sorted(pathlib.Path("target/wheels").glob("*.whl"))
+names = [w.name for w in wheels]
+if len(wheels) != 1 or not names[0].startswith("pyrmorthopoly-0.1.0-py3-none-") or names[0].endswith("-any.whl"):
+    sys.exit(f"expected one pyrmorthopoly-0.1.0-py3-none-<platform> wheel, found {names}")
+content = zipfile.ZipFile(wheels[0]).namelist()
+if not any(n.startswith("pyrmorthopoly/_lib/") and "ricemath_orthopoly_capi" in n for n in content):
+    sys.exit(f"{names[0]} holds no pyrmorthopoly/_lib/ C library")
+print(names[0])
+PY
+  python3 -m venv --system-site-packages target/wheel-venv
+  target/wheel-venv/bin/python -m pip install -q --no-deps --no-index target/wheels/pyrmorthopoly-0.1.0-py3-none-*.whl
+  mkdir -p target/wheel-run
+  (
+    cd target/wheel-run
+    env -u RICEMATH_ORTHOPOLY_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 ../wheel-venv/bin/python -c 'import pyrmorthopoly, sys; f = pyrmorthopoly.__file__; print(f); sys.exit(0 if "wheel-venv" in f else "not the installed package")'
+    env -u RICEMATH_ORTHOPOLY_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 RICEMATH_ORTHOPOLY_TRANSCRIPT="$OLDPWD/target/python/fixture_results.tsv" ../wheel-venv/bin/python -m pytest -q -p no:cacheprovider "$OLDPWD/python/tests/test_replay.py"
+  )
+else
+  echo "SKIPPED: setuptools or wheel is not installed"
+fi
+
 step "Python: pyo3 package (python/pyo3): fmt, clippy, build, wheel, tests"
 (
   export CARGO_TARGET_DIR="$PWD/target/pyo3"
