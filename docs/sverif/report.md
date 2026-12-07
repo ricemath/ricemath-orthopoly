@@ -62,11 +62,11 @@ Recheck 1 base: 9bb6fb1a4962386365d982cc791664aee4afd471. Date 2026-12-06. Grade
 | D3.13 | SKIPPED | F1: series_accept_finite_inputs_and_check_boundaries passes; first/middle/last invalid coefficients and fresh cancellation at O10 are not exhaustive |
 | D3.14 | SKIPPED | F1: recurrence, Laguerre, solver and discrete validation-order tests pass; complete multiple-fault matrix for every public call is missing |
 | D3.15 | yes | all_error_variants_payload_and_display triggers all five variants through public calls in f32/f64 and checks exact payload, Display and source |
-| D4.1 | SKIPPED | F1: all_matches_single passes eight families and fresh fill checks cover all nine terminal values; generalized Laguerre fresh prefix/derivative-value matrix remains absent |
-| D4.2 | SKIPPED | F1: properties::parity passes seven symmetric families; reversed derivative parity is not covered for every family |
-| D4.3 | SKIPPED | F1: properties::derivative_identity covers Legendre and Chebyshev T; independent derivative/recurrence identities for the other families remain missing |
-| D4.4 | SKIPPED | F1: fixture comparisons pass, but no fresh all-form parameter-reduction matrix is present |
-| D4.5 | SKIPPED | F1: properties::jacobi_reflection passes values; Hermite scaling and reflected derivative normalization checks are missing |
+| D4.1 | PASS | F1 closed by tests/sverif.rs d4_1_prefix_and_derivative_value_both_precisions: all nine families at fresh points, scalar, derivative-form value and every fill prefix agree in f64 and f32 |
+| D4.2 | PASS | F1 closed by d4_2_reversed_derivative_parity_both_precisions: value and derivative parity for seven symmetric families, Jacobi with swapped parameters |
+| D4.3 | PASS | F1 closed by d4_3_recurrence_and_shifted_parameter_identities_both_precisions: three-term recurrence and shifted-parameter derivative identity for all nine families at orders 0, 1, 2, 5, 9 |
+| D4.4 | PASS | F1 closed by d4_4_d4_5_reductions_scaling_and_reflection_both_precisions: Jacobi to Legendre, Gegenbauer, Chebyshev; Laguerre; end-point normalization; value and derivative forms |
+| D4.5 | PASS | F1 closed by the same test: Hermite scaling He(x) = 2^(-n/2) H(x/sqrt 2) with derivative scaling, and Jacobi reflection with derivative sign |
 | D4.6 | SKIPPED | F1: recurrence table/scalar fixture replay passes positivity and symmetric alpha; fresh negative admissible lambda/property matrix remains missing |
 | D4.7 | SKIPPED | F1: five fresh order-6 rules and all fixture rules pass order/positivity/support; fresh remaining-rule/parameter cases are absent |
 | D4.8 | SKIPPED | F1: properties::rule_symmetry passes five families; fresh Hermite-E and equal-parameter Jacobi cases with O7 bounds remain absent |
