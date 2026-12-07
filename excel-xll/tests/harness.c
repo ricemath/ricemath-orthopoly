@@ -109,18 +109,18 @@ static XLOPER12 *none_q[5];
     input.val.array.rows = 1; input.val.array.columns = 1; check(rm_orthopoly_##name(0.3, expected, 1, NULL) == 0); check_result(fn(0.3, &input), expected, 1, 1); \
     input.val.array.rows = 1048577; input.val.array.columns = 2; check_error(fn(0.3, &input), xlerrValue); \
     input.xltype = xltypeNum; check_error(fn(0.3, &input), xlerrValue)
-#define TEST_value1(name) { double e[16]; const double a[3] = {5, 0.7, 0.3}; const double b[3] = {-1, 0.7, 0.3}; \
+#define TEST_value1(name) { double e[16]; const double a[5] = {5, 0.7, 0.3}; const double b[5] = {-1, 0.7, 0.3}; \
     check(rm_orthopoly_##name(5, 0.7, 0.3, e, NULL) == 0); check_result(call_udf(symbol, "BBB", a, none_q), e, 1, 0); check_error(call_udf(symbol, "BBB", b, none_q), xlerrNum); }
-#define TEST_pair1(name) { double e[16]; const double a[3] = {5, 0.7, 0.3}; const double b[3] = {-1, 0.7, 0.3}; \
+#define TEST_pair1(name) { double e[16]; const double a[5] = {5, 0.7, 0.3}; const double b[5] = {-1, 0.7, 0.3}; \
     check(rm_orthopoly_##name(5, 0.7, 0.3, e, e + 1, NULL) == 0); check_result(call_udf(symbol, "BBB", a, none_q), e, 2, 0); check_error(call_udf(symbol, "BBB", b, none_q), xlerrNum); }
-#define TEST_value2(name) { double e[16]; const double a[4] = {5, 0.5, 0.25, 0.3}; const double b[4] = {-1, 0.5, 0.25, 0.3}; \
+#define TEST_value2(name) { double e[16]; const double a[5] = {5, 0.5, 0.25, 0.3}; const double b[5] = {-1, 0.5, 0.25, 0.3}; \
     check(rm_orthopoly_##name(5, 0.5, 0.25, 0.3, e, NULL) == 0); check_result(call_udf(symbol, "BBBB", a, none_q), e, 1, 0); check_error(call_udf(symbol, "BBBB", b, none_q), xlerrNum); }
-#define TEST_pair2(name) { double e[16]; const double a[4] = {5, 0.5, 0.25, 0.3}; const double b[4] = {-1, 0.5, 0.25, 0.3}; \
+#define TEST_pair2(name) { double e[16]; const double a[5] = {5, 0.5, 0.25, 0.3}; const double b[5] = {-1, 0.5, 0.25, 0.3}; \
     check(rm_orthopoly_##name(5, 0.5, 0.25, 0.3, e, e + 1, NULL) == 0); check_result(call_udf(symbol, "BBBB", a, none_q), e, 2, 0); check_error(call_udf(symbol, "BBBB", b, none_q), xlerrNum); }
-#define TEST_all1(name) { double e[16]; const double a[2] = {0.7, 0.3}; const double b[2] = {0.7, INFINITY}; XLOPER12 *q[5] = {0}; q[2] = make_range(0, NULL, 6); \
+#define TEST_all1(name) { double e[16]; const double a[5] = {0.7, 0.3}; const double b[5] = {0.7, INFINITY}; XLOPER12 *q[5] = {0}; q[2] = make_range(0, NULL, 6); \
     check(rm_orthopoly_##name(0.7, 0.3, e, 6, NULL) == 0); check_result(call_udf(symbol, "BBQ", a, q), e, 6, 1); check_error(call_udf(symbol, "BBQ", b, q), xlerrNum); \
     q[2] = make_range(0, NULL, 0); check_error(call_udf(symbol, "BBQ", a, q), xlerrValue); }
-#define TEST_all2(name) { double e[16]; const double a[3] = {0.5, 0.25, 0.3}; const double b[3] = {0.5, 0.25, INFINITY}; XLOPER12 *q[5] = {0}; q[3] = make_range(0, NULL, 6); \
+#define TEST_all2(name) { double e[16]; const double a[5] = {0.5, 0.25, 0.3}; const double b[5] = {0.5, 0.25, INFINITY}; XLOPER12 *q[5] = {0}; q[3] = make_range(0, NULL, 6); \
     check(rm_orthopoly_##name(0.5, 0.25, 0.3, e, 6, NULL) == 0); check_result(call_udf(symbol, "BBBQ", a, q), e, 6, 1); check_error(call_udf(symbol, "BBBQ", b, q), xlerrNum); \
     q[3] = make_range(0, NULL, 0); check_error(call_udf(symbol, "BBBQ", a, q), xlerrValue); }
 #define TEST_rule0(name) { double e[16]; const double d[5] = {0}; XLOPER12 *q[5] = {make_range(0, NULL, 4), make_range(1, NULL, 4), NULL, NULL, NULL}; \
@@ -143,10 +143,10 @@ static XLOPER12 *none_q[5];
     check(rm_orthopoly_gauss_legendre(nd, wt, 4, NULL) == 0); check(rm_orthopoly_##name(nd, wt, 4, e, e + 4, 4, w, NULL) == 0); \
     XLOPER12 *q[5] = {make_range(0, nd, 4), make_range(1, wt, 4), make_range(2, NULL, 4), make_range(3, NULL, 4), make_range(4, NULL, 8)}; \
     check_result(call_udf(symbol, "QQQQQ", d, q), e, 8, 0); q[1] = make_range(1, wt, 3); check_error(call_udf(symbol, "QQQQQ", d, q), xlerrValue); }
-#define TEST_series(name) { double e[16]; const double c[3] = {1, 2, 3}; const double d[2] = {0, 0.3}; XLOPER12 *q[5] = {make_range(0, c, 3), NULL, NULL, NULL, NULL}; \
+#define TEST_series(name) { double e[16]; const double c[3] = {1, 2, 3}; const double d[5] = {0, 0.3}; XLOPER12 *q[5] = {make_range(0, c, 3), NULL, NULL, NULL, NULL}; \
     check(rm_orthopoly_##name(c, 3, 0.3, e, NULL) == 0); check_result(call_udf(symbol, "QB", d, q), e, 1, 0); \
     q[0] = make_range(0, c, 0); check_error(call_udf(symbol, "QB", d, q), xlerrValue); }
-#define TEST_reccoef(name) { double e[16]; const double a[2] = {1, 3}; const double b[2] = {1.5, 3}; \
+#define TEST_reccoef(name) { double e[16]; const double a[5] = {1, 3}; const double b[5] = {1.5, 3}; \
     check(rm_orthopoly_##name(1, 0, 0, 3, e, e + 1, NULL) == 0); check_result(call_udf(symbol, "BB", a, none_q), e, 2, 0); check_error(call_udf(symbol, "BB", b, none_q), xlerrNum); }
 #define TEST_rectable(name) { double e[16]; const double d[5] = {0}; XLOPER12 *q[5] = {NULL, make_range(1, NULL, 5), make_range(2, NULL, 5), NULL, NULL}; \
     check(rm_orthopoly_##name(0, 0, 0, e, e + 5, 5, NULL) == 0); check_result(call_udf(symbol, "BQQ", d, q), e, 10, 0); \
