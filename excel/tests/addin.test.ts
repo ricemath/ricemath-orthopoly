@@ -65,7 +65,8 @@ await test("Given the manifest, when checked, then it passes", (): void => {
 
 await test("Given a wrong namespace, when checked, then it fails", (): void => {
   const root = copyRoot();
-  edit(join(root, "manifest.xml"), 'id="Functions.Namespace" DefaultValue="ORTHOPOLY"', 'id="Functions.Namespace" DefaultValue="OTHER"');
+  const from = 'id="Functions.Namespace" DefaultValue="ORTHOPOLY"';
+  edit(join(root, "manifest.xml"), from, 'id="Functions.Namespace" DefaultValue="OTHER"');
   const r = run(root, "check-manifest");
   assert.notEqual(r.status, 0);
   assert.match(r.text, /namespace/);
