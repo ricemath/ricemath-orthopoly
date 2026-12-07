@@ -62,7 +62,7 @@ function same(first: number[][], second: number[][], name: string): void {
     throw new OrthopolyError(STATUS.LENGTH_MISMATCH, undefined, name, "ranges differ in size");
   }
 }
-function rule(nodes: number[][], weights: number[][], kind: "gaussChebyshevT" | "gaussChebyshevU") {
+function rule(nodes: Rows, weights: Rows, kind: "gaussChebyshevT" | "gaussChebyshevU"): Rows {
   return call((): number[][] => {
     same(nodes, weights, "weights");
     const result = engine().f64[kind](cells(nodes));
@@ -188,7 +188,9 @@ export function gegenbauer_c_all(lambda: number, x: number, out: number[][]): nu
  * @returns Two dimensionless columns in field order: nodes, weights.
  */
 export function gauss_from_recurrence(alpha: Rows, beta: Rows, nodes: Rows, weights: Rows, work: Rows): Rows {
-  void [nodes, weights, work];
+  void nodes;
+  void weights;
+  void work;
   return call((): number[][] => {
     same(alpha, beta, "beta");
     const built = engine().f64.gaussFromRecurrence(alpha.flat(), beta.flat());

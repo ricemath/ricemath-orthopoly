@@ -71,12 +71,12 @@ await test("Given the results file, when bound functions replay, then bits are e
     assert.throws(run, (e: unknown): boolean => e instanceof Error && "code" in e && e.code === code, at);
   }
   const total = [...replayed.values()].reduce((a: number, b: number): number => a + b, 0);
-  const rest = [...unbound].map(([name, n]: [string, number]): string => `${name}=${n}`);
-  console.log(`replayed ${total} f64 lines with equal bits; not bound yet: ${rest.join(" ")}`);
+  const rest = [...unbound].map(([name, n]: [string, number]): string => `${name}=${String(n)}`);
+  console.log(`replayed ${String(total)} f64 lines with equal bits; not bound yet: ${rest.join(" ")}`);
   assert.ok(total > 0);
 });
 await test("Given the 21 functions of this row, when replayed, then each has lines", (): void => {
-  const names = Object.keys(bound).filter((name: string): boolean => !/^chebyshev_t/.test(name));
+  const names = Object.keys(bound).filter((name: string): boolean => !name.startsWith("chebyshev_t"));
   assert.equal(names.length, 22); // the 21 functions and chebyshev_u
   for (const name of names) assert.ok((replayed.get(name) ?? 0) > 0, name);
 });
