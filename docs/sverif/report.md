@@ -38,14 +38,14 @@ Recheck 1 base: 9bb6fb1a4962386365d982cc791664aee4afd471. Date 2026-12-06. Grade
 | D1.30 | yes | Per-module table in "R2 source and documentation audit"; core_sources_allocate_nothing_and_confine_unsafe checks libm-only dependencies, publish=false, forbid(unsafe_code), no allocation token in src/ outside test modules and a SAFETY comment on every unsafe block of src/simd/; the gate builds default, no_std and SIMD modes |
 | D2.1 | yes | fresh_points_f64/f32 now compare scalar, derivative and all nine fill terminal values with 54 independent route O rows at O6 bounds |
 | D2.2 | yes | 54 retained route X rows replay in both types; repeated scipy 1.18.1 calls agree with 60-digit O within 2.04e-16 times magnitude |
-| D2.3 | SKIPPED | F1: skipped_tables_both_precisions passes O/X/P coefficient fixtures; fresh coefficient indices/parameters beyond fixtures still missing |
+| D2.3 | yes | fresh_recurrence_both_precisions: generated (family, parameter, k) rows absent from recurrence.tsv, k up to 4000, scalar and table forms meet 60-digit O9 in both types |
 | D2.4 | yes | fresh_gauss_orders_both_precisions: generated n=6 Legendre and Chebyshev T/U absent from fixtures; all nodes and relative weights meet O7 in both types |
 | D2.5 | yes | fresh_gauss_orders_both_precisions: generated n=6 Legendre and Chebyshev T/U absent from fixtures; all nodes and relative weights meet O7 in both types |
-| D2.6 | SKIPPED | F1: skipped_gauss_both_precisions passes Lobatto/Radau O/X/P fixtures; no fresh endpoint/interior-root oracle case added by the fix |
-| D2.7 | SKIPPED | F1: skipped_gauss_both_precisions uses independent fixture coefficients; no fresh arbitrary positive-beta matrix/eigenvector oracle comparison |
-| D2.8 | SKIPPED | F1: fresh n=6 Hermite/Hermite-E meet O7; Laguerre/generalized/Gegenbauer/Jacobi have passing fixture replay only, not fresh oracle rules |
-| D2.9 | SKIPPED | F1: skipped_tables_both_precisions passes series O/X/P fixtures; properties::series_is_linear passes, but fresh O10 oracle vectors not supplied |
-| D2.10 | SKIPPED | F1: both discrete methods pass O/X/P fixtures; discrete_input_contract_and_small_measures passes, but no fresh independent O11 measure oracle |
+| D2.6 | yes | fresh_remaining_rules_both_precisions: generated Lobatto/Radau n=7 (orders absent from fixtures) meet O7 nodes and relative weights; endpoints exactly -1/1 |
+| D2.7 | yes | fresh_jacobi_matrices_both_precisions: two generated positive-beta Jacobi matrices (n=5, 8) meet a 60-digit mpmath eigsy reference at the O7 form |
+| D2.8 | yes | fresh_remaining_rules_both_precisions: fresh Hermite-E, Laguerre, generalized Laguerre, Gegenbauer (lambda -0.375, 2.625) and Jacobi rules meet O7 in both types |
+| D2.9 | yes | fresh_series_both_precisions: generated coefficient vectors (N=3, 7, 12) at nine points meet O10 against 60-digit direct sums, Legendre and Chebyshev |
+| D2.10 | yes | fresh_discrete_measures_both_precisions: three generated distinct positive measures; Stieltjes and Lanczos meet O11 against a 60-digit Stieltjes procedure |
 | D2.11 | SKIPPED | F1: per-module method evidence and named tests in "R2 source and documentation audit"; method docs and key loops agree with PLAN O5, O8, O10 and O11, but a line-by-line proof of every module (monic/orthonormal conversions, each QL rotation) was not completed |
 | D3.1 | yes | tests/sverif.rs d3_1_float_positions_both_types: every family scalar/fill x position rejects NaN/+inf/-inf with exact InvalidInput payload and accepts +-0, +-subnormal, +-MAX, +-MIN_POSITIVE, EPSILON in f32/f64; parameter positions (alpha, beta, lambda) reject non-finite, parameters before x |
 | D3.2 | yes | tests/sverif.rs d3_2_order_limits_all_families: nine families accept MAX_ORDER and reject MAX_ORDER+1 and usize::MAX with exact OrderTooLarge payload for n before NaN arguments; recurrence_coefficients k payload, both types |
@@ -67,14 +67,14 @@ Recheck 1 base: 9bb6fb1a4962386365d982cc791664aee4afd471. Date 2026-12-06. Grade
 | D4.3 | SKIPPED | F1: properties::derivative_identity covers Legendre and Chebyshev T; independent derivative/recurrence identities for the other families remain missing |
 | D4.4 | SKIPPED | F1: fixture comparisons pass, but no fresh all-form parameter-reduction matrix is present |
 | D4.5 | SKIPPED | F1: properties::jacobi_reflection passes values; Hermite scaling and reflected derivative normalization checks are missing |
-| D4.6 | SKIPPED | F1: recurrence table/scalar fixture replay passes positivity and symmetric alpha; fresh negative admissible lambda/property matrix remains missing |
-| D4.7 | SKIPPED | F1: five fresh order-6 rules and all fixture rules pass order/positivity/support; fresh remaining-rule/parameter cases are absent |
-| D4.8 | SKIPPED | F1: properties::rule_symmetry passes five families; fresh Hermite-E and equal-parameter Jacobi cases with O7 bounds remain absent |
-| D4.9 | SKIPPED | F1: skipped_gauss_both_precisions passes fixture moments; properties::rule_exactness adds random cases, but not every family at all promised top degrees |
-| D4.10 | SKIPPED | F1: total-mass assertions pass; no cumulative normalized-mass assertions in the reviewed fix tests |
-| D4.11 | SKIPPED | F1: properties::recurrence_round_trip passes family-generated rules; arbitrary distinct finite-measure reconstruction remains absent |
-| D4.12 | SKIPPED | F1: discrete small measures pass unequal/reversed inputs; explicit independent permutation and positive mass-scaling comparisons are absent |
-| D4.13 | SKIPPED | F1: properties::series_is_linear checks direct sums/scaling; no complete one-hot/additivity/cancellation matrix at O10 |
+| D4.6 | yes | fresh_recurrence_both_precisions: beta positive for all fresh rows (including negative admissible lambda -0.375); alpha exactly zero for symmetric families and equal Jacobi parameters |
+| D4.7 | yes | fresh_remaining_rules_both_precisions: fresh remaining rules have n rising nodes, positive weights and support inside the weight interval |
+| D4.8 | yes | fresh_remaining_rules_both_precisions: fresh Lobatto, Hermite-E, Gegenbauer and equal-parameter Jacobi rules are mirror-symmetric within O7 bounds |
+| D4.9 | yes | fresh_remaining_rules_both_precisions: the top promised degree and the degree below integrate to the 60-digit oracle moments for every fresh rule |
+| D4.10 | yes | fresh_remaining_rules_both_precisions: normalized cumulative mass follows the oracle partial sums, stays in (0, 1] and ends at 1 |
+| D4.11 | yes | fresh_discrete_measures_both_precisions: with n = m the solver reconstructs the full fresh measure (nodes and weights) from both methods |
+| D4.12 | yes | fresh_discrete_measures_both_precisions: a permuted measure meets the same O11 reference; mass scaling by 4 and 3 scales beta_0 only |
+| D4.13 | yes | fresh_series_both_precisions: one-hot vectors reproduce P_k/T_k, additivity holds, and negated coefficients cancel exactly |
 | D5.1 | yes | capi, wasm, go, go/cgo, python, python/pyo3 are present on the base; C replay tests name every rm_orthopoly_* function of the header |
 | D5.2 | SKIPPED | F1: numerical replay inventory below covers both precisions; gate runs binding replays. Full exact-signature and utility/API-shape assertions remain gaps |
 | D5.3 | SKIPPED | F1: binding inventory test passes and gate runs error/smoke tests; per-binding status/payload/boundary exhaustiveness remains GAP as recorded below |
@@ -107,7 +107,8 @@ Recheck 1 base: 9bb6fb1a4962386365d982cc791664aee4afd471. Date 2026-12-06. Grade
 ## Findings (recheck 1)
 
 - F1 (grade B, still open): the executable checks added by the fix all pass. Closed portions are
-  D1 signature/trait/error checks, D2.1/D2.4/D2.5, D3.1-D3.15 (R2 core boundaries) and D7.1; evidence is in the table.
+  D1 signature/trait/error checks, D2.1-D2.10, D3.1-D3.15 (R2 core boundaries), D4.6-D4.13 and D7.1;
+  evidence is in the table.
   Remaining SKIPPED statements each name their missing proof above. Passing fixture replays do not
   close requirements explicitly demanding fresh inputs, every argument position, or a complete audit.
   There is no ignored failing numerical test: this finding concerns missing verification, not a
