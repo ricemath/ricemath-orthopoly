@@ -49,12 +49,10 @@ export function chebyshev_u(n: number, x: number): number {
   return call((): number => engine().f64.chebyshevU(degree(n), x));
 }
 
-/** Count the cells of a range, counted row by row. */
+// Helpers: cell count of a range (row by row), a result list as a column or a two-column table.
 const cells = (range: number[][]): number => range.flat().length;
-/** Make a column from a result list. */
 const column = (values: ArrayLike<number>): number[][] =>
   Array.from(values, (value: number): number[] => [value]);
-/** Make a two-column table from two result lists of equal length. */
 const table = (a: ArrayLike<number>, b: ArrayLike<number>): number[][] =>
   Array.from(a, (value: number, i: number): number[] => [value, b[i] ?? NaN]);
 /** Reject two ranges of different size before the call. */
@@ -63,7 +61,6 @@ function same(first: number[][], second: number[][], name: string): void {
     throw new OrthopolyError(STATUS.LENGTH_MISMATCH, undefined, name, "ranges differ in size");
   }
 }
-/** Build a Gauss-Chebyshev rule as a two-column table. */
 function rule(nodes: number[][], weights: number[][], kind: "gaussChebyshevT" | "gaussChebyshevU") {
   return call((): number[][] => {
     same(nodes, weights, "weights");
@@ -71,7 +68,6 @@ function rule(nodes: number[][], weights: number[][], kind: "gaussChebyshevT" | 
     return table(result.nodes, result.weights);
   });
 }
-/** Rebuild recurrence coefficients of a discrete measure as a two-column table. */
 function recurrence(a: number[][][], method: "stieltjes" | "lanczos"): number[][] {
   const [nodes = [], weights = [], alpha = [], beta = []] = a;
   return call((): number[][] => {

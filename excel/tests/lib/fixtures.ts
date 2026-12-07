@@ -1,11 +1,6 @@
 import { readFileSync } from "node:fs";
 
-export interface Call {
-  routine: string;
-  args: string[];
-  status: number;
-  output: string;
-}
+export type Call = { routine: string; args: string[]; status: number; output: string };
 const view = new DataView(new ArrayBuffer(8));
 /** Turn 16 hex digits into a double; a `-` field is none and is never parsed as hex. */
 export function fromBits(hex: string): number | undefined {
