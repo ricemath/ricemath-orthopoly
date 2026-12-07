@@ -11,3 +11,4 @@
 - 2026-12-07T11:55:56Z launcher: no commit for 60 s; 453 s elapsed. Files changed so far: docs/mutants/8-recurrence.md, docs/worker-notes/demand-b2b96dd95ea14cc1a5f978c2eaf8cfbc.md.
 - 2026-12-07T11:56:56Z launcher: no commit for 60 s; 513 s elapsed. Files changed so far: docs/mutants/8-recurrence.md, docs/worker-notes/demand-b2b96dd95ea14cc1a5f978c2eaf8cfbc.md.
 - 2026-12-07T11:57:57Z launcher: no commit for 60 s; 573 s elapsed. Files changed so far: docs/mutants/8-recurrence.md, docs/worker-notes/demand-b2b96dd95ea14cc1a5f978c2eaf8cfbc.md.
+- worker: doc committed; the cargo mutants run needs approval in this session, so it was not run; tools/gate.sh is running (over 10 min).
