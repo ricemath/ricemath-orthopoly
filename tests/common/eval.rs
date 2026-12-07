@@ -24,7 +24,7 @@
 
 use ricemath_orthopoly::{Error, Float, MAX_ORDER};
 
-use super::{eps, expect_error, finish, num, opt, within, Table};
+use super::{Table, eps, expect_error, finish, num, opt, within};
 
 /// One data row of an eval fixture file.
 #[derive(Clone, Debug)]
@@ -116,11 +116,7 @@ fn check_value(
             "{at}: O: {y:e} vs oracle {want:e} (error {err:e}, bound {bound:e})"
         ));
     }
-    if scale > 0.0 {
-        err / (e * scale)
-    } else {
-        0.0
-    }
+    if scale > 0.0 { err / (e * scale) } else { 0.0 }
 }
 
 fn common_checks<T: Float>(
