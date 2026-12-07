@@ -38,7 +38,14 @@ class BuildPyWithLibrary(build_py):
         if cargo is None:
             message = "cargo is required to build the pyrmorthopoly wheel"
             raise RuntimeError(message)
-        command = [cargo, "build", "--release", "--locked", "-p", CRATE]
+        command: list[str | os.PathLike[str] | bytes] = [
+            cargo,
+            "build",
+            "--release",
+            "--locked",
+            "-p",
+            CRATE,
+        ]
         here = Path.cwd()
         os.chdir(ROOT)
         try:
