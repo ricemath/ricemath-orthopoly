@@ -21,11 +21,7 @@ fn infinity<T: Float, F: Fn(usize) -> (T, T, T)>(last: T, k: usize, n: usize, x:
             negative = !negative;
         }
     }
-    if negative {
-        -T::INFINITY
-    } else {
-        T::INFINITY
-    }
+    if negative { -T::INFINITY } else { T::INFINITY }
 }
 
 /// `p_n(x)`.
