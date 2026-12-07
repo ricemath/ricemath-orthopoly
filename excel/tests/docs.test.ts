@@ -7,12 +7,11 @@ import { test } from "node:test";
 const repo = join(import.meta.dirname, "../..");
 const MARKER = "<!-- expected output of excel/examples/example.ts -->";
 const doc = (): string => readFileSync(join(repo, "docs/excel.md"), "utf8");
+const SECTIONS = "Status|Functions|Errors|How it works|Build and sideload|Lint and tests|Example";
 const source = readFileSync(join(repo, "excel/examples/example.ts"), "utf8");
 
-interface Block {
-  first: number; // 1-based document line of the first block line
-  lines: string[];
-}
+/** A fenced block: `first` is the 1-based document line of its first line. */
+type Block = { first: number; lines: string[] };
 
 /** The fenced block that starts on the line after `after`; throws when it is missing. */
 function fenced(
@@ -84,28 +83,17 @@ await test("Given the document, when read, then the ts block equals the example 
 });
 
 await test("Given functions.json, when the document is read, then it names every id", (): void => {
-  const metadata = JSON.parse(
-    readFileSync(join(repo, "excel/generated/functions.json"), "utf8"),
-  ) as { functions: { id: string }[] };
+  const json = readFileSync(join(repo, "excel/generated/functions.json"), "utf8");
+  const ids = (JSON.parse(json) as { functions: { id: string }[] }).functions.map((fn) => fn.id);
   const text = doc();
-  const missing = metadata.functions
-    .map((fn: { id: string }): string => fn.id)
-    .filter((id: string): boolean => !text.includes(`| \`ORTHOPOLY.${id}\` |`));
-  assert.deepEqual(missing, []);
-  assert.equal(metadata.functions.length, 45);
+  const named = (id: string): boolean => text.includes(`| \`ORTHOPOLY.${id}\` |`);
+  assert.deepEqual(ids.filter((id: string): boolean => !named(id)), []);
+  assert.equal(ids.length, 45);
 });
 
 await test("Given the document, when read, then it has every section and no TODO", (): void => {
   const text = doc();
-  for (const title of [
-    "Status",
-    "Functions",
-    "Errors",
-    "How it works",
-    "Build and sideload",
-    "Lint and tests",
-    "Example",
-  ]) {
+  for (const title of SECTIONS.split("|")) {
     assert.ok(text.includes(`\n## ${title}\n`), `section ${title} is missing`);
   }
   assert.match(text, /## Build and sideload\n\nThese are owner steps\./);
