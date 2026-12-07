@@ -6,3 +6,4 @@ Gate red because it timed out, probably while compiling/running a test. Plan: re
 - Serial timing: skipped_tables ~13s, skipped_gauss ~8s, sverif total 27s. Looking at those two.
 - Cause: kmax() re-parses fixture rows on each call (per row in D4 tests). Cached it per (function, precision).
 - After cache: D4 tests are under 1 s each. skipped_tables (from base) still ~13-19 s serial.
+- fmt and clippy clean, sverif 38/38 pass. Committing. Last step: done; skipped_tables slowness comes from base dev-002 and is not changed here.
