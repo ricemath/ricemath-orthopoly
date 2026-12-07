@@ -1,9 +1,0 @@
-ORTHOPOLY-PERL-4-FIXTURE-REPLAY-WITH-EQUAL-BITS: replay fixture results through the Perl dist
-
-perl/t/10-replay.t replays 29256 lines (14724 f64, 14532 f32) of the fixture
-results file through the public subs of Math::RiceMath::Orthopoly with equal
-status, result bits and error detail fields. The prove run takes about 2 s.
-The family queries have no Perl sub, so perl/t/lib/Replay.pm binds their C
-exports through the FFI loader.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
