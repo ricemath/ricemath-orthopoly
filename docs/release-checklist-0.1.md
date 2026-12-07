@@ -123,28 +123,23 @@ The `include` key of `Cargo.toml` now sets the package. The list above is from b
 
 Output line of the gate step `crates.io package: file list and size`:
 
-    crates.io package: 165 files, archive 882794 bytes
+    crates.io package: 80 files, archive 742755 bytes
 
-Extra paths in `include` (also in the tuple `EXTRA` of the gate step), with the test that reads each:
+Extra paths in `include` (the tuple `EXTRA` of the gate step): none. No test of the crate's functions
+reads a file outside `src/`, `tests/` and `examples/`.
 
-- `benches/batch.rs`, `docs/benchmarks.md`: `tests/benchmarks_doc.rs`.
-- `docs/metadata.toml`, `docs/guide/**`: `tests/doc_examples.rs` (`search_metadata_limits_and_terms`,
-  `guide_pages_have_sections_and_executed_blocks`, `readme_and_guide_links_resolve`).
-- `PLAN.md`, `docs/c-api.md`, `docs/excel.md`, `docs/excel-xll.md`, `docs/go.md`, `docs/matlab.md`,
-  `docs/perl.md`, `docs/platforms.md`, `docs/python.md`, `docs/wasm.md`, `go/go.mod`,
-  `excel/package.json`, `excel-xll/src/xll_abi.h`: link targets of `README.md` and `docs/guide/`,
-  checked by `readme_and_guide_links_resolve` in `tests/doc_examples.rs` (one file for each linked folder).
-- `docs/sverif/report.md`, `capi/include/ricemath_orthopoly.h`, `capi/tests/replay.rs`,
-  `wasm/tests/replay.mjs`, `go/cgo/orthopolycgo_test.go`, `go/eval_test.go`, `go/recurrence_test.go`,
-  `go/rules_test.go`, `go/gauss_classical_test.go`, `go/golub_welsch_test.go`, `go/discrete_test.go`,
-  `python/tests/test_replay.py`, `python/pyo3/tests/test_replay.py`, `perl/t/02-part2.t`,
-  `perl/t/03-part3.t`, `matlab/tests/test_replay.m`: `tests/sverif.rs`
-  (`binding_replays_have_inventory_guards_and_named_gaps`, `public_item_docs_match_audit`).
-- `spec/**`, `docs/validation/**`, `docs/validation-report.json`: `tests/validation_pages.rs`.
-- `tools/oracle/gen_fixtures.py`: `tests/oracle_density.rs`.
+Left out of the package (`"!/tests/<file>.rs"` entries at the end of `include`). Each is a test of the
+repository, not of the crate's functions; each fails in the packed copy:
 
-Cargo leaves out each folder that has its own `Cargo.toml` (`capi/`, `wasm/`, `python/pyo3/`), so the
-`capi/`, `wasm/` and `python/pyo3/` paths above are not in the package.
+- `tests/benchmarks_doc.rs`: reads `docs/benchmarks.md` and `benches/batch.rs`.
+- `tests/doc_examples.rs`: reads `docs/guide/`, `docs/metadata.toml`, and checks the links of `README.md`
+  to `capi/`, `wasm/` and the other language folders.
+- `tests/oracle_density.rs`: runs `tools/oracle/gen_fixtures.py`.
+- `tests/sverif.rs`: reads `docs/sverif/`, `capi/`, `wasm/`, `go/`, `python/`, `perl/`, `matlab/`, and
+  parses the `[dependencies]` table of `Cargo.toml`, which cargo rewrites in the package.
+- `tests/validation_pages.rs`: reads `spec/`, `docs/validation/` and `docs/validation-report.json`.
+
+The gate step `cargo test` still runs these tests in the repository.
 
 Owner steps for trusted publishing, after the first publish by hand:
 
@@ -156,12 +151,7 @@ Owner steps for trusted publishing, after the first publish by hand:
 Proof, run once (not a gate step):
 
 - `cargo package --allow-dirty --offline`, last line:
-  ``Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.46s``
-- `cargo test --offline` in a copy of `target/package/ricemath-orthopoly-0.1.0/` outside the
-  repository, last lines: `error: 2 targets failed:` (`--test doc_examples`, `--test sverif`).
-  Three tests fail and the `include` key cannot correct them:
-  - `readme_and_guide_links_resolve`: `README.md` links to `capi/` and `wasm/`, which cargo leaves out.
-  - `binding_replays_have_inventory_guards_and_named_gaps`: it reads `capi/include/ricemath_orthopoly.h`.
-  - `core_sources_allocate_nothing_and_confine_unsafe`: it reads the `[dependencies]` table of
-    `Cargo.toml`, and cargo writes a normalized `Cargo.toml` (`[dependencies.libm]`) in the package.
-  These need an owner decision (see `NEEDS_OWNER.json`).
+  ``Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.59s``
+- `cargo test --offline` in a copy of `target/package/ricemath-orthopoly-0.1.0/` in a temporary folder
+  outside the repository: exit 0, 27 test targets with `test result: ok`, no failure. Last line:
+  `all doctests ran in 1.04s; merged doctests compilation took 0.97s`
