@@ -10,22 +10,20 @@ const doc = (): string => readFileSync(join(repo, "docs/excel.md"), "utf8");
 const SECTIONS = "Status|Functions|Errors|How it works|Build and sideload|Lint and tests|Example";
 const source = readFileSync(join(repo, "excel/examples/example.ts"), "utf8");
 
-/** A fenced block: `first` is the 1-based document line of its first line. */
-type Block = { first: number; lines: string[] };
+interface Block {
+  first: number; // 1-based document line of the first block line
+  lines: string[];
+}
 
-/** The fenced block that starts on the line after `after`; throws when it is missing. */
-function fenced(
-  text: string,
-  after: (line: string, i: number, all: string[]) => boolean,
-  fence: string,
-): Block {
+/** The fenced block that opens on the first `fence` line after the `marker` line. */
+function fenced(text: string, marker: string, fence: string): Block {
   const lines = text.split("\n");
-  const at = lines.findIndex(after);
-  assert.ok(at >= 0, "docs/excel.md: block marker not found");
-  assert.equal(lines[at + 1], fence, `docs/excel.md:${String(at + 2)}: expected ${fence}`);
-  const end = lines.indexOf("```", at + 2);
-  assert.ok(end > at, `docs/excel.md:${String(at + 2)}: block is not closed`);
-  return { first: at + 3, lines: lines.slice(at + 2, end) };
+  const at = lines.indexOf(marker);
+  assert.ok(at >= 0, `docs/excel.md: marker ${marker} not found`);
+  const open = lines.indexOf(fence, at + 1);
+  const end = lines.indexOf("```", open + 1);
+  assert.ok(open > at && end > open, `docs/excel.md:${String(at + 1)}: no ${fence} block`);
+  return { first: open + 2, lines: lines.slice(open + 1, end) };
 }
 
 /** Compare a block with actual lines; the message names the first differing document line. */
@@ -51,15 +49,8 @@ function exampleOutput(): string[] {
   return r.stdout.replace(/\n$/, "").split("\n");
 }
 
-const outputBlock = (text: string): Block =>
-  fenced(text, (line: string): boolean => line === MARKER, "```text");
-const sourceBlock = (text: string): Block =>
-  fenced(
-    text,
-    (line: string, i: number, all: string[]): boolean =>
-      all[i - 1] === "The source:" && line === "",
-    "```ts",
-  );
+const outputBlock = (text: string): Block => fenced(text, MARKER, "```text");
+const sourceBlock = (text: string): Block => fenced(text, "The source:", "```ts");
 
 await test("Given the example, when it runs, then its output equals the document block", (): void => {
   const problem = compare(outputBlock(doc()), exampleOutput());
@@ -84,8 +75,8 @@ await test("Given the document, when read, then the ts block equals the example 
 
 await test("Given functions.json, when the document is read, then it names every id", (): void => {
   const json = readFileSync(join(repo, "excel/generated/functions.json"), "utf8");
-  type Fn = { id: string };
-  const ids = (JSON.parse(json) as { functions: Fn[] }).functions.map((f: Fn): string => f.id);
+  const fns = (JSON.parse(json) as { functions: { id: string }[] }).functions;
+  const ids = fns.map((f: { id: string }): string => f.id);
   const text = doc();
   const named = (id: string): boolean => text.includes(`| \`ORTHOPOLY.${id}\` |`);
   assert.deepEqual(ids.filter((id: string): boolean => !named(id)), []);
