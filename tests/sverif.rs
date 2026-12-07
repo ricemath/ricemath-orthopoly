@@ -517,6 +517,15 @@ fn binding_replays_have_inventory_guards_and_named_gaps() {
     }
     assert!(report.contains("RM_ORTHOPOLY_NO_CONVERGENCE` | GAP:"));
     assert!(report.contains("GAP: utility functions"));
+}
+
+// Given the D5 contract matrix, when its named proving tests are inspected,
+// then each exists in its file and unreachable fallbacks are recorded separately.
+#[test]
+fn binding_contract_matrix_names_existing_tests() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let read = |path: &str| std::fs::read_to_string(root.join(path)).unwrap();
+    let report = read("docs/sverif/report.md");
     // Each contract test the D5 matrix names exists in the named file.
     for (path, test) in [
         (
