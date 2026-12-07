@@ -12,15 +12,15 @@ static int excel12v(int fn, XLOPER12 *out, int count, XLOPER12 **args) {
 static XLOPER12 *error_result(int error) {
     result.xltype = xltypeErr; result.val.err = error; return &result;
 }
-static XLOPER12 *finish(int32_t status, size_t count) {
+static XLOPER12 *finish(int32_t status, size_t count, int column) {
     if (status != RM_ORTHOPOLY_OK) {
         return error_result(status == RM_ORTHOPOLY_INVALID_INPUT || status == RM_ORTHOPOLY_ORDER_TOO_LARGE || status == RM_ORTHOPOLY_NO_CONVERGENCE ? xlerrNum : xlerrValue);
     }
     result.xltype = xltypeNum; result.val.num = values[0];
-    if (count == 1) { return &result; }
+    if (count == 1 && !column) { return &result; }
     for (size_t i = 0; i < count; ++i) { cells[i].xltype = xltypeNum; cells[i].val.num = values[i]; }
     result.xltype = xltypeMulti;
-    result.val.array.lparray = cells; result.val.array.rows = 1; result.val.array.columns = (int32_t)count;
+    result.val.array.lparray = cells; result.val.array.rows = column ? (int32_t)count : 1; result.val.array.columns = column ? 1 : (int32_t)count;
     return &result;
 }
 static int degree_ok(double n) { return (n <= 1048576.0) && n >= 0 && n <= 1048576 && n == floor(n); }
@@ -28,12 +28,12 @@ static int degree_ok(double n) { return (n <= 1048576.0) && n >= 0 && n <= 10485
     __declspec(dllexport) XLOPER12 *WINAPI xll_##name(double n, double x); \
     XLOPER12 *WINAPI xll_##name(double n, double x) { \
         if (!degree_ok(n)) { return error_result(xlerrNum); } \
-        return finish(rm_orthopoly_##name((size_t)n, x, values, NULL), 1); }
+        return finish(rm_orthopoly_##name((size_t)n, x, values, NULL), 1, 0); }
 #define SHAPE_pair(name) \
     __declspec(dllexport) XLOPER12 *WINAPI xll_##name(double n, double x); \
     XLOPER12 *WINAPI xll_##name(double n, double x) { \
         if (!degree_ok(n)) { return error_result(xlerrNum); } \
-        return finish(rm_orthopoly_##name((size_t)n, x, values, values + 1, NULL), 2); }
+        return finish(rm_orthopoly_##name((size_t)n, x, values, values + 1, NULL), 2, 0); }
 #define SHAPE_all(name) \
     __declspec(dllexport) XLOPER12 *WINAPI xll_##name(double x, XLOPER12 *input); \
     XLOPER12 *WINAPI xll_##name(double x, XLOPER12 *input) { \
@@ -45,7 +45,7 @@ static int degree_ok(double n) { return (n <= 1048576.0) && n >= 0 && n <= 10485
             count = (size_t)coerced.val.array.rows * (size_t)coerced.val.array.columns; } \
         XLOPER12 *free_args[] = {&coerced}; (void)excel12v(xlFree, NULL, 1, free_args); \
         if (count == 0 || count > 1048577) { return error_result(xlerrValue); } \
-        return finish(rm_orthopoly_##name(x, values, count, NULL), count); }
+        return finish(rm_orthopoly_##name(x, values, count, NULL), count, 1); }
 #define UDF(name, id, shape, help) SHAPE_##shape(name)
 #include "udf_list.h"
 #undef UDF
