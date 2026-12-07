@@ -1,6 +1,9 @@
 #include "xll_abi.h"
 #include "ricemath_orthopoly.h"
 #include <math.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <windows.h>
 #include <string.h>
 
 static xll_callback callback;
@@ -37,7 +40,7 @@ static int degree_ok(double n) { return (n <= 1048576.0) && n >= 0 && n <= 10485
 #define SHAPE_all(name) \
     __declspec(dllexport) XLOPER12 *WINAPI xll_##name(double x, XLOPER12 *input); \
     XLOPER12 *WINAPI xll_##name(double x, XLOPER12 *input) { \
-        XLOPER12 coerced = {0}, kind = {.val.w = xltypeMulti, .xltype = xltypeInt}; \
+        XLOPER12 coerced = {0}; XLOPER12 kind = {.val.w = xltypeMulti, .xltype = xltypeInt}; \
         XLOPER12 *args[] = {input, &kind}; \
         if (callback == NULL || input == NULL || excel12v(xlCoerce, &coerced, 2, args) != xlretSuccess) { return error_result(xlerrValue); } \
         size_t count = 0; \
@@ -67,14 +70,14 @@ static void string_operand(XLOPER12 *op, XCHAR *buffer, const char *text) {
 __declspec(dllexport) int WINAPI xlAutoOpen(void);
 int WINAPI xlAutoOpen(void) {
     FARPROC symbol = GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12");
-    memcpy(&callback, &symbol, sizeof callback);
+    memcpy((void *)&callback, (const void *)&symbol, sizeof callback);
     if (callback == NULL) { return 0; }
     XLOPER12 module = {0};
     if (excel12v(xlGetName, &module, 0, NULL) != xlretSuccess) { return 0; }
     int ok = 1;
     for (size_t row = 0; row < sizeof rows / sizeof rows[0]; ++row) {
         const char *texts[] = {rows[row].proc, rows[row].types, rows[row].name, "", "1", "ricemath orthopoly", "", "", rows[row].help};
-        XLOPER12 operands[9] = {0}, registered = {0}; XCHAR buffers[9][256];
+        XLOPER12 operands[9] = {0}; XLOPER12 registered = {0}; XCHAR buffers[9][256];
         XLOPER12 *args[10] = {&module};
         for (size_t i = 0; i < 9; ++i) { string_operand(&operands[i], buffers[i], texts[i]); args[i + 1] = &operands[i]; }
         if (excel12v(xlfRegister, &registered, 10, args) != xlretSuccess || registered.xltype != xltypeNum) { ok = 0; break; }

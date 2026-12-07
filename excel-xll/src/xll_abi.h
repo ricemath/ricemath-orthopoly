@@ -3,7 +3,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <windows.h>
-#if !defined(_WIN64)
+#ifndef _WIN64
 #error This XLL supports 64-bit Windows only.
 #endif
 typedef uint16_t XCHAR;
