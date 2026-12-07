@@ -1,0 +1,1 @@
+Plan: add D4.1-D4.5 identity tests to tests/sverif.rs using fresh TSV rows (prefix/derivative parity, recurrence, shifted-parameter, reductions, Hermite scaling, Jacobi reflection); update report.md. No product edits.
