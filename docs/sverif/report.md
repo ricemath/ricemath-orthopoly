@@ -154,213 +154,95 @@ SVERIF: B 2026-12-06 de478823a76320ef42baa9eae815abf950cb2c8b
 
 ## F1 follow-up: executable checks and binding replay audit
 
-The historical SKIPPED table above describes the original run. This follow-up closes
-only the checks supported by the following tests in `tests/sverif.rs`:
+`tests/sverif.rs` adds these checks in f64 and f32 (no ignored tests):
+- `fresh_gauss_orders_f64/f32`: generator-produced order 6, absent from fixtures,
+  for Legendre, Chebyshev T/U, Hermite/Hermite-E; route O nodes/weights meet O7.
+- `skipped_gauss_f64/f32`: eleven rules and the recurrence solver, fixture O/X/P.
+- `skipped_tables_f64/f32`: scalar/table recurrence, both series and both discrete methods, O/X/P.
+- `all_error_variants_payload_and_display`: public failures check all five core
+  variants, exact payload/name, Display and source in both precisions.
+- `binding_replays_have_inventory_guards_and_named_gaps`: checks every C export
+  and status against this audit and the existing replay inventory guards.
 
-- `fresh_gauss_orders_f64` and `fresh_gauss_orders_f32`: order 6 for Legendre,
-  Chebyshev T/U, Hermite and Hermite-E, absent from both fixture order sets;
-  generated route O nodes and relative weights checked at the generator's O7 bounds.
-  The retained order 3 rows were removed because they duplicated fixture orders.
-  Order 6 rows retain the existing generator output without changing a reference value.
-- `skipped_gauss_f64` and `skipped_gauss_f32`: all eleven public rules and the
-  general recurrence solver replay generated fixtures through the O/X/P helpers.
-- `skipped_tables_f64` and `skipped_tables_f32`: recurrence scalar/table,
-  both series, Stieltjes and Lanczos replay O/X/P in both precisions.
-- `all_error_variants_payload_and_display`: reachable public calls produce all
-  five core variants; exact payload, name (absent on NoConvergence), Display and
-  core error source are checked in both precisions.
-- `binding_replays_have_inventory_guards_and_named_gaps`: checks this audit
-  against every declaration/status in the C header and the replay inventory guards.
-  This is a source audit; runtime binding correctness comes from the existing gate.
+Historical SKIPPED entries above remain historical; other checks stay open.
+The table applies to both precisions, including each C `_f32` declaration.
+R = replay source covers the function; N = not exported; U = utility replay GAP.
+C (`capi/tests/replay.rs`), WASM (`wasm/tests/replay.mjs`), ctypes
+(`python/tests/test_replay.py`), PyO3 (`python/pyo3/tests/test_replay.py`),
+Perl (`perl/t/02-part2.t`, `perl/t/03-part3.t`) and MATLAB
+(`matlab/tests/test_replay.m`) use Rust transcript/status or bit comparisons.
+Go uses fixture O/X/P in `go/*_test.go`; Go cgo uses TestAgreement in
+`go/cgo/orthopolycgo_test.go` for its 17 exported numerical functions.
+GAP: wrapper load, error constructors/accessors, Go Family/Float utilities,
+version, max_order and status_name are outside numerical replay.
+PyO3 batch eval and both batch series use test_transcript_batch; batch errors
+remain a GAP. Existing smoke/unit tests are separate evidence.
 
-### Binding evidence and limits
-
-C: `capi/tests/replay.rs` checks 48 routines per precision against the direct Rust
-core and rejects uncalled exports. WebAssembly: `wasm/tests/replay.mjs` compares
-transcript statuses/bits and rejects any uncalled wrapper member. Python ctypes:
-`python/tests/test_replay.py` checks every adapter in both types; the adapter set
-in `python/tests/_transcript.py` includes all 48 numerical/family functions.
-PyO3: `python/pyo3/tests/test_replay.py` uses the same adapter inventory and also
-checks eval_batch and both series batch functions in both types.
-MATLAB: `matlab/tests/test_replay.m` compares statuses/bits and checks generated
-wrapper names, excluding max_order, status_name and version.
-Perl: `perl/t/02-part2.t` and `perl/t/03-part3.t` partition all 90 numerical exports
-and require two successful Rust transcript inputs per function.
-
-Pure Go uses fixture routes O/X/P rather than a Rust bit transcript:
-`go/eval_test.go`, `go/recurrence_test.go`, `go/rules_test.go`,
-`go/gauss_classical_test.go`, `go/golub_welsch_test.go`, `go/discrete_test.go`,
-`go/chebyshev_legendre_test.go` and `go/families_series_test.go` cover scalar,
-derivative, fill, coefficient/table, series, quadrature and discrete routines.
-Go cgo: `go/cgo/orthopolycgo_test.go` TestAgreement compares every fixture row
-for its 17 functions in both precisions; other core functions are not exported there.
-
-In the inventory below, R means a numerical/family routine is included by the
-replay source described above (both precisions shown explicitly). N means that
-binding does not export that core function. U means GAP: utility functions are
-outside the numerical replay: version, max_order and status_name. Wrapper load,
-error constructors/accessors and Go Family/Float constructors/methods are also
-utility replay gaps. Their smoke/unit tests are separate evidence, not bit replay.
-PyO3 eval_batch[_f32], chebyshev_series_batch[_f32] and
-legendre_series_batch[_f32] are covered by test_transcript_batch; batch error
-variants remain a replay gap.
-
-| C declaration (wrapper spelling follows its language) | C | WASM | Go | Go cgo | ctypes | PyO3 | Perl | MATLAB |
+| C declaration (also `_f32` where exported) | C | WASM | Go | Go cgo | ctypes | PyO3 | Perl | MATLAB |
 |---|---|---|---|---|---|---|---|---|
 | `rm_orthopoly_legendre_p` | R | R | R | N | R | R | R | R |
-| `rm_orthopoly_legendre_p_f32` | R | R | R | N | R | R | R | R |
 | `rm_orthopoly_legendre_p_with_derivative` | R | R | R | N | R | R | R | R |
-| `rm_orthopoly_legendre_p_with_derivative_f32` | R | R | R | N | R | R | R | R |
 | `rm_orthopoly_legendre_p_all` | R | R | R | N | R | R | R | R |
-| `rm_orthopoly_legendre_p_all_f32` | R | R | R | N | R | R | R | R |
 | `rm_orthopoly_chebyshev_t` | R | R | R | N | R | R | R | R |
-| `rm_orthopoly_chebyshev_t_f32` | R | R | R | N | R | R | R | R |
 | `rm_orthopoly_chebyshev_t_with_derivative` | R | R | R | N | R | R | R | R |
-| `rm_orthopoly_chebyshev_t_with_derivative_f32` | R | R | R | N | R | R | R | R |
 | `rm_orthopoly_chebyshev_t_all` | R | R | R | N | R | R | R | R |
-| `rm_orthopoly_chebyshev_t_all_f32` | R | R | R | N | R | R | R | R |
 | `rm_orthopoly_chebyshev_u` | R | R | R | N | R | R | R | R |
-| `rm_orthopoly_chebyshev_u_f32` | R | R | R | N | R | R | R | R |
 | `rm_orthopoly_chebyshev_u_with_derivative` | R | R | R | N | R | R | R | R |
-| `rm_orthopoly_chebyshev_u_with_derivative_f32` | R | R | R | N | R | R | R | R |
 | `rm_orthopoly_chebyshev_u_all` | R | R | R | N | R | R | R | R |
-| `rm_orthopoly_chebyshev_u_all_f32` | R | R | R | N | R | R | R | R |
 | `rm_orthopoly_hermite_h` | R | R | R | N | R | R | R | R |
-| `rm_orthopoly_hermite_h_f32` | R | R | R | N | R | R | R | R |
 | `rm_orthopoly_hermite_h_with_derivative` | R | R | R | N | R | R | R | R |
-| `rm_orthopoly_hermite_h_with_derivative_f32` | R | R | R | N | R | R | R | R |
 | `rm_orthopoly_hermite_h_all` | R | R | R | N | R | R | R | R |
-| `rm_orthopoly_hermite_h_all_f32` | R | R | R | N | R | R | R | R |
 | `rm_orthopoly_hermite_he` | R | R | R | N | R | R | R | R |
-| `rm_orthopoly_hermite_he_f32` | R | R | R | N | R | R | R | R |
 | `rm_orthopoly_hermite_he_with_derivative` | R | R | R | N | R | R | R | R |
-| `rm_orthopoly_hermite_he_with_derivative_f32` | R | R | R | N | R | R | R | R |
 | `rm_orthopoly_hermite_he_all` | R | R | R | N | R | R | R | R |
-| `rm_orthopoly_hermite_he_all_f32` | R | R | R | N | R | R | R | R |
 | `rm_orthopoly_laguerre_l` | R | R | R | N | R | R | R | R |
-| `rm_orthopoly_laguerre_l_f32` | R | R | R | N | R | R | R | R |
 | `rm_orthopoly_laguerre_l_with_derivative` | R | R | R | N | R | R | R | R |
-| `rm_orthopoly_laguerre_l_with_derivative_f32` | R | R | R | N | R | R | R | R |
 | `rm_orthopoly_laguerre_l_all` | R | R | R | N | R | R | R | R |
-| `rm_orthopoly_laguerre_l_all_f32` | R | R | R | N | R | R | R | R |
 | `rm_orthopoly_gen_laguerre_l` | R | R | R | N | R | R | R | R |
-| `rm_orthopoly_gen_laguerre_l_f32` | R | R | R | N | R | R | R | R |
 | `rm_orthopoly_gen_laguerre_l_with_derivative` | R | R | R | N | R | R | R | R |
-| `rm_orthopoly_gen_laguerre_l_with_derivative_f32` | R | R | R | N | R | R | R | R |
 | `rm_orthopoly_gen_laguerre_l_all` | R | R | R | N | R | R | R | R |
-| `rm_orthopoly_gen_laguerre_l_all_f32` | R | R | R | N | R | R | R | R |
 | `rm_orthopoly_gegenbauer_c` | R | R | R | N | R | R | R | R |
-| `rm_orthopoly_gegenbauer_c_f32` | R | R | R | N | R | R | R | R |
 | `rm_orthopoly_gegenbauer_c_with_derivative` | R | R | R | N | R | R | R | R |
-| `rm_orthopoly_gegenbauer_c_with_derivative_f32` | R | R | R | N | R | R | R | R |
 | `rm_orthopoly_gegenbauer_c_all` | R | R | R | N | R | R | R | R |
-| `rm_orthopoly_gegenbauer_c_all_f32` | R | R | R | N | R | R | R | R |
 | `rm_orthopoly_jacobi_p` | R | R | R | N | R | R | R | R |
-| `rm_orthopoly_jacobi_p_f32` | R | R | R | N | R | R | R | R |
 | `rm_orthopoly_jacobi_p_with_derivative` | R | R | R | N | R | R | R | R |
-| `rm_orthopoly_jacobi_p_with_derivative_f32` | R | R | R | N | R | R | R | R |
 | `rm_orthopoly_jacobi_p_all` | R | R | R | N | R | R | R | R |
-| `rm_orthopoly_jacobi_p_all_f32` | R | R | R | N | R | R | R | R |
 | `rm_orthopoly_family_check` | R | R | R | N | R | R | N | R |
-| `rm_orthopoly_family_check_f32` | R | R | R | N | R | R | N | R |
 | `rm_orthopoly_family_support` | R | R | R | N | R | R | N | R |
-| `rm_orthopoly_family_support_f32` | R | R | R | N | R | R | N | R |
 | `rm_orthopoly_family_is_symmetric` | R | R | R | N | R | R | N | R |
-| `rm_orthopoly_family_is_symmetric_f32` | R | R | R | N | R | R | N | R |
 | `rm_orthopoly_recurrence_coefficients` | R | R | R | N | R | R | R | R |
-| `rm_orthopoly_recurrence_coefficients_f32` | R | R | R | N | R | R | R | R |
 | `rm_orthopoly_recurrence_table` | R | R | R | R | R | R | R | R |
-| `rm_orthopoly_recurrence_table_f32` | R | R | R | R | R | R | R | R |
 | `rm_orthopoly_chebyshev_series` | R | R | R | R | R | R | R | R |
-| `rm_orthopoly_chebyshev_series_f32` | R | R | R | R | R | R | R | R |
 | `rm_orthopoly_legendre_series` | R | R | R | R | R | R | R | R |
-| `rm_orthopoly_legendre_series_f32` | R | R | R | R | R | R | R | R |
 | `rm_orthopoly_gauss_legendre` | R | R | R | R | R | R | R | R |
-| `rm_orthopoly_gauss_legendre_f32` | R | R | R | R | R | R | R | R |
 | `rm_orthopoly_gauss_chebyshev_t` | R | R | R | R | R | R | R | R |
-| `rm_orthopoly_gauss_chebyshev_t_f32` | R | R | R | R | R | R | R | R |
 | `rm_orthopoly_gauss_chebyshev_u` | R | R | R | R | R | R | R | R |
-| `rm_orthopoly_gauss_chebyshev_u_f32` | R | R | R | R | R | R | R | R |
 | `rm_orthopoly_gauss_lobatto_legendre` | R | R | R | R | R | R | R | R |
-| `rm_orthopoly_gauss_lobatto_legendre_f32` | R | R | R | R | R | R | R | R |
 | `rm_orthopoly_gauss_radau_legendre` | R | R | R | R | R | R | R | R |
-| `rm_orthopoly_gauss_radau_legendre_f32` | R | R | R | R | R | R | R | R |
 | `rm_orthopoly_gauss_hermite` | R | R | R | R | R | R | R | R |
-| `rm_orthopoly_gauss_hermite_f32` | R | R | R | R | R | R | R | R |
 | `rm_orthopoly_gauss_hermite_e` | R | R | R | R | R | R | R | R |
-| `rm_orthopoly_gauss_hermite_e_f32` | R | R | R | R | R | R | R | R |
 | `rm_orthopoly_gauss_laguerre` | R | R | R | R | R | R | R | R |
-| `rm_orthopoly_gauss_laguerre_f32` | R | R | R | R | R | R | R | R |
 | `rm_orthopoly_gauss_gen_laguerre` | R | R | R | R | R | R | R | R |
-| `rm_orthopoly_gauss_gen_laguerre_f32` | R | R | R | R | R | R | R | R |
 | `rm_orthopoly_gauss_gegenbauer` | R | R | R | R | R | R | R | R |
-| `rm_orthopoly_gauss_gegenbauer_f32` | R | R | R | R | R | R | R | R |
 | `rm_orthopoly_gauss_jacobi` | R | R | R | R | R | R | R | R |
-| `rm_orthopoly_gauss_jacobi_f32` | R | R | R | R | R | R | R | R |
 | `rm_orthopoly_gauss_from_recurrence` | R | R | R | R | R | R | R | R |
-| `rm_orthopoly_gauss_from_recurrence_f32` | R | R | R | R | R | R | R | R |
 | `rm_orthopoly_stieltjes` | R | R | R | R | R | R | R | R |
-| `rm_orthopoly_stieltjes_f32` | R | R | R | R | R | R | R | R |
 | `rm_orthopoly_lanczos` | R | R | R | R | R | R | R | R |
-| `rm_orthopoly_lanczos_f32` | R | R | R | R | R | R | R | R |
 | `rm_orthopoly_status_name` | U | U | U | U | U | U | U | U |
 | `rm_orthopoly_version` | U | U | U | U | U | U | U | U |
 | `rm_orthopoly_max_order` | U | U | U | U | U | U | U | U |
 
-### Error replay audit
-
-All core variants have direct runtime coverage in all_error_variants_payload_and_display.
-Binding replay adapters compare numeric statuses, not exception names or Display text.
-GAP: NoConvergence is mapped by the transcript adapters but successful fixture
-rows do not establish a deterministic public failure in each binding replay.
-The same conservative gap is recorded below for every status not established
-by the replay source audit; separate smoke/error tests do not close a replay gap.
+Binding adapters compare numeric statuses, not exception names/Display.
+For every present binding the following dispositions apply; separate error
+unit tests do not establish replay coverage:
 
 | Status | Replay coverage or named gap |
 |---|---|
 | `RM_ORTHOPOLY_OK` | Successful fixture calls in all present binding replays. |
-| `RM_ORTHOPOLY_INVALID_INPUT` | GAP: INVALID_INPUT per-binding replay occurrence/payload not exhaustively established; no claim of coverage. |
-| `RM_ORTHOPOLY_ORDER_TOO_LARGE` | GAP: ORDER_TOO_LARGE per-binding replay occurrence/payload not exhaustively established; no claim of coverage. |
-| `RM_ORTHOPOLY_LENGTH_MISMATCH` | GAP: LENGTH_MISMATCH per-binding replay occurrence/payload not exhaustively established; no claim of coverage. |
-| `RM_ORTHOPOLY_EMPTY_SLICE` | GAP: EMPTY_SLICE per-binding replay occurrence/payload not exhaustively established; no claim of coverage. |
-| `RM_ORTHOPOLY_NO_CONVERGENCE` | GAP: NO_CONVERGENCE per-binding replay occurrence/payload not exhaustively established; no claim of coverage. |
-| `RM_ORTHOPOLY_NULL_POINTER` | GAP: NULL_POINTER per-binding replay occurrence/payload not exhaustively established; no claim of coverage. |
-| `RM_ORTHOPOLY_PANIC` | GAP: PANIC per-binding replay occurrence/payload not exhaustively established; no claim of coverage. |
-| `RM_ORTHOPOLY_UNKNOWN_ERROR` | GAP: UNKNOWN_ERROR per-binding replay occurrence/payload not exhaustively established; no claim of coverage. |
-| `RM_ORTHOPOLY_UNKNOWN_FAMILY` | GAP: UNKNOWN_FAMILY per-binding replay occurrence/payload not exhaustively established; no claim of coverage. |
-
-### Tests-only retained finding
-
-`git diff --name-only 2b3b3f5a4c7599ebebea6522dbcbb0f578f5b238
-b5f832117c67a555f3a4b2ce2b21c31cd17c7dae` names only `tests/sverif.rs`.
-The launcher then merged the independent Perl task; its product changes are
-preserved. This follow-up changes verification tests and this report only,
-plus the required worker notes. It adds no product implementation or gate bypass.
-
-Additional named utility replay gaps: WebAssembly `load` and `OrthopolyError`
-constructor; PyO3 `batch_kernel`; Go `Legendre`, `ChebyshevFirst`,
-`ChebyshevSecond`, `HermitePhysicists`, `HermiteProbabilists`, `Laguerre`,
-`Gegenbauer`, `Jacobi`, and the `Error`/`Is` methods of each error type.
-Go Family `Check`, `Support` and `IsSymmetric` have unit coverage in
-`go/families_series_test.go`, but no cross-binding bit replay.
-Perl error `throw`, stringification, `status`, `kind`, `kind_name`, `field`,
-`reason`, `position`, `value`, `limit`, `max`, `found`, `expected` and `message`
-are not exhaustively checked by its successful-input replay. Perl
-`LibraryNotFound` is an additional named error replay gap.
-Python ctypes/PyO3 `OrthopolyError`, `InvalidInputError`, `OrderTooLargeError`,
-`LengthMismatchError`, `EmptySliceError`, `NoConvergenceError` and
-`UnknownFamilyError` exception identity/detail coverage is a replay gap even
-where a numeric status is compared. PyO3 `BatchLengthError`, lane-bearing
-input errors and `PyBufferError` are additional named batch replay gaps.
-
-### Follow-up validation result
-
-The full configured gate exited 0 with final line `GATE GREEN` using:
-`TMPDIR="$PWD/target/sverif-tmp" XDG_CACHE_HOME="$PWD/target/sverif-cache" RUSTUP_TOOLCHAIN=1.100.1 nice -n 10 bash tools/gate.sh`.
-All 15 SVERIF tests pass in the default, host no_std and SIMD runs. The focused
-numerical suite ran in about 19 seconds; the source audit takes under 0.1 seconds.
-Clippy with warnings as errors and rustfmt pass. WebAssembly matched 14,724 f64
-and 14,532 f32 transcript calls; MATLAB/Octave replay matched all 29,256 lines
-with zero differences. C, Go/cgo, ctypes, PyO3 and Perl gate stages also passed.
-No ignored test was enabled. No fixtures, generator, product implementation or
-gate configuration were changed by this follow-up.
+| `RM_ORTHOPOLY_INVALID_INPUT` | GAP: occurrence and payload not exhaustively established per binding. |
+| `RM_ORTHOPOLY_ORDER_TOO_LARGE` | GAP: occurrence and payload not exhaustively established per binding. |
+| `RM_ORTHOPOLY_LENGTH_MISMATCH` | GAP: occurrence and payload not exhaustively established per binding. |
+| `RM_ORTHOPOLY_EMPTY_SLICE` | GAP: occurrence and payload not exhaustively established per binding. |
+| `RM_ORTHOPOLY_NO_CONVERGENCE` | GAP: deterministic public replay failure not established per binding. |
+| `RM_ORTHOPOLY_NULL_POINTER` | GAP: C boundary replay occurrence/payload not established. |
+| `RM_ORTHOPOLY_PANIC` | GAP: no deliberate panic induced. |
