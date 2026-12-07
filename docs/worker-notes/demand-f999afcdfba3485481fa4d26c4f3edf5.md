@@ -1,0 +1,3 @@
+- Task README-PROGRESS: packet scope allows only tests/features/project_progress.feature; README.md edit is outside scope.
+- Wrote the feature file for the scenario; no README edit made.
+- Blocked: owner must widen scope to README.md (or confirm) before the block can be placed.
