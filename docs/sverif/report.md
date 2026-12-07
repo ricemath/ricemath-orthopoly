@@ -151,7 +151,6 @@ the run-local folders and toolchain command above.
 
 SVERIF: B 2026-12-06 de478823a76320ef42baa9eae815abf950cb2c8b
 
-
 ## F1 follow-up: executable checks and binding replay audit
 
 `tests/sverif.rs` adds these checks in f64 and f32 (no ignored tests):
@@ -167,7 +166,6 @@ Historical SKIPPED entries above remain historical; other checks stay open. The 
 C (`capi/tests/replay.rs`), WASM (`wasm/tests/replay.mjs`), ctypes (`python/tests/test_replay.py`), PyO3 (`python/pyo3/tests/test_replay.py`), Perl (`perl/t/02-part2.t`, `perl/t/03-part3.t`) and MATLAB (`matlab/tests/test_replay.m`) use Rust transcript/status or bit comparisons. Go fixture O/X/P: `go/eval_test.go`, `go/recurrence_test.go`, `go/rules_test.go`, `go/gauss_classical_test.go`, `go/golub_welsch_test.go`, `go/discrete_test.go`. Go cgo uses TestAgreement in `go/cgo/orthopolycgo_test.go` for its 17 exported numerical functions.
 
 GAP: utility functions: wrapper load, error constructors/accessors, Go Family/Float, version, max_order and status_name are outside numerical replay. PyO3 batch eval and both batch series use test_transcript_batch; batch errors remain a GAP. Existing smoke/unit tests are separate evidence.
-
 | C declaration (also `_f32` where exported) | C | WASM | Go | Go cgo | ctypes | PyO3 | Perl | MATLAB |
 |---|---|---|---|---|---|---|---|---|
 | `rm_orthopoly_legendre_p`, `rm_orthopoly_legendre_p_with_derivative`, `rm_orthopoly_legendre_p_all`, `rm_orthopoly_chebyshev_t` | R | R | R | N | R | R | R | R |
@@ -185,7 +183,6 @@ GAP: utility functions: wrapper load, error constructors/accessors, Go Family/Fl
 | `rm_orthopoly_gauss_gegenbauer`, `rm_orthopoly_gauss_jacobi`, `rm_orthopoly_gauss_from_recurrence`, `rm_orthopoly_stieltjes` | R | R | R | R | R | R | R | R |
 | `rm_orthopoly_lanczos` | R | R | R | R | R | R | R | R |
 | `rm_orthopoly_status_name`, `rm_orthopoly_version`, `rm_orthopoly_max_order` | U | U | U | U | U | U | U | U |
-
 Binding adapters compare numeric statuses, not exception names/Display. For every present binding the following dispositions apply; separate error unit tests do not establish replay coverage:
 
 | Status | Replay coverage or named gap |
@@ -200,9 +197,7 @@ Binding adapters compare numeric statuses, not exception names/Display. For ever
 | `RM_ORTHOPOLY_PANIC` | GAP: no deliberate panic induced. |
 | `RM_ORTHOPOLY_UNKNOWN_ERROR` | GAP: per-binding replay occurrence/payload not established. |
 | `RM_ORTHOPOLY_UNKNOWN_FAMILY` | GAP: per-binding replay occurrence/payload not established. |
-
 Additional named utility/error replay gaps: WASM `load`, `OrthopolyError`; PyO3 `batch_kernel`, `BatchLengthError`, lane input errors, `PyBufferError`; ctypes/PyO3 `OrthopolyError`, `InvalidInputError`, `OrderTooLargeError`, `LengthMismatchError`, `EmptySliceError`, `NoConvergenceError`, `UnknownFamilyError`. Go family constructors and `Check`/`Support`/`IsSymmetric`, error `Error`/`Is`; Perl `throw`, stringification, all error detail accessors and `LibraryNotFound`.
-
 The independent merged Perl implementation is retained; this follow-up edits tests, this audit and required notes only, with no product or gate changes.
 
 Validation: all 12 SVERIF tests pass in default, no_std and SIMD builds; the full `tools/gate.sh` exits 0 with last line `GATE GREEN` using `TMPDIR="$PWD/target/sverif-tmp" XDG_CACHE_HOME="$PWD/target/sverif-cache" RUSTUP_TOOLCHAIN=1.100.1 nice -n 10 bash tools/gate.sh`. MATLAB/Octave replay: 29,256 lines, zero differences.
