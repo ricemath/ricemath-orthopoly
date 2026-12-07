@@ -13,6 +13,10 @@ include = [
     "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
     "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
     "/CITATION.cff", "/Cargo.toml",
+    # Left out: tests of the repository (documents, tools, other language folders).
+    # Reasons in docs/release-checklist-0.1.md, section crates.io package.
+    "!/tests/benchmarks_doc.rs", "!/tests/doc_examples.rs", "!/tests/oracle_density.rs",
+    "!/tests/sverif.rs", "!/tests/validation_pages.rs",
 ]
 # Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
 publish = false
