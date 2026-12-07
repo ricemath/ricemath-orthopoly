@@ -1,4 +1,5 @@
 import { OrthopolyError, STATUS } from "../../wasm/js/orthopoly.js";
+import type { Family } from "../../wasm/js/orthopoly.js";
 import { call, degree, engine } from "./engine.ts";
 /**
  * Evaluate the Chebyshev polynomial of the first kind.
