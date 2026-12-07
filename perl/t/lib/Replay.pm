@@ -268,3 +268,26 @@ sub read_results {
 }
 
 1;
+
+__END__
+
+=head1 NAME
+
+Replay - fixture transcript helpers for the Perl binding tests
+
+=head1 DESCRIPTION
+
+C<results_path> requires C<RICEMATH_ORTHOPOLY_RESULTS> to name an existing
+Rust core results file. C<read_results> reads its tab-separated C<CALL> records
+and final C<END> count, rejecting malformed records and data after C<END>.
+
+C<replay_call> decodes integer, float, array and family arguments, invokes the
+binding, and returns the status, bit-encoded output and error detail problems.
+The float codecs preserve f32 and f64 bits and normalize NaNs to the transcript
+token. C<public_names> lists the routines required for each precision.
+
+=head1 LICENSE
+
+MIT OR Apache-2.0
+
+=cut
