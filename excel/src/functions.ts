@@ -71,6 +71,31 @@ function same(first: number[][], second: number[][], name: string): void {
   }
 }
 
+/** Build a Gauss-Chebyshev rule as a two-column table. */
+function rule(nodes: number[][], weights: number[][], build: "gaussChebyshevT" | "gaussChebyshevU") {
+  return call((): number[][] => {
+    same(nodes, weights, "weights");
+    const result = engine().f64[build](cells(nodes));
+    return table(result.nodes, result.weights);
+  });
+}
+
+/** Rebuild recurrence coefficients of a discrete measure as a two-column table. */
+function recurrence(
+  nodes: number[][],
+  weights: number[][],
+  alpha: number[][],
+  beta: number[][],
+  method: "stieltjes" | "lanczos",
+): number[][] {
+  return call((): number[][] => {
+    same(nodes, weights, "weights");
+    same(alpha, beta, "beta");
+    const result = engine().f64[method](nodes.flat(), weights.flat(), cells(alpha));
+    return table(result.alpha, result.beta);
+  });
+}
+
 /**
  * Evaluate the second-kind polynomial and its derivative with respect to x.
  * @customfunction CHEBYSHEV_U_WITH_DERIVATIVE
@@ -101,11 +126,7 @@ export function chebyshev_u_all(x: number, out: number[][]): number[][] {
  * @returns Two dimensionless columns in field order: nodes, weights.
  */
 export function gauss_chebyshev_t(nodes: number[][], weights: number[][]): number[][] {
-  return call((): number[][] => {
-    same(nodes, weights, "weights");
-    const rule = engine().f64.gaussChebyshevT(cells(nodes));
-    return table(rule.nodes, rule.weights);
-  });
+  return rule(nodes, weights, "gaussChebyshevT");
 }
 
 /**
@@ -116,11 +137,7 @@ export function gauss_chebyshev_t(nodes: number[][], weights: number[][]): numbe
  * @returns Two dimensionless columns in field order: nodes, weights.
  */
 export function gauss_chebyshev_u(nodes: number[][], weights: number[][]): number[][] {
-  return call((): number[][] => {
-    same(nodes, weights, "weights");
-    const rule = engine().f64.gaussChebyshevU(cells(nodes));
-    return table(rule.nodes, rule.weights);
-  });
+  return rule(nodes, weights, "gaussChebyshevU");
 }
 
 /**
@@ -141,12 +158,7 @@ export function stieltjes(
   work: number[][],
 ): number[][] {
   void work;
-  return call((): number[][] => {
-    same(nodes, weights, "weights");
-    same(alpha, beta, "beta");
-    const result = engine().f64.stieltjes(nodes.flat(), weights.flat(), cells(alpha));
-    return table(result.alpha, result.beta);
-  });
+  return recurrence(nodes, weights, alpha, beta, "stieltjes");
 }
 
 /**
@@ -167,12 +179,7 @@ export function lanczos(
   work: number[][],
 ): number[][] {
   void work;
-  return call((): number[][] => {
-    same(nodes, weights, "weights");
-    same(alpha, beta, "beta");
-    const result = engine().f64.lanczos(nodes.flat(), weights.flat(), cells(alpha));
-    return table(result.alpha, result.beta);
-  });
+  return recurrence(nodes, weights, alpha, beta, "lanczos");
 }
 
 /**
