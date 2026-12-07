@@ -1,7 +1,7 @@
 """Fresh oracle points for SVERIF: inputs that are not in tests/fixtures/.
 
-Run: python3 -I tools/sverif/fresh_points.py [--check] [--upstream-src PATH] (needs mpmath and numpy; scipy for
-route X). Imports tools/oracle/families.py (route O definitions, not changed). Writes
+Run: python3 -I tools/sverif/fresh_points.py [--check] [--upstream-src PATH].
+Needs mpmath and numpy; scipy for route X. Imports tools/oracle/families.py (not changed). Writes
 tests/sverif/generated/fresh_points.tsv: function, n, a, b, x, o (17 digits), d, mag, dmag, x_ref.
 Every x is exactly representable in f32, so one row serves f32 and f64. Evaluation functions only.
 """
@@ -124,6 +124,9 @@ def _rows(families: ModuleType, sp: ModuleType | None) -> list[str]:
 def _check(families: ModuleType, sp: ModuleType | None, upstream: str) -> None:
     """Recompute retained binary inputs without writing or resampling references."""
     lines = (ROOT / "tests/sverif/generated/fresh_points.tsv").read_text().splitlines()
+    if len(lines) != 2 + 6 * len(FUNCS):
+        message = "expected six retained points per evaluation family"
+        raise ValueError(message)
     seen = fixture_keys()
     maximum = 0.0
     for line in lines[2:]:
@@ -135,17 +138,20 @@ def _check(families: ModuleType, sp: ModuleType | None, upstream: str) -> None:
         expected = [mpmath.nstr(p[n], 17), mpmath.nstr(d[n], 17),
                     mpmath.nstr(mag[n], 6), mpmath.nstr(dmag[n], 6)]
         if f[5:9] != expected:
-            raise ValueError(f"{fn} n={n} x={x}: retained oracle digits differ")
+            message = f"{fn} n={n} x={x}: retained oracle digits differ"
+            raise ValueError(message)
         if any(k[0] == fn and k[1] == n and k[4] == rnd(x)
                for rnd in (float, f32) for k in seen):
-            raise ValueError(f"{fn} n={n} x={x}: fixture collision")
+            message = f"{fn} n={n} x={x}: fixture collision"
+            raise ValueError(message)
         if sp is not None:
             args = {0: (n, x), 1: (n, float(a or 0), x),
                     2: (n, float(a or 0), float(b or 0), x)}[npar]
             ref = float(getattr(sp, sname)(*args))
             error = abs(ref - float(p[n])) / float(mag[n])
             if not math.isfinite(error) or error > 1e-9:
-                raise ValueError(f"{fn} n={n} x={x}: upstream disagrees")
+                message = f"{fn} n={n} x={x}: upstream disagrees"
+                raise ValueError(message)
             maximum = max(maximum, error)
     print(f"check: {len(lines) - 2} retained rows match oracle digits; no fixture collisions")
     print(f"precision: {mpmath.mp.dps}; mpmath {mpmath.__version__}; "
