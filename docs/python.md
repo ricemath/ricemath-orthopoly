@@ -13,6 +13,31 @@ The owner decision of 2026-12-01 is two packages. This pure-Python package uses
 only the standard library and needs no Python extension compiler or new crate.
 It loads the separately built C shared library; the Rust core performs the math.
 
+## Install
+
+The PyPI package is `pyrmorthopoly`: a platform wheel (`py3-none-<platform>`) for
+Linux x86_64 and aarch64 (manylinux, musllinux), macOS x86_64 and arm64, and
+Windows AMD64, with the C library in `pyrmorthopoly/_lib/`. It has no runtime dependency.
+
+```sh
+pip install pyrmorthopoly
+```
+
+```python
+import pyrmorthopoly as op
+```
+
+The loader tries `RICEMATH_ORTHOPOLY_LIB` (when set, only that path), then the
+library in `_lib/` next to `_native.py` (an installed wheel), then `target/release/`
+of this checkout. To build the wheel locally (needs cargo, setuptools and wheel):
+
+```sh
+python3 -m pip wheel --no-deps --no-build-isolation -w target/wheels ./python
+```
+
+`.github/workflows/wheels.yml` builds the wheels with cibuildwheel and runs the
+replay test against each installed wheel; it uploads them as an artifact and publishes nothing.
+
 ## Setup
 
 Build the C library from the repository root with a Rust toolchain:
