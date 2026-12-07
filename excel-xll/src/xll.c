@@ -4,9 +4,6 @@
 #include <windows.h> // NOLINT(misc-include-cleaner): Prerequisite for the Windows component headers.
 #include <minwindef.h>
 #include <libloaderapi.h>
-#include <errhandlingapi.h>
-#include <stringapiset.h>
-#include <winnls.h>
 #include "xll_abi.h"
 #include "ricemath_orthopoly.h"
 #include <math.h>
@@ -32,7 +29,7 @@ static XLOPER12 *finish(int32_t status, size_t count, int column) {
     result.val.array.lparray = cells; result.val.array.rows = column ? (int32_t)count : 1; result.val.array.columns = column ? 1 : (int32_t)count;
     return &result;
 }
-static int degree_ok(double n) { return (n <= 1048576.0) && n >= 0 && n <= 1048576 && n == floor(n); }
+static int degree_ok(double n) { return n >= 0 && n <= 1048576 && n == floor(n); }
 #define SHAPE_value(name) \
     __declspec(dllexport) XLOPER12 *WINAPI xll_##name(double n, double x); \
     XLOPER12 *WINAPI xll_##name(double n, double x) { \
