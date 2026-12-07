@@ -24,7 +24,7 @@ use ricemath_orthopoly::chebyshev::chebyshev_t;
 use ricemath_orthopoly::legendre::legendre_p;
 use ricemath_orthopoly::{Error, Family, Float};
 
-use super::{Table, eps, expect_error, family, finish, gauss, less, num, opt, within};
+use super::{eps, expect_error, family, finish, gauss, less, num, opt, within, Table};
 
 /// One row of a recurrence fixture file.
 #[derive(Clone, Debug)]
