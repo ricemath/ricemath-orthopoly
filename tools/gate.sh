@@ -289,26 +289,28 @@ mkdir -p target/python
 cargo run --offline --locked $J --quiet --release -p ricemath-orthopoly-wasm --example fixture_results > target/python/fixture_results.tsv
   PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_ORTHOPOLY_LIB="$PWD/target/release/libricemath_orthopoly_capi.so" RICEMATH_ORTHOPOLY_TRANSCRIPT="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 
-step "Python: wheel build, install and replay"
-python3 -c 'import shutil; [shutil.rmtree(p, ignore_errors=True) for p in ("target/wheels", "target/wheel-venv", "target/wheel-run", "python/build")]'
-CARGO_NET_OFFLINE=true python3 -m pip wheel -q --no-deps --no-build-isolation --no-index -w target/wheels ./python
+step "Python: wheel build (maturin, pyo3 module), install and replay"
+python3 -c 'import shutil; [shutil.rmtree(p, ignore_errors=True) for p in ("target/wheels", "target/wheel-venv", "target/wheel-run")]'
+CARGO_TARGET_DIR="$PWD/target/pyo3" maturin build --offline --locked --release -m python/pyo3/Cargo.toml -i python3 -o target/wheels
 python3 -I - <<'PY' || fail "wheel check failed"
 import pathlib, sys, zipfile
 wheels = sorted(pathlib.Path("target/wheels").glob("*.whl"))
 names = [w.name for w in wheels]
-if len(wheels) != 1 or not names[0].startswith("pyrmorthopoly-0.1.0-py3-none-") or names[0].endswith("-any.whl"):
-  sys.exit(f"expected one pyrmorthopoly-0.1.0-py3-none-<platform> wheel, found {names}")
+if len(wheels) != 1 or not names[0].startswith("pyrmorthopoly-0.1.0-cp311-abi3-") or names[0].endswith("-any.whl"):
+  sys.exit(f"expected one pyrmorthopoly-0.1.0-cp311-abi3-<platform> wheel, found {names}")
 content = zipfile.ZipFile(wheels[0]).namelist()
-if not any(n.startswith("pyrmorthopoly/_lib/") and "ricemath_orthopoly_capi" in n for n in content):
-  sys.exit(f"{names[0]} holds no pyrmorthopoly/_lib/ C library")
+if not any(n.startswith("pyrmorthopoly/_native_pyo3.") and n.endswith((".so", ".pyd")) for n in content):
+  sys.exit(f"{names[0]} holds no compiled module pyrmorthopoly/_native_pyo3")
+if "pyrmorthopoly/_ctypes_api.py" not in content:
+  sys.exit(f"{names[0]} holds no ctypes fallback layer")
 print(names[0])
 PY
 python3 -m venv --system-site-packages target/wheel-venv
-target/wheel-venv/bin/python -m pip install -q --no-deps --no-index target/wheels/pyrmorthopoly-0.1.0-py3-none-*.whl
+target/wheel-venv/bin/python -m pip install -q --no-deps --no-index target/wheels/pyrmorthopoly-0.1.0-cp311-abi3-*.whl
 mkdir -p target/wheel-run
 (
   root=$PWD; cd target/wheel-run
-  env -u RICEMATH_ORTHOPOLY_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 "$root/target/wheel-venv/bin/python" -c 'import pyrmorthopoly, sys; f = pyrmorthopoly.__file__; print(f); sys.exit(0 if "wheel-venv" in f else "not the installed package")'
+  env -u RICEMATH_ORTHOPOLY_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 "$root/target/wheel-venv/bin/python" -c 'import pyrmorthopoly as p, sys; f = p._native_pyo3.__file__; print(p.BACKEND, f); sys.exit(0 if "wheel-venv" in f and p.BACKEND == "pyo3" and p.legendre_p is p._native_pyo3.legendre_p else "the installed compiled module is not in use")'
   env -u RICEMATH_ORTHOPOLY_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 RICEMATH_ORTHOPOLY_TRANSCRIPT="$root/target/python/fixture_results.tsv" "$root/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider "$root/python/tests/test_replay.py"
 )
 
