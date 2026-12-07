@@ -1,0 +1,503 @@
+
+== gate prerequisite regression tests
+TAP version 13
+# Subtest: missing tool aarch64-linux-gnu-gcc fails before cargo
+ok 1 - missing tool aarch64-linux-gnu-gcc fails before cargo
+  ---
+  duration_ms: 17.356408
+  type: 'test'
+  ...
+# Subtest: missing tool c++ fails before cargo
+ok 2 - missing tool c++ fails before cargo
+  ---
+  duration_ms: 12.068816
+  type: 'test'
+  ...
+# Subtest: missing tool cargo fails before cargo
+ok 3 - missing tool cargo fails before cargo
+  ---
+  duration_ms: 11.610832
+  type: 'test'
+  ...
+# Subtest: missing tool cc fails before cargo
+ok 4 - missing tool cc fails before cargo
+  ---
+  duration_ms: 11.10373
+  type: 'test'
+  ...
+# Subtest: missing tool clang-tidy fails before cargo
+ok 5 - missing tool clang-tidy fails before cargo
+  ---
+  duration_ms: 12.1303
+  type: 'test'
+  ...
+# Subtest: missing tool cppcheck fails before cargo
+ok 6 - missing tool cppcheck fails before cargo
+  ---
+  duration_ms: 11.583332
+  type: 'test'
+  ...
+# Subtest: missing tool g++ fails before cargo
+ok 7 - missing tool g++ fails before cargo
+  ---
+  duration_ms: 13.976692
+  type: 'test'
+  ...
+# Subtest: missing tool gcc fails before cargo
+ok 8 - missing tool gcc fails before cargo
+  ---
+  duration_ms: 12.893805
+  type: 'test'
+  ...
+# Subtest: missing tool go fails before cargo
+ok 9 - missing tool go fails before cargo
+  ---
+  duration_ms: 18.377933
+  type: 'test'
+  ...
+# Subtest: missing tool gofumpt fails before cargo
+ok 10 - missing tool gofumpt fails before cargo
+  ---
+  duration_ms: 13.198901
+  type: 'test'
+  ...
+# Subtest: missing tool goimports fails before cargo
+ok 11 - missing tool goimports fails before cargo
+  ---
+  duration_ms: 11.88767
+  type: 'test'
+  ...
+# Subtest: missing tool golangci-lint fails before cargo
+ok 12 - missing tool golangci-lint fails before cargo
+  ---
+  duration_ms: 15.789575
+  type: 'test'
+  ...
+# Subtest: missing tool maturin fails before cargo
+ok 13 - missing tool maturin fails before cargo
+  ---
+  duration_ms: 13.117357
+  type: 'test'
+  ...
+# Subtest: missing tool node fails before cargo
+ok 14 - missing tool node fails before cargo
+  ---
+  duration_ms: 15.078403
+  type: 'test'
+  ...
+# Subtest: missing tool python3 fails before cargo
+ok 15 - missing tool python3 fails before cargo
+  ---
+  duration_ms: 10.924742
+  type: 'test'
+  ...
+# Subtest: missing tool qemu-aarch64 fails before cargo
+ok 16 - missing tool qemu-aarch64 fails before cargo
+  ---
+  duration_ms: 13.141674
+  type: 'test'
+  ...
+# Subtest: missing tool ruff fails before cargo
+ok 17 - missing tool ruff fails before cargo
+  ---
+  duration_ms: 11.965226
+  type: 'test'
+  ...
+# Subtest: missing tool rustup fails before cargo
+ok 18 - missing tool rustup fails before cargo
+  ---
+  duration_ms: 11.841434
+  type: 'test'
+  ...
+# Subtest: missing tool staticcheck fails before cargo
+ok 19 - missing tool staticcheck fails before cargo
+  ---
+  duration_ms: 13.694715
+  type: 'test'
+  ...
+# Subtest: missing tool tsc fails before cargo
+ok 20 - missing tool tsc fails before cargo
+  ---
+  duration_ms: 11.075191
+  type: 'test'
+  ...
+# Subtest: missing target aarch64-unknown-linux-gnu fails before cargo
+ok 21 - missing target aarch64-unknown-linux-gnu fails before cargo
+  ---
+  duration_ms: 16.818878
+  type: 'test'
+  ...
+# Subtest: missing target thumbv7em-none-eabihf fails before cargo
+ok 22 - missing target thumbv7em-none-eabihf fails before cargo
+  ---
+  duration_ms: 22.816713
+  type: 'test'
+  ...
+# Subtest: missing target wasm32-unknown-unknown fails before cargo
+ok 23 - missing target wasm32-unknown-unknown fails before cargo
+  ---
+  duration_ms: 18.22836
+  type: 'test'
+  ...
+# Subtest: rustup failure is reported before cargo
+ok 24 - rustup failure is reported before cargo
+  ---
+  duration_ms: 12.742594
+  type: 'test'
+  ...
+# Subtest: missing Python header fails before cargo
+ok 25 - missing Python header fails before cargo
+  ---
+  duration_ms: 23.79645
+  type: 'test'
+  ...
+# Subtest: missing pytest fails before cargo
+ok 26 - missing pytest fails before cargo
+  ---
+  duration_ms: 25.885675
+  type: 'test'
+  ...
+# Subtest: gate has no missing-tool skip paths
+ok 27 - gate has no missing-tool skip paths
+  ---
+  duration_ms: 1.070214
+  type: 'test'
+  ...
+# Subtest: CI installs prerequisites, tests them, then runs the gate directly
+ok 28 - CI installs prerequisites, tests them, then runs the gate directly
+  ---
+  duration_ms: 1.20505
+  type: 'test'
+  ...
+# Subtest: push and pull request CI runs the gate with pinned actions
+ok 29 - push and pull request CI runs the gate with pinned actions
+  ---
+  duration_ms: 1.058187
+  type: 'test'
+  ...
+# Subtest: real release files pass the gate step
+ok 30 - real release files pass the gate step
+  ---
+  duration_ms: 50.171527
+  type: 'test'
+  ...
+# Subtest: filled CITATION.cff doi fails the gate step
+ok 31 - filled CITATION.cff doi fails the gate step
+  ---
+  duration_ms: 49.968138
+  type: 'test'
+  ...
+# Subtest: filled CITATION.cff date-released fails the gate step
+ok 32 - filled CITATION.cff date-released fails the gate step
+  ---
+  duration_ms: 43.860109
+  type: 'test'
+  ...
+# Subtest: filled CITATION.cff orcid fails the gate step
+ok 33 - filled CITATION.cff orcid fails the gate step
+  ---
+  duration_ms: 37.460515
+  type: 'test'
+  ...
+# Subtest: invalid .zenodo.json doi fails the gate step
+ok 34 - invalid .zenodo.json doi fails the gate step
+  ---
+  duration_ms: 43.548926
+  type: 'test'
+  ...
+# Subtest: invalid .zenodo.json publication_date fails the gate step
+ok 35 - invalid .zenodo.json publication_date fails the gate step
+  ---
+  duration_ms: 54.278314
+  type: 'test'
+  ...
+# Subtest: invalid .zenodo.json orcid fails the gate step
+ok 36 - invalid .zenodo.json orcid fails the gate step
+  ---
+  duration_ms: 62.509805
+  type: 'test'
+  ...
+# Subtest: invalid .zenodo.json title fails the gate step
+ok 37 - invalid .zenodo.json title fails the gate step
+  ---
+  duration_ms: 57.809047
+  type: 'test'
+  ...
+# Subtest: invalid .zenodo.json license fails the gate step
+ok 38 - invalid .zenodo.json license fails the gate step
+  ---
+  duration_ms: 67.423734
+  type: 'test'
+  ...
+# Subtest: explicitly blank CFF owner fields pass the gate step
+ok 39 - explicitly blank CFF owner fields pass the gate step
+  ---
+  duration_ms: 52.290733
+  type: 'test'
+  ...
+# Subtest: malformed Zenodo JSON fails the gate step
+ok 40 - malformed Zenodo JSON fails the gate step
+  ---
+  duration_ms: 201.225035
+  type: 'test'
+  ...
+# Subtest: crates.io package: the list of this repository passes
+ok 41 - crates.io package: the list of this repository passes
+  ---
+  duration_ms: 152.908334
+  type: 'test'
+  ...
+# Subtest: crates.io package: an extra path fails and is named
+ok 42 - crates.io package: an extra path fails and is named
+  ---
+  duration_ms: 199.572706
+  type: 'test'
+  ...
+# Subtest: crates.io package: a list without LICENSE-MIT fails
+ok 43 - crates.io package: a list without LICENSE-MIT fails
+  ---
+  duration_ms: 177.042595
+  type: 'test'
+  ...
+# Subtest: crates.io package: a failing cargo fails
+ok 44 - crates.io package: a failing cargo fails
+  ---
+  duration_ms: 87.558283
+  type: 'test'
+  ...
+# Subtest: release workflow: tag trigger, trusted publishing, pinned actions, no secrets
+ok 45 - release workflow: tag trigger, trusted publishing, pinned actions, no secrets
+  ---
+  duration_ms: 2.264049
+  type: 'test'
+  ...
+# Subtest: unpinned action
+ok 46 - unpinned action
+  ---
+  duration_ms: 76.057426
+  type: 'test'
+  ...
+# Subtest: pinned action
+ok 47 - pinned action
+  ---
+  duration_ms: 62.527366
+  type: 'test'
+  ...
+# Subtest: missing workflow folder passes
+ok 48 - missing workflow folder passes
+  ---
+  duration_ms: 0.678735
+  type: 'test'
+  ...
+1..48
+# tests 48
+# suites 0
+# pass 48
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2047.549571
+
+== workflow actions are pinned by full commit hash
+
+== release files: CITATION.cff and .zenodo.json
+
+== crates.io package: file list and size
+crates.io package: 80 files, archive 742731 bytes
+
+== fixtures match tests/fixtures/MANIFEST (standard-library check)
+check_fixtures: 14 files match tests/fixtures/MANIFEST
+
+== each public routine is in a spec, each spec names a routine module (standard-library check)
+check_specs: 22 specs, 45 routines, 45 implemented, all consistent
+
+== cargo fmt --check
+
+== cargo clippy -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.22s
+
+== lint standard v1
+lint standard v1: ok, 22 baseline exceptions
+lint standard v1: ok, 22 baseline exceptions
+check_lints: src/lib.rs: requires default forbid and feature-gated deny with one SIMD exception
+check_lints: src/lib.rs: requires default forbid and feature-gated deny with one SIMD exception
+check_lints: src/lib.rs: requires default forbid and feature-gated deny with one SIMD exception
+check_lints: src/lib.rs: requires default forbid and feature-gated deny with one SIMD exception
+check_lints: src/lib.rs: requires default forbid and feature-gated deny with one SIMD exception
+check_lints: src/lib.rs: requires default forbid and feature-gated deny with one SIMD exception
+check_lints: src/lib.rs: requires default forbid and feature-gated deny with one SIMD exception
+check_lints: src/lib.rs: requires default forbid and feature-gated deny with one SIMD exception
+check_lints: python/pyo3/Cargo.toml: excluded package lint tables differ
+check_lints: python/pyo3/src/lib.rs: requires forbid(unsafe_code)
+check_lints: src/lib.rs: requires default forbid and feature-gated deny with one SIMD exception
+check_lints: src/lib.rs: exception count 2 differs from baseline 1
+check_lints: src/lib.rs: requires default forbid and feature-gated deny with one SIMD exception
+check_lints: src/lib.rs: exception count 2 differs from baseline 1
+check_lints: src/lib.rs: requires default forbid and feature-gated deny with one SIMD exception
+check_lints: src/lib.rs: exception count 2 differs from baseline 1
+check_lints: src/lib.rs: requires default forbid and feature-gated deny with one SIMD exception
+check_lints: src/lib.rs: exception count 3 differs from baseline 1
+check_lints: src/lib.rs: requires default forbid and feature-gated deny with one SIMD exception
+check_lints: src/simd/mod.rs: exception count 1 differs from baseline 0
+check_lints: src/lib.rs: requires default forbid and feature-gated deny with one SIMD exception
+check_lints: src/lib.rs: expect attribute requires a reason string
+check_lints: src/lib.rs: exception count 2 differs from baseline 1
+check_lints: src/lib.rs: requires default forbid and feature-gated deny with one SIMD exception
+check_lints: src/lib.rs: exception count 2 differs from baseline 1
+check_lints: src/lib.rs: requires default forbid and feature-gated deny with one SIMD exception
+check_lints: src/batch.rs: exception count 1 differs from baseline 0
+check_lints: src/lib.rs: allow attribute is forbidden
+check_lints: src/lib.rs: allow attribute is forbidden
+check_lints: src/lib.rs: expect attribute requires a reason string
+check_lints: src/lib.rs: exception count 2 differs from baseline 1
+check_lints: capi/tests/smoke.c: exception count 2 differs from baseline 0
+check_lints: Cargo.toml: workspace clippy lint table differs
+check_lints: python/pyo3/Cargo.toml: excluded package lint tables differ
+check_lints: src/lib.rs: exception count 2 differs from baseline 1
+lint standard v1: self-test ok
+
+== every public function has Usage, Examples, See also (and Errors) rustdoc sections
+check_fn_docs: ok
+
+== C lint v1
+    Finished `release` profile [optimized] target(s) in 0.07s
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-103258-a4f3a1cba3324ea79c6a1a55bd4bbca3/demand-8a456864a8a042308b97cfeab9be4c57-20261207-153617/work/capi/examples/example.c.
+1512 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-103258-a4f3a1cba3324ea79c6a1a55bd4bbca3/demand-8a456864a8a042308b97cfeab9be4c57-20261207-153617/work/capi/tests/smoke.c.
+5611 warnings generated.
+
+== JavaScript lint v1
+
+== Python lint v1
+All checks passed!
+
+== shell lint v1
+
+== cargo test
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.45s
+     Running unittests src/lib.rs (target/debug/build/ricemath-orthopoly/7ecf02b419fa0711/out/ricemath_orthopoly-7ecf02b419fa0711)
+
+running 27 tests
+test batch::kernel::tests::recurrence_step_marks_overflow_and_skips_done_lanes ... ok
+test batch::kernel::tests::recurrence_step_uses_the_product_c_times_previous ... ok
+test chebyshev::tests::values_and_errors ... ok
+test error::tests::checks ... ok
+test error::tests::errors_display ... ok
+test family::tests::parameter_rules ... ok
+test family::tests::support_and_symmetry ... ok
+test float::tests::conversions_flags_and_order ... ok
+test float::tests::libm_functions_are_used ... ok
+test gauss_lobatto::tests::interior_newton_rejects_invalid_steps_and_exhaustion ... ok
+test gauss_lobatto::tests::invalid_interior_seeds_fail_before_evaluation ... ok
+test gauss_lobatto::tests::step_leaving_the_open_interval_is_rejected ... ok
+test golub_welsch::tests::christoffel_rejects_nonfinite_weight_with_finite_node ... ok
+test golub_welsch::tests::ql_deflates_at_epsilon_times_larger_neighbor ... ok
+test golub_welsch::tests::ql_eigenpairs_survive_coefficient_failure ... ok
+test golub_welsch::tests::ql_rejects_infinite_node_with_finite_residual ... ok
+test golub_welsch::tests::ql_three_by_three_eigenvectors_before_refinement ... ok
+test golub_welsch::tests::rank_one_ql_preserves_exact_zero_eigenvalues ... ok
+test golub_welsch::tests::ql_subnormal_stagnation_stops_at_sweep_limit ... ok
+test legendre::tests::values_and_errors ... ok
+test recur::tests::derivative_overflow_still_finishes_value ... ok
+test recur::tests::fill_keeps_last_finite_term_before_overflow ... ok
+test recur::tests::overflow_sign_uses_both_terms_of_each_step ... ok
+test recur::tests::overflow_tail_sign_counts_every_later_coefficient ... ok
+test recur::tests::small_orders ... ok
+test tests::version_is_set ... ok
+test recur::tests::overflow_gives_signed_infinity ... ok
+
+test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/batch.rs (target/debug/build/ricemath-orthopoly/9735b207dd67b58d/out/batch-9735b207dd67b58d)
+
+running 7 tests
+test default_kernel_is_scalar ... ok
+test errors ... ok
+test chunk_edges ... ok
+test fixture_lanes_equal_scalar_f64 ... ok
+test overflow_lanes ... ok
+test series_lanes_equal_scalar ... ok
+test fixture_lanes_equal_scalar_f32 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/batch_kernels.rs (target/debug/build/ricemath-orthopoly/21d13d9db1f318c0/out/batch_kernels-21d13d9db1f318c0)
+
+running 3 tests
+test odd_lane_counts ... ok
+test special_values ... ok
+test dispatch_matches_scalar_routines ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.32s
+
+     Running tests/benchmarks_doc.rs (target/debug/build/ricemath-orthopoly/8ea23eda73040eec/out/benchmarks_doc-8ea23eda73040eec)
+
+running 2 tests
+test harness_names_batch_api_and_kernel_override ... ok
+test measured_document_covers_every_problem ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/chebyshev.rs (target/debug/build/ricemath-orthopoly/4cca00af7657db96/out/chebyshev-4cca00af7657db96)
+
+running 3 tests
+test chebyshev_t_replays_the_fixtures ... ok
+test derivative_of_t_is_n_times_u ... ok
+test chebyshev_u_replays_the_fixtures ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+
+     Running tests/discrete.rs (target/debug/build/ricemath-orthopoly/c7631dd55c2f7f39/out/discrete-c7631dd55c2f7f39)
+
+running 3 tests
+test discrete_input_contract_and_small_measures ... ok
+test lanczos_replays_the_fixtures ... ok
+test stieltjes_replays_the_fixtures ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.54s
+
+     Running tests/doc_examples.rs (target/debug/build/ricemath-orthopoly/819ae637303763e4/out/doc_examples-819ae637303763e4)
+
+running 12 tests
+test compute_discrete_measure_recurrence_block_1 ... ok
+test compute_gaussian_quadrature_block_1 ... ok
+test compute_monic_recurrence_coefficients_block_1 ... ok
+test evaluate_orthogonal_polynomials_block_1 ... ok
+test guide_documented_edge_inputs ... ok
+test readme_and_guide_links_resolve ... ok
+test readme_quick_start_block_1 ... ok
+test guide_pages_have_sections_and_executed_blocks ... ok
+test readme_rust_blocks_match_test_bodies ... ok
+test search_metadata_limits_and_terms ... ok
+test sum_chebyshev_and_legendre_series_block_1 ... ok
+test readme_sections_and_root_function_index ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/edge_inputs.rs (target/debug/build/ricemath-orthopoly/b4ffc81f17af74b5/out/edge_inputs-b4ffc81f17af74b5)
+
+running 6 tests
+test edge::order_limits ... ok
+test edge::family_parameters ... ok
+test edge::polynomial_special_x ... ok
+test edge::rule_slices ... ok
+test edge::recurrence_input_slices ... ok
+test edge::series_slices ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/fixtures.rs (target/debug/build/ricemath-orthopoly/4f55e23f34767aba/out/fixtures-4f55e23f34767aba)
+
+running 2 tests
+test tolerance_factors_have_their_floors ... ok
+test both_files_of_each_pair_hold_the_plan ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
+     Running tests/gauss_classical.rs (target/debug/build/ricemath-orthopoly/ecb9730cb59a48c4/out/gauss_classical-ecb9730cb59a48c4)
+
+running 9 tests
+test gauss_gegenbauer ... ok
+test gauss_gen_laguerre ... ok
+test gauss_hermite ... ok
