@@ -13,5 +13,5 @@ except ImportError:
 
 BACKEND: str = "pyo3" if _backend.__name__.endswith("_native_pyo3") else "ctypes"
 _names = [name for name in dir(_backend) if not name.startswith("_") and name != "BACKEND"]
-globals().update({name: getattr(_backend, name) for name in _names}, __version__=_backend.__version__)
-__all__ = [*_names, "__version__"]
+_public = {name: getattr(_backend, name) for name in _names}
+globals().update(_public, __version__=_backend.__version__, __all__=[*_names, "__version__"])
