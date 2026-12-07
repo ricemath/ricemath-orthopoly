@@ -26,7 +26,7 @@ function fail(message) {
 function parseBlocks() {
   const found = [];
   const dir = join(root, "src");
-  const pattern = /\/\*\*([\s\S]*?)\*\/\s*export function (\w+)\(([\s\S]*?)\)\s*:\s*([^{]+?)\s*\{/g;
+  const pattern = /\/\*\*((?:(?!\*\/)[\s\S])*)\*\/\s*export function (\w+)\(([\s\S]*?)\)\s*:\s*([^{]+?)\s*\{/g;
   for (const file of readdirSync(dir).filter((name) => name.endsWith(".ts")).sort()) {
     const text = readFileSync(join(dir, file), "utf8");
     for (const m of text.matchAll(pattern)) {
@@ -40,7 +40,7 @@ function parseBlocks() {
 
 const kind = (type) => ({
   type: "number",
-  dimensionality: type.includes("[][]") ? "matrix" : "scalar",
+  dimensionality: /\[\]\[\]|Rows/.test(type) ? "matrix" : "scalar",
 });
 
 function buildFunctions() {
@@ -63,10 +63,11 @@ function buildFunctions() {
       .map((s) => s.trim())
       .filter(Boolean)
       .map((s) => {
-        const [name = "", type = ""] = s.split(":").map((t) => t.trim());
+        const optional = s.includes("=");
+        const [name = "", type = ""] = s.split(/[:=]/).map((t) => t.trim());
         const text = docs.get(name);
         if (!text) fail(`${id}: @param ${name} has no text`);
-        return { name, description: text, ...kind(type) };
+        return { name, description: text, ...kind(type), ...(optional ? { optional } : {}) };
       });
     const result = lines.find((l) => l.startsWith("@returns"));
     if (!result || result.length <= "@returns".length) fail(`${id}: no @returns text`);
@@ -134,7 +135,7 @@ function build(out) {
   const dist = resolve(out);
   checkManifest();
   runFunctionsJson(true);
-  run("tsc", ["-p", join(root, "tsconfig.json"), "--outDir", dist]);
+  run("tsc", ["-p", join(root, "tsconfig.json"), "--outDir", dist, "--rootDir", repo]);
   const copy = (from, to) => {
     if (!existsSync(from)) fail(`missing file ${from}`);
     mkdirSync(dirname(to), { recursive: true });
