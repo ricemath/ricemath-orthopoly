@@ -3,7 +3,6 @@
 
 import os
 import shutil
-import subprocess
 import sys
 from pathlib import Path
 
@@ -40,7 +39,12 @@ class BuildPyWithLibrary(build_py):
             message = "cargo is required to build the pyrmorthopoly wheel"
             raise RuntimeError(message)
         command = [cargo, "build", "--release", "--locked", "-p", CRATE]
-        subprocess.run(command, cwd=ROOT, check=True)
+        here = Path.cwd()
+        os.chdir(ROOT)
+        try:
+            self.spawn(command)
+        finally:
+            os.chdir(here)
         triple = os.environ.get("CARGO_BUILD_TARGET")
         target = Path(os.environ.get("CARGO_TARGET_DIR", ROOT / "target"))
         release = (target / triple if triple else target) / "release"
