@@ -148,7 +148,7 @@ static int replay_call(char *line, HMODULE dll) {
     const char *types = replay_types(proc);
     FARPROC fn = GetProcAddress(dll, proc);
     if (types == NULL || fn == NULL) { return -1; }
-    char sig[8] = {0}; (void)memcpy(sig, types, strlen(types) - 1);
+    char sig[8] = {0}; (void)memcpy(sig, types, strlen(types) - 1); sig[strlen(types) - 1] = 0;
     double d[MAXR] = {0}; XLOPER12 *q[MAXR] = {0};
     if (!replay_args(sig, args, d, q)) { return -1; }
     XLOPER12 *res = call_udf(fn, sig, d, q);
