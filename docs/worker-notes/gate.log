@@ -896,3 +896,6 @@ test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 == validation report matches committed output
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.01s
      Running `target/debug/examples/validation_report target/validation-report.json`
+
+== cargo test --no-default-features (no_std mode on the host)
+   Compiling ricemath-orthopoly v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-91047-47a2afba27ac4427831b7675d3a058ec/demand-7698cb2605e94496a0c22a91cefb8e34-20261206-234534/work)
