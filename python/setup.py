@@ -40,7 +40,7 @@ class BuildPyWithLibrary(build_py):
             message = "cargo is required to build the pyrmorthopoly wheel"
             raise RuntimeError(message)
         command = [cargo, "build", "--release", "--locked", "-p", CRATE]
-        subprocess.run(command, cwd=ROOT, check=True)  # noqa: S603 -- fixed argument list, no shell
+        subprocess.run(command, cwd=ROOT, check=True)
         triple = os.environ.get("CARGO_BUILD_TARGET")
         target = Path(os.environ.get("CARGO_TARGET_DIR", ROOT / "target"))
         release = (target / triple if triple else target) / "release"
