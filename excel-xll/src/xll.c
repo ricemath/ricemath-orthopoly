@@ -1,9 +1,10 @@
+#include <stddef.h>
+#include <stdint.h>
+#include <wchar.h>
+#include <windows.h>
 #include "xll_abi.h"
 #include "ricemath_orthopoly.h"
 #include <math.h>
-#include <stddef.h>
-#include <stdint.h>
-#include <windows.h>
 #include <string.h>
 
 static xll_callback callback;
