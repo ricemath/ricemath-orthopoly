@@ -17,3 +17,4 @@ No git commit: the launcher commits (git metadata read-only per task text).
 - last: conflicts resolved, sverif 29/29 pass; full gate.sh still running in background at end of session (result not seen)
 - 2026-12-07T07:48:01Z launcher: no commit for 60 s; 728 s elapsed. Files changed so far: README.md, docs/excel-xll.md, docs/excel.md, docs/worker-notes/demand-e0ce3ed4ac544c46a43dae6bb3138c44.md, excel-xll/tests/docs.c, excel-xll/tests/harness.c, excel/examples/example.ts, excel/tests/docs.test.ts.
 - 2026-12-07T07:49:01Z launcher: no commit for 60 s; 788 s elapsed. Files changed so far: README.md, docs/excel-xll.md, docs/excel.md, docs/worker-notes/demand-e0ce3ed4ac544c46a43dae6bb3138c44.md, excel-xll/tests/docs.c, excel-xll/tests/harness.c, excel/examples/example.ts, excel/tests/docs.test.ts.
+- tools/gate.sh finished: exit 0, GATE GREEN
