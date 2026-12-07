@@ -519,6 +519,7 @@ fn binding_replays_have_inventory_guards_and_named_gaps() {
     assert!(report.contains("GAP: utility functions"));
 }
 
+<<<<<<< HEAD
 // Given the D5 contract matrix, when its named proving tests are inspected,
 // then each exists in its file and unreachable fallbacks are recorded separately.
 #[test]
@@ -561,10 +562,623 @@ fn binding_contract_matrix_names_existing_tests() {
         assert!(
             report.contains(&format!("RM_ORTHOPOLY_{status}` | Unreachable fallback")),
             "{status}: fallback must be recorded separately"
+=======
+// generator: tools/sverif/fresh_points.py --tables; mpmath 1.3.0; numpy 2.3.5; 60 digits; 2026-12-07
+// Pasted output of `python3 -I tools/sverif/fresh_points.py --tables` (no value typed).
+// Tags: R recurrence (O9), G remaining Gauss rules (O7), M Jacobi matrices, S series (O10),
+// D discrete measures (O11).
+const FRESH_TABLES: &str = r"R	legendre	-	-	0	0.0	2.0
+R	legendre	-	-	1	0.0	0.33333333333333333
+R	legendre	-	-	2	0.0	0.26666666666666667
+R	legendre	-	-	1095	0.0	0.25000005212569632
+R	legendre	-	-	1381	0.0	0.25000003277122812
+R	legendre	-	-	3503	0.0	0.2500000050933058
+R	chebyshev_t	-	-	0	0.0	3.1415926535897932
+R	chebyshev_t	-	-	1	0.0	0.5
+R	chebyshev_t	-	-	2	0.0	0.25
+R	chebyshev_t	-	-	1414	0.0	0.25
+R	chebyshev_t	-	-	2195	0.0	0.25
+R	chebyshev_t	-	-	2301	0.0	0.25
+R	hermite_he	-	-	0	0.0	2.5066282746310005
+R	hermite_he	-	-	1	0.0	1.0
+R	hermite_he	-	-	2	0.0	2.0
+R	hermite_he	-	-	1068	0.0	1068.0
+R	hermite_he	-	-	2536	0.0	2536.0
+R	laguerre	2.625	-	0	3.625	3.8244496633664258
+R	laguerre	2.625	-	1	5.625	3.625
+R	laguerre	2.625	-	2	7.625	9.25
+R	laguerre	2.625	-	1574	3151.625	2481607.75
+R	laguerre	2.625	-	1849	3701.625	3423654.625
+R	laguerre	2.625	-	3653	7309.625	13353998.125
+R	gegenbauer	-0.375	-	0	0.0	9.308740569746155
+R	gegenbauer	-0.375	-	1	0.0	0.8
+R	gegenbauer	-0.375	-	2	0.0	0.12307692307692308
+R	gegenbauer	-0.375	-	224	0.0	0.24999741071599509
+R	gegenbauer	-0.375	-	1678	0.0	0.24999995417070805
+R	gegenbauer	-0.375	-	3402	0.0	0.24999998885631579
+R	gegenbauer	4.125	-	0	0.0	0.84670905190810676
+R	gegenbauer	4.125	-	1	0.0	0.097560975609756098
+R	gegenbauer	4.125	-	2	0.0	0.14733698357391737
+R	gegenbauer	4.125	-	2038	0.0	0.24999922685302834
+R	gegenbauer	4.125	-	3731	0.0	0.24999976894254215
+R	gegenbauer	4.125	-	3904	0.0	0.24999978894860288
+R	jacobi	0.625	-0.375	0	-0.44444444444444444	2.6999077953037963
+R	jacobi	0.625	-0.375	1	-0.026143790849673203	0.24691358024691358
+R	jacobi	0.625	-0.375	2	-0.0094117647058823529	0.24913494809688581
+R	jacobi	0.625	-0.375	572	-1.9060739189761333e-7	0.2499999880662157
+R	jacobi	0.625	-0.375	744	-1.1272103997107804e-7	0.24999999294546742
+R	jacobi	0.625	-0.375	1645	-2.3079070007410516e-8	0.24999999855668133
+R	jacobi	1.75	1.75	0	0.0	1.1182642190865527
+R	jacobi	1.75	1.75	1	0.0	0.15384615384615385
+R	jacobi	1.75	1.75	2	0.0	0.19909502262443439
+R	jacobi	1.75	1.75	1276	0.0	0.24999956933376163
+R	jacobi	1.75	1.75	2880	0.0	0.24999991533187365
+R	jacobi	1.75	1.75	3188	0.0	0.24999993089344268
+R	jacobi	-0.875	3.5	0	0.94594594594594595	77.987190711079265
+R	jacobi	-0.875	3.5	1	0.37480877103518613	0.018699780861943024
+R	jacobi	-0.875	3.5	2	0.20098441345365053	0.12161378239732943
+R	jacobi	-0.875	3.5	1851	8.3634306747567736e-7	0.24999954403248271
+R	jacobi	-0.875	3.5	2154	6.1776802455146291e-7	0.24999966322335977
+R	jacobi	-0.875	3.5	2339	5.239793088911814e-7	0.24999971436280082
+G	gauss_lobatto_legendre	-	-	7	0	-1.0	0.047619047619047619	1.0	64	256	11	-1.2001367608463887e-99	0.18181818181818182	2.0
+G	gauss_lobatto_legendre	-	-	7	1	-0.83022389627856693	0.27682604736156595	1.0	64	256	11	-1.2001367608463887e-99	0.18181818181818182	2.0
+G	gauss_lobatto_legendre	-	-	7	2	-0.46884879347071421	0.43174538120986262	1.0	128	256	11	-1.2001367608463887e-99	0.18181818181818182	2.0
+G	gauss_lobatto_legendre	-	-	7	3	0.0	0.48761904761904762	1.0	128	256	11	-1.2001367608463887e-99	0.18181818181818182	2.0
+G	gauss_lobatto_legendre	-	-	7	4	0.46884879347071421	0.43174538120986262	1.0	128	256	11	-1.2001367608463887e-99	0.18181818181818182	2.0
+G	gauss_lobatto_legendre	-	-	7	5	0.83022389627856693	0.27682604736156595	1.0	64	256	11	-1.2001367608463887e-99	0.18181818181818182	2.0
+G	gauss_lobatto_legendre	-	-	7	6	1.0	0.047619047619047619	1.0	64	256	11	-1.2001367608463887e-99	0.18181818181818182	2.0
+G	gauss_radau_legendre	-	-	7	0	-1.0	0.040816326530612245	1.0	64	256	12	0.15384615384615385	-1.2001367608463887e-99	2.0
+G	gauss_radau_legendre	-	-	7	1	-0.85389134263948223	0.23922748922531241	1.0	64	256	12	0.15384615384615385	-1.2001367608463887e-99	2.0
+G	gauss_radau_legendre	-	-	7	2	-0.538467724060109	0.38094987364423115	1.0	128	256	12	0.15384615384615385	-1.2001367608463887e-99	2.0
+G	gauss_radau_legendre	-	-	7	3	-0.11734303754310026	0.44710982901456647	1.0	128	256	12	0.15384615384615385	-1.2001367608463887e-99	2.0
+G	gauss_radau_legendre	-	-	7	4	0.3260306194376914	0.42470377900595561	1.0	128	256	12	0.15384615384615385	-1.2001367608463887e-99	2.0
+G	gauss_radau_legendre	-	-	7	5	0.70384280066303142	0.31820423146730148	1.0	128	256	12	0.15384615384615385	-1.2001367608463887e-99	2.0
+G	gauss_radau_legendre	-	-	7	6	0.94136714568043022	0.14898847111202064	1.0	64	256	12	0.15384615384615385	-1.2001367608463887e-99	2.0
+G	gauss_hermite_e	-	-	9	0	-4.5127458633997827	5.60127244103113e-5	4.5127458633997827	128	256	17	0.0	5080998.1783839038	2.5066282746310005
+G	gauss_hermite_e	-	-	9	1	-3.2054290028564699	0.0069913404977412173	4.5127458633997827	128	256	17	0.0	5080998.1783839038	2.5066282746310005
+G	gauss_hermite_e	-	-	9	2	-2.0768479786778301	0.12512187656567728	4.5127458633997827	128	256	17	0.0	5080998.1783839038	2.5066282746310005
+G	gauss_hermite_e	-	-	9	3	-1.0232556637891325	0.61186170252327769	4.5127458633997827	128	128	17	0.0	5080998.1783839038	2.5066282746310005
+G	gauss_hermite_e	-	-	9	4	0.0	1.0185664100087875	4.5127458633997827	128	128	17	0.0	5080998.1783839038	2.5066282746310005
+G	gauss_hermite_e	-	-	9	5	1.0232556637891325	0.61186170252327769	4.5127458633997827	128	128	17	0.0	5080998.1783839038	2.5066282746310005
+G	gauss_hermite_e	-	-	9	6	2.0768479786778301	0.12512187656567728	4.5127458633997827	128	256	17	0.0	5080998.1783839038	2.5066282746310005
+G	gauss_hermite_e	-	-	9	7	3.2054290028564699	0.0069913404977412173	4.5127458633997827	128	256	17	0.0	5080998.1783839038	2.5066282746310005
+G	gauss_hermite_e	-	-	9	8	4.5127458633997827	5.60127244103113e-5	4.5127458633997827	128	256	17	0.0	5080998.1783839038	2.5066282746310005
+G	gauss_laguerre	-	-	7	0	0.19304367656036241	0.4093189517012739	19.39572786226254	64	1024	13	6227020800.0	479001600.0	1.0
+G	gauss_laguerre	-	-	7	1	1.026664895339192	0.42183127786171978	19.39572786226254	64	64	13	6227020800.0	479001600.0	1.0
+G	gauss_laguerre	-	-	7	2	2.5678767449507462	0.14712634865750528	19.39572786226254	64	256	13	6227020800.0	479001600.0	1.0
+G	gauss_laguerre	-	-	7	3	4.9003530845264846	0.02063351446871694	19.39572786226254	64	256	13	6227020800.0	479001600.0	1.0
+G	gauss_laguerre	-	-	7	4	8.1821534445628608	0.0010740101432807455	19.39572786226254	64	256	13	6227020800.0	479001600.0	1.0
+G	gauss_laguerre	-	-	7	5	12.734180291797814	1.5865464348564201e-5	19.39572786226254	64	256	13	6227020800.0	479001600.0	1.0
+G	gauss_laguerre	-	-	7	6	19.39572786226254	3.1703154789955806e-8	19.39572786226254	128	256	13	6227020800.0	479001600.0	1.0
+G	gauss_gen_laguerre	1.375	-	7	0	0.57620179597449714	0.23107523102140128	21.716727789104881	64	1024	13	238803572297.76671	16612422420.714206	1.2222561575898098
+G	gauss_gen_laguerre	1.375	-	7	1	1.7734406735185407	0.56922776349109865	21.716727789104881	64	128	13	238803572297.76671	16612422420.714206	1.2222561575898098
+G	gauss_gen_laguerre	1.375	-	7	2	3.6493142019771859	0.34567462490760524	21.716727789104881	64	128	13	238803572297.76671	16612422420.714206	1.2222561575898098
+G	gauss_gen_laguerre	1.375	-	7	3	6.2960175883030421	0.071243363233237558	21.716727789104881	64	256	13	238803572297.76671	16612422420.714206	1.2222561575898098
+G	gauss_gen_laguerre	1.375	-	7	4	9.8800815265269574	0.0049431810604352116	21.716727789104881	64	256	13	238803572297.76671	16612422420.714206	1.2222561575898098
+G	gauss_gen_laguerre	1.375	-	7	5	14.733216424594896	9.1770576137137191e-5	21.716727789104881	64	256	13	238803572297.76671	16612422420.714206	1.2222561575898098
+G	gauss_gen_laguerre	1.375	-	7	6	21.716727789104881	2.2329989476909769e-7	21.716727789104881	64	256	13	238803572297.76671	16612422420.714206	1.2222561575898098
+G	gauss_gegenbauer	-0.375	-	7	0	-0.99393731142476245	3.164792941384524	0.99393731142476245	128	256	13	5.3095653830909396e-102	6.013543839852072	9.308740569746155
+G	gauss_gegenbauer	-0.375	-	7	1	-0.81718934415158658	0.72899667292281005	0.99393731142476245	256	64	13	5.3095653830909396e-102	6.013543839852072	9.308740569746155
+G	gauss_gegenbauer	-0.375	-	7	2	-0.45930040652004787	0.52208986036439774	0.99393731142476245	256	64	13	5.3095653830909396e-102	6.013543839852072	9.308740569746155
+G	gauss_gegenbauer	-0.375	-	7	3	0.0	0.47698162040269152	0.99393731142476245	256	64	13	5.3095653830909396e-102	6.013543839852072	9.308740569746155
+G	gauss_gegenbauer	-0.375	-	7	4	0.45930040652004787	0.52208986036439774	0.99393731142476245	256	64	13	5.3095653830909396e-102	6.013543839852072	9.308740569746155
+G	gauss_gegenbauer	-0.375	-	7	5	0.81718934415158658	0.72899667292281005	0.99393731142476245	256	64	13	5.3095653830909396e-102	6.013543839852072	9.308740569746155
+G	gauss_gegenbauer	-0.375	-	7	6	0.99393731142476245	3.164792941384524	0.99393731142476245	128	256	13	5.3095653830909396e-102	6.013543839852072	9.308740569746155
+G	gauss_gegenbauer	2.625	-	9	0	-0.8970107417655104	0.0040393194090881523	0.8970107417655104	128	512	17	-1.211504935154021e-110	0.0019661292309358231	1.0433972946308877
+G	gauss_gegenbauer	2.625	-	9	1	-0.73655772485565977	0.03593202289099181	0.8970107417655104	128	256	17	-1.211504935154021e-110	0.0019661292309358231	1.0433972946308877
+G	gauss_gegenbauer	2.625	-	9	2	-0.52286275877975174	0.11946598492424367	0.8970107417655104	128	128	17	-1.211504935154021e-110	0.0019661292309358231	1.0433972946308877
+G	gauss_gegenbauer	2.625	-	9	3	-0.2712685563289518	0.22496310021504271	0.8970107417655104	128	128	17	-1.211504935154021e-110	0.0019661292309358231	1.0433972946308877
+G	gauss_gegenbauer	2.625	-	9	4	-1.0350527006597619e-171	0.27459643975215502	0.8970107417655104	128	128	17	-1.211504935154021e-110	0.0019661292309358231	1.0433972946308877
+G	gauss_gegenbauer	2.625	-	9	5	0.2712685563289518	0.22496310021504271	0.8970107417655104	128	128	17	-1.211504935154021e-110	0.0019661292309358231	1.0433972946308877
+G	gauss_gegenbauer	2.625	-	9	6	0.52286275877975174	0.11946598492424367	0.8970107417655104	128	128	17	-1.211504935154021e-110	0.0019661292309358231	1.0433972946308877
+G	gauss_gegenbauer	2.625	-	9	7	0.73655772485565977	0.03593202289099181	0.8970107417655104	128	256	17	-1.211504935154021e-110	0.0019661292309358231	1.0433972946308877
+G	gauss_gegenbauer	2.625	-	9	8	0.8970107417655104	0.0040393194090881523	0.8970107417655104	128	512	17	-1.211504935154021e-110	0.0019661292309358231	1.0433972946308877
+G	gauss_jacobi	0.625	-0.375	7	0	-0.97241764649145988	0.55764003393921942	0.97241764649145988	64	256	13	-0.4135581141788087	0.45332331746523261	2.6999077953037963
+G	gauss_jacobi	0.625	-0.375	7	1	-0.79888929201616057	0.65148169141735307	0.97241764649145988	128	128	13	-0.4135581141788087	0.45332331746523261	2.6999077953037963
+G	gauss_jacobi	0.625	-0.375	7	2	-0.49154598680319599	0.59335459020591807	0.97241764649145988	128	64	13	-0.4135581141788087	0.45332331746523261	2.6999077953037963
+G	gauss_jacobi	0.625	-0.375	7	3	-0.10176420647325246	0.45336188596080293	0.97241764649145988	128	64	13	-0.4135581141788087	0.45332331746523261	2.6999077953037963
+G	gauss_jacobi	0.625	-0.375	7	4	0.30522529194614402	0.28291926361391672	0.97241764649145988	128	128	13	-0.4135581141788087	0.45332331746523261	2.6999077953037963
+G	gauss_jacobi	0.625	-0.375	7	5	0.66130451735509127	0.13005640535273689	0.97241764649145988	128	128	13	-0.4135581141788087	0.45332331746523261	2.6999077953037963
+G	gauss_jacobi	0.625	-0.375	7	6	0.90685925230739502	0.0310939248138492	0.97241764649145988	64	256	13	-0.4135581141788087	0.45332331746523261	2.6999077953037963
+G	gauss_jacobi	1.75	1.75	9	0	-0.90906657351432354	0.0057916740267641492	0.90906657351432354	128	512	17	-3.5136177450031754e-110	0.003445041070404807	1.1182642190865527
+G	gauss_jacobi	1.75	1.75	9	1	-0.75154503100061809	0.04407139942479766	0.90906657351432354	128	256	17	-3.5136177450031754e-110	0.003445041070404807	1.1182642190865527
+G	gauss_jacobi	1.75	1.75	9	2	-0.53589125236293537	0.13243988276333444	0.90906657351432354	128	128	17	-3.5136177450031754e-110	0.003445041070404807	1.1182642190865527
+G	gauss_jacobi	1.75	1.75	9	3	-0.27874030550622111	0.23563144328085761	0.90906657351432354	128	128	17	-3.5136177450031754e-110	0.003445041070404807	1.1182642190865527
+G	gauss_jacobi	1.75	1.75	9	4	0.0	0.28239542009504501	0.90906657351432354	128	128	17	-3.5136177450031754e-110	0.003445041070404807	1.1182642190865527
+G	gauss_jacobi	1.75	1.75	9	5	0.27874030550622111	0.23563144328085761	0.90906657351432354	128	128	17	-3.5136177450031754e-110	0.003445041070404807	1.1182642190865527
+G	gauss_jacobi	1.75	1.75	9	6	0.53589125236293537	0.13243988276333444	0.90906657351432354	128	128	17	-3.5136177450031754e-110	0.003445041070404807	1.1182642190865527
+G	gauss_jacobi	1.75	1.75	9	7	0.75154503100061809	0.04407139942479766	0.90906657351432354	128	256	17	-3.5136177450031754e-110	0.003445041070404807	1.1182642190865527
+G	gauss_jacobi	1.75	1.75	9	8	0.90906657351432354	0.0057916740267641492	0.90906657351432354	128	512	17	-3.5136177450031754e-110	0.003445041070404807	1.1182642190865527
+M	0	A	0.671875	0.21875	0.890625	-0.4375	-0.984375
+M	0	B	0.75	0.359375	0.671875	0.375	0.484375
+M	0	X	-1.5238698862815743	-0.60564685800778687	-0.033811138245685391	0.83591918896423813	1.6867836935708084
+M	0	W	0.00051252861557936033	0.082438967235464504	0.078906738368338927	0.51099068374174657	0.077151082038870643
+M	0	K	64	64
+M	1	A	-0.546875	0.8125	0.65625	0.1875	-0.40625	-0.78125	-0.828125	-0.78125
+M	1	B	1.953125	0.640625	0.5625	0.8125	0.984375	0.96875	0.296875	0.796875
+M	1	X	-2.0787534411613345	-1.5889232421069383	-1.0196416623180574	-0.6229375679617991	0.067261072283224936	0.44158474183782138	1.1695085566569284	1.9444015427701546
+M	1	W	0.00039223503534122333	0.0050663274806822472	1.1892571462545201	0.32595010344891258	0.090236759128504924	0.13237235702249319	0.14988264198837703	0.059967429641168752
+M	1	K	64	64
+S	0	C	-0.46875	1.921875	1.578125
+S	0	V	-0.5625	-1.589874267578125	-2.1292724609375
+S	0	V	0.421875	-0.025712966918945313	-0.67433929443359375
+S	0	V	0.953125	2.7244396209716797	2.6521987915039063
+S	1	C	-0.578125	1.078125	-1.4375	0.1875	-0.46875	-1.765625	0.890625
+S	1	V	0.71875	0.48274601367211289	1.7500829068012536
+S	1	V	-0.734375	-2.5441389425539143	-2.5806342680516536
+S	1	V	0.609375	0.56860353828641053	1.5464400493729045
+S	2	C	1.296875	-1.875	-0.59375	0.59375	0.9375	-1.5	0.390625	1.09375	-1.796875	0.0625	1.296875	-0.484375
+S	2	V	0.59375	-0.37318598332019051	-1.2252529788646052
+S	2	V	-0.421875	3.3919290802538832	7.2276131633158891
+S	2	V	-0.75	1.5307792911044089	-0.71908950805664063
+D	0	X	-0.84375	-0.390625	0.5	0.6875	0.9375	1.515625
+D	0	W	1.046875	1.21875	1.359375	0.328125	0.15625	1.78125
+D	0	A	0.4060842175066313	0.36440131198872177	0.35598717607357454	-0.19592184211901437	0.73661022511413995	0.73908891143594682
+D	0	B	5.890625	0.79513943703871131	0.43282123274058828	0.25789308285609974	0.10309010493902461	0.01682194510782721
+D	0	K	64
+D	1	X	-1.953125	-1.234375	-0.71875	-0.609375	-0.5625	-0.484375	1.265625	1.671875	2.1875
+D	1	W	0.3125	0.796875	1.171875	0.4375	0.96875	0.296875	1.546875	0.234375	0.28125
+D	1	A	-0.070574935400516796	0.46744477783145335	-0.4583456719219557	0.81296769770919482	-0.83720645936723901
+D	1	B	6.046875	1.3228186576598795	0.90051784886111906	2.0710975853785545	0.5899509594791402
+D	1	K	64
+D	2	X	-1.5625	-1.546875	-1.484375	-0.4375	-0.015625	0.3125	1.234375	1.421875	1.71875	2.109375	2.59375	2.671875
+D	2	W	0.859375	1.703125	1.5625	0.25	1.1875	1.140625	1.875	0.28125	0.640625	0.875	0.5625	1.125
+D	2	A	0.33640301165803109	0.41207751824600942	0.89658945675982569	0.98298192111073784	0.87790588314883148	0.061670561630037871	0.03210835398275368	1.2755252962618614	0.92761963034189119	1.2562292806917748	-0.97898973181747665	0.93550381798572217
+D	2	B	12.0625	2.4404032225192654	1.3092587213260045	0.83521155918887647	0.45920588929834372	1.3846823495935711	0.99832923930492934	1.1877723384416612	0.68291985231178368	0.98879468228171461	0.17406881512872134	1.2466217343570168
+D	2	K	256";
+
+/// Rows of `FRESH_TABLES` with the given tag, split into fields (tag dropped).
+fn table(tag: &str) -> Vec<Vec<&'static str>> {
+    FRESH_TABLES
+        .lines()
+        .filter(|l| l.split('\t').next() == Some(tag))
+        .map(|l| l.split('\t').skip(1).collect())
+        .collect()
+}
+
+fn count(n: usize) -> f64 {
+    f64::from(u32::try_from(n).unwrap())
+}
+
+fn floats<T: Float>(fields: &[&str]) -> Vec<T> {
+    fields.iter().map(|f| T::from_f64(num(f))).collect()
+}
+
+fn family_of<T: Float>(name: &str, a: &str, b: &str) -> Family<T> {
+    let (a, b) = (
+        T::from_f64(opt(a).unwrap_or(0.0)),
+        T::from_f64(opt(b).unwrap_or(0.0)),
+    );
+    match name {
+        "legendre" => Family::Legendre,
+        "chebyshev_t" => Family::ChebyshevT,
+        "hermite_he" => Family::HermiteHe,
+        "laguerre" => Family::Laguerre { alpha: a },
+        "gegenbauer" => Family::Gegenbauer { lambda: a },
+        "jacobi" => Family::Jacobi { alpha: a, beta: b },
+        _ => panic!("unknown family {name}"),
+    }
+}
+
+fn fresh_recurrence<T: Float>() {
+    let e = eps::<T>();
+    let rows = table("R");
+    assert!(rows.len() >= 40, "too few fresh recurrence rows");
+    let mut failures = Vec::new();
+    for r in &rows {
+        let family = family_of::<T>(r[0], r[1], r[2]);
+        let k: usize = r[3].parse().unwrap();
+        let (oa, ob) = (num(r[4]), num(r[5]));
+        let factor = if matches!(r[0], "gegenbauer" | "jacobi") {
+            64.0
+        } else {
+            16.0
+        };
+        let (ya, yb) = recurrence_coefficients(family, k).unwrap();
+        let mut ta = vec![T::ZERO; k + 1];
+        let mut tb = vec![T::ZERO; k + 1];
+        recurrence_table(family, &mut ta, &mut tb).unwrap();
+        let at = format!("{} a={} b={} k={k}", r[0], r[1], r[2]);
+        for (src, a, b) in [("scalar", ya, yb), ("table", ta[k], tb[k])] {
+            let (a, b) = (a.to_f64(), b.to_f64());
+            if !within((a - oa).abs(), factor * e * (oa.abs() + ob.sqrt())) {
+                failures.push(format!("{at}: {src} alpha {a} oracle {oa} (O9)"));
+            }
+            if !within((b - ob).abs(), factor * e * ob) {
+                failures.push(format!("{at}: {src} beta {b} oracle {ob} (O9)"));
+            }
+        }
+        // D4.6: positive beta for every admissible parameter, exact zero alpha when symmetric.
+        assert!(
+            yb > T::ZERO && tb.iter().all(|&b| b > T::ZERO),
+            "{at}: beta not positive"
+        );
+        if family.is_symmetric() {
+            assert!(
+                ta.iter().all(|&a| a == T::ZERO),
+                "{at}: symmetric alpha not zero"
+            );
+            assert_eq!(ya, T::ZERO, "{at}: symmetric scalar alpha not zero");
+        }
+    }
+    finish("FRESH_TABLES recurrence", &failures);
+}
+
+// Given fresh coefficient indices and parameters (negative admissible lambda, equal and
+// unequal Jacobi parameters), when the scalar and table forms run, then they meet the
+// independent O9 bound, beta is positive and alpha is exactly zero for symmetric families
+// (D2.3, D4.6).
+#[test]
+fn fresh_recurrence_both_precisions() {
+    fresh_recurrence::<f64>();
+    fresh_recurrence::<f32>();
+}
+
+fn fresh_rules<T: Float>() {
+    let e = eps::<T>();
+    let rows = table("G");
+    let mut rules = 0;
+    let mut start = 0;
+    while start < rows.len() {
+        let head = &rows[start];
+        let (name, pa, pb) = (head[0], head[1], head[2]);
+        let n: usize = head[3].parse().unwrap();
+        let group = &rows[start..start + n];
+        start += n;
+        rules += 1;
+        let (_, fixtures) = common::gauss::rules::<T>(name);
+        assert!(
+            fixtures.iter().all(|rule| rule.n() != n),
+            "{name} n={n} is not fresh"
+        );
+        let a = T::from_f64(opt(pa).unwrap_or(0.0));
+        let b = T::from_f64(opt(pb).unwrap_or(0.0));
+        let mut x = vec![T::ZERO; n];
+        let mut w = vec![T::ZERO; n];
+        rule_call(name, a, b, &mut x, &mut w).unwrap();
+        let at = format!("{name} a={pa} b={pb} n={n}");
+        let s = num(group[0][7]);
+        let mass = num(group[0][13]);
+        let (mut cum_y, mut cum_o, mut kwmax) = (0.0, 0.0, 0.0f64);
+        for (i, r) in group.iter().enumerate() {
+            let (ox, ow, kx, kw) = (num(r[5]), num(r[6]), num(r[8]), num(r[9]));
+            let (yx, yw) = (x[i].to_f64(), w[i].to_f64());
+            // D2.6/D2.8/D4.7: O7 nodes and relative weights, also for the small weights.
+            assert!(
+                within((yx - ox).abs(), kx * e * s),
+                "{at} i={i}: O7 node {yx} oracle {ox}"
+            );
+            assert!(
+                within((yw - ow).abs(), kw * e * ow),
+                "{at} i={i}: O7 weight {yw} oracle {ow}"
+            );
+            assert!(w[i] > T::ZERO, "{at} i={i}: weight not positive");
+            kwmax = kwmax.max(kw);
+            // D4.10: normalized cumulative mass follows the oracle partial sums.
+            cum_y += yw / mass;
+            cum_o += ow / mass;
+            assert!(
+                within((cum_y - cum_o).abs(), kw * e * (count(i) + 1.0) * cum_o),
+                "{at} i={i}: cumulative mass {cum_y} oracle {cum_o}"
+            );
+            assert!(cum_y > 0.0 && cum_y <= 1.0 + kwmax * e * count(n));
+        }
+        assert!(
+            within((cum_y - 1.0).abs(), kwmax * e * count(n)),
+            "{at}: total mass"
+        );
+        assert!(x.windows(2).all(|p| p[0] < p[1]), "{at}: nodes not rising");
+        rule_shape(name, (pa, pb), group, (&x, &w), (s, kwmax));
+    }
+    assert_eq!(rules, 9);
+}
+
+/// Support, symmetry and top-degree moment checks of one fresh rule (D4.7-D4.9).
+fn rule_shape<T: Float>(
+    name: &str,
+    (pa, pb): (&str, &str),
+    group: &[Vec<&str>],
+    (x, w): (&[T], &[T]),
+    (s, kwmax): (f64, f64),
+) {
+    let e = eps::<T>();
+    let n = x.len();
+    let at = format!("{name} a={pa} b={pb} n={n}");
+    // D4.7: support of the weight.
+    let (lo, hi) = if name.contains("laguerre") {
+        (0.0, f64::INFINITY)
+    } else if name.contains("hermite") {
+        (f64::NEG_INFINITY, f64::INFINITY)
+    } else {
+        (-1.0, 1.0)
+    };
+    assert!(
+        x.iter().all(|v| v.to_f64() >= lo && v.to_f64() <= hi),
+        "{at}: support"
+    );
+    if name.contains("lobatto") {
+        assert!(x[0] == -T::ONE && x[n - 1] == T::ONE, "{at}: Lobatto ends");
+    }
+    if name.contains("radau") {
+        assert!(x[0] == -T::ONE, "{at}: Radau end");
+    }
+    // D4.8: symmetric weights give mirrored nodes and equal mirrored weights.
+    let symmetric = name.contains("lobatto")
+        || name.contains("hermite")
+        || name == "gauss_gegenbauer"
+        || (name == "gauss_jacobi" && pa == pb);
+    if symmetric {
+        for i in 0..n {
+            let (kx, kw) = (num(group[i][8]), num(group[i][9]));
+            let (u, v) = (x[i].to_f64(), x[n - 1 - i].to_f64());
+            assert!(
+                within((u + v).abs(), 2.0 * kx * e * s),
+                "{at} i={i}: node symmetry"
+            );
+            let (p, q) = (w[i].to_f64(), w[n - 1 - i].to_f64());
+            assert!(
+                within((p - q).abs(), 2.0 * kw * e * p),
+                "{at} i={i}: weight symmetry"
+            );
+        }
+    }
+    // D4.9: the top two promised degrees integrate exactly (to rounding).
+    let deg: i32 = group[0][10].parse().unwrap();
+    for (j, mu) in [(deg, num(group[0][11])), (deg - 1, num(group[0][12]))] {
+        let got: f64 = (0..n).map(|i| w[i].to_f64() * x[i].to_f64().powi(j)).sum();
+        let size: f64 = (0..n)
+            .map(|i| w[i].to_f64() * x[i].to_f64().abs().powi(j))
+            .sum();
+        let k = kwmax.max(num(group[0][8])) * (f64::from(j) + count(n));
+        assert!(
+            within((got - mu).abs(), k * e * size),
+            "{at} j={j}: moment {got} oracle {mu}"
+>>>>>>> origin/dev-002
         );
     }
 }
 
+<<<<<<< HEAD
+=======
+// Given fresh orders and parameters of the remaining rules, when every Gauss rule runs in
+// both types, then nodes, relative small weights, support, symmetry, the top two moments and
+// the normalized cumulative mass meet O7 (D2.6, D2.8, D4.7-D4.10).
+#[test]
+fn fresh_remaining_rules_both_precisions() {
+    fresh_rules::<f64>();
+    fresh_rules::<f32>();
+}
+
+fn fresh_matrices<T: Float>() {
+    let e = eps::<T>();
+    let rows = table("M");
+    assert_eq!(rows.len(), 10);
+    for m in rows.chunks(5) {
+        let (alpha, beta) = (floats::<T>(&m[0][2..]), floats::<T>(&m[1][2..]));
+        let (ox, ow) = (floats::<f64>(&m[2][2..]), floats::<f64>(&m[3][2..]));
+        let (kx, kw) = (num(m[4][2]), num(m[4][3]));
+        let n = alpha.len();
+        let (mut x, mut w, mut work) = (vec![T::ZERO; n], vec![T::ZERO; n], vec![T::ZERO; n]);
+        gauss_from_recurrence(&alpha, &beta, &mut x, &mut w, &mut work).unwrap();
+        let s = ox.iter().fold(0.0f64, |a, v| a.max(v.abs()));
+        for i in 0..n {
+            let (yx, yw) = (x[i].to_f64(), w[i].to_f64());
+            assert!(
+                within((yx - ox[i]).abs(), kx * e * s),
+                "matrix n={n} i={i}: node {yx} oracle {}",
+                ox[i]
+            );
+            assert!(
+                within((yw - ow[i]).abs(), kw * e * ow[i]),
+                "matrix n={n} i={i}: weight {yw} oracle {}",
+                ow[i]
+            );
+            assert!(w[i] > T::ZERO);
+        }
+    }
+}
+
+// Given fresh arbitrary Jacobi matrices with positive beta, when gauss_from_recurrence runs,
+// then eigenvalues and first-component weights meet an independent 60-digit eigensolver at
+// the O7 form (D2.7).
+#[test]
+fn fresh_jacobi_matrices_both_precisions() {
+    fresh_matrices::<f64>();
+    fresh_matrices::<f32>();
+}
+
+fn fresh_series<T: Float>() {
+    let e = eps::<T>();
+    let rows = table("S");
+    let mut cases = 0;
+    let mut coeffs: Vec<T> = Vec::new();
+    for r in &rows {
+        if r[1] == "C" {
+            coeffs = floats::<T>(&r[2..]);
+            continue;
+        }
+        cases += 1;
+        let x = T::from_f64(num(r[2]));
+        let size: f64 = coeffs.iter().map(|c| c.to_f64().abs()).sum();
+        let bound = 16.0 * e * size;
+        let leg = legendre_series(&coeffs, x).unwrap().to_f64();
+        let che = chebyshev_series(&coeffs, x).unwrap().to_f64();
+        // D2.9: independent O10 comparison.
+        assert!(
+            within((leg - num(r[3])).abs(), bound),
+            "legendre series x={x}: {leg} oracle {}",
+            r[3]
+        );
+        assert!(
+            within((che - num(r[4])).abs(), bound),
+            "chebyshev series x={x}: {che} oracle {}",
+            r[4]
+        );
+        // D4.13: cancellation is exact (Clenshaw is odd in the coefficients).
+        let neg: Vec<T> = coeffs.iter().map(|&c| -c).collect();
+        assert_eq!(
+            legendre_series(&neg, x).unwrap(),
+            -legendre_series(&coeffs, x).unwrap()
+        );
+        assert_eq!(
+            chebyshev_series(&neg, x).unwrap(),
+            -chebyshev_series(&coeffs, x).unwrap()
+        );
+        // D4.13: additivity of c and its reverse.
+        let rev: Vec<T> = coeffs.iter().rev().copied().collect();
+        let sum: Vec<T> = coeffs.iter().zip(&rev).map(|(&p, &q)| p + q).collect();
+        for f in [legendre_series::<T>, chebyshev_series::<T>] {
+            let lhs = f(&sum, x).unwrap().to_f64();
+            let rhs = f(&coeffs, x).unwrap().to_f64() + f(&rev, x).unwrap().to_f64();
+            assert!(
+                within((lhs - rhs).abs(), 3.0 * 2.0 * bound),
+                "additivity x={x}"
+            );
+        }
+        // D4.13: each one-hot vector reproduces the single polynomial.
+        for k in 0..coeffs.len() {
+            let mut hot = vec![T::ZERO; coeffs.len()];
+            hot[k] = T::ONE;
+            let p = legendre_p(k, x).unwrap().to_f64();
+            let t = chebyshev_t(k, x).unwrap().to_f64();
+            let lp = legendre_series(&hot, x).unwrap().to_f64();
+            let lt = chebyshev_series(&hot, x).unwrap().to_f64();
+            assert!(
+                within((lp - p).abs(), 2.0 * 16.0 * e),
+                "one-hot legendre k={k} x={x}"
+            );
+            assert!(
+                within((lt - t).abs(), 2.0 * 16.0 * e),
+                "one-hot chebyshev k={k} x={x}"
+            );
+        }
+    }
+    assert_eq!(cases, 9);
+}
+
+// Given fresh coefficient vectors and points, when both series run, then they meet O10 against
+// 60-digit direct sums, and one-hot, additivity and exact cancellation hold (D2.9, D4.13).
+#[test]
+fn fresh_series_both_precisions() {
+    fresh_series::<f64>();
+    fresh_series::<f32>();
+}
+
+type Method<T> = fn(&[T], &[T], &mut [T], &mut [T], &mut [T]) -> R<()>;
+
+fn discrete_run<T: Float>(method: Method<T>, x: &[T], w: &[T], n: usize) -> (Vec<T>, Vec<T>) {
+    let (mut a, mut b, mut work) = (
+        vec![T::ZERO; n],
+        vec![T::ZERO; n],
+        vec![T::ZERO; 2 * x.len()],
+    );
+    method(x, w, &mut a, &mut b, &mut work).unwrap();
+    (a, b)
+}
+
+fn o11<T: Float>(
+    at: &str,
+    y: (&[T], &[T]),
+    o: (&[f64], &[f64]),
+    k: f64,
+    failures: &mut Vec<String>,
+) {
+    let e = eps::<T>();
+    for i in 0..o.0.len() {
+        let (ya, yb) = (y.0[i].to_f64(), y.1[i].to_f64());
+        let (oa, ob) = (o.0[i], o.1[i]);
+        if !within((ya - oa).abs(), k * e * (oa.abs() + ob.sqrt())) {
+            failures.push(format!("{at} i={i}: alpha {ya} reference {oa}"));
+        }
+        if !within((yb - ob).abs(), k * e * ob) {
+            failures.push(format!("{at} i={i}: beta {yb} reference {ob}"));
+        }
+    }
+}
+
+fn fresh_discrete<T: Float>() {
+    let e = eps::<T>();
+    let rows = table("D");
+    assert_eq!(rows.len(), 15);
+    let mut failures = Vec::new();
+    for d in rows.chunks(5) {
+        let (x, w) = (floats::<T>(&d[0][2..]), floats::<T>(&d[1][2..]));
+        let (oa, ob) = (floats::<f64>(&d[2][2..]), floats::<f64>(&d[3][2..]));
+        let k = num(d[4][2]);
+        let (m, n) = (x.len(), oa.len());
+        let methods: [(&str, Method<T>); 2] =
+            [("stieltjes", stieltjes::<T>), ("lanczos", lanczos::<T>)];
+        for (name, method) in methods {
+            let at = format!("{name} m={m} n={n}");
+            // D2.10: independent O11 comparison.
+            let (a, b) = discrete_run(method, &x, &w, n);
+            o11::<T>(&at, (&a, &b), (&oa, &ob), k, &mut failures);
+            // D4.12: a permutation of the measure gives the same coefficients.
+            let order: Vec<usize> = (0..m).map(|i| (i * 5 + 3) % m).collect();
+            let mut seen = order.clone();
+            seen.sort_unstable();
+            seen.dedup();
+            let order = if seen.len() == m {
+                order
+            } else {
+                (0..m).rev().collect()
+            };
+            let px: Vec<T> = order.iter().map(|&i| x[i]).collect();
+            let pw: Vec<T> = order.iter().map(|&i| w[i]).collect();
+            let (pa, pb) = discrete_run(method, &px, &pw, n);
+            o11::<T>(
+                &format!("{at} permuted"),
+                (&pa, &pb),
+                (&oa, &ob),
+                k,
+                &mut failures,
+            );
+            // D4.12: positive mass scaling multiplies beta_0 only.
+            for c in [4.0, 3.0] {
+                let sw: Vec<T> = w.iter().map(|&v| v * T::from_f64(c)).collect();
+                let (sa, sb) = discrete_run(method, &x, &sw, n);
+                let mut scaled = ob.clone();
+                scaled[0] *= c;
+                o11::<T>(
+                    &format!("{at} scaled {c}"),
+                    (&sa, &sb),
+                    (&oa, &scaled),
+                    2.0 * k,
+                    &mut failures,
+                );
+            }
+            // D4.11: with n = m the full measure is reconstructed by the Gauss solver.
+            if n == m {
+                let (mut gx, mut gw, mut work) =
+                    (vec![T::ZERO; m], vec![T::ZERO; m], vec![T::ZERO; m]);
+                gauss_from_recurrence(&a, &b, &mut gx, &mut gw, &mut work).unwrap();
+                let s = x.iter().fold(0.0f64, |acc, v| acc.max(v.to_f64().abs()));
+                let mass: f64 = w.iter().map(|v| v.to_f64()).sum();
+                for i in 0..m {
+                    let (dx, dw) = ((gx[i] - x[i]).to_f64().abs(), (gw[i] - w[i]).to_f64().abs());
+                    if !within(dx, k * count(m) * e * s) || !within(dw, k * count(m) * e * mass) {
+                        failures.push(format!(
+                            "{at} i={i}: reconstruction {} {} of {} {}",
+                            gx[i], gw[i], x[i], w[i]
+                        ));
+                    }
+                }
+            }
+        }
+    }
+    finish("FRESH_TABLES discrete", &failures);
+}
+
+// Given fresh distinct positive measures, when both discrete methods run, then they meet O11
+// against a 60-digit Stieltjes procedure, are invariant under permutation, scale only beta_0
+// with the mass, and n = m reconstructs the measure (D2.10, D4.11, D4.12).
+#[test]
+fn fresh_discrete_measures_both_precisions() {
+    fresh_discrete::<f64>();
+    fresh_discrete::<f32>();
+}
+
+>>>>>>> origin/dev-002
 fn source(path: &str) -> String {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     std::fs::read_to_string(root.join(path)).unwrap()
