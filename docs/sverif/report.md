@@ -157,7 +157,7 @@ SVERIF: B 2026-12-06 de478823a76320ef42baa9eae815abf950cb2c8b
 `tests/sverif.rs` adds these checks in f64 and f32 (no ignored tests):
 - `fresh_gauss_orders_both_precisions`: generator-produced order 6, absent from fixtures,
   for Legendre, Chebyshev T/U, Hermite/Hermite-E; route O nodes/weights meet O7.
-- `skipped_gauss_both_precisions`: eleven rules and the recurrence solver, fixture O/X/P.
+- `skipped_gauss_both_precisions`: eleven rules plus the Legendre recurrence solver, fixture O/X/P.
 - `skipped_tables_both_precisions`: scalar/table recurrence, both series and both discrete methods, O/X/P.
 - `all_error_variants_payload_and_display`: public failures check all five core
   variants, exact payload/name, Display and source in both precisions.
@@ -214,3 +214,12 @@ unit tests do not establish replay coverage:
 | `RM_ORTHOPOLY_PANIC` | GAP: no deliberate panic induced. |
 | `RM_ORTHOPOLY_UNKNOWN_ERROR` | GAP: per-binding replay occurrence/payload not established. |
 | `RM_ORTHOPOLY_UNKNOWN_FAMILY` | GAP: per-binding replay occurrence/payload not established. |
+
+Additional named utility/error replay gaps: WASM `load`, `OrthopolyError`;
+PyO3 `batch_kernel`, `BatchLengthError`, lane input errors, `PyBufferError`;
+ctypes/PyO3 `OrthopolyError`, `InvalidInputError`, `OrderTooLargeError`,
+`LengthMismatchError`, `EmptySliceError`, `NoConvergenceError`, `UnknownFamilyError`.
+Go family constructors and `Check`/`Support`/`IsSymmetric`, error `Error`/`Is`;
+Perl `throw`, stringification, all error detail accessors and `LibraryNotFound`.
+The independent merged Perl implementation is retained; this follow-up edits tests,
+this audit and required notes only, with no product or gate changes.
