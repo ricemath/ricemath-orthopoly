@@ -93,7 +93,14 @@ fn fresh<T: Float>() {
         // Given fresh oracle inputs, when all nine fill forms run, then their
         // terminal values meet the same independent O6 bound as scalar values.
         let mut out = vec![T::ZERO; n + 1];
-        fill(f[0], T::from_f64(a), T::from_f64(b), T::from_f64(x), &mut out).unwrap();
+        fill(
+            f[0],
+            T::from_f64(a),
+            T::from_f64(b),
+            T::from_f64(x),
+            &mut out,
+        )
+        .unwrap();
         if !within((out[n].to_f64() - o).abs(), k * e * mag) {
             failures.push(format!("{at}: fill {} oracle {o}", out[n]));
         }
