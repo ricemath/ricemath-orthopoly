@@ -913,6 +913,390 @@ fn d4_4_d4_5_reductions_scaling_and_reflection_both_precisions() {
     reductions::<f32>();
 }
 
+// ---- R2 core boundary proofs (D3.1-D3.8, D3.10-D3.14) ----
+
+/// Adjacent representable values, per type.
+trait Edge: Float {
+    fn up(self) -> Self;
+    fn down(self) -> Self;
+}
+macro_rules! edge {
+    ($t:ty, $next:path) => {
+        impl Edge for $t {
+            fn up(self) -> Self {
+                $next(self, <$t>::INFINITY)
+            }
+            fn down(self) -> Self {
+                $next(self, <$t>::NEG_INFINITY)
+            }
+        }
+    };
+}
+edge!(f64, libm::nextafter);
+edge!(f32, libm::nextafterf);
+
+fn bad(name: &'static str, reason: &'static str) -> Error {
+    Error::InvalidInput { name, reason }
+}
+fn ls(name: &'static str, expected: usize, found: usize) -> Error {
+    Error::LengthMismatch {
+        name,
+        expected,
+        found,
+    }
+}
+/// `a` with entry `i` set to `v`.
+fn at<T: Copy>(mut a: [T; 3], i: usize, v: T) -> [T; 3] {
+    a[i] = v;
+    a
+}
+fn empty(name: &'static str) -> Error {
+    Error::EmptySlice { name }
+}
+fn big(name: &'static str, value: usize) -> Error {
+    Error::OrderTooLarge {
+        name,
+        value,
+        max: MAX_ORDER,
+    }
+}
+/// The call failed with exactly `e`.
+#[track_caller]
+fn ck<V: core::fmt::Debug>(r: R<V>, e: Error) {
+    assert_eq!(r.unwrap_err(), e);
+}
+/// The call failed and the error names argument `name`.
+#[track_caller]
+fn ckn<V: core::fmt::Debug>(r: R<V>, name: &str) {
+    assert_eq!(common::error_name(&r.unwrap_err()), Some(name));
+}
+
+const FAMILIES: &str = "legendre_p chebyshev_t chebyshev_u hermite_h hermite_he laguerre_l \
+                        gen_laguerre_l gegenbauer_c jacobi_p";
+
+fn d31<T: Edge>() {
+    let (nan, inf) = (T::from_f64(f64::NAN), T::from_f64(f64::INFINITY));
+    let (sub, tiny) = (T::MIN_POSITIVE.down(), T::MIN_POSITIVE);
+    let finite = [
+        T::ZERO,
+        -T::ZERO,
+        sub,
+        -sub,
+        T::MAX,
+        -T::MAX,
+        tiny,
+        -tiny,
+        T::EPSILON,
+    ];
+    let (h, mut out) = (T::from_f64(0.5), [T::ZERO; 3]);
+    for f in FAMILIES.split_whitespace() {
+        for x in [nan, inf, -inf] {
+            ck(value::<T>(f, 2, h, h, x), bad("x", "must be finite"));
+            ck(fill::<T>(f, h, h, x, &mut out), bad("x", "must be finite"));
+        }
+        for x in finite {
+            // a finite x is never an input error (the value may overflow to infinity)
+            value::<T>(f, 3, h, h, x).unwrap();
+            fill::<T>(f, h, h, x, &mut out).unwrap();
+        }
+    }
+    let pbad = || bad("alpha", "must be finite and greater than -1");
+    for p in [nan, inf, -inf] {
+        ck(gen_laguerre_l(2, p, h), pbad());
+        ck(gen_laguerre_l_with_derivative(2, p, h), pbad());
+        ckn(jacobi_p(2, p, h, h), "alpha");
+        ckn(jacobi_p(2, h, p, h), "beta");
+        ckn(gegenbauer_c(2, p, h), "lambda");
+        ckn(jacobi_p(2, p, h, p), "alpha"); // parameters are checked before x
+    }
+}
+
+fn order_errors<T: Edge>() {
+    let (h, n, nan) = (T::from_f64(0.5), MAX_ORDER + 1, T::from_f64(f64::NAN));
+    for f in FAMILIES.split_whitespace() {
+        ck(value::<T>(f, n, h, h, h), big("n", n));
+        ck(value::<T>(f, n, nan, h, nan), big("n", n)); // the order is checked first
+        ck(value::<T>(f, usize::MAX, h, h, h), big("n", usize::MAX));
+        value::<T>(f, MAX_ORDER, h, h, T::ZERO).unwrap();
+    }
+    let rc = |k| recurrence_coefficients::<T>(Family::Legendre, k);
+    ck(rc(n), big("k", n));
+    ck(rc(usize::MAX), big("k", usize::MAX));
+    rc(MAX_ORDER).unwrap();
+}
+
+fn slice_limits<T: Edge>() {
+    let h = T::from_f64(0.5);
+    for f in FAMILIES.split_whitespace() {
+        ck(fill::<T>(f, h, h, h, &mut []), empty("out"));
+        let mut over = vec![T::ONE; MAX_ORDER + 2];
+        ck(fill::<T>(f, h, h, h, &mut over), big("out", MAX_ORDER + 1));
+        assert!(over.iter().all(|&v| v == T::ONE), "{f} untouched on error");
+    }
+    // a full MAX_ORDER + 1 slice is accepted; one family keeps the debug run short
+    let mut out = vec![T::ZERO; MAX_ORDER + 1];
+    fill::<T>("legendre_p", h, h, h, &mut out).unwrap();
+    let (last, _) = value::<T>("legendre_p", MAX_ORDER, h, h, h).unwrap();
+    assert_eq!(out[MAX_ORDER].to_f64().to_bits(), last.to_f64().to_bits());
+}
+
+fn param_thresholds<T: Edge>() {
+    let (m1, h, x) = (-T::ONE, T::from_f64(0.5), T::from_f64(0.25));
+    let (above, mut o) = (m1.up(), [T::ZERO; 3]);
+    gen_laguerre_l(2, above, x).unwrap();
+    gen_laguerre_l_with_derivative(2, above, x).unwrap();
+    gen_laguerre_l_all(above, x, &mut o).unwrap();
+    jacobi_p(2, above, h, x).unwrap();
+    jacobi_p(2, h, above, x).unwrap();
+    jacobi_p_with_derivative(2, h, above, x).unwrap();
+    jacobi_p_all(above, above, x, &mut o).unwrap();
+    for p in [m1, m1.down(), -T::MAX] {
+        ckn(gen_laguerre_l(2, p, x), "alpha");
+        ckn(gen_laguerre_l_with_derivative(2, p, x), "alpha");
+        ckn(gen_laguerre_l_all(p, x, &mut o), "alpha");
+        ckn(jacobi_p(2, p, h, x), "alpha");
+        ckn(jacobi_p(2, h, p, x), "beta");
+        ckn(jacobi_p_with_derivative(2, h, p, x), "beta");
+        ckn(jacobi_p_all(p, h, x, &mut o), "alpha");
+        ckn(jacobi_p_all(h, p, x, &mut o), "beta");
+        let [a, b, c] = &mut [[T::ZERO; 2]; 3];
+        ckn(gauss_gen_laguerre(p, a, b, c), "alpha");
+    }
+    let mh = -h;
+    gegenbauer_c(2, mh.up(), x).unwrap();
+    gegenbauer_c_with_derivative(2, mh.up(), x).unwrap();
+    gegenbauer_c_all(mh.up(), x, &mut o).unwrap();
+    for p in [mh, mh.down(), m1] {
+        ckn(gegenbauer_c(2, p, x), "lambda");
+        ckn(gegenbauer_c_with_derivative(2, p, x), "lambda");
+        ckn(gegenbauer_c_all(p, x, &mut o), "lambda");
+    }
+    // signed zero is the same parameter as zero
+    let j3 = |a: T| jacobi_p(3, a, a, x).unwrap().to_f64().to_bits();
+    assert_eq!(j3(-T::ZERO), j3(T::ZERO));
+}
+
+fn jacobi_singular<T: Edge>() {
+    // alpha = beta = -1/2 (alpha + beta = -1): P_n = T_n * binom(2n, n) / 4^n.
+    let (m, tol) = (T::from_f64(-0.5), 16.0 * eps::<T>());
+    for x in [-0.75, -0.25, 0.0, 0.3, 0.9] {
+        let xt = T::from_f64(x);
+        for (n, s) in [1.0, 0.5, 0.375, 0.3125, 0.273_437_5].iter().enumerate() {
+            let got = jacobi_p(n, m, m, xt).unwrap().to_f64();
+            let want = s * chebyshev_t(n, xt).unwrap().to_f64();
+            assert!(
+                (got - want).abs() <= tol * (1.0 + want.abs()),
+                "n={n} x={x}"
+            );
+        }
+    }
+    // k = 0..2 coefficients are finite on and next to the singular sum.
+    let q = T::from_f64(-0.25);
+    for (alpha, beta) in [(m, m), (m.up(), m), (m.down(), m), (m, m.up()), (q, q + m)] {
+        for k in 0..3 {
+            let (a, b) = recurrence_coefficients(Family::Jacobi { alpha, beta }, k).unwrap();
+            assert!(a.is_finite() && b.is_finite(), "k={k}");
+        }
+    }
+    // limiting formula at k = 0: alpha_0 = (beta - alpha)/(alpha + beta + 2).
+    let (alpha, beta) = (T::from_f64(0.25), T::from_f64(0.75));
+    let (a0, _) = recurrence_coefficients(Family::Jacobi { alpha, beta }, 0).unwrap();
+    assert!((a0.to_f64() - 0.5 / 3.0).abs() <= tol);
+}
+
+/// -1 or +1 for a signed infinity, 0 for a finite value.
+fn sign_of<T: Float>(v: T) -> i8 {
+    let x = v.to_f64();
+    i8::from(x.is_infinite() && x > 0.0) - i8::from(x.is_infinite() && x < 0.0)
+}
+
+fn overflow<T: Edge>() {
+    let (big, z) = (T::MAX, T::ZERO);
+    for n in [3usize, 4, 5] {
+        let neg = if n % 2 == 1 { -1 } else { 1 };
+        for f in "hermite_h hermite_he chebyshev_t chebyshev_u legendre_p".split(' ') {
+            let (p, d) = value::<T>(f, n, z, z, big).unwrap();
+            assert_eq!(sign_of(p), 1, "{f} {n} +");
+            let (m, _) = value::<T>(f, n, z, z, -big).unwrap();
+            assert_eq!(sign_of(m), neg, "{f} {n} -");
+            assert!(!d.is_nan() || f == "hermite_h", "{f} derivative");
+        }
+    }
+    // Laguerre: (-x)^n / n! dominates for large |x|.
+    let lag = |n, x| sign_of(laguerre_l(n, x).unwrap());
+    assert_eq!((lag(3, big), lag(3, -big), lag(4, -big)), (-1, 1, 1));
+    assert_eq!(hermite_he(1, big).unwrap(), big);
+    assert_eq!(sign_of(hermite_h(2, big).unwrap()), 1);
+}
+
+fn solver_validation<T: Edge>() {
+    let (z, o) = (T::ZERO, T::ONE);
+    let (nan, inf) = (T::from_f64(f64::NAN), T::from_f64(f64::INFINITY));
+    // gauss_from_recurrence: spec order nodes, weights, work, alpha, beta
+    let r = |a: &[T], b: &[T], n: usize, w: usize, k: usize| {
+        gauss_from_recurrence(a, b, &mut vec![z; n], &mut vec![z; w], &mut vec![z; k])
+    };
+    ck(r(&[z; 3], &[o; 3], 0, 3, 3), empty("nodes"));
+    ck(r(&[z; 3], &[o; 3], 3, 2, 3), ls("weights", 3, 2));
+    ck(r(&[z; 3], &[o; 3], 3, 3, 4), ls("work", 3, 4));
+    ck(r(&[z; 2], &[o; 3], 3, 3, 3), ls("alpha", 3, 2));
+    ck(r(&[z; 3], &[o; 4], 3, 3, 3), ls("beta", 3, 4));
+    // multiple faults: the first in spec order wins
+    ck(r(&[z; 1], &[o; 1], 3, 2, 5), ls("weights", 3, 2));
+    ck(r(&[z; 1], &[o; 1], 3, 3, 5), ls("work", 3, 5));
+    // invalid coefficient at first / middle / last position
+    let abad = || bad("alpha", "must be finite");
+    for pos in 0..3 {
+        for v in [nan, inf, -inf] {
+            ck(r(&at([z; 3], pos, v), &[o; 3], 3, 3, 3), abad());
+        }
+        for v in [nan, inf, z, -o, -inf] {
+            ckn(r(&[z; 3], &at([o; 3], pos, v), 3, 3, 3), "beta");
+        }
+    }
+    ck(r(&[nan; 3], &[nan; 3], 3, 3, 3), abad()); // alpha before beta
+    // recurrence_table: empty alpha, then beta length, then family
+    let (alpha, beta) = (-o, -o);
+    let (fam, leg) = (Family::Jacobi { alpha, beta }, Family::Legendre);
+    ck(recurrence_table::<T>(leg, &mut [], &mut []), empty("alpha"));
+    let (mut a, mut b) = ([o; 2], [z; 3]);
+    ck(recurrence_table(fam, &mut a, &mut b), ls("beta", 2, 3));
+    ckn(recurrence_table(fam, &mut a, &mut [z; 2]), "alpha");
+    assert_eq!(a, [o; 2], "no write on error");
+}
+
+type DiscreteFn<T> = fn(&[T], &[T], &mut [T], &mut [T], &mut [T]) -> R<()>;
+type SeriesFn<T> = fn(&[T], T) -> R<T>;
+
+fn discrete_validation<T: Edge>() {
+    let (z, o) = (T::ZERO, T::ONE);
+    let (nan, inf) = (T::from_f64(f64::NAN), T::from_f64(f64::INFINITY));
+    let wbad = || bad("weights", "must be finite and positive");
+    let xbad = || bad("nodes", "must be finite");
+    let methods: [DiscreteFn<T>; 2] = [stieltjes::<T>, lanczos::<T>];
+    for m in methods {
+        let run = |x: &[T], w: &[T], na: usize, nb: usize, nw: usize| {
+            m(x, w, &mut vec![z; na], &mut vec![z; nb], &mut vec![z; nw])
+        };
+        let x3 = [z, o, o + o];
+        ck(run(&[], &[], 1, 1, 0), empty("nodes"));
+        ck(run(&x3, &[o; 2], 2, 2, 6), ls("weights", 3, 2));
+        ck(run(&x3, &[o; 3], 2, 3, 6), ls("beta", 2, 3));
+        ck(run(&x3, &[o; 3], 4, 4, 6), ls("alpha", 3, 4));
+        ck(run(&x3, &[o; 3], 0, 0, 6), ls("alpha", 3, 0));
+        ck(run(&x3, &[o; 3], 2, 2, 5), ls("work", 6, 5));
+        // multiple faults: lengths before values, weights before nodes
+        ck(run(&[nan; 3], &[nan; 2], 2, 2, 6), ls("weights", 3, 2));
+        ck(run(&[nan; 3], &[nan; 3], 2, 2, 6), wbad());
+        ck(run(&[nan; 3], &[o; 3], 2, 2, 6), xbad());
+        for pos in 0..3 {
+            for w in [nan, inf, z, -o] {
+                ck(run(&x3, &at([o; 3], pos, w), 2, 2, 6), wbad());
+            }
+            for v in [nan, inf, -inf] {
+                ck(run(&at(x3, pos, v), &[o; 3], 2, 2, 6), xbad());
+            }
+        }
+        run(&x3, &[o; 3], 3, 3, 6).unwrap(); // maximal alpha length equals the node count
+    }
+    // Stieltjes exhausted support: more coefficients than distinct nodes
+    let h = T::from_f64(0.5);
+    let r = stieltjes(&[o, o], &[h; 2], &mut [z; 2], &mut [z; 2], &mut [z; 4]);
+    let reason = "discrete Stieltjes residual has no positive finite norm";
+    ck(r, Error::NoConvergence { reason });
+}
+
+fn series_validation<T: Edge>() {
+    let (z, o, h) = (T::ZERO, T::ONE, T::from_f64(0.5));
+    let (nan, inf) = (T::from_f64(f64::NAN), T::from_f64(f64::INFINITY));
+    let cbad = || bad("coeffs", "must be finite");
+    let fs: [SeriesFn<T>; 2] = [chebyshev_series::<T>, legendre_series::<T>];
+    for s in fs {
+        ck(s(&[], z), empty("coeffs"));
+        for pos in 0..3 {
+            for v in [nan, inf, -inf] {
+                let c = at([o; 3], pos, v);
+                ck(s(&c, z), cbad());
+                ck(s(&c, nan), cbad()); // coefficients before x
+            }
+        }
+        ck(s(&[o; 3], nan), bad("x", "must be finite"));
+        ck(s(&[o; 3], -inf), bad("x", "must be finite"));
+        // cancellation: T_k(1) = P_k(1) = 1, so these sums are exactly zero
+        assert_eq!(s(&[o, -o], o).unwrap(), z);
+        assert_eq!(s(&[o, o, -o - o], o).unwrap(), z);
+    }
+    assert_eq!(chebyshev_series(&[z, z, o], h).unwrap().to_f64(), -0.5);
+    assert_eq!(legendre_series(&[z, z, o], h).unwrap().to_f64(), -0.125);
+}
+
+fn fault_order<T: Edge>() {
+    let (nan, z, h) = (T::from_f64(f64::NAN), T::ZERO, T::from_f64(0.5));
+    let n = MAX_ORDER + 1;
+    // evaluation: n, then parameters (alpha before beta), then x
+    ckn(jacobi_p(n, nan, nan, nan), "n");
+    ckn(jacobi_p(1, nan, nan, nan), "alpha");
+    ckn(jacobi_p(1, z, nan, nan), "beta");
+    ckn(jacobi_p(1, z, z, nan), "x");
+    ckn(gen_laguerre_l(n, nan, nan), "n");
+    ckn(gen_laguerre_l(1, nan, nan), "alpha");
+    ckn(gegenbauer_c(n, -T::ONE, nan), "n");
+    ckn(gegenbauer_c(1, -T::ONE, nan), "lambda");
+    ckn(gegenbauer_c(1, h, nan), "x");
+    // fill: empty or oversized slice reported before a bad parameter or x
+    ck(legendre_p_all(nan, &mut []), empty("out"));
+    let mut over = vec![z; n + 1];
+    ck(legendre_p_all(nan, &mut over), big("out", n));
+    ck(jacobi_p_all(nan, nan, nan, &mut []), empty("out"));
+    ckn(jacobi_p_all(nan, nan, nan, &mut [z; 2]), "alpha");
+    // rule: nodes, then weights length, then work length, then family parameter
+    ck(gauss_legendre::<T>(&mut [], &mut [z; 2]), empty("nodes"));
+    ck(
+        gauss_legendre(&mut [z; 3], &mut [z; 2]),
+        ls("weights", 3, 2),
+    );
+    let g = |a: T, b: T, n: usize, w: usize, k: usize| {
+        gauss_jacobi(a, b, &mut vec![z; n], &mut vec![z; w], &mut vec![z; k])
+    };
+    ck(g(nan, nan, 0, 1, 1), empty("nodes"));
+    ck(g(nan, nan, 3, 2, 1), ls("weights", 3, 2));
+    ck(g(nan, nan, 3, 3, 1), ls("work", 3, 1));
+    ckn(g(nan, nan, 3, 3, 3), "alpha");
+    ckn(g(z, nan, 3, 3, 3), "beta");
+    let [a, b] = &mut [[z; 2]; 2];
+    ck(gauss_gegenbauer(nan, a, b, &mut [z; 1]), ls("work", 2, 1));
+}
+
+/// Each listed test runs its body in f64 and then in f32.
+macro_rules! both_types {
+    ($($(#[doc = $d:literal])* $name:ident => $body:ident;)*) => {
+        $($(#[doc = $d])* #[test] fn $name() { $body::<f64>(); $body::<f32>(); })*
+    };
+}
+
+both_types! {
+    /// Given every float position and signed extreme, then payloads are exact (D3.1).
+    d3_1_float_positions_both_types => d31;
+    /// Given `MAX_ORDER` and one above, then n/k payloads are exact (D3.2).
+    d3_2_order_limits_all_families => order_errors;
+    /// Given empty, maximum and oversized output slices, then errors are exact (D3.3).
+    d3_3_output_slice_limits => slice_limits;
+    /// Given parameters at and next to their thresholds, then accept/reject is exact (D3.4).
+    d3_4_parameter_thresholds => param_thresholds;
+    /// Given Jacobi singular parameter sums, then limiting formulas hold (D3.5).
+    d3_5_jacobi_singular_sums => jacobi_singular;
+    /// Given signed overflow regimes, then infinities carry the correct sign (D3.6-D3.8).
+    d3_6_to_8_signed_overflow => overflow;
+    /// Given bad solver slices and coefficients, then the first failure is exact (D3.10-D3.11).
+    d3_10_11_solver_validation => solver_validation;
+    /// Given invalid discrete inputs at each position, then payloads are exact (D3.12).
+    d3_12_discrete_validation => discrete_validation;
+    /// Given invalid series coefficients and exact cancellation, then results are exact (D3.13).
+    d3_13_series_validation => series_validation;
+    /// Given multiple simultaneous faults, then the first documented fault is reported (D3.14).
+    d3_14_multiple_fault_order => fault_order;
+}
+
 // generator: tools/sverif/fresh_points.py --tables; mpmath 1.3.0; numpy 2.3.5; 60 digits; 2026-12-07
 // Pasted output of `python3 -I tools/sverif/fresh_points.py --tables` (no value typed).
 // Tags: R recurrence (O9), G remaining Gauss rules (O7), M Jacobi matrices, S series (O10),
@@ -1676,4 +2060,312 @@ fn public_item_docs_match_audit() {
     for finding in ["F2 (D1.28)", "F3 (D6.1, D6.4)", "F5 (D6.3)", "F6 (D6.6)"] {
         assert!(report.contains(finding), "missing finding {finding}");
     }
+}
+
+// D7.3: each bound category of the shared helpers rejects a result just outside its bound
+// (1.5 times the declared bound) and accepts one just inside it (0.5 times). The perturbed
+// results come from the fixture oracle values, so the declared bounds are used unchanged.
+
+const OUTSIDE: f64 = 1.5;
+const INSIDE: f64 = 0.5;
+
+const EVAL_FUNCTIONS: [&str; 9] = [
+    "legendre_p",
+    "chebyshev_t",
+    "chebyshev_u",
+    "hermite_h",
+    "hermite_he",
+    "laguerre_l",
+    "gen_laguerre_l",
+    "gegenbauer_c",
+    "jacobi_p",
+];
+
+/// The panic text of `f`, which must panic.
+fn rejection(f: impl FnOnce()) -> String {
+    match std::panic::catch_unwind(core::panic::AssertUnwindSafe(f)) {
+        Ok(()) => panic!("a result outside the bound was accepted"),
+        Err(p) => p
+            .downcast_ref::<String>()
+            .cloned()
+            .unwrap_or_else(|| p.downcast_ref::<&str>().unwrap_or(&"").to_string()),
+    }
+}
+
+fn lines_with(text: &str, part: &str) -> usize {
+    text.lines().filter(|l| l.contains(part)).count()
+}
+
+type Key = (usize, u64, u64, u64);
+
+fn key<T: Float>(n: usize, a: T, b: T, x: T) -> Key {
+    (
+        n,
+        a.to_f64().to_bits(),
+        b.to_f64().to_bits(),
+        x.to_f64().to_bits(),
+    )
+}
+
+/// Oracle value, value bound, oracle derivative and derivative bound of each finite row.
+fn eval_bounds<T: Float>(f: &str) -> std::collections::HashMap<Key, (f64, f64, f64, f64)> {
+    let e = eps::<T>();
+    let mut m = std::collections::HashMap::new();
+    for r in common::eval::rows::<T>(f).1 {
+        let (Some(o), Some(d), None) = (r.o, r.d, &r.error) else {
+            continue;
+        };
+        if !o.is_finite() || !d.is_finite() {
+            continue;
+        }
+        let t = |v: Option<f64>| T::from_f64(v.unwrap_or(0.0));
+        m.entry(key(r.n, t(r.a), t(r.b), T::from_f64(r.x)))
+            .or_insert((o, r.k * e * r.mag, d, r.k * e * r.dmag));
+    }
+    m
+}
+
+fn eval_value_bound<T: Float>() {
+    for f in EVAL_FUNCTIONS {
+        let m = eval_bounds::<T>(f);
+        let shifted = |s: f64| {
+            let m = &m;
+            move |n, a: T, b: T, x: T| match m.get(&key(n, a, b, x)) {
+                Some(&(o, ob, _, _)) => Ok(T::from_f64(o + s * ob)),
+                None => value::<T>(f, n, a, b, x).map(|v| v.0),
+            }
+        };
+        common::eval::replay::<T, _>(f, shifted(INSIDE));
+        let text = rejection(|| {
+            common::eval::replay::<T, _>(f, shifted(OUTSIDE));
+        });
+        let keys = m.values().filter(|v| v.1 > 0.0).count();
+        assert!(keys > 0, "{f}: no row with a positive bound");
+        assert!(
+            lines_with(&text, ": O: ") >= keys,
+            "{f}: {} of {keys} rows outside the value bound rejected",
+            lines_with(&text, ": O: ")
+        );
+    }
+}
+
+#[test]
+fn eval_value_bound_rejects_just_outside_both_precisions() {
+    eval_value_bound::<f64>();
+    eval_value_bound::<f32>();
+}
+
+fn eval_derivative_bound<T: Float>() {
+    for f in EVAL_FUNCTIONS {
+        let m = eval_bounds::<T>(f);
+        let shifted = |s: f64| {
+            let m = &m;
+            move |n, a: T, b: T, x: T| match m.get(&key(n, a, b, x)) {
+                Some(&(o, _, d, db)) => Ok((T::from_f64(o), T::from_f64(d + s * db))),
+                None => value::<T>(f, n, a, b, x),
+            }
+        };
+        common::eval::replay_with_derivative::<T, _>(f, shifted(INSIDE));
+        let text = rejection(|| {
+            common::eval::replay_with_derivative::<T, _>(f, shifted(OUTSIDE));
+        });
+        let keys = m.values().filter(|v| v.3 > 0.0).count();
+        assert!(keys > 0, "{f}: no row with a positive derivative bound");
+        let got = lines_with(&text, "derivative: O: ");
+        assert!(
+            got >= keys,
+            "{f}: {got} of {keys} rows outside the derivative scale bound rejected"
+        );
+        assert_eq!(
+            lines_with(&text, "derivative: O: "),
+            lines_with(&text, ": O: "),
+            "{f}: a value bound failed while only derivatives were shifted"
+        );
+    }
+}
+
+#[test]
+fn eval_derivative_scale_bound_rejects_just_outside_both_precisions() {
+    eval_derivative_bound::<f64>();
+    eval_derivative_bound::<f32>();
+}
+
+const BOUND_RULES: [&str; 5] = [
+    "gauss_legendre",
+    "gauss_hermite",
+    "gauss_laguerre",
+    "gauss_gen_laguerre",
+    "gauss_jacobi",
+];
+
+/// Runs `check_rule` on the fixture rule `g` with the changed nodes, weights and moments.
+fn rule_failures(g: &common::gauss::Rule, x: &[f64], w: &[f64], e: f64) -> Vec<String> {
+    let mut report = common::gauss::Report::default();
+    let mut failures = Vec::new();
+    common::gauss::check_rule(g, x, w, e, &mut report, &mut failures);
+    failures
+}
+
+fn gauss_bounds<T: Float>() {
+    let e = eps::<T>();
+    for rule in BOUND_RULES {
+        let (_, groups) = common::gauss::rules::<T>(rule);
+        assert!(!groups.is_empty(), "{rule}: no rules");
+        for g in &groups {
+            let at = format!("{rule} a={:?} b={:?} n={}", g.a, g.b, g.n());
+            assert!(rule_failures(g, &g.x, &g.w, e).is_empty(), "{at}: oracle");
+            // The smallest weight: the bound is relative to that weight, not absolute.
+            let i = (0..g.n())
+                .min_by(|&p, &q| g.w[p].total_cmp(&g.w[q]))
+                .unwrap();
+            for (s, rejected) in [(INSIDE, false), (OUTSIDE, true)] {
+                let mut w = g.w.clone();
+                w[i] *= 1.0 + s * g.kw[i] * e;
+                let f = rule_failures(g, &g.x, &w, e);
+                assert_eq!(
+                    f.iter().any(|l| l.contains("O: weight")),
+                    rejected,
+                    "{at} i={i} weight {s}: {f:?}"
+                );
+                let mut x = g.x.clone();
+                x[i] += s * g.kx[i] * e * g.s;
+                let f = rule_failures(g, &x, &g.w, e);
+                assert_eq!(
+                    f.iter().any(|l| l.contains("O: node")),
+                    rejected,
+                    "{at} i={i} node {s}: {f:?}"
+                );
+                if g.moments.is_empty() {
+                    continue;
+                }
+                let mut h = g.clone();
+                for m in &mut h.moments {
+                    let sum: f64 = (0..g.n()).map(|j| g.w[j] * g.x[j].powi(m.0)).sum();
+                    m.1 = sum + s * m.2 * e;
+                }
+                let f = rule_failures(&h, &g.x, &g.w, e);
+                assert_eq!(
+                    f.iter().filter(|l| l.contains("P: moment")).count(),
+                    if rejected { g.moments.len() } else { 0 },
+                    "{at} moments {s}: {f:?}"
+                );
+            }
+            // An absolute change of one epsilon passes an absolute bound of the weight sum,
+            // but the relative bound of a small weight rejects it.
+            if g.w[i] * g.kw[i] < 0.5 {
+                let mut w = g.w.clone();
+                w[i] += e;
+                let f = rule_failures(g, &g.x, &w, e);
+                assert!(
+                    f.iter().any(|l| l.contains("O: weight")),
+                    "{at} i={i}: absolute change accepted"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn gauss_node_weight_moment_bounds_reject_just_outside_both_precisions() {
+    gauss_bounds::<f64>();
+    gauss_bounds::<f32>();
+}
+
+fn recurrence_bounds<T: Float>() {
+    let e = eps::<T>();
+    let (_, rows) = common::tables::rec_rows::<T>();
+    for (which, s, inside) in [
+        ("alpha", INSIDE, true),
+        ("beta", INSIDE, true),
+        ("alpha", OUTSIDE, false),
+        ("beta", OUTSIDE, false),
+    ] {
+        let next = core::cell::Cell::new(0);
+        let mut changed = 0;
+        for r in &rows {
+            let sym =
+                common::family::<T>(&r.family, r.a.unwrap_or(f64::NAN), r.b.unwrap_or(f64::NAN))
+                    .is_symmetric();
+            if r.error.is_none() && (which == "beta" || !sym) {
+                changed += 1;
+            }
+        }
+        let f = |fam: Family<T>, k: usize| {
+            let r = &rows[next.get()];
+            next.set(next.get() + 1);
+            if r.error.is_some() {
+                return recurrence_coefficients(fam, k);
+            }
+            let (mut a, mut b) = (r.alpha.unwrap(), r.beta.unwrap());
+            if which == "beta" {
+                b *= 1.0 + s * r.k_tol * e;
+            } else if !fam.is_symmetric() {
+                a += s * r.k_tol * e * r.scale;
+            }
+            Ok((T::from_f64(a), T::from_f64(b)))
+        };
+        if inside {
+            common::tables::replay_recurrence::<T, _>(f);
+            continue;
+        }
+        let text = rejection(|| {
+            common::tables::replay_recurrence::<T, _>(f);
+        });
+        let got = lines_with(&text, &format!("O: {which}"));
+        assert!(
+            got >= changed && changed > 0,
+            "{which}: {got} of {changed} rows rejected"
+        );
+    }
+}
+
+#[test]
+fn recurrence_alpha_beta_bounds_reject_just_outside_both_precisions() {
+    recurrence_bounds::<f64>();
+    recurrence_bounds::<f32>();
+}
+
+fn series_bounds<T: Float>() {
+    let e = eps::<T>();
+    let t = common::Table::read::<T>("series");
+    let c = t.index();
+    for function in ["chebyshev_series", "legendre_series"] {
+        let rows: Vec<(f64, f64)> = t
+            .rows
+            .iter()
+            .filter(|r| r[c["function"]] == function)
+            .map(|r| (num(&r[c["o"]]), num(&r[c["k"]]) * e * num(&r[c["mag"]])))
+            .collect();
+        for (s, inside) in [(INSIDE, true), (OUTSIDE, false)] {
+            let next = core::cell::Cell::new(0);
+            let f = |coeffs: &[T], x: T| {
+                let i = next.get();
+                next.set(i + 1);
+                match rows.get(i) {
+                    Some(&(o, b)) => Ok(T::from_f64(o + s * b)),
+                    None if function == "chebyshev_series" => chebyshev_series(coeffs, x),
+                    None => legendre_series(coeffs, x),
+                }
+            };
+            if inside {
+                common::tables::replay_series::<T, _>(function, f);
+                continue;
+            }
+            let text = rejection(|| {
+                common::tables::replay_series::<T, _>(function, f);
+            });
+            let want = rows.iter().filter(|r| r.1 > 0.0).count();
+            let got = lines_with(&text, ": O: ");
+            assert!(
+                got >= want && want > 0,
+                "{function}: {got} of {want} rejected"
+            );
+        }
+    }
+}
+
+#[test]
+fn series_bound_rejects_just_outside_both_precisions() {
+    series_bounds::<f64>();
+    series_bounds::<f32>();
 }
