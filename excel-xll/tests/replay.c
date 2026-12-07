@@ -72,7 +72,7 @@ static char replay_text[1 << 20], replay_why[160];
 static int replay_call( // NOLINT(readability-function-cognitive-complexity,readability-function-size)
 char *line, HMODULE dll) {
     char *p = line; const char *tag = next_field(&p, '\t'); const char *type = next_field(&p, '\t'); const char *routine = next_field(&p, '\t');
-    const char *args = next_field(&p, '\t'); const char *status = next_field(&p, '\t'); const char *output = next_field(&p, '\t');
+    char *args = next_field(&p, '\t'); const char *status = next_field(&p, '\t'); char *output = next_field(&p, '\t');
     if (tag == NULL || type == NULL || routine == NULL || args == NULL || status == NULL || output == NULL) { (void)strcpy(replay_why, "malformed CALL"); return 0; }
     if (strcmp(type, "f64") != 0) { return -2; }
     char proc[96]; (void)snprintf(proc, sizeof proc, "xll_%s", routine);
