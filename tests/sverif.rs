@@ -63,10 +63,12 @@ fn fresh<T: Float>() {
     );
     let text = std::fs::read_to_string(path).unwrap();
     let mut lines = text.lines();
-    assert!(lines
-        .next()
-        .unwrap()
-        .starts_with("# generator: tools/sverif/fresh_points.py"));
+    assert!(
+        lines
+            .next()
+            .unwrap()
+            .starts_with("# generator: tools/sverif/fresh_points.py")
+    );
     lines.next();
     let e = eps::<T>();
     let mut failures = Vec::new();
@@ -563,11 +565,7 @@ fn fl(n: usize) -> f64 {
 }
 
 fn sign(n: usize) -> f64 {
-    if n % 2 == 0 {
-        1.0
-    } else {
-        -1.0
-    }
+    if n % 2 == 0 { 1.0 } else { -1.0 }
 }
 
 fn dvalue<T: Float>(f: &str, n: usize, a: f64, b: f64, x: f64) -> f64 {
