@@ -1,3 +1,4 @@
 # demand-2dbe6d30 notes
 Task: finish the pyrmorthopoly wheel row. Review says tools/gate.sh exits 1 (a node test reports "# fail 1").
 Plan: run tools/gate.sh, find the failing step, fix it inside the file set, commit.
+- Found: gate-prerequisites.mjs 'no missing-tool skip paths' allows 11 SKIPPED lines; wheel step added a 12th. Fix in gate.sh: setuptools/wheel become required prerequisites (like pytest); wheel step always runs. Next: run full gate.
