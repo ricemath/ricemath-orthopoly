@@ -898,21 +898,46 @@ fn d3_13_series_validation() {
     series_validation::<f32>();
 }
 
-// Given multiple simultaneous faults across public calls, when run, then the first fault in documented order is reported (D3.14).
-#[test]
-fn d3_14_multiple_fault_order() {
-    let nan = f64::NAN;
+fn fault_order<T: Edge>() {
+    let nan = T::from_f64(f64::NAN);
+    let (z, h) = (T::ZERO, T::from_f64(0.5));
+    let name = |r: R<T>| common::error_name(&r.unwrap_err());
     // evaluation: n, then parameters (alpha before beta), then x
-    assert_eq!(common::error_name(&jacobi_p(MAX_ORDER + 1, nan, nan, nan).unwrap_err()), Some("n"));
-    assert_eq!(common::error_name(&jacobi_p(1, nan, nan, nan).unwrap_err()), Some("alpha"));
-    assert_eq!(common::error_name(&jacobi_p(1, 0.0, nan, nan).unwrap_err()), Some("beta"));
-    assert_eq!(common::error_name(&jacobi_p(1, 0.0, 0.0, nan).unwrap_err()), Some("x"));
-    // fill: empty slice reported before a bad x
+    assert_eq!(name(jacobi_p(MAX_ORDER + 1, nan, nan, nan)), Some("n"));
+    assert_eq!(name(jacobi_p(1, nan, nan, nan)), Some("alpha"));
+    assert_eq!(name(jacobi_p(1, z, nan, nan)), Some("beta"));
+    assert_eq!(name(jacobi_p(1, z, z, nan)), Some("x"));
+    assert_eq!(name(gen_laguerre_l(MAX_ORDER + 1, nan, nan)), Some("n"));
+    assert_eq!(name(gen_laguerre_l(1, nan, nan)), Some("alpha"));
+    assert_eq!(name(gegenbauer_c(MAX_ORDER + 1, -T::ONE, nan)), Some("n"));
+    assert_eq!(name(gegenbauer_c(1, -T::ONE, nan)), Some("lambda"));
+    assert_eq!(name(gegenbauer_c(1, h, nan)), Some("x"));
+    // fill: empty or oversized slice reported before a bad parameter or x
     assert_eq!(legendre_p_all(nan, &mut []).unwrap_err(), Error::EmptySlice { name: "out" });
     let e = Error::OrderTooLarge { name: "out", value: MAX_ORDER + 1, max: MAX_ORDER };
-    assert_eq!(legendre_p_all(nan, &mut vec![0.0; MAX_ORDER + 2]).unwrap_err(), e);
-    // rule: nodes then weights length
-    assert_eq!(gauss_legendre(&mut [0.0; 0], &mut [0.0; 2]).unwrap_err(), Error::EmptySlice { name: "nodes" });
-    let e = Error::LengthMismatch { name: "weights", expected: 3, found: 2 };
-    assert_eq!(gauss_legendre(&mut [0.0; 3], &mut [0.0; 2]).unwrap_err(), e);
+    assert_eq!(legendre_p_all(nan, &mut vec![z; MAX_ORDER + 2]).unwrap_err(), e);
+    assert_eq!(jacobi_p_all(nan, nan, nan, &mut []).unwrap_err(), Error::EmptySlice { name: "out" });
+    let r = jacobi_p_all(nan, nan, nan, &mut [z; 2]);
+    assert_eq!(common::error_name(&r.unwrap_err()), Some("alpha"));
+    // rule: nodes, then weights length, then work length, then family parameter
+    let ls = |name, expected, found| Error::LengthMismatch { name, expected, found };
+    assert_eq!(gauss_legendre::<T>(&mut [], &mut [z; 2]).unwrap_err(), Error::EmptySlice { name: "nodes" });
+    assert_eq!(gauss_legendre(&mut [z; 3], &mut [z; 2]).unwrap_err(), ls("weights", 3, 2));
+    let g = |a: T, b: T, n: usize, w: usize, k: usize| {
+        gauss_jacobi(a, b, &mut vec![z; n], &mut vec![z; w], &mut vec![z; k])
+    };
+    assert_eq!(g(nan, nan, 0, 1, 1).unwrap_err(), Error::EmptySlice { name: "nodes" });
+    assert_eq!(g(nan, nan, 3, 2, 1).unwrap_err(), ls("weights", 3, 2));
+    assert_eq!(g(nan, nan, 3, 3, 1).unwrap_err(), ls("work", 3, 1));
+    assert_eq!(common::error_name(&g(nan, nan, 3, 3, 3).unwrap_err()), Some("alpha"));
+    assert_eq!(common::error_name(&g(z, nan, 3, 3, 3).unwrap_err()), Some("beta"));
+    let r = gauss_gegenbauer(nan, &mut [z; 2], &mut [z; 2], &mut [z; 1]);
+    assert_eq!(r.unwrap_err(), ls("work", 2, 1));
+}
+
+// Given multiple simultaneous faults across public calls, when run in both types, then the first fault in documented order is reported (D3.14).
+#[test]
+fn d3_14_multiple_fault_order() {
+    fault_order::<f64>();
+    fault_order::<f32>();
 }
