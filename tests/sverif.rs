@@ -33,12 +33,23 @@ fn value<T: Float>(f: &str, n: usize, a: T, b: T, x: T) -> R<(T, T)> {
 }
 
 /// Largest k of the fixture rows of `f` for the type (the route tolerance factor).
+/// The fixture file is parsed once per (function, precision); the tests call this per row.
 fn kmax<T: Float>(f: &str) -> f64 {
-    common::eval::rows::<T>(f)
+    use std::collections::HashMap;
+    use std::sync::{Mutex, OnceLock};
+    static CACHE: OnceLock<Mutex<HashMap<(String, u32), f64>>> = OnceLock::new();
+    let key = (f.to_owned(), T::MANTISSA_DIGITS);
+    let cache = CACHE.get_or_init(|| Mutex::new(HashMap::new()));
+    if let Some(k) = cache.lock().unwrap().get(&key) {
+        return *k;
+    }
+    let k = common::eval::rows::<T>(f)
         .1
         .iter()
         .map(|r| r.k)
-        .fold(32.0, f64::max)
+        .fold(32.0, f64::max);
+    cache.lock().unwrap().insert(key, k);
+    k
 }
 
 fn fill<T: Float>(f: &str, a: T, b: T, x: T, out: &mut [T]) -> R<()> {
