@@ -23,7 +23,7 @@ static XLOPER12 *finish(int32_t status, size_t count) {
     result.val.array.lparray = cells; result.val.array.rows = 1; result.val.array.columns = (int32_t)count;
     return &result;
 }
-static int degree_ok(double n) { return isfinite(n) && n >= 0 && n <= 1048576 && n == floor(n); }
+static int degree_ok(double n) { return (n <= 1048576.0) && n >= 0 && n <= 1048576 && n == floor(n); }
 #define SHAPE_value(name) \
     __declspec(dllexport) XLOPER12 *WINAPI xll_##name(double n, double x); \
     XLOPER12 *WINAPI xll_##name(double n, double x) { \
@@ -74,7 +74,7 @@ int WINAPI xlAutoOpen(void) {
     int ok = 1;
     for (size_t row = 0; row < sizeof rows / sizeof rows[0]; ++row) {
         const char *texts[] = {rows[row].proc, rows[row].types, rows[row].name, "", "1", "ricemath orthopoly", "", "", rows[row].help};
-        XLOPER12 operands[9] = {{0}}, registered = {0}; XCHAR buffers[9][256];
+        XLOPER12 operands[9] = {0}, registered = {0}; XCHAR buffers[9][256];
         XLOPER12 *args[10] = {&module};
         for (size_t i = 0; i < 9; ++i) { string_operand(&operands[i], buffers[i], texts[i]); args[i + 1] = &operands[i]; }
         if (excel12v(xlfRegister, &registered, 10, args) != xlretSuccess || registered.xltype != xltypeNum) { ok = 0; break; }
