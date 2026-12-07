@@ -1,6 +1,0 @@
-ORTHOPOLY-XLL-1: update the gate skip-count regression test for the five XLL steps
-
-The test "gate has no missing-tool skip paths" pinned 6 SKIPPED lines. The XLL
-steps add five more (compiler, Rust target, clang-tidy, cppcheck, wine).
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
