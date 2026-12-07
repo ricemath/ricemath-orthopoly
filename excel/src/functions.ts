@@ -187,7 +187,13 @@ export function gegenbauer_c_all(lambda: number, x: number, out: number[][]): nu
  * @param work Unused scratch range, kept for the Rust argument list.
  * @returns Two dimensionless columns in field order: nodes, weights.
  */
-export function gauss_from_recurrence(alpha: Rows, beta: Rows, nodes: Rows, weights: Rows, work: Rows): Rows {
+export function gauss_from_recurrence(
+  alpha: Rows,
+  beta: Rows,
+  nodes: Rows,
+  weights: Rows,
+  work: Rows,
+): Rows {
   return call((): number[][] => {
     same(alpha, beta, "beta");
     same(nodes, weights, "weights");

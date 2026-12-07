@@ -21,7 +21,12 @@ setErrorFactory((code, message): Error => Object.assign(new Error(message), { co
 const num = (token: string): number => fromBits(token.slice(1)) ?? NaN;
 const zeros = (count: number): number[][] => Array.from({ length: count }, (): number[] => [0]);
 const list = (token: string): number[][] =>
-  token === "a" ? [] : token.slice(1).split(",").map((hex: string): number[] => [num("x" + hex)]);
+  token === "a"
+    ? []
+    : token
+        .slice(1)
+        .split(",")
+        .map((hex: string): number[] => [num("x" + hex)]);
 const hex = (value: number): string => "x" + toBits(value);
 
 /** Build the Excel arguments of one results line; output ranges are zero filled. */
@@ -68,15 +73,23 @@ await test("Given the results file, when bound functions replay, then bits are e
     const checked = /^[a-z]+_[a-z]+(_with_derivative)?$/.test(call.routine);
     const range = call.status === 2 && checked && call.args[0]?.startsWith("i");
     const code = call.status === 1 || range ? "#NUM!" : "#VALUE!";
-    assert.throws(run, (e: unknown): boolean => e instanceof Error && "code" in e && e.code === code, at);
+    assert.throws(
+      run,
+      (e: unknown): boolean => e instanceof Error && "code" in e && e.code === code,
+      at,
+    );
   }
   const total = [...replayed.values()].reduce((a: number, b: number): number => a + b, 0);
   const rest = [...unbound].map(([name, n]: [string, number]): string => `${name}=${String(n)}`);
-  console.log(`replayed ${String(total)} f64 lines with equal bits; not bound yet: ${rest.join(" ")}`);
+  console.log(
+    `replayed ${String(total)} f64 lines with equal bits; not bound yet: ${rest.join(" ")}`,
+  );
   assert.ok(total > 0);
 });
 await test("Given the 21 functions of this row, when replayed, then each has lines", (): void => {
-  const names = Object.keys(bound).filter((name: string): boolean => !name.startsWith("chebyshev_t"));
+  const names = Object.keys(bound).filter(
+    (name: string): boolean => !name.startsWith("chebyshev_t"),
+  );
   assert.equal(names.length, 22); // the 21 functions and chebyshev_u
   for (const name of names) assert.ok((replayed.get(name) ?? 0) > 0, name);
 });
