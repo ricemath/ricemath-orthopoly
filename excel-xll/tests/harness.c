@@ -83,7 +83,60 @@ static void check_result(const XLOPER12 *result, const double *expected, size_t 
     }
 }
 static void check_error(const XLOPER12 *result, int error) { check(result != NULL && result->xltype == xltypeErr && result->val.err == error); }
-#include "replay.c" // NOLINT(bugprone-suspicious-include)
+#include <stdlib.h>
+#define MAXR 5
+#define MAXC 4096
+typedef union {
+    FARPROC raw;
+    XLOPER12 *(WINAPI *bb)(double, double);
+    XLOPER12 *(WINAPI *bq)(double, XLOPER12 *);
+    XLOPER12 *(WINAPI *bbb)(double, double, double);
+    XLOPER12 *(WINAPI *bbq)(double, double, XLOPER12 *);
+    XLOPER12 *(WINAPI *bbbb)(double, double, double, double);
+    XLOPER12 *(WINAPI *bbbq)(double, double, double, XLOPER12 *);
+    XLOPER12 *(WINAPI *qq)(XLOPER12 *, XLOPER12 *);
+    XLOPER12 *(WINAPI *qqq)(XLOPER12 *, XLOPER12 *, XLOPER12 *);
+    XLOPER12 *(WINAPI *bqqq)(double, XLOPER12 *, XLOPER12 *, XLOPER12 *);
+    XLOPER12 *(WINAPI *bbqqq)(double, double, XLOPER12 *, XLOPER12 *, XLOPER12 *);
+    XLOPER12 *(WINAPI *qqqqq)(XLOPER12 *, XLOPER12 *, XLOPER12 *, XLOPER12 *, XLOPER12 *);
+    XLOPER12 *(WINAPI *qb)(XLOPER12 *, double);
+    XLOPER12 *(WINAPI *bqq)(double, XLOPER12 *, XLOPER12 *);
+} udf_entry;
+static const char *const sigs[] = {"BB", "BQ", "BBB", "BBQ", "BBBB", "BBBQ", "QQ", "QQQ", "BQQQ", "BBQQQ", "QQQQQ", "QB", "BQQ"};
+/* Call a UDF by its parameter letters; d[i] is a B argument and q[i] a Q argument. */
+static XLOPER12 *call_udf(FARPROC raw, const char *sig, const double *d, XLOPER12 **q) {
+    udf_entry e; e.raw = raw;
+    size_t i = 0;
+    while (i < sizeof sigs / sizeof sigs[0] && strcmp(sig, sigs[i]) != 0) { ++i; }
+    switch (i) {
+    case 0: return e.bb(d[0], d[1]);
+    case 1: return e.bq(d[0], q[1]);
+    case 2: return e.bbb(d[0], d[1], d[2]);
+    case 3: return e.bbq(d[0], d[1], q[2]);
+    case 4: return e.bbbb(d[0], d[1], d[2], d[3]);
+    case 5: return e.bbbq(d[0], d[1], d[2], q[3]);
+    case 6: return e.qq(q[0], q[1]);
+    case 7: return e.qqq(q[0], q[1], q[2]);
+    case 8: return e.bqqq(d[0], q[1], q[2], q[3]);
+    case 9: return e.bbqqq(d[0], d[1], q[2], q[3], q[4]);
+    case 10: return e.qqqqq(q[0], q[1], q[2], q[3], q[4]);
+    case 11: return e.qb(q[0], d[1]);
+    case 12: return e.bqq(d[0], q[1], q[2]);
+    default: return NULL;
+    }
+}
+static XLOPER12 rcell[MAXR][MAXC], rop[MAXR];
+/* Make range number i: one row of n numbers (zeros when v is NULL). */
+static XLOPER12 *make_range(size_t i, const double *v, size_t n) {
+    for (size_t j = 0; j < n; ++j) { rcell[i][j].xltype = xltypeNum; rcell[i][j].val.num = v == NULL ? 0 : v[j]; }
+    rop[i].xltype = xltypeMulti; rop[i].val.array.lparray = rcell[i];
+    rop[i].val.array.rows = 1; rop[i].val.array.columns = (int32_t)n;
+    return &rop[i];
+}
+unsigned run_replay(HMODULE dll, const char *path);
+#ifndef __clang__ /* the gate builds one translation unit, so the replay source is textually part of it */
+#include "replay.c"
+#endif
 static XLOPER12 *none_q[5];
 #define TEST_value(name) \
     double expected[6] = {0}; \
