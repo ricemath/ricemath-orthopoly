@@ -11,7 +11,7 @@ from collections.abc import Callable
 from functools import partial
 
 import pyrmorthopoly as ctypes_op
-import ricemath_orthopoly_pyo3 as pyo3_op
+from pyrmorthopoly import _native_pyo3 as pyo3_op
 
 
 def nanoseconds(function: Callable[[], object], count: int, points: int = 1) -> float:

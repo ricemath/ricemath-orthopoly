@@ -6,7 +6,7 @@ mod evaluate;
 mod rules;
 use pyo3::prelude::*;
 #[pymodule]
-fn ricemath_orthopoly_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
+fn _native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add("__version__", ricemath_orthopoly::VERSION)?;
     errors::register(m)?;
     evaluate::register(m)?;

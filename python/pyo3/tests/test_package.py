@@ -8,7 +8,7 @@ import tomllib
 from pathlib import Path
 from unittest import TestCase
 
-import ricemath_orthopoly_pyo3 as op
+from pyrmorthopoly import _native_pyo3 as op
 
 PACKAGE = Path(__file__).resolve().parents[1]
 equal = TestCase().assertEqual

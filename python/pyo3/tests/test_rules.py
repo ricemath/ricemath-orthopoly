@@ -8,7 +8,7 @@ from unittest import TestCase
 
 import pyrmorthopoly as reference
 import pytest
-import ricemath_orthopoly_pyo3 as op
+from pyrmorthopoly import _native_pyo3 as op
 
 SOURCE = runpy.run_path(str(Path(__file__).resolve().parents[2] / "tests/test_rules.py"))
 equal = TestCase().assertEqual

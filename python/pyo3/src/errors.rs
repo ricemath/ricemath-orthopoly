@@ -1,14 +1,14 @@
 use pyo3::exceptions::PyValueError;
 use pyo3::{exceptions::PyException, prelude::*};
 use ricemath_orthopoly::Error;
-pyo3::create_exception!(ricemath_orthopoly_pyo3, OrthopolyError, PyException);
-pyo3::create_exception!(ricemath_orthopoly_pyo3, InvalidInputError, OrthopolyError);
-pyo3::create_exception!(ricemath_orthopoly_pyo3, OrderTooLargeError, OrthopolyError);
-pyo3::create_exception!(ricemath_orthopoly_pyo3, LengthMismatchError, OrthopolyError);
-pyo3::create_exception!(ricemath_orthopoly_pyo3, EmptySliceError, OrthopolyError);
-pyo3::create_exception!(ricemath_orthopoly_pyo3, NoConvergenceError, OrthopolyError);
-pyo3::create_exception!(ricemath_orthopoly_pyo3, UnknownFamilyError, OrthopolyError);
-pyo3::create_exception!(ricemath_orthopoly_pyo3, BatchLengthError, PyValueError);
+pyo3::create_exception!(pyrmorthopoly, OrthopolyError, PyException);
+pyo3::create_exception!(pyrmorthopoly, InvalidInputError, OrthopolyError);
+pyo3::create_exception!(pyrmorthopoly, OrderTooLargeError, OrthopolyError);
+pyo3::create_exception!(pyrmorthopoly, LengthMismatchError, OrthopolyError);
+pyo3::create_exception!(pyrmorthopoly, EmptySliceError, OrthopolyError);
+pyo3::create_exception!(pyrmorthopoly, NoConvergenceError, OrthopolyError);
+pyo3::create_exception!(pyrmorthopoly, UnknownFamilyError, OrthopolyError);
+pyo3::create_exception!(pyrmorthopoly, BatchLengthError, PyValueError);
 pub(super) fn map(error: Error) -> PyErr {
     detail(Some(error), 0)
 }

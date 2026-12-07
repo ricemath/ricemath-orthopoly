@@ -7,7 +7,7 @@ from typing import Literal
 from unittest import TestCase
 
 import pytest
-import ricemath_orthopoly_pyo3 as op
+from pyrmorthopoly import _native_pyo3 as op
 
 equal = TestCase().assertEqual
 NAMES = [
