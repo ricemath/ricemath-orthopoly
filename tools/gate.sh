@@ -258,8 +258,8 @@ PY
   mkdir -p target/wheel-run
   (
     root=$PWD; cd target/wheel-run
-    env -u RICEMATH_ORTHOPOLY_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 ../wheel-venv/bin/python -c 'import pyrmorthopoly, sys; f = pyrmorthopoly.__file__; print(f); sys.exit(0 if "wheel-venv" in f else "not the installed package")'
-    env -u RICEMATH_ORTHOPOLY_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 RICEMATH_ORTHOPOLY_TRANSCRIPT="$root/target/python/fixture_results.tsv" ../wheel-venv/bin/python -m pytest -q -p no:cacheprovider "$root/python/tests/test_replay.py"
+    env -u RICEMATH_ORTHOPOLY_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 "$root/target/wheel-venv/bin/python" -c 'import pyrmorthopoly, sys; f = pyrmorthopoly.__file__; print(f); sys.exit(0 if "wheel-venv" in f else "not the installed package")'
+    env -u RICEMATH_ORTHOPOLY_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 RICEMATH_ORTHOPOLY_TRANSCRIPT="$root/target/python/fixture_results.tsv" "$root/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider "$root/python/tests/test_replay.py"
   )
 else
   echo "SKIPPED: setuptools or wheel is not installed"
