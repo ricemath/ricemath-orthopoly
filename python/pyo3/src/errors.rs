@@ -74,7 +74,10 @@ fn detail(error: Option<Error>, family: i32) -> PyErr {
 pub(super) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
     let py = m.py();
     m.add("BatchLengthError", py.get_type::<BatchLengthError>())?;
-    m.add("LibraryNotFoundError", py.get_type::<LibraryNotFoundError>())?;
+    m.add(
+        "LibraryNotFoundError",
+        py.get_type::<LibraryNotFoundError>(),
+    )?;
     m.add("OrthopolyError", py.get_type::<OrthopolyError>())?;
     m.add("InvalidInputError", py.get_type::<InvalidInputError>())?;
     m.add("OrderTooLargeError", py.get_type::<OrderTooLargeError>())?;
