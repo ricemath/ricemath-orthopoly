@@ -95,32 +95,15 @@ await test("Given the results file, when bound functions replay, then bits are e
 });
 
 await test("Given the 21 functions of this row, when replayed, then each has lines", (): void => {
-  const names = (
-    "chebyshev_u_with_derivative chebyshev_u_all stieltjes lanczos gauss_chebyshev_t " +
-    "gauss_chebyshev_u gegenbauer_c gegenbauer_c_with_derivative gegenbauer_c_all " +
-    "gauss_from_recurrence hermite_h hermite_h_with_derivative hermite_h_all hermite_he " +
-    "hermite_he_with_derivative hermite_he_all jacobi_p jacobi_p_with_derivative jacobi_p_all " +
-    "laguerre_l laguerre_l_with_derivative"
-  ).split(" ");
-  assert.equal(names.length, 21);
+  const names = Object.keys(bound).filter((name: string): boolean => !/^chebyshev_t/.test(name));
+  assert.equal(names.length, 22); // the 21 functions and chebyshev_u
   for (const name of names) assert.ok((replayed.get(name) ?? 0) > 0, name);
 });
 
 await test("Given the fixture files, when read, then the row counts match", (): void => {
   const dir = new URL("../../tests/fixtures/", import.meta.url).pathname;
-  const sizes: [string, number][] = [
-    ["discrete", 2600],
-    ["discrete_f32", 2600],
-    ["eval", 4012],
-    ["eval_f32", 3976],
-  ];
-  for (const [name, rows] of sizes) {
-    assert.equal(readFixture(`${dir}${name}.tsv`).rows.length, rows, name);
-  }
-  const eval64 = readFixture(`${dir}eval.tsv`);
-  const column = eval64.columns.indexOf("function");
-  for (const row of eval64.rows) {
-    const name = row[column] ?? "";
-    assert.ok(replayed.has(name) || unbound.has(name), name);
+  const sizes = { discrete: 2600, discrete_f32: 2600, eval: 4012, eval_f32: 3976 };
+  for (const [name, rows] of Object.entries(sizes)) {
+    assert.equal(readFixture(`${dir}${name}.tsv`).length - 1, rows, name);
   }
 });

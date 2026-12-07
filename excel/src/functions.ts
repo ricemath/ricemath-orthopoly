@@ -50,19 +50,13 @@ export function chebyshev_u(n: number, x: number): number {
 }
 
 /** Count the cells of a range, counted row by row. */
-function cells(range: number[][]): number {
-  return range.flat().length;
-}
-
+const cells = (range: number[][]): number => range.flat().length;
 /** Make a column from a result list. */
-function column(values: ArrayLike<number>): number[][] {
-  return Array.from(values, (value: number): number[] => [value]);
-}
-
+const column = (values: ArrayLike<number>): number[][] =>
+  Array.from(values, (value: number): number[] => [value]);
 /** Make a two-column table from two result lists of equal length. */
-function table(first: ArrayLike<number>, second: ArrayLike<number>): number[][] {
-  return Array.from(first, (value: number, i: number): number[] => [value, second[i] ?? NaN]);
-}
+const table = (a: ArrayLike<number>, b: ArrayLike<number>): number[][] =>
+  Array.from(a, (value: number, i: number): number[] => [value, b[i] ?? NaN]);
 
 /** Reject two ranges of different size before the call. */
 function same(first: number[][], second: number[][], name: string): void {
@@ -72,22 +66,17 @@ function same(first: number[][], second: number[][], name: string): void {
 }
 
 /** Build a Gauss-Chebyshev rule as a two-column table. */
-function rule(nodes: number[][], weights: number[][], build: "gaussChebyshevT" | "gaussChebyshevU") {
+function rule(nodes: number[][], weights: number[][], kind: "gaussChebyshevT" | "gaussChebyshevU") {
   return call((): number[][] => {
     same(nodes, weights, "weights");
-    const result = engine().f64[build](cells(nodes));
+    const result = engine().f64[kind](cells(nodes));
     return table(result.nodes, result.weights);
   });
 }
 
 /** Rebuild recurrence coefficients of a discrete measure as a two-column table. */
-function recurrence(
-  nodes: number[][],
-  weights: number[][],
-  alpha: number[][],
-  beta: number[][],
-  method: "stieltjes" | "lanczos",
-): number[][] {
+function recurrence(a: number[][][], method: "stieltjes" | "lanczos"): number[][] {
+  const [nodes = [], weights = [], alpha = [], beta = []] = a;
   return call((): number[][] => {
     same(nodes, weights, "weights");
     same(alpha, beta, "beta");
@@ -158,7 +147,7 @@ export function stieltjes(
   work: number[][],
 ): number[][] {
   void work;
-  return recurrence(nodes, weights, alpha, beta, "stieltjes");
+  return recurrence([nodes, weights, alpha, beta], "stieltjes");
 }
 
 /**
@@ -179,7 +168,7 @@ export function lanczos(
   work: number[][],
 ): number[][] {
   void work;
-  return recurrence(nodes, weights, alpha, beta, "lanczos");
+  return recurrence([nodes, weights, alpha, beta], "lanczos");
 }
 
 /**
