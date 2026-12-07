@@ -4,8 +4,8 @@
 #include <string.h>
 
 static xll_callback callback;
-static _Thread_local XLOPER12 result, cells[10001];
-static _Thread_local double values[10001];
+static _Thread_local XLOPER12 result, cells[1048577];
+static _Thread_local double values[1048577];
 static int excel12v(int fn, XLOPER12 *out, int count, XLOPER12 **args) {
     return callback(fn, count, args, out);
 }
@@ -23,7 +23,7 @@ static XLOPER12 *finish(int32_t status, size_t count) {
     result.val.array.lparray = cells; result.val.array.rows = 1; result.val.array.columns = (int32_t)count;
     return &result;
 }
-static int degree_ok(double n) { return isfinite(n) && n >= 0 && n <= 10000 && n == floor(n); }
+static int degree_ok(double n) { return isfinite(n) && n >= 0 && n <= 1048576 && n == floor(n); }
 #define SHAPE_value(name) \
     __declspec(dllexport) XLOPER12 *WINAPI xll_##name(double n, double x); \
     XLOPER12 *WINAPI xll_##name(double n, double x) { \
@@ -41,10 +41,10 @@ static int degree_ok(double n) { return isfinite(n) && n >= 0 && n <= 10000 && n
         XLOPER12 *args[] = {input, &kind}; \
         if (callback == NULL || input == NULL || excel12v(xlCoerce, &coerced, 2, args) != xlretSuccess) { return error_result(xlerrValue); } \
         size_t count = 0; \
-        if ((coerced.xltype & 0xFFFU) == xltypeMulti && coerced.val.array.rows > 0 && coerced.val.array.columns > 0 && coerced.val.array.rows <= 10001 && coerced.val.array.columns <= 10001) { \
+        if ((coerced.xltype & 0xFFFU) == xltypeMulti && coerced.val.array.rows > 0 && coerced.val.array.columns > 0 && coerced.val.array.rows <= 1048577 && coerced.val.array.columns <= 1048577) { \
             count = (size_t)coerced.val.array.rows * (size_t)coerced.val.array.columns; } \
         XLOPER12 *free_args[] = {&coerced}; (void)excel12v(xlFree, NULL, 1, free_args); \
-        if (count == 0 || count > 10001) { return error_result(xlerrValue); } \
+        if (count == 0 || count > 1048577) { return error_result(xlerrValue); } \
         return finish(rm_orthopoly_##name(x, values, count, NULL), count); }
 #define UDF(name, id, shape, help) SHAPE_##shape(name)
 #include "udf_list.h"
@@ -73,11 +73,11 @@ int WINAPI xlAutoOpen(void) {
     if (excel12v(xlGetName, &module, 0, NULL) != xlretSuccess) { return 0; }
     int ok = 1;
     for (size_t row = 0; row < sizeof rows / sizeof rows[0]; ++row) {
-        const char *texts[] = {rows[row].proc, rows[row].types, rows[row].name, "", "1", "ricemath orthopoly", "", "", "", rows[row].help};
-        XLOPER12 operands[10] = {{0}}, registered = {0}; XCHAR buffers[10][256];
-        XLOPER12 *args[11] = {&module};
-        for (size_t i = 0; i < 10; ++i) { string_operand(&operands[i], buffers[i], texts[i]); args[i + 1] = &operands[i]; }
-        if (excel12v(xlfRegister, &registered, 11, args) != xlretSuccess || registered.xltype != xltypeNum) { ok = 0; break; }
+        const char *texts[] = {rows[row].proc, rows[row].types, rows[row].name, "", "1", "ricemath orthopoly", "", "", rows[row].help};
+        XLOPER12 operands[9] = {{0}}, registered = {0}; XCHAR buffers[9][256];
+        XLOPER12 *args[10] = {&module};
+        for (size_t i = 0; i < 9; ++i) { string_operand(&operands[i], buffers[i], texts[i]); args[i + 1] = &operands[i]; }
+        if (excel12v(xlfRegister, &registered, 10, args) != xlretSuccess || registered.xltype != xltypeNum) { ok = 0; break; }
     }
     XLOPER12 *args[] = {&module}; (void)excel12v(xlFree, NULL, 1, args);
     return ok;
