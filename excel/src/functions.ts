@@ -49,6 +49,7 @@ export function chebyshev_u(n: number, x: number): number {
   return call((): number => engine().f64.chebyshevU(degree(n), x));
 }
 
+type Rows = number[][];
 // Helpers: cell count of a range (row by row), a result list as a column or a two-column table.
 const cells = (range: number[][]): number => range.flat().length;
 const column = (values: ArrayLike<number>): number[][] =>
@@ -127,13 +128,7 @@ export function gauss_chebyshev_u(nodes: number[][], weights: number[][]): numbe
  * @param work Unused scratch range, kept for the Rust argument list.
  * @returns Two dimensionless columns in field order: alpha, beta.
  */
-export function stieltjes(
-  nodes: number[][],
-  weights: number[][],
-  alpha: number[][],
-  beta: number[][],
-  work: number[][],
-): number[][] {
+export function stieltjes(nodes: Rows, weights: Rows, alpha: Rows, beta: Rows, work: Rows): Rows {
   return recurrence([nodes, weights, alpha, beta, work], "stieltjes");
 }
 /**
@@ -146,13 +141,7 @@ export function stieltjes(
  * @param work Unused scratch range, kept for the Rust argument list.
  * @returns Two dimensionless columns in field order: alpha, beta.
  */
-export function lanczos(
-  nodes: number[][],
-  weights: number[][],
-  alpha: number[][],
-  beta: number[][],
-  work: number[][],
-): number[][] {
+export function lanczos(nodes: Rows, weights: Rows, alpha: Rows, beta: Rows, work: Rows): Rows {
   return recurrence([nodes, weights, alpha, beta, work], "lanczos");
 }
 /**
@@ -198,13 +187,7 @@ export function gegenbauer_c_all(lambda: number, x: number, out: number[][]): nu
  * @param work Unused scratch range, kept for the Rust argument list.
  * @returns Two dimensionless columns in field order: nodes, weights.
  */
-export function gauss_from_recurrence(
-  alpha: number[][],
-  beta: number[][],
-  nodes: number[][],
-  weights: number[][],
-  work: number[][],
-): number[][] {
+export function gauss_from_recurrence(alpha: Rows, beta: Rows, nodes: Rows, weights: Rows, work: Rows): Rows {
   void [nodes, weights, work];
   return call((): number[][] => {
     same(alpha, beta, "beta");
@@ -293,12 +276,7 @@ export function jacobi_p(n: number, alpha: number, beta: number, x: number): num
  * @param x Finite dimensionless coordinate; outside [-1, 1] overflow is possible.
  * @returns One dimensionless row in field order: value, derivative.
  */
-export function jacobi_p_with_derivative(
-  n: number,
-  alpha: number,
-  beta: number,
-  x: number,
-): number[][] {
+export function jacobi_p_with_derivative(n: number, alpha: number, beta: number, x: number): Rows {
   return call((): number[][] => [engine().f64.jacobiPWithDerivative(degree(n), alpha, beta, x)]);
 }
 /**
