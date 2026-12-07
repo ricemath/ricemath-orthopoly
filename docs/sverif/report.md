@@ -33,9 +33,9 @@ Recheck 1 base: 9bb6fb1a4962386365d982cc791664aee4afd471. Date 2026-12-06. Grade
 | D1.25 | yes | src/family.rs variants and check/support/is_symmetric; family::tests passes in gate |
 | D1.26 | yes | src/error.rs MAX_ORDER = 1 << 20; root re-exports and VERSION; crate version test and module-qualified fixture tests pass |
 | D1.27 | yes | grep of src/ for todo!/unimplemented!/panic! finds nothing; gate runs tools/check_specs.py |
-| D1.28 | SKIPPED | F1: pinned upstream public-name documentation is not vendored; external retrieval is outside this run. Numerical module imports do not establish an upstream inventory |
+| D1.28 | SKIPPED | F2: source-availability limitation. PROVENANCE.md permits mpmath 1.3.0, scipy 1.16.3 and numpy 2.3.5 documentation only; none is vendored and this offline run retrieved none, so no upstream public-name list was read and none is claimed. The crate-side map of every public name to its PLAN scope row is in "R2 source and documentation audit" below |
 | D1.29 | yes | PLAN.md Later, not in 0.1 lists the exclusions; present later bindings are audited below rather than excluded |
-| D1.30 | SKIPPED | F1: Cargo.toml has libm only, publish=false; default/no_std/SIMD gate builds check compilation. Full no-allocation/source-boundary audit remains unproved |
+| D1.30 | yes | Per-module table in "R2 source and documentation audit"; core_sources_allocate_nothing_and_confine_unsafe checks libm-only dependencies, publish=false, forbid(unsafe_code), no allocation token in src/ outside test modules and a SAFETY comment on every unsafe block of src/simd/; the gate builds default, no_std and SIMD modes |
 | D2.1 | yes | fresh_points_f64/f32 now compare scalar, derivative and all nine fill terminal values with 54 independent route O rows at O6 bounds |
 | D2.2 | yes | 54 retained route X rows replay in both types; repeated scipy 1.18.1 calls agree with 60-digit O within 2.04e-16 times magnitude |
 | D2.3 | SKIPPED | F1: skipped_tables_both_precisions passes O/X/P coefficient fixtures; fresh coefficient indices/parameters beyond fixtures still missing |
@@ -46,7 +46,7 @@ Recheck 1 base: 9bb6fb1a4962386365d982cc791664aee4afd471. Date 2026-12-06. Grade
 | D2.8 | SKIPPED | F1: fresh n=6 Hermite/Hermite-E meet O7; Laguerre/generalized/Gegenbauer/Jacobi have passing fixture replay only, not fresh oracle rules |
 | D2.9 | SKIPPED | F1: skipped_tables_both_precisions passes series O/X/P fixtures; properties::series_is_linear passes, but fresh O10 oracle vectors not supplied |
 | D2.10 | SKIPPED | F1: both discrete methods pass O/X/P fixtures; discrete_input_contract_and_small_measures passes, but no fresh independent O11 measure oracle |
-| D2.11 | SKIPPED | F1: series Clenshaw and solver method descriptions inspected; full implementation-to-formula review of every module remains absent |
+| D2.11 | SKIPPED | F1: per-module method evidence and named tests in "R2 source and documentation audit"; method docs and key loops agree with PLAN O5, O8, O10 and O11, but a line-by-line proof of every module (monic/orthonormal conversions, each QL rotation) was not completed |
 | D3.1 | SKIPPED | F1: edge_inputs special-value tests pass; its special() omits negative subnormal and does not exhaust every float argument position |
 | D3.2 | SKIPPED | F1: edge_inputs::order_limits and SVERIF order test pass; all-family scalar/derivative/coefficient MAX_ORDER payload matrix is incomplete |
 | D3.3 | SKIPPED | F1: empty/oversized fixture helper checks pass; guarded maximum-length output-storage checks for all slice forms are missing |
@@ -91,12 +91,12 @@ Recheck 1 base: 9bb6fb1a4962386365d982cc791664aee4afd471. Date 2026-12-06. Grade
 | D5.14 | SKIPPED | F1: binding inventory test passes and gate runs error/smoke tests; per-binding status/payload/boundary exhaustiveness remains GAP as recorded below |
 | D5.15 | SKIPPED | F1: PyO3 test_transcript_batch covers numerical batches; batch error/buffer/selector completeness remains a named GAP below |
 | D5.16 | SKIPPED | F1: surface-by-function replay matrix retained below; expected errors and utilities are explicitly GAP, so complete surface-by-fixture/error coverage is not yes |
-| D6.1 | SKIPPED | F1: check_fn_docs passes structural sections; sampled Family/series/solver docs contain domains/units/errors, but no complete item-by-item content audit |
-| D6.2 | SKIPPED | F1: sampled spec citations retain honest read values; complete public-item citation map and permitted-source content check unavailable |
-| D6.3 | SKIPPED | F1: generic Float arithmetic inspected in series; no complete per-function f32 policy/rounding-sensitive-case audit |
-| D6.4 | SKIPPED | F1: gate runs doctests and binding examples; successful existing examples do not establish an example for every public item |
-| D6.5 | SKIPPED | F1: sampled series docs distinguish finite domain from fixture accuracy; complete item-specific overflow/type-limit audit remains missing |
-| D6.6 | SKIPPED | F1: PLAN contains historical later-language exclusions; actual bindings and gate checked here, but complete scope/build-document consistency audit remains missing |
+| D6.1 | SKIPPED | F3: item table in "R2 source and documentation audit" covers all 59 public core items (public_item_docs_match_audit); every fallible public function has an `# Errors` section; batch_kernel has none and the non-function items named in F3 have no domain or error text of their own |
+| D6.2 | SKIPPED | F4: module docs cite DLMF and the papers as inherited from the seed specs (DLMF read 2026-11-29; papers `read: none`); this audit read no citation source directly and adds no locator |
+| D6.3 | SKIPPED | F5: 30 public functions have no f32 statement in their own doc (listed in the item table, checked by public_item_docs_match_audit); core arithmetic is generic caller-type `Float` arithmetic; no rounding-sensitive f32 case was added |
+| D6.4 | SKIPPED | F3: every public function has a doc example except batch_kernel; BATCH_CHUNK, BatchError, MAX_ORDER, Error, Family, Float and VERSION have none in their own doc. Doctests compile in the gate |
+| D6.5 | SKIPPED | F1: every evaluation module documents overflow sign and the inside-zero limit; rule, discrete and series item docs were not compared with the edge matrix |
+| D6.6 | SKIPPED | F6: PLAN.md lists "other languages" as later work while capi, wasm, go, python, perl, matlab, excel and excel-xll exist; README.md names no excel or excel-xll; neither is in the D5 replay table |
 | D7.1 | yes | check_fixtures: 14 files match MANIFEST; generator/families route flow and headers inspected: 60-digit O, scipy X, no core call in oracle definitions |
 | D7.2 | SKIPPED | F1: scoped fixture replays and common helper route docs inspected; full public function/type/alternative-route assertion map remains missing |
 | D7.3 | SKIPPED | F1: common eval/Gauss use declared relative bounds; 13 replay_guard tests pass, but just-outside-each-bound perturbations are not exhaustive |
