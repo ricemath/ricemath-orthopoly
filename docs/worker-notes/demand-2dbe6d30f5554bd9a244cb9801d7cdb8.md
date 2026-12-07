@@ -17,3 +17,4 @@ Plan: run tools/gate.sh, find the failing step, fix it inside the file set, comm
 - 2026-12-07T19:38:17Z launcher: no commit for 60 s; 875 s elapsed. Files changed so far: docs/worker-notes/demand-2dbe6d30f5554bd9a244cb9801d7cdb8.md, python/setup.py, tools/gate.sh.
 - 2026-12-07T19:39:17Z launcher: no commit for 60 s; 936 s elapsed. Files changed so far: docs/worker-notes/demand-2dbe6d30f5554bd9a244cb9801d7cdb8.md, python/setup.py, tools/gate.sh.
 - 2026-12-07T19:40:18Z launcher: no commit for 60 s; 996 s elapsed. Files changed so far: docs/worker-notes/demand-2dbe6d30f5554bd9a244cb9801d7cdb8.md, python/setup.py, tools/gate.sh.
+- Gate run: GATE GREEN; wheel step built pyrmorthopoly-0.1.0-py3-none-linux_x86_64.whl, installed in venv, replay 15 passed. Last line: done, committing.
