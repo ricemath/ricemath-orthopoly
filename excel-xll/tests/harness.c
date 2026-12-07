@@ -32,11 +32,11 @@ int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *result) {
         if (reject_coercion || count != 2 || args[0] == NULL) { return 1; }
         *result = *args[0]; return xlretSuccess;
     }
-    if (fn != xlfRegister || count != 11) { return 1; }
+    if (fn != xlfRegister || count != 10) { return 1; }
     for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) {
         if (!text_is(args[1], rows[i].proc)) { continue; }
         ++seen[i]; check(text_is(args[2], rows[i].types)); check(text_is(args[3], rows[i].name));
-        check(text_is(args[6], "ricemath orthopoly")); check(text_is(args[10], rows[i].help));
+        check(text_is(args[6], "ricemath orthopoly")); check(text_is(args[9], rows[i].help));
         result->xltype = reject_registration ? xltypeErr : xltypeNum; result->val.num = 1;
         return xlretSuccess;
     }
