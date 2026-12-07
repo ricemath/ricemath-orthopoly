@@ -2121,3 +2121,7 @@ wasm replay: 14727 f64 calls and 14535 f32 calls with equal bits
 == WebAssembly: example of docs/wasm.md, output as in the document
 
 == Go: build, vet, standard library only (go/)
+
+== Go: gofumpt -l and goimports -l print nothing
+
+== Go: staticcheck and golangci-lint
