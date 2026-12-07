@@ -560,6 +560,11 @@ fn val<T: Float>(f: &str, n: usize, a: f64, b: f64, x: f64) -> (f64, f64) {
     (v.to_f64(), d.to_f64())
 }
 
+/// Exact conversion of a small count.
+fn fl(n: usize) -> f64 {
+    f64::from(u32::try_from(n).unwrap())
+}
+
 fn sign(n: usize) -> f64 {
     if n % 2 == 0 { 1.0 } else { -1.0 }
 }
@@ -599,7 +604,7 @@ fn prefix_and_derivative_value<T: Float>() {
             let s = val::<T>(&r.f, j, r.a, r.b, r.x).0;
             scale = scale.max(s.abs());
             let v = dvalue::<T>(&r.f, j, r.a, r.b, r.x);
-            let tol = k * e * (r.n as f64 + 1.0) * scale.max(r.mag);
+            let tol = k * e * (fl(r.n) + 1.0) * scale.max(r.mag);
             if !within((o.to_f64() - s).abs(), tol) {
                 failures.push(format!("{} n={} j={j}: fill {o} scalar {s}", r.f, r.n));
             }
@@ -641,7 +646,7 @@ fn derivative_parity<T: Float>() {
         for n in [0usize, 1, 2, r.n] {
             let (v, d) = val::<T>(&r.f, n, r.a, r.b, r.x);
             let (vr, dr) = val::<T>(&r.f, n, a2, b2, -r.x);
-            let nf = n as f64 + 1.0;
+            let nf = fl(n) + 1.0;
             let tv = 8.0 * k * e * nf * (v.abs().max(vr.abs()) + 1.0);
             let mut td = 8.0 * k * e * nf * (d.abs().max(dr.abs()) + 1.0);
             if n == r.n {
@@ -671,7 +676,7 @@ fn d4_2_reversed_derivative_parity_both_precisions() {
 /// Left side, right side and magnitude of the three-term recurrence that makes p(n+1).
 fn recurrence_sides<T: Float>(r: &Fresh, n: usize) -> (f64, f64, f64) {
     let (a, b, x) = (r.a, r.b, r.x);
-    let nf = n as f64;
+    let nf = fl(n);
     let at = |m: usize| val::<T>(&r.f, m, a, b, x).0;
     let (p1, p0) = (at(n + 1), at(n));
     let pm = if n == 0 { 0.0 } else { at(n - 1) };
@@ -705,10 +710,10 @@ fn recurrence_sides<T: Float>(r: &Fresh, n: usize) -> (f64, f64, f64) {
 
 /// Right side of the derivative identity with shifted parameter or order (n >= 1).
 fn shifted_rhs<T: Float>(r: &Fresh, n: usize) -> f64 {
-    let nf = n as f64;
+    let nf = fl(n);
     let g = |f: &str, a: f64, b: f64| val::<T>(f, n - 1, a, b, r.x).0;
     match r.f.as_str() {
-        "legendre_p" => (nf + 1.0) / 2.0 * g("jacobi_p", 1.0, 1.0),
+        "legendre_p" => nf.midpoint(1.0) * g("jacobi_p", 1.0, 1.0),
         "chebyshev_t" => nf * g("chebyshev_u", 0.0, 0.0),
         "chebyshev_u" => 2.0 * g("gegenbauer_c", 2.0, 0.0),
         "hermite_h" => 2.0 * nf * g("hermite_h", 0.0, 0.0),
@@ -731,7 +736,7 @@ fn recurrence_and_shift<T: Float>() {
         let k = kmax::<T>(&r.f);
         for n in [0usize, 1, 2, 5, 9] {
             let (l, rh, sc) = recurrence_sides::<T>(&r, n);
-            let tol = 16.0 * k * e * (n as f64 + 2.0) * (sc + 1.0);
+            let tol = 16.0 * k * e * (fl(n) + 2.0) * (sc + 1.0);
             if !within((l - rh).abs(), tol) {
                 failures.push(format!("{} n={n} x={}: recurrence {l} vs {rh}", r.f, r.x));
             }
@@ -743,7 +748,7 @@ fn recurrence_and_shift<T: Float>() {
                 continue;
             }
             let s = shifted_rhs::<T>(&r, n);
-            let tol = 16.0 * k * e * (n as f64 + 2.0).powi(2) * (d.abs().max(s.abs()) + 1.0);
+            let tol = 16.0 * k * e * (fl(n) + 2.0).powi(2) * (d.abs().max(s.abs()) + 1.0);
             if !within((d - s).abs(), tol) {
                 failures.push(format!(
                     "{} n={n} x={}: shifted derivative {d} vs {s}",
@@ -764,7 +769,7 @@ fn d4_3_recurrence_and_shifted_parameter_identities_both_precisions() {
 
 /// Pochhammer ratio prod_{j<n} (c + j) / (d + j).
 fn poch_ratio(c: f64, d: f64, n: usize) -> f64 {
-    (0..n).map(|j| (c + j as f64) / (d + j as f64)).product()
+    (0..n).map(|j| (c + fl(j)) / (d + fl(j))).product()
 }
 
 // Given the reductions, Hermite scaling and Jacobi reflection of D4.4 and D4.5, when value
@@ -774,7 +779,7 @@ fn reductions<T: Float>() {
     let mut failures = Vec::new();
     let xs = [-0.8125f64, -0.3125, 0.1875, 0.6875, 0.96875];
     let mut chk = |what: &str, n: usize, x: f64, l: (f64, f64), r: (f64, f64), slack: f64| {
-        let tol = 32.0 * e * (n as f64 + 2.0).powi(2);
+        let tol = 32.0 * e * (fl(n) + 2.0).powi(2);
         for (name, p, q) in [("value", l.0, r.0), ("derivative", l.1, r.1)] {
             if !within((p - q).abs(), tol * (p.abs().max(q.abs()) + 1.0) + slack) {
                 failures.push(format!("{what} n={n} x={x}: {name} {p} vs {q}"));
@@ -783,7 +788,7 @@ fn reductions<T: Float>() {
     };
     for &x in &xs {
         for n in [0usize, 1, 2, 3, 6, 11] {
-            let nf = n as f64;
+            let nf = fl(n);
             let v = |f: &str, a: f64, b: f64| val::<T>(f, n, a, b, x);
             let sc = |s: f64, p: (f64, f64)| (s * p.0, s * p.1);
             chk(
