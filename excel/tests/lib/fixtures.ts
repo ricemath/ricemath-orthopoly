@@ -35,7 +35,8 @@ export function readResults(path: string): Call[] {
   for (const line of readFileSync(path, "utf8").split("\n")) {
     const [tag, type, routine = "", args = "", status = "", output = ""] = line.split("\t");
     if (tag !== "CALL" || type !== "f64") continue;
-    calls.push({ routine, args: args === "" ? [] : args.split(" "), status: Number(status), output });
+    const split = args === "" ? [] : args.split(" ");
+    calls.push({ routine, args: split, status: Number(status), output });
   }
   return calls;
 }
