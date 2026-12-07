@@ -1,0 +1,9 @@
+Name: ricemath-orthopoly
+Version: 0.1.0
+Date: 2026-12-06
+Author: Kevin J. Rice
+Maintainer: Kevin J. Rice
+Title: Orthogonal polynomials and Gaussian quadrature
+Description: Orthogonal polynomials, derivatives and Gaussian quadrature through the ricemath orthopoly C library, in double and single precision.
+License: MIT OR Apache-2.0
+Depends: octave (>= 8.0.0)
