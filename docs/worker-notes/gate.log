@@ -2762,3 +2762,125 @@ replayed 29256 lines in 52.2 s, 0 differences
 == Excel: tsc --strict --noEmit
 
 == Excel: eslint (typescript-eslint strict) and prettier --check
+Checking formatting...
+All matched files use Prettier code style!
+
+== Excel: manifest check
+
+== Excel: custom functions under Node over the wasm module
+TAP version 13
+# Subtest: Given no engine, when read, then initialization fails
+ok 1 - Given no engine, when read, then initialization fails
+  ---
+  duration_ms: 1.926374
+  type: 'test'
+  ...
+# Subtest: Given wasm, when dispatched, then all four functions match f64 bits
+ok 2 - Given wasm, when dispatched, then all four functions match f64 bits
+  ---
+  duration_ms: 4.673708
+  type: 'test'
+  ...
+# Subtest: Given invalid inputs, when called, then NUM names the input
+ok 3 - Given invalid inputs, when called, then NUM names the input
+  ---
+  duration_ms: 1.444881
+  type: 'test'
+  ...
+# Subtest: Given errors, when mapped, then factory receives codes and other exceptions pass
+ok 4 - Given errors, when mapped, then factory receives codes and other exceptions pass
+  ---
+  duration_ms: 0.719443
+  type: 'test'
+  ...
+# Subtest: Given no value, when mapped, then NUM preserves the input name
+ok 5 - Given no value, when mapped, then NUM preserves the input name
+  ---
+  duration_ms: 0.710278
+  type: 'test'
+  ...
+# Subtest: Given missing eslint, when Excel prerequisites run, then the gate fails
+ok 6 - Given missing eslint, when Excel prerequisites run, then the gate fails
+  ---
+  duration_ms: 8.043989
+  type: 'test'
+  ...
+# Subtest: Given missing prettier, when Excel prerequisites run, then the gate fails
+ok 7 - Given missing prettier, when Excel prerequisites run, then the gate fails
+  ---
+  duration_ms: 5.519972
+  type: 'test'
+  ...
+# Subtest: Given missing tsc, when Excel prerequisites run, then the gate fails
+ok 8 - Given missing tsc, when Excel prerequisites run, then the gate fails
+  ---
+  duration_ms: 7.051951
+  type: 'test'
+  ...
+# Subtest: Given invalid lint exceptions, when checked, then the file and line are reported
+ok 9 - Given invalid lint exceptions, when checked, then the file and line are reported
+  ---
+  duration_ms: 566.746879
+  type: 'test'
+  ...
+# Subtest: Given two inputs, when scalar functions run, then they equal the wrapper bits
+ok 10 - Given two inputs, when scalar functions run, then they equal the wrapper bits
+  ---
+  duration_ms: 10.485876
+  type: 'test'
+  ...
+# Subtest: Given two sizes, when rules are built, then they equal the wrapper bits
+ok 11 - Given two sizes, when rules are built, then they equal the wrapper bits
+  ---
+  duration_ms: 7.119746
+  type: 'test'
+  ...
+# Subtest: Given one bad input per module, when called, then Excel errors appear
+ok 12 - Given one bad input per module, when called, then Excel errors appear
+  ---
+  duration_ms: 2.767091
+  type: 'test'
+  ...
+# Subtest: Given no results file, when the replay starts, then it fails
+ok 13 - Given no results file, when the replay starts, then it fails
+  ---
+  duration_ms: 1.559241
+  type: 'test'
+  ...
+# replayed 14637 f64 lines with equal bits; not bound yet: family_check=29 family_support=29 family_is_symmetric=29
+# Subtest: Given the results file, when bound functions replay, then bits are equal
+ok 14 - Given the results file, when bound functions replay, then bits are equal
+  ---
+  duration_ms: 669.368897
+  type: 'test'
+  ...
+# Subtest: Given each f64 member of the wrapper, when replayed, then it has a function
+ok 15 - Given each f64 member of the wrapper, when replayed, then it has a function
+  ---
+  duration_ms: 0.715089
+  type: 'test'
+  ...
+1..15
+# tests 15
+# suites 0
+# pass 15
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1890.327839
+
+== Excel: add-in build
+
+== XLL: capi static library (windows-gnu)
+   Compiling libm v0.2.16
+   Compiling ricemath-orthopoly v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-91047-47a2afba27ac4427831b7675d3a058ec/demand-7698cb2605e94496a0c22a91cefb8e34-20261206-234534/work)
+   Compiling ricemath-orthopoly-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-91047-47a2afba27ac4427831b7675d3a058ec/demand-7698cb2605e94496a0c22a91cefb8e34-20261206-234534/work/capi)
+    Finished `release` profile [optimized] target(s) in 6.07s
+
+== XLL: cross build with -Werror
+
+== XLL: clang-tidy and cppcheck
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-91047-47a2afba27ac4427831b7675d3a058ec/demand-7698cb2605e94496a0c22a91cefb8e34-20261206-234534/work/excel-xll/src/xll.c.
+80681 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-91047-47a2afba27ac4427831b7675d3a058ec/demand-7698cb2605e94496a0c22a91cefb8e34-20261206-234534/work/excel-xll/tests/harness.c.
