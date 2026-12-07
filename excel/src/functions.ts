@@ -309,3 +309,254 @@ export function laguerre_l(n: number, x: number): number {
 export function laguerre_l_with_derivative(n: number, x: number): number[][] {
   return call((): number[][] => [engine().f64.laguerreLWithDerivative(degree(n), x)]);
 }
+/**
+ * Evaluate consecutive Laguerre degrees using the range size.
+ * @customfunction LAGUERRE_L_ALL
+ * @param x Finite dimensionless coordinate; negative x is accepted.
+ * @param out Dimensionless range of 1..MAX_ORDER+1 cells, counted row by row.
+ * @returns Dimensionless column of values for degrees 0..cell count minus one.
+ */
+export function laguerre_l_all(x: number, out: Rows): Rows {
+  return call((): Rows => column(engine().f64.laguerreLAll(x, cells(out))));
+}
+/**
+ * Evaluate the generalized Laguerre polynomial.
+ * @customfunction GEN_LAGUERRE_L
+ * @param n Dimensionless integer degree, 0..MAX_ORDER.
+ * @param alpha Finite dimensionless parameter, greater than -1.
+ * @param x Finite dimensionless coordinate; negative x is accepted.
+ * @returns Dimensionless polynomial value.
+ */
+export function gen_laguerre_l(n: number, alpha: number, x: number): number {
+  return call((): number => engine().f64.genLaguerreL(degree(n), alpha, x));
+}
+/**
+ * Evaluate the generalized Laguerre polynomial and its derivative with respect to x.
+ * @customfunction GEN_LAGUERRE_L_WITH_DERIVATIVE
+ * @param n Dimensionless integer degree, 0..MAX_ORDER.
+ * @param alpha Finite dimensionless parameter, greater than -1.
+ * @param x Finite dimensionless coordinate; negative x is accepted.
+ * @returns One dimensionless row in field order: value, derivative.
+ */
+export function gen_laguerre_l_with_derivative(n: number, alpha: number, x: number): Rows {
+  return call((): Rows => [engine().f64.genLaguerreLWithDerivative(degree(n), alpha, x)]);
+}
+/**
+ * Evaluate consecutive generalized Laguerre degrees using the range size.
+ * @customfunction GEN_LAGUERRE_L_ALL
+ * @param alpha Finite dimensionless parameter, greater than -1.
+ * @param x Finite dimensionless coordinate; negative x is accepted.
+ * @param out Dimensionless range of 1..MAX_ORDER+1 cells, counted row by row.
+ * @returns Dimensionless column of values for degrees 0..cell count minus one.
+ */
+export function gen_laguerre_l_all(alpha: number, x: number, out: Rows): Rows {
+  return call((): Rows => column(engine().f64.genLaguerreLAll(alpha, x, cells(out))));
+}
+/**
+ * Evaluate the Legendre polynomial.
+ * @customfunction LEGENDRE_P
+ * @param n Dimensionless integer degree, 0..MAX_ORDER.
+ * @param x Finite dimensionless coordinate; outside [-1, 1] overflow is possible.
+ * @returns Dimensionless polynomial value.
+ */
+export function legendre_p(n: number, x: number): number {
+  return call((): number => engine().f64.legendreP(degree(n), x));
+}
+/**
+ * Evaluate the Legendre polynomial and its derivative with respect to x.
+ * @customfunction LEGENDRE_P_WITH_DERIVATIVE
+ * @param n Dimensionless integer degree, 0..MAX_ORDER.
+ * @param x Finite dimensionless coordinate; outside [-1, 1] overflow is possible.
+ * @returns One dimensionless row in field order: value, derivative.
+ */
+export function legendre_p_with_derivative(n: number, x: number): Rows {
+  return call((): Rows => [engine().f64.legendrePWithDerivative(degree(n), x)]);
+}
+/**
+ * Evaluate consecutive Legendre degrees using the range size.
+ * @customfunction LEGENDRE_P_ALL
+ * @param x Finite dimensionless coordinate; outside [-1, 1] overflow is possible.
+ * @param out Dimensionless range of 1..MAX_ORDER+1 cells, counted row by row.
+ * @returns Dimensionless column of values for degrees 0..cell count minus one.
+ */
+export function legendre_p_all(x: number, out: Rows): Rows {
+  return call((): Rows => column(engine().f64.legendrePAll(x, cells(out))));
+}
+type Make = (n: number) => { nodes: ArrayLike<number>; weights: ArrayLike<number> };
+/** Build a rule; each given range has as many cells as the nodes range. */
+function gauss(nodes: Rows, weights: Rows, work: Rows | undefined, make: Make): Rows {
+  return call((): Rows => {
+    same(nodes, weights, "weights");
+    if (work) same(nodes, work, "work");
+    const result = make(cells(nodes));
+    return table(result.nodes, result.weights);
+  });
+}
+/**
+ * Build the Gauss-Legendre rule with as many points as the range has cells.
+ * @customfunction GAUSS_LEGENDRE
+ * @param nodes Dimensionless range for the nodes; its cell count is the rule size.
+ * @param weights Dimensionless range for the weights; same cell count as nodes.
+ * @returns Two dimensionless columns in field order: nodes, weights.
+ */
+export function gauss_legendre(nodes: Rows, weights: Rows): Rows {
+  return gauss(nodes, weights, undefined, (n: number) => engine().f64.gaussLegendre(n));
+}
+/**
+ * Build the Gauss-Lobatto-Legendre rule with as many points as the range has cells.
+ * @customfunction GAUSS_LOBATTO_LEGENDRE
+ * @param nodes Dimensionless range for the nodes; its cell count is the rule size.
+ * @param weights Dimensionless range for the weights; same cell count as nodes.
+ * @returns Two dimensionless columns in field order: nodes, weights.
+ */
+export function gauss_lobatto_legendre(nodes: Rows, weights: Rows): Rows {
+  return gauss(nodes, weights, undefined, (n: number) => engine().f64.gaussLobattoLegendre(n));
+}
+/**
+ * Build the Gauss-Radau-Legendre rule with as many points as the range has cells.
+ * @customfunction GAUSS_RADAU_LEGENDRE
+ * @param nodes Dimensionless range for the nodes; its cell count is the rule size.
+ * @param weights Dimensionless range for the weights; same cell count as nodes.
+ * @returns Two dimensionless columns in field order: nodes, weights.
+ */
+export function gauss_radau_legendre(nodes: Rows, weights: Rows): Rows {
+  return gauss(nodes, weights, undefined, (n: number) => engine().f64.gaussRadauLegendre(n));
+}
+const simple = ["legendre", "chebyshevT", "chebyshevU", "hermiteH", "hermiteHe"] as const;
+/** Turn the family number of the wrapper's table (0..7) and its parameters into a family. */
+function family(code: number, a: number, b: number): Family {
+  const name = simple[code];
+  if (name) return { name };
+  if (code === 5) return { name: "laguerre", alpha: a };
+  if (code === 6) return { name: "gegenbauer", lambda: a };
+  if (code === 7) return { name: "jacobi", alpha: a, beta: b };
+  throw new OrthopolyError(STATUS.UNKNOWN_FAMILY, undefined, "family", "unknown family number");
+}
+/**
+ * Give the monic recurrence coefficients of one orthogonal family.
+ * @customfunction RECURRENCE_COEFFICIENTS
+ * @param code Family number: 0 Legendre, 1 Chebyshev T, 2 Chebyshev U, 3 Hermite H, 4 Hermite He, 5 Laguerre, 6 Gegenbauer, 7 Jacobi.
+ * @param k Dimensionless integer index, 0..MAX_ORDER.
+ * @param a Optional dimensionless first parameter: alpha (5, 7) or lambda (6).
+ * @param b Optional dimensionless beta of Jacobi.
+ * @returns One dimensionless row in field order: alpha, beta.
+ */
+export function recurrence_coefficients(code: number, k: number, a = 0, b = 0): Rows {
+  return call((): Rows => {
+    const c = engine().f64.recurrenceCoefficients(family(code, a, b), k);
+    return [[c.alpha, c.beta]];
+  });
+}
+/**
+ * Give the monic recurrence coefficients of one family for indices 0 to the range size minus one.
+ * @customfunction RECURRENCE_TABLE
+ * @param code Family number: 0 Legendre, 1 Chebyshev T, 2 Chebyshev U, 3 Hermite H, 4 Hermite He, 5 Laguerre, 6 Gegenbauer, 7 Jacobi.
+ * @param alpha Dimensionless range for the alpha coefficients; its cell count is the table size.
+ * @param beta Dimensionless range for the beta coefficients; same cell count as alpha.
+ * @param a Optional dimensionless first parameter: alpha (5, 7) or lambda (6).
+ * @param b Optional dimensionless beta of Jacobi.
+ * @returns Two dimensionless columns in field order: alpha, beta.
+ */
+export function recurrence_table(code: number, alpha: Rows, beta: Rows, a = 0, b = 0): Rows {
+  return call((): Rows => {
+    same(alpha, beta, "beta");
+    const result = engine().f64.recurrenceTable(family(code, a, b), cells(alpha));
+    return table(result.alpha, result.beta);
+  });
+}
+/**
+ * Build the Gauss-Hermite rule (weight exp(-x^2)) with as many points as the range has cells.
+ * @customfunction GAUSS_HERMITE
+ * @param nodes Dimensionless range for the nodes; its cell count is the rule size.
+ * @param weights Dimensionless range for the weights; same cell count as nodes.
+ * @param work Dimensionless scratch range; same cell count as nodes.
+ * @returns Two dimensionless columns in field order: nodes, weights.
+ */
+export function gauss_hermite(nodes: Rows, weights: Rows, work: Rows): Rows {
+  return gauss(nodes, weights, work, (n: number) => engine().f64.gaussHermite(n));
+}
+/**
+ * Build the probabilists' Gauss-Hermite rule with as many points as the range has cells.
+ * @customfunction GAUSS_HERMITE_E
+ * @param nodes Dimensionless range for the nodes; its cell count is the rule size.
+ * @param weights Dimensionless range for the weights; same cell count as nodes.
+ * @param work Dimensionless scratch range; same cell count as nodes.
+ * @returns Two dimensionless columns in field order: nodes, weights.
+ */
+export function gauss_hermite_e(nodes: Rows, weights: Rows, work: Rows): Rows {
+  return gauss(nodes, weights, work, (n: number) => engine().f64.gaussHermiteE(n));
+}
+/**
+ * Build the Gauss-Laguerre rule with as many points as the range has cells.
+ * @customfunction GAUSS_LAGUERRE
+ * @param nodes Dimensionless range for the nodes; its cell count is the rule size.
+ * @param weights Dimensionless range for the weights; same cell count as nodes.
+ * @param work Dimensionless scratch range; same cell count as nodes.
+ * @returns Two dimensionless columns in field order: nodes, weights.
+ */
+export function gauss_laguerre(nodes: Rows, weights: Rows, work: Rows): Rows {
+  return gauss(nodes, weights, work, (n: number) => engine().f64.gaussLaguerre(n));
+}
+/**
+ * Build the generalized Gauss-Laguerre rule with as many points as the range has cells.
+ * @customfunction GAUSS_GEN_LAGUERRE
+ * @param alpha Finite dimensionless parameter, greater than -1.
+ * @param nodes Dimensionless range for the nodes; its cell count is the rule size.
+ * @param weights Dimensionless range for the weights; same cell count as nodes.
+ * @param work Dimensionless scratch range; same cell count as nodes.
+ * @returns Two dimensionless columns in field order: nodes, weights.
+ */
+export function gauss_gen_laguerre(alpha: number, nodes: Rows, weights: Rows, work: Rows): Rows {
+  return gauss(nodes, weights, work, (n: number) => engine().f64.gaussGenLaguerre(alpha, n));
+}
+/**
+ * Build the Gauss-Gegenbauer rule with as many points as the range has cells.
+ * @customfunction GAUSS_GEGENBAUER
+ * @param lambda Finite dimensionless parameter, greater than -1/2 and not zero.
+ * @param nodes Dimensionless range for the nodes; its cell count is the rule size.
+ * @param weights Dimensionless range for the weights; same cell count as nodes.
+ * @param work Dimensionless scratch range; same cell count as nodes.
+ * @returns Two dimensionless columns in field order: nodes, weights.
+ */
+export function gauss_gegenbauer(lambda: number, nodes: Rows, weights: Rows, work: Rows): Rows {
+  return gauss(nodes, weights, work, (n: number) => engine().f64.gaussGegenbauer(lambda, n));
+}
+/**
+ * Build the Gauss-Jacobi rule with as many points as the range has cells.
+ * @customfunction GAUSS_JACOBI
+ * @param alpha Finite dimensionless parameter, greater than -1.
+ * @param beta Finite dimensionless parameter, greater than -1.
+ * @param nodes Dimensionless range for the nodes; its cell count is the rule size.
+ * @param weights Dimensionless range for the weights; same cell count as nodes.
+ * @param work Dimensionless scratch range; same cell count as nodes.
+ * @returns Two dimensionless columns in field order: nodes, weights.
+ */
+export function gauss_jacobi(
+  alpha: number,
+  beta: number,
+  nodes: Rows,
+  weights: Rows,
+  work: Rows,
+): Rows {
+  return gauss(nodes, weights, work, (n: number) => engine().f64.gaussJacobi(alpha, beta, n));
+}
+/**
+ * Sum a Chebyshev series.
+ * @customfunction CHEBYSHEV_SERIES
+ * @param coeffs Dimensionless range of coefficients, counted row by row, at least one cell.
+ * @param x Finite dimensionless coordinate.
+ * @returns Dimensionless sum of the series.
+ */
+export function chebyshev_series(coeffs: Rows, x: number): number {
+  return call((): number => engine().f64.chebyshevSeries(coeffs.flat(), x));
+}
+/**
+ * Sum a Legendre series.
+ * @customfunction LEGENDRE_SERIES
+ * @param coeffs Dimensionless range of coefficients, counted row by row, at least one cell.
+ * @param x Finite dimensionless coordinate.
+ * @returns Dimensionless sum of the series.
+ */
+export function legendre_series(coeffs: Rows, x: number): number {
+  return call((): number => engine().f64.legendreSeries(coeffs.flat(), x));
+}
