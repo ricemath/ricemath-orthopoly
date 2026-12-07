@@ -672,6 +672,8 @@ fn recurrence_sides<T: Float>(r: &Fresh, n: usize) -> (f64, f64, f64) {
     }
     let (lhs, c0, c1) = match r.f.as_str() {
         "legendre_p" => ((nf + 1.0) * p1, (2.0 * nf + 1.0) * x, nf),
+        // T(1) = x T(0) is the only start that differs from the general step.
+        "chebyshev_t" if n == 0 => (p1, x, 0.0),
         "chebyshev_t" | "chebyshev_u" => (p1, 2.0 * x, 1.0),
         "hermite_h" => (p1, 2.0 * x, 2.0 * nf),
         "hermite_he" => (p1, x, nf),
