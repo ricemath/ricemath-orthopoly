@@ -794,9 +794,6 @@ impl Cmp {
 fn reduce_identities<T: Float>(c: &mut Cmp, x: f64, n: usize) {
     let v = |f: &str, a: f64, b: f64| val::<T>(f, n, a, b, x);
     let sc = |s: f64, p: (f64, f64)| (s * p.0, s * p.1);
-    let nf = fl(n);
-    let v = |f: &str, a: f64, b: f64| val::<T>(f, n, a, b, x);
-    let sc = |s: f64, p: (f64, f64)| (s * p.0, s * p.1);
     c.chk(
         "jacobi(0,0)=legendre",
         n,
