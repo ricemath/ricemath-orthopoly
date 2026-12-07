@@ -3,21 +3,20 @@
 <!-- factory-progress:start -->
 ## Factory progress
 
-Updated: 2026-12-07 06:50:07 UTC
+Updated: 2026-12-07 19:03:12 UTC
 Development branch: `dev-002`
-Commits main..dev-002: 93
-Commits to the 500 close: 407
+Commits main..dev-002: 103
+Commits to the 500 close: 397
 
 | Done | Ready | Blocked | In work |
 | ---: | ---: | ---: | ---: |
-| 120 | 4 | 0 | 2 |
+| 130 | 5 | 0 | 0 |
 
 Last 10 merged tasks:
 - None recorded.
 
 In work now:
-- `ORTHOPOLY-EXCEL-5-EXCEL-DOCUMENT-EXAMPLE-AND-README`
-- `ORTHOPOLY-XLL-3-XLL-DOCUMENT-UNBLOCK-AND-README`
+- None.
 
 Last cycle close: none recorded.
 <!-- factory-progress:end -->
