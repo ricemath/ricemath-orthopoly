@@ -107,7 +107,7 @@ Recheck 1 base: 9bb6fb1a4962386365d982cc791664aee4afd471. Date 2026-12-06. Grade
 ## Findings (recheck 1)
 
 - F1 (grade B, still open): the executable checks added by the fix all pass. Closed portions are
-  D1 signature/trait/error checks, D2.1/D2.4/D2.5, D3.9/D3.15 and D7.1; evidence is in the table.
+  D1 signature/trait/error checks, D2.1-D2.10, D3.9/D3.15, D4.6-D4.13 and D7.1; evidence is in the table.
   Remaining SKIPPED statements each name their missing proof above. Passing fixture replays do not
   close requirements explicitly demanding fresh inputs, every argument position, or a complete audit.
   There is no ignored failing numerical test: this finding concerns missing verification, not a
