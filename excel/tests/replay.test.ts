@@ -55,38 +55,26 @@ function encode(routine: string, result: unknown): string {
   }).join(" ");
 }
 
-const calls = readResults(resultsPath);
-const unbound = new Map<string, number>();
 const replayed = new Map<string, number>();
-const bump = (map: Map<string, number>, key: string): void => {
-  map.set(key, (map.get(key) ?? 0) + 1);
-};
+const unbound = new Map<string, number>();
 
 await test("Given the results file, when bound functions replay, then bits are equal", (): void => {
-  for (const [index, call] of calls.entries()) {
+  for (const call of readResults(resultsPath)) {
     const fn = bound[call.routine];
-    const at = `line ${index}: ${call.routine} ${call.args.join(" ")}`;
-    if (typeof fn !== "function") {
-      bump(unbound, call.routine);
-      continue;
-    }
-    bump(replayed, call.routine);
+    const seen = typeof fn === "function" ? replayed : unbound;
+    seen.set(call.routine, (seen.get(call.routine) ?? 0) + 1);
+    if (typeof fn !== "function") continue;
+    const at = `${call.routine} ${call.args.join(" ")}`;
     const run = (): unknown => (fn as Bound)(...excelArguments(call.routine, call.args));
     if (call.status === 0) {
       assert.equal(encode(call.routine, run()), call.output, at);
-    } else {
-      // The degree check of the wrapper functions turns an order above MAX_ORDER into #NUM!.
-      const degreeChecked = /^[a-z]+_[a-z]+(_with_derivative)?$/.test(call.routine);
-      const code =
-        call.status === 1 || (call.status === 2 && degreeChecked && call.args[0]?.startsWith("i"))
-          ? "#NUM!"
-          : "#VALUE!";
-      assert.throws(
-        run,
-        (e: unknown): boolean => e instanceof Error && "code" in e && e.code === code,
-        at,
-      );
+      continue;
     }
+    // The degree check of the wrapper functions turns an order above MAX_ORDER into #NUM!.
+    const degreeChecked = /^[a-z]+_[a-z]+(_with_derivative)?$/.test(call.routine);
+    const range = call.status === 2 && degreeChecked && call.args[0]?.startsWith("i");
+    const code = call.status === 1 || range ? "#NUM!" : "#VALUE!";
+    assert.throws(run, (e: unknown): boolean => e instanceof Error && "code" in e && e.code === code, at);
   }
   const total = [...replayed.values()].reduce((a: number, b: number): number => a + b, 0);
   const rest = [...unbound].map(([name, n]: [string, number]): string => `${name}=${n}`);
