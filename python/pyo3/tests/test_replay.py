@@ -120,7 +120,7 @@ def test_batch_selectors_agree_with_scalars(code: str, suffix: str, lanes: int) 
 
 @pytest.mark.parametrize(("code", "suffix"), [("d", ""), ("f", "_f32")])
 def test_batch_selector_and_payload_errors(code: str, suffix: str) -> None:
-    """Given bad selectors, counts or lanes, when batched, then status payloads hold and out is kept."""
+    """Given bad selectors, counts or lanes, when batched, then payloads hold, out is kept."""
     run = getattr(op, "eval_batch" + suffix)
     xs, out = array.array(code, [0.5, 0.25]), array.array(code, [9, 9])
     original = out.tobytes()
@@ -140,7 +140,10 @@ def test_batch_selector_and_payload_errors(code: str, suffix: str) -> None:
     xs[1] = float("inf")
     with pytest.raises(op.InvalidInputError) as caught:
         run(0, 2, xs, out)
-    equal((caught.value.status, caught.value.status_name, caught.value.lane), (1, "invalid_input", 1))
+    equal(
+        (caught.value.status, caught.value.status_name, caught.value.lane),
+        (1, "invalid_input", 1),
+    )
     with pytest.raises(op.OrderTooLargeError) as caught:
         run(0, op.max_order() + 1, xs, out)
     equal(
