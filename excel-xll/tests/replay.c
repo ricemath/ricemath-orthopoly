@@ -69,7 +69,8 @@ static double rvals[MAXC], want[2 * MAXC + 2];
 static const char *const families[] = {"legendre", "chebyshev_t", "chebyshev_u", "hermite_h", "hermite_he", "laguerre", "gegenbauer", "jacobi"};
 static char replay_text[1 << 20], replay_why[160];
 /* Replay one CALL line: 1 equal, 0 different (replay_why set), -1 not registered or not expressible. */
-static int replay_call(char *line, HMODULE dll) {
+static int replay_call( // NOLINT(readability-function-cognitive-complexity,readability-function-size)
+char *line, HMODULE dll) {
     char *p = line; char *tag = next_field(&p, '\t'); char *type = next_field(&p, '\t'); char *routine = next_field(&p, '\t');
     char *args = next_field(&p, '\t'); char *status = next_field(&p, '\t'); char *output = next_field(&p, '\t');
     if (tag == NULL || type == NULL || routine == NULL || args == NULL || status == NULL || output == NULL) { (void)strcpy(replay_why, "malformed CALL"); return 0; }
@@ -105,7 +106,7 @@ static int replay_call(char *line, HMODULE dll) {
     }
     if (ap != NULL && *ap != 0) { return -1; }
     XLOPER12 *res = call_udf(fn, sig, d, q);
-    int code = atoi(status);
+    int code = (int)strtol(status, NULL, 10);
     if (res == NULL) { (void)strcpy(replay_why, "no result"); return 0; }
     if (code != 0) {
         int32_t err = code == 1 || code == 2 || code == 5 ? xlerrNum : xlerrValue;
@@ -133,7 +134,7 @@ static int replay_call(char *line, HMODULE dll) {
 static unsigned run_replay(HMODULE dll, const char *path) {
     FILE *file = fopen(path, "r");
     if (file == NULL) { (void)fprintf(stderr, "results file missing: %s\n", path); return 1; }
-    unsigned lines = 0, equal = 0, open_rows = 0, single = 0, diffs = 0, claimed = 0; int ended = 0;
+    unsigned lines = 0; unsigned equal = 0; unsigned open_rows = 0; unsigned single = 0; unsigned diffs = 0; unsigned claimed = 0; int ended = 0;
     while (fgets(replay_text, sizeof replay_text, file) != NULL) {
         size_t len = strlen(replay_text);
         int whole = len > 0 && replay_text[len - 1] == '\n';
