@@ -5,3 +5,4 @@
 - part 1 (D3.1-D3.5) rewritten; next part 2 then fmt/test
 - tests pass (22), sverif +396 lines; trimming more for margin
 - at() helper added; running gate
+- clippy fixed; running full gate
