@@ -167,17 +167,22 @@ fn parity_symmetry() {
 fn skipped_tables<T: Float>() {
     assert!(common::tables::replay_recurrence::<T, _>(recurrence_coefficients) > 0);
     assert!(common::tables::replay_recurrence_table::<T, _>(recurrence_table) > 0);
+    let series: fn(&[T], T) -> R<T> = chebyshev_series::<T>;
     for (name, method) in [
-        ("chebyshev_series", chebyshev_series::<T> as fn(&[T], T) -> R<T>),
+        ("chebyshev_series", series),
         ("legendre_series", legendre_series::<T>),
     ] {
         assert!(common::tables::replay_series::<T, _>(name, method) > 0);
     }
-    for (name, method) in [("stieltjes", stieltjes::<T> as fn(&[T], &[T], &mut [T], &mut [T], &mut [T]) -> R<()>), ("lanczos", lanczos::<T>)] {
-        assert!(common::tables::replay_discrete::<T, _>(name, |x, w, a, b| {
-            let mut work = vec![T::ZERO; 2 * x.len()];
-            method(x, w, a, b, &mut work)
-        }) > 0);
+    type Discrete<T> = fn(&[T], &[T], &mut [T], &mut [T], &mut [T]) -> R<()>;
+    let discrete: Discrete<T> = stieltjes::<T>;
+    for (name, method) in [("stieltjes", discrete), ("lanczos", lanczos::<T>)] {
+        assert!(
+            common::tables::replay_discrete::<T, _>(name, |x, w, a, b| {
+                let mut work = vec![T::ZERO; 2 * x.len()];
+                method(x, w, a, b, &mut work)
+            }) > 0
+        );
     }
 }
 
@@ -195,19 +200,30 @@ fn error_details<T: Float>() {
     let errors = [
         (
             legendre_p(0, T::from_f64(f64::NAN)).unwrap_err(),
-            Error::InvalidInput { name: "x", reason: "must be finite" },
+            Error::InvalidInput {
+                name: "x",
+                reason: "must be finite",
+            },
             "invalid input x: must be finite".to_owned(),
             Some("x"),
         ),
         (
             legendre_p(MAX_ORDER + 1, T::ZERO).unwrap_err(),
-            Error::OrderTooLarge { name: "n", value: MAX_ORDER + 1, max: MAX_ORDER },
+            Error::OrderTooLarge {
+                name: "n",
+                value: MAX_ORDER + 1,
+                max: MAX_ORDER,
+            },
             format!("n = {} is above the limit {MAX_ORDER}", MAX_ORDER + 1),
             Some("n"),
         ),
         (
             gauss_legendre(&mut [T::ZERO; 2], &mut [T::ZERO; 1]).unwrap_err(),
-            Error::LengthMismatch { name: "weights", expected: 2, found: 1 },
+            Error::LengthMismatch {
+                name: "weights",
+                expected: 2,
+                found: 1,
+            },
             "slice weights has length 1, it must have length 2".to_owned(),
             Some("weights"),
         ),
@@ -218,9 +234,17 @@ fn error_details<T: Float>() {
             Some("coeffs"),
         ),
         (
-            stieltjes(&[T::ZERO; 2], &[T::ONE; 2], &mut [T::ZERO; 2],
-                &mut [T::ZERO; 2], &mut [T::ZERO; 4]).unwrap_err(),
-            Error::NoConvergence { reason: "discrete Stieltjes residual has no positive finite norm" },
+            stieltjes(
+                &[T::ZERO; 2],
+                &[T::ONE; 2],
+                &mut [T::ZERO; 2],
+                &mut [T::ZERO; 2],
+                &mut [T::ZERO; 4],
+            )
+            .unwrap_err(),
+            Error::NoConvergence {
+                reason: "discrete Stieltjes residual has no positive finite norm",
+            },
             "no convergence: discrete Stieltjes residual has no positive finite norm".to_owned(),
             None,
         ),
@@ -262,10 +286,17 @@ fn rule_call<T: Float>(name: &str, a: T, b: T, x: &mut [T], w: &mut [T]) -> R<()
 
 fn skipped_gauss<T: Float>() {
     for name in [
-        "gauss_legendre", "gauss_chebyshev_t", "gauss_chebyshev_u",
-        "gauss_lobatto_legendre", "gauss_radau_legendre", "gauss_hermite",
-        "gauss_hermite_e", "gauss_laguerre", "gauss_gen_laguerre",
-        "gauss_gegenbauer", "gauss_jacobi",
+        "gauss_legendre",
+        "gauss_chebyshev_t",
+        "gauss_chebyshev_u",
+        "gauss_lobatto_legendre",
+        "gauss_radau_legendre",
+        "gauss_hermite",
+        "gauss_hermite_e",
+        "gauss_laguerre",
+        "gauss_gen_laguerre",
+        "gauss_gegenbauer",
+        "gauss_jacobi",
     ] {
         let report = common::gauss::replay::<T, _>(name, |a, b, x, w| rule_call(name, a, b, x, w));
         assert!(report.rules > 0 && report.nodes > 0 && report.moments > 0);
@@ -393,3 +424,64 @@ f32	gauss_hermite_e	6	2	-0.6167065901925941	1.024781001263262	3.324257433552119	
 f32	gauss_hermite_e	6	3	0.6167065901925941	1.024781001263262	3.324257433552119	64	128
 f32	gauss_hermite_e	6	4	1.8891758777537107	0.22212673460618312	3.324257433552119	64	128
 f32	gauss_hermite_e	6	5	3.324257433552119	0.006406401446055072	3.324257433552119	64	256";
+
+fn fresh_gauss<T: Float>() {
+    let precision = if T::MANTISSA_DIGITS == 53 {
+        "f64"
+    } else {
+        "f32"
+    };
+    let mut rules = 0;
+    let mut nodes = 0;
+    for line in FRESH_GAUSS.lines() {
+        let fields: Vec<_> = line.split('\t').collect();
+        assert_eq!(fields.len(), 9);
+        if fields[0] != precision {
+            continue;
+        }
+        let name = fields[1];
+        let n: usize = fields[2].parse().unwrap();
+        let i: usize = fields[3].parse().unwrap();
+        let (_, fixtures) = common::gauss::rules::<T>(name);
+        assert!(
+            fixtures.iter().all(|rule| rule.n() != n),
+            "{name} n={n} is not fresh"
+        );
+        let mut x = vec![T::ZERO; n];
+        let mut w = vec![T::ZERO; n];
+        rule_call(name, T::ZERO, T::ZERO, &mut x, &mut w).unwrap();
+        let (oracle_x, oracle_w, scale, kx, kw) = (
+            num(fields[4]),
+            num(fields[5]),
+            num(fields[6]),
+            num(fields[7]),
+            num(fields[8]),
+        );
+        assert!(
+            within((x[i].to_f64() - oracle_x).abs(), kx * eps::<T>() * scale),
+            "{precision} {name} n={n} i={i}: O7 node"
+        );
+        assert!(
+            within((w[i].to_f64() - oracle_w).abs(), kw * eps::<T>() * oracle_w),
+            "{precision} {name} n={n} i={i}: O7 weight"
+        );
+        assert!(w[i] > T::ZERO);
+        assert!(x.windows(2).all(|pair| pair[0] < pair[1]));
+        rules += usize::from(i == 0);
+        nodes += 1;
+    }
+    assert_eq!(rules, 10);
+    assert_eq!(nodes, 45);
+}
+
+// Given generator-produced orders absent from fixtures, when each public rule is
+// evaluated in both types, then its nodes and relative weights meet route O/O7.
+#[test]
+fn fresh_gauss_orders_f64() {
+    fresh_gauss::<f64>();
+}
+
+#[test]
+fn fresh_gauss_orders_f32() {
+    fresh_gauss::<f32>();
+}
