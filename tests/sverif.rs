@@ -1305,7 +1305,7 @@ const EVAL_FUNCTIONS: [&str; 9] = [
 
 /// The panic text of `f`, which must panic.
 fn rejection(f: impl FnOnce()) -> String {
-    match std::panic::catch_unwind(std::panic::AssertUnwindSafe(f)) {
+    match std::panic::catch_unwind(core::panic::AssertUnwindSafe(f)) {
         Ok(()) => panic!("a result outside the bound was accepted"),
         Err(p) => p
             .downcast_ref::<String>()
@@ -1496,13 +1496,13 @@ fn gauss_node_weight_moment_bounds_reject_just_outside_both_precisions() {
 fn recurrence_bounds<T: Float>() {
     let e = eps::<T>();
     let (_, rows) = common::tables::rec_rows::<T>();
-    for (which, s) in [
-        ("alpha", INSIDE),
-        ("beta", INSIDE),
-        ("alpha", OUTSIDE),
-        ("beta", OUTSIDE),
+    for (which, s, inside) in [
+        ("alpha", INSIDE, true),
+        ("beta", INSIDE, true),
+        ("alpha", OUTSIDE, false),
+        ("beta", OUTSIDE, false),
     ] {
-        let next = std::cell::Cell::new(0);
+        let next = core::cell::Cell::new(0);
         let mut changed = 0;
         for r in &rows {
             let sym =
@@ -1526,7 +1526,7 @@ fn recurrence_bounds<T: Float>() {
             }
             Ok((T::from_f64(a), T::from_f64(b)))
         };
-        if s == INSIDE {
+        if inside {
             common::tables::replay_recurrence::<T, _>(f);
             continue;
         }
@@ -1558,8 +1558,8 @@ fn series_bounds<T: Float>() {
             .filter(|r| r[c["function"]] == function)
             .map(|r| (num(&r[c["o"]]), num(&r[c["k"]]) * e * num(&r[c["mag"]])))
             .collect();
-        for s in [INSIDE, OUTSIDE] {
-            let next = std::cell::Cell::new(0);
+        for (s, inside) in [(INSIDE, true), (OUTSIDE, false)] {
+            let next = core::cell::Cell::new(0);
             let f = |coeffs: &[T], x: T| {
                 let i = next.get();
                 next.set(i + 1);
@@ -1569,7 +1569,7 @@ fn series_bounds<T: Float>() {
                     None => legendre_series(coeffs, x),
                 }
             };
-            if s == INSIDE {
+            if inside {
                 common::tables::replay_series::<T, _>(function, f);
                 continue;
             }
