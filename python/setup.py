@@ -35,7 +35,7 @@ class BuildPyWithLibrary(build_py):
     def run(self) -> None:
         """Run cargo in the repository root, then copy the library into the build tree."""
         super().run()
-        cargo = shutil.which("cargo")
+        cargo = os.environ.get("CARGO") or shutil.which("cargo")
         if cargo is None:
             message = "cargo is required to build the pyrmorthopoly wheel"
             raise RuntimeError(message)
