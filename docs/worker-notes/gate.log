@@ -2884,3 +2884,10 @@ ok 15 - Given each f64 member of the wrapper, when replayed, then it has a funct
 [1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-91047-47a2afba27ac4427831b7675d3a058ec/demand-7698cb2605e94496a0c22a91cefb8e34-20261206-234534/work/excel-xll/src/xll.c.
 80681 warnings generated.
 [2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-91047-47a2afba27ac4427831b7675d3a058ec/demand-7698cb2605e94496a0c22a91cefb8e34-20261206-234534/work/excel-xll/tests/harness.c.
+162935 warnings generated.
+
+== XLL: UDF harness under wine
+wine: created the configuration directory '/home/kevin/.cache/skybuild-keeper-runs/run-91047-47a2afba27ac4427831b7675d3a058ec/demand-7698cb2605e94496a0c22a91cefb8e34-20261206-234534/work/target/xll/wine'
+XLL harness: 0 failures, 4 UDFs checked
+
+GATE GREEN
