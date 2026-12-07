@@ -3,7 +3,10 @@
 Run: python3 -I tools/sverif/fresh_points.py [--check] [--upstream-src PATH].
 Needs mpmath and numpy; scipy for route X. Imports tools/oracle/families.py (not changed). Writes
 tests/sverif/generated/fresh_points.tsv: function, n, a, b, x, o (17 digits), d, mag, dmag, x_ref.
-Every x is exactly representable in f32, so one row serves f32 and f64. Evaluation functions only.
+Every x is exactly representable in f32, so one row serves f32 and f64.
+With --tables it writes nothing and prints the FRESH_TABLES rows of tests/sverif.rs: recurrence
+coefficients (O9), remaining Gauss rules (O7), arbitrary positive-beta Jacobi matrices (O7 form),
+Legendre and Chebyshev series (O10) and distinct discrete measures (O11), from mpmath at 60 digits.
 """
 
 import argparse
@@ -165,7 +168,11 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true", help="verify retained rows without writing")
     ap.add_argument("--upstream-src", default=None)
+    ap.add_argument("--tables", action="store_true", help="print FRESH_TABLES rows")
     args = ap.parse_args()
+    if args.tables:
+        tables()
+        return
     if args.upstream_src:
         sys.path.insert(0, args.upstream_src)
     try:
