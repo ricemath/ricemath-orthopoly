@@ -83,6 +83,7 @@ static void check_result(const XLOPER12 *result, const double *expected, size_t 
     }
 }
 static void check_error(const XLOPER12 *result, int error) { check(result != NULL && result->xltype == xltypeErr && result->val.err == error); }
+#include "replay.c" // NOLINT(bugprone-suspicious-include)
 #define TEST_value(name) \
     typedef XLOPER12 * (WINAPI *fn_type)(double, double); fn_type fn = NULL; \
     memcpy((void *)&fn, (const void *)&symbol, sizeof fn); if (fn == NULL) { return 1; } \
@@ -166,7 +167,6 @@ static void check_exports(void) {
         if (!found) { (void)fprintf(stderr, "no UDF row for C export %s\n", exports[i]); check(0); }
     }
 }
-#include "replay.c" // NOLINT(bugprone-suspicious-include)
 int main(
 int argc, char **argv) {
     if (argc < 2) { return 2; }
