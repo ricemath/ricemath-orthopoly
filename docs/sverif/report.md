@@ -138,6 +138,26 @@ Recheck 1 base: 9bb6fb1a4962386365d982cc791664aee4afd471. Date 2026-12-06. Grade
   gate configuration, product source, spec, fixture or shared helper was changed.
 - Gate result: pending.
 
+## Historical validation before recheck 1 (2026-12-06)
+
+The generator's 14 Ruff violations were corrected without lint exceptions. Imports are loaded
+at the proper stage, helpers document their contracts, and the header uses a UTC date. Sampling
+uses NumPy's seeded generator; oracle formulas and checked-in reference rows are unchanged.
+`ruff check --config tools/lint/ruff-baseline.toml tools tests` reports `All checks passed!`.
+The focused SVERIF run passes all seven tests; the ignored run contains zero tests. A separate
+collision check confirms all 54 inputs remain absent from the evaluation fixtures in both types.
+The generator was not rerun: mpmath and scipy are unavailable in the current environment.
+The full gate exited 0 with final line `GATE GREEN`, using run-local temporary/cache folders:
+`TMPDIR="$PWD/target/sverif-tmp" XDG_CACHE_HOME="$PWD/target/sverif-cache" RUSTUP_TOOLCHAIN=1.100.1 nice -n 10 bash tools/gate.sh`.
+The installed stable toolchain lacks the required aarch64 target; 1.99.1 rejects unchanged shared
+tests in Clippy. Installed 1.100.1 passes every gate stage without configuration changes.
+
+The retained Refurb FURB142 finding is resolved with `set.update` over the two rounding
+functions. `refurb tools/sverif/fresh_points.py` exits 0. A comparison with the former
+loop confirms all 4,567 fixture keys are preserved, including NaN representations.
+After this change, the full gate again exited 0 with final line `GATE GREEN` using
+the run-local folders and toolchain command above.
+
 ## F1 follow-up: executable checks and binding replay audit
 
 `tests/sverif.rs` adds these checks in f64 and f32 (no ignored tests):
