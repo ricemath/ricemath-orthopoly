@@ -1,4 +1,5 @@
 # Copyright 2026 Kevin J. Rice
+# pyright: reportMissingModuleSource=false
 """Classical orthogonal polynomials: the compiled pyo3 module, else the ctypes layer.
 
 The wheel holds the compiled module ``pyrmorthopoly._native_pyo3``. A source tree without it

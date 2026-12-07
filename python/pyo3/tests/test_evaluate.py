@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # Copyright 2026 Kevin J. Rice
+# pyright: reportMissingModuleSource=false
 """Bit parity and error contracts for the compiled evaluation API."""
 
 import struct

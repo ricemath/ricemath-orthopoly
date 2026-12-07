@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # Copyright 2026 Kevin J. Rice
+# pyright: reportMissingModuleSource=false
 """Measure Python binding overhead; batch timings are per point."""
 
 import argparse

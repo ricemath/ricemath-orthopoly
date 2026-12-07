@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # Copyright 2026 Kevin J. Rice
+# pyright: reportMissingModuleSource=false
 """Rule and error parity with the ctypes package."""
 
 import runpy

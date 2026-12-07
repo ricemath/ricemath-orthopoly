@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # Copyright 2026 Kevin J. Rice
+# pyright: reportMissingModuleSource=false
 """Replay Rust fixture bits through scalar and buffer PyO3 calls."""
 
 import array

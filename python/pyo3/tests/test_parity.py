@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 # Copyright 2026 Kevin J. Rice
+# pyright: reportMissingModuleSource=false
 """The pyo3 module and the ctypes layer expose the same public names, signatures and errors."""
 
 import inspect
+from collections.abc import Callable
 from unittest import TestCase
 
 import pyrmorthopoly
@@ -11,7 +13,7 @@ from pyrmorthopoly import _ctypes_api, _native_pyo3
 equal = TestCase().assertEqual
 
 
-def _shape(function: object) -> list[tuple[str, object, object]]:
+def _shape(function: Callable[..., object]) -> list[tuple[str, object, object]]:
     """Return name, kind and default of each parameter."""
     return [(p.name, p.kind, p.default) for p in inspect.signature(function).parameters.values()]
 
