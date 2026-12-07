@@ -4,3 +4,4 @@ Plan: run tools/gate.sh, find the failing step, fix it inside the file set, comm
 - Found: gate-prerequisites.mjs 'no missing-tool skip paths' allows 11 SKIPPED lines; wheel step added a 12th. Fix in gate.sh: setuptools/wheel become required prerequisites (like pytest); wheel step always runs. Next: run full gate.
 - 2026-12-07T19:26:12Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-2dbe6d30f5554bd9a244cb9801d7cdb8.md, python/setup.py, tools/gate.sh.
 - 2026-12-07T19:27:12Z launcher: no commit for 60 s; 210 s elapsed. Files changed so far: docs/worker-notes/demand-2dbe6d30f5554bd9a244cb9801d7cdb8.md, python/setup.py, tools/gate.sh.
+- 2026-12-07T19:28:12Z launcher: no commit for 60 s; 271 s elapsed. Files changed so far: docs/worker-notes/demand-2dbe6d30f5554bd9a244cb9801d7cdb8.md, python/setup.py, tools/gate.sh.
