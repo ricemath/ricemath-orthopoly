@@ -151,7 +151,7 @@ static int replay_call(char *line, HMODULE dll) {
     char sig[8] = {0}; (void)memcpy(sig, types, strlen(types) - 1); sig[strlen(types) - 1] = 0;
     double d[MAXR] = {0}; XLOPER12 *q[MAXR] = {0};
     if (!replay_args(sig, args, d, q)) { return -1; }
-    XLOPER12 *res = call_udf(fn, sig, d, q);
+    const XLOPER12 *res = call_udf(fn, sig, d, q);
     int code = (int)strtol(status, NULL, 10);
     if (res == NULL) { (void)strcpy(replay_why, "no result"); return 0; }
     return code != 0 ? replay_error(res, code) : replay_value(res, output);
