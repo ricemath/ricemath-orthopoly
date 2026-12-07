@@ -6,9 +6,9 @@ import struct
 from unittest import TestCase
 
 import pytest
-import ricemath_orthopoly as reference
+import pyrmorthopoly as reference
 import ricemath_orthopoly_pyo3 as op
-from ricemath_orthopoly._evaluate import FUNCTIONS
+from pyrmorthopoly._evaluate import FUNCTIONS
 
 equal = TestCase().assertEqual
 

@@ -10,7 +10,7 @@ from typing import TYPE_CHECKING
 from unittest import TestCase
 
 import pytest
-import ricemath_orthopoly as op
+import pyrmorthopoly as op
 
 if TYPE_CHECKING:
     from collections.abc import Callable

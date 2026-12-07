@@ -3,7 +3,7 @@
 ## Status
 
 Parts 1 to 4 are done: evaluation, remaining routines, fixture replay, threads,
-and the checked example. `ricemath_orthopoly` is in [`python/`](../python/),
+and the checked example. `pyrmorthopoly` is in [`python/`](../python/),
 unpublished. The separate pyo3 package is complete, including scalar and batch
 fixture replay, wheel checks, and an overhead benchmark.
 
@@ -36,11 +36,11 @@ A failed load raises `LibraryNotFoundError` with the attempted paths.
 
 ## API
 
-Import with `import ricemath_orthopoly as op`. The tables cover `__all__`.
+Import with `import pyrmorthopoly as op`. The tables cover `__all__`.
 Numerical functions and family helpers have `_f32` twins; unsuffixed calls use
 f64. Both return Python floats, with `_f32` inputs and results rounded to f32.
 See [the C API](c-api.md) for domains and weights and
-[`__init__.pyi`](../python/ricemath_orthopoly/__init__.pyi) for Python signatures.
+[`__init__.pyi`](../python/pyrmorthopoly/__init__.pyi) for Python signatures.
 The C column omits the `rm_orthopoly_` prefix.
 Evaluation takes `(n, [family parameters,] x)` and returns a float;
 `_with_derivative` takes the same arguments and returns `(value, derivative)`.

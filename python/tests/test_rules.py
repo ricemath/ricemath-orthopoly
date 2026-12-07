@@ -9,7 +9,7 @@ from pathlib import Path
 from unittest import TestCase
 
 import pytest
-import ricemath_orthopoly as op
+import pyrmorthopoly as op
 
 equal = TestCase().assertEqual
 F = op.Family
