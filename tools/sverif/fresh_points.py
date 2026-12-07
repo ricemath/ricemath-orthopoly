@@ -171,7 +171,7 @@ def _bits(v: float) -> float:
 def _g(v: object) -> str:
     """Print 17 significant digits for mpmath values and repr for floats."""
     if isinstance(v, mpmath.mpf):
-        return mpmath.nstr(v, 17, min_fixed=-mpmath.inf, max_fixed=mpmath.inf)
+        return mpmath.nstr(v, 17)
     return repr(v)
 
 
@@ -268,9 +268,10 @@ def _gauss_tables(families: ModuleType) -> list[str]:
         am = mpmath.mpf(0) if fam == "laguerre" and a is None else gf.mpv(a)
         mass = families.moment(fam, 0, am, gf.mpv(b))
         top = families.moment(fam, deg, am, gf.mpv(b))
+        below = families.moment(fam, deg - 1, am, gf.mpv(b))
         fa, fb = ("-" if v is None else repr(v) for v in (a, b))
         out.extend("\t".join(["G", rule, fa, fb, str(n), str(i), _g(xs[i]), _g(ws[i]), _g(s),
-                              str(kxs[i]), str(kws[i]), str(deg), _g(top), _g(mass)])
+                              str(kxs[i]), str(kws[i]), str(deg), _g(top), _g(below), _g(mass)])
                    for i in range(n))
     return out
 
