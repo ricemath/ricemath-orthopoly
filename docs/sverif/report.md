@@ -352,3 +352,15 @@ Python ctypes/PyO3 `OrthopolyError`, `InvalidInputError`, `OrderTooLargeError`,
 `UnknownFamilyError` exception identity/detail coverage is a replay gap even
 where a numeric status is compared. PyO3 `BatchLengthError`, lane-bearing
 input errors and `PyBufferError` are additional named batch replay gaps.
+
+### Follow-up validation result
+
+The full configured gate exited 0 with final line `GATE GREEN` using:
+`TMPDIR="$PWD/target/sverif-tmp" XDG_CACHE_HOME="$PWD/target/sverif-cache" RUSTUP_TOOLCHAIN=1.100.1 nice -n 10 bash tools/gate.sh`.
+All 15 SVERIF tests pass in the default, host no_std and SIMD runs. The focused
+numerical suite ran in about 19 seconds; the source audit takes under 0.1 seconds.
+Clippy with warnings as errors and rustfmt pass. WebAssembly matched 14,724 f64
+and 14,532 f32 transcript calls; MATLAB/Octave replay matched all 29,256 lines
+with zero differences. C, Go/cgo, ctypes, PyO3 and Perl gate stages also passed.
+No ignored test was enabled. No fixtures, generator, product implementation or
+gate configuration were changed by this follow-up.
