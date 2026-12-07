@@ -14,7 +14,7 @@ The nodes and weights approximate the integral against the stated DLMF weight. T
 
 Method: Newton iteration on the polynomial named in the formula, with crate::legendre (seed); the inner nodes of Lobatto are the Gauss-Jacobi (1, 1) nodes and those of Radau the Gauss-Jacobi (0, 1) nodes (the oracle uses this)
 
-Input range and behavior: Lobatto: 2 <= n (n = 1: InvalidInput nodes); Radau: 1 <= n; n <= MAX_ORDER; fixtures: n in {1..5, 8, 10, 16, 20, 32, 50}
+Input range and behavior: Lobatto: 2 <= n (n = 1: InvalidInput nodes); Radau: 1 <= n; n <= MAX_ORDER; fixtures: n in {1..5, 8, 10, 16, 20, 32, 50}, and Lobatto also n = 7 as an explicit oracle row because a denser grid reaches it
 
 ## Sources
 
