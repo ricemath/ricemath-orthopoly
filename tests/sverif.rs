@@ -558,7 +558,6 @@ fn val<T: Float>(f: &str, n: usize, a: f64, b: f64, x: f64) -> (f64, f64) {
     (v.to_f64(), d.to_f64())
 }
 
-/// Exact conversion of a small count.
 fn fl(n: usize) -> f64 {
     f64::from(u32::try_from(n).unwrap())
 }
@@ -571,7 +570,6 @@ fn sign(n: usize) -> f64 {
     }
 }
 
-/// The value returned by the `_with_derivative` form (first member).
 fn dvalue<T: Float>(f: &str, n: usize, a: f64, b: f64, x: f64) -> f64 {
     let (a, b, x) = (T::from_f64(a), T::from_f64(b), T::from_f64(x));
     let v = match f {
@@ -769,7 +767,6 @@ fn d4_3_recurrence_and_shifted_parameter_identities_both_precisions() {
     recurrence_and_shift::<f32>();
 }
 
-/// Pochhammer ratio prod_{j<n} (c + j) / (d + j).
 fn poch_ratio(c: f64, d: f64, n: usize) -> f64 {
     (0..n).map(|j| (c + fl(j)) / (d + fl(j))).product()
 }
