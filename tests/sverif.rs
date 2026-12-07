@@ -393,6 +393,35 @@ gauss_hermite_e	6	3	0.6167065901925941	1.024781001263262	3.324257433552119	64	12
 gauss_hermite_e	6	4	1.8891758777537107	0.22212673460618312	3.324257433552119	64	128
 gauss_hermite_e	6	5	3.324257433552119	0.006406401446055072	3.324257433552119	64	256";
 
+/// Freshness of an order is a property of the fixture grid, not of the code: a denser
+/// grid may hold the same order. When a fixture rule of the same parameters holds order
+/// `n`, its node `i` and weight `i` must agree with the independent oracle row; otherwise
+/// the row is fresh and the caller's own checks carry it.
+fn fresh_or_agrees<T: Float>(
+    name: &str,
+    (pa, pb): (Option<f64>, Option<f64>),
+    (n, i): (usize, usize),
+    (ox, ow): (f64, f64),
+    (tol_x, tol_w): (f64, f64),
+) {
+    let (_, fixtures) = common::gauss::rules::<T>(name);
+    for rule in fixtures
+        .iter()
+        .filter(|rule| rule.n() == n && rule.a == pa && rule.b == pb)
+    {
+        assert!(
+            within((rule.x[i] - ox).abs(), tol_x),
+            "{name} n={n} i={i}: fixture node {} disagrees with oracle {ox}",
+            rule.x[i]
+        );
+        assert!(
+            within((rule.w[i] - ow).abs(), tol_w),
+            "{name} n={n} i={i}: fixture weight {} disagrees with oracle {ow}",
+            rule.w[i]
+        );
+    }
+}
+
 fn fresh_gauss<T: Float>() {
     let precision = if T::MANTISSA_DIGITS == 53 {
         "f64"
@@ -407,11 +436,6 @@ fn fresh_gauss<T: Float>() {
         let name = fields[0];
         let n: usize = fields[1].parse().unwrap();
         let i: usize = fields[2].parse().unwrap();
-        let (_, fixtures) = common::gauss::rules::<T>(name);
-        assert!(
-            fixtures.iter().all(|rule| rule.n() != n),
-            "{name} n={n} is not fresh"
-        );
         let mut x = vec![T::ZERO; n];
         let mut w = vec![T::ZERO; n];
         rule_call(name, T::ZERO, T::ZERO, &mut x, &mut w).unwrap();
@@ -421,6 +445,13 @@ fn fresh_gauss<T: Float>() {
             num(fields[5]),
             num(fields[6]),
             num(fields[7]),
+        );
+        fresh_or_agrees::<T>(
+            name,
+            (None, None),
+            (n, i),
+            (oracle_x, oracle_w),
+            (kx * eps::<T>() * scale, kw * eps::<T>() * oracle_w),
         );
         assert!(
             within((x[i].to_f64() - oracle_x).abs(), kx * eps::<T>() * scale),
@@ -437,6 +468,25 @@ fn fresh_gauss<T: Float>() {
     }
     assert_eq!(rules, 5);
     assert_eq!(nodes, 30);
+}
+
+// Given a fresh row whose order a denser fixture grid also holds (gauss_legendre and
+// gauss_lobatto_legendre at the fixtures' own orders), when the freshness guard runs, then
+// it accepts the agreeing fixture rule and rejects one moved by more than the tolerance.
+#[test]
+fn fresh_guard_accepts_overlapping_fixture_orders() {
+    for name in ["gauss_legendre", "gauss_lobatto_legendre"] {
+        let (_, fixtures) = common::gauss::rules::<f64>(name);
+        let rule = &fixtures[0];
+        let (n, ox, ow) = (rule.n(), rule.x[0], rule.w[0]);
+        let (pa, pb) = (rule.a, rule.b);
+        fresh_or_agrees::<f64>(name, (pa, pb), (n, 0), (ox, ow), (0.0, 0.0));
+        let moved = ox + 1.0;
+        let rejected = std::panic::catch_unwind(|| {
+            fresh_or_agrees::<f64>(name, (pa, pb), (n, 0), (moved, ow), (0.5, 0.0));
+        });
+        assert!(rejected.is_err(), "{name} n={n}: moved node accepted");
+    }
 }
 
 // Given generator-produced orders absent from fixtures, when each public rule is
@@ -1571,11 +1621,6 @@ fn fresh_rules<T: Float>() {
         let group = &rows[start..start + n];
         start += n;
         rules += 1;
-        let (_, fixtures) = common::gauss::rules::<T>(name);
-        assert!(
-            fixtures.iter().all(|rule| rule.n() != n),
-            "{name} n={n} is not fresh"
-        );
         let a = T::from_f64(opt(pa).unwrap_or(0.0));
         let b = T::from_f64(opt(pb).unwrap_or(0.0));
         let mut x = vec![T::ZERO; n];
@@ -1588,6 +1633,13 @@ fn fresh_rules<T: Float>() {
         for (i, r) in group.iter().enumerate() {
             let (ox, ow, kx, kw) = (num(r[5]), num(r[6]), num(r[8]), num(r[9]));
             let (yx, yw) = (x[i].to_f64(), w[i].to_f64());
+            fresh_or_agrees::<T>(
+                name,
+                (opt(pa), opt(pb)),
+                (n, i),
+                (ox, ow),
+                (kx * e * s, kw * e * ow),
+            );
             // D2.6/D2.8/D4.7: O7 nodes and relative weights, also for the small weights.
             assert!(
                 within((yx - ox).abs(), kx * e * s),
