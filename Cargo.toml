@@ -13,6 +13,18 @@ include = [
     "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
     "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
     "/CITATION.cff", "/Cargo.toml",
+    # Extra paths read by a test (see docs/release-checklist-0.1.md, section crates.io package).
+    "/benches/batch.rs", "/docs/benchmarks.md", "/docs/metadata.toml", "/docs/guide/**",
+    "/docs/sverif/report.md", "/docs/validation/**", "/docs/validation-report.json",
+    "/spec/**", "/tools/oracle/gen_fixtures.py", "/PLAN.md",
+    "/docs/c-api.md", "/docs/excel.md", "/docs/excel-xll.md", "/docs/go.md", "/docs/matlab.md",
+    "/docs/perl.md", "/docs/platforms.md", "/docs/python.md", "/docs/wasm.md",
+    "/capi/include/ricemath_orthopoly.h", "/capi/tests/replay.rs", "/wasm/tests/replay.mjs",
+    "/go/go.mod", "/go/cgo/orthopolycgo_test.go", "/go/eval_test.go", "/go/recurrence_test.go",
+    "/go/rules_test.go", "/go/gauss_classical_test.go", "/go/golub_welsch_test.go",
+    "/go/discrete_test.go", "/python/tests/test_replay.py", "/python/pyo3/tests/test_replay.py",
+    "/perl/t/02-part2.t", "/perl/t/03-part3.t", "/matlab/tests/test_replay.m",
+    "/excel/package.json", "/excel-xll/src/xll_abi.h",
 ]
 # Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
 publish = false
