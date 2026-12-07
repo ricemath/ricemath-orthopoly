@@ -2063,3 +2063,25 @@ test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
 running 4 tests
 test feature_dispatch_matches_forced_scalar_bits ... ok
+test odd_lane_counts ... ok
+test special_values ... ok
+test dispatch_matches_scalar_routines ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.79s
+
+
+== C library: release build
+    Finished `release` profile [optimized] target(s) in 0.02s
+
+== C library: header is valid C99
+
+== C library: header is valid C++11
+
+== C library: C99 smoke test
+C99 smoke: 569 checks
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== WebAssembly: module builds; wrapper smoke test and types check under Node
+    Finished `release` profile [optimized] target(s) in 0.04s
+types check: 3 exports, 9 declarations, 48 members match
