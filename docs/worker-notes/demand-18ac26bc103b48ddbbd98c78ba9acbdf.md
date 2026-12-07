@@ -14,3 +14,4 @@ Plan: run prettier --write on that file, run gate, commit.
 - gate running (long, >10 min); waiting for result
 - 2026-12-07T05:27:36Z launcher: no commit for 60 s; 693 s elapsed. Files changed so far: docs/worker-notes/demand-18ac26bc103b48ddbbd98c78ba9acbdf.md, excel/tools/addin.mjs.
 - 2026-12-07T05:28:36Z launcher: no commit for 60 s; 754 s elapsed. Files changed so far: docs/worker-notes/demand-18ac26bc103b48ddbbd98c78ba9acbdf.md, excel/tools/addin.mjs.
+- 2026-12-07T05:29:37Z launcher: no commit for 60 s; 814 s elapsed. Files changed so far: docs/worker-notes/demand-18ac26bc103b48ddbbd98c78ba9acbdf.md, excel/tools/addin.mjs.
