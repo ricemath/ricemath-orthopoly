@@ -13,7 +13,7 @@ use File::Temp ();
 use FindBin    ();
 
 my $make = $ENV{MAKE} // 'make';
-if ( system( "$make --version >/dev/null 2>&1" ) != 0 ) {
+if ( system("$make --version >/dev/null 2>&1") != 0 ) {
     skip_all('make is not installed');
 }
 
@@ -26,8 +26,8 @@ File::Find::find(
         wanted   => sub {
             my $rel = File::Spec->abs2rel( $File::Find::name, $perl_dir );
             my $to  = File::Spec->catfile( $copy, $rel );
-            if   ( -d $File::Find::name ) { File::Path::make_path($to) }
-            else                          { File::Copy::copy( $File::Find::name, $to ) or croak "copy: $!" }
+            if ( -d $File::Find::name ) { File::Path::make_path($to) }
+            else { File::Copy::copy( $File::Find::name, $to ) or croak "copy: $!" }
         },
     },
     $perl_dir,
@@ -42,9 +42,9 @@ sub run_in_copy {
     return $status;
 }
 
-is( run_in_copy( $^X, 'Makefile.PL' ) , 0, 'perl Makefile.PL works' );
-is( run_in_copy( $make, 'distcheck' ), 0, 'make distcheck works' );
-is( run_in_copy( $make, 'dist' ),      0, 'make dist works' );
+is( run_in_copy( $^X,   'Makefile.PL' ), 0, 'perl Makefile.PL works' );
+is( run_in_copy( $make, 'distcheck' ),   0, 'make distcheck works' );
+is( run_in_copy( $make, 'dist' ),        0, 'make dist works' );
 my @tarballs = glob File::Spec->catfile( $copy, '*.tar.gz' );
 is( scalar @tarballs, 1, 'make dist wrote one tarball' );
 

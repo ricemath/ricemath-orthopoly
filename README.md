@@ -163,6 +163,7 @@ Report maxima are scaled errors: evaluation uses epsilon times a magnitude, Gaus
 - [Go](go/): Go implementation using the standard library, with module path in [go.mod](go/go.mod).
 - [Python](docs/python.md): ctypes package `ricemath_orthopoly` in [python/](python/), standard library only.
 - [MATLAB and Octave](docs/matlab.md): `ricemath.orthopoly` functions in [matlab/](matlab/) through one MEX gateway; see [docs/matlab.md](docs/matlab.md).
+- [Perl](docs/perl.md): FFI::Platypus module `Math::RiceMath::Orthopoly` in [perl/](perl/); see [docs/perl.md](docs/perl.md).
 
 ### Go
 
