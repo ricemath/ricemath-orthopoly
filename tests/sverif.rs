@@ -896,7 +896,8 @@ fn series_validation<T: Edge>() {
     let nan = T::from_f64(f64::NAN);
     let inf = T::from_f64(f64::INFINITY);
     type S<T> = fn(&[T], T) -> R<T>;
-    for s in [chebyshev_series::<T> as S<T>, legendre_series::<T>] {
+    let fs: [S<T>; 2] = [chebyshev_series::<T>, legendre_series::<T>];
+    for s in fs {
         assert_eq!(s(&[], z).unwrap_err(), Error::EmptySlice { name: "coeffs" });
         // an empty slice is reported before a bad x
         assert_eq!(s(&[], nan).unwrap_err(), Error::EmptySlice { name: "coeffs" });
