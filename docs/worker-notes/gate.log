@@ -2146,3 +2146,23 @@ pyo3 /home/kevin/.cache/skybuild-keeper-runs/run-103053-6bbe1fe4ca1047dd94f0f311
    Compiling pyo3-ffi v0.30.1
    Compiling pyo3 v0.30.1
    Compiling ricemath-orthopoly-pyo3 v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-103053-6bbe1fe4ca1047dd94f0f3116eedfdf1/demand-7ff98b2492974522b28f2e68d807bb10-20261207-150349/work/python/pyo3)
+    Finished `release` profile [optimized] target(s) in 19.08s
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options features, bindings from pyproject.toml
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3 v0.30.1
+   Compiling ricemath-orthopoly-pyo3 v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-103053-6bbe1fe4ca1047dd94f0f3116eedfdf1/demand-7ff98b2492974522b28f2e68d807bb10-20261207-150349/work/python/pyo3)
+    Finished `release` profile [optimized] target(s) in 18.94s
+📦 Built wheel for abi3 Python ≥ 3.11 to target/pyo3/wheels/pyrmorthopoly-0.1.0-cp311-abi3-manylinux_2_34_x86_64.whl
+........................................................................ [ 55%]
+..........................................................               [100%]
+130 passed in 4.69s
+
+== Perl: perl -c and podchecker (perl/)
+perl/examples/example.pl syntax OK
+perl/lib/Math/RiceMath/Orthopoly/Error.pm syntax OK
+perl/lib/Math/RiceMath/Orthopoly/FFI.pm syntax OK
+perl/lib/Math/RiceMath/Orthopoly.pm syntax OK
+perl/Makefile.PL syntax OK
