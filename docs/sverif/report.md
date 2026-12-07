@@ -204,3 +204,5 @@ Binding adapters compare numeric statuses, not exception names/Display. For ever
 Additional named utility/error replay gaps: WASM `load`, `OrthopolyError`; PyO3 `batch_kernel`, `BatchLengthError`, lane input errors, `PyBufferError`; ctypes/PyO3 `OrthopolyError`, `InvalidInputError`, `OrderTooLargeError`, `LengthMismatchError`, `EmptySliceError`, `NoConvergenceError`, `UnknownFamilyError`. Go family constructors and `Check`/`Support`/`IsSymmetric`, error `Error`/`Is`; Perl `throw`, stringification, all error detail accessors and `LibraryNotFound`.
 
 The independent merged Perl implementation is retained; this follow-up edits tests, this audit and required notes only, with no product or gate changes.
+
+Validation: all 12 SVERIF tests pass in default, no_std and SIMD builds; the full `tools/gate.sh` exits 0 with last line `GATE GREEN` using `TMPDIR="$PWD/target/sverif-tmp" XDG_CACHE_HOME="$PWD/target/sverif-cache" RUSTUP_TOOLCHAIN=1.100.1 nice -n 10 bash tools/gate.sh`. MATLAB/Octave replay: 29,256 lines, zero differences.
