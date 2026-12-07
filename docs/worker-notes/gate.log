@@ -2069,3 +2069,40 @@ All checks passed!
 🔗 Found pyo3 bindings with abi3-py3.11 support
    Compiling pyo3-ffi v0.30.1
    Compiling pyo3 v0.30.1
+   Compiling ricemath-orthopoly-pyo3 v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-91047-47a2afba27ac4427831b7675d3a058ec/demand-7698cb2605e94496a0c22a91cefb8e34-20261206-234534/work/python/pyo3)
+    Finished `release` profile [optimized] target(s) in 15.40s
+📖 Found type stub file at ricemath_orthopoly_pyo3.pyi
+📦 Built wheel for abi3 Python ≥ 3.11 to target/pyo3/wheels/ricemath_orthopoly_pyo3-0.1.0-cp311-abi3-manylinux_2_34_x86_64.whl
+........................................................................ [ 57%]
+.....................................................                    [100%]
+125 passed in 4.14s
+
+== Perl: perl -c and podchecker (perl/)
+perl/examples/example.pl syntax OK
+perl/lib/Math/RiceMath/Orthopoly/Error.pm syntax OK
+perl/lib/Math/RiceMath/Orthopoly/FFI.pm syntax OK
+perl/lib/Math/RiceMath/Orthopoly.pm syntax OK
+perl/Makefile.PL syntax OK
+perl/t/00-dist.t syntax OK
+perl/t/02-part2.t syntax OK
+perl/t/03-part3.t syntax OK
+perl/t/10-replay.t syntax OK
+perl/t/20-docs.t syntax OK
+perl/t/21-dist.t syntax OK
+perl/t/lib/Replay.pm syntax OK
+
+== Perl: perlcritic severity 3 with perl/.perlcriticrc
+perl/examples/example.pl source OK
+perl/lib/Math/RiceMath/Orthopoly/Error.pm source OK
+perl/lib/Math/RiceMath/Orthopoly/FFI.pm source OK
+perl/lib/Math/RiceMath/Orthopoly.pm source OK
+perl/Makefile.PL source OK
+perl/t/00-dist.t source OK
+perl/t/02-part2.t source OK
+perl/t/03-part3.t source OK
+perl/t/10-replay.t source OK
+perl/t/20-docs.t source OK
+perl/t/21-dist.t source OK
+perl/t/lib/Replay.pm source OK
+
+== Perl: perltidy -st shows no change
