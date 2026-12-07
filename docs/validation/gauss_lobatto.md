@@ -38,10 +38,10 @@ Gauss `max_x_err` uses units of `eps * s`; `max_w_err` uses `eps * w`. The compl
 
 | function | type | fixture file | fixture rows | report values |
 | --- | --- | --- | --- | --- |
-| gauss_lobatto_legendre | f64 | gauss.tsv | 150 | rules=10, nodes=150, moments=46, max_x_err=5.000e-1, max_w_err=1.953e1 |
-| gauss_lobatto_legendre | f32 | gauss_f32.tsv | 68 | rules=8, nodes=68, moments=36, max_x_err=3.758e-1, max_w_err=1.150e1 |
-| gauss_radau_legendre | f64 | gauss.tsv | 150 | rules=11, nodes=151, moments=49, max_x_err=5.000e-1, max_w_err=9.831e3 |
-| gauss_radau_legendre | f32 | gauss_f32.tsv | 68 | rules=9, nodes=69, moments=39, max_x_err=4.397e-1, max_w_err=8.830e2 |
+| gauss_lobatto_legendre | f64 | gauss.tsv | 157 | rules=11, nodes=157, moments=51, max_x_err=5.000e-1, max_w_err=1.953e1 |
+| gauss_lobatto_legendre | f32 | gauss_f32.tsv | 75 | rules=9, nodes=75, moments=41, max_x_err=3.758e-1, max_w_err=1.150e1 |
+| gauss_radau_legendre | f64 | gauss.tsv | 157 | rules=11, nodes=151, moments=49, max_x_err=5.000e-1, max_w_err=9.831e3 |
+| gauss_radau_legendre | f32 | gauss_f32.tsv | 75 | rules=9, nodes=69, moments=39, max_x_err=4.397e-1, max_w_err=8.830e2 |
 
 ## Limits
 

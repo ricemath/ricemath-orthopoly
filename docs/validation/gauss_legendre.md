@@ -36,8 +36,8 @@ Gauss `max_x_err` uses units of `eps * s`; `max_w_err` uses `eps * w`. The compl
 
 | function | type | fixture file | fixture rows | report values |
 | --- | --- | --- | --- | --- |
-| gauss_legendre | f64 | gauss.tsv | 151 | rules=11, nodes=151, moments=51, max_x_err=5.207e-1, max_w_err=3.929e1 |
-| gauss_legendre | f32 | gauss_f32.tsv | 69 | rules=9, nodes=69, moments=41, max_x_err=5.462e-1, max_w_err=3.415e1 |
+| gauss_legendre | f64 | gauss.tsv | 157 | rules=12, nodes=157, moments=56, max_x_err=5.362e-1, max_w_err=3.929e1 |
+| gauss_legendre | f32 | gauss_f32.tsv | 75 | rules=10, nodes=75, moments=46, max_x_err=5.462e-1, max_w_err=3.415e1 |
 
 ## Limits
 
