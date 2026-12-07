@@ -81,7 +81,7 @@ int main(int argc, char **argv) {
 #define TEST_all(name) \
     typedef XLOPER12 * (WINAPI *fn_type)(double, XLOPER12 *); fn_type fn = NULL; \
     memcpy(&fn, &symbol, sizeof fn); if (fn == NULL) { return 1; } \
-    XLOPER12 cells[6] = {{0}}, input = {.val.array = {cells, 2, 3}, .xltype = xltypeMulti}; \
+    XLOPER12 cells[6] = {0}, input = {.val.array = {cells, 2, 3}, .xltype = xltypeMulti}; \
     check(rm_orthopoly_##name(0.3, expected, 6, NULL) == 0); check_result(fn(0.3, &input), expected, 6); \
     check_error(fn(INFINITY, &input), xlerrNum); input.val.array.rows = 0; check_error(fn(0.3, &input), xlerrValue); \
     input.val.array.rows = 2; reject_coercion = 1; check_error(fn(0.3, &input), xlerrValue); reject_coercion = 0
@@ -90,6 +90,6 @@ int main(int argc, char **argv) {
 #undef UDF
     reject_registration = 1; check(open_fn() == 0); check(close_fn() == 1);
     check(FreeLibrary(dll) != 0);
-    (void)printf("XLL harness: %u failures, %zu UDFs checked\n", failures, sizeof rows / sizeof rows[0]);
+    (void)printf("XLL harness: %u failures, %u UDFs checked\n", failures, (unsigned)(sizeof rows / sizeof rows[0]));
     return failures == 0 ? 0 : 1;
 }
