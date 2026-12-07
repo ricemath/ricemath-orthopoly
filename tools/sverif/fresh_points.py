@@ -204,18 +204,19 @@ def _eig(al: list, be: list) -> tuple:
 
 def _stieltjes(xs: list, ws: list, n: int, kind: type | None = None) -> tuple:
     """Discrete Stieltjes procedure, monic form; mpmath when kind is None, else plain float."""
-    conv = (lambda v: mpmath.mpf(v)) if kind is None else kind
+    conv = mpmath.mpf if kind is None else kind
     x, w = [conv(v) for v in xs], [conv(v) for v in ws]
     p0, pm = [conv(1)] * len(x), [conv(0)] * len(x)
     al, be, norm0 = [], [], conv(1)
     for k in range(n):
-        norm = sum((wi * p * p for wi, p in zip(w, p0)), conv(0))
-        a = sum((wi * xi * p * p for wi, xi, p in zip(w, x, p0)), conv(0)) / norm
+        norm = sum((wi * p * p for wi, p in zip(w, p0, strict=True)), conv(0))
+        a = sum((wi * xi * p * p for wi, xi, p in zip(w, x, p0, strict=True)), conv(0)) / norm
         b = norm if k == 0 else norm / norm0
         al.append(a)
         be.append(b)
         bk = b if k else conv(0)
-        p0, pm, norm0 = [(xi - a) * p - bk * q for xi, p, q in zip(x, p0, pm)], p0, norm
+        nxt = [(xi - a) * p - bk * q for xi, p, q in zip(x, p0, pm, strict=True)]
+        p0, pm, norm0 = nxt, p0, norm
     return al, be
 
 
@@ -244,7 +245,8 @@ def _recurrence_tables(families: ModuleType, rng: np.random.Generator) -> list[s
             if be <= 0:
                 message = f"{fam} k={k}: beta not positive"
                 raise ValueError(message)
-            out.append("\t".join(["R", fam, fa, fb, str(k), _g(mpmath.mpf(al)), _g(mpmath.mpf(be))]))
+            row = ["R", fam, fa, fb, str(k), _g(mpmath.mpf(al)), _g(mpmath.mpf(be))]
+            out.append("\t".join(row))
     return out
 
 
@@ -288,7 +290,8 @@ def _matrix_tables(rng: np.random.Generator) -> list[str]:
             x, w = _straight(kind, al, be)
             ex = max(abs(float(x[i]) - xs[i]) / s for i in range(n)) / eps
             ew = max(abs(float(w[i]) - ws[i]) / ws[i] for i in range(n)) / eps
-            kx, kw = max(kx, _p2(8 * n), _p2(4 * float(ex))), max(kw, _p2(8 * n), _p2(4 * float(ew)))
+            kx = max(kx, _p2(8 * n), _p2(4 * float(ex)))
+            kw = max(kw, _p2(8 * n), _p2(4 * float(ew)))
         out.extend("\t".join(["M", str(m), tag, *map(_g, vals)])
                    for tag, vals in (("A", al), ("B", be), ("X", xs), ("W", ws), ("K", [kx, kw])))
     return out
