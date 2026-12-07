@@ -15,7 +15,11 @@ interface Block {
 }
 
 /** The fenced block that starts on the line after `after`; throws when it is missing. */
-function fenced(text: string, after: (line: string) => boolean, fence: string): Block {
+function fenced(
+  text: string,
+  after: (line: string, i: number, all: string[]) => boolean,
+  fence: string,
+): Block {
   const lines = text.split("\n");
   const at = lines.findIndex(after);
   assert.ok(at >= 0, "docs/excel.md: block marker not found");
@@ -51,10 +55,12 @@ function exampleOutput(): string[] {
 const outputBlock = (text: string): Block =>
   fenced(text, (line: string): boolean => line === MARKER, "```text");
 const sourceBlock = (text: string): Block =>
-  fenced(text, (line: string): boolean => line === "The source:", "")
-    .lines[0] === "```ts"
-    ? fenced(text, (line: string): boolean => line === "The source:", "")
-    : fenced(text, (line: string): boolean => line === "The source:", "```ts");
+  fenced(
+    text,
+    (line: string, i: number, all: string[]): boolean =>
+      all[i - 1] === "The source:" && line === "",
+    "```ts",
+  );
 
 await test("Given the example, when it runs, then its output equals the document block", (): void => {
   const problem = compare(outputBlock(doc()), exampleOutput());
@@ -73,9 +79,7 @@ await test("Given one changed output line, when compared, then the check names t
 });
 
 await test("Given the document, when read, then the ts block equals the example source", (): void => {
-  const block = sourceBlock(doc());
-  const ts = { first: block.first + 1, lines: block.lines.slice(1) };
-  const problem = compare(ts, source.replace(/\n$/, "").split("\n"));
+  const problem = compare(sourceBlock(doc()), source.replace(/\n$/, "").split("\n"));
   assert.equal(problem, undefined, problem);
 });
 

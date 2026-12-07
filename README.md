@@ -160,6 +160,7 @@ Report maxima are scaled errors: evaluation uses epsilon times a magnitude, Gaus
 
 - [C library](docs/c-api.md): static and shared libraries in [capi/](capi/), with a C99 header.
 - [JavaScript and TypeScript through WebAssembly](docs/wasm.md): module and wrapper in [wasm/](wasm/).
+- [Excel add-in](docs/excel.md): Office.js custom functions `ORTHOPOLY.*` in [excel/](excel/), over the WebAssembly module.
 - [Go](go/): Go implementation using the standard library, with module path in [go.mod](go/go.mod).
 - [Python](docs/python.md): ctypes package `ricemath_orthopoly` in [python/](python/), standard library only.
 - [MATLAB and Octave](docs/matlab.md): `ricemath.orthopoly` functions in [matlab/](matlab/) through one MEX gateway; see [docs/matlab.md](docs/matlab.md).
