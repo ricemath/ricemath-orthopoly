@@ -1,13 +1,17 @@
 # Copyright 2026 Kevin J. Rice
-"""Classical orthogonal polynomial evaluation through the native C library."""
+"""Classical orthogonal polynomials: the compiled pyo3 module, else the ctypes layer.
 
-from . import _errors, _evaluate, _native, _rules
+The wheel holds the compiled module ``pyrmorthopoly._native_pyo3``. A source tree without it
+falls back to the ctypes layer over a self-built C library (``RICEMATH_ORTHOPOLY_LIB``).
+Both expose the same public names, signatures and error classes.
+"""
 
-__version__: str = _native.LIB.rm_orthopoly_version().decode()
-max_order = _evaluate.max_order
-_public = {"OrthopolyError": _errors.OrthopolyError}
-_public["LibraryNotFoundError"] = _native.LibraryNotFoundError
-_public.update({cls.__name__: cls for cls in _errors.ERRORS.values()})
-_public.update(_evaluate.FUNCTIONS)
-_public.update(_rules.FUNCTIONS, Family=_rules.Family)
-globals().update(_public, __all__=[*_public, "max_order", "__version__"])
+try:
+    from . import _native_pyo3 as _backend
+except ImportError:
+    from . import _ctypes_api as _backend
+
+BACKEND: str = "pyo3" if _backend.__name__.endswith("_native_pyo3") else "ctypes"
+_names = [name for name in dir(_backend) if not name.startswith("_") and name != "BACKEND"]
+globals().update({name: getattr(_backend, name) for name in _names}, __version__=_backend.__version__)
+__all__ = [*_names, "__version__"]  # noqa: PLE0605

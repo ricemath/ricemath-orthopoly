@@ -10,7 +10,7 @@ import timeit
 from collections.abc import Callable
 from functools import partial
 
-import pyrmorthopoly as ctypes_op
+from pyrmorthopoly import _ctypes_api as ctypes_op
 from pyrmorthopoly import _native_pyo3 as pyo3_op
 
 
