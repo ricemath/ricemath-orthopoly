@@ -62,7 +62,7 @@ static char *next_field(char **p, char sep) {
 /* Parse "h,h,h" into v; returns the count or MAXC + 1 when too long. */
 static size_t parse_list(char *text, double *v) {
     size_t n = 0; char *p = text;
-    while (p != NULL && *p != 0) { char *t = next_field(&p, ','); if (n >= MAXC) { return MAXC + 1; } v[n++] = decode_bits(t); }
+    while (p != NULL && *p != 0) { const char *t = next_field(&p, ','); if (n >= MAXC) { return MAXC + 1; } v[n++] = decode_bits(t); }
     return n;
 }
 static double rvals[MAXC], want[2 * MAXC + 2];
@@ -71,8 +71,8 @@ static char replay_text[1 << 20], replay_why[160];
 /* Replay one CALL line: 1 equal, 0 different (replay_why set), -1 not registered or not expressible. */
 static int replay_call( // NOLINT(readability-function-cognitive-complexity,readability-function-size)
 char *line, HMODULE dll) {
-    char *p = line; char *tag = next_field(&p, '\t'); char *type = next_field(&p, '\t'); char *routine = next_field(&p, '\t');
-    char *args = next_field(&p, '\t'); char *status = next_field(&p, '\t'); char *output = next_field(&p, '\t');
+    char *p = line; const char *tag = next_field(&p, '\t'); const char *type = next_field(&p, '\t'); const char *routine = next_field(&p, '\t');
+    const char *args = next_field(&p, '\t'); const char *status = next_field(&p, '\t'); const char *output = next_field(&p, '\t');
     if (tag == NULL || type == NULL || routine == NULL || args == NULL || status == NULL || output == NULL) { (void)strcpy(replay_why, "malformed CALL"); return 0; }
     if (strcmp(type, "f64") != 0) { return -2; }
     char proc[96]; (void)snprintf(proc, sizeof proc, "xll_%s", routine);
@@ -117,7 +117,7 @@ char *line, HMODULE dll) {
     size_t count = 0; char *op = output;
     while (op != NULL && *op != 0) {
         char *t = next_field(&op, ' ');
-        if (t[0] == 'x' && count < 2 * MAXC) { want[count++] = decode_bits(t + 1); }
+        if (t[0] == 'x' && count < (size_t)8192) { want[count++] = decode_bits(t + 1); }
         else if (t[0] == 'a') { size_t m = parse_list(t + 1, want + count); if (m > MAXC) { return -1; } count += m; }
     }
     size_t got = res->xltype == xltypeNum ? 1 : 0; const XLOPER12 *cells = res;
