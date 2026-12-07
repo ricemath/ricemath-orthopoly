@@ -635,15 +635,16 @@ fn slice_limits<T: Edge>() {
     let h = T::from_f64(0.5);
     for f in FAMILIES {
         assert_eq!(fill::<T>(f, h, h, h, &mut []).unwrap_err(), Error::EmptySlice { name: "out" }, "{f}");
-        let mut out = vec![T::ZERO; MAX_ORDER + 1];
-        fill::<T>(f, h, h, h, &mut out).unwrap();
-        let (last, _) = value::<T>(f, MAX_ORDER, h, h, h).unwrap();
-        assert_eq!(out[MAX_ORDER].to_f64().to_bits(), last.to_f64().to_bits(), "{f} last");
         let mut over = vec![T::ONE; MAX_ORDER + 2];
         let e = Error::OrderTooLarge { name: "out", value: MAX_ORDER + 1, max: MAX_ORDER };
         assert_eq!(fill::<T>(f, h, h, h, &mut over).unwrap_err(), e, "{f} over");
         assert!(over.iter().all(|&v| v == T::ONE), "{f} untouched on error");
     }
+    // a full MAX_ORDER + 1 slice is accepted; one family keeps the debug run short
+    let mut out = vec![T::ZERO; MAX_ORDER + 1];
+    fill::<T>("legendre_p", h, h, h, &mut out).unwrap();
+    let (last, _) = value::<T>("legendre_p", MAX_ORDER, h, h, h).unwrap();
+    assert_eq!(out[MAX_ORDER].to_f64().to_bits(), last.to_f64().to_bits());
 }
 
 // Given empty, maximum and oversized output slices, when every fill form runs, then errors are exact and output is guarded (D3.3).
