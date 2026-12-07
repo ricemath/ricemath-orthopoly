@@ -10,3 +10,4 @@ Plan: run tools/gate.sh, find the failing step, fix it inside the file set, comm
 - 2026-12-07T19:31:14Z launcher: no commit for 60 s; 452 s elapsed. Files changed so far: docs/worker-notes/demand-2dbe6d30f5554bd9a244cb9801d7cdb8.md, python/setup.py, tools/gate.sh.
 - 2026-12-07T19:32:14Z launcher: no commit for 60 s; 513 s elapsed. Files changed so far: docs/worker-notes/demand-2dbe6d30f5554bd9a244cb9801d7cdb8.md, python/setup.py, tools/gate.sh.
 - Gate then failed on lint: noqa forbidden; ruff S603 on subprocess. setup.py now uses self.spawn after chdir to ROOT. Next: rerun gate.
+- 2026-12-07T19:34:16Z launcher: no commit for 60 s; 634 s elapsed. Files changed so far: docs/worker-notes/demand-2dbe6d30f5554bd9a244cb9801d7cdb8.md, python/setup.py, tools/gate.sh.
