@@ -551,6 +551,11 @@ fn ls(name: &'static str, expected: usize, found: usize) -> Error {
         found,
     }
 }
+/// `a` with entry `i` set to `v`.
+fn at<T: Copy>(mut a: [T; 3], i: usize, v: T) -> [T; 3] {
+    a[i] = v;
+    a
+}
 fn empty(name: &'static str) -> Error {
     Error::EmptySlice { name }
 }
@@ -746,34 +751,22 @@ fn solver_validation<T: Edge>() {
     ck(r(&[z; 1], &[o; 1], 3, 2, 5), ls("weights", 3, 2));
     ck(r(&[z; 1], &[o; 1], 3, 3, 5), ls("work", 3, 5));
     // invalid coefficient at first / middle / last position
+    let abad = || bad("alpha", "must be finite");
     for pos in 0..3 {
         for v in [nan, inf, -inf] {
-            let mut a = [z; 3];
-            a[pos] = v;
-            ck(r(&a, &[o; 3], 3, 3, 3), bad("alpha", "must be finite"));
+            ck(r(&at([z; 3], pos, v), &[o; 3], 3, 3, 3), abad());
         }
         for v in [nan, inf, z, -o, -inf] {
-            let mut b = [o; 3];
-            b[pos] = v;
-            ckn(r(&[z; 3], &b, 3, 3, 3), "beta");
+            ckn(r(&[z; 3], &at([o; 3], pos, v), 3, 3, 3), "beta");
         }
     }
-    ck(
-        r(&[nan; 3], &[nan; 3], 3, 3, 3),
-        bad("alpha", "must be finite"),
-    ); // alpha first
+    ck(r(&[nan; 3], &[nan; 3], 3, 3, 3), abad()); // alpha before beta
     // recurrence_table: empty alpha, then beta length, then family
     let (alpha, beta) = (-o, -o);
-    let fam = Family::Jacobi { alpha, beta };
-    ck(
-        recurrence_table::<T>(Family::Legendre, &mut [], &mut []),
-        empty("alpha"),
-    );
-    ck(
-        recurrence_table(fam, &mut [z; 2], &mut [z; 3]),
-        ls("beta", 2, 3),
-    );
-    let mut a = [o; 2];
+    let (fam, leg) = (Family::Jacobi { alpha, beta }, Family::Legendre);
+    ck(recurrence_table::<T>(leg, &mut [], &mut []), empty("alpha"));
+    let (mut a, mut b) = ([o; 2], [z; 3]);
+    ck(recurrence_table(fam, &mut a, &mut b), ls("beta", 2, 3));
     ckn(recurrence_table(fam, &mut a, &mut [z; 2]), "alpha");
     assert_eq!(a, [o; 2], "no write on error");
 }
@@ -804,14 +797,10 @@ fn discrete_validation<T: Edge>() {
         ck(run(&[nan; 3], &[o; 3], 2, 2, 6), xbad());
         for pos in 0..3 {
             for w in [nan, inf, z, -o] {
-                let mut ws = [o; 3];
-                ws[pos] = w;
-                ck(run(&x3, &ws, 2, 2, 6), wbad());
+                ck(run(&x3, &at([o; 3], pos, w), 2, 2, 6), wbad());
             }
             for v in [nan, inf, -inf] {
-                let mut xs = x3;
-                xs[pos] = v;
-                ck(run(&xs, &[o; 3], 2, 2, 6), xbad());
+                ck(run(&at(x3, pos, v), &[o; 3], 2, 2, 6), xbad());
             }
         }
         run(&x3, &[o; 3], 3, 3, 6).unwrap(); // maximal alpha length equals the node count
@@ -832,8 +821,7 @@ fn series_validation<T: Edge>() {
         ck(s(&[], z), empty("coeffs"));
         for pos in 0..3 {
             for v in [nan, inf, -inf] {
-                let mut c = [o; 3];
-                c[pos] = v;
+                let c = at([o; 3], pos, v);
                 ck(s(&c, z), cbad());
                 ck(s(&c, nan), cbad()); // coefficients before x
             }
