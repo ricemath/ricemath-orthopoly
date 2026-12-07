@@ -336,3 +336,19 @@ b5f832117c67a555f3a4b2ce2b21c31cd17c7dae` names only `tests/sverif.rs`.
 The launcher then merged the independent Perl task; its product changes are
 preserved. This follow-up changes verification tests and this report only,
 plus the required worker notes. It adds no product implementation or gate bypass.
+
+Additional named utility replay gaps: WebAssembly `load` and `OrthopolyError`
+constructor; PyO3 `batch_kernel`; Go `Legendre`, `ChebyshevFirst`,
+`ChebyshevSecond`, `HermitePhysicists`, `HermiteProbabilists`, `Laguerre`,
+`Gegenbauer`, `Jacobi`, and the `Error`/`Is` methods of each error type.
+Go Family `Check`, `Support` and `IsSymmetric` have unit coverage in
+`go/families_series_test.go`, but no cross-binding bit replay.
+Perl error `throw`, stringification, `status`, `kind`, `kind_name`, `field`,
+`reason`, `position`, `value`, `limit`, `max`, `found`, `expected` and `message`
+are not exhaustively checked by its successful-input replay. Perl
+`LibraryNotFound` is an additional named error replay gap.
+Python ctypes/PyO3 `OrthopolyError`, `InvalidInputError`, `OrderTooLargeError`,
+`LengthMismatchError`, `EmptySliceError`, `NoConvergenceError` and
+`UnknownFamilyError` exception identity/detail coverage is a replay gap even
+where a numeric status is compared. PyO3 `BatchLengthError`, lane-bearing
+input errors and `PyBufferError` are additional named batch replay gaps.
