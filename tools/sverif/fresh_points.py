@@ -244,7 +244,7 @@ def _recurrence_tables(families: ModuleType, rng: np.random.Generator) -> list[s
             if be <= 0:
                 message = f"{fam} k={k}: beta not positive"
                 raise ValueError(message)
-            out.append("\t".join(["R", fam, fa, fb, str(k), _g(al), _g(be)]))
+            out.append("\t".join(["R", fam, fa, fb, str(k), _g(mpmath.mpf(al)), _g(mpmath.mpf(be))]))
     return out
 
 
