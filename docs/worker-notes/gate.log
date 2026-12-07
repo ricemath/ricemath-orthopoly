@@ -899,3 +899,358 @@ test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
 == cargo test --no-default-features (no_std mode on the host)
    Compiling ricemath-orthopoly v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-91047-47a2afba27ac4427831b7675d3a058ec/demand-7698cb2605e94496a0c22a91cefb8e34-20261206-234534/work)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 25.99s
+     Running unittests src/lib.rs (target/debug/build/ricemath-orthopoly/8cbd8e482ab46591/out/ricemath_orthopoly-8cbd8e482ab46591)
+
+running 25 tests
+test batch::kernel::tests::recurrence_step_marks_overflow_and_skips_done_lanes ... ok
+test batch::kernel::tests::recurrence_step_uses_the_product_c_times_previous ... ok
+test chebyshev::tests::values_and_errors ... ok
+test error::tests::checks ... ok
+test family::tests::parameter_rules ... ok
+test family::tests::support_and_symmetry ... ok
+test float::tests::conversions_flags_and_order ... ok
+test float::tests::libm_functions_are_used ... ok
+test gauss_lobatto::tests::interior_newton_rejects_invalid_steps_and_exhaustion ... ok
+test gauss_lobatto::tests::invalid_interior_seeds_fail_before_evaluation ... ok
+test gauss_lobatto::tests::step_leaving_the_open_interval_is_rejected ... ok
+test golub_welsch::tests::christoffel_rejects_nonfinite_weight_with_finite_node ... ok
+test golub_welsch::tests::ql_deflates_at_epsilon_times_larger_neighbor ... ok
+test golub_welsch::tests::ql_eigenpairs_survive_coefficient_failure ... ok
+test golub_welsch::tests::ql_rejects_infinite_node_with_finite_residual ... ok
+test golub_welsch::tests::ql_three_by_three_eigenvectors_before_refinement ... ok
+test golub_welsch::tests::rank_one_ql_preserves_exact_zero_eigenvalues ... ok
+test legendre::tests::values_and_errors ... ok
+test golub_welsch::tests::ql_subnormal_stagnation_stops_at_sweep_limit ... ok
+test recur::tests::derivative_overflow_still_finishes_value ... ok
+test recur::tests::fill_keeps_last_finite_term_before_overflow ... ok
+test recur::tests::overflow_sign_uses_both_terms_of_each_step ... ok
+test recur::tests::small_orders ... ok
+test tests::version_is_set ... ok
+test recur::tests::overflow_gives_signed_infinity ... ok
+
+test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/batch.rs (target/debug/build/ricemath-orthopoly/f7d611f9abf965b1/out/batch-f7d611f9abf965b1)
+
+running 7 tests
+test default_kernel_is_scalar ... ok
+test errors ... ok
+test chunk_edges ... ok
+test fixture_lanes_equal_scalar_f32 ... ok
+test overflow_lanes ... ok
+test series_lanes_equal_scalar ... ok
+test fixture_lanes_equal_scalar_f64 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/batch_kernels.rs (target/debug/build/ricemath-orthopoly/9a6a7b8ae752eabe/out/batch_kernels-9a6a7b8ae752eabe)
+
+running 3 tests
+test odd_lane_counts ... ok
+test special_values ... ok
+test dispatch_matches_scalar_routines ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.27s
+
+     Running tests/benchmarks_doc.rs (target/debug/build/ricemath-orthopoly/c38bbb201f7004e1/out/benchmarks_doc-c38bbb201f7004e1)
+
+running 2 tests
+test harness_names_batch_api_and_kernel_override ... ok
+test measured_document_covers_every_problem ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/chebyshev.rs (target/debug/build/ricemath-orthopoly/86bdd0dd7e80aecc/out/chebyshev-86bdd0dd7e80aecc)
+
+running 3 tests
+test chebyshev_t_replays_the_fixtures ... ok
+test chebyshev_u_replays_the_fixtures ... ok
+test derivative_of_t_is_n_times_u ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+
+     Running tests/discrete.rs (target/debug/build/ricemath-orthopoly/f105827d3ab1444c/out/discrete-f105827d3ab1444c)
+
+running 3 tests
+test discrete_input_contract_and_small_measures ... ok
+test lanczos_replays_the_fixtures ... ok
+test stieltjes_replays_the_fixtures ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.37s
+
+     Running tests/doc_examples.rs (target/debug/build/ricemath-orthopoly/5b02fa1b6dcf78f0/out/doc_examples-5b02fa1b6dcf78f0)
+
+running 12 tests
+test compute_gaussian_quadrature_block_1 ... ok
+test compute_discrete_measure_recurrence_block_1 ... ok
+test compute_monic_recurrence_coefficients_block_1 ... ok
+test evaluate_orthogonal_polynomials_block_1 ... ok
+test guide_documented_edge_inputs ... ok
+test readme_and_guide_links_resolve ... ok
+test readme_quick_start_block_1 ... ok
+test guide_pages_have_sections_and_executed_blocks ... ok
+test readme_rust_blocks_match_test_bodies ... ok
+test search_metadata_limits_and_terms ... ok
+test readme_sections_and_root_function_index ... ok
+test sum_chebyshev_and_legendre_series_block_1 ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/edge_inputs.rs (target/debug/build/ricemath-orthopoly/54fa1d3d7894eabb/out/edge_inputs-54fa1d3d7894eabb)
+
+running 6 tests
+test edge::order_limits ... ok
+test edge::family_parameters ... ok
+test edge::recurrence_input_slices ... ok
+test edge::rule_slices ... ok
+test edge::series_slices ... ok
+test edge::polynomial_special_x ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/fixtures.rs (target/debug/build/ricemath-orthopoly/e4ff2ae6961806a2/out/fixtures-e4ff2ae6961806a2)
+
+running 2 tests
+test tolerance_factors_have_their_floors ... ok
+test both_files_of_each_pair_hold_the_plan ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+
+     Running tests/gauss_classical.rs (target/debug/build/ricemath-orthopoly/37e5e23af9ec2d42/out/gauss_classical-37e5e23af9ec2d42)
+
+running 9 tests
+test gauss_gen_laguerre ... ok
+test gauss_hermite ... ok
+test gauss_gegenbauer ... ok
+test gauss_hermite_e ... ok
+test gauss_jacobi ... ok
+test parameter_errors_preserve_outputs ... ok
+test slice_errors_preserve_outputs ... ok
+test wrappers_match_public_solver_bitwise ... ok
+test gauss_laguerre ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.49s
+
+     Running tests/gauss_legendre_chebyshev.rs (target/debug/build/ricemath-orthopoly/0ddceb45d666269b/out/gauss_legendre_chebyshev-0ddceb45d666269b)
+
+running 6 tests
+test gauss_chebyshev_t_f32_replay ... ok
+test gauss_chebyshev_t_f64_replay ... ok
+test gauss_chebyshev_u_f32_replay ... ok
+test gauss_legendre_f32_replay ... ok
+test gauss_chebyshev_u_f64_replay ... ok
+test gauss_legendre_f64_replay ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+
+     Running tests/gauss_lobatto.rs (target/debug/build/ricemath-orthopoly/bae3539969e9a9e6/out/gauss_lobatto-bae3539969e9a9e6)
+
+running 3 tests
+test invalid_inputs_leave_outputs_unchanged ... ok
+test rules_replay_f32 ... ok
+test rules_replay_f64 ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running tests/gegenbauer_jacobi.rs (target/debug/build/ricemath-orthopoly/bbeefb4b102b3d02/out/gegenbauer_jacobi-bbeefb4b102b3d02)
+
+running 12 tests
+test gegenbauer_c_all_replays_f64 ... ok
+test gegenbauer_c_all_replays_f32 ... ok
+test gegenbauer_c_replays_f32 ... ok
+test gegenbauer_c_replays_f64 ... ok
+test gegenbauer_c_with_derivative_replays_f32 ... ok
+test gegenbauer_c_with_derivative_replays_f64 ... ok
+test jacobi_p_all_replays_f32 ... ok
+test jacobi_p_all_replays_f64 ... ok
+test jacobi_p_replays_f32 ... ok
+test jacobi_p_replays_f64 ... ok
+test jacobi_p_with_derivative_replays_f32 ... ok
+test jacobi_p_with_derivative_replays_f64 ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s
+
+     Running tests/golub_welsch.rs (target/debug/build/ricemath-orthopoly/e88f62f9236bfb9a/out/golub_welsch-e88f62f9236bfb9a)
+
+running 11 tests
+test gauss_chebyshev_t ... ok
+test gauss_chebyshev_u ... ok
+test gauss_gen_laguerre ... ok
+test gauss_gegenbauer ... ok
+test gauss_hermite ... ok
+test gauss_hermite_e ... ok
+test gauss_laguerre ... ok
+test gauss_legendre ... ok
+test validates_all_coefficients_before_writing ... ok
+test validates_lengths_in_spec_order ... ok
+test gauss_jacobi ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.92s
+
+     Running tests/hermite.rs (target/debug/build/ricemath-orthopoly/2e367598942f6fa7/out/hermite-2e367598942f6fa7)
+
+running 13 tests
+test hermite_h_all_replays_f64_fixtures ... ok
+test hermite_h_all_replays_f32_fixtures ... ok
+test hermite_h_value_replays_f64_fixtures ... ok
+test hermite_h_value_replays_f32_fixtures ... ok
+test hermite_h_with_derivative_replays_f32_fixtures ... ok
+test hermite_h_with_derivative_replays_f64_fixtures ... ok
+test hermite_he_all_replays_f32_fixtures ... ok
+test hermite_he_all_replays_f64_fixtures ... ok
+test hermite_he_value_replays_f32_fixtures ... ok
+test hermite_he_value_replays_f64_fixtures ... ok
+test hermite_he_with_derivative_replays_f32_fixtures ... ok
+test validation_order_and_unchanged_output ... ok
+test hermite_he_with_derivative_replays_f64_fixtures ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+
+     Running tests/laguerre.rs (target/debug/build/ricemath-orthopoly/2ea70a440ff5ebf9/out/laguerre-2ea70a440ff5ebf9)
+
+running 13 tests
+test gen_laguerre_l_all_replays_f32 ... ok
+test gen_laguerre_l_all_replays_f64 ... ok
+test gen_laguerre_l_value_replays_f32 ... ok
+test gen_laguerre_l_value_replays_f64 ... ok
+test gen_laguerre_l_with_derivative_replays_f32 ... ok
+test input_errors_follow_validation_order_and_preserve_output ... ok
+test gen_laguerre_l_with_derivative_replays_f64 ... ok
+test laguerre_l_all_replays_f32 ... ok
+test laguerre_l_all_replays_f64 ... ok
+test laguerre_l_value_replays_f32 ... ok
+test laguerre_l_value_replays_f64 ... ok
+test laguerre_l_with_derivative_replays_f64 ... ok
+test laguerre_l_with_derivative_replays_f32 ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+
+     Running tests/legendre.rs (target/debug/build/ricemath-orthopoly/ca52c8d82cf76c67/out/legendre-ca52c8d82cf76c67)
+
+running 5 tests
+test derivative_meets_the_derivative_identity ... ok
+test legendre_p_replays_the_f32_fixtures ... ok
+test legendre_p_all_replays_the_fixtures ... ok
+test legendre_p_replays_the_f64_fixtures ... ok
+test legendre_p_with_derivative_replays_the_fixtures ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+     Running tests/mutants_3_golub_welsch.rs (target/debug/build/ricemath-orthopoly/9a35b860998e8f45/out/mutants_3_golub_welsch-9a35b860998e8f45)
+
+running 3 tests
+test largest_finite_singleton_node_and_weight_are_preserved ... ok
+test rank_one_matrix_has_exact_nodes_and_masses ... ok
+test unrepresentable_positive_weight_returns_specific_error ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_4_gauss_lobatto_src_mod.rs (target/debug/build/ricemath-orthopoly/5d9bcf1e42034ac8/out/mutants_4_gauss_lobatto_src_mod-5d9bcf1e42034ac8)
+
+running 8 tests
+test batch_error_display_keeps_lengths_lane_and_cause ... ok
+test child_command_preserves_runner_sysroot_and_executable ... ok
+test exact_small_rules_preserve_nodes_weights_and_zero_bits ... ok
+test legendre_fifteen_node_brackets_exact_polynomial_root ... ok
+test lobatto_four_nodes_have_the_exact_quadratic_roots ... ok
+test dispatch_override_in_fresh_process ... ok
+test rounded_endpoint_seeds_report_newton_failure ... ok
+test radau_selected_nodes_keep_correctly_rounded_oracle_bits ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/mutants_5_src_mod_gauss_legendre.rs (target/debug/build/ricemath-orthopoly/c1e1ebd0e5990233/out/mutants_5_src_mod_gauss_legendre-c1e1ebd0e5990233)
+
+running 2 tests
+test lanczos_of_a_legendre_rule_gives_the_legendre_recurrence ... ok
+test legendre_middle_node_is_exactly_positive_zero ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_6_golub_welsch_recurrence.rs (target/debug/build/ricemath-orthopoly/becdf2307c2fa21f/out/mutants_6_golub_welsch_recurrence-becdf2307c2fa21f)
+
+running 2 tests
+test chebyshev_t_table_has_exact_quarter_entries ... ok
+test legendre_rule_is_sorted_symmetric_and_has_mass_two ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_golub_welsch.rs (target/debug/build/ricemath-orthopoly/99f2f497cba4f465/out/mutants_golub_welsch-99f2f497cba4f465)
+
+running 8 tests
+test legendre_rules_match_closed_forms ... ok
+test equal_diagonal_with_coupling_is_sorted ... ok
+test overflow_is_reported ... ok
+test mass_scales_the_weights_only ... ok
+test tiny_coupling_deflates ... ok
+test unrepresentable_weight_is_reported ... ok
+test unsorted_diagonal_gives_increasing_nodes_with_their_weights ... ok
+test weights_sum_to_mass_for_larger_rules ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_rules_and_recurrences.rs (target/debug/build/ricemath-orthopoly/50488b0923bc1527/out/mutants_rules_and_recurrences-50488b0923bc1527)
+
+running 7 tests
+test chebyshev_rules_are_symmetric_in_closed_form ... ok
+test family_support_per_family ... ok
+test lanczos_matches_stieltjes_on_uneven_measure ... ok
+test legendre_nodes_are_accurate_near_zero ... ok
+test middle_node_of_odd_rules_is_exactly_zero ... ok
+test stieltjes_rejects_overflowing_norm ... ok
+test legendre_lobatto_radau_are_exact_and_ordered ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests/oracle_density.rs (target/debug/build/ricemath-orthopoly/c15daae81b136c66/out/oracle_density-c15daae81b136c66)
+
+running 1 test
+test density_grids_and_output_guards ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running tests/properties.rs (target/debug/build/ricemath-orthopoly/396d6a33789547c8/out/properties-396d6a33789547c8)
+
+running 18 tests
+test all_matches_single::f64 ... ok
+test derivative_identity::f32 ... ok
+test derivative_identity::f64 ... ok
+test jacobi_reflection::f32 ... ok
+test jacobi_reflection::f64 ... ok
+test all_matches_single::f32 ... ok
+test parity::f32 ... ok
+test parity::f64 ... ok
+test recurrence_round_trip::f32 ... ok
+test recurrence_round_trip::f64 ... ok
+test rule_exactness::f32 ... ok
+test rule_exactness::f64 ... ok
+test rule_symmetry::f32 ... ok
+test series_is_linear::f32 ... ok
+test series_is_linear::f64 ... ok
+test special_values::f32 ... ok
+test special_values::f64 ... ok
+test rule_symmetry::f64 ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.37s
+
+     Running tests/recurrence.rs (target/debug/build/ricemath-orthopoly/640c8c5fb108d4c0/out/recurrence-640c8c5fb108d4c0)
+
+running 5 tests
+test coefficients_replay_f64 ... ok
+test coefficients_replay_f32 ... ok
+test table_replays_f64 ... ok
+test validation_order_preserves_output_on_error ... ok
+test table_replays_f32 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/replay_guard.rs (target/debug/build/ricemath-orthopoly/7414a7f06d08410e/out/replay_guard-7414a7f06d08410e)
+
+running 13 tests
+test discrete_rejects_zero_coefficients - should panic ... ok
+test eval_rejects_a_fill_form_that_skips_the_last_order - should panic ... ok
+test eval_rejects_a_missing_input_check - should panic ... ok
+test eval_rejects_a_value_off_by_a_small_factor - should panic ... ok
+test eval_rejects_a_wrong_derivative - should panic ... ok
+test discrete_accepts_a_plain_stieltjes ... ok
