@@ -78,8 +78,8 @@ await test("Given functions.json, when the document is read, then it names every
   const fns = (JSON.parse(json) as { functions: { id: string }[] }).functions;
   const ids = fns.map((f: { id: string }): string => f.id);
   const text = doc();
-  const named = (id: string): boolean => text.includes(`| \`ORTHOPOLY.${id}\` |`);
-  assert.deepEqual(ids.filter((id: string): boolean => !named(id)), []);
+  const unnamed = (id: string): boolean => !text.includes(`| \`ORTHOPOLY.${id}\` |`);
+  assert.deepEqual(ids.filter(unnamed), []);
   assert.equal(ids.length, 45);
 });
 
