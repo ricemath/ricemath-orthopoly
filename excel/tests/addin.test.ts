@@ -81,7 +81,7 @@ await test("Given a resource the build does not write, when checked, then it fai
 
 await test("Given register.ts, when read, then its map holds every id and no other", (): void => {
   const source = readFileSync(join(real, "src/register.ts"), "utf8");
-  const block = /const FUNCTIONS[^=]*= \{([\s\S]*?)\n\};/.exec(source)?.[1] ?? "";
+  const block = /const FUNCTIONS[^\n]*> = \{([\s\S]*?)\n\};/.exec(source)?.[1] ?? "";
   const keys = [...block.matchAll(/^\s+(\w+):/gm)].map((m): string => m[1] ?? "");
   const ids = metadata().functions.map((fn): string => fn.id);
   assert.deepEqual([...keys].sort(), [...ids].sort());
