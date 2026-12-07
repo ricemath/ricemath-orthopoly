@@ -291,12 +291,19 @@ fn skipped_gauss<T: Float>() {
     ] {
         let report = common::gauss::replay::<T, _>(name, |a, b, x, w| rule_call(name, a, b, x, w));
         assert!(report.rules > 0 && report.nodes > 0 && report.moments > 0);
-        if name != "gauss_legendre" {
+        if name.contains("lobatto") || name.contains("radau") {
             continue;
         }
         // Solver inputs come from oracle recurrence rows, never recurrence_table.
-        let solver = common::gauss::replay_values::<T, _>(name, |_, _, x, w| {
-            let (alpha, beta) = common::tables::coefficients::<T>("legendre", None, None, x.len());
+        let solver = common::gauss::replay_values::<T, _>(name, |a, b, x, w| {
+            let family = common::rule_family(name);
+            let pa = match name {
+                "gauss_laguerre" => Some(0.0),
+                "gauss_gen_laguerre" | "gauss_gegenbauer" | "gauss_jacobi" => Some(a.to_f64()),
+                _ => None,
+            };
+            let pb = (name == "gauss_jacobi").then(|| b.to_f64());
+            let (alpha, beta) = common::tables::coefficients::<T>(family, pa, pb, x.len());
             let mut work = vec![T::ZERO; x.len()];
             gauss_from_recurrence(&alpha, &beta, x, w, &mut work)
         });
