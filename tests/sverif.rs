@@ -1099,7 +1099,14 @@ fn fault_order_slices<T: Edge>() {
         value: MAX_ORDER + 1,
         max: MAX_ORDER,
     };
-    assert_eq!(legendre_p_all(nan, &mut [z; MAX_ORDER + 2]).unwrap_err(), e);
+    assert_eq!(
+        legendre_p_all(
+            nan,
+            &mut std::iter::repeat_n(z, MAX_ORDER + 2).collect::<Vec<T>>()
+        )
+        .unwrap_err(),
+        e
+    );
     assert_eq!(
         jacobi_p_all(nan, nan, nan, &mut []).unwrap_err(),
         Error::EmptySlice { name: "out" }
