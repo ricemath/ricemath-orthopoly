@@ -713,7 +713,7 @@ fn jacobi_singular<T: Edge>() {
 /// -1 or +1 for a signed infinity, 0 for a finite value.
 fn sign_of<T: Float>(v: T) -> i8 {
     let x = v.to_f64();
-    i8::from(x.is_infinite()) * x.signum() as i8
+    i8::from(x.is_infinite() && x > 0.0) - i8::from(x.is_infinite() && x < 0.0)
 }
 
 fn overflow<T: Edge>() {
@@ -883,7 +883,7 @@ macro_rules! both_types {
 both_types! {
     /// Given every float position and signed extreme, then payloads are exact (D3.1).
     d3_1_float_positions_both_types => d31;
-    /// Given MAX_ORDER and one above, then n/k payloads are exact (D3.2).
+    /// Given `MAX_ORDER` and one above, then n/k payloads are exact (D3.2).
     d3_2_order_limits_all_families => order_errors;
     /// Given empty, maximum and oversized output slices, then errors are exact (D3.3).
     d3_3_output_slice_limits => slice_limits;
