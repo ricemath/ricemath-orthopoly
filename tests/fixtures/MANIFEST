@@ -1,15 +1,15 @@
 # sha256 of each fixture file and of the generator sources; rows = data rows (0 for a source file). Written by tools/oracle/gen_fixtures.py; checked by tools/check_fixtures.py.
 b537a15467b32754b7042384a4e48bd0de0ee02d046c7425ff3919c4f7ee7e45  4012  tests/fixtures/eval.tsv
 06a8ecd050808628c4ae447bf84391f23d176e680749cb4cb2598a40fb79783b  1533  tests/fixtures/recurrence.tsv
-5345f6ab9b16c82a0462c4055e4302750d2a3a32cd7fcd4761595e3601c53171  3321  tests/fixtures/gauss.tsv
-07de53f0315d474c8f7ff2c76bf792e496015079a307c72e38ed8d6da5e3905d  1115  tests/fixtures/moments.tsv
+3db1fa3350e8cc34840528d850d314ad093d897f62120055aedd305aaac73640  3334  tests/fixtures/gauss.tsv
+361277e852770fd1862678de23e32f2d941a6aef3b94fa570e9099d47182ec3f  1125  tests/fixtures/moments.tsv
 29e248b8a1d37556e28587c80030634e33931d42c417a2a0a80619783933f632  2600  tests/fixtures/discrete.tsv
 79d07d439862d2ad1ecb8d8443b98b141b95c803364850fe847d4b445eec05e7  280  tests/fixtures/series.tsv
 4675d5cc3c5877d08b66acba1f5d0e9656a2c17742be7419ed0870ea7ca19816  3976  tests/fixtures/eval_f32.tsv
 ec5b1b24c3aa5e77553a9c8ec908a54846d78c1c1d83fe23a126740f02d6561a  1533  tests/fixtures/recurrence_f32.tsv
-2552339dbd1658b1878c6d63d232669c103de0d8b33bde8d23eeb1f5b8ccfd24  1517  tests/fixtures/gauss_f32.tsv
-5573f9815695e0d44e197b7ea055adfce41e9c7b31f5f521f31f111b9a4cd44e  895  tests/fixtures/moments_f32.tsv
+5c5c511184c264ee6ae91f35c37048bb99ee0774d3970d570d43e4c8ab989a31  1530  tests/fixtures/gauss_f32.tsv
+01ccbf408024192f611828ed49c18d93cfa60575753e5f03ebe8aee58a269a47  905  tests/fixtures/moments_f32.tsv
 2d23329fd4f25606f7da442a1f581ec6e1e0c4eea2a15a2b3143e06b8fc1b98a  2600  tests/fixtures/discrete_f32.tsv
 92c12ad3bd1b56a6c8a7bdcc9c072963f12b6dbf7f404794be728672d9fc28cc  280  tests/fixtures/series_f32.tsv
 10b17b119da7042b8762e4aa6cd1999023df6aaf8dcdc0fff058d15552c34ba1  0  tools/oracle/families.py
-d85ef3fbb618c6cac5ce238af29f9161fd3ed21a73bf7b32868a44f92b41192e  0  tools/oracle/gen_fixtures.py
+8f425afd12a8ada721bf2f6364a78e57114986b41d074d1266647a8ca3e6662f  0  tools/oracle/gen_fixtures.py

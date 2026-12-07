@@ -28,6 +28,11 @@ func gaussReplay[T Float](t *testing.T) {
 			if name == "gauss_lobatto_legendre" {
 				want--
 			}
+			// The explicit Gauss rows of tools/oracle (gauss_legendre n=6,
+			// gauss_lobatto_legendre n=7) add one rule each.
+			if name == "gauss_legendre" || name == "gauss_lobatto_legendre" {
+				want++
+			}
 			equal(t, count, want)
 			t.Logf("%d rules", count)
 		})

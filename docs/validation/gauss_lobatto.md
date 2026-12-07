@@ -14,7 +14,7 @@ The nodes and weights approximate the integral against the stated DLMF weight. T
 
 Method: Newton iteration on the polynomial named in the formula, with crate::legendre (seed); the inner nodes of Lobatto are the Gauss-Jacobi (1, 1) nodes and those of Radau the Gauss-Jacobi (0, 1) nodes (the oracle uses this)
 
-Input range and behavior: Lobatto: 2 <= n (n = 1: InvalidInput nodes); Radau: 1 <= n; n <= MAX_ORDER; fixtures: n in {1..5, 8, 10, 16, 20, 32, 50}
+Input range and behavior: Lobatto: 2 <= n (n = 1: InvalidInput nodes); Radau: 1 <= n; n <= MAX_ORDER; fixtures: n in {1..5, 8, 10, 16, 20, 32, 50}, and Lobatto also n = 7 as an explicit oracle row because a denser grid reaches it
 
 ## Sources
 
@@ -38,10 +38,10 @@ Gauss `max_x_err` uses units of `eps * s`; `max_w_err` uses `eps * w`. The compl
 
 | function | type | fixture file | fixture rows | report values |
 | --- | --- | --- | --- | --- |
-| gauss_lobatto_legendre | f64 | gauss.tsv | 150 | rules=10, nodes=150, moments=46, max_x_err=5.000e-1, max_w_err=1.953e1 |
-| gauss_lobatto_legendre | f32 | gauss_f32.tsv | 68 | rules=8, nodes=68, moments=36, max_x_err=3.758e-1, max_w_err=1.150e1 |
-| gauss_radau_legendre | f64 | gauss.tsv | 150 | rules=11, nodes=151, moments=49, max_x_err=5.000e-1, max_w_err=9.831e3 |
-| gauss_radau_legendre | f32 | gauss_f32.tsv | 68 | rules=9, nodes=69, moments=39, max_x_err=4.397e-1, max_w_err=8.830e2 |
+| gauss_lobatto_legendre | f64 | gauss.tsv | 157 | rules=11, nodes=157, moments=51, max_x_err=5.000e-1, max_w_err=1.953e1 |
+| gauss_lobatto_legendre | f32 | gauss_f32.tsv | 75 | rules=9, nodes=75, moments=41, max_x_err=3.758e-1, max_w_err=1.150e1 |
+| gauss_radau_legendre | f64 | gauss.tsv | 157 | rules=11, nodes=151, moments=49, max_x_err=5.000e-1, max_w_err=9.831e3 |
+| gauss_radau_legendre | f32 | gauss_f32.tsv | 75 | rules=9, nodes=69, moments=39, max_x_err=4.397e-1, max_w_err=8.830e2 |
 
 ## Limits
 
