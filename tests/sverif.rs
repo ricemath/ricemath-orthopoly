@@ -1283,3 +1283,311 @@ fn public_item_docs_match_audit() {
         assert!(report.contains(finding), "missing finding {finding}");
     }
 }
+
+// D7.3: each bound category of the shared helpers rejects a result just outside its bound
+// (1.5 times the declared bound) and accepts one just inside it (0.5 times). The perturbed
+// results come from the fixture oracle values, so the declared bounds are used unchanged.
+
+const OUTSIDE: f64 = 1.5;
+const INSIDE: f64 = 0.5;
+
+const EVAL_FUNCTIONS: [&str; 9] = [
+    "legendre_p",
+    "chebyshev_t",
+    "chebyshev_u",
+    "hermite_h",
+    "hermite_he",
+    "laguerre_l",
+    "gen_laguerre_l",
+    "gegenbauer_c",
+    "jacobi_p",
+];
+
+/// The panic text of `f`, which must panic.
+fn rejection(f: impl FnOnce()) -> String {
+    match std::panic::catch_unwind(core::panic::AssertUnwindSafe(f)) {
+        Ok(()) => panic!("a result outside the bound was accepted"),
+        Err(p) => p
+            .downcast_ref::<String>()
+            .cloned()
+            .unwrap_or_else(|| p.downcast_ref::<&str>().unwrap_or(&"").to_string()),
+    }
+}
+
+fn lines_with(text: &str, part: &str) -> usize {
+    text.lines().filter(|l| l.contains(part)).count()
+}
+
+type Key = (usize, u64, u64, u64);
+
+fn key<T: Float>(n: usize, a: T, b: T, x: T) -> Key {
+    (
+        n,
+        a.to_f64().to_bits(),
+        b.to_f64().to_bits(),
+        x.to_f64().to_bits(),
+    )
+}
+
+/// Oracle value, value bound, oracle derivative and derivative bound of each finite row.
+fn eval_bounds<T: Float>(f: &str) -> std::collections::HashMap<Key, (f64, f64, f64, f64)> {
+    let e = eps::<T>();
+    let mut m = std::collections::HashMap::new();
+    for r in common::eval::rows::<T>(f).1 {
+        let (Some(o), Some(d), None) = (r.o, r.d, &r.error) else {
+            continue;
+        };
+        if !o.is_finite() || !d.is_finite() {
+            continue;
+        }
+        let t = |v: Option<f64>| T::from_f64(v.unwrap_or(0.0));
+        m.entry(key(r.n, t(r.a), t(r.b), T::from_f64(r.x)))
+            .or_insert((o, r.k * e * r.mag, d, r.k * e * r.dmag));
+    }
+    m
+}
+
+fn eval_value_bound<T: Float>() {
+    for f in EVAL_FUNCTIONS {
+        let m = eval_bounds::<T>(f);
+        let shifted = |s: f64| {
+            let m = &m;
+            move |n, a: T, b: T, x: T| match m.get(&key(n, a, b, x)) {
+                Some(&(o, ob, _, _)) => Ok(T::from_f64(o + s * ob)),
+                None => value::<T>(f, n, a, b, x).map(|v| v.0),
+            }
+        };
+        common::eval::replay::<T, _>(f, shifted(INSIDE));
+        let text = rejection(|| {
+            common::eval::replay::<T, _>(f, shifted(OUTSIDE));
+        });
+        let keys = m.values().filter(|v| v.1 > 0.0).count();
+        assert!(keys > 0, "{f}: no row with a positive bound");
+        assert!(
+            lines_with(&text, ": O: ") >= keys,
+            "{f}: {} of {keys} rows outside the value bound rejected",
+            lines_with(&text, ": O: ")
+        );
+    }
+}
+
+#[test]
+fn eval_value_bound_rejects_just_outside_both_precisions() {
+    eval_value_bound::<f64>();
+    eval_value_bound::<f32>();
+}
+
+fn eval_derivative_bound<T: Float>() {
+    for f in EVAL_FUNCTIONS {
+        let m = eval_bounds::<T>(f);
+        let shifted = |s: f64| {
+            let m = &m;
+            move |n, a: T, b: T, x: T| match m.get(&key(n, a, b, x)) {
+                Some(&(o, _, d, db)) => Ok((T::from_f64(o), T::from_f64(d + s * db))),
+                None => value::<T>(f, n, a, b, x),
+            }
+        };
+        common::eval::replay_with_derivative::<T, _>(f, shifted(INSIDE));
+        let text = rejection(|| {
+            common::eval::replay_with_derivative::<T, _>(f, shifted(OUTSIDE));
+        });
+        let keys = m.values().filter(|v| v.3 > 0.0).count();
+        assert!(keys > 0, "{f}: no row with a positive derivative bound");
+        let got = lines_with(&text, "derivative: O: ");
+        assert!(
+            got >= keys,
+            "{f}: {got} of {keys} rows outside the derivative scale bound rejected"
+        );
+        assert_eq!(
+            lines_with(&text, "derivative: O: "),
+            lines_with(&text, ": O: "),
+            "{f}: a value bound failed while only derivatives were shifted"
+        );
+    }
+}
+
+#[test]
+fn eval_derivative_scale_bound_rejects_just_outside_both_precisions() {
+    eval_derivative_bound::<f64>();
+    eval_derivative_bound::<f32>();
+}
+
+const BOUND_RULES: [&str; 5] = [
+    "gauss_legendre",
+    "gauss_hermite",
+    "gauss_laguerre",
+    "gauss_gen_laguerre",
+    "gauss_jacobi",
+];
+
+/// Runs `check_rule` on the fixture rule `g` with the changed nodes, weights and moments.
+fn rule_failures(g: &common::gauss::Rule, x: &[f64], w: &[f64], e: f64) -> Vec<String> {
+    let mut report = common::gauss::Report::default();
+    let mut failures = Vec::new();
+    common::gauss::check_rule(g, x, w, e, &mut report, &mut failures);
+    failures
+}
+
+fn gauss_bounds<T: Float>() {
+    let e = eps::<T>();
+    for rule in BOUND_RULES {
+        let (_, groups) = common::gauss::rules::<T>(rule);
+        assert!(!groups.is_empty(), "{rule}: no rules");
+        for g in &groups {
+            let at = format!("{rule} a={:?} b={:?} n={}", g.a, g.b, g.n());
+            assert!(rule_failures(g, &g.x, &g.w, e).is_empty(), "{at}: oracle");
+            // The smallest weight: the bound is relative to that weight, not absolute.
+            let i = (0..g.n())
+                .min_by(|&p, &q| g.w[p].total_cmp(&g.w[q]))
+                .unwrap();
+            for (s, rejected) in [(INSIDE, false), (OUTSIDE, true)] {
+                let mut w = g.w.clone();
+                w[i] *= 1.0 + s * g.kw[i] * e;
+                let f = rule_failures(g, &g.x, &w, e);
+                assert_eq!(
+                    f.iter().any(|l| l.contains("O: weight")),
+                    rejected,
+                    "{at} i={i} weight {s}: {f:?}"
+                );
+                let mut x = g.x.clone();
+                x[i] += s * g.kx[i] * e * g.s;
+                let f = rule_failures(g, &x, &g.w, e);
+                assert_eq!(
+                    f.iter().any(|l| l.contains("O: node")),
+                    rejected,
+                    "{at} i={i} node {s}: {f:?}"
+                );
+                if g.moments.is_empty() {
+                    continue;
+                }
+                let mut h = g.clone();
+                for m in &mut h.moments {
+                    let sum: f64 = (0..g.n()).map(|j| g.w[j] * g.x[j].powi(m.0)).sum();
+                    m.1 = sum + s * m.2 * e;
+                }
+                let f = rule_failures(&h, &g.x, &g.w, e);
+                assert_eq!(
+                    f.iter().filter(|l| l.contains("P: moment")).count(),
+                    if rejected { g.moments.len() } else { 0 },
+                    "{at} moments {s}: {f:?}"
+                );
+            }
+            // An absolute change of one epsilon passes an absolute bound of the weight sum,
+            // but the relative bound of a small weight rejects it.
+            if g.w[i] * g.kw[i] < 0.5 {
+                let mut w = g.w.clone();
+                w[i] += e;
+                let f = rule_failures(g, &g.x, &w, e);
+                assert!(
+                    f.iter().any(|l| l.contains("O: weight")),
+                    "{at} i={i}: absolute change accepted"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn gauss_node_weight_moment_bounds_reject_just_outside_both_precisions() {
+    gauss_bounds::<f64>();
+    gauss_bounds::<f32>();
+}
+
+fn recurrence_bounds<T: Float>() {
+    let e = eps::<T>();
+    let (_, rows) = common::tables::rec_rows::<T>();
+    for (which, s, inside) in [
+        ("alpha", INSIDE, true),
+        ("beta", INSIDE, true),
+        ("alpha", OUTSIDE, false),
+        ("beta", OUTSIDE, false),
+    ] {
+        let next = core::cell::Cell::new(0);
+        let mut changed = 0;
+        for r in &rows {
+            let sym =
+                common::family::<T>(&r.family, r.a.unwrap_or(f64::NAN), r.b.unwrap_or(f64::NAN))
+                    .is_symmetric();
+            if r.error.is_none() && (which == "beta" || !sym) {
+                changed += 1;
+            }
+        }
+        let f = |fam: Family<T>, k: usize| {
+            let r = &rows[next.get()];
+            next.set(next.get() + 1);
+            if r.error.is_some() {
+                return recurrence_coefficients(fam, k);
+            }
+            let (mut a, mut b) = (r.alpha.unwrap(), r.beta.unwrap());
+            if which == "beta" {
+                b *= 1.0 + s * r.k_tol * e;
+            } else if !fam.is_symmetric() {
+                a += s * r.k_tol * e * r.scale;
+            }
+            Ok((T::from_f64(a), T::from_f64(b)))
+        };
+        if inside {
+            common::tables::replay_recurrence::<T, _>(f);
+            continue;
+        }
+        let text = rejection(|| {
+            common::tables::replay_recurrence::<T, _>(f);
+        });
+        let got = lines_with(&text, &format!("O: {which}"));
+        assert!(
+            got >= changed && changed > 0,
+            "{which}: {got} of {changed} rows rejected"
+        );
+    }
+}
+
+#[test]
+fn recurrence_alpha_beta_bounds_reject_just_outside_both_precisions() {
+    recurrence_bounds::<f64>();
+    recurrence_bounds::<f32>();
+}
+
+fn series_bounds<T: Float>() {
+    let e = eps::<T>();
+    let t = common::Table::read::<T>("series");
+    let c = t.index();
+    for function in ["chebyshev_series", "legendre_series"] {
+        let rows: Vec<(f64, f64)> = t
+            .rows
+            .iter()
+            .filter(|r| r[c["function"]] == function)
+            .map(|r| (num(&r[c["o"]]), num(&r[c["k"]]) * e * num(&r[c["mag"]])))
+            .collect();
+        for (s, inside) in [(INSIDE, true), (OUTSIDE, false)] {
+            let next = core::cell::Cell::new(0);
+            let f = |coeffs: &[T], x: T| {
+                let i = next.get();
+                next.set(i + 1);
+                match rows.get(i) {
+                    Some(&(o, b)) => Ok(T::from_f64(o + s * b)),
+                    None if function == "chebyshev_series" => chebyshev_series(coeffs, x),
+                    None => legendre_series(coeffs, x),
+                }
+            };
+            if inside {
+                common::tables::replay_series::<T, _>(function, f);
+                continue;
+            }
+            let text = rejection(|| {
+                common::tables::replay_series::<T, _>(function, f);
+            });
+            let want = rows.iter().filter(|r| r.1 > 0.0).count();
+            let got = lines_with(&text, ": O: ");
+            assert!(
+                got >= want && want > 0,
+                "{function}: {got} of {want} rejected"
+            );
+        }
+    }
+}
+
+#[test]
+fn series_bound_rejects_just_outside_both_precisions() {
+    series_bounds::<f64>();
+    series_bounds::<f32>();
+}
