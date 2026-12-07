@@ -150,3 +150,54 @@ the run-local folders and toolchain command above.
 - Missing: cargo public-api. Upstream documentation pages were not read.
 
 SVERIF: B 2026-12-06 de478823a76320ef42baa9eae815abf950cb2c8b
+
+## F1 follow-up: executable checks and binding replay audit
+
+`tests/sverif.rs` adds these checks in f64 and f32 (no ignored tests):
+
+- `fresh_gauss_orders_both_precisions`: generator-produced order 6, absent from fixtures, for Legendre, Chebyshev T/U, Hermite/Hermite-E; route O nodes/weights meet O7.
+- `skipped_gauss_both_precisions`: eleven rules and the recurrence solver, fixture O/X/P.
+- `skipped_tables_both_precisions`: scalar/table recurrence, both series and both discrete methods, O/X/P.
+- `all_error_variants_payload_and_display`: public failures check all five core variants, exact payload/name, Display and source in both precisions.
+- `binding_replays_have_inventory_guards_and_named_gaps`: checks every C export and status against this audit and the existing replay inventory guards.
+
+Historical SKIPPED entries above remain historical; other checks stay open. The table applies to both precisions, including each C `_f32` declaration. R = replay source covers the function; N = not exported; U = utility replay GAP.
+
+C (`capi/tests/replay.rs`), WASM (`wasm/tests/replay.mjs`), ctypes (`python/tests/test_replay.py`), PyO3 (`python/pyo3/tests/test_replay.py`), Perl (`perl/t/02-part2.t`, `perl/t/03-part3.t`) and MATLAB (`matlab/tests/test_replay.m`) use Rust transcript/status or bit comparisons. Go fixture O/X/P: `go/eval_test.go`, `go/recurrence_test.go`, `go/rules_test.go`, `go/gauss_classical_test.go`, `go/golub_welsch_test.go`, `go/discrete_test.go`. Go cgo uses TestAgreement in `go/cgo/orthopolycgo_test.go` for its 17 exported numerical functions.
+
+GAP: utility functions: wrapper load, error constructors/accessors, Go Family/Float, version, max_order and status_name are outside numerical replay. PyO3 batch eval and both batch series use test_transcript_batch; batch errors remain a GAP. Existing smoke/unit tests are separate evidence.
+| C declaration (also `_f32` where exported) | C | WASM | Go | Go cgo | ctypes | PyO3 | Perl | MATLAB |
+|---|---|---|---|---|---|---|---|---|
+| `rm_orthopoly_legendre_p`, `rm_orthopoly_legendre_p_with_derivative`, `rm_orthopoly_legendre_p_all`, `rm_orthopoly_chebyshev_t` | R | R | R | N | R | R | R | R |
+| `rm_orthopoly_chebyshev_t_with_derivative`, `rm_orthopoly_chebyshev_t_all`, `rm_orthopoly_chebyshev_u`, `rm_orthopoly_chebyshev_u_with_derivative` | R | R | R | N | R | R | R | R |
+| `rm_orthopoly_chebyshev_u_all`, `rm_orthopoly_hermite_h`, `rm_orthopoly_hermite_h_with_derivative`, `rm_orthopoly_hermite_h_all` | R | R | R | N | R | R | R | R |
+| `rm_orthopoly_hermite_he`, `rm_orthopoly_hermite_he_with_derivative`, `rm_orthopoly_hermite_he_all`, `rm_orthopoly_laguerre_l` | R | R | R | N | R | R | R | R |
+| `rm_orthopoly_laguerre_l_with_derivative`, `rm_orthopoly_laguerre_l_all`, `rm_orthopoly_gen_laguerre_l`, `rm_orthopoly_gen_laguerre_l_with_derivative` | R | R | R | N | R | R | R | R |
+| `rm_orthopoly_gen_laguerre_l_all`, `rm_orthopoly_gegenbauer_c`, `rm_orthopoly_gegenbauer_c_with_derivative`, `rm_orthopoly_gegenbauer_c_all` | R | R | R | N | R | R | R | R |
+| `rm_orthopoly_jacobi_p`, `rm_orthopoly_jacobi_p_with_derivative`, `rm_orthopoly_jacobi_p_all` | R | R | R | N | R | R | R | R |
+| `rm_orthopoly_family_check`, `rm_orthopoly_family_support`, `rm_orthopoly_family_is_symmetric` | R | R | R | N | R | R | N | R |
+| `rm_orthopoly_recurrence_coefficients` | R | R | R | N | R | R | R | R |
+| `rm_orthopoly_recurrence_table`, `rm_orthopoly_chebyshev_series`, `rm_orthopoly_legendre_series`, `rm_orthopoly_gauss_legendre` | R | R | R | R | R | R | R | R |
+| `rm_orthopoly_gauss_chebyshev_t`, `rm_orthopoly_gauss_chebyshev_u`, `rm_orthopoly_gauss_lobatto_legendre`, `rm_orthopoly_gauss_radau_legendre` | R | R | R | R | R | R | R | R |
+| `rm_orthopoly_gauss_hermite`, `rm_orthopoly_gauss_hermite_e`, `rm_orthopoly_gauss_laguerre`, `rm_orthopoly_gauss_gen_laguerre` | R | R | R | R | R | R | R | R |
+| `rm_orthopoly_gauss_gegenbauer`, `rm_orthopoly_gauss_jacobi`, `rm_orthopoly_gauss_from_recurrence`, `rm_orthopoly_stieltjes` | R | R | R | R | R | R | R | R |
+| `rm_orthopoly_lanczos` | R | R | R | R | R | R | R | R |
+| `rm_orthopoly_status_name`, `rm_orthopoly_version`, `rm_orthopoly_max_order` | U | U | U | U | U | U | U | U |
+Binding adapters compare numeric statuses, not exception names/Display. For every present binding the following dispositions apply; separate error unit tests do not establish replay coverage:
+
+| Status | Replay coverage or named gap |
+|---|---|
+| `RM_ORTHOPOLY_OK` | Successful fixture calls in all present binding replays. |
+| `RM_ORTHOPOLY_INVALID_INPUT` | GAP: occurrence and payload not exhaustively established per binding. |
+| `RM_ORTHOPOLY_ORDER_TOO_LARGE` | GAP: occurrence and payload not exhaustively established per binding. |
+| `RM_ORTHOPOLY_LENGTH_MISMATCH` | GAP: occurrence and payload not exhaustively established per binding. |
+| `RM_ORTHOPOLY_EMPTY_SLICE` | GAP: occurrence and payload not exhaustively established per binding. |
+| `RM_ORTHOPOLY_NO_CONVERGENCE` | GAP: deterministic public replay failure not established per binding. |
+| `RM_ORTHOPOLY_NULL_POINTER` | GAP: C boundary replay occurrence/payload not established. |
+| `RM_ORTHOPOLY_PANIC` | GAP: no deliberate panic induced. |
+| `RM_ORTHOPOLY_UNKNOWN_ERROR` | GAP: per-binding replay occurrence/payload not established. |
+| `RM_ORTHOPOLY_UNKNOWN_FAMILY` | GAP: per-binding replay occurrence/payload not established. |
+Additional named utility/error replay gaps: WASM `load`, `OrthopolyError`; PyO3 `batch_kernel`, `BatchLengthError`, lane input errors, `PyBufferError`; ctypes/PyO3 `OrthopolyError`, `InvalidInputError`, `OrderTooLargeError`, `LengthMismatchError`, `EmptySliceError`, `NoConvergenceError`, `UnknownFamilyError`. Go family constructors and `Check`/`Support`/`IsSymmetric`, error `Error`/`Is`; Perl `throw`, stringification, all error detail accessors and `LibraryNotFound`.
+The independent merged Perl implementation is retained; this follow-up edits tests, this audit and required notes only, with no product or gate changes.
+
+Validation: all 12 SVERIF tests pass in default, no_std and SIMD builds; the full `tools/gate.sh` exits 0 with last line `GATE GREEN` using `TMPDIR="$PWD/target/sverif-tmp" XDG_CACHE_HOME="$PWD/target/sverif-cache" RUSTUP_TOOLCHAIN=1.100.1 nice -n 10 bash tools/gate.sh`. MATLAB/Octave replay: 29,256 lines, zero differences.

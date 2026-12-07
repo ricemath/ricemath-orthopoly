@@ -161,3 +161,331 @@ fn parity_symmetry() {
         }
     }
 }
+
+// Given generated reference tables, when replayed through the public API, then
+// recurrence, series and discrete outputs satisfy their declared O/X/P bounds.
+fn skipped_tables<T: Float>() {
+    type Discrete<T> = fn(&[T], &[T], &mut [T], &mut [T], &mut [T]) -> R<()>;
+    assert!(common::tables::replay_recurrence::<T, _>(recurrence_coefficients) > 0);
+    assert!(common::tables::replay_recurrence_table::<T, _>(recurrence_table) > 0);
+    let series: fn(&[T], T) -> R<T> = chebyshev_series::<T>;
+    for (name, method) in [
+        ("chebyshev_series", series),
+        ("legendre_series", legendre_series::<T>),
+    ] {
+        assert!(common::tables::replay_series::<T, _>(name, method) > 0);
+    }
+    let discrete: Discrete<T> = stieltjes::<T>;
+    for (name, method) in [("stieltjes", discrete), ("lanczos", lanczos::<T>)] {
+        assert!(
+            common::tables::replay_discrete::<T, _>(name, |x, w, a, b| {
+                let mut work = vec![T::ZERO; 2 * x.len()];
+                method(x, w, a, b, &mut work)
+            }) > 0
+        );
+    }
+}
+
+#[test]
+fn skipped_tables_both_precisions() {
+    skipped_tables::<f64>();
+    skipped_tables::<f32>();
+}
+
+fn error_details<T: Float>() {
+    let errors = [
+        (
+            legendre_p(0, T::from_f64(f64::NAN)).unwrap_err(),
+            Error::InvalidInput {
+                name: "x",
+                reason: "must be finite",
+            },
+            "invalid input x: must be finite".to_owned(),
+        ),
+        (
+            legendre_p(MAX_ORDER + 1, T::ZERO).unwrap_err(),
+            Error::OrderTooLarge {
+                name: "n",
+                value: MAX_ORDER + 1,
+                max: MAX_ORDER,
+            },
+            format!("n = {} is above the limit {MAX_ORDER}", MAX_ORDER + 1),
+        ),
+        (
+            gauss_legendre(&mut [T::ZERO; 2], &mut [T::ZERO; 1]).unwrap_err(),
+            Error::LengthMismatch {
+                name: "weights",
+                expected: 2,
+                found: 1,
+            },
+            "slice weights has length 1, it must have length 2".to_owned(),
+        ),
+        (
+            legendre_series::<T>(&[], T::ZERO).unwrap_err(),
+            Error::EmptySlice { name: "coeffs" },
+            "slice coeffs is empty".to_owned(),
+        ),
+        (
+            stieltjes(
+                &[T::ZERO; 2],
+                &[T::ONE; 2],
+                &mut [T::ZERO; 2],
+                &mut [T::ZERO; 2],
+                &mut [T::ZERO; 4],
+            )
+            .unwrap_err(),
+            Error::NoConvergence {
+                reason: "discrete Stieltjes residual has no positive finite norm",
+            },
+            "no convergence: discrete Stieltjes residual has no positive finite norm".to_owned(),
+        ),
+    ];
+    for (actual, expected, display) in errors {
+        assert_eq!(actual, expected);
+        assert_eq!(common::error_name(&actual), common::error_name(&expected));
+        assert_eq!(actual.to_string(), display);
+        let error: &dyn core::error::Error = &actual;
+        assert!(error.source().is_none());
+    }
+}
+
+// Given reachable public failures, when inspected, then all five variants retain
+// their exact payloads and Display text (NoConvergence has no name field).
+#[test]
+fn all_error_variants_payload_and_display() {
+    error_details::<f64>();
+    error_details::<f32>();
+}
+
+fn rule_call<T: Float>(name: &str, a: T, b: T, x: &mut [T], w: &mut [T]) -> R<()> {
+    let mut work = vec![T::ZERO; x.len()];
+    match name {
+        "gauss_legendre" => gauss_legendre(x, w),
+        "gauss_chebyshev_t" => gauss_chebyshev_t(x, w),
+        "gauss_chebyshev_u" => gauss_chebyshev_u(x, w),
+        "gauss_lobatto_legendre" => gauss_lobatto_legendre(x, w),
+        "gauss_radau_legendre" => gauss_radau_legendre(x, w),
+        "gauss_hermite" => gauss_hermite(x, w, &mut work),
+        "gauss_hermite_e" => gauss_hermite_e(x, w, &mut work),
+        "gauss_laguerre" => gauss_laguerre(x, w, &mut work),
+        "gauss_gen_laguerre" => gauss_gen_laguerre(a, x, w, &mut work),
+        "gauss_gegenbauer" => gauss_gegenbauer(a, x, w, &mut work),
+        "gauss_jacobi" => gauss_jacobi(a, b, x, w, &mut work),
+        _ => panic!("unknown rule {name}"),
+    }
+}
+
+fn skipped_gauss<T: Float>() {
+    for name in [
+        "gauss_legendre",
+        "gauss_chebyshev_t",
+        "gauss_chebyshev_u",
+        "gauss_lobatto_legendre",
+        "gauss_radau_legendre",
+        "gauss_hermite",
+        "gauss_hermite_e",
+        "gauss_laguerre",
+        "gauss_gen_laguerre",
+        "gauss_gegenbauer",
+        "gauss_jacobi",
+    ] {
+        let report = common::gauss::replay::<T, _>(name, |a, b, x, w| rule_call(name, a, b, x, w));
+        assert!(report.rules > 0 && report.nodes > 0 && report.moments > 0);
+        if name.contains("lobatto") || name.contains("radau") {
+            continue;
+        }
+        // Solver inputs come from oracle recurrence rows, never recurrence_table.
+        let solver = common::gauss::replay_values::<T, _>(name, |a, b, x, w| {
+            let family = common::rule_family(name);
+            let pa = match name {
+                "gauss_laguerre" => Some(0.0),
+                "gauss_gen_laguerre" | "gauss_gegenbauer" | "gauss_jacobi" => Some(a.to_f64()),
+                _ => None,
+            };
+            let pb = (name == "gauss_jacobi").then(|| b.to_f64());
+            let (alpha, beta) = common::tables::coefficients::<T>(family, pa, pb, x.len());
+            let mut work = vec![T::ZERO; x.len()];
+            gauss_from_recurrence(&alpha, &beta, x, w, &mut work)
+        });
+        assert_eq!(solver.nodes, report.nodes);
+    }
+}
+
+#[test]
+fn skipped_gauss_both_precisions() {
+    skipped_gauss::<f64>();
+    skipped_gauss::<f32>();
+}
+
+// Generated by tools/oracle/gen_fixtures.py functions gauss_oracle, numpy_gauss
+// and gauss_tolerances, with tools/oracle/families.py; generator 1.0.
+// Python 3.14.4, mpmath 1.3.0, numpy 2.3.5; 2026-12-06; 60 digits.
+// Only scipy-independent functions were loaded; route X is absent for these rows.
+// Both precisions have identical oracle values and tolerance factors.
+const FRESH_GAUSS: &str = r"gauss_legendre	6	0	-0.932469514203152	0.17132449237917036	0.932469514203152	64	256
+gauss_legendre	6	1	-0.6612093864662645	0.3607615730481386	0.932469514203152	128	128
+gauss_legendre	6	2	-0.2386191860831969	0.46791393457269104	0.932469514203152	128	64
+gauss_legendre	6	3	0.2386191860831969	0.46791393457269104	0.932469514203152	128	64
+gauss_legendre	6	4	0.6612093864662645	0.3607615730481386	0.932469514203152	128	128
+gauss_legendre	6	5	0.932469514203152	0.17132449237917036	0.932469514203152	64	256
+gauss_chebyshev_t	6	0	-0.9659258262890683	0.5235987755982989	0.9659258262890683	64	256
+gauss_chebyshev_t	6	1	-0.7071067811865476	0.5235987755982989	0.9659258262890683	64	64
+gauss_chebyshev_t	6	2	-0.25881904510252074	0.5235987755982989	0.9659258262890683	64	64
+gauss_chebyshev_t	6	3	0.25881904510252074	0.5235987755982989	0.9659258262890683	64	64
+gauss_chebyshev_t	6	4	0.7071067811865476	0.5235987755982989	0.9659258262890683	64	64
+gauss_chebyshev_t	6	5	0.9659258262890683	0.5235987755982989	0.9659258262890683	64	256
+gauss_chebyshev_u	6	0	-0.9009688679024191	0.08448869089158859	0.9009688679024191	64	256
+gauss_chebyshev_u	6	1	-0.6234898018587335	0.27433305606977787	0.9009688679024191	64	128
+gauss_chebyshev_u	6	2	-0.2225209339563144	0.42657641643608185	0.9009688679024191	64	64
+gauss_chebyshev_u	6	3	0.2225209339563144	0.42657641643608185	0.9009688679024191	64	64
+gauss_chebyshev_u	6	4	0.6234898018587335	0.27433305606977787	0.9009688679024191	64	128
+gauss_chebyshev_u	6	5	0.9009688679024191	0.08448869089158859	0.9009688679024191	64	256
+gauss_hermite	6	0	-2.3506049736744923	0.004530009905508846	2.3506049736744923	64	256
+gauss_hermite	6	1	-1.335849074013697	0.15706732032285664	2.3506049736744923	64	128
+gauss_hermite	6	2	-0.4360774119276165	0.7246295952243925	2.3506049736744923	64	128
+gauss_hermite	6	3	0.4360774119276165	0.7246295952243925	2.3506049736744923	64	128
+gauss_hermite	6	4	1.335849074013697	0.15706732032285664	2.3506049736744923	64	128
+gauss_hermite	6	5	2.3506049736744923	0.004530009905508846	2.3506049736744923	64	256
+gauss_hermite_e	6	0	-3.324257433552119	0.006406401446055072	3.324257433552119	64	256
+gauss_hermite_e	6	1	-1.8891758777537107	0.22212673460618312	3.324257433552119	64	128
+gauss_hermite_e	6	2	-0.6167065901925941	1.024781001263262	3.324257433552119	64	128
+gauss_hermite_e	6	3	0.6167065901925941	1.024781001263262	3.324257433552119	64	128
+gauss_hermite_e	6	4	1.8891758777537107	0.22212673460618312	3.324257433552119	64	128
+gauss_hermite_e	6	5	3.324257433552119	0.006406401446055072	3.324257433552119	64	256";
+
+fn fresh_gauss<T: Float>() {
+    let precision = if T::MANTISSA_DIGITS == 53 {
+        "f64"
+    } else {
+        "f32"
+    };
+    let mut rules = 0;
+    let mut nodes = 0;
+    for line in FRESH_GAUSS.lines() {
+        let fields: Vec<_> = line.split('\t').collect();
+        assert_eq!(fields.len(), 8);
+        let name = fields[0];
+        let n: usize = fields[1].parse().unwrap();
+        let i: usize = fields[2].parse().unwrap();
+        let (_, fixtures) = common::gauss::rules::<T>(name);
+        assert!(
+            fixtures.iter().all(|rule| rule.n() != n),
+            "{name} n={n} is not fresh"
+        );
+        let mut x = vec![T::ZERO; n];
+        let mut w = vec![T::ZERO; n];
+        rule_call(name, T::ZERO, T::ZERO, &mut x, &mut w).unwrap();
+        let (oracle_x, oracle_w, scale, kx, kw) = (
+            num(fields[3]),
+            num(fields[4]),
+            num(fields[5]),
+            num(fields[6]),
+            num(fields[7]),
+        );
+        assert!(
+            within((x[i].to_f64() - oracle_x).abs(), kx * eps::<T>() * scale),
+            "{precision} {name} n={n} i={i}: O7 node"
+        );
+        assert!(
+            within((w[i].to_f64() - oracle_w).abs(), kw * eps::<T>() * oracle_w),
+            "{precision} {name} n={n} i={i}: O7 weight"
+        );
+        assert!(w[i] > T::ZERO);
+        assert!(x.windows(2).all(|pair| pair[0] < pair[1]));
+        rules += usize::from(i == 0);
+        nodes += 1;
+    }
+    assert_eq!(rules, 5);
+    assert_eq!(nodes, 30);
+}
+
+// Given generator-produced orders absent from fixtures, when each public rule is
+// evaluated in both types, then its nodes and relative weights meet route O/O7.
+#[test]
+fn fresh_gauss_orders_both_precisions() {
+    fresh_gauss::<f64>();
+    fresh_gauss::<f32>();
+}
+
+// Given each binding's replay source, when its inventory guard is inspected,
+// then the report accounts for every C declaration and status, including gaps.
+#[test]
+fn binding_replays_have_inventory_guards_and_named_gaps() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let read = |path: &str| std::fs::read_to_string(root.join(path)).unwrap();
+    let report = read("docs/sverif/report.md");
+    let header = read("capi/include/ricemath_orthopoly.h");
+    let mut declarations = 0;
+    for line in header.lines().filter(|line| !line.starts_with("/*")) {
+        if let Some(start) = line.find("rm_orthopoly_") {
+            let tail = &line[start..];
+            if let Some((name, _)) = tail.split_once('(') {
+                let base = name.strip_suffix("_f32").unwrap_or(name);
+                let marker = format!("`{base}`");
+                let row = report
+                    .lines()
+                    .find(|row| row.starts_with("| ") && row.contains(&marker))
+                    .unwrap_or_else(|| panic!("unaccounted binding function {name}"));
+                let cells: Vec<_> = row.split('|').map(str::trim).collect();
+                assert_eq!(
+                    cells.len(),
+                    11,
+                    "{name}: expected eight binding dispositions (both precisions)"
+                );
+                assert!(
+                    cells[2..10]
+                        .iter()
+                        .all(|cell| ["R", "N", "U"].contains(cell)),
+                    "{name}: unknown binding disposition"
+                );
+                declarations += 1;
+            }
+        }
+        if line.starts_with("#define RM_ORTHOPOLY_") && !line.contains("FAMILY_") {
+            let status = line.split_whitespace().nth(1).unwrap();
+            assert!(
+                report.contains(&format!("| `{status}` |")),
+                "unaccounted status {status}"
+            );
+        }
+    }
+    assert!(declarations >= 96);
+    for (path, guard) in [
+        ("capi/tests/replay.rs", "for function in c::EXPORTS"),
+        ("wasm/tests/replay.mjs", "if (!seen[type].has(member))"),
+        ("go/cgo/orthopolycgo_test.go", "func TestAgreement"),
+        ("python/tests/test_replay.py", "set(ADAPTERS)"),
+        (
+            "python/pyo3/tests/test_replay.py",
+            "set(transcript.ADAPTERS)",
+        ),
+        ("perl/t/02-part2.t", "keys %public"),
+        ("perl/t/03-part3.t", "keys %public"),
+        (
+            "matlab/tests/test_replay.m",
+            "missing = setdiff(bound, seen)",
+        ),
+    ] {
+        assert!(
+            read(path).contains(guard),
+            "{path}: inventory guard removed"
+        );
+        assert!(report.contains(path), "{path}: missing audit evidence");
+    }
+    for path in [
+        "go/eval_test.go",
+        "go/recurrence_test.go",
+        "go/rules_test.go",
+        "go/gauss_classical_test.go",
+        "go/golub_welsch_test.go",
+        "go/discrete_test.go",
+    ] {
+        assert!(
+            read(path).contains("func "),
+            "{path}: missing Go replay helper or test"
+        );
+        assert!(report.contains(path));
+    }
+    assert!(report.contains("RM_ORTHOPOLY_NO_CONVERGENCE` | GAP:"));
+    assert!(report.contains("GAP: utility functions"));
+}
