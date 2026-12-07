@@ -63,12 +63,10 @@ fn fresh<T: Float>() {
     );
     let text = std::fs::read_to_string(path).unwrap();
     let mut lines = text.lines();
-    assert!(
-        lines
-            .next()
-            .unwrap()
-            .starts_with("# generator: tools/sverif/fresh_points.py")
-    );
+    assert!(lines
+        .next()
+        .unwrap()
+        .starts_with("# generator: tools/sverif/fresh_points.py"));
     lines.next();
     let e = eps::<T>();
     let mut failures = Vec::new();
@@ -566,7 +564,11 @@ fn fl(n: usize) -> f64 {
 }
 
 fn sign(n: usize) -> f64 {
-    if n % 2 == 0 { 1.0 } else { -1.0 }
+    if n % 2 == 0 {
+        1.0
+    } else {
+        -1.0
+    }
 }
 
 /// The value returned by the `_with_derivative` form (first member).
@@ -772,17 +774,26 @@ fn poch_ratio(c: f64, d: f64, n: usize) -> f64 {
     (0..n).map(|j| (c + fl(j)) / (d + fl(j))).product()
 }
 
-/// Collects the failed comparisons of D4.4 and D4.5 for one float type.
+/// Collects the failed comparisons of D4.4 and D4.5 for one float type at the current (n, x).
 struct Cmp {
     e: f64,
+    n: usize,
+    x: f64,
     failures: Vec<String>,
 }
 
+type P = (f64, f64);
+
 impl Cmp {
-    fn chk(&mut self, what: &str, n: usize, x: f64, l: (f64, f64), r: (f64, f64), slack: f64) {
-        let tol = 32.0 * self.e * (fl(n) + 2.0).powi(2);
+    fn chk(&mut self, what: &str, l: P, r: P) {
+        self.chk_s(what, l, r, 0.0);
+    }
+
+    fn chk_s(&mut self, what: &str, l: P, r: P, slack: f64) {
+        let tol = 32.0 * self.e * (fl(self.n) + 2.0).powi(2);
         for (name, p, q) in [("value", l.0, r.0), ("derivative", l.1, r.1)] {
             if !within((p - q).abs(), tol * (p.abs().max(q.abs()) + 1.0) + slack) {
+                let (n, x) = (self.n, self.x);
                 self.failures
                     .push(format!("{what} n={n} x={x}: {name} {p} vs {q}"));
             }
@@ -791,158 +802,111 @@ impl Cmp {
 }
 
 // Given the reductions of D4.4, when all evaluation forms run, then values and derivatives agree.
-fn reduce_identities<T: Float>(c: &mut Cmp, x: f64, n: usize) {
+fn reduce_identities<T: Float>(c: &mut Cmp) {
+    let (n, x) = (c.n, c.x);
     let v = |f: &str, a: f64, b: f64| val::<T>(f, n, a, b, x);
-    let sc = |s: f64, p: (f64, f64)| (s * p.0, s * p.1);
+    let sc = |s: f64, p: P| (s * p.0, s * p.1);
     c.chk(
         "jacobi(0,0)=legendre",
-        n,
-        x,
         v("jacobi_p", 0.0, 0.0),
         v("legendre_p", 0.0, 0.0),
-        0.0,
     );
     c.chk(
         "gen_laguerre(0)=laguerre",
-        n,
-        x,
         v("gen_laguerre_l", 0.0, 0.0),
         v("laguerre_l", 0.0, 0.0),
-        0.0,
     );
     c.chk(
         "gegenbauer(1/2)=legendre",
-        n,
-        x,
         v("gegenbauer_c", 0.5, 0.0),
         v("legendre_p", 0.0, 0.0),
-        0.0,
     );
     c.chk(
-        "gegenbauer(1)=chebyshev_u",
-        n,
-        x,
+        "gegenbauer(1)=u",
         v("gegenbauer_c", 1.0, 0.0),
         v("chebyshev_u", 0.0, 0.0),
-        0.0,
     );
-    let t = poch_ratio(0.5, 1.0, n);
-    c.chk(
-        "jacobi(-1/2)=t",
-        n,
-        x,
-        v("jacobi_p", -0.5, -0.5),
-        sc(t, v("chebyshev_t", 0.0, 0.0)),
-        0.0,
-    );
-    let u = poch_ratio(1.5, 2.0, n);
-    c.chk(
-        "jacobi(1/2)=u",
-        n,
-        x,
-        v("jacobi_p", 0.5, 0.5),
-        sc(u, v("chebyshev_u", 0.0, 0.0)),
-        0.0,
-    );
+    let t = sc(poch_ratio(0.5, 1.0, n), v("chebyshev_t", 0.0, 0.0));
+    c.chk("jacobi(-1/2)=t", v("jacobi_p", -0.5, -0.5), t);
+    let u = sc(poch_ratio(1.5, 2.0, n), v("chebyshev_u", 0.0, 0.0));
+    c.chk("jacobi(1/2)=u", v("jacobi_p", 0.5, 0.5), u);
     for a in [-0.25f64, 0.5, 1.5] {
-        let coef = poch_ratio(a + 1.0, 2.0 * a + 1.0, n);
-        c.chk(
-            "jacobi(a,a)=gegenbauer",
-            n,
-            x,
-            v("jacobi_p", a, a),
-            sc(coef, v("gegenbauer_c", a + 0.5, 0.0)),
-            0.0,
+        let g = sc(
+            poch_ratio(a + 1.0, 2.0 * a + 1.0, n),
+            v("gegenbauer_c", a + 0.5, 0.0),
         );
+        c.chk("jacobi(a,a)=gegenbauer", v("jacobi_p", a, a), g);
     }
 }
 
 // Given the Jacobi reflection and Hermite scaling of D4.5, when run, then they agree.
-fn reduce_reflection_scaling<T: Float>(c: &mut Cmp, x: f64, n: usize) {
-    let e = c.e;
-    let nf = fl(n);
-    let v = |f: &str, a: f64, b: f64| val::<T>(f, n, a, b, x);
+fn reduce_reflection_scaling<T: Float>(c: &mut Cmp) {
+    let (n, x, e) = (c.n, c.x, c.e);
     // Jacobi reflection: P(a,b)(-x) = (-1)^n P(b,a)(x); the derivative flips the sign.
     for (a, b) in [(0.5f64, -0.5f64), (1.5, 0.75), (-0.25, 2.5)] {
         let l = val::<T>("jacobi_p", n, b, a, x);
         let rv = val::<T>("jacobi_p", n, a, b, -x);
-        c.chk(
-            "jacobi reflection",
-            n,
-            x,
-            rv,
-            (sign(n) * l.0, -sign(n) * l.1),
-            0.0,
-        );
+        c.chk("jacobi reflection", rv, (sign(n) * l.0, -sign(n) * l.1));
     }
     // Hermite scaling: He_n(x) = 2^(-n/2) H_n(x/sqrt 2); y is rounded, so the
     // rounding of y times the derivative is added as slack.
     let y = T::from_f64(x * core::f64::consts::FRAC_1_SQRT_2).to_f64();
     let h = val::<T>("hermite_h", n, 0.0, 0.0, y);
-    let s = 2f64.powf(-nf / 2.0);
+    let s = 2f64.powf(-fl(n) / 2.0);
     let rhs = (s * h.0, s * h.1 * core::f64::consts::FRAC_1_SQRT_2);
     let slack = 4.0 * e * y.abs().max(1.0) * h.1.abs() * s;
-    c.chk(
+    c.chk_s(
         "hermite scaling",
-        n,
-        x,
-        v("hermite_he", 0.0, 0.0),
+        val::<T>("hermite_he", n, 0.0, 0.0, x),
         rhs,
         slack,
     );
 }
 
 // Given end points, when evaluated, then normalization and derivative values match formulas.
-fn reduce_normalization<T: Float>(c: &mut Cmp, n: usize) {
+fn reduce_normalization<T: Float>(c: &mut Cmp) {
+    let n = c.n;
     let nf = fl(n);
-    // Normalization: end-point values and end-point derivatives.
-    let one = |f: &str, a: f64, b: f64| val::<T>(f, n, a, b, 1.0);
+    let at = |f: &str, a: f64, x: f64| val::<T>(f, n, a, 0.0, x);
+    c.x = 1.0;
     let pj = poch_ratio(1.75, 1.0, n);
     c.chk(
         "jacobi p(1)",
-        n,
-        1.0,
-        (one("jacobi_p", 0.75, -0.5).0, 0.0),
+        (val::<T>("jacobi_p", n, 0.75, -0.5, 1.0).0, 0.0),
         (pj, 0.0),
-        0.0,
-    );
-    let pl = poch_ratio(2.25, 1.0, n);
-    c.chk(
-        "gen laguerre l(0)",
-        n,
-        0.0,
-        (val::<T>("gen_laguerre_l", n, 1.25, 0.0, 0.0).0, 0.0),
-        (pl, 0.0),
-        0.0,
     );
     c.chk(
         "legendre p'(1)",
-        n,
-        1.0,
-        (0.0, one("legendre_p", 0.0, 0.0).1),
+        (0.0, at("legendre_p", 0.0, 1.0).1),
         (0.0, nf * (nf + 1.0) / 2.0),
-        0.0,
     );
     c.chk(
         "chebyshev t'(1)",
-        n,
-        1.0,
-        (0.0, one("chebyshev_t", 0.0, 0.0).1),
+        (0.0, at("chebyshev_t", 0.0, 1.0).1),
         (0.0, nf * nf),
-        0.0,
+    );
+    c.x = 0.0;
+    let pl = poch_ratio(2.25, 1.0, n);
+    c.chk(
+        "gen laguerre l(0)",
+        (at("gen_laguerre_l", 1.25, 0.0).0, 0.0),
+        (pl, 0.0),
     );
 }
 
 fn reductions<T: Float>() {
     let mut c = Cmp {
         e: eps::<T>(),
+        n: 0,
+        x: 0.0,
         failures: Vec::new(),
     };
     for x in [-0.8125f64, -0.3125, 0.1875, 0.6875, 0.96875] {
         for n in [0usize, 1, 2, 3, 6, 11] {
-            reduce_identities::<T>(&mut c, x, n);
-            reduce_reflection_scaling::<T>(&mut c, x, n);
-            reduce_normalization::<T>(&mut c, n);
+            (c.n, c.x) = (n, x);
+            reduce_identities::<T>(&mut c);
+            reduce_reflection_scaling::<T>(&mut c);
+            reduce_normalization::<T>(&mut c);
         }
     }
     finish("d4.4 d4.5 reductions", &c.failures);
