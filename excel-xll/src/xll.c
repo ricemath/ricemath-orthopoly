@@ -1,7 +1,12 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <wchar.h>
-#include <windows.h>
+#include <windows.h> // NOLINT(misc-include-cleaner): Prerequisite for the Windows component headers.
+#include <minwindef.h>
+#include <libloaderapi.h>
+#include <errhandlingapi.h>
+#include <stringapiset.h>
+#include <winnls.h>
 #include "xll_abi.h"
 #include "ricemath_orthopoly.h"
 #include <math.h>
