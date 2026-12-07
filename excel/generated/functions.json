@@ -1,0 +1,1259 @@
+{
+  "functions": [
+    {
+      "id": "CHEBYSHEV_T",
+      "name": "CHEBYSHEV_T",
+      "description": "Evaluate the Chebyshev polynomial of the first kind.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Dimensionless integer degree, 0..MAX_ORDER.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Finite dimensionless coordinate; outside [-1, 1] overflow is possible.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CHEBYSHEV_T_WITH_DERIVATIVE",
+      "name": "CHEBYSHEV_T_WITH_DERIVATIVE",
+      "description": "Evaluate the first-kind polynomial and its derivative with respect to x.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Dimensionless integer degree, 0..MAX_ORDER.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Finite dimensionless coordinate; outside [-1, 1] overflow is possible.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CHEBYSHEV_T_ALL",
+      "name": "CHEBYSHEV_T_ALL",
+      "description": "Evaluate consecutive first-kind degrees using the range size.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Finite dimensionless coordinate; outside [-1, 1] overflow is possible.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "out",
+          "description": "Dimensionless range of 1..MAX_ORDER+1 cells, counted row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CHEBYSHEV_U",
+      "name": "CHEBYSHEV_U",
+      "description": "Evaluate the Chebyshev polynomial of the second kind.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Dimensionless integer degree, 0..MAX_ORDER.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Finite dimensionless coordinate; outside [-1, 1] overflow is possible.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CHEBYSHEV_U_WITH_DERIVATIVE",
+      "name": "CHEBYSHEV_U_WITH_DERIVATIVE",
+      "description": "Evaluate the second-kind polynomial and its derivative with respect to x.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Dimensionless integer degree, 0..MAX_ORDER.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Finite dimensionless coordinate; outside [-1, 1] overflow is possible.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CHEBYSHEV_U_ALL",
+      "name": "CHEBYSHEV_U_ALL",
+      "description": "Evaluate consecutive second-kind degrees using the range size.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Finite dimensionless coordinate; outside [-1, 1] overflow is possible.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "out",
+          "description": "Dimensionless range of 1..MAX_ORDER+1 cells, counted row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GAUSS_CHEBYSHEV_T",
+      "name": "GAUSS_CHEBYSHEV_T",
+      "description": "Build the Gauss-Chebyshev first-kind rule with as many points as the range has cells.",
+      "parameters": [
+        {
+          "name": "nodes",
+          "description": "Dimensionless range for the nodes; its cell count is the rule size.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "weights",
+          "description": "Dimensionless range for the weights; same cell count as nodes.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GAUSS_CHEBYSHEV_U",
+      "name": "GAUSS_CHEBYSHEV_U",
+      "description": "Build the Gauss-Chebyshev second-kind rule with as many points as the range has cells.",
+      "parameters": [
+        {
+          "name": "nodes",
+          "description": "Dimensionless range for the nodes; its cell count is the rule size.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "weights",
+          "description": "Dimensionless range for the weights; same cell count as nodes.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "STIELTJES",
+      "name": "STIELTJES",
+      "description": "Rebuild recurrence coefficients of a discrete measure by the Stieltjes procedure.",
+      "parameters": [
+        {
+          "name": "nodes",
+          "description": "Dimensionless range of the support points of the measure.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "weights",
+          "description": "Dimensionless range of the point weights; same cell count as nodes.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "alpha",
+          "description": "Dimensionless range for the alpha coefficients; its cell count is the output size.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "beta",
+          "description": "Dimensionless range for the beta coefficients; same cell count as alpha.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "work",
+          "description": "Unused scratch range, kept for the Rust argument list.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LANCZOS",
+      "name": "LANCZOS",
+      "description": "Rebuild recurrence coefficients of a discrete measure by the Lanczos procedure.",
+      "parameters": [
+        {
+          "name": "nodes",
+          "description": "Dimensionless range of the support points of the measure.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "weights",
+          "description": "Dimensionless range of the point weights; same cell count as nodes.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "alpha",
+          "description": "Dimensionless range for the alpha coefficients; its cell count is the output size.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "beta",
+          "description": "Dimensionless range for the beta coefficients; same cell count as alpha.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "work",
+          "description": "Unused scratch range, kept for the Rust argument list.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GEGENBAUER_C",
+      "name": "GEGENBAUER_C",
+      "description": "Evaluate the Gegenbauer polynomial.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Dimensionless integer degree, 0..MAX_ORDER.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "lambda",
+          "description": "Finite dimensionless parameter, greater than -1/2 and not zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Finite dimensionless coordinate; outside [-1, 1] overflow is possible.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GEGENBAUER_C_WITH_DERIVATIVE",
+      "name": "GEGENBAUER_C_WITH_DERIVATIVE",
+      "description": "Evaluate the Gegenbauer polynomial and its derivative with respect to x.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Dimensionless integer degree, 0..MAX_ORDER.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "lambda",
+          "description": "Finite dimensionless parameter, greater than -1/2 and not zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Finite dimensionless coordinate; outside [-1, 1] overflow is possible.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GEGENBAUER_C_ALL",
+      "name": "GEGENBAUER_C_ALL",
+      "description": "Evaluate consecutive Gegenbauer degrees using the range size.",
+      "parameters": [
+        {
+          "name": "lambda",
+          "description": "Finite dimensionless parameter, greater than -1/2 and not zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Finite dimensionless coordinate; outside [-1, 1] overflow is possible.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "out",
+          "description": "Dimensionless range of 1..MAX_ORDER+1 cells, counted row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GAUSS_FROM_RECURRENCE",
+      "name": "GAUSS_FROM_RECURRENCE",
+      "description": "Build a Gauss rule from recurrence coefficients by the Golub-Welsch method.",
+      "parameters": [
+        {
+          "name": "alpha",
+          "description": "Dimensionless range of the alpha coefficients; its cell count is the rule size.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "beta",
+          "description": "Dimensionless range of the beta coefficients; same cell count as alpha.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "nodes",
+          "description": "Unused output range, kept for the Rust argument list.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "weights",
+          "description": "Unused output range, kept for the Rust argument list.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "work",
+          "description": "Unused scratch range, kept for the Rust argument list.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HERMITE_H",
+      "name": "HERMITE_H",
+      "description": "Evaluate the physicists' Hermite polynomial H_n.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Dimensionless integer degree, 0..MAX_ORDER.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Finite dimensionless coordinate; overflow gives a signed infinity.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HERMITE_H_WITH_DERIVATIVE",
+      "name": "HERMITE_H_WITH_DERIVATIVE",
+      "description": "Evaluate H_n and its derivative with respect to x.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Dimensionless integer degree, 0..MAX_ORDER.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Finite dimensionless coordinate; overflow gives a signed infinity.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HERMITE_H_ALL",
+      "name": "HERMITE_H_ALL",
+      "description": "Evaluate consecutive physicists' Hermite degrees using the range size.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Finite dimensionless coordinate; overflow gives a signed infinity.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "out",
+          "description": "Dimensionless range of 1..MAX_ORDER+1 cells, counted row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HERMITE_HE",
+      "name": "HERMITE_HE",
+      "description": "Evaluate the probabilists' Hermite polynomial He_n.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Dimensionless integer degree, 0..MAX_ORDER.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Finite dimensionless coordinate; overflow gives a signed infinity.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HERMITE_HE_WITH_DERIVATIVE",
+      "name": "HERMITE_HE_WITH_DERIVATIVE",
+      "description": "Evaluate He_n and its derivative with respect to x.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Dimensionless integer degree, 0..MAX_ORDER.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Finite dimensionless coordinate; overflow gives a signed infinity.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HERMITE_HE_ALL",
+      "name": "HERMITE_HE_ALL",
+      "description": "Evaluate consecutive probabilists' Hermite degrees using the range size.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Finite dimensionless coordinate; overflow gives a signed infinity.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "out",
+          "description": "Dimensionless range of 1..MAX_ORDER+1 cells, counted row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "JACOBI_P",
+      "name": "JACOBI_P",
+      "description": "Evaluate the Jacobi polynomial.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Dimensionless integer degree, 0..MAX_ORDER.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "alpha",
+          "description": "Finite dimensionless parameter, greater than -1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "beta",
+          "description": "Finite dimensionless parameter, greater than -1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Finite dimensionless coordinate; outside [-1, 1] overflow is possible.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "JACOBI_P_WITH_DERIVATIVE",
+      "name": "JACOBI_P_WITH_DERIVATIVE",
+      "description": "Evaluate the Jacobi polynomial and its derivative with respect to x.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Dimensionless integer degree, 0..MAX_ORDER.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "alpha",
+          "description": "Finite dimensionless parameter, greater than -1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "beta",
+          "description": "Finite dimensionless parameter, greater than -1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Finite dimensionless coordinate; outside [-1, 1] overflow is possible.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "JACOBI_P_ALL",
+      "name": "JACOBI_P_ALL",
+      "description": "Evaluate consecutive Jacobi degrees using the range size.",
+      "parameters": [
+        {
+          "name": "alpha",
+          "description": "Finite dimensionless parameter, greater than -1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "beta",
+          "description": "Finite dimensionless parameter, greater than -1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Finite dimensionless coordinate; outside [-1, 1] overflow is possible.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "out",
+          "description": "Dimensionless range of 1..MAX_ORDER+1 cells, counted row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LAGUERRE_L",
+      "name": "LAGUERRE_L",
+      "description": "Evaluate the Laguerre polynomial L_n.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Dimensionless integer degree, 0..MAX_ORDER.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Finite dimensionless coordinate; negative x is accepted.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LAGUERRE_L_WITH_DERIVATIVE",
+      "name": "LAGUERRE_L_WITH_DERIVATIVE",
+      "description": "Evaluate L_n and its derivative with respect to x.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Dimensionless integer degree, 0..MAX_ORDER.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Finite dimensionless coordinate; negative x is accepted.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LAGUERRE_L_ALL",
+      "name": "LAGUERRE_L_ALL",
+      "description": "Evaluate consecutive Laguerre degrees using the range size.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Finite dimensionless coordinate; negative x is accepted.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "out",
+          "description": "Dimensionless range of 1..MAX_ORDER+1 cells, counted row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GEN_LAGUERRE_L",
+      "name": "GEN_LAGUERRE_L",
+      "description": "Evaluate the generalized Laguerre polynomial.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Dimensionless integer degree, 0..MAX_ORDER.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "alpha",
+          "description": "Finite dimensionless parameter, greater than -1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Finite dimensionless coordinate; negative x is accepted.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GEN_LAGUERRE_L_WITH_DERIVATIVE",
+      "name": "GEN_LAGUERRE_L_WITH_DERIVATIVE",
+      "description": "Evaluate the generalized Laguerre polynomial and its derivative with respect to x.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Dimensionless integer degree, 0..MAX_ORDER.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "alpha",
+          "description": "Finite dimensionless parameter, greater than -1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Finite dimensionless coordinate; negative x is accepted.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GEN_LAGUERRE_L_ALL",
+      "name": "GEN_LAGUERRE_L_ALL",
+      "description": "Evaluate consecutive generalized Laguerre degrees using the range size.",
+      "parameters": [
+        {
+          "name": "alpha",
+          "description": "Finite dimensionless parameter, greater than -1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Finite dimensionless coordinate; negative x is accepted.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "out",
+          "description": "Dimensionless range of 1..MAX_ORDER+1 cells, counted row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LEGENDRE_P",
+      "name": "LEGENDRE_P",
+      "description": "Evaluate the Legendre polynomial.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Dimensionless integer degree, 0..MAX_ORDER.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Finite dimensionless coordinate; outside [-1, 1] overflow is possible.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LEGENDRE_P_WITH_DERIVATIVE",
+      "name": "LEGENDRE_P_WITH_DERIVATIVE",
+      "description": "Evaluate the Legendre polynomial and its derivative with respect to x.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Dimensionless integer degree, 0..MAX_ORDER.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Finite dimensionless coordinate; outside [-1, 1] overflow is possible.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LEGENDRE_P_ALL",
+      "name": "LEGENDRE_P_ALL",
+      "description": "Evaluate consecutive Legendre degrees using the range size.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Finite dimensionless coordinate; outside [-1, 1] overflow is possible.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "out",
+          "description": "Dimensionless range of 1..MAX_ORDER+1 cells, counted row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GAUSS_LEGENDRE",
+      "name": "GAUSS_LEGENDRE",
+      "description": "Build the Gauss-Legendre rule with as many points as the range has cells.",
+      "parameters": [
+        {
+          "name": "nodes",
+          "description": "Dimensionless range for the nodes; its cell count is the rule size.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "weights",
+          "description": "Dimensionless range for the weights; same cell count as nodes.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GAUSS_LOBATTO_LEGENDRE",
+      "name": "GAUSS_LOBATTO_LEGENDRE",
+      "description": "Build the Gauss-Lobatto-Legendre rule with as many points as the range has cells.",
+      "parameters": [
+        {
+          "name": "nodes",
+          "description": "Dimensionless range for the nodes; its cell count is the rule size.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "weights",
+          "description": "Dimensionless range for the weights; same cell count as nodes.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GAUSS_RADAU_LEGENDRE",
+      "name": "GAUSS_RADAU_LEGENDRE",
+      "description": "Build the Gauss-Radau-Legendre rule with as many points as the range has cells.",
+      "parameters": [
+        {
+          "name": "nodes",
+          "description": "Dimensionless range for the nodes; its cell count is the rule size.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "weights",
+          "description": "Dimensionless range for the weights; same cell count as nodes.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RECURRENCE_COEFFICIENTS",
+      "name": "RECURRENCE_COEFFICIENTS",
+      "description": "Give the monic recurrence coefficients of one orthogonal family.",
+      "parameters": [
+        {
+          "name": "code",
+          "description": "Family number: 0 Legendre, 1 Chebyshev T, 2 Chebyshev U, 3 Hermite H, 4 Hermite He, 5 Laguerre, 6 Gegenbauer, 7 Jacobi.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "Dimensionless integer index, 0..MAX_ORDER.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Optional dimensionless first parameter: alpha (5, 7) or lambda (6).",
+          "type": "number",
+          "dimensionality": "scalar",
+          "optional": true
+        },
+        {
+          "name": "b",
+          "description": "Optional dimensionless beta of Jacobi.",
+          "type": "number",
+          "dimensionality": "scalar",
+          "optional": true
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RECURRENCE_TABLE",
+      "name": "RECURRENCE_TABLE",
+      "description": "Give the monic recurrence coefficients of one family for indices 0 to the range size minus one.",
+      "parameters": [
+        {
+          "name": "code",
+          "description": "Family number: 0 Legendre, 1 Chebyshev T, 2 Chebyshev U, 3 Hermite H, 4 Hermite He, 5 Laguerre, 6 Gegenbauer, 7 Jacobi.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "alpha",
+          "description": "Dimensionless range for the alpha coefficients; its cell count is the table size.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "beta",
+          "description": "Dimensionless range for the beta coefficients; same cell count as alpha.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "a",
+          "description": "Optional dimensionless first parameter: alpha (5, 7) or lambda (6).",
+          "type": "number",
+          "dimensionality": "scalar",
+          "optional": true
+        },
+        {
+          "name": "b",
+          "description": "Optional dimensionless beta of Jacobi.",
+          "type": "number",
+          "dimensionality": "scalar",
+          "optional": true
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GAUSS_HERMITE",
+      "name": "GAUSS_HERMITE",
+      "description": "Build the Gauss-Hermite rule (weight exp(-x^2)) with as many points as the range has cells.",
+      "parameters": [
+        {
+          "name": "nodes",
+          "description": "Dimensionless range for the nodes; its cell count is the rule size.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "weights",
+          "description": "Dimensionless range for the weights; same cell count as nodes.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "work",
+          "description": "Dimensionless scratch range; same cell count as nodes.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GAUSS_HERMITE_E",
+      "name": "GAUSS_HERMITE_E",
+      "description": "Build the probabilists' Gauss-Hermite rule with as many points as the range has cells.",
+      "parameters": [
+        {
+          "name": "nodes",
+          "description": "Dimensionless range for the nodes; its cell count is the rule size.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "weights",
+          "description": "Dimensionless range for the weights; same cell count as nodes.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "work",
+          "description": "Dimensionless scratch range; same cell count as nodes.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GAUSS_LAGUERRE",
+      "name": "GAUSS_LAGUERRE",
+      "description": "Build the Gauss-Laguerre rule with as many points as the range has cells.",
+      "parameters": [
+        {
+          "name": "nodes",
+          "description": "Dimensionless range for the nodes; its cell count is the rule size.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "weights",
+          "description": "Dimensionless range for the weights; same cell count as nodes.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "work",
+          "description": "Dimensionless scratch range; same cell count as nodes.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GAUSS_GEN_LAGUERRE",
+      "name": "GAUSS_GEN_LAGUERRE",
+      "description": "Build the generalized Gauss-Laguerre rule with as many points as the range has cells.",
+      "parameters": [
+        {
+          "name": "alpha",
+          "description": "Finite dimensionless parameter, greater than -1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "nodes",
+          "description": "Dimensionless range for the nodes; its cell count is the rule size.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "weights",
+          "description": "Dimensionless range for the weights; same cell count as nodes.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "work",
+          "description": "Dimensionless scratch range; same cell count as nodes.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GAUSS_GEGENBAUER",
+      "name": "GAUSS_GEGENBAUER",
+      "description": "Build the Gauss-Gegenbauer rule with as many points as the range has cells.",
+      "parameters": [
+        {
+          "name": "lambda",
+          "description": "Finite dimensionless parameter, greater than -1/2 and not zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "nodes",
+          "description": "Dimensionless range for the nodes; its cell count is the rule size.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "weights",
+          "description": "Dimensionless range for the weights; same cell count as nodes.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "work",
+          "description": "Dimensionless scratch range; same cell count as nodes.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GAUSS_JACOBI",
+      "name": "GAUSS_JACOBI",
+      "description": "Build the Gauss-Jacobi rule with as many points as the range has cells.",
+      "parameters": [
+        {
+          "name": "alpha",
+          "description": "Finite dimensionless parameter, greater than -1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "beta",
+          "description": "Finite dimensionless parameter, greater than -1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "nodes",
+          "description": "Dimensionless range for the nodes; its cell count is the rule size.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "weights",
+          "description": "Dimensionless range for the weights; same cell count as nodes.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "work",
+          "description": "Dimensionless scratch range; same cell count as nodes.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CHEBYSHEV_SERIES",
+      "name": "CHEBYSHEV_SERIES",
+      "description": "Sum a Chebyshev series.",
+      "parameters": [
+        {
+          "name": "coeffs",
+          "description": "Dimensionless range of coefficients, counted row by row, at least one cell.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "x",
+          "description": "Finite dimensionless coordinate.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LEGENDRE_SERIES",
+      "name": "LEGENDRE_SERIES",
+      "description": "Sum a Legendre series.",
+      "parameters": [
+        {
+          "name": "coeffs",
+          "description": "Dimensionless range of coefficients, counted row by row, at least one cell.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "x",
+          "description": "Finite dimensionless coordinate.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    }
+  ]
+}
