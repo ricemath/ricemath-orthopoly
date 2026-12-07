@@ -54,7 +54,7 @@ try {
   }
   sameNames(members(dts, 'Orthopoly'), Object.keys(o), 'Orthopoly');
   const pkg = JSON.parse(await read('../js/package.json'));
-  assert.equal(pkg.private, true, 'package must be private');
+  assert.ok(!Object.hasOwn(pkg, 'private'), 'npm package must not be private');
   assert.equal(pkg.name, '@ricemath/orthopoly', 'package name');
   assert.equal(pkg.type, 'module', 'package type');
   assert.ok(!Object.hasOwn(pkg, 'dependencies'), 'package must have no dependencies field');
