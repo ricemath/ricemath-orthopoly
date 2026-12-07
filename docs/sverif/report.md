@@ -33,9 +33,9 @@ Recheck 1 base: 9bb6fb1a4962386365d982cc791664aee4afd471. Date 2026-12-06. Grade
 | D1.25 | yes | src/family.rs variants and check/support/is_symmetric; family::tests passes in gate |
 | D1.26 | yes | src/error.rs MAX_ORDER = 1 << 20; root re-exports and VERSION; crate version test and module-qualified fixture tests pass |
 | D1.27 | yes | grep of src/ for todo!/unimplemented!/panic! finds nothing; gate runs tools/check_specs.py |
-| D1.28 | SKIPPED | F1: pinned upstream public-name documentation is not vendored; external retrieval is outside this run. Numerical module imports do not establish an upstream inventory |
+| D1.28 | SKIPPED | F2: source-availability limitation. PROVENANCE.md permits mpmath 1.3.0, scipy 1.16.3 and numpy 2.3.5 documentation only; none is vendored and this offline run retrieved none, so no upstream public-name list was read and none is claimed. The crate-side map of every public name to its PLAN scope row is in "R2 source and documentation audit" below |
 | D1.29 | yes | PLAN.md Later, not in 0.1 lists the exclusions; present later bindings are audited below rather than excluded |
-| D1.30 | SKIPPED | F1: Cargo.toml has libm only, publish=false; default/no_std/SIMD gate builds check compilation. Full no-allocation/source-boundary audit remains unproved |
+| D1.30 | yes | Per-module table in "R2 source and documentation audit"; core_sources_allocate_nothing_and_confine_unsafe checks libm-only dependencies, publish=false, forbid(unsafe_code), no allocation token in src/ outside test modules and a SAFETY comment on every unsafe block of src/simd/; the gate builds default, no_std and SIMD modes |
 | D2.1 | yes | fresh_points_f64/f32 now compare scalar, derivative and all nine fill terminal values with 54 independent route O rows at O6 bounds |
 | D2.2 | yes | 54 retained route X rows replay in both types; repeated scipy 1.18.1 calls agree with 60-digit O within 2.04e-16 times magnitude |
 | D2.3 | SKIPPED | F1: skipped_tables_both_precisions passes O/X/P coefficient fixtures; fresh coefficient indices/parameters beyond fixtures still missing |
@@ -46,7 +46,7 @@ Recheck 1 base: 9bb6fb1a4962386365d982cc791664aee4afd471. Date 2026-12-06. Grade
 | D2.8 | SKIPPED | F1: fresh n=6 Hermite/Hermite-E meet O7; Laguerre/generalized/Gegenbauer/Jacobi have passing fixture replay only, not fresh oracle rules |
 | D2.9 | SKIPPED | F1: skipped_tables_both_precisions passes series O/X/P fixtures; properties::series_is_linear passes, but fresh O10 oracle vectors not supplied |
 | D2.10 | SKIPPED | F1: both discrete methods pass O/X/P fixtures; discrete_input_contract_and_small_measures passes, but no fresh independent O11 measure oracle |
-| D2.11 | SKIPPED | F1: series Clenshaw and solver method descriptions inspected; full implementation-to-formula review of every module remains absent |
+| D2.11 | SKIPPED | F1: per-module method evidence and named tests in "R2 source and documentation audit"; method docs and key loops agree with PLAN O5, O8, O10 and O11, but a line-by-line proof of every module (monic/orthonormal conversions, each QL rotation) was not completed |
 | D3.1 | SKIPPED | F1: edge_inputs special-value tests pass; its special() omits negative subnormal and does not exhaust every float argument position |
 | D3.2 | SKIPPED | F1: edge_inputs::order_limits and SVERIF order test pass; all-family scalar/derivative/coefficient MAX_ORDER payload matrix is incomplete |
 | D3.3 | SKIPPED | F1: empty/oversized fixture helper checks pass; guarded maximum-length output-storage checks for all slice forms are missing |
@@ -91,12 +91,12 @@ Recheck 1 base: 9bb6fb1a4962386365d982cc791664aee4afd471. Date 2026-12-06. Grade
 | D5.14 | SKIPPED | R2-4: C statuses 1/2/3/4/6/9, payload, scalar storage, text termination and independent calls in `capi/tests/sverif_contracts.rs`; status 5 in `capi/tests/mutants_1_error_detail.rs`; threads in `capi/tests/threads.rs`; PyO3 batch in `python/pyo3/tests/test_replay.py`. Other bindings' per-status payload matrix remains GAP; 7/8 are unreachable fallbacks (see below) |
 | D5.15 | yes | R2-4: `python/pyo3/tests/test_replay.py` test_batch_selectors_agree_with_scalars (0/1/3 lanes, int and Family selectors, scalar bit agreement, both precisions) and test_batch_selector_and_payload_errors (unknown/non-int selectors, counts, lane status payload, series BatchLengthError, coeffs dtype BufferError, out unchanged); with test_transcript_batch and `python/pyo3/tests/test_batch.py` test_batch_errors/test_empty_batch_validation (dtype, stride, length, empty buffers) |
 | D5.16 | SKIPPED | R2-4: numerical signatures/shapes by language replay (C `capi/tests/replay.rs`, WASM `wasm/tests/replay.mjs`, ctypes `python/tests/test_replay.py`, PyO3 `python/pyo3/tests/test_replay.py`, Go cgo `go/cgo/orthopolycgo_test.go`, Perl `perl/t/02-part2.t`, MATLAB `matlab/tests/test_replay.m`); C utility shapes in `capi/tests/sverif_contracts.rs` utility_shapes_status_names_version_and_max_order. Non-C utility shapes remain GAP (see matrix) |
-| D6.1 | SKIPPED | F1: check_fn_docs passes structural sections; sampled Family/series/solver docs contain domains/units/errors, but no complete item-by-item content audit |
-| D6.2 | SKIPPED | F1: sampled spec citations retain honest read values; complete public-item citation map and permitted-source content check unavailable |
-| D6.3 | SKIPPED | F1: generic Float arithmetic inspected in series; no complete per-function f32 policy/rounding-sensitive-case audit |
-| D6.4 | SKIPPED | F1: gate runs doctests and binding examples; successful existing examples do not establish an example for every public item |
-| D6.5 | SKIPPED | F1: sampled series docs distinguish finite domain from fixture accuracy; complete item-specific overflow/type-limit audit remains missing |
-| D6.6 | SKIPPED | F1: PLAN contains historical later-language exclusions; actual bindings and gate checked here, but complete scope/build-document consistency audit remains missing |
+| D6.1 | SKIPPED | F3: item table in "R2 source and documentation audit" covers all 59 public core items (public_item_docs_match_audit); every fallible public function has an `# Errors` section; batch_kernel has none and the non-function items named in F3 have no domain or error text of their own |
+| D6.2 | SKIPPED | F4: module docs cite DLMF and the papers as inherited from the seed specs (DLMF read 2026-11-29; papers `read: none`); this audit read no citation source directly and adds no locator |
+| D6.3 | SKIPPED | F5: 30 public functions have no f32 statement in their own doc (listed in the item table, checked by public_item_docs_match_audit); core arithmetic is generic caller-type `Float` arithmetic; no rounding-sensitive f32 case was added |
+| D6.4 | SKIPPED | F3: every public function has a doc example; BATCH_CHUNK, BatchError, MAX_ORDER, Error, Family, Float and VERSION have none in their own doc. Doctests compile in the gate |
+| D6.5 | SKIPPED | F1: every evaluation module documents overflow sign and the inside-zero limit; rule, discrete and series item docs were not compared with the edge matrix |
+| D6.6 | SKIPPED | F6: PLAN.md lists "other languages" as later work while capi, wasm, go, python, perl, matlab, excel and excel-xll exist; README.md names no excel or excel-xll; neither is in the D5 replay table |
 | D7.1 | yes | check_fixtures: 14 files match MANIFEST; generator/families route flow and headers inspected: 60-digit O, scipy X, no core call in oracle definitions |
 | D7.2 | SKIPPED | F1: scoped fixture replays and common helper route docs inspected; full public function/type/alternative-route assertion map remains missing |
 | D7.3 | SKIPPED | F1: common eval/Gauss use declared relative bounds; 13 replay_guard tests pass, but just-outside-each-bound perturbations are not exhaustive |
@@ -210,3 +210,127 @@ Binding adapters compare numeric statuses, not exception names/Display. For ever
 Additional named utility/error replay gaps: WASM `load`, `OrthopolyError`; PyO3 `batch_kernel`, `BatchLengthError`, lane input errors, `PyBufferError`; ctypes/PyO3 `OrthopolyError`, `InvalidInputError`, `OrderTooLargeError`, `LengthMismatchError`, `EmptySliceError`, `NoConvergenceError`, `UnknownFamilyError`. Go family constructors and `Check`/`Support`/`IsSymmetric`, error `Error`/`Is`; Perl `throw`, stringification, all error detail accessors and `LibraryNotFound`.
 
 SVERIF: B 2026-12-06 9bb6fb1a4962386365d982cc791664aee4afd471
+
+## R2 source and documentation audit (2026-12-06)
+
+Sources read: the files of this repository only (src/, spec/, PLAN.md, PROVENANCE.md, AGENTS.md, README.md,
+Cargo.toml). No upstream documentation, no upstream source and no citation source was read or retrieved.
+
+### D1.28: upstream inventory limitation (F2)
+
+PROVENANCE.md permits the documentation of mpmath 1.3.0, scipy 1.16.3 and numpy 2.3.5. None of it is in the
+repository, and this offline run retrieved none, so no upstream public-name list exists to map. No upstream
+name is listed here from memory. Close F2 by adding the pinned documentation (or a generated name list from
+it) to the repository, then map each name to a PLAN row, a "Later, not in 0.1" exclusion or a scope gap.
+The crate side of the map is the item table below: every public core name and its PLAN row. Scope gap:
+`batch` (eval_batch, the two series batches, batch_kernel, BatchError, BATCH_CHUNK) has no PLAN row.
+
+### D1.30 and D2.11: per-module evidence
+
+Checked by `core_sources_allocate_nothing_and_confine_unsafe` in tests/sverif.rs: Cargo.toml
+`[dependencies]` is `libm` only and `publish = false`; src/lib.rs has `forbid(unsafe_code)` without the
+`simd` feature; no `Vec`, `Box`, `vec!`, `String`, `format!` or `alloc::` occurs in src/ outside `mod tests`;
+`unsafe` occurs only in src/simd/, and each `unsafe {` block there has a `// SAFETY:` comment on the line
+before it or a `# Safety` doc on its `unsafe fn`. Method column: from the module doc and the main loop.
+
+| Module | Method read in source (PLAN point) | Alloc / unsafe | Existing Rust tests |
+|---|---|---|---|
+| recur (internal) | forward three-term recurrence and derivative, signed overflow (O5) | none / none | recur unit tests, tests/legendre.rs |
+| legendre | recur with Legendre coefficients (O5) | none / none | tests/legendre.rs, tests/fixtures.rs |
+| chebyshev | recur with T and U coefficients (O5) | none / none | tests/chebyshev.rs |
+| hermite | recur, H and He (O5) | none / none | tests/hermite.rs |
+| laguerre | recur, L and L^(alpha) (O5) | none / none | tests/laguerre.rs |
+| gegenbauer, jacobi | recur with parameter checks (O4, O5) | none / none | tests/gegenbauer_jacobi.rs |
+| recurrence | monic alpha_k, beta_k, beta_0 with ln_gamma (O9) | none / none | tests/recurrence.rs, tests/mutants_6_golub_welsch_recurrence.rs |
+| gauss_legendre | Newton on P_n, cap 100 steps, weights from P_n' (O8) | none / none | tests/gauss_legendre_chebyshev.rs, tests/mutants_5_src_mod_gauss_legendre.rs |
+| gauss_chebyshev | closed form (O8) | none / none | tests/gauss_legendre_chebyshev.rs |
+| gauss_lobatto | Newton on the Lobatto/Radau polynomial (O8) | none / none | tests/gauss_lobatto.rs, tests/mutants_4_gauss_lobatto_src_mod.rs |
+| golub_welsch | implicit QL on the Jacobi matrix, cap 30 n sweeps (O8) | none / none | tests/golub_welsch.rs, tests/mutants_golub_welsch.rs, tests/mutants_3_golub_welsch.rs |
+| gauss_classical | QL start, two Newton steps, Christoffel weights (O8) | none / none | tests/gauss_classical.rs, tests/mutants_rules_and_recurrences.rs |
+| series | Clenshaw, `b_k = c_k + 2 x b_{k+1} - b_{k+2}` and Table 18.9.1 form (O10) | none / none | tests/series.rs, tests/properties.rs |
+| discrete | Stieltjes (orthonormal), Lanczos with reorthogonalization (O11) | none / none | tests/discrete.rs |
+| batch | scalar kernels per lane; SIMD dispatch (no PLAN point) | none / SIMD only | tests/batch.rs, tests/batch_kernels.rs |
+| float, error, family | libm-backed Float, Error, Family (O1, O3, O4) | none / none | unit tests, tests/edge_inputs.rs |
+
+D2.11 stays SKIPPED: the method of each module agrees with its PLAN point and the tests above pass, but no
+line-by-line comparison of each formula (initial and final recurrence steps, monic/orthonormal
+conversions, each QL rotation) was written down.
+
+### D6: public item table
+
+E = own doc has `# Errors`; X = own doc has an example; F = own doc names f32. Checked against the source by
+`public_item_docs_match_audit` in tests/sverif.rs. "-" in E means infallible or not a function.
+
+| Module | Item | PLAN row | E | X | F |
+|---|---|---|---|---|---|
+| batch | `BATCH_CHUNK` | scope gap | - | n | n |
+| batch | `BatchError` | scope gap | - | n | n |
+| batch | `eval_batch` | scope gap | y | y | n |
+| batch | `chebyshev_series_batch` | scope gap | y | y | n |
+| batch | `legendre_series_batch` | scope gap | y | y | n |
+| batch | `batch_kernel` | scope gap | n | y | n |
+| chebyshev | `chebyshev_t` | seed | y | y | n |
+| chebyshev | `chebyshev_t_with_derivative` | seed | y | y | n |
+| chebyshev | `chebyshev_t_all` | seed | y | y | y |
+| chebyshev | `chebyshev_u` | seed | y | y | n |
+| chebyshev | `chebyshev_u_with_derivative` | seed | y | y | n |
+| chebyshev | `chebyshev_u_all` | seed | y | y | n |
+| discrete | `stieltjes` | DISCRETE-STIELTJES-AND-LANCZOS | y | y | n |
+| discrete | `lanczos` | DISCRETE-STIELTJES-AND-LANCZOS | y | y | n |
+| error | `MAX_ORDER` | seed | - | n | y |
+| error | `Error` | seed | - | n | n |
+| family | `Family` | seed | - | n | n |
+| family | `check` | seed | y | y | n |
+| family | `support` | seed | - | y | n |
+| family | `is_symmetric` | seed | - | y | n |
+| float | `Float` | seed | - | n | y |
+| gauss_chebyshev | `gauss_chebyshev_t` | GAUSS-LEGENDRE-AND-GAUSS-CHEBYSHEV-RULES | y | y | y |
+| gauss_chebyshev | `gauss_chebyshev_u` | GAUSS-LEGENDRE-AND-GAUSS-CHEBYSHEV-RULES | y | y | y |
+| gauss_classical | `gauss_hermite` | GAUSS-HERMITE-LAGUERRE-GEGENBAUER-JACOBI-RULES | y | y | n |
+| gauss_classical | `gauss_hermite_e` | GAUSS-HERMITE-LAGUERRE-GEGENBAUER-JACOBI-RULES | y | y | n |
+| gauss_classical | `gauss_laguerre` | GAUSS-HERMITE-LAGUERRE-GEGENBAUER-JACOBI-RULES | y | y | n |
+| gauss_classical | `gauss_gen_laguerre` | GAUSS-HERMITE-LAGUERRE-GEGENBAUER-JACOBI-RULES | y | y | n |
+| gauss_classical | `gauss_gegenbauer` | GAUSS-HERMITE-LAGUERRE-GEGENBAUER-JACOBI-RULES | y | y | n |
+| gauss_classical | `gauss_jacobi` | GAUSS-HERMITE-LAGUERRE-GEGENBAUER-JACOBI-RULES | y | y | n |
+| gauss_legendre | `gauss_legendre` | GAUSS-LEGENDRE-AND-GAUSS-CHEBYSHEV-RULES | y | y | y |
+| gauss_lobatto | `gauss_lobatto_legendre` | GAUSS-RADAU-AND-GAUSS-LOBATTO-LEGENDRE | y | y | n |
+| gauss_lobatto | `gauss_radau_legendre` | GAUSS-RADAU-AND-GAUSS-LOBATTO-LEGENDRE | y | y | y |
+| gegenbauer | `gegenbauer_c` | GEGENBAUER-AND-JACOBI-EVALUATION | y | y | n |
+| gegenbauer | `gegenbauer_c_with_derivative` | GEGENBAUER-AND-JACOBI-EVALUATION | y | y | n |
+| gegenbauer | `gegenbauer_c_all` | GEGENBAUER-AND-JACOBI-EVALUATION | y | y | n |
+| golub_welsch | `gauss_from_recurrence` | GOLUB-WELSCH-IMPLICIT-QL-SOLVER | y | y | n |
+| hermite | `hermite_h` | HERMITE-H-AND-HE-EVALUATION | y | y | y |
+| hermite | `hermite_h_with_derivative` | HERMITE-H-AND-HE-EVALUATION | y | y | y |
+| hermite | `hermite_h_all` | HERMITE-H-AND-HE-EVALUATION | y | y | y |
+| hermite | `hermite_he` | HERMITE-H-AND-HE-EVALUATION | y | y | y |
+| hermite | `hermite_he_with_derivative` | HERMITE-H-AND-HE-EVALUATION | y | y | y |
+| hermite | `hermite_he_all` | HERMITE-H-AND-HE-EVALUATION | y | y | y |
+| jacobi | `jacobi_p` | GEGENBAUER-AND-JACOBI-EVALUATION | y | y | n |
+| jacobi | `jacobi_p_with_derivative` | GEGENBAUER-AND-JACOBI-EVALUATION | y | y | n |
+| jacobi | `jacobi_p_all` | GEGENBAUER-AND-JACOBI-EVALUATION | y | y | n |
+| laguerre | `laguerre_l` | LAGUERRE-AND-GENERALIZED-LAGUERRE-EVALUATION | y | y | y |
+| laguerre | `laguerre_l_with_derivative` | LAGUERRE-AND-GENERALIZED-LAGUERRE-EVALUATION | y | y | y |
+| laguerre | `laguerre_l_all` | LAGUERRE-AND-GENERALIZED-LAGUERRE-EVALUATION | y | y | y |
+| laguerre | `gen_laguerre_l` | LAGUERRE-AND-GENERALIZED-LAGUERRE-EVALUATION | y | y | y |
+| laguerre | `gen_laguerre_l_with_derivative` | LAGUERRE-AND-GENERALIZED-LAGUERRE-EVALUATION | y | y | y |
+| laguerre | `gen_laguerre_l_all` | LAGUERRE-AND-GENERALIZED-LAGUERRE-EVALUATION | y | y | y |
+| legendre | `legendre_p` | seed | y | y | y |
+| legendre | `legendre_p_with_derivative` | seed | y | y | y |
+| legendre | `legendre_p_all` | seed | y | y | y |
+| lib | `VERSION` | ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | - | n | n |
+| recurrence | `recurrence_coefficients` | MONIC-RECURRENCE-COEFFICIENTS | y | y | y |
+| recurrence | `recurrence_table` | MONIC-RECURRENCE-COEFFICIENTS | y | y | y |
+| series | `chebyshev_series` | CLENSHAW-CHEBYSHEV-AND-LEGENDRE-SERIES | y | y | n |
+| series | `legendre_series` | CLENSHAW-CHEBYSHEV-AND-LEGENDRE-SERIES | y | y | n |
+
+### Findings of R2 (documentation findings; no product doc was changed)
+
+- F2 (D1.28): upstream inventory unavailable; see above.
+- F3 (D6.1, D6.4): `batch_kernel` has no `# Errors` section; `BATCH_CHUNK`, `BatchError`,
+  `MAX_ORDER`, `Error`, `Family`, `Float` and `VERSION` have no example in their own doc. Module or
+  crate prose may cover them; this audit does not count inherited prose.
+- F4 (D6.2): citations in item docs are inherited from the seed specs; no source was read by this audit.
+- F5 (D6.3): the 30 functions with F = n above do not state their f32 policy in their own doc.
+- F6 (D6.6): PLAN.md "Later, not in 0.1" still names other languages and its row table names only C and
+  WebAssembly bindings, while go/, python/, perl/, matlab/, excel/ and excel-xll/ exist; README.md does
+  not name excel/ or excel-xll/, and the D5 replay table has no Excel column.
