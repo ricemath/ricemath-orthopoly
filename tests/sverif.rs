@@ -758,7 +758,7 @@ fn jacobi_singular<T: Edge>() {
     // alpha = beta = -1/2 (alpha + beta = -1): P_n = T_n * binom(2n, n) / 4^n.
     let m = T::from_f64(-0.5);
     let tol = 16.0 * eps::<T>();
-    let scale = [1.0, 0.5, 0.375, 0.3125, 0.2734375];
+    let scale = [1.0, 0.5, 0.375, 0.3125, 0.273_437_5];
     for x in [-0.75, -0.25, 0.0, 0.3, 0.9] {
         let xt = T::from_f64(x);
         for (n, s) in scale.iter().enumerate() {
@@ -805,7 +805,13 @@ fn d3_5_jacobi_singular_sums() {
 
 fn sign_of<T: Float>(v: T) -> i8 {
     let x = v.to_f64();
-    if x.is_infinite() { x.signum() as i8 } else { 0 }
+    if !x.is_infinite() {
+        0
+    } else if x > 0.0 {
+        1
+    } else {
+        -1
+    }
 }
 
 fn overflow<T: Edge>() {
@@ -928,6 +934,9 @@ fn d3_10_11_solver_validation() {
     solver_validation::<f32>();
 }
 
+type DiscreteFn<T> = fn(&[T], &[T], &mut [T], &mut [T], &mut [T]) -> R<()>;
+type SeriesFn<T> = fn(&[T], T) -> R<T>;
+
 fn discrete_validation<T: Edge>() {
     let (z, o) = (T::ZERO, T::ONE);
     let (nan, inf) = (T::from_f64(f64::NAN), T::from_f64(f64::INFINITY));
@@ -936,8 +945,7 @@ fn discrete_validation<T: Edge>() {
         expected,
         found,
     };
-    type M<T> = fn(&[T], &[T], &mut [T], &mut [T], &mut [T]) -> R<()>;
-    let methods: [M<T>; 2] = [stieltjes::<T>, lanczos::<T>];
+    let methods: [DiscreteFn<T>; 2] = [stieltjes::<T>, lanczos::<T>];
     for m in methods {
         let run = |nodes: &[T], w: &[T], na: usize, nb: usize, nw: usize| {
             m(
@@ -1015,8 +1023,7 @@ fn d3_12_discrete_validation() {
 fn series_validation<T: Edge>() {
     let (z, o) = (T::ZERO, T::ONE);
     let (nan, inf) = (T::from_f64(f64::NAN), T::from_f64(f64::INFINITY));
-    type S<T> = fn(&[T], T) -> R<T>;
-    let fs: [S<T>; 2] = [chebyshev_series::<T>, legendre_series::<T>];
+    let fs: [SeriesFn<T>; 2] = [chebyshev_series::<T>, legendre_series::<T>];
     for s in fs {
         assert_eq!(s(&[], z).unwrap_err(), Error::EmptySlice { name: "coeffs" });
         for pos in 0..3 {
@@ -1077,6 +1084,11 @@ fn fault_order<T: Edge>() {
     assert_eq!(name(gegenbauer_c(MAX_ORDER + 1, -T::ONE, nan)), Some("n"));
     assert_eq!(name(gegenbauer_c(1, -T::ONE, nan)), Some("lambda"));
     assert_eq!(name(gegenbauer_c(1, h, nan)), Some("x"));
+}
+
+fn fault_order_slices<T: Edge>() {
+    let nan = T::from_f64(f64::NAN);
+    let z = T::ZERO;
     // fill: empty or oversized slice reported before a bad parameter or x
     assert_eq!(
         legendre_p_all(nan, &mut []).unwrap_err(),
@@ -1087,10 +1099,7 @@ fn fault_order<T: Edge>() {
         value: MAX_ORDER + 1,
         max: MAX_ORDER,
     };
-    assert_eq!(
-        legendre_p_all(nan, &mut vec![z; MAX_ORDER + 2]).unwrap_err(),
-        e
-    );
+    assert_eq!(legendre_p_all(nan, &mut [z; MAX_ORDER + 2]).unwrap_err(), e);
     assert_eq!(
         jacobi_p_all(nan, nan, nan, &mut []).unwrap_err(),
         Error::EmptySlice { name: "out" }
@@ -1137,4 +1146,6 @@ fn fault_order<T: Edge>() {
 fn d3_14_multiple_fault_order() {
     fault_order::<f64>();
     fault_order::<f32>();
+    fault_order_slices::<f64>();
+    fault_order_slices::<f32>();
 }
