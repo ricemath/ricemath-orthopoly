@@ -41,6 +41,21 @@ fn kmax<T: Float>(f: &str) -> f64 {
         .fold(32.0, f64::max)
 }
 
+fn fill<T: Float>(f: &str, a: T, b: T, x: T, out: &mut [T]) -> R<()> {
+    match f {
+        "legendre_p" => legendre_p_all(x, out),
+        "chebyshev_t" => chebyshev_t_all(x, out),
+        "chebyshev_u" => chebyshev_u_all(x, out),
+        "hermite_h" => hermite_h_all(x, out),
+        "hermite_he" => hermite_he_all(x, out),
+        "laguerre_l" => laguerre_l_all(x, out),
+        "gen_laguerre_l" => gen_laguerre_l_all(a, x, out),
+        "gegenbauer_c" => gegenbauer_c_all(a, x, out),
+        "jacobi_p" => jacobi_p_all(a, b, x, out),
+        _ => panic!("unknown function {f}"),
+    }
+}
+
 fn fresh<T: Float>() {
     let path = concat!(
         env!("CARGO_MANIFEST_DIR"),
@@ -74,6 +89,20 @@ fn fresh<T: Float>() {
         }
         if !within((dy - d).abs(), k * e * dmag) {
             failures.push(format!("{at}: derivative {dy} oracle {d}"));
+        }
+        // Given fresh oracle inputs, when all nine fill forms run, then their
+        // terminal values meet the same independent O6 bound as scalar values.
+        let mut out = vec![T::ZERO; n + 1];
+        fill(
+            f[0],
+            T::from_f64(a),
+            T::from_f64(b),
+            T::from_f64(x),
+            &mut out,
+        )
+        .unwrap();
+        if !within((out[n].to_f64() - o).abs(), k * e * mag) {
+            failures.push(format!("{at}: fill {} oracle {o}", out[n]));
         }
         if let Some(r) = opt(f[9]) {
             if !within((y - r).abs(), k * e * mag + (r - o).abs()) {

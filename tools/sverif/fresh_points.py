@@ -1,7 +1,7 @@
 """Fresh oracle points for SVERIF: inputs that are not in tests/fixtures/.
 
-Run: python3 tools/sverif/fresh_points.py [--upstream-src PATH] (needs mpmath and numpy; scipy for
-route X). Imports tools/oracle/families.py (route O definitions, not changed). Writes
+Run: python3 -I tools/sverif/fresh_points.py [--check] [--upstream-src PATH].
+Needs mpmath and numpy; scipy for route X. Imports tools/oracle/families.py (not changed). Writes
 tests/sverif/generated/fresh_points.tsv: function, n, a, b, x, o (17 digits), d, mag, dmag, x_ref.
 Every x is exactly representable in f32, so one row serves f32 and f64. Evaluation functions only.
 """
@@ -121,9 +121,49 @@ def _rows(families: ModuleType, sp: ModuleType | None) -> list[str]:
     return out
 
 
+def _check(families: ModuleType, sp: ModuleType | None, upstream: str) -> None:
+    """Recompute retained binary inputs without writing or resampling references."""
+    lines = (ROOT / "tests/sverif/generated/fresh_points.tsv").read_text().splitlines()
+    if len(lines) != 2 + 6 * len(FUNCS):
+        message = "expected six retained points per evaluation family"
+        raise ValueError(message)
+    seen = fixture_keys()
+    maximum = 0.0
+    for line in lines[2:]:
+        f = line.split("\t")
+        fn, n, x = f[0], int(f[1]), float(f[4])
+        a, b = (None if v == "-" else mpmath.mpf(float(v)) for v in f[2:4])
+        fam, sname, npar = FUNCS[fn]
+        p, d, mag, dmag = families.run(fam, n, mpmath.mpf(x), a, b, mpmath.mpf(1))
+        expected = [mpmath.nstr(p[n], 17), mpmath.nstr(d[n], 17),
+                    mpmath.nstr(mag[n], 6), mpmath.nstr(dmag[n], 6)]
+        if f[5:9] != expected:
+            message = f"{fn} n={n} x={x}: retained oracle digits differ"
+            raise ValueError(message)
+        if any(k[0] == fn and k[1] == n and k[4] == rnd(x)
+               for rnd in (float, f32) for k in seen):
+            message = f"{fn} n={n} x={x}: fixture collision"
+            raise ValueError(message)
+        if sp is not None:
+            args = {0: (n, x), 1: (n, float(a or 0), x),
+                    2: (n, float(a or 0), float(b or 0), x)}[npar]
+            ref = float(getattr(sp, sname)(*args))
+            error = abs(ref - float(p[n])) / float(mag[n])
+            if not math.isfinite(error) or error > 1e-9:
+                message = f"{fn} n={n} x={x}: upstream disagrees"
+                raise ValueError(message)
+            maximum = max(maximum, error)
+    print(f"check: {len(lines) - 2} retained rows match oracle digits; no fixture collisions")
+    print(f"precision: {mpmath.mp.dps}; mpmath {mpmath.__version__}; "
+          f"numpy {np.__version__}; scipy {upstream}")
+    print(f"max scipy discrepancy / magnitude: {maximum}" if sp is not None
+          else "SKIPPED: scipy comparison (module unavailable)")
+
+
 def main() -> None:
     """Write independent evaluation references using the repository oracle definitions."""
     ap = argparse.ArgumentParser()
+    ap.add_argument("--check", action="store_true", help="verify retained rows without writing")
     ap.add_argument("--upstream-src", default=None)
     args = ap.parse_args()
     if args.upstream_src:
@@ -137,6 +177,9 @@ def main() -> None:
     sys.path.insert(0, str(ROOT / "tools" / "oracle"))
     families = importlib.import_module("families")
     mpmath.mp.dps = 60
+    if args.check:
+        _check(families, sp, up)
+        return
     date = dt.datetime.now(tz=dt.UTC).date()
     out = [(f"# generator: tools/sverif/fresh_points.py {date} mpmath "
             f"{mpmath.__version__} upstream {up}"),
