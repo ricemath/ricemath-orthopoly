@@ -1496,11 +1496,18 @@ fn gauss_node_weight_moment_bounds_reject_just_outside_both_precisions() {
 fn recurrence_bounds<T: Float>() {
     let e = eps::<T>();
     let (_, rows) = common::tables::rec_rows::<T>();
-    for (which, s) in [("alpha", INSIDE), ("beta", INSIDE), ("alpha", OUTSIDE), ("beta", OUTSIDE)] {
+    for (which, s) in [
+        ("alpha", INSIDE),
+        ("beta", INSIDE),
+        ("alpha", OUTSIDE),
+        ("beta", OUTSIDE),
+    ] {
         let next = std::cell::Cell::new(0);
         let mut changed = 0;
         for r in &rows {
-            let sym = family_of::<T>(&r.family, &fmt_opt(r.a), &fmt_opt(r.b)).is_symmetric();
+            let sym =
+                common::family::<T>(&r.family, r.a.unwrap_or(f64::NAN), r.b.unwrap_or(f64::NAN))
+                    .is_symmetric();
             if r.error.is_none() && (which == "beta" || !sym) {
                 changed += 1;
             }
@@ -1532,10 +1539,6 @@ fn recurrence_bounds<T: Float>() {
             "{which}: {got} of {changed} rows rejected"
         );
     }
-}
-
-fn fmt_opt(v: Option<f64>) -> String {
-    v.map_or_else(|| "-".to_string(), |v| format!("{v:?}"))
 }
 
 #[test]
@@ -1575,7 +1578,10 @@ fn series_bounds<T: Float>() {
             });
             let want = rows.iter().filter(|r| r.1 > 0.0).count();
             let got = lines_with(&text, ": O: ");
-            assert!(got >= want && want > 0, "{function}: {got} of {want} rejected");
+            assert!(
+                got >= want && want > 0,
+                "{function}: {got} of {want} rejected"
+            );
         }
     }
 }
