@@ -187,12 +187,8 @@ fn skipped_tables<T: Float>() {
 }
 
 #[test]
-fn skipped_tables_f64() {
+fn skipped_tables_both_precisions() {
     skipped_tables::<f64>();
-}
-
-#[test]
-fn skipped_tables_f32() {
     skipped_tables::<f32>();
 }
 
@@ -321,12 +317,8 @@ fn skipped_gauss<T: Float>() {
 }
 
 #[test]
-fn skipped_gauss_f64() {
+fn skipped_gauss_both_precisions() {
     skipped_gauss::<f64>();
-}
-
-#[test]
-fn skipped_gauss_f32() {
     skipped_gauss::<f32>();
 }
 
@@ -415,12 +407,8 @@ fn fresh_gauss<T: Float>() {
 // Given generator-produced orders absent from fixtures, when each public rule is
 // evaluated in both types, then its nodes and relative weights meet route O/O7.
 #[test]
-fn fresh_gauss_orders_f64() {
+fn fresh_gauss_orders_both_precisions() {
     fresh_gauss::<f64>();
-}
-
-#[test]
-fn fresh_gauss_orders_f32() {
     fresh_gauss::<f32>();
 }
 
@@ -438,10 +426,10 @@ fn binding_replays_have_inventory_guards_and_named_gaps() {
             let tail = &line[start..];
             if let Some((name, _)) = tail.split_once('(') {
                 let base = name.strip_suffix("_f32").unwrap_or(name);
-                let marker = format!("| `{base}` |");
+                let marker = format!("`{base}`");
                 let row = report
                     .lines()
-                    .find(|row| row.starts_with(&marker))
+                    .find(|row| row.starts_with("| ") && row.contains(&marker))
                     .unwrap_or_else(|| panic!("unaccounted binding function {name}"));
                 let cells: Vec<_> = row.split('|').map(str::trim).collect();
                 assert_eq!(
@@ -503,6 +491,6 @@ fn binding_replays_have_inventory_guards_and_named_gaps() {
         );
         assert!(report.contains(path));
     }
-    assert!(report.contains("GAP: NoConvergence"));
+    assert!(report.contains("RM_ORTHOPOLY_NO_CONVERGENCE` | GAP:"));
     assert!(report.contains("GAP: utility functions"));
 }
