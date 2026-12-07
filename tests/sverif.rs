@@ -1130,3 +1130,156 @@ fn fresh_discrete_measures_both_precisions() {
     fresh_discrete::<f64>();
     fresh_discrete::<f32>();
 }
+
+fn source(path: &str) -> String {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    std::fs::read_to_string(root.join(path)).unwrap()
+}
+
+fn core_files() -> Vec<String> {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut files = Vec::new();
+    for dir in ["src", "src/batch"] {
+        for entry in std::fs::read_dir(root.join(dir)).unwrap() {
+            let name = entry.unwrap().file_name().into_string().unwrap();
+            if std::path::Path::new(&name)
+                .extension()
+                .is_some_and(|ext| ext.eq_ignore_ascii_case("rs"))
+            {
+                files.push(format!("{dir}/{name}"));
+            }
+        }
+    }
+    files.sort();
+    files
+}
+
+/// The text of a source file before its unit-test module.
+fn without_tests(text: &str) -> &str {
+    text.find("mod tests").map_or(text, |cut| &text[..cut])
+}
+
+// Given each core module, when its source is scanned, then it holds no
+// allocation, no unsafe outside src/simd/, and the crate metadata keeps
+// libm only, publish = false and forbid(unsafe_code) (D1.30).
+#[test]
+fn core_sources_allocate_nothing_and_confine_unsafe() {
+    let cargo = source("Cargo.toml");
+    let deps = cargo.split("[dependencies]").nth(1).unwrap();
+    let deps = deps.split("\n[").next().unwrap();
+    let names: Vec<_> = deps
+        .lines()
+        .map(str::trim)
+        .filter(|l| !l.is_empty() && !l.starts_with('#'))
+        .collect();
+    assert_eq!(names, ["libm = \"0.2\""]);
+    assert!(cargo.contains("\npublish = false"));
+    assert!(
+        source("src/lib.rs").contains("#![cfg_attr(not(feature = \"simd\"), forbid(unsafe_code))]")
+    );
+    for file in core_files() {
+        let text = source(&file);
+        let body = without_tests(&text);
+        for token in ["Vec<", "Box<", "vec!", "String", "format!", "alloc::"] {
+            assert!(!body.contains(token), "{file}: allocation token {token}");
+        }
+        for token in ["unsafe {", "unsafe fn", "unsafe impl", "unsafe extern"] {
+            assert!(!body.contains(token), "{file}: {token} outside src/simd/");
+        }
+    }
+    for file in [
+        "src/simd/mod.rs",
+        "src/simd/x86_64.rs",
+        "src/simd/aarch64.rs",
+    ] {
+        let text = source(file);
+        let lines: Vec<_> = text.lines().collect();
+        for (i, line) in lines.iter().enumerate() {
+            if !line.contains("unsafe") {
+                continue;
+            }
+            let ok = if line.contains("unsafe fn") {
+                lines[..i]
+                    .iter()
+                    .rev()
+                    .take(12)
+                    .any(|l| l.contains("# Safety"))
+            } else {
+                lines[i.saturating_sub(3)..=i]
+                    .iter()
+                    .any(|l| l.contains("SAFETY"))
+            };
+            assert!(ok, "{file}:{}: unsafe without a safety note", i + 1);
+        }
+    }
+    let report = source("docs/sverif/report.md");
+    assert!(report.contains("| D1.30 | yes |"));
+    assert!(report.contains("core_sources_allocate_nothing_and_confine_unsafe"));
+}
+
+// Given every public core item, when its own doc comment is scanned, then
+// the D6 item table of the report records its errors, example and f32
+// cells exactly, and names its PLAN row (D1.28 crate side, D6.1-D6.4).
+#[test]
+fn public_item_docs_match_audit() {
+    let report = source("docs/sverif/report.md");
+    let kinds = ["fn ", "const ", "struct ", "enum ", "trait ", "type "];
+    let mut items = 0;
+    for file in core_files() {
+        let text = source(&file);
+        let lines: Vec<_> = without_tests(&text).lines().collect();
+        for (i, line) in lines.iter().enumerate() {
+            let Some(rest) = line.trim_start().strip_prefix("pub ") else {
+                continue;
+            };
+            let Some(kind) = kinds.iter().find(|k| rest.starts_with(**k)) else {
+                continue;
+            };
+            let name: String = rest[kind.len()..]
+                .chars()
+                .take_while(|c| c.is_alphanumeric() || *c == '_')
+                .collect();
+            if name == "Sealed" {
+                continue;
+            }
+            let mut doc = Vec::new();
+            for prev in lines[..i].iter().rev() {
+                let t = prev.trim_start();
+                if t.starts_with("///") || t.starts_with("#[") {
+                    doc.push(t);
+                } else {
+                    break;
+                }
+            }
+            let doc = doc.join("\n");
+            let marker = format!("| `{name}` |");
+            let row = report
+                .lines()
+                .find(|r| r.contains(&marker))
+                .unwrap_or_else(|| panic!("{file}: {name} missing from the D6 item table"));
+            let cells: Vec<_> = row.split('|').map(str::trim).collect();
+            assert_eq!(cells.len(), 8, "{name}: malformed row");
+            assert!(!cells[3].is_empty(), "{name}: no PLAN row");
+            let yn = |b: bool| if b { "y" } else { "n" };
+            if *kind == "fn " {
+                if doc.contains("# Errors") {
+                    assert_eq!(cells[4], "y", "{name}: errors cell");
+                } else {
+                    assert!(["n", "-"].contains(&cells[4]), "{name}: errors cell");
+                }
+            } else {
+                assert_eq!(cells[4], "-", "{name}: errors cell");
+            }
+            assert_eq!(cells[5], yn(doc.contains("```")), "{name}: example cell");
+            assert_eq!(cells[6], yn(doc.contains("f32")), "{name}: f32 cell");
+            items += 1;
+        }
+    }
+    assert_eq!(
+        items, 59,
+        "public core item count changed; update the D6 table"
+    );
+    for finding in ["F2 (D1.28)", "F3 (D6.1, D6.4)", "F5 (D6.3)", "F6 (D6.6)"] {
+        assert!(report.contains(finding), "missing finding {finding}");
+    }
+}
