@@ -17,20 +17,16 @@ fn lanczos_full_length_matches_the_exact_three_point_recurrence() {
 }
 
 #[test]
-fn equal_nodes_have_equal_weight_bits() {
+fn nodes_that_round_to_equal_values_are_rejected_before_the_sort() {
     // Given a Jacobi matrix whose off-diagonal is far below the rounding of the diagonal,
-    // when the rule is built, then nodes with equal bits also have weights with equal bits,
-    // so the order of equal nodes in the insertion sort cannot be seen.
+    // when the rule is built, then the Newton refinement step p / p' is not finite and the
+    // call fails, so the insertion sort never sees two nodes with equal values.
     let alpha = [1.0_f64; 4];
     let beta = [1.0, 1e-300, 1e-300, 1e-300];
     let (mut x, mut w, mut work) = ([0.0; 4], [0.0; 4], [0.0; 4]);
     let result = gauss_from_recurrence(&alpha, &beta, &mut x, &mut w, &mut work);
-    assert!(result.is_ok(), "{result:?}");
-    for i in 0..4 {
-        for j in 0..4 {
-            if x[i].to_bits() == x[j].to_bits() {
-                assert_eq!(w[i].to_bits(), w[j].to_bits(), "x={x:?} w={w:?}");
-            }
-        }
-    }
+    assert_eq!(
+        result,
+        Err(ricemath_orthopoly::Error::NoConvergence { reason: "Newton refinement overflow" })
+    );
 }
