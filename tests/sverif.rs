@@ -597,8 +597,14 @@ fn binding_contract_matrix_names_existing_tests() {
             "capi/tests/sverif_contracts.rs",
             "fn independent_calls_refill_detail_and_null_detail_is_allowed",
         ),
-        ("capi/tests/sverif_contracts.rs", "RM_ORTHOPOLY_NULL_POINTER"),
-        ("capi/tests/sverif_contracts.rs", "RM_ORTHOPOLY_UNKNOWN_FAMILY"),
+        (
+            "capi/tests/sverif_contracts.rs",
+            "RM_ORTHOPOLY_NULL_POINTER",
+        ),
+        (
+            "capi/tests/sverif_contracts.rs",
+            "RM_ORTHOPOLY_UNKNOWN_FAMILY",
+        ),
         (
             "python/pyo3/tests/test_replay.py",
             "def test_batch_selectors_agree_with_scalars",
