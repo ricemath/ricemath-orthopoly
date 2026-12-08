@@ -39,7 +39,9 @@ def test_metadata() -> None:
     project = tomllib.loads(text)["project"]
     equal(project["readme"], "README.md")
     truth(len(project["description"]) <= 120)
-    equal(set(project["urls"]), {"Homepage", "Documentation", "Repository", "Issues"})
+    keys = {"Homepage", "Documentation", "Repository", "Issues"}
+    keys |= {"Install", "Wheels", "Python notes", "Changelog"}
+    equal(set(project["urls"]), keys)
 
 
 def test_links_and_words() -> None:

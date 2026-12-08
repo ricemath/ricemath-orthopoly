@@ -42,6 +42,55 @@ node --test .github/workflows/gate-prerequisites.mjs
 step "workflow actions are pinned by full commit hash"
 node .github/workflows/gate-prerequisites.mjs --check-workflows .github/workflows
 
+step "wheels.yml publishes only on a py-v tag, through PyPI trusted publishing (standard-library check)"
+python3 -I - <<'PY'
+import re
+from pathlib import Path
+
+
+def require(condition, message):
+    if not condition:
+        raise SystemExit(f"wheels.yml: {message}")
+
+
+text = Path(".github/workflows/wheels.yml").read_text(encoding="utf-8")
+lines = text.splitlines()
+require(re.search(r"^  push:\s*$", text, re.M) is not None, "push trigger is missing")
+triggers = re.findall(r"^    tags: \[(.*)\]\s*$", text, re.M)
+require(triggers == ["'py-v*'"], "the only tag trigger must be 'py-v*'")
+require(re.search(r"^  workflow_dispatch:\s*$", text, re.M) is not None, "workflow_dispatch trigger is missing")
+jobs = {}
+current = None
+for line in lines:
+    job = re.fullmatch(r"  (\w[\w-]*):", line)
+    if job:
+        current = job[1]
+        jobs[current] = []
+    elif current is not None:
+        jobs[current].append(line)
+require("publish" in jobs, "publish job is missing")
+publish = "\n".join(jobs["publish"])
+require(re.search(r"^    needs: wheels\s*$", publish, re.M) is not None, "publish must need the build job wheels")
+require("if: startsWith(github.ref, 'refs/tags/py-v')" in publish, "publish must run only on refs/tags/py-v")
+require(re.search(r"^      name: pypi\s*$", publish, re.M) is not None, "publish environment must be pypi")
+require(re.search(r"^      url: https://pypi\.org/p/pyrmathorthopoly\s*$", publish, re.M) is not None,
+        "publish environment url must be https://pypi.org/p/pyrmathorthopoly")
+require("pypa/gh-action-pypi-publish@" in publish, "publish must use pypa/gh-action-pypi-publish")
+require("GITHUB_REF_NAME" in publish and "python/pyproject.toml" in publish and "exit 1" in publish,
+        "publish must check the version against the tag and fail on a mismatch")
+require("pyrmathorthopoly-*" in publish, "publish must check that dist files start with pyrmathorthopoly-")
+require(len(re.findall(r"id-token: write", text)) == 1, "id-token: write must appear only once")
+require("id-token: write" in publish, "id-token: write must be in publish")
+for name, body in jobs.items():
+    if name != "publish":
+        require("id-token" not in "\n".join(body), f"job {name} may not request id-token")
+for line in lines:
+    if re.match(r"^\s*(?:-\s*)?uses\s*:", line):
+        require(re.fullmatch(r"\s*(?:-\s*)?uses: [\w.-]+/[\w.-]+(?:/[\w./-]+)?@[a-fA-F0-9]{40} # \S.*", line),
+                f"action is not pinned to a 40-hex commit: {line.strip()}")
+print("wheels.yml: publish job, trigger, version check and pins are in place")
+PY
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PY'
 import json
