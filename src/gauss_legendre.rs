@@ -54,7 +54,7 @@ pub fn gauss_legendre<T: Float>(nodes: &mut [T], weights: &mut [T]) -> Result<()
     check_len("weights", weights.len(), nodes.len())?;
     let n = nodes.len();
     for i in 0..n.div_ceil(2) {
-        let middle = i == n - 1 - i;
+        let middle = i == n - 1 + i;
         let mut x = if middle {
             T::ZERO
         } else {
