@@ -426,4 +426,17 @@ mod tests {
             assert!((w - weight).abs() <= 64.0 * f64::EPSILON);
         }
     }
+
+    #[test]
+    fn sort_keeps_the_order_of_equal_nodes() {
+        // The recurrence has p_2(x) = (x + 1)^2 - 1, so +0 and -0 are both exact
+        // roots with equal weights. They compare equal: the sort must not swap them.
+        let (mut nodes, mut weights, mut work) = ([0.0_f64, -0.0], [0.0; 2], [0.0; 2]);
+        gauss_in_place(&mut nodes, &mut weights, &mut work, 2.0, |_| {
+            Ok((-1.0, 1.0))
+        })
+        .unwrap();
+        assert_eq!(nodes.map(f64::to_bits), [0.0_f64, -0.0].map(f64::to_bits));
+        assert_eq!(weights.map(f64::to_bits), [1.0_f64; 2].map(f64::to_bits));
+    }
 }
