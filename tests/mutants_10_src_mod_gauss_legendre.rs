@@ -5,11 +5,19 @@ fn middle_is_positive_zero(n: usize) {
     let (mut x, mut w) = (vec![9.0_f64; n], vec![7.0; n]);
     gauss_legendre(&mut x, &mut w).unwrap();
     assert_eq!(x[n / 2].to_bits(), 0, "f64 n = {n}");
-    assert_eq!(w[n / 2 - 1].to_bits(), w[n / 2 + 1].to_bits(), "f64 n = {n}");
+    assert_eq!(
+        w[n / 2 - 1].to_bits(),
+        w[n / 2 + 1].to_bits(),
+        "f64 n = {n}"
+    );
     let (mut x, mut w) = (vec![9.0_f32; n], vec![7.0; n]);
     gauss_legendre(&mut x, &mut w).unwrap();
     assert_eq!(x[n / 2].to_bits(), 0, "f32 n = {n}");
-    assert_eq!(w[n / 2 - 1].to_bits(), w[n / 2 + 1].to_bits(), "f32 n = {n}");
+    assert_eq!(
+        w[n / 2 - 1].to_bits(),
+        w[n / 2 + 1].to_bits(),
+        "f32 n = {n}"
+    );
 }
 
 #[test]
