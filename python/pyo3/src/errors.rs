@@ -1,14 +1,15 @@
-use pyo3::exceptions::PyValueError;
+use pyo3::exceptions::{PyOSError, PyValueError};
 use pyo3::{exceptions::PyException, prelude::*};
 use ricemath_orthopoly::Error;
-pyo3::create_exception!(ricemath_orthopoly_pyo3, OrthopolyError, PyException);
-pyo3::create_exception!(ricemath_orthopoly_pyo3, InvalidInputError, OrthopolyError);
-pyo3::create_exception!(ricemath_orthopoly_pyo3, OrderTooLargeError, OrthopolyError);
-pyo3::create_exception!(ricemath_orthopoly_pyo3, LengthMismatchError, OrthopolyError);
-pyo3::create_exception!(ricemath_orthopoly_pyo3, EmptySliceError, OrthopolyError);
-pyo3::create_exception!(ricemath_orthopoly_pyo3, NoConvergenceError, OrthopolyError);
-pyo3::create_exception!(ricemath_orthopoly_pyo3, UnknownFamilyError, OrthopolyError);
-pyo3::create_exception!(ricemath_orthopoly_pyo3, BatchLengthError, PyValueError);
+pyo3::create_exception!(pyrmathorthopoly, OrthopolyError, PyException);
+pyo3::create_exception!(pyrmathorthopoly, InvalidInputError, OrthopolyError);
+pyo3::create_exception!(pyrmathorthopoly, OrderTooLargeError, OrthopolyError);
+pyo3::create_exception!(pyrmathorthopoly, LengthMismatchError, OrthopolyError);
+pyo3::create_exception!(pyrmathorthopoly, EmptySliceError, OrthopolyError);
+pyo3::create_exception!(pyrmathorthopoly, NoConvergenceError, OrthopolyError);
+pyo3::create_exception!(pyrmathorthopoly, UnknownFamilyError, OrthopolyError);
+pyo3::create_exception!(pyrmathorthopoly, BatchLengthError, PyValueError);
+pyo3::create_exception!(pyrmathorthopoly, LibraryNotFoundError, PyOSError);
 pub(super) fn map(error: Error) -> PyErr {
     detail(Some(error), 0)
 }
@@ -73,6 +74,10 @@ fn detail(error: Option<Error>, family: i32) -> PyErr {
 pub(super) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
     let py = m.py();
     m.add("BatchLengthError", py.get_type::<BatchLengthError>())?;
+    m.add(
+        "LibraryNotFoundError",
+        py.get_type::<LibraryNotFoundError>(),
+    )?;
     m.add("OrthopolyError", py.get_type::<OrthopolyError>())?;
     m.add("InvalidInputError", py.get_type::<InvalidInputError>())?;
     m.add("OrderTooLargeError", py.get_type::<OrderTooLargeError>())?;

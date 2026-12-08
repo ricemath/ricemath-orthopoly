@@ -9,7 +9,7 @@ signatures: |
 summary: "n = nodes.len() points, nodes = the zeros of P_n in rising order, w_i = 2 / ((1 - x_i^2) P_n'(x_i)^2)"
 fixture: gauss.tsv gauss_legendre
 formula: "Newton iteration on P_n (crate::legendre::legendre_p_with_derivative) from the start value cos(pi (i + 3/4) / (n + 1/2)) (or any other start that converges to the i-th zero); stop when the step is below a few eps; use the symmetry x_{n-1-i} = -x_i"
-range_note: "1 <= n <= MAX_ORDER; the fixtures hold n in {1, 2, 3, 4, 5, 8, 10, 16, 20, 32, 50} (f32: n <= 20)"
+range_note: "1 <= n <= MAX_ORDER; the fixtures hold n in {1, 2, 3, 4, 5, 6, 8, 10, 16, 20, 32, 50} (f32: n <= 20); n = 6 is an explicit oracle row because a denser grid reaches it"
 citations:
   - source: "DLMF 3.5(v) and 3.5(vi) (Gauss quadrature, monic recurrence, Jacobi matrix), https://dlmf.nist.gov/3.5"
     locator: "eqs. 3.5.18, 3.5.20_1, 3.5.30, 3.5.31; read 2026-11-29"

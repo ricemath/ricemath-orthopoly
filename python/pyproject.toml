@@ -1,0 +1,44 @@
+[build-system]
+requires = ["maturin>=1.16,<2"]
+build-backend = "maturin"
+
+[project]
+name = "pyrmathorthopoly"
+version = "0.1.0"
+description = "Calculate classical orthogonal polynomials and Gauss quadrature rules in double and single precision."
+license = "MIT OR Apache-2.0"
+license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
+requires-python = ">=3.11"
+readme = "README.md"
+dependencies = []
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Operating System :: MacOS",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Rust",
+    "Topic :: Scientific/Engineering :: Mathematics",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://github.com/ricemath/ricemath-orthopoly"
+Documentation = "https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/python.md"
+Repository = "https://github.com/ricemath/ricemath-orthopoly"
+Issues = "https://github.com/ricemath/ricemath-orthopoly/issues"
+Install = "https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/python-install.md"
+Wheels = "https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/python-wheels.md"
+"Python notes" = "https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/python-notes.md"
+Changelog = "https://github.com/ricemath/ricemath-orthopoly/blob/main/CHANGELOG.md"
+
+[tool.maturin]
+# The wheel holds the compiled module pyrmathorthopoly._native_pyo3 and the ctypes layer as fallback.
+manifest-path = "pyo3/Cargo.toml"
+bindings = "pyo3"
+module-name = "pyrmathorthopoly._native_pyo3"
+python-source = "."
+python-packages = ["pyrmathorthopoly"]
+features = ["pyo3/abi3-py311", "pyo3/extension-module"]

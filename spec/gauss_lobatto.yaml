@@ -10,7 +10,7 @@ signatures: |
 summary: "Lobatto (n >= 2): nodes -1, 1 and the n - 2 zeros of P'_{n-1}; w = 2 / (n (n - 1) P_{n-1}(x)^2), ends 2 / (n (n - 1)); exact to degree 2n - 3. Radau (n >= 1): node -1 and the n - 1 zeros of (P_{n-1} + P_n)/(1 + x); w_0 = 2 / n^2, w_i = (1 - x_i) / (n^2 P_{n-1}(x_i)^2); exact to degree 2n - 2"
 fixture: gauss.tsv gauss_lobatto_legendre
 formula: "Newton iteration on the polynomial named in the formula, with crate::legendre (seed); the inner nodes of Lobatto are the Gauss-Jacobi (1, 1) nodes and those of Radau the Gauss-Jacobi (0, 1) nodes (the oracle uses this)"
-range_note: "Lobatto: 2 <= n (n = 1: InvalidInput nodes); Radau: 1 <= n; n <= MAX_ORDER; fixtures: n in {1..5, 8, 10, 16, 20, 32, 50}"
+range_note: "Lobatto: 2 <= n (n = 1: InvalidInput nodes); Radau: 1 <= n; n <= MAX_ORDER; fixtures: n in {1..5, 8, 10, 16, 20, 32, 50}, and Lobatto also n = 7 as an explicit oracle row because a denser grid reaches it"
 citations:
   - source: "DLMF 3.5(v) and 3.5(vi) (Gauss quadrature, monic recurrence, Jacobi matrix), https://dlmf.nist.gov/3.5"
     locator: "eqs. 3.5.18, 3.5.20_1, 3.5.30, 3.5.31; read 2026-11-29"

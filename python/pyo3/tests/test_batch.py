@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # Copyright 2026 Kevin J. Rice
+# pyright: reportMissingModuleSource=false
 """Buffer batch results and transactional errors."""
 
 import array
@@ -7,7 +8,7 @@ from typing import Literal
 from unittest import TestCase
 
 import pytest
-import ricemath_orthopoly_pyo3 as op
+from pyrmathorthopoly import _native_pyo3 as op
 
 equal = TestCase().assertEqual
 NAMES = [

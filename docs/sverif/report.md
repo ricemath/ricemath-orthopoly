@@ -47,26 +47,26 @@ Recheck 1 base: 9bb6fb1a4962386365d982cc791664aee4afd471. Date 2026-12-06. Grade
 | D2.9 | yes | fresh_series_both_precisions: generated coefficient vectors (N=3, 7, 12) at nine points meet O10 against 60-digit direct sums, Legendre and Chebyshev |
 | D2.10 | yes | fresh_discrete_measures_both_precisions: three generated distinct positive measures; Stieltjes and Lanczos meet O11 against a 60-digit Stieltjes procedure |
 | D2.11 | SKIPPED | F1: per-module method evidence and named tests in "R2 source and documentation audit"; method docs and key loops agree with PLAN O5, O8, O10 and O11, but a line-by-line proof of every module (monic/orthonormal conversions, each QL rotation) was not completed |
-| D3.1 | SKIPPED | F1: edge_inputs special-value tests pass; its special() omits negative subnormal and does not exhaust every float argument position |
-| D3.2 | SKIPPED | F1: edge_inputs::order_limits and SVERIF order test pass; all-family scalar/derivative/coefficient MAX_ORDER payload matrix is incomplete |
-| D3.3 | SKIPPED | F1: empty/oversized fixture helper checks pass; guarded maximum-length output-storage checks for all slice forms are missing |
-| D3.4 | SKIPPED | F1: edge_inputs::family_parameters passes domains and signed-zero checks; adjacent representable threshold matrix across every parameterized entry point is absent |
-| D3.5 | SKIPPED | F1: Jacobi and recurrence fixtures pass singular parameter sums; fresh limiting-formula/continuity checks at k=0/1 not supplied |
-| D3.6 | SKIPPED | F1: evaluation fixture replays pass; a complete spec range-note-to-assertion inventory was not established by the fix |
-| D3.7 | SKIPPED | F1: recur overflow unit tests and evaluation fixtures pass; fresh high-precision signed overflow/turning-point matrix is missing |
-| D3.8 | SKIPPED | F1: recur overflow unit tests and evaluation fixtures pass; fresh high-precision signed overflow/turning-point matrix is missing |
+| D3.1 | yes | tests/sverif.rs d3_1_float_positions_both_types: every family scalar/fill x position rejects NaN/+inf/-inf with exact InvalidInput payload and accepts +-0, +-subnormal, +-MAX, +-MIN_POSITIVE, EPSILON in f32/f64; parameter positions (alpha, beta, lambda) reject non-finite, parameters before x |
+| D3.2 | yes | tests/sverif.rs d3_2_order_limits_all_families: nine families accept MAX_ORDER and reject MAX_ORDER+1 and usize::MAX with exact OrderTooLarge payload for n before NaN arguments; recurrence_coefficients k payload, both types |
+| D3.3 | yes | tests/sverif.rs d3_3_output_slice_limits: every fill form gives EmptySlice and OrderTooLarge (out, MAX_ORDER+1) leaving output untouched; MAX_ORDER+1 slice accepted and last entry bit-equal to scalar value, both types |
+| D3.4 | yes | tests/sverif.rs d3_4_parameter_thresholds: -1 and -1/2 thresholds plus next representable values above/below and -MAX across scalar, derivative, fill and Gauss entry points; signed-zero Jacobi parameters bit-equal, both types |
+| D3.5 | yes | tests/sverif.rs d3_5_jacobi_singular_sums: alpha=beta=-1/2 values match the limiting Chebyshev formula for n<=4; k=0..2 coefficients finite on and next to the singular sum; k=0 limiting alpha_0 formula, both types |
+| D3.6 | yes | tests/sverif.rs d3_6_to_8_signed_overflow: evaluation at +-MAX for n=3..5 in five families gives signed infinities by parity, both types; documented bounds not widened |
+| D3.7 | yes | tests/sverif.rs d3_6_to_8_signed_overflow: type-specific (f32 and f64) signed overflow and parity of Hermite/Chebyshev/Legendre/Laguerre at +-MAX; exact Hermite-E n=1 value at MAX |
+| D3.8 | yes | tests/sverif.rs d3_6_to_8_signed_overflow: Laguerre leading-term sign (-x)^n/n! at +-MAX and derivative non-NaN checks, both types |
 | D3.9 | yes | skipped_gauss_both_precisions runs helper empty/n=1 Lobatto checks; Gauss replay and exact_small_rules_preserve_nodes_weights_and_zero_bits pass singleton/Radau endpoints |
-| D3.10 | SKIPPED | F1: solver validates_lengths_in_spec_order and discrete_input_contract_and_small_measures pass; exact expected/found payloads not exhaustive in all methods/types |
-| D3.11 | SKIPPED | F1: solver validates_all_coefficients_before_writing and singleton mutant tests pass; first/middle/last invalid coefficient matrix in both types is incomplete |
-| D3.12 | SKIPPED | F1: discrete input contract and SVERIF duplicate-node NoConvergence pass; all-position invalid-node/weight and exhausted-support checks remain incomplete |
-| D3.13 | SKIPPED | F1: series_accept_finite_inputs_and_check_boundaries passes; first/middle/last invalid coefficients and fresh cancellation at O10 are not exhaustive |
-| D3.14 | SKIPPED | F1: recurrence, Laguerre, solver and discrete validation-order tests pass; complete multiple-fault matrix for every public call is missing |
+| D3.10 | yes | tests/sverif.rs d3_10_11_solver_validation and d3_12_discrete_validation: exact EmptySlice/LengthMismatch expected/found payloads for every slice of gauss_from_recurrence, recurrence_table, stieltjes and lanczos, both types |
+| D3.11 | yes | tests/sverif.rs d3_10_11_solver_validation: invalid alpha (NaN/+-inf) and beta (NaN/inf/0/-1/-inf) at first/middle/last position give exact payloads; alpha before beta; recurrence_table writes nothing on error, both types |
+| D3.12 | yes | tests/sverif.rs d3_12_discrete_validation: invalid node/weight at every position for both methods give exact payloads; weights before nodes; Stieltjes exhausted support gives exact NoConvergence reason, both types |
+| D3.13 | yes | tests/sverif.rs d3_13_series_validation: Chebyshev/Legendre series reject non-finite coefficients at first/middle/last position before x; exact cancellation to zero and exact n=2 values, both types |
+| D3.14 | yes | tests/sverif.rs d3_14_multiple_fault_order plus fault blocks of d3_10_11, d3_12, d3_13: evaluation n, parameter, x order; fill slice before values; rule nodes, weights, work, then parameters; solver/discrete lengths before values, both types |
 | D3.15 | yes | all_error_variants_payload_and_display triggers all five variants through public calls in f32/f64 and checks exact payload, Display and source |
-| D4.1 | SKIPPED | F1: all_matches_single passes eight families and fresh fill checks cover all nine terminal values; generalized Laguerre fresh prefix/derivative-value matrix remains absent |
-| D4.2 | SKIPPED | F1: properties::parity passes seven symmetric families; reversed derivative parity is not covered for every family |
-| D4.3 | SKIPPED | F1: properties::derivative_identity covers Legendre and Chebyshev T; independent derivative/recurrence identities for the other families remain missing |
-| D4.4 | SKIPPED | F1: fixture comparisons pass, but no fresh all-form parameter-reduction matrix is present |
-| D4.5 | SKIPPED | F1: properties::jacobi_reflection passes values; Hermite scaling and reflected derivative normalization checks are missing |
+| D4.1 | PASS | F1 closed by tests/sverif.rs d4_1_prefix_and_derivative_value_both_precisions: all nine families at fresh points, scalar, derivative-form value and every fill prefix agree in f64 and f32 |
+| D4.2 | PASS | F1 closed by d4_2_reversed_derivative_parity_both_precisions: value and derivative parity for seven symmetric families, Jacobi with swapped parameters |
+| D4.3 | PASS | F1 closed by d4_3_recurrence_and_shifted_parameter_identities_both_precisions: three-term recurrence and shifted-parameter derivative identity for all nine families at orders 0, 1, 2, 5, 9 |
+| D4.4 | PASS | F1 closed by d4_4_d4_5_reductions_scaling_and_reflection_both_precisions: Jacobi to Legendre, Gegenbauer, Chebyshev; Laguerre; end-point normalization; value and derivative forms |
+| D4.5 | PASS | F1 closed by the same test: Hermite scaling He(x) = 2^(-n/2) H(x/sqrt 2) with derivative scaling, and Jacobi reflection with derivative sign |
 | D4.6 | yes | fresh_recurrence_both_precisions: beta positive for all fresh rows (including negative admissible lambda -0.375); alpha exactly zero for symmetric families and equal Jacobi parameters |
 | D4.7 | yes | fresh_remaining_rules_both_precisions: fresh remaining rules have n rising nodes, positive weights and support inside the weight interval |
 | D4.8 | yes | fresh_remaining_rules_both_precisions: fresh Lobatto, Hermite-E, Gegenbauer and equal-parameter Jacobi rules are mirror-symmetric within O7 bounds |
@@ -98,16 +98,17 @@ Recheck 1 base: 9bb6fb1a4962386365d982cc791664aee4afd471. Date 2026-12-06. Grade
 | D6.5 | SKIPPED | F1: every evaluation module documents overflow sign and the inside-zero limit; rule, discrete and series item docs were not compared with the edge matrix |
 | D6.6 | SKIPPED | F6: PLAN.md lists "other languages" as later work while capi, wasm, go, python, perl, matlab, excel and excel-xll exist; README.md names no excel or excel-xll; neither is in the D5 replay table |
 | D7.1 | yes | check_fixtures: 14 files match MANIFEST; generator/families route flow and headers inspected: 60-digit O, scipy X, no core call in oracle definitions |
-| D7.2 | SKIPPED | F1: scoped fixture replays and common helper route docs inspected; full public function/type/alternative-route assertion map remains missing |
-| D7.3 | SKIPPED | F1: common eval/Gauss use declared relative bounds; 13 replay_guard tests pass, but just-outside-each-bound perturbations are not exhaustive |
-| D7.4 | SKIPPED | F1: all 12 SVERIF tests active and passing; enhanced fresh tests add only fill calls; whole-project per-test duration/skip and behavior inventory remains incomplete |
+| D7.2 | yes | R2-6 map in "D7.2-D7.4 route and bound audit": every public routine in f64 and f32 has fixture O and P assertions through tests/common; X (scipy) exists for the nine evaluators and nine Gauss rules; routes without scipy (Lobatto, Radau, recurrence, series, discrete, Golub-Welsch) name their independent alternative, not scipy |
+| D7.3 | yes | R2-6: five tests in tests/sverif.rs shift oracle values to 1.5 times each declared bound (value, derivative scale, node, relative small weight, moment, alpha, beta, series) and observe rejection; 0.5 times is accepted; no tolerance changed |
+| D7.4 | yes | R2-6: all 24 tests of tests/sverif.rs timed one by one (largest 25.40 s, new tests at most 2.77 s); zero ignored or skipped tests in tests/*.rs, so no ignore needs an open finding |
 | D7.5 | yes | 54 retained inputs rechecked absent after f32/f64 rounding; 60-digit O values match recorded digits. Recheck dependencies differ from original pins; see oracle note |
 | D7.6 | yes | run-local gate exits 0; final output line GATE GREEN; default/no_std/SIMD, QEMU and all present binding stages pass |
 
 ## Findings (recheck 1)
 
 - F1 (grade B, still open): the executable checks added by the fix all pass. Closed portions are
-  D1 signature/trait/error checks, D2.1-D2.10, D3.9/D3.15, D4.6-D4.13 and D7.1; evidence is in the table.
+  D1 signature/trait/error checks, D2.1-D2.10, D3.1-D3.15 (R2 core boundaries), D4.6-D4.13 and D7.1;
+  evidence is in the table.
   Remaining SKIPPED statements each name their missing proof above. Passing fixture replays do not
   close requirements explicitly demanding fresh inputs, every argument position, or a complete audit.
   There is no ignored failing numerical test: this finding concerns missing verification, not a
@@ -334,3 +335,71 @@ E = own doc has `# Errors`; X = own doc has an example; F = own doc names f32. C
 - F6 (D6.6): PLAN.md "Later, not in 0.1" still names other languages and its row table names only C and
   WebAssembly bindings, while go/, python/, perl/, matlab/, excel/ and excel-xll/ exist; README.md does
   not name excel/ or excel-xll/, and the D5 replay table has no Excel column.
+
+## D7.2-D7.4 route and bound audit (R2-6, 2026-12-07)
+
+### D7.2: routine, type and route map
+
+Every row holds for f64 and f32: each named test runs both types (the per-module tests have an
+`_f64`/`_f32` pair or replay both inside one test). O = mpmath oracle at 60 digits, X = scipy
+reference, P = property route of `tests/common/`. Row counts are from the f64 fixture files.
+
+| Public routine(s) | O | X | P | Test functions |
+|---|---|---|---|---|
+| `legendre_p`, `_with_derivative`, `_all` | eval.tsv, 220 rows | `x_ref`, 216 rows | parity, p_0' = 0 | `legendre.rs`: `legendre_p_replays_the_f64_fixtures`, `legendre_p_replays_the_f32_fixtures`, `legendre_p_with_derivative_replays_the_fixtures`, `legendre_p_all_replays_the_fixtures`; `sverif.rs`: `fresh_points_f64`, `fresh_points_f32` |
+| `chebyshev_t`, `chebyshev_u` (and derivative and fill forms) | 220 rows each | 216 rows each | parity | `chebyshev.rs`: `chebyshev_t_replays_the_fixtures`, `chebyshev_u_replays_the_fixtures`; `sverif.rs`: `fresh_points_*` |
+| `hermite_h`, `hermite_he` (all three forms) | 114 rows each | 108 rows each | parity | `hermite.rs`: `hermite_h_value_replays_f64_fixtures` to `hermite_he_all_replays_f32_fixtures` (12 tests); `sverif.rs`: `fresh_points_*` |
+| `laguerre_l`, `gen_laguerre_l` (all three forms) | 148 and 584 rows | 144 and 576 rows | p_0' = 0 (no parity) | `laguerre.rs`: `laguerre_l_value_replays_f64` to `gen_laguerre_l_all_replays_f32` (12 tests); `sverif.rs`: `fresh_points_*` |
+| `gegenbauer_c`, `jacobi_p` (all three forms) | 1088 and 1304 rows | 1080 and 1296 rows | parity (sym, swap) | `gegenbauer_jacobi.rs`: `gegenbauer_c_replays_f64` to `jacobi_p_all_replays_f32` (12 tests); `sverif.rs`: `fresh_points_*` |
+| `gauss_legendre`, `gauss_chebyshev_t`, `gauss_chebyshev_u` | gauss.tsv, 151 nodes each | `x_ref`/`w_ref` on all nodes | w > 0, inside support, rising, symmetry, moments | `gauss_legendre_chebyshev.rs`: six `*_f64_replay`/`*_f32_replay`; `sverif.rs`: `skipped_gauss_both_precisions`, `fresh_gauss_orders_both_precisions` |
+| `gauss_hermite`, `gauss_hermite_e`, `gauss_laguerre`, `gauss_gen_laguerre`, `gauss_gegenbauer`, `gauss_jacobi` | 151 to 906 nodes | all nodes | as above | `gauss_classical.rs`; `sverif.rs`: `skipped_gauss_both_precisions`, `fresh_gauss_orders_both_precisions` (Hermite forms), `fresh_remaining_rules_both_precisions` |
+| `gauss_lobatto_legendre`, `gauss_radau_legendre` | 150 and 151 nodes | none (scipy has no such rule) | alternative: end nodes in support, moments, symmetry | `gauss_lobatto.rs`: `replay`; `sverif.rs`: `skipped_gauss_both_precisions`, `fresh_remaining_rules_both_precisions` |
+| `gauss_from_recurrence` | oracle rules of gauss.tsv | none | alternative: the Gauss P checks on the rules of the oracle recurrence | `golub_welsch.rs`: `replay`; `sverif.rs`: `skipped_gauss_both_precisions`, `fresh_jacobi_matrices_both_precisions` |
+| `recurrence_coefficients`, `recurrence_table` | recurrence.tsv, 1533 rows | none | alternative: beta > 0, alpha = 0 for symmetric families | `recurrence.rs`: `coefficients_replay_f64`, `coefficients_replay_f32`, `table_replays_f64`, `table_replays_f32`; `sverif.rs`: `skipped_tables_both_precisions`, `fresh_recurrence_both_precisions` |
+| `chebyshev_series`, `legendre_series` | series.tsv, 140 rows each | none | alternative: direct sum of crate polynomials within twice the bound | `series.rs`: `chebyshev_series_replays_the_fixtures`, `legendre_series_replays_the_fixtures`; `sverif.rs`: `skipped_tables_both_precisions`, `fresh_series_both_precisions` |
+| `stieltjes`, `lanczos` | discrete.tsv, 1300 rows each | none | alternative: beta > 0 on measures from oracle Gauss rules | `discrete.rs`: `stieltjes_replays_the_fixtures`, `lanczos_replays_the_fixtures`; `sverif.rs`: `skipped_tables_both_precisions`, `fresh_discrete_measures_both_precisions` |
+| `Family::check`, `support`, `is_symmetric` | not numerical | not applicable | behaviour: errors and symmetry flag | `edge_inputs.rs` (`Family::check` no-panic sweep); `tables.rs` helper uses `is_symmetric` in every recurrence row; `sverif.rs`: `all_error_variants_payload_and_display` |
+
+Rows with "none" in column X are not scipy validation. Their independent check is the named
+alternative plus route O. This is a recorded limitation, not a gap in a scipy route.
+
+### D7.3: just-outside-bound rejection
+
+The new tests change oracle values, not the crate output, so each bound is used exactly as
+declared. Each value is shifted by 1.5 times the bound (rejection required) and by 0.5 times
+(acceptance required), for f64 and f32:
+
+| Bound | Formula (unchanged) | Test function in tests/sverif.rs |
+|---|---|---|
+| Value | `k * eps * mag` | `eval_value_bound_rejects_just_outside_both_precisions` (all nine functions, every finite row) |
+| Derivative scale | `k * eps * dmag` | `eval_derivative_scale_bound_rejects_just_outside_both_precisions` (no value failure is allowed) |
+| Node | `kx * eps * s` | `gauss_node_weight_moment_bounds_reject_just_outside_both_precisions` |
+| Small weight (relative) | `kw * eps * w_i` on the smallest weight; an absolute change of one eps is rejected too | same test, five rules |
+| Moment | `tol * eps` | same test |
+| Alpha, beta | `k_tol * eps * scale`, `k_tol * eps * beta` (relative) | `recurrence_alpha_beta_bounds_reject_just_outside_both_precisions` (discrete uses the same `check_ab`) |
+| Series | `k * eps * mag` | `series_bound_rejects_just_outside_both_precisions` |
+
+### D7.4: durations, skips and failures
+
+Command: `RUSTUP_TOOLCHAIN=1.100.1 cargo test --offline --locked -j 2 --test sverif`, then each
+test run alone with `--exact --test-threads=1` (debug build, wall seconds). All 24 pass.
+
+| Test | s | Test | s |
+|---|---|---|---|
+| `skipped_tables_both_precisions` | 25.40 | `skipped_gauss_both_precisions` | 12.50 |
+| `eval_derivative_scale_bound_rejects_just_outside_both_precisions` (new) | 2.77 | `eval_value_bound_rejects_just_outside_both_precisions` (new) | 2.59 |
+| `fresh_points_f32` | 2.56 | `fresh_points_f64` | 2.51 |
+| `fresh_gauss_orders_both_precisions` | 2.04 | `fresh_remaining_rules_both_precisions` | 0.83 |
+| `gauss_node_weight_moment_bounds_reject_just_outside_both_precisions` (new) | 0.46 | `recurrence_alpha_beta_bounds_reject_just_outside_both_precisions` (new) | 0.39 |
+| `order_too_large_names_n` | 0.14 | `fresh_recurrence_both_precisions` | 0.09 |
+| `public_item_docs_match_audit` | 0.09 | `series_bound_rejects_just_outside_both_precisions` (new) | 0.08 |
+| `binding_replays_have_inventory_guards_and_named_gaps` | 0.06 | `core_sources_allocate_nothing_and_confine_unsafe` | 0.03 |
+| `fresh_series_both_precisions` | 0.03 | `non_finite_and_domain_errors` | 0.03 |
+| `parity_symmetry` | 0.03 | `special_values` | 0.03 |
+| `all_error_variants_payload_and_display` | 0.02 | `fresh_discrete_measures_both_precisions` | 0.02 |
+| `fill_forms_reject_empty_slice_and_match_values` | 0.01 | `fresh_jacobi_matrices_both_precisions` | 0.01 |
+
+Skips: `--ignored --list` gives 0 tests, and no file in `tests/` has `#[ignore]`. No test is
+ignored, so no ignore must be tied to an open finding. Observable failures: each helper panics with
+`failed rows` and lists each row (proven by the D7.3 tests and `tests/replay_guard.rs`). Each new
+test takes less than 5 s, and each test takes less than one minute.

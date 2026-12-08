@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 from unittest import TestCase
 
-import ricemath_orthopoly as op
+import pyrmathorthopoly as op
 
 equal = TestCase().assertEqual
 contains = TestCase().assertIn

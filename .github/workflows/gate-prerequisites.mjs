@@ -20,6 +20,8 @@ function checkWorkflowPins(folder) {
   }
   for (const file of files.filter((name) => name.endsWith('.yml'))) {
     for (const line of readFileSync(join(folder, file), 'utf8').split('\n')) {
+      // macos-13 and macos-14 are retired GitHub runners: a job on them never runs.
+      assert.doesNotMatch(line, /\bmacos-1[34]\b/, `${file}: retired runner macos-13 or macos-14 is not allowed`);
       if (!/^\s*(?:-\s*)?uses\s*:/.test(line)) continue;
       assert.match(line, /^\s*(?:-\s*)?uses: [\w.-]+\/[\w.-]+(?:\/[\w./-]+)?@[a-fA-F0-9]{40} # \S.*$/, `${file}: action must use a full commit hash and tag comment`);
     }
@@ -128,6 +130,45 @@ if (process.argv[2] === '--check-workflows') {
     checkWorkflowPins(join(root, '.github/workflows'));
   });
 
+  function wheelsCase(change = () => {}) {
+    const gate = readFileSync(join(root, 'tools/gate.sh'), 'utf8');
+    const check = gate.match(/step "wheels\.yml publishes only[^\n]*\npython3 -I - <<'PY'\n([\s\S]*?)\nPY\n/);
+    assert.ok(check, 'gate must contain the wheels.yml publish step');
+    const folder = mkdtempSync(join(tmpdir(), 'gate-wheels-'));
+    try {
+      mkdirSync(join(folder, '.github/workflows'), { recursive: true });
+      const file = join(folder, '.github/workflows/wheels.yml');
+      copyFileSync(join(root, '.github/workflows/wheels.yml'), file);
+      change(file);
+      return spawnSync('python3', ['-I', '-'], {
+        input: check[1], cwd: folder, encoding: 'utf8', timeout: 5000,
+      });
+    } finally {
+      rmSync(folder, { recursive: true, force: true });
+    }
+  }
+
+  test('real wheels.yml passes the publish step', () => {
+    const result = wheelsCase();
+    assert.equal(result.status, 0, result.stderr);
+  });
+  test('wheels.yml without the publish job fails the publish step', () => {
+    const result = wheelsCase((file) => {
+      const text = readFileSync(file, 'utf8');
+      writeFileSync(file, text.slice(0, text.indexOf('\n  publish:')) + '\n');
+    });
+    assert.equal(result.status, 1, result.stderr);
+    assert.match(result.stderr, /publish job is missing/);
+  });
+  test('wheels.yml with an unpinned action fails the publish step', () => {
+    const result = wheelsCase((file) => {
+      const text = readFileSync(file, 'utf8');
+      writeFileSync(file, text.replace('pypa/gh-action-pypi-publish@aef6c9b6e301dc803e1bc9133e9ce67ae9b0906b # v1.14.3', 'pypa/gh-action-pypi-publish@v1.14.3'));
+    });
+    assert.equal(result.status, 1, result.stderr);
+    assert.match(result.stderr, /not pinned/);
+  });
+
   function releaseFilesCase(change = () => {}) {
     const gate = readFileSync(join(root, 'tools/gate.sh'), 'utf8');
     const check = gate.match(/step "release files: CITATION\.cff and \.zenodo\.json"\npython3 -I - <<'PY'\n([\s\S]*?)\nPY\n/);
@@ -184,6 +225,79 @@ if (process.argv[2] === '--check-workflows') {
     const result = releaseFilesCase((folder) => writeFileSync(join(folder, '.zenodo.json'), '{'));
     assert.equal(result.status, 1, result.stderr);
   });
+  function cratePackageCase(listing, exitCode = 0) {
+    const gate = readFileSync(join(root, 'tools/gate.sh'), 'utf8');
+    const check = gate.match(/step "crates\.io package: file list and size"\npython3 -I - <<'PY'\n([\s\S]*?)\nPY\n/);
+    assert.ok(check, 'gate must contain the crates.io package step');
+    const folder = mkdtempSync(join(tmpdir(), 'gate-crate-package-'));
+    try {
+      mkdirSync(join(folder, 'bin'));
+      writeFileSync(join(folder, 'list.txt'), listing.join('\n') + '\n');
+      const stub = join(folder, 'bin', 'cargo');
+      writeFileSync(stub, `#!/bin/sh\ncat "${join(folder, 'list.txt')}"\nexit ${exitCode}\n`);
+      chmodSync(stub, 0o755);
+      return spawnSync('python3', ['-I', '-'], {
+        input: check[1], cwd: folder, encoding: 'utf8', timeout: 5000,
+        env: { ...process.env, PATH: `${join(folder, 'bin')}:${process.env.PATH}` },
+      });
+    } finally {
+      rmSync(folder, { recursive: true, force: true });
+    }
+  }
+
+  function repositoryList() {
+    // The gate puts ~/.cargo/bin first on PATH; do the same here so cargo is found.
+    const path = [join(process.env.HOME ?? '', '.cargo/bin'), process.env.PATH ?? ''].join(':');
+    const result = spawnSync('cargo', ['package', '--list', '--allow-dirty', '--offline'], {
+      cwd: root, encoding: 'utf8', timeout: 50000, env: { ...process.env, PATH: path },
+    });
+    assert.equal(result.status, 0, result.stderr);
+    return result.stdout.split('\n').filter(Boolean);
+  }
+
+  test('crates.io package: the list of this repository passes', () => {
+    const result = cratePackageCase(repositoryList());
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stdout, /^crates\.io package: \d+ files, archive \d+ bytes$/m);
+  });
+  test('crates.io package: an extra path fails and is named', () => {
+    const result = cratePackageCase([...repositoryList(), 'tools/gate.sh']);
+    assert.equal(result.status, 1, result.stderr);
+    assert.match(result.stderr, /not allowed.*tools\/gate\.sh/);
+  });
+  test('crates.io package: a list without LICENSE-MIT fails', () => {
+    const result = cratePackageCase(repositoryList().filter((path) => path !== 'LICENSE-MIT'));
+    assert.equal(result.status, 1, result.stderr);
+    assert.match(result.stderr, /missing.*LICENSE-MIT/);
+  });
+  test('crates.io package: a failing cargo fails', () => {
+    const result = cratePackageCase(['Cargo.toml'], 1);
+    assert.equal(result.status, 1, result.stderr);
+    assert.match(result.stderr, /cargo package --list failed/);
+  });
+  test('release workflow: tag trigger, trusted publishing, pinned actions, no secrets', () => {
+    const text = readFileSync(join(root, '.github/workflows/release.yml'), 'utf8');
+    assert.match(text, /^name: release$/m);
+    assert.match(text, /^on:\n  push:\n    tags: \["v\*"\]\n\npermissions:\n  contents: read\n/m);
+    assert.equal((text.match(/^ {2}[\w-]+:$/gm) ?? []).length, 3, 'only push, check and publish-crate');
+    assert.doesNotMatch(text, /pull_request|workflow_dispatch|schedule/);
+    assert.doesNotMatch(text, /secrets\./);
+    const [check, publish] = text.split(/^ {2}publish-crate:$/m);
+    assert.ok(publish, 'job publish-crate is required');
+    assert.match(check, /^ {2}check:\n {4}runs-on: ubuntu-24\.04$/m);
+    assert.doesNotMatch(check, /id-token/);
+    assert.match(check, /run: nice -n 10 tools\/gate\.sh[\s\S]*test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"[\s\S]*run: cargo publish --dry-run --locked/);
+    assert.match(publish, /^ {4}needs: check$/m);
+    assert.match(publish, /^ {4}environment: crates-io$/m);
+    assert.match(publish, /^ {4}permissions:\n {6}contents: read\n {6}id-token: write$/m);
+    assert.match(publish, /id: exists[\s\S]*index\.crates\.io\/ri\/ce\/ricemath-orthopoly/);
+    assert.match(publish, /uses: rust-lang\/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1\.0\.6\n {8}id: auth\n {8}if: steps\.exists\.outputs\.found == 'false'/);
+    assert.match(publish, /if: steps\.exists\.outputs\.found == 'false'\n {8}run: cargo publish --locked\n {8}env:\n {10}CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}/);
+    for (const line of text.split('\n').filter((row) => /^\s*(?:-\s*)?uses:/.test(row))) {
+      assert.match(line, /@[0-9a-f]{40} # v\S+$/);
+    }
+    assert.match(text, /never run[\s\S]*first version by hand[\s\S]*publishes nothing for a version that is on crates\.io/);
+  });
   for (const [name, line, passes] of [
     ['unpinned action', '      - uses: actions/checkout@v4', false],
     ['pinned action', '      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2', true],
@@ -192,6 +306,22 @@ if (process.argv[2] === '--check-workflows') {
       const folder = mkdtempSync(join(tmpdir(), 'gate-pins-'));
       try {
         writeFileSync(join(folder, 'ci.yml'), `${line}\n`);
+        const result = spawnSync(process.execPath, [fileURLToPath(import.meta.url), '--check-workflows', folder], { encoding: 'utf8', timeout: 5000 });
+        assert.equal(result.status, passes ? 0 : 1, result.stderr);
+      } finally {
+        rmSync(folder, { recursive: true, force: true });
+      }
+    });
+  }
+  for (const [name, line, passes] of [
+    ['retired macOS runner fails', '    runs-on: macos-13', false],
+    ['retired macOS 14 runner fails', '          - runner: macos-14', false],
+    ['current macOS runner passes', '          - runner: macos-15-intel', true],
+  ]) {
+    test(name, () => {
+      const folder = mkdtempSync(join(tmpdir(), 'gate-runners-'));
+      try {
+        writeFileSync(join(folder, 'wheels.yml'), `${line}\n`);
         const result = spawnSync(process.execPath, [fileURLToPath(import.meta.url), '--check-workflows', folder], { encoding: 'utf8', timeout: 5000 });
         assert.equal(result.status, passes ? 0 : 1, result.stderr);
       } finally {

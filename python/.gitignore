@@ -1,0 +1,3 @@
+build/
+*.egg-info/
+pyrmathorthopoly/_lib/

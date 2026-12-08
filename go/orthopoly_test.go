@@ -88,7 +88,7 @@ func TestFixtureCounts(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			equal(t, len(table.Rows), [2][6]int{{4012, 3321, 1115, 1533, 280, 2600}, {3976, 1517, 895, 1533, 280, 2600}}[j][i])
+			equal(t, len(table.Rows), [2][6]int{{4012, 3334, 1125, 1533, 280, 2600}, {3976, 1530, 905, 1533, 280, 2600}}[j][i])
 			equal(t, table.Col(table.Columns[0]), 0)
 			equal(t, table.Col("absent"), -1)
 		}

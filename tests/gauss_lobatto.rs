@@ -20,12 +20,13 @@ fn replay<T: Float>(lobatto_counts: (usize, usize), radau_counts: (usize, usize)
 
 #[test]
 fn rules_replay_f64() {
-    replay::<f64>((10, 150), (11, 151));
+    // Lobatto order 7 is an explicit oracle row (a denser grid reached it).
+    replay::<f64>((11, 157), (11, 151));
 }
 
 #[test]
 fn rules_replay_f32() {
-    replay::<f32>((8, 68), (9, 69));
+    replay::<f32>((9, 75), (9, 69));
 }
 
 fn invalid_inputs_preserve_outputs<T: Float>() {

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # Copyright 2026 Kevin J. Rice
+# pyright: reportMissingModuleSource=false
 """Rule and error parity with the ctypes package."""
 
 import runpy
@@ -7,8 +8,9 @@ from pathlib import Path
 from unittest import TestCase
 
 import pytest
-import ricemath_orthopoly as reference
-import ricemath_orthopoly_pyo3 as op
+from pyrmathorthopoly import _ctypes_api as reference
+from pyrmathorthopoly import _native_pyo3 as op
+from pyrmathorthopoly import _rules
 
 SOURCE = runpy.run_path(str(Path(__file__).resolve().parents[2] / "tests/test_rules.py"))
 equal = TestCase().assertEqual
@@ -26,7 +28,7 @@ def test_rules(name: str, precision: str) -> None:
     for code, member in enumerate(reference.Family.__members__):
         family = getattr(op.Family, member)
         equal(family == code, second=True)
-        equal(op.family_support(family), reference.family_support(code))
+        equal(op.family_support(family), _rules.family_support(code))
 
 
 @pytest.mark.parametrize("suffix", ["", "_f32"])

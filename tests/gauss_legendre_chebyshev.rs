@@ -9,16 +9,17 @@ use ricemath_orthopoly::gauss_legendre::gauss_legendre;
 fn gauss_legendre_f64_replay() {
     let report =
         common::gauss::replay::<f64, _>("gauss_legendre", |_, _, x, w| gauss_legendre(x, w));
-    assert_eq!(report.rules, 11);
-    assert_eq!(report.nodes, 151);
+    // Order 6 is an explicit oracle row (a denser grid reached it).
+    assert_eq!(report.rules, 12);
+    assert_eq!(report.nodes, 157);
 }
 
 #[test]
 fn gauss_legendre_f32_replay() {
     let report =
         common::gauss::replay::<f32, _>("gauss_legendre", |_, _, x, w| gauss_legendre(x, w));
-    assert_eq!(report.rules, 9);
-    assert_eq!(report.nodes, 69);
+    assert_eq!(report.rules, 10);
+    assert_eq!(report.nodes, 75);
 }
 
 #[test]

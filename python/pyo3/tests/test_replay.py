@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # Copyright 2026 Kevin J. Rice
+# pyright: reportMissingModuleSource=false
 """Replay Rust fixture bits through scalar and buffer PyO3 calls."""
 
 import array
@@ -11,7 +12,7 @@ from pathlib import Path
 from unittest import TestCase
 
 import pytest
-import ricemath_orthopoly_pyo3 as op
+from pyrmathorthopoly import _native_pyo3 as op
 
 HELPER = Path(__file__).resolve().parents[2] / "tests" / "_transcript.py"
 SPEC = importlib.util.spec_from_file_location("_pyo3_transcript", HELPER)

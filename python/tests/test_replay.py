@@ -5,8 +5,8 @@
 from pathlib import Path
 from unittest import TestCase
 
+import pyrmathorthopoly as op
 import pytest
-import ricemath_orthopoly as op
 from _transcript import ADAPTERS, read_transcript, replay, transcript_path
 
 equal = TestCase().assertEqual

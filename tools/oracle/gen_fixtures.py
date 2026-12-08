@@ -135,6 +135,9 @@ RULE_PARAMS = {
     "gauss_jacobi": [(0.0, 0.0), (-0.5, -0.5), (0.5, -0.5), (2.0, 3.0), (-0.75, 1.25), (10.0, 0.5)],
 }
 N_GAUSS = {"f64": [1, 2, 3, 4, 5, 8, 10, 16, 20, 32, 50], "f32": [1, 2, 3, 4, 5, 8, 10, 16, 20]}
+# Explicit Gauss rows: inputs between the N_GAUSS orders that a 10x denser grid reached
+# (the fresh-order tests of tests/sverif.rs failed there); kept so the fixtures replay them.
+EXTRA_GAUSS = {"gauss_legendre": [6], "gauss_lobatto_legendre": [7]}
 N_DISCRETE = [1, 2, 3, 5, 8, 10, 16, 20]
 F32_WEIGHT_RANGE = (1e-30, 1e30)
 REC_K = [*range(65), 100, 1000, 100000, MAX_ORDER]
@@ -683,6 +686,8 @@ def gauss_rows(
             orders = dense_grid(N_GAUSS[kind], refinement, integer=True)
             if density > 1:
                 orders = sorted(set(orders) | set(dense_grid(N_DISCRETE, refinement, integer=True)))
+            if (a0, b0) in params:
+                orders = sorted(set(orders) | set(EXTRA_GAUSS.get(rule, [])))
             for n in orders:
                 if rule == "gauss_lobatto_legendre" and n < 2:
                     continue
