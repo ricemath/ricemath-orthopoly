@@ -8,9 +8,9 @@ from pathlib import Path
 from unittest import TestCase
 
 import pytest
-from pyrmorthopoly import _ctypes_api as reference
-from pyrmorthopoly import _native_pyo3 as op
-from pyrmorthopoly import _rules
+from pyrmathorthopoly import _ctypes_api as reference
+from pyrmathorthopoly import _native_pyo3 as op
+from pyrmathorthopoly import _rules
 
 SOURCE = runpy.run_path(str(Path(__file__).resolve().parents[2] / "tests/test_rules.py"))
 equal = TestCase().assertEqual

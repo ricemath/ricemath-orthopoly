@@ -7,8 +7,8 @@ import inspect
 from collections.abc import Callable
 from unittest import TestCase
 
-import pyrmorthopoly
-from pyrmorthopoly import _ctypes_api, _native_pyo3
+import pyrmathorthopoly
+from pyrmathorthopoly import _ctypes_api, _native_pyo3
 
 equal = TestCase().assertEqual
 
@@ -64,6 +64,6 @@ def test_family_members_are_equal() -> None:
 
 def test_package_uses_the_compiled_module() -> None:
     """Given the compiled module is importable, when the package is imported, then it is used."""
-    equal(pyrmorthopoly.BACKEND, "pyo3")
-    equal(pyrmorthopoly.legendre_p is _native_pyo3.legendre_p, second=True)
-    equal(pyrmorthopoly.OrthopolyError is _native_pyo3.OrthopolyError, second=True)
+    equal(pyrmathorthopoly.BACKEND, "pyo3")
+    equal(pyrmathorthopoly.legendre_p is _native_pyo3.legendre_p, second=True)
+    equal(pyrmathorthopoly.OrthopolyError is _native_pyo3.OrthopolyError, second=True)

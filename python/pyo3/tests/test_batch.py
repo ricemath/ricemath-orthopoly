@@ -8,7 +8,7 @@ from typing import Literal
 from unittest import TestCase
 
 import pytest
-from pyrmorthopoly import _native_pyo3 as op
+from pyrmathorthopoly import _native_pyo3 as op
 
 equal = TestCase().assertEqual
 NAMES = [

@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 from unittest import TestCase
 
-import pyrmorthopoly as op
+import pyrmathorthopoly as op
 import pytest
 
 equal = TestCase().assertEqual
@@ -36,7 +36,7 @@ def test_missing_library(tmp_path: Path) -> None:
     missing = str(tmp_path / "absent.so")
     with pytest.raises(subprocess.CalledProcessError) as caught:
         subprocess.check_output(
-            [sys.executable, "-c", "import pyrmorthopoly"],
+            [sys.executable, "-c", "import pyrmathorthopoly"],
             env={**os.environ, "RICEMATH_ORTHOPOLY_LIB": missing},
             stderr=subprocess.STDOUT,
             timeout=10,

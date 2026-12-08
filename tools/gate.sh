@@ -166,6 +166,9 @@ fi
 step "JavaScript lint v1"
 for f in $(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | sort || true); do node --check "$f"; done
 if [ -n "$(find wasm/js -name '*.js' 2>/dev/null)" ]; then tsc -p tools/lint/tsconfig.lint.json; fi
+step "Python: package name prefix is pyrmath"
+a='py''rm'; b='PY''RM'
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then fail "old Python name prefix: rename to pyrmath"; fi
 step "Python lint v1"
 ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort);
 step "shell lint v1"
@@ -296,21 +299,21 @@ python3 -I - <<'PY' || fail "wheel check failed"
 import pathlib, sys, zipfile
 wheels = sorted(pathlib.Path("target/wheels").glob("*.whl"))
 names = [w.name for w in wheels]
-if len(wheels) != 1 or not names[0].startswith("pyrmorthopoly-0.1.0-cp311-abi3-") or names[0].endswith("-any.whl"):
-  sys.exit(f"expected one pyrmorthopoly-0.1.0-cp311-abi3-<platform> wheel, found {names}")
+if len(wheels) != 1 or not names[0].startswith("pyrmathorthopoly-0.1.0-cp311-abi3-") or names[0].endswith("-any.whl"):
+  sys.exit(f"expected one pyrmathorthopoly-0.1.0-cp311-abi3-<platform> wheel, found {names}")
 content = zipfile.ZipFile(wheels[0]).namelist()
-if not any(n.startswith("pyrmorthopoly/_native_pyo3.") and n.endswith((".so", ".pyd")) for n in content):
-  sys.exit(f"{names[0]} holds no compiled module pyrmorthopoly/_native_pyo3")
-if "pyrmorthopoly/_ctypes_api.py" not in content:
+if not any(n.startswith("pyrmathorthopoly/_native_pyo3.") and n.endswith((".so", ".pyd")) for n in content):
+  sys.exit(f"{names[0]} holds no compiled module pyrmathorthopoly/_native_pyo3")
+if "pyrmathorthopoly/_ctypes_api.py" not in content:
   sys.exit(f"{names[0]} holds no ctypes fallback layer")
 print(names[0])
 PY
 python3 -m venv --system-site-packages target/wheel-venv
-target/wheel-venv/bin/python -m pip install -q --no-deps --no-index target/wheels/pyrmorthopoly-0.1.0-cp311-abi3-*.whl
+target/wheel-venv/bin/python -m pip install -q --no-deps --no-index target/wheels/pyrmathorthopoly-0.1.0-cp311-abi3-*.whl
 mkdir -p target/wheel-run
 (
   root=$PWD; cd target/wheel-run
-  env -u RICEMATH_ORTHOPOLY_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 "$root/target/wheel-venv/bin/python" -c 'import pyrmorthopoly as p, sys; f = p._native_pyo3.__file__; print(p.BACKEND, f); sys.exit(0 if "wheel-venv" in f and p.BACKEND == "pyo3" and p.legendre_p is p._native_pyo3.legendre_p else "the installed compiled module is not in use")'
+  env -u RICEMATH_ORTHOPOLY_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 "$root/target/wheel-venv/bin/python" -c 'import pyrmathorthopoly as p, sys; f = p._native_pyo3.__file__; print(p.BACKEND, f); sys.exit(0 if "wheel-venv" in f and p.BACKEND == "pyo3" and p.legendre_p is p._native_pyo3.legendre_p else "the installed compiled module is not in use")'
   env -u RICEMATH_ORTHOPOLY_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 RICEMATH_ORTHOPOLY_TRANSCRIPT="$root/target/python/fixture_results.tsv" "$root/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider "$root/python/tests/test_replay.py"
 )
 

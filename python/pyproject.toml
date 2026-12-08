@@ -3,7 +3,7 @@ requires = ["maturin>=1.16,<2"]
 build-backend = "maturin"
 
 [project]
-name = "pyrmorthopoly"
+name = "pyrmathorthopoly"
 version = "0.1.0"
 description = "Orthogonal polynomials and Gauss quadrature rules in f64 and f32, compiled with pyo3, with a ctypes fallback."
 license = "MIT OR Apache-2.0"
@@ -28,10 +28,10 @@ classifiers = [
 Repository = "https://github.com/ricemath/ricemath-orthopoly-rust"
 
 [tool.maturin]
-# The wheel holds the compiled module pyrmorthopoly._native_pyo3 and the ctypes layer as fallback.
+# The wheel holds the compiled module pyrmathorthopoly._native_pyo3 and the ctypes layer as fallback.
 manifest-path = "pyo3/Cargo.toml"
 bindings = "pyo3"
-module-name = "pyrmorthopoly._native_pyo3"
+module-name = "pyrmathorthopoly._native_pyo3"
 python-source = "."
-python-packages = ["pyrmorthopoly"]
+python-packages = ["pyrmathorthopoly"]
 features = ["pyo3/abi3-py311", "pyo3/extension-module"]

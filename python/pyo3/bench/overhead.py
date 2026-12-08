@@ -11,8 +11,8 @@ import timeit
 from collections.abc import Callable
 from functools import partial
 
-from pyrmorthopoly import _ctypes_api as ctypes_op
-from pyrmorthopoly import _native_pyo3 as pyo3_op
+from pyrmathorthopoly import _ctypes_api as ctypes_op
+from pyrmathorthopoly import _native_pyo3 as pyo3_op
 
 
 def nanoseconds(function: Callable[[], object], count: int, points: int = 1) -> float:
