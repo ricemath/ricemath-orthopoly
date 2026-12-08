@@ -21,14 +21,14 @@ fn readme_sections_and_root_function_index() {
     // Given the root exports, when the README is read, then every function has one row.
     let readme = include_str!("../README.md");
     let expected = [
-        "## Factory progress",
-        "## What you can compute",
-        "## Install and compute a Gauss-Legendre integral",
-        "## Find a public function",
-        "## Check errors and input rules",
-        "## Understand accuracy and validation",
-        "## Use other languages",
-        "## Check citations and licence",
+        "## Install",
+        "## Example",
+        "## What you can calculate",
+        "## Functions",
+        "## Errors and number types",
+        "## Accuracy and validation",
+        "## Other languages",
+        "## Citations and licence",
     ];
     let headings: Vec<_> = readme
         .lines()
