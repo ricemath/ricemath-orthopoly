@@ -1,6 +1,6 @@
 Mutants not caught before this row: 18; killed by this row: 0; listed as equivalent: 18 (11 of them only because the `simd` module is not compiled by the default-feature command).
 
-cargo-mutants 27.1.0 was started with the command of the row (547 mutants), but the full run needs more time than this session had, so it did not finish here. Each entry below comes from the list in the row and a check of the code at the head of this row. The new tests in `tests/mutants_9_src_mod_gauss_legendre.rs` add bit-level checks for the middle Gauss-Legendre node of every odd order up to 151 and for Lanczos on a symmetric rule. They pin down the behavior that the equivalence claims below depend on.
+cargo-mutants 27.1.0 was started with the command of the row (547 mutants), but the full run needs more time than this session had, so it did not finish here. In the part that ran (32 mutants: 21 caught, 11 missed, 0 timeouts), the MISSED lines were exactly the eleven `src/simd/mod.rs` entries and `src/batch.rs:114:29` of the table below. Each entry below comes from the list in the row and a check of the code at the head of this row. The new tests in `tests/mutants_9_src_mod_gauss_legendre.rs` add bit-level checks for the middle Gauss-Legendre node of every odd order up to 151 and for Lanczos on a symmetric rule. They pin down the behavior that the equivalence claims below depend on.
 
 ## Equivalent
 
