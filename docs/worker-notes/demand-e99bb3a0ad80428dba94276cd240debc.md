@@ -14,3 +14,4 @@ Why: the README holds repository work text and stale publish statements.
 - Focused tests pass (16). First gate run hit the 10 min command limit in Octave replay; rerun in background.
 - README reviewed; waiting for the background gate. Remaining: confirm GATE GREEN.
 - 2026-12-08T14:50:52Z launcher: no commit for 60 s; 770 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-e99bb3a0ad80428dba94276cd240debc.md, tests/doc_examples.rs, tests/readme_for_users.rs.
+- 2026-12-08T14:51:52Z launcher: no commit for 60 s; 830 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-e99bb3a0ad80428dba94276cd240debc.md, tests/doc_examples.rs, tests/readme_for_users.rs.
