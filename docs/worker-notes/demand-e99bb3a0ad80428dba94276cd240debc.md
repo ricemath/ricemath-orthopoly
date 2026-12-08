@@ -19,3 +19,4 @@ Why: the README holds repository work text and stale publish statements.
 - 2026-12-08T14:53:54Z launcher: no commit for 60 s; 952 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-e99bb3a0ad80428dba94276cd240debc.md, tests/doc_examples.rs, tests/readme_for_users.rs.
 - 2026-12-08T14:54:55Z launcher: no commit for 60 s; 1013 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-e99bb3a0ad80428dba94276cd240debc.md, tests/doc_examples.rs, tests/readme_for_users.rs.
 - 2026-12-08T14:55:56Z launcher: no commit for 60 s; 1073 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-e99bb3a0ad80428dba94276cd240debc.md, tests/doc_examples.rs, tests/readme_for_users.rs.
+- Done: tools/gate.sh exit 0, GATE GREEN, no SKIPPED lines.
