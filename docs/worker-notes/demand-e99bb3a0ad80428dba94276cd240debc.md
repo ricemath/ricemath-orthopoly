@@ -10,3 +10,4 @@ Why: the README holds repository work text and stale publish statements.
 - 2026-12-08T14:45:37Z launcher: no commit for 60 s; 455 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-e99bb3a0ad80428dba94276cd240debc.md, tests/doc_examples.rs, tests/readme_for_users.rs.
 - 2026-12-08T14:46:39Z launcher: no commit for 60 s; 517 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-e99bb3a0ad80428dba94276cd240debc.md, tests/doc_examples.rs, tests/readme_for_users.rs.
 - 2026-12-08T14:47:40Z launcher: no commit for 60 s; 578 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-e99bb3a0ad80428dba94276cd240debc.md, tests/doc_examples.rs, tests/readme_for_users.rs.
+- 2026-12-08T14:48:40Z launcher: no commit for 60 s; 638 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-e99bb3a0ad80428dba94276cd240debc.md, tests/doc_examples.rs, tests/readme_for_users.rs.
