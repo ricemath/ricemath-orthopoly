@@ -83,7 +83,7 @@ require(len(re.findall(r"id-token: write", text)) == 1, "id-token: write must ap
 require("id-token: write" in publish, "id-token: write must be in publish")
 for name, body in jobs.items():
     if name != "publish":
-        require("id-token" not in "\n".join(body), f"job {name} must not have id-token")
+        require("id-token" not in "\n".join(body), f"job {name} may not request id-token")
 for line in lines:
     if re.match(r"^\s*(?:-\s*)?uses\s*:", line):
         require(re.fullmatch(r"\s*(?:-\s*)?uses: [\w.-]+/[\w.-]+(?:/[\w./-]+)?@[a-fA-F0-9]{40} # \S.*", line),

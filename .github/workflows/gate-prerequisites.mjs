@@ -128,6 +128,45 @@ if (process.argv[2] === '--check-workflows') {
     checkWorkflowPins(join(root, '.github/workflows'));
   });
 
+  function wheelsCase(change = () => {}) {
+    const gate = readFileSync(join(root, 'tools/gate.sh'), 'utf8');
+    const check = gate.match(/step "wheels\.yml publishes only[^\n]*\npython3 -I - <<'PY'\n([\s\S]*?)\nPY\n/);
+    assert.ok(check, 'gate must contain the wheels.yml publish step');
+    const folder = mkdtempSync(join(tmpdir(), 'gate-wheels-'));
+    try {
+      mkdirSync(join(folder, '.github/workflows'), { recursive: true });
+      const file = join(folder, '.github/workflows/wheels.yml');
+      copyFileSync(join(root, '.github/workflows/wheels.yml'), file);
+      change(file);
+      return spawnSync('python3', ['-I', '-'], {
+        input: check[1], cwd: folder, encoding: 'utf8', timeout: 5000,
+      });
+    } finally {
+      rmSync(folder, { recursive: true, force: true });
+    }
+  }
+
+  test('real wheels.yml passes the publish step', () => {
+    const result = wheelsCase();
+    assert.equal(result.status, 0, result.stderr);
+  });
+  test('wheels.yml without the publish job fails the publish step', () => {
+    const result = wheelsCase((file) => {
+      const text = readFileSync(file, 'utf8');
+      writeFileSync(file, text.slice(0, text.indexOf('\n  publish:')) + '\n');
+    });
+    assert.equal(result.status, 1, result.stderr);
+    assert.match(result.stderr, /publish job is missing/);
+  });
+  test('wheels.yml with an unpinned action fails the publish step', () => {
+    const result = wheelsCase((file) => {
+      const text = readFileSync(file, 'utf8');
+      writeFileSync(file, text.replace('pypa/gh-action-pypi-publish@aef6c9b6e301dc803e1bc9133e9ce67ae9b0906b # v1.14.3', 'pypa/gh-action-pypi-publish@v1.14.3'));
+    });
+    assert.equal(result.status, 1, result.stderr);
+    assert.match(result.stderr, /not pinned/);
+  });
+
   function releaseFilesCase(change = () => {}) {
     const gate = readFileSync(join(root, 'tools/gate.sh'), 'utf8');
     const check = gate.match(/step "release files: CITATION\.cff and \.zenodo\.json"\npython3 -I - <<'PY'\n([\s\S]*?)\nPY\n/);
