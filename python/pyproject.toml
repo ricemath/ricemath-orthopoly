@@ -5,7 +5,7 @@ build-backend = "maturin"
 [project]
 name = "pyrmathorthopoly"
 version = "0.1.0"
-description = "Orthogonal polynomials and Gauss quadrature rules in f64 and f32, compiled with pyo3, with a ctypes fallback."
+description = "Calculate classical orthogonal polynomials and Gauss quadrature rules in double and single precision."
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
 requires-python = ">=3.11"
@@ -25,7 +25,10 @@ classifiers = [
 ]
 
 [project.urls]
-Repository = "https://github.com/ricemath/ricemath-orthopoly-rust"
+Homepage = "https://github.com/ricemath/ricemath-orthopoly"
+Documentation = "https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/python.md"
+Repository = "https://github.com/ricemath/ricemath-orthopoly"
+Issues = "https://github.com/ricemath/ricemath-orthopoly/issues"
 
 [tool.maturin]
 # The wheel holds the compiled module pyrmathorthopoly._native_pyo3 and the ctypes layer as fallback.
