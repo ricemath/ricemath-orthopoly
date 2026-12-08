@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-orthopoly"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.85"
 description = "Orthogonal polynomials, derivatives and Gaussian quadrature: Legendre, Chebyshev, Hermite, Laguerre, Gegenbauer, Jacobi; Golub-Welsch and Clenshaw methods for f32/f64, no_std, no allocation."
@@ -18,9 +18,6 @@ include = [
     "!/tests/benchmarks_doc.rs", "!/tests/doc_examples.rs", "!/tests/oracle_density.rs",
     "!/tests/sverif.rs", "!/tests/validation_pages.rs",
 ]
-# Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
-publish = false
-
 [lib]
 name = "ricemath_orthopoly"
 
