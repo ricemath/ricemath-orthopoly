@@ -133,7 +133,18 @@ is( [ $error->field, $error->found, $error->expected ], [ 'weights', 0, 1 ], 'le
     chdir $cwd or croak "restore directory: $!";
     is( $load_error, undef, 'default library remains anchored after changing directory' );
 }
-open my $pod, '<', File::Spec->catfile( $FindBin::Bin, '../lib/Math/RiceMath/Orthopoly.pm' )
+# SVERIF D5: unknown family payload in both types; a later call is unaffected.
+my $first = Math::RiceMath::Orthopoly::legendre_p( 2, 0.5 );
+for my $suffix ( q{}, '_f32' ) {
+    my $call   = Math::RiceMath::Orthopoly->can("recurrence_table$suffix");
+    my $family = dies { $call->( 'nope', [0], [0] ) };
+    isa_ok( $family, ['Math::RiceMath::Orthopoly::Error::UnknownFamily'] );
+    is( [ $family->status, $family->kind_name ], [ 9, 'UnknownFamily' ], 'family status' );
+    ok( length "$family", 'family error stringifies' );
+}
+is( Math::RiceMath::Orthopoly::legendre_p( 2, 0.5 ), $first, 'call after error' );
+
+open my $pod, '<',File::Spec->catfile( $FindBin::Bin, '../lib/Math/RiceMath/Orthopoly.pm' )
     or croak "POD: $!";
 my $text = do { local $/ = undef; <$pod> };
 $text = ( split /^__END__$/xms, $text, 2 )[1];

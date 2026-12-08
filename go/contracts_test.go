@@ -1,0 +1,38 @@
+package orthopoly
+
+import (
+	"errors"
+	"math"
+	"testing"
+)
+
+// Given each reachable status, when both types raise it, then payloads hold,
+// caller storage is kept and a later call is unaffected (SVERIF D5).
+func TestBindingErrorContracts(t *testing.T) {
+	errorContracts[float64](t)
+	errorContracts[float32](t)
+}
+
+func errorContracts[T Float](t *testing.T) {
+	t.Helper()
+	before, err := LegendreP(2, T(0.5))
+	equal(t, err, error(nil))
+	_, err = LegendreP(2, T(math.NaN()))
+	var invalid *InvalidInputError
+	equal(t, errors.As(err, &invalid) && invalid.Name == "x" && invalid.Reason != "", true)
+	_, err = LegendreP(MaxOrder+1, T(0.5))
+	var order *OrderTooLargeError
+	equal(t, errors.As(err, &order), true)
+	equal(t, *order, OrderTooLargeError{"n", MaxOrder + 1, MaxOrder})
+	nodes, weights := []T{7, 7}, []T{8}
+	var length *LengthMismatchError
+	equal(t, errors.As(GaussLegendre(nodes, weights), &length), true)
+	equal(t, *length, LengthMismatchError{"weights", 2, 1})
+	equal(t, []T{nodes[0], nodes[1], weights[0]}, []T{7, 7, 8})
+	var empty *EmptySliceError
+	equal(t, errors.As(LegendrePAll(T(0.5), []T{}), &empty), true)
+	equal(t, *empty, EmptySliceError{"out"})
+	after, err := LegendreP(2, T(0.5))
+	equal(t, err, error(nil))
+	equal(t, after, before)
+}
