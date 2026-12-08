@@ -20,15 +20,13 @@ def test_wheel() -> None:
     equal("-cp311-abi3-" in wheel.name, second=True)
     with ZipFile(wheel) as archive:
         names = archive.namelist()
-        package = "ricemath_orthopoly_pyo3/"
+        package = "pyrmorthopoly/"
         equal(
             any(name.startswith(package) and name.endswith((".so", ".pyd")) for name in names),
             second=True,
         )
         equal(
-            any(
-                package + stub in names for stub in ("__init__.pyi", "ricemath_orthopoly_pyo3.pyi")
-            ),
+            any(package + stub in names for stub in ("__init__.pyi", "_native_pyo3.pyi")),
             second=True,
         )
         equal(package + "py.typed" in names, second=True)

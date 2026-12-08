@@ -28,6 +28,8 @@ done
 PY_INC=$(python3 -c 'import sysconfig; print(sysconfig.get_paths()["include"])') || fail "required Python header Python.h is missing"
 [ -f "$PY_INC/Python.h" ] || fail "required Python header Python.h is missing"
 python3 -c 'import pytest' 2>/dev/null || fail "required Python module pytest is missing"
+python3 -c 'import setuptools' 2>/dev/null || fail "required Python module setuptools is missing"
+python3 -c 'import wheel' 2>/dev/null || fail "required Python module wheel is missing"
 [ -d /usr/aarch64-linux-gnu ] || fail "required sysroot /usr/aarch64-linux-gnu is missing"
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is not installed"
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
@@ -81,6 +83,55 @@ creators = metadata.get("creators")
 require(isinstance(creators, list) and bool(creators), ".zenodo.json: creators must be a nonempty list")
 for creator in creators:
     require(isinstance(creator, dict) and creator.get("orcid") == "", ".zenodo.json: each creator orcid must be an empty string")
+PY
+
+step "crates.io package: file list and size"
+python3 -I - <<'PY'
+import os
+import subprocess
+import tarfile
+import tempfile
+
+BASE = ("Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
+        "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff")
+FOLDERS = ("src/", "tests/", "examples/")
+# Extra paths of the Cargo.toml include list; a path that ends in / is a folder.
+EXTRA = ()
+REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
+LIMIT = 5_000_000
+
+run = subprocess.run(["cargo", "package", "--list", "--allow-dirty", "--offline"],
+                     capture_output=True, text=True, check=False)
+if run.returncode != 0:
+    raise SystemExit(f"crates.io package: cargo package --list failed ({run.returncode}): {run.stderr.strip()}")
+paths = [line.strip() for line in run.stdout.splitlines() if line.strip()]
+
+
+def allowed(path):
+    if path in BASE or path.startswith(FOLDERS):
+        return True
+    return any(path == extra or (extra.endswith("/") and path.startswith(extra)) for extra in EXTRA)
+
+
+for path in paths:
+    if not allowed(path):
+        raise SystemExit(f"crates.io package: path not allowed in the package: {path}")
+for path in REQUIRED:
+    if path not in paths:
+        raise SystemExit(f"crates.io package: required file missing from the package: {path}")
+handle, archive = tempfile.mkstemp(suffix=".tar.gz")
+os.close(handle)
+try:
+    with tarfile.open(archive, "w:gz") as tar:
+        for path in paths:
+            if os.path.isfile(path):
+                tar.add(path)
+    size = os.path.getsize(archive)
+finally:
+    os.remove(archive)
+if size > LIMIT:
+    raise SystemExit(f"crates.io package: archive is {size} bytes, more than {LIMIT}")
+print(f"crates.io package: {len(paths)} files, archive {size} bytes")
 PY
 
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
@@ -237,6 +288,31 @@ step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet --release -p ricemath-orthopoly-wasm --example fixture_results > target/python/fixture_results.tsv
   PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_ORTHOPOLY_LIB="$PWD/target/release/libricemath_orthopoly_capi.so" RICEMATH_ORTHOPOLY_TRANSCRIPT="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+
+step "Python: wheel build (maturin, pyo3 module), install and replay"
+python3 -c 'import shutil; [shutil.rmtree(p, ignore_errors=True) for p in ("target/wheels", "target/wheel-venv", "target/wheel-run")]'
+CARGO_TARGET_DIR="$PWD/target/pyo3" maturin build --offline --locked --release -m python/pyo3/Cargo.toml -i python3 -o target/wheels
+python3 -I - <<'PY' || fail "wheel check failed"
+import pathlib, sys, zipfile
+wheels = sorted(pathlib.Path("target/wheels").glob("*.whl"))
+names = [w.name for w in wheels]
+if len(wheels) != 1 or not names[0].startswith("pyrmorthopoly-0.1.0-cp311-abi3-") or names[0].endswith("-any.whl"):
+  sys.exit(f"expected one pyrmorthopoly-0.1.0-cp311-abi3-<platform> wheel, found {names}")
+content = zipfile.ZipFile(wheels[0]).namelist()
+if not any(n.startswith("pyrmorthopoly/_native_pyo3.") and n.endswith((".so", ".pyd")) for n in content):
+  sys.exit(f"{names[0]} holds no compiled module pyrmorthopoly/_native_pyo3")
+if "pyrmorthopoly/_ctypes_api.py" not in content:
+  sys.exit(f"{names[0]} holds no ctypes fallback layer")
+print(names[0])
+PY
+python3 -m venv --system-site-packages target/wheel-venv
+target/wheel-venv/bin/python -m pip install -q --no-deps --no-index target/wheels/pyrmorthopoly-0.1.0-cp311-abi3-*.whl
+mkdir -p target/wheel-run
+(
+  root=$PWD; cd target/wheel-run
+  env -u RICEMATH_ORTHOPOLY_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 "$root/target/wheel-venv/bin/python" -c 'import pyrmorthopoly as p, sys; f = p._native_pyo3.__file__; print(p.BACKEND, f); sys.exit(0 if "wheel-venv" in f and p.BACKEND == "pyo3" and p.legendre_p is p._native_pyo3.legendre_p else "the installed compiled module is not in use")'
+  env -u RICEMATH_ORTHOPOLY_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 RICEMATH_ORTHOPOLY_TRANSCRIPT="$root/target/python/fixture_results.tsv" "$root/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider "$root/python/tests/test_replay.py"
+)
 
 step "Python: pyo3 package (python/pyo3): fmt, clippy, build, wheel, tests"
 (

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # Copyright 2026 Kevin J. Rice
+# pyright: reportMissingModuleSource=false
 """Measure Python binding overhead; batch timings are per point."""
 
 import argparse
@@ -10,8 +11,8 @@ import timeit
 from collections.abc import Callable
 from functools import partial
 
-import ricemath_orthopoly as ctypes_op
-import ricemath_orthopoly_pyo3 as pyo3_op
+from pyrmorthopoly import _ctypes_api as ctypes_op
+from pyrmorthopoly import _native_pyo3 as pyo3_op
 
 
 def nanoseconds(function: Callable[[], object], count: int, points: int = 1) -> float:

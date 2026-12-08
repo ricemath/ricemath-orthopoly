@@ -79,4 +79,7 @@ export interface Orthopoly {
   f64: Routines<Float64Array>;
   f32: Routines<Float32Array>;
 }
-export declare function load(source: BufferSource | WebAssembly.Module): Promise<Orthopoly>;
+/** File name of the module that the npm package ships next to orthopoly.js. */
+export declare const WASM_FILE: "orthopoly.wasm";
+/** With no argument, load the module packaged next to orthopoly.js. */
+export declare function load(source?: BufferSource | WebAssembly.Module): Promise<Orthopoly>;

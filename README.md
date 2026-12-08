@@ -3,21 +3,20 @@
 <!-- factory-progress:start -->
 ## Factory progress
 
-Updated: 2026-12-07 06:50:07 UTC
+Updated: 2026-12-07 19:03:12 UTC
 Development branch: `dev-002`
-Commits main..dev-002: 93
-Commits to the 500 close: 407
+Commits main..dev-002: 103
+Commits to the 500 close: 397
 
 | Done | Ready | Blocked | In work |
 | ---: | ---: | ---: | ---: |
-| 120 | 4 | 0 | 2 |
+| 130 | 5 | 0 | 0 |
 
 Last 10 merged tasks:
 - None recorded.
 
 In work now:
-- `ORTHOPOLY-EXCEL-5-EXCEL-DOCUMENT-EXAMPLE-AND-README`
-- `ORTHOPOLY-XLL-3-XLL-DOCUMENT-UNBLOCK-AND-README`
+- None.
 
 Last cycle close: none recorded.
 <!-- factory-progress:end -->
@@ -161,7 +160,8 @@ Report maxima are scaled errors: evaluation uses epsilon times a magnitude, Gaus
 - [JavaScript and TypeScript through WebAssembly](docs/wasm.md): module and wrapper in [wasm/](wasm/).
 - [Excel add-in](docs/excel.md): Office.js custom functions `ORTHOPOLY.*` in [excel/](excel/), over the WebAssembly module.
 - [Go](go/): Go implementation using the standard library, with module path in [go.mod](go/go.mod).
-- [Python](docs/python.md): ctypes package `ricemath_orthopoly` in [python/](python/), standard library only.
+- [Python](docs/python.md): ctypes package `pyrmorthopoly` in [python/](python/), standard library only.
+- PyPI package `pyrmorthopoly`: platform wheels of the Python package with the C library inside (`pip install pyrmorthopoly`).
 - [MATLAB and Octave](docs/matlab.md): `ricemath.orthopoly` functions in [matlab/](matlab/) through one MEX gateway; see [docs/matlab.md](docs/matlab.md).
 - [Perl](docs/perl.md): FFI::Platypus module `Math::RiceMath::Orthopoly` in [perl/](perl/); see [docs/perl.md](docs/perl.md).
 - [Excel XLL](docs/excel-xll.md): native add-in for 64-bit Excel for Windows in [excel-xll/](excel-xll/) with `ORTHOPOLY.<ID>` worksheet functions; not signed.
@@ -173,7 +173,7 @@ The Go module is not published.
 
 ### Python
 
-The `ricemath_orthopoly` package in `python/` binds the C library with ctypes
+The `pyrmorthopoly` package in `python/` binds the C library with ctypes
 (standard library only), with every routine in f64 and f32, replayed bit for bit
 against the fixture transcript. It is not published. See [the Python guide](docs/python.md).
 

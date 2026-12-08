@@ -38,12 +38,35 @@ export class OrthopolyError extends Error {
   }
 }
 
+/** File name of the module that the npm package ships next to this file. */
+export const WASM_FILE = "orthopoly.wasm";
+
 /**
- * Instantiate bytes or a compiled module, without imports or network access.
- * @param {BufferSource | WebAssembly.Module} source Module bytes or compiled module.
+ * Read the packaged module: from the file system for a file: URL (Node), else with fetch (browser).
+ * @returns {Promise<BufferSource>} Module bytes.
+ */
+async function packagedBytes() {
+  const url = new URL(WASM_FILE, import.meta.url);
+  if (url.protocol === "file:") {
+    // Specifiers in variables: browsers and bundlers never resolve the Node built-ins.
+    const fsName = "node:fs/promises", urlName = "node:url";
+    const { readFile } = await import(fsName);
+    const { fileURLToPath } = await import(urlName);
+    return /** @type {BufferSource} */ (await readFile(fileURLToPath(url)));
+  }
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`cannot fetch ${url.href}: HTTP ${response.status}`);
+  return response.arrayBuffer();
+}
+
+/**
+ * Instantiate bytes or a compiled module, without imports. With no argument, load the module
+ * packaged next to this file.
+ * @param {BufferSource | WebAssembly.Module} [source] Module bytes or compiled module.
  * @returns {Promise<Orthopoly>} Metadata, raw exports, and both precision interfaces.
  */
 export async function load(source) {
+  if (source === undefined) source = await packagedBytes();
   const loaded = /** @type {WebAssembly.Instance | WebAssembly.WebAssemblyInstantiatedSource} */ (await WebAssembly.instantiate(source, {}));
   const e = /** @type {WasmExports} */ ((loaded instanceof WebAssembly.Instance ? loaded : loaded.instance).exports);
   const maxOrder = Number(e.rm_orthopoly_wasm_max_order());

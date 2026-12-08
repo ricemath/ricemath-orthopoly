@@ -1,0 +1,77 @@
+name: wheels
+
+# abi3 wheels of the Python package pyrmorthopoly (python/): the compiled pyo3 module
+# pyrmorthopoly._native_pyo3 with the ctypes layer as fallback, built with maturin.
+# The wheels are uploaded as a workflow artifact only. This workflow publishes nothing and uses no secret.
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: never
+
+jobs:
+  wheels:
+    name: wheels ${{ matrix.runner }} ${{ matrix.target }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-latest
+            target: x86_64
+            manylinux: auto
+          - runner: ubuntu-24.04-arm
+            target: aarch64
+            manylinux: auto
+          - runner: ubuntu-latest
+            target: x86_64
+            manylinux: musllinux_1_2
+          - runner: macos-13
+            target: x86_64
+            manylinux: auto
+          - runner: macos-14
+            target: aarch64
+            manylinux: auto
+          - runner: windows-latest
+            target: x64
+            manylinux: auto
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master 2026-11-15
+        with:
+          toolchain: 1.100.1
+      - name: Fixture transcript for the replay test
+        shell: bash
+        run: |
+          mkdir -p target
+          cargo run --release --locked --quiet -p ricemath-orthopoly-wasm --example fixture_results > target/fixture_results.tsv
+      - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
+        with:
+          working-directory: python
+          target: ${{ matrix.target }}
+          manylinux: ${{ matrix.manylinux }}
+          args: --release --locked --out ../wheelhouse
+      - name: Replay test against the installed wheel (native runners only)
+        if: matrix.manylinux == 'auto'
+        shell: bash
+        run: |
+          python -m pip install pytest
+          python -m pip install --no-deps --no-index --find-links wheelhouse pyrmorthopoly
+          cd "$RUNNER_TEMP"
+          python -c 'import pyrmorthopoly as p, sys; sys.exit(0 if p.BACKEND == "pyo3" else "compiled module not in use")'
+          RICEMATH_ORTHOPOLY_TRANSCRIPT="$GITHUB_WORKSPACE/target/fixture_results.tsv" \
+            python -m pytest -q -p no:cacheprovider "$GITHUB_WORKSPACE/python/tests/test_replay.py"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: wheels-${{ matrix.runner }}-${{ matrix.target }}-${{ matrix.manylinux }}
+          path: wheelhouse/*.whl
+          if-no-files-found: error
