@@ -4,3 +4,4 @@ Why: the README holds repository work text and stale publish statements.
 - Rewrite committed. cargo is in ~/.cargo/bin. Next: focused tests, then gate.
 - 2026-12-08T14:40:33Z launcher: no commit for 61 s; 151 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-e99bb3a0ad80428dba94276cd240debc.md, tests/doc_examples.rs, tests/readme_for_users.rs.
 - 2026-12-08T14:41:34Z launcher: no commit for 60 s; 212 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-e99bb3a0ad80428dba94276cd240debc.md, tests/doc_examples.rs, tests/readme_for_users.rs.
+- 2026-12-08T14:42:36Z launcher: no commit for 61 s; 274 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-e99bb3a0ad80428dba94276cd240debc.md, tests/doc_examples.rs, tests/readme_for_users.rs.
