@@ -207,7 +207,7 @@ pub fn lanczos<T: Float>(
             *entry_mut(diagonal, j)? = cc * a + T::TWO * cs * t + ss * b;
             *entry_mut(diagonal, j + 1)? = ss * a - T::TWO * cs * t + cc * b;
             *entry_mut(off, j)? = cs * (b - a) + (cc - ss) * t;
-            if j + 1 < m {
+            if j + 1 <= m {
                 let bulge = s * entry(off, j + 1)?;
                 *entry_mut(off, j + 1)? = c * entry(off, j + 1)?;
                 let radius = entry(off, j)?.hypot(bulge);
