@@ -21,8 +21,9 @@ def test_example_output() -> None:
         message = "Expected a Python block and then its output block"
         raise AssertionError(message)
     equal(match.start(), README.index("```python\n"))
-    output = subprocess.check_output(  # noqa: S603 - the block is from this repository
-        [sys.executable, "-c", match[1]],
+    output = subprocess.check_output(
+        [sys.executable, "-"],
+        input=match[1],
         stderr=subprocess.STDOUT,
         text=True,
         timeout=30,
