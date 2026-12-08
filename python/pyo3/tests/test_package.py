@@ -9,7 +9,7 @@ import tomllib
 from pathlib import Path
 from unittest import TestCase
 
-from pyrmorthopoly import _native_pyo3 as op
+from pyrmathorthopoly import _native_pyo3 as op
 
 PACKAGE = Path(__file__).resolve().parents[1]
 equal = TestCase().assertEqual
@@ -17,7 +17,7 @@ equal = TestCase().assertEqual
 
 def test_public_stubs() -> None:
     """Given the stub, when inspected, then public callables have matching names."""
-    tree = ast.parse((PACKAGE.parent / "pyrmorthopoly" / "_native_pyo3.pyi").read_text())
+    tree = ast.parse((PACKAGE.parent / "pyrmathorthopoly" / "_native_pyo3.pyi").read_text())
     stubs = {node.name: node for node in tree.body if hasattr(node, "name")}
     for name, value in vars(op).items():
         if name.startswith("_") or inspect.ismodule(value):
