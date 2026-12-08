@@ -30,7 +30,7 @@ Then it integrates `x**2` over [-1, 1] with a 3-node Gauss-Legendre rule.
 import pyrmathorthopoly as op
 
 value, derivative = op.legendre_p_with_derivative(3, 0.5)
-print(f"P_3(0.5) = {value}, derivative = {derivative}")
+print(f"P_3(0.5) = {value}, derivative = {derivative:.4f}")
 
 nodes, weights = op.gauss_legendre(3)
 integral = sum(w * x * x for x, w in zip(nodes, weights))
@@ -45,6 +45,9 @@ except op.InvalidInputError as error:
 Output:
 
 ```text
+P_3(0.5) = -0.4375, derivative = 0.3750
+Integral of x^2 = 0.666666666667
+Invalid parameter: lambda
 ```
 
 ## What you can calculate

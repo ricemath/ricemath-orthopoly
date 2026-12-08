@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright 2026 Kevin J. Rice
 """Check the PyPI readme: its example, its links and its words."""
 
@@ -22,7 +21,7 @@ def test_example_output() -> None:
         message = "Expected a Python block and then its output block"
         raise AssertionError(message)
     equal(match.start(), README.index("```python\n"))
-    output = subprocess.check_output(
+    output = subprocess.check_output(  # noqa: S603 - the block is from this repository
         [sys.executable, "-c", match[1]],
         stderr=subprocess.STDOUT,
         text=True,
@@ -44,7 +43,8 @@ def test_metadata() -> None:
 
 def test_links_and_words() -> None:
     """Given the readme, when scanned, then links are absolute and no work text occurs."""
-    links = re.findall(r"\]\(\s*([^)]*)\)|^\[[^\]]+\]:\s*(\S+)|<([^<>\s]*[/.][^<>\s]*)>", README, re.M)
+    pattern = r"\]\(\s*([^)]*)\)|^\[[^\]]+\]:\s*(\S+)|<([^<>\s]*[/.][^<>\s]*)>"
+    links = re.findall(pattern, README, re.MULTILINE)
     targets = [next((part for part in link if part), "") for link in links]
     truth(targets)
     for target in targets:
