@@ -153,6 +153,16 @@ Number types and memory:
 The [validation report](docs/validation-report.json) records 45 routines for each of `f64` and `f32`.
 The counts include repeated fixture replays across routines.
 
+- [C library](docs/c-api.md): static and shared libraries in [capi/](capi/), with a C99 header.
+- [JavaScript and TypeScript through WebAssembly](docs/wasm.md): module and wrapper in [wasm/](wasm/).
+- [Excel add-in](docs/excel.md): Office.js custom functions `ORTHOPOLY.*` in [excel/](excel/), over the WebAssembly module.
+- [Go](go/): Go implementation using the standard library, with module path in [go.mod](go/go.mod).
+- [Python](docs/python.md): ctypes package `pyrmathorthopoly` in [python/](python/), standard library only.
+- PyPI package `pyrmathorthopoly`: platform wheels of the Python package with the C library inside (`pip install pyrmathorthopoly`).
+- [MATLAB and Octave](docs/matlab.md): `ricemath.orthopoly` functions in [matlab/](matlab/) through one MEX gateway; see [docs/matlab.md](docs/matlab.md).
+- [Perl](docs/perl.md): FFI::Platypus module `Math::RiceMath::Orthopoly` in [perl/](perl/); see [docs/perl.md](docs/perl.md).
+- [Excel XLL](docs/excel-xll.md): native add-in for 64-bit Excel for Windows in [excel-xll/](excel-xll/) with `ORTHOPOLY.<ID>` worksheet functions; not signed.
+
 - `f64`: 17,735 value/coefficient rows, 461 rules, 6,341 nodes and 2,135 moments.
 - `f32`: 17,627 rows, 377 rules, 2,897 nodes and 1,715 moments.
 - Each type also records 135 expected-error rows.
@@ -174,9 +184,11 @@ Measured coverage is not a promise for each accepted input.
 
 ### Python
 
-The repository of this crate also contains a binding over the C library for Python (`pyrmorthopoly`; the compiled wheel uses pyo3).
+The `pyrmathorthopoly` package in `python/` binds the C library with ctypes
+(standard library only), with every routine in f64 and f32, replayed bit for bit
+against the fixture transcript. It is not published. See [docs/python.md](docs/python.md).
+The repository of this crate also contains a binding over the C library for Python; the compiled wheel uses pyo3.
 Status: complete, not yet published.
-See [docs/python.md](docs/python.md).
 
 ### C
 

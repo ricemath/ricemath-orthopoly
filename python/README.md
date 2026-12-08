@@ -1,4 +1,4 @@
-# pyrmorthopoly
+# pyrmathorthopoly
 
 Orthogonal polynomials (Legendre, Chebyshev, Hermite, Laguerre, Gegenbauer, Jacobi) and
 Gauss quadrature rules in f64 and f32. The package calls the C library of the Rust crate
@@ -6,11 +6,11 @@ Gauss quadrature rules in f64 and f32. The package calls the C library of the Ru
 runtime dependency.
 
 ```sh
-pip install pyrmorthopoly
+pip install pyrmathorthopoly
 ```
 
 ```python
-import pyrmorthopoly as op
+import pyrmathorthopoly as op
 ```
 
 Licence: MIT OR Apache-2.0. Repository and guide:

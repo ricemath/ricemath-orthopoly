@@ -6,10 +6,10 @@
 import struct
 from unittest import TestCase
 
-import pyrmorthopoly as reference
+import pyrmathorthopoly as reference
 import pytest
-from pyrmorthopoly import _native_pyo3 as op
-from pyrmorthopoly._evaluate import FUNCTIONS
+from pyrmathorthopoly import _native_pyo3 as op
+from pyrmathorthopoly._evaluate import FUNCTIONS
 
 equal = TestCase().assertEqual
 
