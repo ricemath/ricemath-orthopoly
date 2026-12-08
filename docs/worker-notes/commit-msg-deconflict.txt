@@ -1,0 +1,9 @@
+ORTHOPOLY-PYPI-NAME-PYRMATH: deconflict README against dev-002
+
+README.md had no conflict markers left. The readme_for_users test failed
+on the Python section, which lacked a Status line and used a link text that
+did not match its target. Add the status line (docs/python.md says parts 1
+to 4 are done) and make the link text match the target, as the other
+language sections do.
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>

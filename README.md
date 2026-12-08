@@ -186,7 +186,7 @@ Measured coverage is not a promise for each accepted input.
 
 The `pyrmathorthopoly` package in `python/` binds the C library with ctypes
 (standard library only), with every routine in f64 and f32, replayed bit for bit
-against the fixture transcript. It is not published. See [the Python guide](docs/python.md).
+against the fixture transcript. It is not published. See [docs/python.md](docs/python.md).
 The repository of this crate also contains a binding over the C library for Python; the compiled wheel uses pyo3.
 Status: complete, not yet published.
 
