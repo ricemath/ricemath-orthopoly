@@ -2,3 +2,4 @@ Plan: rewrite README.md for crates.io users, add tests/readme_for_users.rs, keep
 Why: the README holds repository work text and stale publish statements.
 - Read README, doc_examples.rs, the language documents. The old heading list in doc_examples.rs must change with the headings.
 - Rewrite committed. cargo is in ~/.cargo/bin. Next: focused tests, then gate.
+- 2026-12-08T14:40:33Z launcher: no commit for 61 s; 151 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-e99bb3a0ad80428dba94276cd240debc.md, tests/doc_examples.rs, tests/readme_for_users.rs.
