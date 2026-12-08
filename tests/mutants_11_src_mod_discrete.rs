@@ -3,8 +3,8 @@ use ricemath_orthopoly::lanczos;
 
 #[test]
 fn dump() {
-    let xs = [-0.0_f64, 0.0, -1.0, 1.0, 2.0, f64::MAX, -f64::MAX, 5e-324];
-    let ws = [1.0_f64, 3.0, f64::MAX, 5e-324];
+    let xs = [-0.0_f64, 0.0, -1.0, 1.0, 2.0, -2.0, 1e-300, -5e-324];
+    let ws = [1.0_f64, 1e300, 1e-300, 5e-324];
     let mut out = String::new();
     for n in 2..=4_usize {
         for code in 0..(32_usize.pow(n as u32)) {
