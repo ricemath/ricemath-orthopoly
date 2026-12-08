@@ -1,23 +1,6 @@
 # Python
 
-## Status
-
-Parts 1 to 4 are done: evaluation, remaining routines, fixture replay, threads,
-and the checked example. `pyrmathorthopoly` is in [`python/`](../python/),
-unpublished. The separate pyo3 package is complete, including scalar and batch
-fixture replay, wheel checks, and an overhead benchmark.
-
-## Why ctypes
-
-The owner decision of 2026-12-01 is two packages. This pure-Python package uses
-only the standard library and needs no Python extension compiler or new crate.
-It loads the separately built C shared library; the Rust core performs the math.
-
 ## Install
-
-The PyPI package is `pyrmathorthopoly`: an abi3 wheel (`cp311-abi3-<platform>`, Python 3.11
-and newer) for Linux x86_64 and aarch64 (manylinux, musllinux), macOS x86_64 and arm64, and
-Windows x64. It has no runtime dependency.
 
 ```sh
 pip install pyrmathorthopoly
@@ -27,20 +10,46 @@ pip install pyrmathorthopoly
 import pyrmathorthopoly as op
 ```
 
-The wheel uses the compiled pyo3 module `pyrmathorthopoly._native_pyo3`, which calls the Rust
-core directly; `pyrmathorthopoly.BACKEND` is then `"pyo3"`. The ctypes layer
-(`pyrmathorthopoly._ctypes_api`) remains in the package for a self-built C library: when the
-compiled module is absent, for example in a source checkout, `import pyrmathorthopoly` falls
-back to it and `BACKEND` is `"ctypes"`. Both expose the same names, parameters and error
-classes. The ctypes loader tries `RICEMATH_ORTHOPOLY_LIB` (when set, only that path), then
-`target/release/` of this checkout. To build the wheel locally (needs cargo and maturin):
+You need Python 3.11 or newer.
+The wheel is an abi3 wheel (`cp311-abi3-<platform>`).
+`.github/workflows/wheels.yml` builds wheels for these platforms:
+
+- Linux x86_64 (manylinux and musllinux).
+- Linux aarch64 (manylinux).
+- macOS x86_64 and arm64.
+- Windows x64.
+
+A wheel has no runtime dependency.
+
+To build from source, install cargo and maturin.
+Then run these commands from the repository root:
 
 ```sh
 maturin build --release -m python/pyo3/Cargo.toml -o target/wheels
+pip install target/wheels/pyrmathorthopoly-*.whl
 ```
 
-`.github/workflows/wheels.yml` builds the wheels with maturin-action and runs the
-replay test against each installed native wheel; it uploads them as an artifact and publishes nothing.
+The wheel uses the compiled pyo3 module `pyrmathorthopoly._native_pyo3`.
+This module calls the Rust core directly, and `pyrmathorthopoly.BACKEND` is `"pyo3"`.
+The package also has a ctypes layer (`pyrmathorthopoly._ctypes_api`) for a C library that you build.
+When the compiled module is absent, for example in a source checkout, the import uses this layer.
+Then `BACKEND` is `"ctypes"`.
+Both layers have the same scalar names, parameters and error classes.
+The ctypes loader uses `RICEMATH_ORTHOPOLY_LIB` when you set it, and then tries only that path.
+If you do not set it, the loader looks for a library in the package, then in `target/release/`.
+
+## Status
+
+Parts 1 to 4 are done: evaluation, remaining routines, fixture replay, threads,
+and the checked example. `pyrmathorthopoly` is in [`python/`](../python/).
+The separate pyo3 package is complete, including scalar and batch
+fixture replay, wheel checks, and an overhead benchmark.
+
+## Why ctypes
+
+There are two packages. This pure-Python package uses
+only the standard library and needs no Python extension compiler or new crate.
+It loads the separately built C shared library; the Rust core performs the math.
 
 ## Setup
 
@@ -224,7 +233,7 @@ and runs the replay, thread tests and example test without changing fixtures.
 
 The separate package in [`python/pyo3/`](../python/pyo3/) provides the compiled
 module `pyrmathorthopoly._native_pyo3` of the `pyrmathorthopoly` wheel. It has its own `Cargo.lock` and is not in the
-workspace. Nothing is published. Build from the repository root:
+workspace. Build from the repository root:
 
 ```sh
 maturin build --offline --release -m python/pyo3/Cargo.toml
