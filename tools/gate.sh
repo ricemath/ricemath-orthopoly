@@ -68,7 +68,7 @@ for line in lines:
         jobs[current] = []
     elif current is not None:
         jobs[current].append(line)
-require("publish" in jobs, "job publish is missing")
+require("publish" in jobs, "publish job is missing")
 publish = "\n".join(jobs["publish"])
 require(re.search(r"^    needs: wheels\s*$", publish, re.M) is not None, "publish must need the build job wheels")
 require("if: startsWith(github.ref, 'refs/tags/py-v')" in publish, "publish must run only on refs/tags/py-v")

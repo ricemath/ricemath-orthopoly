@@ -244,8 +244,10 @@ if (process.argv[2] === '--check-workflows') {
   }
 
   function repositoryList() {
+    // The gate puts ~/.cargo/bin first on PATH; do the same here so cargo is found.
+    const path = [join(process.env.HOME ?? '', '.cargo/bin'), process.env.PATH ?? ''].join(':');
     const result = spawnSync('cargo', ['package', '--list', '--allow-dirty', '--offline'], {
-      cwd: root, encoding: 'utf8', timeout: 50000,
+      cwd: root, encoding: 'utf8', timeout: 50000, env: { ...process.env, PATH: path },
     });
     assert.equal(result.status, 0, result.stderr);
     return result.stdout.split('\n').filter(Boolean);
