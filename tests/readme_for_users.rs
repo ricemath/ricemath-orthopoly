@@ -78,6 +78,9 @@ fn each_language_has_a_status_and_a_document_link() {
             }),
             "{name}"
         );
-        assert!(part.contains(&format!("[{document}]({document})")), "{name}");
+        assert!(
+            part.contains(&format!("[{document}]({document})")),
+            "{name}"
+        );
     }
 }
