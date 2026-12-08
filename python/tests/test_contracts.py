@@ -51,7 +51,7 @@ def check_error_payloads(module: ModuleType) -> None:
             if status in (1, 4):
                 equal((error.value, error.limit), (0, 0))
             if status == 3:
-                TestCase().assertNotEqual(error.value, error.limit)
+                equal(error.value == error.limit, second=False)
             if status == 9:
                 equal(error.value, 99)
             equal(scalar(2, 0.5), before)

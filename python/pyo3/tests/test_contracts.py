@@ -8,6 +8,8 @@ from unittest import TestCase
 
 import pyrmathorthopoly as package
 
+equal = TestCase().assertEqual
+
 HELPER = Path(__file__).resolve().parents[2] / "tests" / "test_contracts.py"
 SPEC = importlib.util.spec_from_file_location("_pyo3_contracts", HELPER)
 if SPEC is None or SPEC.loader is None:
@@ -19,7 +21,7 @@ SPEC.loader.exec_module(SHARED)
 
 def test_pyo3_utility_shapes() -> None:
     """Prove D5 utility shapes on the compiled module."""
-    TestCase().assertEqual(package.BACKEND, "pyo3")
+    equal(package.BACKEND, "pyo3")
     SHARED.check_utility_shapes(package)
 
 
