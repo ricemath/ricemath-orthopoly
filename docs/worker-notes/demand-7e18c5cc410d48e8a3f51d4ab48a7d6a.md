@@ -1,0 +1,3 @@
+- Task ORTHOPOLY-NPM-PACKAGE-METADATA: update repository/homepage/bugs/keywords/author/version fields in Cargo.toml and wasm/js/package.json, add checks to wasm/tests/package.mjs.
+- Plan: read AGENTS.md, package.json, Cargo.toml, package.mjs, gate.sh; edit; run node --test and gate.
+- edits done (Cargo.toml, package.json, package.mjs); running node test then gate.

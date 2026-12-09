@@ -21,8 +21,11 @@
   "publishConfig": { "access": "public" },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ricemath/ricemath-orthopoly-rust.git",
+    "url": "git+https://github.com/ricemath/ricemath-orthopoly.git",
     "directory": "wasm/js"
   },
+  "homepage": "https://github.com/ricemath/ricemath-orthopoly/blob/HEAD/docs/wasm.md",
+  "bugs": { "url": "https://github.com/ricemath/ricemath-orthopoly/issues" },
+  "keywords": ["polynomials", "quadrature", "legendre", "chebyshev", "no-std", "webassembly", "wasm"],
   "engines": { "node": ">=22" }
 }
