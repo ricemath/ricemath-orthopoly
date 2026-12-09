@@ -81,7 +81,7 @@ func (f Family[T]) Check() error {
 }
 
 // Support returns the ends of the weight's support.
-func (f Family[T]) Support() (T, T) {
+func (f Family[T]) Support() (lo, hi T) {
 	if f.Kind == KindHermiteH || f.Kind == KindHermiteHe {
 		return T(math.Inf(-1)), T(math.Inf(1))
 	}
