@@ -2284,3 +2284,11 @@ C99 smoke: 569 checks
    Compiling ricemath-orthopoly-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117209-5c0e7077884443c5831e15e8a8d2bd0b/demand-31e648352ca547e69692e99f2728c3ec-20261208-231649/work/wasm)
     Finished `release` profile [optimized] target(s) in 5.00s
 types check: 4 exports, 10 declarations, 48 members match
+wasm smoke: 40695 checks passed
+
+== WebAssembly: fixture replay under Node, same bits as the Rust core (f64 and f32)
+wasm replay: 14727 f64 calls and 14535 f32 calls with equal bits
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+
+== Go: build, vet, standard library only (go/)
