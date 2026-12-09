@@ -46,6 +46,10 @@ fn entry_mut<T>(values: &mut [T], index: usize) -> Result<&mut T, Error> {
 /// coordinate units, while `beta[0]` is the total mass and sets the weight units.
 /// Pass monic coefficients, not orthonormal ones; do not take `sqrt(beta)` yourself.
 /// `work` is overwritten scratch space; output nodes are sorted.
+/// One coefficient pair gives the one-node rule `nodes[0] = alpha[0]`,
+/// `weights[0] = beta[0]`. Both `f32` and `f64` are accepted; the `f32` fixtures
+/// cover orders through 20, so prefer `f64` beyond that. Coefficients whose
+/// Jacobi matrix overflows give [`Error::NoConvergence`], never infinite outputs.
 ///
 /// # Errors
 ///
