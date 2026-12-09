@@ -2499,7 +2499,6 @@ macro_rules! d6_5_edges {
     ($t:ty, $bounded:ident, $f32_orders:ident, $overflow:ident, $big:expr) => {
         #[expect(
             trivial_numeric_casts,
-            clippy::items_after_statements,
             reason = "one macro body is instantiated for f32 and f64"
         )]
         fn $bounded() {
