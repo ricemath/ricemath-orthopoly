@@ -7,8 +7,8 @@ Every x is exactly representable in f32, so one row serves f32 and f64.
 With --tables it writes nothing and prints the FRESH_TABLES rows of tests/sverif.rs: recurrence
 coefficients (O9), remaining Gauss rules (O7), arbitrary positive-beta Jacobi matrices (O7 form),
 Legendre and Chebyshev series (O10) and distinct discrete measures (O11), from mpmath at 60 digits.
-With --audit it writes nothing and prints the upstream name map (from the documentation of the pinned
-installed packages) and the citation table of docs/sverif/report.md; --audit --check compares them.
+With --audit it writes nothing and prints the upstream name map (from the pinned documentation of the
+installed packages) and the citation table of docs/sverif/report.md; --audit --check compares both.
 """
 
 import argparse
@@ -387,26 +387,23 @@ ASSOCIATED = "excluded: Later, not in 0.1 (associated Legendre functions and sph
 
 def _scipy_target(name: str) -> str:
     """Map one scipy.special name of the orthogonal polynomial index."""
-    if name == "gammaln":
-        return "row seed (Float ln_gamma, O1)"
-    if name == "assoc_laguerre":
-        return "row " + EVAL_ROWS["genlaguerre"]
+    special = {"gammaln": "row seed (Float ln_gamma, O1)",
+               "assoc_laguerre": "row " + EVAL_ROWS["genlaguerre"]}
+    if name in special:
+        return special[name]
     kind, base = "object", name
     if name.startswith(("eval_", "roots_")):
         kind, base = name.split("_", 1)
     elif name.endswith("_roots"):
         kind, base = "roots", ROOT_ALIASES[name[: -len("_roots")]]
     if base.startswith("sh_"):
-        return SHIFTED
-    if base in ("chebyc", "chebys"):
-        return SCALED
-    if kind == "eval":
-        return "row " + EVAL_ROWS[base]
-    if kind == "roots":
-        return RULE_ROWS[base]
-    if base not in EVAL_ROWS:
-        raise KeyError(name)
-    return COEFFS
+        target = SHIFTED
+    elif base in ("chebyc", "chebys"):
+        target = SCALED
+    else:
+        row = EVAL_ROWS[base]  # an unknown name stops the audit here
+        target = {"eval": "row " + row, "roots": RULE_ROWS[base], "object": COEFFS}[kind]
+    return target
 
 
 def _numpy_target(module: str, name: str) -> str:
@@ -420,25 +417,28 @@ def _numpy_target(module: str, name: str) -> str:
         return COEFFS
     if name in (f"{prefix}2poly", f"poly2{prefix}"):
         return CONVERT
-    op = name.removeprefix(prefix)
-    if op == "gauss":
-        return LEG_CHEB if basis in ("chebyshev", "legendre") else CLASSICAL
-    if op == "pts1":
-        return LEG_CHEB
-    if basis == "polynomial" and op in ("val", "valfromroots", "vander"):
-        return POWER
-    if op == "val":
-        return SERIES if basis in ("chebyshev", "legendre") else OTHER_SERIES
-    if op == "vander":
+    return _basis_target(basis, name.removeprefix(prefix))
+
+
+def _basis_target(basis: str, op: str) -> str:
+    """Map one operation of a numpy.polynomial basis module, given without its prefix."""
+    quadratic = basis in ("chebyshev", "legendre")
+    if op == "vander" and basis != "polynomial":
         key = {"hermite_e": "hermitenorm", "chebyshev": "chebyt"}.get(basis, basis)
         return f"row {EVAL_ROWS[key]} (all-orders fill form)"
+    direct = {"gauss": LEG_CHEB if quadratic else CLASSICAL, "pts1": LEG_CHEB,
+              "val": SERIES if quadratic else OTHER_SERIES}
+    if basis == "polynomial":
+        direct = dict.fromkeys(("val", "valfromroots", "vander"), POWER)
     groups = {
         ALGEBRA: "zero one x domain line add sub mulx mul div pow trim",
         CALCULUS: "der int", CONVERT: "fromroots", FIT: "fit interpolate pts2",
         ROOTS: "roots companion", MULTI: "val2d val3d grid2d grid3d vander2d vander3d",
         WEIGHT: "weight",
     }
-    return next(target for target, ops in groups.items() if op in ops.split())
+    for target, ops in groups.items():
+        direct.update(dict.fromkeys(ops.split(), target))
+    return direct[op]
 
 
 def _mpmath_target(name: str) -> str:
@@ -460,10 +460,11 @@ def _upstream_names() -> list:
     for lib, pin in pins.items():
         found = importlib.import_module(lib).__version__
         if found != pin:
-            raise SystemExit(f"{lib} {found} is not the pinned {pin}")
+            msg = f"{lib} {found} is not the pinned {pin}"
+            raise SystemExit(msg)
     sp = importlib.import_module("scipy.special")
     index = sp.__doc__.split("Orthogonal polynomials\n---")[1].split("Hypergeometric functions")[0]
-    names = set(re.findall(r"^   (\w+) +--", index, re.M)) | {"gammaln"}
+    names = set(re.findall(r"^   (\w+) +--", index, re.MULTILINE)) | {"gammaln"}
     names |= {n for n in sp.__all__ if n.endswith("_roots")}
     out = [("scipy.special", n, _scipy_target(n)) for n in sorted(names)]
     bases = ("polynomial", "chebyshev", "legendre", "hermite", "hermite_e", "laguerre")
@@ -471,8 +472,8 @@ def _upstream_names() -> list:
         public = importlib.import_module(module).__all__
         out += [(module, n, _numpy_target(module, n)) for n in sorted(public)]
     words = re.compile("orthogonal|Legendre|Chebyshev|Hermite|Laguerre|Gegenbauer|Jacobi|"
-                       "quadrature|polynomial|spherical harmonic", re.I)
-    stems = re.compile("quad|poly|cheby|legen|herm|lague|gegen|jacobi|spher|pcf", re.I)
+                       "quadrature|polynomial|spherical harmonic", re.IGNORECASE)
+    stems = re.compile("quad|poly|cheby|legen|herm|lague|gegen|jacobi|spher|pcf", re.IGNORECASE)
     for name in sorted(dir(mpmath)):
         obj = getattr(mpmath, name)
         if name.startswith("_") or isinstance(obj, ModuleType):
@@ -496,8 +497,8 @@ def names_table() -> str:
 
 def citations_table() -> str:
     """Render each DLMF or paper citation of the src/ doc comments; none is marked read."""
-    pattern = re.compile(r"Table \d+\.\d+\.\d+|\b(?:3\.5|18\.\d+)\.\d+(?:–3\.5\.\d+)?|"
-                         r"Golub[–-]Welsch|Golub and Welsch \(1969\)|Gautschi \(2004\)|"
+    pattern = re.compile(r"Table \d+\.\d+\.\d+|\b(?:3\.5|18\.\d+)\.\d+(?:\u20133\.5\.\d+)?|"
+                         r"Golub[\u2013-]Welsch|Golub and Welsch \(1969\)|Gautschi \(2004\)|"
                          r"Gragg and Harrod \(1984\)|Clenshaw \(1955\)|no source text was read")
     found = {}
     for path in sorted((ROOT / "src").rglob("*.rs")):
@@ -517,7 +518,7 @@ def citations_table() -> str:
     return "\n".join(lines)
 
 
-def audit(check: bool) -> None:
+def audit(*, check: bool) -> None:
     """Print the D1.28 and D6.2 tables, or require that the report holds them unchanged."""
     tables_by_item = {"D1.28": names_table(), "D6.2": citations_table()}
     if not check:
@@ -526,7 +527,8 @@ def audit(check: bool) -> None:
     report = (ROOT / "docs" / "sverif" / "report.md").read_text()
     stale = [item for item, text in tables_by_item.items() if text not in report]
     if stale:
-        raise SystemExit(f"docs/sverif/report.md does not hold the current table for {stale}")
+        msg = f"docs/sverif/report.md does not hold the current table for {stale}"
+        raise SystemExit(msg)
     print("audit: report holds the current D1.28 name map and D6.2 citation table")
 
 
@@ -540,7 +542,7 @@ def main() -> None:
                     help="print the report tables for D1.28 and D6.2 (with --check: verify them)")
     args = ap.parse_args()
     if args.audit:
-        audit(args.check)
+        audit(check=args.check)
         return
     if args.tables:
         tables()
