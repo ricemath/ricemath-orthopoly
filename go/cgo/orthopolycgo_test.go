@@ -15,6 +15,34 @@ import (
 	"github.com/ricemath/ricemath-orthopoly-rust/go/internal/fixture"
 )
 
+// Given each reachable rule error, when cgo and pure Go raise it in both types,
+// then the typed payloads are equal and a later call is unaffected (SVERIF D5).
+func TestBindingErrorContracts(t *testing.T) {
+	errorParity(t, GaussLegendre, op.GaussLegendre[float64])
+	errorParity(t, GaussLegendreF32, op.GaussLegendre[float32])
+	stalls(t, GaussFromRecurrence, math.MaxFloat64)
+	stalls(t, GaussFromRecurrenceF32, math.MaxFloat32)
+}
+
+// Finite extreme coefficients overflow the QL iteration: no convergence.
+func stalls[T op.Float](t *testing.T, solve func(a, b, x, w, s []T) error, huge T) {
+	t.Helper()
+	out := func() []T { return make([]T, 2) }
+	err := solve([]T{-huge, huge}, []T{1, 1}, out(), out(), out())
+	var stalled *op.NoConvergenceError
+	require(t, errors.As(err, &stalled) && stalled.Reason != "", err)
+}
+
+func errorParity[T op.Float](t *testing.T, bound, pure func([]T, []T) error) {
+	t.Helper()
+	large := make([]T, op.MaxOrder+2)
+	for _, tc := range [][2][]T{{nil, nil}, {{7, 7}, {8}}, {large, large}} {
+		got, want := bound(tc[0], tc[1]), pure(tc[0], tc[1])
+		require(t, want != nil && reflect.DeepEqual(got, want), got, want)
+	}
+	require(t, bound(make([]T, 2), make([]T, 2)) == nil, "later call failed")
+}
+
 // Given invalid Jacobi input, when called, then typed errors preserve every slice.
 func TestErrors(t *testing.T) {
 	x, w, s := []float64{7, 7, 7}, []float64{8, 8, 8}, []float64{9, 9, 9}

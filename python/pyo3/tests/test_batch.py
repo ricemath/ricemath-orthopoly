@@ -44,7 +44,7 @@ def test_batches(code: Literal["d", "f"], suffix: str, lanes: int) -> None:
             getattr(op, name + "_batch" + suffix)(coeffs, view, output)
             expected = array.array(code, (getattr(op, name + suffix)(list(coeffs), x) for x in xs))
             equal(out.tobytes(), expected.tobytes())
-    equal(bool(op.batch_kernel()), second=True)
+    equal(op.batch_kernel() in ("scalar", "x86-64-v3 avx2", "aarch64 neon"), second=True)
 
 
 @pytest.mark.parametrize(("code", "suffix"), [("d", ""), ("f", "_f32")])

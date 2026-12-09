@@ -110,6 +110,22 @@ try {
       [() => r.legendrePAll(0.5, o.maxOrder + 2), { status: 2 }],
     ];
     failures.forEach(([action, fields], i) => raises(action, fields, `${precision} error ${i}`));
+    // SVERIF D5: payload of each reachable status, utility shapes, independent calls.
+    const first = r.legendreP(2, 0.5);
+    equal([typeof first, typeof o.version, typeof o.maxOrder], ['number', 'string', 'number'], 'utility shapes');
+    equal(r.familySupport(legendre), [-1, 1], `${precision} support shape`);
+    equal(r.familyIsSymmetric(legendre), true, `${precision} symmetry shape`);
+    for (const fields of [
+      [() => r.legendreP(2, NaN), { status: 1, code: 'invalid_input', input: 'x', reason: 'must be finite', value: 0, limit: 0 }],
+      [() => r.legendreP(o.maxOrder + 1, 0.5), { status: 2, code: 'order_too_large', input: 'n' }],
+      [() => r.stieltjes([-1, 1], [1, 1], 3), { status: 3, code: 'length_mismatch' }],
+      [() => r.gaussLegendre(0), { status: 4, code: 'empty_slice' }],
+      [() => r.stieltjes([0, 0], [1, 1], 2), { status: 5, code: 'no_convergence' }],
+      [() => r.familyCheck({ name: 'other' }), { status: 9, code: 'unknown_family' }],
+    ]) {
+      raises(fields[0], fields[1], `${precision} payload ${fields[1].status}`);
+      equal(r.legendreP(2, 0.5), first, `${precision} call after error`);
+    }
     const before = { nodes: bits(reference.nodes), weights: bits(reference.weights) };
     const round = () => {
       r.gaussJacobi(0.5, -0.25, 64);
