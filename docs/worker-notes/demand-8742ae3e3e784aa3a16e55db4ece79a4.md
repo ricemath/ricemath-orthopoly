@@ -2,3 +2,4 @@
 Prior attempt added per-binding contract tests but did not run them or update the D5 report matrix.
 Plan: run the full gate, fix those tests, then close the report rows/GAPs with named tests (tests only).
 - started: read report and prior diff; fixing a perltidy defect, then running the gate.
+- 2026-12-09T00:34:10Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-8742ae3e3e784aa3a16e55db4ece79a4.md, perl/t/02-part2.t.
