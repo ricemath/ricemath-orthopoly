@@ -1599,3 +1599,5 @@ all doctests ran in 1.35s; merged doctests compilation took 1.25s
 
 == SIMD feature: clippy and tests with --features simd
     Checking ricemath-orthopoly v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-116508-aa1ef4ad6c4946c58422f61724dbe246/demand-fa36278fb83a4995b555d14f20f7f94e-20261208-194658/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 10.53s
+   Compiling ricemath-orthopoly v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-116508-aa1ef4ad6c4946c58422f61724dbe246/demand-fa36278fb83a4995b555d14f20f7f94e-20261208-194658/work)
