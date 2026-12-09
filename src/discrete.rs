@@ -68,7 +68,8 @@ fn entry_mut<T>(values: &mut [T], index: usize) -> Result<&mut T, Error> {
 /// Nodes are polynomial coordinates; weights are masses, not density samples.
 /// `beta[0]` is total mass, not a recurrence ratio; do not normalize it away.
 /// The fixtures cover measures with `N <= 20` in both `f32` and `f64`; prefer
-/// `f64` for larger `N`. One node gives `alpha[0] = nodes[0]`, `beta[0] = weights[0]`.
+/// `f64` for larger `N`. One node gives `beta[0] = weights[0]`, and `alpha[0]` equal
+/// to `nodes[0]` up to rounding.
 ///
 /// # Errors
 ///

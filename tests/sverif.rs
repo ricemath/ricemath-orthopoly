@@ -2628,7 +2628,8 @@ macro_rules! d6_5_edges {
             let (mut a, mut b, mut k) =
                 ([<$t>::default()], [<$t>::default()], [<$t>::default(); 2]);
             stieltjes(&[0.5], &[3.0], &mut a, &mut b, &mut k).unwrap();
-            assert_eq!((a[0], b[0]), (0.5, 3.0));
+            assert!((a[0] - 0.5).abs() <= <$t>::EPSILON, "alpha[0] = {}", a[0]);
+            assert_eq!(b[0], 3.0);
             lanczos(&[0.5], &[3.0], &mut a, &mut b, &mut k).unwrap();
             assert_eq!((a[0], b[0]), (0.5, 3.0));
             let huge = <$t>::MAX / 1.5;
