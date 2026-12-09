@@ -447,8 +447,7 @@ no line of src/, the bindings, spec/, fixtures, shared helpers, PLAN.md, README.
 - F4 (grade B, still open after R3-4): D6.2, citation sources could not be read; see "R3-4 citation reads (D6.2)".
 - F5 (grade B, still open): D6.3, f32 policy missing in 30 own docs. Follow-up R3-1.
 - F6 (grade B, still open): D6.6, PLAN.md and README.md binding scope. Follow-up R3-5. Closed later by R3-5 (see the D6.6 row).
-- Retained binding GAPs (Perl `limit`, Go cgo status 9, Go `Family.Check` range, MATLAB single
-  payloads): not a graded finding, but they stop an A for the bindings. Follow-up R3-6.
+- Binding GAPs (Perl `limit`, Go cgo status 9, Go `Family.Check` range, MATLAB single payloads): closed by R3-6, see the note after the utility-names paragraph.
 - No C, D or F finding and no wrong computed value. Core, C, WASM and the other binding grades
   stay B: all executable checks pass; the remaining gaps are documentation and audit gaps.
 
