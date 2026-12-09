@@ -2144,3 +2144,43 @@ test src/laguerre.rs - laguerre::laguerre_l (line 44) ... ok
 test result: ok. 54 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
 
 all doctests ran in 1.05s; merged doctests compilation took 0.93s
+   Compiling ricemath-orthopoly v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-116508-aa1ef4ad6c4946c58422f61724dbe246/demand-fa36278fb83a4995b555d14f20f7f94e-20261208-194658/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.01s
+
+== SIMD: batch tests with the scalar kernel forced
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.03s
+     Running tests/batch.rs (target/debug/build/ricemath-orthopoly/02d454ebd28cee38/out/batch-02d454ebd28cee38)
+
+running 7 tests
+test errors ... ok
+test kernel_name ... ok
+test chunk_edges ... ok
+test series_lanes_equal_scalar ... ok
+test overflow_lanes ... ok
+test fixture_lanes_equal_scalar_f32 ... ok
+test fixture_lanes_equal_scalar_f64 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+
+     Running tests/batch_kernels.rs (target/debug/build/ricemath-orthopoly/2acdbea18620d5bc/out/batch_kernels-2acdbea18620d5bc)
+
+running 4 tests
+test special_values ... ok
+test odd_lane_counts ... ok
+test feature_dispatch_matches_forced_scalar_bits ... ok
+test dispatch_matches_scalar_routines ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+
+
+== SIMD: aarch64 NEON kernels pass clippy and build without std (aarch64-unknown-linux-gnu)
+   Compiling libm v0.2.16
+    Checking ricemath-orthopoly v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-116508-aa1ef4ad6c4946c58422f61724dbe246/demand-fa36278fb83a4995b555d14f20f7f94e-20261208-194658/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 13.02s
+   Compiling libm v0.2.16
+   Compiling ricemath-orthopoly v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-116508-aa1ef4ad6c4946c58422f61724dbe246/demand-fa36278fb83a4995b555d14f20f7f94e-20261208-194658/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.75s
+
+== SIMD: aarch64 batch tests under qemu-user
+   Compiling libm v0.2.16
+   Compiling ricemath-orthopoly v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-116508-aa1ef4ad6c4946c58422f61724dbe246/demand-fa36278fb83a4995b555d14f20f7f94e-20261208-194658/work)
