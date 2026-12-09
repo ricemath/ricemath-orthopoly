@@ -213,8 +213,8 @@ Binding adapters compare numeric statuses, not exception names/Display. For ever
 | `RM_ORTHOPOLY_NULL_POINTER` | C only (pointer bindings): `capi/tests/sverif_contracts.rs` (scalar and array null, only status set). Other bindings pass no raw pointer: N. |
 | `RM_ORTHOPOLY_PANIC` | Unreachable fallback: no public input induces a panic; mapping reviewed, not claimed reachable. |
 | `RM_ORTHOPOLY_UNKNOWN_ERROR` | Unreachable fallback: every core error variant has its own code; mapping reviewed (C and PyO3 `_` arm), not claimed reachable. |
-| `RM_ORTHOPOLY_UNKNOWN_FAMILY` | C `capi/tests/sverif_contracts.rs`; WASM `wasm/tests/smoke.mjs`; ctypes `python/tests/test_contracts.py`; PyO3 `python/pyo3/tests/test_contracts.py`; MATLAB `matlab/tests/test_errors.m`; Perl `perl/t/02-part2.t`. Go has no unknown-family error (N); cgo: GAP, retained. |
-Utility and error names outside replay are proved by the unit and contract tests above. Retained GAPs: the Perl `limit` accessor is not asserted; Go cgo status 9 is not asserted; Go `Family.Check` returns nil for an out-of-range `FamilyKind` value, and no test fixes that behavior; MATLAB payload checks use double input except the invalid-input and no-convergence cases.
+| `RM_ORTHOPOLY_UNKNOWN_FAMILY` | C `capi/tests/sverif_contracts.rs`; WASM `wasm/tests/smoke.mjs`; ctypes `python/tests/test_contracts.py`; PyO3 `python/pyo3/tests/test_contracts.py`; MATLAB `matlab/tests/test_errors.m`; Perl `perl/t/02-part2.t`. Go has no unknown-family error (N); cgo: R, `go/cgo/orthopolycgo_test.go`. |
+Utility and error names outside replay are proved by the unit and contract tests above. Former retained GAPs, closed by R3-6: Perl `limit` is asserted in `perl/t/02-part2.t`; Go cgo status 9 is asserted in `go/cgo/orthopolycgo_test.go` (`TestUnknownFamilyStatus`); Go `Family.Check` returns nil for an out-of-range `FamilyKind`, recorded as a contract in `go/contracts_test.go` (`TestCheckOutOfRangeKind`); MATLAB single-precision payloads are asserted in `matlab/tests/test_errors.m`. No new finding. The MATLAB test was not run on this machine.
 
 SVERIF: B 2026-12-06 9bb6fb1a4962386365d982cc791664aee4afd471
 
