@@ -407,3 +407,45 @@ Skips: `--ignored --list` gives 0 tests, and no file in `tests/` has `#[ignore]`
 ignored, so no ignore must be tied to an open finding. Observable failures: each helper panics with
 `failed rows` and lists each row (proven by the D7.3 tests and `tests/replay_guard.rs`). Each new
 test takes less than 5 s, and each test takes less than one minute.
+
+## Recheck 2 (2026-12-08)
+
+Base 5a4d3f27bcef3da3d2b29b01f0b7c583c4065203, after the six SVERIF-FIX-R2 rows. This row changed
+no line of src/, the bindings, spec/, fixtures, shared helpers, PLAN.md, README.md or Cargo.toml.
+
+### Evidence
+
+- Ignored tests: tests/sverif.rs has no `#[ignore]`, so no test had to be turned on. Every open
+  finding is a missing proof or missing documentation, not a failing numerical test.
+- `cargo test --offline --test sverif` (run by the gate, default and second build mode):
+  `test result: ok. 40 passed; 0 failed; 0 ignored`, 1.63 s and 1.66 s. The 40 tests include the
+  R2 additions (`d3_*`, `d4_*`, `binding_contract_matrix_names_existing_tests`,
+  `fresh_guard_accepts_overlapping_fixture_orders`) and `public_item_docs_match_audit`, which
+  confirms that the item table of D6 still matches the source docs.
+- `git diff 9bb6fb1a..5a4d3f27 -- src` adds two unit tests in `mod tests` of src/golub_welsch.rs and
+  src/recur.rs and no doc line, so F3, F5 and the doc side of F1 (D6.5) are unchanged.
+- Oracle retry: `python3 -I -c 'import mpmath'` now succeeds. `python3 -I
+  tools/sverif/fresh_points.py --check` prints `check: 54 retained rows match oracle digits; no
+  fixture collisions`, `precision: 60; mpmath 1.3.0; numpy 2.3.5; scipy 1.16.3` and
+  `max scipy discrepancy / magnitude: 2.0354088784794536e-16`. This is the pinned stack, so the
+  recheck 1 version note is resolved for D2.2 and D7.5.
+- SKIPPED retries: D1.28 and D6.2 need the pinned upstream documentation and the citation sources,
+  not the oracle modules; none was read in this row. D2.11 and D6.5 need a written audit that no
+  fix row supplied. D6.1, D6.3, D6.4 and D6.6 need product document changes outside this row.
+
+### Findings (recheck 2)
+
+- F1 (grade B, still open for D2.11 and D6.5 only): D1, D2.1-D2.10, D3.1-D3.15, D4.1-D4.13,
+  D5.1-D5.16 and D7.1-D7.6 are closed (yes or PASS, evidence in the statement table). Follow-ups
+  R3-2 (D6.5) and R3-3 (D2.11).
+- F2 (grade B, still open): D1.28, upstream name map not written. Follow-up R3-4.
+- F3 (grade B, still open): D6.1, D6.4, own `# Errors` and examples missing. Follow-up R3-1.
+- F4 (grade B, still open): D6.2, citations not read. Follow-up R3-4.
+- F5 (grade B, still open): D6.3, f32 policy missing in 30 own docs. Follow-up R3-1.
+- F6 (grade B, still open): D6.6, PLAN.md and README.md binding scope. Follow-up R3-5.
+- Retained binding GAPs (Perl `limit`, Go cgo status 9, Go `Family.Check` range, MATLAB single
+  payloads): not a graded finding, but they stop an A for the bindings. Follow-up R3-6.
+- No C, D or F finding and no wrong computed value. Core, C, WASM and the other binding grades
+  stay B: all executable checks pass; the remaining gaps are documentation and audit gaps.
+
+SVERIF: B 2026-12-08 5a4d3f27bcef3da3d2b29b01f0b7c583c4065203
