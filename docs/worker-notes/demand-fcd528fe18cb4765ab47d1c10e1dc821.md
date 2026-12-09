@@ -3,3 +3,4 @@ Plan: run tools/gate.sh, find why the earlier attempts failed (d6_5 tests, publi
 - 2026-12-09T04:27:11Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-fcd528fe18cb4765ab47d1c10e1dc821.md.
 - 2026-12-09T04:28:12Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-fcd528fe18cb4765ab47d1c10e1dc821.md.
 - fixed 2 failing tests (stieltjes one-node rounding, D6 f32 cells); added gegenbauer/jacobi asserts; found gegenbauer huge-lambda wrong weights (documented). Next: commit, run gate.
+- 2026-12-09T04:30:44Z launcher: no commit for 60 s; 303 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-fcd528fe18cb4765ab47d1c10e1dc821.md, src/discrete.rs, src/gauss_classical.rs, tests/sverif.rs.
