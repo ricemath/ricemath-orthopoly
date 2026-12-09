@@ -23,6 +23,17 @@ Classical orthogonal polynomials and their Gauss rules, for `f32` and `f64`:
 - Clenshaw summation of a Chebyshev series and of a Legendre series.
 - Recurrence coefficients of a discrete measure: the discrete Stieltjes procedure and the Lanczos method.
 
+Bindings in this repository, in scope (the rows table below does not list each of them):
+
+- `capi/`: the C library.
+- `wasm/`: the WebAssembly module and its JavaScript wrapper.
+- `go/`: the Go port, with the cgo agreement package `go/cgo/`.
+- `python/`: the Python package (ctypes), with the pyo3 module in `python/pyo3/`.
+- `perl/`: the Perl module.
+- `matlab/`: the MATLAB and Octave functions.
+- `excel/`: the Office.js Excel add-in.
+- `excel-xll/`: the XLL add-in for Excel for Windows.
+
 Owner rules: licence `MIT OR Apache-2.0`, copyright holder Kevin J. Rice; all transcendental math through
 `libm`; `no_std` with the default feature `std`; no allocation; no unsafe code; `publish = false` until the
 owner publishes; no dependency on another ricemath crate (a private git dependency cannot be fetched by the
@@ -37,8 +48,7 @@ Gauss-Lobatto and Gauss-Radau has no scipy routine: the closed-form moments are 
 Later, not in 0.1: fast O(n) Gauss rules for large orders (Hale-Townsend, Glaser-Liu-Rokhlin), Kronrod
 extensions (they are in `ricemath-quad`), the modified Chebyshev algorithm, associated Legendre functions and
 spherical harmonics, the Chebyshev polynomials of the third and fourth kind, orthonormal scaled forms for
-very high order, complex arguments, the Python package (its own repository, per D25), other
-languages, the platform matrix of the owner decision of 2026-11-28 (a row of its own after 0.1).
+very high order, complex arguments, the platform matrix of the owner decision of 2026-11-28 (a row of its own after 0.1).
 
 ## Design points
 
