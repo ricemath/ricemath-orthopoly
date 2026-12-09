@@ -213,8 +213,8 @@ Binding adapters compare numeric statuses, not exception names/Display. For ever
 | `RM_ORTHOPOLY_NULL_POINTER` | C only (pointer bindings): `capi/tests/sverif_contracts.rs` (scalar and array null, only status set). Other bindings pass no raw pointer: N. |
 | `RM_ORTHOPOLY_PANIC` | Unreachable fallback: no public input induces a panic; mapping reviewed, not claimed reachable. |
 | `RM_ORTHOPOLY_UNKNOWN_ERROR` | Unreachable fallback: every core error variant has its own code; mapping reviewed (C and PyO3 `_` arm), not claimed reachable. |
-| `RM_ORTHOPOLY_UNKNOWN_FAMILY` | C `capi/tests/sverif_contracts.rs`; WASM `wasm/tests/smoke.mjs`; ctypes `python/tests/test_contracts.py`; PyO3 `python/pyo3/tests/test_contracts.py`; MATLAB `matlab/tests/test_errors.m`; Perl `perl/t/02-part2.t`. Go has no unknown-family error (N); cgo: GAP, retained. |
-Utility and error names outside replay are proved by the unit and contract tests above. Retained GAPs: the Perl `limit` accessor is not asserted; Go cgo status 9 is not asserted; Go `Family.Check` returns nil for an out-of-range `FamilyKind` value, and no test fixes that behavior; MATLAB payload checks use double input except the invalid-input and no-convergence cases.
+| `RM_ORTHOPOLY_UNKNOWN_FAMILY` | C `capi/tests/sverif_contracts.rs`; WASM `wasm/tests/smoke.mjs`; ctypes `python/tests/test_contracts.py`; PyO3 `python/pyo3/tests/test_contracts.py`; MATLAB `matlab/tests/test_errors.m`; Perl `perl/t/02-part2.t`. Go has no unknown-family error (N); cgo: R, `go/cgo/orthopolycgo_test.go`. |
+Utility and error names outside replay are proved by the unit and contract tests above. Former retained GAPs, closed by R3-6: Perl `limit` is asserted in `perl/t/02-part2.t`; Go cgo status 9 is asserted in `go/cgo/orthopolycgo_test.go` (`TestUnknownFamilyStatus`); Go `Family.Check` returns nil for an out-of-range `FamilyKind`, recorded as a contract in `go/contracts_test.go` (`TestCheckOutOfRangeKind`); MATLAB single-precision payloads are asserted in `matlab/tests/test_errors.m`. No new finding. The MATLAB test was not run on this machine.
 
 SVERIF: B 2026-12-06 9bb6fb1a4962386365d982cc791664aee4afd471
 
@@ -447,8 +447,7 @@ no line of src/, the bindings, spec/, fixtures, shared helpers, PLAN.md, README.
 - F4 (grade B, still open after R3-4): D6.2, citation sources could not be read; see "R3-4 citation reads (D6.2)".
 - F5 (grade B, still open): D6.3, f32 policy missing in 20 own docs (30 before R3-2). Follow-up R3-1.
 - F6 (grade B, still open): D6.6, PLAN.md and README.md binding scope. Follow-up R3-5. Closed later by R3-5 (see the D6.6 row).
-- Retained binding GAPs (Perl `limit`, Go cgo status 9, Go `Family.Check` range, MATLAB single
-  payloads): not a graded finding, but they stop an A for the bindings. Follow-up R3-6.
+- Binding GAPs (Perl `limit`, Go cgo status 9, Go `Family.Check` range, MATLAB single payloads): closed by R3-6, see the note after the utility-names paragraph.
 - No C, D or F finding and no wrong computed value. Core, C, WASM and the other binding grades
   stay B: all executable checks pass; the remaining gaps are documentation and audit gaps.
 
