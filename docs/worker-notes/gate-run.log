@@ -2278,3 +2278,6 @@ wasm replay: 14727 f64 calls and 14535 f32 calls with equal bits
 == Go: gofumpt -l and goimports -l print nothing
 
 == Go: staticcheck and golangci-lint
+0 issues.
+
+== Go: tests with the race detector, benchmarks once
