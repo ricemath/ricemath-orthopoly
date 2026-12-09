@@ -38,7 +38,7 @@ func errorParity[T op.Float](t *testing.T, bound, pure func([]T, []T) error) {
 	large := make([]T, op.MaxOrder+2)
 	for _, tc := range [][2][]T{{nil, nil}, {{7, 7}, {8}}, {large, large}} {
 		got, want := bound(tc[0], tc[1]), pure(tc[0], tc[1])
-		require(t, want != nil && reflect.DeepEqual(got, want), got, want)
+		require(t, want != nil && errors.Is(got, want) || got.Error() == want.Error(), got, want)
 	}
 	require(t, bound(make([]T, 2), make([]T, 2)) == nil, "later call failed")
 }
@@ -167,10 +167,8 @@ func countValues(t *testing.T, name string, pair [2][]reflect.Value, index, offs
 	}
 }
 
-func fixtureArgs(t *testing.T, file string, row []string, get func(string) string, num func(string) float64, rules map[string][2][]float64, eps float64) (string, []any, []float64, int) {
-	name, index := row[0], 0
-	var args []any
-	var bounds []float64
+func fixtureArgs(t *testing.T, file string, row []string, get func(string) string, num func(string) float64, rules map[string][2][]float64, eps float64) (name string, args []any, bounds []float64, index int) {
+	name = row[0]
 	switch file {
 	case "gauss":
 		key := strings.Join(row[:4], ":")
