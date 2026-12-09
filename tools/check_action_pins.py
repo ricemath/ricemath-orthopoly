@@ -41,19 +41,6 @@ def check_text(name: str, text: str) -> list[str]:
     return errors
 
 
-def check_dirs(dirs: list[pathlib.Path]) -> list[str]:
-    """Check every workflow file in the given directories."""
-    errors = []
-    files = sorted(p for d in dirs for p in list(d.glob("*.yml")) + list(d.glob("*.yaml")))
-    for path in files:
-        try:
-            shown = str(path.relative_to(ROOT))
-        except ValueError:
-            shown = str(path)
-        errors += check_text(shown, path.read_text(encoding="utf-8"))
-    return errors
-
-
 def self_test() -> None:
     """Check the three cases: the bad pin, a short sha and a correct file."""
     good = (
@@ -87,7 +74,14 @@ def main() -> None:
         return
     args = [a for a in sys.argv[1:] if a != "--self-test"]
     dirs = [pathlib.Path(a) for a in args] or [ROOT / ".github" / "workflows"]
-    errors = check_dirs(dirs)
+    files = sorted(p for d in dirs for p in list(d.glob("*.yml")) + list(d.glob("*.yaml")))
+    errors = []
+    for path in files:
+        try:
+            shown = str(path.relative_to(ROOT))
+        except ValueError:
+            shown = str(path)
+        errors += check_text(shown, path.read_text(encoding="utf-8"))
     for e in errors:
         print(f"check_action_pins: {e}", file=sys.stderr)
     if errors:
