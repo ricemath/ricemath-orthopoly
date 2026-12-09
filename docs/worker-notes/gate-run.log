@@ -3097,3 +3097,198 @@ replayed 29262 lines in 70.0 s, 0 differences
 functions.json is current (45 functions)
 
 == Excel: tsc --strict --noEmit
+
+== Excel: eslint (typescript-eslint strict) and prettier --check
+Checking formatting...
+All matched files use Prettier code style!
+
+== Excel: manifest check
+manifest is valid
+
+== Excel: custom functions under Node over the wasm module
+TAP version 13
+# Subtest: Given the sources, when --check runs, then functions.json is current
+ok 1 - Given the sources, when --check runs, then functions.json is current
+  ---
+  duration_ms: 69.342031
+  type: 'test'
+  ...
+# Subtest: Given one changed @param, when --check runs, then it names the function
+ok 2 - Given one changed @param, when --check runs, then it names the function
+  ---
+  duration_ms: 75.251801
+  type: 'test'
+  ...
+# Subtest: Given a @param without text, when generating, then it fails
+ok 3 - Given a @param without text, when generating, then it fails
+  ---
+  duration_ms: 63.13267
+  type: 'test'
+  ...
+# Subtest: Given the manifest, when checked, then it passes
+ok 4 - Given the manifest, when checked, then it passes
+  ---
+  duration_ms: 66.239143
+  type: 'test'
+  ...
+# Subtest: Given a wrong namespace, when checked, then it fails
+ok 5 - Given a wrong namespace, when checked, then it fails
+  ---
+  duration_ms: 57.265463
+  type: 'test'
+  ...
+# Subtest: Given a resource the build does not write, when checked, then it fails
+ok 6 - Given a resource the build does not write, when checked, then it fails
+  ---
+  duration_ms: 78.176679
+  type: 'test'
+  ...
+# Subtest: Given register.ts, when read, then its map holds every id and no other
+ok 7 - Given register.ts, when read, then its map holds every id and no other
+  ---
+  duration_ms: 2.754158
+  type: 'test'
+  ...
+# Subtest: Given no engine, when read, then initialization fails
+ok 8 - Given no engine, when read, then initialization fails
+  ---
+  duration_ms: 1.634671
+  type: 'test'
+  ...
+# Subtest: Given wasm, when dispatched, then all four functions match f64 bits
+ok 9 - Given wasm, when dispatched, then all four functions match f64 bits
+  ---
+  duration_ms: 9.707768
+  type: 'test'
+  ...
+# Subtest: Given invalid inputs, when called, then NUM names the input
+ok 10 - Given invalid inputs, when called, then NUM names the input
+  ---
+  duration_ms: 2.855449
+  type: 'test'
+  ...
+# Subtest: Given errors, when mapped, then factory receives codes and other exceptions pass
+ok 11 - Given errors, when mapped, then factory receives codes and other exceptions pass
+  ---
+  duration_ms: 1.418891
+  type: 'test'
+  ...
+# Subtest: Given no value, when mapped, then NUM preserves the input name
+ok 12 - Given no value, when mapped, then NUM preserves the input name
+  ---
+  duration_ms: 1.32476
+  type: 'test'
+  ...
+# Subtest: Given missing eslint, when Excel prerequisites run, then the gate fails
+ok 13 - Given missing eslint, when Excel prerequisites run, then the gate fails
+  ---
+  duration_ms: 10.552108
+  type: 'test'
+  ...
+# Subtest: Given missing prettier, when Excel prerequisites run, then the gate fails
+ok 14 - Given missing prettier, when Excel prerequisites run, then the gate fails
+  ---
+  duration_ms: 7.327445
+  type: 'test'
+  ...
+# Subtest: Given missing tsc, when Excel prerequisites run, then the gate fails
+ok 15 - Given missing tsc, when Excel prerequisites run, then the gate fails
+  ---
+  duration_ms: 7.353817
+  type: 'test'
+  ...
+# Subtest: Given invalid lint exceptions, when checked, then the file and line are reported
+ok 16 - Given invalid lint exceptions, when checked, then the file and line are reported
+  ---
+  duration_ms: 429.500355
+  type: 'test'
+  ...
+# Subtest: Given the example, when it runs, then its output equals the document block
+ok 17 - Given the example, when it runs, then its output equals the document block
+  ---
+  duration_ms: 133.67364
+  type: 'test'
+  ...
+# Subtest: Given one changed output line, when compared, then the check names the line
+ok 18 - Given one changed output line, when compared, then the check names the line
+  ---
+  duration_ms: 140.521077
+  type: 'test'
+  ...
+# Subtest: Given the document, when read, then the ts block equals the example source
+ok 19 - Given the document, when read, then the ts block equals the example source
+  ---
+  duration_ms: 0.934526
+  type: 'test'
+  ...
+# Subtest: Given functions.json, when the document is read, then it names every id
+ok 20 - Given functions.json, when the document is read, then it names every id
+  ---
+  duration_ms: 6.263855
+  type: 'test'
+  ...
+# Subtest: Given the document, when read, then it has every section and no TODO
+ok 21 - Given the document, when read, then it has every section and no TODO
+  ---
+  duration_ms: 0.899707
+  type: 'test'
+  ...
+# Subtest: Given two inputs, when scalar functions run, then they equal the wrapper bits
+ok 22 - Given two inputs, when scalar functions run, then they equal the wrapper bits
+  ---
+  duration_ms: 10.632417
+  type: 'test'
+  ...
+# Subtest: Given two sizes, when rules are built, then they equal the wrapper bits
+ok 23 - Given two sizes, when rules are built, then they equal the wrapper bits
+  ---
+  duration_ms: 7.652196
+  type: 'test'
+  ...
+# Subtest: Given one bad input per module, when called, then Excel errors appear
+ok 24 - Given one bad input per module, when called, then Excel errors appear
+  ---
+  duration_ms: 2.920362
+  type: 'test'
+  ...
+# Subtest: Given no results file, when the replay starts, then it fails
+ok 25 - Given no results file, when the replay starts, then it fails
+  ---
+  duration_ms: 2.516494
+  type: 'test'
+  ...
+# replayed 14640 f64 lines with equal bits; not bound yet: family_check=29 family_support=29 family_is_symmetric=29
+# Subtest: Given the results file, when bound functions replay, then bits are equal
+ok 26 - Given the results file, when bound functions replay, then bits are equal
+  ---
+  duration_ms: 540.658196
+  type: 'test'
+  ...
+# Subtest: Given each f64 member of the wrapper, when replayed, then it has a function
+ok 27 - Given each f64 member of the wrapper, when replayed, then it has a function
+  ---
+  duration_ms: 1.029334
+  type: 'test'
+  ...
+1..27
+# tests 27
+# suites 0
+# pass 27
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 842.73628
+
+== Excel: add-in build
+manifest is valid
+functions.json is current (45 functions)
+built /home/kevin/.cache/skybuild-keeper-runs/run-117209-5c0e7077884443c5831e15e8a8d2bd0b/demand-31e648352ca547e69692e99f2728c3ec-20261208-231649/work/target/excel/dist
+
+== XLL: capi static library (windows-gnu)
+   Compiling libm v0.2.16
+   Compiling ricemath-orthopoly v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117209-5c0e7077884443c5831e15e8a8d2bd0b/demand-31e648352ca547e69692e99f2728c3ec-20261208-231649/work)
+   Compiling ricemath-orthopoly-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117209-5c0e7077884443c5831e15e8a8d2bd0b/demand-31e648352ca547e69692e99f2728c3ec-20261208-231649/work/capi)
+    Finished `release` profile [optimized] target(s) in 6.74s
+
+== XLL: cross build with -Werror
