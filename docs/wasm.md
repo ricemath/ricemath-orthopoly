@@ -4,6 +4,14 @@ The module in `wasm/` is a thin layer over `capi/`, with no algorithm of its own
 and no host imports. The module and JavaScript wrapper are packaged as the npm
 package `@ricemath/orthopoly` (see "npm package" below).
 
+## Install from npm
+
+```sh
+npm install @ricemath/orthopoly
+```
+
+Use Node 22 or later. The npm page is https://www.npmjs.com/package/@ricemath/orthopoly.
+
 ## Build
 
 The owner installs the target once; the gate does not install it:
