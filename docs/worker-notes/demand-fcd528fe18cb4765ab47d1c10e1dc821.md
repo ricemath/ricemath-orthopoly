@@ -1,3 +1,4 @@
 # demand-fcd528fe
 Plan: run tools/gate.sh, find why the earlier attempts failed (d6_5 tests, public_item_docs_match_audit), fix in allowed paths only.
 - 2026-12-09T04:27:11Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-fcd528fe18cb4765ab47d1c10e1dc821.md.
+- 2026-12-09T04:28:12Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-fcd528fe18cb4765ab47d1c10e1dc821.md.
