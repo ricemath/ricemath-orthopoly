@@ -96,7 +96,7 @@ Recheck 2 base: 5a4d3f27bcef3da3d2b29b01f0b7c583c4065203. Date 2026-12-08. Grade
 | D6.2 | SKIPPED | Recheck 2: still open (F4, row R3-4); no citation source was read in this row. Recheck 1: F4: module docs cite DLMF and the papers as inherited from the seed specs (DLMF read 2026-11-29; papers `read: none`); this audit read no citation source directly and adds no locator |
 | D6.3 | SKIPPED | Recheck 2: still open (F5, row R3-1); the same 30 functions have F = n. Recheck 1: F5: 30 public functions have no f32 statement in their own doc (listed in the item table, checked by public_item_docs_match_audit); core arithmetic is generic caller-type `Float` arithmetic; no rounding-sensitive f32 case was added |
 | D6.4 | SKIPPED | Recheck 2: still open (F3, row R3-1). Recheck 1: F3: every public function has a doc example; BATCH_CHUNK, BatchError, MAX_ORDER, Error, Family, Float and VERSION have none in their own doc. Doctests compile in the gate |
-| D6.5 | SKIPPED | Recheck 2: still open (F1, row R3-2). Recheck 1: F1: every evaluation module documents overflow sign and the inside-zero limit; rule, discrete and series item docs were not compared with the edge matrix |
+| D6.5 | SKIPPED | R3-2: table "R3-2: D6.5 edge comparison" below has one row per item and tests `d6_5_*` in tests/sverif.rs; the gate and those tests were not run in the session that wrote them, so the row stays SKIPPED until `tools/gate.sh` shows `GATE GREEN`, then it becomes yes. Recheck 2: still open (F1, row R3-2). Recheck 1: F1: every evaluation module documents overflow sign and the inside-zero limit; rule, discrete and series item docs were not compared with the edge matrix |
 | D6.6 | SKIPPED | Recheck 2: still open (F6, row R3-5); PLAN.md and README.md unchanged in this respect. Recheck 1: F6: PLAN.md lists "other languages" as later work while capi, wasm, go, python, perl, matlab, excel and excel-xll exist; README.md names no excel or excel-xll; neither is in the D5 replay table |
 | D7.1 | yes | check_fixtures: 14 files match MANIFEST; generator/families route flow and headers inspected: 60-digit O, scipy X, no core call in oracle definitions |
 | D7.2 | yes | R2-6 map in "D7.2-D7.4 route and bound audit": every public routine in f64 and f32 has fixture O and P assertions through tests/common; X (scipy) exists for the nine evaluators and nine Gauss rules; routes without scipy (Lobatto, Radau, recurrence, series, discrete, Golub-Welsch) name their independent alternative, not scipy |
@@ -447,5 +447,32 @@ no line of src/, the bindings, spec/, fixtures, shared helpers, PLAN.md, README.
   payloads): not a graded finding, but they stop an A for the bindings. Follow-up R3-6.
 - No C, D or F finding and no wrong computed value. Core, C, WASM and the other binding grades
   stay B: all executable checks pass; the remaining gaps are documentation and audit gaps.
+
+## R3-2: D6.5 edge comparison (rule, solver, discrete and series docs)
+
+Edge list used: empty input, one-point input, overflow, and the limits (accepted range against the
+fixture range, type-specific precision). dod.md holds no separate matrix, so these four columns
+come from D6.5 and the F1 text. "documented" means the doc already had the text; "added" means this
+row added a doc line (doc comments only; no code change). Tests are in tests/sverif.rs:
+`d6_5_bounded_rules_one_node_and_range_both_precisions` (B), `d6_5_f32_orders_through_20_and_one_node_solver_both_precisions` (O),
+`d6_5_overflow_and_one_point_edges_both_precisions` (V); each runs f64 and f32.
+
+| Item | Empty | One point | Overflow | Limits (range, precision) | Test |
+|---|---|---|---|---|---|
+| `gauss_legendre` | documented | added (node 0, weight 2) | added (bounded outputs) | documented | B |
+| `gauss_chebyshev_t` | documented | documented | added (bounded outputs) | documented | B |
+| `gauss_chebyshev_u` | documented | documented | added (bounded outputs) | documented | B |
+| `gauss_lobatto_legendre` | documented | documented (n = 1 invalid) | added (bounded outputs) | added (f32 through order 20) | B, O |
+| `gauss_radau_legendre` | documented | added (node -1, weight 2) | added (bounded outputs) | added (f32 through order 20) | B, O |
+| `gauss_hermite`, `gauss_hermite_e`, `gauss_laguerre` | documented | documented (examples) | documented (module and error text) plus added (error, not `Ok`) | added (f32 through order 20) | O, V |
+| `gauss_gen_laguerre`, `gauss_gegenbauer`, `gauss_jacobi` | documented | documented | documented plus added (error, not `Ok`) | added (f32 through order 20) | O, V |
+| `gauss_from_recurrence` | documented | added (`alpha[0]`, `beta[0]`) | added (`NoConvergence`, no infinite output) | added (f32 through order 20) | O, V |
+| `stieltjes` | documented | added (and example) | documented (`NoConvergence` on a bad norm) | added (fixtures N <= 20) | V |
+| `lanczos` | documented | added (and example) | added (no output check; `beta` can be infinite with `Ok`) | added (fixtures N <= 20) | V |
+| `chebyshev_series` | documented | added (returns `coeffs[0]`) | added (infinite `Ok` outside `[-1, 1]`) | documented | V |
+| `legendre_series` | documented | added (returns `coeffs[0]`) | added (infinite `Ok` outside `[-1, 1]`) | documented | V |
+
+Status: the doc lines and tests are written. Neither the new tests nor `tools/gate.sh` could be run in
+the writing session (cargo was refused by the sandbox), so no pass is claimed here.
 
 SVERIF: B 2026-12-08 5a4d3f27bcef3da3d2b29b01f0b7c583c4065203
