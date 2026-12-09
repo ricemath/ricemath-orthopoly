@@ -2534,6 +2534,7 @@ macro_rules! d6_5_edges {
             type Rule3 = fn(&mut [$t], &mut [$t], &mut [$t]) -> Result<(), Error>;
             type Rule3d = fn(&mut [f64], &mut [f64], &mut [f64]) -> Result<(), Error>;
             type Rule2 = fn(&mut [$t], &mut [$t]) -> Result<(), Error>;
+            type Rule2d = fn(&mut [f64], &mut [f64]) -> Result<(), Error>;
             let n = 20;
             let tol = 4096.0 * f64::from(f32::EPSILON);
             let pairs: [(&str, Rule3, Rule3d); 7] = [
@@ -2583,19 +2584,15 @@ macro_rules! d6_5_edges {
                 let ws = w.iter().map(|v| f64::from(*v)).collect();
                 checks.push((name, xs, ws, x6, w6));
             }
-            let two: [(&str, Rule2); 2] = [
-                ("lobatto", gauss_lobatto_legendre),
-                ("radau", gauss_radau_legendre),
+            let two: [(&str, Rule2, Rule2d); 2] = [
+                ("lobatto", gauss_lobatto_legendre, gauss_lobatto_legendre),
+                ("radau", gauss_radau_legendre, gauss_radau_legendre),
             ];
-            for (name, rule) in two {
+            for (name, rule, rule64) in two {
                 let (mut x, mut w) = (vec![<$t>::default(); n], vec![<$t>::default(); n]);
                 rule(&mut x, &mut w).unwrap();
                 let (mut x6, mut w6) = (vec![0.0; n], vec![0.0; n]);
-                if name == "lobatto" {
-                    gauss_lobatto_legendre(&mut x6, &mut w6).unwrap();
-                } else {
-                    gauss_radau_legendre(&mut x6, &mut w6).unwrap();
-                }
+                rule64(&mut x6, &mut w6).unwrap();
                 let xs = x.iter().map(|v| f64::from(*v)).collect();
                 let ws = w.iter().map(|v| f64::from(*v)).collect();
                 checks.push((name, xs, ws, x6, w6));
