@@ -49,6 +49,43 @@ test("package.json is publishable and its version equals the root Cargo.toml ver
     assert.ok(pkg.files.includes(f), `files lacks ${f}`);
 });
 
+/** Reads the root Cargo.toml [package] fields that the npm metadata must match. */
+async function rootCargo() {
+  const cargo = await readFile(join(root, "Cargo.toml"), "utf8");
+  const pkgSection = cargo.match(/^\[package\][\s\S]*?(?=^\[)|^\[package\][\s\S]*$/m)?.[0] ?? "";
+  return {
+    version: pkgSection.match(/^version\s*=\s*"([^"]+)"/m)?.[1],
+    repository: pkgSection.match(/^repository\s*=\s*"([^"]+)"/m)?.[1],
+  };
+}
+
+test("package.json repository.url is git+ the root Cargo.toml repository + .git, with directory wasm/js", async () => {
+  const cargo = await rootCargo();
+  assert.ok(cargo.repository, "repository: root Cargo.toml has no repository field");
+  assert.equal(pkg.repository?.url, "git+" + cargo.repository + ".git", "repository.url: must be git+<Cargo.toml repository>.git");
+  assert.equal(pkg.repository?.directory, "wasm/js", "repository.directory: must be wasm/js");
+});
+
+test("package.json homepage and bugs.url start with the root Cargo.toml repository", async () => {
+  const cargo = await rootCargo();
+  assert.ok(typeof pkg.homepage === "string" && pkg.homepage.startsWith(cargo.repository), "homepage: must start with the Cargo.toml repository");
+  assert.ok(typeof pkg.bugs?.url === "string" && pkg.bugs.url.startsWith(cargo.repository), "bugs.url: must start with the Cargo.toml repository");
+});
+
+test("package.json version equals the root Cargo.toml version (version field)", async () => {
+  const cargo = await rootCargo();
+  assert.equal(pkg.version, cargo.version, "version: must equal the root Cargo.toml version");
+});
+
+test("the tarball contains no file that names ricemath-orthopoly-rust", () => {
+  const tarball = join(work, packed.filename);
+  const r = spawnSync("tar", ["-xzOf", tarball], { encoding: "latin1", maxBuffer: 1 << 28 });
+  assert.equal(r.status, 0, `tar: ${r.stderr}`);
+  assert.ok(!r.stdout.includes("ricemath-orthopoly-rust"), "tarball: a packed file names ricemath-orthopoly-rust");
+  const names = packed.files.map(f => f.path).filter(p => /ricemath-orthopoly-rust/.test(p));
+  assert.deepEqual(names, [], "tarball: a file name contains ricemath-orthopoly-rust");
+});
+
 test("the tarball lists the .wasm file and no file outside the files list", () => {
   const paths = packed.files.map(f => f.path).sort();
   assert.ok(paths.includes("orthopoly.wasm"));
