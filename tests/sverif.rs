@@ -2497,7 +2497,11 @@ fn series_bound_rejects_just_outside_both_precisions() {
 // through the public calls, in f64 and in f32 (table in docs/sverif/report.md, R3-2).
 macro_rules! d6_5_edges {
     ($t:ty, $bounded:ident, $f32_orders:ident, $overflow:ident, $big:expr) => {
-        #[allow(trivial_numeric_casts, trivial_casts, clippy::items_after_statements)]
+        #[expect(
+            trivial_numeric_casts,
+            clippy::items_after_statements,
+            reason = "one macro body is instantiated for f32 and f64"
+        )]
         fn $bounded() {
             type Rule = fn(&mut [$t], &mut [$t]) -> Result<(), Error>;
             let rules: [(&str, Rule); 5] = [
@@ -2531,7 +2535,12 @@ macro_rules! d6_5_edges {
         }
 
         /// f32 rules through order 20 agree with the f64 rules (the documented f32 range).
-        #[allow(trivial_numeric_casts, trivial_casts, clippy::items_after_statements)]
+        #[expect(
+            trivial_numeric_casts,
+            trivial_casts,
+            clippy::items_after_statements,
+            reason = "one macro body is instantiated for f32 and f64"
+        )]
         fn $f32_orders() {
             let n = 20;
             let tol = 4096.0 * f64::from(f32::EPSILON);
@@ -2615,7 +2624,10 @@ macro_rules! d6_5_edges {
             );
         }
 
-        #[allow(trivial_numeric_casts, trivial_casts, clippy::items_after_statements)]
+        #[expect(
+            trivial_numeric_casts,
+            reason = "one macro body is instantiated for f32 and f64"
+        )]
         fn $overflow() {
             let big: $t = $big;
             // Series: no overflow check outside [-1, 1]; one coefficient is returned as is.
