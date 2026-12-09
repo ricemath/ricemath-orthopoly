@@ -2515,7 +2515,10 @@ macro_rules! d6_5_edges {
                         continue;
                     }
                     r.unwrap_or_else(|e| panic!("{name} n={n}: {e}"));
-                    assert!(x.iter().all(|v| v.is_finite() && v.abs() <= 1.0), "{name} n={n}");
+                    assert!(
+                        x.iter().all(|v| v.is_finite() && v.abs() <= 1.0),
+                        "{name} n={n}"
+                    );
                     assert!(w.iter().all(|v| v.is_finite() && *v > 0.0), "{name} n={n}");
                 }
             }
@@ -2536,28 +2539,39 @@ macro_rules! d6_5_edges {
                 ("hermite", gauss_hermite, gauss_hermite),
                 ("hermite_e", gauss_hermite_e, gauss_hermite_e),
                 ("laguerre", gauss_laguerre, gauss_laguerre),
-                ("gen_laguerre", |x, w, k| gauss_gen_laguerre(0.75, x, w, k), |x, w, k| {
-                    gauss_gen_laguerre(0.75, x, w, k)
-                }),
-                ("gegenbauer", |x, w, k| gauss_gegenbauer(0.5, x, w, k), |x, w, k| {
-                    gauss_gegenbauer(0.5, x, w, k)
-                }),
-                ("jacobi", |x, w, k| gauss_jacobi(0.5, -0.5, x, w, k), |x, w, k| {
-                    gauss_jacobi(0.5, -0.5, x, w, k)
-                }),
-                ("from_recurrence", |x, w, k| {
-                    let (mut a, mut b) = ([0.0 as $t; 20], [0.0 as $t; 20]);
-                    recurrence_table(Family::Legendre, &mut a, &mut b)?;
-                    gauss_from_recurrence(&a, &b, x, w, k)
-                }, |x, w, k| {
-                    let (mut a, mut b) = ([0.0; 20], [0.0; 20]);
-                    recurrence_table(Family::Legendre, &mut a, &mut b)?;
-                    gauss_from_recurrence(&a, &b, x, w, k)
-                }),
+                (
+                    "gen_laguerre",
+                    |x, w, k| gauss_gen_laguerre(0.75, x, w, k),
+                    |x, w, k| gauss_gen_laguerre(0.75, x, w, k),
+                ),
+                (
+                    "gegenbauer",
+                    |x, w, k| gauss_gegenbauer(0.5, x, w, k),
+                    |x, w, k| gauss_gegenbauer(0.5, x, w, k),
+                ),
+                (
+                    "jacobi",
+                    |x, w, k| gauss_jacobi(0.5, -0.5, x, w, k),
+                    |x, w, k| gauss_jacobi(0.5, -0.5, x, w, k),
+                ),
+                (
+                    "from_recurrence",
+                    |x, w, k| {
+                        let (mut a, mut b) = ([0.0 as $t; 20], [0.0 as $t; 20]);
+                        recurrence_table(Family::Legendre, &mut a, &mut b)?;
+                        gauss_from_recurrence(&a, &b, x, w, k)
+                    },
+                    |x, w, k| {
+                        let (mut a, mut b) = ([0.0; 20], [0.0; 20]);
+                        recurrence_table(Family::Legendre, &mut a, &mut b)?;
+                        gauss_from_recurrence(&a, &b, x, w, k)
+                    },
+                ),
             ];
             let mut checks: Vec<(&str, Vec<f64>, Vec<f64>, Vec<f64>, Vec<f64>)> = Vec::new();
             for (name, rule, rule64) in pairs {
-                let (mut x, mut w, mut k) = (vec![0.0 as $t; n], vec![0.0 as $t; n], vec![0.0 as $t; n]);
+                let (mut x, mut w, mut k) =
+                    (vec![0.0 as $t; n], vec![0.0 as $t; n], vec![0.0 as $t; n]);
                 rule(&mut x, &mut w, &mut k).unwrap_or_else(|e| panic!("{name}: {e}"));
                 let (mut x6, mut w6, mut k6) = (vec![0.0; n], vec![0.0; n], vec![0.0; n]);
                 rule64(&mut x6, &mut w6, &mut k6).unwrap();
@@ -2566,7 +2580,10 @@ macro_rules! d6_5_edges {
                 checks.push((name, xs, ws, x6, w6));
             }
             for (name, rule) in [
-                ("lobatto", gauss_lobatto_legendre as fn(&mut [$t], &mut [$t]) -> Result<(), Error>),
+                (
+                    "lobatto",
+                    gauss_lobatto_legendre as fn(&mut [$t], &mut [$t]) -> Result<(), Error>,
+                ),
                 ("radau", gauss_radau_legendre),
             ] {
                 let (mut x, mut w) = (vec![0.0 as $t; n], vec![0.0 as $t; n]);
@@ -2591,14 +2608,22 @@ macro_rules! d6_5_edges {
             // One coefficient pair: the one-node rule (alpha[0], beta[0]).
             let (mut x, mut w, mut k) = ([0.0 as $t], [0.0 as $t], [0.0 as $t]);
             gauss_from_recurrence(&[0.25 as $t], &[3.0 as $t], &mut x, &mut w, &mut k).unwrap();
-            assert!((x[0] - 0.25).abs() <= <$t>::EPSILON && (w[0] - 3.0).abs() <= 4.0 * <$t>::EPSILON);
+            assert!(
+                (x[0] - 0.25).abs() <= <$t>::EPSILON && (w[0] - 3.0).abs() <= 4.0 * <$t>::EPSILON
+            );
         }
 
         fn $overflow() {
             let big: $t = $big;
             // Series: no overflow check outside [-1, 1]; one coefficient is returned as is.
-            assert_eq!(chebyshev_series(&[0.0 as $t, 0.0, 1.0], big).unwrap(), <$t>::INFINITY);
-            assert_eq!(legendre_series(&[0.0 as $t, 0.0, 1.0], big).unwrap(), <$t>::INFINITY);
+            assert_eq!(
+                chebyshev_series(&[0.0 as $t, 0.0, 1.0], big).unwrap(),
+                <$t>::INFINITY
+            );
+            assert_eq!(
+                legendre_series(&[0.0 as $t, 0.0, 1.0], big).unwrap(),
+                <$t>::INFINITY
+            );
             assert_eq!(chebyshev_series(&[2.5 as $t], big).unwrap(), 2.5);
             assert_eq!(legendre_series(&[2.5 as $t], big).unwrap(), 2.5);
             // Discrete: one node; lanczos leaves an overflow in beta, stieltjes rejects it.
@@ -2613,19 +2638,38 @@ macro_rules! d6_5_edges {
             lanczos(&nodes, &weights, &mut a, &mut b, &mut k).unwrap();
             assert!(b[1].is_infinite(), "lanczos beta[1] = {}", b[1]);
             let r = stieltjes(&nodes, &weights, &mut a, &mut b, &mut k);
-            assert!(matches!(r, Err(Error::NoConvergence { .. })), "stieltjes: {r:?}");
+            assert!(
+                matches!(r, Err(Error::NoConvergence { .. })),
+                "stieltjes: {r:?}"
+            );
             // Solver and classical rules: overflow is an error, never an infinite output.
             let (mut x, mut w, mut k) = ([0.0 as $t; 2], [0.0 as $t; 2], [0.0 as $t; 2]);
-            let r = gauss_from_recurrence(&[huge, -huge], &[1.0, <$t>::MAX], &mut x, &mut w, &mut k);
-            assert!(matches!(r, Err(Error::NoConvergence { .. })), "gauss_from_recurrence: {r:?}");
+            let r =
+                gauss_from_recurrence(&[huge, -huge], &[1.0, <$t>::MAX], &mut x, &mut w, &mut k);
+            assert!(
+                matches!(r, Err(Error::NoConvergence { .. })),
+                "gauss_from_recurrence: {r:?}"
+            );
             let r = gauss_gen_laguerre(big, &mut x, &mut w, &mut k);
             assert!(r.is_err(), "gauss_gen_laguerre: {r:?} {x:?} {w:?}");
         }
     };
 }
 
-d6_5_edges!(f64, d6_5_bounded_f64, d6_5_orders_f64, d6_5_overflow_f64, 1e200);
-d6_5_edges!(f32, d6_5_bounded_f32, d6_5_orders_f32, d6_5_overflow_f32, 1e30);
+d6_5_edges!(
+    f64,
+    d6_5_bounded_f64,
+    d6_5_orders_f64,
+    d6_5_overflow_f64,
+    1e200
+);
+d6_5_edges!(
+    f32,
+    d6_5_bounded_f32,
+    d6_5_orders_f32,
+    d6_5_overflow_f32,
+    1e30
+);
 
 #[test]
 fn d6_5_bounded_rules_one_node_and_range_both_precisions() {
