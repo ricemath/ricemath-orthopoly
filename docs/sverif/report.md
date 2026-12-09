@@ -97,7 +97,7 @@ Recheck 2 base: 5a4d3f27bcef3da3d2b29b01f0b7c583c4065203. Date 2026-12-08. Grade
 | D6.3 | SKIPPED | Recheck 2: still open (F5, row R3-1); the same 30 functions have F = n. Recheck 1: F5: 30 public functions have no f32 statement in their own doc (listed in the item table, checked by public_item_docs_match_audit); core arithmetic is generic caller-type `Float` arithmetic; no rounding-sensitive f32 case was added |
 | D6.4 | SKIPPED | Recheck 2: still open (F3, row R3-1). Recheck 1: F3: every public function has a doc example; BATCH_CHUNK, BatchError, MAX_ORDER, Error, Family, Float and VERSION have none in their own doc. Doctests compile in the gate |
 | D6.5 | SKIPPED | Recheck 2: still open (F1, row R3-2). Recheck 1: F1: every evaluation module documents overflow sign and the inside-zero limit; rule, discrete and series item docs were not compared with the edge matrix |
-| D6.6 | SKIPPED | Recheck 2: still open (F6, row R3-5); PLAN.md and README.md unchanged in this respect. Recheck 1: F6: PLAN.md lists "other languages" as later work while capi, wasm, go, python, perl, matlab, excel and excel-xll exist; README.md names no excel or excel-xll; neither is in the D5 replay table |
+| D6.6 | yes | R3-5: `PLAN.md` "Scope of release 0.1" names capi/, wasm/, go/, python/, perl/, matlab/, excel/ and excel-xll/, and "Later, not in 0.1" names none of them; `README.md` names each; the D5 replay table has an Excel column; `tests/sverif.rs` binding_folders_are_named_in_plan_and_readme and binding_replays_have_inventory_guards_and_named_gaps |
 | D7.1 | yes | check_fixtures: 14 files match MANIFEST; generator/families route flow and headers inspected: 60-digit O, scipy X, no core call in oracle definitions |
 | D7.2 | yes | R2-6 map in "D7.2-D7.4 route and bound audit": every public routine in f64 and f32 has fixture O and P assertions through tests/common; X (scipy) exists for the nine evaluators and nine Gauss rules; routes without scipy (Lobatto, Radau, recurrence, series, discrete, Golub-Welsch) name their independent alternative, not scipy |
 | D7.3 | yes | R2-6: five tests in tests/sverif.rs shift oracle values to 1.5 times each declared bound (value, derivative scale, node, relative small weight, moment, alpha, beta, series) and observe rejection; 0.5 times is accepted; no tolerance changed |
@@ -179,25 +179,27 @@ C (`capi/tests/replay.rs`), WASM (`wasm/tests/replay.mjs`), ctypes (`python/test
 
 GAP: utility functions: they are outside numerical replay; contract tests prove them. In the three utility rows of the table, R means a contract or unit test covers the name. Proving files: C `capi/tests/sverif_contracts.rs`; WASM `wasm/tests/smoke.mjs`; Go `go/orthopoly_test.go`, `go/contracts_test.go`; ctypes `python/tests/test_contracts.py`; PyO3 `python/pyo3/tests/test_contracts.py`; Perl `perl/t/00-dist.t`; MATLAB `matlab/tests/test_errors.m`.
 
-| C declaration (also `_f32` where exported) | C | WASM | Go | Go cgo | ctypes | PyO3 | Perl | MATLAB |
-|---|---|---|---|---|---|---|---|---|
-| `rm_orthopoly_legendre_p`, `rm_orthopoly_legendre_p_with_derivative`, `rm_orthopoly_legendre_p_all`, `rm_orthopoly_chebyshev_t` | R | R | R | N | R | R | R | R |
-| `rm_orthopoly_chebyshev_t_with_derivative`, `rm_orthopoly_chebyshev_t_all`, `rm_orthopoly_chebyshev_u`, `rm_orthopoly_chebyshev_u_with_derivative` | R | R | R | N | R | R | R | R |
-| `rm_orthopoly_chebyshev_u_all`, `rm_orthopoly_hermite_h`, `rm_orthopoly_hermite_h_with_derivative`, `rm_orthopoly_hermite_h_all` | R | R | R | N | R | R | R | R |
-| `rm_orthopoly_hermite_he`, `rm_orthopoly_hermite_he_with_derivative`, `rm_orthopoly_hermite_he_all`, `rm_orthopoly_laguerre_l` | R | R | R | N | R | R | R | R |
-| `rm_orthopoly_laguerre_l_with_derivative`, `rm_orthopoly_laguerre_l_all`, `rm_orthopoly_gen_laguerre_l`, `rm_orthopoly_gen_laguerre_l_with_derivative` | R | R | R | N | R | R | R | R |
-| `rm_orthopoly_gen_laguerre_l_all`, `rm_orthopoly_gegenbauer_c`, `rm_orthopoly_gegenbauer_c_with_derivative`, `rm_orthopoly_gegenbauer_c_all` | R | R | R | N | R | R | R | R |
-| `rm_orthopoly_jacobi_p`, `rm_orthopoly_jacobi_p_with_derivative`, `rm_orthopoly_jacobi_p_all` | R | R | R | N | R | R | R | R |
-| `rm_orthopoly_family_check`, `rm_orthopoly_family_support`, `rm_orthopoly_family_is_symmetric` | R | R | R | N | R | R | N | R |
-| `rm_orthopoly_recurrence_coefficients` | R | R | R | N | R | R | R | R |
-| `rm_orthopoly_recurrence_table`, `rm_orthopoly_chebyshev_series`, `rm_orthopoly_legendre_series`, `rm_orthopoly_gauss_legendre` | R | R | R | R | R | R | R | R |
-| `rm_orthopoly_gauss_chebyshev_t`, `rm_orthopoly_gauss_chebyshev_u`, `rm_orthopoly_gauss_lobatto_legendre`, `rm_orthopoly_gauss_radau_legendre` | R | R | R | R | R | R | R | R |
-| `rm_orthopoly_gauss_hermite`, `rm_orthopoly_gauss_hermite_e`, `rm_orthopoly_gauss_laguerre`, `rm_orthopoly_gauss_gen_laguerre` | R | R | R | R | R | R | R | R |
-| `rm_orthopoly_gauss_gegenbauer`, `rm_orthopoly_gauss_jacobi`, `rm_orthopoly_gauss_from_recurrence`, `rm_orthopoly_stieltjes` | R | R | R | R | R | R | R | R |
-| `rm_orthopoly_lanczos` | R | R | R | R | R | R | R | R |
-| `rm_orthopoly_status_name` | R | N | N | N | N | N | N | R |
-| `rm_orthopoly_version` | R | R | R | N | R | R | R | R |
-| `rm_orthopoly_max_order` | R | R | R | N | R | R | N | R |
+Excel column: one column for both add-ins, `excel/` (`excel/tests/replay.test.ts`) and `excel-xll/` (`excel-xll/tests/replay.c`). Both replay f64 only, so R does not cover the `_f32` declarations. N = neither add-in has the function. Limits: the XLL replay runs only where the gate has the Windows cross compiler, target and wine; it has no per-function inventory guard; its recurrence functions take parameter-free families only.
+
+| C declaration (also `_f32` where exported) | C | WASM | Go | Go cgo | ctypes | PyO3 | Perl | MATLAB | Excel |
+|---|---|---|---|---|---|---|---|---|---|
+| `rm_orthopoly_legendre_p`, `rm_orthopoly_legendre_p_with_derivative`, `rm_orthopoly_legendre_p_all`, `rm_orthopoly_chebyshev_t` | R | R | R | N | R | R | R | R | R |
+| `rm_orthopoly_chebyshev_t_with_derivative`, `rm_orthopoly_chebyshev_t_all`, `rm_orthopoly_chebyshev_u`, `rm_orthopoly_chebyshev_u_with_derivative` | R | R | R | N | R | R | R | R | R |
+| `rm_orthopoly_chebyshev_u_all`, `rm_orthopoly_hermite_h`, `rm_orthopoly_hermite_h_with_derivative`, `rm_orthopoly_hermite_h_all` | R | R | R | N | R | R | R | R | R |
+| `rm_orthopoly_hermite_he`, `rm_orthopoly_hermite_he_with_derivative`, `rm_orthopoly_hermite_he_all`, `rm_orthopoly_laguerre_l` | R | R | R | N | R | R | R | R | R |
+| `rm_orthopoly_laguerre_l_with_derivative`, `rm_orthopoly_laguerre_l_all`, `rm_orthopoly_gen_laguerre_l`, `rm_orthopoly_gen_laguerre_l_with_derivative` | R | R | R | N | R | R | R | R | R |
+| `rm_orthopoly_gen_laguerre_l_all`, `rm_orthopoly_gegenbauer_c`, `rm_orthopoly_gegenbauer_c_with_derivative`, `rm_orthopoly_gegenbauer_c_all` | R | R | R | N | R | R | R | R | R |
+| `rm_orthopoly_jacobi_p`, `rm_orthopoly_jacobi_p_with_derivative`, `rm_orthopoly_jacobi_p_all` | R | R | R | N | R | R | R | R | R |
+| `rm_orthopoly_family_check`, `rm_orthopoly_family_support`, `rm_orthopoly_family_is_symmetric` | R | R | R | N | R | R | N | R | N |
+| `rm_orthopoly_recurrence_coefficients` | R | R | R | N | R | R | R | R | R |
+| `rm_orthopoly_recurrence_table`, `rm_orthopoly_chebyshev_series`, `rm_orthopoly_legendre_series`, `rm_orthopoly_gauss_legendre` | R | R | R | R | R | R | R | R | R |
+| `rm_orthopoly_gauss_chebyshev_t`, `rm_orthopoly_gauss_chebyshev_u`, `rm_orthopoly_gauss_lobatto_legendre`, `rm_orthopoly_gauss_radau_legendre` | R | R | R | R | R | R | R | R | R |
+| `rm_orthopoly_gauss_hermite`, `rm_orthopoly_gauss_hermite_e`, `rm_orthopoly_gauss_laguerre`, `rm_orthopoly_gauss_gen_laguerre` | R | R | R | R | R | R | R | R | R |
+| `rm_orthopoly_gauss_gegenbauer`, `rm_orthopoly_gauss_jacobi`, `rm_orthopoly_gauss_from_recurrence`, `rm_orthopoly_stieltjes` | R | R | R | R | R | R | R | R | R |
+| `rm_orthopoly_lanczos` | R | R | R | R | R | R | R | R | R |
+| `rm_orthopoly_status_name` | R | N | N | N | N | N | N | R | N |
+| `rm_orthopoly_version` | R | R | R | N | R | R | R | R | N |
+| `rm_orthopoly_max_order` | R | R | R | N | R | R | N | R | N |
 Binding adapters compare numeric statuses, not exception names/Display. For every present binding the following dispositions apply; separate error unit tests do not establish replay coverage:
 
 | Status | Replay coverage or named gap |
@@ -442,7 +444,7 @@ no line of src/, the bindings, spec/, fixtures, shared helpers, PLAN.md, README.
 - F3 (grade B, still open): D6.1, D6.4, own `# Errors` and examples missing. Follow-up R3-1.
 - F4 (grade B, still open): D6.2, citations not read. Follow-up R3-4.
 - F5 (grade B, still open): D6.3, f32 policy missing in 30 own docs. Follow-up R3-1.
-- F6 (grade B, still open): D6.6, PLAN.md and README.md binding scope. Follow-up R3-5.
+- F6 (grade B, still open): D6.6, PLAN.md and README.md binding scope. Follow-up R3-5. Closed later by R3-5 (see the D6.6 row).
 - Retained binding GAPs (Perl `limit`, Go cgo status 9, Go `Family.Check` range, MATLAB single
   payloads): not a graded finding, but they stop an A for the bindings. Follow-up R3-6.
 - No C, D or F finding and no wrong computed value. Core, C, WASM and the other binding grades

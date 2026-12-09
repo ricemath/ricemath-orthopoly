@@ -505,6 +505,8 @@ fn binding_replays_have_inventory_guards_and_named_gaps() {
     let read = |path: &str| std::fs::read_to_string(root.join(path)).unwrap();
     let report = read("docs/sverif/report.md");
     let header = read("capi/include/ricemath_orthopoly.h");
+    let functions = read("excel/src/functions.ts");
+    let udfs = read("excel-xll/src/udf_list.h");
     let mut declarations = 0;
     for line in header.lines().filter(|line| !line.starts_with("/*")) {
         if let Some(start) = line.find("rm_orthopoly_") {
@@ -519,8 +521,8 @@ fn binding_replays_have_inventory_guards_and_named_gaps() {
                 let cells: Vec<_> = row.split('|').map(str::trim).collect();
                 assert_eq!(
                     cells.len(),
-                    11,
-                    "{name}: expected eight binding dispositions (both precisions)"
+                    12,
+                    "{name}: expected nine binding dispositions (both precisions)"
                 );
                 assert!(
                     cells[2..10]
@@ -528,6 +530,13 @@ fn binding_replays_have_inventory_guards_and_named_gaps() {
                         .all(|cell| ["R", "N", "U"].contains(cell)),
                     "{name}: unknown binding disposition"
                 );
+                // The Excel cell must agree with what both add-ins export.
+                let short = base.strip_prefix("rm_orthopoly_").unwrap();
+                let office = functions.contains(&format!("export function {short}("));
+                let xll = udfs.contains(&format!("UDF({short},"));
+                assert_eq!(office, xll, "{name}: the Excel add-ins differ");
+                let expected = if office { "R" } else { "N" };
+                assert_eq!(cells[10], expected, "{name}: wrong Excel disposition");
                 declarations += 1;
             }
         }
@@ -555,6 +564,8 @@ fn binding_replays_have_inventory_guards_and_named_gaps() {
             "matlab/tests/test_replay.m",
             "missing = setdiff(bound, seen)",
         ),
+        ("excel/tests/replay.test.ts", "no replayed line for"),
+        ("excel-xll/tests/replay.c", "unsigned run_replay("),
     ] {
         assert!(
             read(path).contains(guard),
@@ -578,6 +589,43 @@ fn binding_replays_have_inventory_guards_and_named_gaps() {
     }
     assert!(report.contains("RM_ORTHOPOLY_NO_CONVERGENCE` | Publicly reachable"));
     assert!(report.contains("GAP: utility functions"));
+}
+
+// Given PLAN.md, README.md and the report, when the binding scope is read, then
+// each present binding folder is in scope and in the readme, and not later work.
+#[test]
+fn binding_folders_are_named_in_plan_and_readme() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let read = |path: &str| std::fs::read_to_string(root.join(path)).unwrap();
+    let (plan, readme) = (read("PLAN.md"), read("README.md"));
+    let section = |from: &str, to: &str| {
+        let tail = plan.split_once(from).expect(from).1;
+        tail.split_once(to).expect(to).0
+    };
+    let scope = section("## Scope of release 0.1", "Later, not in 0.1:");
+    let later = section("Later, not in 0.1:", "## Design points");
+    for folder in [
+        "capi/",
+        "wasm/",
+        "go/",
+        "python/",
+        "perl/",
+        "matlab/",
+        "excel/",
+        "excel-xll/",
+    ] {
+        assert!(root.join(folder).is_dir(), "{folder}: absent");
+        let name = format!("`{folder}`");
+        assert!(scope.contains(&name), "PLAN.md scope lacks {folder}");
+        assert!(!later.contains(folder), "PLAN.md defers {folder}");
+        let link = format!("]({folder})");
+        assert!(readme.contains(&link), "README.md lacks {folder}");
+    }
+    for word in ["Python", "other\nlanguages", "other languages"] {
+        assert!(!later.contains(word), "PLAN.md still defers {word}");
+    }
+    let report = read("docs/sverif/report.md");
+    assert!(report.contains("| D6.6 | yes |"));
 }
 
 // Given the D5 contract matrix, when its named proving tests are inspected,
