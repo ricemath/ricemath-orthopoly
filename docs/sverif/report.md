@@ -92,10 +92,10 @@ Recheck 2 base: 5a4d3f27bcef3da3d2b29b01f0b7c583c4065203. Date 2026-12-08. Grade
 | D5.14 | yes | R2-4: `python/pyo3/tests/test_contracts.py` test_pyo3_error_payloads (statuses 1/2/3/4/5/9); BatchLengthError in `python/pyo3/tests/test_batch.py` and `python/pyo3/tests/test_replay.py` |
 | D5.15 | yes | R2-4: `python/pyo3/tests/test_replay.py` test_batch_selectors_agree_with_scalars (0/1/3 lanes, int and Family selectors, scalar bit agreement, both precisions) and test_batch_selector_and_payload_errors (unknown/non-int selectors, counts, lane status payload, series BatchLengthError, coeffs dtype BufferError, out unchanged); batch_kernel selector values in `python/pyo3/tests/test_batch.py`; with test_transcript_batch and `python/pyo3/tests/test_batch.py` test_batch_errors/test_empty_batch_validation (dtype, stride, length, empty buffers) |
 | D5.16 | yes | R2-4: replay matrix below: `capi/tests/replay.rs`, `wasm/tests/replay.mjs`, `python/tests/test_replay.py`, `python/pyo3/tests/test_replay.py`, `go/cgo/orthopolycgo_test.go`, `perl/t/02-part2.t`, `perl/t/03-part3.t`, `matlab/tests/test_replay.m` and the Go fixture tests; absent cgo groups are N |
-| D6.1 | SKIPPED | Recheck 2: still open (F3, row R3-1); src/ docs unchanged since recheck 1 and public_item_docs_match_audit still passes against the item table. Recheck 1: F3: item table in "R2 source and documentation audit" covers all 59 public core items (public_item_docs_match_audit); every fallible public function has an `# Errors` section; batch_kernel has none and the non-function items named in F3 have no domain or error text of their own |
+| D6.1 | yes | R3-1: `public_item_docs_match_audit` in tests/sverif.rs; every fallible public function has an `# Errors` section, and `batch_kernel` has one that states it is infallible |
 | D6.2 | SKIPPED | Recheck 2: still open (F4, row R3-4); no citation source was read in this row. Recheck 1: F4: module docs cite DLMF and the papers as inherited from the seed specs (DLMF read 2026-11-29; papers `read: none`); this audit read no citation source directly and adds no locator |
-| D6.3 | SKIPPED | Recheck 2: still open (F5, row R3-1); the same 30 functions have F = n. Recheck 1: F5: 30 public functions have no f32 statement in their own doc (listed in the item table, checked by public_item_docs_match_audit); core arithmetic is generic caller-type `Float` arithmetic; no rounding-sensitive f32 case was added |
-| D6.4 | SKIPPED | Recheck 2: still open (F3, row R3-1). Recheck 1: F3: every public function has a doc example; BATCH_CHUNK, BatchError, MAX_ORDER, Error, Family, Float and VERSION have none in their own doc. Doctests compile in the gate |
+| D6.3 | yes | R3-1: `public_item_docs_match_audit` in tests/sverif.rs; every public function names its f32 policy in its own doc |
+| D6.4 | yes | R3-1: `public_item_docs_match_audit` in tests/sverif.rs; all 59 public core items have an example in their own doc, and the doctests run in the gate |
 | D6.5 | SKIPPED | Recheck 2: still open (F1, row R3-2). Recheck 1: F1: every evaluation module documents overflow sign and the inside-zero limit; rule, discrete and series item docs were not compared with the edge matrix |
 | D6.6 | SKIPPED | Recheck 2: still open (F6, row R3-5); PLAN.md and README.md unchanged in this respect. Recheck 1: F6: PLAN.md lists "other languages" as later work while capi, wasm, go, python, perl, matlab, excel and excel-xll exist; README.md names no excel or excel-xll; neither is in the D5 replay table |
 | D7.1 | yes | check_fixtures: 14 files match MANIFEST; generator/families route flow and headers inspected: 60-digit O, scipy X, no core call in oracle definitions |
@@ -268,51 +268,51 @@ E = own doc has `# Errors`; X = own doc has an example; F = own doc names f32. C
 
 | Module | Item | PLAN row | E | X | F |
 |---|---|---|---|---|---|
-| batch | `BATCH_CHUNK` | scope gap | - | n | n |
-| batch | `BatchError` | scope gap | - | n | n |
-| batch | `eval_batch` | scope gap | y | y | n |
-| batch | `chebyshev_series_batch` | scope gap | y | y | n |
-| batch | `legendre_series_batch` | scope gap | y | y | n |
-| batch | `batch_kernel` | scope gap | n | y | n |
-| chebyshev | `chebyshev_t` | seed | y | y | n |
-| chebyshev | `chebyshev_t_with_derivative` | seed | y | y | n |
+| batch | `BATCH_CHUNK` | scope gap | - | y | n |
+| batch | `BatchError` | scope gap | - | y | n |
+| batch | `eval_batch` | scope gap | y | y | y |
+| batch | `chebyshev_series_batch` | scope gap | y | y | y |
+| batch | `legendre_series_batch` | scope gap | y | y | y |
+| batch | `batch_kernel` | scope gap | y | y | y |
+| chebyshev | `chebyshev_t` | seed | y | y | y |
+| chebyshev | `chebyshev_t_with_derivative` | seed | y | y | y |
 | chebyshev | `chebyshev_t_all` | seed | y | y | y |
-| chebyshev | `chebyshev_u` | seed | y | y | n |
-| chebyshev | `chebyshev_u_with_derivative` | seed | y | y | n |
-| chebyshev | `chebyshev_u_all` | seed | y | y | n |
-| discrete | `stieltjes` | DISCRETE-STIELTJES-AND-LANCZOS | y | y | n |
-| discrete | `lanczos` | DISCRETE-STIELTJES-AND-LANCZOS | y | y | n |
-| error | `MAX_ORDER` | seed | - | n | y |
-| error | `Error` | seed | - | n | n |
-| family | `Family` | seed | - | n | n |
-| family | `check` | seed | y | y | n |
-| family | `support` | seed | - | y | n |
-| family | `is_symmetric` | seed | - | y | n |
-| float | `Float` | seed | - | n | y |
+| chebyshev | `chebyshev_u` | seed | y | y | y |
+| chebyshev | `chebyshev_u_with_derivative` | seed | y | y | y |
+| chebyshev | `chebyshev_u_all` | seed | y | y | y |
+| discrete | `stieltjes` | DISCRETE-STIELTJES-AND-LANCZOS | y | y | y |
+| discrete | `lanczos` | DISCRETE-STIELTJES-AND-LANCZOS | y | y | y |
+| error | `MAX_ORDER` | seed | - | y | y |
+| error | `Error` | seed | - | y | n |
+| family | `Family` | seed | - | y | n |
+| family | `check` | seed | y | y | y |
+| family | `support` | seed | - | y | y |
+| family | `is_symmetric` | seed | - | y | y |
+| float | `Float` | seed | - | y | y |
 | gauss_chebyshev | `gauss_chebyshev_t` | GAUSS-LEGENDRE-AND-GAUSS-CHEBYSHEV-RULES | y | y | y |
 | gauss_chebyshev | `gauss_chebyshev_u` | GAUSS-LEGENDRE-AND-GAUSS-CHEBYSHEV-RULES | y | y | y |
-| gauss_classical | `gauss_hermite` | GAUSS-HERMITE-LAGUERRE-GEGENBAUER-JACOBI-RULES | y | y | n |
-| gauss_classical | `gauss_hermite_e` | GAUSS-HERMITE-LAGUERRE-GEGENBAUER-JACOBI-RULES | y | y | n |
-| gauss_classical | `gauss_laguerre` | GAUSS-HERMITE-LAGUERRE-GEGENBAUER-JACOBI-RULES | y | y | n |
-| gauss_classical | `gauss_gen_laguerre` | GAUSS-HERMITE-LAGUERRE-GEGENBAUER-JACOBI-RULES | y | y | n |
-| gauss_classical | `gauss_gegenbauer` | GAUSS-HERMITE-LAGUERRE-GEGENBAUER-JACOBI-RULES | y | y | n |
-| gauss_classical | `gauss_jacobi` | GAUSS-HERMITE-LAGUERRE-GEGENBAUER-JACOBI-RULES | y | y | n |
+| gauss_classical | `gauss_hermite` | GAUSS-HERMITE-LAGUERRE-GEGENBAUER-JACOBI-RULES | y | y | y |
+| gauss_classical | `gauss_hermite_e` | GAUSS-HERMITE-LAGUERRE-GEGENBAUER-JACOBI-RULES | y | y | y |
+| gauss_classical | `gauss_laguerre` | GAUSS-HERMITE-LAGUERRE-GEGENBAUER-JACOBI-RULES | y | y | y |
+| gauss_classical | `gauss_gen_laguerre` | GAUSS-HERMITE-LAGUERRE-GEGENBAUER-JACOBI-RULES | y | y | y |
+| gauss_classical | `gauss_gegenbauer` | GAUSS-HERMITE-LAGUERRE-GEGENBAUER-JACOBI-RULES | y | y | y |
+| gauss_classical | `gauss_jacobi` | GAUSS-HERMITE-LAGUERRE-GEGENBAUER-JACOBI-RULES | y | y | y |
 | gauss_legendre | `gauss_legendre` | GAUSS-LEGENDRE-AND-GAUSS-CHEBYSHEV-RULES | y | y | y |
-| gauss_lobatto | `gauss_lobatto_legendre` | GAUSS-RADAU-AND-GAUSS-LOBATTO-LEGENDRE | y | y | n |
+| gauss_lobatto | `gauss_lobatto_legendre` | GAUSS-RADAU-AND-GAUSS-LOBATTO-LEGENDRE | y | y | y |
 | gauss_lobatto | `gauss_radau_legendre` | GAUSS-RADAU-AND-GAUSS-LOBATTO-LEGENDRE | y | y | y |
-| gegenbauer | `gegenbauer_c` | GEGENBAUER-AND-JACOBI-EVALUATION | y | y | n |
-| gegenbauer | `gegenbauer_c_with_derivative` | GEGENBAUER-AND-JACOBI-EVALUATION | y | y | n |
-| gegenbauer | `gegenbauer_c_all` | GEGENBAUER-AND-JACOBI-EVALUATION | y | y | n |
-| golub_welsch | `gauss_from_recurrence` | GOLUB-WELSCH-IMPLICIT-QL-SOLVER | y | y | n |
+| gegenbauer | `gegenbauer_c` | GEGENBAUER-AND-JACOBI-EVALUATION | y | y | y |
+| gegenbauer | `gegenbauer_c_with_derivative` | GEGENBAUER-AND-JACOBI-EVALUATION | y | y | y |
+| gegenbauer | `gegenbauer_c_all` | GEGENBAUER-AND-JACOBI-EVALUATION | y | y | y |
+| golub_welsch | `gauss_from_recurrence` | GOLUB-WELSCH-IMPLICIT-QL-SOLVER | y | y | y |
 | hermite | `hermite_h` | HERMITE-H-AND-HE-EVALUATION | y | y | y |
 | hermite | `hermite_h_with_derivative` | HERMITE-H-AND-HE-EVALUATION | y | y | y |
 | hermite | `hermite_h_all` | HERMITE-H-AND-HE-EVALUATION | y | y | y |
 | hermite | `hermite_he` | HERMITE-H-AND-HE-EVALUATION | y | y | y |
 | hermite | `hermite_he_with_derivative` | HERMITE-H-AND-HE-EVALUATION | y | y | y |
 | hermite | `hermite_he_all` | HERMITE-H-AND-HE-EVALUATION | y | y | y |
-| jacobi | `jacobi_p` | GEGENBAUER-AND-JACOBI-EVALUATION | y | y | n |
-| jacobi | `jacobi_p_with_derivative` | GEGENBAUER-AND-JACOBI-EVALUATION | y | y | n |
-| jacobi | `jacobi_p_all` | GEGENBAUER-AND-JACOBI-EVALUATION | y | y | n |
+| jacobi | `jacobi_p` | GEGENBAUER-AND-JACOBI-EVALUATION | y | y | y |
+| jacobi | `jacobi_p_with_derivative` | GEGENBAUER-AND-JACOBI-EVALUATION | y | y | y |
+| jacobi | `jacobi_p_all` | GEGENBAUER-AND-JACOBI-EVALUATION | y | y | y |
 | laguerre | `laguerre_l` | LAGUERRE-AND-GENERALIZED-LAGUERRE-EVALUATION | y | y | y |
 | laguerre | `laguerre_l_with_derivative` | LAGUERRE-AND-GENERALIZED-LAGUERRE-EVALUATION | y | y | y |
 | laguerre | `laguerre_l_all` | LAGUERRE-AND-GENERALIZED-LAGUERRE-EVALUATION | y | y | y |
@@ -322,11 +322,11 @@ E = own doc has `# Errors`; X = own doc has an example; F = own doc names f32. C
 | legendre | `legendre_p` | seed | y | y | y |
 | legendre | `legendre_p_with_derivative` | seed | y | y | y |
 | legendre | `legendre_p_all` | seed | y | y | y |
-| lib | `VERSION` | ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | - | n | n |
+| lib | `VERSION` | ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | - | y | n |
 | recurrence | `recurrence_coefficients` | MONIC-RECURRENCE-COEFFICIENTS | y | y | y |
 | recurrence | `recurrence_table` | MONIC-RECURRENCE-COEFFICIENTS | y | y | y |
-| series | `chebyshev_series` | CLENSHAW-CHEBYSHEV-AND-LEGENDRE-SERIES | y | y | n |
-| series | `legendre_series` | CLENSHAW-CHEBYSHEV-AND-LEGENDRE-SERIES | y | y | n |
+| series | `chebyshev_series` | CLENSHAW-CHEBYSHEV-AND-LEGENDRE-SERIES | y | y | y |
+| series | `legendre_series` | CLENSHAW-CHEBYSHEV-AND-LEGENDRE-SERIES | y | y | y |
 
 ### Findings of R2 (documentation findings; no product doc was changed)
 

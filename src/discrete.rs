@@ -68,6 +68,9 @@ fn entry_mut<T>(values: &mut [T], index: usize) -> Result<&mut T, Error> {
 /// Nodes are polynomial coordinates; weights are masses, not density samples.
 /// `beta[0]` is total mass, not a recurrence ratio; do not normalize it away.
 ///
+/// For `T = f32`, the inputs, `work` and the coefficients are `f32`; this routine
+/// does not compute in `f64` and round. Rounding and overflow follow `f32`.
+///
 /// # Errors
 ///
 /// - [`Error::EmptySlice`]: no nodes; [`Error::OrderTooLarge`]: too many nodes.
@@ -154,6 +157,9 @@ pub fn stieltjes<T: Float>(
 /// weights, `1 <= alpha.len() == beta.len() <= N`, and exactly `2 * N` work entries.
 /// Nodes are polynomial coordinates; weights are masses, not density samples.
 /// `beta[0]` is total mass, not a recurrence ratio; do not normalize it away.
+///
+/// For `T = f32`, the inputs, `work` and the coefficients are `f32`; this routine
+/// does not compute in `f64` and round. Rounding and overflow follow `f32`.
 ///
 /// # Errors
 ///

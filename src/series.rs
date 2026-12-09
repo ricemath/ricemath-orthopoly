@@ -32,6 +32,9 @@ fn check_inputs<T: Float>(coeffs: &[T], x: T) -> Result<(), Error> {
 /// Common mistakes: not mapping your interval onto `[-1, 1]` first; supplying coefficients
 /// for a halved-first-term convention (`coeffs[0]` is added in full).
 ///
+/// For `T = f32`, `coeffs`, `x`, the Clenshaw sum and the result are `f32`; this
+/// routine does not compute in `f64` and round. Expect `f32` rounding and overflow.
+///
 /// # Errors
 /// - [`Error::EmptySlice`] (name `"coeffs"`): no coefficients.
 /// - [`Error::OrderTooLarge`] (name `"coeffs"`): degree exceeds [`crate::MAX_ORDER`].
@@ -86,6 +89,9 @@ pub fn chebyshev_series<T: Float>(coeffs: &[T], x: T) -> Result<T, Error> {
 /// That bound is `16 eps sum |c_k|` in the type used; choose `f64` for a smaller `eps`.
 /// Common mistakes: not mapping your interval onto `[-1, 1]` first; supplying coefficients
 /// for a halved-first-term convention (`coeffs[0]` is added in full).
+///
+/// For `T = f32`, `coeffs`, `x`, the Clenshaw sum and the result are `f32`; this
+/// routine does not compute in `f64` and round. Expect `f32` rounding and overflow.
 ///
 /// # Errors
 /// - [`Error::EmptySlice`] (name `"coeffs"`): no coefficients.

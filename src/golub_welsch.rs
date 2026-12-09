@@ -47,6 +47,10 @@ fn entry_mut<T>(values: &mut [T], index: usize) -> Result<&mut T, Error> {
 /// Pass monic coefficients, not orthonormal ones; do not take `sqrt(beta)` yourself.
 /// `work` is overwritten scratch space; output nodes are sorted.
 ///
+/// For `T = f32`, the inputs, the iteration and the outputs are `f32`;
+/// this routine does not compute in `f64` and round. A node or weight that `f32`
+/// cannot represent gives [`Error::NoConvergence`], as stated under Errors.
+///
 /// # Errors
 ///
 /// [`Error::EmptySlice`] for empty `nodes`; [`Error::OrderTooLarge`] for

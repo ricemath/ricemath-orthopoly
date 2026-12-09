@@ -25,6 +25,10 @@ use crate::{Error, Family, Float};
 /// Nodes use the dimensionless coordinate of the weight above and are sorted;
 /// weights already include that weight, so do not multiply it in again.
 ///
+/// For `T = f32`, the parameters (if any), the iteration and the outputs are `f32`;
+/// this routine does not compute in `f64` and round. A node or weight that `f32`
+/// cannot represent gives [`Error::NoConvergence`], as stated under Errors.
+///
 /// # Errors
 ///
 /// [`Error::EmptySlice`] for empty `nodes`; [`Error::OrderTooLarge`] for
@@ -64,6 +68,10 @@ pub fn gauss_hermite<T: Float>(
 /// `work` must also have length `n`. `work` is overwritten scratch space.
 /// Nodes use the dimensionless coordinate of the weight above and are sorted;
 /// weights already include that weight, so do not multiply it in again.
+///
+/// For `T = f32`, the parameters (if any), the iteration and the outputs are `f32`;
+/// this routine does not compute in `f64` and round. A node or weight that `f32`
+/// cannot represent gives [`Error::NoConvergence`], as stated under Errors.
 ///
 /// # Errors
 ///
@@ -105,6 +113,10 @@ pub fn gauss_hermite_e<T: Float>(
 /// Nodes use the dimensionless coordinate of the weight above and are sorted;
 /// weights already include that weight, so do not multiply it in again.
 ///
+/// For `T = f32`, the parameters (if any), the iteration and the outputs are `f32`;
+/// this routine does not compute in `f64` and round. A node or weight that `f32`
+/// cannot represent gives [`Error::NoConvergence`], as stated under Errors.
+///
 /// # Errors
 ///
 /// [`Error::EmptySlice`] for empty `nodes`; [`Error::OrderTooLarge`] for
@@ -144,6 +156,10 @@ pub fn gauss_laguerre<T: Float>(
 /// `work` must also have length `n`. `work` is overwritten scratch space.
 /// Nodes use the dimensionless coordinate of the weight above and are sorted;
 /// weights already include that weight, so do not multiply it in again.
+///
+/// For `T = f32`, the parameters (if any), the iteration and the outputs are `f32`;
+/// this routine does not compute in `f64` and round. A node or weight that `f32`
+/// cannot represent gives [`Error::NoConvergence`], as stated under Errors.
 ///
 /// # Errors
 ///
@@ -190,6 +206,10 @@ pub fn gauss_gen_laguerre<T: Float>(
 /// Nodes use the dimensionless coordinate of the weight above and are sorted;
 /// weights already include that weight, so do not multiply it in again.
 ///
+/// For `T = f32`, the parameters (if any), the iteration and the outputs are `f32`;
+/// this routine does not compute in `f64` and round. A node or weight that `f32`
+/// cannot represent gives [`Error::NoConvergence`], as stated under Errors.
+///
 /// # Errors
 ///
 /// [`Error::EmptySlice`] for empty `nodes`; [`Error::OrderTooLarge`] for
@@ -235,6 +255,10 @@ pub fn gauss_gegenbauer<T: Float>(
 /// `work` must also have length `n`. `work` is overwritten scratch space.
 /// Nodes use the dimensionless coordinate of the weight above and are sorted;
 /// weights already include that weight, so do not multiply it in again.
+///
+/// For `T = f32`, the parameters (if any), the iteration and the outputs are `f32`;
+/// this routine does not compute in `f64` and round. A node or weight that `f32`
+/// cannot represent gives [`Error::NoConvergence`], as stated under Errors.
 ///
 /// # Errors
 ///

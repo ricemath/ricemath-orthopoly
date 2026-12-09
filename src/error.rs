@@ -10,9 +10,29 @@ use crate::float::Float;
 /// The largest polynomial order, Gauss rule length or coefficient index that a routine
 /// accepts: `2^20`. Below it every integer coefficient of the recurrences (such as `2k + 1`,
 /// `4k + 2`) is exact in `f32`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_orthopoly::{chebyshev_t, Error, MAX_ORDER};
+/// assert!(matches!(
+///     chebyshev_t(MAX_ORDER + 1, 0.5_f64),
+///     Err(Error::OrderTooLarge { max: MAX_ORDER, .. })
+/// ));
+/// ```
 pub const MAX_ORDER: usize = 1 << 20;
 
 /// Why a routine gave no result.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_orthopoly::{chebyshev_t, Error};
+/// assert!(matches!(
+///     chebyshev_t(1, f64::NAN),
+///     Err(Error::InvalidInput { name: "x", .. })
+/// ));
+/// ```
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum Error {

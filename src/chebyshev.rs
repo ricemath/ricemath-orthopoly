@@ -27,6 +27,9 @@ pub(crate) fn coef_u<T: Float>(_k: usize) -> (T, T, T) {
 /// [`crate::MAX_ORDER`]; `x` is a finite, dimensionless coordinate, not an angle.
 /// On `[-1, 1]`, `|T_n(x)| <= 1`; outside it values can overflow to signed infinity.
 ///
+/// For `T = f32`, `x`, the arithmetic and the results are `f32`; this routine
+/// does not compute in `f64` and round. Expect `f32` rounding and earlier overflow.
+///
 /// # Errors
 ///
 /// - [`Error::OrderTooLarge`]: `n > crate::MAX_ORDER`.
@@ -56,6 +59,9 @@ pub fn chebyshev_t<T: Float>(n: usize, x: T) -> Result<T, Error> {
 /// [`chebyshev_t`] computes only the value. `n` is a nonnegative degree up to
 /// [`crate::MAX_ORDER`]; `x` is any finite, dimensionless coordinate, not an angle.
 /// Endpoints `x = -1` and `x = 1` are accepted; outside `[-1, 1]` overflow is possible.
+///
+/// For `T = f32`, `x`, the arithmetic and the results are `f32`; this routine
+/// does not compute in `f64` and round. Expect `f32` rounding and earlier overflow.
 ///
 /// # Errors
 ///
@@ -121,6 +127,9 @@ pub fn chebyshev_t_all<T: Float>(x: T, out: &mut [T]) -> Result<(), Error> {
 /// [`crate::MAX_ORDER`]; `x` is a finite, dimensionless coordinate, not an angle.
 /// On `[-1, 1]`, `|U_n(x)| <= n + 1`; outside it values can overflow to signed infinity.
 ///
+/// For `T = f32`, `x`, the arithmetic and the results are `f32`; this routine
+/// does not compute in `f64` and round. Expect `f32` rounding and earlier overflow.
+///
 /// # Errors
 ///
 /// - [`Error::OrderTooLarge`]: `n > crate::MAX_ORDER`.
@@ -151,6 +160,9 @@ pub fn chebyshev_u<T: Float>(n: usize, x: T) -> Result<T, Error> {
 /// [`crate::MAX_ORDER`]; `x` is any finite, dimensionless coordinate, not an angle.
 /// Endpoints `x = -1` and `x = 1` are accepted; outside `[-1, 1]` overflow is possible.
 ///
+/// For `T = f32`, `x`, the arithmetic and the results are `f32`; this routine
+/// does not compute in `f64` and round. Expect `f32` rounding and earlier overflow.
+///
 /// # Errors
 ///
 /// - [`Error::OrderTooLarge`]: `n > crate::MAX_ORDER`.
@@ -180,6 +192,9 @@ pub fn chebyshev_u_with_derivative<T: Float>(n: usize, x: T) -> Result<(T, T), E
 /// [`chebyshev_u`] computes just one degree. `out` must have between 1 and
 /// `crate::MAX_ORDER + 1` entries: degree `n` needs `n + 1` slots.
 /// `x` is a coordinate, not an angle; outside `[-1, 1]` values can overflow.
+///
+/// For `T = f32`, `x`, the arithmetic and the results are `f32`; this routine
+/// does not compute in `f64` and round. Expect `f32` rounding and earlier overflow.
 ///
 /// # Errors
 ///

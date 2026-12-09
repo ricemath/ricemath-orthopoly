@@ -38,6 +38,9 @@ pub(crate) fn coef<T: Float>(k: usize, alpha: T, beta: T) -> (T, T, T) {
 /// `x`, `alpha` and `beta` are dimensionless; every finite `x` is accepted.
 /// `alpha` and `beta` must each be finite and greater than `-1`, excluding `-1`.
 ///
+/// For `T = f32`, `x`, `alpha`, `beta`, the arithmetic and the results are `f32`; this routine
+/// does not compute in `f64` and round. Expect `f32` rounding and earlier overflow.
+///
 /// # Errors
 ///
 /// - [`Error::OrderTooLarge`] (name `"n"`): `n > crate::MAX_ORDER`.
@@ -81,6 +84,9 @@ pub fn jacobi_p<T: Float>(n: usize, alpha: T, beta: T, x: T) -> Result<T, Error>
 /// `x`, `alpha` and `beta` are dimensionless; every finite `x` is accepted.
 /// `alpha` and `beta` must each be finite and greater than `-1`, excluding `-1`.
 /// The returned derivative is with respect to `x`.
+///
+/// For `T = f32`, `x`, `alpha`, `beta`, the arithmetic and the results are `f32`; this routine
+/// does not compute in `f64` and round. Expect `f32` rounding and earlier overflow.
 ///
 /// # Errors
 ///
@@ -130,6 +136,9 @@ pub fn jacobi_p_with_derivative<T: Float>(
 /// give orders `0..out.len()`; include a slot for order zero.
 /// `x`, `alpha` and `beta` are dimensionless; every finite `x` is accepted.
 /// `alpha` and `beta` must each be finite and greater than `-1`, excluding `-1`.
+///
+/// For `T = f32`, `x`, `alpha`, `beta`, the arithmetic and the results are `f32`; this routine
+/// does not compute in `f64` and round. Expect `f32` rounding and earlier overflow.
 ///
 /// # Errors
 ///

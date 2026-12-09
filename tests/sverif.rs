@@ -2121,6 +2121,8 @@ fn core_sources_allocate_nothing_and_confine_unsafe() {
 // Given every public core item, when its own doc comment is scanned, then
 // the D6 item table of the report records its errors, example and f32
 // cells exactly, and names its PLAN row (D1.28 crate side, D6.1-D6.4).
+// Every item has an example, every function names its f32 policy, and
+// batch_kernel has an `# Errors` section.
 #[test]
 fn public_item_docs_match_audit() {
     let report = source("docs/sverif/report.md");
@@ -2173,6 +2175,13 @@ fn public_item_docs_match_audit() {
             }
             assert_eq!(cells[5], yn(doc.contains("```")), "{name}: example cell");
             assert_eq!(cells[6], yn(doc.contains("f32")), "{name}: f32 cell");
+            assert_eq!(cells[5], "y", "{name}: own doc needs an example");
+            if *kind == "fn " {
+                assert_eq!(cells[6], "y", "{name}: own doc needs its f32 policy");
+            }
+            if name == "batch_kernel" {
+                assert_eq!(cells[4], "y", "{name}: own doc needs `# Errors`");
+            }
             items += 1;
         }
     }
@@ -2182,6 +2191,14 @@ fn public_item_docs_match_audit() {
     );
     for finding in ["F2 (D1.28)", "F3 (D6.1, D6.4)", "F5 (D6.3)", "F6 (D6.6)"] {
         assert!(report.contains(finding), "missing finding {finding}");
+    }
+    for id in ["D6.1", "D6.3", "D6.4"] {
+        let marker = format!("| {id} | yes |");
+        let row = report.lines().find(|r| r.starts_with(&marker));
+        assert!(
+            row.is_some_and(|r| r.contains("public_item_docs_match_audit")),
+            "{id}: not yes with this test as evidence"
+        );
     }
 }
 
