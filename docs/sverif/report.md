@@ -465,7 +465,8 @@ row added a doc line (doc comments only; no code change). Tests are in tests/sve
 | `gauss_lobatto_legendre` | documented | documented (n = 1 invalid) | added (bounded outputs) | added (f32 through order 20) | B, O |
 | `gauss_radau_legendre` | documented | added (node -1, weight 2) | added (bounded outputs) | added (f32 through order 20) | B, O |
 | `gauss_hermite`, `gauss_hermite_e`, `gauss_laguerre` | documented | documented (examples) | documented (module and error text) plus added (error, not `Ok`) | added (f32 through order 20) | O, V |
-| `gauss_gen_laguerre`, `gauss_gegenbauer`, `gauss_jacobi` | documented | documented | documented plus added (error, not `Ok`) | added (f32 through order 20) | O, V |
+| `gauss_gen_laguerre`, `gauss_jacobi` | documented | documented | documented plus added (error, not `Ok`) | added (f32 through order 20) | O, V |
+| `gauss_gegenbauer` | documented | documented | documented plus added (error, not `Ok`) | added (f32 through order 20; very large `lambda` can give `Ok` with wrong weights) | O, V |
 | `gauss_from_recurrence` | documented | added (`alpha[0]`, `beta[0]`) | added (`NoConvergence`, no infinite output) | added (f32 through order 20) | O, V |
 | `stieltjes` | documented | added (and example) | documented (`NoConvergence` on a bad norm) | added (fixtures N <= 20) | V |
 | `lanczos` | documented | added (and example) | added (no output check; `beta` can be infinite with `Ok`) | added (fixtures N <= 20) | V |
@@ -473,5 +474,10 @@ row added a doc line (doc comments only; no code change). Tests are in tests/sve
 | `legendre_series` | documented | added (returns `coeffs[0]`) | added (infinite `Ok` outside `[-1, 1]`) | documented | V |
 
 Status: the three `d6_5_*` tests pass (`cargo test --test sverif`, 43 passed), so D6.5 is yes.
+
+Observed while writing test V, not fixed here (this row changes no code): `gauss_gegenbauer` with two
+nodes and `lambda` = 1e200 (f64) or 1e30 (f32) returns `Ok` with weights `[0.5, 0.5]`. The total mass of
+the weight function tends to zero like `sqrt(pi / lambda)`, so these weights are wrong. The doc comment
+now states the limit. A code fix needs its own row.
 
 SVERIF: B 2026-12-08 5a4d3f27bcef3da3d2b29b01f0b7c583c4065203

@@ -204,6 +204,8 @@ pub fn gauss_gen_laguerre<T: Float>(
 /// Both `f32` and `f64` are accepted; the `f32` fixtures cover orders through 20,
 /// so prefer `f64` beyond that. Outputs never overflow silently: an
 /// unrepresentable coefficient, node or weight gives an error, not `Ok`.
+/// Accuracy is not claimed outside the fixture parameters: for a very large
+/// `lambda` the call can return `Ok` with finite but wrong weights.
 ///
 /// # Errors
 ///
