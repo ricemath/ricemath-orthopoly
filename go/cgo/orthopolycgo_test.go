@@ -216,3 +216,12 @@ func require(t testing.TB, ok bool, values ...any) {
 		t.Fatal(values...)
 	}
 }
+
+// Given an out-of-range family kind, when the cgo table is called, then C status 9
+// (unknown_family) is returned as a plain error that names it (SVERIF D5).
+func TestUnknownFamilyStatus(t *testing.T) {
+	bad := op.Family[float64]{Kind: op.FamilyKind(99)}
+	err := RecurrenceTable(bad, make([]float64, 2), make([]float64, 2))
+	require(t, err != nil && err.Error() == "orthopolycgo: C status 9 (unknown_family)", err)
+	require(t, RecurrenceTable(op.Legendre[float64](), make([]float64, 2), make([]float64, 2)) == nil, "later call failed")
+}
