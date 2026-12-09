@@ -448,4 +448,125 @@ no line of src/, the bindings, spec/, fixtures, shared helpers, PLAN.md, README.
 - No C, D or F finding and no wrong computed value. Core, C, WASM and the other binding grades
   stay B: all executable checks pass; the remaining gaps are documentation and audit gaps.
 
+## R3-3: line-by-line method audit (D2.11, 2026-12-08)
+
+Each formula in the core source was compared by reading with its `spec/` formula (or summary) and PLAN
+point. "match" means the code is the same expression or an algebraic rearrangement of it. Line ranges
+are of the tree at 995b3d2f. No source file, spec file or PLAN.md was changed. No formula is wrong, so
+there is no new finding and no new ignored test. The audit is a reading, not an executable proof; the
+named tests of the per-module table are the executable side.
+
+### Recurrence engine and evaluation families (PLAN O5)
+
+| Source lines | Formula in the source | Spec formula / PLAN point | Result |
+|---|---|---|---|
+| src/recur.rs:29-30 | first step: p_{-1} = 0, p_0 = 1, k from 0 (C_0 multiplies 0) | p_0 = 1; O5 | match |
+| src/recur.rs:30-39 | p_{k+1} = (A_k x + B_k) p_k - C_k p_{k-1}; last step k = n-1, result p_n | DLMF 18.9.1 form; O5 | match |
+| src/recur.rs:48-54, 78-83 | p'_0 = 0; p'_{k+1} = A_k p_k + (A_k x + B_k) p'_k - C_k p'_{k-1} | O5 "and its derivative" | match |
+| src/recur.rs:16-25, 33-35, 55-76 | overflow: sign of last finite term times signs of A_j x + B_j for the steps left | O5 | match; the derivative uses the same rule from p'_k, or p_k when p'_k = 0 |
+| src/recur.rs:87-108 | fill: out[0] = 1, out[k+1] = p_{k+1}, same step; per-order overflow sign | O2, O5 | match |
+| src/legendre.rs:11-18 | A = (2k+1)/(k+1), B = 0, C = k/(k+1) | legendre_p: (k+1) p_{k+1} = (2k+1) x p_k - k p_{k-1} | match |
+| src/chebyshev.rs:13-15 | A_0 = 1, A_k = 2, B = 0, C = 1 | chebyshev_t: p_1 = x, p_{k+1} = 2x p_k - p_{k-1} | match |
+| src/chebyshev.rs:17-19 | A = 2, B = 0, C = 1 | chebyshev_u: p_1 = 2x, same step | match |
+| src/hermite.rs:10-12 | A = 2, B = 0, C = 2k | hermite_h | match |
+| src/hermite.rs:14-16 | A = 1, B = 0, C = k | hermite_he | match |
+| src/laguerre.rs:12-19 | A = -1/(k+1), B = (2k+1+alpha)/(k+1), C = (k+alpha)/(k+1); alpha = 0 for L | gen_laguerre_l, laguerre_l | match |
+| src/gegenbauer.rs:8-17 | A = 2(k+lambda)/(k+1), B = 0, C = (k+2 lambda-1)/(k+1) | gegenbauer_c | match |
+| src/jacobi.rs:11-13 | A_0 = (alpha+beta+2)/2, B_0 = (alpha-beta)/2 | jacobi_p: first step p_1 | match |
+| src/jacobi.rs:14-21 | s = 2k+alpha+beta, d = 2(k+1)(k+alpha+beta+1); A = (s+1)(s+2)/d, B = (s+1)(alpha^2-beta^2)/(d s), C = 2(k+alpha)(k+beta)(s+2)/(d s) | jacobi_p: DLMF 18.9.2 for k >= 1 | match |
+
+### Monic recurrence coefficients (PLAN O9)
+
+| Source lines | Formula in the source | Spec formula (recurrence_coefficients) / PLAN point | Result |
+|---|---|---|---|
+| src/recurrence.rs:125-132 | Legendre alpha = 0, beta_0 = 2, beta_k = k^2/(4k^2-1) | same; h_0 | match |
+| src/recurrence.rs:133-140 | T: beta_0 = pi, beta_1 = 1/2, beta_k = 1/4 | same; h_0 | match |
+| src/recurrence.rs:141 | U: beta_0 = pi/2, beta_k = 1/4 | same; h_0 | match |
+| src/recurrence.rs:142 | H: beta_0 = sqrt(pi), beta_k = k/2 | same; h_0 | match |
+| src/recurrence.rs:143 | He: beta_0 = sqrt(2 pi), beta_k = k | same; h_0 | match |
+| src/recurrence.rs:144-151 | Laguerre alpha_k = 2k+alpha+1, beta_0 = Gamma(alpha+1), beta_k = k(k+alpha) | same; h_0 | match |
+| src/recurrence.rs:153-156 | Gegenbauer beta_0 = sqrt(pi) Gamma(lambda+1/2)/Gamma(lambda+1) | h_0 | match |
+| src/recurrence.rs:157-161 | beta_1 = 1/(2(lambda+1)); beta_k = k(k+2 lambda-1)/(4(k+lambda)(k+lambda-1)) | same (beta_1 is the reduced form, no 0/0) | match |
+| src/recurrence.rs:167-173 | Jacobi alpha_0 = (b-a)/(a+b+2); alpha_k = (b-a)(a+b)/(t(t+2)), t = 2k+a+b; 0 when a = b | (b^2-a^2)/((2k+a+b)(2k+a+b+2)); O9 exact zero | match |
+| src/recurrence.rs:174-183 | beta_0 = 2^(a+b+1) Gamma(a+1) Gamma(b+1)/Gamma(a+b+2); beta_1 and beta_k as the spec | h_0; spec beta_1, beta_k | match |
+
+### Gauss rules (PLAN O8)
+
+| Source lines | Formula in the source | Spec formula / PLAN point | Result |
+|---|---|---|---|
+| src/gauss_legendre.rs:56-62 | start cos(pi(i+3/4)/(n+1/2)); middle node 0 | gauss_legendre | match |
+| src/gauss_legendre.rs:65-73 | Newton x -= P_n/P_n'; stop at abs(step) <= 2 eps abs(x); cap 100 | Newton on P_n, "few eps" | match |
+| src/gauss_legendre.rs:80-85 | w = 2/((1-x^2) P_n'^2); nodes -x, x | summary weight and symmetry | match |
+| src/gauss_chebyshev.rs:53-63 | T: x = cos(pi(i+1/2)/n), w = pi/n, mirrored | gauss_chebyshev closed form | match |
+| src/gauss_chebyshev.rs:112-124 | U: theta = pi(i+1)/(n+1), x = cos theta, w = pi/(n+1) sin^2 theta, mirrored | gauss_chebyshev closed form | match |
+| src/gauss_lobatto.rs:23-36 | guarded Newton: iterate stays in (-1, 1); stop 4 eps; cap 64 | Newton iteration; O8 | match |
+| src/gauss_lobatto.rs:87-92 | ends -1, 1 with w = 2/(n(n-1)) | gauss_lobatto summary | match |
+| src/gauss_lobatto.rs:99-103 | step P'/P'' with P'' = (2x P' - n(n-1) P)/(1-x^2), P = P_{n-1} (Legendre differential equation) | zeros of P'_{n-1} | match |
+| src/gauss_lobatto.rs:104-105 | w = 2/(n(n-1) P_{n-1}^2) | summary | match |
+| src/gauss_lobatto.rs:158-159 | Radau node -1, w_0 = 2/n^2 | summary | match |
+| src/gauss_lobatto.rs:162-167 | f = (P_{n-1}+P_n)/(1+x), step f/f' = S/(S' - S/(1+x)), S = P_{n-1}+P_n | Newton on the named polynomial | match |
+| src/gauss_lobatto.rs:168-170 | w = (1-x)/(n^2 P_{n-1}^2) | summary | match |
+| src/gauss_classical.rs:285-300 | monic table, off-diagonal sqrt(beta_{k+1}), mass beta_0, then the shared QL and refinement | gauss_hermite (also Laguerre, Gegenbauer, Jacobi) | match |
+
+### Golub-Welsch: monic to orthonormal, implicit QL, refinement (PLAN O8)
+
+| Source lines | Formula in the source | Spec formula (gauss_from_recurrence, gauss_hermite) | Result |
+|---|---|---|---|
+| src/golub_welsch.rs:95-98 | diagonal alpha_k, off-diagonal sqrt(beta_{k+1}) | summary J_n | match |
+| src/golub_welsch.rs:158-160 | first eigenvector row starts as e_0; last off-diagonal 0 | carry first components | match |
+| src/golub_welsch.rs:164-174 | deflate when abs(e_m) <= eps max(abs(d_m), abs(d_{m+1})) | implicit QL | match |
+| src/golub_welsch.rs:175-180 | cap 30 n sweeps in total | convergence cap (item doc; dod D2.11) | match |
+| src/golub_welsch.rs:182-185 | delta = (d_{l+1}-d_l)/2; mu = d_l - e_l^2/(delta + sign(delta) hypot(delta, e_l)); g = d_m - mu | Wilkinson shift | match |
+| src/golub_welsch.rs:186-199 | each rotation: f = s e_i, b = c e_i, r = hypot(f, g), e_{i+1} = r, s = f/r, c = g/r; identity when r = 0 | implicit QL rotation | match |
+| src/golub_welsch.rs:200-204 | g = d_{i+1}-p; t = (d_i-g)s + 2cb; p = st; d_{i+1} = g+p; g = ct-b (expanded for one rotation, this is G A G^T with rows (c,-s), (s,c)) | orthogonal similarity | match |
+| src/golub_welsch.rs:205-207 | z_{i+1} = s z_i + c z_{i+1}; z_i = c z_i - s z_{i+1} (the same G) | first components | match |
+| src/golub_welsch.rs:209-211 | last step of a sweep: d_l -= p, e_l = g, e_m = 0 | implicit QL | match |
+| src/golub_welsch.rs:115-117 | w = beta_0 z^2 | summary w_i = beta_0 v_{i,0}^2 | match |
+| src/golub_welsch.rs:229-248 | orthonormal: q_0 = 1, q_{k+1} = ((x-alpha_k) q_k - sqrt(beta_k) q_{k-1})/sqrt(beta_{k+1}), derivative alike, sum q_k^2 over k < n | gauss_hermite: q_k from the same coefficients | match |
+| src/golub_welsch.rs:239-242 | last step keeps sqrt(beta_n) q_n and its derivative without the division | Newton quotient unchanged | match |
+| src/golub_welsch.rs:123-132 | two Newton steps x -= q_n/q_n' | O8 "one or two" | match |
+| src/golub_welsch.rs:133-134 | w = beta_0 / sum q_k^2 (q_0 = 1, mass normalized out) | w = 1/sum q_k^2 with q_0 = 1/sqrt(beta_0) | match |
+| src/golub_welsch.rs:141-151 | insertion sort of (node, weight) pairs, rising | sort at the end | match |
+
+The public `gauss_from_recurrence` also applies the Newton and Christoffel refinement, which
+spec/gauss_from_recurrence.yaml `formula` does not name (its item doc does). It computes the same
+quantity, so it is recorded here and is not a wrong formula.
+
+### Series (PLAN O10) and discrete measures (PLAN O11)
+
+| Source lines | Formula in the source | Spec formula / PLAN point | Result |
+|---|---|---|---|
+| src/series.rs:58-67 | b_N = b_{N+1} = 0; b_k = c_k + 2x b_{k+1} - b_{k+2}, k = N-1..1 | chebyshev_series Clenshaw | match |
+| src/series.rs:68 | last step c_0 + x b_1 - b_2 (A_0 = 1) | sum = b_0 | match |
+| src/series.rs:113-123 | b_k = c_k + (2k+1)/(k+1) x b_{k+1} - (k+1)/(k+2) b_{k+2}, down to b_0 | legendre_series | match |
+| src/discrete.rs:102-107 | beta_0 = sum w; q_{-1} = 0, q_0 = 1/sqrt(beta_0) | stieltjes: orthonormal form | match |
+| src/discrete.rs:109-117 | alpha_k = sum w x q_k^2; stop after the last alpha | alpha_k = (x p_k, p_k)/(p_k, p_k) | match |
+| src/discrete.rs:119-136 | r = (x-alpha_k) q_k - sqrt(beta_k) q_{k-1}; beta_{k+1} = sum w r^2; q_{k+1} = r/sqrt(beta_{k+1}) | beta_k ratio of monic norms | match |
+| src/discrete.rs:187-199 | insert node m: shift J down, c = sqrt(w_m)/h, s = sqrt(mass)/h, h = hypot of both; mass += w_m | lanczos: add the nodes one by one | match |
+| src/discrete.rs:200-209 | rotation: d_j = c^2 a + 2cs t + s^2 b; d_{j+1} = s^2 a - 2cs t + c^2 b; e_j = cs(b-a) + (c^2-s^2) t | Givens similarity | match |
+| src/discrete.rs:210-222 | bulge = s e_{j+1}; e_{j+1} *= c; next c, s zero the bulge; e_j = hypot | Givens rotations | match |
+| src/discrete.rs:225-229 | alpha = diagonal, beta_0 = mass, beta_k = e_{k-1}^2 | summary monic coefficients | match |
+
+Correction to the R2 per-module table: `lanczos` does no reorthogonalization. It is the plane-rotation
+method of spec/lanczos.yaml. The words "Lanczos with full reorthogonalization" in PLAN O11 name the
+reference implementation that sets the tolerance, not the crate method.
+
+### batch, float, error, family (PLAN O1, O3, O4)
+
+| Source lines | Formula in the source | Spec formula / PLAN point | Result |
+|---|---|---|---|
+| src/batch.rs:55-66 | coefficients taken from the scalar family functions | the family specs | match |
+| src/batch.rs:107-123 | p_0 = 1, k = 0..n-1; a lane that overflows is redone by recur::value | O5 (no PLAN point for batch) | match |
+| src/batch/kernel.rs:12-24 | (a x + b) p_k - c p_{k-1} per lane | O5 | match |
+| src/batch/kernel.rs:26-39 | Chebyshev and Legendre Clenshaw steps | chebyshev_series, legendre_series | match |
+| src/batch.rs:204-224 | step order, a_k, c_{k+1} and last step c_0 + x b_1 - b_2 as src/series.rs | O10 | match |
+| src/simd/x86_64.rs:23, 53, 76 | the same three steps, separate multiply and add | the scalar kernels | match |
+| src/simd/aarch64.rs:35-38, 96-101, 134-140 | the same three steps | the scalar kernels | match |
+| src/family.rs:82-109 | alpha > -1, beta > -1, lambda > -1/2 and lambda != 0 | O4 | match |
+| src/family.rs:131-137, 161-167 | supports; symmetric except Laguerre and Jacobi with a != b | O4 | match |
+| src/float.rs:255-282 | sqrt, hypot, ln, exp, powf, sin, cos, ln_gamma map to libm (the ln_gamma arguments above are all positive) | O1 | match |
+| src/error.rs | input checks only, no numerical formula | O3 | not applicable |
+
+D2.11 is yes. F1 stays open for D6.5 only. The grade line of recheck 2 is not changed by this row.
+
 SVERIF: B 2026-12-08 5a4d3f27bcef3da3d2b29b01f0b7c583c4065203
