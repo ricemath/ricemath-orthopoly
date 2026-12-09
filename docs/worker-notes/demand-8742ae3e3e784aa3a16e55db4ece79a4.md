@@ -12,3 +12,4 @@ Plan: run the full gate, fix those tests, then close the report rows/GAPs with n
 - 2026-12-09T00:41:13Z launcher: no commit for 60 s; 513 s elapsed. Files changed so far: docs/worker-notes/demand-8742ae3e3e784aa3a16e55db4ece79a4.md, perl/t/02-part2.t.
 - 2026-12-09T00:42:13Z launcher: no commit for 60 s; 573 s elapsed. Files changed so far: docs/worker-notes/demand-8742ae3e3e784aa3a16e55db4ece79a4.md, perl/t/02-part2.t.
 - 2026-12-09T00:43:14Z launcher: no commit for 60 s; 634 s elapsed. Files changed so far: docs/worker-notes/demand-8742ae3e3e784aa3a16e55db4ece79a4.md, perl/t/02-part2.t.
+- 2026-12-09T00:47:16Z launcher: no commit for 60 s; 876 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-8742ae3e3e784aa3a16e55db4ece79a4.md, go/cgo/orthopolycgo_test.go, go/contracts_test.go, matlab/tests/test_errors.m, perl/t/02-part2.t, python/pyo3/tests/test_batch.py, python/tests/test_contracts.py, tests/sverif.rs, wasm/tests/smoke.mjs.
