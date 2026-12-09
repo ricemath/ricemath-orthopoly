@@ -39,3 +39,34 @@ func errorContracts[T Float](t *testing.T) {
 	equal(t, err, error(nil))
 	equal(t, after, before)
 }
+
+// Given each family constructor, when both types call Check, Support and
+// IsSymmetric, then the results follow the Rust Family semantics (SVERIF D5).
+func TestFamilyContracts(t *testing.T) {
+	familyContracts[float64](t)
+	familyContracts[float32](t)
+}
+
+func familyContracts[T Float](t *testing.T) {
+	t.Helper()
+	inf := T(math.Inf(1))
+	for _, tc := range []struct {
+		family    Family[T]
+		low, high T
+		symmetric bool
+	}{
+		{Legendre[T](), -1, 1, true},
+		{ChebyshevFirst[T](), -1, 1, true},
+		{ChebyshevSecond[T](), -1, 1, true},
+		{HermitePhysicists[T](), -inf, inf, true},
+		{HermiteProbabilists[T](), -inf, inf, true},
+		{Laguerre[T](0.5), 0, inf, false},
+		{Gegenbauer[T](0.5), -1, 1, true},
+		{Jacobi[T](0.5, 0.25), -1, 1, false},
+	} {
+		low, high := tc.family.Support()
+		equal(t, tc.family.Check(), error(nil))
+		equal(t, []T{low, high}, []T{tc.low, tc.high})
+		equal(t, tc.family.IsSymmetric(), tc.symmetric)
+	}
+}
