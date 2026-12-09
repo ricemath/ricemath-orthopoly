@@ -54,6 +54,10 @@ fn interior_newton<T: Float>(
 /// so prefer `f64` beyond that. On success every node lies in `[-1, 1]` and
 /// every weight is finite and positive, so no output overflows.
 ///
+/// For `T = f32`, the nodes, weights, the iteration and the outputs are `f32`;
+/// this routine does not compute in `f64` and round. The stop
+/// rule uses the `f32` machine epsilon.
+///
 /// # Errors
 ///
 /// Empty `nodes` gives [`Error::EmptySlice`]; more than [`crate::MAX_ORDER`]

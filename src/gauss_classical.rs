@@ -28,6 +28,10 @@ use crate::{Error, Family, Float};
 /// so prefer `f64` beyond that. Outputs never overflow silently: an
 /// unrepresentable coefficient, node or weight gives an error, not `Ok`.
 ///
+/// For `T = f32`, the parameters (if any), the iteration and the outputs are `f32`;
+/// this routine does not compute in `f64` and round. A node or weight that `f32`
+/// cannot represent gives [`Error::NoConvergence`], as stated under Errors.
+///
 /// # Errors
 ///
 /// [`Error::EmptySlice`] for empty `nodes`; [`Error::OrderTooLarge`] for
@@ -70,6 +74,10 @@ pub fn gauss_hermite<T: Float>(
 /// Both `f32` and `f64` are accepted; the `f32` fixtures cover orders through 20,
 /// so prefer `f64` beyond that. Outputs never overflow silently: an
 /// unrepresentable coefficient, node or weight gives an error, not `Ok`.
+///
+/// For `T = f32`, the parameters (if any), the iteration and the outputs are `f32`;
+/// this routine does not compute in `f64` and round. A node or weight that `f32`
+/// cannot represent gives [`Error::NoConvergence`], as stated under Errors.
 ///
 /// # Errors
 ///
@@ -114,6 +122,10 @@ pub fn gauss_hermite_e<T: Float>(
 /// so prefer `f64` beyond that. Outputs never overflow silently: an
 /// unrepresentable coefficient, node or weight gives an error, not `Ok`.
 ///
+/// For `T = f32`, the parameters (if any), the iteration and the outputs are `f32`;
+/// this routine does not compute in `f64` and round. A node or weight that `f32`
+/// cannot represent gives [`Error::NoConvergence`], as stated under Errors.
+///
 /// # Errors
 ///
 /// [`Error::EmptySlice`] for empty `nodes`; [`Error::OrderTooLarge`] for
@@ -156,6 +168,10 @@ pub fn gauss_laguerre<T: Float>(
 /// Both `f32` and `f64` are accepted; the `f32` fixtures cover orders through 20,
 /// so prefer `f64` beyond that. Outputs never overflow silently: an
 /// unrepresentable coefficient, node or weight gives an error, not `Ok`.
+///
+/// For `T = f32`, the parameters (if any), the iteration and the outputs are `f32`;
+/// this routine does not compute in `f64` and round. A node or weight that `f32`
+/// cannot represent gives [`Error::NoConvergence`], as stated under Errors.
 ///
 /// # Errors
 ///
@@ -207,6 +223,10 @@ pub fn gauss_gen_laguerre<T: Float>(
 /// Accuracy is not claimed outside the fixture parameters: for a very large
 /// `lambda` the call can return `Ok` with finite but wrong weights.
 ///
+/// For `T = f32`, the parameters (if any), the iteration and the outputs are `f32`;
+/// this routine does not compute in `f64` and round. A node or weight that `f32`
+/// cannot represent gives [`Error::NoConvergence`], as stated under Errors.
+///
 /// # Errors
 ///
 /// [`Error::EmptySlice`] for empty `nodes`; [`Error::OrderTooLarge`] for
@@ -255,6 +275,10 @@ pub fn gauss_gegenbauer<T: Float>(
 /// Both `f32` and `f64` are accepted; the `f32` fixtures cover orders through 20,
 /// so prefer `f64` beyond that. Outputs never overflow silently: an
 /// unrepresentable coefficient, node or weight gives an error, not `Ok`.
+///
+/// For `T = f32`, the parameters (if any), the iteration and the outputs are `f32`;
+/// this routine does not compute in `f64` and round. A node or weight that `f32`
+/// cannot represent gives [`Error::NoConvergence`], as stated under Errors.
 ///
 /// # Errors
 ///

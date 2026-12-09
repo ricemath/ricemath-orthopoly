@@ -71,6 +71,9 @@ fn entry_mut<T>(values: &mut [T], index: usize) -> Result<&mut T, Error> {
 /// `f64` for larger `N`. One node gives `beta[0] = weights[0]`, and `alpha[0]` equal
 /// to `nodes[0]` up to rounding.
 ///
+/// For `T = f32`, the inputs, `work` and the coefficients are `f32`; this routine
+/// does not compute in `f64` and round. Rounding and overflow follow `f32`.
+///
 /// # Errors
 ///
 /// - [`Error::EmptySlice`]: no nodes; [`Error::OrderTooLarge`]: too many nodes.
@@ -159,6 +162,9 @@ pub fn stieltjes<T: Float>(
 /// `beta[0]` is total mass, not a recurrence ratio; do not normalize it away.
 /// The fixtures cover measures with `N <= 20` in both `f32` and `f64`; prefer
 /// `f64` for larger `N`. One node gives `alpha[0] = nodes[0]`, `beta[0] = weights[0]`.
+///
+/// For `T = f32`, the inputs, `work` and the coefficients are `f32`; this routine
+/// does not compute in `f64` and round. Rounding and overflow follow `f32`.
 ///
 /// # Errors
 ///

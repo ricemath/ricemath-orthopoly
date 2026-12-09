@@ -92,10 +92,10 @@ Recheck 2 base: 5a4d3f27bcef3da3d2b29b01f0b7c583c4065203. Date 2026-12-08. Grade
 | D5.14 | yes | R2-4: `python/pyo3/tests/test_contracts.py` test_pyo3_error_payloads (statuses 1/2/3/4/5/9); BatchLengthError in `python/pyo3/tests/test_batch.py` and `python/pyo3/tests/test_replay.py` |
 | D5.15 | yes | R2-4: `python/pyo3/tests/test_replay.py` test_batch_selectors_agree_with_scalars (0/1/3 lanes, int and Family selectors, scalar bit agreement, both precisions) and test_batch_selector_and_payload_errors (unknown/non-int selectors, counts, lane status payload, series BatchLengthError, coeffs dtype BufferError, out unchanged); batch_kernel selector values in `python/pyo3/tests/test_batch.py`; with test_transcript_batch and `python/pyo3/tests/test_batch.py` test_batch_errors/test_empty_batch_validation (dtype, stride, length, empty buffers) |
 | D5.16 | yes | R2-4: replay matrix below: `capi/tests/replay.rs`, `wasm/tests/replay.mjs`, `python/tests/test_replay.py`, `python/pyo3/tests/test_replay.py`, `go/cgo/orthopolycgo_test.go`, `perl/t/02-part2.t`, `perl/t/03-part3.t`, `matlab/tests/test_replay.m` and the Go fixture tests; absent cgo groups are N |
-| D6.1 | SKIPPED | Recheck 2: still open (F3, row R3-1); src/ docs unchanged since recheck 1 and public_item_docs_match_audit still passes against the item table. Recheck 1: F3: item table in "R2 source and documentation audit" covers all 59 public core items (public_item_docs_match_audit); every fallible public function has an `# Errors` section; batch_kernel has none and the non-function items named in F3 have no domain or error text of their own |
+| D6.1 | yes | R3-1: `public_item_docs_match_audit` in tests/sverif.rs; every fallible public function has an `# Errors` section, and `batch_kernel` has one that states it is infallible |
 | D6.2 | SKIPPED | R3-4 (2026-12-08): no DLMF page, paper or book could be read (no network in this run; no copy in the repository), so no locator is recorded as read; each citation of the item docs is marked unread in "R3-4 citation reads (D6.2)" |
-| D6.3 | SKIPPED | Recheck 2: still open (F5, row R3-1); the same 30 functions had F = n; R3-2 added f32 text to 10 of them, so 20 have F = n now. Recheck 1: F5: 30 public functions have no f32 statement in their own doc (listed in the item table, checked by public_item_docs_match_audit); core arithmetic is generic caller-type `Float` arithmetic; no rounding-sensitive f32 case was added |
-| D6.4 | SKIPPED | Recheck 2: still open (F3, row R3-1). Recheck 1: F3: every public function has a doc example; BATCH_CHUNK, BatchError, MAX_ORDER, Error, Family, Float and VERSION have none in their own doc. Doctests compile in the gate |
+| D6.3 | yes | R3-1: `public_item_docs_match_audit` in tests/sverif.rs; every public function names its f32 policy in its own doc |
+| D6.4 | yes | R3-1: `public_item_docs_match_audit` in tests/sverif.rs; all 59 public core items have an example in their own doc, and the doctests run in the gate |
 | D6.5 | yes | R3-2: table "R3-2: D6.5 edge comparison" below has one row per item; tests/sverif.rs `d6_5_bounded_rules_one_node_and_range_both_precisions`, `d6_5_f32_orders_through_20_and_one_node_solver_both_precisions` and `d6_5_overflow_and_one_point_edges_both_precisions` pass in f64 and f32 |
 | D6.6 | yes | R3-5: `PLAN.md` "Scope of release 0.1" names capi/, wasm/, go/, python/, perl/, matlab/, excel/ and excel-xll/, and "Later, not in 0.1" names none of them; `README.md` names each; the D5 replay table has an Excel column; `tests/sverif.rs` binding_folders_are_named_in_plan_and_readme and binding_replays_have_inventory_guards_and_named_gaps |
 | D7.1 | yes | check_fixtures: 14 files match MANIFEST; generator/families route flow and headers inspected: 60-digit O, scipy X, no core call in oracle definitions |
@@ -272,27 +272,27 @@ E = own doc has `# Errors`; X = own doc has an example; F = own doc names f32. C
 
 | Module | Item | PLAN row | E | X | F |
 |---|---|---|---|---|---|
-| batch | `BATCH_CHUNK` | scope gap | - | n | n |
-| batch | `BatchError` | scope gap | - | n | n |
-| batch | `eval_batch` | scope gap | y | y | n |
-| batch | `chebyshev_series_batch` | scope gap | y | y | n |
-| batch | `legendre_series_batch` | scope gap | y | y | n |
-| batch | `batch_kernel` | scope gap | n | y | n |
-| chebyshev | `chebyshev_t` | seed | y | y | n |
-| chebyshev | `chebyshev_t_with_derivative` | seed | y | y | n |
+| batch | `BATCH_CHUNK` | scope gap | - | y | n |
+| batch | `BatchError` | scope gap | - | y | n |
+| batch | `eval_batch` | scope gap | y | y | y |
+| batch | `chebyshev_series_batch` | scope gap | y | y | y |
+| batch | `legendre_series_batch` | scope gap | y | y | y |
+| batch | `batch_kernel` | scope gap | y | y | y |
+| chebyshev | `chebyshev_t` | seed | y | y | y |
+| chebyshev | `chebyshev_t_with_derivative` | seed | y | y | y |
 | chebyshev | `chebyshev_t_all` | seed | y | y | y |
-| chebyshev | `chebyshev_u` | seed | y | y | n |
-| chebyshev | `chebyshev_u_with_derivative` | seed | y | y | n |
-| chebyshev | `chebyshev_u_all` | seed | y | y | n |
+| chebyshev | `chebyshev_u` | seed | y | y | y |
+| chebyshev | `chebyshev_u_with_derivative` | seed | y | y | y |
+| chebyshev | `chebyshev_u_all` | seed | y | y | y |
 | discrete | `stieltjes` | DISCRETE-STIELTJES-AND-LANCZOS | y | y | y |
 | discrete | `lanczos` | DISCRETE-STIELTJES-AND-LANCZOS | y | y | y |
-| error | `MAX_ORDER` | seed | - | n | y |
-| error | `Error` | seed | - | n | n |
-| family | `Family` | seed | - | n | n |
-| family | `check` | seed | y | y | n |
-| family | `support` | seed | - | y | n |
-| family | `is_symmetric` | seed | - | y | n |
-| float | `Float` | seed | - | n | y |
+| error | `MAX_ORDER` | seed | - | y | y |
+| error | `Error` | seed | - | y | n |
+| family | `Family` | seed | - | y | n |
+| family | `check` | seed | y | y | y |
+| family | `support` | seed | - | y | y |
+| family | `is_symmetric` | seed | - | y | y |
+| float | `Float` | seed | - | y | y |
 | gauss_chebyshev | `gauss_chebyshev_t` | GAUSS-LEGENDRE-AND-GAUSS-CHEBYSHEV-RULES | y | y | y |
 | gauss_chebyshev | `gauss_chebyshev_u` | GAUSS-LEGENDRE-AND-GAUSS-CHEBYSHEV-RULES | y | y | y |
 | gauss_classical | `gauss_hermite` | GAUSS-HERMITE-LAGUERRE-GEGENBAUER-JACOBI-RULES | y | y | y |
@@ -304,9 +304,9 @@ E = own doc has `# Errors`; X = own doc has an example; F = own doc names f32. C
 | gauss_legendre | `gauss_legendre` | GAUSS-LEGENDRE-AND-GAUSS-CHEBYSHEV-RULES | y | y | y |
 | gauss_lobatto | `gauss_lobatto_legendre` | GAUSS-RADAU-AND-GAUSS-LOBATTO-LEGENDRE | y | y | y |
 | gauss_lobatto | `gauss_radau_legendre` | GAUSS-RADAU-AND-GAUSS-LOBATTO-LEGENDRE | y | y | y |
-| gegenbauer | `gegenbauer_c` | GEGENBAUER-AND-JACOBI-EVALUATION | y | y | n |
-| gegenbauer | `gegenbauer_c_with_derivative` | GEGENBAUER-AND-JACOBI-EVALUATION | y | y | n |
-| gegenbauer | `gegenbauer_c_all` | GEGENBAUER-AND-JACOBI-EVALUATION | y | y | n |
+| gegenbauer | `gegenbauer_c` | GEGENBAUER-AND-JACOBI-EVALUATION | y | y | y |
+| gegenbauer | `gegenbauer_c_with_derivative` | GEGENBAUER-AND-JACOBI-EVALUATION | y | y | y |
+| gegenbauer | `gegenbauer_c_all` | GEGENBAUER-AND-JACOBI-EVALUATION | y | y | y |
 | golub_welsch | `gauss_from_recurrence` | GOLUB-WELSCH-IMPLICIT-QL-SOLVER | y | y | y |
 | hermite | `hermite_h` | HERMITE-H-AND-HE-EVALUATION | y | y | y |
 | hermite | `hermite_h_with_derivative` | HERMITE-H-AND-HE-EVALUATION | y | y | y |
@@ -314,9 +314,9 @@ E = own doc has `# Errors`; X = own doc has an example; F = own doc names f32. C
 | hermite | `hermite_he` | HERMITE-H-AND-HE-EVALUATION | y | y | y |
 | hermite | `hermite_he_with_derivative` | HERMITE-H-AND-HE-EVALUATION | y | y | y |
 | hermite | `hermite_he_all` | HERMITE-H-AND-HE-EVALUATION | y | y | y |
-| jacobi | `jacobi_p` | GEGENBAUER-AND-JACOBI-EVALUATION | y | y | n |
-| jacobi | `jacobi_p_with_derivative` | GEGENBAUER-AND-JACOBI-EVALUATION | y | y | n |
-| jacobi | `jacobi_p_all` | GEGENBAUER-AND-JACOBI-EVALUATION | y | y | n |
+| jacobi | `jacobi_p` | GEGENBAUER-AND-JACOBI-EVALUATION | y | y | y |
+| jacobi | `jacobi_p_with_derivative` | GEGENBAUER-AND-JACOBI-EVALUATION | y | y | y |
+| jacobi | `jacobi_p_all` | GEGENBAUER-AND-JACOBI-EVALUATION | y | y | y |
 | laguerre | `laguerre_l` | LAGUERRE-AND-GENERALIZED-LAGUERRE-EVALUATION | y | y | y |
 | laguerre | `laguerre_l_with_derivative` | LAGUERRE-AND-GENERALIZED-LAGUERRE-EVALUATION | y | y | y |
 | laguerre | `laguerre_l_all` | LAGUERRE-AND-GENERALIZED-LAGUERRE-EVALUATION | y | y | y |
@@ -326,20 +326,21 @@ E = own doc has `# Errors`; X = own doc has an example; F = own doc names f32. C
 | legendre | `legendre_p` | seed | y | y | y |
 | legendre | `legendre_p_with_derivative` | seed | y | y | y |
 | legendre | `legendre_p_all` | seed | y | y | y |
-| lib | `VERSION` | ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | - | n | n |
+| lib | `VERSION` | ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | - | y | n |
 | recurrence | `recurrence_coefficients` | MONIC-RECURRENCE-COEFFICIENTS | y | y | y |
 | recurrence | `recurrence_table` | MONIC-RECURRENCE-COEFFICIENTS | y | y | y |
-| series | `chebyshev_series` | CLENSHAW-CHEBYSHEV-AND-LEGENDRE-SERIES | y | y | n |
-| series | `legendre_series` | CLENSHAW-CHEBYSHEV-AND-LEGENDRE-SERIES | y | y | n |
+| series | `chebyshev_series` | CLENSHAW-CHEBYSHEV-AND-LEGENDRE-SERIES | y | y | y |
+| series | `legendre_series` | CLENSHAW-CHEBYSHEV-AND-LEGENDRE-SERIES | y | y | y |
 
 ### Findings of R2 (documentation findings; no product doc was changed)
 
 - F2 (D1.28): upstream inventory unavailable; see above.
-- F3 (D6.1, D6.4): `batch_kernel` has no `# Errors` section; `BATCH_CHUNK`, `BatchError`,
-  `MAX_ORDER`, `Error`, `Family`, `Float` and `VERSION` have no example in their own doc. Module or
+- F3 (D6.1, D6.4): `batch_kernel` had no `# Errors` section; `BATCH_CHUNK`, `BatchError`,
+  `MAX_ORDER`, `Error`, `Family`, `Float` and `VERSION` had no example in their own doc. Module or
   crate prose may cover them; this audit does not count inherited prose.
+- F3 and F5 are closed by R3-1; the item table above shows the state after that row.
 - F4 (D6.2): citations in item docs are inherited from the seed specs; no source was read by this audit.
-- F5 (D6.3): the 20 functions with F = n above (30 before R3-2) do not state their f32 policy in their own doc.
+- F5 (D6.3): 30 functions did not state their f32 policy in their own doc.
 - F6 (D6.6): PLAN.md "Later, not in 0.1" still names other languages and its row table names only C and
   WebAssembly bindings, while go/, python/, perl/, matlab/, excel/ and excel-xll/ exist; README.md does
   not name excel/ or excel-xll/, and the D5 replay table has no Excel column.
@@ -443,9 +444,9 @@ no line of src/, the bindings, spec/, fixtures, shared helpers, PLAN.md, README.
   D5.1-D5.16 and D7.1-D7.6 are closed (yes or PASS, evidence in the statement table). Follow-ups
   R3-2 (D6.5) and R3-3 (D2.11).
 - F2 (grade B, closed by R3-4): D1.28, see "R3-4 upstream name map (D1.28)".
-- F3 (grade B, still open): D6.1, D6.4, own `# Errors` and examples missing. Follow-up R3-1.
+- F3 (grade B, closed by R3-1 after this recheck): D6.1, D6.4, own `# Errors` and examples were missing.
 - F4 (grade B, still open after R3-4): D6.2, citation sources could not be read; see "R3-4 citation reads (D6.2)".
-- F5 (grade B, still open): D6.3, f32 policy missing in 20 own docs (30 before R3-2). Follow-up R3-1.
+- F5 (grade B, closed by R3-1 after this recheck): D6.3, f32 policy was missing in 30 own docs.
 - F6 (grade B, still open): D6.6, PLAN.md and README.md binding scope. Follow-up R3-5. Closed later by R3-5 (see the D6.6 row).
 - Binding GAPs (Perl `limit`, Go cgo status 9, Go `Family.Check` range, MATLAB single payloads): closed by R3-6, see the note after the utility-names paragraph.
 - No C, D or F finding and no wrong computed value. Core, C, WASM and the other binding grades

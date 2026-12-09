@@ -57,6 +57,17 @@ mod private {
 /// A binary floating-point type that the routines accept: `f32` or `f64`.
 ///
 /// The trait is sealed: other crates cannot implement it.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_orthopoly::Float;
+/// fn twice<T: Float>(x: T) -> T {
+///     x * T::TWO
+/// }
+/// assert_eq!(twice(1.5_f32), 3.0);
+/// assert_eq!(twice(1.5_f64), 3.0);
+/// ```
 pub trait Float:
     Copy
     + Debug

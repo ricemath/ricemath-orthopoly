@@ -101,6 +101,13 @@ pub use recurrence::{recurrence_coefficients, recurrence_table};
 pub use series::{chebyshev_series, legendre_series};
 
 /// The crate version, from `Cargo.toml`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_orthopoly::VERSION;
+/// assert_eq!(VERSION.split('.').count(), 3);
+/// ```
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 #[cfg(test)]

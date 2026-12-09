@@ -19,6 +19,15 @@ use crate::float::Float;
 /// | `Laguerre { alpha }` | `x^alpha exp(-x)` | `[0, inf)` | `alpha > -1` |
 /// | `Gegenbauer { lambda }` | `(1 - x^2)^(lambda - 1/2)` | `[-1, 1]` | `lambda > -1/2`, `lambda != 0` |
 /// | `Jacobi { alpha, beta }` | `(1 - x)^alpha (1 + x)^beta` | `[-1, 1]` | `alpha > -1`, `beta > -1` |
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_orthopoly::Family;
+/// let family = Family::Jacobi { alpha: 0.5_f64, beta: -0.5 };
+/// assert_eq!(family.check(), Ok(()));
+/// assert_eq!(family.support(), (-1.0, 1.0));
+/// ```
 #[derive(Clone, Copy, Debug, PartialEq)]
 #[non_exhaustive]
 pub enum Family<T> {
@@ -61,6 +70,9 @@ impl<T: Float> Family<T> {
     /// Laguerre and Jacobi require finite `alpha > -1` (also `beta > -1` for Jacobi).
     /// Gegenbauer requires finite `lambda > -1/2` and `lambda != 0`.
     /// The boundary values are excluded; parameter-free families always pass.
+    ///
+    /// For `T = f32`, the parameters are compared as `f32` values, after any rounding
+    /// that the caller's conversion to `f32` made.
     ///
     /// # Errors
     ///
@@ -118,6 +130,9 @@ impl<T: Float> Family<T> {
     /// Call [`Self::check`] first when parameter validity matters; this method accepts
     /// any stored parameters without checking them.
     ///
+    /// For `T = f32`, the ends are `f32` values; they are exact (`-1`, `0`, `1` or
+    /// an infinity).
+    ///
     /// # Examples
     ///
     /// ```
@@ -145,6 +160,9 @@ impl<T: Float> Family<T> {
     /// Jacobi returns `alpha == beta` using exact equality; all others return true.
     /// Parameters are dimensionless and are not validated here: use [`Self::check`]
     /// first. Nearly equal Jacobi parameters do not count as equal.
+    ///
+    /// For `T = f32`, `alpha` and `beta` are compared as `f32` values: values that
+    /// differ in `f64` can be equal after rounding to `f32`.
     ///
     /// # Examples
     ///

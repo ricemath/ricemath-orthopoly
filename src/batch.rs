@@ -4,8 +4,28 @@ use crate::error::{check_finite, check_order, check_slice};
 use crate::{Error, Family, Float, recur};
 use core::fmt;
 /// Maximum number of stack lanes processed together.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_orthopoly::{batch::{eval_batch, BATCH_CHUNK}, Family};
+/// // Longer inputs are accepted: they are processed in several chunks.
+/// let xs = [0.5_f64; BATCH_CHUNK + 1];
+/// let mut out = [0.0; BATCH_CHUNK + 1];
+/// eval_batch(Family::Legendre, 1, &xs, &mut out).unwrap();
+/// assert_eq!(out, xs);
+/// ```
 pub const BATCH_CHUNK: usize = 64;
 /// Invalid batch inputs; errors leave the output unchanged.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_orthopoly::{batch::{eval_batch, BatchError}, Family};
+/// let mut out = [0.0_f64; 1];
+/// let result = eval_batch(Family::Legendre, 1, &[0.0, 0.5], &mut out);
+/// assert_eq!(result, Err(BatchError::LengthMismatch { xs: 2, out: 1 }));
+/// ```
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum BatchError {
@@ -74,6 +94,9 @@ fn coef_of<T: Float>(family: &Family<T>, k: usize) -> (T, T, T) {
 /// `out.len()` must equal `xs.len()`; empty point slices are accepted.
 /// Coordinates are not angles; finite points outside the support can overflow.
 ///
+/// For `T = f32`, the family parameters, points, the arithmetic and `out` are `f32`, with the same
+/// bits as the scalar `f32` routine; nothing is computed in `f64` and rounded.
+///
 /// # Errors
 ///
 /// [`BatchError::LengthMismatch`] means unequal point/output lengths.
@@ -130,6 +153,9 @@ pub fn eval_batch<T: Float>(
 /// All `xs` must be finite and `out.len() == xs.len()`; empty point slices work.
 /// The constant coefficient is used in full; accuracy is validated on `[-1, 1]`.
 ///
+/// For `T = f32`, the coefficients, points, the arithmetic and `out` are `f32`, with the same
+/// bits as the scalar `f32` routine; nothing is computed in `f64` and rounded.
+///
 /// # Errors
 ///
 /// [`BatchError::LengthMismatch`] means unequal point/output lengths.
@@ -167,6 +193,9 @@ pub fn chebyshev_series_batch<T: Float>(
 /// ascending degree, with `1 <= coeffs.len() <= crate::MAX_ORDER + 1`.
 /// All `xs` must be finite and `out.len() == xs.len()`; empty point slices work.
 /// The constant coefficient is used in full; accuracy is validated on `[-1, 1]`.
+///
+/// For `T = f32`, the coefficients, points, the arithmetic and `out` are `f32`, with the same
+/// bits as the scalar `f32` routine; nothing is computed in `f64` and rounded.
 ///
 /// # Errors
 ///
@@ -232,6 +261,13 @@ fn series<T: Float>(coeffs: &[T], xs: &[T], out: &mut [T], cheb: bool) -> Result
 /// can return `"x86-64-v3 avx2"` or `"aarch64 neon"`, depending on the target
 /// and available CPU features; call [`eval_batch`] to evaluate points.
 /// The name describes the kernel, not a polynomial family or a precision setting.
+///
+/// The result does not depend on the precision: the function takes no `f32` or
+/// `f64` input. The batch routines keep `f32` work in `f32`.
+///
+/// # Errors
+///
+/// None: the function is infallible and returns no `Result`.
 ///
 /// # Examples
 ///

@@ -51,6 +51,10 @@ fn entry_mut<T>(values: &mut [T], index: usize) -> Result<&mut T, Error> {
 /// cover orders through 20, so prefer `f64` beyond that. Coefficients whose
 /// Jacobi matrix overflows give [`Error::NoConvergence`], never infinite outputs.
 ///
+/// For `T = f32`, the inputs, the iteration and the outputs are `f32`;
+/// this routine does not compute in `f64` and round. A node or weight that `f32`
+/// cannot represent gives [`Error::NoConvergence`], as stated under Errors.
+///
 /// # Errors
 ///
 /// [`Error::EmptySlice`] for empty `nodes`; [`Error::OrderTooLarge`] for
