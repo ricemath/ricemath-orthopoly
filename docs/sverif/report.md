@@ -172,19 +172,11 @@ the run-local folders and toolchain command above.
 - `all_error_variants_payload_and_display`: public failures check all five core variants, exact payload/name, Display and source in both precisions.
 - `binding_replays_have_inventory_guards_and_named_gaps`: checks every C export and status against this audit and the existing replay inventory guards.
 
-The statement table above is the current disposition; partial checks remain open. The table applies to both precisions, including each C `_f32` declaration. R = replay source covers the function; N = not exported; U = utility replay GAP.
+The statement table above is the current disposition; partial checks remain open. The table applies to both precisions, including each C `_f32` declaration. R = replay source covers the function; N = not exported.
 
 C (`capi/tests/replay.rs`), WASM (`wasm/tests/replay.mjs`), ctypes (`python/tests/test_replay.py`), PyO3 (`python/pyo3/tests/test_replay.py`), Perl (`perl/t/02-part2.t`, `perl/t/03-part3.t`) and MATLAB (`matlab/tests/test_replay.m`) use Rust transcript/status or bit comparisons. Go fixture O/X/P: `go/eval_test.go`, `go/recurrence_test.go`, `go/rules_test.go`, `go/gauss_classical_test.go`, `go/golub_welsch_test.go`, `go/discrete_test.go`. Go cgo uses TestAgreement in `go/cgo/orthopolycgo_test.go` for its 17 exported numerical functions.
 
-GAP: utility functions: they are outside numerical replay; the contract tests prove them (utility table below). N = not exported by that binding.
-
-| Utility | C | WASM | Go | Go cgo | ctypes | PyO3 | Perl | MATLAB |
-|---|---|---|---|---|---|---|---|---|
-| status_name | R | N | N | N | N | N | N | R |
-| version | R | R | R | N | R | R | R | R |
-| max_order | R | R | R | N | R | R | N | R |
-
-Proving files: C `capi/tests/sverif_contracts.rs`; WASM `wasm/tests/smoke.mjs`; Go `go/orthopoly_test.go`, `go/contracts_test.go`; ctypes `python/tests/test_contracts.py`; PyO3 `python/pyo3/tests/test_contracts.py`; Perl `perl/t/00-dist.t`; MATLAB `matlab/tests/test_errors.m`.
+GAP: utility functions: they are outside numerical replay; contract tests prove them. In the three utility rows of the table, R means a contract or unit test covers the name. Proving files: C `capi/tests/sverif_contracts.rs`; WASM `wasm/tests/smoke.mjs`; Go `go/orthopoly_test.go`, `go/contracts_test.go`; ctypes `python/tests/test_contracts.py`; PyO3 `python/pyo3/tests/test_contracts.py`; Perl `perl/t/00-dist.t`; MATLAB `matlab/tests/test_errors.m`.
 
 | C declaration (also `_f32` where exported) | C | WASM | Go | Go cgo | ctypes | PyO3 | Perl | MATLAB |
 |---|---|---|---|---|---|---|---|---|
@@ -202,7 +194,9 @@ Proving files: C `capi/tests/sverif_contracts.rs`; WASM `wasm/tests/smoke.mjs`; 
 | `rm_orthopoly_gauss_hermite`, `rm_orthopoly_gauss_hermite_e`, `rm_orthopoly_gauss_laguerre`, `rm_orthopoly_gauss_gen_laguerre` | R | R | R | R | R | R | R | R |
 | `rm_orthopoly_gauss_gegenbauer`, `rm_orthopoly_gauss_jacobi`, `rm_orthopoly_gauss_from_recurrence`, `rm_orthopoly_stieltjes` | R | R | R | R | R | R | R | R |
 | `rm_orthopoly_lanczos` | R | R | R | R | R | R | R | R |
-| `rm_orthopoly_status_name`, `rm_orthopoly_version`, `rm_orthopoly_max_order` | R | see utility table | see utility table | N | see utility table | see utility table | see utility table | R |
+| `rm_orthopoly_status_name` | R | N | N | N | N | N | N | R |
+| `rm_orthopoly_version` | R | R | R | N | R | R | R | R |
+| `rm_orthopoly_max_order` | R | R | R | N | R | R | N | R |
 Binding adapters compare numeric statuses, not exception names/Display. For every present binding the following dispositions apply; separate error unit tests do not establish replay coverage:
 
 | Status | Replay coverage or named gap |

@@ -614,6 +614,20 @@ fn binding_contract_matrix_names_existing_tests() {
             "def test_batch_selector_and_payload_errors",
         ),
         ("python/pyo3/tests/test_batch.py", "def test_batch_errors"),
+        ("python/tests/test_contracts.py", "def test_error_payloads"),
+        (
+            "python/pyo3/tests/test_contracts.py",
+            "def test_pyo3_error_payloads",
+        ),
+        ("go/contracts_test.go", "func TestBindingErrorContracts"),
+        ("go/contracts_test.go", "func TestFamilyContracts"),
+        (
+            "go/cgo/orthopolycgo_test.go",
+            "func TestBindingErrorContracts",
+        ),
+        ("wasm/tests/smoke.mjs", "code: 'no_convergence'"),
+        ("perl/t/02-part2.t", "Error::NoConvergence"),
+        ("matlab/tests/test_errors.m", "'no_convergence'"),
     ] {
         assert!(read(path).contains(test), "{path}: {test} removed");
         assert!(report.contains(path), "{path}: missing D5 evidence");
