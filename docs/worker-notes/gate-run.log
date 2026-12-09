@@ -1,0 +1,362 @@
+
+== gate prerequisite regression tests
+TAP version 13
+# Subtest: missing tool aarch64-linux-gnu-gcc fails before cargo
+ok 1 - missing tool aarch64-linux-gnu-gcc fails before cargo
+  ---
+  duration_ms: 41.585146
+  type: 'test'
+  ...
+# Subtest: missing tool c++ fails before cargo
+ok 2 - missing tool c++ fails before cargo
+  ---
+  duration_ms: 14.974863
+  type: 'test'
+  ...
+# Subtest: missing tool cargo fails before cargo
+ok 3 - missing tool cargo fails before cargo
+  ---
+  duration_ms: 14.254226
+  type: 'test'
+  ...
+# Subtest: missing tool cc fails before cargo
+ok 4 - missing tool cc fails before cargo
+  ---
+  duration_ms: 11.542643
+  type: 'test'
+  ...
+# Subtest: missing tool clang-tidy fails before cargo
+ok 5 - missing tool clang-tidy fails before cargo
+  ---
+  duration_ms: 15.578157
+  type: 'test'
+  ...
+# Subtest: missing tool cppcheck fails before cargo
+ok 6 - missing tool cppcheck fails before cargo
+  ---
+  duration_ms: 13.486424
+  type: 'test'
+  ...
+# Subtest: missing tool g++ fails before cargo
+ok 7 - missing tool g++ fails before cargo
+  ---
+  duration_ms: 16.35402
+  type: 'test'
+  ...
+# Subtest: missing tool gcc fails before cargo
+ok 8 - missing tool gcc fails before cargo
+  ---
+  duration_ms: 14.094783
+  type: 'test'
+  ...
+# Subtest: missing tool go fails before cargo
+ok 9 - missing tool go fails before cargo
+  ---
+  duration_ms: 17.667723
+  type: 'test'
+  ...
+# Subtest: missing tool gofumpt fails before cargo
+ok 10 - missing tool gofumpt fails before cargo
+  ---
+  duration_ms: 17.983362
+  type: 'test'
+  ...
+# Subtest: missing tool goimports fails before cargo
+ok 11 - missing tool goimports fails before cargo
+  ---
+  duration_ms: 16.236666
+  type: 'test'
+  ...
+# Subtest: missing tool golangci-lint fails before cargo
+ok 12 - missing tool golangci-lint fails before cargo
+  ---
+  duration_ms: 11.452072
+  type: 'test'
+  ...
+# Subtest: missing tool maturin fails before cargo
+ok 13 - missing tool maturin fails before cargo
+  ---
+  duration_ms: 15.227746
+  type: 'test'
+  ...
+# Subtest: missing tool node fails before cargo
+ok 14 - missing tool node fails before cargo
+  ---
+  duration_ms: 16.048718
+  type: 'test'
+  ...
+# Subtest: missing tool python3 fails before cargo
+ok 15 - missing tool python3 fails before cargo
+  ---
+  duration_ms: 18.907291
+  type: 'test'
+  ...
+# Subtest: missing tool qemu-aarch64 fails before cargo
+ok 16 - missing tool qemu-aarch64 fails before cargo
+  ---
+  duration_ms: 14.990133
+  type: 'test'
+  ...
+# Subtest: missing tool ruff fails before cargo
+ok 17 - missing tool ruff fails before cargo
+  ---
+  duration_ms: 15.477796
+  type: 'test'
+  ...
+# Subtest: missing tool rustup fails before cargo
+ok 18 - missing tool rustup fails before cargo
+  ---
+  duration_ms: 19.363378
+  type: 'test'
+  ...
+# Subtest: missing tool staticcheck fails before cargo
+ok 19 - missing tool staticcheck fails before cargo
+  ---
+  duration_ms: 16.24329
+  type: 'test'
+  ...
+# Subtest: missing tool tsc fails before cargo
+ok 20 - missing tool tsc fails before cargo
+  ---
+  duration_ms: 17.291514
+  type: 'test'
+  ...
+# Subtest: missing target aarch64-unknown-linux-gnu fails before cargo
+ok 21 - missing target aarch64-unknown-linux-gnu fails before cargo
+  ---
+  duration_ms: 18.43323
+  type: 'test'
+  ...
+# Subtest: missing target thumbv7em-none-eabihf fails before cargo
+ok 22 - missing target thumbv7em-none-eabihf fails before cargo
+  ---
+  duration_ms: 19.018274
+  type: 'test'
+  ...
+# Subtest: missing target wasm32-unknown-unknown fails before cargo
+ok 23 - missing target wasm32-unknown-unknown fails before cargo
+  ---
+  duration_ms: 21.801153
+  type: 'test'
+  ...
+# Subtest: rustup failure is reported before cargo
+ok 24 - rustup failure is reported before cargo
+  ---
+  duration_ms: 18.489648
+  type: 'test'
+  ...
+# Subtest: missing Python header fails before cargo
+ok 25 - missing Python header fails before cargo
+  ---
+  duration_ms: 24.923215
+  type: 'test'
+  ...
+# Subtest: missing pytest fails before cargo
+ok 26 - missing pytest fails before cargo
+  ---
+  duration_ms: 31.887813
+  type: 'test'
+  ...
+# Subtest: gate has no missing-tool skip paths
+ok 27 - gate has no missing-tool skip paths
+  ---
+  duration_ms: 1.23934
+  type: 'test'
+  ...
+# Subtest: CI installs prerequisites, tests them, then runs the gate directly
+ok 28 - CI installs prerequisites, tests them, then runs the gate directly
+  ---
+  duration_ms: 1.836143
+  type: 'test'
+  ...
+# Subtest: push and pull request CI runs the gate with pinned actions
+ok 29 - push and pull request CI runs the gate with pinned actions
+  ---
+  duration_ms: 1.483276
+  type: 'test'
+  ...
+# Subtest: real wheels.yml passes the publish step
+ok 30 - real wheels.yml passes the publish step
+  ---
+  duration_ms: 69.952949
+  type: 'test'
+  ...
+# Subtest: wheels.yml without the publish job fails the publish step
+ok 31 - wheels.yml without the publish job fails the publish step
+  ---
+  duration_ms: 59.588473
+  type: 'test'
+  ...
+# Subtest: wheels.yml with an unpinned action fails the publish step
+ok 32 - wheels.yml with an unpinned action fails the publish step
+  ---
+  duration_ms: 78.634633
+  type: 'test'
+  ...
+# Subtest: real release files pass the gate step
+ok 33 - real release files pass the gate step
+  ---
+  duration_ms: 49.909181
+  type: 'test'
+  ...
+# Subtest: filled CITATION.cff doi fails the gate step
+ok 34 - filled CITATION.cff doi fails the gate step
+  ---
+  duration_ms: 61.329731
+  type: 'test'
+  ...
+# Subtest: filled CITATION.cff date-released fails the gate step
+ok 35 - filled CITATION.cff date-released fails the gate step
+  ---
+  duration_ms: 57.222937
+  type: 'test'
+  ...
+# Subtest: filled CITATION.cff orcid fails the gate step
+ok 36 - filled CITATION.cff orcid fails the gate step
+  ---
+  duration_ms: 71.437406
+  type: 'test'
+  ...
+# Subtest: invalid .zenodo.json doi fails the gate step
+ok 37 - invalid .zenodo.json doi fails the gate step
+  ---
+  duration_ms: 57.929378
+  type: 'test'
+  ...
+# Subtest: invalid .zenodo.json publication_date fails the gate step
+ok 38 - invalid .zenodo.json publication_date fails the gate step
+  ---
+  duration_ms: 59.508886
+  type: 'test'
+  ...
+# Subtest: invalid .zenodo.json orcid fails the gate step
+ok 39 - invalid .zenodo.json orcid fails the gate step
+  ---
+  duration_ms: 59.422005
+  type: 'test'
+  ...
+# Subtest: invalid .zenodo.json title fails the gate step
+ok 40 - invalid .zenodo.json title fails the gate step
+  ---
+  duration_ms: 67.617632
+  type: 'test'
+  ...
+# Subtest: invalid .zenodo.json license fails the gate step
+ok 41 - invalid .zenodo.json license fails the gate step
+  ---
+  duration_ms: 75.43227
+  type: 'test'
+  ...
+# Subtest: explicitly blank CFF owner fields pass the gate step
+ok 42 - explicitly blank CFF owner fields pass the gate step
+  ---
+  duration_ms: 64.584176
+  type: 'test'
+  ...
+# Subtest: malformed Zenodo JSON fails the gate step
+ok 43 - malformed Zenodo JSON fails the gate step
+  ---
+  duration_ms: 254.45351
+  type: 'test'
+  ...
+# Subtest: crates.io package: the list of this repository passes
+ok 44 - crates.io package: the list of this repository passes
+  ---
+  duration_ms: 196.301272
+  type: 'test'
+  ...
+# Subtest: crates.io package: an extra path fails and is named
+ok 45 - crates.io package: an extra path fails and is named
+  ---
+  duration_ms: 238.529373
+  type: 'test'
+  ...
+# Subtest: crates.io package: a list without LICENSE-MIT fails
+ok 46 - crates.io package: a list without LICENSE-MIT fails
+  ---
+  duration_ms: 222.173855
+  type: 'test'
+  ...
+# Subtest: crates.io package: a failing cargo fails
+ok 47 - crates.io package: a failing cargo fails
+  ---
+  duration_ms: 103.876427
+  type: 'test'
+  ...
+# Subtest: release workflow: tag trigger, trusted publishing, pinned actions, no secrets
+ok 48 - release workflow: tag trigger, trusted publishing, pinned actions, no secrets
+  ---
+  duration_ms: 2.665099
+  type: 'test'
+  ...
+# Subtest: unpinned action
+ok 49 - unpinned action
+  ---
+  duration_ms: 102.156296
+  type: 'test'
+  ...
+# Subtest: pinned action
+ok 50 - pinned action
+  ---
+  duration_ms: 80.625693
+  type: 'test'
+  ...
+# Subtest: retired macOS runner fails
+ok 51 - retired macOS runner fails
+  ---
+  duration_ms: 97.55583
+  type: 'test'
+  ...
+# Subtest: retired macOS 14 runner fails
+ok 52 - retired macOS 14 runner fails
+  ---
+  duration_ms: 99.799621
+  type: 'test'
+  ...
+# Subtest: current macOS runner passes
+ok 53 - current macOS runner passes
+  ---
+  duration_ms: 69.021169
+  type: 'test'
+  ...
+# Subtest: missing workflow folder passes
+ok 54 - missing workflow folder passes
+  ---
+  duration_ms: 0.592435
+  type: 'test'
+  ...
+1..54
+# tests 54
+# suites 0
+# pass 54
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3131.99148
+
+== workflow actions are pinned by full commit hash
+check_action_pins --self-test: 3 cases pass
+check_action_pins: all action pins are full commit hashes; none is the bad pypi pin
+
+== wheels.yml publishes only on a py-v tag, through PyPI trusted publishing (standard-library check)
+wheels.yml: publish job, trigger, version check and pins are in place
+
+== release files: CITATION.cff and .zenodo.json
+
+== crates.io package: file list and size
+crates.io package: 84 files, archive 744921 bytes
+
+== fixtures match tests/fixtures/MANIFEST (standard-library check)
+check_fixtures: 14 files match tests/fixtures/MANIFEST
+
+== each public routine is in a spec, each spec names a routine module (standard-library check)
+check_specs: 22 specs, 45 routines, 45 implemented, all consistent
+
+== cargo fmt --check
+
+== cargo clippy -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.07s
+
+== lint standard v1
+lint standard v1: ok, 22 baseline exceptions
