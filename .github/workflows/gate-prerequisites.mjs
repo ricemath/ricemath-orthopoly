@@ -163,7 +163,7 @@ if (process.argv[2] === '--check-workflows') {
   test('wheels.yml with an unpinned action fails the publish step', () => {
     const result = wheelsCase((file) => {
       const text = readFileSync(file, 'utf8');
-      writeFileSync(file, text.replace('pypa/gh-action-pypi-publish@aef6c9b6e301dc803e1bc9133e9ce67ae9b0906b # v1.14.3', 'pypa/gh-action-pypi-publish@v1.14.3'));
+      writeFileSync(file, text.replace('pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3', 'pypa/gh-action-pypi-publish@v1.14.3'));
     });
     assert.equal(result.status, 1, result.stderr);
     assert.match(result.stderr, /not pinned/);
