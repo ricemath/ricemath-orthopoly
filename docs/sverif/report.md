@@ -331,11 +331,12 @@ E = own doc has `# Errors`; X = own doc has an example; F = own doc names f32. C
 ### Findings of R2 (documentation findings; no product doc was changed)
 
 - F2 (D1.28): upstream inventory unavailable; see above.
-- F3 (D6.1, D6.4): `batch_kernel` has no `# Errors` section; `BATCH_CHUNK`, `BatchError`,
-  `MAX_ORDER`, `Error`, `Family`, `Float` and `VERSION` have no example in their own doc. Module or
+- F3 (D6.1, D6.4): `batch_kernel` had no `# Errors` section; `BATCH_CHUNK`, `BatchError`,
+  `MAX_ORDER`, `Error`, `Family`, `Float` and `VERSION` had no example in their own doc. Module or
   crate prose may cover them; this audit does not count inherited prose.
+- F3 and F5 are closed by R3-1; the item table above shows the state after that row.
 - F4 (D6.2): citations in item docs are inherited from the seed specs; no source was read by this audit.
-- F5 (D6.3): the 30 functions with F = n above do not state their f32 policy in their own doc.
+- F5 (D6.3): 30 functions did not state their f32 policy in their own doc.
 - F6 (D6.6): PLAN.md "Later, not in 0.1" still names other languages and its row table names only C and
   WebAssembly bindings, while go/, python/, perl/, matlab/, excel/ and excel-xll/ exist; README.md does
   not name excel/ or excel-xll/, and the D5 replay table has no Excel column.
@@ -439,9 +440,9 @@ no line of src/, the bindings, spec/, fixtures, shared helpers, PLAN.md, README.
   D5.1-D5.16 and D7.1-D7.6 are closed (yes or PASS, evidence in the statement table). Follow-ups
   R3-2 (D6.5) and R3-3 (D2.11).
 - F2 (grade B, still open): D1.28, upstream name map not written. Follow-up R3-4.
-- F3 (grade B, still open): D6.1, D6.4, own `# Errors` and examples missing. Follow-up R3-1.
+- F3 (grade B, closed by R3-1 after this recheck): D6.1, D6.4, own `# Errors` and examples were missing.
 - F4 (grade B, still open): D6.2, citations not read. Follow-up R3-4.
-- F5 (grade B, still open): D6.3, f32 policy missing in 30 own docs. Follow-up R3-1.
+- F5 (grade B, closed by R3-1 after this recheck): D6.3, f32 policy was missing in 30 own docs.
 - F6 (grade B, still open): D6.6, PLAN.md and README.md binding scope. Follow-up R3-5.
 - Retained binding GAPs (Perl `limit`, Go cgo status 9, Go `Family.Check` range, MATLAB single
   payloads): not a graded finding, but they stop an A for the bindings. Follow-up R3-6.
