@@ -2118,6 +2118,29 @@ fn core_sources_allocate_nothing_and_confine_unsafe() {
     assert!(report.contains("core_sources_allocate_nothing_and_confine_unsafe"));
 }
 
+// The cells of one D6 table row that must be "y": example for every item, f32
+// policy for every function, `# Errors` for batch_kernel.
+fn assert_complete_doc(name: &str, is_fn: bool, cells: &[&str]) {
+    assert_eq!(cells[5], "y", "{name}: own doc needs an example");
+    if is_fn {
+        assert_eq!(cells[6], "y", "{name}: own doc needs its f32 policy");
+    }
+    if name == "batch_kernel" {
+        assert_eq!(cells[4], "y", "{name}: own doc needs `# Errors`");
+    }
+}
+
+fn assert_d6_rows_pass(report: &str) {
+    for id in ["D6.1", "D6.3", "D6.4"] {
+        let marker = format!("| {id} | yes |");
+        let row = report.lines().find(|r| r.starts_with(&marker));
+        assert!(
+            row.is_some_and(|r| r.contains("public_item_docs_match_audit")),
+            "{id}: not yes with this test as evidence"
+        );
+    }
+}
+
 // Given every public core item, when its own doc comment is scanned, then
 // the D6 item table of the report records its errors, example and f32
 // cells exactly, and names its PLAN row (D1.28 crate side, D6.1-D6.4).
@@ -2175,13 +2198,7 @@ fn public_item_docs_match_audit() {
             }
             assert_eq!(cells[5], yn(doc.contains("```")), "{name}: example cell");
             assert_eq!(cells[6], yn(doc.contains("f32")), "{name}: f32 cell");
-            assert_eq!(cells[5], "y", "{name}: own doc needs an example");
-            if *kind == "fn " {
-                assert_eq!(cells[6], "y", "{name}: own doc needs its f32 policy");
-            }
-            if name == "batch_kernel" {
-                assert_eq!(cells[4], "y", "{name}: own doc needs `# Errors`");
-            }
+            assert_complete_doc(&name, *kind == "fn ", &cells);
             items += 1;
         }
     }
@@ -2192,14 +2209,7 @@ fn public_item_docs_match_audit() {
     for finding in ["F2 (D1.28)", "F3 (D6.1, D6.4)", "F5 (D6.3)", "F6 (D6.6)"] {
         assert!(report.contains(finding), "missing finding {finding}");
     }
-    for id in ["D6.1", "D6.3", "D6.4"] {
-        let marker = format!("| {id} | yes |");
-        let row = report.lines().find(|r| r.starts_with(&marker));
-        assert!(
-            row.is_some_and(|r| r.contains("public_item_docs_match_audit")),
-            "{id}: not yes with this test as evidence"
-        );
-    }
+    assert_d6_rows_pass(&report);
 }
 
 // D7.3: each bound category of the shared helpers rejects a result just outside its bound
