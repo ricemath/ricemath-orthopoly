@@ -1,7 +1,0 @@
-ORTHOPOLY-SVERIF-FIX-R3-2: D6.5 edge table, doc lines and tests
-
-Edge doc lines (doc comments only) for the Gauss rules, gauss_from_recurrence,
-stieltjes, lanczos and the two series; d6_5_* tests in tests/sverif.rs for f64 and
-f32; comparison table in docs/sverif/report.md. Tests and gate not run here.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
