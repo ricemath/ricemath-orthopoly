@@ -2660,6 +2660,10 @@ macro_rules! d6_5_edges {
             );
             let r = gauss_gen_laguerre(big, &mut x, &mut w, &mut k);
             assert!(r.is_err(), "gauss_gen_laguerre: {r:?} {x:?} {w:?}");
+            let r = gauss_gegenbauer(big, &mut x, &mut w, &mut k);
+            assert!(r.is_err(), "gauss_gegenbauer: {r:?} {x:?} {w:?}");
+            let r = gauss_jacobi(big, big, &mut x, &mut w, &mut k);
+            assert!(r.is_err(), "gauss_jacobi: {r:?} {x:?} {w:?}");
         }
     };
 }
