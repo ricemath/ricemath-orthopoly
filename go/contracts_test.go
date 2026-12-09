@@ -70,3 +70,12 @@ func familyContracts[T Float](t *testing.T) {
 		equal(t, tc.family.IsSymmetric(), tc.symmetric)
 	}
 }
+
+// Given an out-of-range FamilyKind, when Check is called, then it returns nil:
+// the pure Go package has no unknown-family error (contract, fixed by this test).
+func TestCheckOutOfRangeKind(t *testing.T) {
+	for _, k := range []FamilyKind{-1, 99} {
+		equal(t, Family[float64]{Kind: k}.Check(), error(nil))
+		equal(t, Family[float32]{Kind: k}.Check(), error(nil))
+	}
+}

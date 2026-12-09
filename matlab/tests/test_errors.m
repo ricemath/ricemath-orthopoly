@@ -76,3 +76,18 @@ end
 %!     assert(err.kind_name, 'no_convergence');
 %! end
 %! assert(ricemath.orthopoly.chebyshev_t(3, 0.5), first);
+
+%!test
+%! % SVERIF D5: payload of each reachable status with single precision input.
+%! check_form('order_too_large', 2, 'chebyshev_t', false, {2000000, single(0.5)}, ...
+%!            {'name'; 'value'; 'limit'});
+%! [~, err] = ricemath_orthopoly_call('chebyshev_t', false, 2000000, single(0.5));
+%! assert(err.name, 'n');
+%! assert(err.value, 2000000);
+%! assert(err.limit, 1048576);
+%! check_form('length_mismatch', 3, 'stieltjes', true, ...
+%!            {single([0, 1]), single([1, 1]), 3}, {'name'});
+%! check_form('empty_slice', 4, 'chebyshev_series', true, {single([]), 0}, {'name'});
+%! [~, err] = ricemath_orthopoly_call('chebyshev_series', true, single([]), 0);
+%! assert(err.name, 'coeffs');
+%! assert(err.message, 'slice coeffs is empty');
