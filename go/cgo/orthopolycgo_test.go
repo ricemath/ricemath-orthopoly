@@ -20,6 +20,17 @@ import (
 func TestBindingErrorContracts(t *testing.T) {
 	errorParity(t, GaussLegendre, op.GaussLegendre[float64])
 	errorParity(t, GaussLegendreF32, op.GaussLegendre[float32])
+	stalls(t, GaussFromRecurrence, math.MaxFloat64)
+	stalls(t, GaussFromRecurrenceF32, math.MaxFloat32)
+}
+
+// Finite extreme coefficients overflow the QL iteration: no convergence.
+func stalls[T op.Float](t *testing.T, solve func(a, b, x, w, s []T) error, huge T) {
+	t.Helper()
+	out := func() []T { return make([]T, 2) }
+	err := solve([]T{-huge, huge}, []T{1, 1}, out(), out(), out())
+	var stalled *op.NoConvergenceError
+	require(t, errors.As(err, &stalled) && stalled.Reason != "", err)
 }
 
 func errorParity[T op.Float](t *testing.T, bound, pure func([]T, []T) error) {
