@@ -2425,3 +2425,537 @@ perl/t/lib/Replay.pm source OK
 perl/t/00-dist.t .... ok
 perl/t/02-part2.t ... ok
 perl/t/03-part3.t ... ok
+perl/t/10-replay.t .. ok
+perl/t/20-docs.t .... ok
+perl/t/21-dist.t .... ok
+All tests successful.
+Files=6, Tests=429,  4 wallclock secs ( 0.10 usr  0.01 sys +  2.82 cusr  0.38 csys =  3.31 CPU)
+Result: PASS
+
+== MATLAB: generated files match the C header
+
+== MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)
+MISS_HIT Style Summary: 10 file(s) analysed, everything seems fine; 51 file(s) excluded from analysis
+MISS_HIT Lint Summary: 10 file(s) analysed, everything seems fine; 51 file(s) excluded from analysis
+MISS_HIT Metric Summary: 10 file(s) analysed, everything seems fine; 51 file(s) excluded from analysis
+
+== MATLAB: MEX gateway C lint
+4487 warnings generated.
+
+== MATLAB: mkoctfile --mex build and Octave tests
+    Finished `release` profile [optimized] target(s) in 0.01s
+>>>>> /home/kevin/.cache/skybuild-keeper-runs/run-117209-5c0e7077884443c5831e15e8a8d2bd0b/demand-31e648352ca547e69692e99f2728c3ec-20261208-231649/work/matlab/tests/test_docs.m
+***** function text = doc_text()
+ root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
+ text = fileread(fullfile(root, 'docs', 'matlab.md'));
+***** endfunction
+***** function block = fenced(text, language, after)
+ % The first fenced block of the language that starts after the marker text.
+ start = strfind(text, after);
+ assert(~isempty(start), ['Marker not found: ', after]);
+ tail = text(start(1) + numel(after):end);
+ block = regexp(tail, ['```', language, '\n(.*?)```'], 'tokens', 'once'){1};
+***** endfunction
+***** test
+ root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
+ example = fullfile(root, 'matlab', 'examples', 'example.m');
+ expected = fenced(doc_text(), 'text', '<!-- expected output of matlab/examples/example.m -->');
+ actual = evalc('source(example)');
+ expected_lines = strsplit(strtrim(expected), "\n");
+ actual_lines = strsplit(strtrim(actual), "\n");
+ for index = 1:min(numel(expected_lines), numel(actual_lines))
+     assert(actual_lines{index}, expected_lines{index}, ...
+            sprintf('docs/matlab.md output line %d differs', index));
+ end
+ assert(numel(actual_lines), numel(expected_lines), 'docs/matlab.md output line count differs');
+***** test
+ root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
+ script = fileread(fullfile(root, 'matlab', 'examples', 'example.m'));
+ shown = fenced(doc_text(), 'matlab', 'The script `matlab/examples/example.m`:');
+ assert(strtrim(shown), strtrim(script));
+***** test
+ root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
+ [status, output] = system(sprintf('python3 -I "%s" --list', ...
+                                   fullfile(root, 'tools', 'matlab', 'gen_mex.py')));
+ assert(status, 0);
+ names = strsplit(strtrim(output), "\n");
+ text = doc_text();
+ for index = 1:numel(names)
+     assert(~isempty(strfind(text, ['`', names{index}, '`'])), ...
+            ['docs/matlab.md does not name ', names{index}]);
+ end
+>>>>> /home/kevin/.cache/skybuild-keeper-runs/run-117209-5c0e7077884443c5831e15e8a8d2bd0b/demand-31e648352ca547e69692e99f2728c3ec-20261208-231649/work/matlab/tests/test_errors.m
+***** function check_form(kind, status, name, slice, args, fields)
+ % One output throws the kind identifier; two outputs return err and never throw.
+ try
+     feval(['ricemath.orthopoly.', name], args{:});
+     error('test:missing', 'Expected an error');
+ catch exception
+     assert(exception.identifier, ['ricemath:orthopoly:', kind]);
+     thrown_message = exception.message;
+ end
+ [result, err] = ricemath_orthopoly_call(name, slice, args{:});
+ assert(isempty(result));
+ assert(err.status, status);
+ assert(err.kind_name, kind);
+ assert(err.message, thrown_message);
+ assert(sort(fieldnames(err)), sort([{'status'; 'kind_name'; 'message'}; fields(:)]));
+***** endfunction
+***** test
+ [result, err] = ricemath_orthopoly_call('chebyshev_t', false, 3, 0.5);
+ assert(result, ricemath.orthopoly.chebyshev_t(3, 0.5));
+ assert(isempty(err));
+***** test
+ check_form('invalid_input', 1, 'chebyshev_t', false, {2, NaN}, {'name'; 'reason'});
+ [~, err] = ricemath_orthopoly_call('chebyshev_t', false, 2, NaN);
+ assert(err.name, 'x');
+ assert(err.reason, 'must be finite');
+ assert(err.message, 'invalid input x: must be finite');
+***** test
+ check_form('order_too_large', 2, 'chebyshev_t', false, {2000000, 0.5}, ...
+            {'name'; 'value'; 'limit'});
+ [~, err] = ricemath_orthopoly_call('chebyshev_t', false, 2000000, 0.5);
+ assert(err.name, 'n');
+ assert(err.value, 2000000);
+ assert(err.limit, 1048576);
+ assert(err.message, [err.name, ' = 2000000 is above the limit 1048576']);
+***** test
+ check_form('length_mismatch', 3, 'stieltjes', true, {[0, 1], [1, 1], 3}, {'name'});
+***** test
+ check_form('empty_slice', 4, 'chebyshev_series', true, {[], 0}, {'name'});
+***** test
+ [~, err] = ricemath_orthopoly_call('chebyshev_series', true, [], 0);
+ assert(err.name, 'coeffs');
+ assert(err.message, 'slice coeffs is empty');
+***** test
+ % SVERIF D5: utility shapes and every status name.
+ names = {'ok', 'invalid_input', 'order_too_large', 'length_mismatch', 'empty_slice', ...
+          'no_convergence', 'null_pointer', 'panic', 'unknown_error', 'unknown_family'};
+ for code = 0:9
+     assert(ricemath.orthopoly.status_name(code), names{code + 1});
+ end
+ assert(ricemath.orthopoly.max_order(), 1048576);
+ assert(ischar(ricemath.orthopoly.version()));
+***** test
+ % SVERIF D5: unknown family and single precision payloads; a later call is unaffected.
+ first = ricemath.orthopoly.chebyshev_t(3, 0.5);
+ [result, err] = ricemath_orthopoly_call('family_check', false, 99, 0, 0);
+ assert(isempty(result));
+ assert(err.status, 9);
+ assert(err.kind_name, 'unknown_family');
+ check_form('invalid_input', 1, 'chebyshev_t', false, {2, single(NaN)}, {'name'; 'reason'});
+ for nodes = {[0, 0], single([0, 0])}
+     [~, err] = ricemath_orthopoly_call('stieltjes', true, nodes{1}, [1, 1], 2);
+     assert(err.status, 5);
+     assert(err.kind_name, 'no_convergence');
+ end
+ assert(ricemath.orthopoly.chebyshev_t(3, 0.5), first);
+>>>>> /home/kevin/.cache/skybuild-keeper-runs/run-117209-5c0e7077884443c5831e15e8a8d2bd0b/demand-31e648352ca547e69692e99f2728c3ec-20261208-231649/work/matlab/tests/test_part1.m
+***** test
+ assert(ricemath.orthopoly.legendre_p(2, 0.5), -0.125);
+ assert(size(ricemath.orthopoly.legendre_p([1; 2], [0, 0.5, 1])), [2, 3]);
+ assert(ricemath.orthopoly.legendre_p([1; 2], [0, 0.5, 1]), ...
+        [0, 0.5, 1; -0.5, -0.125, 1]);
+ assert(isempty(ricemath.orthopoly.legendre_p(2, zeros(0, 3))));
+***** test
+ try
+     ricemath.orthopoly.legendre_p(2, Inf);
+     error('test:missing', 'Expected an error');
+ catch exception
+     assert(exception.identifier, 'ricemath:orthopoly:invalid_input');
+ end
+***** test
+ text = fileread('Cargo.toml');
+ version = regexp(text, 'version = "([^"]+)"', 'tokens', 'once');
+ assert(ricemath.orthopoly.version(), version{1});
+ [status, names] = system('python3 -I tools/matlab/gen_mex.py --list');
+ assert(status, 0);
+ names = strsplit(strtrim(names));
+ assert(sort(names(:)), sort(ricemath_orthopoly_mex('functions')));
+ for index = 1:numel(names)
+     assert(exist(fullfile('matlab/generated/+ricemath/+orthopoly', ...
+                           [names{index}, '.m']), 'file'), 2);
+ end
+***** test
+ % Expected bits come from one direct Rust run of the fixture_results example.
+ lines = strsplit(fileread(getenv('RICEMATH_ORTHOPOLY_RESULTS')), '\n');
+ for precision = {'f64', 'f32'}
+     for name = {'legendre_p', 'hermite_h', 'laguerre_l'}
+         prefix = sprintf('CALL\t%s\t%s\t', precision{1}, name{1});
+         selected = find(strncmp(lines, prefix, numel(prefix)));
+         found = false;
+         for row = selected
+             columns = strsplit(lines{row}, '\t');
+             if ~strcmp(columns{5}, '0'); continue; end
+             args = strsplit(columns{4});
+             if str2double(args{1}(2:end)) < 2; continue; end
+             bits = columns{6}(2:end);
+             if strcmp(precision{1}, 'f64')
+                 value = hex2num(args{2}(2:end));
+                 expected = typecast(hex2num(bits), 'uint64');
+                 actual = typecast(feval(['ricemath.orthopoly.', name{1}], ...
+                                   str2double(args{1}(2:end)), value), 'uint64');
+             else
+                 value = typecast(uint32(hex2dec(args{2}(2:end))), 'single');
+                 expected = uint32(hex2dec(bits));
+                 actual = typecast(feval(['ricemath.orthopoly.', name{1}], ...
+                                   str2double(args{1}(2:end)), value), 'uint32');
+             end
+             assert(actual, expected);
+             found = true;
+             break;
+         end
+         assert(found);
+     end
+ end
+***** test
+ result = ricemath.orthopoly.legendre_p_with_derivative(2, single([0, 0.5]));
+ assert(result.value, single([-0.5, -0.125]));
+ assert(result.derivative, single([0, 1.5]));
+ support = ricemath.orthopoly.family_support(0, 0, 0);
+ assert(support.lo, -1);
+ assert(support.hi, 1);
+ pair = ricemath.orthopoly.recurrence_coefficients(0, 0, 0, 0);
+ assert(isfield(pair, 'alpha') && isfield(pair, 'beta'));
+ assert(ricemath.orthopoly.family_check(0, 0, 0), 0);
+ assert(ricemath.orthopoly.family_is_symmetric(0, single(0), 0), single(1));
+ assert(ricemath.orthopoly.status_name(1), 'invalid_input');
+>>>>> /home/kevin/.cache/skybuild-keeper-runs/run-117209-5c0e7077884443c5831e15e8a8d2bd0b/demand-31e648352ca547e69692e99f2728c3ec-20261208-231649/work/matlab/tests/test_pkg.m
+***** function restore_pkg(work, saved_prefix, saved_arch, saved_list, saved_path)
+ % Put the pkg settings back and remove the temporary folder.
+ try
+     pkg('unload', 'ricemath-orthopoly');
+ catch
+ end
+ path(saved_path);
+ rehash();
+ pkg('prefix', saved_prefix, saved_arch);
+ pkg('local_list', saved_list);
+ if exist(work, 'dir') == 7
+     confirm_recursive_rmdir(false, 'local');
+     rmdir(work, 's');
+ end
+***** endfunction
+***** test
+ root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
+ cargo = fileread(fullfile(root, 'Cargo.toml'));
+ cargo_version = regexp(cargo, 'version\s*=\s*"([^"]+)"', 'tokens', 'once'){1};
+ description = fileread(fullfile(root, 'matlab', 'pkg', 'DESCRIPTION'));
+ assert(regexp(description, 'Version:\s*(\S+)', 'tokens', 'once'){1}, cargo_version);
+***** test
+ root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
+ mex_path = which('ricemath_orthopoly_mex');
+ assert(~isempty(mex_path), 'ricemath_orthopoly_mex is not on the path');
+ work = tempname();
+ mkdir(work);
+ [saved_prefix, saved_arch] = pkg('prefix');
+ saved_list = pkg('local_list');
+ saved_path = path();
+ cleanup = onCleanup(@() restore_pkg(work, saved_prefix, saved_arch, saved_list, saved_path));
+ addpath(fullfile(root, 'matlab', 'pkg'));
+ tarball = build_pkg(fullfile(work, 'out'), mex_path);
+ assert(exist(tarball, 'file'), 2);
+ mkdir(fullfile(work, 'prefix'));
+ pkg('prefix', fullfile(work, 'prefix'), fullfile(work, 'prefix'));
+ pkg('local_list', fullfile(work, 'octave_packages'));
+ pkg('install', '-local', tarball);
+ pkg('load', 'ricemath-orthopoly');
+ assert(ricemath.orthopoly.legendre_p(2, 0.5), -0.125);
+ pkg('unload', 'ricemath-orthopoly');
+ pkg('uninstall', 'ricemath-orthopoly');
+warning: load_path: matlab/pkg: No such file or directory
+warning: called from
+    unpack at line 273 column 5
+    untar at line 48 column 5
+    install at line 99 column 9
+    pkg at line 692 column 9
+    __test__ at line 18 column 2
+    test at line 685 column 11
+    run_tests at line 7 column 10
+
+warning: load-path: update failed for 'matlab/pkg', removing from path
+warning: called from
+    unpack at line 273 column 5
+    untar at line 48 column 5
+    install at line 99 column 9
+    pkg at line 692 column 9
+    __test__ at line 18 column 2
+    test at line 685 column 11
+    run_tests at line 7 column 10
+
+warning: load_path: matlab/src: No such file or directory
+warning: called from
+    unpack at line 273 column 5
+    untar at line 48 column 5
+    install at line 99 column 9
+    pkg at line 692 column 9
+    __test__ at line 18 column 2
+    test at line 685 column 11
+    run_tests at line 7 column 10
+
+warning: load-path: update failed for 'matlab/src', removing from path
+warning: called from
+    unpack at line 273 column 5
+    untar at line 48 column 5
+    install at line 99 column 9
+    pkg at line 692 column 9
+    __test__ at line 18 column 2
+    test at line 685 column 11
+    run_tests at line 7 column 10
+
+warning: load_path: matlab/generated: No such file or directory
+warning: called from
+    unpack at line 273 column 5
+    untar at line 48 column 5
+    install at line 99 column 9
+    pkg at line 692 column 9
+    __test__ at line 18 column 2
+    test at line 685 column 11
+    run_tests at line 7 column 10
+
+warning: load-path: update failed for 'matlab/generated', removing from path
+warning: called from
+    unpack at line 273 column 5
+    untar at line 48 column 5
+    install at line 99 column 9
+    pkg at line 692 column 9
+    __test__ at line 18 column 2
+    test at line 685 column 11
+    run_tests at line 7 column 10
+
+warning: load_path: target/matlab: No such file or directory
+warning: called from
+    unpack at line 273 column 5
+    untar at line 48 column 5
+    install at line 99 column 9
+    pkg at line 692 column 9
+    __test__ at line 18 column 2
+    test at line 685 column 11
+    run_tests at line 7 column 10
+
+warning: load-path: update failed for 'target/matlab', removing from path
+warning: called from
+    unpack at line 273 column 5
+    untar at line 48 column 5
+    install at line 99 column 9
+    pkg at line 692 column 9
+    __test__ at line 18 column 2
+    test at line 685 column 11
+    run_tests at line 7 column 10
+
+warning: load_path: matlab/tests: No such file or directory
+warning: called from
+    unpack at line 273 column 5
+    untar at line 48 column 5
+    install at line 99 column 9
+    pkg at line 692 column 9
+    __test__ at line 18 column 2
+    test at line 685 column 11
+    run_tests at line 7 column 10
+
+warning: load-path: update failed for 'matlab/tests', removing from path
+warning: called from
+    unpack at line 273 column 5
+    untar at line 48 column 5
+    install at line 99 column 9
+    pkg at line 692 column 9
+    __test__ at line 18 column 2
+    test at line 685 column 11
+    run_tests at line 7 column 10
+
+warning: doc_cache_create: unusable help text found in file 'ricemath_orthopoly_mex'
+warning: called from
+    doc_cache_create>handle_function at line 98 column 5
+    doc_cache_create>create_cache at line 118 column 6
+    gen_doc_cache_in_dir>@<anonymous> at line 150 column 20
+    doc_cache_create>gen_doc_cache_in_dir at line 151 column 3
+    doc_cache_create at line 62 column 6
+    install>generate_lookfor_cache at line 846 column 5
+    install at line 241 column 7
+    pkg at line 692 column 9
+    __test__ at line 18 column 2
+    test at line 685 column 11
+    run_tests at line 7 column 10
+
+warning: onCleanup: error caught while executing cleanup function:
+pkg: cannot create file /home/kevin/.config/octave/api-v61/octave_packages
+>>>>> /home/kevin/.cache/skybuild-keeper-runs/run-117209-5c0e7077884443c5831e15e8a8d2bd0b/demand-31e648352ca547e69692e99f2728c3ec-20261208-231649/work/matlab/tests/test_replay.m
+***** function value = decode_one(token, single_precision)
+ % A token is "nan" or the hex bits of one value.
+ if strcmp(token, 'nan')
+     value = NaN;
+     if single_precision
+         value = single(value);
+     end
+ elseif single_precision
+     value = typecast(uint32(hex2dec(token)), 'single');
+ else
+     value = hex2num(token);
+ end
+***** endfunction
+***** function args = decode_args(text, single_precision)
+ % Turn the argument column into wrapper arguments; F tokens are family, a and b.
+ args = {};
+ family_ids = {'legendre', 'chebyshev_t', 'chebyshev_u', 'hermite_h', 'hermite_he', ...
+               'laguerre', 'gegenbauer', 'jacobi'};
+ for token = ostrsplit(text, ' ')
+     token = token{1};
+     if isempty(token)
+         continue;
+     end
+     switch token(1)
+         case 'i'
+             args{end + 1} = str2double(token(2:end));
+         case 'x'
+             args{end + 1} = decode_one(token(2:end), single_precision);
+         case 'a'
+             parts = ostrsplit(token(2:end), ',');
+             nan_bits = '7ff8000000000000';
+             if single_precision
+                 nan_bits = '7fc00000';
+             end
+             parts(strcmp(parts, 'nan')) = {nan_bits};
+             if numel(token) == 1
+                 values = [];
+             elseif single_precision
+                 values = typecast(uint32(hex2dec(char(parts))), 'single');
+             else
+                 values = hex2num(char(parts));
+             end
+             args{end + 1} = values(:);
+         case 'F'
+             parts = ostrsplit(token(2:end), ':');
+             extra = zeros(1, 2);
+             for index = 2:numel(parts)
+                 extra(index - 1) = decode_one(parts{index}, single_precision);
+             end
+             extra(end + 1:2) = 0;
+             args = [args, {find(strcmp(family_ids, parts{1})) - 1, extra(1), extra(2)}];
+         otherwise
+             error('test:format', 'Unknown argument token %s', token);
+     end
+ end
+ if single_precision
+     args = cellfun(@single, args, 'UniformOutput', false);
+ end
+***** endfunction
+***** function text = encode(value, single_precision)
+ % The same text as the Rust core: hex bits, or nan for any NaN.
+ value = value(:);
+ if single_precision
+     value = single(value);
+ else
+     value = double(value);
+ end
+ hex = cellstr(num2hex(value));
+ hex(isnan(value)) = {'nan'};
+ text = strjoin(hex', ',');
+***** endfunction
+***** function text = output_text(name, result, single_precision)
+ % Render the wrapper result like the output column of the results file.
+ if strcmp(name, 'family_check')
+     text = '';
+     return;
+ end
+ if isstruct(result)
+     result = struct2cell(result);
+ else
+     result = {result};
+ end
+ pattern = '(_all$|^gauss_|^recurrence_table$|^stieltjes$|^lanczos$)';
+ is_array = ~isempty(regexp(name, pattern, 'once'));
+ parts = cell(size(result));
+ for index = 1:numel(result)
+     if strcmp(name, 'family_is_symmetric')
+         parts{index} = sprintf('i%d', result{index});
+     elseif is_array
+         parts{index} = ['a', encode(result{index}, single_precision)];
+     else
+         parts{index} = ['x', encode(result{index}, single_precision)];
+     end
+ end
+ text = strjoin(parts, ' ');
+***** endfunction
+***** function code = status_of(kind)
+ % Map a status name back to its C code through the gateway names.
+ code = -1;
+ for candidate = 1:9
+     if strcmp(ricemath.orthopoly.status_name(candidate), kind)
+         code = candidate;
+     end
+ end
+***** endfunction
+***** function path = results_path()
+ path = getenv('RICEMATH_ORTHOPOLY_RESULTS');
+ if isempty(path)
+     error('test:unset', 'RICEMATH_ORTHOPOLY_RESULTS is not set');
+ end
+***** endfunction
+***** function [count, differences, seen] = replay(path)
+ % Replay all CALL lines; differences holds {line, function, text} rows.
+ stream = fopen(path, 'r');
+ assert(stream >= 0, 'Cannot open RICEMATH_ORTHOPOLY_RESULTS');
+ cleanup = onCleanup(@() fclose(stream));
+ count = 0;
+ differences = {};
+ seen = {};
+ ended = false;
+ row = 0;
+ while true
+     line = fgetl(stream);
+     if ~ischar(line)
+         break;
+     end
+     row = row + 1;
+     columns = ostrsplit(line, char(9), false);
+     if strcmp(columns{1}, 'END')
+         ended = true;
+         assert(str2double(columns{2}), count, 'END count differs from the CALL lines');
+         continue;
+     end
+     well_formed = ~ended && numel(columns) == 6 && strcmp(columns{1}, 'CALL');
+     assert(well_formed, 'Malformed line %d', row);
+     count = count + 1;
+     if mod(count, 5000) == 0
+         printf('replay: %d calls completed\n', count);
+     end
+     name = columns{3};
+     single_precision = strcmp(columns{2}, 'f32');
+     if ~any(strcmp(seen, name))
+         seen{end + 1} = name;
+     end
+     args = decode_args(columns{4}, single_precision);
+     status = 0;
+     actual = '-';
+     try
+         value = feval(['ricemath.orthopoly.', name], args{:});
+         actual = output_text(name, value, single_precision);
+     catch exception
+         prefix = 'ricemath:orthopoly:';
+         if ~strncmp(exception.identifier, prefix, numel(prefix))
+             rethrow(exception);
+         end
+         status = status_of(exception.identifier(numel(prefix) + 1:end));
+     end
+     same_output = strcmp(actual, columns{6}) || ...
+                   (isempty(actual) && isempty(columns{6}));
+     if status ~= str2double(columns{5}) || ~same_output
+         differences(end + 1, :) = {row, name, sprintf('status %d/%s', status, columns{5})};
+     end
+ end
+ assert(ended, 'Missing END line');
+***** endfunction
+***** test
+ started = tic();
+ [count, differences, seen] = replay(results_path());
+ generated = dir(fullfile(fileparts(which('ricemath_orthopoly_call')), '..', 'generated', ...
+                          '+ricemath', '+orthopoly', '*.m'));
+ bound = setdiff(strrep({generated.name}, '.m', ''), {'max_order', 'status_name', 'version'});
+ missing = setdiff(bound, seen);
+ printf('replayed %d lines in %.1f s, %d differences\n', count, toc(started), rows(differences));
+ for index = 1:min(10, rows(differences))
+     printf('line %d, %s: %s\n', differences{index, :});
+ end
+ assert(rows(differences), 0);
+ assert(isempty(missing), ['No result line for: ', strjoin(missing, ', ')]);
+replay: 5000 calls completed
