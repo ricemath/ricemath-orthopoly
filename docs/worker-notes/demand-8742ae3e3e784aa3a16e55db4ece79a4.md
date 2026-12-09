@@ -10,3 +10,4 @@ Plan: run the full gate, fix those tests, then close the report rows/GAPs with n
 - 2026-12-09T00:39:12Z launcher: no commit for 60 s; 392 s elapsed. Files changed so far: docs/worker-notes/demand-8742ae3e3e784aa3a16e55db4ece79a4.md, perl/t/02-part2.t.
 - 2026-12-09T00:40:13Z launcher: no commit for 60 s; 452 s elapsed. Files changed so far: docs/worker-notes/demand-8742ae3e3e784aa3a16e55db4ece79a4.md, perl/t/02-part2.t.
 - 2026-12-09T00:41:13Z launcher: no commit for 60 s; 513 s elapsed. Files changed so far: docs/worker-notes/demand-8742ae3e3e784aa3a16e55db4ece79a4.md, perl/t/02-part2.t.
+- 2026-12-09T00:42:13Z launcher: no commit for 60 s; 573 s elapsed. Files changed so far: docs/worker-notes/demand-8742ae3e3e784aa3a16e55db4ece79a4.md, perl/t/02-part2.t.
