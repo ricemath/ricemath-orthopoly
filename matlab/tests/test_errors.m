@@ -85,7 +85,8 @@ end
 %! assert(err.name, 'n');
 %! assert(err.value, 2000000);
 %! assert(err.limit, 1048576);
-%! check_form('length_mismatch', 3, 'stieltjes', true, {single([0, 1]), single([1, 1]), 3}, {'name'});
+%! check_form('length_mismatch', 3, 'stieltjes', true, ...
+%!            {single([0, 1]), single([1, 1]), 3}, {'name'});
 %! check_form('empty_slice', 4, 'chebyshev_series', true, {single([]), 0}, {'name'});
 %! [~, err] = ricemath_orthopoly_call('chebyshev_series', true, single([]), 0);
 %! assert(err.name, 'coeffs');
