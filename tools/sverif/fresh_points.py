@@ -429,7 +429,7 @@ def _basis_target(basis: str, op: str) -> str:
     direct = {"gauss": LEG_CHEB if quadratic else CLASSICAL, "pts1": LEG_CHEB,
               "val": SERIES if quadratic else OTHER_SERIES}
     if basis == "polynomial":
-        direct = dict.fromkeys(("val", "valfromroots", "vander"), POWER)
+        direct = {"val": POWER, "valfromroots": POWER, "vander": POWER}
     groups = {
         ALGEBRA: "zero one x domain line add sub mulx mul div pow trim",
         CALCULUS: "der int", CONVERT: "fromroots", FIT: "fit interpolate pts2",
@@ -454,6 +454,41 @@ def _mpmath_target(name: str) -> str:
     return {"chebyfit": FIT, "polyval": POWER, "polyroots": ROOTS}.get(name, UNRELATED)
 
 
+def _scipy_names() -> list:
+    """List the names of the scipy.special orthogonal polynomial index."""
+    sp = importlib.import_module("scipy.special")
+    doc = sp.__doc__ or ""
+    index = doc.split("Orthogonal polynomials\n---")[1].split("Hypergeometric functions")[0]
+    names = set(re.findall(r"^   (\w+) +--", index, re.MULTILINE)) | {"gammaln"}
+    names |= {n for n in sp.__all__ if n.endswith("_roots")}
+    return [("scipy.special", n, _scipy_target(n)) for n in sorted(names)]
+
+
+def _numpy_names() -> list:
+    """List the public names of numpy.polynomial and its six basis modules."""
+    bases = ("polynomial", "chebyshev", "legendre", "hermite", "hermite_e", "laguerre")
+    out = []
+    for module in ("numpy.polynomial", *(f"numpy.polynomial.{b}" for b in bases)):
+        public = importlib.import_module(module).__all__
+        out += [(module, n, _numpy_target(module, n)) for n in sorted(public)]
+    return out
+
+
+def _mpmath_names() -> list:
+    """List the mpmath names selected by name stem or documentation words."""
+    words = re.compile("orthogonal|Legendre|Chebyshev|Hermite|Laguerre|Gegenbauer|Jacobi|"
+                       "quadrature|polynomial|spherical harmonic", re.IGNORECASE)
+    stems = re.compile("quad|poly|cheby|legen|herm|lague|gegen|jacobi|spher|pcf", re.IGNORECASE)
+    out = []
+    for name in sorted(dir(mpmath)):
+        obj = getattr(mpmath, name)
+        if name.startswith("_") or isinstance(obj, ModuleType):
+            continue
+        if stems.search(name) or words.search((obj.__doc__ or "")[:300]):
+            out.append(("mpmath", name, _mpmath_target(name)))
+    return out
+
+
 def _upstream_names() -> list:
     """List (module, name, target) from the installed pinned documentation."""
     pins = {"mpmath": "1.3.0", "scipy": "1.16.3", "numpy": "2.3.5"}
@@ -462,25 +497,7 @@ def _upstream_names() -> list:
         if found != pin:
             msg = f"{lib} {found} is not the pinned {pin}"
             raise SystemExit(msg)
-    sp = importlib.import_module("scipy.special")
-    index = sp.__doc__.split("Orthogonal polynomials\n---")[1].split("Hypergeometric functions")[0]
-    names = set(re.findall(r"^   (\w+) +--", index, re.MULTILINE)) | {"gammaln"}
-    names |= {n for n in sp.__all__ if n.endswith("_roots")}
-    out = [("scipy.special", n, _scipy_target(n)) for n in sorted(names)]
-    bases = ("polynomial", "chebyshev", "legendre", "hermite", "hermite_e", "laguerre")
-    for module in ["numpy.polynomial", *(f"numpy.polynomial.{b}" for b in bases)]:
-        public = importlib.import_module(module).__all__
-        out += [(module, n, _numpy_target(module, n)) for n in sorted(public)]
-    words = re.compile("orthogonal|Legendre|Chebyshev|Hermite|Laguerre|Gegenbauer|Jacobi|"
-                       "quadrature|polynomial|spherical harmonic", re.IGNORECASE)
-    stems = re.compile("quad|poly|cheby|legen|herm|lague|gegen|jacobi|spher|pcf", re.IGNORECASE)
-    for name in sorted(dir(mpmath)):
-        obj = getattr(mpmath, name)
-        if name.startswith("_") or isinstance(obj, ModuleType):
-            continue
-        if stems.search(name) or words.search((obj.__doc__ or "")[:300]):
-            out.append(("mpmath", name, _mpmath_target(name)))
-    return out
+    return [*_scipy_names(), *_numpy_names(), *_mpmath_names()]
 
 
 def names_table() -> str:
