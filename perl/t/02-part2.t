@@ -144,7 +144,7 @@ for my $suffix ( q{}, '_f32' ) {
 }
 is( Math::RiceMath::Orthopoly::legendre_p( 2, 0.5 ), $first, 'call after error' );
 
-open my $pod, '<',File::Spec->catfile( $FindBin::Bin, '../lib/Math/RiceMath/Orthopoly.pm' )
+open my $pod, '<', File::Spec->catfile( $FindBin::Bin, '../lib/Math/RiceMath/Orthopoly.pm' )
     or croak "POD: $!";
 my $text = do { local $/ = undef; <$pod> };
 $text = ( split /^__END__$/xms, $text, 2 )[1];
