@@ -67,6 +67,9 @@ fn entry_mut<T>(values: &mut [T], index: usize) -> Result<&mut T, Error> {
 /// weights, `1 <= alpha.len() == beta.len() <= N`, and exactly `2 * N` work entries.
 /// Nodes are polynomial coordinates; weights are masses, not density samples.
 /// `beta[0]` is total mass, not a recurrence ratio; do not normalize it away.
+/// The fixtures cover measures with `N <= 20` in both `f32` and `f64`; prefer
+/// `f64` for larger `N`. One node gives `beta[0] = weights[0]`, and `alpha[0]` equal
+/// to `nodes[0]` up to rounding.
 ///
 /// # Errors
 ///
@@ -154,12 +157,18 @@ pub fn stieltjes<T: Float>(
 /// weights, `1 <= alpha.len() == beta.len() <= N`, and exactly `2 * N` work entries.
 /// Nodes are polynomial coordinates; weights are masses, not density samples.
 /// `beta[0]` is total mass, not a recurrence ratio; do not normalize it away.
+/// The fixtures cover measures with `N <= 20` in both `f32` and `f64`; prefer
+/// `f64` for larger `N`. One node gives `alpha[0] = nodes[0]`, `beta[0] = weights[0]`.
 ///
 /// # Errors
 ///
 /// - [`Error::EmptySlice`]: no nodes; [`Error::OrderTooLarge`]: too many nodes.
 /// - [`Error::LengthMismatch`]: any slice length violates the rules in Usage.
 /// - [`Error::InvalidInput`]: nonfinite nodes, or nonfinite/nonpositive weights.
+///
+/// Outputs are not checked for overflow: when a node difference overflows,
+/// `beta` can hold an infinite value and the call still returns `Ok`.
+/// [`stieltjes`] returns [`Error::NoConvergence`] for the same input.
 ///
 /// # Examples
 ///
