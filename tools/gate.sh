@@ -41,6 +41,8 @@ node --test .github/workflows/gate-prerequisites.mjs
 
 step "workflow actions are pinned by full commit hash"
 node .github/workflows/gate-prerequisites.mjs --check-workflows .github/workflows
+python3 -I tools/check_action_pins.py --self-test
+python3 -I tools/check_action_pins.py
 
 step "wheels.yml publishes only on a py-v tag, through PyPI trusted publishing (standard-library check)"
 python3 -I - <<'PY'
