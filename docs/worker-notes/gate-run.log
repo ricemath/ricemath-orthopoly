@@ -360,3 +360,65 @@ check_specs: 22 specs, 45 routines, 45 implemented, all consistent
 
 == lint standard v1
 lint standard v1: ok, 22 baseline exceptions
+lint standard v1: ok, 22 baseline exceptions
+check_lints: src/lib.rs: requires default forbid and feature-gated deny with one SIMD exception
+check_lints: src/lib.rs: requires default forbid and feature-gated deny with one SIMD exception
+check_lints: src/lib.rs: requires default forbid and feature-gated deny with one SIMD exception
+check_lints: src/lib.rs: requires default forbid and feature-gated deny with one SIMD exception
+check_lints: src/lib.rs: requires default forbid and feature-gated deny with one SIMD exception
+check_lints: src/lib.rs: requires default forbid and feature-gated deny with one SIMD exception
+check_lints: src/lib.rs: requires default forbid and feature-gated deny with one SIMD exception
+check_lints: src/lib.rs: requires default forbid and feature-gated deny with one SIMD exception
+check_lints: python/pyo3/Cargo.toml: excluded package lint tables differ
+check_lints: python/pyo3/src/lib.rs: requires forbid(unsafe_code)
+check_lints: src/lib.rs: requires default forbid and feature-gated deny with one SIMD exception
+check_lints: src/lib.rs: exception count 2 differs from baseline 1
+check_lints: src/lib.rs: requires default forbid and feature-gated deny with one SIMD exception
+check_lints: src/lib.rs: exception count 2 differs from baseline 1
+check_lints: src/lib.rs: requires default forbid and feature-gated deny with one SIMD exception
+check_lints: src/lib.rs: exception count 2 differs from baseline 1
+check_lints: src/lib.rs: requires default forbid and feature-gated deny with one SIMD exception
+check_lints: src/lib.rs: exception count 3 differs from baseline 1
+check_lints: src/lib.rs: requires default forbid and feature-gated deny with one SIMD exception
+check_lints: src/simd/mod.rs: exception count 1 differs from baseline 0
+check_lints: src/lib.rs: requires default forbid and feature-gated deny with one SIMD exception
+check_lints: src/lib.rs: expect attribute requires a reason string
+check_lints: src/lib.rs: exception count 2 differs from baseline 1
+check_lints: src/lib.rs: requires default forbid and feature-gated deny with one SIMD exception
+check_lints: src/lib.rs: exception count 2 differs from baseline 1
+check_lints: src/lib.rs: requires default forbid and feature-gated deny with one SIMD exception
+check_lints: src/batch.rs: exception count 1 differs from baseline 0
+check_lints: src/lib.rs: allow attribute is forbidden
+check_lints: src/lib.rs: allow attribute is forbidden
+check_lints: src/lib.rs: expect attribute requires a reason string
+check_lints: src/lib.rs: exception count 2 differs from baseline 1
+check_lints: capi/tests/smoke.c: exception count 2 differs from baseline 0
+check_lints: Cargo.toml: workspace clippy lint table differs
+check_lints: python/pyo3/Cargo.toml: excluded package lint tables differ
+check_lints: src/lib.rs: exception count 2 differs from baseline 1
+lint standard v1: self-test ok
+
+== every public function has Usage, Examples, See also (and Errors) rustdoc sections
+check_fn_docs: ok
+
+== C lint v1
+    Finished `release` profile [optimized] target(s) in 0.06s
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-116508-aa1ef4ad6c4946c58422f61724dbe246/demand-fa36278fb83a4995b555d14f20f7f94e-20261208-194658/work/capi/examples/example.c.
+1512 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-116508-aa1ef4ad6c4946c58422f61724dbe246/demand-fa36278fb83a4995b555d14f20f7f94e-20261208-194658/work/capi/tests/smoke.c.
+5611 warnings generated.
+
+== JavaScript lint v1
+
+== Python: package name prefix is pyrmath
+
+== Python lint v1
+All checks passed!
+
+== shell lint v1
+
+== cargo test
+   Compiling libm v0.2.16
+   Compiling ricemath-orthopoly v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-116508-aa1ef4ad6c4946c58422f61724dbe246/demand-fa36278fb83a4995b555d14f20f7f94e-20261208-194658/work)
+   Compiling ricemath-orthopoly-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-116508-aa1ef4ad6c4946c58422f61724dbe246/demand-fa36278fb83a4995b555d14f20f7f94e-20261208-194658/work/capi)
+   Compiling ricemath-orthopoly-wasm v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-116508-aa1ef4ad6c4946c58422f61724dbe246/demand-fa36278fb83a4995b555d14f20f7f94e-20261208-194658/work/wasm)
