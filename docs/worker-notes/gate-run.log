@@ -2305,3 +2305,5 @@ All checks passed!
 30 files already formatted
 
 == Python: package tests under pytest (ctypes over the C library)
+........................................................................ [ 69%]
+...............................
