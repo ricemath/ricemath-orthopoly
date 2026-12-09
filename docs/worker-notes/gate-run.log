@@ -2206,3 +2206,81 @@ test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
      Running unittests src/lib.rs (target/aarch64-unknown-linux-gnu/debug/build/ricemath-orthopoly/d956e13a66e4f0e0/out/ricemath_orthopoly-d956e13a66e4f0e0)
 
 running 32 tests
+test batch::kernel::tests::recurrence_step_uses_the_product_c_times_previous ... ok
+test batch::kernel::tests::recurrence_step_marks_overflow_and_skips_done_lanes ... ok
+test chebyshev::tests::values_and_errors ... ok
+test error::tests::checks ... ok
+test family::tests::parameter_rules ... ok
+test family::tests::support_and_symmetry ... ok
+test float::tests::conversions_flags_and_order ... ok
+test error::tests::errors_display ... ok
+test float::tests::libm_functions_are_used ... ok
+test gauss_lobatto::tests::interior_newton_rejects_invalid_steps_and_exhaustion ... ok
+test gauss_lobatto::tests::invalid_interior_seeds_fail_before_evaluation ... ok
+test gauss_lobatto::tests::step_leaving_the_open_interval_is_rejected ... ok
+test golub_welsch::tests::christoffel_rejects_nonfinite_weight_with_finite_node ... ok
+test golub_welsch::tests::ql_deflates_at_epsilon_times_larger_neighbor ... ok
+test golub_welsch::tests::ql_rejects_infinite_node_with_finite_residual ... ok
+test golub_welsch::tests::rank_one_ql_preserves_exact_zero_eigenvalues ... ok
+test golub_welsch::tests::ql_three_by_three_eigenvectors_before_refinement ... ok
+test golub_welsch::tests::ql_eigenpairs_survive_coefficient_failure ... ok
+test recur::tests::derivative_overflow_still_finishes_value ... ok
+test legendre::tests::values_and_errors ... ok
+test golub_welsch::tests::sort_keeps_the_order_of_equal_nodes ... ok
+test recur::tests::fill_keeps_last_finite_term_before_overflow ... ok
+test recur::tests::overflow_sign_uses_both_terms_of_each_step ... ok
+test recur::tests::small_orders ... ok
+test recur::tests::overflow_tail_sign_counts_every_later_coefficient ... ok
+test golub_welsch::tests::ql_subnormal_stagnation_stops_at_sweep_limit ... ok
+test simd::tests::dispatch_flags_match_the_machine ... ok
+test tests::version_is_set ... ok
+test recur::tests::overflow_gives_signed_infinity ... ok
+test simd::tests::scalar_override_disables_both_flags ... ok
+test simd::aarch64::tests::random_f32 ... ok
+test simd::aarch64::tests::random_f64 ... ok
+
+test result: ok. 32 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.53s
+
+     Running tests/batch.rs (target/aarch64-unknown-linux-gnu/debug/build/ricemath-orthopoly/28e84225360d8f44/out/batch-28e84225360d8f44)
+
+running 7 tests
+test kernel_name ... ok
+test errors ... ok
+test chunk_edges ... ok
+test series_lanes_equal_scalar ... ok
+test overflow_lanes ... ok
+test fixture_lanes_equal_scalar_f32 ... ok
+test fixture_lanes_equal_scalar_f64 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.98s
+
+     Running tests/batch_kernels.rs (target/aarch64-unknown-linux-gnu/debug/build/ricemath-orthopoly/371ae0bfbe7df3bd/out/batch_kernels-371ae0bfbe7df3bd)
+
+running 4 tests
+test special_values ... ok
+test odd_lane_counts ... ok
+test feature_dispatch_matches_forced_scalar_bits ... ok
+test dispatch_matches_scalar_routines ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.06s
+
+
+== C library: release build
+    Finished `release` profile [optimized] target(s) in 0.03s
+
+== C library: header is valid C99
+
+== C library: header is valid C++11
+
+== C library: C99 smoke test
+C99 smoke: 569 checks
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== WebAssembly: module builds; wrapper smoke test and types check under Node
+   Compiling libm v0.2.16
+   Compiling ricemath-orthopoly v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117209-5c0e7077884443c5831e15e8a8d2bd0b/demand-31e648352ca547e69692e99f2728c3ec-20261208-231649/work)
+   Compiling ricemath-orthopoly-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117209-5c0e7077884443c5831e15e8a8d2bd0b/demand-31e648352ca547e69692e99f2728c3ec-20261208-231649/work/capi)
+   Compiling ricemath-orthopoly-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117209-5c0e7077884443c5831e15e8a8d2bd0b/demand-31e648352ca547e69692e99f2728c3ec-20261208-231649/work/wasm)
+    Finished `release` profile [optimized] target(s) in 5.00s
+types check: 4 exports, 10 declarations, 48 members match
