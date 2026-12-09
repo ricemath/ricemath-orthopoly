@@ -96,7 +96,7 @@ Recheck 2 base: 5a4d3f27bcef3da3d2b29b01f0b7c583c4065203. Date 2026-12-08. Grade
 | D6.2 | SKIPPED | R3-4 (2026-12-08): no DLMF page, paper or book could be read (no network in this run; no copy in the repository), so no locator is recorded as read; each citation of the item docs is marked unread in "R3-4 citation reads (D6.2)" |
 | D6.3 | yes | R3-1: `public_item_docs_match_audit` in tests/sverif.rs; every public function names its f32 policy in its own doc |
 | D6.4 | yes | R3-1: `public_item_docs_match_audit` in tests/sverif.rs; all 59 public core items have an example in their own doc, and the doctests run in the gate |
-| D6.5 | SKIPPED | Recheck 2: still open (F1, row R3-2). Recheck 1: F1: every evaluation module documents overflow sign and the inside-zero limit; rule, discrete and series item docs were not compared with the edge matrix |
+| D6.5 | yes | R3-2: table "R3-2: D6.5 edge comparison" below has one row per item; tests/sverif.rs `d6_5_bounded_rules_one_node_and_range_both_precisions`, `d6_5_f32_orders_through_20_and_one_node_solver_both_precisions` and `d6_5_overflow_and_one_point_edges_both_precisions` pass in f64 and f32 |
 | D6.6 | yes | R3-5: `PLAN.md` "Scope of release 0.1" names capi/, wasm/, go/, python/, perl/, matlab/, excel/ and excel-xll/, and "Later, not in 0.1" names none of them; `README.md` names each; the D5 replay table has an Excel column; `tests/sverif.rs` binding_folders_are_named_in_plan_and_readme and binding_replays_have_inventory_guards_and_named_gaps |
 | D7.1 | yes | check_fixtures: 14 files match MANIFEST; generator/families route flow and headers inspected: 60-digit O, scipy X, no core call in oracle definitions |
 | D7.2 | yes | R2-6 map in "D7.2-D7.4 route and bound audit": every public routine in f64 and f32 has fixture O and P assertions through tests/common; X (scipy) exists for the nine evaluators and nine Gauss rules; routes without scipy (Lobatto, Radau, recurrence, series, discrete, Golub-Welsch) name their independent alternative, not scipy |
@@ -440,7 +440,7 @@ no line of src/, the bindings, spec/, fixtures, shared helpers, PLAN.md, README.
 
 ### Findings (recheck 2)
 
-- F1 (grade B, still open for D2.11 and D6.5 only): D1, D2.1-D2.10, D3.1-D3.15, D4.1-D4.13,
+- F1 (grade B, still open for D2.11 only; R3-2 closed D6.5 after this recheck): D1, D2.1-D2.10, D3.1-D3.15, D4.1-D4.13,
   D5.1-D5.16 and D7.1-D7.6 are closed (yes or PASS, evidence in the statement table). Follow-ups
   R3-2 (D6.5) and R3-3 (D2.11).
 - F2 (grade B, closed by R3-4): D1.28, see "R3-4 upstream name map (D1.28)".
@@ -452,6 +452,38 @@ no line of src/, the bindings, spec/, fixtures, shared helpers, PLAN.md, README.
   payloads): not a graded finding, but they stop an A for the bindings. Follow-up R3-6.
 - No C, D or F finding and no wrong computed value. Core, C, WASM and the other binding grades
   stay B: all executable checks pass; the remaining gaps are documentation and audit gaps.
+
+## R3-2: D6.5 edge comparison (rule, solver, discrete and series docs)
+
+Edge list used: empty input, one-point input, overflow, and the limits (accepted range against the
+fixture range, type-specific precision). dod.md holds no separate matrix, so these four columns
+come from D6.5 and the F1 text. "documented" means the doc already had the text; "added" means this
+row added a doc line (doc comments only; no code change). Tests are in tests/sverif.rs:
+`d6_5_bounded_rules_one_node_and_range_both_precisions` (B), `d6_5_f32_orders_through_20_and_one_node_solver_both_precisions` (O),
+`d6_5_overflow_and_one_point_edges_both_precisions` (V); each runs f64 and f32.
+
+| Item | Empty | One point | Overflow | Limits (range, precision) | Test |
+|---|---|---|---|---|---|
+| `gauss_legendre` | documented | added (node 0, weight 2) | added (bounded outputs) | documented | B |
+| `gauss_chebyshev_t` | documented | documented | added (bounded outputs) | documented | B |
+| `gauss_chebyshev_u` | documented | documented | added (bounded outputs) | documented | B |
+| `gauss_lobatto_legendre` | documented | documented (n = 1 invalid) | added (bounded outputs) | added (f32 through order 20) | B, O |
+| `gauss_radau_legendre` | documented | added (node -1, weight 2) | added (bounded outputs) | added (f32 through order 20) | B, O |
+| `gauss_hermite`, `gauss_hermite_e`, `gauss_laguerre` | documented | documented (examples) | documented (module and error text) plus added (error, not `Ok`) | added (f32 through order 20) | O, V |
+| `gauss_gen_laguerre`, `gauss_jacobi` | documented | documented | documented plus added (error, not `Ok`) | added (f32 through order 20) | O, V |
+| `gauss_gegenbauer` | documented | documented | documented plus added (error, not `Ok`) | added (f32 through order 20; very large `lambda` can give `Ok` with wrong weights) | O, V |
+| `gauss_from_recurrence` | documented | added (`alpha[0]`, `beta[0]`) | added (`NoConvergence`, no infinite output) | added (f32 through order 20) | O, V |
+| `stieltjes` | documented | added (and example) | documented (`NoConvergence` on a bad norm) | added (fixtures N <= 20) | V |
+| `lanczos` | documented | added (and example) | added (no output check; `beta` can be infinite with `Ok`) | added (fixtures N <= 20) | V |
+| `chebyshev_series` | documented | added (returns `coeffs[0]`) | added (infinite `Ok` outside `[-1, 1]`) | documented | V |
+| `legendre_series` | documented | added (returns `coeffs[0]`) | added (infinite `Ok` outside `[-1, 1]`) | documented | V |
+
+Status: the three `d6_5_*` tests pass (`cargo test --test sverif`, 43 passed), so D6.5 is yes.
+
+Observed while writing test V, not fixed here (this row changes no code): `gauss_gegenbauer` with two
+nodes and `lambda` = 1e200 (f64) or 1e30 (f32) returns `Ok` with weights `[0.5, 0.5]`. The total mass of
+the weight function tends to zero like `sqrt(pi / lambda)`, so these weights are wrong. The doc comment
+now states the limit. A code fix needs its own row.
 
 ## R3-3: line-by-line method audit (D2.11, 2026-12-08)
 

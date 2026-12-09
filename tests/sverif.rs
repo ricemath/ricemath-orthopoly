@@ -2567,3 +2567,212 @@ fn series_bound_rejects_just_outside_both_precisions() {
     series_bounds::<f64>();
     series_bounds::<f32>();
 }
+
+// D6.5: each edge text added to a rule, solver, discrete or series doc is checked here
+// through the public calls, in f64 and in f32 (table in docs/sverif/report.md, R3-2).
+macro_rules! d6_5_edges {
+    ($t:ty, $bounded:ident, $f32_orders:ident, $overflow:ident, $big:expr) => {
+        fn $bounded() {
+            type Rule = fn(&mut [$t], &mut [$t]) -> Result<(), Error>;
+            let rules: [(&str, Rule); 5] = [
+                ("gauss_legendre", gauss_legendre),
+                ("gauss_chebyshev_t", gauss_chebyshev_t),
+                ("gauss_chebyshev_u", gauss_chebyshev_u),
+                ("gauss_lobatto_legendre", gauss_lobatto_legendre),
+                ("gauss_radau_legendre", gauss_radau_legendre),
+            ];
+            for (name, rule) in rules {
+                for n in [1usize, 2, 5, 20, 50] {
+                    let (mut x, mut w) = (vec![<$t>::default(); n], vec![<$t>::default(); n]);
+                    let r = rule(&mut x, &mut w);
+                    if name == "gauss_lobatto_legendre" && n == 1 {
+                        assert!(matches!(r, Err(Error::InvalidInput { .. })), "{name} n=1");
+                        continue;
+                    }
+                    r.unwrap_or_else(|e| panic!("{name} n={n}: {e}"));
+                    assert!(
+                        x.iter().all(|v| v.is_finite() && v.abs() <= 1.0),
+                        "{name} n={n}"
+                    );
+                    assert!(w.iter().all(|v| v.is_finite() && *v > 0.0), "{name} n={n}");
+                }
+            }
+            let (mut x, mut w) = ([1.0], [<$t>::default()]);
+            gauss_legendre(&mut x, &mut w).unwrap();
+            assert_eq!((x[0], w[0]), (0.0, 2.0));
+            gauss_radau_legendre(&mut x, &mut w).unwrap();
+            assert_eq!((x[0], w[0]), (-1.0, 2.0));
+        }
+
+        /// f32 rules through order 20 agree with the f64 rules (the documented f32 range).
+        fn $f32_orders() {
+            type Rule3 = fn(&mut [$t], &mut [$t], &mut [$t]) -> Result<(), Error>;
+            type Rule3d = fn(&mut [f64], &mut [f64], &mut [f64]) -> Result<(), Error>;
+            type Rule2 = fn(&mut [$t], &mut [$t]) -> Result<(), Error>;
+            type Rule2d = fn(&mut [f64], &mut [f64]) -> Result<(), Error>;
+            let n = 20;
+            let tol = 4096.0 * f64::from(f32::EPSILON);
+            let pairs: [(&str, Rule3, Rule3d); 7] = [
+                ("hermite", gauss_hermite, gauss_hermite),
+                ("hermite_e", gauss_hermite_e, gauss_hermite_e),
+                ("laguerre", gauss_laguerre, gauss_laguerre),
+                (
+                    "gen_laguerre",
+                    |x, w, k| gauss_gen_laguerre(0.75, x, w, k),
+                    |x, w, k| gauss_gen_laguerre(0.75, x, w, k),
+                ),
+                (
+                    "gegenbauer",
+                    |x, w, k| gauss_gegenbauer(0.5, x, w, k),
+                    |x, w, k| gauss_gegenbauer(0.5, x, w, k),
+                ),
+                (
+                    "jacobi",
+                    |x, w, k| gauss_jacobi(0.5, -0.5, x, w, k),
+                    |x, w, k| gauss_jacobi(0.5, -0.5, x, w, k),
+                ),
+                (
+                    "from_recurrence",
+                    |x, w, k| {
+                        let (mut a, mut b) = ([<$t>::default(); 20], [<$t>::default(); 20]);
+                        recurrence_table(Family::Legendre, &mut a, &mut b)?;
+                        gauss_from_recurrence(&a, &b, x, w, k)
+                    },
+                    |x, w, k| {
+                        let (mut a, mut b) = ([0.0; 20], [0.0; 20]);
+                        recurrence_table(Family::Legendre, &mut a, &mut b)?;
+                        gauss_from_recurrence(&a, &b, x, w, k)
+                    },
+                ),
+            ];
+            let mut checks: Vec<(&str, Vec<f64>, Vec<f64>, Vec<f64>, Vec<f64>)> = Vec::new();
+            for (name, rule, rule64) in pairs {
+                let (mut x, mut w, mut k) = (
+                    vec![<$t>::default(); n],
+                    vec![<$t>::default(); n],
+                    vec![<$t>::default(); n],
+                );
+                rule(&mut x, &mut w, &mut k).unwrap_or_else(|e| panic!("{name}: {e}"));
+                let (mut x6, mut w6, mut k6) = (vec![0.0; n], vec![0.0; n], vec![0.0; n]);
+                rule64(&mut x6, &mut w6, &mut k6).unwrap();
+                let xs = x.iter().map(|v| f64::from(*v)).collect();
+                let ws = w.iter().map(|v| f64::from(*v)).collect();
+                checks.push((name, xs, ws, x6, w6));
+            }
+            let two: [(&str, Rule2, Rule2d); 2] = [
+                ("lobatto", gauss_lobatto_legendre, gauss_lobatto_legendre),
+                ("radau", gauss_radau_legendre, gauss_radau_legendre),
+            ];
+            for (name, rule, rule64) in two {
+                let (mut x, mut w) = (vec![<$t>::default(); n], vec![<$t>::default(); n]);
+                rule(&mut x, &mut w).unwrap();
+                let (mut x6, mut w6) = (vec![0.0; n], vec![0.0; n]);
+                rule64(&mut x6, &mut w6).unwrap();
+                let xs = x.iter().map(|v| f64::from(*v)).collect();
+                let ws = w.iter().map(|v| f64::from(*v)).collect();
+                checks.push((name, xs, ws, x6, w6));
+            }
+            for (name, xs, ws, x6, w6) in checks {
+                let s = x6.iter().fold(0.0f64, |m, v| m.max(v.abs()));
+                for i in 0..n {
+                    assert!((xs[i] - x6[i]).abs() <= tol * s, "{name} node {i}");
+                    assert!((ws[i] - w6[i]).abs() <= tol * w6[i], "{name} weight {i}");
+                }
+            }
+            let (mut x, mut w, mut k) = ([<$t>::default()], [<$t>::default()], [<$t>::default()]);
+            gauss_from_recurrence(&[0.25], &[3.0], &mut x, &mut w, &mut k).unwrap();
+            assert!(
+                (x[0] - 0.25).abs() <= <$t>::EPSILON && (w[0] - 3.0).abs() <= 4.0 * <$t>::EPSILON
+            );
+        }
+
+        fn $overflow() {
+            let big: $t = $big;
+            // Series: no overflow check outside [-1, 1]; one coefficient is returned as is.
+            assert_eq!(
+                chebyshev_series(&[<$t>::default(), 0.0, 1.0], big).unwrap(),
+                <$t>::INFINITY
+            );
+            assert_eq!(
+                legendre_series(&[<$t>::default(), 0.0, 1.0], big).unwrap(),
+                <$t>::INFINITY
+            );
+            assert_eq!(chebyshev_series(&[2.5], big).unwrap(), 2.5);
+            assert_eq!(legendre_series(&[2.5], big).unwrap(), 2.5);
+            // Discrete: one node; lanczos leaves an overflow in beta, stieltjes rejects it.
+            let (mut a, mut b, mut k) =
+                ([<$t>::default()], [<$t>::default()], [<$t>::default(); 2]);
+            stieltjes(&[0.5], &[3.0], &mut a, &mut b, &mut k).unwrap();
+            assert!((a[0] - 0.5).abs() <= <$t>::EPSILON, "alpha[0] = {}", a[0]);
+            assert_eq!(b[0], 3.0);
+            lanczos(&[0.5], &[3.0], &mut a, &mut b, &mut k).unwrap();
+            assert_eq!((a[0], b[0]), (0.5, 3.0));
+            let huge = <$t>::MAX / 1.5;
+            let (nodes, weights) = ([-huge, huge], [1.0, 1.0]);
+            let (mut a, mut b, mut k) = (
+                [<$t>::default(); 2],
+                [<$t>::default(); 2],
+                [<$t>::default(); 4],
+            );
+            lanczos(&nodes, &weights, &mut a, &mut b, &mut k).unwrap();
+            assert!(b[1].is_infinite(), "lanczos beta[1] = {}", b[1]);
+            let r = stieltjes(&nodes, &weights, &mut a, &mut b, &mut k);
+            assert!(
+                matches!(r, Err(Error::NoConvergence { .. })),
+                "stieltjes: {r:?}"
+            );
+            // Solver and classical rules: overflow is an error, never an infinite output.
+            let (mut x, mut w, mut k) = (
+                [<$t>::default(); 2],
+                [<$t>::default(); 2],
+                [<$t>::default(); 2],
+            );
+            let r =
+                gauss_from_recurrence(&[huge, -huge], &[1.0, <$t>::MAX], &mut x, &mut w, &mut k);
+            assert!(
+                matches!(r, Err(Error::NoConvergence { .. })),
+                "gauss_from_recurrence: {r:?}"
+            );
+            let r = gauss_gen_laguerre(big, &mut x, &mut w, &mut k);
+            assert!(r.is_err(), "gauss_gen_laguerre: {r:?} {x:?} {w:?}");
+            // Extreme parameters: gegenbauer gives an error or finite outputs (accuracy not claimed).
+            let r = gauss_gegenbauer(big, &mut x, &mut w, &mut k);
+            assert!(r.is_err() || x.iter().chain(&w).all(|v| v.is_finite()));
+            let r = gauss_jacobi(big, big, &mut x, &mut w, &mut k);
+            assert!(r.is_err(), "gauss_jacobi: {r:?} {x:?} {w:?}");
+        }
+    };
+}
+
+d6_5_edges!(
+    f64,
+    d6_5_bounded_f64,
+    d6_5_orders_f64,
+    d6_5_overflow_f64,
+    1e200
+);
+d6_5_edges!(
+    f32,
+    d6_5_bounded_f32,
+    d6_5_orders_f32,
+    d6_5_overflow_f32,
+    1e30
+);
+
+#[test]
+fn d6_5_bounded_rules_one_node_and_range_both_precisions() {
+    d6_5_bounded_f64();
+    d6_5_bounded_f32();
+}
+
+#[test]
+fn d6_5_f32_orders_through_20_and_one_node_solver_both_precisions() {
+    d6_5_orders_f64();
+    d6_5_orders_f32();
+}
+
+#[test]
+fn d6_5_overflow_and_one_point_edges_both_precisions() {
+    d6_5_overflow_f64();
+    d6_5_overflow_f32();
+}

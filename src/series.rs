@@ -28,6 +28,8 @@ fn check_inputs<T: Float>(coeffs: &[T], x: T) -> Result<(), Error> {
 /// Use to sum a Chebyshev series from its coefficients; for Legendre coefficients
 /// use [`legendre_series`]. `coeffs[k]` multiplies `T_k`: 1 to `MAX_ORDER + 1` finite values.
 /// `x` is dimensionless and finite; the accuracy bound holds on `[-1, 1]` only.
+/// Outside `[-1, 1]` the sum is not checked for overflow: a large `|x|` can
+/// return `Ok` with an infinite value. One coefficient returns `coeffs[0]` for every `x`.
 /// That bound is `16 eps sum |c_k|` in the type used; choose `f64` for a smaller `eps`.
 /// Common mistakes: not mapping your interval onto `[-1, 1]` first; supplying coefficients
 /// for a halved-first-term convention (`coeffs[0]` is added in full).
@@ -86,6 +88,8 @@ pub fn chebyshev_series<T: Float>(coeffs: &[T], x: T) -> Result<T, Error> {
 /// Use to sum a Legendre series from its coefficients; for Chebyshev coefficients
 /// use [`chebyshev_series`]. `coeffs[k]` multiplies `P_k`: 1 to `MAX_ORDER + 1` finite values.
 /// `x` is dimensionless and finite; the accuracy bound holds on `[-1, 1]` only.
+/// Outside `[-1, 1]` the sum is not checked for overflow: a large `|x|` can
+/// return `Ok` with an infinite value. One coefficient returns `coeffs[0]` for every `x`.
 /// That bound is `16 eps sum |c_k|` in the type used; choose `f64` for a smaller `eps`.
 /// Common mistakes: not mapping your interval onto `[-1, 1]` first; supplying coefficients
 /// for a halved-first-term convention (`coeffs[0]` is added in full).
