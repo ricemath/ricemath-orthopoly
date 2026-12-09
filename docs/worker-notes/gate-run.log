@@ -2332,3 +2332,25 @@ All checks passed!
    Compiling ricemath-orthopoly v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-116508-aa1ef4ad6c4946c58422f61724dbe246/demand-fa36278fb83a4995b555d14f20f7f94e-20261208-194658/work)
    Compiling pyo3-macros v0.30.1
    Compiling ricemath-orthopoly-pyo3 v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-116508-aa1ef4ad6c4946c58422f61724dbe246/demand-fa36278fb83a4995b555d14f20f7f94e-20261208-194658/work/python/pyo3)
+    Finished `release` profile [optimized] target(s) in 27.80s
+📦 Built wheel for abi3 Python ≥ 3.11 to target/wheels/pyrmathorthopoly-0.1.0-cp311-abi3-manylinux_2_34_x86_64.whl
+pyrmathorthopoly-0.1.0-cp311-abi3-manylinux_2_34_x86_64.whl
+pyo3 /home/kevin/.cache/skybuild-keeper-runs/run-116508-aa1ef4ad6c4946c58422f61724dbe246/demand-fa36278fb83a4995b555d14f20f7f94e-20261208-194658/work/target/wheel-venv/lib/python3.14/site-packages/pyrmathorthopoly/_native_pyo3.abi3.so
+...............                                                          [100%]
+15 passed in 3.48s
+
+== Python: pyo3 package (python/pyo3): fmt, clippy, build, wheel, tests
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling pyo3-build-config v0.30.1
+   Compiling libc v0.2.191
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling syn v3.0.10
+   Compiling heck v0.5.0
+   Compiling libm v0.2.16
+   Compiling pyo3 v0.30.1
+    Checking once_cell v1.21.4
+    Checking ricemath-orthopoly v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-116508-aa1ef4ad6c4946c58422f61724dbe246/demand-fa36278fb83a4995b555d14f20f7f94e-20261208-194658/work)
