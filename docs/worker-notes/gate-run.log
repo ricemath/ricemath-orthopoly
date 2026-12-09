@@ -2281,3 +2281,4 @@ wasm replay: 14727 f64 calls and 14535 f32 calls with equal bits
 0 issues.
 
 == Go: tests with the race detector, benchmarks once
+ok  	github.com/ricemath/ricemath-orthopoly-rust/go	11.990s
