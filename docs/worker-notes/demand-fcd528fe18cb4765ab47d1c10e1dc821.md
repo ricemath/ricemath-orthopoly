@@ -16,3 +16,4 @@ Plan: run tools/gate.sh, find why the earlier attempts failed (d6_5 tests, publi
 - gate: all Rust, lint, Python, Perl stages green; MATLAB stage still running at last check. Work committed.
 - 2026-12-09T04:41:19Z launcher: no commit for 60 s; 938 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-fcd528fe18cb4765ab47d1c10e1dc821.md, src/discrete.rs, src/gauss_classical.rs, tests/sverif.rs.
 - 2026-12-09T04:42:19Z launcher: no commit for 60 s; 999 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-fcd528fe18cb4765ab47d1c10e1dc821.md, src/discrete.rs, src/gauss_classical.rs, tests/sverif.rs.
+- 2026-12-09T04:43:20Z launcher: no commit for 60 s; 1059 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-fcd528fe18cb4765ab47d1c10e1dc821.md, src/discrete.rs, src/gauss_classical.rs, tests/sverif.rs.
