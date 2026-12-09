@@ -2263,3 +2263,6 @@ C99 smoke: 569 checks
    Compiling libm v0.2.16
    Compiling ricemath-orthopoly v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-116508-aa1ef4ad6c4946c58422f61724dbe246/demand-fa36278fb83a4995b555d14f20f7f94e-20261208-194658/work)
    Compiling ricemath-orthopoly-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-116508-aa1ef4ad6c4946c58422f61724dbe246/demand-fa36278fb83a4995b555d14f20f7f94e-20261208-194658/work/capi)
+   Compiling ricemath-orthopoly-wasm v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-116508-aa1ef4ad6c4946c58422f61724dbe246/demand-fa36278fb83a4995b555d14f20f7f94e-20261208-194658/work/wasm)
+    Finished `release` profile [optimized] target(s) in 9.10s
+types check: 4 exports, 10 declarations, 48 members match
