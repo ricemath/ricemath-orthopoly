@@ -34,7 +34,7 @@ Recheck 2 base: 5a4d3f27bcef3da3d2b29b01f0b7c583c4065203. Date 2026-12-08. Grade
 | D1.25 | yes | src/family.rs variants and check/support/is_symmetric; family::tests passes in gate |
 | D1.26 | yes | src/error.rs MAX_ORDER = 1 << 20; root re-exports and VERSION; crate version test and module-qualified fixture tests pass |
 | D1.27 | yes | grep of src/ for todo!/unimplemented!/panic! finds nothing; gate runs tools/check_specs.py |
-| D1.28 | SKIPPED | Recheck 2: still open (F2). The pinned mpmath 1.3.0, NumPy 2.3.5 and SciPy 1.16.3 now import in the isolated oracle environment, but their documentation is still not in the repository and no name list was generated or read in this row; F2 stays open for row R3-4. Recheck 1: F2: source-availability limitation. PROVENANCE.md permits mpmath 1.3.0, scipy 1.16.3 and numpy 2.3.5 documentation only; none is vendored and this offline run retrieved none, so no upstream public-name list was read and none is claimed. The crate-side map of every public name to its PLAN scope row is in "R2 source and documentation audit" below |
+| D1.28 | yes | R3-4 (2026-12-08): every selected public name of the pinned mpmath 1.3.0, SciPy 1.16.3 and NumPy 2.3.5 documentation maps to a PLAN row, a "Later, not in 0.1" exclusion or a named scope gap in "R3-4 upstream name map (D1.28)"; `fresh_points.py --audit --check` reproduces the table |
 | D1.29 | yes | PLAN.md Later, not in 0.1 lists the exclusions; present later bindings are audited below rather than excluded |
 | D1.30 | yes | Per-module table in "R2 source and documentation audit"; core_sources_allocate_nothing_and_confine_unsafe checks libm-only dependencies, publish=false, forbid(unsafe_code), no allocation token in src/ outside test modules and a SAFETY comment on every unsafe block of src/simd/; the gate builds default, no_std and SIMD modes |
 | D2.1 | yes | fresh_points_f64/f32 now compare scalar, derivative and all nine fill terminal values with 54 independent route O rows at O6 bounds |
@@ -93,7 +93,7 @@ Recheck 2 base: 5a4d3f27bcef3da3d2b29b01f0b7c583c4065203. Date 2026-12-08. Grade
 | D5.15 | yes | R2-4: `python/pyo3/tests/test_replay.py` test_batch_selectors_agree_with_scalars (0/1/3 lanes, int and Family selectors, scalar bit agreement, both precisions) and test_batch_selector_and_payload_errors (unknown/non-int selectors, counts, lane status payload, series BatchLengthError, coeffs dtype BufferError, out unchanged); batch_kernel selector values in `python/pyo3/tests/test_batch.py`; with test_transcript_batch and `python/pyo3/tests/test_batch.py` test_batch_errors/test_empty_batch_validation (dtype, stride, length, empty buffers) |
 | D5.16 | yes | R2-4: replay matrix below: `capi/tests/replay.rs`, `wasm/tests/replay.mjs`, `python/tests/test_replay.py`, `python/pyo3/tests/test_replay.py`, `go/cgo/orthopolycgo_test.go`, `perl/t/02-part2.t`, `perl/t/03-part3.t`, `matlab/tests/test_replay.m` and the Go fixture tests; absent cgo groups are N |
 | D6.1 | SKIPPED | Recheck 2: still open (F3, row R3-1); src/ docs unchanged since recheck 1 and public_item_docs_match_audit still passes against the item table. Recheck 1: F3: item table in "R2 source and documentation audit" covers all 59 public core items (public_item_docs_match_audit); every fallible public function has an `# Errors` section; batch_kernel has none and the non-function items named in F3 have no domain or error text of their own |
-| D6.2 | SKIPPED | Recheck 2: still open (F4, row R3-4); no citation source was read in this row. Recheck 1: F4: module docs cite DLMF and the papers as inherited from the seed specs (DLMF read 2026-11-29; papers `read: none`); this audit read no citation source directly and adds no locator |
+| D6.2 | SKIPPED | R3-4 (2026-12-08): no DLMF page, paper or book could be read (no network in this run; no copy in the repository), so no locator is recorded as read; each citation of the item docs is marked unread in "R3-4 citation reads (D6.2)" |
 | D6.3 | SKIPPED | Recheck 2: still open (F5, row R3-1); the same 30 functions have F = n. Recheck 1: F5: 30 public functions have no f32 statement in their own doc (listed in the item table, checked by public_item_docs_match_audit); core arithmetic is generic caller-type `Float` arithmetic; no rounding-sensitive f32 case was added |
 | D6.4 | SKIPPED | Recheck 2: still open (F3, row R3-1). Recheck 1: F3: every public function has a doc example; BATCH_CHUNK, BatchError, MAX_ORDER, Error, Family, Float and VERSION have none in their own doc. Doctests compile in the gate |
 | D6.5 | SKIPPED | Recheck 2: still open (F1, row R3-2). Recheck 1: F1: every evaluation module documents overflow sign and the inside-zero limit; rule, discrete and series item docs were not compared with the edge matrix |
@@ -222,6 +222,8 @@ Sources read: the files of this repository only (src/, spec/, PLAN.md, PROVENANC
 Cargo.toml). No upstream documentation, no upstream source and no citation source was read or retrieved.
 
 ### D1.28: upstream inventory limitation (F2)
+
+Superseded on 2026-12-08 by "R3-4 upstream name map (D1.28)" at the end of this report.
 
 PROVENANCE.md permits the documentation of mpmath 1.3.0, scipy 1.16.3 and numpy 2.3.5. None of it is in the
 repository, and this offline run retrieved none, so no upstream public-name list exists to map. No upstream
@@ -438,9 +440,9 @@ no line of src/, the bindings, spec/, fixtures, shared helpers, PLAN.md, README.
 - F1 (grade B, still open for D2.11 and D6.5 only): D1, D2.1-D2.10, D3.1-D3.15, D4.1-D4.13,
   D5.1-D5.16 and D7.1-D7.6 are closed (yes or PASS, evidence in the statement table). Follow-ups
   R3-2 (D6.5) and R3-3 (D2.11).
-- F2 (grade B, still open): D1.28, upstream name map not written. Follow-up R3-4.
+- F2 (grade B, closed by R3-4): D1.28, see "R3-4 upstream name map (D1.28)".
 - F3 (grade B, still open): D6.1, D6.4, own `# Errors` and examples missing. Follow-up R3-1.
-- F4 (grade B, still open): D6.2, citations not read. Follow-up R3-4.
+- F4 (grade B, still open after R3-4): D6.2, citation sources could not be read; see "R3-4 citation reads (D6.2)".
 - F5 (grade B, still open): D6.3, f32 policy missing in 30 own docs. Follow-up R3-1.
 - F6 (grade B, still open): D6.6, PLAN.md and README.md binding scope. Follow-up R3-5.
 - Retained binding GAPs (Perl `limit`, Go cgo status 9, Go `Family.Check` range, MATLAB single
@@ -449,3 +451,139 @@ no line of src/, the bindings, spec/, fixtures, shared helpers, PLAN.md, README.
   stay B: all executable checks pass; the remaining gaps are documentation and audit gaps.
 
 SVERIF: B 2026-12-08 5a4d3f27bcef3da3d2b29b01f0b7c583c4065203
+
+## R3-4 upstream name map (D1.28)
+
+Command: `python3 -I tools/sverif/fresh_points.py --audit` prints both tables of the R3-4 sections;
+`--audit --check` fails if this report differs. It needs the pinned versions and is not a gate step.
+Read: names and docstrings of the installed packages (their documentation), no source.
+
+Which names are listed:
+
+- scipy.special: the "Orthogonal polynomials" index of the module documentation, the `*_roots` aliases
+  and `gammaln`. PROVENANCE.md limits SciPy to `scipy.special`, so no `scipy.integrate` name was read
+  or mapped.
+- NumPy: all of `__all__` of `numpy.polynomial` and of its six basis modules.
+- mpmath: top-level names whose name, or the first 300 characters of whose docstring, matches the
+  polynomial and quadrature words in `_upstream_names`.
+
+"row X" is the row of PLAN.md "Rows". A row mapping means the same mathematical quantity is in scope; it
+does not claim equal signatures, non-integer degrees or complex arguments (the last are excluded by
+PLAN.md "Later, not in 0.1"). A "gap" is a name that no PLAN row and no exclusion covers. A gap is a
+record for the owner, not a request to add it. The `batch` scope gap of the R2 audit is unchanged.
+
+306 names, read 2026-12-08.
+
+| Module | Maps to | Names |
+|---|---|---|
+| scipy.special | row LAGUERRE-AND-GENERALIZED-LAGUERRE-EVALUATION | `assoc_laguerre`, `eval_genlaguerre`, `eval_laguerre` |
+| scipy.special | gap G-CHEBYSHEV-CS (Chebyshev C and S on [-2, 2]) | `c_roots`, `chebyc`, `chebys`, `eval_chebyc`, `eval_chebys`, `roots_chebyc`, `roots_chebys`, `s_roots` |
+| scipy.special | row GAUSS-HERMITE-LAGUERRE-GEGENBAUER-JACOBI-RULES | `cg_roots`, `h_roots`, `he_roots`, `j_roots`, `l_roots`, `la_roots`, `roots_gegenbauer`, `roots_genlaguerre`, `roots_hermite`, `roots_hermitenorm`, `roots_jacobi`, `roots_laguerre` |
+| scipy.special | gap G-COEFFICIENT-OBJECTS (power-basis coefficient or series objects) | `chebyt`, `chebyu`, `gegenbauer`, `genlaguerre`, `hermite`, `hermitenorm`, `jacobi`, `laguerre`, `legendre` |
+| scipy.special | row seed | `eval_chebyt`, `eval_chebyu`, `eval_legendre` |
+| scipy.special | row GEGENBAUER-AND-JACOBI-EVALUATION | `eval_gegenbauer`, `eval_jacobi` |
+| scipy.special | row HERMITE-H-AND-HE-EVALUATION | `eval_hermite`, `eval_hermitenorm` |
+| scipy.special | gap G-SHIFTED (shifted polynomials and rules on [0, 1]) | `eval_sh_chebyt`, `eval_sh_chebyu`, `eval_sh_jacobi`, `eval_sh_legendre`, `js_roots`, `ps_roots`, `roots_sh_chebyt`, `roots_sh_chebyu`, `roots_sh_jacobi`, `roots_sh_legendre`, `sh_chebyt`, `sh_chebyu`, `sh_jacobi`, `sh_legendre`, `ts_roots`, `us_roots` |
+| scipy.special | row seed (Float ln_gamma, O1) | `gammaln` |
+| scipy.special | row GAUSS-LEGENDRE-AND-GAUSS-CHEBYSHEV-RULES | `p_roots`, `roots_chebyt`, `roots_chebyu`, `roots_legendre`, `t_roots`, `u_roots` |
+| numpy.polynomial | gap G-NUMPY-NAMESPACE (submodule, class or print setting) | `Chebyshev`, `Hermite`, `HermiteE`, `Laguerre`, `Legendre`, `Polynomial`, `chebyshev`, `hermite`, `hermite_e`, `laguerre`, `legendre`, `polynomial`, `set_default_printstyle` |
+| numpy.polynomial.polynomial | gap G-COEFFICIENT-OBJECTS (power-basis coefficient or series objects) | `Polynomial` |
+| numpy.polynomial.polynomial | gap G-SERIES-ALGEBRA (series constants, arithmetic and trimming) | `polyadd`, `polydiv`, `polydomain`, `polyline`, `polymul`, `polymulx`, `polyone`, `polypow`, `polysub`, `polytrim`, `polyx`, `polyzero` |
+| numpy.polynomial.polynomial | gap G-SERIES-ROOTS (companion matrix and roots of a polynomial or series) | `polycompanion`, `polyroots` |
+| numpy.polynomial.polynomial | gap G-SERIES-CALCULUS (derivative and integral of a series) | `polyder`, `polyint` |
+| numpy.polynomial.polynomial | gap G-FIT-INTERPOLATION (fitting, interpolation, extrema points) | `polyfit` |
+| numpy.polynomial.polynomial | gap G-BASIS-CONVERSION (basis conversion and construction from roots) | `polyfromroots` |
+| numpy.polynomial.polynomial | gap G-MULTIDIMENSIONAL (2-D and 3-D forms) | `polygrid2d`, `polygrid3d`, `polyval2d`, `polyval3d`, `polyvander2d`, `polyvander3d` |
+| numpy.polynomial.polynomial | gap G-POWER-BASIS (monomial-basis polynomials) | `polyval`, `polyvalfromroots`, `polyvander` |
+| numpy.polynomial.chebyshev | gap G-COEFFICIENT-OBJECTS (power-basis coefficient or series objects) | `Chebyshev` |
+| numpy.polynomial.chebyshev | gap G-BASIS-CONVERSION (basis conversion and construction from roots) | `cheb2poly`, `chebfromroots`, `poly2cheb` |
+| numpy.polynomial.chebyshev | gap G-SERIES-ALGEBRA (series constants, arithmetic and trimming) | `chebadd`, `chebdiv`, `chebdomain`, `chebline`, `chebmul`, `chebmulx`, `chebone`, `chebpow`, `chebsub`, `chebtrim`, `chebx`, `chebzero` |
+| numpy.polynomial.chebyshev | gap G-SERIES-ROOTS (companion matrix and roots of a polynomial or series) | `chebcompanion`, `chebroots` |
+| numpy.polynomial.chebyshev | gap G-SERIES-CALCULUS (derivative and integral of a series) | `chebder`, `chebint` |
+| numpy.polynomial.chebyshev | gap G-FIT-INTERPOLATION (fitting, interpolation, extrema points) | `chebfit`, `chebinterpolate`, `chebpts2` |
+| numpy.polynomial.chebyshev | row GAUSS-LEGENDRE-AND-GAUSS-CHEBYSHEV-RULES | `chebgauss`, `chebpts1` |
+| numpy.polynomial.chebyshev | gap G-MULTIDIMENSIONAL (2-D and 3-D forms) | `chebgrid2d`, `chebgrid3d`, `chebval2d`, `chebval3d`, `chebvander2d`, `chebvander3d` |
+| numpy.polynomial.chebyshev | row CLENSHAW-CHEBYSHEV-AND-LEGENDRE-SERIES | `chebval` |
+| numpy.polynomial.chebyshev | row seed (all-orders fill form) | `chebvander` |
+| numpy.polynomial.chebyshev | gap G-WEIGHT-FUNCTION (pointwise weight function) | `chebweight` |
+| numpy.polynomial.legendre | gap G-COEFFICIENT-OBJECTS (power-basis coefficient or series objects) | `Legendre` |
+| numpy.polynomial.legendre | gap G-BASIS-CONVERSION (basis conversion and construction from roots) | `leg2poly`, `legfromroots`, `poly2leg` |
+| numpy.polynomial.legendre | gap G-SERIES-ALGEBRA (series constants, arithmetic and trimming) | `legadd`, `legdiv`, `legdomain`, `legline`, `legmul`, `legmulx`, `legone`, `legpow`, `legsub`, `legtrim`, `legx`, `legzero` |
+| numpy.polynomial.legendre | gap G-SERIES-ROOTS (companion matrix and roots of a polynomial or series) | `legcompanion`, `legroots` |
+| numpy.polynomial.legendre | gap G-SERIES-CALCULUS (derivative and integral of a series) | `legder`, `legint` |
+| numpy.polynomial.legendre | gap G-FIT-INTERPOLATION (fitting, interpolation, extrema points) | `legfit` |
+| numpy.polynomial.legendre | row GAUSS-LEGENDRE-AND-GAUSS-CHEBYSHEV-RULES | `leggauss` |
+| numpy.polynomial.legendre | gap G-MULTIDIMENSIONAL (2-D and 3-D forms) | `leggrid2d`, `leggrid3d`, `legval2d`, `legval3d`, `legvander2d`, `legvander3d` |
+| numpy.polynomial.legendre | row CLENSHAW-CHEBYSHEV-AND-LEGENDRE-SERIES | `legval` |
+| numpy.polynomial.legendre | row seed (all-orders fill form) | `legvander` |
+| numpy.polynomial.legendre | gap G-WEIGHT-FUNCTION (pointwise weight function) | `legweight` |
+| numpy.polynomial.hermite | gap G-COEFFICIENT-OBJECTS (power-basis coefficient or series objects) | `Hermite` |
+| numpy.polynomial.hermite | gap G-BASIS-CONVERSION (basis conversion and construction from roots) | `herm2poly`, `hermfromroots`, `poly2herm` |
+| numpy.polynomial.hermite | gap G-SERIES-ALGEBRA (series constants, arithmetic and trimming) | `hermadd`, `hermdiv`, `hermdomain`, `hermline`, `hermmul`, `hermmulx`, `hermone`, `hermpow`, `hermsub`, `hermtrim`, `hermx`, `hermzero` |
+| numpy.polynomial.hermite | gap G-SERIES-ROOTS (companion matrix and roots of a polynomial or series) | `hermcompanion`, `hermroots` |
+| numpy.polynomial.hermite | gap G-SERIES-CALCULUS (derivative and integral of a series) | `hermder`, `hermint` |
+| numpy.polynomial.hermite | gap G-FIT-INTERPOLATION (fitting, interpolation, extrema points) | `hermfit` |
+| numpy.polynomial.hermite | row GAUSS-HERMITE-LAGUERRE-GEGENBAUER-JACOBI-RULES | `hermgauss` |
+| numpy.polynomial.hermite | gap G-MULTIDIMENSIONAL (2-D and 3-D forms) | `hermgrid2d`, `hermgrid3d`, `hermval2d`, `hermval3d`, `hermvander2d`, `hermvander3d` |
+| numpy.polynomial.hermite | gap G-OTHER-SERIES (Hermite and Laguerre series summation) | `hermval` |
+| numpy.polynomial.hermite | row HERMITE-H-AND-HE-EVALUATION (all-orders fill form) | `hermvander` |
+| numpy.polynomial.hermite | gap G-WEIGHT-FUNCTION (pointwise weight function) | `hermweight` |
+| numpy.polynomial.hermite_e | gap G-COEFFICIENT-OBJECTS (power-basis coefficient or series objects) | `HermiteE` |
+| numpy.polynomial.hermite_e | gap G-BASIS-CONVERSION (basis conversion and construction from roots) | `herme2poly`, `hermefromroots`, `poly2herme` |
+| numpy.polynomial.hermite_e | gap G-SERIES-ALGEBRA (series constants, arithmetic and trimming) | `hermeadd`, `hermediv`, `hermedomain`, `hermeline`, `hermemul`, `hermemulx`, `hermeone`, `hermepow`, `hermesub`, `hermetrim`, `hermex`, `hermezero` |
+| numpy.polynomial.hermite_e | gap G-SERIES-ROOTS (companion matrix and roots of a polynomial or series) | `hermecompanion`, `hermeroots` |
+| numpy.polynomial.hermite_e | gap G-SERIES-CALCULUS (derivative and integral of a series) | `hermeder`, `hermeint` |
+| numpy.polynomial.hermite_e | gap G-FIT-INTERPOLATION (fitting, interpolation, extrema points) | `hermefit` |
+| numpy.polynomial.hermite_e | row GAUSS-HERMITE-LAGUERRE-GEGENBAUER-JACOBI-RULES | `hermegauss` |
+| numpy.polynomial.hermite_e | gap G-MULTIDIMENSIONAL (2-D and 3-D forms) | `hermegrid2d`, `hermegrid3d`, `hermeval2d`, `hermeval3d`, `hermevander2d`, `hermevander3d` |
+| numpy.polynomial.hermite_e | gap G-OTHER-SERIES (Hermite and Laguerre series summation) | `hermeval` |
+| numpy.polynomial.hermite_e | row HERMITE-H-AND-HE-EVALUATION (all-orders fill form) | `hermevander` |
+| numpy.polynomial.hermite_e | gap G-WEIGHT-FUNCTION (pointwise weight function) | `hermeweight` |
+| numpy.polynomial.laguerre | gap G-COEFFICIENT-OBJECTS (power-basis coefficient or series objects) | `Laguerre` |
+| numpy.polynomial.laguerre | gap G-BASIS-CONVERSION (basis conversion and construction from roots) | `lag2poly`, `lagfromroots`, `poly2lag` |
+| numpy.polynomial.laguerre | gap G-SERIES-ALGEBRA (series constants, arithmetic and trimming) | `lagadd`, `lagdiv`, `lagdomain`, `lagline`, `lagmul`, `lagmulx`, `lagone`, `lagpow`, `lagsub`, `lagtrim`, `lagx`, `lagzero` |
+| numpy.polynomial.laguerre | gap G-SERIES-ROOTS (companion matrix and roots of a polynomial or series) | `lagcompanion`, `lagroots` |
+| numpy.polynomial.laguerre | gap G-SERIES-CALCULUS (derivative and integral of a series) | `lagder`, `lagint` |
+| numpy.polynomial.laguerre | gap G-FIT-INTERPOLATION (fitting, interpolation, extrema points) | `lagfit` |
+| numpy.polynomial.laguerre | row GAUSS-HERMITE-LAGUERRE-GEGENBAUER-JACOBI-RULES | `laggauss` |
+| numpy.polynomial.laguerre | gap G-MULTIDIMENSIONAL (2-D and 3-D forms) | `laggrid2d`, `laggrid3d`, `lagval2d`, `lagval3d`, `lagvander2d`, `lagvander3d` |
+| numpy.polynomial.laguerre | gap G-OTHER-SERIES (Hermite and Laguerre series summation) | `lagval` |
+| numpy.polynomial.laguerre | row LAGUERRE-AND-GENERALIZED-LAGUERRE-EVALUATION (all-orders fill form) | `lagvander` |
+| numpy.polynomial.laguerre | gap G-WEIGHT-FUNCTION (pointwise weight function) | `lagweight` |
+| mpmath | gap G-OTHER-FUNCTIONS (not a classical orthogonal polynomial or Gauss rule) | `bell`, `bernpoly`, `cyclotomic`, `eigh`, `eigsy`, `ellipe`, `ellipf`, `ellipfun`, `ellippi`, `eulerpoly`, `ff`, `findpoly`, `jacobian`, `jtheta`, `pade`, `pcfd`, `pcfu`, `pcfv`, `pcfw`, `polyexp`, `polygamma`, `polylog`, `rf`, `svd`, `svd_r`, `taylor` |
+| mpmath | gap G-FIT-INTERPOLATION (fitting, interpolation, extrema points) | `chebyfit` |
+| mpmath | row seed | `chebyt`, `chebyu`, `legendre` |
+| mpmath | row GAUSS-HERMITE-LAGUERRE-GEGENBAUER-JACOBI-RULES; row GAUSS-LEGENDRE-AND-GAUSS-CHEBYSHEV-RULES (its legendre01 type: G-SHIFTED) | `gauss_quadrature` |
+| mpmath | row GEGENBAUER-AND-JACOBI-EVALUATION | `gegenbauer`, `jacobi` |
+| mpmath | row HERMITE-H-AND-HE-EVALUATION | `hermite` |
+| mpmath | row LAGUERRE-AND-GENERALIZED-LAGUERRE-EVALUATION | `laguerre` |
+| mpmath | excluded: Later, not in 0.1 (associated Legendre functions and spherical harmonics) | `legenp`, `legenq`, `spherharm` |
+| mpmath | gap G-SERIES-ROOTS (companion matrix and roots of a polynomial or series) | `polyroots` |
+| mpmath | gap G-POWER-BASIS (monomial-basis polynomials) | `polyval` |
+| mpmath | gap G-INTEGRATORS (integration of a caller function) | `quad`, `quadgl`, `quadosc`, `quadsubdiv`, `quadts` |
+
+## R3-4 citation reads (D6.2)
+
+Date 2026-12-08. No citation source was read: this run has no network access, and the repository holds
+no copy of the DLMF, the papers or the books. The date 2026-11-29 is the read date that the docs
+inherit from the specs; it is not a read by this audit. No locator is added. D6.2 stays SKIPPED.
+To close it, a run that can open the DLMF sections must read each locator below. The papers and
+books need a copy from the owner.
+
+| Citation in item docs | Files under src/ | Read in this audit |
+|---|---|---|
+| 18.9.1 | chebyshev.rs, gegenbauer.rs, hermite.rs, jacobi.rs, laguerre.rs, legendre.rs, recur.rs, series.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
+| 18.9.2 | jacobi.rs, recurrence.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
+| 3.5.21 | gauss_legendre.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
+| 3.5.22 | gauss_chebyshev.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
+| 3.5.23–3.5.24 | gauss_chebyshev.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
+| 3.5.26–3.5.28 | gauss_classical.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
+| 3.5.30 | discrete.rs, recurrence.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
+| Clenshaw (1955) | series.rs | unread (text not available); locator missing |
+| Gautschi (2004) | discrete.rs | unread (text not available); locator missing |
+| Golub and Welsch (1969) | gauss_classical.rs | unread (text not available); locator missing |
+| Golub–Welsch | gauss_classical.rs, golub_welsch.rs | unread (text not available); locator missing |
+| Gragg and Harrod (1984) | discrete.rs | unread (text not available); locator missing |
+| Table 18.3.1 | family.rs, recurrence.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
+| Table 18.9.1 | chebyshev.rs, gegenbauer.rs, hermite.rs, jacobi.rs, laguerre.rs, legendre.rs, series.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
+| no source text was read | gauss_lobatto.rs | unread: the docs name no source, locator missing |

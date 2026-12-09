@@ -508,7 +508,7 @@ def citations_table() -> str:
     lines = ["| Citation in item docs | Files under src/ | Read in this audit |", "|---|---|---|"]
     for hit, files in sorted(found.items()):
         if hit.startswith(("Table", "3.", "18.")):
-            state = "unread (DLMF site not reachable); spec author's read date 2026-11-29 only"
+            state = "unread (no network in this run); spec author's read date 2026-11-29 only"
         elif hit.startswith("no source"):
             state = "unread: the docs name no source, locator missing"
         else:
