@@ -120,6 +120,7 @@ try {
       [() => r.legendreP(o.maxOrder + 1, 0.5), { status: 2, code: 'order_too_large', input: 'n' }],
       [() => r.stieltjes([-1, 1], [1, 1], 3), { status: 3, code: 'length_mismatch' }],
       [() => r.gaussLegendre(0), { status: 4, code: 'empty_slice' }],
+      [() => r.stieltjes([0, 0], [1, 1], 2), { status: 5, code: 'no_convergence' }],
       [() => r.familyCheck({ name: 'other' }), { status: 9, code: 'unknown_family' }],
     ]) {
       raises(fields[0], fields[1], `${precision} payload ${fields[1].status}`);

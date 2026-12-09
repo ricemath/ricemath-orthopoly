@@ -142,6 +142,13 @@ for my $suffix ( q{}, '_f32' ) {
     is( [ $family->status, $family->kind_name ], [ 9, 'UnknownFamily' ], 'family status' );
     ok( length "$family", 'family error stringifies' );
 }
+for my $suffix ( q{}, '_f32' ) {
+    my $call    = Math::RiceMath::Orthopoly->can("stieltjes$suffix");
+    my $stalled = dies { $call->( [ 0, 0 ], [ 1, 1 ], [ 0, 0 ], [ 0, 0 ], [ (0) x 4 ] ) };
+    isa_ok( $stalled, ['Math::RiceMath::Orthopoly::Error::NoConvergence'] );
+    is( $stalled->status, 5, 'no convergence status' );
+    ok( length $stalled->reason, 'no convergence reason' );
+}
 is( Math::RiceMath::Orthopoly::legendre_p( 2, 0.5 ), $first, 'call after error' );
 
 open my $pod, '<', File::Spec->catfile( $FindBin::Bin, '../lib/Math/RiceMath/Orthopoly.pm' )

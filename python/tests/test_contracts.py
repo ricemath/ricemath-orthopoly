@@ -55,6 +55,12 @@ def check_error_payloads(module: ModuleType) -> None:
             if status == 9:
                 equal(error.value, 99)
             equal(scalar(2, 0.5), before)
+        with pytest.raises(module.NoConvergenceError) as stalled:
+            discrete([0.0, 0.0], [1.0, 1.0], 2)
+        error = stalled.value
+        equal((error.status, error.status_name), (5, "no_convergence"))
+        equal(bool(error.reason), second=True)
+        equal(scalar(2, 0.5), before)
 
 
 def test_utility_shapes() -> None:

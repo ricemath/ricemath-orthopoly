@@ -70,4 +70,9 @@ end
 %! assert(err.status, 9);
 %! assert(err.kind_name, 'unknown_family');
 %! check_form('invalid_input', 1, 'chebyshev_t', false, {2, single(NaN)}, {'name'; 'reason'});
+%! for is_double = [true, false]
+%!     [~, err] = ricemath_orthopoly_call('stieltjes', is_double, [0, 0], [1, 1], 2);
+%!     assert(err.status, 5);
+%!     assert(err.kind_name, 'no_convergence');
+%! end
 %! assert(ricemath.orthopoly.chebyshev_t(3, 0.5), first);

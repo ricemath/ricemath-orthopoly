@@ -32,6 +32,9 @@ func errorContracts[T Float](t *testing.T) {
 	var empty *EmptySliceError
 	equal(t, errors.As(LegendrePAll(T(0.5), []T{}), &empty), true)
 	equal(t, *empty, EmptySliceError{"out"})
+	var stalled *NoConvergenceError
+	err = Stieltjes([]T{0, 0}, []T{1, 1}, make([]T, 2), make([]T, 2), make([]T, 4))
+	equal(t, errors.As(err, &stalled) && stalled.Reason != "", true)
 	after, err := LegendreP(2, T(0.5))
 	equal(t, err, error(nil))
 	equal(t, after, before)
