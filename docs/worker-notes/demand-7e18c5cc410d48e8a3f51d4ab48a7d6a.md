@@ -2,3 +2,4 @@
 - Plan: read AGENTS.md, package.json, Cargo.toml, package.mjs, gate.sh; edit; run node --test and gate.
 - edits done (Cargo.toml, package.json, package.mjs); running node test then gate.
 - 2026-12-09T05:17:39Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: Cargo.toml, docs/worker-notes/demand-7e18c5cc410d48e8a3f51d4ab48a7d6a.md, wasm/js/package.json, wasm/tests/package.mjs.
+- 2026-12-09T05:18:39Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: Cargo.toml, docs/worker-notes/demand-7e18c5cc410d48e8a3f51d4ab48a7d6a.md, wasm/js/package.json, wasm/tests/package.mjs.
