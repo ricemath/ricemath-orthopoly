@@ -133,6 +133,28 @@ is( [ $error->field, $error->found, $error->expected ], [ 'weights', 0, 1 ], 'le
     chdir $cwd or croak "restore directory: $!";
     is( $load_error, undef, 'default library remains anchored after changing directory' );
 }
+
+# SVERIF D5: unknown family payload in both types; a later call is unaffected.
+my $first = Math::RiceMath::Orthopoly::legendre_p( 2, 0.5 );
+for my $suffix ( q{}, '_f32' ) {
+    my $call   = Math::RiceMath::Orthopoly->can("recurrence_table$suffix");
+    my $family = dies { $call->( 'nope', [0], [0] ) };
+    isa_ok( $family, ['Math::RiceMath::Orthopoly::Error::UnknownFamily'] );
+    is( [ $family->status, $family->kind_name ], [ 9, 'UnknownFamily' ], 'family status' );
+    ok( length "$family", 'family error stringifies' );
+}
+for my $suffix ( q{}, '_f32' ) {
+    my $call    = Math::RiceMath::Orthopoly->can("stieltjes$suffix");
+    my $stalled = dies { $call->( [ 0, 0 ], [ 1, 1 ], [ 0, 0 ], [ 0, 0 ], [ (0) x 4 ] ) };
+    isa_ok( $stalled, ['Math::RiceMath::Orthopoly::Error::NoConvergence'] );
+    is( $stalled->status, 5, 'no convergence status' );
+    ok( length $stalled->reason, 'no convergence reason' );
+    my $series = Math::RiceMath::Orthopoly->can("legendre_p_all$suffix");
+    my $empty  = dies { $series->( 0.5, [] ) };
+    is( [ $empty->status, $empty->field ], [ 4, 'out' ], 'empty slice payload' );
+}
+is( Math::RiceMath::Orthopoly::legendre_p( 2, 0.5 ), $first, 'call after error' );
+
 open my $pod, '<', File::Spec->catfile( $FindBin::Bin, '../lib/Math/RiceMath/Orthopoly.pm' )
     or croak "POD: $!";
 my $text = do { local $/ = undef; <$pod> };

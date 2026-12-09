@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "pyrmathorthopoly"
-version = "0.1.0"
+version = "0.1.1"
 description = "Calculate classical orthogonal polynomials and Gauss quadrature rules in double and single precision."
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]

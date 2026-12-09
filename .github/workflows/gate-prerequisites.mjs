@@ -20,6 +20,8 @@ function checkWorkflowPins(folder) {
   }
   for (const file of files.filter((name) => name.endsWith('.yml'))) {
     for (const line of readFileSync(join(folder, file), 'utf8').split('\n')) {
+      // macos-13 and macos-14 are retired GitHub runners: a job on them never runs.
+      assert.doesNotMatch(line, /\bmacos-1[34]\b/, `${file}: retired runner macos-13 or macos-14 is not allowed`);
       if (!/^\s*(?:-\s*)?uses\s*:/.test(line)) continue;
       assert.match(line, /^\s*(?:-\s*)?uses: [\w.-]+\/[\w.-]+(?:\/[\w./-]+)?@[a-fA-F0-9]{40} # \S.*$/, `${file}: action must use a full commit hash and tag comment`);
     }
@@ -304,6 +306,22 @@ if (process.argv[2] === '--check-workflows') {
       const folder = mkdtempSync(join(tmpdir(), 'gate-pins-'));
       try {
         writeFileSync(join(folder, 'ci.yml'), `${line}\n`);
+        const result = spawnSync(process.execPath, [fileURLToPath(import.meta.url), '--check-workflows', folder], { encoding: 'utf8', timeout: 5000 });
+        assert.equal(result.status, passes ? 0 : 1, result.stderr);
+      } finally {
+        rmSync(folder, { recursive: true, force: true });
+      }
+    });
+  }
+  for (const [name, line, passes] of [
+    ['retired macOS runner fails', '    runs-on: macos-13', false],
+    ['retired macOS 14 runner fails', '          - runner: macos-14', false],
+    ['current macOS runner passes', '          - runner: macos-15-intel', true],
+  ]) {
+    test(name, () => {
+      const folder = mkdtempSync(join(tmpdir(), 'gate-runners-'));
+      try {
+        writeFileSync(join(folder, 'wheels.yml'), `${line}\n`);
         const result = spawnSync(process.execPath, [fileURLToPath(import.meta.url), '--check-workflows', folder], { encoding: 'utf8', timeout: 5000 });
         assert.equal(result.status, passes ? 0 : 1, result.stderr);
       } finally {

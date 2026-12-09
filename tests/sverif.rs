@@ -576,8 +576,68 @@ fn binding_replays_have_inventory_guards_and_named_gaps() {
         );
         assert!(report.contains(path));
     }
-    assert!(report.contains("RM_ORTHOPOLY_NO_CONVERGENCE` | GAP:"));
+    assert!(report.contains("RM_ORTHOPOLY_NO_CONVERGENCE` | Publicly reachable"));
     assert!(report.contains("GAP: utility functions"));
+}
+
+// Given the D5 contract matrix, when its named proving tests are inspected,
+// then each exists in its file and unreachable fallbacks are recorded separately.
+#[test]
+fn binding_contract_matrix_names_existing_tests() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let read = |path: &str| std::fs::read_to_string(root.join(path)).unwrap();
+    let report = read("docs/sverif/report.md");
+    // Each contract test the D5 matrix names exists in the named file.
+    for (path, test) in [
+        (
+            "capi/tests/sverif_contracts.rs",
+            "fn utility_shapes_status_names_version_and_max_order",
+        ),
+        (
+            "capi/tests/sverif_contracts.rs",
+            "fn independent_calls_refill_detail_and_null_detail_is_allowed",
+        ),
+        (
+            "capi/tests/sverif_contracts.rs",
+            "RM_ORTHOPOLY_NULL_POINTER",
+        ),
+        (
+            "capi/tests/sverif_contracts.rs",
+            "RM_ORTHOPOLY_UNKNOWN_FAMILY",
+        ),
+        (
+            "python/pyo3/tests/test_replay.py",
+            "def test_batch_selectors_agree_with_scalars",
+        ),
+        (
+            "python/pyo3/tests/test_replay.py",
+            "def test_batch_selector_and_payload_errors",
+        ),
+        ("python/pyo3/tests/test_batch.py", "def test_batch_errors"),
+        ("python/tests/test_contracts.py", "def test_error_payloads"),
+        (
+            "python/pyo3/tests/test_contracts.py",
+            "def test_pyo3_error_payloads",
+        ),
+        ("go/contracts_test.go", "func TestBindingErrorContracts"),
+        ("go/contracts_test.go", "func TestFamilyContracts"),
+        (
+            "go/cgo/orthopolycgo_test.go",
+            "func TestBindingErrorContracts",
+        ),
+        ("wasm/tests/smoke.mjs", "code: 'no_convergence'"),
+        ("perl/t/02-part2.t", "Error::NoConvergence"),
+        ("matlab/tests/test_errors.m", "'no_convergence'"),
+    ] {
+        assert!(read(path).contains(test), "{path}: {test} removed");
+        assert!(report.contains(path), "{path}: missing D5 evidence");
+    }
+    for status in ["PANIC", "UNKNOWN_ERROR"] {
+        assert!(
+            report.contains(&format!("RM_ORTHOPOLY_{status}` | Unreachable fallback")),
+            "{status}: fallback must be recorded separately"
+        );
+    }
 }
 
 // ---- D4.1 to D4.5: evaluation identities at fresh oracle inputs ----
@@ -2014,6 +2074,7 @@ fn core_sources_allocate_nothing_and_confine_unsafe() {
         .filter(|l| !l.is_empty() && !l.starts_with('#'))
         .collect();
     assert_eq!(names, ["libm = \"0.2\""]);
+    assert!(cargo.contains("\npublish = false"));
     assert!(
         source("src/lib.rs").contains("#![cfg_attr(not(feature = \"simd\"), forbid(unsafe_code))]")
     );
