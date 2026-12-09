@@ -2959,3 +2959,6 @@ pkg: cannot create file /home/kevin/.config/octave/api-v61/octave_packages
  assert(rows(differences), 0);
  assert(isempty(missing), ['No result line for: ', strjoin(missing, ', ')]);
 replay: 5000 calls completed
+replay: 10000 calls completed
+replay: 15000 calls completed
+replay: 20000 calls completed
