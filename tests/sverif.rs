@@ -2607,7 +2607,6 @@ macro_rules! d6_5_edges {
                     assert!((ws[i] - w6[i]).abs() <= tol * w6[i], "{name} weight {i}");
                 }
             }
-            // One coefficient pair: the one-node rule (alpha[0], beta[0]).
             let (mut x, mut w, mut k) = ([<$t>::default()], [<$t>::default()], [<$t>::default()]);
             gauss_from_recurrence(&[0.25], &[3.0], &mut x, &mut w, &mut k).unwrap();
             assert!(
