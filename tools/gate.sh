@@ -44,6 +44,10 @@ node .github/workflows/gate-prerequisites.mjs --check-workflows .github/workflow
 python3 -I tools/check_action_pins.py --self-test
 python3 -I tools/check_action_pins.py
 
+step "npm.yml publishes only on an npm-v tag, in environment npm; a manual run is a dry run"
+python3 -I tools/check_npm_workflow.py --self-test
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
+
 step "wheels.yml publishes only on a py-v tag, through PyPI trusted publishing (standard-library check)"
 python3 -I - <<'PY'
 import re
