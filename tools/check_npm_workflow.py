@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Check .github/workflows/npm.yml: npm publish runs only on a tag, in environment npm.
 
 A manual run (workflow_dispatch) must never publish. Standard library only.
@@ -22,16 +21,9 @@ USES_LINE = re.compile(r"^\s*(?:-\s*)?uses\s*:\s*(\S+)")
 SHA = re.compile(r"[0-9a-fA-F]{40}")
 
 
-def check(path, text):
-    """Return a list of error strings, each with the file and the line number."""
-    errors = []
-    lines = text.splitlines()
-
-    def fail(number, message):
-        errors.append(f"{path}:{number}: {message}")
-
-    # Map each line of the jobs section to its job name.
-    owner = {}
+def job_owners(lines: list[str]) -> dict[int, str]:
+    """Map each line number (1-based) in the jobs section to the name of its job."""
+    owners: dict[int, str] = {}
     in_jobs = False
     current = None
     for number, line in enumerate(lines, 1):
@@ -46,40 +38,60 @@ def check(path, text):
         if job:
             current = job[1]
         if current is not None:
-            owner[number] = current
+            owners[number] = current
+    return owners
 
-    def job_lines(name):
-        return [(n, line) for n, line in enumerate(lines, 1) if owner.get(n) == name]
 
+def check_triggers(path: str, lines: list[str]) -> list[str]:
+    """Check that the tag trigger is npm-v* and that workflow_dispatch is present."""
+    errors = []
     if not any(re.match(r"^  workflow_dispatch:\s*$", line) for line in lines):
-        fail(1, "workflow_dispatch trigger is missing")
-
-    tags = [(n, TAGS_LINE.match(line)[1].strip()) for n, line in enumerate(lines, 1) if TAGS_LINE.match(line)]
+        errors.append(f"{path}:1: workflow_dispatch trigger is missing")
+    tags = [(n, TAGS_LINE.match(line)[1].strip()) for n, line in enumerate(lines, 1)
+            if TAGS_LINE.match(line)]
     if not tags:
-        fail(1, "tag trigger is missing: the tag pattern must be npm-v*")
+        errors.append(f"{path}:1: tag trigger is missing: the tag pattern must be npm-v*")
     for number, value in tags:
         if value != "['npm-v*']":
-            fail(number, f"tag pattern must be 'npm-v*', found {value}")
+            errors.append(f"{path}:{number}: tag pattern must be 'npm-v*', found {value}")
+    return errors
 
+
+def check_publish_lines(path: str, lines: list[str], owners: dict[int, str]) -> list[str]:
+    """Every npm publish that is not a dry run needs a tag-only job if and environment npm."""
+    errors = []
     for number, line in enumerate(lines, 1):
         if "npm publish" not in line or "--dry-run" in line or line.lstrip().startswith("#"):
             continue
-        job = owner.get(number)
+        job = owners.get(number)
         if job is None:
-            fail(number, "npm publish without --dry-run is outside any job")
+            errors.append(f"{path}:{number}: npm publish without --dry-run is outside any job")
             continue
-        block = job_lines(job)
-        if not any(JOB_IF_LINE.match(text) and TAG_ONLY_IF in text for _, text in block):
-            fail(number, f"npm publish without --dry-run can run on workflow_dispatch: job {job} has no tag-only if:")
-        if not any(ENVIRONMENT_LINE.match(text) for _, text in block):
-            fail(number, f"publish in job {job} has no environment: npm")
+        block = [text for n, text in enumerate(lines, 1) if owners.get(n) == job]
+        if not any(JOB_IF_LINE.match(text) and TAG_ONLY_IF in text for text in block):
+            errors.append(f"{path}:{number}: npm publish without --dry-run can run on "
+                          f"workflow_dispatch: job {job} has no tag-only if:")
+        if not any(ENVIRONMENT_LINE.match(text) for text in block):
+            errors.append(f"{path}:{number}: publish in job {job} has no environment: npm")
+    return errors
 
+
+def check_tag_version_and_dry_run(path: str, lines: list[str]) -> list[str]:
+    """Check the tag/version rule and that the manual run is a dry run."""
+    errors = []
+    has_check = any("npm-v$version" in line for line in lines)
+    has_exit = any(line.strip() == "exit 1" for line in lines)
+    if not (has_check and has_exit):
+        errors.append(f"{path}:1: the tag/version check is missing: a tag must be npm-v plus "
+                      "the version of wasm/js/package.json")
     if not any("npm publish --dry-run --access public" in line for line in lines):
-        fail(1, "the manual run must run npm publish --dry-run --access public")
+        errors.append(f"{path}:1: the manual run must run npm publish --dry-run --access public")
+    return errors
 
-    if not any("npm-v$version" in line for line in lines) or not any(line.strip() == "exit 1" for line in lines):
-        fail(1, "the tag/version check is missing: a tag must be npm-v plus the version of wasm/js/package.json")
 
+def check_pins(path: str, lines: list[str]) -> list[str]:
+    """Every action must be pinned by a full 40-character commit sha."""
+    errors = []
     for number, line in enumerate(lines, 1):
         match = USES_LINE.match(line)
         if not match:
@@ -87,8 +99,18 @@ def check(path, text):
         ref = match[1]
         sha = ref.rpartition("@")[2]
         if "@" not in ref or not SHA.fullmatch(sha):
-            fail(number, f"action is not pinned by a 40-character sha: {ref}")
+            errors.append(f"{path}:{number}: action is not pinned by a 40-character sha: {ref}")
     return errors
+
+
+def check(path: str, text: str) -> list[str]:
+    """Return the errors of one workflow text; each error names the file and the line."""
+    lines = text.splitlines()
+    owners = job_owners(lines)
+    return (check_triggers(path, lines)
+            + check_publish_lines(path, lines, owners)
+            + check_tag_version_and_dry_run(path, lines)
+            + check_pins(path, lines))
 
 
 GOOD = """name: npm
@@ -135,26 +157,25 @@ jobs:
         run: npm publish --provenance --access public
 """
 
+PIN = "actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683"
+TAG_IF = "    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'npm-v')\n"
+
 CASES = [
-    ("publish runs on workflow_dispatch",
-     GOOD.replace("    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'npm-v')\n", ""),
+    ("publish runs on workflow_dispatch", GOOD.replace(TAG_IF, ""),
      "can run on workflow_dispatch"),
-    ("publish has no environment: npm",
-     GOOD.replace("    environment: npm\n", ""),
+    ("publish has no environment: npm", GOOD.replace("    environment: npm\n", ""),
      "has no environment: npm"),
-    ("tag pattern is not npm-v*",
-     GOOD.replace("tags: ['npm-v*']", "tags: ['v*']"),
+    ("tag pattern is not npm-v*", GOOD.replace("tags: ['npm-v*']", "tags: ['v*']"),
      "tag pattern must be 'npm-v*'"),
-    ("tag/version check is missing",
-     GOOD.replace("npm-v$version", "npm-x"),
+    ("tag/version check is missing", GOOD.replace("npm-v$version", "npm-x"),
      "the tag/version check is missing"),
-    ("action is not pinned by a sha",
-     GOOD.replace("actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683", "actions/checkout@v4", 1),
+    ("action is not pinned by a sha", GOOD.replace(PIN, "actions/checkout@v4", 1),
      "not pinned by a 40-character sha"),
 ]
 
 
-def self_test():
+def self_test() -> int:
+    """Run the good file and each failure case; return 0 when every case behaves."""
     failures = []
     good = check("self-test good file", GOOD)
     if good:
@@ -170,7 +191,8 @@ def self_test():
     return 0
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
+    """Check the workflow named by the argument, or run the self-test."""
     if argv[1:] == ["--self-test"]:
         return self_test()
     path = argv[1] if len(argv) > 1 else DEFAULT_FILE
@@ -178,7 +200,8 @@ def main(argv):
     if errors:
         print("\n".join(errors), file=sys.stderr)
         return 1
-    print(f"{path}: npm publish runs only on an npm-v tag, in environment npm; a manual run is a dry run")
+    print(f"{path}: npm publish runs only on an npm-v tag, in environment npm; "
+          "a manual run is a dry run")
     return 0
 
 
