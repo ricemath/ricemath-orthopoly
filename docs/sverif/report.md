@@ -742,3 +742,29 @@ books need a copy from the owner.
 | Table 18.3.1 | family.rs, recurrence.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
 | Table 18.9.1 | chebyshev.rs, gegenbauer.rs, hermite.rs, jacobi.rs, laguerre.rs, legendre.rs, series.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
 | no source text was read | gauss_lobatto.rs | unread: the docs name no source, locator missing |
+
+## Recheck 3 (2026-12-09)
+
+Base 02806108. This row changed no line of src/, the bindings, spec/, fixtures, shared helpers, PLAN.md,
+README.md or Cargo.toml.
+
+### Evidence
+
+- Ignored tests: tests/sverif.rs has no `#[ignore]`, so no test had to be turned on. `cargo test --offline
+  --test sverif` prints `test result: ok. 44 passed; 0 failed; 0 ignored` (2.20 s).
+- Oracle retry: `python3 -I -c 'import mpmath'` succeeds. `python3 -I tools/sverif/fresh_points.py --check`
+  prints `check: 54 retained rows match oracle digits; no fixture collisions` and `precision: 60; mpmath
+  1.3.0; numpy 2.3.5; scipy 1.16.3`. No statement is SKIPPED for a missing oracle tool.
+- Statement table: every statement is yes or PASS except D6.2 (SKIPPED). The R3 fix rows closed D1.28,
+  D2.11, D6.1, D6.3, D6.4, D6.5 and D6.6; their rows above carry the evidence.
+- D6.2 retry: no DLMF page, paper or book is available in this run (no network, no copy in the
+  repository), so no locator can be recorded as read. Still SKIPPED with this reason.
+
+### Findings (recheck 3)
+
+- F1, F2, F3, F5, F6 and the binding GAPs: closed (evidence in the statement table and the R3 sections).
+- F4 (grade B, still open): D6.2, the citations of the item docs have no recorded read locator. The code
+  is not shown wrong; no test fails.
+- No C, D or F finding and no wrong computed value. The grade is the grade of the one open finding.
+
+SVERIF: B 2026-12-09 f52111e8
