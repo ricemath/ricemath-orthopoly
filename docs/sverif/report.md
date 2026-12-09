@@ -1,6 +1,7 @@
 # SVERIF report: release 0.1 check against docs/sverif/dod.md
 
 Recheck 1 base: 9bb6fb1a4962386365d982cc791664aee4afd471. Date 2026-12-06. Grade B.
+Recheck 2 base: 5a4d3f27bcef3da3d2b29b01f0b7c583c4065203. Date 2026-12-08. Grade B. See "Recheck 2" at the end.
 
 ## Statements
 
@@ -33,7 +34,7 @@ Recheck 1 base: 9bb6fb1a4962386365d982cc791664aee4afd471. Date 2026-12-06. Grade
 | D1.25 | yes | src/family.rs variants and check/support/is_symmetric; family::tests passes in gate |
 | D1.26 | yes | src/error.rs MAX_ORDER = 1 << 20; root re-exports and VERSION; crate version test and module-qualified fixture tests pass |
 | D1.27 | yes | grep of src/ for todo!/unimplemented!/panic! finds nothing; gate runs tools/check_specs.py |
-| D1.28 | SKIPPED | F2: source-availability limitation. PROVENANCE.md permits mpmath 1.3.0, scipy 1.16.3 and numpy 2.3.5 documentation only; none is vendored and this offline run retrieved none, so no upstream public-name list was read and none is claimed. The crate-side map of every public name to its PLAN scope row is in "R2 source and documentation audit" below |
+| D1.28 | SKIPPED | Recheck 2: still open (F2). The pinned mpmath 1.3.0, NumPy 2.3.5 and SciPy 1.16.3 now import in the isolated oracle environment, but their documentation is still not in the repository and no name list was generated or read in this row; F2 stays open for row R3-4. Recheck 1: F2: source-availability limitation. PROVENANCE.md permits mpmath 1.3.0, scipy 1.16.3 and numpy 2.3.5 documentation only; none is vendored and this offline run retrieved none, so no upstream public-name list was read and none is claimed. The crate-side map of every public name to its PLAN scope row is in "R2 source and documentation audit" below |
 | D1.29 | yes | PLAN.md Later, not in 0.1 lists the exclusions; present later bindings are audited below rather than excluded |
 | D1.30 | yes | Per-module table in "R2 source and documentation audit"; core_sources_allocate_nothing_and_confine_unsafe checks libm-only dependencies, publish=false, forbid(unsafe_code), no allocation token in src/ outside test modules and a SAFETY comment on every unsafe block of src/simd/; the gate builds default, no_std and SIMD modes |
 | D2.1 | yes | fresh_points_f64/f32 now compare scalar, derivative and all nine fill terminal values with 54 independent route O rows at O6 bounds |
@@ -46,7 +47,7 @@ Recheck 1 base: 9bb6fb1a4962386365d982cc791664aee4afd471. Date 2026-12-06. Grade
 | D2.8 | yes | fresh_remaining_rules_both_precisions: fresh Hermite-E, Laguerre, generalized Laguerre, Gegenbauer (lambda -0.375, 2.625) and Jacobi rules meet O7 in both types |
 | D2.9 | yes | fresh_series_both_precisions: generated coefficient vectors (N=3, 7, 12) at nine points meet O10 against 60-digit direct sums, Legendre and Chebyshev |
 | D2.10 | yes | fresh_discrete_measures_both_precisions: three generated distinct positive measures; Stieltjes and Lanczos meet O11 against a 60-digit Stieltjes procedure |
-| D2.11 | SKIPPED | F1: per-module method evidence and named tests in "R2 source and documentation audit"; method docs and key loops agree with PLAN O5, O8, O10 and O11, but a line-by-line proof of every module (monic/orthonormal conversions, each QL rotation) was not completed |
+| D2.11 | SKIPPED | Recheck 2: still open (F1, row R3-3); no fix row wrote the line-by-line formula comparison. Recheck 1: F1: per-module method evidence and named tests in "R2 source and documentation audit"; method docs and key loops agree with PLAN O5, O8, O10 and O11, but a line-by-line proof of every module (monic/orthonormal conversions, each QL rotation) was not completed |
 | D3.1 | yes | tests/sverif.rs d3_1_float_positions_both_types: every family scalar/fill x position rejects NaN/+inf/-inf with exact InvalidInput payload and accepts +-0, +-subnormal, +-MAX, +-MIN_POSITIVE, EPSILON in f32/f64; parameter positions (alpha, beta, lambda) reject non-finite, parameters before x |
 | D3.2 | yes | tests/sverif.rs d3_2_order_limits_all_families: nine families accept MAX_ORDER and reject MAX_ORDER+1 and usize::MAX with exact OrderTooLarge payload for n before NaN arguments; recurrence_coefficients k payload, both types |
 | D3.3 | yes | tests/sverif.rs d3_3_output_slice_limits: every fill form gives EmptySlice and OrderTooLarge (out, MAX_ORDER+1) leaving output untouched; MAX_ORDER+1 slice accepted and last entry bit-equal to scalar value, both types |
@@ -91,12 +92,12 @@ Recheck 1 base: 9bb6fb1a4962386365d982cc791664aee4afd471. Date 2026-12-06. Grade
 | D5.14 | yes | R2-4: `python/pyo3/tests/test_contracts.py` test_pyo3_error_payloads (statuses 1/2/3/4/5/9); BatchLengthError in `python/pyo3/tests/test_batch.py` and `python/pyo3/tests/test_replay.py` |
 | D5.15 | yes | R2-4: `python/pyo3/tests/test_replay.py` test_batch_selectors_agree_with_scalars (0/1/3 lanes, int and Family selectors, scalar bit agreement, both precisions) and test_batch_selector_and_payload_errors (unknown/non-int selectors, counts, lane status payload, series BatchLengthError, coeffs dtype BufferError, out unchanged); batch_kernel selector values in `python/pyo3/tests/test_batch.py`; with test_transcript_batch and `python/pyo3/tests/test_batch.py` test_batch_errors/test_empty_batch_validation (dtype, stride, length, empty buffers) |
 | D5.16 | yes | R2-4: replay matrix below: `capi/tests/replay.rs`, `wasm/tests/replay.mjs`, `python/tests/test_replay.py`, `python/pyo3/tests/test_replay.py`, `go/cgo/orthopolycgo_test.go`, `perl/t/02-part2.t`, `perl/t/03-part3.t`, `matlab/tests/test_replay.m` and the Go fixture tests; absent cgo groups are N |
-| D6.1 | SKIPPED | F3: item table in "R2 source and documentation audit" covers all 59 public core items (public_item_docs_match_audit); every fallible public function has an `# Errors` section; batch_kernel has none and the non-function items named in F3 have no domain or error text of their own |
-| D6.2 | SKIPPED | F4: module docs cite DLMF and the papers as inherited from the seed specs (DLMF read 2026-11-29; papers `read: none`); this audit read no citation source directly and adds no locator |
-| D6.3 | SKIPPED | F5: 30 public functions have no f32 statement in their own doc (listed in the item table, checked by public_item_docs_match_audit); core arithmetic is generic caller-type `Float` arithmetic; no rounding-sensitive f32 case was added |
-| D6.4 | SKIPPED | F3: every public function has a doc example; BATCH_CHUNK, BatchError, MAX_ORDER, Error, Family, Float and VERSION have none in their own doc. Doctests compile in the gate |
-| D6.5 | SKIPPED | F1: every evaluation module documents overflow sign and the inside-zero limit; rule, discrete and series item docs were not compared with the edge matrix |
-| D6.6 | SKIPPED | F6: PLAN.md lists "other languages" as later work while capi, wasm, go, python, perl, matlab, excel and excel-xll exist; README.md names no excel or excel-xll; neither is in the D5 replay table |
+| D6.1 | SKIPPED | Recheck 2: still open (F3, row R3-1); src/ docs unchanged since recheck 1 and public_item_docs_match_audit still passes against the item table. Recheck 1: F3: item table in "R2 source and documentation audit" covers all 59 public core items (public_item_docs_match_audit); every fallible public function has an `# Errors` section; batch_kernel has none and the non-function items named in F3 have no domain or error text of their own |
+| D6.2 | SKIPPED | Recheck 2: still open (F4, row R3-4); no citation source was read in this row. Recheck 1: F4: module docs cite DLMF and the papers as inherited from the seed specs (DLMF read 2026-11-29; papers `read: none`); this audit read no citation source directly and adds no locator |
+| D6.3 | SKIPPED | Recheck 2: still open (F5, row R3-1); the same 30 functions have F = n. Recheck 1: F5: 30 public functions have no f32 statement in their own doc (listed in the item table, checked by public_item_docs_match_audit); core arithmetic is generic caller-type `Float` arithmetic; no rounding-sensitive f32 case was added |
+| D6.4 | SKIPPED | Recheck 2: still open (F3, row R3-1). Recheck 1: F3: every public function has a doc example; BATCH_CHUNK, BatchError, MAX_ORDER, Error, Family, Float and VERSION have none in their own doc. Doctests compile in the gate |
+| D6.5 | SKIPPED | Recheck 2: still open (F1, row R3-2). Recheck 1: F1: every evaluation module documents overflow sign and the inside-zero limit; rule, discrete and series item docs were not compared with the edge matrix |
+| D6.6 | SKIPPED | Recheck 2: still open (F6, row R3-5); PLAN.md and README.md unchanged in this respect. Recheck 1: F6: PLAN.md lists "other languages" as later work while capi, wasm, go, python, perl, matlab, excel and excel-xll exist; README.md names no excel or excel-xll; neither is in the D5 replay table |
 | D7.1 | yes | check_fixtures: 14 files match MANIFEST; generator/families route flow and headers inspected: 60-digit O, scipy X, no core call in oracle definitions |
 | D7.2 | yes | R2-6 map in "D7.2-D7.4 route and bound audit": every public routine in f64 and f32 has fixture O and P assertions through tests/common; X (scipy) exists for the nine evaluators and nine Gauss rules; routes without scipy (Lobatto, Radau, recurrence, series, discrete, Golub-Welsch) name their independent alternative, not scipy |
 | D7.3 | yes | R2-6: five tests in tests/sverif.rs shift oracle values to 1.5 times each declared bound (value, derivative scale, node, relative small weight, moment, alpha, beta, series) and observe rejection; 0.5 times is accepted; no tolerance changed |
@@ -406,3 +407,45 @@ Skips: `--ignored --list` gives 0 tests, and no file in `tests/` has `#[ignore]`
 ignored, so no ignore must be tied to an open finding. Observable failures: each helper panics with
 `failed rows` and lists each row (proven by the D7.3 tests and `tests/replay_guard.rs`). Each new
 test takes less than 5 s, and each test takes less than one minute.
+
+## Recheck 2 (2026-12-08)
+
+Base 5a4d3f27bcef3da3d2b29b01f0b7c583c4065203, after the six SVERIF-FIX-R2 rows. This row changed
+no line of src/, the bindings, spec/, fixtures, shared helpers, PLAN.md, README.md or Cargo.toml.
+
+### Evidence
+
+- Ignored tests: tests/sverif.rs has no `#[ignore]`, so no test had to be turned on. Every open
+  finding is a missing proof or missing documentation, not a failing numerical test.
+- `cargo test --offline --test sverif` (run by the gate, default and second build mode):
+  `test result: ok. 40 passed; 0 failed; 0 ignored`, 1.63 s and 1.66 s. The 40 tests include the
+  R2 additions (`d3_*`, `d4_*`, `binding_contract_matrix_names_existing_tests`,
+  `fresh_guard_accepts_overlapping_fixture_orders`) and `public_item_docs_match_audit`, which
+  confirms that the item table of D6 still matches the source docs.
+- `git diff 9bb6fb1a..5a4d3f27 -- src` adds two unit tests in `mod tests` of src/golub_welsch.rs and
+  src/recur.rs and no doc line, so F3, F5 and the doc side of F1 (D6.5) are unchanged.
+- Oracle retry: `python3 -I -c 'import mpmath'` now succeeds. `python3 -I
+  tools/sverif/fresh_points.py --check` prints `check: 54 retained rows match oracle digits; no
+  fixture collisions`, `precision: 60; mpmath 1.3.0; numpy 2.3.5; scipy 1.16.3` and
+  `max scipy discrepancy / magnitude: 2.0354088784794536e-16`. This is the pinned stack, so the
+  recheck 1 version note is resolved for D2.2 and D7.5.
+- SKIPPED retries: D1.28 and D6.2 need the pinned upstream documentation and the citation sources,
+  not the oracle modules; none was read in this row. D2.11 and D6.5 need a written audit that no
+  fix row supplied. D6.1, D6.3, D6.4 and D6.6 need product document changes outside this row.
+
+### Findings (recheck 2)
+
+- F1 (grade B, still open for D2.11 and D6.5 only): D1, D2.1-D2.10, D3.1-D3.15, D4.1-D4.13,
+  D5.1-D5.16 and D7.1-D7.6 are closed (yes or PASS, evidence in the statement table). Follow-ups
+  R3-2 (D6.5) and R3-3 (D2.11).
+- F2 (grade B, still open): D1.28, upstream name map not written. Follow-up R3-4.
+- F3 (grade B, still open): D6.1, D6.4, own `# Errors` and examples missing. Follow-up R3-1.
+- F4 (grade B, still open): D6.2, citations not read. Follow-up R3-4.
+- F5 (grade B, still open): D6.3, f32 policy missing in 30 own docs. Follow-up R3-1.
+- F6 (grade B, still open): D6.6, PLAN.md and README.md binding scope. Follow-up R3-5.
+- Retained binding GAPs (Perl `limit`, Go cgo status 9, Go `Family.Check` range, MATLAB single
+  payloads): not a graded finding, but they stop an A for the bindings. Follow-up R3-6.
+- No C, D or F finding and no wrong computed value. Core, C, WASM and the other binding grades
+  stay B: all executable checks pass; the remaining gaps are documentation and audit gaps.
+
+SVERIF: B 2026-12-08 5a4d3f27bcef3da3d2b29b01f0b7c583c4065203

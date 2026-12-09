@@ -1,77 +1,80 @@
-KEY_TAIL: SVERIF-FIX-R2-1-CORE-BOUNDARIES
-TITLE: Orthopoly SVERIF R2: complete core input boundary proofs
+KEY_TAIL: SVERIF-FIX-R3-1-CORE-ITEM-DOCS
+TITLE: Orthopoly SVERIF R3: complete own docs of public core items
 SIZE: m
 DEPENDS_ON: none
-TEXT: F1, D3.1-D3.8 and D3.10-D3.14. Complete the missing argument, order, slice, parameter, overflow and validation-order matrices identified in the report; retain existing passing cases. Ignored tests it turns on: none currently; leave a named ignored regression only for a demonstrated product defect and report it without changing product code.
+TEXT: F3 and F5, D6.1, D6.3 and D6.4. Add an `# Errors` section to `batch_kernel`; add a compiling example to the own doc of `BATCH_CHUNK`, `BatchError`, `MAX_ORDER`, `Error`, `Family`, `Float` and `VERSION`; state the f32 policy in the own doc of the 30 functions with F = n in the item table of docs/sverif/report.md. Change doc comments only, no code line. Update the expected table of `public_item_docs_match_audit` and the report rows D6.1, D6.3 and D6.4. Ignored tests it turns on: none.
+Files it may change: src/batch.rs, src/chebyshev.rs, src/discrete.rs, src/error.rs, src/family.rs, src/float.rs, src/gauss_classical.rs, src/gauss_lobatto.rs, src/gegenbauer.rs, src/golub_welsch.rs, src/jacobi.rs, src/lib.rs, src/series.rs, tests/sverif.rs, docs/sverif/report.md.
+Keep each new test below five seconds and all tests below one minute; introduce no whole-board reads or Petri changes. No code, dependency or spec change.
+Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
+CRITERIA:
+1. Given `batch_kernel`, when its own doc is read, then it has an `# Errors` section, and `public_item_docs_match_audit` in tests/sverif.rs asserts E = y for it.
+2. Given the seven items without an example, when the doctests run in the gate, then each has a compiling example and the audit table in tests/sverif.rs asserts X = y for each.
+3. Given the 30 functions with F = n, when their own docs are read, then each names its f32 policy and the audit asserts F = y for each.
+4. Given docs/sverif/report.md, when rows D6.1, D6.3 and D6.4 are read, then each is yes with the test name as evidence.
+
+KEY_TAIL: SVERIF-FIX-R3-2-RULE-SERIES-EDGE-DOCS
+TITLE: Orthopoly SVERIF R3: compare rule, discrete and series docs with edge matrix
+SIZE: m
+DEPENDS_ON: none
+TEXT: F1, D6.5. Compare the own docs of the Gauss rules, `gauss_from_recurrence`, `stieltjes`, `lanczos`, `chebyshev_series` and `legendre_series` with the edge matrix of docs/sverif/dod.md (empty and one-point inputs, overflow, limits). Write the comparison as a table in docs/sverif/report.md; add missing edge text as doc comments only. Ignored tests it turns on: none.
+Files it may change: src/gauss_legendre.rs, src/gauss_chebyshev.rs, src/gauss_lobatto.rs, src/gauss_classical.rs, src/golub_welsch.rs, src/discrete.rs, src/series.rs, tests/sverif.rs, docs/sverif/report.md.
+Keep each new test below five seconds and all tests below one minute; introduce no whole-board reads or Petri changes. No code, dependency or spec change.
+Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
+CRITERIA:
+1. Given every rule, solver, discrete and series item, when its own doc is compared with the edge matrix, then docs/sverif/report.md has one row per item with each edge marked documented or added.
+2. Given an edge whose doc text is added, when tests/sverif.rs runs, then a test asserts the documented behaviour through a public call in f64 and f32.
+3. Given docs/sverif/report.md, when row D6.5 is read, then it is yes with the table and test names as evidence.
+
+KEY_TAIL: SVERIF-FIX-R3-3-METHOD-LINE-AUDIT
+TITLE: Orthopoly SVERIF R3: write the line-by-line numerical method audit
+SIZE: m
+DEPENDS_ON: none
+TEXT: F1, D2.11. For each core module of the per-module table, compare each formula of the source (first and last recurrence steps, monic and orthonormal conversions, each QL rotation, Newton steps, Clenshaw steps, Stieltjes and Lanczos updates) with its spec formula and PLAN point, and write the comparison in docs/sverif/report.md. A wrong formula is a new finding with an ignored failing test; it is not fixed in this row. Ignored tests it turns on: none.
 Files it may change: tests/sverif.rs, docs/sverif/report.md.
 Limits: tests only. Keep each new test below five seconds and all tests below one minute; introduce no whole-board reads or Petri changes.
 Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
-1. Given every public float/parameter position and order/index boundary, when signed extremes, adjacent domain thresholds and MAX_ORDER limits run in both types, then exact result/error payload assertions cover D3.1-D3.4 in tests/sverif.rs.
-2. Given Jacobi singular sums and evaluation range/overflow regimes, when the documented boundaries run, then assertions prove limiting formulas and signed type-specific outcomes for D3.5-D3.8 in tests/sverif.rs without widening bounds.
-3. Given mismatched slices, invalid solver/discrete coefficients and multiple faults, when public calls run, then exact payload and first-failure assertions prove D3.10-D3.14 in tests/sverif.rs, including series cancellation.
+1. Given each core module, when its source formulas are compared with spec/ and PLAN.md, then docs/sverif/report.md has one line per formula with source line range, spec formula and result.
+2. Given a formula that does not match, when tests/sverif.rs runs, then an ignored failing test names the new finding.
+3. Given docs/sverif/report.md, when row D2.11 is read, then it is yes or names each open finding.
 
-KEY_TAIL: SVERIF-FIX-R2-2-EVALUATION-LAWS
-TITLE: Orthopoly SVERIF R2: complete evaluation identity proofs
+KEY_TAIL: SVERIF-FIX-R3-4-UPSTREAM-AND-CITATIONS
+TITLE: Orthopoly SVERIF R3: map pinned upstream names and read citations
 SIZE: m
 DEPENDS_ON: none
-TEXT: F1, D4.1-D4.5. Add the absent generalized Laguerre prefix/derivative-value, derivative parity, recurrence and shifted-parameter identity, reduction and scaling checks; cover every family named by each statement. Ignored tests it turns on: none currently. Use permitted spec formulas and independent oracle digits; do not repair product code.
-Files it may change: tests/sverif.rs, tools/sverif/fresh_points.py, docs/sverif/report.md.
-Keep each new test below five seconds and all tests below one minute; introduce no whole-board reads or Petri changes. Generate references through the oracle, never type values.
+TEXT: F2 and F4, D1.28 and D6.2. Map the public names of the pinned mpmath 1.3.0, SciPy 1.16.3 and NumPy 2.3.5 documentation (permitted by PROVENANCE.md) to a PLAN row, a "Later, not in 0.1" exclusion or a scope gap. Read each DLMF and paper citation of the item docs and record the locator read, or mark it unread. Name no citation locator that was not read. Ignored tests it turns on: none.
+Files it may change: docs/sverif/report.md, tools/sverif/fresh_points.py.
+Limits: tests only. Keep each new test below five seconds and all tests below one minute; introduce no whole-board reads or Petri changes. Read only permitted sources.
 Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
-1. Given all nine families at fresh inputs, when scalar, derivative-value and every fill prefix run in both types, then D4.1 and reversed derivative parity D4.2 hold within propagated O6 bounds in tests/sverif.rs.
-2. Given fresh orders including zero and one, when recurrence and shifted-parameter derivative identities are compared, then D4.3 has independent assertions for every family in tests/sverif.rs.
-3. Given the reductions and Hermite scaling/Jacobi reflection named by D4.4-D4.5, when all evaluation forms run, then normalization and derivative scaling agree within propagated O6 bounds in tests/sverif.rs.
+1. Given the pinned permitted upstream documentation, when its public names are listed, then docs/sverif/report.md maps each name to a PLAN row, an exclusion or a scope gap, and D1.28 is yes.
+2. Given each citation in the item docs, when its source is read, then docs/sverif/report.md records the locator and the read date, and D6.2 is yes.
+3. Given a source that cannot be read, when the report is read, then that statement stays SKIPPED with the reason.
 
-KEY_TAIL: SVERIF-FIX-R2-3-RULES-AND-TABLES
-TITLE: Orthopoly SVERIF R2: complete fresh rule and table proofs
+KEY_TAIL: SVERIF-FIX-R3-5-BINDING-SCOPE-DOCS
+TITLE: Orthopoly SVERIF R3: name present bindings in plan, readme and replay table
 SIZE: m
 DEPENDS_ON: none
-TEXT: F1, D2.3, D2.6-D2.10 and D4.6-D4.13. Supply the missing fresh oracle cases for recurrence, remaining Gauss rules, arbitrary Jacobi matrices, series and distinct discrete measures; check the missing laws, including normalized cumulative mass, full reconstruction, permutation, scaling and one-hot sums. Ignored tests it turns on: none currently. Do not repair product code.
-Files it may change: tests/sverif.rs, tools/sverif/fresh_points.py, docs/sverif/report.md.
-Keep each new test below five seconds and all tests below one minute; introduce no whole-board reads or Petri changes. Use generated references only and unchanged O7/O9/O10/O11 bounds.
+TEXT: F6, D6.6. PLAN.md "Later, not in 0.1" names other languages while go/, python/, perl/, matlab/, excel/ and excel-xll/ exist; README.md does not name excel/ or excel-xll/; the D5 replay table has no Excel column. Make the documents match the present bindings and add the Excel column with its proving test files or N. Ignored tests it turns on: none.
+Files it may change: PLAN.md, README.md, docs/sverif/report.md, tests/sverif.rs.
+Keep each new test below five seconds and all tests below one minute; introduce no whole-board reads or Petri changes. No product code or dependency change.
 Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
-1. Given fresh coefficients and positive-beta matrices, when recurrence and solver calls run, then independent oracle comparisons prove D2.3/D2.7 and fresh positivity/symmetric-alpha laws D4.6 in tests/sverif.rs.
-2. Given fresh remaining-rule orders/parameters, when all Gauss rules run, then independent nodes, relative small weights, support, symmetry, top-degree moments and cumulative mass prove D2.6/D2.8/D4.7-D4.10 in tests/sverif.rs.
-3. Given fresh distinct positive measures and coefficient vectors, when both discrete methods, reconstruction and series run, then independent O10/O11 comparisons and permutation/scaling/one-hot assertions prove D2.9-D2.10/D4.11-D4.13 in tests/sverif.rs.
+1. Given PLAN.md, when its scope and "Later, not in 0.1" sections are read, then every present binding folder is in scope or named as later work, not both.
+2. Given README.md, when it is read, then it names each present binding folder, including excel/ and excel-xll/.
+3. Given the D5 replay table of docs/sverif/report.md, when it is read, then it has an Excel column with R or N per declaration, and `binding_replays_have_inventory_guards_and_named_gaps` checks it.
+4. Given docs/sverif/report.md, when row D6.6 is read, then it is yes with the file evidence.
 
-KEY_TAIL: SVERIF-FIX-R2-4-BINDING-CONTRACTS
-TITLE: Orthopoly SVERIF R2: close binding utility and error proof gaps
+KEY_TAIL: SVERIF-FIX-R3-6-BINDING-RETAINED-GAPS
+TITLE: Orthopoly SVERIF R3: close the retained binding test gaps
 SIZE: m
 DEPENDS_ON: none
-TEXT: F1, D5.2-D5.16 and all GAP entries in the report's binding inventory. Complete a surface-by-fixture/error matrix for the present bindings, exact signatures, utility result shapes, publicly reachable statuses/payloads, C pointer/storage/thread contracts and PyO3 batch buffers. Review unreachable fallback mappings explicitly without claiming public reachability. Ignored tests it turns on: none currently. Preserve Go cgo N dispositions for absent exports.
-Files it may change: tests/sverif.rs, capi/tests/, wasm/tests/, go/*_test.go, go/cgo/*_test.go, python/tests/, python/pyo3/tests/, perl/t/, matlab/tests/, docs/sverif/report.md.
-Limits: tests only. Keep each new test below five seconds and all tests below one minute; introduce no whole-board reads or Petri changes. No new dependency or product/gate change.
+TEXT: Retained GAPs of the binding inventory in docs/sverif/report.md: the Perl `limit` accessor is not asserted; Go cgo status 9 is not asserted; Go `Family.Check` returns nil for an out-of-range `FamilyKind`, and no test fixes that behaviour; MATLAB payload checks use double input except the invalid-input and no-convergence cases. Add the missing assertions; a wrong behaviour is a new finding with a failing test, not fixed in this row. Ignored tests it turns on: none.
+Files it may change: perl/t/, go/*_test.go, go/cgo/*_test.go, matlab/tests/, docs/sverif/report.md.
+Limits: tests only. Keep each new test below five seconds and all tests below one minute; introduce no whole-board reads or Petri changes.
 Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
-1. Given every present binding declaration, when its existing language replay/smoke tests run, then numerical signatures and utility result shapes are asserted in both types and the report matrix names the proving test file for D5.2/D5.5/D5.7/D5.9/D5.11/D5.13/D5.16.
-2. Given reachable errors and valid C allocations, when binding error and boundary tests run, then status, payload, scalar storage, text termination and independent-call behavior prove D5.3-D5.4/D5.6/D5.8/D5.10/D5.12/D5.14; the report names each language test and records unreachable fallbacks separately.
-3. Given zero/single/multiple-element PyO3 buffers and invalid dtype/length inputs, when python/pyo3/tests/test_replay.py and batch tests run, then scalar agreement, buffer errors and selector values prove D5.15 with all matrix gaps explicitly resolved or retained.
-
-KEY_TAIL: SVERIF-FIX-R2-5-SOURCE-AND-DOC-AUDIT
-TITLE: Orthopoly SVERIF R2: complete source and public documentation audit
-SIZE: m
-DEPENDS_ON: none
-TEXT: F1, D1.28, D1.30, D2.11 and D6.1-D6.6. Complete the permitted-source upstream inventory, allocation/boundary and numerical-method audit, and item-by-item documentation evidence. Read only permitted sources; unavailable pinned documentation remains SKIPPED. Record missing content as a finding without changing protected product docs or pretending a structural lint proves content. Ignored tests it turns on: none currently.
-Files it may change: tests/sverif.rs, docs/sverif/report.md.
-Keep new tests below five seconds and all tests below one minute; introduce no whole-board reads or Petri changes. No product, dependency, spec or provenance change.
-Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
-CRITERIA:
-1. Given the pinned permitted upstream inventory, when available documentation is mapped to scope and exclusions, then D1.28 has a complete public-name map or a precise source-availability limitation in docs/sverif/report.md.
-2. Given each core module, when implementations are compared with spec formulas and allocation/unsafe rules, then D1.30/D2.11 have per-module evidence in docs/sverif/report.md backed by the existing Rust tests named there.
-3. Given every public item, when its docs and compiling examples are reviewed, then normalization, domains, units, errors, honest citation provenance, f32 policy, overflow limits and current binding/build scope have item-specific evidence or named findings for D6.1-D6.6 in docs/sverif/report.md.
-
-KEY_TAIL: SVERIF-FIX-R2-6-VALIDATION-ROUTES
-TITLE: Orthopoly SVERIF R2: complete route and assertion coverage audit
-SIZE: m
-DEPENDS_ON: none
-TEXT: F1, D7.2-D7.4. Build the complete public-routine/type/route assertion map, including independent alternatives where SciPy is absent. Add missing just-outside-bound rejection checks and record per-test duration/skip reasons. Ignored tests it turns on: none currently. Keep every existing bound unchanged; report unsupported verification instead of loosening a tolerance.
-Files it may change: tests/sverif.rs, docs/sverif/report.md.
-Limits: tests only. Keep each new test below five seconds and all tests below one minute; introduce no whole-board reads or Petri changes. Do not edit shared helpers or fixtures.
-Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
-CRITERIA:
-1. Given all scoped public routines and both types, when fixture assertions and independent alternatives are traced, then D7.2 has a complete routine/type/O-X-P map naming test functions in docs/sverif/report.md.
-2. Given each bound category, when deliberately perturbed outputs exceed its limit, then tests/sverif.rs observes rejection, including relative small weights and derivative scales, proving D7.3 without changing tolerances.
-3. Given the mapped tests, when they run, then recorded durations, observable failures and specific skip/ignore reasons prove D7.4 in docs/sverif/report.md with every ignored test tied to an open finding.
+1. Given a Perl order-too-large error, when perl/t/02-part2.t runs, then the `limit` accessor equals the max order.
+2. Given an unknown family through Go cgo, when go/cgo/orthopolycgo_test.go runs, then status 9 and its error are asserted.
+3. Given an out-of-range `FamilyKind`, when go/contracts_test.go runs, then the result of `Family.Check` is asserted and the report records it as a contract or a new finding.
+4. Given single-precision MATLAB input, when matlab/tests/test_errors.m runs, then the payload of each reachable status is asserted, and the report removes the retained GAP line.
