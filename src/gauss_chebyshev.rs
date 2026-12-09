@@ -21,6 +21,8 @@ use crate::float::Float;
 /// Nodes are dimensionless coordinates, not angles; sum `weights[i] * f(nodes[i])`
 /// without applying the weight function a second time. Both precisions are accepted;
 /// prefer `f64` beyond the validated `f32` orders (through 20).
+/// Every node lies in `[-1, 1]` and every weight is finite and positive,
+/// so no output overflows.
 ///
 /// # Errors
 ///
@@ -79,6 +81,8 @@ pub fn gauss_chebyshev_t<T: Float>(nodes: &mut [T], weights: &mut [T]) -> Result
 /// Nodes are dimensionless coordinates, not angles; sum `weights[i] * f(nodes[i])`
 /// without applying the weight function a second time. Both precisions are accepted;
 /// prefer `f64` beyond the validated `f32` orders (through 20).
+/// Every node lies in `[-1, 1]` and every weight is finite and positive,
+/// so no output overflows.
 ///
 /// # Errors
 ///

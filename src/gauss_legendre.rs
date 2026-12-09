@@ -23,6 +23,8 @@ use crate::legendre::legendre_p_with_derivative;
 /// Map nodes and scale weights for a different interval; the endpoints are not nodes.
 /// Both `f32` and `f64` are accepted; the spec's `f32` fixtures cover orders
 /// through 20. Prefer `f64` beyond that validated `f32` coverage.
+/// On success every node lies in `[-1, 1]` and every weight is finite and
+/// positive, so no output overflows; one node gives node `0` with weight `2`.
 ///
 /// # Errors
 ///
