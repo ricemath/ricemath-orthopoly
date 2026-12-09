@@ -148,6 +148,9 @@ for my $suffix ( q{}, '_f32' ) {
     isa_ok( $stalled, ['Math::RiceMath::Orthopoly::Error::NoConvergence'] );
     is( $stalled->status, 5, 'no convergence status' );
     ok( length $stalled->reason, 'no convergence reason' );
+    my $series = Math::RiceMath::Orthopoly->can("legendre_p_all$suffix");
+    my $empty  = dies { $series->( 0.5, [] ) };
+    is( [ $empty->status, $empty->field ], [ 4, 'out' ], 'empty slice payload' );
 }
 is( Math::RiceMath::Orthopoly::legendre_p( 2, 0.5 ), $first, 'call after error' );
 

@@ -576,7 +576,7 @@ fn binding_replays_have_inventory_guards_and_named_gaps() {
         );
         assert!(report.contains(path));
     }
-    assert!(report.contains("RM_ORTHOPOLY_NO_CONVERGENCE` | GAP:"));
+    assert!(report.contains("RM_ORTHOPOLY_NO_CONVERGENCE` | Publicly reachable"));
     assert!(report.contains("GAP: utility functions"));
 }
 
