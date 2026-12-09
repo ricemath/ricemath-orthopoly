@@ -2,7 +2,7 @@
 package orthopoly
 
 // Version is the version of the corresponding Rust crate.
-const Version = "0.1.0"
+const Version = "0.1.1"
 
 // MaxOrder is the largest accepted polynomial order or coefficient index.
 const MaxOrder = 1 << 20
