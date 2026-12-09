@@ -1601,3 +1601,37 @@ all doctests ran in 1.35s; merged doctests compilation took 1.25s
     Checking ricemath-orthopoly v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-116508-aa1ef4ad6c4946c58422f61724dbe246/demand-fa36278fb83a4995b555d14f20f7f94e-20261208-194658/work)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 10.53s
    Compiling ricemath-orthopoly v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-116508-aa1ef4ad6c4946c58422f61724dbe246/demand-fa36278fb83a4995b555d14f20f7f94e-20261208-194658/work)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 46.83s
+     Running unittests src/lib.rs (target/debug/build/ricemath-orthopoly/aac0e4c074d5d99c/out/ricemath_orthopoly-aac0e4c074d5d99c)
+
+running 32 tests
+test family::tests::support_and_symmetry ... ok
+test chebyshev::tests::values_and_errors ... ok
+test error::tests::errors_display ... ok
+test error::tests::checks ... ok
+test batch::kernel::tests::recurrence_step_uses_the_product_c_times_previous ... ok
+test batch::kernel::tests::recurrence_step_marks_overflow_and_skips_done_lanes ... ok
+test float::tests::libm_functions_are_used ... ok
+test golub_welsch::tests::christoffel_rejects_nonfinite_weight_with_finite_node ... ok
+test gauss_lobatto::tests::interior_newton_rejects_invalid_steps_and_exhaustion ... ok
+test golub_welsch::tests::ql_deflates_at_epsilon_times_larger_neighbor ... ok
+test golub_welsch::tests::ql_eigenpairs_survive_coefficient_failure ... ok
+test gauss_lobatto::tests::invalid_interior_seeds_fail_before_evaluation ... ok
+test gauss_lobatto::tests::step_leaving_the_open_interval_is_rejected ... ok
+test golub_welsch::tests::ql_rejects_infinite_node_with_finite_residual ... ok
+test golub_welsch::tests::ql_three_by_three_eigenvectors_before_refinement ... ok
+test golub_welsch::tests::rank_one_ql_preserves_exact_zero_eigenvalues ... ok
+test golub_welsch::tests::ql_subnormal_stagnation_stops_at_sweep_limit ... ok
+test recur::tests::derivative_overflow_still_finishes_value ... ok
+test recur::tests::fill_keeps_last_finite_term_before_overflow ... ok
+test recur::tests::overflow_tail_sign_counts_every_later_coefficient ... ok
+test golub_welsch::tests::sort_keeps_the_order_of_equal_nodes ... ok
+test legendre::tests::values_and_errors ... ok
+test recur::tests::small_orders ... ok
+test simd::tests::dispatch_flags_match_the_machine ... ok
+test family::tests::parameter_rules ... ok
+test float::tests::conversions_flags_and_order ... ok
+test tests::version_is_set ... ok
+test recur::tests::overflow_sign_uses_both_terms_of_each_step ... ok
+test simd::tests::scalar_override_disables_both_flags ... ok
+test recur::tests::overflow_gives_signed_infinity ... ok
