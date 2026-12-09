@@ -1,5 +1,5 @@
 // README test: run the Node example of wasm/js/README.md and check its sections and links.
-// Run: node --test wasm/tests/readme.mjs [orthopoly.wasm]. Default module: wasm/js/orthopoly.wasm.
+// Run: node --test wasm/tests/readme.mjs with RICEMATH_ORTHOPOLY_WASM=<module>. Default: wasm/js/orthopoly.wasm.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { copyFileSync, existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
