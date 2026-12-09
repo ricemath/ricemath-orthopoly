@@ -7,8 +7,8 @@ Every x is exactly representable in f32, so one row serves f32 and f64.
 With --tables it writes nothing and prints the FRESH_TABLES rows of tests/sverif.rs: recurrence
 coefficients (O9), remaining Gauss rules (O7), arbitrary positive-beta Jacobi matrices (O7 form),
 Legendre and Chebyshev series (O10) and distinct discrete measures (O11), from mpmath at 60 digits.
-With --audit it writes nothing and prints the upstream name map (from the pinned documentation of the
-installed packages) and the citation table of docs/sverif/report.md; --audit --check compares both.
+With --audit it writes nothing and prints the upstream name map (from the pinned packages' docs,
+as installed) and the citation table of docs/sverif/report.md; --audit --check compares both.
 """
 
 import argparse
