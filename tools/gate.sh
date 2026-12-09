@@ -93,6 +93,10 @@ for line in lines:
 print("wheels.yml: publish job, trigger, version check and pins are in place")
 PY
 
+step "python/pyproject.toml has the version of the root Cargo.toml (standard-library check)"
+python3 -I tools/check_versions.py --self-test
+python3 -I tools/check_versions.py
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PY'
 import json
@@ -350,8 +354,8 @@ python3 -I - <<'PY' || fail "wheel check failed"
 import pathlib, sys, zipfile
 wheels = sorted(pathlib.Path("target/wheels").glob("*.whl"))
 names = [w.name for w in wheels]
-if len(wheels) != 1 or not names[0].startswith("pyrmathorthopoly-0.1.0-cp311-abi3-") or names[0].endswith("-any.whl"):
-  sys.exit(f"expected one pyrmathorthopoly-0.1.0-cp311-abi3-<platform> wheel, found {names}")
+if len(wheels) != 1 or not names[0].startswith("pyrmathorthopoly-0.1.1-cp311-abi3-") or names[0].endswith("-any.whl"):
+  sys.exit(f"expected one pyrmathorthopoly-0.1.1-cp311-abi3-<platform> wheel, found {names}")
 content = zipfile.ZipFile(wheels[0]).namelist()
 if not any(n.startswith("pyrmathorthopoly/_native_pyo3.") and n.endswith((".so", ".pyd")) for n in content):
   sys.exit(f"{names[0]} holds no compiled module pyrmathorthopoly/_native_pyo3")
@@ -360,7 +364,7 @@ if "pyrmathorthopoly/_ctypes_api.py" not in content:
 print(names[0])
 PY
 python3 -m venv --system-site-packages target/wheel-venv
-target/wheel-venv/bin/python -m pip install -q --no-deps --no-index target/wheels/pyrmathorthopoly-0.1.0-cp311-abi3-*.whl
+target/wheel-venv/bin/python -m pip install -q --no-deps --no-index target/wheels/pyrmathorthopoly-0.1.1-cp311-abi3-*.whl
 mkdir -p target/wheel-run
 (
   root=$PWD; cd target/wheel-run
