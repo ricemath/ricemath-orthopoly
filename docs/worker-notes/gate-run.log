@@ -3301,3 +3301,11 @@ built /home/kevin/.cache/skybuild-keeper-runs/run-117209-5c0e7077884443c5831e15e
 
 == XLL: UDF harness under wine
 wine: created the configuration directory '/home/kevin/.cache/skybuild-keeper-runs/run-117209-5c0e7077884443c5831e15e8a8d2bd0b/demand-31e648352ca547e69692e99f2728c3ec-20261208-231649/work/target/xll/wine'
+XLL replay: 29262 lines, 13433 equal, 1294 not registered or not expressible, 14535 single precision, 0 differences
+=ORTHOPOLY.LEGENDRE_P(5, 0.3) -> 0.34538625
+=ORTHOPOLY.HERMITE_H(4, 0.7) -> -7.6784
+=ORTHOPOLY.JACOBI_P(3, 0.5, 0.25, 0.3) -> -0.548221679687
+=ORTHOPOLY.LEGENDRE_P(-1, 0.3) -> #NUM!
+XLL harness: 0 failures, 45 UDFs checked
+
+GATE GREEN
