@@ -165,6 +165,10 @@ pub fn stieltjes<T: Float>(
 /// - [`Error::LengthMismatch`]: any slice length violates the rules in Usage.
 /// - [`Error::InvalidInput`]: nonfinite nodes, or nonfinite/nonpositive weights.
 ///
+/// Outputs are not checked for overflow: when a node difference overflows,
+/// `beta` can hold an infinite value and the call still returns `Ok`.
+/// [`stieltjes`] returns [`Error::NoConvergence`] for the same input.
+///
 /// # Examples
 ///
 /// ```

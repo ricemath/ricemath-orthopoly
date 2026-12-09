@@ -26,7 +26,7 @@ use crate::{Error, Family, Float};
 /// weights already include that weight, so do not multiply it in again.
 /// Both `f32` and `f64` are accepted; the `f32` fixtures cover orders through 20,
 /// so prefer `f64` beyond that. Outputs never overflow silently: an
-/// unrepresentable node or weight gives [`Error::NoConvergence`].
+/// unrepresentable coefficient, node or weight gives an error, not `Ok`.
 ///
 /// # Errors
 ///
@@ -69,7 +69,7 @@ pub fn gauss_hermite<T: Float>(
 /// weights already include that weight, so do not multiply it in again.
 /// Both `f32` and `f64` are accepted; the `f32` fixtures cover orders through 20,
 /// so prefer `f64` beyond that. Outputs never overflow silently: an
-/// unrepresentable node or weight gives [`Error::NoConvergence`].
+/// unrepresentable coefficient, node or weight gives an error, not `Ok`.
 ///
 /// # Errors
 ///
@@ -112,7 +112,7 @@ pub fn gauss_hermite_e<T: Float>(
 /// weights already include that weight, so do not multiply it in again.
 /// Both `f32` and `f64` are accepted; the `f32` fixtures cover orders through 20,
 /// so prefer `f64` beyond that. Outputs never overflow silently: an
-/// unrepresentable node or weight gives [`Error::NoConvergence`].
+/// unrepresentable coefficient, node or weight gives an error, not `Ok`.
 ///
 /// # Errors
 ///
@@ -155,7 +155,7 @@ pub fn gauss_laguerre<T: Float>(
 /// weights already include that weight, so do not multiply it in again.
 /// Both `f32` and `f64` are accepted; the `f32` fixtures cover orders through 20,
 /// so prefer `f64` beyond that. Outputs never overflow silently: an
-/// unrepresentable node or weight gives [`Error::NoConvergence`].
+/// unrepresentable coefficient, node or weight gives an error, not `Ok`.
 ///
 /// # Errors
 ///
@@ -203,7 +203,7 @@ pub fn gauss_gen_laguerre<T: Float>(
 /// weights already include that weight, so do not multiply it in again.
 /// Both `f32` and `f64` are accepted; the `f32` fixtures cover orders through 20,
 /// so prefer `f64` beyond that. Outputs never overflow silently: an
-/// unrepresentable node or weight gives [`Error::NoConvergence`].
+/// unrepresentable coefficient, node or weight gives an error, not `Ok`.
 ///
 /// # Errors
 ///
@@ -252,7 +252,7 @@ pub fn gauss_gegenbauer<T: Float>(
 /// weights already include that weight, so do not multiply it in again.
 /// Both `f32` and `f64` are accepted; the `f32` fixtures cover orders through 20,
 /// so prefer `f64` beyond that. Outputs never overflow silently: an
-/// unrepresentable node or weight gives [`Error::NoConvergence`].
+/// unrepresentable coefficient, node or weight gives an error, not `Ok`.
 ///
 /// # Errors
 ///
