@@ -100,6 +100,7 @@ for my $case (
         ok( length "$error", 'error stringifies' );
         if ( $status == 2 ) {
             is( [ $error->value, $error->max ], [ 1_048_577, 1_048_576 ], 'order numbers' );
+            is( $error->limit,                  1_048_576, 'limit accessor equals the max order' );
         }
         if ( $status == 1 ) { ok( length $error->reason, 'C reason is retained' ) }
         is( $error->position, undef, 'ABI has no position' );

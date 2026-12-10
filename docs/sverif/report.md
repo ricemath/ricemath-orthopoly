@@ -1,6 +1,7 @@
 # SVERIF report: release 0.1 check against docs/sverif/dod.md
 
 Recheck 1 base: 9bb6fb1a4962386365d982cc791664aee4afd471. Date 2026-12-06. Grade B.
+Recheck 2 base: 5a4d3f27bcef3da3d2b29b01f0b7c583c4065203. Date 2026-12-08. Grade B. See "Recheck 2" at the end.
 
 ## Statements
 
@@ -33,7 +34,7 @@ Recheck 1 base: 9bb6fb1a4962386365d982cc791664aee4afd471. Date 2026-12-06. Grade
 | D1.25 | yes | src/family.rs variants and check/support/is_symmetric; family::tests passes in gate |
 | D1.26 | yes | src/error.rs MAX_ORDER = 1 << 20; root re-exports and VERSION; crate version test and module-qualified fixture tests pass |
 | D1.27 | yes | grep of src/ for todo!/unimplemented!/panic! finds nothing; gate runs tools/check_specs.py |
-| D1.28 | SKIPPED | F2: source-availability limitation. PROVENANCE.md permits mpmath 1.3.0, scipy 1.16.3 and numpy 2.3.5 documentation only; none is vendored and this offline run retrieved none, so no upstream public-name list was read and none is claimed. The crate-side map of every public name to its PLAN scope row is in "R2 source and documentation audit" below |
+| D1.28 | yes | R3-4 (2026-12-08): every selected public name of the pinned mpmath 1.3.0, SciPy 1.16.3 and NumPy 2.3.5 documentation maps to a PLAN row, a "Later, not in 0.1" exclusion or a named scope gap in "R3-4 upstream name map (D1.28)"; `fresh_points.py --audit --check` reproduces the table |
 | D1.29 | yes | PLAN.md Later, not in 0.1 lists the exclusions; present later bindings are audited below rather than excluded |
 | D1.30 | yes | Per-module table in "R2 source and documentation audit"; core_sources_allocate_nothing_and_confine_unsafe checks libm-only dependencies, publish=false, forbid(unsafe_code), no allocation token in src/ outside test modules and a SAFETY comment on every unsafe block of src/simd/; the gate builds default, no_std and SIMD modes |
 | D2.1 | yes | fresh_points_f64/f32 now compare scalar, derivative and all nine fill terminal values with 54 independent route O rows at O6 bounds |
@@ -46,7 +47,7 @@ Recheck 1 base: 9bb6fb1a4962386365d982cc791664aee4afd471. Date 2026-12-06. Grade
 | D2.8 | yes | fresh_remaining_rules_both_precisions: fresh Hermite-E, Laguerre, generalized Laguerre, Gegenbauer (lambda -0.375, 2.625) and Jacobi rules meet O7 in both types |
 | D2.9 | yes | fresh_series_both_precisions: generated coefficient vectors (N=3, 7, 12) at nine points meet O10 against 60-digit direct sums, Legendre and Chebyshev |
 | D2.10 | yes | fresh_discrete_measures_both_precisions: three generated distinct positive measures; Stieltjes and Lanczos meet O11 against a 60-digit Stieltjes procedure |
-| D2.11 | SKIPPED | F1: per-module method evidence and named tests in "R2 source and documentation audit"; method docs and key loops agree with PLAN O5, O8, O10 and O11, but a line-by-line proof of every module (monic/orthonormal conversions, each QL rotation) was not completed |
+| D2.11 | yes | "R3-3: line-by-line method audit": each core formula compared with spec/ and PLAN O1-O11 by source line; all match, no new finding |
 | D3.1 | yes | tests/sverif.rs d3_1_float_positions_both_types: every family scalar/fill x position rejects NaN/+inf/-inf with exact InvalidInput payload and accepts +-0, +-subnormal, +-MAX, +-MIN_POSITIVE, EPSILON in f32/f64; parameter positions (alpha, beta, lambda) reject non-finite, parameters before x |
 | D3.2 | yes | tests/sverif.rs d3_2_order_limits_all_families: nine families accept MAX_ORDER and reject MAX_ORDER+1 and usize::MAX with exact OrderTooLarge payload for n before NaN arguments; recurrence_coefficients k payload, both types |
 | D3.3 | yes | tests/sverif.rs d3_3_output_slice_limits: every fill form gives EmptySlice and OrderTooLarge (out, MAX_ORDER+1) leaving output untouched; MAX_ORDER+1 slice accepted and last entry bit-equal to scalar value, both types |
@@ -91,12 +92,12 @@ Recheck 1 base: 9bb6fb1a4962386365d982cc791664aee4afd471. Date 2026-12-06. Grade
 | D5.14 | yes | R2-4: `python/pyo3/tests/test_contracts.py` test_pyo3_error_payloads (statuses 1/2/3/4/5/9); BatchLengthError in `python/pyo3/tests/test_batch.py` and `python/pyo3/tests/test_replay.py` |
 | D5.15 | yes | R2-4: `python/pyo3/tests/test_replay.py` test_batch_selectors_agree_with_scalars (0/1/3 lanes, int and Family selectors, scalar bit agreement, both precisions) and test_batch_selector_and_payload_errors (unknown/non-int selectors, counts, lane status payload, series BatchLengthError, coeffs dtype BufferError, out unchanged); batch_kernel selector values in `python/pyo3/tests/test_batch.py`; with test_transcript_batch and `python/pyo3/tests/test_batch.py` test_batch_errors/test_empty_batch_validation (dtype, stride, length, empty buffers) |
 | D5.16 | yes | R2-4: replay matrix below: `capi/tests/replay.rs`, `wasm/tests/replay.mjs`, `python/tests/test_replay.py`, `python/pyo3/tests/test_replay.py`, `go/cgo/orthopolycgo_test.go`, `perl/t/02-part2.t`, `perl/t/03-part3.t`, `matlab/tests/test_replay.m` and the Go fixture tests; absent cgo groups are N |
-| D6.1 | SKIPPED | F3: item table in "R2 source and documentation audit" covers all 59 public core items (public_item_docs_match_audit); every fallible public function has an `# Errors` section; batch_kernel has none and the non-function items named in F3 have no domain or error text of their own |
-| D6.2 | SKIPPED | F4: module docs cite DLMF and the papers as inherited from the seed specs (DLMF read 2026-11-29; papers `read: none`); this audit read no citation source directly and adds no locator |
-| D6.3 | SKIPPED | F5: 30 public functions have no f32 statement in their own doc (listed in the item table, checked by public_item_docs_match_audit); core arithmetic is generic caller-type `Float` arithmetic; no rounding-sensitive f32 case was added |
-| D6.4 | SKIPPED | F3: every public function has a doc example; BATCH_CHUNK, BatchError, MAX_ORDER, Error, Family, Float and VERSION have none in their own doc. Doctests compile in the gate |
-| D6.5 | SKIPPED | F1: every evaluation module documents overflow sign and the inside-zero limit; rule, discrete and series item docs were not compared with the edge matrix |
-| D6.6 | SKIPPED | F6: PLAN.md lists "other languages" as later work while capi, wasm, go, python, perl, matlab, excel and excel-xll exist; README.md names no excel or excel-xll; neither is in the D5 replay table |
+| D6.1 | yes | R3-1: `public_item_docs_match_audit` in tests/sverif.rs; every fallible public function has an `# Errors` section, and `batch_kernel` has one that states it is infallible |
+| D6.2 | SKIPPED | R3-4 (2026-12-08): no DLMF page, paper or book could be read (no network in this run; no copy in the repository), so no locator is recorded as read; each citation of the item docs is marked unread in "R3-4 citation reads (D6.2)" |
+| D6.3 | yes | R3-1: `public_item_docs_match_audit` in tests/sverif.rs; every public function names its f32 policy in its own doc |
+| D6.4 | yes | R3-1: `public_item_docs_match_audit` in tests/sverif.rs; all 59 public core items have an example in their own doc, and the doctests run in the gate |
+| D6.5 | yes | R3-2: table "R3-2: D6.5 edge comparison" below has one row per item; tests/sverif.rs `d6_5_bounded_rules_one_node_and_range_both_precisions`, `d6_5_f32_orders_through_20_and_one_node_solver_both_precisions` and `d6_5_overflow_and_one_point_edges_both_precisions` pass in f64 and f32 |
+| D6.6 | yes | R3-5: `PLAN.md` "Scope of release 0.1" names capi/, wasm/, go/, python/, perl/, matlab/, excel/ and excel-xll/, and "Later, not in 0.1" names none of them; `README.md` names each; the D5 replay table has an Excel column; `tests/sverif.rs` binding_folders_are_named_in_plan_and_readme and binding_replays_have_inventory_guards_and_named_gaps |
 | D7.1 | yes | check_fixtures: 14 files match MANIFEST; generator/families route flow and headers inspected: 60-digit O, scipy X, no core call in oracle definitions |
 | D7.2 | yes | R2-6 map in "D7.2-D7.4 route and bound audit": every public routine in f64 and f32 has fixture O and P assertions through tests/common; X (scipy) exists for the nine evaluators and nine Gauss rules; routes without scipy (Lobatto, Radau, recurrence, series, discrete, Golub-Welsch) name their independent alternative, not scipy |
 | D7.3 | yes | R2-6: five tests in tests/sverif.rs shift oracle values to 1.5 times each declared bound (value, derivative scale, node, relative small weight, moment, alpha, beta, series) and observe rejection; 0.5 times is accepted; no tolerance changed |
@@ -178,25 +179,27 @@ C (`capi/tests/replay.rs`), WASM (`wasm/tests/replay.mjs`), ctypes (`python/test
 
 GAP: utility functions: they are outside numerical replay; contract tests prove them. In the three utility rows of the table, R means a contract or unit test covers the name. Proving files: C `capi/tests/sverif_contracts.rs`; WASM `wasm/tests/smoke.mjs`; Go `go/orthopoly_test.go`, `go/contracts_test.go`; ctypes `python/tests/test_contracts.py`; PyO3 `python/pyo3/tests/test_contracts.py`; Perl `perl/t/00-dist.t`; MATLAB `matlab/tests/test_errors.m`.
 
-| C declaration (also `_f32` where exported) | C | WASM | Go | Go cgo | ctypes | PyO3 | Perl | MATLAB |
-|---|---|---|---|---|---|---|---|---|
-| `rm_orthopoly_legendre_p`, `rm_orthopoly_legendre_p_with_derivative`, `rm_orthopoly_legendre_p_all`, `rm_orthopoly_chebyshev_t` | R | R | R | N | R | R | R | R |
-| `rm_orthopoly_chebyshev_t_with_derivative`, `rm_orthopoly_chebyshev_t_all`, `rm_orthopoly_chebyshev_u`, `rm_orthopoly_chebyshev_u_with_derivative` | R | R | R | N | R | R | R | R |
-| `rm_orthopoly_chebyshev_u_all`, `rm_orthopoly_hermite_h`, `rm_orthopoly_hermite_h_with_derivative`, `rm_orthopoly_hermite_h_all` | R | R | R | N | R | R | R | R |
-| `rm_orthopoly_hermite_he`, `rm_orthopoly_hermite_he_with_derivative`, `rm_orthopoly_hermite_he_all`, `rm_orthopoly_laguerre_l` | R | R | R | N | R | R | R | R |
-| `rm_orthopoly_laguerre_l_with_derivative`, `rm_orthopoly_laguerre_l_all`, `rm_orthopoly_gen_laguerre_l`, `rm_orthopoly_gen_laguerre_l_with_derivative` | R | R | R | N | R | R | R | R |
-| `rm_orthopoly_gen_laguerre_l_all`, `rm_orthopoly_gegenbauer_c`, `rm_orthopoly_gegenbauer_c_with_derivative`, `rm_orthopoly_gegenbauer_c_all` | R | R | R | N | R | R | R | R |
-| `rm_orthopoly_jacobi_p`, `rm_orthopoly_jacobi_p_with_derivative`, `rm_orthopoly_jacobi_p_all` | R | R | R | N | R | R | R | R |
-| `rm_orthopoly_family_check`, `rm_orthopoly_family_support`, `rm_orthopoly_family_is_symmetric` | R | R | R | N | R | R | N | R |
-| `rm_orthopoly_recurrence_coefficients` | R | R | R | N | R | R | R | R |
-| `rm_orthopoly_recurrence_table`, `rm_orthopoly_chebyshev_series`, `rm_orthopoly_legendre_series`, `rm_orthopoly_gauss_legendre` | R | R | R | R | R | R | R | R |
-| `rm_orthopoly_gauss_chebyshev_t`, `rm_orthopoly_gauss_chebyshev_u`, `rm_orthopoly_gauss_lobatto_legendre`, `rm_orthopoly_gauss_radau_legendre` | R | R | R | R | R | R | R | R |
-| `rm_orthopoly_gauss_hermite`, `rm_orthopoly_gauss_hermite_e`, `rm_orthopoly_gauss_laguerre`, `rm_orthopoly_gauss_gen_laguerre` | R | R | R | R | R | R | R | R |
-| `rm_orthopoly_gauss_gegenbauer`, `rm_orthopoly_gauss_jacobi`, `rm_orthopoly_gauss_from_recurrence`, `rm_orthopoly_stieltjes` | R | R | R | R | R | R | R | R |
-| `rm_orthopoly_lanczos` | R | R | R | R | R | R | R | R |
-| `rm_orthopoly_status_name` | R | N | N | N | N | N | N | R |
-| `rm_orthopoly_version` | R | R | R | N | R | R | R | R |
-| `rm_orthopoly_max_order` | R | R | R | N | R | R | N | R |
+Excel column: one column for both add-ins, `excel/` (`excel/tests/replay.test.ts`) and `excel-xll/` (`excel-xll/tests/replay.c`). Both replay f64 only, so R does not cover the `_f32` declarations. N = neither add-in has the function. Limits: the XLL replay runs only where the gate has the Windows cross compiler, target and wine; it has no per-function inventory guard; its recurrence functions take parameter-free families only.
+
+| C declaration (also `_f32` where exported) | C | WASM | Go | Go cgo | ctypes | PyO3 | Perl | MATLAB | Excel |
+|---|---|---|---|---|---|---|---|---|---|
+| `rm_orthopoly_legendre_p`, `rm_orthopoly_legendre_p_with_derivative`, `rm_orthopoly_legendre_p_all`, `rm_orthopoly_chebyshev_t` | R | R | R | N | R | R | R | R | R |
+| `rm_orthopoly_chebyshev_t_with_derivative`, `rm_orthopoly_chebyshev_t_all`, `rm_orthopoly_chebyshev_u`, `rm_orthopoly_chebyshev_u_with_derivative` | R | R | R | N | R | R | R | R | R |
+| `rm_orthopoly_chebyshev_u_all`, `rm_orthopoly_hermite_h`, `rm_orthopoly_hermite_h_with_derivative`, `rm_orthopoly_hermite_h_all` | R | R | R | N | R | R | R | R | R |
+| `rm_orthopoly_hermite_he`, `rm_orthopoly_hermite_he_with_derivative`, `rm_orthopoly_hermite_he_all`, `rm_orthopoly_laguerre_l` | R | R | R | N | R | R | R | R | R |
+| `rm_orthopoly_laguerre_l_with_derivative`, `rm_orthopoly_laguerre_l_all`, `rm_orthopoly_gen_laguerre_l`, `rm_orthopoly_gen_laguerre_l_with_derivative` | R | R | R | N | R | R | R | R | R |
+| `rm_orthopoly_gen_laguerre_l_all`, `rm_orthopoly_gegenbauer_c`, `rm_orthopoly_gegenbauer_c_with_derivative`, `rm_orthopoly_gegenbauer_c_all` | R | R | R | N | R | R | R | R | R |
+| `rm_orthopoly_jacobi_p`, `rm_orthopoly_jacobi_p_with_derivative`, `rm_orthopoly_jacobi_p_all` | R | R | R | N | R | R | R | R | R |
+| `rm_orthopoly_family_check`, `rm_orthopoly_family_support`, `rm_orthopoly_family_is_symmetric` | R | R | R | N | R | R | N | R | N |
+| `rm_orthopoly_recurrence_coefficients` | R | R | R | N | R | R | R | R | R |
+| `rm_orthopoly_recurrence_table`, `rm_orthopoly_chebyshev_series`, `rm_orthopoly_legendre_series`, `rm_orthopoly_gauss_legendre` | R | R | R | R | R | R | R | R | R |
+| `rm_orthopoly_gauss_chebyshev_t`, `rm_orthopoly_gauss_chebyshev_u`, `rm_orthopoly_gauss_lobatto_legendre`, `rm_orthopoly_gauss_radau_legendre` | R | R | R | R | R | R | R | R | R |
+| `rm_orthopoly_gauss_hermite`, `rm_orthopoly_gauss_hermite_e`, `rm_orthopoly_gauss_laguerre`, `rm_orthopoly_gauss_gen_laguerre` | R | R | R | R | R | R | R | R | R |
+| `rm_orthopoly_gauss_gegenbauer`, `rm_orthopoly_gauss_jacobi`, `rm_orthopoly_gauss_from_recurrence`, `rm_orthopoly_stieltjes` | R | R | R | R | R | R | R | R | R |
+| `rm_orthopoly_lanczos` | R | R | R | R | R | R | R | R | R |
+| `rm_orthopoly_status_name` | R | N | N | N | N | N | N | R | N |
+| `rm_orthopoly_version` | R | R | R | N | R | R | R | R | N |
+| `rm_orthopoly_max_order` | R | R | R | N | R | R | N | R | N |
 Binding adapters compare numeric statuses, not exception names/Display. For every present binding the following dispositions apply; separate error unit tests do not establish replay coverage:
 
 | Status | Replay coverage or named gap |
@@ -210,8 +213,8 @@ Binding adapters compare numeric statuses, not exception names/Display. For ever
 | `RM_ORTHOPOLY_NULL_POINTER` | C only (pointer bindings): `capi/tests/sverif_contracts.rs` (scalar and array null, only status set). Other bindings pass no raw pointer: N. |
 | `RM_ORTHOPOLY_PANIC` | Unreachable fallback: no public input induces a panic; mapping reviewed, not claimed reachable. |
 | `RM_ORTHOPOLY_UNKNOWN_ERROR` | Unreachable fallback: every core error variant has its own code; mapping reviewed (C and PyO3 `_` arm), not claimed reachable. |
-| `RM_ORTHOPOLY_UNKNOWN_FAMILY` | C `capi/tests/sverif_contracts.rs`; WASM `wasm/tests/smoke.mjs`; ctypes `python/tests/test_contracts.py`; PyO3 `python/pyo3/tests/test_contracts.py`; MATLAB `matlab/tests/test_errors.m`; Perl `perl/t/02-part2.t`. Go has no unknown-family error (N); cgo: GAP, retained. |
-Utility and error names outside replay are proved by the unit and contract tests above. Retained GAPs: the Perl `limit` accessor is not asserted; Go cgo status 9 is not asserted; Go `Family.Check` returns nil for an out-of-range `FamilyKind` value, and no test fixes that behavior; MATLAB payload checks use double input except the invalid-input and no-convergence cases.
+| `RM_ORTHOPOLY_UNKNOWN_FAMILY` | C `capi/tests/sverif_contracts.rs`; WASM `wasm/tests/smoke.mjs`; ctypes `python/tests/test_contracts.py`; PyO3 `python/pyo3/tests/test_contracts.py`; MATLAB `matlab/tests/test_errors.m`; Perl `perl/t/02-part2.t`. Go has no unknown-family error (N); cgo: R, `go/cgo/orthopolycgo_test.go`. |
+Utility and error names outside replay are proved by the unit and contract tests above. Former retained GAPs, closed by R3-6: Perl `limit` is asserted in `perl/t/02-part2.t`; Go cgo status 9 is asserted in `go/cgo/orthopolycgo_test.go` (`TestUnknownFamilyStatus`); Go `Family.Check` returns nil for an out-of-range `FamilyKind`, recorded as a contract in `go/contracts_test.go` (`TestCheckOutOfRangeKind`); MATLAB single-precision payloads are asserted in `matlab/tests/test_errors.m`. No new finding. The MATLAB test was not run on this machine.
 
 SVERIF: B 2026-12-06 9bb6fb1a4962386365d982cc791664aee4afd471
 
@@ -221,6 +224,8 @@ Sources read: the files of this repository only (src/, spec/, PLAN.md, PROVENANC
 Cargo.toml). No upstream documentation, no upstream source and no citation source was read or retrieved.
 
 ### D1.28: upstream inventory limitation (F2)
+
+Superseded on 2026-12-08 by "R3-4 upstream name map (D1.28)" at the end of this report.
 
 PROVENANCE.md permits the documentation of mpmath 1.3.0, scipy 1.16.3 and numpy 2.3.5. None of it is in the
 repository, and this offline run retrieved none, so no upstream public-name list exists to map. No upstream
@@ -267,51 +272,51 @@ E = own doc has `# Errors`; X = own doc has an example; F = own doc names f32. C
 
 | Module | Item | PLAN row | E | X | F |
 |---|---|---|---|---|---|
-| batch | `BATCH_CHUNK` | scope gap | - | n | n |
-| batch | `BatchError` | scope gap | - | n | n |
-| batch | `eval_batch` | scope gap | y | y | n |
-| batch | `chebyshev_series_batch` | scope gap | y | y | n |
-| batch | `legendre_series_batch` | scope gap | y | y | n |
-| batch | `batch_kernel` | scope gap | n | y | n |
-| chebyshev | `chebyshev_t` | seed | y | y | n |
-| chebyshev | `chebyshev_t_with_derivative` | seed | y | y | n |
+| batch | `BATCH_CHUNK` | scope gap | - | y | n |
+| batch | `BatchError` | scope gap | - | y | n |
+| batch | `eval_batch` | scope gap | y | y | y |
+| batch | `chebyshev_series_batch` | scope gap | y | y | y |
+| batch | `legendre_series_batch` | scope gap | y | y | y |
+| batch | `batch_kernel` | scope gap | y | y | y |
+| chebyshev | `chebyshev_t` | seed | y | y | y |
+| chebyshev | `chebyshev_t_with_derivative` | seed | y | y | y |
 | chebyshev | `chebyshev_t_all` | seed | y | y | y |
-| chebyshev | `chebyshev_u` | seed | y | y | n |
-| chebyshev | `chebyshev_u_with_derivative` | seed | y | y | n |
-| chebyshev | `chebyshev_u_all` | seed | y | y | n |
-| discrete | `stieltjes` | DISCRETE-STIELTJES-AND-LANCZOS | y | y | n |
-| discrete | `lanczos` | DISCRETE-STIELTJES-AND-LANCZOS | y | y | n |
-| error | `MAX_ORDER` | seed | - | n | y |
-| error | `Error` | seed | - | n | n |
-| family | `Family` | seed | - | n | n |
-| family | `check` | seed | y | y | n |
-| family | `support` | seed | - | y | n |
-| family | `is_symmetric` | seed | - | y | n |
-| float | `Float` | seed | - | n | y |
+| chebyshev | `chebyshev_u` | seed | y | y | y |
+| chebyshev | `chebyshev_u_with_derivative` | seed | y | y | y |
+| chebyshev | `chebyshev_u_all` | seed | y | y | y |
+| discrete | `stieltjes` | DISCRETE-STIELTJES-AND-LANCZOS | y | y | y |
+| discrete | `lanczos` | DISCRETE-STIELTJES-AND-LANCZOS | y | y | y |
+| error | `MAX_ORDER` | seed | - | y | y |
+| error | `Error` | seed | - | y | n |
+| family | `Family` | seed | - | y | n |
+| family | `check` | seed | y | y | y |
+| family | `support` | seed | - | y | y |
+| family | `is_symmetric` | seed | - | y | y |
+| float | `Float` | seed | - | y | y |
 | gauss_chebyshev | `gauss_chebyshev_t` | GAUSS-LEGENDRE-AND-GAUSS-CHEBYSHEV-RULES | y | y | y |
 | gauss_chebyshev | `gauss_chebyshev_u` | GAUSS-LEGENDRE-AND-GAUSS-CHEBYSHEV-RULES | y | y | y |
-| gauss_classical | `gauss_hermite` | GAUSS-HERMITE-LAGUERRE-GEGENBAUER-JACOBI-RULES | y | y | n |
-| gauss_classical | `gauss_hermite_e` | GAUSS-HERMITE-LAGUERRE-GEGENBAUER-JACOBI-RULES | y | y | n |
-| gauss_classical | `gauss_laguerre` | GAUSS-HERMITE-LAGUERRE-GEGENBAUER-JACOBI-RULES | y | y | n |
-| gauss_classical | `gauss_gen_laguerre` | GAUSS-HERMITE-LAGUERRE-GEGENBAUER-JACOBI-RULES | y | y | n |
-| gauss_classical | `gauss_gegenbauer` | GAUSS-HERMITE-LAGUERRE-GEGENBAUER-JACOBI-RULES | y | y | n |
-| gauss_classical | `gauss_jacobi` | GAUSS-HERMITE-LAGUERRE-GEGENBAUER-JACOBI-RULES | y | y | n |
+| gauss_classical | `gauss_hermite` | GAUSS-HERMITE-LAGUERRE-GEGENBAUER-JACOBI-RULES | y | y | y |
+| gauss_classical | `gauss_hermite_e` | GAUSS-HERMITE-LAGUERRE-GEGENBAUER-JACOBI-RULES | y | y | y |
+| gauss_classical | `gauss_laguerre` | GAUSS-HERMITE-LAGUERRE-GEGENBAUER-JACOBI-RULES | y | y | y |
+| gauss_classical | `gauss_gen_laguerre` | GAUSS-HERMITE-LAGUERRE-GEGENBAUER-JACOBI-RULES | y | y | y |
+| gauss_classical | `gauss_gegenbauer` | GAUSS-HERMITE-LAGUERRE-GEGENBAUER-JACOBI-RULES | y | y | y |
+| gauss_classical | `gauss_jacobi` | GAUSS-HERMITE-LAGUERRE-GEGENBAUER-JACOBI-RULES | y | y | y |
 | gauss_legendre | `gauss_legendre` | GAUSS-LEGENDRE-AND-GAUSS-CHEBYSHEV-RULES | y | y | y |
-| gauss_lobatto | `gauss_lobatto_legendre` | GAUSS-RADAU-AND-GAUSS-LOBATTO-LEGENDRE | y | y | n |
+| gauss_lobatto | `gauss_lobatto_legendre` | GAUSS-RADAU-AND-GAUSS-LOBATTO-LEGENDRE | y | y | y |
 | gauss_lobatto | `gauss_radau_legendre` | GAUSS-RADAU-AND-GAUSS-LOBATTO-LEGENDRE | y | y | y |
-| gegenbauer | `gegenbauer_c` | GEGENBAUER-AND-JACOBI-EVALUATION | y | y | n |
-| gegenbauer | `gegenbauer_c_with_derivative` | GEGENBAUER-AND-JACOBI-EVALUATION | y | y | n |
-| gegenbauer | `gegenbauer_c_all` | GEGENBAUER-AND-JACOBI-EVALUATION | y | y | n |
-| golub_welsch | `gauss_from_recurrence` | GOLUB-WELSCH-IMPLICIT-QL-SOLVER | y | y | n |
+| gegenbauer | `gegenbauer_c` | GEGENBAUER-AND-JACOBI-EVALUATION | y | y | y |
+| gegenbauer | `gegenbauer_c_with_derivative` | GEGENBAUER-AND-JACOBI-EVALUATION | y | y | y |
+| gegenbauer | `gegenbauer_c_all` | GEGENBAUER-AND-JACOBI-EVALUATION | y | y | y |
+| golub_welsch | `gauss_from_recurrence` | GOLUB-WELSCH-IMPLICIT-QL-SOLVER | y | y | y |
 | hermite | `hermite_h` | HERMITE-H-AND-HE-EVALUATION | y | y | y |
 | hermite | `hermite_h_with_derivative` | HERMITE-H-AND-HE-EVALUATION | y | y | y |
 | hermite | `hermite_h_all` | HERMITE-H-AND-HE-EVALUATION | y | y | y |
 | hermite | `hermite_he` | HERMITE-H-AND-HE-EVALUATION | y | y | y |
 | hermite | `hermite_he_with_derivative` | HERMITE-H-AND-HE-EVALUATION | y | y | y |
 | hermite | `hermite_he_all` | HERMITE-H-AND-HE-EVALUATION | y | y | y |
-| jacobi | `jacobi_p` | GEGENBAUER-AND-JACOBI-EVALUATION | y | y | n |
-| jacobi | `jacobi_p_with_derivative` | GEGENBAUER-AND-JACOBI-EVALUATION | y | y | n |
-| jacobi | `jacobi_p_all` | GEGENBAUER-AND-JACOBI-EVALUATION | y | y | n |
+| jacobi | `jacobi_p` | GEGENBAUER-AND-JACOBI-EVALUATION | y | y | y |
+| jacobi | `jacobi_p_with_derivative` | GEGENBAUER-AND-JACOBI-EVALUATION | y | y | y |
+| jacobi | `jacobi_p_all` | GEGENBAUER-AND-JACOBI-EVALUATION | y | y | y |
 | laguerre | `laguerre_l` | LAGUERRE-AND-GENERALIZED-LAGUERRE-EVALUATION | y | y | y |
 | laguerre | `laguerre_l_with_derivative` | LAGUERRE-AND-GENERALIZED-LAGUERRE-EVALUATION | y | y | y |
 | laguerre | `laguerre_l_all` | LAGUERRE-AND-GENERALIZED-LAGUERRE-EVALUATION | y | y | y |
@@ -321,20 +326,21 @@ E = own doc has `# Errors`; X = own doc has an example; F = own doc names f32. C
 | legendre | `legendre_p` | seed | y | y | y |
 | legendre | `legendre_p_with_derivative` | seed | y | y | y |
 | legendre | `legendre_p_all` | seed | y | y | y |
-| lib | `VERSION` | ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | - | n | n |
+| lib | `VERSION` | ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | - | y | n |
 | recurrence | `recurrence_coefficients` | MONIC-RECURRENCE-COEFFICIENTS | y | y | y |
 | recurrence | `recurrence_table` | MONIC-RECURRENCE-COEFFICIENTS | y | y | y |
-| series | `chebyshev_series` | CLENSHAW-CHEBYSHEV-AND-LEGENDRE-SERIES | y | y | n |
-| series | `legendre_series` | CLENSHAW-CHEBYSHEV-AND-LEGENDRE-SERIES | y | y | n |
+| series | `chebyshev_series` | CLENSHAW-CHEBYSHEV-AND-LEGENDRE-SERIES | y | y | y |
+| series | `legendre_series` | CLENSHAW-CHEBYSHEV-AND-LEGENDRE-SERIES | y | y | y |
 
 ### Findings of R2 (documentation findings; no product doc was changed)
 
 - F2 (D1.28): upstream inventory unavailable; see above.
-- F3 (D6.1, D6.4): `batch_kernel` has no `# Errors` section; `BATCH_CHUNK`, `BatchError`,
-  `MAX_ORDER`, `Error`, `Family`, `Float` and `VERSION` have no example in their own doc. Module or
+- F3 (D6.1, D6.4): `batch_kernel` had no `# Errors` section; `BATCH_CHUNK`, `BatchError`,
+  `MAX_ORDER`, `Error`, `Family`, `Float` and `VERSION` had no example in their own doc. Module or
   crate prose may cover them; this audit does not count inherited prose.
+- F3 and F5 are closed by R3-1; the item table above shows the state after that row.
 - F4 (D6.2): citations in item docs are inherited from the seed specs; no source was read by this audit.
-- F5 (D6.3): the 30 functions with F = n above do not state their f32 policy in their own doc.
+- F5 (D6.3): 30 functions did not state their f32 policy in their own doc.
 - F6 (D6.6): PLAN.md "Later, not in 0.1" still names other languages and its row table names only C and
   WebAssembly bindings, while go/, python/, perl/, matlab/, excel/ and excel-xll/ exist; README.md does
   not name excel/ or excel-xll/, and the D5 replay table has no Excel column.
@@ -406,3 +412,359 @@ Skips: `--ignored --list` gives 0 tests, and no file in `tests/` has `#[ignore]`
 ignored, so no ignore must be tied to an open finding. Observable failures: each helper panics with
 `failed rows` and lists each row (proven by the D7.3 tests and `tests/replay_guard.rs`). Each new
 test takes less than 5 s, and each test takes less than one minute.
+
+## Recheck 2 (2026-12-08)
+
+Base 5a4d3f27bcef3da3d2b29b01f0b7c583c4065203, after the six SVERIF-FIX-R2 rows. This row changed
+no line of src/, the bindings, spec/, fixtures, shared helpers, PLAN.md, README.md or Cargo.toml.
+
+### Evidence
+
+- Ignored tests: tests/sverif.rs has no `#[ignore]`, so no test had to be turned on. Every open
+  finding is a missing proof or missing documentation, not a failing numerical test.
+- `cargo test --offline --test sverif` (run by the gate, default and second build mode):
+  `test result: ok. 40 passed; 0 failed; 0 ignored`, 1.63 s and 1.66 s. The 40 tests include the
+  R2 additions (`d3_*`, `d4_*`, `binding_contract_matrix_names_existing_tests`,
+  `fresh_guard_accepts_overlapping_fixture_orders`) and `public_item_docs_match_audit`, which
+  confirms that the item table of D6 still matches the source docs.
+- `git diff 9bb6fb1a..5a4d3f27 -- src` adds two unit tests in `mod tests` of src/golub_welsch.rs and
+  src/recur.rs and no doc line, so F3, F5 and the doc side of F1 (D6.5) are unchanged.
+- Oracle retry: `python3 -I -c 'import mpmath'` now succeeds. `python3 -I
+  tools/sverif/fresh_points.py --check` prints `check: 54 retained rows match oracle digits; no
+  fixture collisions`, `precision: 60; mpmath 1.3.0; numpy 2.3.5; scipy 1.16.3` and
+  `max scipy discrepancy / magnitude: 2.0354088784794536e-16`. This is the pinned stack, so the
+  recheck 1 version note is resolved for D2.2 and D7.5.
+- SKIPPED retries: D1.28 and D6.2 need the pinned upstream documentation and the citation sources,
+  not the oracle modules; none was read in this row. D2.11 and D6.5 need a written audit that no
+  fix row supplied. D6.1, D6.3, D6.4 and D6.6 need product document changes outside this row.
+
+### Findings (recheck 2)
+
+- F1 (grade B, still open for D2.11 only; R3-2 closed D6.5 after this recheck): D1, D2.1-D2.10, D3.1-D3.15, D4.1-D4.13,
+  D5.1-D5.16 and D7.1-D7.6 are closed (yes or PASS, evidence in the statement table). Follow-ups
+  R3-2 (D6.5) and R3-3 (D2.11).
+- F2 (grade B, closed by R3-4): D1.28, see "R3-4 upstream name map (D1.28)".
+- F3 (grade B, closed by R3-1 after this recheck): D6.1, D6.4, own `# Errors` and examples were missing.
+- F4 (grade B, still open after R3-4): D6.2, citation sources could not be read; see "R3-4 citation reads (D6.2)".
+- F5 (grade B, closed by R3-1 after this recheck): D6.3, f32 policy was missing in 30 own docs.
+- F6 (grade B, still open): D6.6, PLAN.md and README.md binding scope. Follow-up R3-5. Closed later by R3-5 (see the D6.6 row).
+- Binding GAPs (Perl `limit`, Go cgo status 9, Go `Family.Check` range, MATLAB single payloads): closed by R3-6, see the note after the utility-names paragraph.
+- No C, D or F finding and no wrong computed value. Core, C, WASM and the other binding grades
+  stay B: all executable checks pass; the remaining gaps are documentation and audit gaps.
+
+## R3-2: D6.5 edge comparison (rule, solver, discrete and series docs)
+
+Edge list used: empty input, one-point input, overflow, and the limits (accepted range against the
+fixture range, type-specific precision). dod.md holds no separate matrix, so these four columns
+come from D6.5 and the F1 text. "documented" means the doc already had the text; "added" means this
+row added a doc line (doc comments only; no code change). Tests are in tests/sverif.rs:
+`d6_5_bounded_rules_one_node_and_range_both_precisions` (B), `d6_5_f32_orders_through_20_and_one_node_solver_both_precisions` (O),
+`d6_5_overflow_and_one_point_edges_both_precisions` (V); each runs f64 and f32.
+
+| Item | Empty | One point | Overflow | Limits (range, precision) | Test |
+|---|---|---|---|---|---|
+| `gauss_legendre` | documented | added (node 0, weight 2) | added (bounded outputs) | documented | B |
+| `gauss_chebyshev_t` | documented | documented | added (bounded outputs) | documented | B |
+| `gauss_chebyshev_u` | documented | documented | added (bounded outputs) | documented | B |
+| `gauss_lobatto_legendre` | documented | documented (n = 1 invalid) | added (bounded outputs) | added (f32 through order 20) | B, O |
+| `gauss_radau_legendre` | documented | added (node -1, weight 2) | added (bounded outputs) | added (f32 through order 20) | B, O |
+| `gauss_hermite`, `gauss_hermite_e`, `gauss_laguerre` | documented | documented (examples) | documented (module and error text) plus added (error, not `Ok`) | added (f32 through order 20) | O, V |
+| `gauss_gen_laguerre`, `gauss_jacobi` | documented | documented | documented plus added (error, not `Ok`) | added (f32 through order 20) | O, V |
+| `gauss_gegenbauer` | documented | documented | documented plus added (error, not `Ok`) | added (f32 through order 20; very large `lambda` can give `Ok` with wrong weights) | O, V |
+| `gauss_from_recurrence` | documented | added (`alpha[0]`, `beta[0]`) | added (`NoConvergence`, no infinite output) | added (f32 through order 20) | O, V |
+| `stieltjes` | documented | added (and example) | documented (`NoConvergence` on a bad norm) | added (fixtures N <= 20) | V |
+| `lanczos` | documented | added (and example) | added (no output check; `beta` can be infinite with `Ok`) | added (fixtures N <= 20) | V |
+| `chebyshev_series` | documented | added (returns `coeffs[0]`) | added (infinite `Ok` outside `[-1, 1]`) | documented | V |
+| `legendre_series` | documented | added (returns `coeffs[0]`) | added (infinite `Ok` outside `[-1, 1]`) | documented | V |
+
+Status: the three `d6_5_*` tests pass (`cargo test --test sverif`, 43 passed), so D6.5 is yes.
+
+Observed while writing test V, not fixed here (this row changes no code): `gauss_gegenbauer` with two
+nodes and `lambda` = 1e200 (f64) or 1e30 (f32) returns `Ok` with weights `[0.5, 0.5]`. The total mass of
+the weight function tends to zero like `sqrt(pi / lambda)`, so these weights are wrong. The doc comment
+now states the limit. A code fix needs its own row.
+
+## R3-3: line-by-line method audit (D2.11, 2026-12-08)
+
+Each formula in the core source was compared by reading with its `spec/` formula (or summary) and PLAN
+point. "match" means the code is the same expression or an algebraic rearrangement of it. Line ranges
+are of the tree at 995b3d2f. No source file, spec file or PLAN.md was changed. No formula is wrong, so
+there is no new finding and no new ignored test. The audit is a reading, not an executable proof; the
+named tests of the per-module table are the executable side.
+
+### Recurrence engine and evaluation families (PLAN O5)
+
+| Source lines | Formula in the source | Spec formula / PLAN point | Result |
+|---|---|---|---|
+| src/recur.rs:29-30 | first step: p_{-1} = 0, p_0 = 1, k from 0 (C_0 multiplies 0) | p_0 = 1; O5 | match |
+| src/recur.rs:30-39 | p_{k+1} = (A_k x + B_k) p_k - C_k p_{k-1}; last step k = n-1, result p_n | DLMF 18.9.1 form; O5 | match |
+| src/recur.rs:48-54, 78-83 | p'_0 = 0; p'_{k+1} = A_k p_k + (A_k x + B_k) p'_k - C_k p'_{k-1} | O5 "and its derivative" | match |
+| src/recur.rs:16-25, 33-35, 55-76 | overflow: sign of last finite term times signs of A_j x + B_j for the steps left | O5 | match; the derivative uses the same rule from p'_k, or p_k when p'_k = 0 |
+| src/recur.rs:87-108 | fill: out[0] = 1, out[k+1] = p_{k+1}, same step; per-order overflow sign | O2, O5 | match |
+| src/legendre.rs:11-18 | A = (2k+1)/(k+1), B = 0, C = k/(k+1) | legendre_p: (k+1) p_{k+1} = (2k+1) x p_k - k p_{k-1} | match |
+| src/chebyshev.rs:13-15 | A_0 = 1, A_k = 2, B = 0, C = 1 | chebyshev_t: p_1 = x, p_{k+1} = 2x p_k - p_{k-1} | match |
+| src/chebyshev.rs:17-19 | A = 2, B = 0, C = 1 | chebyshev_u: p_1 = 2x, same step | match |
+| src/hermite.rs:10-12 | A = 2, B = 0, C = 2k | hermite_h | match |
+| src/hermite.rs:14-16 | A = 1, B = 0, C = k | hermite_he | match |
+| src/laguerre.rs:12-19 | A = -1/(k+1), B = (2k+1+alpha)/(k+1), C = (k+alpha)/(k+1); alpha = 0 for L | gen_laguerre_l, laguerre_l | match |
+| src/gegenbauer.rs:8-17 | A = 2(k+lambda)/(k+1), B = 0, C = (k+2 lambda-1)/(k+1) | gegenbauer_c | match |
+| src/jacobi.rs:11-13 | A_0 = (alpha+beta+2)/2, B_0 = (alpha-beta)/2 | jacobi_p: first step p_1 | match |
+| src/jacobi.rs:14-21 | s = 2k+alpha+beta, d = 2(k+1)(k+alpha+beta+1); A = (s+1)(s+2)/d, B = (s+1)(alpha^2-beta^2)/(d s), C = 2(k+alpha)(k+beta)(s+2)/(d s) | jacobi_p: DLMF 18.9.2 for k >= 1 | match |
+
+### Monic recurrence coefficients (PLAN O9)
+
+| Source lines | Formula in the source | Spec formula (recurrence_coefficients) / PLAN point | Result |
+|---|---|---|---|
+| src/recurrence.rs:125-132 | Legendre alpha = 0, beta_0 = 2, beta_k = k^2/(4k^2-1) | same; h_0 | match |
+| src/recurrence.rs:133-140 | T: beta_0 = pi, beta_1 = 1/2, beta_k = 1/4 | same; h_0 | match |
+| src/recurrence.rs:141 | U: beta_0 = pi/2, beta_k = 1/4 | same; h_0 | match |
+| src/recurrence.rs:142 | H: beta_0 = sqrt(pi), beta_k = k/2 | same; h_0 | match |
+| src/recurrence.rs:143 | He: beta_0 = sqrt(2 pi), beta_k = k | same; h_0 | match |
+| src/recurrence.rs:144-151 | Laguerre alpha_k = 2k+alpha+1, beta_0 = Gamma(alpha+1), beta_k = k(k+alpha) | same; h_0 | match |
+| src/recurrence.rs:153-156 | Gegenbauer beta_0 = sqrt(pi) Gamma(lambda+1/2)/Gamma(lambda+1) | h_0 | match |
+| src/recurrence.rs:157-161 | beta_1 = 1/(2(lambda+1)); beta_k = k(k+2 lambda-1)/(4(k+lambda)(k+lambda-1)) | same (beta_1 is the reduced form, no 0/0) | match |
+| src/recurrence.rs:167-173 | Jacobi alpha_0 = (b-a)/(a+b+2); alpha_k = (b-a)(a+b)/(t(t+2)), t = 2k+a+b; 0 when a = b | (b^2-a^2)/((2k+a+b)(2k+a+b+2)); O9 exact zero | match |
+| src/recurrence.rs:174-183 | beta_0 = 2^(a+b+1) Gamma(a+1) Gamma(b+1)/Gamma(a+b+2); beta_1 and beta_k as the spec | h_0; spec beta_1, beta_k | match |
+
+### Gauss rules (PLAN O8)
+
+| Source lines | Formula in the source | Spec formula / PLAN point | Result |
+|---|---|---|---|
+| src/gauss_legendre.rs:56-62 | start cos(pi(i+3/4)/(n+1/2)); middle node 0 | gauss_legendre | match |
+| src/gauss_legendre.rs:65-73 | Newton x -= P_n/P_n'; stop at abs(step) <= 2 eps abs(x); cap 100 | Newton on P_n, "few eps" | match |
+| src/gauss_legendre.rs:80-85 | w = 2/((1-x^2) P_n'^2); nodes -x, x | summary weight and symmetry | match |
+| src/gauss_chebyshev.rs:53-63 | T: x = cos(pi(i+1/2)/n), w = pi/n, mirrored | gauss_chebyshev closed form | match |
+| src/gauss_chebyshev.rs:112-124 | U: theta = pi(i+1)/(n+1), x = cos theta, w = pi/(n+1) sin^2 theta, mirrored | gauss_chebyshev closed form | match |
+| src/gauss_lobatto.rs:23-36 | guarded Newton: iterate stays in (-1, 1); stop 4 eps; cap 64 | Newton iteration; O8 | match |
+| src/gauss_lobatto.rs:87-92 | ends -1, 1 with w = 2/(n(n-1)) | gauss_lobatto summary | match |
+| src/gauss_lobatto.rs:99-103 | step P'/P'' with P'' = (2x P' - n(n-1) P)/(1-x^2), P = P_{n-1} (Legendre differential equation) | zeros of P'_{n-1} | match |
+| src/gauss_lobatto.rs:104-105 | w = 2/(n(n-1) P_{n-1}^2) | summary | match |
+| src/gauss_lobatto.rs:158-159 | Radau node -1, w_0 = 2/n^2 | summary | match |
+| src/gauss_lobatto.rs:162-167 | f = (P_{n-1}+P_n)/(1+x), step f/f' = S/(S' - S/(1+x)), S = P_{n-1}+P_n | Newton on the named polynomial | match |
+| src/gauss_lobatto.rs:168-170 | w = (1-x)/(n^2 P_{n-1}^2) | summary | match |
+| src/gauss_classical.rs:285-300 | monic table, off-diagonal sqrt(beta_{k+1}), mass beta_0, then the shared QL and refinement | gauss_hermite (also Laguerre, Gegenbauer, Jacobi) | match |
+
+### Golub-Welsch: monic to orthonormal, implicit QL, refinement (PLAN O8)
+
+| Source lines | Formula in the source | Spec formula (gauss_from_recurrence, gauss_hermite) | Result |
+|---|---|---|---|
+| src/golub_welsch.rs:95-98 | diagonal alpha_k, off-diagonal sqrt(beta_{k+1}) | summary J_n | match |
+| src/golub_welsch.rs:158-160 | first eigenvector row starts as e_0; last off-diagonal 0 | carry first components | match |
+| src/golub_welsch.rs:164-174 | deflate when abs(e_m) <= eps max(abs(d_m), abs(d_{m+1})) | implicit QL | match |
+| src/golub_welsch.rs:175-180 | cap 30 n sweeps in total | convergence cap (item doc; dod D2.11) | match |
+| src/golub_welsch.rs:182-185 | delta = (d_{l+1}-d_l)/2; mu = d_l - e_l^2/(delta + sign(delta) hypot(delta, e_l)); g = d_m - mu | Wilkinson shift | match |
+| src/golub_welsch.rs:186-199 | each rotation: f = s e_i, b = c e_i, r = hypot(f, g), e_{i+1} = r, s = f/r, c = g/r; identity when r = 0 | implicit QL rotation | match |
+| src/golub_welsch.rs:200-204 | g = d_{i+1}-p; t = (d_i-g)s + 2cb; p = st; d_{i+1} = g+p; g = ct-b (expanded for one rotation, this is G A G^T with rows (c,-s), (s,c)) | orthogonal similarity | match |
+| src/golub_welsch.rs:205-207 | z_{i+1} = s z_i + c z_{i+1}; z_i = c z_i - s z_{i+1} (the same G) | first components | match |
+| src/golub_welsch.rs:209-211 | last step of a sweep: d_l -= p, e_l = g, e_m = 0 | implicit QL | match |
+| src/golub_welsch.rs:115-117 | w = beta_0 z^2 | summary w_i = beta_0 v_{i,0}^2 | match |
+| src/golub_welsch.rs:229-248 | orthonormal: q_0 = 1, q_{k+1} = ((x-alpha_k) q_k - sqrt(beta_k) q_{k-1})/sqrt(beta_{k+1}), derivative alike, sum q_k^2 over k < n | gauss_hermite: q_k from the same coefficients | match |
+| src/golub_welsch.rs:239-242 | last step keeps sqrt(beta_n) q_n and its derivative without the division | Newton quotient unchanged | match |
+| src/golub_welsch.rs:123-132 | two Newton steps x -= q_n/q_n' | O8 "one or two" | match |
+| src/golub_welsch.rs:133-134 | w = beta_0 / sum q_k^2 (q_0 = 1, mass normalized out) | w = 1/sum q_k^2 with q_0 = 1/sqrt(beta_0) | match |
+| src/golub_welsch.rs:141-151 | insertion sort of (node, weight) pairs, rising | sort at the end | match |
+
+The public `gauss_from_recurrence` also applies the Newton and Christoffel refinement, which
+spec/gauss_from_recurrence.yaml `formula` does not name (its item doc does). It computes the same
+quantity, so it is recorded here and is not a wrong formula.
+
+### Series (PLAN O10) and discrete measures (PLAN O11)
+
+| Source lines | Formula in the source | Spec formula / PLAN point | Result |
+|---|---|---|---|
+| src/series.rs:58-67 | b_N = b_{N+1} = 0; b_k = c_k + 2x b_{k+1} - b_{k+2}, k = N-1..1 | chebyshev_series Clenshaw | match |
+| src/series.rs:68 | last step c_0 + x b_1 - b_2 (A_0 = 1) | sum = b_0 | match |
+| src/series.rs:113-123 | b_k = c_k + (2k+1)/(k+1) x b_{k+1} - (k+1)/(k+2) b_{k+2}, down to b_0 | legendre_series | match |
+| src/discrete.rs:102-107 | beta_0 = sum w; q_{-1} = 0, q_0 = 1/sqrt(beta_0) | stieltjes: orthonormal form | match |
+| src/discrete.rs:109-117 | alpha_k = sum w x q_k^2; stop after the last alpha | alpha_k = (x p_k, p_k)/(p_k, p_k) | match |
+| src/discrete.rs:119-136 | r = (x-alpha_k) q_k - sqrt(beta_k) q_{k-1}; beta_{k+1} = sum w r^2; q_{k+1} = r/sqrt(beta_{k+1}) | beta_k ratio of monic norms | match |
+| src/discrete.rs:187-199 | insert node m: shift J down, c = sqrt(w_m)/h, s = sqrt(mass)/h, h = hypot of both; mass += w_m | lanczos: add the nodes one by one | match |
+| src/discrete.rs:200-209 | rotation: d_j = c^2 a + 2cs t + s^2 b; d_{j+1} = s^2 a - 2cs t + c^2 b; e_j = cs(b-a) + (c^2-s^2) t | Givens similarity | match |
+| src/discrete.rs:210-222 | bulge = s e_{j+1}; e_{j+1} *= c; next c, s zero the bulge; e_j = hypot | Givens rotations | match |
+| src/discrete.rs:225-229 | alpha = diagonal, beta_0 = mass, beta_k = e_{k-1}^2 | summary monic coefficients | match |
+
+Correction to the R2 per-module table: `lanczos` does no reorthogonalization. It is the plane-rotation
+method of spec/lanczos.yaml. The words "Lanczos with full reorthogonalization" in PLAN O11 name the
+reference implementation that sets the tolerance, not the crate method.
+
+### batch, float, error, family (PLAN O1, O3, O4)
+
+| Source lines | Formula in the source | Spec formula / PLAN point | Result |
+|---|---|---|---|
+| src/batch.rs:55-66 | coefficients taken from the scalar family functions | the family specs | match |
+| src/batch.rs:107-123 | p_0 = 1, k = 0..n-1; a lane that overflows is redone by recur::value | O5 (no PLAN point for batch) | match |
+| src/batch/kernel.rs:12-24 | (a x + b) p_k - c p_{k-1} per lane | O5 | match |
+| src/batch/kernel.rs:26-39 | Chebyshev and Legendre Clenshaw steps | chebyshev_series, legendre_series | match |
+| src/batch.rs:204-224 | step order, a_k, c_{k+1} and last step c_0 + x b_1 - b_2 as src/series.rs | O10 | match |
+| src/simd/x86_64.rs:23, 53, 76 | the same three steps, separate multiply and add | the scalar kernels | match |
+| src/simd/aarch64.rs:35-38, 96-101, 134-140 | the same three steps | the scalar kernels | match |
+| src/family.rs:82-109 | alpha > -1, beta > -1, lambda > -1/2 and lambda != 0 | O4 | match |
+| src/family.rs:131-137, 161-167 | supports; symmetric except Laguerre and Jacobi with a != b | O4 | match |
+| src/float.rs:255-282 | sqrt, hypot, ln, exp, powf, sin, cos, ln_gamma map to libm (the ln_gamma arguments above are all positive) | O1 | match |
+| src/error.rs | input checks only, no numerical formula | O3 | not applicable |
+
+D2.11 is yes. F1 stays open for D6.5 only. The grade line of recheck 2 is not changed by this row.
+
+SVERIF: B 2026-12-08 5a4d3f27bcef3da3d2b29b01f0b7c583c4065203
+
+## R3-4 upstream name map (D1.28)
+
+Command: `python3 -I tools/sverif/fresh_points.py --audit` prints both tables of the R3-4 sections;
+`--audit --check` fails if this report differs. It needs the pinned versions and is not a gate step.
+Read: names and docstrings of the installed packages (their documentation), no source.
+
+Which names are listed:
+
+- scipy.special: the "Orthogonal polynomials" index of the module documentation, the `*_roots` aliases
+  and `gammaln`. PROVENANCE.md limits SciPy to `scipy.special`, so no `scipy.integrate` name was read
+  or mapped.
+- NumPy: all of `__all__` of `numpy.polynomial` and of its six basis modules.
+- mpmath: top-level names whose name, or the first 300 characters of whose docstring, matches the
+  polynomial and quadrature words in `_upstream_names`.
+
+"row X" is the row of PLAN.md "Rows". A row mapping means the same mathematical quantity is in scope; it
+does not claim equal signatures, non-integer degrees or complex arguments (the last are excluded by
+PLAN.md "Later, not in 0.1"). A "gap" is a name that no PLAN row and no exclusion covers. A gap is a
+record for the owner, not a request to add it. The `batch` scope gap of the R2 audit is unchanged.
+
+306 names, read 2026-12-08.
+
+| Module | Maps to | Names |
+|---|---|---|
+| scipy.special | row LAGUERRE-AND-GENERALIZED-LAGUERRE-EVALUATION | `assoc_laguerre`, `eval_genlaguerre`, `eval_laguerre` |
+| scipy.special | gap G-CHEBYSHEV-CS (Chebyshev C and S on [-2, 2]) | `c_roots`, `chebyc`, `chebys`, `eval_chebyc`, `eval_chebys`, `roots_chebyc`, `roots_chebys`, `s_roots` |
+| scipy.special | row GAUSS-HERMITE-LAGUERRE-GEGENBAUER-JACOBI-RULES | `cg_roots`, `h_roots`, `he_roots`, `j_roots`, `l_roots`, `la_roots`, `roots_gegenbauer`, `roots_genlaguerre`, `roots_hermite`, `roots_hermitenorm`, `roots_jacobi`, `roots_laguerre` |
+| scipy.special | gap G-COEFFICIENT-OBJECTS (power-basis coefficient or series objects) | `chebyt`, `chebyu`, `gegenbauer`, `genlaguerre`, `hermite`, `hermitenorm`, `jacobi`, `laguerre`, `legendre` |
+| scipy.special | row seed | `eval_chebyt`, `eval_chebyu`, `eval_legendre` |
+| scipy.special | row GEGENBAUER-AND-JACOBI-EVALUATION | `eval_gegenbauer`, `eval_jacobi` |
+| scipy.special | row HERMITE-H-AND-HE-EVALUATION | `eval_hermite`, `eval_hermitenorm` |
+| scipy.special | gap G-SHIFTED (shifted polynomials and rules on [0, 1]) | `eval_sh_chebyt`, `eval_sh_chebyu`, `eval_sh_jacobi`, `eval_sh_legendre`, `js_roots`, `ps_roots`, `roots_sh_chebyt`, `roots_sh_chebyu`, `roots_sh_jacobi`, `roots_sh_legendre`, `sh_chebyt`, `sh_chebyu`, `sh_jacobi`, `sh_legendre`, `ts_roots`, `us_roots` |
+| scipy.special | row seed (Float ln_gamma, O1) | `gammaln` |
+| scipy.special | row GAUSS-LEGENDRE-AND-GAUSS-CHEBYSHEV-RULES | `p_roots`, `roots_chebyt`, `roots_chebyu`, `roots_legendre`, `t_roots`, `u_roots` |
+| numpy.polynomial | gap G-NUMPY-NAMESPACE (submodule, class or print setting) | `Chebyshev`, `Hermite`, `HermiteE`, `Laguerre`, `Legendre`, `Polynomial`, `chebyshev`, `hermite`, `hermite_e`, `laguerre`, `legendre`, `polynomial`, `set_default_printstyle` |
+| numpy.polynomial.polynomial | gap G-COEFFICIENT-OBJECTS (power-basis coefficient or series objects) | `Polynomial` |
+| numpy.polynomial.polynomial | gap G-SERIES-ALGEBRA (series constants, arithmetic and trimming) | `polyadd`, `polydiv`, `polydomain`, `polyline`, `polymul`, `polymulx`, `polyone`, `polypow`, `polysub`, `polytrim`, `polyx`, `polyzero` |
+| numpy.polynomial.polynomial | gap G-SERIES-ROOTS (companion matrix and roots of a polynomial or series) | `polycompanion`, `polyroots` |
+| numpy.polynomial.polynomial | gap G-SERIES-CALCULUS (derivative and integral of a series) | `polyder`, `polyint` |
+| numpy.polynomial.polynomial | gap G-FIT-INTERPOLATION (fitting, interpolation, extrema points) | `polyfit` |
+| numpy.polynomial.polynomial | gap G-BASIS-CONVERSION (basis conversion and construction from roots) | `polyfromroots` |
+| numpy.polynomial.polynomial | gap G-MULTIDIMENSIONAL (2-D and 3-D forms) | `polygrid2d`, `polygrid3d`, `polyval2d`, `polyval3d`, `polyvander2d`, `polyvander3d` |
+| numpy.polynomial.polynomial | gap G-POWER-BASIS (monomial-basis polynomials) | `polyval`, `polyvalfromroots`, `polyvander` |
+| numpy.polynomial.chebyshev | gap G-COEFFICIENT-OBJECTS (power-basis coefficient or series objects) | `Chebyshev` |
+| numpy.polynomial.chebyshev | gap G-BASIS-CONVERSION (basis conversion and construction from roots) | `cheb2poly`, `chebfromroots`, `poly2cheb` |
+| numpy.polynomial.chebyshev | gap G-SERIES-ALGEBRA (series constants, arithmetic and trimming) | `chebadd`, `chebdiv`, `chebdomain`, `chebline`, `chebmul`, `chebmulx`, `chebone`, `chebpow`, `chebsub`, `chebtrim`, `chebx`, `chebzero` |
+| numpy.polynomial.chebyshev | gap G-SERIES-ROOTS (companion matrix and roots of a polynomial or series) | `chebcompanion`, `chebroots` |
+| numpy.polynomial.chebyshev | gap G-SERIES-CALCULUS (derivative and integral of a series) | `chebder`, `chebint` |
+| numpy.polynomial.chebyshev | gap G-FIT-INTERPOLATION (fitting, interpolation, extrema points) | `chebfit`, `chebinterpolate`, `chebpts2` |
+| numpy.polynomial.chebyshev | row GAUSS-LEGENDRE-AND-GAUSS-CHEBYSHEV-RULES | `chebgauss`, `chebpts1` |
+| numpy.polynomial.chebyshev | gap G-MULTIDIMENSIONAL (2-D and 3-D forms) | `chebgrid2d`, `chebgrid3d`, `chebval2d`, `chebval3d`, `chebvander2d`, `chebvander3d` |
+| numpy.polynomial.chebyshev | row CLENSHAW-CHEBYSHEV-AND-LEGENDRE-SERIES | `chebval` |
+| numpy.polynomial.chebyshev | row seed (all-orders fill form) | `chebvander` |
+| numpy.polynomial.chebyshev | gap G-WEIGHT-FUNCTION (pointwise weight function) | `chebweight` |
+| numpy.polynomial.legendre | gap G-COEFFICIENT-OBJECTS (power-basis coefficient or series objects) | `Legendre` |
+| numpy.polynomial.legendre | gap G-BASIS-CONVERSION (basis conversion and construction from roots) | `leg2poly`, `legfromroots`, `poly2leg` |
+| numpy.polynomial.legendre | gap G-SERIES-ALGEBRA (series constants, arithmetic and trimming) | `legadd`, `legdiv`, `legdomain`, `legline`, `legmul`, `legmulx`, `legone`, `legpow`, `legsub`, `legtrim`, `legx`, `legzero` |
+| numpy.polynomial.legendre | gap G-SERIES-ROOTS (companion matrix and roots of a polynomial or series) | `legcompanion`, `legroots` |
+| numpy.polynomial.legendre | gap G-SERIES-CALCULUS (derivative and integral of a series) | `legder`, `legint` |
+| numpy.polynomial.legendre | gap G-FIT-INTERPOLATION (fitting, interpolation, extrema points) | `legfit` |
+| numpy.polynomial.legendre | row GAUSS-LEGENDRE-AND-GAUSS-CHEBYSHEV-RULES | `leggauss` |
+| numpy.polynomial.legendre | gap G-MULTIDIMENSIONAL (2-D and 3-D forms) | `leggrid2d`, `leggrid3d`, `legval2d`, `legval3d`, `legvander2d`, `legvander3d` |
+| numpy.polynomial.legendre | row CLENSHAW-CHEBYSHEV-AND-LEGENDRE-SERIES | `legval` |
+| numpy.polynomial.legendre | row seed (all-orders fill form) | `legvander` |
+| numpy.polynomial.legendre | gap G-WEIGHT-FUNCTION (pointwise weight function) | `legweight` |
+| numpy.polynomial.hermite | gap G-COEFFICIENT-OBJECTS (power-basis coefficient or series objects) | `Hermite` |
+| numpy.polynomial.hermite | gap G-BASIS-CONVERSION (basis conversion and construction from roots) | `herm2poly`, `hermfromroots`, `poly2herm` |
+| numpy.polynomial.hermite | gap G-SERIES-ALGEBRA (series constants, arithmetic and trimming) | `hermadd`, `hermdiv`, `hermdomain`, `hermline`, `hermmul`, `hermmulx`, `hermone`, `hermpow`, `hermsub`, `hermtrim`, `hermx`, `hermzero` |
+| numpy.polynomial.hermite | gap G-SERIES-ROOTS (companion matrix and roots of a polynomial or series) | `hermcompanion`, `hermroots` |
+| numpy.polynomial.hermite | gap G-SERIES-CALCULUS (derivative and integral of a series) | `hermder`, `hermint` |
+| numpy.polynomial.hermite | gap G-FIT-INTERPOLATION (fitting, interpolation, extrema points) | `hermfit` |
+| numpy.polynomial.hermite | row GAUSS-HERMITE-LAGUERRE-GEGENBAUER-JACOBI-RULES | `hermgauss` |
+| numpy.polynomial.hermite | gap G-MULTIDIMENSIONAL (2-D and 3-D forms) | `hermgrid2d`, `hermgrid3d`, `hermval2d`, `hermval3d`, `hermvander2d`, `hermvander3d` |
+| numpy.polynomial.hermite | gap G-OTHER-SERIES (Hermite and Laguerre series summation) | `hermval` |
+| numpy.polynomial.hermite | row HERMITE-H-AND-HE-EVALUATION (all-orders fill form) | `hermvander` |
+| numpy.polynomial.hermite | gap G-WEIGHT-FUNCTION (pointwise weight function) | `hermweight` |
+| numpy.polynomial.hermite_e | gap G-COEFFICIENT-OBJECTS (power-basis coefficient or series objects) | `HermiteE` |
+| numpy.polynomial.hermite_e | gap G-BASIS-CONVERSION (basis conversion and construction from roots) | `herme2poly`, `hermefromroots`, `poly2herme` |
+| numpy.polynomial.hermite_e | gap G-SERIES-ALGEBRA (series constants, arithmetic and trimming) | `hermeadd`, `hermediv`, `hermedomain`, `hermeline`, `hermemul`, `hermemulx`, `hermeone`, `hermepow`, `hermesub`, `hermetrim`, `hermex`, `hermezero` |
+| numpy.polynomial.hermite_e | gap G-SERIES-ROOTS (companion matrix and roots of a polynomial or series) | `hermecompanion`, `hermeroots` |
+| numpy.polynomial.hermite_e | gap G-SERIES-CALCULUS (derivative and integral of a series) | `hermeder`, `hermeint` |
+| numpy.polynomial.hermite_e | gap G-FIT-INTERPOLATION (fitting, interpolation, extrema points) | `hermefit` |
+| numpy.polynomial.hermite_e | row GAUSS-HERMITE-LAGUERRE-GEGENBAUER-JACOBI-RULES | `hermegauss` |
+| numpy.polynomial.hermite_e | gap G-MULTIDIMENSIONAL (2-D and 3-D forms) | `hermegrid2d`, `hermegrid3d`, `hermeval2d`, `hermeval3d`, `hermevander2d`, `hermevander3d` |
+| numpy.polynomial.hermite_e | gap G-OTHER-SERIES (Hermite and Laguerre series summation) | `hermeval` |
+| numpy.polynomial.hermite_e | row HERMITE-H-AND-HE-EVALUATION (all-orders fill form) | `hermevander` |
+| numpy.polynomial.hermite_e | gap G-WEIGHT-FUNCTION (pointwise weight function) | `hermeweight` |
+| numpy.polynomial.laguerre | gap G-COEFFICIENT-OBJECTS (power-basis coefficient or series objects) | `Laguerre` |
+| numpy.polynomial.laguerre | gap G-BASIS-CONVERSION (basis conversion and construction from roots) | `lag2poly`, `lagfromroots`, `poly2lag` |
+| numpy.polynomial.laguerre | gap G-SERIES-ALGEBRA (series constants, arithmetic and trimming) | `lagadd`, `lagdiv`, `lagdomain`, `lagline`, `lagmul`, `lagmulx`, `lagone`, `lagpow`, `lagsub`, `lagtrim`, `lagx`, `lagzero` |
+| numpy.polynomial.laguerre | gap G-SERIES-ROOTS (companion matrix and roots of a polynomial or series) | `lagcompanion`, `lagroots` |
+| numpy.polynomial.laguerre | gap G-SERIES-CALCULUS (derivative and integral of a series) | `lagder`, `lagint` |
+| numpy.polynomial.laguerre | gap G-FIT-INTERPOLATION (fitting, interpolation, extrema points) | `lagfit` |
+| numpy.polynomial.laguerre | row GAUSS-HERMITE-LAGUERRE-GEGENBAUER-JACOBI-RULES | `laggauss` |
+| numpy.polynomial.laguerre | gap G-MULTIDIMENSIONAL (2-D and 3-D forms) | `laggrid2d`, `laggrid3d`, `lagval2d`, `lagval3d`, `lagvander2d`, `lagvander3d` |
+| numpy.polynomial.laguerre | gap G-OTHER-SERIES (Hermite and Laguerre series summation) | `lagval` |
+| numpy.polynomial.laguerre | row LAGUERRE-AND-GENERALIZED-LAGUERRE-EVALUATION (all-orders fill form) | `lagvander` |
+| numpy.polynomial.laguerre | gap G-WEIGHT-FUNCTION (pointwise weight function) | `lagweight` |
+| mpmath | gap G-OTHER-FUNCTIONS (not a classical orthogonal polynomial or Gauss rule) | `bell`, `bernpoly`, `cyclotomic`, `eigh`, `eigsy`, `ellipe`, `ellipf`, `ellipfun`, `ellippi`, `eulerpoly`, `ff`, `findpoly`, `jacobian`, `jtheta`, `pade`, `pcfd`, `pcfu`, `pcfv`, `pcfw`, `polyexp`, `polygamma`, `polylog`, `rf`, `svd`, `svd_r`, `taylor` |
+| mpmath | gap G-FIT-INTERPOLATION (fitting, interpolation, extrema points) | `chebyfit` |
+| mpmath | row seed | `chebyt`, `chebyu`, `legendre` |
+| mpmath | row GAUSS-HERMITE-LAGUERRE-GEGENBAUER-JACOBI-RULES; row GAUSS-LEGENDRE-AND-GAUSS-CHEBYSHEV-RULES (its legendre01 type: G-SHIFTED) | `gauss_quadrature` |
+| mpmath | row GEGENBAUER-AND-JACOBI-EVALUATION | `gegenbauer`, `jacobi` |
+| mpmath | row HERMITE-H-AND-HE-EVALUATION | `hermite` |
+| mpmath | row LAGUERRE-AND-GENERALIZED-LAGUERRE-EVALUATION | `laguerre` |
+| mpmath | excluded: Later, not in 0.1 (associated Legendre functions and spherical harmonics) | `legenp`, `legenq`, `spherharm` |
+| mpmath | gap G-SERIES-ROOTS (companion matrix and roots of a polynomial or series) | `polyroots` |
+| mpmath | gap G-POWER-BASIS (monomial-basis polynomials) | `polyval` |
+| mpmath | gap G-INTEGRATORS (integration of a caller function) | `quad`, `quadgl`, `quadosc`, `quadsubdiv`, `quadts` |
+
+## R3-4 citation reads (D6.2)
+
+Date 2026-12-08. No citation source was read: this run has no network access, and the repository holds
+no copy of the DLMF, the papers or the books. The date 2026-11-29 is the read date that the docs
+inherit from the specs; it is not a read by this audit. No locator is added. D6.2 stays SKIPPED.
+To close it, a run that can open the DLMF sections must read each locator below. The papers and
+books need a copy from the owner.
+
+| Citation in item docs | Files under src/ | Read in this audit |
+|---|---|---|
+| 18.9.1 | chebyshev.rs, gegenbauer.rs, hermite.rs, jacobi.rs, laguerre.rs, legendre.rs, recur.rs, series.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
+| 18.9.2 | jacobi.rs, recurrence.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
+| 3.5.21 | gauss_legendre.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
+| 3.5.22 | gauss_chebyshev.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
+| 3.5.23–3.5.24 | gauss_chebyshev.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
+| 3.5.26–3.5.28 | gauss_classical.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
+| 3.5.30 | discrete.rs, recurrence.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
+| Clenshaw (1955) | series.rs | unread (text not available); locator missing |
+| Gautschi (2004) | discrete.rs | unread (text not available); locator missing |
+| Golub and Welsch (1969) | gauss_classical.rs | unread (text not available); locator missing |
+| Golub–Welsch | gauss_classical.rs, golub_welsch.rs | unread (text not available); locator missing |
+| Gragg and Harrod (1984) | discrete.rs | unread (text not available); locator missing |
+| Table 18.3.1 | family.rs, recurrence.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
+| Table 18.9.1 | chebyshev.rs, gegenbauer.rs, hermite.rs, jacobi.rs, laguerre.rs, legendre.rs, series.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
+| no source text was read | gauss_lobatto.rs | unread: the docs name no source, locator missing |
+
+## Recheck 3 (2026-12-09)
+
+Base 02806108. This row changed no line of src/, the bindings, spec/, fixtures, shared helpers, PLAN.md,
+README.md or Cargo.toml.
+
+### Evidence
+
+- Ignored tests: tests/sverif.rs has no `#[ignore]`, so no test had to be turned on. `cargo test --offline
+  --test sverif` prints `test result: ok. 44 passed; 0 failed; 0 ignored` (2.20 s).
+- Oracle retry: `python3 -I -c 'import mpmath'` succeeds. `python3 -I tools/sverif/fresh_points.py --check`
+  prints `check: 54 retained rows match oracle digits; no fixture collisions` and `precision: 60; mpmath
+  1.3.0; numpy 2.3.5; scipy 1.16.3`. No statement is SKIPPED for a missing oracle tool.
+- Statement table: every statement is yes or PASS except D6.2 (SKIPPED). The R3 fix rows closed D1.28,
+  D2.11, D6.1, D6.3, D6.4, D6.5 and D6.6; their rows above carry the evidence.
+- D6.2 retry: no DLMF page, paper or book is available in this run (no network, no copy in the
+  repository), so no locator can be recorded as read. Still SKIPPED with this reason.
+
+### Findings (recheck 3)
+
+- F1, F2, F3, F5, F6 and the binding GAPs: closed (evidence in the statement table and the R3 sections).
+- F4 (grade B, still open): D6.2, the citations of the item docs have no recorded read locator. The code
+  is not shown wrong; no test fails.
+- No C, D or F finding and no wrong computed value. The grade is the grade of the one open finding.
+
+SVERIF: B 2026-12-09 f52111e8

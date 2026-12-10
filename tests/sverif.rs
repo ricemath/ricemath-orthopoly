@@ -505,6 +505,8 @@ fn binding_replays_have_inventory_guards_and_named_gaps() {
     let read = |path: &str| std::fs::read_to_string(root.join(path)).unwrap();
     let report = read("docs/sverif/report.md");
     let header = read("capi/include/ricemath_orthopoly.h");
+    let functions = read("excel/src/functions.ts");
+    let udfs = read("excel-xll/src/udf_list.h");
     let mut declarations = 0;
     for line in header.lines().filter(|line| !line.starts_with("/*")) {
         if let Some(start) = line.find("rm_orthopoly_") {
@@ -519,8 +521,8 @@ fn binding_replays_have_inventory_guards_and_named_gaps() {
                 let cells: Vec<_> = row.split('|').map(str::trim).collect();
                 assert_eq!(
                     cells.len(),
-                    11,
-                    "{name}: expected eight binding dispositions (both precisions)"
+                    12,
+                    "{name}: expected nine binding dispositions (both precisions)"
                 );
                 assert!(
                     cells[2..10]
@@ -528,6 +530,13 @@ fn binding_replays_have_inventory_guards_and_named_gaps() {
                         .all(|cell| ["R", "N", "U"].contains(cell)),
                     "{name}: unknown binding disposition"
                 );
+                // The Excel cell must agree with what both add-ins export.
+                let short = base.strip_prefix("rm_orthopoly_").unwrap();
+                let office = functions.contains(&format!("export function {short}("));
+                let xll = udfs.contains(&format!("UDF({short},"));
+                assert_eq!(office, xll, "{name}: the Excel add-ins differ");
+                let expected = if office { "R" } else { "N" };
+                assert_eq!(cells[10], expected, "{name}: wrong Excel disposition");
                 declarations += 1;
             }
         }
@@ -555,6 +564,8 @@ fn binding_replays_have_inventory_guards_and_named_gaps() {
             "matlab/tests/test_replay.m",
             "missing = setdiff(bound, seen)",
         ),
+        ("excel/tests/replay.test.ts", "no replayed line for"),
+        ("excel-xll/tests/replay.c", "unsigned run_replay("),
     ] {
         assert!(
             read(path).contains(guard),
@@ -578,6 +589,43 @@ fn binding_replays_have_inventory_guards_and_named_gaps() {
     }
     assert!(report.contains("RM_ORTHOPOLY_NO_CONVERGENCE` | Publicly reachable"));
     assert!(report.contains("GAP: utility functions"));
+}
+
+// Given PLAN.md, README.md and the report, when the binding scope is read, then
+// each present binding folder is in scope and in the readme, and not later work.
+#[test]
+fn binding_folders_are_named_in_plan_and_readme() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let read = |path: &str| std::fs::read_to_string(root.join(path)).unwrap();
+    let (plan, readme) = (read("PLAN.md"), read("README.md"));
+    let section = |from: &str, to: &str| {
+        let tail = plan.split_once(from).expect(from).1;
+        tail.split_once(to).expect(to).0
+    };
+    let scope = section("## Scope of release 0.1", "Later, not in 0.1:");
+    let later = section("Later, not in 0.1:", "## Design points");
+    for folder in [
+        "capi/",
+        "wasm/",
+        "go/",
+        "python/",
+        "perl/",
+        "matlab/",
+        "excel/",
+        "excel-xll/",
+    ] {
+        assert!(root.join(folder).is_dir(), "{folder}: absent");
+        let name = format!("`{folder}`");
+        assert!(scope.contains(&name), "PLAN.md scope lacks {folder}");
+        assert!(!later.contains(folder), "PLAN.md defers {folder}");
+        let link = format!("]({folder})");
+        assert!(readme.contains(&link), "README.md lacks {folder}");
+    }
+    for word in ["Python", "other\nlanguages", "other languages"] {
+        assert!(!later.contains(word), "PLAN.md still defers {word}");
+    }
+    let report = read("docs/sverif/report.md");
+    assert!(report.contains("| D6.6 | yes |"));
 }
 
 // Given the D5 contract matrix, when its named proving tests are inspected,
@@ -2118,9 +2166,34 @@ fn core_sources_allocate_nothing_and_confine_unsafe() {
     assert!(report.contains("core_sources_allocate_nothing_and_confine_unsafe"));
 }
 
+// The cells of one D6 table row that must be "y": example for every item, f32
+// policy for every function, `# Errors` for batch_kernel.
+fn assert_complete_doc(name: &str, is_fn: bool, cells: &[&str]) {
+    assert_eq!(cells[5], "y", "{name}: own doc needs an example");
+    if is_fn {
+        assert_eq!(cells[6], "y", "{name}: own doc needs its f32 policy");
+    }
+    if name == "batch_kernel" {
+        assert_eq!(cells[4], "y", "{name}: own doc needs `# Errors`");
+    }
+}
+
+fn assert_d6_rows_pass(report: &str) {
+    for id in ["D6.1", "D6.3", "D6.4"] {
+        let marker = format!("| {id} | yes |");
+        let row = report.lines().find(|r| r.starts_with(&marker));
+        assert!(
+            row.is_some_and(|r| r.contains("public_item_docs_match_audit")),
+            "{id}: not yes with this test as evidence"
+        );
+    }
+}
+
 // Given every public core item, when its own doc comment is scanned, then
 // the D6 item table of the report records its errors, example and f32
 // cells exactly, and names its PLAN row (D1.28 crate side, D6.1-D6.4).
+// Every item has an example, every function names its f32 policy, and
+// batch_kernel has an `# Errors` section.
 #[test]
 fn public_item_docs_match_audit() {
     let report = source("docs/sverif/report.md");
@@ -2173,6 +2246,7 @@ fn public_item_docs_match_audit() {
             }
             assert_eq!(cells[5], yn(doc.contains("```")), "{name}: example cell");
             assert_eq!(cells[6], yn(doc.contains("f32")), "{name}: f32 cell");
+            assert_complete_doc(&name, *kind == "fn ", &cells);
             items += 1;
         }
     }
@@ -2183,6 +2257,7 @@ fn public_item_docs_match_audit() {
     for finding in ["F2 (D1.28)", "F3 (D6.1, D6.4)", "F5 (D6.3)", "F6 (D6.6)"] {
         assert!(report.contains(finding), "missing finding {finding}");
     }
+    assert_d6_rows_pass(&report);
 }
 
 // D7.3: each bound category of the shared helpers rejects a result just outside its bound
@@ -2491,4 +2566,213 @@ fn series_bounds<T: Float>() {
 fn series_bound_rejects_just_outside_both_precisions() {
     series_bounds::<f64>();
     series_bounds::<f32>();
+}
+
+// D6.5: each edge text added to a rule, solver, discrete or series doc is checked here
+// through the public calls, in f64 and in f32 (table in docs/sverif/report.md, R3-2).
+macro_rules! d6_5_edges {
+    ($t:ty, $bounded:ident, $f32_orders:ident, $overflow:ident, $big:expr) => {
+        fn $bounded() {
+            type Rule = fn(&mut [$t], &mut [$t]) -> Result<(), Error>;
+            let rules: [(&str, Rule); 5] = [
+                ("gauss_legendre", gauss_legendre),
+                ("gauss_chebyshev_t", gauss_chebyshev_t),
+                ("gauss_chebyshev_u", gauss_chebyshev_u),
+                ("gauss_lobatto_legendre", gauss_lobatto_legendre),
+                ("gauss_radau_legendre", gauss_radau_legendre),
+            ];
+            for (name, rule) in rules {
+                for n in [1usize, 2, 5, 20, 50] {
+                    let (mut x, mut w) = (vec![<$t>::default(); n], vec![<$t>::default(); n]);
+                    let r = rule(&mut x, &mut w);
+                    if name == "gauss_lobatto_legendre" && n == 1 {
+                        assert!(matches!(r, Err(Error::InvalidInput { .. })), "{name} n=1");
+                        continue;
+                    }
+                    r.unwrap_or_else(|e| panic!("{name} n={n}: {e}"));
+                    assert!(
+                        x.iter().all(|v| v.is_finite() && v.abs() <= 1.0),
+                        "{name} n={n}"
+                    );
+                    assert!(w.iter().all(|v| v.is_finite() && *v > 0.0), "{name} n={n}");
+                }
+            }
+            let (mut x, mut w) = ([1.0], [<$t>::default()]);
+            gauss_legendre(&mut x, &mut w).unwrap();
+            assert_eq!((x[0], w[0]), (0.0, 2.0));
+            gauss_radau_legendre(&mut x, &mut w).unwrap();
+            assert_eq!((x[0], w[0]), (-1.0, 2.0));
+        }
+
+        /// f32 rules through order 20 agree with the f64 rules (the documented f32 range).
+        fn $f32_orders() {
+            type Rule3 = fn(&mut [$t], &mut [$t], &mut [$t]) -> Result<(), Error>;
+            type Rule3d = fn(&mut [f64], &mut [f64], &mut [f64]) -> Result<(), Error>;
+            type Rule2 = fn(&mut [$t], &mut [$t]) -> Result<(), Error>;
+            type Rule2d = fn(&mut [f64], &mut [f64]) -> Result<(), Error>;
+            let n = 20;
+            let tol = 4096.0 * f64::from(f32::EPSILON);
+            let pairs: [(&str, Rule3, Rule3d); 7] = [
+                ("hermite", gauss_hermite, gauss_hermite),
+                ("hermite_e", gauss_hermite_e, gauss_hermite_e),
+                ("laguerre", gauss_laguerre, gauss_laguerre),
+                (
+                    "gen_laguerre",
+                    |x, w, k| gauss_gen_laguerre(0.75, x, w, k),
+                    |x, w, k| gauss_gen_laguerre(0.75, x, w, k),
+                ),
+                (
+                    "gegenbauer",
+                    |x, w, k| gauss_gegenbauer(0.5, x, w, k),
+                    |x, w, k| gauss_gegenbauer(0.5, x, w, k),
+                ),
+                (
+                    "jacobi",
+                    |x, w, k| gauss_jacobi(0.5, -0.5, x, w, k),
+                    |x, w, k| gauss_jacobi(0.5, -0.5, x, w, k),
+                ),
+                (
+                    "from_recurrence",
+                    |x, w, k| {
+                        let (mut a, mut b) = ([<$t>::default(); 20], [<$t>::default(); 20]);
+                        recurrence_table(Family::Legendre, &mut a, &mut b)?;
+                        gauss_from_recurrence(&a, &b, x, w, k)
+                    },
+                    |x, w, k| {
+                        let (mut a, mut b) = ([0.0; 20], [0.0; 20]);
+                        recurrence_table(Family::Legendre, &mut a, &mut b)?;
+                        gauss_from_recurrence(&a, &b, x, w, k)
+                    },
+                ),
+            ];
+            let mut checks: Vec<(&str, Vec<f64>, Vec<f64>, Vec<f64>, Vec<f64>)> = Vec::new();
+            for (name, rule, rule64) in pairs {
+                let (mut x, mut w, mut k) = (
+                    vec![<$t>::default(); n],
+                    vec![<$t>::default(); n],
+                    vec![<$t>::default(); n],
+                );
+                rule(&mut x, &mut w, &mut k).unwrap_or_else(|e| panic!("{name}: {e}"));
+                let (mut x6, mut w6, mut k6) = (vec![0.0; n], vec![0.0; n], vec![0.0; n]);
+                rule64(&mut x6, &mut w6, &mut k6).unwrap();
+                let xs = x.iter().map(|v| f64::from(*v)).collect();
+                let ws = w.iter().map(|v| f64::from(*v)).collect();
+                checks.push((name, xs, ws, x6, w6));
+            }
+            let two: [(&str, Rule2, Rule2d); 2] = [
+                ("lobatto", gauss_lobatto_legendre, gauss_lobatto_legendre),
+                ("radau", gauss_radau_legendre, gauss_radau_legendre),
+            ];
+            for (name, rule, rule64) in two {
+                let (mut x, mut w) = (vec![<$t>::default(); n], vec![<$t>::default(); n]);
+                rule(&mut x, &mut w).unwrap();
+                let (mut x6, mut w6) = (vec![0.0; n], vec![0.0; n]);
+                rule64(&mut x6, &mut w6).unwrap();
+                let xs = x.iter().map(|v| f64::from(*v)).collect();
+                let ws = w.iter().map(|v| f64::from(*v)).collect();
+                checks.push((name, xs, ws, x6, w6));
+            }
+            for (name, xs, ws, x6, w6) in checks {
+                let s = x6.iter().fold(0.0f64, |m, v| m.max(v.abs()));
+                for i in 0..n {
+                    assert!((xs[i] - x6[i]).abs() <= tol * s, "{name} node {i}");
+                    assert!((ws[i] - w6[i]).abs() <= tol * w6[i], "{name} weight {i}");
+                }
+            }
+            let (mut x, mut w, mut k) = ([<$t>::default()], [<$t>::default()], [<$t>::default()]);
+            gauss_from_recurrence(&[0.25], &[3.0], &mut x, &mut w, &mut k).unwrap();
+            assert!(
+                (x[0] - 0.25).abs() <= <$t>::EPSILON && (w[0] - 3.0).abs() <= 4.0 * <$t>::EPSILON
+            );
+        }
+
+        fn $overflow() {
+            let big: $t = $big;
+            // Series: no overflow check outside [-1, 1]; one coefficient is returned as is.
+            assert_eq!(
+                chebyshev_series(&[<$t>::default(), 0.0, 1.0], big).unwrap(),
+                <$t>::INFINITY
+            );
+            assert_eq!(
+                legendre_series(&[<$t>::default(), 0.0, 1.0], big).unwrap(),
+                <$t>::INFINITY
+            );
+            assert_eq!(chebyshev_series(&[2.5], big).unwrap(), 2.5);
+            assert_eq!(legendre_series(&[2.5], big).unwrap(), 2.5);
+            // Discrete: one node; lanczos leaves an overflow in beta, stieltjes rejects it.
+            let (mut a, mut b, mut k) =
+                ([<$t>::default()], [<$t>::default()], [<$t>::default(); 2]);
+            stieltjes(&[0.5], &[3.0], &mut a, &mut b, &mut k).unwrap();
+            assert!((a[0] - 0.5).abs() <= <$t>::EPSILON, "alpha[0] = {}", a[0]);
+            assert_eq!(b[0], 3.0);
+            lanczos(&[0.5], &[3.0], &mut a, &mut b, &mut k).unwrap();
+            assert_eq!((a[0], b[0]), (0.5, 3.0));
+            let huge = <$t>::MAX / 1.5;
+            let (nodes, weights) = ([-huge, huge], [1.0, 1.0]);
+            let (mut a, mut b, mut k) = (
+                [<$t>::default(); 2],
+                [<$t>::default(); 2],
+                [<$t>::default(); 4],
+            );
+            lanczos(&nodes, &weights, &mut a, &mut b, &mut k).unwrap();
+            assert!(b[1].is_infinite(), "lanczos beta[1] = {}", b[1]);
+            let r = stieltjes(&nodes, &weights, &mut a, &mut b, &mut k);
+            assert!(
+                matches!(r, Err(Error::NoConvergence { .. })),
+                "stieltjes: {r:?}"
+            );
+            // Solver and classical rules: overflow is an error, never an infinite output.
+            let (mut x, mut w, mut k) = (
+                [<$t>::default(); 2],
+                [<$t>::default(); 2],
+                [<$t>::default(); 2],
+            );
+            let r =
+                gauss_from_recurrence(&[huge, -huge], &[1.0, <$t>::MAX], &mut x, &mut w, &mut k);
+            assert!(
+                matches!(r, Err(Error::NoConvergence { .. })),
+                "gauss_from_recurrence: {r:?}"
+            );
+            let r = gauss_gen_laguerre(big, &mut x, &mut w, &mut k);
+            assert!(r.is_err(), "gauss_gen_laguerre: {r:?} {x:?} {w:?}");
+            // Extreme parameters: gegenbauer gives an error or finite outputs (accuracy not claimed).
+            let r = gauss_gegenbauer(big, &mut x, &mut w, &mut k);
+            assert!(r.is_err() || x.iter().chain(&w).all(|v| v.is_finite()));
+            let r = gauss_jacobi(big, big, &mut x, &mut w, &mut k);
+            assert!(r.is_err(), "gauss_jacobi: {r:?} {x:?} {w:?}");
+        }
+    };
+}
+
+d6_5_edges!(
+    f64,
+    d6_5_bounded_f64,
+    d6_5_orders_f64,
+    d6_5_overflow_f64,
+    1e200
+);
+d6_5_edges!(
+    f32,
+    d6_5_bounded_f32,
+    d6_5_orders_f32,
+    d6_5_overflow_f32,
+    1e30
+);
+
+#[test]
+fn d6_5_bounded_rules_one_node_and_range_both_precisions() {
+    d6_5_bounded_f64();
+    d6_5_bounded_f32();
+}
+
+#[test]
+fn d6_5_f32_orders_through_20_and_one_node_solver_both_precisions() {
+    d6_5_orders_f64();
+    d6_5_orders_f32();
+}
+
+#[test]
+fn d6_5_overflow_and_one_point_edges_both_precisions() {
+    d6_5_overflow_f64();
+    d6_5_overflow_f32();
 }

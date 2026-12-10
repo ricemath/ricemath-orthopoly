@@ -23,6 +23,12 @@ ricemath-orthopoly = "0.1"
 
 For `no_std`, use `ricemath-orthopoly = { version = "0.1", default-features = false }`.
 
+For JavaScript, use the npm package (see [docs/wasm.md](docs/wasm.md)):
+
+```sh
+npm install @ricemath/orthopoly
+```
+
 ## Example
 
 This example evaluates a Legendre polynomial.

@@ -50,6 +50,13 @@ fn interior_newton<T: Float>(
 /// only the fixed left endpoint, or [`crate::gauss_legendre()`] for interior nodes.
 /// Supply equal-length `nodes` and `weights`, with `2 <= nodes.len() <= MAX_ORDER`.
 /// A one-node rule is invalid; map nodes and scale weights for another interval.
+/// Both `f32` and `f64` are accepted; the `f32` fixtures cover orders through 20,
+/// so prefer `f64` beyond that. On success every node lies in `[-1, 1]` and
+/// every weight is finite and positive, so no output overflows.
+///
+/// For `T = f32`, the nodes, weights, the iteration and the outputs are `f32`;
+/// this routine does not compute in `f64` and round. The stop
+/// rule uses the `f32` machine epsilon.
 ///
 /// # Errors
 ///
@@ -126,6 +133,9 @@ pub fn gauss_lobatto_legendre<T: Float>(nodes: &mut [T], weights: &mut [T]) -> R
 /// when both endpoints must be nodes, or [`crate::gauss_legendre()`] for interior nodes.
 /// Supply equal-length `nodes` and `weights`, with `1 <= nodes.len() <= MAX_ORDER`.
 /// The fixed endpoint is `-1`, not `1`; map nodes and scale weights for another interval.
+/// Both `f32` and `f64` are accepted; the `f32` fixtures cover orders through 20,
+/// so prefer `f64` beyond that. On success every node lies in `[-1, 1]` and
+/// every weight is finite and positive; one node gives node `-1` with weight `2`.
 ///
 /// # Errors
 ///

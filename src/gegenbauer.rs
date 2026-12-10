@@ -33,6 +33,9 @@ pub(crate) fn coef<T: Float>(k: usize, lambda: T) -> (T, T, T) {
 /// `x` may lie outside `[-1, 1]`; growth there can overflow to signed infinity.
 /// Do not use `lambda = 0` for the Chebyshev limit; use [`crate::chebyshev_t`].
 ///
+/// For `T = f32`, `x`, `lambda`, the arithmetic and the results are `f32`; this routine
+/// does not compute in `f64` and round. Expect `f32` rounding and earlier overflow.
+///
 /// # Errors
 ///
 /// `n > MAX_ORDER` gives [`Error::OrderTooLarge`] named `"n"`. Invalid
@@ -74,6 +77,9 @@ pub fn gegenbauer_c<T: Float>(n: usize, lambda: T, x: T) -> Result<T, Error> {
 /// `lambda > -1/2`, `lambda != 0`. Endpoints `x = -1` and `x = 1` are valid.
 /// Outside `[-1, 1]` growth can overflow; `lambda = 0` is not a supported limit.
 ///
+/// For `T = f32`, `x`, `lambda`, the arithmetic and the results are `f32`; this routine
+/// does not compute in `f64` and round. Expect `f32` rounding and earlier overflow.
+///
 /// # Errors
 ///
 /// `n > MAX_ORDER` gives [`Error::OrderTooLarge`] named `"n"`. Invalid
@@ -114,6 +120,9 @@ pub fn gegenbauer_c_with_derivative<T: Float>(n: usize, lambda: T, x: T) -> Resu
 /// Require finite `x` and dimensionless, finite `lambda > -1/2`, `lambda != 0`.
 /// An empty output is invalid. Outside `[-1, 1]`, later terms may overflow
 /// and are filled with signed infinities.
+///
+/// For `T = f32`, `x`, `lambda`, the arithmetic and the results are `f32`; this routine
+/// does not compute in `f64` and round. Expect `f32` rounding and earlier overflow.
 ///
 /// # Errors
 ///

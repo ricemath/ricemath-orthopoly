@@ -41,6 +41,12 @@ node --test .github/workflows/gate-prerequisites.mjs
 
 step "workflow actions are pinned by full commit hash"
 node .github/workflows/gate-prerequisites.mjs --check-workflows .github/workflows
+python3 -I tools/check_action_pins.py --self-test
+python3 -I tools/check_action_pins.py
+
+step "npm.yml publishes only on an npm-v tag, in environment npm; a manual run is a dry run"
+python3 -I tools/check_npm_workflow.py --self-test
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
 
 step "wheels.yml publishes only on a py-v tag, through PyPI trusted publishing (standard-library check)"
 python3 -I - <<'PY'
@@ -294,6 +300,7 @@ mkdir -p target/wasm
 cp target/wasm32-unknown-unknown/release/ricemath_orthopoly_wasm.wasm target/wasm/ricemath_orthopoly_wasm.wasm
 node wasm/tests/check-types.mjs target/wasm/ricemath_orthopoly_wasm.wasm
 node wasm/tests/smoke.mjs target/wasm/ricemath_orthopoly_wasm.wasm
+RICEMATH_ORTHOPOLY_WASM="$PWD/target/wasm/ricemath_orthopoly_wasm.wasm" node --test wasm/tests/readme.mjs
 
 step "WebAssembly: fixture replay under Node, same bits as the Rust core (f64 and f32)"
 cargo run --offline --locked $J --quiet --release -p ricemath-orthopoly-wasm --example fixture_results > target/wasm/fixture_results.tsv
