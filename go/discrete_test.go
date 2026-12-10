@@ -3,8 +3,8 @@ package orthopoly
 import (
 	"errors"
 	"fmt"
+	"io/fs"
 	"math"
-	"os"
 	"reflect"
 	"regexp"
 	"slices"
@@ -12,7 +12,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-orthopoly-rust/go/internal/fixture"
+	"ricemath.com/orthopoly/internal/fixture"
 )
 
 type discreteMethod[T Float] func(nodes, weights, alpha, beta, work []T) error
@@ -24,7 +24,7 @@ func discreteMethods[T Float]() map[string]discreteMethod[T] {
 // oracleRules reads the oracle Gauss rules of gauss.tsv, keyed by rule, a, b and n, rounded to T.
 func oracleRules[T Float](t *testing.T) map[string][2][]T {
 	t.Helper()
-	table, err := fixture.Read("../tests/fixtures/gauss.tsv")
+	table, err := fixture.Read("testdata/fixtures/gauss.tsv")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -157,7 +157,7 @@ var rustExport = regexp.MustCompile(`(?m)^pub use [a-z_]+::(\{[^}]*\}|\w+);`)
 
 // Given src/lib.rs, when the test runs, then each function of the pub use lines has its Go function.
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
-	src, err := os.ReadFile("../src/lib.rs")
+	src, err := fs.ReadFile(repoDir(t, "src"), "lib.rs")
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -19,13 +19,13 @@ It uses the Go standard library only. The module is not published.
 
 ## Use
 
-- Module path: `github.com/ricemath/ricemath-orthopoly-rust/go`. Package name: `orthopoly`.
+- Module path: `ricemath.com/orthopoly`. Package name: `orthopoly`.
 - Go 1.24 or newer. Standard library only: no `require` line and no `go.sum`.
 - The module is not published. Use it from a clone with a `replace` line in your `go.mod`:
 
 ```text
-require github.com/ricemath/ricemath-orthopoly-rust/go v0.0.0
-replace github.com/ricemath/ricemath-orthopoly-rust/go => ../ricemath-orthopoly-rust/go
+require ricemath.com/orthopoly v0.0.0
+replace ricemath.com/orthopoly => ../ricemath-orthopoly-rust/go
 ```
 
 ## API
@@ -145,7 +145,7 @@ n = 1048577 is above the limit 1048576
 
 ## cgo package
 
-Import `github.com/ricemath/ricemath-orthopoly-rust/go/cgo` as `orthopolycgo`. First build `cargo build --release -p ricemath-orthopoly-capi` from the repository root. Requires cgo and a C compiler; linker flags use the Linux static library, `dl`, `pthread` and `m`. With `CGO_ENABLED=0`, only the package comment builds; pure Go supports the five cross targets. Wrappers: `GaussLegendre`, `GaussChebyshevT`, `GaussChebyshevU`, `GaussLobattoLegendre`, `GaussRadauLegendre`, `GaussHermite`, `GaussHermiteE`, `GaussLaguerre`, `GaussGenLaguerre`, `GaussGegenbauer`, `GaussJacobi`, `GaussFromRecurrence`, `RecurrenceTable`, `ChebyshevSeries`, `LegendreSeries`, `Stieltjes`, `Lanczos`. These use `float64`; suffix `F32` selects `float32`. Arguments, length rules and typed errors match pure Go. Writable slices must not overlap other arguments; C retains no Go pointers. Results have the Rust bits. Scalar functions are omitted because call overhead can exceed their work; slice routines amortize it. Choose pure Go by default for simple builds and cross compilation; choose cgo for exact Rust bits or a measured speed benefit. Run from `go/`: `go test -race ./cgo/`; benchmark with `go test -run '^$' -bench . -benchtime 1x ./cgo/`. One run on an Intel(R) Xeon(R) CPU @ 2.80GHz (single iterations include noise):
+Import `ricemath.com/orthopoly/cgo` as `orthopolycgo`. First build `cargo build --release -p ricemath-orthopoly-capi` from the repository root. Requires cgo and a C compiler; linker flags use the Linux static library, `dl`, `pthread` and `m`. With `CGO_ENABLED=0`, only the package comment builds; pure Go supports the five cross targets. Wrappers: `GaussLegendre`, `GaussChebyshevT`, `GaussChebyshevU`, `GaussLobattoLegendre`, `GaussRadauLegendre`, `GaussHermite`, `GaussHermiteE`, `GaussLaguerre`, `GaussGenLaguerre`, `GaussGegenbauer`, `GaussJacobi`, `GaussFromRecurrence`, `RecurrenceTable`, `ChebyshevSeries`, `LegendreSeries`, `Stieltjes`, `Lanczos`. These use `float64`; suffix `F32` selects `float32`. Arguments, length rules and typed errors match pure Go. Writable slices must not overlap other arguments; C retains no Go pointers. Results have the Rust bits. Scalar functions are omitted because call overhead can exceed their work; slice routines amortize it. Choose pure Go by default for simple builds and cross compilation; choose cgo for exact Rust bits or a measured speed benefit. Run from `go/`: `go test -race ./cgo/`; benchmark with `go test -run '^$' -bench . -benchtime 1x ./cgo/`. One run on an Intel(R) Xeon(R) CPU @ 2.80GHz (single iterations include noise):
 
 | Benchmark | Order | ns/op |
 | --- | --- | ---: |

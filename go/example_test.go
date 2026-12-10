@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"math"
 
-	orthopoly "github.com/ricemath/ricemath-orthopoly-rust/go"
+	orthopoly "ricemath.com/orthopoly"
 )
 
 func ExampleLegendrePAll() {

@@ -47,10 +47,7 @@ func outputLines(t *testing.T, src, name string) string {
 }
 
 func TestDocsGoHoldsTheExample(t *testing.T) {
-	doc, err := os.ReadFile("../docs/go.md")
-	if err != nil {
-		t.Fatal(err)
-	}
+	doc := repoFile(t, "docs/go.md")
 	ex, err := os.ReadFile("example_test.go")
 	if err != nil {
 		t.Fatal(err)
@@ -87,10 +84,7 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 }
 
 func TestDocsGoNamesEveryFunction(t *testing.T) {
-	doc, err := os.ReadFile("../docs/go.md")
-	if err != nil {
-		t.Fatal(err)
-	}
+	doc := repoFile(t, "docs/go.md")
 	names := strings.Fields(`ChebyshevT ChebyshevTAll ChebyshevTWithDerivative ChebyshevU ChebyshevUAll
 ChebyshevUWithDerivative LegendreP LegendrePAll LegendrePWithDerivative Lanczos Stieltjes GaussChebyshevT
 GaussChebyshevU GaussGegenbauer GaussGenLaguerre GaussHermite GaussHermiteE GaussJacobi GaussLaguerre
