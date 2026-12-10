@@ -3,6 +3,7 @@ package orthopoly
 import (
 	"errors"
 	"fmt"
+	"io/fs"
 	"math"
 	"os"
 	"reflect"

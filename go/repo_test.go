@@ -1,10 +1,10 @@
 package orthopoly
 
 import (
+	"io/fs"
 	"os"
 	"path/filepath"
 	"testing"
-	"io/fs"
 )
 
 // repoRoot returns the parent folder of the folder that holds go.mod.
