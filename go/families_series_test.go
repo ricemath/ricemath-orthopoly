@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-orthopoly-rust/go/internal/fixture"
+	"ricemath.com/orthopoly/internal/fixture"
 )
 
 func familyReplays[T Float](t *testing.T) {
@@ -47,7 +47,7 @@ func TestHermiteLaguerreGegenbauerJacobiReplays(t *testing.T) {
 }
 
 func seriesReplays[T Float](t *testing.T) {
-	file := map[bool]string{false: "../tests/fixtures/series.tsv", true: "../tests/fixtures/series_f32.tsv"}[is32[T]()]
+	file := map[bool]string{false: "testdata/fixtures/series.tsv", true: "testdata/fixtures/series_f32.tsv"}[is32[T]()]
 	table, err := fixture.Read(file)
 	equal(t, err, error(nil))
 	equal(t, len(table.Rows), 280)

@@ -10,20 +10,17 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-orthopoly-rust/go/internal/fixture"
+	"ricemath.com/orthopoly/internal/fixture"
 )
 
 func TestModule(t *testing.T) {
-	data, err := os.ReadFile("../Cargo.toml")
-	if err != nil {
-		t.Fatal(err)
-	}
+	data := repoFile(t, "Cargo.toml")
 	equal(t, strings.Contains(string(data), "\nversion = \""+Version+"\"\n"), true)
-	data, err = os.ReadFile("go.mod")
+	data, err := os.ReadFile("go.mod")
 	if err != nil {
 		t.Fatal(err)
 	}
-	equal(t, string(data), "module github.com/ricemath/ricemath-orthopoly-rust/go\n\ngo 1.24\n")
+	equal(t, string(data), "module ricemath.com/orthopoly\n\ngo 1.24\n")
 	if _, err = os.Stat("go.sum"); !errors.Is(err, os.ErrNotExist) {
 		t.Fatalf("go.sum: %v", err)
 	}
@@ -84,7 +81,7 @@ func TestChecks(t *testing.T) {
 func TestFixtureCounts(t *testing.T) {
 	for i, name := range []string{"eval", "gauss", "moments", "recurrence", "series", "discrete"} {
 		for j, suffix := range []string{"", "_f32"} {
-			table, err := fixture.Read("../tests/fixtures/" + name + suffix + ".tsv")
+			table, err := fixture.Read("testdata/fixtures/" + name + suffix + ".tsv")
 			if err != nil {
 				t.Fatal(err)
 			}
