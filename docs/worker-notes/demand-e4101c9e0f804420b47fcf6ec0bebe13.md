@@ -1,1 +1,2 @@
 Copy licence files to go/, add go/licence_test.go; run gate.
+- 2026-12-10T07:28:58Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-e4101c9e0f804420b47fcf6ec0bebe13.md, go/LICENSE-APACHE, go/LICENSE-MIT, go/NOTICE, go/licence_test.go.
