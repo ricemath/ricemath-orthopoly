@@ -1,4 +1,3 @@
-// Package orthopoly ports this repository’s Rust orthogonal polynomial crate to standard-library Go.
 package orthopoly
 
 // Version is the version of the corresponding Rust crate.
