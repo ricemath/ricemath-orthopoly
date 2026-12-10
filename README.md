@@ -212,6 +212,8 @@ See [docs/wasm.md](docs/wasm.md).
 
 The repository of this crate also contains a complete port for Go (standard library only, `float32` and `float64`).
 Status: complete, not yet published.
+Install: `go get ricemath.com/orthopoly@latest`.
+Package page: https://pkg.go.dev/ricemath.com/orthopoly.
 See [docs/go.md](docs/go.md).
 
 ### Perl

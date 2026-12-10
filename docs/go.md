@@ -1,7 +1,7 @@
 # Go package orthopoly
 
 The Go module in `go/` is a pure Go port of every public routine of the Rust crate.
-It uses the Go standard library only. The module is not published.
+It uses the Go standard library only.
 
 ## Status
 
@@ -21,12 +21,8 @@ It uses the Go standard library only. The module is not published.
 
 - Module path: `ricemath.com/orthopoly`. Package name: `orthopoly`.
 - Go 1.24 or newer. Standard library only: no `require` line and no `go.sum`.
-- The module is not published. Use it from a clone with a `replace` line in your `go.mod`:
-
-```text
-require ricemath.com/orthopoly v0.0.0
-replace ricemath.com/orthopoly => ../ricemath-orthopoly-rust/go
-```
+- Install from the module proxy: `go get ricemath.com/orthopoly@latest`.
+  See [go/README.md](../go/README.md) and [go/INSTALL.md](../go/INSTALL.md).
 
 ## API
 
