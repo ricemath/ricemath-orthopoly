@@ -142,8 +142,9 @@ func TestReadmeExampleIsTheFirstMarkedExample(t *testing.T) {
 		t.Fatal("README.md go block has no func main")
 	}
 	code = strings.TrimSuffix(strings.TrimRight(code, "\n"), "\n}")
-	var body []string
-	for _, line := range strings.Split(code, "\n") {
+	lines := strings.Split(code, "\n")
+	body := make([]string, 0, len(lines))
+	for _, line := range lines {
 		body = append(body, strings.TrimLeft(line, "\t"))
 	}
 	if got, want := strings.Join(body, "\n"), marked(t, ex)[0]; got != want {
