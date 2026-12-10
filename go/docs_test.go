@@ -1,7 +1,9 @@
 package orthopoly
 
 import (
+	"io/fs"
 	"os"
+	"path/filepath"
 	"regexp"
 	"strings"
 	"testing"
