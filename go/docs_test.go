@@ -69,18 +69,24 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 	if !ok || m == nil {
 		t.Fatal("docs/go.md has no text block after the marker line")
 	}
-	want := strings.Split(outputLines(t, string(ex), "ExampleGaussLegendre")+"\n"+outputLines(t, string(ex), "Example_errors"), "\n")
-	got := strings.Split(strings.TrimRight(m[1], "\n"), "\n")
-	for i := 0; i < max(len(got), len(want)); i++ {
-		g, w := "<missing>", "<missing>"
-		if i < len(got) {
-			g = got[i]
+	want := outputLines(t, string(ex), "ExampleGaussLegendre") + "\n" + outputLines(t, string(ex), "Example_errors")
+	diffLines(t, "docs/go.md output", strings.TrimRight(m[1], "\n"), want)
+}
+
+// diffLines reports each line where have differs from want.
+func diffLines(t *testing.T, label, have, want string) {
+	t.Helper()
+	h, w := strings.Split(have, "\n"), strings.Split(want, "\n")
+	for i := 0; i < max(len(h), len(w)); i++ {
+		g, x := "<missing>", "<missing>"
+		if i < len(h) {
+			g = h[i]
 		}
-		if i < len(want) {
-			w = want[i]
+		if i < len(w) {
+			x = w[i]
 		}
-		if g != w {
-			t.Errorf("output line %d: document has %q, example has %q", i+1, g, w)
+		if g != x {
+			t.Errorf("%s line %d: has %q, want %q", label, i+1, g, x)
 		}
 	}
 }
@@ -150,20 +156,7 @@ func TestReadmeExampleIsTheFirstMarkedExample(t *testing.T) {
 	if got, want := strings.Join(body, "\n"), marked(t, ex)[0]; got != want {
 		t.Errorf("README.md go block differs from the first marked example:\n%s\nwant:\n%s", got, want)
 	}
-	want := strings.Split(outputLines(t, ex, "ExampleGaussLegendre"), "\n")
-	have := strings.Split(strings.TrimRight(m[2], "\n"), "\n")
-	for i := 0; i < max(len(have), len(want)); i++ {
-		g, w := "<missing>", "<missing>"
-		if i < len(have) {
-			g = have[i]
-		}
-		if i < len(want) {
-			w = want[i]
-		}
-		if g != w {
-			t.Errorf("README.md output line %d: has %q, example has %q", i+1, g, w)
-		}
-	}
+	diffLines(t, "README.md output", strings.TrimRight(m[2], "\n"), outputLines(t, ex, "ExampleGaussLegendre"))
 }
 
 func TestDocLinksResolve(t *testing.T) {

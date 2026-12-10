@@ -57,26 +57,13 @@ Every routine is generic over `Float` (`float32` and `float64`).
 
 | Name | Use |
 | --- | --- |
-| `LegendreP`, `LegendrePWithDerivative`, `LegendrePAll` | Legendre polynomial, with derivative, for all orders |
-| `ChebyshevT`, `ChebyshevTWithDerivative`, `ChebyshevTAll` | Chebyshev polynomial of the first kind |
-| `ChebyshevU`, `ChebyshevUWithDerivative`, `ChebyshevUAll` | Chebyshev polynomial of the second kind |
-| `HermiteH`, `HermiteHWithDerivative`, `HermiteHAll` | Hermite polynomial (physicists) |
-| `HermiteHe`, `HermiteHeWithDerivative`, `HermiteHeAll` | Hermite polynomial (probabilists) |
-| `LaguerreL`, `LaguerreLWithDerivative`, `LaguerreLAll` | Laguerre polynomial |
-| `GenLaguerreL`, `GenLaguerreLWithDerivative`, `GenLaguerreLAll` | Generalized Laguerre polynomial |
-| `GegenbauerC`, `GegenbauerCWithDerivative`, `GegenbauerCAll` | Gegenbauer polynomial |
-| `JacobiP`, `JacobiPWithDerivative`, `JacobiPAll` | Jacobi polynomial |
+| `LegendreP`, `ChebyshevT`, `ChebyshevU`, `HermiteH`, `HermiteHe`, `LaguerreL`, `GenLaguerreL`, `GegenbauerC`, `JacobiP` | Polynomial value; add `WithDerivative` for the derivative, `All` for all orders |
 | `ChebyshevSeries`, `LegendreSeries` | Sum of a series |
 | `RecurrenceCoefficients`, `RecurrenceTable` | Recurrence coefficients of a family |
 | `GaussFromRecurrence` | Gauss rule from recurrence coefficients (Golub-Welsch) |
-| `GaussLegendre`, `GaussLobattoLegendre`, `GaussRadauLegendre` | Legendre rules |
-| `GaussChebyshevT`, `GaussChebyshevU` | Chebyshev rules |
-| `GaussHermite`, `GaussHermiteE` | Hermite rules |
-| `GaussLaguerre`, `GaussGenLaguerre` | Laguerre rules |
-| `GaussGegenbauer`, `GaussJacobi` | Gegenbauer and Jacobi rules |
+| `GaussLegendre`, `GaussLobattoLegendre`, `GaussRadauLegendre`, `GaussChebyshevT`, `GaussChebyshevU`, `GaussHermite`, `GaussHermiteE`, `GaussLaguerre`, `GaussGenLaguerre`, `GaussGegenbauer`, `GaussJacobi` | Gauss rules of the classical families |
 | `Stieltjes`, `Lanczos` | Recurrence coefficients of a discrete weight |
-| `Family` | Type of a family: `Legendre`, `ChebyshevFirst`, `ChebyshevSecond`, `HermitePhysicists`, `HermiteProbabilists`, `Laguerre`, `Gegenbauer`, `Jacobi` |
-| `MaxOrder` | Largest order |
+| `Family`, `MaxOrder` | Family type (`Legendre`, `ChebyshevFirst`, `ChebyshevSecond`, `HermitePhysicists`, `HermiteProbabilists`, `Laguerre`, `Gegenbauer`, `Jacobi`) and largest order |
 
 ## Errors
 
