@@ -107,7 +107,7 @@ LaguerreLAll LaguerreLWithDerivative RecurrenceCoefficients RecurrenceTable Cheb
 // readLocal reads a file of the module folder.
 func readLocal(t *testing.T, name string) string {
 	t.Helper()
-	data, err := os.ReadFile(name)
+	data, err := fs.ReadFile(os.DirFS("."), name)
 	if err != nil {
 		t.Fatal(err)
 	}
