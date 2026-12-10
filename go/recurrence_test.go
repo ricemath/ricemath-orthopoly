@@ -7,13 +7,13 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/ricemath/ricemath-orthopoly-rust/go/internal/fixture"
+	"ricemath.com/orthopoly/internal/fixture"
 )
 
 func recurrenceReplay[T Float](t *testing.T) {
-	file := "../tests/fixtures/recurrence.tsv"
+	file := "testdata/fixtures/recurrence.tsv"
 	if is32[T]() {
-		file = "../tests/fixtures/recurrence_f32.tsv"
+		file = "testdata/fixtures/recurrence_f32.tsv"
 	}
 	table, e := fixture.Read(file)
 	equal(t, []any{e, len(table.Rows)}, []any{nil, 1533})

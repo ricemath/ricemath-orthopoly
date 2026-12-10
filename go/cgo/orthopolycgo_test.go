@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package orthopolycgo
 
@@ -11,8 +11,8 @@ import (
 	"strings"
 	"testing"
 
-	op "github.com/ricemath/ricemath-orthopoly-rust/go"
-	"github.com/ricemath/ricemath-orthopoly-rust/go/internal/fixture"
+	op "ricemath.com/orthopoly"
+	"ricemath.com/orthopoly/internal/fixture"
 )
 
 // Given each reachable rule error, when cgo and pure Go raise it in both types,
@@ -120,7 +120,7 @@ func TestAgreement(t *testing.T) {
 }
 
 func agreementFile(t *testing.T, precision int, suffix string, eps float64, rules map[string][2][]float64, file string) {
-	tab, err := fixture.Read("../../tests/fixtures/" + file + suffix)
+	tab, err := fixture.Read("../testdata/fixtures/" + file + suffix)
 	require(t, err == nil, err)
 	counts, totals := map[string]int{}, map[string]int{}
 	for _, row := range tab.Rows {

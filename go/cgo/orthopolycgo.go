@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package orthopolycgo
 
@@ -29,7 +29,7 @@ import (
 	"fmt"
 	"unsafe"
 
-	op "github.com/ricemath/ricemath-orthopoly-rust/go"
+	op "ricemath.com/orthopoly"
 )
 
 func status(code C.int32_t, e *C.rm_orthopoly_error) error {

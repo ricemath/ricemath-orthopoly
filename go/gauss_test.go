@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-orthopoly-rust/go/internal/fixture"
+	"ricemath.com/orthopoly/internal/fixture"
 )
 
 func ruleTable[T Float](t *testing.T, name string) *fixture.Table {
@@ -15,7 +15,7 @@ func ruleTable[T Float](t *testing.T, name string) *fixture.Table {
 	if is32[T]() {
 		suffix = "_f32.tsv"
 	}
-	table, err := fixture.Read("../tests/fixtures/" + name + suffix)
+	table, err := fixture.Read("testdata/fixtures/" + name + suffix)
 	if err != nil {
 		t.Fatal(err)
 	}

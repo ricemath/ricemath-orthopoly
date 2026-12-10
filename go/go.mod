@@ -1,3 +1,3 @@
-module github.com/ricemath/ricemath-orthopoly-rust/go
+module ricemath.com/orthopoly
 
 go 1.24

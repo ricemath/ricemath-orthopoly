@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-orthopoly-rust/go/internal/fixture"
+	"ricemath.com/orthopoly/internal/fixture"
 )
 
 // evalRow is one data row of eval.tsv or eval_f32.tsv; v holds the numeric columns (x_ref is NaN
@@ -23,9 +23,9 @@ type evalRow struct {
 
 func readEval[T Float](t *testing.T, function string) []evalRow {
 	t.Helper()
-	file := "../tests/fixtures/eval.tsv"
+	file := "testdata/fixtures/eval.tsv"
 	if is32[T]() {
-		file = "../tests/fixtures/eval_f32.tsv"
+		file = "testdata/fixtures/eval_f32.tsv"
 	}
 	table, err := fixture.Read(file)
 	if err != nil {
