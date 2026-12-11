@@ -1,5 +1,5 @@
 //! Tests for the dispatch flags behind `batch_kernel` (the `simd` feature builds them).
-use ricemath_orthopoly::{batch::batch_kernel, batch::eval_batch, Family};
+use ricemath_orthopoly::{Family, batch::batch_kernel, batch::eval_batch};
 
 #[test]
 fn batch_kernel_name_matches_the_machine() {
