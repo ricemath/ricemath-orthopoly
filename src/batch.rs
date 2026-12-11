@@ -134,7 +134,7 @@ pub fn eval_batch<T: Float>(
             T::recurrence_step([a, b, c], xs, (&mut p0, &mut p1), &mut done);
         }
         for (i, ((&x, slot), &p)) in xs.iter().zip(out).zip(&p1).enumerate() {
-            *slot = if done & (1_u64 << i) == 0 {
+            *slot = if done | (1_u64 << i) == 0 {
                 p
             } else {
                 recur::value(n, x, |k| coef_of(&family, k))
