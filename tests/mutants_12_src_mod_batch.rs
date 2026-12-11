@@ -10,10 +10,12 @@ fn batch_kernel_name_matches_the_machine() {
     #[cfg(feature = "simd")]
     {
         let scalar = std::env::var("RICEMATH_ORTHOPOLY_BATCH_KERNEL").as_deref() == Ok("scalar");
-        let avx2 = cfg!(target_arch = "x86_64")
-            && !scalar
+        #[cfg(target_arch = "x86_64")]
+        let avx2 = !scalar
             && std::is_x86_feature_detected!("avx2")
             && std::is_x86_feature_detected!("fma");
+        #[cfg(not(target_arch = "x86_64"))]
+        let avx2 = false;
         let neon = cfg!(all(target_arch = "aarch64", target_feature = "neon")) && !scalar;
         let want = if neon {
             "aarch64 neon"
