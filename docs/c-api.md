@@ -203,16 +203,18 @@ An unknown family returns 9 before scalar output pointer checks.
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `n` | `size_t` | no unit | The number of nodes. Each array of the call has this length. | none beyond the type |
-  | `x` | `double` | no unit | The point where the function is computed. It is a number with no unit. | none beyond the type |
+  | `n` | `size_t` | no unit | the order of the polynomial. | It is a whole number with no unit. It must be 0 or more and at most `rm_orthopoly_max_order()` (1,048,576). |
+  | `x` | `double` | no unit | the point where you want the value. | It is a number with no unit. It must be finite (not NaN and not infinite). Most uses take `x` from -1 to 1 for this family. |
   | `out` | `double *` | no unit | Receives the value (or the integer answer). | Must not be `NULL`. The caller owns the memory. |
   | `detail` | `rm_orthopoly_error *` | none | Optional error detail. It receives the status and the cause of a failure. | May be `NULL`. When not null, it points to one `rm_orthopoly_error`. |
 
-- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. 
+- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. The value, as a number of the same type as `x` (`float` or `double`).
 - **Errors:**
 
   | Status | Cause | What to correct |
   |---|---|---|
+  | 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`) | `n` is above `rm_orthopoly_max_order()` (1,048,576). | Use a smaller order or a shorter array. |
+  | 1 (`RM_ORTHOPOLY_INVALID_INPUT`) | `x` is NaN or infinite. | Give a finite value or a parameter in its allowed range. |
   | 6 (`RM_ORTHOPOLY_NULL_POINTER`) | A required pointer is null. | Give a valid pointer. |
 
 - **Example:**
@@ -235,7 +237,7 @@ An unknown family returns 9 before scalar output pointer checks.
   status = 0, value = -0.4375
   ```
 
-- **Method:** 
+- **Method:** Each order comes from the two orders before it by the three-term recurrence.
 
 ### `legendre_p_with_derivative`
 
@@ -252,17 +254,19 @@ An unknown family returns 9 before scalar output pointer checks.
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `n` | `size_t` | no unit | The number of nodes. Each array of the call has this length. | none beyond the type |
-  | `x` | `double` | no unit | The point where the function is computed. It is a number with no unit. | none beyond the type |
+  | `n` | `size_t` | no unit | the order of the polynomial. | It is a whole number with no unit. It must be 0 or more and at most `rm_orthopoly_max_order()` (1,048,576). |
+  | `x` | `double` | no unit | the point where you want the value. | It is a number with no unit. It must be finite (not NaN and not infinite). Most uses take `x` from -1 to 1 for this family. |
   | `value` | `double *` | no unit | Receives the value. | Must not be `NULL`. The caller owns the memory. |
   | `derivative` | `double *` | no unit | Receives the slope. | Must not be `NULL`. The caller owns the memory. |
   | `detail` | `rm_orthopoly_error *` | none | Optional error detail. It receives the status and the cause of a failure. | May be `NULL`. When not null, it points to one `rm_orthopoly_error`. |
 
-- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. 
+- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. A pair: the value and the slope, both of the same type as `x`.
 - **Errors:**
 
   | Status | Cause | What to correct |
   |---|---|---|
+  | 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`) | `n` is above `rm_orthopoly_max_order()` (1,048,576). | Use a smaller order or a shorter array. |
+  | 1 (`RM_ORTHOPOLY_INVALID_INPUT`) | `x` is NaN or infinite. | Give a finite value or a parameter in its allowed range. |
   | 6 (`RM_ORTHOPOLY_NULL_POINTER`) | A required pointer is null. | Give a valid pointer. |
 
 - **Example:**
@@ -285,7 +289,7 @@ An unknown family returns 9 before scalar output pointer checks.
   status = 0, value = -0.4375, derivative = 0.375
   ```
 
-- **Method:** 
+- **Method:** Each order comes from the two orders before it by the three-term recurrence.
 
 ### `legendre_p_all`
 
@@ -302,16 +306,19 @@ An unknown family returns 9 before scalar output pointer checks.
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `x` | `double` | no unit | The point where the function is computed. It is a number with no unit. | none beyond the type |
-  | `out` | `double *` | no unit | Receives the value (or the integer answer). | Must not be `NULL`. The caller owns the memory. |
+  | `x` | `double` | no unit | the point where you want the values. | It is a number with no unit. It must be finite (not NaN and not infinite). |
+  | `out` | `double *` | no unit | the array that receives the values. | The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577. Must not be `NULL`. The caller owns the memory. |
   | `len` | `size_t` | items | The number of items in each output array. The caller sets it. | none beyond the type |
   | `detail` | `rm_orthopoly_error *` | none | Optional error detail. It receives the status and the cause of a failure. | May be `NULL`. When not null, it points to one `rm_orthopoly_error`. |
 
-- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. 
+- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. Nothing. On success, `out[k]` holds the value for order `k`. On failure, `out` stays unchanged.
 - **Errors:**
 
   | Status | Cause | What to correct |
   |---|---|---|
+  | 4 (`RM_ORTHOPOLY_EMPTY_SLICE`) | `out` is empty. | Give at least one item. |
+  | 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`) | `out` has more than 1,048,577 entries (the order is above `rm_orthopoly_max_order()`). | Use a smaller order or a shorter array. |
+  | 1 (`RM_ORTHOPOLY_INVALID_INPUT`) | `x` is NaN or infinite. | Give a finite value or a parameter in its allowed range. |
   | 6 (`RM_ORTHOPOLY_NULL_POINTER`) | A required pointer is null. | Give a valid pointer. |
 
 - **Example:**
@@ -339,7 +346,7 @@ An unknown family returns 9 before scalar output pointer checks.
   order 3: -0.4375
   ```
 
-- **Method:** 
+- **Method:** Each order comes from the two orders before it by the three-term recurrence.
 
 ### `chebyshev_t`
 
@@ -356,16 +363,18 @@ An unknown family returns 9 before scalar output pointer checks.
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `n` | `size_t` | no unit | The number of nodes. Each array of the call has this length. | none beyond the type |
-  | `x` | `double` | no unit | The point where the function is computed. It is a number with no unit. | none beyond the type |
+  | `n` | `size_t` | no unit | the order of the polynomial. | It is a whole number with no unit. It must be 0 or more and at most `rm_orthopoly_max_order()` (1,048,576). |
+  | `x` | `double` | no unit | the point where you want the value. | It is a number with no unit. It must be finite (not NaN and not infinite). Most uses take `x` from -1 to 1 for this family. |
   | `out` | `double *` | no unit | Receives the value (or the integer answer). | Must not be `NULL`. The caller owns the memory. |
   | `detail` | `rm_orthopoly_error *` | none | Optional error detail. It receives the status and the cause of a failure. | May be `NULL`. When not null, it points to one `rm_orthopoly_error`. |
 
-- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. 
+- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. The value, as a number of the same type as `x` (`float` or `double`).
 - **Errors:**
 
   | Status | Cause | What to correct |
   |---|---|---|
+  | 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`) | `n` is above `rm_orthopoly_max_order()` (1,048,576). | Use a smaller order or a shorter array. |
+  | 1 (`RM_ORTHOPOLY_INVALID_INPUT`) | `x` is NaN or infinite. | Give a finite value or a parameter in its allowed range. |
   | 6 (`RM_ORTHOPOLY_NULL_POINTER`) | A required pointer is null. | Give a valid pointer. |
 
 - **Example:**
@@ -388,7 +397,7 @@ An unknown family returns 9 before scalar output pointer checks.
   status = 0, value = -1
   ```
 
-- **Method:** 
+- **Method:** Each order comes from the two orders before it by the three-term recurrence.
 
 ### `chebyshev_t_with_derivative`
 
@@ -405,17 +414,19 @@ An unknown family returns 9 before scalar output pointer checks.
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `n` | `size_t` | no unit | The number of nodes. Each array of the call has this length. | none beyond the type |
-  | `x` | `double` | no unit | The point where the function is computed. It is a number with no unit. | none beyond the type |
+  | `n` | `size_t` | no unit | the order of the polynomial. | It is a whole number with no unit. It must be 0 or more and at most `rm_orthopoly_max_order()` (1,048,576). |
+  | `x` | `double` | no unit | the point where you want the value. | It is a number with no unit. It must be finite (not NaN and not infinite). Most uses take `x` from -1 to 1 for this family. |
   | `value` | `double *` | no unit | Receives the value. | Must not be `NULL`. The caller owns the memory. |
   | `derivative` | `double *` | no unit | Receives the slope. | Must not be `NULL`. The caller owns the memory. |
   | `detail` | `rm_orthopoly_error *` | none | Optional error detail. It receives the status and the cause of a failure. | May be `NULL`. When not null, it points to one `rm_orthopoly_error`. |
 
-- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. 
+- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. A pair: the value and the slope, both of the same type as `x`.
 - **Errors:**
 
   | Status | Cause | What to correct |
   |---|---|---|
+  | 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`) | `n` is above `rm_orthopoly_max_order()` (1,048,576). | Use a smaller order or a shorter array. |
+  | 1 (`RM_ORTHOPOLY_INVALID_INPUT`) | `x` is NaN or infinite. | Give a finite value or a parameter in its allowed range. |
   | 6 (`RM_ORTHOPOLY_NULL_POINTER`) | A required pointer is null. | Give a valid pointer. |
 
 - **Example:**
@@ -438,7 +449,7 @@ An unknown family returns 9 before scalar output pointer checks.
   status = 0, value = -1, derivative = 0
   ```
 
-- **Method:** 
+- **Method:** Each order comes from the two orders before it by the three-term recurrence.
 
 ### `chebyshev_t_all`
 
@@ -455,16 +466,19 @@ An unknown family returns 9 before scalar output pointer checks.
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `x` | `double` | no unit | The point where the function is computed. It is a number with no unit. | none beyond the type |
-  | `out` | `double *` | no unit | Receives the value (or the integer answer). | Must not be `NULL`. The caller owns the memory. |
+  | `x` | `double` | no unit | the point where you want the values. | It is a number with no unit. It must be finite (not NaN and not infinite). |
+  | `out` | `double *` | no unit | the array that receives the values. | The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577. Must not be `NULL`. The caller owns the memory. |
   | `len` | `size_t` | items | The number of items in each output array. The caller sets it. | none beyond the type |
   | `detail` | `rm_orthopoly_error *` | none | Optional error detail. It receives the status and the cause of a failure. | May be `NULL`. When not null, it points to one `rm_orthopoly_error`. |
 
-- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. 
+- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. Nothing. On success, `out[k]` holds the value for order `k`. On failure, `out` stays unchanged.
 - **Errors:**
 
   | Status | Cause | What to correct |
   |---|---|---|
+  | 4 (`RM_ORTHOPOLY_EMPTY_SLICE`) | `out` is empty. | Give at least one item. |
+  | 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`) | `out` has more than 1,048,577 entries (the order is above `rm_orthopoly_max_order()`). | Use a smaller order or a shorter array. |
+  | 1 (`RM_ORTHOPOLY_INVALID_INPUT`) | `x` is NaN or infinite. | Give a finite value or a parameter in its allowed range. |
   | 6 (`RM_ORTHOPOLY_NULL_POINTER`) | A required pointer is null. | Give a valid pointer. |
 
 - **Example:**
@@ -492,7 +506,7 @@ An unknown family returns 9 before scalar output pointer checks.
   order 3: -1
   ```
 
-- **Method:** 
+- **Method:** Each order comes from the two orders before it by the three-term recurrence.
 
 ### `chebyshev_u`
 
@@ -509,16 +523,18 @@ An unknown family returns 9 before scalar output pointer checks.
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `n` | `size_t` | no unit | The number of nodes. Each array of the call has this length. | none beyond the type |
-  | `x` | `double` | no unit | The point where the function is computed. It is a number with no unit. | none beyond the type |
+  | `n` | `size_t` | no unit | the order of the polynomial. | It is a whole number with no unit. It must be 0 or more and at most `rm_orthopoly_max_order()` (1,048,576). |
+  | `x` | `double` | no unit | the point where you want the value. | It is a number with no unit. It must be finite (not NaN and not infinite). Most uses take `x` from -1 to 1 for this family. |
   | `out` | `double *` | no unit | Receives the value (or the integer answer). | Must not be `NULL`. The caller owns the memory. |
   | `detail` | `rm_orthopoly_error *` | none | Optional error detail. It receives the status and the cause of a failure. | May be `NULL`. When not null, it points to one `rm_orthopoly_error`. |
 
-- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. 
+- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. The value, as a number of the same type as `x` (`float` or `double`).
 - **Errors:**
 
   | Status | Cause | What to correct |
   |---|---|---|
+  | 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`) | `n` is above `rm_orthopoly_max_order()` (1,048,576). | Use a smaller order or a shorter array. |
+  | 1 (`RM_ORTHOPOLY_INVALID_INPUT`) | `x` is NaN or infinite. | Give a finite value or a parameter in its allowed range. |
   | 6 (`RM_ORTHOPOLY_NULL_POINTER`) | A required pointer is null. | Give a valid pointer. |
 
 - **Example:**
@@ -541,7 +557,7 @@ An unknown family returns 9 before scalar output pointer checks.
   status = 0, value = -1
   ```
 
-- **Method:** 
+- **Method:** Each order comes from the two orders before it by the three-term recurrence.
 
 ### `chebyshev_u_with_derivative`
 
@@ -558,17 +574,19 @@ An unknown family returns 9 before scalar output pointer checks.
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `n` | `size_t` | no unit | The number of nodes. Each array of the call has this length. | none beyond the type |
-  | `x` | `double` | no unit | The point where the function is computed. It is a number with no unit. | none beyond the type |
+  | `n` | `size_t` | no unit | the order of the polynomial. | It is a whole number with no unit. It must be 0 or more and at most `rm_orthopoly_max_order()` (1,048,576). |
+  | `x` | `double` | no unit | the point where you want the value. | It is a number with no unit. It must be finite (not NaN and not infinite). Most uses take `x` from -1 to 1 for this family. |
   | `value` | `double *` | no unit | Receives the value. | Must not be `NULL`. The caller owns the memory. |
   | `derivative` | `double *` | no unit | Receives the slope. | Must not be `NULL`. The caller owns the memory. |
   | `detail` | `rm_orthopoly_error *` | none | Optional error detail. It receives the status and the cause of a failure. | May be `NULL`. When not null, it points to one `rm_orthopoly_error`. |
 
-- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. 
+- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. A pair: the value and the slope, both of the same type as `x`.
 - **Errors:**
 
   | Status | Cause | What to correct |
   |---|---|---|
+  | 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`) | `n` is above `rm_orthopoly_max_order()` (1,048,576). | Use a smaller order or a shorter array. |
+  | 1 (`RM_ORTHOPOLY_INVALID_INPUT`) | `x` is NaN or infinite. | Give a finite value or a parameter in its allowed range. |
   | 6 (`RM_ORTHOPOLY_NULL_POINTER`) | A required pointer is null. | Give a valid pointer. |
 
 - **Example:**
@@ -591,7 +609,7 @@ An unknown family returns 9 before scalar output pointer checks.
   status = 0, value = -1, derivative = 2
   ```
 
-- **Method:** 
+- **Method:** Each order comes from the two orders before it by the three-term recurrence.
 
 ### `chebyshev_u_all`
 
@@ -608,16 +626,19 @@ An unknown family returns 9 before scalar output pointer checks.
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `x` | `double` | no unit | The point where the function is computed. It is a number with no unit. | none beyond the type |
-  | `out` | `double *` | no unit | Receives the value (or the integer answer). | Must not be `NULL`. The caller owns the memory. |
+  | `x` | `double` | no unit | the point where you want the values. | It is a number with no unit. It must be finite (not NaN and not infinite). |
+  | `out` | `double *` | no unit | the array that receives the values. | The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577. Must not be `NULL`. The caller owns the memory. |
   | `len` | `size_t` | items | The number of items in each output array. The caller sets it. | none beyond the type |
   | `detail` | `rm_orthopoly_error *` | none | Optional error detail. It receives the status and the cause of a failure. | May be `NULL`. When not null, it points to one `rm_orthopoly_error`. |
 
-- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. 
+- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. Nothing. On success, `out[k]` holds the value for order `k`. On failure, `out` stays unchanged.
 - **Errors:**
 
   | Status | Cause | What to correct |
   |---|---|---|
+  | 4 (`RM_ORTHOPOLY_EMPTY_SLICE`) | `out` is empty. | Give at least one item. |
+  | 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`) | `out` has more than 1,048,577 entries (the order is above `rm_orthopoly_max_order()`). | Use a smaller order or a shorter array. |
+  | 1 (`RM_ORTHOPOLY_INVALID_INPUT`) | `x` is NaN or infinite. | Give a finite value or a parameter in its allowed range. |
   | 6 (`RM_ORTHOPOLY_NULL_POINTER`) | A required pointer is null. | Give a valid pointer. |
 
 - **Example:**
@@ -645,7 +666,7 @@ An unknown family returns 9 before scalar output pointer checks.
   order 3: -1
   ```
 
-- **Method:** 
+- **Method:** Each order comes from the two orders before it by the three-term recurrence.
 
 ### `hermite_h`
 
@@ -662,16 +683,18 @@ An unknown family returns 9 before scalar output pointer checks.
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `n` | `size_t` | no unit | The number of nodes. Each array of the call has this length. | none beyond the type |
-  | `x` | `double` | no unit | The point where the function is computed. It is a number with no unit. | none beyond the type |
+  | `n` | `size_t` | no unit | the order of the polynomial. | It is a whole number with no unit. It must be 0 or more and at most `rm_orthopoly_max_order()` (1,048,576). |
+  | `x` | `double` | no unit | the point where you want the value. | It is a number with no unit. It must be finite (not NaN and not infinite). Any finite number is allowed. |
   | `out` | `double *` | no unit | Receives the value (or the integer answer). | Must not be `NULL`. The caller owns the memory. |
   | `detail` | `rm_orthopoly_error *` | none | Optional error detail. It receives the status and the cause of a failure. | May be `NULL`. When not null, it points to one `rm_orthopoly_error`. |
 
-- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. 
+- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. The value, as a number of the same type as `x` (`float` or `double`).
 - **Errors:**
 
   | Status | Cause | What to correct |
   |---|---|---|
+  | 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`) | `n` is above `rm_orthopoly_max_order()` (1,048,576). | Use a smaller order or a shorter array. |
+  | 1 (`RM_ORTHOPOLY_INVALID_INPUT`) | `x` is NaN or infinite. | Give a finite value or a parameter in its allowed range. |
   | 6 (`RM_ORTHOPOLY_NULL_POINTER`) | A required pointer is null. | Give a valid pointer. |
 
 - **Example:**
@@ -694,7 +717,7 @@ An unknown family returns 9 before scalar output pointer checks.
   status = 0, value = -5
   ```
 
-- **Method:** 
+- **Method:** Each order comes from the two orders before it by the three-term recurrence.
 
 ### `hermite_h_with_derivative`
 
@@ -711,17 +734,19 @@ An unknown family returns 9 before scalar output pointer checks.
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `n` | `size_t` | no unit | The number of nodes. Each array of the call has this length. | none beyond the type |
-  | `x` | `double` | no unit | The point where the function is computed. It is a number with no unit. | none beyond the type |
+  | `n` | `size_t` | no unit | the order of the polynomial. | It is a whole number with no unit. It must be 0 or more and at most `rm_orthopoly_max_order()` (1,048,576). |
+  | `x` | `double` | no unit | the point where you want the value. | It is a number with no unit. It must be finite (not NaN and not infinite). Any finite number is allowed. |
   | `value` | `double *` | no unit | Receives the value. | Must not be `NULL`. The caller owns the memory. |
   | `derivative` | `double *` | no unit | Receives the slope. | Must not be `NULL`. The caller owns the memory. |
   | `detail` | `rm_orthopoly_error *` | none | Optional error detail. It receives the status and the cause of a failure. | May be `NULL`. When not null, it points to one `rm_orthopoly_error`. |
 
-- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. 
+- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. A pair: the value and the slope, both of the same type as `x`.
 - **Errors:**
 
   | Status | Cause | What to correct |
   |---|---|---|
+  | 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`) | `n` is above `rm_orthopoly_max_order()` (1,048,576). | Use a smaller order or a shorter array. |
+  | 1 (`RM_ORTHOPOLY_INVALID_INPUT`) | `x` is NaN or infinite. | Give a finite value or a parameter in its allowed range. |
   | 6 (`RM_ORTHOPOLY_NULL_POINTER`) | A required pointer is null. | Give a valid pointer. |
 
 - **Example:**
@@ -744,7 +769,7 @@ An unknown family returns 9 before scalar output pointer checks.
   status = 0, value = -5, derivative = -6
   ```
 
-- **Method:** 
+- **Method:** Each order comes from the two orders before it by the three-term recurrence.
 
 ### `hermite_h_all`
 
@@ -761,16 +786,19 @@ An unknown family returns 9 before scalar output pointer checks.
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `x` | `double` | no unit | The point where the function is computed. It is a number with no unit. | none beyond the type |
-  | `out` | `double *` | no unit | Receives the value (or the integer answer). | Must not be `NULL`. The caller owns the memory. |
+  | `x` | `double` | no unit | the point where you want the values. | It is a number with no unit. It must be finite (not NaN and not infinite). |
+  | `out` | `double *` | no unit | the array that receives the values. | The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577. Must not be `NULL`. The caller owns the memory. |
   | `len` | `size_t` | items | The number of items in each output array. The caller sets it. | none beyond the type |
   | `detail` | `rm_orthopoly_error *` | none | Optional error detail. It receives the status and the cause of a failure. | May be `NULL`. When not null, it points to one `rm_orthopoly_error`. |
 
-- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. 
+- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. Nothing. On success, `out[k]` holds the value for order `k`. On failure, `out` stays unchanged.
 - **Errors:**
 
   | Status | Cause | What to correct |
   |---|---|---|
+  | 4 (`RM_ORTHOPOLY_EMPTY_SLICE`) | `out` is empty. | Give at least one item. |
+  | 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`) | `out` has more than 1,048,577 entries (the order is above `rm_orthopoly_max_order()`). | Use a smaller order or a shorter array. |
+  | 1 (`RM_ORTHOPOLY_INVALID_INPUT`) | `x` is NaN or infinite. | Give a finite value or a parameter in its allowed range. |
   | 6 (`RM_ORTHOPOLY_NULL_POINTER`) | A required pointer is null. | Give a valid pointer. |
 
 - **Example:**
@@ -798,7 +826,7 @@ An unknown family returns 9 before scalar output pointer checks.
   order 3: -5
   ```
 
-- **Method:** 
+- **Method:** Each order comes from the two orders before it by the three-term recurrence.
 
 ### `hermite_he`
 
@@ -815,16 +843,18 @@ An unknown family returns 9 before scalar output pointer checks.
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `n` | `size_t` | no unit | The number of nodes. Each array of the call has this length. | none beyond the type |
-  | `x` | `double` | no unit | The point where the function is computed. It is a number with no unit. | none beyond the type |
+  | `n` | `size_t` | no unit | the order of the polynomial. | It is a whole number with no unit. It must be 0 or more and at most `rm_orthopoly_max_order()` (1,048,576). |
+  | `x` | `double` | no unit | the point where you want the value. | It is a number with no unit. It must be finite (not NaN and not infinite). Any finite number is allowed. |
   | `out` | `double *` | no unit | Receives the value (or the integer answer). | Must not be `NULL`. The caller owns the memory. |
   | `detail` | `rm_orthopoly_error *` | none | Optional error detail. It receives the status and the cause of a failure. | May be `NULL`. When not null, it points to one `rm_orthopoly_error`. |
 
-- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. 
+- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. The value, as a number of the same type as `x` (`float` or `double`).
 - **Errors:**
 
   | Status | Cause | What to correct |
   |---|---|---|
+  | 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`) | `n` is above `rm_orthopoly_max_order()` (1,048,576). | Use a smaller order or a shorter array. |
+  | 1 (`RM_ORTHOPOLY_INVALID_INPUT`) | `x` is NaN or infinite. | Give a finite value or a parameter in its allowed range. |
   | 6 (`RM_ORTHOPOLY_NULL_POINTER`) | A required pointer is null. | Give a valid pointer. |
 
 - **Example:**
@@ -847,7 +877,7 @@ An unknown family returns 9 before scalar output pointer checks.
   status = 0, value = -1.375
   ```
 
-- **Method:** 
+- **Method:** Each order comes from the two orders before it by the three-term recurrence.
 
 ### `hermite_he_with_derivative`
 
@@ -864,17 +894,19 @@ An unknown family returns 9 before scalar output pointer checks.
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `n` | `size_t` | no unit | The number of nodes. Each array of the call has this length. | none beyond the type |
-  | `x` | `double` | no unit | The point where the function is computed. It is a number with no unit. | none beyond the type |
+  | `n` | `size_t` | no unit | the order of the polynomial. | It is a whole number with no unit. It must be 0 or more and at most `rm_orthopoly_max_order()` (1,048,576). |
+  | `x` | `double` | no unit | the point where you want the value. | It is a number with no unit. It must be finite (not NaN and not infinite). Any finite number is allowed. |
   | `value` | `double *` | no unit | Receives the value. | Must not be `NULL`. The caller owns the memory. |
   | `derivative` | `double *` | no unit | Receives the slope. | Must not be `NULL`. The caller owns the memory. |
   | `detail` | `rm_orthopoly_error *` | none | Optional error detail. It receives the status and the cause of a failure. | May be `NULL`. When not null, it points to one `rm_orthopoly_error`. |
 
-- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. 
+- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. A pair: the value and the slope, both of the same type as `x`.
 - **Errors:**
 
   | Status | Cause | What to correct |
   |---|---|---|
+  | 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`) | `n` is above `rm_orthopoly_max_order()` (1,048,576). | Use a smaller order or a shorter array. |
+  | 1 (`RM_ORTHOPOLY_INVALID_INPUT`) | `x` is NaN or infinite. | Give a finite value or a parameter in its allowed range. |
   | 6 (`RM_ORTHOPOLY_NULL_POINTER`) | A required pointer is null. | Give a valid pointer. |
 
 - **Example:**
@@ -897,7 +929,7 @@ An unknown family returns 9 before scalar output pointer checks.
   status = 0, value = -1.375, derivative = -2.25
   ```
 
-- **Method:** 
+- **Method:** Each order comes from the two orders before it by the three-term recurrence.
 
 ### `hermite_he_all`
 
@@ -914,16 +946,19 @@ An unknown family returns 9 before scalar output pointer checks.
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `x` | `double` | no unit | The point where the function is computed. It is a number with no unit. | none beyond the type |
-  | `out` | `double *` | no unit | Receives the value (or the integer answer). | Must not be `NULL`. The caller owns the memory. |
+  | `x` | `double` | no unit | the point where you want the values. | It is a number with no unit. It must be finite (not NaN and not infinite). |
+  | `out` | `double *` | no unit | the array that receives the values. | The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577. Must not be `NULL`. The caller owns the memory. |
   | `len` | `size_t` | items | The number of items in each output array. The caller sets it. | none beyond the type |
   | `detail` | `rm_orthopoly_error *` | none | Optional error detail. It receives the status and the cause of a failure. | May be `NULL`. When not null, it points to one `rm_orthopoly_error`. |
 
-- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. 
+- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. Nothing. On success, `out[k]` holds the value for order `k`. On failure, `out` stays unchanged.
 - **Errors:**
 
   | Status | Cause | What to correct |
   |---|---|---|
+  | 4 (`RM_ORTHOPOLY_EMPTY_SLICE`) | `out` is empty. | Give at least one item. |
+  | 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`) | `out` has more than 1,048,577 entries (the order is above `rm_orthopoly_max_order()`). | Use a smaller order or a shorter array. |
+  | 1 (`RM_ORTHOPOLY_INVALID_INPUT`) | `x` is NaN or infinite. | Give a finite value or a parameter in its allowed range. |
   | 6 (`RM_ORTHOPOLY_NULL_POINTER`) | A required pointer is null. | Give a valid pointer. |
 
 - **Example:**
@@ -951,7 +986,7 @@ An unknown family returns 9 before scalar output pointer checks.
   order 3: -1.375
   ```
 
-- **Method:** 
+- **Method:** Each order comes from the two orders before it by the three-term recurrence.
 
 ### `laguerre_l`
 
@@ -968,16 +1003,18 @@ An unknown family returns 9 before scalar output pointer checks.
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `n` | `size_t` | no unit | The number of nodes. Each array of the call has this length. | none beyond the type |
-  | `x` | `double` | no unit | The point where the function is computed. It is a number with no unit. | none beyond the type |
+  | `n` | `size_t` | no unit | the order of the polynomial. | It is a whole number with no unit. It must be 0 or more and at most `rm_orthopoly_max_order()` (1,048,576). |
+  | `x` | `double` | no unit | the point where you want the value. | It is a number with no unit. It must be finite (not NaN and not infinite). Most uses take `x` of 0 or more for this family. |
   | `out` | `double *` | no unit | Receives the value (or the integer answer). | Must not be `NULL`. The caller owns the memory. |
   | `detail` | `rm_orthopoly_error *` | none | Optional error detail. It receives the status and the cause of a failure. | May be `NULL`. When not null, it points to one `rm_orthopoly_error`. |
 
-- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. 
+- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. The value, as a number of the same type as `x` (`float` or `double`).
 - **Errors:**
 
   | Status | Cause | What to correct |
   |---|---|---|
+  | 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`) | `n` is above `rm_orthopoly_max_order()` (1,048,576). | Use a smaller order or a shorter array. |
+  | 1 (`RM_ORTHOPOLY_INVALID_INPUT`) | `x` is NaN or infinite. | Give a finite value or a parameter in its allowed range. |
   | 6 (`RM_ORTHOPOLY_NULL_POINTER`) | A required pointer is null. | Give a valid pointer. |
 
 - **Example:**
@@ -1000,7 +1037,7 @@ An unknown family returns 9 before scalar output pointer checks.
   status = 0, value = -0.145833333333333
   ```
 
-- **Method:** 
+- **Method:** Each order comes from the two orders before it by the three-term recurrence.
 
 ### `laguerre_l_with_derivative`
 
@@ -1017,17 +1054,19 @@ An unknown family returns 9 before scalar output pointer checks.
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `n` | `size_t` | no unit | The number of nodes. Each array of the call has this length. | none beyond the type |
-  | `x` | `double` | no unit | The point where the function is computed. It is a number with no unit. | none beyond the type |
+  | `n` | `size_t` | no unit | the order of the polynomial. | It is a whole number with no unit. It must be 0 or more and at most `rm_orthopoly_max_order()` (1,048,576). |
+  | `x` | `double` | no unit | the point where you want the value. | It is a number with no unit. It must be finite (not NaN and not infinite). Most uses take `x` of 0 or more for this family. |
   | `value` | `double *` | no unit | Receives the value. | Must not be `NULL`. The caller owns the memory. |
   | `derivative` | `double *` | no unit | Receives the slope. | Must not be `NULL`. The caller owns the memory. |
   | `detail` | `rm_orthopoly_error *` | none | Optional error detail. It receives the status and the cause of a failure. | May be `NULL`. When not null, it points to one `rm_orthopoly_error`. |
 
-- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. 
+- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. A pair: the value and the slope, both of the same type as `x`.
 - **Errors:**
 
   | Status | Cause | What to correct |
   |---|---|---|
+  | 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`) | `n` is above `rm_orthopoly_max_order()` (1,048,576). | Use a smaller order or a shorter array. |
+  | 1 (`RM_ORTHOPOLY_INVALID_INPUT`) | `x` is NaN or infinite. | Give a finite value or a parameter in its allowed range. |
   | 6 (`RM_ORTHOPOLY_NULL_POINTER`) | A required pointer is null. | Give a valid pointer. |
 
 - **Example:**
@@ -1050,7 +1089,7 @@ An unknown family returns 9 before scalar output pointer checks.
   status = 0, value = -0.145833333333333, derivative = -1.625
   ```
 
-- **Method:** 
+- **Method:** Each order comes from the two orders before it by the three-term recurrence.
 
 ### `laguerre_l_all`
 
@@ -1067,16 +1106,19 @@ An unknown family returns 9 before scalar output pointer checks.
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `x` | `double` | no unit | The point where the function is computed. It is a number with no unit. | none beyond the type |
-  | `out` | `double *` | no unit | Receives the value (or the integer answer). | Must not be `NULL`. The caller owns the memory. |
+  | `x` | `double` | no unit | the point where you want the values. | It is a number with no unit. It must be finite (not NaN and not infinite). |
+  | `out` | `double *` | no unit | the array that receives the values. | The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577. Must not be `NULL`. The caller owns the memory. |
   | `len` | `size_t` | items | The number of items in each output array. The caller sets it. | none beyond the type |
   | `detail` | `rm_orthopoly_error *` | none | Optional error detail. It receives the status and the cause of a failure. | May be `NULL`. When not null, it points to one `rm_orthopoly_error`. |
 
-- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. 
+- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. Nothing. On success, `out[k]` holds the value for order `k`. On failure, `out` stays unchanged.
 - **Errors:**
 
   | Status | Cause | What to correct |
   |---|---|---|
+  | 4 (`RM_ORTHOPOLY_EMPTY_SLICE`) | `out` is empty. | Give at least one item. |
+  | 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`) | `out` has more than 1,048,577 entries (the order is above `rm_orthopoly_max_order()`). | Use a smaller order or a shorter array. |
+  | 1 (`RM_ORTHOPOLY_INVALID_INPUT`) | `x` is NaN or infinite. | Give a finite value or a parameter in its allowed range. |
   | 6 (`RM_ORTHOPOLY_NULL_POINTER`) | A required pointer is null. | Give a valid pointer. |
 
 - **Example:**
@@ -1104,7 +1146,7 @@ An unknown family returns 9 before scalar output pointer checks.
   order 3: -0.145833333333333
   ```
 
-- **Method:** 
+- **Method:** Each order comes from the two orders before it by the three-term recurrence.
 
 ### `gen_laguerre_l`
 
@@ -1121,17 +1163,20 @@ An unknown family returns 9 before scalar output pointer checks.
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `n` | `size_t` | no unit | The number of nodes. Each array of the call has this length. | none beyond the type |
-  | `alpha` | `double` | no unit | The `alpha` coefficients. | none beyond the type |
-  | `x` | `double` | no unit | The point where the function is computed. It is a number with no unit. | none beyond the type |
+  | `n` | `size_t` | no unit | the order of the polynomial. | It is a whole number with no unit. It must be 0 or more and at most `rm_orthopoly_max_order()` (1,048,576). |
+  | `alpha` | `double` | no unit | the shape parameter. | It is a number with no unit. It must be finite and greater than -1. The value 0 gives the plain Laguerre polynomial. |
+  | `x` | `double` | no unit | the point where you want the value. | It is a number with no unit. It must be finite (not NaN and not infinite). Most uses take `x` of 0 or more for this family. |
   | `out` | `double *` | no unit | Receives the value (or the integer answer). | Must not be `NULL`. The caller owns the memory. |
   | `detail` | `rm_orthopoly_error *` | none | Optional error detail. It receives the status and the cause of a failure. | May be `NULL`. When not null, it points to one `rm_orthopoly_error`. |
 
-- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. 
+- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. The value, as a number of the same type as `x` (`float` or `double`).
 - **Errors:**
 
   | Status | Cause | What to correct |
   |---|---|---|
+  | 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`) | `n` is above `rm_orthopoly_max_order()` (1,048,576). | Use a smaller order or a shorter array. |
+  | 1 (`RM_ORTHOPOLY_INVALID_INPUT`) | `alpha` is NaN, infinite or outside its allowed range. | Give a finite value or a parameter in its allowed range. |
+  | 1 (`RM_ORTHOPOLY_INVALID_INPUT`) | `x` is NaN or infinite. | Give a finite value or a parameter in its allowed range. |
   | 6 (`RM_ORTHOPOLY_NULL_POINTER`) | A required pointer is null. | Give a valid pointer. |
 
 - **Example:**
@@ -1154,7 +1199,7 @@ An unknown family returns 9 before scalar output pointer checks.
   status = 0, value = 0.416666666666667
   ```
 
-- **Method:** 
+- **Method:** Each order comes from the two orders before it by the three-term recurrence.
 
 ### `gen_laguerre_l_with_derivative`
 
@@ -1171,18 +1216,21 @@ An unknown family returns 9 before scalar output pointer checks.
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `n` | `size_t` | no unit | The number of nodes. Each array of the call has this length. | none beyond the type |
-  | `alpha` | `double` | no unit | The `alpha` coefficients. | none beyond the type |
-  | `x` | `double` | no unit | The point where the function is computed. It is a number with no unit. | none beyond the type |
+  | `n` | `size_t` | no unit | the order of the polynomial. | It is a whole number with no unit. It must be 0 or more and at most `rm_orthopoly_max_order()` (1,048,576). |
+  | `alpha` | `double` | no unit | the shape parameter. | It is a number with no unit. It must be finite and greater than -1. The value 0 gives the plain Laguerre polynomial. |
+  | `x` | `double` | no unit | the point where you want the value. | It is a number with no unit. It must be finite (not NaN and not infinite). Most uses take `x` of 0 or more for this family. |
   | `value` | `double *` | no unit | Receives the value. | Must not be `NULL`. The caller owns the memory. |
   | `derivative` | `double *` | no unit | Receives the slope. | Must not be `NULL`. The caller owns the memory. |
   | `detail` | `rm_orthopoly_error *` | none | Optional error detail. It receives the status and the cause of a failure. | May be `NULL`. When not null, it points to one `rm_orthopoly_error`. |
 
-- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. 
+- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. A pair: the value and the slope, both of the same type as `x`.
 - **Errors:**
 
   | Status | Cause | What to correct |
   |---|---|---|
+  | 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`) | `n` is above `rm_orthopoly_max_order()` (1,048,576). | Use a smaller order or a shorter array. |
+  | 1 (`RM_ORTHOPOLY_INVALID_INPUT`) | `alpha` is NaN, infinite or outside its allowed range. | Give a finite value or a parameter in its allowed range. |
+  | 1 (`RM_ORTHOPOLY_INVALID_INPUT`) | `x` is NaN or infinite. | Give a finite value or a parameter in its allowed range. |
   | 6 (`RM_ORTHOPOLY_NULL_POINTER`) | A required pointer is null. | Give a valid pointer. |
 
 - **Example:**
@@ -1205,7 +1253,7 @@ An unknown family returns 9 before scalar output pointer checks.
   status = 0, value = 0.416666666666667, derivative = -2.75
   ```
 
-- **Method:** 
+- **Method:** Each order comes from the two orders before it by the three-term recurrence.
 
 ### `gen_laguerre_l_all`
 
@@ -1222,17 +1270,21 @@ An unknown family returns 9 before scalar output pointer checks.
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `alpha` | `double` | no unit | The `alpha` coefficients. | none beyond the type |
-  | `x` | `double` | no unit | The point where the function is computed. It is a number with no unit. | none beyond the type |
-  | `out` | `double *` | no unit | Receives the value (or the integer answer). | Must not be `NULL`. The caller owns the memory. |
+  | `alpha` | `double` | no unit | the shape parameter. | It is a number with no unit. It must be finite and greater than -1. The value 0 gives the plain Laguerre polynomial. |
+  | `x` | `double` | no unit | the point where you want the values. | It is a number with no unit. It must be finite (not NaN and not infinite). |
+  | `out` | `double *` | no unit | the array that receives the values. | The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577. Must not be `NULL`. The caller owns the memory. |
   | `len` | `size_t` | items | The number of items in each output array. The caller sets it. | none beyond the type |
   | `detail` | `rm_orthopoly_error *` | none | Optional error detail. It receives the status and the cause of a failure. | May be `NULL`. When not null, it points to one `rm_orthopoly_error`. |
 
-- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. 
+- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. Nothing. On success, `out[k]` holds the value for order `k`. On failure, `out` stays unchanged.
 - **Errors:**
 
   | Status | Cause | What to correct |
   |---|---|---|
+  | 4 (`RM_ORTHOPOLY_EMPTY_SLICE`) | `out` is empty. | Give at least one item. |
+  | 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`) | `out` has more than 1,048,577 entries (the order is above `rm_orthopoly_max_order()`). | Use a smaller order or a shorter array. |
+  | 1 (`RM_ORTHOPOLY_INVALID_INPUT`) | `alpha` is NaN, infinite or outside its allowed range. | Give a finite value or a parameter in its allowed range. |
+  | 1 (`RM_ORTHOPOLY_INVALID_INPUT`) | `x` is NaN or infinite. | Give a finite value or a parameter in its allowed range. |
   | 6 (`RM_ORTHOPOLY_NULL_POINTER`) | A required pointer is null. | Give a valid pointer. |
 
 - **Example:**
@@ -1260,7 +1312,7 @@ An unknown family returns 9 before scalar output pointer checks.
   order 3: 0.416666666666667
   ```
 
-- **Method:** 
+- **Method:** Each order comes from the two orders before it by the three-term recurrence.
 
 ### `gegenbauer_c`
 
@@ -1277,17 +1329,20 @@ An unknown family returns 9 before scalar output pointer checks.
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `n` | `size_t` | no unit | The number of nodes. Each array of the call has this length. | none beyond the type |
-  | `lambda` | `double` | no unit | The Gegenbauer shape parameter. | none beyond the type |
-  | `x` | `double` | no unit | The point where the function is computed. It is a number with no unit. | none beyond the type |
+  | `n` | `size_t` | no unit | the order of the polynomial. | It is a whole number with no unit. It must be 0 or more and at most `rm_orthopoly_max_order()` (1,048,576). |
+  | `lambda` | `double` | no unit | the shape parameter. | It is a number with no unit. It must be finite, greater than -1/2 and not 0. |
+  | `x` | `double` | no unit | the point where you want the value. | It is a number with no unit. It must be finite (not NaN and not infinite). Most uses take `x` from -1 to 1 for this family. |
   | `out` | `double *` | no unit | Receives the value (or the integer answer). | Must not be `NULL`. The caller owns the memory. |
   | `detail` | `rm_orthopoly_error *` | none | Optional error detail. It receives the status and the cause of a failure. | May be `NULL`. When not null, it points to one `rm_orthopoly_error`. |
 
-- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. 
+- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. The value, as a number of the same type as `x` (`float` or `double`).
 - **Errors:**
 
   | Status | Cause | What to correct |
   |---|---|---|
+  | 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`) | `n` is above `rm_orthopoly_max_order()` (1,048,576). | Use a smaller order or a shorter array. |
+  | 1 (`RM_ORTHOPOLY_INVALID_INPUT`) | `lambda` is NaN, infinite or outside its allowed range. | Give a finite value or a parameter in its allowed range. |
+  | 1 (`RM_ORTHOPOLY_INVALID_INPUT`) | `x` is NaN or infinite. | Give a finite value or a parameter in its allowed range. |
   | 6 (`RM_ORTHOPOLY_NULL_POINTER`) | A required pointer is null. | Give a valid pointer. |
 
 - **Example:**
@@ -1310,7 +1365,7 @@ An unknown family returns 9 before scalar output pointer checks.
   status = 0, value = -1
   ```
 
-- **Method:** 
+- **Method:** Each order comes from the two orders before it by the three-term recurrence.
 
 ### `gegenbauer_c_with_derivative`
 
@@ -1327,18 +1382,21 @@ An unknown family returns 9 before scalar output pointer checks.
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `n` | `size_t` | no unit | The number of nodes. Each array of the call has this length. | none beyond the type |
-  | `lambda` | `double` | no unit | The Gegenbauer shape parameter. | none beyond the type |
-  | `x` | `double` | no unit | The point where the function is computed. It is a number with no unit. | none beyond the type |
+  | `n` | `size_t` | no unit | the order of the polynomial. | It is a whole number with no unit. It must be 0 or more and at most `rm_orthopoly_max_order()` (1,048,576). |
+  | `lambda` | `double` | no unit | the shape parameter. | It is a number with no unit. It must be finite, greater than -1/2 and not 0. |
+  | `x` | `double` | no unit | the point where you want the value. | It is a number with no unit. It must be finite (not NaN and not infinite). Most uses take `x` from -1 to 1 for this family. |
   | `value` | `double *` | no unit | Receives the value. | Must not be `NULL`. The caller owns the memory. |
   | `derivative` | `double *` | no unit | Receives the slope. | Must not be `NULL`. The caller owns the memory. |
   | `detail` | `rm_orthopoly_error *` | none | Optional error detail. It receives the status and the cause of a failure. | May be `NULL`. When not null, it points to one `rm_orthopoly_error`. |
 
-- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. 
+- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. A pair: the value and the slope, both of the same type as `x`.
 - **Errors:**
 
   | Status | Cause | What to correct |
   |---|---|---|
+  | 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`) | `n` is above `rm_orthopoly_max_order()` (1,048,576). | Use a smaller order or a shorter array. |
+  | 1 (`RM_ORTHOPOLY_INVALID_INPUT`) | `lambda` is NaN, infinite or outside its allowed range. | Give a finite value or a parameter in its allowed range. |
+  | 1 (`RM_ORTHOPOLY_INVALID_INPUT`) | `x` is NaN or infinite. | Give a finite value or a parameter in its allowed range. |
   | 6 (`RM_ORTHOPOLY_NULL_POINTER`) | A required pointer is null. | Give a valid pointer. |
 
 - **Example:**
@@ -1361,7 +1419,7 @@ An unknown family returns 9 before scalar output pointer checks.
   status = 0, value = -1, derivative = 2
   ```
 
-- **Method:** 
+- **Method:** Each order comes from the two orders before it by the three-term recurrence.
 
 ### `gegenbauer_c_all`
 
@@ -1378,17 +1436,21 @@ An unknown family returns 9 before scalar output pointer checks.
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `lambda` | `double` | no unit | The Gegenbauer shape parameter. | none beyond the type |
-  | `x` | `double` | no unit | The point where the function is computed. It is a number with no unit. | none beyond the type |
-  | `out` | `double *` | no unit | Receives the value (or the integer answer). | Must not be `NULL`. The caller owns the memory. |
+  | `lambda` | `double` | no unit | the shape parameter. | It is a number with no unit. It must be finite, greater than -1/2 and not 0. |
+  | `x` | `double` | no unit | the point where you want the values. | It is a number with no unit. It must be finite (not NaN and not infinite). |
+  | `out` | `double *` | no unit | the array that receives the values. | The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577. Must not be `NULL`. The caller owns the memory. |
   | `len` | `size_t` | items | The number of items in each output array. The caller sets it. | none beyond the type |
   | `detail` | `rm_orthopoly_error *` | none | Optional error detail. It receives the status and the cause of a failure. | May be `NULL`. When not null, it points to one `rm_orthopoly_error`. |
 
-- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. 
+- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. Nothing. On success, `out[k]` holds the value for order `k`. On failure, `out` stays unchanged.
 - **Errors:**
 
   | Status | Cause | What to correct |
   |---|---|---|
+  | 4 (`RM_ORTHOPOLY_EMPTY_SLICE`) | `out` is empty. | Give at least one item. |
+  | 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`) | `out` has more than 1,048,577 entries (the order is above `rm_orthopoly_max_order()`). | Use a smaller order or a shorter array. |
+  | 1 (`RM_ORTHOPOLY_INVALID_INPUT`) | `lambda` is NaN, infinite or outside its allowed range. | Give a finite value or a parameter in its allowed range. |
+  | 1 (`RM_ORTHOPOLY_INVALID_INPUT`) | `x` is NaN or infinite. | Give a finite value or a parameter in its allowed range. |
   | 6 (`RM_ORTHOPOLY_NULL_POINTER`) | A required pointer is null. | Give a valid pointer. |
 
 - **Example:**
@@ -1416,7 +1478,7 @@ An unknown family returns 9 before scalar output pointer checks.
   order 3: -1
   ```
 
-- **Method:** 
+- **Method:** Each order comes from the two orders before it by the three-term recurrence.
 
 ### `jacobi_p`
 
@@ -1433,18 +1495,22 @@ An unknown family returns 9 before scalar output pointer checks.
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `n` | `size_t` | no unit | The number of nodes. Each array of the call has this length. | none beyond the type |
-  | `alpha` | `double` | no unit | The `alpha` coefficients. | none beyond the type |
-  | `beta` | `double` | no unit | The `beta` coefficients. | none beyond the type |
-  | `x` | `double` | no unit | The point where the function is computed. It is a number with no unit. | none beyond the type |
+  | `n` | `size_t` | no unit | the order of the polynomial. | It is a whole number with no unit. It must be 0 or more and at most `rm_orthopoly_max_order()` (1,048,576). |
+  | `alpha` | `double` | no unit | the first shape parameter. | It is a number with no unit. It must be finite and greater than -1. |
+  | `beta` | `double` | no unit | the second shape parameter. | It is a number with no unit. It must be finite and greater than -1. |
+  | `x` | `double` | no unit | the point where you want the value. | It is a number with no unit. It must be finite (not NaN and not infinite). Most uses take `x` from -1 to 1 for this family. |
   | `out` | `double *` | no unit | Receives the value (or the integer answer). | Must not be `NULL`. The caller owns the memory. |
   | `detail` | `rm_orthopoly_error *` | none | Optional error detail. It receives the status and the cause of a failure. | May be `NULL`. When not null, it points to one `rm_orthopoly_error`. |
 
-- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. 
+- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. The value, as a number of the same type as `x` (`float` or `double`).
 - **Errors:**
 
   | Status | Cause | What to correct |
   |---|---|---|
+  | 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`) | `n` is above `rm_orthopoly_max_order()` (1,048,576). | Use a smaller order or a shorter array. |
+  | 1 (`RM_ORTHOPOLY_INVALID_INPUT`) | `alpha` is NaN, infinite or outside its allowed range. | Give a finite value or a parameter in its allowed range. |
+  | 1 (`RM_ORTHOPOLY_INVALID_INPUT`) | `beta` is NaN, infinite or outside its allowed range. | Give a finite value or a parameter in its allowed range. |
+  | 1 (`RM_ORTHOPOLY_INVALID_INPUT`) | `x` is NaN or infinite. | Give a finite value or a parameter in its allowed range. |
   | 6 (`RM_ORTHOPOLY_NULL_POINTER`) | A required pointer is null. | Give a valid pointer. |
 
 - **Example:**
@@ -1467,7 +1533,7 @@ An unknown family returns 9 before scalar output pointer checks.
   status = 0, value = -0.65625
   ```
 
-- **Method:** 
+- **Method:** Each order comes from the two orders before it by the three-term recurrence.
 
 ### `jacobi_p_with_derivative`
 
@@ -1484,19 +1550,23 @@ An unknown family returns 9 before scalar output pointer checks.
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `n` | `size_t` | no unit | The number of nodes. Each array of the call has this length. | none beyond the type |
-  | `alpha` | `double` | no unit | The `alpha` coefficients. | none beyond the type |
-  | `beta` | `double` | no unit | The `beta` coefficients. | none beyond the type |
-  | `x` | `double` | no unit | The point where the function is computed. It is a number with no unit. | none beyond the type |
+  | `n` | `size_t` | no unit | the order of the polynomial. | It is a whole number with no unit. It must be 0 or more and at most `rm_orthopoly_max_order()` (1,048,576). |
+  | `alpha` | `double` | no unit | the first shape parameter. | It is a number with no unit. It must be finite and greater than -1. |
+  | `beta` | `double` | no unit | the second shape parameter. | It is a number with no unit. It must be finite and greater than -1. |
+  | `x` | `double` | no unit | the point where you want the value. | It is a number with no unit. It must be finite (not NaN and not infinite). Most uses take `x` from -1 to 1 for this family. |
   | `value` | `double *` | no unit | Receives the value. | Must not be `NULL`. The caller owns the memory. |
   | `derivative` | `double *` | no unit | Receives the slope. | Must not be `NULL`. The caller owns the memory. |
   | `detail` | `rm_orthopoly_error *` | none | Optional error detail. It receives the status and the cause of a failure. | May be `NULL`. When not null, it points to one `rm_orthopoly_error`. |
 
-- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. 
+- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. A pair: the value and the slope, both of the same type as `x`.
 - **Errors:**
 
   | Status | Cause | What to correct |
   |---|---|---|
+  | 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`) | `n` is above `rm_orthopoly_max_order()` (1,048,576). | Use a smaller order or a shorter array. |
+  | 1 (`RM_ORTHOPOLY_INVALID_INPUT`) | `alpha` is NaN, infinite or outside its allowed range. | Give a finite value or a parameter in its allowed range. |
+  | 1 (`RM_ORTHOPOLY_INVALID_INPUT`) | `beta` is NaN, infinite or outside its allowed range. | Give a finite value or a parameter in its allowed range. |
+  | 1 (`RM_ORTHOPOLY_INVALID_INPUT`) | `x` is NaN or infinite. | Give a finite value or a parameter in its allowed range. |
   | 6 (`RM_ORTHOPOLY_NULL_POINTER`) | A required pointer is null. | Give a valid pointer. |
 
 - **Example:**
@@ -1519,7 +1589,7 @@ An unknown family returns 9 before scalar output pointer checks.
   status = 0, value = -0.65625, derivative = 2.22044604925031e-16
   ```
 
-- **Method:** 
+- **Method:** Each order comes from the two orders before it by the three-term recurrence.
 
 ### `jacobi_p_all`
 
@@ -1536,18 +1606,23 @@ An unknown family returns 9 before scalar output pointer checks.
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `alpha` | `double` | no unit | The `alpha` coefficients. | none beyond the type |
-  | `beta` | `double` | no unit | The `beta` coefficients. | none beyond the type |
-  | `x` | `double` | no unit | The point where the function is computed. It is a number with no unit. | none beyond the type |
-  | `out` | `double *` | no unit | Receives the value (or the integer answer). | Must not be `NULL`. The caller owns the memory. |
+  | `alpha` | `double` | no unit | the first shape parameter. | It is a number with no unit. It must be finite and greater than -1. |
+  | `beta` | `double` | no unit | the second shape parameter. | It is a number with no unit. It must be finite and greater than -1. |
+  | `x` | `double` | no unit | the point where you want the values. | It is a number with no unit. It must be finite (not NaN and not infinite). |
+  | `out` | `double *` | no unit | the array that receives the values. | The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577. Must not be `NULL`. The caller owns the memory. |
   | `len` | `size_t` | items | The number of items in each output array. The caller sets it. | none beyond the type |
   | `detail` | `rm_orthopoly_error *` | none | Optional error detail. It receives the status and the cause of a failure. | May be `NULL`. When not null, it points to one `rm_orthopoly_error`. |
 
-- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. 
+- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. Nothing. On success, `out[k]` holds the value for order `k`. On failure, `out` stays unchanged.
 - **Errors:**
 
   | Status | Cause | What to correct |
   |---|---|---|
+  | 4 (`RM_ORTHOPOLY_EMPTY_SLICE`) | `out` is empty. | Give at least one item. |
+  | 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`) | `out` has more than 1,048,577 entries (the order is above `rm_orthopoly_max_order()`). | Use a smaller order or a shorter array. |
+  | 1 (`RM_ORTHOPOLY_INVALID_INPUT`) | `alpha` is NaN, infinite or outside its allowed range. | Give a finite value or a parameter in its allowed range. |
+  | 1 (`RM_ORTHOPOLY_INVALID_INPUT`) | `beta` is NaN, infinite or outside its allowed range. | Give a finite value or a parameter in its allowed range. |
+  | 1 (`RM_ORTHOPOLY_INVALID_INPUT`) | `x` is NaN or infinite. | Give a finite value or a parameter in its allowed range. |
   | 6 (`RM_ORTHOPOLY_NULL_POINTER`) | A required pointer is null. | Give a valid pointer. |
 
 - **Example:**
@@ -1575,7 +1650,7 @@ An unknown family returns 9 before scalar output pointer checks.
   order 3: -0.65625
   ```
 
-- **Method:** 
+- **Method:** Each order comes from the two orders before it by the three-term recurrence.
 
 ### `recurrence_coefficients`
 
@@ -1592,19 +1667,21 @@ An unknown family returns 9 before scalar output pointer checks.
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `family` | `int32_t` | no unit | The family code. Use a `RM_ORTHOPOLY_FAMILY_` constant. | none beyond the type |
+  | `family` | `int32_t` | no unit | the family, as a `Family` value (for example `Family::Legendre` or `Family::Jacobi { alpha, beta }`). | Its shape parameters have no unit. Laguerre and Jacobi need `alpha` and Jacobi needs `beta`, each finite and greater than -1. Gegenbauer needs `lambda`, finite, greater than -1/2 and not 0. |
   | `a` | `double` | no unit | The first shape parameter of the family (`alpha` or `lambda`). It is ignored when the family has none. | none beyond the type |
   | `b` | `double` | no unit | The second shape parameter of the family (`beta` for Jacobi). It is ignored for other families. | none beyond the type |
-  | `k` | `size_t` | items | The index of the coefficient pair to compute. | none beyond the type |
+  | `k` | `size_t` | items | the step. | It is a whole number with no unit. It must be 0 or more and at most `rm_orthopoly_max_order()` (1,048,576). |
   | `alpha` | `double *` | no unit | The `alpha` coefficients. | Must not be `NULL`. The caller owns the memory. |
   | `beta` | `double *` | no unit | The `beta` coefficients. | Must not be `NULL`. The caller owns the memory. |
   | `detail` | `rm_orthopoly_error *` | none | Optional error detail. It receives the status and the cause of a failure. | May be `NULL`. When not null, it points to one `rm_orthopoly_error`. |
 
-- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. 
+- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. A pair `(alpha, beta)` of numbers of the same type as the shape parameters of `family`.
 - **Errors:**
 
   | Status | Cause | What to correct |
   |---|---|---|
+  | 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`) | `k` is above `rm_orthopoly_max_order()`. | Use a smaller order or a shorter array. |
+  | 1 (`RM_ORTHOPOLY_INVALID_INPUT`) | A shape parameter of `family` is NaN, infinite or outside its allowed range. | Give a finite value or a parameter in its allowed range. |
   | 6 (`RM_ORTHOPOLY_NULL_POINTER`) | A required pointer is null. | Give a valid pointer. |
 
 - **Example:**
@@ -1627,7 +1704,7 @@ An unknown family returns 9 before scalar output pointer checks.
   status = 0, alpha_2 = 0.0416666666666667, beta_2 = 0.222222222222222
   ```
 
-- **Method:** 
+- **Method:** It uses closed formulas for each family.
 
 ### `recurrence_table`
 
@@ -1644,7 +1721,7 @@ An unknown family returns 9 before scalar output pointer checks.
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `family` | `int32_t` | no unit | The family code. Use a `RM_ORTHOPOLY_FAMILY_` constant. | none beyond the type |
+  | `family` | `int32_t` | no unit | the family, as a `Family` value (for example `Family::Legendre` or `Family::Jacobi { alpha, beta }`). | Its shape parameters have no unit. Laguerre and Jacobi need `alpha` and Jacobi needs `beta`, each finite and greater than -1. Gegenbauer needs `lambda`, finite, greater than -1/2 and not 0. |
   | `a` | `double` | no unit | The first shape parameter of the family (`alpha` or `lambda`). It is ignored when the family has none. | none beyond the type |
   | `b` | `double` | no unit | The second shape parameter of the family (`beta` for Jacobi). It is ignored for other families. | none beyond the type |
   | `alpha` | `double *` | no unit | The `alpha` coefficients. | Must not be `NULL`. The caller owns the memory. |
@@ -1652,11 +1729,15 @@ An unknown family returns 9 before scalar output pointer checks.
   | `len` | `size_t` | items | The number of items in each output array. The caller sets it. | none beyond the type |
   | `detail` | `rm_orthopoly_error *` | none | Optional error detail. It receives the status and the cause of a failure. | May be `NULL`. When not null, it points to one `rm_orthopoly_error`. |
 
-- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. 
+- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. Nothing. On success, `alpha[k]` and `beta[k]` hold the pair for step `k`.
 - **Errors:**
 
   | Status | Cause | What to correct |
   |---|---|---|
+  | 4 (`RM_ORTHOPOLY_EMPTY_SLICE`) | `alpha` is empty. | Give at least one item. |
+  | 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`) | `alpha` has more than 1,048,577 entries. | Use a smaller order or a shorter array. |
+  | 3 (`RM_ORTHOPOLY_LENGTH_MISMATCH`) | `beta` and `alpha` have different lengths. | Give arrays of the lengths that the table of inputs shows. |
+  | 1 (`RM_ORTHOPOLY_INVALID_INPUT`) | A shape parameter of `family` is NaN, infinite or outside its allowed range. | Give a finite value or a parameter in its allowed range. |
   | 6 (`RM_ORTHOPOLY_NULL_POINTER`) | A required pointer is null. | Give a valid pointer. |
 
 - **Example:**
@@ -1683,7 +1764,7 @@ An unknown family returns 9 before scalar output pointer checks.
   k = 2: alpha = 0.0416666666666667, beta = 0.222222222222222
   ```
 
-- **Method:** 
+- **Method:** It uses closed formulas for each family.
 
 ### `gauss_legendre`
 
@@ -1700,16 +1781,20 @@ An unknown family returns 9 before scalar output pointer checks.
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `nodes` | `double *` | no unit | The nodes of the rule. | Must not be `NULL`. The caller owns the memory. |
-  | `weights` | `double *` | no unit | The weights of the rule. | Must not be `NULL`. The caller owns the memory. |
+  | `nodes` | `double *` | no unit | the array that receives the nodes. | The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576. Must not be `NULL`. The caller owns the memory. |
+  | `weights` | `double *` | no unit | the array that receives the weights. | It must have the same length as `nodes`. Must not be `NULL`. The caller owns the memory. |
   | `n` | `size_t` | items | The number of nodes. Each array of the call has this length. | none beyond the type |
   | `detail` | `rm_orthopoly_error *` | none | Optional error detail. It receives the status and the cause of a failure. | May be `NULL`. When not null, it points to one `rm_orthopoly_error`. |
 
-- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. 
+- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. Nothing. On success, `nodes` and `weights` hold the rule.
 - **Errors:**
 
   | Status | Cause | What to correct |
   |---|---|---|
+  | 4 (`RM_ORTHOPOLY_EMPTY_SLICE`) | `nodes` is empty. | Give at least one item. |
+  | 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`) | `nodes` has more than 1,048,576 entries. | Use a smaller order or a shorter array. |
+  | 3 (`RM_ORTHOPOLY_LENGTH_MISMATCH`) | `weights` has a different length than `nodes`. | Give arrays of the lengths that the table of inputs shows. |
+  | 5 (`RM_ORTHOPOLY_NO_CONVERGENCE`) | The method does not converge. | Use other parameters or a smaller number of nodes; read `detail.reason`. |
   | 6 (`RM_ORTHOPOLY_NULL_POINTER`) | A required pointer is null. | Give a valid pointer. |
 
 - **Example:**
@@ -1736,7 +1821,7 @@ An unknown family returns 9 before scalar output pointer checks.
   node = 0.774596669241483, weight = 0.555555555555555
   ```
 
-- **Method:** 
+- **Method:** It refines each node with Newton steps on the Legendre polynomial.
 
 ### `gauss_chebyshev_t`
 
@@ -1753,16 +1838,19 @@ An unknown family returns 9 before scalar output pointer checks.
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `nodes` | `double *` | no unit | The nodes of the rule. | Must not be `NULL`. The caller owns the memory. |
-  | `weights` | `double *` | no unit | The weights of the rule. | Must not be `NULL`. The caller owns the memory. |
+  | `nodes` | `double *` | no unit | the array that receives the nodes. | The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576. Must not be `NULL`. The caller owns the memory. |
+  | `weights` | `double *` | no unit | the array that receives the weights. | It must have the same length as `nodes`. Must not be `NULL`. The caller owns the memory. |
   | `n` | `size_t` | items | The number of nodes. Each array of the call has this length. | none beyond the type |
   | `detail` | `rm_orthopoly_error *` | none | Optional error detail. It receives the status and the cause of a failure. | May be `NULL`. When not null, it points to one `rm_orthopoly_error`. |
 
-- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. 
+- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. Nothing. On success, `nodes` and `weights` hold the rule.
 - **Errors:**
 
   | Status | Cause | What to correct |
   |---|---|---|
+  | 4 (`RM_ORTHOPOLY_EMPTY_SLICE`) | `nodes` is empty. | Give at least one item. |
+  | 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`) | `nodes` has more than 1,048,576 entries. | Use a smaller order or a shorter array. |
+  | 3 (`RM_ORTHOPOLY_LENGTH_MISMATCH`) | `weights` has a different length than `nodes`. | Give arrays of the lengths that the table of inputs shows. |
   | 6 (`RM_ORTHOPOLY_NULL_POINTER`) | A required pointer is null. | Give a valid pointer. |
 
 - **Example:**
@@ -1789,7 +1877,7 @@ An unknown family returns 9 before scalar output pointer checks.
   node = 0.866025403784439, weight = 1.0471975511966
   ```
 
-- **Method:** 
+- **Method:** It writes the nodes and weights from closed formulas with the cosine and sine functions.
 
 ### `gauss_chebyshev_u`
 
@@ -1806,16 +1894,19 @@ An unknown family returns 9 before scalar output pointer checks.
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `nodes` | `double *` | no unit | The nodes of the rule. | Must not be `NULL`. The caller owns the memory. |
-  | `weights` | `double *` | no unit | The weights of the rule. | Must not be `NULL`. The caller owns the memory. |
+  | `nodes` | `double *` | no unit | the array that receives the nodes. | The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576. Must not be `NULL`. The caller owns the memory. |
+  | `weights` | `double *` | no unit | the array that receives the weights. | It must have the same length as `nodes`. Must not be `NULL`. The caller owns the memory. |
   | `n` | `size_t` | items | The number of nodes. Each array of the call has this length. | none beyond the type |
   | `detail` | `rm_orthopoly_error *` | none | Optional error detail. It receives the status and the cause of a failure. | May be `NULL`. When not null, it points to one `rm_orthopoly_error`. |
 
-- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. 
+- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. Nothing. On success, `nodes` and `weights` hold the rule.
 - **Errors:**
 
   | Status | Cause | What to correct |
   |---|---|---|
+  | 4 (`RM_ORTHOPOLY_EMPTY_SLICE`) | `nodes` is empty. | Give at least one item. |
+  | 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`) | `nodes` has more than 1,048,576 entries. | Use a smaller order or a shorter array. |
+  | 3 (`RM_ORTHOPOLY_LENGTH_MISMATCH`) | `weights` has a different length than `nodes`. | Give arrays of the lengths that the table of inputs shows. |
   | 6 (`RM_ORTHOPOLY_NULL_POINTER`) | A required pointer is null. | Give a valid pointer. |
 
 - **Example:**
@@ -1842,7 +1933,7 @@ An unknown family returns 9 before scalar output pointer checks.
   node = 0.707106781186548, weight = 0.392699081698724
   ```
 
-- **Method:** 
+- **Method:** It writes the nodes and weights from closed formulas with the cosine and sine functions.
 
 ### `gauss_lobatto_legendre`
 
@@ -1859,16 +1950,21 @@ An unknown family returns 9 before scalar output pointer checks.
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `nodes` | `double *` | no unit | The nodes of the rule. | Must not be `NULL`. The caller owns the memory. |
-  | `weights` | `double *` | no unit | The weights of the rule. | Must not be `NULL`. The caller owns the memory. |
+  | `nodes` | `double *` | no unit | the array that receives the nodes. | The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576. It needs at least 2 nodes. Must not be `NULL`. The caller owns the memory. |
+  | `weights` | `double *` | no unit | the array that receives the weights. | It must have the same length as `nodes`. Must not be `NULL`. The caller owns the memory. |
   | `n` | `size_t` | items | The number of nodes. Each array of the call has this length. | none beyond the type |
   | `detail` | `rm_orthopoly_error *` | none | Optional error detail. It receives the status and the cause of a failure. | May be `NULL`. When not null, it points to one `rm_orthopoly_error`. |
 
-- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. 
+- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. Nothing. On success, `nodes` and `weights` hold the rule.
 - **Errors:**
 
   | Status | Cause | What to correct |
   |---|---|---|
+  | 4 (`RM_ORTHOPOLY_EMPTY_SLICE`) | `nodes` is empty. | Give at least one item. |
+  | 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`) | `nodes` has more than 1,048,576 entries. | Use a smaller order or a shorter array. |
+  | 3 (`RM_ORTHOPOLY_LENGTH_MISMATCH`) | `weights` has a different length than `nodes`. | Give arrays of the lengths that the table of inputs shows. |
+  | 1 (`RM_ORTHOPOLY_INVALID_INPUT`) | `nodes` has exactly 1 entry. | Give a finite value or a parameter in its allowed range. |
+  | 5 (`RM_ORTHOPOLY_NO_CONVERGENCE`) | The Newton steps do not converge in 64 steps. Then the outputs may be partly written. | Use other parameters or a smaller number of nodes; read `detail.reason`. |
   | 6 (`RM_ORTHOPOLY_NULL_POINTER`) | A required pointer is null. | Give a valid pointer. |
 
 - **Example:**
@@ -1895,7 +1991,7 @@ An unknown family returns 9 before scalar output pointer checks.
   node = 1, weight = 0.333333333333333
   ```
 
-- **Method:** 
+- **Method:** It finds the inner nodes with Newton steps on the slope of a Legendre polynomial.
 
 ### `gauss_radau_legendre`
 
@@ -1912,16 +2008,20 @@ An unknown family returns 9 before scalar output pointer checks.
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `nodes` | `double *` | no unit | The nodes of the rule. | Must not be `NULL`. The caller owns the memory. |
-  | `weights` | `double *` | no unit | The weights of the rule. | Must not be `NULL`. The caller owns the memory. |
+  | `nodes` | `double *` | no unit | the array that receives the nodes. | The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576. One node is allowed. Must not be `NULL`. The caller owns the memory. |
+  | `weights` | `double *` | no unit | the array that receives the weights. | It must have the same length as `nodes`. Must not be `NULL`. The caller owns the memory. |
   | `n` | `size_t` | items | The number of nodes. Each array of the call has this length. | none beyond the type |
   | `detail` | `rm_orthopoly_error *` | none | Optional error detail. It receives the status and the cause of a failure. | May be `NULL`. When not null, it points to one `rm_orthopoly_error`. |
 
-- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. 
+- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. Nothing. On success, `nodes` and `weights` hold the rule.
 - **Errors:**
 
   | Status | Cause | What to correct |
   |---|---|---|
+  | 4 (`RM_ORTHOPOLY_EMPTY_SLICE`) | `nodes` is empty. | Give at least one item. |
+  | 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`) | `nodes` has more than 1,048,576 entries. | Use a smaller order or a shorter array. |
+  | 3 (`RM_ORTHOPOLY_LENGTH_MISMATCH`) | `weights` has a different length than `nodes`. | Give arrays of the lengths that the table of inputs shows. |
+  | 5 (`RM_ORTHOPOLY_NO_CONVERGENCE`) | The Newton steps do not converge in 64 steps. Then the outputs may be partly written. | Use other parameters or a smaller number of nodes; read `detail.reason`. |
   | 6 (`RM_ORTHOPOLY_NULL_POINTER`) | A required pointer is null. | Give a valid pointer. |
 
 - **Example:**
@@ -1948,7 +2048,7 @@ An unknown family returns 9 before scalar output pointer checks.
   node = 0.689897948556636, weight = 0.752806125400936
   ```
 
-- **Method:** 
+- **Method:** It finds the other nodes with Newton steps on a mix of two Legendre polynomials.
 
 ### `gauss_hermite`
 
@@ -1965,17 +2065,21 @@ An unknown family returns 9 before scalar output pointer checks.
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `nodes` | `double *` | no unit | The nodes of the rule. | Must not be `NULL`. The caller owns the memory. |
-  | `weights` | `double *` | no unit | The weights of the rule. | Must not be `NULL`. The caller owns the memory. |
-  | `work` | `double *` | no unit | Scratch storage that the caller owns. The library writes to it. | Must not be `NULL`. The caller owns the memory. |
+  | `nodes` | `double *` | no unit | the array that receives the nodes. | The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576. Must not be `NULL`. The caller owns the memory. |
+  | `weights` | `double *` | no unit | the array that receives the weights. | It must have the same length as `nodes`. Must not be `NULL`. The caller owns the memory. |
+  | `work` | `double *` | no unit | scratch space that the function overwrites. | It must have the same length as `nodes`. Must not be `NULL`. The caller owns the memory. |
   | `n` | `size_t` | items | The number of nodes. Each array of the call has this length. | none beyond the type |
   | `detail` | `rm_orthopoly_error *` | none | Optional error detail. It receives the status and the cause of a failure. | May be `NULL`. When not null, it points to one `rm_orthopoly_error`. |
 
-- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. 
+- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. Nothing. On success, `nodes` and `weights` hold the rule.
 - **Errors:**
 
   | Status | Cause | What to correct |
   |---|---|---|
+  | 4 (`RM_ORTHOPOLY_EMPTY_SLICE`) | `nodes` is empty. | Give at least one item. |
+  | 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`) | `nodes` has more than 1,048,576 entries. | Use a smaller order or a shorter array. |
+  | 3 (`RM_ORTHOPOLY_LENGTH_MISMATCH`) | `weights` or `work` has a different length than `nodes`. | Give arrays of the lengths that the table of inputs shows. |
+  | 5 (`RM_ORTHOPOLY_NO_CONVERGENCE`) | The method does not converge, or a node or weight cannot be stored as a number of the chosen type. | Use other parameters or a smaller number of nodes; read `detail.reason`. |
   | 6 (`RM_ORTHOPOLY_NULL_POINTER`) | A required pointer is null. | Give a valid pointer. |
 
 - **Example:**
@@ -2003,7 +2107,7 @@ An unknown family returns 9 before scalar output pointer checks.
   node = 1.22474487139159, weight = 0.295408975150919
   ```
 
-- **Method:** 
+- **Method:** It builds the recurrence coefficients of the family and then finds the nodes with the Golub–Welsch method.
 
 ### `gauss_hermite_e`
 
@@ -2020,17 +2124,21 @@ An unknown family returns 9 before scalar output pointer checks.
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `nodes` | `double *` | no unit | The nodes of the rule. | Must not be `NULL`. The caller owns the memory. |
-  | `weights` | `double *` | no unit | The weights of the rule. | Must not be `NULL`. The caller owns the memory. |
-  | `work` | `double *` | no unit | Scratch storage that the caller owns. The library writes to it. | Must not be `NULL`. The caller owns the memory. |
+  | `nodes` | `double *` | no unit | the array that receives the nodes. | The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576. Must not be `NULL`. The caller owns the memory. |
+  | `weights` | `double *` | no unit | the array that receives the weights. | It must have the same length as `nodes`. Must not be `NULL`. The caller owns the memory. |
+  | `work` | `double *` | no unit | scratch space that the function overwrites. | It must have the same length as `nodes`. Must not be `NULL`. The caller owns the memory. |
   | `n` | `size_t` | items | The number of nodes. Each array of the call has this length. | none beyond the type |
   | `detail` | `rm_orthopoly_error *` | none | Optional error detail. It receives the status and the cause of a failure. | May be `NULL`. When not null, it points to one `rm_orthopoly_error`. |
 
-- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. 
+- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. Nothing. On success, `nodes` and `weights` hold the rule.
 - **Errors:**
 
   | Status | Cause | What to correct |
   |---|---|---|
+  | 4 (`RM_ORTHOPOLY_EMPTY_SLICE`) | `nodes` is empty. | Give at least one item. |
+  | 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`) | `nodes` has more than 1,048,576 entries. | Use a smaller order or a shorter array. |
+  | 3 (`RM_ORTHOPOLY_LENGTH_MISMATCH`) | `weights` or `work` has a different length than `nodes`. | Give arrays of the lengths that the table of inputs shows. |
+  | 5 (`RM_ORTHOPOLY_NO_CONVERGENCE`) | The method does not converge, or a node or weight cannot be stored as a number of the chosen type. | Use other parameters or a smaller number of nodes; read `detail.reason`. |
   | 6 (`RM_ORTHOPOLY_NULL_POINTER`) | A required pointer is null. | Give a valid pointer. |
 
 - **Example:**
@@ -2058,7 +2166,7 @@ An unknown family returns 9 before scalar output pointer checks.
   node = 1.73205080756888, weight = 0.417771379105167
   ```
 
-- **Method:** 
+- **Method:** It builds the recurrence coefficients of the family and then finds the nodes with the Golub–Welsch method.
 
 ### `gauss_laguerre`
 
@@ -2075,17 +2183,21 @@ An unknown family returns 9 before scalar output pointer checks.
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `nodes` | `double *` | no unit | The nodes of the rule. | Must not be `NULL`. The caller owns the memory. |
-  | `weights` | `double *` | no unit | The weights of the rule. | Must not be `NULL`. The caller owns the memory. |
-  | `work` | `double *` | no unit | Scratch storage that the caller owns. The library writes to it. | Must not be `NULL`. The caller owns the memory. |
+  | `nodes` | `double *` | no unit | the array that receives the nodes. | The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576. Must not be `NULL`. The caller owns the memory. |
+  | `weights` | `double *` | no unit | the array that receives the weights. | It must have the same length as `nodes`. Must not be `NULL`. The caller owns the memory. |
+  | `work` | `double *` | no unit | scratch space that the function overwrites. | It must have the same length as `nodes`. Must not be `NULL`. The caller owns the memory. |
   | `n` | `size_t` | items | The number of nodes. Each array of the call has this length. | none beyond the type |
   | `detail` | `rm_orthopoly_error *` | none | Optional error detail. It receives the status and the cause of a failure. | May be `NULL`. When not null, it points to one `rm_orthopoly_error`. |
 
-- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. 
+- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. Nothing. On success, `nodes` and `weights` hold the rule.
 - **Errors:**
 
   | Status | Cause | What to correct |
   |---|---|---|
+  | 4 (`RM_ORTHOPOLY_EMPTY_SLICE`) | `nodes` is empty. | Give at least one item. |
+  | 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`) | `nodes` has more than 1,048,576 entries. | Use a smaller order or a shorter array. |
+  | 3 (`RM_ORTHOPOLY_LENGTH_MISMATCH`) | `weights` or `work` has a different length than `nodes`. | Give arrays of the lengths that the table of inputs shows. |
+  | 5 (`RM_ORTHOPOLY_NO_CONVERGENCE`) | The method does not converge, or a node or weight cannot be stored as a number of the chosen type. | Use other parameters or a smaller number of nodes; read `detail.reason`. |
   | 6 (`RM_ORTHOPOLY_NULL_POINTER`) | A required pointer is null. | Give a valid pointer. |
 
 - **Example:**
@@ -2113,7 +2225,7 @@ An unknown family returns 9 before scalar output pointer checks.
   node = 6.28994508293748, weight = 0.0103892565015861
   ```
 
-- **Method:** 
+- **Method:** It builds the recurrence coefficients of the family and then finds the nodes with the Golub–Welsch method.
 
 ### `gauss_gen_laguerre`
 
@@ -2130,18 +2242,23 @@ An unknown family returns 9 before scalar output pointer checks.
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `alpha` | `double` | no unit | The `alpha` coefficients. | none beyond the type |
-  | `nodes` | `double *` | no unit | The nodes of the rule. | Must not be `NULL`. The caller owns the memory. |
-  | `weights` | `double *` | no unit | The weights of the rule. | Must not be `NULL`. The caller owns the memory. |
-  | `work` | `double *` | no unit | Scratch storage that the caller owns. The library writes to it. | Must not be `NULL`. The caller owns the memory. |
+  | `alpha` | `double` | no unit | the shape parameter. | It is a number with no unit. It must be finite and greater than -1. |
+  | `nodes` | `double *` | no unit | the array that receives the nodes. | The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576. Must not be `NULL`. The caller owns the memory. |
+  | `weights` | `double *` | no unit | the array that receives the weights. | It must have the same length as `nodes`. Must not be `NULL`. The caller owns the memory. |
+  | `work` | `double *` | no unit | scratch space that the function overwrites. | It must have the same length as `nodes`. Must not be `NULL`. The caller owns the memory. |
   | `n` | `size_t` | items | The number of nodes. Each array of the call has this length. | none beyond the type |
   | `detail` | `rm_orthopoly_error *` | none | Optional error detail. It receives the status and the cause of a failure. | May be `NULL`. When not null, it points to one `rm_orthopoly_error`. |
 
-- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. 
+- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. Nothing. On success, `nodes` and `weights` hold the rule.
 - **Errors:**
 
   | Status | Cause | What to correct |
   |---|---|---|
+  | 4 (`RM_ORTHOPOLY_EMPTY_SLICE`) | `nodes` is empty. | Give at least one item. |
+  | 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`) | `nodes` has more than 1,048,576 entries. | Use a smaller order or a shorter array. |
+  | 3 (`RM_ORTHOPOLY_LENGTH_MISMATCH`) | `weights` or `work` has a different length than `nodes`. | Give arrays of the lengths that the table of inputs shows. |
+  | 1 (`RM_ORTHOPOLY_INVALID_INPUT`) | `alpha` is NaN, infinite or outside its allowed range. | Give a finite value or a parameter in its allowed range. |
+  | 5 (`RM_ORTHOPOLY_NO_CONVERGENCE`) | The method does not converge, or a node or weight cannot be stored as a number of the chosen type. | Use other parameters or a smaller number of nodes; read `detail.reason`. |
   | 6 (`RM_ORTHOPOLY_NULL_POINTER`) | A required pointer is null. | Give a valid pointer. |
 
 - **Example:**
@@ -2169,7 +2286,7 @@ An unknown family returns 9 before scalar output pointer checks.
   node = 7.03289903814737, weight = 0.0136688787679001
   ```
 
-- **Method:** 
+- **Method:** It builds the recurrence coefficients of the family and then finds the nodes with the Golub–Welsch method.
 
 ### `gauss_gegenbauer`
 
@@ -2186,18 +2303,23 @@ An unknown family returns 9 before scalar output pointer checks.
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `lambda` | `double` | no unit | The Gegenbauer shape parameter. | none beyond the type |
-  | `nodes` | `double *` | no unit | The nodes of the rule. | Must not be `NULL`. The caller owns the memory. |
-  | `weights` | `double *` | no unit | The weights of the rule. | Must not be `NULL`. The caller owns the memory. |
-  | `work` | `double *` | no unit | Scratch storage that the caller owns. The library writes to it. | Must not be `NULL`. The caller owns the memory. |
+  | `lambda` | `double` | no unit | the shape parameter. | It is a number with no unit. It must be finite, greater than -1/2 and not 0. |
+  | `nodes` | `double *` | no unit | the array that receives the nodes. | The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576. Must not be `NULL`. The caller owns the memory. |
+  | `weights` | `double *` | no unit | the array that receives the weights. | It must have the same length as `nodes`. Must not be `NULL`. The caller owns the memory. |
+  | `work` | `double *` | no unit | scratch space that the function overwrites. | It must have the same length as `nodes`. Must not be `NULL`. The caller owns the memory. |
   | `n` | `size_t` | items | The number of nodes. Each array of the call has this length. | none beyond the type |
   | `detail` | `rm_orthopoly_error *` | none | Optional error detail. It receives the status and the cause of a failure. | May be `NULL`. When not null, it points to one `rm_orthopoly_error`. |
 
-- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. 
+- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. Nothing. On success, `nodes` and `weights` hold the rule.
 - **Errors:**
 
   | Status | Cause | What to correct |
   |---|---|---|
+  | 4 (`RM_ORTHOPOLY_EMPTY_SLICE`) | `nodes` is empty. | Give at least one item. |
+  | 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`) | `nodes` has more than 1,048,576 entries. | Use a smaller order or a shorter array. |
+  | 3 (`RM_ORTHOPOLY_LENGTH_MISMATCH`) | `weights` or `work` has a different length than `nodes`. | Give arrays of the lengths that the table of inputs shows. |
+  | 1 (`RM_ORTHOPOLY_INVALID_INPUT`) | `lambda` is NaN, infinite or outside its allowed range. | Give a finite value or a parameter in its allowed range. |
+  | 5 (`RM_ORTHOPOLY_NO_CONVERGENCE`) | The method does not converge, or a node or weight cannot be stored as a number of the chosen type. | Use other parameters or a smaller number of nodes; read `detail.reason`. |
   | 6 (`RM_ORTHOPOLY_NULL_POINTER`) | A required pointer is null. | Give a valid pointer. |
 
 - **Example:**
@@ -2225,7 +2347,7 @@ An unknown family returns 9 before scalar output pointer checks.
   node = 0.707106781186547, weight = 0.392699081698724
   ```
 
-- **Method:** 
+- **Method:** It builds the recurrence coefficients of the family and then finds the nodes with the Golub–Welsch method.
 
 ### `gauss_jacobi`
 
@@ -2242,19 +2364,24 @@ An unknown family returns 9 before scalar output pointer checks.
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `alpha` | `double` | no unit | The `alpha` coefficients. | none beyond the type |
-  | `beta` | `double` | no unit | The `beta` coefficients. | none beyond the type |
-  | `nodes` | `double *` | no unit | The nodes of the rule. | Must not be `NULL`. The caller owns the memory. |
-  | `weights` | `double *` | no unit | The weights of the rule. | Must not be `NULL`. The caller owns the memory. |
-  | `work` | `double *` | no unit | Scratch storage that the caller owns. The library writes to it. | Must not be `NULL`. The caller owns the memory. |
+  | `alpha` | `double` | no unit | the first shape parameter. | It is a number with no unit. It must be finite and greater than -1. |
+  | `beta` | `double` | no unit | the second shape parameter. | It is a number with no unit. It must be finite and greater than -1. |
+  | `nodes` | `double *` | no unit | the array that receives the nodes. | The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576. Must not be `NULL`. The caller owns the memory. |
+  | `weights` | `double *` | no unit | the array that receives the weights. | It must have the same length as `nodes`. Must not be `NULL`. The caller owns the memory. |
+  | `work` | `double *` | no unit | scratch space that the function overwrites. | It must have the same length as `nodes`. Must not be `NULL`. The caller owns the memory. |
   | `n` | `size_t` | items | The number of nodes. Each array of the call has this length. | none beyond the type |
   | `detail` | `rm_orthopoly_error *` | none | Optional error detail. It receives the status and the cause of a failure. | May be `NULL`. When not null, it points to one `rm_orthopoly_error`. |
 
-- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. 
+- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. Nothing. On success, `nodes` and `weights` hold the rule.
 - **Errors:**
 
   | Status | Cause | What to correct |
   |---|---|---|
+  | 4 (`RM_ORTHOPOLY_EMPTY_SLICE`) | `nodes` is empty. | Give at least one item. |
+  | 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`) | `nodes` has more than 1,048,576 entries. | Use a smaller order or a shorter array. |
+  | 3 (`RM_ORTHOPOLY_LENGTH_MISMATCH`) | `weights` or `work` has a different length than `nodes`. | Give arrays of the lengths that the table of inputs shows. |
+  | 1 (`RM_ORTHOPOLY_INVALID_INPUT`) | `alpha` or `beta` is NaN, infinite or outside its allowed range. | Give a finite value or a parameter in its allowed range. |
+  | 5 (`RM_ORTHOPOLY_NO_CONVERGENCE`) | The method does not converge, or a node or weight cannot be stored as a number of the chosen type. | Use other parameters or a smaller number of nodes; read `detail.reason`. |
   | 6 (`RM_ORTHOPOLY_NULL_POINTER`) | A required pointer is null. | Give a valid pointer. |
 
 - **Example:**
@@ -2282,7 +2409,7 @@ An unknown family returns 9 before scalar output pointer checks.
   node = 0.760157340487268, weight = 0.526128443661105
   ```
 
-- **Method:** 
+- **Method:** It builds the recurrence coefficients of the family and then finds the nodes with the Golub–Welsch method.
 
 ### `gauss_from_recurrence`
 
@@ -2307,11 +2434,16 @@ An unknown family returns 9 before scalar output pointer checks.
   | `n` | `size_t` | items | The number of nodes. Each array of the call has this length. | none beyond the type |
   | `detail` | `rm_orthopoly_error *` | none | Optional error detail. It receives the status and the cause of a failure. | May be `NULL`. When not null, it points to one `rm_orthopoly_error`. |
 
-- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. 
+- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. Nothing. On success, `nodes` and `weights` hold the rule.
 - **Errors:**
 
   | Status | Cause | What to correct |
   |---|---|---|
+  | 4 (`RM_ORTHOPOLY_EMPTY_SLICE`) | `alpha` (the first array) is empty. | Give at least one item. |
+  | 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`) | The length is above 1,048,576. | Use a smaller order or a shorter array. |
+  | 3 (`RM_ORTHOPOLY_LENGTH_MISMATCH`) | The five arrays have different lengths. | Give arrays of the lengths that the table of inputs shows. |
+  | 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`) | An entry of `alpha` is NaN or infinite, or an entry of `beta` is NaN, infinite or not above 0. | Use a smaller order or a shorter array. |
+  | 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`) | The method uses more than 30 times the length of QL sweeps, a value overflows, or a node or weight cannot be stored. | Use a smaller order or a shorter array. |
   | 6 (`RM_ORTHOPOLY_NULL_POINTER`) | A required pointer is null. | Give a valid pointer. |
 
 - **Example:**
@@ -2339,7 +2471,7 @@ An unknown family returns 9 before scalar output pointer checks.
   node = 0.774596669241483, weight = 0.555555555555556
   ```
 
-- **Method:** 
+- **Method:** It finds the nodes as the eigenvalues of a small matrix that the coefficients make (Golub–Welsch method).
 
 ### `chebyshev_series`
 
@@ -2356,17 +2488,21 @@ An unknown family returns 9 before scalar output pointer checks.
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `coeffs` | `const double *` | no unit | The coefficients, from order 0 up. | Must not be `NULL` when the length is above 0. |
+  | `coeffs` | `const double *` | no unit | the factor of each polynomial; entry `k` goes with order `k`. | They have the unit of the curve. It must have 1 or more entries. Each entry must be finite. Must not be `NULL` when the length is above 0. |
   | `len` | `size_t` | items | The number of items in each output array. The caller sets it. | none beyond the type |
-  | `x` | `double` | no unit | The point where the function is computed. It is a number with no unit. | none beyond the type |
+  | `x` | `double` | no unit | the point. | It has no unit. It must be finite. The accuracy limits hold for `x` from -1 to 1. |
   | `out` | `double *` | no unit | Receives the value (or the integer answer). | Must not be `NULL`. The caller owns the memory. |
   | `detail` | `rm_orthopoly_error *` | none | Optional error detail. It receives the status and the cause of a failure. | May be `NULL`. When not null, it points to one `rm_orthopoly_error`. |
 
-- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. 
+- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. The value of the sum, as a number of the same type as `x`.
 - **Errors:**
 
   | Status | Cause | What to correct |
   |---|---|---|
+  | 4 (`RM_ORTHOPOLY_EMPTY_SLICE`) | `coeffs` is empty. | Give at least one item. |
+  | 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`) | `coeffs` has more than 1,048,577 entries. | Use a smaller order or a shorter array. |
+  | 1 (`RM_ORTHOPOLY_INVALID_INPUT`) | An entry of `coeffs` is NaN or infinite. | Give a finite value or a parameter in its allowed range. |
+  | 1 (`RM_ORTHOPOLY_INVALID_INPUT`) | `x` is NaN or infinite. | Give a finite value or a parameter in its allowed range. |
   | 6 (`RM_ORTHOPOLY_NULL_POINTER`) | A required pointer is null. | Give a valid pointer. |
 
 - **Example:**
@@ -2390,7 +2526,7 @@ An unknown family returns 9 before scalar output pointer checks.
   status = 0, sum = 0.5
   ```
 
-- **Method:** 
+- **Method:** It uses Clenshaw summation, which adds the terms from the last one back to the first, with no array in memory.
 
 ### `legendre_series`
 
@@ -2407,17 +2543,21 @@ An unknown family returns 9 before scalar output pointer checks.
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `coeffs` | `const double *` | no unit | The coefficients, from order 0 up. | Must not be `NULL` when the length is above 0. |
+  | `coeffs` | `const double *` | no unit | the factor of each polynomial; entry `k` goes with order `k`. | They have the unit of the curve. It must have 1 or more entries. Each entry must be finite. Must not be `NULL` when the length is above 0. |
   | `len` | `size_t` | items | The number of items in each output array. The caller sets it. | none beyond the type |
-  | `x` | `double` | no unit | The point where the function is computed. It is a number with no unit. | none beyond the type |
+  | `x` | `double` | no unit | the point. | It has no unit. It must be finite. The accuracy limits hold for `x` from -1 to 1. |
   | `out` | `double *` | no unit | Receives the value (or the integer answer). | Must not be `NULL`. The caller owns the memory. |
   | `detail` | `rm_orthopoly_error *` | none | Optional error detail. It receives the status and the cause of a failure. | May be `NULL`. When not null, it points to one `rm_orthopoly_error`. |
 
-- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. 
+- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. The value of the sum, as a number of the same type as `x`.
 - **Errors:**
 
   | Status | Cause | What to correct |
   |---|---|---|
+  | 4 (`RM_ORTHOPOLY_EMPTY_SLICE`) | `coeffs` is empty. | Give at least one item. |
+  | 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`) | `coeffs` has more than 1,048,577 entries. | Use a smaller order or a shorter array. |
+  | 1 (`RM_ORTHOPOLY_INVALID_INPUT`) | An entry of `coeffs` is NaN or infinite. | Give a finite value or a parameter in its allowed range. |
+  | 1 (`RM_ORTHOPOLY_INVALID_INPUT`) | `x` is NaN or infinite. | Give a finite value or a parameter in its allowed range. |
   | 6 (`RM_ORTHOPOLY_NULL_POINTER`) | A required pointer is null. | Give a valid pointer. |
 
 - **Example:**
@@ -2441,7 +2581,7 @@ An unknown family returns 9 before scalar output pointer checks.
   status = 0, sum = 1.625
   ```
 
-- **Method:** 
+- **Method:** It uses Clenshaw summation, which adds the terms from the last one back to the first, with no array in memory.
 
 ### `stieltjes`
 
@@ -2458,20 +2598,25 @@ An unknown family returns 9 before scalar output pointer checks.
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `nodes` | `const double *` | no unit | The nodes of the rule. | Must not be `NULL` when the length is above 0. |
-  | `weights` | `const double *` | no unit | The weights of the rule. | Must not be `NULL` when the length is above 0. |
+  | `nodes` | `const double *` | no unit | the points, `N` of them, in the unit of your variable. | Each must be finite. `N` is from 1 to 1,048,576. Must not be `NULL` when the length is above 0. |
+  | `weights` | `const double *` | no unit | the mass of each point, `N` of them. | Each must be finite and greater than 0. Must not be `NULL` when the length is above 0. |
   | `n` | `size_t` | items | The number of nodes. Each array of the call has this length. | none beyond the type |
   | `alpha` | `double *` | no unit | The `alpha` coefficients. | Must not be `NULL`. The caller owns the memory. |
   | `beta` | `double *` | no unit | The `beta` coefficients. | Must not be `NULL`. The caller owns the memory. |
   | `m` | `size_t` | items | The number of coefficients to compute. | none beyond the type |
-  | `work` | `double *` | no unit | Scratch storage that the caller owns. The library writes to it. | Must not be `NULL`. The caller owns the memory. |
+  | `work` | `double *` | no unit | scratch space of exactly 2 times `N` entries. | Must not be `NULL`. The caller owns the memory. |
   | `detail` | `rm_orthopoly_error *` | none | Optional error detail. It receives the status and the cause of a failure. | May be `NULL`. When not null, it points to one `rm_orthopoly_error`. |
 
-- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. 
+- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. Nothing. On success, `alpha` and `beta` hold the coefficients. `beta[0]` is the total mass.
 - **Errors:**
 
   | Status | Cause | What to correct |
   |---|---|---|
+  | 4 (`RM_ORTHOPOLY_EMPTY_SLICE`) | `nodes` is empty. | Give at least one item. |
+  | 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`) | `nodes` has more than 1,048,576 entries. | Use a smaller order or a shorter array. |
+  | 1 (`RM_ORTHOPOLY_INVALID_INPUT`) | `weights`, `alpha`, `beta` or `work` has a wrong length. | Give a finite value or a parameter in its allowed range. |
+  | 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`) | A node is NaN or infinite, or a weight is NaN, infinite or not above 0. | Use a smaller order or a shorter array. |
+  | 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`) | A residual norm is not above 0 or is not finite. This happens when there are too few different points. | Use a smaller order or a shorter array. |
   | 6 (`RM_ORTHOPOLY_NULL_POINTER`) | A required pointer is null. | Give a valid pointer. |
 
 - **Example:**
@@ -2499,7 +2644,7 @@ An unknown family returns 9 before scalar output pointer checks.
   k = 2: alpha = 0, beta = 0.266666666666667
   ```
 
-- **Method:** 
+- **Method:** It builds each polynomial from the two before it and measures its size with the weights (the discrete Stieltjes procedure).
 
 ### `lanczos`
 
@@ -2516,20 +2661,24 @@ An unknown family returns 9 before scalar output pointer checks.
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `nodes` | `const double *` | no unit | The nodes of the rule. | Must not be `NULL` when the length is above 0. |
-  | `weights` | `const double *` | no unit | The weights of the rule. | Must not be `NULL` when the length is above 0. |
+  | `nodes` | `const double *` | no unit | the points, `N` of them, in the unit of your variable. | Each must be finite. `N` is from 1 to 1,048,576. Must not be `NULL` when the length is above 0. |
+  | `weights` | `const double *` | no unit | the mass of each point, `N` of them. | Each must be finite and greater than 0. Must not be `NULL` when the length is above 0. |
   | `n` | `size_t` | items | The number of nodes. Each array of the call has this length. | none beyond the type |
   | `alpha` | `double *` | no unit | The `alpha` coefficients. | Must not be `NULL`. The caller owns the memory. |
   | `beta` | `double *` | no unit | The `beta` coefficients. | Must not be `NULL`. The caller owns the memory. |
   | `m` | `size_t` | items | The number of coefficients to compute. | none beyond the type |
-  | `work` | `double *` | no unit | Scratch storage that the caller owns. The library writes to it. | Must not be `NULL`. The caller owns the memory. |
+  | `work` | `double *` | no unit | scratch space of exactly 2 times `N` entries. | Must not be `NULL`. The caller owns the memory. |
   | `detail` | `rm_orthopoly_error *` | none | Optional error detail. It receives the status and the cause of a failure. | May be `NULL`. When not null, it points to one `rm_orthopoly_error`. |
 
-- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. 
+- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. Nothing. On success, `alpha` and `beta` hold the coefficients. `beta[0]` is the total mass.
 - **Errors:**
 
   | Status | Cause | What to correct |
   |---|---|---|
+  | 4 (`RM_ORTHOPOLY_EMPTY_SLICE`) | `nodes` is empty. | Give at least one item. |
+  | 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`) | `nodes` has more than 1,048,576 entries. | Use a smaller order or a shorter array. |
+  | 1 (`RM_ORTHOPOLY_INVALID_INPUT`) | `weights`, `alpha`, `beta` or `work` has a wrong length. | Give a finite value or a parameter in its allowed range. |
+  | 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`) | A node is NaN or infinite, or a weight is NaN, infinite or not above 0. | Use a smaller order or a shorter array. |
   | 6 (`RM_ORTHOPOLY_NULL_POINTER`) | A required pointer is null. | Give a valid pointer. |
 
 - **Example:**
@@ -2557,7 +2706,7 @@ An unknown family returns 9 before scalar output pointer checks.
   k = 2: alpha = 1.11022302462516e-16, beta = 0.266666666666667
   ```
 
-- **Method:** 
+- **Method:** It turns the problem into a matrix and reduces it with plane rotations (the Lanczos method).
 
 ### `family_check`
 
@@ -2574,16 +2723,17 @@ An unknown family returns 9 before scalar output pointer checks.
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `family` | `int32_t` | no unit |  | none beyond the type |
+  | `family` | `int32_t` | no unit | the family. | Shape parameters have no unit. Laguerre and Jacobi need `alpha` greater than -1, and Jacobi needs `beta` greater than -1. Gegenbauer needs `lambda` greater than -1/2 and not 0. All must be finite. |
   | `a` | `double` | no unit | The first shape parameter of the family (`alpha` or `lambda`). It is ignored when the family has none. | none beyond the type |
   | `b` | `double` | no unit | The second shape parameter of the family (`beta` for Jacobi). It is ignored for other families. | none beyond the type |
   | `detail` | `rm_orthopoly_error *` | none | Optional error detail. It receives the status and the cause of a failure. | May be `NULL`. When not null, it points to one `rm_orthopoly_error`. |
 
-- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. 
+- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. Nothing on success.
 - **Errors:**
 
   | Status | Cause | What to correct |
   |---|---|---|
+  | 1 (`RM_ORTHOPOLY_INVALID_INPUT`) | A shape parameter is NaN, infinite or outside its allowed range. | Give a finite value or a parameter in its allowed range. |
   | 6 (`RM_ORTHOPOLY_NULL_POINTER`) | A required pointer is null. | Give a valid pointer. |
   | 9 (`RM_ORTHOPOLY_UNKNOWN_FAMILY`) | The family code is unknown. | Use a `RM_ORTHOPOLY_FAMILY_` constant. |
 
@@ -2607,7 +2757,7 @@ An unknown family returns 9 before scalar output pointer checks.
   status = 0
   ```
 
-- **Method:** 
+- **Method:** It compares each parameter with its bound.
 
 ### `family_support`
 
@@ -2624,13 +2774,13 @@ An unknown family returns 9 before scalar output pointer checks.
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `family` | `int32_t` | no unit |  | none beyond the type |
+  | `family` | `int32_t` | no unit | the family. | none beyond the type |
   | `a` | `double` | no unit | The first shape parameter of the family (`alpha` or `lambda`). It is ignored when the family has none. | none beyond the type |
   | `b` | `double` | no unit | The second shape parameter of the family (`beta` for Jacobi). It is ignored for other families. | none beyond the type |
   | `lo` | `double *` | no unit | Receives the low end of the range. | Must not be `NULL`. The caller owns the memory. |
   | `hi` | `double *` | no unit | Receives the high end of the range. | Must not be `NULL`. The caller owns the memory. |
 
-- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. 
+- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. A pair with the low end and the high end of the range. An end can be infinite.
 - **Errors:**
 
   | Status | Cause | What to correct |
@@ -2658,7 +2808,7 @@ An unknown family returns 9 before scalar output pointer checks.
   status = 0, low = 0, high = inf
   ```
 
-- **Method:** 
+- **Method:** It reads the range from a table of families.
 
 ### `family_is_symmetric`
 
@@ -2675,12 +2825,12 @@ An unknown family returns 9 before scalar output pointer checks.
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `family` | `int32_t` | no unit |  | none beyond the type |
+  | `family` | `int32_t` | no unit | the family. | none beyond the type |
   | `a` | `double` | no unit | The first shape parameter of the family (`alpha` or `lambda`). It is ignored when the family has none. | none beyond the type |
   | `b` | `double` | no unit | The second shape parameter of the family (`beta` for Jacobi). It is ignored for other families. | none beyond the type |
   | `out` | `int32_t *` | no unit | Receives the value (or the integer answer). | Must not be `NULL`. The caller owns the memory. |
 
-- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. 
+- **Result:** The function returns an `int32_t` status. 0 means success, and only then are the outputs written. `true` or `false`.
 - **Errors:**
 
   | Status | Cause | What to correct |
@@ -2708,7 +2858,14 @@ An unknown family returns 9 before scalar output pointer checks.
   status = 0, symmetric = 1
   ```
 
-- **Method:** 
+- **Method:** It reads the answer from a table of families.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-orthopoly/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-orthopoly/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
 
 ## Errors
 
