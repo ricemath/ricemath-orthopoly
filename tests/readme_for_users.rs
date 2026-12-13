@@ -32,6 +32,11 @@ fn install_example_and_licence_are_in_order() {
         "## Release notes",
         "## Help",
     ];
+    let actual: Vec<_> = README
+        .lines()
+        .filter(|line| line.starts_with("## "))
+        .collect();
+    assert_eq!(actual, headings);
     let positions: Vec<_> = headings.iter().map(|heading| line_of(heading)).collect();
     assert!(positions.iter().all(Option::is_some));
     assert!(positions.windows(2).all(|pair| pair.first() < pair.get(1)));
@@ -79,6 +84,11 @@ fn each_function_has_a_complete_section() {
                 continue;
             }
             let heading = format!("### {name}\n");
+            assert_eq!(
+                README.matches(&heading).count(),
+                1,
+                "{name}: unique section"
+            );
             let section = README
                 .split_once(&heading)
                 .unwrap_or_default()
@@ -110,6 +120,36 @@ fn each_function_has_a_complete_section() {
                 "{name}: index link"
             );
         }
+    }
+}
+
+#[test]
+fn family_methods_have_complete_sections() {
+    // Given the Family methods, when read, then each has the same contract as a free function.
+    for name in ["check", "support", "is_symmetric"] {
+        let heading = format!("### Family::{name}\n");
+        let section = README
+            .split_once(&heading)
+            .unwrap_or_default()
+            .1
+            .split("\n### ")
+            .next()
+            .unwrap_or_default();
+        for label in [
+            "In plain words",
+            "Call",
+            "Inputs",
+            "Result",
+            "Errors",
+            "Example",
+            "Method",
+        ] {
+            assert!(
+                section.contains(&format!("**{label}:**")),
+                "Family::{name}: {label}"
+            );
+        }
+        assert!(section.contains("| Name | Type | Unit | Meaning | Limits |"));
     }
 }
 

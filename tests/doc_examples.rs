@@ -1,5 +1,6 @@
 //! Run README and guide examples and check documentation contracts.
 
+use core::fmt::Write as _;
 use std::collections::BTreeSet;
 
 #[test]
@@ -23,23 +24,22 @@ fn readme_examples_print_the_documented_results() -> Result<(), Box<dyn core::er
             body.contains("fn main()"),
             "example {index}: complete program"
         );
-        program.push_str(&format!(
-            "mod example_{index} {{ {} }}\n",
-            body.replacen("fn main()", "pub fn main()", 1)
-        ));
-        calls.push_str(&format!(
-            "println!(\"example {index}\"); example_{index}::main()?;\n"
-        ));
-        expected.push_str(&format!("example {index}\n{output}"));
+        writeln!(program, "mod example_{index} {{ {} }}", body.replacen("fn main()", "pub fn main()", 1))?;
+        writeln!(calls, "println!(\"example {index}\"); example_{index}::main()?;")?;
+        write!(expected, "example {index}\n{output}")?;
         count += 1;
     }
     assert_eq!(
         count, 50,
         "two quick starts, 45 functions and three Family methods"
     );
-    program.push_str(&format!(
-        "fn main() -> Result<(), Box<dyn core::error::Error>> {{ {calls} Ok(()) }}"
-    ));
+    write!(program, "fn main() -> Result<(), Box<dyn core::error::Error>> {{ {calls} Ok(()) }}")?;
+    let output = run_readme_program(&program)?;
+    assert_eq!(String::from_utf8(output.stdout)?.replace("\r\n", "\n"), expected);
+    Ok(())
+}
+
+fn run_readme_program(program: &str) -> Result<std::process::Output, Box<dyn core::error::Error>> {
     let executable = std::env::current_exe()?;
     let profile = executable
         .ancestors()
@@ -91,11 +91,11 @@ fn readme_examples_print_the_documented_results() -> Result<(), Box<dyn core::er
             .arg("-L")
             .arg(format!("dependency={}", dir.display()));
     }
-    let compiled = compiler.output()?;
+    let build_output = compiler.output()?;
     assert!(
-        compiled.status.success(),
+        build_output.status.success(),
         "{}",
-        String::from_utf8_lossy(&compiled.stderr)
+        String::from_utf8_lossy(&build_output.stderr)
     );
     let output = std::process::Command::new(&binary).output()?;
     assert!(
@@ -103,12 +103,8 @@ fn readme_examples_print_the_documented_results() -> Result<(), Box<dyn core::er
         "{}",
         String::from_utf8_lossy(&output.stderr)
     );
-    assert_eq!(
-        String::from_utf8(output.stdout)?.replace("\r\n", "\n"),
-        expected
-    );
     std::fs::remove_dir_all(dir)?;
-    Ok(())
+    Ok(output)
 }
 
 fn string_list<'a>(text: &'a str, key: &str) -> Vec<&'a str> {
