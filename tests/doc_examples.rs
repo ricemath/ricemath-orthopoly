@@ -33,14 +33,14 @@ fn readme_examples_print_the_documented_results() -> Result<(), Box<dyn core::er
         expected.push_str(&format!("example {index}\n{output}"));
         count += 1;
     }
-    assert_eq!(count, 47, "two quick starts and all 45 functions");
+    assert_eq!(count, 50, "two quick starts, 45 functions and three Family methods");
     program.push_str(&format!(
         "fn main() -> Result<(), Box<dyn core::error::Error>> {{ {calls} Ok(()) }}"
     ));
     let executable = std::env::current_exe()?;
     let profile = executable
         .ancestors()
-        .find(|path| path.join("deps").is_dir())
+        .find(|path| path.join("deps").is_dir() || path.join("build").is_dir())
         .ok_or("Cargo profile directory not found")?;
     let mut pending = vec![profile.to_path_buf()];
     let mut libraries = Vec::new();
