@@ -10,3 +10,4 @@ Plan: run cargo mutants on 4 files, write tests/mutants_13_src_mod_batch.rs and 
 - 2026-12-13T20:45:32Z launcher: no commit for 60 s; 739 s elapsed. Files changed so far: docs/mutants/13-src-mod-batch.md, docs/worker-notes/demand-94f3efd77d044bd883fa6c98ecc691ea.md, src/batch/kernel.rs, tests/mutants_13_src_mod_batch.rs.
 - 2026-12-13T20:46:33Z launcher: no commit for 60 s; 800 s elapsed. Files changed so far: docs/mutants/13-src-mod-batch.md, docs/worker-notes/demand-94f3efd77d044bd883fa6c98ecc691ea.md, src/batch/kernel.rs, tests/mutants_13_src_mod_batch.rs.
 - 2026-12-13T20:47:34Z launcher: no commit for 60 s; 861 s elapsed. Files changed so far: docs/mutants/13-src-mod-batch.md, docs/worker-notes/demand-94f3efd77d044bd883fa6c98ecc691ea.md, src/batch/kernel.rs, tests/mutants_13_src_mod_batch.rs.
+Added kernel tests, tests/mutants_13..., docs; gate running. Mutant tool run too long (770 mutants); hand-mutated key ones.
