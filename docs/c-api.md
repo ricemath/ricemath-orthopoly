@@ -191,6 +191,7 @@ An unknown family returns 9 before scalar output pointer checks.
 ### `legendre_p`
 
 - **In plain words:** Tells you the value of the Legendre polynomial of order `n` at the point `x`. Use it when you need one value, because it is the basic family on the range -1 to 1, used for averages and for curve fitting.
+
 - **Call:**
 
   ```c
@@ -239,6 +240,7 @@ An unknown family returns 9 before scalar output pointer checks.
 ### `legendre_p_with_derivative`
 
 - **In plain words:** Tells you the value of the Legendre polynomial and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
+
 - **Call:**
 
   ```c
@@ -288,6 +290,7 @@ An unknown family returns 9 before scalar output pointer checks.
 ### `legendre_p_all`
 
 - **In plain words:** Fills a list with the values of the Legendre polynomial for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
+
 - **Call:**
 
   ```c
@@ -341,6 +344,7 @@ An unknown family returns 9 before scalar output pointer checks.
 ### `chebyshev_t`
 
 - **In plain words:** Tells you the value of the Chebyshev polynomial of the first kind of order `n` at the point `x`. Use it when you need one value, because it stays between -1 and 1 on the range -1 to 1, so it is good for curve fitting.
+
 - **Call:**
 
   ```c
@@ -389,6 +393,7 @@ An unknown family returns 9 before scalar output pointer checks.
 ### `chebyshev_t_with_derivative`
 
 - **In plain words:** Tells you the value of the Chebyshev polynomial of the first kind and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
+
 - **Call:**
 
   ```c
@@ -438,6 +443,7 @@ An unknown family returns 9 before scalar output pointer checks.
 ### `chebyshev_t_all`
 
 - **In plain words:** Fills a list with the values of the Chebyshev polynomial of the first kind for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
+
 - **Call:**
 
   ```c
@@ -491,6 +497,7 @@ An unknown family returns 9 before scalar output pointer checks.
 ### `chebyshev_u`
 
 - **In plain words:** Tells you the value of the Chebyshev polynomial of the second kind of order `n` at the point `x`. Use it when you need one value, because it is the partner of the first kind and is used in some integrals.
+
 - **Call:**
 
   ```c
@@ -539,6 +546,7 @@ An unknown family returns 9 before scalar output pointer checks.
 ### `chebyshev_u_with_derivative`
 
 - **In plain words:** Tells you the value of the Chebyshev polynomial of the second kind and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
+
 - **Call:**
 
   ```c
@@ -588,6 +596,7 @@ An unknown family returns 9 before scalar output pointer checks.
 ### `chebyshev_u_all`
 
 - **In plain words:** Fills a list with the values of the Chebyshev polynomial of the second kind for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
+
 - **Call:**
 
   ```c
@@ -641,6 +650,7 @@ An unknown family returns 9 before scalar output pointer checks.
 ### `hermite_h`
 
 - **In plain words:** Tells you the value of the Hermite polynomial in the physicists' form of order `n` at the point `x`. Use it when you need one value, because it fits problems on the whole number line, such as the quantum oscillator.
+
 - **Call:**
 
   ```c
@@ -689,6 +699,7 @@ An unknown family returns 9 before scalar output pointer checks.
 ### `hermite_h_with_derivative`
 
 - **In plain words:** Tells you the value of the Hermite polynomial in the physicists' form and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
+
 - **Call:**
 
   ```c
@@ -738,6 +749,7 @@ An unknown family returns 9 before scalar output pointer checks.
 ### `hermite_h_all`
 
 - **In plain words:** Fills a list with the values of the Hermite polynomial in the physicists' form for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
+
 - **Call:**
 
   ```c
@@ -791,6 +803,7 @@ An unknown family returns 9 before scalar output pointer checks.
 ### `hermite_he`
 
 - **In plain words:** Tells you the value of the Hermite polynomial in the probabilists' form of order `n` at the point `x`. Use it when you need one value, because it fits problems with the bell curve of statistics.
+
 - **Call:**
 
   ```c
@@ -839,6 +852,7 @@ An unknown family returns 9 before scalar output pointer checks.
 ### `hermite_he_with_derivative`
 
 - **In plain words:** Tells you the value of the Hermite polynomial in the probabilists' form and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
+
 - **Call:**
 
   ```c
@@ -888,6 +902,7 @@ An unknown family returns 9 before scalar output pointer checks.
 ### `hermite_he_all`
 
 - **In plain words:** Fills a list with the values of the Hermite polynomial in the probabilists' form for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
+
 - **Call:**
 
   ```c
@@ -941,6 +956,7 @@ An unknown family returns 9 before scalar output pointer checks.
 ### `laguerre_l`
 
 - **In plain words:** Tells you the value of the Laguerre polynomial of order `n` at the point `x`. Use it when you need one value, because it fits problems on the range from 0 to infinity, with a weight that falls fast.
+
 - **Call:**
 
   ```c
@@ -989,6 +1005,7 @@ An unknown family returns 9 before scalar output pointer checks.
 ### `laguerre_l_with_derivative`
 
 - **In plain words:** Tells you the value of the Laguerre polynomial and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
+
 - **Call:**
 
   ```c
@@ -1038,6 +1055,7 @@ An unknown family returns 9 before scalar output pointer checks.
 ### `laguerre_l_all`
 
 - **In plain words:** Fills a list with the values of the Laguerre polynomial for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
+
 - **Call:**
 
   ```c
@@ -1091,6 +1109,7 @@ An unknown family returns 9 before scalar output pointer checks.
 ### `gen_laguerre_l`
 
 - **In plain words:** Tells you the value of the generalized Laguerre polynomial of order `n` at the point `x`. Use it when you need one value, because it fits problems on the range from 0 to infinity when you must tune the weight with `alpha`.
+
 - **Call:**
 
   ```c
@@ -1140,6 +1159,7 @@ An unknown family returns 9 before scalar output pointer checks.
 ### `gen_laguerre_l_with_derivative`
 
 - **In plain words:** Tells you the value of the generalized Laguerre polynomial and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
+
 - **Call:**
 
   ```c
@@ -1190,6 +1210,7 @@ An unknown family returns 9 before scalar output pointer checks.
 ### `gen_laguerre_l_all`
 
 - **In plain words:** Fills a list with the values of the generalized Laguerre polynomial for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
+
 - **Call:**
 
   ```c
@@ -1244,6 +1265,7 @@ An unknown family returns 9 before scalar output pointer checks.
 ### `gegenbauer_c`
 
 - **In plain words:** Tells you the value of the Gegenbauer polynomial of order `n` at the point `x`. Use it when you need one value, because it fits problems on the range -1 to 1 with a weight that you tune with `lambda`.
+
 - **Call:**
 
   ```c
@@ -1293,6 +1315,7 @@ An unknown family returns 9 before scalar output pointer checks.
 ### `gegenbauer_c_with_derivative`
 
 - **In plain words:** Tells you the value of the Gegenbauer polynomial and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
+
 - **Call:**
 
   ```c
@@ -1343,6 +1366,7 @@ An unknown family returns 9 before scalar output pointer checks.
 ### `gegenbauer_c_all`
 
 - **In plain words:** Fills a list with the values of the Gegenbauer polynomial for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
+
 - **Call:**
 
   ```c
@@ -1397,6 +1421,7 @@ An unknown family returns 9 before scalar output pointer checks.
 ### `jacobi_p`
 
 - **In plain words:** Tells you the value of the Jacobi polynomial of order `n` at the point `x`. Use it when you need one value, because it is the general family on the range -1 to 1; the Legendre, Chebyshev and Gegenbauer families are special cases.
+
 - **Call:**
 
   ```c
@@ -1447,6 +1472,7 @@ An unknown family returns 9 before scalar output pointer checks.
 ### `jacobi_p_with_derivative`
 
 - **In plain words:** Tells you the value of the Jacobi polynomial and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
+
 - **Call:**
 
   ```c
@@ -1498,6 +1524,7 @@ An unknown family returns 9 before scalar output pointer checks.
 ### `jacobi_p_all`
 
 - **In plain words:** Fills a list with the values of the Jacobi polynomial for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
+
 - **Call:**
 
   ```c
@@ -1553,6 +1580,7 @@ An unknown family returns 9 before scalar output pointer checks.
 ### `recurrence_coefficients`
 
 - **In plain words:** Tells you the two numbers that link order `k` of a family to the next order, in the monic form. Use it when you build a Gauss rule for your own weight or check a family by hand.
+
 - **Call:**
 
   ```c
@@ -1604,6 +1632,7 @@ An unknown family returns 9 before scalar output pointer checks.
 ### `recurrence_table`
 
 - **In plain words:** Fills two lists with the recurrence coefficients of a family for many steps at once. Use it when you need the whole table, for example to feed `gauss_from_recurrence`.
+
 - **Call:**
 
   ```c
@@ -1659,6 +1688,7 @@ An unknown family returns 9 before scalar output pointer checks.
 ### `gauss_legendre`
 
 - **In plain words:** Gives you the points and factors for a Gauss rule that integrates a smooth function over the range -1 to 1. Use it when you need an area under a curve and each computation of the curve is costly.
+
 - **Call:**
 
   ```c
@@ -1711,6 +1741,7 @@ An unknown family returns 9 before scalar output pointer checks.
 ### `gauss_chebyshev_t`
 
 - **In plain words:** Gives you the points and factors for a Gauss rule on the range -1 to 1, with the weight that is large near both ends. Use it when your integral has this kind of weight in it.
+
 - **Call:**
 
   ```c
@@ -1763,6 +1794,7 @@ An unknown family returns 9 before scalar output pointer checks.
 ### `gauss_chebyshev_u`
 
 - **In plain words:** Gives you the points and factors for a Gauss rule on the range -1 to 1, with the weight that is small near both ends. Use it when your integral has this kind of weight in it.
+
 - **Call:**
 
   ```c
@@ -1815,6 +1847,7 @@ An unknown family returns 9 before scalar output pointer checks.
 ### `gauss_lobatto_legendre`
 
 - **In plain words:** Gives you a Gauss rule on the range -1 to 1 that uses both ends of the range as nodes. Use it when your method needs the values at the ends, as in some solvers of differential equations.
+
 - **Call:**
 
   ```c
@@ -1867,6 +1900,7 @@ An unknown family returns 9 before scalar output pointer checks.
 ### `gauss_radau_legendre`
 
 - **In plain words:** Gives you a Gauss rule on the range -1 to 1 that uses the left end, -1, as a node. Use it when your method needs the value at that end but not at the other.
+
 - **Call:**
 
   ```c
@@ -1919,6 +1953,7 @@ An unknown family returns 9 before scalar output pointer checks.
 ### `gauss_hermite`
 
 - **In plain words:** Gives you the points and factors for a Gauss rule on the whole number line, with a bell-shaped weight (physicists' form). Use it when your integral has this kind of weight in it.
+
 - **Call:**
 
   ```c
@@ -1973,6 +2008,7 @@ An unknown family returns 9 before scalar output pointer checks.
 ### `gauss_hermite_e`
 
 - **In plain words:** Gives you the points and factors for a Gauss rule on the whole number line, with the bell curve of statistics as the weight (probabilists' form). Use it when your integral has this kind of weight in it.
+
 - **Call:**
 
   ```c
@@ -2027,6 +2063,7 @@ An unknown family returns 9 before scalar output pointer checks.
 ### `gauss_laguerre`
 
 - **In plain words:** Gives you the points and factors for a Gauss rule on the range from 0 to infinity, with a weight that falls fast. Use it when your integral has this kind of weight in it.
+
 - **Call:**
 
   ```c
@@ -2081,6 +2118,7 @@ An unknown family returns 9 before scalar output pointer checks.
 ### `gauss_gen_laguerre`
 
 - **In plain words:** Gives you the points and factors for a Gauss rule on the range from 0 to infinity, with a weight that you tune with `alpha`. Use it when your integral has this kind of weight in it.
+
 - **Call:**
 
   ```c
@@ -2136,6 +2174,7 @@ An unknown family returns 9 before scalar output pointer checks.
 ### `gauss_gegenbauer`
 
 - **In plain words:** Gives you the points and factors for a Gauss rule on the range -1 to 1, with a weight that you tune with `lambda`. Use it when your integral has this kind of weight in it.
+
 - **Call:**
 
   ```c
@@ -2191,6 +2230,7 @@ An unknown family returns 9 before scalar output pointer checks.
 ### `gauss_jacobi`
 
 - **In plain words:** Gives you the points and factors for a Gauss rule on the range -1 to 1, with a weight that you tune with `alpha` and `beta`. Use it when your integral has this kind of weight in it.
+
 - **Call:**
 
   ```c
@@ -2247,6 +2287,7 @@ An unknown family returns 9 before scalar output pointer checks.
 ### `gauss_from_recurrence`
 
 - **In plain words:** Gives you a Gauss rule for your own weight, when you know its recurrence coefficients. Use it when no ready function fits your weight.
+
 - **Call:**
 
   ```c
@@ -2303,6 +2344,7 @@ An unknown family returns 9 before scalar output pointer checks.
 ### `chebyshev_series`
 
 - **In plain words:** Tells you the value at `x` of a sum of Chebyshev polynomials, when you know the factor of each one. Use it when you fitted a curve with this family and now need its value at a point.
+
 - **Call:**
 
   ```c
@@ -2353,6 +2395,7 @@ An unknown family returns 9 before scalar output pointer checks.
 ### `legendre_series`
 
 - **In plain words:** Tells you the value at `x` of a sum of Legendre polynomials, when you know the factor of each one. Use it when you fitted a curve with this family and now need its value at a point.
+
 - **Call:**
 
   ```c
@@ -2403,6 +2446,7 @@ An unknown family returns 9 before scalar output pointer checks.
 ### `stieltjes`
 
 - **In plain words:** Finds the recurrence coefficients of a list of weighted points. Use it when you have measured points with masses and want the polynomials that fit them.
+
 - **Call:**
 
   ```c
@@ -2460,6 +2504,7 @@ An unknown family returns 9 before scalar output pointer checks.
 ### `lanczos`
 
 - **In plain words:** Finds the recurrence coefficients of a list of weighted points, with a method that stays accurate when `stieltjes` loses digits. Use it for larger lists.
+
 - **Call:**
 
   ```c
@@ -2517,6 +2562,7 @@ An unknown family returns 9 before scalar output pointer checks.
 ### `family_check`
 
 - **In plain words:** Tells you if the shape parameters of a family are allowed. Use it before you build a rule.
+
 - **Call:**
 
   ```c
@@ -2566,6 +2612,7 @@ An unknown family returns 9 before scalar output pointer checks.
 ### `family_support`
 
 - **In plain words:** Tells you the range where the weight of the family lives. Use it to know where the nodes of a rule will fall.
+
 - **Call:**
 
   ```c
@@ -2616,6 +2663,7 @@ An unknown family returns 9 before scalar output pointer checks.
 ### `family_is_symmetric`
 
 - **In plain words:** Tells you if the polynomials of the family are mirror images about zero. Use it to know if the nodes of a rule come in pairs of equal size and opposite sign.
+
 - **Call:**
 
   ```c
