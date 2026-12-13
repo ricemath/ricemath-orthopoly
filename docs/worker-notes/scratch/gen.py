@@ -33,6 +33,11 @@ def md_sections() -> dict[str, dict[str, str]]:
 
 
 SEC = md_sections()
+SEC["max_order"] = {
+    "plain": "Tells you the largest order, index or length that the library accepts: 1,048,576. Use it to check your input before a call.",
+    "method": "It returns the constant 2^20.",
+    "fails": "",
+}
 
 
 def stub_defs() -> dict[str, dict]:
