@@ -52,6 +52,19 @@ Available checks depend on the installed tools; this is not a claim that every p
 See the [platform checks and limitations](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/platforms.md) for the checks available on each target.
 Import a function with `use ricemath_orthopoly::legendre_p;`.
 
+The repository also provides these language interfaces:
+
+- [C library](https://github.com/ricemath/ricemath-orthopoly/blob/main/capi/): C99 header, static and shared libraries; [build guide](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/c-api.md).
+- [WebAssembly](https://github.com/ricemath/ricemath-orthopoly/blob/main/wasm/): JavaScript and TypeScript wrapper; npm package `@ricemath/orthopoly`.
+- [Go](https://github.com/ricemath/ricemath-orthopoly/blob/main/go/): standard-library port for float32 and float64; [checkout build guide](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/go.md).
+- [Python](https://github.com/ricemath/ricemath-orthopoly/blob/main/python/): ctypes binding with standard library only; platform wheels use pyo3. Every routine supports f32 and f64 with the same result bits as the Rust core. Install `pyrmathorthopoly` from PyPI.
+- [Perl](https://github.com/ricemath/ricemath-orthopoly/blob/main/perl/): `Math::RiceMath::Orthopoly` through FFI::Platypus; [build guide](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/perl.md).
+- [MATLAB and Octave](https://github.com/ricemath/ricemath-orthopoly/blob/main/matlab/): `ricemath.orthopoly` through one MEX gateway; [build guide](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/matlab.md).
+- [Excel Office add-in](https://github.com/ricemath/ricemath-orthopoly/blob/main/excel/): Office.js `ORTHOPOLY.*` functions over WebAssembly, f64 only; [build guide](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/excel.md).
+- [Excel XLL](https://github.com/ricemath/ricemath-orthopoly/blob/main/excel-xll/): unsigned add-in for 64-bit Excel for Windows; `ORTHOPOLY.<ID>` functions; [build guide](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/excel-xll.md).
+
+Go, C, Perl, MATLAB and Octave, and Excel require a checkout build. Their guides give the commands.
+
 ## Quick start
 
 This program evaluates a Legendre polynomial and its slope.
@@ -2514,18 +2527,6 @@ See the [full release notes](https://github.com/ricemath/ricemath-orthopoly/blob
 
 Report a problem on the [issues page](https://github.com/ricemath/ricemath-orthopoly/issues).
 
-The repository also provides these language interfaces:
-
-- [C library](https://github.com/ricemath/ricemath-orthopoly/blob/main/capi/): C99 header, static and shared libraries; [build guide](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/c-api.md).
-- [WebAssembly](https://github.com/ricemath/ricemath-orthopoly/blob/main/wasm/): JavaScript and TypeScript wrapper; npm package `@ricemath/orthopoly`.
-- [Go](https://github.com/ricemath/ricemath-orthopoly/blob/main/go/): standard-library port for float32 and float64; [checkout build guide](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/go.md).
-- [Python](https://github.com/ricemath/ricemath-orthopoly/blob/main/python/): ctypes binding with standard library only; platform wheels use pyo3. Every routine supports f32 and f64 with the same result bits as the Rust core. Install `pyrmathorthopoly` from PyPI.
-- [Perl](https://github.com/ricemath/ricemath-orthopoly/blob/main/perl/): `Math::RiceMath::Orthopoly` through FFI::Platypus; [build guide](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/perl.md).
-- [MATLAB and Octave](https://github.com/ricemath/ricemath-orthopoly/blob/main/matlab/): `ricemath.orthopoly` through one MEX gateway; [build guide](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/matlab.md).
-- [Excel Office add-in](https://github.com/ricemath/ricemath-orthopoly/blob/main/excel/): Office.js `ORTHOPOLY.*` functions over WebAssembly, f64 only; [build guide](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/excel.md).
-- [Excel XLL](https://github.com/ricemath/ricemath-orthopoly/blob/main/excel-xll/): unsigned add-in for 64-bit Excel for Windows; `ORTHOPOLY.<ID>` functions; [build guide](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/excel-xll.md).
-
-Go, C, Perl, MATLAB and Octave, and Excel require a checkout build. Their guides give the commands.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
