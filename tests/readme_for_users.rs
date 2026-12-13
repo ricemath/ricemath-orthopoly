@@ -12,24 +12,27 @@ fn starts_with_the_crate_name_and_a_description() {
     let mut lines = README.lines();
     assert_eq!(lines.next(), Some("# ricemath-orthopoly"));
     assert_eq!(lines.next(), Some(""));
-    let description = lines.next().unwrap_or_default();
-    assert!(description.contains("calculates classical orthogonal polynomials"));
+    let languages = lines.next().unwrap_or_default();
+    assert!(languages.starts_with("**Languages:** [Rust](https://"));
+    let install = README.split("## Install").next().unwrap_or_default();
+    assert!(install.contains("This library does two jobs"));
 }
 
 #[test]
 fn install_example_and_licence_are_in_order() {
     // Given the README, when its headings are read, then they are in the order for a user.
-    let install = line_of("## Install");
-    let example = line_of("## Example");
-    let licence = line_of("## Citations and licence");
-    assert!(install.is_some());
-    assert!(install < example && example < licence);
-    let command = README
-        .lines()
-        .position(|line| line == "cargo add ricemath-orthopoly");
-    assert!(install < command && command < example);
-    if let Some(other) = line_of("## Other languages") {
-        assert!(example < Some(other));
+    let headings = [
+        "## Install", "## Quick start", "## Functions", "## Errors",
+        "## Number types", "## Accuracy", "## Sources", "## Release notes", "## Help",
+    ];
+    let positions: Vec<_> = headings.iter().map(|heading| line_of(heading)).collect();
+    assert!(positions.iter().all(Option::is_some));
+    assert!(positions.windows(2).all(|pair| pair.first() < pair.get(1)));
+    assert!(README.contains("cargo add ricemath-orthopoly"));
+    assert!(README.trim_end().ends_with("<!-- user-page -->"));
+    for text in ["justanyone.com", "Copyright (c) 2026 Kevin J. Rice", "MIT licence",
+        "Apache Licence 2.0", "0.1.1 (2026-12-08)", "0.1.0 (2026-12-08)"] {
+        assert!(README.contains(text), "{text}");
     }
 }
 
@@ -52,35 +55,32 @@ fn has_no_text_about_repository_work() {
 }
 
 #[test]
-fn each_language_has_a_status_and_a_document_link() {
-    // Given the README, when the language sections are read, then each has status and link.
-    let section = README
-        .split_once("\n## Other languages\n")
-        .and_then(|(_, rest)| rest.split_once("\n## "))
-        .map_or("", |(section, _)| section);
-    let expected = [
-        ("Python", "docs/python.md"),
-        ("C", "docs/c-api.md"),
-        ("WebAssembly and JavaScript", "docs/wasm.md"),
-        ("Go", "docs/go.md"),
-        ("Perl", "docs/perl.md"),
-        ("Excel (Office add-in)", "docs/excel.md"),
-        ("Excel (XLL add-in)", "docs/excel-xll.md"),
-        ("MATLAB and Octave", "docs/matlab.md"),
-    ];
-    let parts: Vec<_> = section.split("\n### ").skip(1).collect();
-    assert_eq!(parts.len(), expected.len());
-    for (part, (name, document)) in parts.iter().zip(expected) {
-        assert_eq!(part.lines().next(), Some(name));
-        assert!(
-            part.lines().any(|line| {
-                line == "Status: complete, not yet published." || line == "Status: partial."
-            }),
-            "{name}"
-        );
-        assert!(
-            part.contains(&format!("[{document}]({document})")),
-            "{name}"
-        );
+fn each_function_has_a_complete_section() {
+    // Given the public exports, when the page is read, then each function has a usable section.
+    let lib = include_str!("../src/lib.rs");
+    for item in lib.split("pub use ").skip(1) {
+        let statement = item.split(';').next().unwrap_or_default();
+        let (_, names) = statement.split_once("::").unwrap_or_default();
+        for name in names.trim_matches(['{', '}']).split(',').map(str::trim) {
+            if !name.starts_with(char::is_lowercase) { continue; }
+            let heading = format!("### {name}\n");
+            let section = README.split_once(&heading).unwrap_or_default().1
+                .split("\n### ").next().unwrap_or_default();
+            assert!(!section.is_empty(), "{name}");
+            for label in ["In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method"] {
+                assert!(section.contains(&format!("**{label}:**")), "{name}: {label}");
+            }
+            assert!(section.contains("| Name | Type | Unit | Meaning | Limits |"), "{name}");
+            assert!(README.contains(&format!("[`{name}`](#{name})")), "{name}: index link");
+        }
+    }
+}
+
+#[test]
+fn links_are_absolute_or_internal() {
+    // Given the page links, when used on crates.io, then they keep their targets.
+    for part in README.split("](").skip(1) {
+        let target = part.split(')').next().unwrap_or_default();
+        assert!(target.starts_with("https://") || target.starts_with('#'), "{target}");
     }
 }
