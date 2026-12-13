@@ -24,8 +24,15 @@ fn readme_examples_print_the_documented_results() -> Result<(), Box<dyn core::er
             body.contains("fn main()"),
             "example {index}: complete program"
         );
-        writeln!(program, "mod example_{index} {{ {} }}", body.replacen("fn main()", "pub fn main()", 1))?;
-        writeln!(calls, "println!(\"example {index}\"); example_{index}::main()?;")?;
+        writeln!(
+            program,
+            "mod example_{index} {{ {} }}",
+            body.replacen("fn main()", "pub fn main()", 1)
+        )?;
+        writeln!(
+            calls,
+            "println!(\"example {index}\"); example_{index}::main()?;"
+        )?;
         write!(expected, "example {index}\n{output}")?;
         count += 1;
     }
@@ -33,9 +40,15 @@ fn readme_examples_print_the_documented_results() -> Result<(), Box<dyn core::er
         count, 50,
         "two quick starts, 45 functions and three Family methods"
     );
-    write!(program, "fn main() -> Result<(), Box<dyn core::error::Error>> {{ {calls} Ok(()) }}")?;
+    write!(
+        program,
+        "fn main() -> Result<(), Box<dyn core::error::Error>> {{ {calls} Ok(()) }}"
+    )?;
     let output = run_readme_program(&program)?;
-    assert_eq!(String::from_utf8(output.stdout)?.replace("\r\n", "\n"), expected);
+    assert_eq!(
+        String::from_utf8(output.stdout)?.replace("\r\n", "\n"),
+        expected
+    );
     Ok(())
 }
 
