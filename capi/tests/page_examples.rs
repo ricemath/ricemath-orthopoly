@@ -5,7 +5,10 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 fn root() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).parent().expect("root").to_path_buf()
+    Path::new(env!("CARGO_MANIFEST_DIR"))
+        .parent()
+        .expect("root")
+        .to_path_buf()
 }
 
 /// Reads lines up to the closing fence and removes `indent` leading characters from each.
@@ -55,7 +58,14 @@ fn examples(page: &str) -> Vec<(String, String)> {
 fn page_examples_print_the_text_of_the_page() {
     let root = root();
     let built = Command::new(std::env::var("CARGO").unwrap_or_else(|_| "cargo".into()))
-        .args(["build", "--release", "--offline", "--locked", "-p", "ricemath-orthopoly-capi"])
+        .args([
+            "build",
+            "--release",
+            "--offline",
+            "--locked",
+            "-p",
+            "ricemath-orthopoly-capi",
+        ])
         .current_dir(&root)
         .status()
         .expect("cargo build");
@@ -70,7 +80,15 @@ fn page_examples_print_the_text_of_the_page() {
         let exe = dir.join(format!("e{i}"));
         fs::write(&c, src).expect("write");
         let cc = Command::new("cc")
-            .args(["-std=c99", "-Wall", "-Wextra", "-Werror", "-pedantic", "-I", "capi/include"])
+            .args([
+                "-std=c99",
+                "-Wall",
+                "-Wextra",
+                "-Werror",
+                "-pedantic",
+                "-I",
+                "capi/include",
+            ])
             .arg(&c)
             .arg("target/release/libricemath_orthopoly_capi.a")
             .args(["-ldl", "-lpthread", "-lm", "-o"])
