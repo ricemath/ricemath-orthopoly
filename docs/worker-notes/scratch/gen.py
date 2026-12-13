@@ -117,6 +117,8 @@ def row(fn: str, arg: str, typ: str, kind: str, famhint: str) -> tuple[str, str,
         mean = SHAPE_MEAN[arg]
         if fn.startswith("gen_laguerre") or fn.startswith("gauss_gen_laguerre"):
             mean = "The shape parameter. The value 0 gives the plain Laguerre polynomial."
+        if "jacobi" in fn:
+            mean = SHAPE_MEAN[arg].replace(" (the only one for Laguerre)", "")
         if fn.startswith("gauss_gegenbauer") or fn.startswith("gegenbauer"):
             mean = "The shape parameter."
         return "none", mean, SHAPE[arg]
