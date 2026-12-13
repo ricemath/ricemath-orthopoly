@@ -48,7 +48,7 @@ Use this line to import the package:
 import pyrmathorthopoly as op
 ```
 
-For more, read the [install guide](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/python-install.md) and the [wheel notes](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/python-wheels.md).
+For more, read the [install guide](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/python-install.md) the [wheel notes](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/python-wheels.md) and the [Python notes](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/python-notes.md).
 
 ## Quick start
 
@@ -1120,7 +1120,7 @@ The sections that follow explain each function.
   | Name | Type | Unit | Meaning | Limits |
   | --- | --- | --- | --- | --- |
   | `n` | `int` | none | The order of the polynomial. | 0 to 1,048,576 (`max_order()`). |
-  | `alpha` | `float` | none | The first shape parameter (the only one for Laguerre). | Finite and greater than -1. |
+  | `alpha` | `float` | none | The first shape parameter. | Finite and greater than -1. |
   | `beta` | `float` | none | The second shape parameter. | Finite and greater than -1. |
   | `x` | `float` | none | The point where you want the value. | Finite (not NaN, not infinite). Most uses take `x` from -1 to 1. |
 
@@ -1161,7 +1161,7 @@ The sections that follow explain each function.
   | Name | Type | Unit | Meaning | Limits |
   | --- | --- | --- | --- | --- |
   | `n` | `int` | none | The order of the polynomial. | 0 to 1,048,576 (`max_order()`). |
-  | `alpha` | `float` | none | The first shape parameter (the only one for Laguerre). | Finite and greater than -1. |
+  | `alpha` | `float` | none | The first shape parameter. | Finite and greater than -1. |
   | `beta` | `float` | none | The second shape parameter. | Finite and greater than -1. |
   | `x` | `float` | none | The point where you want the value. | Finite (not NaN, not infinite). Most uses take `x` from -1 to 1. |
 
@@ -1202,7 +1202,7 @@ The sections that follow explain each function.
 
   | Name | Type | Unit | Meaning | Limits |
   | --- | --- | --- | --- | --- |
-  | `alpha` | `float` | none | The first shape parameter (the only one for Laguerre). | Finite and greater than -1. |
+  | `alpha` | `float` | none | The first shape parameter. | Finite and greater than -1. |
   | `beta` | `float` | none | The second shape parameter. | Finite and greater than -1. |
   | `x` | `float` | none | The point where you want the values. | Finite (not NaN, not infinite). Most uses take `x` from -1 to 1. |
   | `length` | `int` | none | The number of orders. The list holds orders 0 to `length - 1`. | 1 to 1,048,577. |
@@ -1943,7 +1943,7 @@ The sections that follow explain each function.
 
   | Name | Type | Unit | Meaning | Limits |
   | --- | --- | --- | --- | --- |
-  | `alpha` | `float` | none | The first shape parameter (the only one for Laguerre). | Finite and greater than -1. |
+  | `alpha` | `float` | none | The first shape parameter. | Finite and greater than -1. |
   | `beta` | `float` | none | The second shape parameter. | Finite and greater than -1. |
   | `n` | `int` | none | The number of nodes. | 1 to 1,048,576. |
 

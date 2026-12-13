@@ -320,7 +320,7 @@ def main() -> None:
           "You need Python 3.11 or newer.", "Wheels are built for these platforms:", "",
           "- Linux x86_64 (manylinux and musllinux).", "- Linux aarch64 (manylinux).", "- macOS x86_64 and arm64.", "- Windows x64.", "",
           "A wheel has no runtime dependency, and you do not need Rust.", "Use this line to import the package:", "", "```python", "import pyrmathorthopoly as op", "```", "",
-          f"For more, read the [install guide]({BASE}docs/python-install.md) and the [wheel notes]({BASE}docs/python-wheels.md).", ""]
+          f"For more, read the [install guide]({BASE}docs/python-install.md) the [wheel notes]({BASE}docs/python-wheels.md) and the [Python notes]({BASE}docs/python-notes.md).", ""]
     q1 = ("import pyrmathorthopoly as op\n\nvalue, slope = op.legendre_p_with_derivative(3, 0.5)\n"
           "print(f\"P_3(0.5) = {value}, slope = {slope:.4f}\")\n\nnodes, weights = op.gauss_legendre(3)\n"
           "integral = sum(w * x * x for x, w in zip(nodes, weights))\nprint(f\"Integral of x^2 = {integral:.12f}\")\n")
