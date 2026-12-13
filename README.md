@@ -47,7 +47,8 @@ For `no_std`, use `ricemath-orthopoly = { version = "0.1", default-features = fa
 
 Requires Rust 1.85 or later (edition 2024). The crate supports `f32` and `f64`.
 The host tests check `std` and `no_std` modes.
-The platform checks cover Linux, Windows, macOS, WebAssembly and embedded targets.
+The platform checks include Linux, Windows, macOS, WebAssembly and embedded targets.
+Available checks depend on the installed tools; this is not a claim that every platform was tested.
 See the [platform checks and limitations](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/platforms.md) for the checks available on each target.
 Import a function with `use ricemath_orthopoly::legendre_p;`.
 
@@ -168,6 +169,9 @@ The table shows each free function that [the crate root](https://github.com/rice
 | [`chebyshev_series`](#chebyshev_series) | sum c_k T_k(x) (coefficient units) | finite coeffs (result units), x (dimensionless) | Clenshaw summation; c_0 is not halved. |
 | [`legendre_series`](#legendre_series) | sum c_k P_k(x) (coefficient units) | finite coeffs (result units), x (dimensionless) | Clenshaw summation. |
 
+Family methods: [`Family::check`](#familycheck), [`Family::support`](#familysupport),
+and [`Family::is_symmetric`](#familyis_symmetric).
+
 Use `T = f32` or `T = f64` in every signature below.
 `Float` is the sealed trait that permits only these two types.
 The **Call** blocks show signatures; the **Example** blocks are complete programs.
@@ -189,7 +193,7 @@ pub fn legendre_p<T: Float>(n: usize, x: T) -> Result<T, Error>
 | `n` | `usize` | count | Polynomial order | 0 through `MAX_ORDER` |
 | `x` | `T` | dimensionless | Point for the value | Any finite value |
 
-**Result:** `Result<T, Error>`. The value, as a number of the same type as `x` (`f32` or `f64`). Units: dimensionless, including the slope with respect to dimensionless `x`.
+**Result:** `Result<T, Error>`. The value, as a number of the same type as `x` (`f32` or `f64`). Units: dimensionless. Slopes are with respect to dimensionless `x`.
 
 `Error` is a non-exhaustive enum. Each variant gives details:
 
@@ -243,7 +247,7 @@ pub fn legendre_p_with_derivative<T: Float>(n: usize, x: T) -> Result<(T, T), Er
 | `n` | `usize` | count | Polynomial order | 0 through `MAX_ORDER` |
 | `x` | `T` | dimensionless | Point for the value | Any finite value |
 
-**Result:** `Result<(T, T), Error>`. A pair: the value and the slope, both of the same type as `x`. Units: dimensionless, including the slope with respect to dimensionless `x`.
+**Result:** `Result<(T, T), Error>`. A pair: the value and the slope, both of the same type as `x`. Units: dimensionless. Slopes are with respect to dimensionless `x`.
 
 **Errors:**
 
@@ -285,7 +289,7 @@ pub fn legendre_p_all<T: Float>(x: T, out: &mut [T]) -> Result<(), Error>
 | `x` | `T` | dimensionless | Point for the value | Any finite value |
 | `out` | `&mut [T]` | dimensionless | Receives orders 0 through `out.len() - 1` | 1 through `MAX_ORDER + 1` entries |
 
-**Result:** `Result<(), Error>`. Nothing. On success, `out[k]` holds the value for order `k`. On failure, `out` stays unchanged. Units: dimensionless, including the slope with respect to dimensionless `x`.
+**Result:** `Result<(), Error>`. Nothing. On success, `out[k]` holds the value for order `k`. On failure, `out` stays unchanged. Units: dimensionless. Slopes are with respect to dimensionless `x`.
 
 **Errors:**
 
@@ -329,7 +333,7 @@ pub fn chebyshev_t<T: Float>(n: usize, x: T) -> Result<T, Error>
 | `n` | `usize` | count | Polynomial order | 0 through `MAX_ORDER` |
 | `x` | `T` | dimensionless | Point for the value | Any finite value |
 
-**Result:** `Result<T, Error>`. The value, as a number of the same type as `x` (`f32` or `f64`). Units: dimensionless, including the slope with respect to dimensionless `x`.
+**Result:** `Result<T, Error>`. The value, as a number of the same type as `x` (`f32` or `f64`). Units: dimensionless. Slopes are with respect to dimensionless `x`.
 
 **Errors:**
 
@@ -371,7 +375,7 @@ pub fn chebyshev_t_with_derivative<T: Float>(n: usize, x: T) -> Result<(T, T), E
 | `n` | `usize` | count | Polynomial order | 0 through `MAX_ORDER` |
 | `x` | `T` | dimensionless | Point for the value | Any finite value |
 
-**Result:** `Result<(T, T), Error>`. A pair: the value and the slope, both of the same type as `x`. Units: dimensionless, including the slope with respect to dimensionless `x`.
+**Result:** `Result<(T, T), Error>`. A pair: the value and the slope, both of the same type as `x`. Units: dimensionless. Slopes are with respect to dimensionless `x`.
 
 **Errors:**
 
@@ -413,7 +417,7 @@ pub fn chebyshev_t_all<T: Float>(x: T, out: &mut [T]) -> Result<(), Error>
 | `x` | `T` | dimensionless | Point for the value | Any finite value |
 | `out` | `&mut [T]` | dimensionless | Receives orders 0 through `out.len() - 1` | 1 through `MAX_ORDER + 1` entries |
 
-**Result:** `Result<(), Error>`. Nothing. On success, `out[k]` holds the value for order `k`. On failure, `out` stays unchanged. Units: dimensionless, including the slope with respect to dimensionless `x`.
+**Result:** `Result<(), Error>`. Nothing. On success, `out[k]` holds the value for order `k`. On failure, `out` stays unchanged. Units: dimensionless. Slopes are with respect to dimensionless `x`.
 
 **Errors:**
 
@@ -457,7 +461,7 @@ pub fn chebyshev_u<T: Float>(n: usize, x: T) -> Result<T, Error>
 | `n` | `usize` | count | Polynomial order | 0 through `MAX_ORDER` |
 | `x` | `T` | dimensionless | Point for the value | Any finite value |
 
-**Result:** `Result<T, Error>`. The value, as a number of the same type as `x` (`f32` or `f64`). Units: dimensionless, including the slope with respect to dimensionless `x`.
+**Result:** `Result<T, Error>`. The value, as a number of the same type as `x` (`f32` or `f64`). Units: dimensionless. Slopes are with respect to dimensionless `x`.
 
 **Errors:**
 
@@ -499,7 +503,7 @@ pub fn chebyshev_u_with_derivative<T: Float>(n: usize, x: T) -> Result<(T, T), E
 | `n` | `usize` | count | Polynomial order | 0 through `MAX_ORDER` |
 | `x` | `T` | dimensionless | Point for the value | Any finite value |
 
-**Result:** `Result<(T, T), Error>`. A pair: the value and the slope, both of the same type as `x`. Units: dimensionless, including the slope with respect to dimensionless `x`.
+**Result:** `Result<(T, T), Error>`. A pair: the value and the slope, both of the same type as `x`. Units: dimensionless. Slopes are with respect to dimensionless `x`.
 
 **Errors:**
 
@@ -541,7 +545,7 @@ pub fn chebyshev_u_all<T: Float>(x: T, out: &mut [T]) -> Result<(), Error>
 | `x` | `T` | dimensionless | Point for the value | Any finite value |
 | `out` | `&mut [T]` | dimensionless | Receives orders 0 through `out.len() - 1` | 1 through `MAX_ORDER + 1` entries |
 
-**Result:** `Result<(), Error>`. Nothing. On success, `out[k]` holds the value for order `k`. On failure, `out` stays unchanged. Units: dimensionless, including the slope with respect to dimensionless `x`.
+**Result:** `Result<(), Error>`. Nothing. On success, `out[k]` holds the value for order `k`. On failure, `out` stays unchanged. Units: dimensionless. Slopes are with respect to dimensionless `x`.
 
 **Errors:**
 
@@ -585,7 +589,7 @@ pub fn hermite_h<T: Float>(n: usize, x: T) -> Result<T, Error>
 | `n` | `usize` | count | Polynomial order | 0 through `MAX_ORDER` |
 | `x` | `T` | dimensionless | Point for the value | Any finite value |
 
-**Result:** `Result<T, Error>`. The value, as a number of the same type as `x` (`f32` or `f64`). Units: dimensionless, including the slope with respect to dimensionless `x`.
+**Result:** `Result<T, Error>`. The value, as a number of the same type as `x` (`f32` or `f64`). Units: dimensionless. Slopes are with respect to dimensionless `x`.
 
 **Errors:**
 
@@ -627,7 +631,7 @@ pub fn hermite_h_with_derivative<T: Float>(n: usize, x: T) -> Result<(T, T), Err
 | `n` | `usize` | count | Polynomial order | 0 through `MAX_ORDER` |
 | `x` | `T` | dimensionless | Point for the value | Any finite value |
 
-**Result:** `Result<(T, T), Error>`. A pair: the value and the slope, both of the same type as `x`. Units: dimensionless, including the slope with respect to dimensionless `x`.
+**Result:** `Result<(T, T), Error>`. A pair: the value and the slope, both of the same type as `x`. Units: dimensionless. Slopes are with respect to dimensionless `x`.
 
 **Errors:**
 
@@ -669,7 +673,7 @@ pub fn hermite_h_all<T: Float>(x: T, out: &mut [T]) -> Result<(), Error>
 | `x` | `T` | dimensionless | Point for the value | Any finite value |
 | `out` | `&mut [T]` | dimensionless | Receives orders 0 through `out.len() - 1` | 1 through `MAX_ORDER + 1` entries |
 
-**Result:** `Result<(), Error>`. Nothing. On success, `out[k]` holds the value for order `k`. On failure, `out` stays unchanged. Units: dimensionless, including the slope with respect to dimensionless `x`.
+**Result:** `Result<(), Error>`. Nothing. On success, `out[k]` holds the value for order `k`. On failure, `out` stays unchanged. Units: dimensionless. Slopes are with respect to dimensionless `x`.
 
 **Errors:**
 
@@ -713,7 +717,7 @@ pub fn hermite_he<T: Float>(n: usize, x: T) -> Result<T, Error>
 | `n` | `usize` | count | Polynomial order | 0 through `MAX_ORDER` |
 | `x` | `T` | dimensionless | Point for the value | Any finite value |
 
-**Result:** `Result<T, Error>`. The value, as a number of the same type as `x` (`f32` or `f64`). Units: dimensionless, including the slope with respect to dimensionless `x`.
+**Result:** `Result<T, Error>`. The value, as a number of the same type as `x` (`f32` or `f64`). Units: dimensionless. Slopes are with respect to dimensionless `x`.
 
 **Errors:**
 
@@ -755,7 +759,7 @@ pub fn hermite_he_with_derivative<T: Float>(n: usize, x: T) -> Result<(T, T), Er
 | `n` | `usize` | count | Polynomial order | 0 through `MAX_ORDER` |
 | `x` | `T` | dimensionless | Point for the value | Any finite value |
 
-**Result:** `Result<(T, T), Error>`. A pair: the value and the slope, both of the same type as `x`. Units: dimensionless, including the slope with respect to dimensionless `x`.
+**Result:** `Result<(T, T), Error>`. A pair: the value and the slope, both of the same type as `x`. Units: dimensionless. Slopes are with respect to dimensionless `x`.
 
 **Errors:**
 
@@ -797,7 +801,7 @@ pub fn hermite_he_all<T: Float>(x: T, out: &mut [T]) -> Result<(), Error>
 | `x` | `T` | dimensionless | Point for the value | Any finite value |
 | `out` | `&mut [T]` | dimensionless | Receives orders 0 through `out.len() - 1` | 1 through `MAX_ORDER + 1` entries |
 
-**Result:** `Result<(), Error>`. Nothing. On success, `out[k]` holds the value for order `k`. On failure, `out` stays unchanged. Units: dimensionless, including the slope with respect to dimensionless `x`.
+**Result:** `Result<(), Error>`. Nothing. On success, `out[k]` holds the value for order `k`. On failure, `out` stays unchanged. Units: dimensionless. Slopes are with respect to dimensionless `x`.
 
 **Errors:**
 
@@ -841,7 +845,7 @@ pub fn laguerre_l<T: Float>(n: usize, x: T) -> Result<T, Error>
 | `n` | `usize` | count | Polynomial order | 0 through `MAX_ORDER` |
 | `x` | `T` | dimensionless | Point for the value | Any finite value |
 
-**Result:** `Result<T, Error>`. The value, as a number of the same type as `x` (`f32` or `f64`). Units: dimensionless, including the slope with respect to dimensionless `x`.
+**Result:** `Result<T, Error>`. The value, as a number of the same type as `x` (`f32` or `f64`). Units: dimensionless. Slopes are with respect to dimensionless `x`.
 
 **Errors:**
 
@@ -883,7 +887,7 @@ pub fn laguerre_l_with_derivative<T: Float>(n: usize, x: T) -> Result<(T, T), Er
 | `n` | `usize` | count | Polynomial order | 0 through `MAX_ORDER` |
 | `x` | `T` | dimensionless | Point for the value | Any finite value |
 
-**Result:** `Result<(T, T), Error>`. A pair: the value and the slope, both of the same type as `x`. Units: dimensionless, including the slope with respect to dimensionless `x`.
+**Result:** `Result<(T, T), Error>`. A pair: the value and the slope, both of the same type as `x`. Units: dimensionless. Slopes are with respect to dimensionless `x`.
 
 **Errors:**
 
@@ -925,7 +929,7 @@ pub fn laguerre_l_all<T: Float>(x: T, out: &mut [T]) -> Result<(), Error>
 | `x` | `T` | dimensionless | Point for the value | Any finite value |
 | `out` | `&mut [T]` | dimensionless | Receives orders 0 through `out.len() - 1` | 1 through `MAX_ORDER + 1` entries |
 
-**Result:** `Result<(), Error>`. Nothing. On success, `out[k]` holds the value for order `k`. On failure, `out` stays unchanged. Units: dimensionless, including the slope with respect to dimensionless `x`.
+**Result:** `Result<(), Error>`. Nothing. On success, `out[k]` holds the value for order `k`. On failure, `out` stays unchanged. Units: dimensionless. Slopes are with respect to dimensionless `x`.
 
 **Errors:**
 
@@ -970,7 +974,7 @@ pub fn gen_laguerre_l<T: Float>(n: usize, alpha: T, x: T) -> Result<T, Error>
 | `alpha` | `T` | dimensionless | Shape parameter | Finite; greater than -1 |
 | `x` | `T` | dimensionless | Point for the value | Any finite value |
 
-**Result:** `Result<T, Error>`. The value, as a number of the same type as `x` (`f32` or `f64`). Units: dimensionless, including the slope with respect to dimensionless `x`.
+**Result:** `Result<T, Error>`. The value, as a number of the same type as `x` (`f32` or `f64`). Units: dimensionless. Slopes are with respect to dimensionless `x`.
 
 **Errors:**
 
@@ -1014,7 +1018,7 @@ pub fn gen_laguerre_l_with_derivative<T: Float>(n: usize, alpha: T, x: T) -> Res
 | `alpha` | `T` | dimensionless | Shape parameter | Finite; greater than -1 |
 | `x` | `T` | dimensionless | Point for the value | Any finite value |
 
-**Result:** `Result<(T, T), Error>`. A pair: the value and the slope, both of the same type as `x`. Units: dimensionless, including the slope with respect to dimensionless `x`.
+**Result:** `Result<(T, T), Error>`. A pair: the value and the slope, both of the same type as `x`. Units: dimensionless. Slopes are with respect to dimensionless `x`.
 
 **Errors:**
 
@@ -1058,7 +1062,7 @@ pub fn gen_laguerre_l_all<T: Float>(alpha: T, x: T, out: &mut [T]) -> Result<(),
 | `x` | `T` | dimensionless | Point for the value | Any finite value |
 | `out` | `&mut [T]` | dimensionless | Receives orders 0 through `out.len() - 1` | 1 through `MAX_ORDER + 1` entries |
 
-**Result:** `Result<(), Error>`. Nothing. On success, `out[k]` holds the value for order `k`. On failure, `out` stays unchanged. Units: dimensionless, including the slope with respect to dimensionless `x`.
+**Result:** `Result<(), Error>`. Nothing. On success, `out[k]` holds the value for order `k`. On failure, `out` stays unchanged. Units: dimensionless. Slopes are with respect to dimensionless `x`.
 
 **Errors:**
 
@@ -1104,7 +1108,7 @@ pub fn gegenbauer_c<T: Float>(n: usize, lambda: T, x: T) -> Result<T, Error>
 | `lambda` | `T` | dimensionless | Shape parameter | Finite; greater than -1/2 and not zero |
 | `x` | `T` | dimensionless | Point for the value | Any finite value |
 
-**Result:** `Result<T, Error>`. The value, as a number of the same type as `x` (`f32` or `f64`). Units: dimensionless, including the slope with respect to dimensionless `x`.
+**Result:** `Result<T, Error>`. The value, as a number of the same type as `x` (`f32` or `f64`). Units: dimensionless. Slopes are with respect to dimensionless `x`.
 
 **Errors:**
 
@@ -1148,7 +1152,7 @@ pub fn gegenbauer_c_with_derivative<T: Float>(n: usize, lambda: T, x: T) -> Resu
 | `lambda` | `T` | dimensionless | Shape parameter | Finite; greater than -1/2 and not zero |
 | `x` | `T` | dimensionless | Point for the value | Any finite value |
 
-**Result:** `Result<(T, T), Error>`. A pair: the value and the slope, both of the same type as `x`. Units: dimensionless, including the slope with respect to dimensionless `x`.
+**Result:** `Result<(T, T), Error>`. A pair: the value and the slope, both of the same type as `x`. Units: dimensionless. Slopes are with respect to dimensionless `x`.
 
 **Errors:**
 
@@ -1192,7 +1196,7 @@ pub fn gegenbauer_c_all<T: Float>(lambda: T, x: T, out: &mut [T]) -> Result<(), 
 | `x` | `T` | dimensionless | Point for the value | Any finite value |
 | `out` | `&mut [T]` | dimensionless | Receives orders 0 through `out.len() - 1` | 1 through `MAX_ORDER + 1` entries |
 
-**Result:** `Result<(), Error>`. Nothing. On success, `out[k]` holds the value for order `k`. On failure, `out` stays unchanged. Units: dimensionless, including the slope with respect to dimensionless `x`.
+**Result:** `Result<(), Error>`. Nothing. On success, `out[k]` holds the value for order `k`. On failure, `out` stays unchanged. Units: dimensionless. Slopes are with respect to dimensionless `x`.
 
 **Errors:**
 
@@ -1239,7 +1243,7 @@ pub fn jacobi_p<T: Float>(n: usize, alpha: T, beta: T, x: T) -> Result<T, Error>
 | `beta` | `T` | dimensionless | Shape parameter | Finite; greater than -1 |
 | `x` | `T` | dimensionless | Point for the value | Any finite value |
 
-**Result:** `Result<T, Error>`. The value, as a number of the same type as `x` (`f32` or `f64`). Units: dimensionless, including the slope with respect to dimensionless `x`.
+**Result:** `Result<T, Error>`. The value, as a number of the same type as `x` (`f32` or `f64`). Units: dimensionless. Slopes are with respect to dimensionless `x`.
 
 **Errors:**
 
@@ -1290,7 +1294,7 @@ pub fn jacobi_p_with_derivative<T: Float>(
 | `beta` | `T` | dimensionless | Shape parameter | Finite; greater than -1 |
 | `x` | `T` | dimensionless | Point for the value | Any finite value |
 
-**Result:** `Result<(T, T), Error>`. A pair: the value and the slope, both of the same type as `x`. Units: dimensionless, including the slope with respect to dimensionless `x`.
+**Result:** `Result<(T, T), Error>`. A pair: the value and the slope, both of the same type as `x`. Units: dimensionless. Slopes are with respect to dimensionless `x`.
 
 **Errors:**
 
@@ -1336,7 +1340,7 @@ pub fn jacobi_p_all<T: Float>(alpha: T, beta: T, x: T, out: &mut [T]) -> Result<
 | `x` | `T` | dimensionless | Point for the value | Any finite value |
 | `out` | `&mut [T]` | dimensionless | Receives orders 0 through `out.len() - 1` | 1 through `MAX_ORDER + 1` entries |
 
-**Result:** `Result<(), Error>`. Nothing. On success, `out[k]` holds the value for order `k`. On failure, `out` stays unchanged. Units: dimensionless, including the slope with respect to dimensionless `x`.
+**Result:** `Result<(), Error>`. Nothing. On success, `out[k]` holds the value for order `k`. On failure, `out` stays unchanged. Units: dimensionless. Slopes are with respect to dimensionless `x`.
 
 **Errors:**
 
@@ -2291,6 +2295,123 @@ alpha = [0.0, 0.0], beta = [2.0, 0.9999999999999996]
 ```
 
 **Method:** It turns the problem into a matrix and reduces it with plane rotations (the Lanczos method).
+
+### Family::check
+
+**In plain words:** Tells you if the shape parameters of a family are allowed. Use it before you build a rule.
+
+**Call:**
+
+```text
+impl<T: Float> Family<T>
+pub fn check(&self) -> Result<(), Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `self` | `&Family<T>` | dimensionless parameters | Family and its shape | Finite parameters in the [Family table](#recurrence_coefficients) |
+
+**Result:** `Result<(), Error>`: `Ok(())` means the parameters meet the family limits. No physical unit.
+
+**Errors:** `Error::InvalidInput`: a parameter is nonfinite or outside its family limits. Correct the named parameter using the Family table.
+
+**Example:**
+
+```rust
+use ricemath_orthopoly::Family;
+
+fn main() -> Result<(), ricemath_orthopoly::Error> {
+    let family = Family::Jacobi { alpha: 0.5_f64, beta: -0.5 };
+    println!("{:?}", family.check());
+    Ok(())
+}
+```
+
+```text
+Ok(())
+```
+
+**Method:** It compares each parameter with its bound.
+
+### Family::support
+
+**In plain words:** Tells you the range where the weight of the family lives. Use it to know where the nodes of a rule will fall.
+
+**Call:**
+
+```text
+impl<T: Float> Family<T>
+pub fn support(&self) -> (T, T)
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `self` | `&Family<T>` | dimensionless parameters | Family and its shape | Parameters are not checked |
+
+**Result:** `(T, T)`: low and high interval ends, dimensionless. Laguerre gives `(0, infinity)`. Hermite gives `(-infinity, infinity)`. All other families give `(-1, 1)`.
+
+**Errors:** None. This method does not validate parameters. Use `check()` first when their validity matters.
+
+**Example:**
+
+```rust
+use ricemath_orthopoly::Family;
+
+fn main() -> Result<(), ricemath_orthopoly::Error> {
+    let family = Family::<f64>::Laguerre { alpha: 0.0 };
+    println!("{:?}", family.support());
+    Ok(())
+}
+```
+
+```text
+(0.0, inf)
+```
+
+**Method:** It reads the range from a table of families.
+
+### Family::is_symmetric
+
+**In plain words:** Tells you if the polynomials of the family are mirror images about zero. Use it to know if the nodes of a rule come in pairs of equal size and opposite sign.
+
+**Call:**
+
+```text
+impl<T: Float> Family<T>
+pub fn is_symmetric(&self) -> bool
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `self` | `&Family<T>` | dimensionless parameters | Family and its shape | Parameters are not checked |
+
+**Result:** `bool`, with no unit. True means the weight is even for valid parameters. Jacobi uses exact `alpha == beta`; Laguerre gives false; all other families give true.
+
+**Errors:** None. This method does not validate parameters. Use `check()` first when their validity matters.
+
+**Example:**
+
+```rust
+use ricemath_orthopoly::Family;
+
+fn main() -> Result<(), ricemath_orthopoly::Error> {
+    let family = Family::<f64>::Legendre;
+    println!("{:?}", family.is_symmetric());
+    Ok(())
+}
+```
+
+```text
+true
+```
+
+**Method:** It reads the answer from a table of families.
 
 ## Errors
 

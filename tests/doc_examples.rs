@@ -33,7 +33,10 @@ fn readme_examples_print_the_documented_results() -> Result<(), Box<dyn core::er
         expected.push_str(&format!("example {index}\n{output}"));
         count += 1;
     }
-    assert_eq!(count, 50, "two quick starts, 45 functions and three Family methods");
+    assert_eq!(
+        count, 50,
+        "two quick starts, 45 functions and three Family methods"
+    );
     program.push_str(&format!(
         "fn main() -> Result<(), Box<dyn core::error::Error>> {{ {calls} Ok(()) }}"
     ));
