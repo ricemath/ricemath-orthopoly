@@ -13,20 +13,57 @@ fn readme_examples_print_the_documented_results() -> Result<(), Box<dyn core::er
     for (index, block) in readme.split("```rust\n").skip(1).enumerate() {
         let (body, rest) = block.split_once("```").ok_or("unclosed Rust block")?;
         let rest = rest.trim_start();
-        let output = rest.strip_prefix("```text\n").ok_or("missing example output")?
-            .split_once("```").ok_or("unclosed output block")?.0;
-        assert!(body.contains("fn main()"), "example {index}: complete program");
-        program.push_str(&format!("mod example_{index} {{ {} }}\n", body.replacen("fn main()", "pub fn main()", 1)));
-        calls.push_str(&format!("println!(\"example {index}\"); example_{index}::main()?;\n"));
+        let output = rest
+            .strip_prefix("```text\n")
+            .ok_or("missing example output")?
+            .split_once("```")
+            .ok_or("unclosed output block")?
+            .0;
+        assert!(
+            body.contains("fn main()"),
+            "example {index}: complete program"
+        );
+        program.push_str(&format!(
+            "mod example_{index} {{ {} }}\n",
+            body.replacen("fn main()", "pub fn main()", 1)
+        ));
+        calls.push_str(&format!(
+            "println!(\"example {index}\"); example_{index}::main()?;\n"
+        ));
         expected.push_str(&format!("example {index}\n{output}"));
         count += 1;
     }
     assert_eq!(count, 47, "two quick starts and all 45 functions");
-    program.push_str(&format!("fn main() -> Result<(), Box<dyn core::error::Error>> {{ {calls} Ok(()) }}"));
-    let deps = std::env::current_exe()?.parent().ok_or("no test directory")?.to_path_buf();
-    let library = std::fs::read_dir(&deps)?.filter_map(Result::ok)
-        .map(|entry| entry.path()).filter(|path| path.file_name().and_then(|name| name.to_str())
-            .is_some_and(|name| name.starts_with("libricemath_orthopoly-") && name.ends_with(".rlib")))
+    program.push_str(&format!(
+        "fn main() -> Result<(), Box<dyn core::error::Error>> {{ {calls} Ok(()) }}"
+    ));
+    let executable = std::env::current_exe()?;
+    let profile = executable
+        .ancestors()
+        .find(|path| path.join("deps").is_dir())
+        .ok_or("Cargo profile directory not found")?;
+    let mut pending = vec![profile.to_path_buf()];
+    let mut libraries = Vec::new();
+    while let Some(dir) = pending.pop() {
+        for entry in std::fs::read_dir(dir)? {
+            let path = entry?.path();
+            if path.is_dir() && path.file_name().is_some_and(|name| name != "incremental") {
+                pending.push(path);
+            } else if path
+                .extension()
+                .is_some_and(|extension| extension == "rlib")
+            {
+                libraries.push(path);
+            }
+        }
+    }
+    let library = libraries
+        .iter()
+        .filter(|path| {
+            path.file_name()
+                .and_then(|name| name.to_str())
+                .is_some_and(|name| name.starts_with("libricemath_orthopoly-"))
+        })
         .max_by_key(|path| path.metadata().and_then(|meta| meta.modified()).ok())
         .ok_or("crate library not found")?;
     let dir = std::env::temp_dir().join(format!("orthopoly-readme-{}", std::process::id()));
@@ -34,13 +71,39 @@ fn readme_examples_print_the_documented_results() -> Result<(), Box<dyn core::er
     let source = dir.join("examples.rs");
     let binary = dir.join(format!("examples{}", std::env::consts::EXE_SUFFIX));
     std::fs::write(&source, program)?;
-    let compiled = std::process::Command::new("rustc").arg("--edition=2024")
-        .arg(&source).arg("--extern").arg(format!("ricemath_orthopoly={}", library.display()))
-        .arg("-L").arg(format!("dependency={}", deps.display())).arg("-o").arg(&binary).output()?;
-    assert!(compiled.status.success(), "{}", String::from_utf8_lossy(&compiled.stderr));
+    let mut compiler = std::process::Command::new("rustc");
+    compiler
+        .arg("--edition=2024")
+        .arg(&source)
+        .arg("--extern")
+        .arg(format!("ricemath_orthopoly={}", library.display()))
+        .arg("-o")
+        .arg(&binary);
+    for dir in libraries
+        .iter()
+        .filter_map(|path| path.parent())
+        .collect::<BTreeSet<_>>()
+    {
+        compiler
+            .arg("-L")
+            .arg(format!("dependency={}", dir.display()));
+    }
+    let compiled = compiler.output()?;
+    assert!(
+        compiled.status.success(),
+        "{}",
+        String::from_utf8_lossy(&compiled.stderr)
+    );
     let output = std::process::Command::new(&binary).output()?;
-    assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
-    assert_eq!(String::from_utf8(output.stdout)?.replace("\r\n", "\n"), expected);
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    assert_eq!(
+        String::from_utf8(output.stdout)?.replace("\r\n", "\n"),
+        expected
+    );
     std::fs::remove_dir_all(dir)?;
     Ok(())
 }

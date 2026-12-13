@@ -19,3 +19,16 @@ existence may be named; their text and code may not be read or copied.
 
 Statement: the authors did not read, translate or run the source or tests of any LGPL or GPL library, of
 ORTHPOL, of Numerical Recipes or of Boost while writing this repository.
+
+## Recorded citations
+
+| Source and method | Locator | Read |
+|---|---|---|
+| NIST DLMF [classical families](https://dlmf.nist.gov/18.3), [recurrences and derivatives](https://dlmf.nist.gov/18.9), and [Gaussian quadrature](https://dlmf.nist.gov/3.5): `read: direct`, recorded 2026-11-29. | DLMF sections linked above | direct (2026-11-29) |
+| Golub and Welsch (1969), *Calculation of Gauss quadrature rules*: `read: none`, locator `missing`; Golub–Welsch method. | missing | none |
+| Golub and Van Loan, *Matrix Computations*: `read: none`, locator `missing`; implicit QL/QR iteration with Wilkinson shift. | missing | none |
+| Clenshaw (1955), *A note on the summation of Chebyshev series*: `read: none`, locator `missing`. | missing | none |
+| Gautschi (2004), *Orthogonal Polynomials: Computation and Approximation*: `read: none`, locator `missing`; discrete Stieltjes and Lanczos methods. | missing | none |
+| Gragg and Harrod (1984), *The numerically stable reconstruction of Jacobi matrices from spectral data*: `read: none`, locator `missing`. | missing | none |
+| Oracle packages: mpmath 1.3.0, scipy 1.16.3 and numpy 2.3.5 (BSD-3-Clause). Provenance permits documentation; scipy and numpy spec entries record `read: none`. Their code is not ported. | See specs | none |
+| Lobatto and Radau formulas: no source text read (`read: none`, locator `missing`); closed-form moments provide independent validation. | missing | none |

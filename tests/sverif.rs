@@ -618,7 +618,7 @@ fn binding_folders_are_named_in_plan_and_readme() {
         let name = format!("`{folder}`");
         assert!(scope.contains(&name), "PLAN.md scope lacks {folder}");
         assert!(!later.contains(folder), "PLAN.md defers {folder}");
-        let link = format!("]({folder})");
+        let link = format!("](https://github.com/ricemath/ricemath-orthopoly/blob/main/{folder})");
         assert!(readme.contains(&link), "README.md lacks {folder}");
     }
     for word in ["Python", "other\nlanguages", "other languages"] {
