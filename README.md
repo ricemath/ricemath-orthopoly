@@ -1505,7 +1505,7 @@ pub fn gauss_legendre<T: Float>(nodes: &mut [T], weights: &mut [T]) -> Result<()
 - `Error::EmptySlice`: `nodes` is empty. Supply at least one entry.
 - `Error::OrderTooLarge`: `nodes` has more than 1,048,576 entries. Reduce the order or slice length to the input limit.
 - `Error::LengthMismatch`: `weights` has a different length than `nodes`. Set the lengths to the input rules above.
-- `Error::NoConvergence`: The method does not converge. Use f64, reduce the order, or rescale the data; use enough distinct points for a discrete measure.
+- `Error::NoConvergence`: The method does not converge. Use f64, reduce the order, or rescale the data.
 
 **Example:**
 
@@ -1642,7 +1642,7 @@ pub fn gauss_lobatto_legendre<T: Float>(nodes: &mut [T], weights: &mut [T]) -> R
 - `Error::OrderTooLarge`: `nodes` has more than 1,048,576 entries. Reduce the order or slice length to the input limit.
 - `Error::LengthMismatch`: `weights` has a different length than `nodes`. Set the lengths to the input rules above.
 - `Error::InvalidInput`: `nodes` has exactly 1 entry. Supply at least two nodes.
-- `Error::NoConvergence`: The Newton steps do not converge in 64 steps. Then the outputs may be partly written. Use f64, reduce the order, or rescale the data; use enough distinct points for a discrete measure.
+- `Error::NoConvergence`: The Newton steps do not converge in 64 steps. Then the outputs may be partly written. Use f64, reduce the order, or rescale the data.
 
 **Example:**
 
@@ -1688,7 +1688,7 @@ pub fn gauss_radau_legendre<T: Float>(nodes: &mut [T], weights: &mut [T]) -> Res
 - `Error::EmptySlice`: `nodes` is empty. Supply at least one entry.
 - `Error::OrderTooLarge`: `nodes` has more than 1,048,576 entries. Reduce the order or slice length to the input limit.
 - `Error::LengthMismatch`: `weights` has a different length than `nodes`. Set the lengths to the input rules above.
-- `Error::NoConvergence`: The Newton steps do not converge in 64 steps. Then the outputs may be partly written. Use f64, reduce the order, or rescale the data; use enough distinct points for a discrete measure.
+- `Error::NoConvergence`: The Newton steps do not converge in 64 steps. Then the outputs may be partly written. Use f64, reduce the order, or rescale the data.
 
 **Example:**
 
@@ -1739,7 +1739,7 @@ pub fn gauss_hermite<T: Float>(
 - `Error::EmptySlice`: `nodes` is empty. Supply at least one entry.
 - `Error::OrderTooLarge`: `nodes` has more than 1,048,576 entries. Reduce the order or slice length to the input limit.
 - `Error::LengthMismatch`: `weights` or `work` has a different length than `nodes`. Set the lengths to the input rules above.
-- `Error::NoConvergence`: The method does not converge, or a node or weight cannot be stored as a number of the chosen type. Use f64, reduce the order, or rescale the data; use enough distinct points for a discrete measure.
+- `Error::NoConvergence`: The method does not converge, or a node or weight cannot be stored as a number of the chosen type. Use f64, reduce the order, or rescale the data.
 
 **Example:**
 
@@ -1791,7 +1791,7 @@ pub fn gauss_hermite_e<T: Float>(
 - `Error::EmptySlice`: `nodes` is empty. Supply at least one entry.
 - `Error::OrderTooLarge`: `nodes` has more than 1,048,576 entries. Reduce the order or slice length to the input limit.
 - `Error::LengthMismatch`: `weights` or `work` has a different length than `nodes`. Set the lengths to the input rules above.
-- `Error::NoConvergence`: The method does not converge, or a node or weight cannot be stored as a number of the chosen type. Use f64, reduce the order, or rescale the data; use enough distinct points for a discrete measure.
+- `Error::NoConvergence`: The method does not converge, or a node or weight cannot be stored as a number of the chosen type. Use f64, reduce the order, or rescale the data.
 
 **Example:**
 
@@ -1843,7 +1843,7 @@ pub fn gauss_laguerre<T: Float>(
 - `Error::EmptySlice`: `nodes` is empty. Supply at least one entry.
 - `Error::OrderTooLarge`: `nodes` has more than 1,048,576 entries. Reduce the order or slice length to the input limit.
 - `Error::LengthMismatch`: `weights` or `work` has a different length than `nodes`. Set the lengths to the input rules above.
-- `Error::NoConvergence`: The method does not converge, or a node or weight cannot be stored as a number of the chosen type. Use f64, reduce the order, or rescale the data; use enough distinct points for a discrete measure.
+- `Error::NoConvergence`: The method does not converge, or a node or weight cannot be stored as a number of the chosen type. Use f64, reduce the order, or rescale the data.
 
 **Example:**
 
@@ -1898,7 +1898,7 @@ pub fn gauss_gen_laguerre<T: Float>(
 - `Error::OrderTooLarge`: `nodes` has more than 1,048,576 entries. Reduce the order or slice length to the input limit.
 - `Error::LengthMismatch`: `weights` or `work` has a different length than `nodes`. Set the lengths to the input rules above.
 - `Error::InvalidInput`: `alpha` is NaN, infinite or outside its allowed range. Use finite inputs within the input limits above.
-- `Error::NoConvergence`: The method does not converge, or a node or weight cannot be stored as a number of the chosen type. Use f64, reduce the order, or rescale the data; use enough distinct points for a discrete measure.
+- `Error::NoConvergence`: The method does not converge, or a node or weight cannot be stored as a number of the chosen type. Use f64, reduce the order, or rescale the data.
 - `Error::InvalidInput`: extreme parameters produce nonfinite recurrence coefficients or nonpositive beta. Use less extreme parameters or f64.
 
 **Example:**
@@ -1954,7 +1954,7 @@ pub fn gauss_gegenbauer<T: Float>(
 - `Error::OrderTooLarge`: `nodes` has more than 1,048,576 entries. Reduce the order or slice length to the input limit.
 - `Error::LengthMismatch`: `weights` or `work` has a different length than `nodes`. Set the lengths to the input rules above.
 - `Error::InvalidInput`: `lambda` is NaN, infinite or outside its allowed range. Use finite inputs within the input limits above.
-- `Error::NoConvergence`: The method does not converge, or a node or weight cannot be stored as a number of the chosen type. Use f64, reduce the order, or rescale the data; use enough distinct points for a discrete measure.
+- `Error::NoConvergence`: The method does not converge, or a node or weight cannot be stored as a number of the chosen type. Use f64, reduce the order, or rescale the data.
 - `Error::InvalidInput`: extreme parameters produce nonfinite recurrence coefficients or nonpositive beta. Use less extreme parameters or f64.
 
 **Example:**
@@ -2012,7 +2012,7 @@ pub fn gauss_jacobi<T: Float>(
 - `Error::OrderTooLarge`: `nodes` has more than 1,048,576 entries. Reduce the order or slice length to the input limit.
 - `Error::LengthMismatch`: `weights` or `work` has a different length than `nodes`. Set the lengths to the input rules above.
 - `Error::InvalidInput`: `alpha` or `beta` is NaN, infinite or outside its allowed range. Use finite inputs within the input limits above.
-- `Error::NoConvergence`: The method does not converge, or a node or weight cannot be stored as a number of the chosen type. Use f64, reduce the order, or rescale the data; use enough distinct points for a discrete measure.
+- `Error::NoConvergence`: The method does not converge, or a node or weight cannot be stored as a number of the chosen type. Use f64, reduce the order, or rescale the data.
 - `Error::InvalidInput`: extreme parameters produce nonfinite recurrence coefficients or nonpositive beta. Use less extreme parameters or f64.
 
 **Example:**
@@ -2066,10 +2066,10 @@ pub fn gauss_from_recurrence<T: Float>(
 
 **Errors:**
 
-- `Error::EmptySlice`: `alpha` (the first list) is empty. Supply at least one entry.
+- `Error::EmptySlice`: `nodes` is empty. Supply at least one entry.
 - `Error::OrderTooLarge`: The length is above 1,048,576. Reduce the order or slice length to the input limit.
 - `Error::LengthMismatch`: The five lists have different lengths. Set the lengths to the input rules above.
-- `Error::OrderTooLarge`: An entry of `alpha` is NaN or infinite, or an entry of `beta` is NaN, infinite or not above 0. Reduce the order or slice length to the input limit.
+- `Error::InvalidInput`: An alpha entry is nonfinite or a beta entry is nonfinite or nonpositive. Use finite alpha and finite positive beta entries.
 - `Error::NoConvergence`: The method uses more than 30 times the length of QL sweeps, a value overflows, or a node or weight cannot be stored. Use f64, reduce the order, or rescale the coefficients.
 
 **Example:**
@@ -2214,8 +2214,8 @@ pub fn stieltjes<T: Float>(
 - `Error::EmptySlice`: `nodes` is empty. Supply at least one entry.
 - `Error::OrderTooLarge`: `nodes` has more than 1,048,576 entries. Reduce the order or slice length to the input limit.
 - `Error::LengthMismatch`: `weights`, `alpha`, `beta` or `work` has a wrong length. Set the lengths to the input rules above.
-- `Error::OrderTooLarge`: A node is NaN or infinite, or a weight is NaN, infinite or not above 0. Reduce the order or slice length to the input limit.
-- `Error::OrderTooLarge`: A residual norm is not above 0 or is not finite. This happens when there are too few different points. Reduce the order or slice length to the input limit.
+- `Error::InvalidInput`: A node is nonfinite, or a weight is nonfinite or nonpositive. Use finite nodes and finite positive weights.
+- `Error::NoConvergence`: A residual norm is nonpositive or nonfinite. Use more distinct points, fewer output coefficients, or rescale the measure.
 
 **Example:**
 
@@ -2273,7 +2273,7 @@ Outputs are not checked for overflow. `Ok(())` can contain infinite coefficients
 - `Error::EmptySlice`: `nodes` is empty. Supply at least one entry.
 - `Error::OrderTooLarge`: `nodes` has more than 1,048,576 entries. Reduce the order or slice length to the input limit.
 - `Error::LengthMismatch`: `weights`, `alpha`, `beta` or `work` has a wrong length. Set the lengths to the input rules above.
-- `Error::OrderTooLarge`: A node is NaN or infinite, or a weight is NaN, infinite or not above 0. Reduce the order or slice length to the input limit.
+- `Error::InvalidInput`: A node is nonfinite, or a weight is nonfinite or nonpositive. Use finite nodes and finite positive weights.
 
 **Example:**
 
@@ -2458,10 +2458,11 @@ The counts include repeated comparisons across routines.
 
 The first reference uses mpmath at 60 digits.
 The second reference uses scipy float64, or a second oracle formula where scipy has no routine.
-Property tests check mathematical properties.
+Property tests check identities, symmetry and integrals of powers.
 
-Report maxima are scaled errors, so you cannot compare them as absolute errors.
-Evaluation uses epsilon times a magnitude.
+Report maxima are scaled errors: each error is divided by a scale.
+You cannot compare them as absolute errors.
+Evaluation uses machine epsilon times a magnitude.
 Gauss uses node scale or weight.
 Other groups use the full reference bound.
 
@@ -2518,7 +2519,7 @@ The repository also provides these language interfaces:
 - [C library](https://github.com/ricemath/ricemath-orthopoly/blob/main/capi/): C99 header, static and shared libraries; [build guide](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/c-api.md).
 - [WebAssembly](https://github.com/ricemath/ricemath-orthopoly/blob/main/wasm/): JavaScript and TypeScript wrapper; npm package `@ricemath/orthopoly`.
 - [Go](https://github.com/ricemath/ricemath-orthopoly/blob/main/go/): standard-library port for float32 and float64; [checkout build guide](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/go.md).
-- [Python](https://github.com/ricemath/ricemath-orthopoly/blob/main/python/): ctypes binding with standard library only; platform wheels use pyo3. Install `pyrmathorthopoly` from PyPI.
+- [Python](https://github.com/ricemath/ricemath-orthopoly/blob/main/python/): ctypes binding with standard library only; platform wheels use pyo3. Every routine supports f32 and f64 with the same result bits as the Rust core. Install `pyrmathorthopoly` from PyPI.
 - [Perl](https://github.com/ricemath/ricemath-orthopoly/blob/main/perl/): `Math::RiceMath::Orthopoly` through FFI::Platypus; [build guide](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/perl.md).
 - [MATLAB and Octave](https://github.com/ricemath/ricemath-orthopoly/blob/main/matlab/): `ricemath.orthopoly` through one MEX gateway; [build guide](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/matlab.md).
 - [Excel Office add-in](https://github.com/ricemath/ricemath-orthopoly/blob/main/excel/): Office.js `ORTHOPOLY.*` functions over WebAssembly, f64 only; [build guide](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/excel.md).
