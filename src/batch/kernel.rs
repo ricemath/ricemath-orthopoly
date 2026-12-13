@@ -50,6 +50,22 @@ mod tests {
     }
 
     #[test]
+    fn recurrence_step_adds_b_to_a_times_x() {
+        // Given a=1, b=1, c=0, x=0.5, p1=2, when stepping, then p2 = (0.5 + 1) * 2 = 3.
+        let (mut p0, mut p1, mut done) = ([0.0_f64], [2.0_f64], 0_u64);
+        recurrence_step(1.0, 1.0, 0.0, &[0.5], &mut p0, &mut p1, &mut done);
+        assert_eq!((p0, p1, done), ([2.0], [3.0], 0));
+    }
+
+    #[test]
+    fn recurrence_step_leaves_a_finished_lane_with_a_finite_step_unchanged() {
+        // Given lane 1 is flagged done, when the step would be finite, then lane 1 keeps its state.
+        let (mut p0, mut p1, mut done) = ([0.0_f64; 3], [1.0_f64; 3], 0b110_u64);
+        recurrence_step(1.0, 1.0, 0.0, &[0.5; 3], &mut p0, &mut p1, &mut done);
+        assert_eq!((p0, p1, done), ([1.0, 0.0, 0.0], [1.5, 1.0, 1.0], 0b110));
+    }
+
+    #[test]
     fn recurrence_step_marks_overflow_and_skips_done_lanes() {
         // Given an overflowing lane and a finished lane, when stepping, then flag and skip.
         let (mut p0, mut p1, mut done) = ([0.0_f64; 2], [f64::MAX; 2], 0b10_u64);
