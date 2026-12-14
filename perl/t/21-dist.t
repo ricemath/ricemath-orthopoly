@@ -11,6 +11,14 @@ use File::Path ();
 use File::Spec ();
 use File::Temp ();
 use FindBin    ();
+use CPAN::Meta ();
+
+BEGIN {
+    my $up = File::Spec->catdir( $FindBin::Bin, File::Spec->updir, File::Spec->updir );
+    if ( !-e File::Spec->catfile( $up, '.git' ) ) {
+        plan( skip_all => 'repository checkout required' );
+    }
+}
 
 my $make = $ENV{MAKE} // 'make';
 if ( system("$make --version >/dev/null 2>&1") != 0 ) {
@@ -44,9 +52,31 @@ sub run_in_copy {
 
 is( run_in_copy( $^X,   'Makefile.PL' ), 0, 'perl Makefile.PL works' );
 is( run_in_copy( $make, 'distcheck' ),   0, 'make distcheck works' );
-is( run_in_copy( $make, 'dist' ),        0, 'make dist works' );
+is( run_in_copy( $make, 'distmeta' ),    0, 'make distmeta works' );
+my $meta
+    = CPAN::Meta->load_file(
+    File::Spec->catfile( $copy, 'Math-RiceMath-Orthopoly-v0.1.1', 'META.json' ),
+    { lazy_validation => 0 } );
+my $data = $meta->as_struct;
+is( $data->{'meta-spec'}{version}, 2,                       'metadata uses meta-spec 2' );
+is( $data->{author}, ['Kevin J. Rice <info@ricemath.com>'], 'metadata names the author' );
+my %licenses = map { $_ => 1 } @{ $data->{license} };
+is( [ sort keys %licenses ], [qw(apache_2_0 mit)], 'metadata permits either licence' );
+my $project = 'https://github.com/ricemath/ricemath-orthopoly';
+is( $data->{resources},
+    {   homepage   => "$project/blob/HEAD/docs/perl.md",
+        repository => { type => 'git', url => "$project.git", web => $project },
+        bugtracker => { web  => "$project/issues" },
+    },
+    'metadata gives the project resources'
+);
+is( run_in_copy( $make, 'dist' ), 0, 'make dist works' );
 my @tarballs = glob File::Spec->catfile( $copy, '*.tar.gz' );
 is( scalar @tarballs, 1, 'make dist wrote one tarball' );
+is( [ map { ( File::Spec->splitpath($_) )[2] } @tarballs ],
+    ['Math-RiceMath-Orthopoly-v0.1.1.tar.gz'],
+    'the tarball has the strict version name'
+);
 
 done_testing;
 

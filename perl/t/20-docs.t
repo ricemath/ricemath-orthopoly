@@ -8,6 +8,13 @@ use File::Spec ();
 use File::Temp ();
 use FindBin    ();
 
+BEGIN {
+    my $up = File::Spec->catdir( $FindBin::Bin, File::Spec->updir, File::Spec->updir );
+    if ( !-e File::Spec->catfile( $up, '.git' ) ) {
+        plan( skip_all => 'repository checkout required' );
+    }
+}
+
 my $perl_dir = File::Spec->catdir( $FindBin::Bin, File::Spec->updir );
 my $root     = File::Spec->catdir( $perl_dir,     File::Spec->updir );
 my $script   = File::Spec->catfile( $perl_dir, 'examples', 'example.pl' );
