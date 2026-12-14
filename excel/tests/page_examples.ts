@@ -29,7 +29,8 @@ const show = (value: number): string => String(Number(value.toPrecision(12)));
 function rangeRows(text: string): number[][] {
   const m = /^([A-Z]+)(\d+):([A-Z]+)(\d+)$/.exec(text);
   if (!m) throw new Error(`not a range: ${text}`);
-  const col = (s: string): number => [...s].reduce((a: number, c: string) => a * 26 + c.charCodeAt(0) - 64, 0);
+  const col = (s: string): number =>
+    [...s].reduce((a: number, c: string) => a * 26 + c.charCodeAt(0) - 64, 0);
   const rows = Number(m[4]) - Number(m[2]) + 1;
   const cols = col(m[3] ?? "") - col(m[1] ?? "") + 1;
   return Array.from({ length: rows }, (): number[] => new Array<number>(cols).fill(0));
@@ -76,7 +77,10 @@ export function evaluate(formula: string): string[] {
   try {
     const value = fn(...splitArgs(m[2] ?? "").map(parseArg));
     if (typeof value === "number") return [show(value)];
-    return [`spills ${String(value.length)} rows:`, ...value.map((r: number[]) => r.map(show).join("  "))];
+    return [
+      `spills ${String(value.length)} rows:`,
+      ...value.map((r: number[]) => r.map(show).join("  ")),
+    ];
   } catch (error) {
     if (!(error instanceof CellError)) throw error;
     return [`${error.code}  (hover: ${error.message})`];
