@@ -437,6 +437,17 @@ cargo build --offline --locked $J --release -p ricemath-orthopoly-capi
 mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-orthopoly-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_ORTHOPOLY_LIB="$PWD/target/release/libricemath_orthopoly_capi.so" RICEMATH_ORTHOPOLY_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+step "Perl: standalone tarball test outside the repository"
+(
+  perl_lib="$PWD/target/release/libricemath_orthopoly_capi.so"
+  src_tmp=$(mktemp -d); out_tmp=$(mktemp -d)
+  trap 'rm -rf "$src_tmp" "$out_tmp"' EXIT
+  cp -R perl "$src_tmp/perl"
+  (cd "$src_tmp/perl" && perl Makefile.PL && make distcheck && make dist)
+  tar -xzf "$src_tmp/perl/Math-RiceMath-Orthopoly-v0.1.1.tar.gz" -C "$out_tmp"
+  cd "$out_tmp/Math-RiceMath-Orthopoly-v0.1.1"
+  perl Makefile.PL && RICEMATH_ORTHOPOLY_LIB="$perl_lib" make test
+)
 
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check

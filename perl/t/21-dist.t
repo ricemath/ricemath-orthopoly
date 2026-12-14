@@ -51,6 +51,8 @@ is( run_in_copy( $make, 'distcheck' ),   0, 'make distcheck works' );
 is( run_in_copy( $make, 'dist' ),        0, 'make dist works' );
 my @tarballs = glob File::Spec->catfile( $copy, '*.tar.gz' );
 is( scalar @tarballs, 1, 'make dist wrote one tarball' );
+is( [ map { ( File::Spec->splitpath($_) )[2] } @tarballs ],
+    ['Math-RiceMath-Orthopoly-v0.1.1.tar.gz'], 'the tarball has the strict version name' );
 
 done_testing;
 
