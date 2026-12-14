@@ -367,6 +367,61 @@ git archive --format=tar HEAD go | tar -xf - -C "$tmp"
 )
 rm -rf "$tmp"
 
+# Ada tools are optional. A present tool must pass; a missing tool is explicit.
+ADA_BUILD_ROOT="$PWD/target/ada"
+export ADA_BUILD_ROOT
+mkdir -p "$ADA_BUILD_ROOT"
+ada_files_before=$(find ada -type f | sort)
+step "Ada: Alire version and licence match Cargo.toml"
+python3 -I - <<'ADA_METADATA'
+from pathlib import Path
+import tomllib
+
+cargo = tomllib.loads(Path("Cargo.toml").read_text())["package"]
+ada = tomllib.loads(Path("ada/alire.toml").read_text())
+assert ada["version"] == cargo["version"], "Ada version differs from Cargo"
+assert ada["licenses"] == cargo["license"], "Ada licence differs from Cargo"
+assert ada["name"] == "ricemath_orthopoly", "Ada crate name differs"
+assert ada["project-files"] == ["ricemath_orthopoly.gpr"]
+assert "depends-on" not in ada, "Ada library must have no dependency"
+ADA_METADATA
+step "Ada: build with warnings as errors"
+if command -v gprbuild >/dev/null 2>&1; then
+  nice -n 10 gprbuild -p -j2 -P ada/ricemath_orthopoly.gpr
+else
+  echo "SKIPPED: gprbuild"
+fi
+step "Ada: gnatformat --check"
+if command -v gprbuild >/dev/null 2>&1 && command -v gnatformat >/dev/null 2>&1; then
+  nice -n 10 gnatformat --check ada/src/*.ads ada/src/*.adb ada/tests/*.ads ada/tests/*.adb
+else
+  echo "SKIPPED: gnatformat"
+fi
+step "Ada: gnatcheck"
+if command -v gprbuild >/dev/null 2>&1 && command -v gnatcheck >/dev/null 2>&1; then
+  nice -n 10 gnatcheck -P ada/tests/tests.gpr -U \
+    -o "$ADA_BUILD_ROOT/gnatcheck.out" -rules -from=ada/gnatcheck.rules
+else
+  echo "SKIPPED: gnatcheck"
+fi
+step "Ada: gnatprove level 2, silver, SPARK units"
+if command -v gprbuild >/dev/null 2>&1 && command -v gnatprove >/dev/null 2>&1; then
+  nice -n 10 gnatprove -P ada/ricemath_orthopoly.gpr -j2 \
+    --level=2 --mode=silver --checks-as-errors=on --warnings=error
+else
+  echo "SKIPPED: gnatprove"
+fi
+step "Ada: AUnit tests for Float and Long_Float"
+if command -v gprbuild >/dev/null 2>&1 && \
+    gprls -P aunit >/dev/null 2>&1; then
+  nice -n 10 gprbuild -p -j2 -P ada/tests/tests.gpr
+  nice -n 10 "$ADA_BUILD_ROOT/bin/run_tests"
+else
+  echo "SKIPPED: AUnit"
+fi
+step "Ada: build leaves no files in ada/"
+[ "$ada_files_before" = "$(find ada -type f | sort)" ] || fail "Ada build left files under ada/"
+
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml python
 ruff format --config tools/lint/ruff.toml --check python

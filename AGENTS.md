@@ -80,6 +80,16 @@
 
 11. The XLL `excel-xll/` is C over the static library of `capi/` with its own Excel C API declarations (`excel-xll/src/xll_abi.h`); never add, read or copy a Microsoft SDK file; XLL rows edit only `excel-xll/` (the document row also `docs/excel-xll.md` and `README.md`), add at most 6 new files, keep the XLL steps of `tools/gate.sh` green, and write a lint exception only as `// NOLINT(<check>): <reason>` or `// cppcheck-suppress <id> ; <reason>`.
 
+12. The Ada 2022 port in `ada/` is generic over `type Real is digits <>`, with `Float` and
+    `Long_Float` instances. The library has no Alire dependency. Tests use AUnit only. Ada rows edit
+    only `ada/`; this crate row also adds every Ada step to `tools/gate.sh` and this rule. Later Ada
+    rows keep those steps green. Use `pragma Annotate (Gnatcheck, Exempt_On, "Rule_Name", "reason");`
+    and a matching `Exempt_Off` for a lint exception. Explain each recursion exception. Units with
+    floating arithmetic use `SPARK_Mode => Off` with a one-line reason; other library units use `On`.
+    Keep `-ffp-contract=off`, Rust operation order, and error texts. Build f64 constants as `Real (C64)`
+    from `Long_Float`. Port transcendental operations from the approved libm source. Build products
+    stay under `target/ada`. Each subprogram has at most 80 lines. This row may add up to 800 lines.
+
 ## 6. Where things are
 
 | Path | Content |
