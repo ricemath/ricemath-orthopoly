@@ -49,12 +49,13 @@ if (process.argv[2] === '--check-workflows') {
     }
     for (const name of declared) assert.ok(providers.has(name), `setup: unknown gate tool ${name}`);
     const installedTargets = recipe.filter((line) => line.startsWith('rustup target add ')).join(' ');
-    for (const match of gate.matchAll(/\b(?:aarch64|thumbv7em|wasm32|x86_64)-[a-z0-9_-]+/g)) {
-      // Environment variable suffixes and output paths are not Rust target names.
-      if (!/^(?:aarch64-unknown-linux-gnu|thumbv7em-none-eabihf|wasm32-unknown-unknown|x86_64-pc-windows-gnu)$/.test(match[0])) continue;
-      assert.ok(installedTargets.split(/\s+/).includes(match[0]), `setup: missing provider for ${match[0]}`);
+    const gateTargets = [...gate.matchAll(/for target in ([^;\n]+); do/g)]
+      .flatMap((match) => match[1].split(/\s+/));
+    const xllTarget = gate.match(/^XLL_TARGET=(\S+)$/m);
+    if (xllTarget) gateTargets.push(xllTarget[1]);
+    for (const target of gateTargets) {
+      assert.ok(installedTargets.split(/\s+/).includes(target), `setup: missing provider for ${target}`);
     }
-
     const apt = recipe.find((line) => line.startsWith('sudo apt-get install ')) ?? '';
     const packages = apt.split(/\s+/).slice(4).map((item) => item.split('=')[0]);
     // These packages supply the commands, headers, sysroot and optional binding tools.
@@ -100,6 +101,16 @@ if (process.argv[2] === '--check-workflows') {
     assert.throws(() => checkSetup(setup, 'for tool in new-checker; do\n  require_tool "$tool"\ndone'),
       /setup: unknown gate tool new-checker/);
   });
+  test('a new gate target needs an install', () => {
+    assert.throws(() => checkSetup(setup, 'for target in new-rust-target; do\n  require_target "$target"\ndone'),
+      /setup: missing provider for new-rust-target/);
+  });
+  for (const manifest of ['Cargo.toml', 'python/pyo3/Cargo.toml']) {
+    test(`setup fetch removal names ${manifest}`, () => {
+      const changed = setup.replace(`cargo fetch --locked --manifest-path ${manifest}`, '');
+      assert.throws(() => checkSetup(changed), (error) => error.message.includes(manifest));
+    });
+  }
   test('Perl formatter version and search path agree with setup', () => {
     const gate = readFileSync(join(root, 'tools/gate.sh'), 'utf8');
     assert.match(gate, /PATH="\$HOME\/perl5\/bin:\$PATH"/);

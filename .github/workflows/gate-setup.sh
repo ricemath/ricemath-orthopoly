@@ -1,5 +1,10 @@
 #!/usr/bin/env bash
 # Install prerequisites here; the gate itself stays offline.
+# Ubuntu supplies bash, awk, basename, cmp, cp, diff, dirname, env, find, git,
+# grep, mkdir, mktemp, nice, rm, sed, sort, tail and tar.
+# The workflows select Rust 1.100.1, Node 22.22.1 and Go 1.26.11.
+# Rust supplies cargo, rustfmt and clippy. No cargo plugin is needed.
+# Python supplies its standard library. pip and venv are also needed.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 sudo apt-get update
