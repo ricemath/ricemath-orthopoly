@@ -5,6 +5,7 @@ use warnings;
 use Test2::V0;
 use Carp       qw(croak);
 use File::Spec ();
+use File::Temp ();
 use FindBin    ();
 
 my $perl_dir = File::Spec->catdir( $FindBin::Bin, File::Spec->updir );
@@ -38,6 +39,23 @@ my @got  = split /\n/xms, $output;
 my @want = split /\n/xms, $after // q{};
 for my $i ( 0 .. ( @got > @want ? $#got : $#want ) ) {
     is( $got[$i], $want[$i], 'output line ' . ( $i + 1 ) . ' equals the document' );
+}
+
+# Run every example block of the page and compare its output with the text block after it.
+my @pairs = $doc =~ m{
+    ```perl \n ((?:(?!```).)*?) ``` \s* (?:<!--[^\n]*-->\s*)? ```text \n ((?:(?!```).)*?) ```
+}xmsg;
+ok( @pairs >= 96, 'the page has an example for each function and for the quick start' );
+my $index = 0;
+while ( my ( $code, $want ) = splice @pairs, 0, 2 ) {
+    $index++;
+    my $file = File::Temp->new( SUFFIX => '.pl' );
+    print {$file} $code or croak "write: $!";
+    close $file         or croak "close: $!";
+    open my $pipe, '-|', $^X, "-I$lib", $file->filename or croak "run: $!";
+    my $got = do { local $/ = undef; <$pipe> };
+    ok( close($pipe), "example $index runs" );
+    is( $got, $want, "example $index prints the text of the page" );
 }
 
 require Math::RiceMath::Orthopoly;
