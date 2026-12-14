@@ -48,9 +48,12 @@ end
 %! end
 
 %!test
-%! % Given each example block of docs/matlab.md, when it runs, then its output equals the block after it.
+%! % Given each example block of docs/matlab.md, when it runs,
+%! % then its output equals the block after it.
 %! text = doc_text();
-%! pairs = regexp(text, '```matlab\n((?:  )?[^`]*?)```\s*\n\s*Printed result:\s*\n\s*```text\n([^`]*?)```', 'tokens');
+%! pattern = ['```matlab\n((?:  )?[^`]*?)```\s*\n\s*Printed result:', ...
+%!            '\s*\n\s*```text\n([^`]*?)```'];
+%! pairs = regexp(text, pattern, 'tokens');
 %! assert(numel(pairs) > 40, 'docs/matlab.md has too few run-and-compare examples');
 %! for index = 1:numel(pairs)
 %!     code = regexprep(pairs{index}{1}, '(^|\n)  ', '$1');
