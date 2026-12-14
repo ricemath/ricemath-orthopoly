@@ -30,7 +30,7 @@ sub _first_file {
 
 sub _optional {
     my ( $module, $code ) = @_;
-    my $found = eval { ## no critic (ErrorHandling::RequireCheckingReturnValueOfEval) -- Optional module, failure means absent.
+    my $found = eval {
         ( my $file = "$module.pm" ) =~ s{::}{/}gxms;
         require $file;
         $code->();
