@@ -8,7 +8,10 @@ fn root() -> PathBuf {
 }
 
 fn read(rel: &str) -> String {
-    fs::read_to_string(root().join(rel)).expect(rel)
+    match fs::read_to_string(root().join(rel)) {
+        Ok(s) => s,
+        Err(e) => panic!("{rel}: {e}"),
+    }
 }
 
 /// Returns the first problem found in the workflow text, or None.
@@ -24,7 +27,7 @@ fn check_workflow(w: &str) -> Option<String> {
             .trim_start_matches("- ")
             .strip_prefix("uses:")
         {
-            let spec = rest.trim().split_whitespace().next().unwrap_or("");
+            let spec = rest.split_whitespace().next().unwrap_or("");
             let sha = spec.split('@').nth(1).unwrap_or("");
             if sha.len() != 40 || !sha.bytes().all(|b| b.is_ascii_hexdigit()) {
                 return Some(format!("unpinned action: {line}"));
