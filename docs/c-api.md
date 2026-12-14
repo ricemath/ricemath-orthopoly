@@ -284,7 +284,7 @@ value = -0.4375, derivative = 0.375
 | `len` | `size_t` | none | the number of items in the output list. | At least 1. At most 1,048,576. |
 | `detail` | `rm_orthopoly_error *` | none | the error detail. One item. | May be `NULL`. Then you get the status code only. |
 
-- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. Nothing. On success, `out[k]` holds the value for order `k`. On failure, `out` stays unchanged. On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
+- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. On success, `out[k]` holds the value for order `k`. On failure, `out` stays unchanged. On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
 
 - **Errors:** The function returns one of these status codes. Read `detail` for the cause.
 
@@ -415,7 +415,7 @@ value = -1, derivative = 0
 | `len` | `size_t` | none | the number of items in the output list. | At least 1. At most 1,048,576. |
 | `detail` | `rm_orthopoly_error *` | none | the error detail. One item. | May be `NULL`. Then you get the status code only. |
 
-- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. Nothing. On success, `out[k]` holds the value for order `k`. On failure, `out` stays unchanged. On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
+- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. On success, `out[k]` holds the value for order `k`. On failure, `out` stays unchanged. On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
 
 - **Errors:** The function returns one of these status codes. Read `detail` for the cause.
 
@@ -546,7 +546,7 @@ value = -1, derivative = 2
 | `len` | `size_t` | none | the number of items in the output list. | At least 1. At most 1,048,576. |
 | `detail` | `rm_orthopoly_error *` | none | the error detail. One item. | May be `NULL`. Then you get the status code only. |
 
-- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. Nothing. On success, `out[k]` holds the value for order `k`. On failure, `out` stays unchanged. On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
+- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. On success, `out[k]` holds the value for order `k`. On failure, `out` stays unchanged. On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
 
 - **Errors:** The function returns one of these status codes. Read `detail` for the cause.
 
@@ -677,7 +677,7 @@ value = -5, derivative = -6
 | `len` | `size_t` | none | the number of items in the output list. | At least 1. At most 1,048,576. |
 | `detail` | `rm_orthopoly_error *` | none | the error detail. One item. | May be `NULL`. Then you get the status code only. |
 
-- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. Nothing. On success, `out[k]` holds the value for order `k`. On failure, `out` stays unchanged. On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
+- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. On success, `out[k]` holds the value for order `k`. On failure, `out` stays unchanged. On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
 
 - **Errors:** The function returns one of these status codes. Read `detail` for the cause.
 
@@ -808,7 +808,7 @@ value = -1.375, derivative = -2.25
 | `len` | `size_t` | none | the number of items in the output list. | At least 1. At most 1,048,576. |
 | `detail` | `rm_orthopoly_error *` | none | the error detail. One item. | May be `NULL`. Then you get the status code only. |
 
-- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. Nothing. On success, `out[k]` holds the value for order `k`. On failure, `out` stays unchanged. On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
+- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. On success, `out[k]` holds the value for order `k`. On failure, `out` stays unchanged. On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
 
 - **Errors:** The function returns one of these status codes. Read `detail` for the cause.
 
@@ -939,7 +939,7 @@ value = -0.145833333333333, derivative = -1.625
 | `len` | `size_t` | none | the number of items in the output list. | At least 1. At most 1,048,576. |
 | `detail` | `rm_orthopoly_error *` | none | the error detail. One item. | May be `NULL`. Then you get the status code only. |
 
-- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. Nothing. On success, `out[k]` holds the value for order `k`. On failure, `out` stays unchanged. On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
+- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. On success, `out[k]` holds the value for order `k`. On failure, `out` stays unchanged. On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
 
 - **Errors:** The function returns one of these status codes. Read `detail` for the cause.
 
@@ -1075,7 +1075,7 @@ value = 3.16666666666667, derivative = -5.75
 | `len` | `size_t` | none | the number of items in the output list. | At least 1. At most 1,048,576. |
 | `detail` | `rm_orthopoly_error *` | none | the error detail. One item. | May be `NULL`. Then you get the status code only. |
 
-- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. Nothing. On success, `out[k]` holds the value for order `k`. On failure, `out` stays unchanged. On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
+- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. On success, `out[k]` holds the value for order `k`. On failure, `out` stays unchanged. On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
 
 - **Errors:** The function returns one of these status codes. Read `detail` for the cause.
 
@@ -1212,7 +1212,7 @@ value = -1.5625, derivative = 5.625
 | `len` | `size_t` | none | the number of items in the output list. | At least 1. At most 1,048,576. |
 | `detail` | `rm_orthopoly_error *` | none | the error detail. One item. | May be `NULL`. Then you get the status code only. |
 
-- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. Nothing. On success, `out[k]` holds the value for order `k`. On failure, `out` stays unchanged. On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
+- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. On success, `out[k]` holds the value for order `k`. On failure, `out` stays unchanged. On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
 
 - **Errors:** The function returns one of these status codes. Read `detail` for the cause.
 
@@ -1354,7 +1354,7 @@ value = -0.65625, derivative = 2.22044604925031e-16
 | `len` | `size_t` | none | the number of items in the output list. | At least 1. At most 1,048,576. |
 | `detail` | `rm_orthopoly_error *` | none | the error detail. One item. | May be `NULL`. Then you get the status code only. |
 
-- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. Nothing. On success, `out[k]` holds the value for order `k`. On failure, `out` stays unchanged. On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
+- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. On success, `out[k]` holds the value for order `k`. On failure, `out` stays unchanged. On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
 
 - **Errors:** The function returns one of these status codes. Read `detail` for the cause.
 
@@ -1403,8 +1403,8 @@ order 3: -0.65625
 | `a` | `double` (`float` in `_f32`) | none | the first shape parameter of the family (`alpha` or `lambda`). | Not used by families without a shape parameter; then use 0. |
 | `b` | `double` (`float` in `_f32`) | none | the second shape parameter of the family (`beta`). | Used by Jacobi only; otherwise use 0. |
 | `k` | `size_t` | none | the step. | It is a whole number with no unit. It must be 0 or more and at most `MAX_ORDER` (1,048,576). |
-| `alpha` | `double *` (`float` in `_f32`) | none | a list of numbers, as in the plain words. | Length as in the technical notes. |
-| `beta` | `double *` (`float` in `_f32`) | none | a list of numbers, as in the plain words. | Length as in the technical notes. |
+| `alpha` | `double *` (`float` in `_f32`) | none | a list of numbers that the caller makes. | Length as in the table of arrays in the technical notes. |
+| `beta` | `double *` (`float` in `_f32`) | none | a list of numbers that the caller makes. | Length as in the table of arrays in the technical notes. |
 | `detail` | `rm_orthopoly_error *` | none | the error detail. One item. | May be `NULL`. Then you get the status code only. |
 
 - **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. A pair `(alpha, beta)` of numbers of the same type as the shape parameters of `family`. On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
@@ -1451,7 +1451,7 @@ alpha = 5.5, beta = 5
 | `len` | `size_t` | none | the number of items in the output list. | At least 1. At most 1,048,576. |
 | `detail` | `rm_orthopoly_error *` | none | the error detail. One item. | May be `NULL`. Then you get the status code only. |
 
-- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. Nothing. On success, `alpha[k]` and `beta[k]` hold the pair for step `k`. On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
+- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. On success, `alpha[k]` and `beta[k]` hold the pair for step `k`. On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
 
 - **Errors:** The function returns one of these status codes. Read `detail` for the cause.
 
@@ -1496,10 +1496,10 @@ alpha = 0.0416666666666667, beta = 0.222222222222222
 |---|---|---|---|---|
 | `nodes` | `double *` (`float` in `_f32`) | none | the list that receives the nodes. | The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576. |
 | `weights` | `double *` (`float` in `_f32`) | none | the list that receives the weights. | It must have the same length as `nodes`. |
-| `n` | `size_t` | none | a list of numbers, as in the plain words. | Length as in the technical notes. |
+| `n` | `size_t` | none | the number of nodes or items. | At least 1. At most 1,048,576. |
 | `detail` | `rm_orthopoly_error *` | none | the error detail. One item. | May be `NULL`. Then you get the status code only. |
 
-- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. Nothing. On success, `nodes` and `weights` hold the rule. On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
+- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. On success, `nodes` and `weights` hold the rule. On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
 
 - **Errors:** The function returns one of these status codes. Read `detail` for the cause.
 
@@ -1544,10 +1544,10 @@ node = 0.774596669241483, weight = 0.555555555555555
 |---|---|---|---|---|
 | `nodes` | `double *` (`float` in `_f32`) | none | the list that receives the nodes. | The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576. |
 | `weights` | `double *` (`float` in `_f32`) | none | the list that receives the weights. | It must have the same length as `nodes`. |
-| `n` | `size_t` | none | a list of numbers, as in the plain words. | Length as in the technical notes. |
+| `n` | `size_t` | none | the number of nodes or items. | At least 1. At most 1,048,576. |
 | `detail` | `rm_orthopoly_error *` | none | the error detail. One item. | May be `NULL`. Then you get the status code only. |
 
-- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. Nothing. On success, `nodes` and `weights` hold the rule. On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
+- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. On success, `nodes` and `weights` hold the rule. On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
 
 - **Errors:** The function returns one of these status codes. Read `detail` for the cause.
 
@@ -1591,10 +1591,10 @@ node = 0.866025403784439, weight = 1.0471975511966
 |---|---|---|---|---|
 | `nodes` | `double *` (`float` in `_f32`) | none | the list that receives the nodes. | The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576. |
 | `weights` | `double *` (`float` in `_f32`) | none | the list that receives the weights. | It must have the same length as `nodes`. |
-| `n` | `size_t` | none | a list of numbers, as in the plain words. | Length as in the technical notes. |
+| `n` | `size_t` | none | the number of nodes or items. | At least 1. At most 1,048,576. |
 | `detail` | `rm_orthopoly_error *` | none | the error detail. One item. | May be `NULL`. Then you get the status code only. |
 
-- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. Nothing. On success, `nodes` and `weights` hold the rule. On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
+- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. On success, `nodes` and `weights` hold the rule. On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
 
 - **Errors:** The function returns one of these status codes. Read `detail` for the cause.
 
@@ -1638,10 +1638,10 @@ node = 0.707106781186548, weight = 0.392699081698724
 |---|---|---|---|---|
 | `nodes` | `double *` (`float` in `_f32`) | none | the list that receives the nodes. | The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576. It needs at least 2 nodes. |
 | `weights` | `double *` (`float` in `_f32`) | none | the list that receives the weights. | It must have the same length as `nodes`. |
-| `n` | `size_t` | none | a list of numbers, as in the plain words. | Length as in the technical notes. |
+| `n` | `size_t` | none | the number of nodes or items. | At least 1. At most 1,048,576. |
 | `detail` | `rm_orthopoly_error *` | none | the error detail. One item. | May be `NULL`. Then you get the status code only. |
 
-- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. Nothing. On success, `nodes` and `weights` hold the rule. On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
+- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. On success, `nodes` and `weights` hold the rule. On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
 
 - **Errors:** The function returns one of these status codes. Read `detail` for the cause.
 
@@ -1687,10 +1687,10 @@ node = 1, weight = 0.333333333333333
 |---|---|---|---|---|
 | `nodes` | `double *` (`float` in `_f32`) | none | the list that receives the nodes. | The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576. One node is allowed. |
 | `weights` | `double *` (`float` in `_f32`) | none | the list that receives the weights. | It must have the same length as `nodes`. |
-| `n` | `size_t` | none | a list of numbers, as in the plain words. | Length as in the technical notes. |
+| `n` | `size_t` | none | the number of nodes or items. | At least 1. At most 1,048,576. |
 | `detail` | `rm_orthopoly_error *` | none | the error detail. One item. | May be `NULL`. Then you get the status code only. |
 
-- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. Nothing. On success, `nodes` and `weights` hold the rule. On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
+- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. On success, `nodes` and `weights` hold the rule. On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
 
 - **Errors:** The function returns one of these status codes. Read `detail` for the cause.
 
@@ -1735,11 +1735,11 @@ node = 0.689897948556636, weight = 0.752806125400936
 |---|---|---|---|---|
 | `nodes` | `double *` (`float` in `_f32`) | none | the list that receives the nodes. | The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576. |
 | `weights` | `double *` (`float` in `_f32`) | none | the list that receives the weights. | It must have the same length as `nodes`. |
-| `work` | `double *` (`float` in `_f32`) | none | scratch list that the caller makes. | Length `n` (`2*n` for `stieltjes` and `lanczos`). The contents on return are not defined. |
-| `n` | `size_t` | none | a list of numbers, as in the plain words. | Length as in the technical notes. |
+| `work` | `double *` (`float` in `_f32`) | none | scratch list that the caller makes. | Length `n`. The contents on return are not defined. |
+| `n` | `size_t` | none | the number of nodes or items. | At least 1. At most 1,048,576. |
 | `detail` | `rm_orthopoly_error *` | none | the error detail. One item. | May be `NULL`. Then you get the status code only. |
 
-- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. Nothing. On success, `nodes` and `weights` hold the rule. On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
+- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. On success, `nodes` and `weights` hold the rule. On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
 
 - **Errors:** The function returns one of these status codes. Read `detail` for the cause.
 
@@ -1784,11 +1784,11 @@ node = 1.22474487139159, weight = 0.295408975150919
 |---|---|---|---|---|
 | `nodes` | `double *` (`float` in `_f32`) | none | the list that receives the nodes. | The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576. |
 | `weights` | `double *` (`float` in `_f32`) | none | the list that receives the weights. | It must have the same length as `nodes`. |
-| `work` | `double *` (`float` in `_f32`) | none | scratch list that the caller makes. | Length `n` (`2*n` for `stieltjes` and `lanczos`). The contents on return are not defined. |
-| `n` | `size_t` | none | a list of numbers, as in the plain words. | Length as in the technical notes. |
+| `work` | `double *` (`float` in `_f32`) | none | scratch list that the caller makes. | Length `n`. The contents on return are not defined. |
+| `n` | `size_t` | none | the number of nodes or items. | At least 1. At most 1,048,576. |
 | `detail` | `rm_orthopoly_error *` | none | the error detail. One item. | May be `NULL`. Then you get the status code only. |
 
-- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. Nothing. On success, `nodes` and `weights` hold the rule. On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
+- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. On success, `nodes` and `weights` hold the rule. On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
 
 - **Errors:** The function returns one of these status codes. Read `detail` for the cause.
 
@@ -1833,11 +1833,11 @@ node = 1.73205080756888, weight = 0.417771379105167
 |---|---|---|---|---|
 | `nodes` | `double *` (`float` in `_f32`) | none | the list that receives the nodes. | The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576. |
 | `weights` | `double *` (`float` in `_f32`) | none | the list that receives the weights. | It must have the same length as `nodes`. |
-| `work` | `double *` (`float` in `_f32`) | none | scratch list that the caller makes. | Length `n` (`2*n` for `stieltjes` and `lanczos`). The contents on return are not defined. |
-| `n` | `size_t` | none | a list of numbers, as in the plain words. | Length as in the technical notes. |
+| `work` | `double *` (`float` in `_f32`) | none | scratch list that the caller makes. | Length `n`. The contents on return are not defined. |
+| `n` | `size_t` | none | the number of nodes or items. | At least 1. At most 1,048,576. |
 | `detail` | `rm_orthopoly_error *` | none | the error detail. One item. | May be `NULL`. Then you get the status code only. |
 
-- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. Nothing. On success, `nodes` and `weights` hold the rule. On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
+- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. On success, `nodes` and `weights` hold the rule. On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
 
 - **Errors:** The function returns one of these status codes. Read `detail` for the cause.
 
@@ -1883,11 +1883,11 @@ node = 6.28994508293748, weight = 0.0103892565015861
 | `alpha` | `double` (`float` in `_f32`) | none | the shape parameter. | It is a number with no unit. It must be finite and greater than -1. |
 | `nodes` | `double *` (`float` in `_f32`) | none | the list that receives the nodes. | The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576. |
 | `weights` | `double *` (`float` in `_f32`) | none | the list that receives the weights. | It must have the same length as `nodes`. |
-| `work` | `double *` (`float` in `_f32`) | none | scratch list that the caller makes. | Length `n` (`2*n` for `stieltjes` and `lanczos`). The contents on return are not defined. |
-| `n` | `size_t` | none | a list of numbers, as in the plain words. | Length as in the technical notes. |
+| `work` | `double *` (`float` in `_f32`) | none | scratch list that the caller makes. | Length `n`. The contents on return are not defined. |
+| `n` | `size_t` | none | the number of nodes or items. | At least 1. At most 1,048,576. |
 | `detail` | `rm_orthopoly_error *` | none | the error detail. One item. | May be `NULL`. Then you get the status code only. |
 
-- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. Nothing. On success, `nodes` and `weights` hold the rule. On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
+- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. On success, `nodes` and `weights` hold the rule. On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
 
 - **Errors:** The function returns one of these status codes. Read `detail` for the cause.
 
@@ -1934,11 +1934,11 @@ node = 8.47071696097405, weight = 0.0324533931425152
 | `lambda` | `double` (`float` in `_f32`) | none | the shape parameter. | It is a number with no unit. It must be finite, greater than -1/2 and not 0. |
 | `nodes` | `double *` (`float` in `_f32`) | none | the list that receives the nodes. | The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576. |
 | `weights` | `double *` (`float` in `_f32`) | none | the list that receives the weights. | It must have the same length as `nodes`. |
-| `work` | `double *` (`float` in `_f32`) | none | scratch list that the caller makes. | Length `n` (`2*n` for `stieltjes` and `lanczos`). The contents on return are not defined. |
-| `n` | `size_t` | none | a list of numbers, as in the plain words. | Length as in the technical notes. |
+| `work` | `double *` (`float` in `_f32`) | none | scratch list that the caller makes. | Length `n`. The contents on return are not defined. |
+| `n` | `size_t` | none | the number of nodes or items. | At least 1. At most 1,048,576. |
 | `detail` | `rm_orthopoly_error *` | none | the error detail. One item. | May be `NULL`. Then you get the status code only. |
 
-- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. Nothing. On success, `nodes` and `weights` hold the rule. On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
+- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. On success, `nodes` and `weights` hold the rule. On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
 
 - **Errors:** The function returns one of these status codes. Read `detail` for the cause.
 
@@ -1986,11 +1986,11 @@ node = 0.654653670707977, weight = 0.311111111111111
 | `beta` | `double` (`float` in `_f32`) | none | the second shape parameter. | It is a number with no unit. It must be finite and greater than -1. |
 | `nodes` | `double *` (`float` in `_f32`) | none | the list that receives the nodes. | The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576. |
 | `weights` | `double *` (`float` in `_f32`) | none | the list that receives the weights. | It must have the same length as `nodes`. |
-| `work` | `double *` (`float` in `_f32`) | none | scratch list that the caller makes. | Length `n` (`2*n` for `stieltjes` and `lanczos`). The contents on return are not defined. |
-| `n` | `size_t` | none | a list of numbers, as in the plain words. | Length as in the technical notes. |
+| `work` | `double *` (`float` in `_f32`) | none | scratch list that the caller makes. | Length `n`. The contents on return are not defined. |
+| `n` | `size_t` | none | the number of nodes or items. | At least 1. At most 1,048,576. |
 | `detail` | `rm_orthopoly_error *` | none | the error detail. One item. | May be `NULL`. Then you get the status code only. |
 
-- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. Nothing. On success, `nodes` and `weights` hold the rule. On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
+- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. On success, `nodes` and `weights` hold the rule. On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
 
 - **Errors:** The function returns one of these status codes. Read `detail` for the cause.
 
@@ -2036,13 +2036,13 @@ node = 0.760157340487268, weight = 0.526128443661105
 |---|---|---|---|---|
 | `alpha` | `const double *` (`float` in `_f32`) | none | the first number of each recurrence pair. | It has the unit of your variable. Each entry must be finite. |
 | `beta` | `const double *` (`float` in `_f32`) | none | the second number of each recurrence pair. | Entry 0 is the total mass; it sets the unit of the weights. Each entry must be finite and greater than 0. Give the monic form, not the orthonormal form. |
-| `nodes` | `double *` (`float` in `_f32`) | none | a list of numbers, as in the plain words. | Length as in the technical notes. |
-| `weights` | `double *` (`float` in `_f32`) | none | a list of numbers, as in the plain words. | Length as in the technical notes. |
-| `work` | `double *` (`float` in `_f32`) | none | scratch list that the caller makes. | Length `n` (`2*n` for `stieltjes` and `lanczos`). The contents on return are not defined. |
-| `n` | `size_t` | none | a list of numbers, as in the plain words. | Length as in the technical notes. |
+| `nodes` | `double *` (`float` in `_f32`) | none | a list of numbers that the caller makes. | Length as in the table of arrays in the technical notes. |
+| `weights` | `double *` (`float` in `_f32`) | none | a list of numbers that the caller makes. | Length as in the table of arrays in the technical notes. |
+| `work` | `double *` (`float` in `_f32`) | none | scratch list that the caller makes. | Length `n`. The contents on return are not defined. |
+| `n` | `size_t` | none | the number of nodes or items. | At least 1. At most 1,048,576. |
 | `detail` | `rm_orthopoly_error *` | none | the error detail. One item. | May be `NULL`. Then you get the status code only. |
 
-- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. Nothing. On success, `nodes` and `weights` hold the rule. On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
+- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. On success, `nodes` and `weights` hold the rule. On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
 
 - **Errors:** The function returns one of these status codes. Read `detail` for the cause.
 
@@ -2180,14 +2180,14 @@ Printed result:
 |---|---|---|---|---|
 | `nodes` | `const double *` (`float` in `_f32`) | none | the points, `N` of them, in the unit of your variable. | Each must be finite. `N` is from 1 to 1,048,576. |
 | `weights` | `const double *` (`float` in `_f32`) | none | the mass of each point, `N` of them. | Each must be finite and greater than 0. |
-| `n` | `size_t` | none | a list of numbers, as in the plain words. | Length as in the technical notes. |
-| `alpha` | `double *` (`float` in `_f32`) | none | a list of numbers, as in the plain words. | Length as in the technical notes. |
-| `beta` | `double *` (`float` in `_f32`) | none | a list of numbers, as in the plain words. | Length as in the technical notes. |
+| `n` | `size_t` | none | the number of nodes or items. | At least 1. At most 1,048,576. |
+| `alpha` | `double *` (`float` in `_f32`) | none | a list of numbers that the caller makes. | Length as in the table of arrays in the technical notes. |
+| `beta` | `double *` (`float` in `_f32`) | none | a list of numbers that the caller makes. | Length as in the table of arrays in the technical notes. |
 | `m` | `size_t` | none | the number of coefficients to compute. | 1 to `n`. |
-| `work` | `double *` (`float` in `_f32`) | none | scratch list that the caller makes. | Length `n` (`2*n` for `stieltjes` and `lanczos`). The contents on return are not defined. |
+| `work` | `double *` (`float` in `_f32`) | none | scratch list that the caller makes. | Length `2*n`. The contents on return are not defined. |
 | `detail` | `rm_orthopoly_error *` | none | the error detail. One item. | May be `NULL`. Then you get the status code only. |
 
-- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. Nothing. On success, `alpha` and `beta` hold the coefficients. `beta[0]` is the total mass. On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
+- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. On success, `alpha` and `beta` hold the coefficients. `beta[0]` is the total mass. On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
 
 - **Errors:** The function returns one of these status codes. Read `detail` for the cause.
 
@@ -2234,14 +2234,14 @@ alpha = 0, beta = 0.5
 |---|---|---|---|---|
 | `nodes` | `const double *` (`float` in `_f32`) | none | the points, `N` of them, in the unit of your variable. | Each must be finite. `N` is from 1 to 1,048,576. |
 | `weights` | `const double *` (`float` in `_f32`) | none | the mass of each point, `N` of them. | Each must be finite and greater than 0. |
-| `n` | `size_t` | none | a list of numbers, as in the plain words. | Length as in the technical notes. |
-| `alpha` | `double *` (`float` in `_f32`) | none | a list of numbers, as in the plain words. | Length as in the technical notes. |
-| `beta` | `double *` (`float` in `_f32`) | none | a list of numbers, as in the plain words. | Length as in the technical notes. |
+| `n` | `size_t` | none | the number of nodes or items. | At least 1. At most 1,048,576. |
+| `alpha` | `double *` (`float` in `_f32`) | none | a list of numbers that the caller makes. | Length as in the table of arrays in the technical notes. |
+| `beta` | `double *` (`float` in `_f32`) | none | a list of numbers that the caller makes. | Length as in the table of arrays in the technical notes. |
 | `m` | `size_t` | none | the number of coefficients to compute. | 1 to `n`. |
-| `work` | `double *` (`float` in `_f32`) | none | scratch list that the caller makes. | Length `n` (`2*n` for `stieltjes` and `lanczos`). The contents on return are not defined. |
+| `work` | `double *` (`float` in `_f32`) | none | scratch list that the caller makes. | Length `2*n`. The contents on return are not defined. |
 | `detail` | `rm_orthopoly_error *` | none | the error detail. One item. | May be `NULL`. Then you get the status code only. |
 
-- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. Nothing. On success, `alpha` and `beta` hold the coefficients. `beta[0]` is the total mass. On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
+- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. On success, `alpha` and `beta` hold the coefficients. `beta[0]` is the total mass. On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
 
 - **Errors:** The function returns one of these status codes. Read `detail` for the cause.
 
