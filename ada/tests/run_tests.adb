@@ -23,11 +23,18 @@ procedure Run_Tests with SPARK_Mode => Off is
       use AUnit.Assertions;
       use Ricemath_Orthopoly;
 
+      procedure Check (Actual, Expected : Natural; Message : String);
+      procedure Check (Actual, Expected : Natural; Message : String) is
+      begin
+         Assert (Actual = Expected, Message);
+      end Check;
       generic
          type Real is digits <>;
          with package N is new Numerics (Real);
+         Bits, Min_Exponent : Integer;
       procedure Float_Constants;
       procedure Float_Constants is
+         procedure Check (Actual, Expected : Real; Message : String);
          procedure Check (Actual, Expected : Real; Message : String) is
          begin
             Assert (Actual = Expected, Message);
@@ -38,14 +45,16 @@ procedure Run_Tests with SPARK_Mode => Off is
          Check (N.Two, 2.0, "two");
          Check (N.Half, 0.5, "half");
          Check (N.Pi, Real (3.141592653589793), "pi");
-         Check (N.Epsilon, 2.0**(1 - Real'Machine_Mantissa), "epsilon");
+         Check (N.Epsilon, 2.0**(1 - Bits), "epsilon");
          Check (N.Max, Real'Last, "max");
-         Check (N.Min_Positive, Real'Model_Small, "min normal");
-         Assert (N.Mantissa_Digits = Real'Machine_Mantissa, "significand");
+         Check (N.Min_Positive, 2.0**Min_Exponent, "min normal");
+         Assert (N.Mantissa_Digits = Bits, "significand");
          Assert (N.Infinity > N.Max, "infinity");
       end Float_Constants;
-      procedure Single_Constants is new Float_Constants (Float, Single);
-      procedure Double_Constants is new Float_Constants (Long_Float, Double);
+      procedure Single_Constants is new
+        Float_Constants (Float, Single, 24, -126);
+      procedure Double_Constants is new
+        Float_Constants (Long_Float, Double, 53, -1022);
 
       procedure Error_Text (T : in out Test) is
          pragma Unreferenced (T);
@@ -105,10 +114,8 @@ procedure Run_Tests with SPARK_Mode => Off is
          end loop;
          Ada.Text_IO.Close (File);
          Assert (Found, "Cargo version");
-         Assert (Max_Order = 2**20, "max order");
-         Assert (Batch_Chunk = 64, "batch chunk");
-         Assert (Float'Machine_Mantissa = 24, "f32 significand");
-         Assert (Long_Float'Machine_Mantissa = 53, "f64 significand");
+         Check (Max_Order, 2**20, "max order");
+         Check (Batch_Chunk, 64, "batch chunk");
          Single_Constants;
          Double_Constants;
       end Constants;
