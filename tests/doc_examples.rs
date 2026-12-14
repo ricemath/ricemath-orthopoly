@@ -56,7 +56,7 @@ fn readme_sections_and_root_function_index() {
 /// Tested copies of the README examples. Each copy has the lines of its README block.
 /// `println!` writes to a buffer, and the test compares it with the printed result in the README.
 mod readme_examples {
-    use std::cell::RefCell;
+    use core::cell::RefCell;
 
     thread_local! {
         static PRINTED: RefCell<String> = const { RefCell::new(String::new()) };
@@ -77,7 +77,7 @@ mod readme_examples {
     }
 
     pub(crate) fn take_printed() -> String {
-        PRINTED.with(|printed| std::mem::take(&mut *printed.borrow_mut()))
+        PRINTED.with(|printed| core::mem::take(&mut *printed.borrow_mut()))
     }
 
     mod m0 {
@@ -98,12 +98,11 @@ mod readme_examples {
     mod m1 {
         use ricemath_orthopoly::legendre_p;
 
-        pub(crate) fn example_1() -> Result<(), ricemath_orthopoly::Error> {
+        pub(crate) fn example_1() {
             match legendre_p(2, f64::NAN) {
                 Ok(value) => println!("value = {value}"),
                 Err(error) => println!("error: {error}"),
             }
-            Ok(())
         }
     }
 
@@ -505,25 +504,23 @@ mod readme_examples {
         Ok(())
     }
 
-    fn example_48() -> Result<(), ricemath_orthopoly::Error> {
+    fn example_48() {
         use ricemath_orthopoly::Family;
         let (low, high) = Family::<f64>::Laguerre { alpha: 0.5 }.support();
         println!("{low} {high}");
-        Ok(())
     }
 
-    fn example_49() -> Result<(), ricemath_orthopoly::Error> {
+    fn example_49() {
         use ricemath_orthopoly::Family;
         println!("{}", Family::<f64>::HermiteH.is_symmetric());
         println!("{}", Family::<f64>::Laguerre { alpha: 0.5 }.is_symmetric());
-        Ok(())
     }
 
     pub(crate) fn run_all() -> Vec<String> {
         let mut out = Vec::new();
         m0::example_0().unwrap();
         out.push(take_printed());
-        m1::example_1().unwrap();
+        m1::example_1();
         out.push(take_printed());
         example_2().unwrap();
         out.push(take_printed());
@@ -571,6 +568,11 @@ mod readme_examples {
         out.push(take_printed());
         example_24().unwrap();
         out.push(take_printed());
+        run_rest(&mut out);
+        out
+    }
+
+    fn run_rest(out: &mut Vec<String>) {
         example_25().unwrap();
         out.push(take_printed());
         example_26().unwrap();
@@ -617,11 +619,10 @@ mod readme_examples {
         out.push(take_printed());
         example_47().unwrap();
         out.push(take_printed());
-        example_48().unwrap();
+        example_48();
         out.push(take_printed());
-        example_49().unwrap();
+        example_49();
         out.push(take_printed());
-        out
     }
 }
 
