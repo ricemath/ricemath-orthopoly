@@ -106,6 +106,20 @@ Laguerre: alpha_2 = 5.5, beta_2 = 5
 Gegenbauer: status = 1 (invalid_input), name = lambda, reason = must be finite, greater than -1/2 and not 0
 ```
 
+## Prebuilt archives
+
+You can get prebuilt archives instead of building the library. They are on the [releases page](https://github.com/ricemath/ricemath-orthopoly/releases): https://github.com/ricemath/ricemath-orthopoly/releases
+
+Each archive has the C99 header, the shared library, the static library and the license files.
+
+- **Name:** `ricemath-orthopoly-capi-<version>-<target>.tar.gz`. On Windows the name ends in `.zip`.
+- **Targets:** `x86_64-unknown-linux-gnu`, `aarch64-unknown-linux-gnu`, `x86_64-apple-darwin`, `aarch64-apple-darwin` and `x86_64-pc-windows-msvc`.
+- **Check:** download `SHA256SUMS.txt` from the same release. Then run this command in the folder with the archives.
+
+```sh
+sha256sum -c SHA256SUMS.txt
+```
+
 ## Functions
 
 Each routine has a `double` form `rm_orthopoly_<name>` and a `float` form `rm_orthopoly_<name>_f32`. Every routine returns an `int32_t` status. 0 means success. Each polynomial family has three forms: one value, one value with its slope (`_with_derivative`), and a list of orders (`_all`).
