@@ -3,11 +3,11 @@ package main;
 use strict;
 use warnings;
 use Test2::V0;
-use Carp qw(croak);
-use File::Path qw(make_path);
-use File::Spec ();
-use File::Temp ();
-use version ();
+use Carp                           qw(croak);
+use File::Path                     qw(make_path);
+use File::Spec                     ();
+use File::Temp                     ();
+use version                        ();
 use Math::RiceMath::Orthopoly::FFI ();
 
 is( [ Math::RiceMath::Orthopoly::FFI::library_names('MSWin32') ],
@@ -26,12 +26,20 @@ is( [ Math::RiceMath::Orthopoly::FFI::library_names('linux') ],
 {
     local $ENV{RICEMATH_ORTHOPOLY_LIB} = '/nonexistent/ricemath/lib.so';
     my $err = dies { Math::RiceMath::Orthopoly::FFI::find_library() };
-    isa_ok( $err, ['Math::RiceMath::Orthopoly::Error::LibraryNotFound'], 'missing override throws LibraryNotFound' );
+    isa_ok(
+        $err,
+        ['Math::RiceMath::Orthopoly::Error::LibraryNotFound'],
+        'missing override throws LibraryNotFound'
+    );
     like( "$err", qr{RICEMATH_ORTHOPOLY_LIB}xms, 'message names the variable' );
-    like( "$err", qr{https://github[.]com/ricemath/ricemath-orthopoly/releases}xms, 'message names the releases URL' );
+    like(
+        "$err",
+        qr{https://github[.]com/ricemath/ricemath-orthopoly/releases}xms,
+        'message names the releases URL'
+    );
 }
 
-my $tmp = File::Temp->newdir;
+my $tmp  = File::Temp->newdir;
 my $name = ( Math::RiceMath::Orthopoly::FFI::library_names() )[0];
 
 sub library_file {
@@ -47,39 +55,45 @@ my $alien_file = library_file( File::Spec->catdir( $tmp->dirname, 'alien' ) );
 {
     local $INC{'Alien/RiceMath.pm'} = __FILE__;
     local *Alien::RiceMath::dynamic_libs = sub { return ( '/missing/alien', $alien_file ) };
-    is( Math::RiceMath::Orthopoly::FFI::_alien(), $alien_file,
-        'Alien selects the first existing file' );
+    is( Math::RiceMath::Orthopoly::FFI::_alien(),
+        $alien_file, 'Alien selects the first existing file' );
 }
 {
     local $INC{'Alien/RiceMath.pm'} = __FILE__;
     local *Alien::RiceMath::dynamic_libs = sub { croak 'Alien is unavailable' };
-    is( Math::RiceMath::Orthopoly::FFI::_alien(), undef, 'an optional Alien failure permits fallback' );
+    is( Math::RiceMath::Orthopoly::FFI::_alien(),
+        undef, 'an optional Alien failure permits fallback' );
 }
 {
     local $INC{'FFI/CheckLib.pm'} = __FILE__;
     local *FFI::CheckLib::find_lib = sub { return $alien_file };
-    is( Math::RiceMath::Orthopoly::FFI::_checklib( [$name] ), $alien_file,
-        'optional CheckLib resolves a native library' );
+    is( Math::RiceMath::Orthopoly::FFI::_checklib( [$name] ),
+        $alien_file, 'optional CheckLib resolves a native library' );
 }
 {
     local $ENV{RICEMATH_ORTHOPOLY_LIB} = q{};
     my $share_root = File::Spec->catdir( $tmp->dirname, 'inc' );
-    my $share_file = library_file( File::Spec->catdir(
-        $share_root, 'auto', 'share', 'dist', 'Math-RiceMath-Orthopoly' ) );
-    local @INC = ( $share_root, @INC );
+    my $share_file = library_file(
+        File::Spec->catdir( $share_root, 'auto', 'share', 'dist', 'Math-RiceMath-Orthopoly' ) );
+    local @INC                                    = ( $share_root, @INC );
     local *Math::RiceMath::Orthopoly::FFI::_alien = sub { return $alien_file };
-    is( Math::RiceMath::Orthopoly::FFI::find_library(), $alien_file, 'Alien precedes share directory' );
+    is( Math::RiceMath::Orthopoly::FFI::find_library(),
+        $alien_file, 'Alien precedes share directory' );
     local $ENV{RICEMATH_ORTHOPOLY_LIB} = $share_file;
     is( Math::RiceMath::Orthopoly::FFI::find_library(), $share_file, 'override precedes Alien' );
     $ENV{RICEMATH_ORTHOPOLY_LIB} = q{};
-    local *Math::RiceMath::Orthopoly::FFI::_alien = sub { return };
+    local *Math::RiceMath::Orthopoly::FFI::_alien    = sub {return};
     local *Math::RiceMath::Orthopoly::FFI::_checklib = sub { return $alien_file };
-    is( Math::RiceMath::Orthopoly::FFI::find_library(), $share_file, 'share directory precedes CheckLib' );
+    is( Math::RiceMath::Orthopoly::FFI::find_library(),
+        $share_file, 'share directory precedes CheckLib' );
     local @INC = ( File::Spec->catdir( $tmp->dirname, 'empty' ) );
-    is( Math::RiceMath::Orthopoly::FFI::find_library(), $alien_file, 'CheckLib precedes core directory scan' );
-    local *Math::RiceMath::Orthopoly::FFI::_checklib = sub { return };
-    local *Math::RiceMath::Orthopoly::FFI::_search_dirs = sub { return File::Spec->catdir( $tmp->dirname, 'alien' ) };
-    is( Math::RiceMath::Orthopoly::FFI::find_library(), $alien_file, 'core scan finds an existing file' );
+    is( Math::RiceMath::Orthopoly::FFI::find_library(),
+        $alien_file, 'CheckLib precedes core directory scan' );
+    local *Math::RiceMath::Orthopoly::FFI::_checklib = sub {return};
+    local *Math::RiceMath::Orthopoly::FFI::_search_dirs
+        = sub { return File::Spec->catdir( $tmp->dirname, 'alien' ) };
+    is( Math::RiceMath::Orthopoly::FFI::find_library(),
+        $alien_file, 'core scan finds an existing file' );
 }
 
 subtest 'live FFI calls' => sub {
@@ -90,7 +104,7 @@ subtest 'live FFI calls' => sub {
     }
     require Math::RiceMath::Orthopoly;
     ok( version::is_strict($Math::RiceMath::Orthopoly::VERSION), 'VERSION is strict' );
-    is( Math::RiceMath::Orthopoly::legendre_p( 2, 1.0 ), 1.0, 'legendre_p(2, 1) is 1' );
+    is( Math::RiceMath::Orthopoly::legendre_p( 2, 1.0 ),   1.0, 'legendre_p(2, 1) is 1' );
     is( Math::RiceMath::Orthopoly::chebyshev_t( 2, 0.5 ), -0.5, 'chebyshev_t(2, 0.5) is -0.5' );
     done_testing;
 };

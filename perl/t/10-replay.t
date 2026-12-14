@@ -7,6 +7,7 @@ use Carp       qw(croak);
 use File::Temp ();
 use File::Spec ();
 use FindBin    ();
+
 BEGIN {
     my $up = File::Spec->catdir( $FindBin::Bin, File::Spec->updir, File::Spec->updir );
     if ( !-e File::Spec->catfile( $up, '.git' ) && !defined $ENV{RICEMATH_ORTHOPOLY_RESULTS} ) {
