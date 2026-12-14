@@ -1,0 +1,1 @@
+Plan: rewrite docs/excel.md via generator script (kept out of repo) from functions.json + functions.md; keep technical text under Technical notes; add docs test for examples. Check with tools/check_pages.py.
