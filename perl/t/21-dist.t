@@ -53,7 +53,10 @@ sub run_in_copy {
 is( run_in_copy( $^X,   'Makefile.PL' ), 0, 'perl Makefile.PL works' );
 is( run_in_copy( $make, 'distcheck' ),   0, 'make distcheck works' );
 is( run_in_copy( $make, 'distmeta' ),    0, 'make distmeta works' );
-my $meta = CPAN::Meta->load_file( File::Spec->catfile( $copy, 'META.json' ) );
+my $meta
+    = CPAN::Meta->load_file(
+    File::Spec->catfile( $copy, 'Math-RiceMath-Orthopoly-v0.1.1', 'META.json' ),
+    { lazy_validation => 0 } );
 my $data = $meta->as_struct;
 is( $data->{'meta-spec'}{version}, 2,                        'metadata uses meta-spec 2' );
 is( $data->{author},  ['Kevin J. Rice <info@ricemath.com>'], 'metadata names the author' );
