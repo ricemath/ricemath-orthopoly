@@ -1,7 +1,8 @@
 package body Ricemath_Orthopoly
   with SPARK_Mode => On
 is
-   function Image (Value : Natural) return String;
+   function Image (Value : Natural) return String
+   with Post => Image'Result'Length in 1 .. Natural'Width - 1;
 
    function Image (Value : Natural) return String is
       Text : constant String := Natural'Image (Value);

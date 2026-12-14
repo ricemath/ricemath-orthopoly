@@ -383,7 +383,7 @@ assert ada["version"] == cargo["version"], "Ada version differs from Cargo"
 assert ada["licenses"] == cargo["license"], "Ada licence differs from Cargo"
 assert ada["name"] == "ricemath_orthopoly", "Ada crate name differs"
 assert ada["project-files"] == ["ricemath_orthopoly.gpr"]
-assert "depends-on" not in ada, "Ada library must have no dependency"
+assert "depends-on" not in ada, "Ada library must be dependency free"
 ADA_METADATA
 step "Ada: build with warnings as errors"
 if command -v gprbuild >/dev/null 2>&1; then
@@ -413,7 +413,7 @@ else
 fi
 step "Ada: AUnit tests for Float and Long_Float"
 if command -v gprbuild >/dev/null 2>&1 && \
-    gprls -P aunit >/dev/null 2>&1; then
+    gprls -P ada/tests/tests.gpr >/dev/null 2>&1; then
   nice -n 10 gprbuild -p -j2 -P ada/tests/tests.gpr
   nice -n 10 "$ADA_BUILD_ROOT/bin/run_tests"
 else
