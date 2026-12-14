@@ -2011,7 +2011,7 @@ Output:
 import pyrmathorthopoly as op
 
 op.family_check(op.Family.JACOBI, 0.5, -0.5)
-print('allowed')
+print("allowed")
 ```
 
 Output:
@@ -2369,16 +2369,26 @@ This program catches the errors and prints the attributes:
 ```python
 import pyrmathorthopoly as op
 
-for call in (lambda: op.legendre_p(2, float('nan')),
-             lambda: op.legendre_p(2**20 + 1, 0.5),
-             lambda: op.stieltjes([1.0, 2.0], [1.0], 1),
-             lambda: op.legendre_p(-1, 0.5)):
+for call in (
+    lambda: op.legendre_p(2, float("nan")),
+    lambda: op.legendre_p(2**20 + 1, 0.5),
+    lambda: op.stieltjes([1.0, 2.0], [1.0], 1),
+    lambda: op.legendre_p(-1, 0.5),
+):
     try:
         call()
     except op.OrthopolyError as error:
-        print(type(error).__name__, error.status_name, error.name, error.value, error.limit, error.found, error.expected)
+        print(
+            type(error).__name__,
+            error.status_name,
+            error.name,
+            error.value,
+            error.limit,
+            error.found,
+            error.expected,
+        )
     except ValueError as error:
-        print('ValueError', error)
+        print("ValueError", error)
 ```
 
 Output:

@@ -45,7 +45,7 @@ def test_example_outputs() -> None:
     for code, expected in EXAMPLES:
         if op.BACKEND != "pyo3" and any(word in code for word in BATCH_WORDS):
             continue
-        output = subprocess.check_output(
+        output = subprocess.check_output(  # noqa: S603
             [sys.executable, "-I", "-c", code],
             stderr=subprocess.STDOUT,
             text=True,
@@ -59,8 +59,11 @@ def test_each_function_has_a_section() -> None:
     """Given the public names, when compared with the page, then each has a full section."""
     names = [n for n in op.__all__ if callable(n and getattr(op, n)) and n[0].islower()]
     for name in (n for n in names if not n.endswith("_f32")):
-        match = re.search(rf"^### `{name}`\n(.*?)(?=^#{{1,3}} |\Z)", README, re.MULTILINE | re.DOTALL)
-        truth(match, name)
+        match = re.search(
+            rf"^### `{name}`\n(.*?)(?=^#{{1,3}} |\Z)", README, re.MULTILINE | re.DOTALL
+        )
+        if match is None:
+            raise AssertionError(name)
         for field in FIELDS:
             truth(f"**{field}:**" in match[1], f"{name}: {field}")
         if f"{name}_f32" in op.__all__:
