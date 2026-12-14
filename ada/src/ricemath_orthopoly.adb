@@ -6,18 +6,16 @@ is
 
    function Image (Value : Natural) return String is
       Buffer : String (1 .. Natural'Width - 1) := (others => '0');
-      Cursor : Positive := Buffer'Last;
       Rest   : Natural := Value;
    begin
-      while Rest >= 10 loop
-         pragma Loop_Invariant (Cursor in Buffer'Range);
-         pragma Loop_Invariant (Long_Long_Integer (Rest) < 10**Cursor);
+      for Cursor in reverse Buffer'Range loop
          Buffer (Cursor) := Character'Val (Character'Pos ('0') + Rest mod 10);
          Rest := Rest / 10;
-         Cursor := Cursor - 1;
+         if Rest = 0 then
+            return Buffer (Cursor .. Buffer'Last);
+         end if;
       end loop;
-      Buffer (Cursor) := Character'Val (Character'Pos ('0') + Rest);
-      return Buffer (Cursor .. Buffer'Last);
+      return Buffer;
    end Image;
 
    function Display (Item : Error) return String is

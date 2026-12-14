@@ -55,6 +55,15 @@ package body Contracts is
       Assert
         (Display ((Invalid_Input, 0, 0, "", "")) = "invalid input : ",
          "empty fields");
+      Assert
+        (Display ((Order_Too_Large, 1, 0, "n", "", 2147483647, 10))
+         = "n = 2147483647 is above the limit 10",
+         "ten decimal digits");
+      Assert (Display ((Success, 0, 0, "", "")) = "", "success");
+      Assert
+        (Display ((Empty_Slice, 128, 0, (1 .. 128 => 'x'), ""))
+         = "slice " & (1 .. 128 => 'x') & " is empty",
+         "full text capacity");
    end Error_Text;
 
    procedure Constants (T : in out Test) is
