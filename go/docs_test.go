@@ -139,7 +139,8 @@ func TestReadmeHasSectionsInOrder(t *testing.T) {
 func TestReadmeExampleIsTheFirstMarkedExample(t *testing.T) {
 	readme := readLocal(t, "README.md")
 	ex := readLocal(t, "example_test.go")
-	m := regexp.MustCompile("(?s)```go\n(.*?)```\n\n```text\n(.*?)```").FindStringSubmatch(readme)
+	_, quick, _ := strings.Cut(readme, "\n## Quick start\n")
+	m := regexp.MustCompile("(?s)```go\n(.*?)```\n\n```text\n(.*?)```").FindStringSubmatch(quick)
 	if m == nil {
 		t.Fatal("README.md has no go block and text block")
 	}
