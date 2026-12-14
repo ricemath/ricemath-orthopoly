@@ -1,3 +1,4 @@
+//! tmp
 
 /// Tested copies of the README examples. Each copy has the same lines as its README block.
 /// `println!` writes to a buffer that the test compares with the printed result in the README.
@@ -8,7 +9,7 @@ mod readme_examples {
         static PRINTED: RefCell<String> = const { RefCell::new(String::new()) };
     }
 
-    pub fn push_line(line: &str) {
+    pub(crate) fn push_line(line: &str) {
         PRINTED.with(|printed| {
             let mut printed = printed.borrow_mut();
             printed.push_str(line);
@@ -22,11 +23,11 @@ mod readme_examples {
         };
     }
 
-    pub fn take_printed() -> String {
+    pub(crate) fn take_printed() -> String {
         PRINTED.with(|printed| std::mem::take(&mut *printed.borrow_mut()))
     }
 
-    pub mod quick_start_result {
+    pub(crate) mod quick_start_result {
         use ricemath_orthopoly::{Error, gauss_legendre, legendre_p_with_derivative};
 
         fn main() -> Result<(), Error> {
@@ -40,12 +41,12 @@ mod readme_examples {
             Ok(())
         }
 
-        pub fn run() -> Result<(), Error> {
+        pub(crate) fn run() -> Result<(), Error> {
             main()
         }
     }
 
-    pub mod quick_start_error {
+    pub(crate) mod quick_start_error {
         use ricemath_orthopoly::legendre_p;
 
         fn main() {
@@ -55,26 +56,26 @@ mod readme_examples {
             }
         }
 
-        pub fn run() {
+        pub(crate) fn run() {
             main();
         }
     }
 
-    pub fn example_legendre_p() -> Result<(), ricemath_orthopoly::Error> {
+    pub(crate) fn example_legendre_p() -> Result<(), ricemath_orthopoly::Error> {
         use ricemath_orthopoly::legendre_p;
         let value = legendre_p(3, 0.5_f64)?;
         println!("{value:.6}");
         Ok(())
     }
 
-    pub fn example_legendre_p_with_derivative() -> Result<(), ricemath_orthopoly::Error> {
+    pub(crate) fn example_legendre_p_with_derivative() -> Result<(), ricemath_orthopoly::Error> {
         use ricemath_orthopoly::legendre_p_with_derivative;
         let (value, slope) = legendre_p_with_derivative(3, 0.5_f64)?;
         println!("{value:.6} {slope:.6}");
         Ok(())
     }
 
-    pub fn example_legendre_p_all() -> Result<(), ricemath_orthopoly::Error> {
+    pub(crate) fn example_legendre_p_all() -> Result<(), ricemath_orthopoly::Error> {
         use ricemath_orthopoly::legendre_p_all;
         let mut out = [0.0_f64; 4];
         legendre_p_all(0.5_f64, &mut out)?;
@@ -82,21 +83,21 @@ mod readme_examples {
         Ok(())
     }
 
-    pub fn example_chebyshev_t() -> Result<(), ricemath_orthopoly::Error> {
+    pub(crate) fn example_chebyshev_t() -> Result<(), ricemath_orthopoly::Error> {
         use ricemath_orthopoly::chebyshev_t;
         let value = chebyshev_t(3, 0.5_f64)?;
         println!("{value:.6}");
         Ok(())
     }
 
-    pub fn example_chebyshev_t_with_derivative() -> Result<(), ricemath_orthopoly::Error> {
+    pub(crate) fn example_chebyshev_t_with_derivative() -> Result<(), ricemath_orthopoly::Error> {
         use ricemath_orthopoly::chebyshev_t_with_derivative;
         let (value, slope) = chebyshev_t_with_derivative(3, 0.5_f64)?;
         println!("{value:.6} {slope:.6}");
         Ok(())
     }
 
-    pub fn example_chebyshev_t_all() -> Result<(), ricemath_orthopoly::Error> {
+    pub(crate) fn example_chebyshev_t_all() -> Result<(), ricemath_orthopoly::Error> {
         use ricemath_orthopoly::chebyshev_t_all;
         let mut out = [0.0_f64; 4];
         chebyshev_t_all(0.5_f64, &mut out)?;
@@ -104,21 +105,21 @@ mod readme_examples {
         Ok(())
     }
 
-    pub fn example_chebyshev_u() -> Result<(), ricemath_orthopoly::Error> {
+    pub(crate) fn example_chebyshev_u() -> Result<(), ricemath_orthopoly::Error> {
         use ricemath_orthopoly::chebyshev_u;
         let value = chebyshev_u(3, 0.5_f64)?;
         println!("{value:.6}");
         Ok(())
     }
 
-    pub fn example_chebyshev_u_with_derivative() -> Result<(), ricemath_orthopoly::Error> {
+    pub(crate) fn example_chebyshev_u_with_derivative() -> Result<(), ricemath_orthopoly::Error> {
         use ricemath_orthopoly::chebyshev_u_with_derivative;
         let (value, slope) = chebyshev_u_with_derivative(3, 0.5_f64)?;
         println!("{value:.6} {slope:.6}");
         Ok(())
     }
 
-    pub fn example_chebyshev_u_all() -> Result<(), ricemath_orthopoly::Error> {
+    pub(crate) fn example_chebyshev_u_all() -> Result<(), ricemath_orthopoly::Error> {
         use ricemath_orthopoly::chebyshev_u_all;
         let mut out = [0.0_f64; 4];
         chebyshev_u_all(0.5_f64, &mut out)?;
@@ -126,21 +127,21 @@ mod readme_examples {
         Ok(())
     }
 
-    pub fn example_hermite_h() -> Result<(), ricemath_orthopoly::Error> {
+    pub(crate) fn example_hermite_h() -> Result<(), ricemath_orthopoly::Error> {
         use ricemath_orthopoly::hermite_h;
         let value = hermite_h(3, 1.5_f64)?;
         println!("{value:.6}");
         Ok(())
     }
 
-    pub fn example_hermite_h_with_derivative() -> Result<(), ricemath_orthopoly::Error> {
+    pub(crate) fn example_hermite_h_with_derivative() -> Result<(), ricemath_orthopoly::Error> {
         use ricemath_orthopoly::hermite_h_with_derivative;
         let (value, slope) = hermite_h_with_derivative(3, 1.5_f64)?;
         println!("{value:.6} {slope:.6}");
         Ok(())
     }
 
-    pub fn example_hermite_h_all() -> Result<(), ricemath_orthopoly::Error> {
+    pub(crate) fn example_hermite_h_all() -> Result<(), ricemath_orthopoly::Error> {
         use ricemath_orthopoly::hermite_h_all;
         let mut out = [0.0_f64; 4];
         hermite_h_all(1.5_f64, &mut out)?;
@@ -148,21 +149,21 @@ mod readme_examples {
         Ok(())
     }
 
-    pub fn example_hermite_he() -> Result<(), ricemath_orthopoly::Error> {
+    pub(crate) fn example_hermite_he() -> Result<(), ricemath_orthopoly::Error> {
         use ricemath_orthopoly::hermite_he;
         let value = hermite_he(3, 1.5_f64)?;
         println!("{value:.6}");
         Ok(())
     }
 
-    pub fn example_hermite_he_with_derivative() -> Result<(), ricemath_orthopoly::Error> {
+    pub(crate) fn example_hermite_he_with_derivative() -> Result<(), ricemath_orthopoly::Error> {
         use ricemath_orthopoly::hermite_he_with_derivative;
         let (value, slope) = hermite_he_with_derivative(3, 1.5_f64)?;
         println!("{value:.6} {slope:.6}");
         Ok(())
     }
 
-    pub fn example_hermite_he_all() -> Result<(), ricemath_orthopoly::Error> {
+    pub(crate) fn example_hermite_he_all() -> Result<(), ricemath_orthopoly::Error> {
         use ricemath_orthopoly::hermite_he_all;
         let mut out = [0.0_f64; 4];
         hermite_he_all(1.5_f64, &mut out)?;
@@ -170,21 +171,21 @@ mod readme_examples {
         Ok(())
     }
 
-    pub fn example_laguerre_l() -> Result<(), ricemath_orthopoly::Error> {
+    pub(crate) fn example_laguerre_l() -> Result<(), ricemath_orthopoly::Error> {
         use ricemath_orthopoly::laguerre_l;
         let value = laguerre_l(3, 1.5_f64)?;
         println!("{value:.6}");
         Ok(())
     }
 
-    pub fn example_laguerre_l_with_derivative() -> Result<(), ricemath_orthopoly::Error> {
+    pub(crate) fn example_laguerre_l_with_derivative() -> Result<(), ricemath_orthopoly::Error> {
         use ricemath_orthopoly::laguerre_l_with_derivative;
         let (value, slope) = laguerre_l_with_derivative(3, 1.5_f64)?;
         println!("{value:.6} {slope:.6}");
         Ok(())
     }
 
-    pub fn example_laguerre_l_all() -> Result<(), ricemath_orthopoly::Error> {
+    pub(crate) fn example_laguerre_l_all() -> Result<(), ricemath_orthopoly::Error> {
         use ricemath_orthopoly::laguerre_l_all;
         let mut out = [0.0_f64; 4];
         laguerre_l_all(1.5_f64, &mut out)?;
@@ -192,21 +193,21 @@ mod readme_examples {
         Ok(())
     }
 
-    pub fn example_gen_laguerre_l() -> Result<(), ricemath_orthopoly::Error> {
+    pub(crate) fn example_gen_laguerre_l() -> Result<(), ricemath_orthopoly::Error> {
         use ricemath_orthopoly::gen_laguerre_l;
         let value = gen_laguerre_l(3, 0.5_f64, 1.5_f64)?;
         println!("{value:.6}");
         Ok(())
     }
 
-    pub fn example_gen_laguerre_l_with_derivative() -> Result<(), ricemath_orthopoly::Error> {
+    pub(crate) fn example_gen_laguerre_l_with_derivative() -> Result<(), ricemath_orthopoly::Error> {
         use ricemath_orthopoly::gen_laguerre_l_with_derivative;
         let (value, slope) = gen_laguerre_l_with_derivative(3, 0.5_f64, 1.5_f64)?;
         println!("{value:.6} {slope:.6}");
         Ok(())
     }
 
-    pub fn example_gen_laguerre_l_all() -> Result<(), ricemath_orthopoly::Error> {
+    pub(crate) fn example_gen_laguerre_l_all() -> Result<(), ricemath_orthopoly::Error> {
         use ricemath_orthopoly::gen_laguerre_l_all;
         let mut out = [0.0_f64; 4];
         gen_laguerre_l_all(0.5_f64, 1.5_f64, &mut out)?;
@@ -214,21 +215,21 @@ mod readme_examples {
         Ok(())
     }
 
-    pub fn example_gegenbauer_c() -> Result<(), ricemath_orthopoly::Error> {
+    pub(crate) fn example_gegenbauer_c() -> Result<(), ricemath_orthopoly::Error> {
         use ricemath_orthopoly::gegenbauer_c;
         let value = gegenbauer_c(3, 1.5_f64, 0.5_f64)?;
         println!("{value:.6}");
         Ok(())
     }
 
-    pub fn example_gegenbauer_c_with_derivative() -> Result<(), ricemath_orthopoly::Error> {
+    pub(crate) fn example_gegenbauer_c_with_derivative() -> Result<(), ricemath_orthopoly::Error> {
         use ricemath_orthopoly::gegenbauer_c_with_derivative;
         let (value, slope) = gegenbauer_c_with_derivative(3, 1.5_f64, 0.5_f64)?;
         println!("{value:.6} {slope:.6}");
         Ok(())
     }
 
-    pub fn example_gegenbauer_c_all() -> Result<(), ricemath_orthopoly::Error> {
+    pub(crate) fn example_gegenbauer_c_all() -> Result<(), ricemath_orthopoly::Error> {
         use ricemath_orthopoly::gegenbauer_c_all;
         let mut out = [0.0_f64; 4];
         gegenbauer_c_all(1.5_f64, 0.5_f64, &mut out)?;
@@ -236,21 +237,21 @@ mod readme_examples {
         Ok(())
     }
 
-    pub fn example_jacobi_p() -> Result<(), ricemath_orthopoly::Error> {
+    pub(crate) fn example_jacobi_p() -> Result<(), ricemath_orthopoly::Error> {
         use ricemath_orthopoly::jacobi_p;
         let value = jacobi_p(3, 0.5_f64, 1.0_f64, 0.5_f64)?;
         println!("{value:.6}");
         Ok(())
     }
 
-    pub fn example_jacobi_p_with_derivative() -> Result<(), ricemath_orthopoly::Error> {
+    pub(crate) fn example_jacobi_p_with_derivative() -> Result<(), ricemath_orthopoly::Error> {
         use ricemath_orthopoly::jacobi_p_with_derivative;
         let (value, slope) = jacobi_p_with_derivative(3, 0.5_f64, 1.0_f64, 0.5_f64)?;
         println!("{value:.6} {slope:.6}");
         Ok(())
     }
 
-    pub fn example_jacobi_p_all() -> Result<(), ricemath_orthopoly::Error> {
+    pub(crate) fn example_jacobi_p_all() -> Result<(), ricemath_orthopoly::Error> {
         use ricemath_orthopoly::jacobi_p_all;
         let mut out = [0.0_f64; 4];
         jacobi_p_all(0.5_f64, 1.0_f64, 0.5_f64, &mut out)?;
@@ -258,14 +259,14 @@ mod readme_examples {
         Ok(())
     }
 
-    pub fn example_recurrence_coefficients() -> Result<(), ricemath_orthopoly::Error> {
+    pub(crate) fn example_recurrence_coefficients() -> Result<(), ricemath_orthopoly::Error> {
         use ricemath_orthopoly::{Family, recurrence_coefficients};
         let (alpha, beta) = recurrence_coefficients(Family::<f64>::Legendre, 3)?;
         println!("{alpha:.6} {beta:.6}");
         Ok(())
     }
 
-    pub fn example_recurrence_table() -> Result<(), ricemath_orthopoly::Error> {
+    pub(crate) fn example_recurrence_table() -> Result<(), ricemath_orthopoly::Error> {
         use ricemath_orthopoly::{Family, recurrence_table};
         let mut alpha = [0.0_f64; 4];
         let mut beta = [0.0_f64; 4];
@@ -275,7 +276,7 @@ mod readme_examples {
         Ok(())
     }
 
-    pub fn example_gauss_legendre() -> Result<(), ricemath_orthopoly::Error> {
+    pub(crate) fn example_gauss_legendre() -> Result<(), ricemath_orthopoly::Error> {
         use ricemath_orthopoly::gauss_legendre;
         let mut nodes = [0.0_f64; 3];
         let mut weights = [0.0_f64; 3];
@@ -285,7 +286,7 @@ mod readme_examples {
         Ok(())
     }
 
-    pub fn example_gauss_chebyshev_t() -> Result<(), ricemath_orthopoly::Error> {
+    pub(crate) fn example_gauss_chebyshev_t() -> Result<(), ricemath_orthopoly::Error> {
         use ricemath_orthopoly::gauss_chebyshev_t;
         let mut nodes = [0.0_f64; 3];
         let mut weights = [0.0_f64; 3];
@@ -295,7 +296,7 @@ mod readme_examples {
         Ok(())
     }
 
-    pub fn example_gauss_chebyshev_u() -> Result<(), ricemath_orthopoly::Error> {
+    pub(crate) fn example_gauss_chebyshev_u() -> Result<(), ricemath_orthopoly::Error> {
         use ricemath_orthopoly::gauss_chebyshev_u;
         let mut nodes = [0.0_f64; 3];
         let mut weights = [0.0_f64; 3];
@@ -305,7 +306,7 @@ mod readme_examples {
         Ok(())
     }
 
-    pub fn example_gauss_lobatto_legendre() -> Result<(), ricemath_orthopoly::Error> {
+    pub(crate) fn example_gauss_lobatto_legendre() -> Result<(), ricemath_orthopoly::Error> {
         use ricemath_orthopoly::gauss_lobatto_legendre;
         let mut nodes = [0.0_f64; 4];
         let mut weights = [0.0_f64; 4];
@@ -315,7 +316,7 @@ mod readme_examples {
         Ok(())
     }
 
-    pub fn example_gauss_radau_legendre() -> Result<(), ricemath_orthopoly::Error> {
+    pub(crate) fn example_gauss_radau_legendre() -> Result<(), ricemath_orthopoly::Error> {
         use ricemath_orthopoly::gauss_radau_legendre;
         let mut nodes = [0.0_f64; 3];
         let mut weights = [0.0_f64; 3];
@@ -325,7 +326,7 @@ mod readme_examples {
         Ok(())
     }
 
-    pub fn example_gauss_hermite() -> Result<(), ricemath_orthopoly::Error> {
+    pub(crate) fn example_gauss_hermite() -> Result<(), ricemath_orthopoly::Error> {
         use ricemath_orthopoly::gauss_hermite;
         let mut nodes = [0.0_f64; 3];
         let mut weights = [0.0_f64; 3];
@@ -336,7 +337,7 @@ mod readme_examples {
         Ok(())
     }
 
-    pub fn example_gauss_hermite_e() -> Result<(), ricemath_orthopoly::Error> {
+    pub(crate) fn example_gauss_hermite_e() -> Result<(), ricemath_orthopoly::Error> {
         use ricemath_orthopoly::gauss_hermite_e;
         let mut nodes = [0.0_f64; 3];
         let mut weights = [0.0_f64; 3];
@@ -347,7 +348,7 @@ mod readme_examples {
         Ok(())
     }
 
-    pub fn example_gauss_laguerre() -> Result<(), ricemath_orthopoly::Error> {
+    pub(crate) fn example_gauss_laguerre() -> Result<(), ricemath_orthopoly::Error> {
         use ricemath_orthopoly::gauss_laguerre;
         let mut nodes = [0.0_f64; 3];
         let mut weights = [0.0_f64; 3];
@@ -358,7 +359,7 @@ mod readme_examples {
         Ok(())
     }
 
-    pub fn example_gauss_gen_laguerre() -> Result<(), ricemath_orthopoly::Error> {
+    pub(crate) fn example_gauss_gen_laguerre() -> Result<(), ricemath_orthopoly::Error> {
         use ricemath_orthopoly::gauss_gen_laguerre;
         let mut nodes = [0.0_f64; 3];
         let mut weights = [0.0_f64; 3];
@@ -369,7 +370,7 @@ mod readme_examples {
         Ok(())
     }
 
-    pub fn example_gauss_gegenbauer() -> Result<(), ricemath_orthopoly::Error> {
+    pub(crate) fn example_gauss_gegenbauer() -> Result<(), ricemath_orthopoly::Error> {
         use ricemath_orthopoly::gauss_gegenbauer;
         let mut nodes = [0.0_f64; 3];
         let mut weights = [0.0_f64; 3];
@@ -380,7 +381,7 @@ mod readme_examples {
         Ok(())
     }
 
-    pub fn example_gauss_jacobi() -> Result<(), ricemath_orthopoly::Error> {
+    pub(crate) fn example_gauss_jacobi() -> Result<(), ricemath_orthopoly::Error> {
         use ricemath_orthopoly::gauss_jacobi;
         let mut nodes = [0.0_f64; 3];
         let mut weights = [0.0_f64; 3];
@@ -391,7 +392,7 @@ mod readme_examples {
         Ok(())
     }
 
-    pub fn example_gauss_from_recurrence() -> Result<(), ricemath_orthopoly::Error> {
+    pub(crate) fn example_gauss_from_recurrence() -> Result<(), ricemath_orthopoly::Error> {
         use ricemath_orthopoly::{Family, gauss_from_recurrence, recurrence_table};
         let mut alpha = [0.0_f64; 3];
         let mut beta = [0.0_f64; 3];
@@ -405,7 +406,7 @@ mod readme_examples {
         Ok(())
     }
 
-    pub fn example_chebyshev_series() -> Result<(), ricemath_orthopoly::Error> {
+    pub(crate) fn example_chebyshev_series() -> Result<(), ricemath_orthopoly::Error> {
         use ricemath_orthopoly::chebyshev_series;
         let coeffs = [1.0_f64, 2.0, 3.0];
         let value = chebyshev_series(&coeffs, 0.5_f64)?;
@@ -413,7 +414,7 @@ mod readme_examples {
         Ok(())
     }
 
-    pub fn example_legendre_series() -> Result<(), ricemath_orthopoly::Error> {
+    pub(crate) fn example_legendre_series() -> Result<(), ricemath_orthopoly::Error> {
         use ricemath_orthopoly::legendre_series;
         let coeffs = [1.0_f64, 2.0, 3.0];
         let value = legendre_series(&coeffs, 0.5_f64)?;
@@ -421,7 +422,7 @@ mod readme_examples {
         Ok(())
     }
 
-    pub fn example_stieltjes() -> Result<(), ricemath_orthopoly::Error> {
+    pub(crate) fn example_stieltjes() -> Result<(), ricemath_orthopoly::Error> {
         use ricemath_orthopoly::stieltjes;
         let nodes = [0.0_f64, 1.0, 2.0, 3.0];
         let weights = [1.0_f64; 4];
@@ -434,7 +435,7 @@ mod readme_examples {
         Ok(())
     }
 
-    pub fn example_lanczos() -> Result<(), ricemath_orthopoly::Error> {
+    pub(crate) fn example_lanczos() -> Result<(), ricemath_orthopoly::Error> {
         use ricemath_orthopoly::lanczos;
         let nodes = [0.0_f64, 1.0, 2.0, 3.0];
         let weights = [1.0_f64; 4];
@@ -447,7 +448,7 @@ mod readme_examples {
         Ok(())
     }
 
-    pub fn example_family_check() -> Result<(), ricemath_orthopoly::Error> {
+    pub(crate) fn example_family_check() -> Result<(), ricemath_orthopoly::Error> {
         use ricemath_orthopoly::Family;
         let family = Family::Jacobi { alpha: 0.5_f64, beta: 1.0 };
         family.check()?;
@@ -455,24 +456,24 @@ mod readme_examples {
         Ok(())
     }
 
-    pub fn example_family_support() -> Result<(), ricemath_orthopoly::Error> {
+    pub(crate) fn example_family_support() -> Result<(), ricemath_orthopoly::Error> {
         use ricemath_orthopoly::Family;
         let (low, high) = Family::<f64>::Laguerre { alpha: 0.5 }.support();
         println!("{low} {high}");
         Ok(())
     }
 
-    pub fn example_family_is_symmetric() -> Result<(), ricemath_orthopoly::Error> {
+    pub(crate) fn example_family_is_symmetric() -> Result<(), ricemath_orthopoly::Error> {
         use ricemath_orthopoly::Family;
         println!("{}", Family::<f64>::HermiteH.is_symmetric());
         println!("{}", Family::<f64>::Laguerre { alpha: 0.5 }.is_symmetric());
         Ok(())
     }
 
-    pub type Runner = fn() -> Result<(), ricemath_orthopoly::Error>;
+    pub(crate) type Runner = fn() -> Result<(), ricemath_orthopoly::Error>;
 
     /// Each function example, with the name of its README section.
-    pub const RUNNERS: [(&str, Runner); 48] = [
+    pub(crate) const RUNNERS: [(&str, Runner); 48] = [
         ("legendre_p", example_legendre_p),
         ("legendre_p_with_derivative", example_legendre_p_with_derivative),
         ("legendre_p_all", example_legendre_p_all),
