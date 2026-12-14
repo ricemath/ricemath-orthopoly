@@ -447,6 +447,7 @@ step "Perl: standalone tarball test outside the repository"
   (cd "$src_tmp/perl" && perl Makefile.PL && make distcheck && make dist)
   tar -xzf "$src_tmp/perl/Math-RiceMath-Orthopoly-v0.1.1.tar.gz" -C "$out_tmp"
   cd "$out_tmp/Math-RiceMath-Orthopoly-v0.1.1"
+  unset RICEMATH_ORTHOPOLY_RESULTS
   perl Makefile.PL && RICEMATH_ORTHOPOLY_LIB="$perl_lib" make test
 )
 

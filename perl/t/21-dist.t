@@ -11,6 +11,7 @@ use File::Path ();
 use File::Spec ();
 use File::Temp ();
 use FindBin    ();
+use CPAN::Meta ();
 
 BEGIN {
     my $up = File::Spec->catdir( $FindBin::Bin, File::Spec->updir, File::Spec->updir );
@@ -51,7 +52,24 @@ sub run_in_copy {
 
 is( run_in_copy( $^X,   'Makefile.PL' ), 0, 'perl Makefile.PL works' );
 is( run_in_copy( $make, 'distcheck' ),   0, 'make distcheck works' );
-is( run_in_copy( $make, 'dist' ),        0, 'make dist works' );
+is( run_in_copy( $make, 'distmeta' ),    0, 'make distmeta works' );
+my $meta = CPAN::Meta->load_file( File::Spec->catfile( $copy, 'META.json' ) );
+my $data = $meta->as_struct;
+is( $data->{'meta-spec'}{version}, 2,                        'metadata uses meta-spec 2' );
+is( $data->{author},  ['Kevin J. Rice <info@ricemath.com>'], 'metadata names the author' );
+is( $data->{license}, [qw(mit apache_2_0)],                  'metadata permits either licence' );
+is( $data->{resources},
+    {   homepage   => 'https://github.com/ricemath/ricemath-orthopoly/blob/HEAD/docs/perl.md',
+        repository => {
+            type => 'git',
+            url  => 'https://github.com/ricemath/ricemath-orthopoly.git',
+            web  => 'https://github.com/ricemath/ricemath-orthopoly',
+        },
+        bugtracker => { web => 'https://github.com/ricemath/ricemath-orthopoly/issues' },
+    },
+    'metadata gives the project resources'
+);
+is( run_in_copy( $make, 'dist' ), 0, 'make dist works' );
 my @tarballs = glob File::Spec->catfile( $copy, '*.tar.gz' );
 is( scalar @tarballs, 1, 'make dist wrote one tarball' );
 is( [ map { ( File::Spec->splitpath($_) )[2] } @tarballs ],
