@@ -48,6 +48,11 @@ if (process.argv[2] === '--check-workflows') {
       declared.push(match[1] ?? match[2]);
     }
     for (const name of declared) assert.ok(providers.has(name), `setup: unknown gate tool ${name}`);
+    const pythonModules = new Set(['sysconfig', 'shutil', 'pytest', 'setuptools', 'wheel']);
+    for (const match of gate.matchAll(/python3 -c 'import (\w+)/g)) {
+      assert.ok(pythonModules.has(match[1]), `setup: unknown Python module ${match[1]}`);
+    }
+
     const installedTargets = recipe.filter((line) => line.startsWith('rustup target add ')).join(' ');
     const gateTargets = [...gate.matchAll(/for target in ([^;\n]+); do/g)]
       .flatMap((match) => match[1].split(/\s+/));
@@ -100,6 +105,10 @@ if (process.argv[2] === '--check-workflows') {
   test('a new gate tool needs a setup provider', () => {
     assert.throws(() => checkSetup(setup, 'for tool in new-checker; do\n  require_tool "$tool"\ndone'),
       /setup: unknown gate tool new-checker/);
+  });
+  test('a new Python module needs a setup provider', () => {
+    assert.throws(() => checkSetup(setup, "python3 -c 'import new_module'"),
+      /setup: unknown Python module new_module/);
   });
   test('a new gate target needs an install', () => {
     assert.throws(() => checkSetup(setup, 'for target in new-rust-target; do\n  require_target "$target"\ndone'),
