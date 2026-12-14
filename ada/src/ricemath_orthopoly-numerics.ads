@@ -11,7 +11,9 @@ package Ricemath_Orthopoly.Numerics with SPARK_Mode => Off is
    Epsilon         : constant Real := Real'Model_Epsilon;
    Max             : constant Real := Real'Last;
    Min_Positive    : constant Real := Real'Model_Small;
-   Infinity        : constant Real'Base := Real'Base'Value ("+Inf");
+   function Infinity_Value (Largest : Real'Base) return Real'Base
+   is (Largest * 2.0);
+   Infinity        : constant Real'Base := Infinity_Value (Real'Last);
    Mantissa_Digits : constant Natural := Real'Machine_Mantissa;
 
    type Family_Kind is
