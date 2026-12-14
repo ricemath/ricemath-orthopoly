@@ -1,10 +1,4 @@
 //! Run README and guide examples and check documentation contracts.
-#![allow(
-    clippy::unnecessary_wraps,
-    clippy::too_many_lines,
-    clippy::std_instead_of_core,
-    reason = "generated README example copies"
-)]
 
 use std::collections::BTreeSet;
 
