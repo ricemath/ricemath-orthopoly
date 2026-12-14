@@ -1,4 +1,5 @@
 //! The C blocks of docs/c-api.md run and print what the page shows.
+#![allow(clippy::expect_used)]
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
@@ -76,11 +77,11 @@ fn program(code: &str) -> String {
     let mut src =
         String::from("#include \"ricemath_orthopoly.h\"\n#include <stdio.h>\n\nint main(void) {\n");
     for l in code.lines() {
-        src.push_str(&if l.is_empty() {
-            "\n".to_string()
-        } else {
-            format!("    {l}\n")
-        });
+        if !l.is_empty() {
+            src.push_str("    ");
+            src.push_str(l);
+        }
+        src.push('\n');
     }
     src.push_str("    return 0;\n}\n");
     src
