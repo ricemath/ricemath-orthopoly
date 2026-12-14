@@ -18,6 +18,7 @@ File::Find::find(
             return if -d $File::Find::name;
             my $rel = File::Spec->abs2rel( $File::Find::name, $perl_dir );
             $rel =~ s{\\}{/}gxms;
+            return if $rel =~ m{\A (?: blib/ | Makefile \z | Makefile[.]old \z | pm_to_blib \z | MYMETA[.] | META[.](?:yml|json) \z )}xms;
             $on_disk{$rel} = 1;
         },
     },
@@ -29,6 +30,8 @@ open my $fh, '<', File::Spec->catfile( $perl_dir, 'MANIFEST' ) or croak "MANIFES
 while ( my $line = <$fh> ) {
     chomp $line;
     next if $line eq q{};
+    $line =~ s{\s.*}{}xms;
+    next if $line =~ m{\A META[.](?:yml|json) \z}xms;
     $in_manifest{$line} = 1;
 }
 close $fh or croak "MANIFEST: $!";
@@ -36,18 +39,25 @@ close $fh or croak "MANIFEST: $!";
 is( [ grep { !$in_manifest{$_} } sort keys %on_disk ], [], 'every file of perl/ is in MANIFEST' );
 is( [ grep { !$on_disk{$_} } sort keys %in_manifest ], [], 'every MANIFEST line exists' );
 
+my $cargo_file = File::Spec->catfile( $root, 'Cargo.toml' );
 my $cargo_version;
-open my $cargo, '<', File::Spec->catfile( $root, 'Cargo.toml' ) or croak "Cargo.toml: $!";
-while ( my $line = <$cargo> ) {
-    if ( $line =~ m{\A version \s* = \s* "([^"]+)"}xms ) {
-        $cargo_version = $1;
-        last;
+if ( -f $cargo_file ) {
+    open my $cargo, '<', $cargo_file or croak "Cargo.toml: $!";
+    while ( my $line = <$cargo> ) {
+        if ( $line =~ m{\A version \s* = \s* "([^"]+)"}xms ) {
+            $cargo_version = $1;
+            last;
+        }
     }
+    close $cargo or croak "Cargo.toml: $!";
 }
-close $cargo or croak "Cargo.toml: $!";
 
 ok( lives { require Math::RiceMath::Orthopoly }, 'the module loads' );
-is( $Math::RiceMath::Orthopoly::VERSION, $cargo_version, '$VERSION equals the Cargo.toml version' );
+ok( version::is_strict($Math::RiceMath::Orthopoly::VERSION), '$VERSION is strict' );
+if ( defined $cargo_version ) {
+    ( my $plain = $Math::RiceMath::Orthopoly::VERSION ) =~ s{\A v}{}xms;
+    is( $plain, $cargo_version, '$VERSION equals the Cargo.toml version' );
+}
 
 done_testing;
 

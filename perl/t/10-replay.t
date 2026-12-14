@@ -5,7 +5,14 @@ use warnings;
 use Test2::V0;
 use Carp       qw(croak);
 use File::Temp ();
+use File::Spec ();
 use FindBin    ();
+BEGIN {
+    my $up = File::Spec->catdir( $FindBin::Bin, File::Spec->updir, File::Spec->updir );
+    if ( !-e File::Spec->catfile( $up, '.git' ) && !defined $ENV{RICEMATH_ORTHOPOLY_RESULTS} ) {
+        plan( skip_all => 'repository checkout or RICEMATH_ORTHOPOLY_RESULTS required' );
+    }
+}
 use lib "$FindBin::Bin/lib";
 use Replay qw(results_path read_results replay_call public_names);
 

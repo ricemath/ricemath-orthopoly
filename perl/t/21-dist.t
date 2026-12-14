@@ -11,6 +11,10 @@ use File::Path ();
 use File::Spec ();
 use File::Temp ();
 use FindBin    ();
+BEGIN {
+    my $up = File::Spec->catdir( $FindBin::Bin, File::Spec->updir, File::Spec->updir );
+    if ( !-e File::Spec->catfile( $up, '.git' ) ) { plan( skip_all => 'repository checkout required' ) }
+}
 
 my $make = $ENV{MAKE} // 'make';
 if ( system("$make --version >/dev/null 2>&1") != 0 ) {
