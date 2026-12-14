@@ -3,7 +3,6 @@ package body Ricemath_Orthopoly
 is
    function Image (Value : Natural) return String
    with Post => Image'Result'Length in 1 .. Natural'Width - 1;
-
    function Image (Value : Natural) return String is
       Buffer : String (1 .. Natural'Width - 1) := (others => '0');
       Rest   : Natural := Value;
@@ -17,7 +16,6 @@ is
       end loop;
       return Buffer;
    end Image;
-
    function Display (Item : Error) return String is
    begin
       case Item.Kind is

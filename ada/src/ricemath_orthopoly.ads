@@ -4,7 +4,6 @@ is
    Version     : constant String := "0.1.1";
    Max_Order   : constant := 2**20;
    Batch_Chunk : constant := 64;
-
    type Status_Kind is
      (Success,
       Invalid_Input,
@@ -12,11 +11,9 @@ is
       Length_Mismatch,
       Empty_Slice,
       No_Convergence);
-
    --  Strings are owned by the value. No allocation or exception is needed.
    --  Rust uses static names and reasons; each current text fits this bound.
    subtype Text_Length is Natural range 0 .. 128;
-
    type Error
      (Kind          : Status_Kind := Success;
       Name_Length   : Text_Length := 0;
@@ -37,9 +34,7 @@ is
             null;
       end case;
    end record;
-
    function Display (Item : Error) return String;
-
    type Batch_Status is (Batch_Length_Mismatch, Batch_Input);
    type Batch_Error
      (Kind          : Batch_Status := Batch_Input;
@@ -58,7 +53,6 @@ is
             Detail   : Error (Input_Kind, Name_Length, Reason_Length);
       end case;
    end record;
-
    generic
       type Real is digits <>;
    package Numerics with SPARK_Mode => Off is
@@ -76,7 +70,6 @@ is
       is (Largest * 2.0);
       Infinity        : constant Real'Base := Infinity_Value (Real'Last);
       Mantissa_Digits : constant Natural := Real'Machine_Mantissa;
-
       type Family_Kind is
         (Legendre,
          Chebyshev_T,
@@ -105,7 +98,6 @@ is
                null;
          end case;
       end record;
-
       --  Scalar, derivative and recurrence results share the Rust error value.
       type Result
         (Kind          : Status_Kind := Success;
@@ -121,7 +113,6 @@ is
          end case;
       end record;
    end Numerics;
-
    package Single is new Numerics (Float);
    package Double is new Numerics (Long_Float);
 end Ricemath_Orthopoly;

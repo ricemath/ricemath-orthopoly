@@ -18,11 +18,9 @@ procedure Run_Tests with SPARK_Mode => Off is
       procedure Error_Text (T : in out Test);
       procedure Constants (T : in out Test);
    end Contracts;
-
    package body Contracts is
       use AUnit.Assertions;
       use Ricemath_Orthopoly;
-
       procedure Check (Actual, Expected : Natural; Message : String);
       procedure Check (Actual, Expected : Natural; Message : String) is
       begin
@@ -55,47 +53,38 @@ procedure Run_Tests with SPARK_Mode => Off is
         Float_Constants (Float, Single, 24, -126);
       procedure Double_Constants is new
         Float_Constants (Long_Float, Double, 53, -1022);
-
       procedure Error_Text (T : in out Test) is
          pragma Unreferenced (T);
+         procedure Text (Item : Error; Expected : String);
+         procedure Text (Item : Error; Expected : String) is
+         begin
+            Assert (Display (Item) = Expected, Expected);
+         end Text;
       begin
          --  Given each Rust error, when displayed, then its text agrees.
-         Assert
-           (Display ((Invalid_Input, 1, 14, "x", "must be finite"))
-            = "invalid input x: must be finite",
-            "invalid input");
-         Assert
-           (Display ((Order_Too_Large, 1, 0, "n", "", 9, 8))
-            = "n = 9 is above the limit 8",
-            "order limit");
-         Assert
-           (Display ((Length_Mismatch, 7, 0, "weights", "", 4, 3))
-            = "slice weights has length 3, it must have length 4",
-            "length");
-         Assert
-           (Display ((Empty_Slice, 3, 0, "out", "")) = "slice out is empty",
-            "empty slice");
-         Assert
-           (Display ((No_Convergence, 0, 2, "", "QL")) = "no convergence: QL",
-            "iteration");
-         Assert
-           (Display ((Order_Too_Large, 0, 0, "", "", 0, 0))
-            = " = 0 is above the limit 0",
-            "zero has no leading blank");
-         Assert
-           (Display ((Invalid_Input, 0, 0, "", "")) = "invalid input : ",
-            "empty fields");
-         Assert
-           (Display ((Order_Too_Large, 1, 0, "n", "", 2147483647, 10))
-            = "n = 2147483647 is above the limit 10",
-            "ten decimal digits");
-         Assert (Display ((Success, 0, 0, "", "")) = "", "success");
-         Assert
-           (Display ((Empty_Slice, 128, 0, [1 .. 128 => 'x'], ""))
-            = "slice " & [1 .. 128 => 'x'] & " is empty",
-            "full text capacity");
+         Text
+           ((Invalid_Input, 1, 14, "x", "must be finite"),
+            "invalid input x: must be finite");
+         Text
+           ((Order_Too_Large, 1, 0, "n", "", 9, 8),
+            "n = 9 is above the limit 8");
+         Text
+           ((Length_Mismatch, 7, 0, "weights", "", 4, 3),
+            "slice weights has length 3, it must have length 4");
+         Text ((Empty_Slice, 3, 0, "out", ""), "slice out is empty");
+         Text ((No_Convergence, 0, 2, "", "QL"), "no convergence: QL");
+         Text
+           ((Order_Too_Large, 0, 0, "", "", 0, 0),
+            " = 0 is above the limit 0");
+         Text ((Invalid_Input, 0, 0, "", ""), "invalid input : ");
+         Text
+           ((Order_Too_Large, 1, 0, "n", "", 2147483647, 10),
+            "n = 2147483647 is above the limit 10");
+         Text ((Success, 0, 0, "", ""), "");
+         Text
+           ((Empty_Slice, 128, 0, [1 .. 128 => 'x'], ""),
+            "slice " & [1 .. 128 => 'x'] & " is empty");
       end Error_Text;
-
       procedure Constants (T : in out Test) is
          pragma Unreferenced (T);
          File  : Ada.Text_IO.File_Type;
@@ -120,7 +109,6 @@ procedure Run_Tests with SPARK_Mode => Off is
          Double_Constants;
       end Constants;
    end Contracts;
-
    package Caller is new AUnit.Test_Caller (Contracts.Test);
    function Suite return AUnit.Test_Suites.Access_Test_Suite;
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
