@@ -1,9 +1,10 @@
 # pyrmathorthopoly
 
-`pyrmathorthopoly` calculates classical orthogonal polynomials and Gauss quadrature rules.
-It is for engineers and scientists who use Python.
-It includes the Legendre, Chebyshev, Hermite, Laguerre, Gegenbauer and Jacobi families.
-It uses three-term recurrences, Golub-Welsch, Clenshaw summation, Stieltjes and Lanczos methods.
+**Languages:** [Rust](https://github.com/ricemath/ricemath-orthopoly/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-orthopoly/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-orthopoly/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-orthopoly/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#vb)
+
+This library does two jobs with special families of curves called orthogonal polynomials. First, it gives you the values of those curves at any point. Second, it gives you short lists of points and factors, called Gauss rules, to find the area under a curve. Engineers, scientists and data analysts use it when they must integrate or fit a smooth curve and do not want to compute it at thousands of points. For example, suppose each computation of your curve takes a long time. A Gauss rule with 5 points lets you compute the curve only 5 times, multiply each result by its factor and add them. For a smooth curve, the sum is very close to the true area. The library works on small devices, makes no memory requests and gives the same result on every platform.
+
+`pyrmathorthopoly` is the Python package of this library. It gives the Legendre, Chebyshev, Hermite, Laguerre, Gegenbauer and Jacobi families, and Gauss rules for them. You do not need to know Rust. The package calls the Rust core and gives the same results as the Rust crate.
 
 ## Install
 
@@ -11,21 +12,26 @@ It uses three-term recurrences, Golub-Welsch, Clenshaw summation, Stieltjes and 
 pip install pyrmathorthopoly
 ```
 
-You need Python 3.11 or newer (`requires-python = ">=3.11"`).
-Wheels are built for these platforms:
+The package is on PyPI. The newest release is 0.1.1 (2026-12-13).
+
+You need Python 3.11 or newer. Wheels are built for these platforms:
 
 - Linux x86_64 (manylinux and musllinux).
 - Linux aarch64 (manylinux).
 - macOS x86_64 and arm64.
 - Windows x64.
 
-A wheel has no runtime dependency.
-For more, read the [install guide](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/python-install.md), the [wheel notes](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/python-wheels.md) and the [Python notes](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/python-notes.md).
+A wheel has no runtime dependency, and you do not need a Rust toolchain. Then add this line to your program:
 
-## Example
+```python
+import pyrmathorthopoly as op
+```
 
-This example evaluates a Legendre polynomial and its derivative.
-Then it integrates `x**2` over [-1, 1] with a 3-node Gauss-Legendre rule.
+For more, read the [install guide](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/python-install.md), the [wheel notes](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/python-wheels.md) and the [Python notes](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/python-notes.md). The [Python guide](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/python.md) holds technical details.
+
+## Quick start
+
+This program evaluates a Legendre polynomial and its derivative. Then it integrates `x**2` over [-1, 1] with a 3-node Gauss-Legendre rule.
 
 ```python
 import pyrmathorthopoly as op
@@ -36,11 +42,6 @@ print(f"P_3(0.5) = {value}, derivative = {derivative:.4f}")
 nodes, weights = op.gauss_legendre(3)
 integral = sum(w * x * x for x, w in zip(nodes, weights))
 print(f"Integral of x^2 = {integral:.12f}")
-
-try:
-    op.gegenbauer_c(2, 0.0, 0.5)
-except op.InvalidInputError as error:
-    print(f"Invalid parameter: {error.name}")
 ```
 
 Output:
@@ -48,101 +49,2398 @@ Output:
 ```text
 P_3(0.5) = -0.4375, derivative = 0.3750
 Integral of x^2 = 0.666666666667
-Invalid parameter: lambda
 ```
 
-## What you can calculate
+This program shows an error. The Gegenbauer parameter `lam` must not be 0, so the call raises `InvalidInputError`.
 
-Each function in these groups has an `_f32` form, for example `legendre_p_f32`.
+```python
+import pyrmathorthopoly as op
 
-Polynomial values (also with the suffix `_with_derivative` or `_all`):
+try:
+    op.gegenbauer_c(2, 0.0, 0.5)
+except op.InvalidInputError as error:
+    print(f"Invalid parameter: {error.name}")
+    print(f"Reason: {error.reason}")
+```
 
-- `legendre_p`: Legendre.
-- `chebyshev_t`, `chebyshev_u`: Chebyshev, first and second kind.
-- `hermite_h`, `hermite_he`: Hermite, physicists' and probabilists' forms.
-- `laguerre_l`, `gen_laguerre_l`: Laguerre and generalized Laguerre.
-- `gegenbauer_c`: Gegenbauer (ultraspherical).
-- `jacobi_p`: Jacobi.
+Output:
 
-Gauss quadrature rules (nodes in increasing order, and weights):
+```text
+Invalid parameter: lambda
+Reason: must be finite, greater than -1/2 and not 0
+```
 
-- `gauss_legendre`: weight 1 on [-1, 1].
-- `gauss_lobatto_legendre`: includes both endpoints; `n` is at least 2.
-- `gauss_radau_legendre`: includes the left endpoint -1.
-- `gauss_chebyshev_t`, `gauss_chebyshev_u`: Chebyshev weights.
-- `gauss_hermite`, `gauss_hermite_e`: Hermite weights on the real line.
-- `gauss_laguerre`, `gauss_gen_laguerre`: Laguerre weights from 0 to infinity.
-- `gauss_gegenbauer`, `gauss_jacobi`: Gegenbauer and Jacobi weights.
-- `gauss_from_recurrence`: a rule from your recurrence coefficients.
+## Functions
 
-Recurrence coefficients and families:
+Each function has a form with the suffix `_f32`, which calculates in single precision (f32). Its section names it. Click a name to go to its section.
 
-- `recurrence_coefficients`, `recurrence_table`: monic recurrence coefficients.
-- `stieltjes`, `lanczos`: coefficients from a discrete measure.
-- `family_check`, `family_support`, `family_is_symmetric`: facts about a `Family`.
+- Polynomial values: [`legendre_p`](#legendre_p), [`legendre_p_with_derivative`](#legendre_p_with_derivative), [`legendre_p_all`](#legendre_p_all), [`chebyshev_t`](#chebyshev_t), [`chebyshev_t_with_derivative`](#chebyshev_t_with_derivative), [`chebyshev_t_all`](#chebyshev_t_all), [`chebyshev_u`](#chebyshev_u), [`chebyshev_u_with_derivative`](#chebyshev_u_with_derivative), [`chebyshev_u_all`](#chebyshev_u_all), [`hermite_h`](#hermite_h), [`hermite_h_with_derivative`](#hermite_h_with_derivative), [`hermite_h_all`](#hermite_h_all), [`hermite_he`](#hermite_he), [`hermite_he_with_derivative`](#hermite_he_with_derivative), [`hermite_he_all`](#hermite_he_all), [`laguerre_l`](#laguerre_l), [`laguerre_l_with_derivative`](#laguerre_l_with_derivative), [`laguerre_l_all`](#laguerre_l_all), [`gen_laguerre_l`](#gen_laguerre_l), [`gen_laguerre_l_with_derivative`](#gen_laguerre_l_with_derivative), [`gen_laguerre_l_all`](#gen_laguerre_l_all), [`gegenbauer_c`](#gegenbauer_c), [`gegenbauer_c_with_derivative`](#gegenbauer_c_with_derivative), [`gegenbauer_c_all`](#gegenbauer_c_all), [`jacobi_p`](#jacobi_p), [`jacobi_p_with_derivative`](#jacobi_p_with_derivative), [`jacobi_p_all`](#jacobi_p_all)
 
-Series:
+- Recurrence coefficients: [`recurrence_coefficients`](#recurrence_coefficients), [`recurrence_table`](#recurrence_table)
 
-- `chebyshev_series`, `legendre_series`: Clenshaw sums; coefficient 0 is not halved.
+- Gauss rules: [`gauss_legendre`](#gauss_legendre), [`gauss_chebyshev_t`](#gauss_chebyshev_t), [`gauss_chebyshev_u`](#gauss_chebyshev_u), [`gauss_lobatto_legendre`](#gauss_lobatto_legendre), [`gauss_radau_legendre`](#gauss_radau_legendre), [`gauss_hermite`](#gauss_hermite), [`gauss_hermite_e`](#gauss_hermite_e), [`gauss_laguerre`](#gauss_laguerre), [`gauss_gen_laguerre`](#gauss_gen_laguerre), [`gauss_gegenbauer`](#gauss_gegenbauer), [`gauss_jacobi`](#gauss_jacobi), [`gauss_from_recurrence`](#gauss_from_recurrence)
 
-Batch calls write to your buffer (compiled module only):
+- Series sums: [`chebyshev_series`](#chebyshev_series), [`legendre_series`](#legendre_series)
 
-- `eval_batch`, `eval_batch_f32`: one polynomial at many points.
-- `chebyshev_series_batch`, `chebyshev_series_batch_f32`: one Chebyshev series at many points.
-- `legendre_series_batch`, `legendre_series_batch_f32`: one Legendre series at many points.
-- `batch_kernel`: the name of the selected kernel.
+- Discrete measures: [`stieltjes`](#stieltjes), [`lanczos`](#lanczos)
 
-Limits:
+- Families: [`family_check`](#family_check), [`family_support`](#family_support), [`family_is_symmetric`](#family_is_symmetric)
 
-- `max_order`: the largest supported order (`2^20`).
+- Batch calls (compiled module only): [`eval_batch`](#eval_batch), [`chebyshev_series_batch`](#chebyshev_series_batch), [`legendre_series_batch`](#legendre_series_batch), [`batch_kernel`](#batch_kernel)
 
-The [Python guide](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/python.md) gives the arguments and results.
+- Other: [`max_order`](#max_order), [`Family`](#family)
 
-## Errors and number types
+A result that is a pair of numbers is a `tuple[float, float]`. A result that holds nodes and weights is a `tuple[list[float], list[float]]`. Python gives back plain `float` and `list` objects, not special classes. Each section names the meaning of each entry.
 
-The library errors are subclasses of `OrthopolyError`:
+### `legendre_p`
+
+**In plain words:** Tells you the value of the Legendre polynomial of order `n` at the point `x`. Use it when you need one value, because it is the basic family on the range -1 to 1, used for averages and for curve fitting.
+
+**Call:** `legendre_p(n: int, x: float) -> float`
+
+`legendre_p_f32` takes the same arguments and returns the same kinds of result. It rounds the inputs and the result to f32.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | int | none | The order of the polynomial. | 0 to 1,048,576 (`max_order()`). |
+| `x` | float | none | The point where you want the value. | Finite (not NaN, not infinite). |
+
+**Result:** A `float`: the value of the polynomial at `x`. It has no unit.
+
+**Errors:**
+
+- `InvalidInputError` (base `OrthopolyError`, then `Exception`): `x` is NaN or infinite, or a shape parameter is outside its limits. Pass a finite `x` and a shape parameter in its range.
+- `OrderTooLargeError` (base `OrthopolyError`, then `Exception`): `n` is above 1,048,576. Use a smaller order.
+- `ValueError` (built in): `n` or `length` is negative or too large for the library. Pass a whole number of 0 or more.
+- `TypeError` (built in): An argument has the wrong type, for example a string for `x`. Pass numbers.
+
+**Example:**
+
+```python
+import pyrmathorthopoly as op
+
+print(round(op.legendre_p(3, 0.5), 6))
+```
+
+Output:
+
+```text
+-0.4375
+```
+
+**Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### `legendre_p_with_derivative`
+
+**In plain words:** Tells you the value of the Legendre polynomial and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
+
+**Call:** `legendre_p_with_derivative(n: int, x: float) -> tuple[float, float]`
+
+`legendre_p_with_derivative_f32` takes the same arguments and returns the same kinds of result. It rounds the inputs and the result to f32.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | int | none | The order of the polynomial. | 0 to 1,048,576 (`max_order()`). |
+| `x` | float | none | The point where you want the value. | Finite (not NaN, not infinite). |
+
+**Result:** A `tuple[float, float]`: the value and the derivative (slope) at `x`. Neither has a unit.
+
+**Errors:**
+
+- `InvalidInputError` (base `OrthopolyError`, then `Exception`): `x` is NaN or infinite, or a shape parameter is outside its limits. Pass a finite `x` and a shape parameter in its range.
+- `OrderTooLargeError` (base `OrthopolyError`, then `Exception`): `n` is above 1,048,576. Use a smaller order.
+- `ValueError` (built in): `n` or `length` is negative or too large for the library. Pass a whole number of 0 or more.
+- `TypeError` (built in): An argument has the wrong type, for example a string for `x`. Pass numbers.
+
+**Example:**
+
+```python
+import pyrmathorthopoly as op
+
+print(tuple(round(v, 6) for v in op.legendre_p_with_derivative(3, 0.5)))
+```
+
+Output:
+
+```text
+(-0.4375, 0.375)
+```
+
+**Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### `legendre_p_all`
+
+**In plain words:** Fills a list with the values of the Legendre polynomial for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
+
+**Call:** `legendre_p_all(x: float, length: int) -> list[float]`
+
+`legendre_p_all_f32` takes the same arguments and returns the same kinds of result. It rounds the inputs and the result to f32.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | float | none | The point where you want the value. | Finite (not NaN, not infinite). |
+| `length` | int | none | How many orders you want. The result holds orders 0 to `length - 1`. | 1 or more. The largest order, `length - 1`, is at most 1,048,576. |
+
+**Result:** A `list[float]` of `length` values. Entry `i` is the value of the polynomial of order `i` at `x`. It has no unit.
+
+**Errors:**
+
+- `InvalidInputError` (base `OrthopolyError`, then `Exception`): `x` is NaN or infinite, or a shape parameter is outside its limits. Pass a finite `x` and a shape parameter in its range.
+- `EmptySliceError` (base `OrthopolyError`, then `Exception`): `length` is 0. Ask for at least 1 order.
+- `OrderTooLargeError` (base `OrthopolyError`, then `Exception`): `length - 1` is above 1,048,576. Use a smaller `length`.
+- `ValueError` (built in): `n` or `length` is negative or too large for the library. Pass a whole number of 0 or more.
+- `TypeError` (built in): An argument has the wrong type, for example a string for `x`. Pass numbers.
+
+**Example:**
+
+```python
+import pyrmathorthopoly as op
+
+print([round(v, 6) for v in op.legendre_p_all(0.5, 4)])
+```
+
+Output:
+
+```text
+[1.0, 0.5, -0.125, -0.4375]
+```
+
+**Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### `chebyshev_t`
+
+**In plain words:** Tells you the value of the Chebyshev polynomial of the first kind of order `n` at the point `x`. Use it when you need one value, because it stays between -1 and 1 on the range -1 to 1, so it is good for curve fitting.
+
+**Call:** `chebyshev_t(n: int, x: float) -> float`
+
+`chebyshev_t_f32` takes the same arguments and returns the same kinds of result. It rounds the inputs and the result to f32.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | int | none | The order of the polynomial. | 0 to 1,048,576 (`max_order()`). |
+| `x` | float | none | The point where you want the value. | Finite (not NaN, not infinite). |
+
+**Result:** A `float`: the value of the polynomial at `x`. It has no unit.
+
+**Errors:**
+
+- `InvalidInputError` (base `OrthopolyError`, then `Exception`): `x` is NaN or infinite, or a shape parameter is outside its limits. Pass a finite `x` and a shape parameter in its range.
+- `OrderTooLargeError` (base `OrthopolyError`, then `Exception`): `n` is above 1,048,576. Use a smaller order.
+- `ValueError` (built in): `n` or `length` is negative or too large for the library. Pass a whole number of 0 or more.
+- `TypeError` (built in): An argument has the wrong type, for example a string for `x`. Pass numbers.
+
+**Example:**
+
+```python
+import pyrmathorthopoly as op
+
+print(round(op.chebyshev_t(3, 0.5), 6))
+```
+
+Output:
+
+```text
+-1.0
+```
+
+**Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### `chebyshev_t_with_derivative`
+
+**In plain words:** Tells you the value of the Chebyshev polynomial of the first kind and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
+
+**Call:** `chebyshev_t_with_derivative(n: int, x: float) -> tuple[float, float]`
+
+`chebyshev_t_with_derivative_f32` takes the same arguments and returns the same kinds of result. It rounds the inputs and the result to f32.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | int | none | The order of the polynomial. | 0 to 1,048,576 (`max_order()`). |
+| `x` | float | none | The point where you want the value. | Finite (not NaN, not infinite). |
+
+**Result:** A `tuple[float, float]`: the value and the derivative (slope) at `x`. Neither has a unit.
+
+**Errors:**
+
+- `InvalidInputError` (base `OrthopolyError`, then `Exception`): `x` is NaN or infinite, or a shape parameter is outside its limits. Pass a finite `x` and a shape parameter in its range.
+- `OrderTooLargeError` (base `OrthopolyError`, then `Exception`): `n` is above 1,048,576. Use a smaller order.
+- `ValueError` (built in): `n` or `length` is negative or too large for the library. Pass a whole number of 0 or more.
+- `TypeError` (built in): An argument has the wrong type, for example a string for `x`. Pass numbers.
+
+**Example:**
+
+```python
+import pyrmathorthopoly as op
+
+print(tuple(round(v, 6) for v in op.chebyshev_t_with_derivative(3, 0.5)))
+```
+
+Output:
+
+```text
+(-1.0, 0.0)
+```
+
+**Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### `chebyshev_t_all`
+
+**In plain words:** Fills a list with the values of the Chebyshev polynomial of the first kind for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
+
+**Call:** `chebyshev_t_all(x: float, length: int) -> list[float]`
+
+`chebyshev_t_all_f32` takes the same arguments and returns the same kinds of result. It rounds the inputs and the result to f32.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | float | none | The point where you want the value. | Finite (not NaN, not infinite). |
+| `length` | int | none | How many orders you want. The result holds orders 0 to `length - 1`. | 1 or more. The largest order, `length - 1`, is at most 1,048,576. |
+
+**Result:** A `list[float]` of `length` values. Entry `i` is the value of the polynomial of order `i` at `x`. It has no unit.
+
+**Errors:**
+
+- `InvalidInputError` (base `OrthopolyError`, then `Exception`): `x` is NaN or infinite, or a shape parameter is outside its limits. Pass a finite `x` and a shape parameter in its range.
+- `EmptySliceError` (base `OrthopolyError`, then `Exception`): `length` is 0. Ask for at least 1 order.
+- `OrderTooLargeError` (base `OrthopolyError`, then `Exception`): `length - 1` is above 1,048,576. Use a smaller `length`.
+- `ValueError` (built in): `n` or `length` is negative or too large for the library. Pass a whole number of 0 or more.
+- `TypeError` (built in): An argument has the wrong type, for example a string for `x`. Pass numbers.
+
+**Example:**
+
+```python
+import pyrmathorthopoly as op
+
+print([round(v, 6) for v in op.chebyshev_t_all(0.5, 4)])
+```
+
+Output:
+
+```text
+[1.0, 0.5, -0.5, -1.0]
+```
+
+**Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### `chebyshev_u`
+
+**In plain words:** Tells you the value of the Chebyshev polynomial of the second kind of order `n` at the point `x`. Use it when you need one value, because it is the partner of the first kind and is used in some integrals.
+
+**Call:** `chebyshev_u(n: int, x: float) -> float`
+
+`chebyshev_u_f32` takes the same arguments and returns the same kinds of result. It rounds the inputs and the result to f32.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | int | none | The order of the polynomial. | 0 to 1,048,576 (`max_order()`). |
+| `x` | float | none | The point where you want the value. | Finite (not NaN, not infinite). |
+
+**Result:** A `float`: the value of the polynomial at `x`. It has no unit.
+
+**Errors:**
+
+- `InvalidInputError` (base `OrthopolyError`, then `Exception`): `x` is NaN or infinite, or a shape parameter is outside its limits. Pass a finite `x` and a shape parameter in its range.
+- `OrderTooLargeError` (base `OrthopolyError`, then `Exception`): `n` is above 1,048,576. Use a smaller order.
+- `ValueError` (built in): `n` or `length` is negative or too large for the library. Pass a whole number of 0 or more.
+- `TypeError` (built in): An argument has the wrong type, for example a string for `x`. Pass numbers.
+
+**Example:**
+
+```python
+import pyrmathorthopoly as op
+
+print(round(op.chebyshev_u(3, 0.5), 6))
+```
+
+Output:
+
+```text
+-1.0
+```
+
+**Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### `chebyshev_u_with_derivative`
+
+**In plain words:** Tells you the value of the Chebyshev polynomial of the second kind and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
+
+**Call:** `chebyshev_u_with_derivative(n: int, x: float) -> tuple[float, float]`
+
+`chebyshev_u_with_derivative_f32` takes the same arguments and returns the same kinds of result. It rounds the inputs and the result to f32.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | int | none | The order of the polynomial. | 0 to 1,048,576 (`max_order()`). |
+| `x` | float | none | The point where you want the value. | Finite (not NaN, not infinite). |
+
+**Result:** A `tuple[float, float]`: the value and the derivative (slope) at `x`. Neither has a unit.
+
+**Errors:**
+
+- `InvalidInputError` (base `OrthopolyError`, then `Exception`): `x` is NaN or infinite, or a shape parameter is outside its limits. Pass a finite `x` and a shape parameter in its range.
+- `OrderTooLargeError` (base `OrthopolyError`, then `Exception`): `n` is above 1,048,576. Use a smaller order.
+- `ValueError` (built in): `n` or `length` is negative or too large for the library. Pass a whole number of 0 or more.
+- `TypeError` (built in): An argument has the wrong type, for example a string for `x`. Pass numbers.
+
+**Example:**
+
+```python
+import pyrmathorthopoly as op
+
+print(tuple(round(v, 6) for v in op.chebyshev_u_with_derivative(3, 0.5)))
+```
+
+Output:
+
+```text
+(-1.0, 2.0)
+```
+
+**Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### `chebyshev_u_all`
+
+**In plain words:** Fills a list with the values of the Chebyshev polynomial of the second kind for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
+
+**Call:** `chebyshev_u_all(x: float, length: int) -> list[float]`
+
+`chebyshev_u_all_f32` takes the same arguments and returns the same kinds of result. It rounds the inputs and the result to f32.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | float | none | The point where you want the value. | Finite (not NaN, not infinite). |
+| `length` | int | none | How many orders you want. The result holds orders 0 to `length - 1`. | 1 or more. The largest order, `length - 1`, is at most 1,048,576. |
+
+**Result:** A `list[float]` of `length` values. Entry `i` is the value of the polynomial of order `i` at `x`. It has no unit.
+
+**Errors:**
+
+- `InvalidInputError` (base `OrthopolyError`, then `Exception`): `x` is NaN or infinite, or a shape parameter is outside its limits. Pass a finite `x` and a shape parameter in its range.
+- `EmptySliceError` (base `OrthopolyError`, then `Exception`): `length` is 0. Ask for at least 1 order.
+- `OrderTooLargeError` (base `OrthopolyError`, then `Exception`): `length - 1` is above 1,048,576. Use a smaller `length`.
+- `ValueError` (built in): `n` or `length` is negative or too large for the library. Pass a whole number of 0 or more.
+- `TypeError` (built in): An argument has the wrong type, for example a string for `x`. Pass numbers.
+
+**Example:**
+
+```python
+import pyrmathorthopoly as op
+
+print([round(v, 6) for v in op.chebyshev_u_all(0.5, 4)])
+```
+
+Output:
+
+```text
+[1.0, 1.0, 0.0, -1.0]
+```
+
+**Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### `hermite_h`
+
+**In plain words:** Tells you the value of the Hermite polynomial in the physicists' form of order `n` at the point `x`. Use it when you need one value, because it fits problems on the whole number line, such as the quantum oscillator.
+
+**Call:** `hermite_h(n: int, x: float) -> float`
+
+`hermite_h_f32` takes the same arguments and returns the same kinds of result. It rounds the inputs and the result to f32.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | int | none | The order of the polynomial. | 0 to 1,048,576 (`max_order()`). |
+| `x` | float | none | The point where you want the value. | Finite (not NaN, not infinite). |
+
+**Result:** A `float`: the value of the polynomial at `x`. It has no unit.
+
+**Errors:**
+
+- `InvalidInputError` (base `OrthopolyError`, then `Exception`): `x` is NaN or infinite, or a shape parameter is outside its limits. Pass a finite `x` and a shape parameter in its range.
+- `OrderTooLargeError` (base `OrthopolyError`, then `Exception`): `n` is above 1,048,576. Use a smaller order.
+- `ValueError` (built in): `n` or `length` is negative or too large for the library. Pass a whole number of 0 or more.
+- `TypeError` (built in): An argument has the wrong type, for example a string for `x`. Pass numbers.
+
+**Example:**
+
+```python
+import pyrmathorthopoly as op
+
+print(round(op.hermite_h(3, 0.5), 6))
+```
+
+Output:
+
+```text
+-5.0
+```
+
+**Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### `hermite_h_with_derivative`
+
+**In plain words:** Tells you the value of the Hermite polynomial in the physicists' form and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
+
+**Call:** `hermite_h_with_derivative(n: int, x: float) -> tuple[float, float]`
+
+`hermite_h_with_derivative_f32` takes the same arguments and returns the same kinds of result. It rounds the inputs and the result to f32.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | int | none | The order of the polynomial. | 0 to 1,048,576 (`max_order()`). |
+| `x` | float | none | The point where you want the value. | Finite (not NaN, not infinite). |
+
+**Result:** A `tuple[float, float]`: the value and the derivative (slope) at `x`. Neither has a unit.
+
+**Errors:**
+
+- `InvalidInputError` (base `OrthopolyError`, then `Exception`): `x` is NaN or infinite, or a shape parameter is outside its limits. Pass a finite `x` and a shape parameter in its range.
+- `OrderTooLargeError` (base `OrthopolyError`, then `Exception`): `n` is above 1,048,576. Use a smaller order.
+- `ValueError` (built in): `n` or `length` is negative or too large for the library. Pass a whole number of 0 or more.
+- `TypeError` (built in): An argument has the wrong type, for example a string for `x`. Pass numbers.
+
+**Example:**
+
+```python
+import pyrmathorthopoly as op
+
+print(tuple(round(v, 6) for v in op.hermite_h_with_derivative(3, 0.5)))
+```
+
+Output:
+
+```text
+(-5.0, -6.0)
+```
+
+**Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### `hermite_h_all`
+
+**In plain words:** Fills a list with the values of the Hermite polynomial in the physicists' form for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
+
+**Call:** `hermite_h_all(x: float, length: int) -> list[float]`
+
+`hermite_h_all_f32` takes the same arguments and returns the same kinds of result. It rounds the inputs and the result to f32.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | float | none | The point where you want the value. | Finite (not NaN, not infinite). |
+| `length` | int | none | How many orders you want. The result holds orders 0 to `length - 1`. | 1 or more. The largest order, `length - 1`, is at most 1,048,576. |
+
+**Result:** A `list[float]` of `length` values. Entry `i` is the value of the polynomial of order `i` at `x`. It has no unit.
+
+**Errors:**
+
+- `InvalidInputError` (base `OrthopolyError`, then `Exception`): `x` is NaN or infinite, or a shape parameter is outside its limits. Pass a finite `x` and a shape parameter in its range.
+- `EmptySliceError` (base `OrthopolyError`, then `Exception`): `length` is 0. Ask for at least 1 order.
+- `OrderTooLargeError` (base `OrthopolyError`, then `Exception`): `length - 1` is above 1,048,576. Use a smaller `length`.
+- `ValueError` (built in): `n` or `length` is negative or too large for the library. Pass a whole number of 0 or more.
+- `TypeError` (built in): An argument has the wrong type, for example a string for `x`. Pass numbers.
+
+**Example:**
+
+```python
+import pyrmathorthopoly as op
+
+print([round(v, 6) for v in op.hermite_h_all(0.5, 4)])
+```
+
+Output:
+
+```text
+[1.0, 1.0, -1.0, -5.0]
+```
+
+**Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### `hermite_he`
+
+**In plain words:** Tells you the value of the Hermite polynomial in the probabilists' form of order `n` at the point `x`. Use it when you need one value, because it fits problems with the bell curve of statistics.
+
+**Call:** `hermite_he(n: int, x: float) -> float`
+
+`hermite_he_f32` takes the same arguments and returns the same kinds of result. It rounds the inputs and the result to f32.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | int | none | The order of the polynomial. | 0 to 1,048,576 (`max_order()`). |
+| `x` | float | none | The point where you want the value. | Finite (not NaN, not infinite). |
+
+**Result:** A `float`: the value of the polynomial at `x`. It has no unit.
+
+**Errors:**
+
+- `InvalidInputError` (base `OrthopolyError`, then `Exception`): `x` is NaN or infinite, or a shape parameter is outside its limits. Pass a finite `x` and a shape parameter in its range.
+- `OrderTooLargeError` (base `OrthopolyError`, then `Exception`): `n` is above 1,048,576. Use a smaller order.
+- `ValueError` (built in): `n` or `length` is negative or too large for the library. Pass a whole number of 0 or more.
+- `TypeError` (built in): An argument has the wrong type, for example a string for `x`. Pass numbers.
+
+**Example:**
+
+```python
+import pyrmathorthopoly as op
+
+print(round(op.hermite_he(3, 0.5), 6))
+```
+
+Output:
+
+```text
+-1.375
+```
+
+**Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### `hermite_he_with_derivative`
+
+**In plain words:** Tells you the value of the Hermite polynomial in the probabilists' form and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
+
+**Call:** `hermite_he_with_derivative(n: int, x: float) -> tuple[float, float]`
+
+`hermite_he_with_derivative_f32` takes the same arguments and returns the same kinds of result. It rounds the inputs and the result to f32.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | int | none | The order of the polynomial. | 0 to 1,048,576 (`max_order()`). |
+| `x` | float | none | The point where you want the value. | Finite (not NaN, not infinite). |
+
+**Result:** A `tuple[float, float]`: the value and the derivative (slope) at `x`. Neither has a unit.
+
+**Errors:**
+
+- `InvalidInputError` (base `OrthopolyError`, then `Exception`): `x` is NaN or infinite, or a shape parameter is outside its limits. Pass a finite `x` and a shape parameter in its range.
+- `OrderTooLargeError` (base `OrthopolyError`, then `Exception`): `n` is above 1,048,576. Use a smaller order.
+- `ValueError` (built in): `n` or `length` is negative or too large for the library. Pass a whole number of 0 or more.
+- `TypeError` (built in): An argument has the wrong type, for example a string for `x`. Pass numbers.
+
+**Example:**
+
+```python
+import pyrmathorthopoly as op
+
+print(tuple(round(v, 6) for v in op.hermite_he_with_derivative(3, 0.5)))
+```
+
+Output:
+
+```text
+(-1.375, -2.25)
+```
+
+**Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### `hermite_he_all`
+
+**In plain words:** Fills a list with the values of the Hermite polynomial in the probabilists' form for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
+
+**Call:** `hermite_he_all(x: float, length: int) -> list[float]`
+
+`hermite_he_all_f32` takes the same arguments and returns the same kinds of result. It rounds the inputs and the result to f32.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | float | none | The point where you want the value. | Finite (not NaN, not infinite). |
+| `length` | int | none | How many orders you want. The result holds orders 0 to `length - 1`. | 1 or more. The largest order, `length - 1`, is at most 1,048,576. |
+
+**Result:** A `list[float]` of `length` values. Entry `i` is the value of the polynomial of order `i` at `x`. It has no unit.
+
+**Errors:**
+
+- `InvalidInputError` (base `OrthopolyError`, then `Exception`): `x` is NaN or infinite, or a shape parameter is outside its limits. Pass a finite `x` and a shape parameter in its range.
+- `EmptySliceError` (base `OrthopolyError`, then `Exception`): `length` is 0. Ask for at least 1 order.
+- `OrderTooLargeError` (base `OrthopolyError`, then `Exception`): `length - 1` is above 1,048,576. Use a smaller `length`.
+- `ValueError` (built in): `n` or `length` is negative or too large for the library. Pass a whole number of 0 or more.
+- `TypeError` (built in): An argument has the wrong type, for example a string for `x`. Pass numbers.
+
+**Example:**
+
+```python
+import pyrmathorthopoly as op
+
+print([round(v, 6) for v in op.hermite_he_all(0.5, 4)])
+```
+
+Output:
+
+```text
+[1.0, 0.5, -0.75, -1.375]
+```
+
+**Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### `laguerre_l`
+
+**In plain words:** Tells you the value of the Laguerre polynomial of order `n` at the point `x`. Use it when you need one value, because it fits problems on the range from 0 to infinity, with a weight that falls fast.
+
+**Call:** `laguerre_l(n: int, x: float) -> float`
+
+`laguerre_l_f32` takes the same arguments and returns the same kinds of result. It rounds the inputs and the result to f32.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | int | none | The order of the polynomial. | 0 to 1,048,576 (`max_order()`). |
+| `x` | float | none | The point where you want the value. | Finite (not NaN, not infinite). |
+
+**Result:** A `float`: the value of the polynomial at `x`. It has no unit.
+
+**Errors:**
+
+- `InvalidInputError` (base `OrthopolyError`, then `Exception`): `x` is NaN or infinite, or a shape parameter is outside its limits. Pass a finite `x` and a shape parameter in its range.
+- `OrderTooLargeError` (base `OrthopolyError`, then `Exception`): `n` is above 1,048,576. Use a smaller order.
+- `ValueError` (built in): `n` or `length` is negative or too large for the library. Pass a whole number of 0 or more.
+- `TypeError` (built in): An argument has the wrong type, for example a string for `x`. Pass numbers.
+
+**Example:**
+
+```python
+import pyrmathorthopoly as op
+
+print(round(op.laguerre_l(3, 0.5), 6))
+```
+
+Output:
+
+```text
+-0.145833
+```
+
+**Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### `laguerre_l_with_derivative`
+
+**In plain words:** Tells you the value of the Laguerre polynomial and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
+
+**Call:** `laguerre_l_with_derivative(n: int, x: float) -> tuple[float, float]`
+
+`laguerre_l_with_derivative_f32` takes the same arguments and returns the same kinds of result. It rounds the inputs and the result to f32.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | int | none | The order of the polynomial. | 0 to 1,048,576 (`max_order()`). |
+| `x` | float | none | The point where you want the value. | Finite (not NaN, not infinite). |
+
+**Result:** A `tuple[float, float]`: the value and the derivative (slope) at `x`. Neither has a unit.
+
+**Errors:**
+
+- `InvalidInputError` (base `OrthopolyError`, then `Exception`): `x` is NaN or infinite, or a shape parameter is outside its limits. Pass a finite `x` and a shape parameter in its range.
+- `OrderTooLargeError` (base `OrthopolyError`, then `Exception`): `n` is above 1,048,576. Use a smaller order.
+- `ValueError` (built in): `n` or `length` is negative or too large for the library. Pass a whole number of 0 or more.
+- `TypeError` (built in): An argument has the wrong type, for example a string for `x`. Pass numbers.
+
+**Example:**
+
+```python
+import pyrmathorthopoly as op
+
+print(tuple(round(v, 6) for v in op.laguerre_l_with_derivative(3, 0.5)))
+```
+
+Output:
+
+```text
+(-0.145833, -1.625)
+```
+
+**Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### `laguerre_l_all`
+
+**In plain words:** Fills a list with the values of the Laguerre polynomial for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
+
+**Call:** `laguerre_l_all(x: float, length: int) -> list[float]`
+
+`laguerre_l_all_f32` takes the same arguments and returns the same kinds of result. It rounds the inputs and the result to f32.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | float | none | The point where you want the value. | Finite (not NaN, not infinite). |
+| `length` | int | none | How many orders you want. The result holds orders 0 to `length - 1`. | 1 or more. The largest order, `length - 1`, is at most 1,048,576. |
+
+**Result:** A `list[float]` of `length` values. Entry `i` is the value of the polynomial of order `i` at `x`. It has no unit.
+
+**Errors:**
+
+- `InvalidInputError` (base `OrthopolyError`, then `Exception`): `x` is NaN or infinite, or a shape parameter is outside its limits. Pass a finite `x` and a shape parameter in its range.
+- `EmptySliceError` (base `OrthopolyError`, then `Exception`): `length` is 0. Ask for at least 1 order.
+- `OrderTooLargeError` (base `OrthopolyError`, then `Exception`): `length - 1` is above 1,048,576. Use a smaller `length`.
+- `ValueError` (built in): `n` or `length` is negative or too large for the library. Pass a whole number of 0 or more.
+- `TypeError` (built in): An argument has the wrong type, for example a string for `x`. Pass numbers.
+
+**Example:**
+
+```python
+import pyrmathorthopoly as op
+
+print([round(v, 6) for v in op.laguerre_l_all(0.5, 4)])
+```
+
+Output:
+
+```text
+[1.0, 0.5, 0.125, -0.145833]
+```
+
+**Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### `gen_laguerre_l`
+
+**In plain words:** Tells you the value of the generalized Laguerre polynomial of order `n` at the point `x`. Use it when you need one value, because it fits problems on the range from 0 to infinity when you must tune the weight with `alpha`.
+
+**Call:** `gen_laguerre_l(n: int, alpha: float, x: float) -> float`
+
+`gen_laguerre_l_f32` takes the same arguments and returns the same kinds of result. It rounds the inputs and the result to f32.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | int | none | The order of the polynomial. | 0 to 1,048,576 (`max_order()`). |
+| `alpha` | float | none | The shape parameter alpha. | Finite and greater than -1. |
+| `x` | float | none | The point where you want the value. | Finite (not NaN, not infinite). |
+
+**Result:** A `float`: the value of the polynomial at `x`. It has no unit.
+
+**Errors:**
+
+- `InvalidInputError` (base `OrthopolyError`, then `Exception`): `x` is NaN or infinite, or a shape parameter is outside its limits. Pass a finite `x` and a shape parameter in its range.
+- `OrderTooLargeError` (base `OrthopolyError`, then `Exception`): `n` is above 1,048,576. Use a smaller order.
+- `ValueError` (built in): `n` or `length` is negative or too large for the library. Pass a whole number of 0 or more.
+- `TypeError` (built in): An argument has the wrong type, for example a string for `x`. Pass numbers.
+
+**Example:**
+
+```python
+import pyrmathorthopoly as op
+
+print(round(op.gen_laguerre_l(3, 0.5, 0.5), 6))
+```
+
+Output:
+
+```text
+0.416667
+```
+
+**Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### `gen_laguerre_l_with_derivative`
+
+**In plain words:** Tells you the value of the generalized Laguerre polynomial and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
+
+**Call:** `gen_laguerre_l_with_derivative(n: int, alpha: float, x: float) -> tuple[float, float]`
+
+`gen_laguerre_l_with_derivative_f32` takes the same arguments and returns the same kinds of result. It rounds the inputs and the result to f32.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | int | none | The order of the polynomial. | 0 to 1,048,576 (`max_order()`). |
+| `alpha` | float | none | The shape parameter alpha. | Finite and greater than -1. |
+| `x` | float | none | The point where you want the value. | Finite (not NaN, not infinite). |
+
+**Result:** A `tuple[float, float]`: the value and the derivative (slope) at `x`. Neither has a unit.
+
+**Errors:**
+
+- `InvalidInputError` (base `OrthopolyError`, then `Exception`): `x` is NaN or infinite, or a shape parameter is outside its limits. Pass a finite `x` and a shape parameter in its range.
+- `OrderTooLargeError` (base `OrthopolyError`, then `Exception`): `n` is above 1,048,576. Use a smaller order.
+- `ValueError` (built in): `n` or `length` is negative or too large for the library. Pass a whole number of 0 or more.
+- `TypeError` (built in): An argument has the wrong type, for example a string for `x`. Pass numbers.
+
+**Example:**
+
+```python
+import pyrmathorthopoly as op
+
+print(tuple(round(v, 6) for v in op.gen_laguerre_l_with_derivative(3, 0.5, 0.5)))
+```
+
+Output:
+
+```text
+(0.416667, -2.75)
+```
+
+**Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### `gen_laguerre_l_all`
+
+**In plain words:** Fills a list with the values of the generalized Laguerre polynomial for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
+
+**Call:** `gen_laguerre_l_all(alpha: float, x: float, length: int) -> list[float]`
+
+`gen_laguerre_l_all_f32` takes the same arguments and returns the same kinds of result. It rounds the inputs and the result to f32.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `alpha` | float | none | The shape parameter alpha. | Finite and greater than -1. |
+| `x` | float | none | The point where you want the value. | Finite (not NaN, not infinite). |
+| `length` | int | none | How many orders you want. The result holds orders 0 to `length - 1`. | 1 or more. The largest order, `length - 1`, is at most 1,048,576. |
+
+**Result:** A `list[float]` of `length` values. Entry `i` is the value of the polynomial of order `i` at `x`. It has no unit.
+
+**Errors:**
+
+- `InvalidInputError` (base `OrthopolyError`, then `Exception`): `x` is NaN or infinite, or a shape parameter is outside its limits. Pass a finite `x` and a shape parameter in its range.
+- `EmptySliceError` (base `OrthopolyError`, then `Exception`): `length` is 0. Ask for at least 1 order.
+- `OrderTooLargeError` (base `OrthopolyError`, then `Exception`): `length - 1` is above 1,048,576. Use a smaller `length`.
+- `ValueError` (built in): `n` or `length` is negative or too large for the library. Pass a whole number of 0 or more.
+- `TypeError` (built in): An argument has the wrong type, for example a string for `x`. Pass numbers.
+
+**Example:**
+
+```python
+import pyrmathorthopoly as op
+
+print([round(v, 6) for v in op.gen_laguerre_l_all(0.5, 0.5, 4)])
+```
+
+Output:
+
+```text
+[1.0, 1.0, 0.75, 0.416667]
+```
+
+**Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### `gegenbauer_c`
+
+**In plain words:** Tells you the value of the Gegenbauer polynomial of order `n` at the point `x`. Use it when you need one value, because it fits problems on the range -1 to 1 with a weight that you tune with `lambda`.
+
+**Call:** `gegenbauer_c(n: int, lam: float, x: float) -> float`
+
+`gegenbauer_c_f32` takes the same arguments and returns the same kinds of result. It rounds the inputs and the result to f32.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | int | none | The order of the polynomial. | 0 to 1,048,576 (`max_order()`). |
+| `lam` | float | none | The shape parameter lambda. | Finite, greater than -1/2 and not 0. |
+| `x` | float | none | The point where you want the value. | Finite (not NaN, not infinite). |
+
+**Result:** A `float`: the value of the polynomial at `x`. It has no unit.
+
+**Errors:**
+
+- `InvalidInputError` (base `OrthopolyError`, then `Exception`): `x` is NaN or infinite, or a shape parameter is outside its limits. Pass a finite `x` and a shape parameter in its range.
+- `OrderTooLargeError` (base `OrthopolyError`, then `Exception`): `n` is above 1,048,576. Use a smaller order.
+- `ValueError` (built in): `n` or `length` is negative or too large for the library. Pass a whole number of 0 or more.
+- `TypeError` (built in): An argument has the wrong type, for example a string for `x`. Pass numbers.
+
+**Example:**
+
+```python
+import pyrmathorthopoly as op
+
+print(round(op.gegenbauer_c(3, 1.0, 0.5), 6))
+```
+
+Output:
+
+```text
+-1.0
+```
+
+**Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### `gegenbauer_c_with_derivative`
+
+**In plain words:** Tells you the value of the Gegenbauer polynomial and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
+
+**Call:** `gegenbauer_c_with_derivative(n: int, lam: float, x: float) -> tuple[float, float]`
+
+`gegenbauer_c_with_derivative_f32` takes the same arguments and returns the same kinds of result. It rounds the inputs and the result to f32.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | int | none | The order of the polynomial. | 0 to 1,048,576 (`max_order()`). |
+| `lam` | float | none | The shape parameter lambda. | Finite, greater than -1/2 and not 0. |
+| `x` | float | none | The point where you want the value. | Finite (not NaN, not infinite). |
+
+**Result:** A `tuple[float, float]`: the value and the derivative (slope) at `x`. Neither has a unit.
+
+**Errors:**
+
+- `InvalidInputError` (base `OrthopolyError`, then `Exception`): `x` is NaN or infinite, or a shape parameter is outside its limits. Pass a finite `x` and a shape parameter in its range.
+- `OrderTooLargeError` (base `OrthopolyError`, then `Exception`): `n` is above 1,048,576. Use a smaller order.
+- `ValueError` (built in): `n` or `length` is negative or too large for the library. Pass a whole number of 0 or more.
+- `TypeError` (built in): An argument has the wrong type, for example a string for `x`. Pass numbers.
+
+**Example:**
+
+```python
+import pyrmathorthopoly as op
+
+print(tuple(round(v, 6) for v in op.gegenbauer_c_with_derivative(3, 1.0, 0.5)))
+```
+
+Output:
+
+```text
+(-1.0, 2.0)
+```
+
+**Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### `gegenbauer_c_all`
+
+**In plain words:** Fills a list with the values of the Gegenbauer polynomial for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
+
+**Call:** `gegenbauer_c_all(lam: float, x: float, length: int) -> list[float]`
+
+`gegenbauer_c_all_f32` takes the same arguments and returns the same kinds of result. It rounds the inputs and the result to f32.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `lam` | float | none | The shape parameter lambda. | Finite, greater than -1/2 and not 0. |
+| `x` | float | none | The point where you want the value. | Finite (not NaN, not infinite). |
+| `length` | int | none | How many orders you want. The result holds orders 0 to `length - 1`. | 1 or more. The largest order, `length - 1`, is at most 1,048,576. |
+
+**Result:** A `list[float]` of `length` values. Entry `i` is the value of the polynomial of order `i` at `x`. It has no unit.
+
+**Errors:**
+
+- `InvalidInputError` (base `OrthopolyError`, then `Exception`): `x` is NaN or infinite, or a shape parameter is outside its limits. Pass a finite `x` and a shape parameter in its range.
+- `EmptySliceError` (base `OrthopolyError`, then `Exception`): `length` is 0. Ask for at least 1 order.
+- `OrderTooLargeError` (base `OrthopolyError`, then `Exception`): `length - 1` is above 1,048,576. Use a smaller `length`.
+- `ValueError` (built in): `n` or `length` is negative or too large for the library. Pass a whole number of 0 or more.
+- `TypeError` (built in): An argument has the wrong type, for example a string for `x`. Pass numbers.
+
+**Example:**
+
+```python
+import pyrmathorthopoly as op
+
+print([round(v, 6) for v in op.gegenbauer_c_all(1.0, 0.5, 4)])
+```
+
+Output:
+
+```text
+[1.0, 1.0, 0.0, -1.0]
+```
+
+**Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### `jacobi_p`
+
+**In plain words:** Tells you the value of the Jacobi polynomial of order `n` at the point `x`. Use it when you need one value, because it is the general family on the range -1 to 1; the Legendre, Chebyshev and Gegenbauer families are special cases.
+
+**Call:** `jacobi_p(n: int, alpha: float, beta: float, x: float) -> float`
+
+`jacobi_p_f32` takes the same arguments and returns the same kinds of result. It rounds the inputs and the result to f32.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | int | none | The order of the polynomial. | 0 to 1,048,576 (`max_order()`). |
+| `alpha` | float | none | The shape parameter alpha. | Finite and greater than -1. |
+| `beta` | float | none | The shape parameter beta. | Finite and greater than -1. |
+| `x` | float | none | The point where you want the value. | Finite (not NaN, not infinite). |
+
+**Result:** A `float`: the value of the polynomial at `x`. It has no unit.
+
+**Errors:**
+
+- `InvalidInputError` (base `OrthopolyError`, then `Exception`): `x` is NaN or infinite, or a shape parameter is outside its limits. Pass a finite `x` and a shape parameter in its range.
+- `OrderTooLargeError` (base `OrthopolyError`, then `Exception`): `n` is above 1,048,576. Use a smaller order.
+- `ValueError` (built in): `n` or `length` is negative or too large for the library. Pass a whole number of 0 or more.
+- `TypeError` (built in): An argument has the wrong type, for example a string for `x`. Pass numbers.
+
+**Example:**
+
+```python
+import pyrmathorthopoly as op
+
+print(round(op.jacobi_p(3, 0.5, -0.5, 0.5), 6))
+```
+
+Output:
+
+```text
+-0.3125
+```
+
+**Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### `jacobi_p_with_derivative`
+
+**In plain words:** Tells you the value of the Jacobi polynomial and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
+
+**Call:** `jacobi_p_with_derivative(n: int, alpha: float, beta: float, x: float) -> tuple[float, float]`
+
+`jacobi_p_with_derivative_f32` takes the same arguments and returns the same kinds of result. It rounds the inputs and the result to f32.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | int | none | The order of the polynomial. | 0 to 1,048,576 (`max_order()`). |
+| `alpha` | float | none | The shape parameter alpha. | Finite and greater than -1. |
+| `beta` | float | none | The shape parameter beta. | Finite and greater than -1. |
+| `x` | float | none | The point where you want the value. | Finite (not NaN, not infinite). |
+
+**Result:** A `tuple[float, float]`: the value and the derivative (slope) at `x`. Neither has a unit.
+
+**Errors:**
+
+- `InvalidInputError` (base `OrthopolyError`, then `Exception`): `x` is NaN or infinite, or a shape parameter is outside its limits. Pass a finite `x` and a shape parameter in its range.
+- `OrderTooLargeError` (base `OrthopolyError`, then `Exception`): `n` is above 1,048,576. Use a smaller order.
+- `ValueError` (built in): `n` or `length` is negative or too large for the library. Pass a whole number of 0 or more.
+- `TypeError` (built in): An argument has the wrong type, for example a string for `x`. Pass numbers.
+
+**Example:**
+
+```python
+import pyrmathorthopoly as op
+
+print(tuple(round(v, 6) for v in op.jacobi_p_with_derivative(3, 0.5, -0.5, 0.5)))
+```
+
+Output:
+
+```text
+(-0.3125, 1.875)
+```
+
+**Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### `jacobi_p_all`
+
+**In plain words:** Fills a list with the values of the Jacobi polynomial for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
+
+**Call:** `jacobi_p_all(alpha: float, beta: float, x: float, length: int) -> list[float]`
+
+`jacobi_p_all_f32` takes the same arguments and returns the same kinds of result. It rounds the inputs and the result to f32.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `alpha` | float | none | The shape parameter alpha. | Finite and greater than -1. |
+| `beta` | float | none | The shape parameter beta. | Finite and greater than -1. |
+| `x` | float | none | The point where you want the value. | Finite (not NaN, not infinite). |
+| `length` | int | none | How many orders you want. The result holds orders 0 to `length - 1`. | 1 or more. The largest order, `length - 1`, is at most 1,048,576. |
+
+**Result:** A `list[float]` of `length` values. Entry `i` is the value of the polynomial of order `i` at `x`. It has no unit.
+
+**Errors:**
+
+- `InvalidInputError` (base `OrthopolyError`, then `Exception`): `x` is NaN or infinite, or a shape parameter is outside its limits. Pass a finite `x` and a shape parameter in its range.
+- `EmptySliceError` (base `OrthopolyError`, then `Exception`): `length` is 0. Ask for at least 1 order.
+- `OrderTooLargeError` (base `OrthopolyError`, then `Exception`): `length - 1` is above 1,048,576. Use a smaller `length`.
+- `ValueError` (built in): `n` or `length` is negative or too large for the library. Pass a whole number of 0 or more.
+- `TypeError` (built in): An argument has the wrong type, for example a string for `x`. Pass numbers.
+
+**Example:**
+
+```python
+import pyrmathorthopoly as op
+
+print([round(v, 6) for v in op.jacobi_p_all(0.5, -0.5, 0.5, 4)])
+```
+
+Output:
+
+```text
+[1.0, 1.0, 0.375, -0.3125]
+```
+
+**Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### `recurrence_coefficients`
+
+**In plain words:** Tells you the two numbers that link order `k` of a family to the next order, in the monic form. Use it when you build a Gauss rule for your own weight or check a family by hand.
+
+**Call:** `recurrence_coefficients(family: Family | int, k: int, a: float = 0.0, b: float = 0.0) -> tuple[float, float]`
+
+`recurrence_coefficients_f32` takes the same arguments and returns the same kinds of result. It rounds the inputs and the result to f32.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `family` | `Family` or int | none | The family. Use a `Family` member or its code, 0 to 7. | A known family. An unknown code raises `UnknownFamilyError`. |
+| `k` | int | none | The index of the coefficient pair. | 0 to 1,048,576. |
+| `a` | float | none | The first shape parameter. Laguerre: alpha. Gegenbauer: lambda. Jacobi: alpha. Other families ignore it. | Default 0.0. Same limits as the shape parameter that it holds. |
+| `b` | float | none | The second shape parameter. Jacobi: beta. Other families ignore it. | Default 0.0. Greater than -1 for Jacobi. |
+
+**Result:** A `tuple[float, float]`: `(alpha_k, beta_k)`, the monic recurrence coefficients at index `k`. `beta_0` is the total weight of the measure. No unit.
+
+**Errors:**
+
+- `InvalidInputError` (base `OrthopolyError`, then `Exception`): A shape parameter is NaN, infinite or outside its limits for the family. Use a value inside the limits.
+- `UnknownFamilyError` (base `OrthopolyError`, then `Exception`): `family` is not a known code. Use a `Family` member or a code from 0 to 7.
+- `OrderTooLargeError` (base `OrthopolyError`, then `Exception`): `k` is above 1,048,576. Use a smaller index.
+- `ValueError` (built in): `n` or `length` is negative or too large for the library. Pass a whole number of 0 or more.
+- `TypeError` (built in): An argument has the wrong type, for example a string for `x`. Pass numbers.
+
+**Example:**
+
+```python
+import pyrmathorthopoly as op
+
+print(op.recurrence_coefficients(op.Family.LAGUERRE, 2, 0.5))
+```
+
+Output:
+
+```text
+(5.5, 5.0)
+```
+
+**Method:** It uses closed formulas for each family.
+
+### `recurrence_table`
+
+**In plain words:** Fills two lists with the recurrence coefficients of a family for many steps at once. Use it when you need the whole table, for example to feed `gauss_from_recurrence`.
+
+**Call:** `recurrence_table(family: Family | int, length: int, a: float = 0.0, b: float = 0.0) -> tuple[list[float], list[float]]`
+
+`recurrence_table_f32` takes the same arguments and returns the same kinds of result. It rounds the inputs and the result to f32.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `family` | `Family` or int | none | The family. Use a `Family` member or its code, 0 to 7. | A known family. An unknown code raises `UnknownFamilyError`. |
+| `length` | int | none | How many coefficient pairs you want (indices 0 to `length - 1`). | 1 or more, at most 1,048,577. |
+| `a` | float | none | The first shape parameter. Laguerre: alpha. Gegenbauer: lambda. Jacobi: alpha. Other families ignore it. | Default 0.0. Same limits as the shape parameter that it holds. |
+| `b` | float | none | The second shape parameter. Jacobi: beta. Other families ignore it. | Default 0.0. Greater than -1 for Jacobi. |
+
+**Result:** A `tuple[list[float], list[float]]`: `(alpha, beta)`, each with `length` entries for the indices 0 to `length - 1`. No unit.
+
+**Errors:**
+
+- `InvalidInputError` (base `OrthopolyError`, then `Exception`): A shape parameter is NaN, infinite or outside its limits for the family. Use a value inside the limits.
+- `UnknownFamilyError` (base `OrthopolyError`, then `Exception`): `family` is not a known code. Use a `Family` member or a code from 0 to 7.
+- `EmptySliceError` (base `OrthopolyError`, then `Exception`): `length` is 0. Ask for at least 1 entry.
+- `OrderTooLargeError` (base `OrthopolyError`, then `Exception`): `length` is above 1,048,577. Use a smaller value.
+- `ValueError` (built in): `n` or `length` is negative or too large for the library. Pass a whole number of 0 or more.
+- `TypeError` (built in): An argument has the wrong type, for example a string for `x`. Pass numbers.
+
+**Example:**
+
+```python
+import pyrmathorthopoly as op
+
+alpha, beta = op.recurrence_table(op.Family.LAGUERRE, 3, 0.5)
+print([round(v, 6) for v in alpha])
+print([round(v, 6) for v in beta])
+```
+
+Output:
+
+```text
+[1.5, 3.5, 5.5]
+[0.886227, 1.5, 5.0]
+```
+
+**Method:** It uses closed formulas for each family.
+
+### `gauss_legendre`
+
+**In plain words:** Gives you the points and factors for a Gauss rule that integrates a smooth function over the range -1 to 1. Use it when you need an area under a curve and each computation of the curve is costly.
+
+**Call:** `gauss_legendre(n: int) -> tuple[list[float], list[float]]`
+
+`gauss_legendre_f32` takes the same arguments and returns the same kinds of result. It rounds the inputs and the result to f32.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | int | none | The number of nodes (and of weights). | 1 to 1,048,576. |
+
+**Result:** A `tuple[list[float], list[float]]`: `(nodes, weights)`. Both lists have `n` entries. Nodes are in increasing order. Neither list has a unit.
+
+**Errors:**
+
+- `EmptySliceError` (base `OrthopolyError`, then `Exception`): `n` is 0. Ask for at least 1 node.
+- `OrderTooLargeError` (base `OrthopolyError`, then `Exception`): `n` is above 1,048,576. Use a smaller `n`.
+- `NoConvergenceError` (base `OrthopolyError`, then `Exception`): The method does not converge. This is rare. Try a smaller `n`.
+- `ValueError` (built in): `n` or `length` is negative or too large for the library. Pass a whole number of 0 or more.
+- `TypeError` (built in): An argument has the wrong type, for example a string for `x`. Pass numbers.
+
+**Example:**
+
+```python
+import pyrmathorthopoly as op
+
+nodes, weights = op.gauss_legendre(3)
+print([round(v, 6) for v in nodes])
+print([round(v, 6) for v in weights])
+```
+
+Output:
+
+```text
+[-0.774597, 0.0, 0.774597]
+[0.555556, 0.888889, 0.555556]
+```
+
+**Method:** It refines each node with Newton steps on the Legendre polynomial.
+
+### `gauss_chebyshev_t`
+
+**In plain words:** Gives you the points and factors for a Gauss rule on the range -1 to 1, with the weight that is large near both ends. Use it when your integral has this kind of weight in it.
+
+**Call:** `gauss_chebyshev_t(n: int) -> tuple[list[float], list[float]]`
+
+`gauss_chebyshev_t_f32` takes the same arguments and returns the same kinds of result. It rounds the inputs and the result to f32.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | int | none | The number of nodes (and of weights). | 1 to 1,048,576. |
+
+**Result:** A `tuple[list[float], list[float]]`: `(nodes, weights)`. Both lists have `n` entries. Nodes are in increasing order. Neither list has a unit.
+
+**Errors:**
+
+- `EmptySliceError` (base `OrthopolyError`, then `Exception`): `n` is 0. Ask for at least 1 node.
+- `OrderTooLargeError` (base `OrthopolyError`, then `Exception`): `n` is above 1,048,576. Use a smaller `n`.
+- `NoConvergenceError` (base `OrthopolyError`, then `Exception`): The method does not converge. This is rare. Try a smaller `n`.
+- `ValueError` (built in): `n` or `length` is negative or too large for the library. Pass a whole number of 0 or more.
+- `TypeError` (built in): An argument has the wrong type, for example a string for `x`. Pass numbers.
+
+**Example:**
+
+```python
+import pyrmathorthopoly as op
+
+nodes, weights = op.gauss_chebyshev_t(3)
+print([round(v, 6) for v in nodes])
+print([round(v, 6) for v in weights])
+```
+
+Output:
+
+```text
+[-0.866025, 0.0, 0.866025]
+[1.047198, 1.047198, 1.047198]
+```
+
+**Method:** It writes the nodes and weights from closed formulas with the cosine and sine functions.
+
+### `gauss_chebyshev_u`
+
+**In plain words:** Gives you the points and factors for a Gauss rule on the range -1 to 1, with the weight that is small near both ends. Use it when your integral has this kind of weight in it.
+
+**Call:** `gauss_chebyshev_u(n: int) -> tuple[list[float], list[float]]`
+
+`gauss_chebyshev_u_f32` takes the same arguments and returns the same kinds of result. It rounds the inputs and the result to f32.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | int | none | The number of nodes (and of weights). | 1 to 1,048,576. |
+
+**Result:** A `tuple[list[float], list[float]]`: `(nodes, weights)`. Both lists have `n` entries. Nodes are in increasing order. Neither list has a unit.
+
+**Errors:**
+
+- `EmptySliceError` (base `OrthopolyError`, then `Exception`): `n` is 0. Ask for at least 1 node.
+- `OrderTooLargeError` (base `OrthopolyError`, then `Exception`): `n` is above 1,048,576. Use a smaller `n`.
+- `NoConvergenceError` (base `OrthopolyError`, then `Exception`): The method does not converge. This is rare. Try a smaller `n`.
+- `ValueError` (built in): `n` or `length` is negative or too large for the library. Pass a whole number of 0 or more.
+- `TypeError` (built in): An argument has the wrong type, for example a string for `x`. Pass numbers.
+
+**Example:**
+
+```python
+import pyrmathorthopoly as op
+
+nodes, weights = op.gauss_chebyshev_u(3)
+print([round(v, 6) for v in nodes])
+print([round(v, 6) for v in weights])
+```
+
+Output:
+
+```text
+[-0.707107, 0.0, 0.707107]
+[0.392699, 0.785398, 0.392699]
+```
+
+**Method:** It writes the nodes and weights from closed formulas with the cosine and sine functions.
+
+### `gauss_lobatto_legendre`
+
+**In plain words:** Gives you a Gauss rule on the range -1 to 1 that uses both ends of the range as nodes. Use it when your method needs the values at the ends, as in some solvers of differential equations.
+
+**Call:** `gauss_lobatto_legendre(n: int) -> tuple[list[float], list[float]]`
+
+`gauss_lobatto_legendre_f32` takes the same arguments and returns the same kinds of result. It rounds the inputs and the result to f32.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | int | none | The number of nodes (and of weights). The rule includes both end points. | 2 to 1,048,576. |
+
+**Result:** A `tuple[list[float], list[float]]`: `(nodes, weights)`. Both lists have `n` entries. Nodes are in increasing order. Neither list has a unit.
+
+**Errors:**
+
+- `InvalidInputError` (base `OrthopolyError`, then `Exception`): `n` is 1. This rule needs at least 2 nodes. Use `n` of 2 or more.
+- `EmptySliceError` (base `OrthopolyError`, then `Exception`): `n` is 0. Ask for at least 1 node.
+- `OrderTooLargeError` (base `OrthopolyError`, then `Exception`): `n` is above 1,048,576. Use a smaller `n`.
+- `NoConvergenceError` (base `OrthopolyError`, then `Exception`): The method does not converge. This is rare. Try a smaller `n`.
+- `ValueError` (built in): `n` or `length` is negative or too large for the library. Pass a whole number of 0 or more.
+- `TypeError` (built in): An argument has the wrong type, for example a string for `x`. Pass numbers.
+
+**Example:**
+
+```python
+import pyrmathorthopoly as op
+
+nodes, weights = op.gauss_lobatto_legendre(3)
+print([round(v, 6) for v in nodes])
+print([round(v, 6) for v in weights])
+```
+
+Output:
+
+```text
+[-1.0, -0.0, 1.0]
+[0.333333, 1.333333, 0.333333]
+```
+
+**Method:** It finds the inner nodes with Newton steps on the slope of a Legendre polynomial.
+
+### `gauss_radau_legendre`
+
+**In plain words:** Gives you a Gauss rule on the range -1 to 1 that uses the left end, -1, as a node. Use it when your method needs the value at that end but not at the other.
+
+**Call:** `gauss_radau_legendre(n: int) -> tuple[list[float], list[float]]`
+
+`gauss_radau_legendre_f32` takes the same arguments and returns the same kinds of result. It rounds the inputs and the result to f32.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | int | none | The number of nodes (and of weights). | 1 to 1,048,576. |
+
+**Result:** A `tuple[list[float], list[float]]`: `(nodes, weights)`. Both lists have `n` entries. Nodes are in increasing order. Neither list has a unit.
+
+**Errors:**
+
+- `EmptySliceError` (base `OrthopolyError`, then `Exception`): `n` is 0. Ask for at least 1 node.
+- `OrderTooLargeError` (base `OrthopolyError`, then `Exception`): `n` is above 1,048,576. Use a smaller `n`.
+- `NoConvergenceError` (base `OrthopolyError`, then `Exception`): The method does not converge. This is rare. Try a smaller `n`.
+- `ValueError` (built in): `n` or `length` is negative or too large for the library. Pass a whole number of 0 or more.
+- `TypeError` (built in): An argument has the wrong type, for example a string for `x`. Pass numbers.
+
+**Example:**
+
+```python
+import pyrmathorthopoly as op
+
+nodes, weights = op.gauss_radau_legendre(3)
+print([round(v, 6) for v in nodes])
+print([round(v, 6) for v in weights])
+```
+
+Output:
+
+```text
+[-1.0, -0.289898, 0.689898]
+[0.222222, 1.024972, 0.752806]
+```
+
+**Method:** It finds the other nodes with Newton steps on a mix of two Legendre polynomials.
+
+### `gauss_hermite`
+
+**In plain words:** Gives you the points and factors for a Gauss rule on the whole number line, with a bell-shaped weight (physicists' form). Use it when your integral has this kind of weight in it.
+
+**Call:** `gauss_hermite(n: int) -> tuple[list[float], list[float]]`
+
+`gauss_hermite_f32` takes the same arguments and returns the same kinds of result. It rounds the inputs and the result to f32.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | int | none | The number of nodes (and of weights). | 1 to 1,048,576. |
+
+**Result:** A `tuple[list[float], list[float]]`: `(nodes, weights)`. Both lists have `n` entries. Nodes are in increasing order. Neither list has a unit.
+
+**Errors:**
+
+- `EmptySliceError` (base `OrthopolyError`, then `Exception`): `n` is 0. Ask for at least 1 node.
+- `OrderTooLargeError` (base `OrthopolyError`, then `Exception`): `n` is above 1,048,576. Use a smaller `n`.
+- `NoConvergenceError` (base `OrthopolyError`, then `Exception`): The method does not converge. This is rare. Try a smaller `n`.
+- `ValueError` (built in): `n` or `length` is negative or too large for the library. Pass a whole number of 0 or more.
+- `TypeError` (built in): An argument has the wrong type, for example a string for `x`. Pass numbers.
+
+**Example:**
+
+```python
+import pyrmathorthopoly as op
+
+nodes, weights = op.gauss_hermite(3)
+print([round(v, 6) for v in nodes])
+print([round(v, 6) for v in weights])
+```
+
+Output:
+
+```text
+[-1.224745, 0.0, 1.224745]
+[0.295409, 1.181636, 0.295409]
+```
+
+**Method:** It builds the recurrence coefficients of the family and then finds the nodes with the Golub–Welsch method.
+
+### `gauss_hermite_e`
+
+**In plain words:** Gives you the points and factors for a Gauss rule on the whole number line, with the bell curve of statistics as the weight (probabilists' form). Use it when your integral has this kind of weight in it.
+
+**Call:** `gauss_hermite_e(n: int) -> tuple[list[float], list[float]]`
+
+`gauss_hermite_e_f32` takes the same arguments and returns the same kinds of result. It rounds the inputs and the result to f32.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | int | none | The number of nodes (and of weights). | 1 to 1,048,576. |
+
+**Result:** A `tuple[list[float], list[float]]`: `(nodes, weights)`. Both lists have `n` entries. Nodes are in increasing order. Neither list has a unit.
+
+**Errors:**
+
+- `EmptySliceError` (base `OrthopolyError`, then `Exception`): `n` is 0. Ask for at least 1 node.
+- `OrderTooLargeError` (base `OrthopolyError`, then `Exception`): `n` is above 1,048,576. Use a smaller `n`.
+- `NoConvergenceError` (base `OrthopolyError`, then `Exception`): The method does not converge. This is rare. Try a smaller `n`.
+- `ValueError` (built in): `n` or `length` is negative or too large for the library. Pass a whole number of 0 or more.
+- `TypeError` (built in): An argument has the wrong type, for example a string for `x`. Pass numbers.
+
+**Example:**
+
+```python
+import pyrmathorthopoly as op
+
+nodes, weights = op.gauss_hermite_e(3)
+print([round(v, 6) for v in nodes])
+print([round(v, 6) for v in weights])
+```
+
+Output:
+
+```text
+[-1.732051, 0.0, 1.732051]
+[0.417771, 1.671086, 0.417771]
+```
+
+**Method:** It builds the recurrence coefficients of the family and then finds the nodes with the Golub–Welsch method.
+
+### `gauss_laguerre`
+
+**In plain words:** Gives you the points and factors for a Gauss rule on the range from 0 to infinity, with a weight that falls fast. Use it when your integral has this kind of weight in it.
+
+**Call:** `gauss_laguerre(n: int) -> tuple[list[float], list[float]]`
+
+`gauss_laguerre_f32` takes the same arguments and returns the same kinds of result. It rounds the inputs and the result to f32.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | int | none | The number of nodes (and of weights). | 1 to 1,048,576. |
+
+**Result:** A `tuple[list[float], list[float]]`: `(nodes, weights)`. Both lists have `n` entries. Nodes are in increasing order. Neither list has a unit.
+
+**Errors:**
+
+- `EmptySliceError` (base `OrthopolyError`, then `Exception`): `n` is 0. Ask for at least 1 node.
+- `OrderTooLargeError` (base `OrthopolyError`, then `Exception`): `n` is above 1,048,576. Use a smaller `n`.
+- `NoConvergenceError` (base `OrthopolyError`, then `Exception`): The method does not converge. This is rare. Try a smaller `n`.
+- `ValueError` (built in): `n` or `length` is negative or too large for the library. Pass a whole number of 0 or more.
+- `TypeError` (built in): An argument has the wrong type, for example a string for `x`. Pass numbers.
+
+**Example:**
+
+```python
+import pyrmathorthopoly as op
+
+nodes, weights = op.gauss_laguerre(3)
+print([round(v, 6) for v in nodes])
+print([round(v, 6) for v in weights])
+```
+
+Output:
+
+```text
+[0.415775, 2.29428, 6.289945]
+[0.711093, 0.278518, 0.010389]
+```
+
+**Method:** It builds the recurrence coefficients of the family and then finds the nodes with the Golub–Welsch method.
+
+### `gauss_gen_laguerre`
+
+**In plain words:** Gives you the points and factors for a Gauss rule on the range from 0 to infinity, with a weight that you tune with `alpha`. Use it when your integral has this kind of weight in it.
+
+**Call:** `gauss_gen_laguerre(alpha: float, n: int) -> tuple[list[float], list[float]]`
+
+`gauss_gen_laguerre_f32` takes the same arguments and returns the same kinds of result. It rounds the inputs and the result to f32.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `alpha` | float | none | The shape parameter alpha. | Finite and greater than -1. |
+| `n` | int | none | The number of nodes (and of weights). | 1 to 1,048,576. |
+
+**Result:** A `tuple[list[float], list[float]]`: `(nodes, weights)`. Both lists have `n` entries. Nodes are in increasing order. Neither list has a unit.
+
+**Errors:**
+
+- `InvalidInputError` (base `OrthopolyError`, then `Exception`): A shape parameter is outside its limits or is not finite. Use a value inside the limits.
+- `EmptySliceError` (base `OrthopolyError`, then `Exception`): `n` is 0. Ask for at least 1 node.
+- `OrderTooLargeError` (base `OrthopolyError`, then `Exception`): `n` is above 1,048,576. Use a smaller `n`.
+- `NoConvergenceError` (base `OrthopolyError`, then `Exception`): The method does not converge. This is rare. Try a smaller `n`.
+- `ValueError` (built in): `n` or `length` is negative or too large for the library. Pass a whole number of 0 or more.
+- `TypeError` (built in): An argument has the wrong type, for example a string for `x`. Pass numbers.
+
+**Example:**
+
+```python
+import pyrmathorthopoly as op
+
+nodes, weights = op.gauss_gen_laguerre(0.5, 3)
+print([round(v, 6) for v in nodes])
+print([round(v, 6) for v in weights])
+```
+
+Output:
+
+```text
+[0.666326, 2.800775, 7.032899]
+[0.567186, 0.305372, 0.013669]
+```
+
+**Method:** It builds the recurrence coefficients of the family and then finds the nodes with the Golub–Welsch method.
+
+### `gauss_gegenbauer`
+
+**In plain words:** Gives you the points and factors for a Gauss rule on the range -1 to 1, with a weight that you tune with `lambda`. Use it when your integral has this kind of weight in it.
+
+**Call:** `gauss_gegenbauer(lam: float, n: int) -> tuple[list[float], list[float]]`
+
+`gauss_gegenbauer_f32` takes the same arguments and returns the same kinds of result. It rounds the inputs and the result to f32.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `lam` | float | none | The shape parameter lambda. | Finite, greater than -1/2 and not 0. |
+| `n` | int | none | The number of nodes (and of weights). | 1 to 1,048,576. |
+
+**Result:** A `tuple[list[float], list[float]]`: `(nodes, weights)`. Both lists have `n` entries. Nodes are in increasing order. Neither list has a unit.
+
+**Errors:**
+
+- `InvalidInputError` (base `OrthopolyError`, then `Exception`): A shape parameter is outside its limits or is not finite. Use a value inside the limits.
+- `EmptySliceError` (base `OrthopolyError`, then `Exception`): `n` is 0. Ask for at least 1 node.
+- `OrderTooLargeError` (base `OrthopolyError`, then `Exception`): `n` is above 1,048,576. Use a smaller `n`.
+- `NoConvergenceError` (base `OrthopolyError`, then `Exception`): The method does not converge. This is rare. Try a smaller `n`.
+- `ValueError` (built in): `n` or `length` is negative or too large for the library. Pass a whole number of 0 or more.
+- `TypeError` (built in): An argument has the wrong type, for example a string for `x`. Pass numbers.
+
+**Example:**
+
+```python
+import pyrmathorthopoly as op
+
+nodes, weights = op.gauss_gegenbauer(1.0, 3)
+print([round(v, 6) for v in nodes])
+print([round(v, 6) for v in weights])
+```
+
+Output:
+
+```text
+[-0.707107, 0.0, 0.707107]
+[0.392699, 0.785398, 0.392699]
+```
+
+**Method:** It builds the recurrence coefficients of the family and then finds the nodes with the Golub–Welsch method.
+
+### `gauss_jacobi`
+
+**In plain words:** Gives you the points and factors for a Gauss rule on the range -1 to 1, with a weight that you tune with `alpha` and `beta`. Use it when your integral has this kind of weight in it.
+
+**Call:** `gauss_jacobi(alpha: float, beta: float, n: int) -> tuple[list[float], list[float]]`
+
+`gauss_jacobi_f32` takes the same arguments and returns the same kinds of result. It rounds the inputs and the result to f32.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `alpha` | float | none | The shape parameter alpha. | Finite and greater than -1. |
+| `beta` | float | none | The shape parameter beta. | Finite and greater than -1. |
+| `n` | int | none | The number of nodes (and of weights). | 1 to 1,048,576. |
+
+**Result:** A `tuple[list[float], list[float]]`: `(nodes, weights)`. Both lists have `n` entries. Nodes are in increasing order. Neither list has a unit.
+
+**Errors:**
+
+- `InvalidInputError` (base `OrthopolyError`, then `Exception`): A shape parameter is outside its limits or is not finite. Use a value inside the limits.
+- `EmptySliceError` (base `OrthopolyError`, then `Exception`): `n` is 0. Ask for at least 1 node.
+- `OrderTooLargeError` (base `OrthopolyError`, then `Exception`): `n` is above 1,048,576. Use a smaller `n`.
+- `NoConvergenceError` (base `OrthopolyError`, then `Exception`): The method does not converge. This is rare. Try a smaller `n`.
+- `ValueError` (built in): `n` or `length` is negative or too large for the library. Pass a whole number of 0 or more.
+- `TypeError` (built in): An argument has the wrong type, for example a string for `x`. Pass numbers.
+
+**Example:**
+
+```python
+import pyrmathorthopoly as op
+
+nodes, weights = op.gauss_jacobi(0.5, -0.5, 3)
+print([round(v, 6) for v in nodes])
+print([round(v, 6) for v in weights])
+```
+
+Output:
+
+```text
+[-0.900969, -0.222521, 0.62349]
+[1.706306, 1.097332, 0.337955]
+```
+
+**Method:** It builds the recurrence coefficients of the family and then finds the nodes with the Golub–Welsch method.
+
+### `gauss_from_recurrence`
+
+**In plain words:** Gives you a Gauss rule for your own weight, when you know its recurrence coefficients. Use it when no ready function fits your weight.
+
+**Call:** `gauss_from_recurrence(alpha: Sequence[float], beta: Sequence[float]) -> tuple[list[float], list[float]]`
+
+`gauss_from_recurrence_f32` takes the same arguments and returns the same kinds of result. It rounds the inputs and the result to f32.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `alpha` | Sequence[float] | none | The recurrence coefficients alpha, one for each node. | At least 1 entry. Same length as `beta`. |
+| `beta` | Sequence[float] | none | The recurrence coefficients beta. Entry 0 is the total weight of the measure. | Same length as `alpha`. |
+
+**Result:** A `tuple[list[float], list[float]]`: `(nodes, weights)`. Both have as many entries as `alpha`. Nodes are in increasing order.
+
+**Errors:**
+
+- `EmptySliceError` (base `OrthopolyError`, then `Exception`): The lists are empty. Pass at least 1 entry in each.
+- `LengthMismatchError` (base `OrthopolyError`, then `Exception`): `alpha` and `beta` have different lengths. Make them equal.
+- `InvalidInputError` (base `OrthopolyError`, then `Exception`): An entry is not finite, or a `beta` entry is not positive. Correct the coefficients.
+- `NoConvergenceError` (base `OrthopolyError`, then `Exception`): The method does not converge. Check the coefficients.
+- `TypeError` (built in): An argument has the wrong type, for example a string for `x`. Pass numbers.
+
+**Example:**
+
+```python
+import pyrmathorthopoly as op
+
+alpha, beta = op.recurrence_table(op.Family.LEGENDRE, 3)
+nodes, weights = op.gauss_from_recurrence(alpha, beta)
+print([round(v, 6) for v in nodes])
+print([round(v, 6) for v in weights])
+```
+
+Output:
+
+```text
+[-0.774597, 0.0, 0.774597]
+[0.555556, 0.888889, 0.555556]
+```
+
+**Method:** It finds the nodes as the eigenvalues of a small matrix that the coefficients make (Golub–Welsch method).
+
+### `chebyshev_series`
+
+**In plain words:** Tells you the value at `x` of a sum of Chebyshev polynomials, when you know the factor of each one. Use it when you fitted a curve with this family and now need its value at a point.
+
+**Call:** `chebyshev_series(coeffs: Sequence[float], x: float) -> float`
+
+`chebyshev_series_f32` takes the same arguments and returns the same kinds of result. It rounds the inputs and the result to f32.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `coeffs` | Sequence[float] | none | The series coefficients. Entry `i` multiplies the polynomial of order `i`. Entry 0 is not halved. | At least 1 entry, at most 1,048,577. Finite numbers. |
+| `x` | float | none | The point where you want the value. | Finite (not NaN, not infinite). |
+
+**Result:** A `float`: the sum of the series at `x`. No unit.
+
+**Errors:**
+
+- `EmptySliceError` (base `OrthopolyError`, then `Exception`): `coeffs` has no entry. Pass at least 1 coefficient.
+- `InvalidInputError` (base `OrthopolyError`, then `Exception`): `x` is NaN or infinite, or a shape parameter is outside its limits. Pass a finite `x` and a shape parameter in its range.
+- `OrderTooLargeError` (base `OrthopolyError`, then `Exception`): `coeffs` has more than 1,048,577 entries. Pass a shorter list.
+- `TypeError` (built in): An argument has the wrong type, for example a string for `x`. Pass numbers.
+
+**Example:**
+
+```python
+import pyrmathorthopoly as op
+
+print(round(op.chebyshev_series([1.0, 2.0, 3.0], 0.5), 6))
+```
+
+Output:
+
+```text
+0.5
+```
+
+**Method:** It uses Clenshaw summation, which adds the terms from the last one back to the first, with no list in memory.
+
+### `legendre_series`
+
+**In plain words:** Tells you the value at `x` of a sum of Legendre polynomials, when you know the factor of each one. Use it when you fitted a curve with this family and now need its value at a point.
+
+**Call:** `legendre_series(coeffs: Sequence[float], x: float) -> float`
+
+`legendre_series_f32` takes the same arguments and returns the same kinds of result. It rounds the inputs and the result to f32.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `coeffs` | Sequence[float] | none | The series coefficients. Entry `i` multiplies the polynomial of order `i`. Entry 0 is not halved. | At least 1 entry, at most 1,048,577. Finite numbers. |
+| `x` | float | none | The point where you want the value. | Finite (not NaN, not infinite). |
+
+**Result:** A `float`: the sum of the series at `x`. No unit.
+
+**Errors:**
+
+- `EmptySliceError` (base `OrthopolyError`, then `Exception`): `coeffs` has no entry. Pass at least 1 coefficient.
+- `InvalidInputError` (base `OrthopolyError`, then `Exception`): `x` is NaN or infinite, or a shape parameter is outside its limits. Pass a finite `x` and a shape parameter in its range.
+- `OrderTooLargeError` (base `OrthopolyError`, then `Exception`): `coeffs` has more than 1,048,577 entries. Pass a shorter list.
+- `TypeError` (built in): An argument has the wrong type, for example a string for `x`. Pass numbers.
+
+**Example:**
+
+```python
+import pyrmathorthopoly as op
+
+print(round(op.legendre_series([1.0, 2.0, 3.0], 0.5), 6))
+```
+
+Output:
+
+```text
+1.625
+```
+
+**Method:** It uses Clenshaw summation, which adds the terms from the last one back to the first, with no list in memory.
+
+### `stieltjes`
+
+**In plain words:** Finds the recurrence coefficients of a list of weighted points. Use it when you have measured points with masses and want the polynomials that fit them.
+
+**Call:** `stieltjes(nodes: Sequence[float], weights: Sequence[float], m: int) -> tuple[list[float], list[float]]`
+
+`stieltjes_f32` takes the same arguments and returns the same kinds of result. It rounds the inputs and the result to f32.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `nodes` | Sequence[float] | none | The points of your discrete measure. | At least 1 entry. Finite numbers. |
+| `weights` | Sequence[float] | none | The weight of each point. | Same length as `nodes`. |
+| `m` | int | none | How many coefficient pairs you want. | 1 to the number of nodes. |
+
+**Result:** A `tuple[list[float], list[float]]`: `(alpha, beta)`, each with `m` entries. No unit.
+
+**Errors:**
+
+- `EmptySliceError` (base `OrthopolyError`, then `Exception`): `nodes` is empty. Pass at least 1 point.
+- `LengthMismatchError` (base `OrthopolyError`, then `Exception`): `nodes` and `weights` have different lengths, or `m` is more than the number of nodes. Correct the lengths.
+- `InvalidInputError` (base `OrthopolyError`, then `Exception`): An entry is not finite, or a weight is not positive. Correct the data.
+- `NoConvergenceError` (base `OrthopolyError`, then `Exception`): The method does not converge. Check the data.
+- `TypeError` (built in): An argument has the wrong type, for example a string for `x`. Pass numbers.
+
+**Example:**
+
+```python
+import pyrmathorthopoly as op
+
+nodes, weights = op.gauss_legendre(5)
+alpha, beta = op.stieltjes(nodes, weights, 3)
+print([round(v, 6) for v in alpha])
+print([round(v, 6) for v in beta])
+```
+
+Output:
+
+```text
+[0.0, 0.0, 0.0]
+[2.0, 0.333333, 0.266667]
+```
+
+**Method:** It builds each polynomial from the two before it and measures its size with the weights (the discrete Stieltjes procedure).
+
+### `lanczos`
+
+**In plain words:** Finds the recurrence coefficients of a list of weighted points, with a method that stays accurate when `stieltjes` loses digits. Use it for larger lists.
+
+**Call:** `lanczos(nodes: Sequence[float], weights: Sequence[float], m: int) -> tuple[list[float], list[float]]`
+
+`lanczos_f32` takes the same arguments and returns the same kinds of result. It rounds the inputs and the result to f32.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `nodes` | Sequence[float] | none | The points of your discrete measure. | At least 1 entry. Finite numbers. |
+| `weights` | Sequence[float] | none | The weight of each point. | Same length as `nodes`. |
+| `m` | int | none | How many coefficient pairs you want. | 1 to the number of nodes. |
+
+**Result:** A `tuple[list[float], list[float]]`: `(alpha, beta)`, each with `m` entries. No unit.
+
+**Errors:**
+
+- `EmptySliceError` (base `OrthopolyError`, then `Exception`): `nodes` is empty. Pass at least 1 point.
+- `LengthMismatchError` (base `OrthopolyError`, then `Exception`): `nodes` and `weights` have different lengths, or `m` is more than the number of nodes. Correct the lengths.
+- `InvalidInputError` (base `OrthopolyError`, then `Exception`): An entry is not finite, or a weight is not positive. Correct the data.
+- `NoConvergenceError` (base `OrthopolyError`, then `Exception`): The method does not converge. Check the data.
+- `TypeError` (built in): An argument has the wrong type, for example a string for `x`. Pass numbers.
+
+**Example:**
+
+```python
+import pyrmathorthopoly as op
+
+nodes, weights = op.gauss_legendre(5)
+alpha, beta = op.lanczos(nodes, weights, 3)
+print([round(v, 6) for v in alpha])
+print([round(v, 6) for v in beta])
+```
+
+Output:
+
+```text
+[-0.0, -0.0, 0.0]
+[2.0, 0.333333, 0.266667]
+```
+
+**Method:** It turns the problem into a matrix and reduces it with plane rotations (the Lanczos method).
+
+### `family_check`
+
+**In plain words:** Tells you if the shape parameters of a family are allowed. Use it before you build a rule.
+
+**Call:** `family_check(family: Family | int, a: float = 0.0, b: float = 0.0) -> None`
+
+`family_check_f32` takes the same arguments and returns the same kinds of result. It rounds the inputs and the result to f32.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `family` | `Family` or int | none | The family. Use a `Family` member or its code, 0 to 7. | A known family. An unknown code raises `UnknownFamilyError`. |
+| `a` | float | none | The first shape parameter. Laguerre: alpha. Gegenbauer: lambda. Jacobi: alpha. Other families ignore it. | Default 0.0. Same limits as the shape parameter that it holds. |
+| `b` | float | none | The second shape parameter. Jacobi: beta. Other families ignore it. | Default 0.0. Greater than -1 for Jacobi. |
+
+**Result:** `None`. The call returns normally when the parameters are allowed.
+
+**Errors:**
+
+- `InvalidInputError` (base `OrthopolyError`, then `Exception`): A shape parameter is NaN, infinite or outside its limits for the family. Use a value inside the limits.
+- `UnknownFamilyError` (base `OrthopolyError`, then `Exception`): `family` is not a known code. Use a `Family` member or a code from 0 to 7.
+- `TypeError` (built in): An argument has the wrong type, for example a string for `x`. Pass numbers.
+
+**Example:**
+
+```python
+import pyrmathorthopoly as op
+
+op.family_check(op.Family.JACOBI, 0.5, -0.5)
+print("allowed")
+```
+
+Output:
+
+```text
+allowed
+```
+
+**Method:** It compares each parameter with its bound.
+
+### `family_support`
+
+**In plain words:** Tells you the range where the weight of the family lives. Use it to know where the nodes of a rule will fall.
+
+**Call:** `family_support(family: Family | int, a: float = 0.0, b: float = 0.0) -> tuple[float, float]`
+
+`family_support_f32` takes the same arguments and returns the same kinds of result. It rounds the inputs and the result to f32.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `family` | `Family` or int | none | The family. Use a `Family` member or its code, 0 to 7. | A known family. An unknown code raises `UnknownFamilyError`. |
+| `a` | float | none | The first shape parameter. Laguerre: alpha. Gegenbauer: lambda. Jacobi: alpha. Other families ignore it. | Default 0.0. Same limits as the shape parameter that it holds. |
+| `b` | float | none | The second shape parameter. Jacobi: beta. Other families ignore it. | Default 0.0. Greater than -1 for Jacobi. |
+
+**Result:** A `tuple[float, float]`: `(low, high)`, the ends of the range where the family weight is not zero. `high` can be `inf`. No unit.
+
+**Errors:**
+
+- `UnknownFamilyError` (base `OrthopolyError`, then `Exception`): `family` is not a known code. Use a `Family` member or a code from 0 to 7.
+- `TypeError` (built in): An argument has the wrong type, for example a string for `x`. Pass numbers.
+
+**Example:**
+
+```python
+import pyrmathorthopoly as op
+
+print(op.family_support(op.Family.LAGUERRE, 0.5))
+print(op.family_support(op.Family.LEGENDRE))
+```
+
+Output:
+
+```text
+(0.0, inf)
+(-1.0, 1.0)
+```
+
+**Method:** It reads the range from a table of families.
+
+### `family_is_symmetric`
+
+**In plain words:** Tells you if the polynomials of the family are mirror images about zero. Use it to know if the nodes of a rule come in pairs of equal size and opposite sign.
+
+**Call:** `family_is_symmetric(family: Family | int, a: float = 0.0, b: float = 0.0) -> bool`
+
+`family_is_symmetric_f32` takes the same arguments and returns the same kinds of result. It rounds the inputs and the result to f32.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `family` | `Family` or int | none | The family. Use a `Family` member or its code, 0 to 7. | A known family. An unknown code raises `UnknownFamilyError`. |
+| `a` | float | none | The first shape parameter. Laguerre: alpha. Gegenbauer: lambda. Jacobi: alpha. Other families ignore it. | Default 0.0. Same limits as the shape parameter that it holds. |
+| `b` | float | none | The second shape parameter. Jacobi: beta. Other families ignore it. | Default 0.0. Greater than -1 for Jacobi. |
+
+**Result:** A `bool`: `True` when the family is symmetric about 0.
+
+**Errors:**
+
+- `UnknownFamilyError` (base `OrthopolyError`, then `Exception`): `family` is not a known code. Use a `Family` member or a code from 0 to 7.
+- `TypeError` (built in): An argument has the wrong type, for example a string for `x`. Pass numbers.
+
+**Example:**
+
+```python
+import pyrmathorthopoly as op
+
+print(op.family_is_symmetric(op.Family.JACOBI, 0.5, -0.5))
+print(op.family_is_symmetric(op.Family.LAGUERRE, 0.5))
+```
+
+Output:
+
+```text
+False
+False
+```
+
+**Method:** It reads the answer from a table of families.
+
+### `eval_batch`
+
+**In plain words:** Fills a buffer with the values of one polynomial at many points. Use it when you have thousands of points, because one call is faster than a loop. It needs the compiled module.
+
+**Call:** `eval_batch(family: Family | int, n: int, xs: Buffer, out: Buffer, a: float = 0.0, b: float = 0.0) -> None`
+
+`eval_batch_f32` takes the same arguments. It uses buffers of format `f` (f32) in place of `d` (f64).
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `family` | `Family` or int | none | The family. Use a `Family` member or its code, 0 to 7. | A known family. An unknown code raises `UnknownFamilyError`. |
+| `n` | int | none | The order of the polynomial. | 0 to 1,048,576 (`max_order()`). |
+| `xs` | Buffer of float | none | The points. | Finite numbers. |
+| `out` | Buffer of float | none | The buffer that receives the values. Same length as `xs`. | Writable. |
+| `a` | float | none | The first shape parameter. Laguerre: alpha. Gegenbauer: lambda. Jacobi: alpha. Other families ignore it. | Default 0.0. Same limits as the shape parameter that it holds. |
+| `b` | float | none | The second shape parameter. Jacobi: beta. Other families ignore it. | Default 0.0. Greater than -1 for Jacobi. |
+
+**Result:** `None`. `out[i]` holds the value of the polynomial of order `n` at `xs[i]`.
+
+**Errors:**
+
+- `ValueError` (built in): `xs` and `out` have different lengths. The exception is `BatchLengthError` (a subclass of `ValueError`). Make the buffers equal in length.
+- `InvalidInputError` (base `OrthopolyError`, then `Exception`): A point is NaN or infinite, or a shape parameter is outside its limits. Read `lane` for the index of the bad point (`None` for a shared input). The call changes no output. Correct the input.
+- `OrderTooLargeError` (base `OrthopolyError`, then `Exception`): `n` is above 1,048,576. Use a smaller order.
+- `TypeError` (built in): A buffer is not contiguous, not one-dimensional, not writable (`out`), or has the wrong format (`d` for f64, `f` for f32). Use `array.array('d', ...)`.
+
+**Example:**
+
+```python
+import pyrmathorthopoly as op
+import array
+
+xs = array.array("d", [0.25, 0.5, 0.75])
+out = array.array("d", [0.0] * 3)
+op.eval_batch(op.Family.LEGENDRE, 3, xs, out)
+print([round(v, 6) for v in out])
+```
+
+Output:
+
+```text
+[-0.335938, -0.4375, -0.070312]
+```
+
+**Method:** Each point runs the same three-term recurrence as `legendre_p` and its relatives.
+
+### `chebyshev_series_batch`
+
+**In plain words:** Fills a buffer with the sums of one Chebyshev series at many points. Use it for many points, because one call is faster than a loop. It needs the compiled module.
+
+**Call:** `chebyshev_series_batch(coeffs: Buffer, xs: Buffer, out: Buffer) -> None`
+
+`chebyshev_series_batch_f32` takes the same arguments. It uses buffers of format `f` (f32) in place of `d` (f64).
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `coeffs` | Buffer of float | none | The series coefficients. Coefficient 0 is not halved. | At least 1 entry. |
+| `xs` | Buffer of float | none | The points. | Finite numbers. |
+| `out` | Buffer of float | none | The buffer that receives the sums. Same length as `xs`. | Writable. |
+
+**Result:** `None`. `out[i]` holds the series sum at `xs[i]`.
+
+**Errors:**
+
+- `ValueError` (built in): `xs` and `out` have different lengths. The exception is `BatchLengthError` (a subclass of `ValueError`). Make the buffers equal in length.
+- `InvalidInputError` (base `OrthopolyError`, then `Exception`): A point is NaN or infinite, or a shape parameter is outside its limits. Read `lane` for the index of the bad point (`None` for a shared input). The call changes no output. Correct the input.
+- `OrderTooLargeError` (base `OrthopolyError`, then `Exception`): `n` is above 1,048,576. Use a smaller order.
+- `TypeError` (built in): A buffer is not contiguous, not one-dimensional, not writable (`out`), or has the wrong format (`d` for f64, `f` for f32). Use `array.array('d', ...)`.
+
+**Example:**
+
+```python
+import pyrmathorthopoly as op
+import array
+
+xs = array.array("d", [0.25, 0.5, 0.75])
+out = array.array("d", [0.0] * 3)
+op.chebyshev_series_batch(array.array("d", [1.0, 2.0, 3.0]), xs, out)
+print([round(v, 6) for v in out])
+```
+
+Output:
+
+```text
+[-1.125, 0.5, 2.875]
+```
+
+**Method:** Each point uses Clenshaw summation, as `chebyshev_series` does.
+
+### `legendre_series_batch`
+
+**In plain words:** Fills a buffer with the sums of one Legendre series at many points. Use it for many points, because one call is faster than a loop. It needs the compiled module.
+
+**Call:** `legendre_series_batch(coeffs: Buffer, xs: Buffer, out: Buffer) -> None`
+
+`legendre_series_batch_f32` takes the same arguments. It uses buffers of format `f` (f32) in place of `d` (f64).
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `coeffs` | Buffer of float | none | The series coefficients. Coefficient 0 is not halved. | At least 1 entry. |
+| `xs` | Buffer of float | none | The points. | Finite numbers. |
+| `out` | Buffer of float | none | The buffer that receives the sums. Same length as `xs`. | Writable. |
+
+**Result:** `None`. `out[i]` holds the series sum at `xs[i]`.
+
+**Errors:**
+
+- `ValueError` (built in): `xs` and `out` have different lengths. The exception is `BatchLengthError` (a subclass of `ValueError`). Make the buffers equal in length.
+- `InvalidInputError` (base `OrthopolyError`, then `Exception`): A point is NaN or infinite, or a shape parameter is outside its limits. Read `lane` for the index of the bad point (`None` for a shared input). The call changes no output. Correct the input.
+- `OrderTooLargeError` (base `OrthopolyError`, then `Exception`): `n` is above 1,048,576. Use a smaller order.
+- `TypeError` (built in): A buffer is not contiguous, not one-dimensional, not writable (`out`), or has the wrong format (`d` for f64, `f` for f32). Use `array.array('d', ...)`.
+
+**Example:**
+
+```python
+import pyrmathorthopoly as op
+import array
+
+xs = array.array("d", [0.25, 0.5, 0.75])
+out = array.array("d", [0.0] * 3)
+op.legendre_series_batch(array.array("d", [1.0, 2.0, 3.0]), xs, out)
+print([round(v, 6) for v in out])
+```
+
+Output:
+
+```text
+[0.28125, 1.625, 3.53125]
+```
+
+**Method:** Each point uses Clenshaw summation, as `legendre_series` does.
+
+### `batch_kernel`
+
+**In plain words:** Tells you the name of the fast routine that the batch calls use on this computer. Use it to see which routine runs.
+
+**Call:** `batch_kernel() -> str`
+
+**Inputs:** none.
+
+**Result:** A `str`: the kernel name, for example `scalar` or `x86-64-v3 avx2`.
+
+**Errors:** none.
+
+**Example:**
+
+```python
+import pyrmathorthopoly as op
+
+print(type(op.batch_kernel()).__name__)
+```
+
+Output:
+
+```text
+str
+```
+
+**Method:** The package picks the routine when it loads, from the features of the processor.
+
+### `max_order`
+
+**In plain words:** Tells you the largest order that the library accepts.
+
+**Call:** `max_order() -> int`
+
+**Inputs:** none.
+
+**Result:** An `int`: 1,048,576 (2 to the power 20). It is a count, so it has no unit.
+
+**Errors:** none.
+
+**Example:**
+
+```python
+import pyrmathorthopoly as op
+
+print(op.max_order())
+```
+
+Output:
+
+```text
+1048576
+```
+
+**Method:** The function returns a fixed limit of the library.
+
+### `Family`
+
+**In plain words:** Names the eight families of polynomials. Pass a member (or its code) to the family functions, to `recurrence_coefficients`, to `recurrence_table` and to `eval_batch`.
+
+**Call:** `class Family(enum.IntEnum)`
+
+**Inputs:** none. A member is a whole number.
+
+**Result:** These members. The columns `a` and `b` show how the family functions read their shape parameters.
+
+| Code | Member | a | b |
+|---|---|---|---|
+| 0 | `Family.LEGENDRE` | ignored | ignored |
+| 1 | `Family.CHEBYSHEV_T` | ignored | ignored |
+| 2 | `Family.CHEBYSHEV_U` | ignored | ignored |
+| 3 | `Family.HERMITE_H` | ignored | ignored |
+| 4 | `Family.HERMITE_HE` | ignored | ignored |
+| 5 | `Family.LAGUERRE` | alpha | ignored |
+| 6 | `Family.GEGENBAUER` | lambda | ignored |
+| 7 | `Family.JACOBI` | alpha | beta |
+
+**Errors:** A function that takes a family raises `UnknownFamilyError` for a code that is not in the table.
+
+**Example:**
+
+```python
+import pyrmathorthopoly as op
+
+print(op.Family.JACOBI.name, int(op.Family.JACOBI))
+```
+
+Output:
+
+```text
+JACOBI 7
+```
+
+**Method:** It is an integer enumeration, so a plain integer code works in its place.
+
+## Errors
+
+The library errors are subclasses of `OrthopolyError`, which is a subclass of `Exception`. Catch `OrthopolyError` to catch all of them.
 
 - `InvalidInputError`: an input is not finite or not in its range.
-- `OrderTooLargeError`: an order, index or length is more than `2^20`.
+- `OrderTooLargeError`: an order, index or length is more than 1,048,576.
 - `LengthMismatchError`: paired lengths do not agree.
-- `EmptySliceError`: a necessary list is empty.
+- `EmptySliceError`: a necessary list is empty or a count is 0.
 - `NoConvergenceError`: an iteration or numerical result fails.
 - `UnknownFamilyError`: a family code is not known.
 
 These errors are not subclasses of `OrthopolyError`:
 
 - `BatchLengthError` (a `ValueError`): `xs` and `out` have different lengths.
-- `LibraryNotFoundError` (an `OSError`): the C library of a source checkout does not load.
 - `ValueError`: a count is negative or too large.
 - `TypeError`: an argument has an incorrect type.
+- `LibraryNotFoundError` (an `OSError`): a source checkout cannot load its library. A wheel does not raise it.
 
-Parameter ranges:
+An `OrthopolyError` has these attributes:
+
+- `status` (int) and `status_name` (str): the kind of error.
+- `name` (str): the name of the input that is wrong.
+- `reason` (str): why the input is wrong.
+- `value` and `limit` (int): the value that you gave and the limit. `found` and `expected` are other names for them.
+- `family` (int): the family code, for family calls. Otherwise 0.
+- `lane` (int or `None`, compiled module only): the index of the bad point in a batch call.
+
+This program catches the errors and prints the attributes:
+
+```python
+import pyrmathorthopoly as op
+
+for call in (
+    lambda: op.legendre_p(2, float("nan")),
+    lambda: op.legendre_p(2**20 + 1, 0.5),
+    lambda: op.stieltjes([1.0, 2.0], [1.0], 1),
+    lambda: op.legendre_p(-1, 0.5),
+):
+    try:
+        call()
+    except op.OrthopolyError as error:
+        print(
+            type(error).__name__,
+            error.status_name,
+            error.name,
+            error.value,
+            error.limit,
+            error.found,
+            error.expected,
+        )
+    except ValueError as error:
+        print("ValueError", error)
+```
+
+Output:
+
+```text
+InvalidInputError invalid_input x 0 0 0 0
+OrderTooLargeError order_too_large n 1048577 1048576 1048577 1048576
+LengthMismatchError length_mismatch weights 1 2 1 2
+ValueError n and length must be nonnegative integers representable as size_t
+```
+
+## Number types
+
+- Pass Python numbers, and lists or sequences of numbers.
+- Pass a `Family` member or its integer code as a family.
+- A function without a suffix calculates in f64 (double precision).
+- A function with `_f32` rounds inputs and results to f32 (single precision).
+- Both forms return Python `float` and `list` objects.
+- Batch calls need contiguous one-dimensional buffers, for example `array.array("d", ...)`. Use format `d` for f64 and format `f` for f32.
+
+Shape parameter limits:
 
 - Laguerre and Jacobi need `alpha > -1`. Jacobi also needs `beta > -1`.
 - Gegenbauer needs `lam > -1/2` and `lam != 0`.
 
-Number types:
-
-- Pass Python numbers, and lists or sequences of numbers.
-- Pass a `Family` member or its integer code as a family.
-- A function without a suffix calculates in f64.
-- A function with `_f32` rounds inputs and results to f32.
-- Both forms return Python floats and lists.
-- Batch calls need contiguous one-dimensional buffers, for example `array.array("d", ...)`.
-- Use format `d` for f64 and format `f` for f32.
-
 ## Accuracy
 
-The Rust core is checked against reference values from mpmath at 60 digits, and from scipy or a second formula.
-The [validation report](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/validation-report.json) records 45 routines for each of f64 and f32.
-Its maxima are scaled errors, so do not compare them as absolute errors.
-Measured coverage is not a promise of accuracy for each accepted input.
+The Rust core is compared with reference values that were calculated with mpmath at 60 digits, and with scipy or a second formula. The [validation report](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/validation-report.json) records 45 routines for each of f64 and f32.
+
+Each error in the report is a scaled error: the difference from the reference, divided by a size that the report defines. The largest scaled error is 9831.0 for f64 (routine `gauss_radau_legendre`) and 883.0 for f32 (routine `gauss_radau_legendre`). Do not read these as absolute errors. Measured coverage is not a promise of accuracy for each accepted input.
+
+The Python package calls the same Rust core. The tests compare the results of the package with those of the core bit for bit.
 
 ## Rust core
 
-The package calls the Rust crate [`ricemath-orthopoly`](https://crates.io/crates/ricemath-orthopoly).
-The wheel holds a compiled module, so you do not need a Rust toolchain.
+The package calls the Rust crate [`ricemath-orthopoly`](https://crates.io/crates/ricemath-orthopoly). The wheel holds a compiled module.
 
-## Licence
+## Release notes
 
-`MIT OR Apache-2.0`
+### Python 0.1.1 (2026-12-13)
+
+- First Python release: the package `pyrmathorthopoly` on PyPI. It calls the Rust core, so it gives the same results as the Rust crate.
+
+The full list is in the [CHANGELOG](https://github.com/ricemath/ricemath-orthopoly/blob/main/CHANGELOG.md).
+
+## Help
+
+Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-orthopoly/issues).
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-orthopoly/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-orthopoly/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
