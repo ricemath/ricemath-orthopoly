@@ -65,6 +65,20 @@ if ( defined $cargo_version ) {
     is( $plain, $cargo_version, '$VERSION equals the Cargo.toml version' );
 }
 
+my $workflow = File::Spec->catfile( $root, '.github', 'workflows', 'cpan.yml' );
+ok( -f $workflow, 'CPAN workflow exists' );
+open my $workflow_fh, '<', $workflow or croak "CPAN workflow: $!";
+my $workflow_text = do { local $/ = undef; <$workflow_fh> };
+close $workflow_fh or croak "CPAN workflow: $!";
+like( $workflow_text, qr/^\s+tags:\s*\['v\*',\s*'perl-v\*'\]/m, 'workflow triggers on v* and perl-v* tags' );
+like( $workflow_text, qr/^\s+workflow_dispatch:\s*$/m, 'workflow supports manual runs' );
+like( $workflow_text, qr/^\s+environment:\s+cpan\s*$/m, 'publish uses the cpan environment' );
+like( $workflow_text, qr/fastapi[.]metacpan[.]org\/v1\/release/, 'workflow checks MetaCPAN for duplicates' );
+like( $workflow_text,
+    qr/if:\s*github[.]event_name\s*==\s*'push'.*startsWith\(github[.]ref,\s*'refs\/tags\/v'.*startsWith\(github[.]ref,\s*'refs\/tags\/perl-v'/s,
+    'publish is restricted to tag pushes' );
+like( $workflow_text, qr/cpan-upload\s+-u/, 'workflow uploads with cpan-upload' );
+
 done_testing;
 
 1;
