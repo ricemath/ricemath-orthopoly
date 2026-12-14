@@ -1,18 +1,16 @@
 //! The C blocks of docs/c-api.md run and print what the page shows.
-#![allow(clippy::expect_used, reason = "test code may panic on setup failure")]
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-fn root() -> PathBuf {
+fn root() -> Option<PathBuf> {
     Path::new(env!("CARGO_MANIFEST_DIR"))
         .parent()
-        .expect("root")
-        .to_path_buf()
+        .map(Path::to_path_buf)
 }
 
 /// Find the static library; build it when the test run did not.
-fn static_lib() -> PathBuf {
-    let root = root();
+fn static_lib() -> Option<PathBuf> {
+    let root = root()?;
     let find = || {
         ["release", "debug"]
             .iter()
@@ -24,7 +22,7 @@ fn static_lib() -> PathBuf {
             .find(|p| p.exists())
     };
     if let Some(p) = find() {
-        return p;
+        return Some(p);
     }
     let status = Command::new("cargo")
         .args([
@@ -36,9 +34,11 @@ fn static_lib() -> PathBuf {
         ])
         .current_dir(&root)
         .status()
-        .expect("cargo");
-    assert!(status.success());
-    find().expect("static library")
+        .ok()?;
+    if !status.success() {
+        return None;
+    }
+    find()
 }
 
 /// Pairs of (code block, text block that follows it) in the page.
@@ -90,9 +90,9 @@ fn program(code: &str) -> String {
 #[test]
 fn each_c_block_prints_the_text_block_after_it() {
     // Given the C blocks of docs/c-api.md, when each is compiled and run, then its output is the next text block.
-    let root = root();
+    let root = root().expect("root");
     let page = std::fs::read_to_string(root.join("docs/c-api.md")).expect("page");
-    let lib = static_lib();
+    let lib = static_lib().expect("static library");
     let dir = std::env::temp_dir().join(format!("c-api-page-{}", std::process::id()));
     std::fs::create_dir_all(&dir).expect("dir");
     let blocks = pairs(&page);
@@ -127,7 +127,7 @@ fn each_c_block_prints_the_text_block_after_it() {
 #[test]
 fn page_has_a_section_for_each_function_of_the_header() {
     // Given the header, when each rm_orthopoly_ function is searched, then the page has its section.
-    let root = root();
+    let root = root().expect("root");
     let page = std::fs::read_to_string(root.join("docs/c-api.md")).expect("page");
     let header =
         std::fs::read_to_string(root.join("capi/include/ricemath_orthopoly.h")).expect("header");
