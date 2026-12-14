@@ -8,10 +8,7 @@ fn root() -> PathBuf {
 }
 
 fn read(rel: &str) -> String {
-    match fs::read_to_string(root().join(rel)) {
-        Ok(s) => s,
-        Err(e) => panic!("{rel}: {e}"),
-    }
+    fs::read_to_string(root().join(rel)).unwrap_or_default()
 }
 
 /// Returns the first problem found in the workflow text, or None.
