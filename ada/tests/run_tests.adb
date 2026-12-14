@@ -16,7 +16,8 @@ procedure Run_Tests with SPARK_Mode => Off is
       Result.Add_Test
         (Caller.Create ("Rust error text", Contracts.Error_Text'Access));
       Result.Add_Test
-        (Caller.Create ("Rust constants and version", Contracts.Constants'Access));
+        (Caller.Create
+           ("Rust constants and version", Contracts.Constants'Access));
       return Result;
    end Suite;
    function Run is new AUnit.Run.Test_Runner_With_Status (Suite);
