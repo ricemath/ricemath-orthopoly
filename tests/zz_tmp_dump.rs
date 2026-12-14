@@ -8,13 +8,17 @@ mod readme_examples {
         static PRINTED: RefCell<String> = const { RefCell::new(String::new()) };
     }
 
+    pub fn push_line(line: &str) {
+        PRINTED.with(|printed| {
+            let mut printed = printed.borrow_mut();
+            printed.push_str(line);
+            printed.push('\n');
+        });
+    }
+
     macro_rules! println {
         ($($arg:tt)*) => {
-            PRINTED.with(|printed| {
-                let mut printed = printed.borrow_mut();
-                printed.push_str(&format!($($arg)*));
-                printed.push('\n');
-            })
+            crate::readme_examples::push_line(&format!($($arg)*))
         };
     }
 
@@ -35,6 +39,10 @@ mod readme_examples {
             println!("integral of x^2 on [-1, 1] = {integral:.6}");
             Ok(())
         }
+
+        pub fn run() -> Result<(), Error> {
+            main()
+        }
     }
 
     pub mod quick_start_error {
@@ -45,6 +53,10 @@ mod readme_examples {
                 Ok(value) => println!("value = {value}"),
                 Err(error) => println!("error: {error}"),
             }
+        }
+
+        pub fn run() {
+            main();
         }
     }
 
@@ -520,9 +532,9 @@ fn dump() {
         run().unwrap();
         out.push_str(&format!("{:?}: {:?},", name, readme_examples::take_printed()));
     }
-    readme_examples::quick_start_result::main().unwrap();
+    readme_examples::quick_start_result::run().unwrap();
     out.push_str(&format!("\"quick_start_result\": {:?},", readme_examples::take_printed()));
-    readme_examples::quick_start_error::main();
+    readme_examples::quick_start_error::run();
     out.push_str(&format!("\"quick_start_error\": {:?}}}", readme_examples::take_printed()));
     std::fs::write("/tmp/gen_a45176cb/outputs.json", out).unwrap();
 }
