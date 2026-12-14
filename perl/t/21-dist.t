@@ -62,14 +62,11 @@ is( $data->{'meta-spec'}{version}, 2,                       'metadata uses meta-
 is( $data->{author}, ['Kevin J. Rice <info@ricemath.com>'], 'metadata names the author' );
 my %licenses = map { $_ => 1 } @{ $data->{license} };
 is( [ sort keys %licenses ], [qw(apache_2_0 mit)], 'metadata permits either licence' );
+my $project = 'https://github.com/ricemath/ricemath-orthopoly';
 is( $data->{resources},
-    {   homepage   => 'https://github.com/ricemath/ricemath-orthopoly/blob/HEAD/docs/perl.md',
-        repository => {
-            type => 'git',
-            url  => 'https://github.com/ricemath/ricemath-orthopoly.git',
-            web  => 'https://github.com/ricemath/ricemath-orthopoly',
-        },
-        bugtracker => { web => 'https://github.com/ricemath/ricemath-orthopoly/issues' },
+    {   homepage   => "$project/blob/HEAD/docs/perl.md",
+        repository => { type => 'git', url => "$project.git", web => $project },
+        bugtracker => { web  => "$project/issues" },
     },
     'metadata gives the project resources'
 );
