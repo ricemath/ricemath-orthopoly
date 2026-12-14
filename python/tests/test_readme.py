@@ -14,7 +14,9 @@ equal = TestCase().assertEqual
 truth = TestCase().assertTrue
 PACKAGE = Path(__file__).resolve().parents[1]
 README = (PACKAGE / "README.md").read_text(encoding="utf-8")
-EXAMPLES = re.findall(r"```python\n(.+?)```\s*Output:\s*```text\n(.*?)```", README, re.DOTALL)
+EXAMPLES = re.findall(
+    r"```python\n((?:(?!```).)+?)```\s*Output:\s*```text\n(.*?)```", README, re.DOTALL
+)
 BATCH_WORDS = ("_batch", "batch_kernel")
 HEADINGS = [
     "# pyrmathorthopoly",
@@ -46,7 +48,7 @@ def test_example_outputs() -> None:
         if op.BACKEND != "pyo3" and any(word in code for word in BATCH_WORDS):
             continue
         output = subprocess.check_output(  # noqa: S603
-            [sys.executable, "-I", "-c", code],
+            [sys.executable, "-c", code],
             stderr=subprocess.STDOUT,
             text=True,
             timeout=30,
