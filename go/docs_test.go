@@ -124,9 +124,9 @@ func TestReadmeHasSectionsInOrder(t *testing.T) {
 	readme := readLocal(t, "README.md")
 	pos := 0
 	for _, h := range []string{
-		"# orthopoly\n", "[![Go Reference](https://pkg.go.dev/badge/ricemath.com/orthopoly.svg)](https://pkg.go.dev/ricemath.com/orthopoly)",
-		"## Install\n", "## Example\n", "## Functions\n", "## Errors\n", "## Accuracy\n", "## Versions\n",
-		"## Documentation\n", "## Licence\n",
+		"# orthopoly, for Go\n", "**Languages:**", "[![Go Reference](https://pkg.go.dev/badge/ricemath.com/orthopoly.svg)](https://pkg.go.dev/ricemath.com/orthopoly)",
+		"## Install\n", "## Quick start\n", "## Functions\n", "## Errors\n", "## Number types\n", "## Accuracy\n",
+		"## Release notes\n", "## Help\n", "## Technical notes\n", "<!-- user-page -->",
 	} {
 		i := strings.Index(readme[pos:], h)
 		if i < 0 {
