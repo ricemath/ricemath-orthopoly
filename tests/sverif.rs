@@ -618,8 +618,17 @@ fn binding_folders_are_named_in_plan_and_readme() {
         let name = format!("`{folder}`");
         assert!(scope.contains(&name), "PLAN.md scope lacks {folder}");
         assert!(!later.contains(folder), "PLAN.md defers {folder}");
-        let link = format!("]({folder})");
-        assert!(readme.contains(&link), "README.md lacks {folder}");
+        // The README links to a page of each binding with an absolute link.
+        let page = match folder {
+            "capi/" => "main/docs/c-api.md",
+            "wasm/" => "main/wasm/js/README.md",
+            "go/" => "main/go/README.md",
+            "python/" => "main/python/README.md",
+            "perl/" => "main/docs/perl.md",
+            "matlab/" => "main/docs/matlab.md",
+            _ => "main/docs/excel.md",
+        };
+        assert!(readme.contains(page), "README.md lacks {folder}");
     }
     for word in ["Python", "other\nlanguages", "other languages"] {
         assert!(!later.contains(word), "PLAN.md still defers {word}");
