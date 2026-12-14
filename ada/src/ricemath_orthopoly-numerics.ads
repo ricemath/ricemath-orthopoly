@@ -46,7 +46,7 @@ package Ricemath_Orthopoly.Numerics with SPARK_Mode => Off is
    --  Scalar, derivative and recurrence results share the Rust error value.
    type Result
      (Kind          : Status_Kind := Success;
-      Name_Length   : Natural := 0;
+      Name_Length   : Text_Length := 0;
       Reason_Length : Text_Length := 0)
    is record
       case Kind is

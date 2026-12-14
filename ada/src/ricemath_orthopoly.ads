@@ -19,7 +19,7 @@ is
 
    type Error
      (Kind          : Status_Kind := Success;
-      Name_Length   : Natural := 0;
+      Name_Length   : Text_Length := 0;
       Reason_Length : Text_Length := 0)
    is record
       Name   : String (1 .. Name_Length);
@@ -44,7 +44,7 @@ is
    type Batch_Error
      (Kind          : Batch_Status := Batch_Input;
       Input_Kind    : Status_Kind := Success;
-      Name_Length   : Natural := 0;
+      Name_Length   : Text_Length := 0;
       Reason_Length : Text_Length := 0)
    is record
       case Kind is

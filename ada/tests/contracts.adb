@@ -7,6 +7,25 @@ package body Contracts is
    use AUnit.Assertions;
    use Ricemath_Orthopoly;
 
+   procedure Check (Actual, Expected : Natural; Message : String);
+   procedure Check_Single (Actual, Expected : Float; Message : String);
+   procedure Check_Double (Actual, Expected : Long_Float; Message : String);
+
+   procedure Check (Actual, Expected : Natural; Message : String) is
+   begin
+      Assert (Actual = Expected, Message);
+   end Check;
+
+   procedure Check_Single (Actual, Expected : Float; Message : String) is
+   begin
+      Assert (Actual = Expected, Message);
+   end Check_Single;
+
+   procedure Check_Double (Actual, Expected : Long_Float; Message : String) is
+   begin
+      Assert (Actual = Expected, Message);
+   end Check_Double;
+
    procedure Error_Text (T : in out Test) is
       pragma Unreferenced (T);
    begin
@@ -56,22 +75,26 @@ package body Contracts is
       end loop;
       Ada.Text_IO.Close (File);
       Assert (Found, "Cargo version");
-      Assert (Max_Order = 2**20 and Batch_Chunk = 64, "integer constants");
-      --  Given both instances, when constants are read, then Rust agrees.
-      Assert (Single.Zero = 0.0 and Single.One = 1.0, "f32 zero/one");
-      Assert (Single.Two = 2.0 and Single.Half = 0.5, "f32 two/half");
-      Assert (Double.Zero = 0.0 and Double.One = 1.0, "f64 zero/one");
-      Assert (Double.Two = 2.0 and Double.Half = 0.5, "f64 two/half");
-      Assert (Single.Pi = Float (Long_Float'(3.141592653589793)), "f32 pi");
-      Assert (Double.Pi = 3.141592653589793, "f64 pi");
-      Assert (Single.Epsilon = 2.0**(-23), "f32 epsilon");
-      Assert (Double.Epsilon = 2.0**(-52), "f64 epsilon");
-      Assert (Single.Max = Float'Last, "f32 max");
-      Assert (Double.Max = Long_Float'Last, "f64 max");
-      Assert (Single.Min_Positive = 2.0**(-126), "f32 min normal");
-      Assert (Double.Min_Positive = 2.0**(-1022), "f64 min normal");
-      Assert (Single.Mantissa_Digits = 24, "f32 significand");
-      Assert (Double.Mantissa_Digits = 53, "f64 significand");
+      Check (Max_Order, 2**20, "max order");
+      Check (Batch_Chunk, 64, "batch chunk");
+      Check_Single (Single.Zero, 0.0, "f32 zero");
+      Check_Single (Single.One, 1.0, "f32 one");
+      Check_Single (Single.Two, 2.0, "f32 two");
+      Check_Single (Single.Half, 0.5, "f32 half");
+      Check_Double (Double.Zero, 0.0, "f64 zero");
+      Check_Double (Double.One, 1.0, "f64 one");
+      Check_Double (Double.Two, 2.0, "f64 two");
+      Check_Double (Double.Half, 0.5, "f64 half");
+      Check_Single (Single.Pi, 3.141592653589793, "f32 pi");
+      Check_Double (Double.Pi, 3.141592653589793, "f64 pi");
+      Check_Single (Single.Epsilon, 2.0**(-23), "f32 epsilon");
+      Check_Double (Double.Epsilon, 2.0**(-52), "f64 epsilon");
+      Check_Single (Single.Max, Float'Last, "f32 max");
+      Check_Double (Double.Max, Long_Float'Last, "f64 max");
+      Check_Single (Single.Min_Positive, 2.0**(-126), "f32 min normal");
+      Check_Double (Double.Min_Positive, 2.0**(-1022), "f64 min normal");
+      Check (Single.Mantissa_Digits, 24, "f32 significand");
+      Check (Double.Mantissa_Digits, 53, "f64 significand");
       Assert (Single.Infinity > Single.Max, "f32 infinity");
       Assert (Double.Infinity > Double.Max, "f64 infinity");
    end Constants;
