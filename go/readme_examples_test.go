@@ -16,11 +16,15 @@ func goRun(t *testing.T, src string) string {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer os.RemoveAll(dir)
+	defer func() {
+		if rerr := os.RemoveAll(dir); rerr != nil {
+			t.Error(rerr)
+		}
+	}()
 	if err := os.WriteFile(dir+"/main.go", []byte(src), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	out, err := exec.Command("go", "run", "./"+dir).CombinedOutput()
+	out, err := exec.Command("go", "run", "./"+dir).CombinedOutput() //nolint:gosec // dir comes from os.MkdirTemp in this test, not from input
 	if err != nil {
 		t.Fatalf("go run failed: %v\n%s\n%s", err, out, src)
 	}
