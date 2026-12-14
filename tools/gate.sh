@@ -367,6 +367,9 @@ git archive --format=tar HEAD go | tar -xf - -C "$tmp"
 )
 rm -rf "$tmp"
 
+step "Ada: gate optional-tool regression tests"
+node --test ada/tests/gate.mjs
+
 # Ada tools are optional. A present tool must pass; a missing tool is explicit.
 ADA_BUILD_ROOT="$PWD/target/ada"
 export ADA_BUILD_ROOT
