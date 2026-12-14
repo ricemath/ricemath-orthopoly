@@ -1,4 +1,10 @@
 //! Run README and guide examples and check documentation contracts.
+#![allow(
+    clippy::unnecessary_wraps,
+    clippy::too_many_lines,
+    clippy::std_instead_of_core,
+    reason = "generated README example copies"
+)]
 
 use std::collections::BTreeSet;
 
@@ -75,7 +81,7 @@ mod readme_examples {
     }
 
     mod m0 {
-        use ricemath_orthopoly::{Error, gauss_legendre, legendre_p_with_derivative};
+        use ricemath_orthopoly::{gauss_legendre, legendre_p_with_derivative};
 
         pub(crate) fn example_0() -> Result<(), ricemath_orthopoly::Error> {
             let (value, slope) = legendre_p_with_derivative(2, 1.0_f64)?;
