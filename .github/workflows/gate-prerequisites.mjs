@@ -32,11 +32,29 @@ if (process.argv[2] === '--check-workflows') {
   checkWorkflowPins(process.argv[3]);
 } else {
   // Given each gate prerequisite, when setup is checked, then its provider must exist.
-  function checkSetup(setup) {
+  function checkSetup(setup, gate = readFileSync(join(root, 'tools/gate.sh'), 'utf8')) {
     const recipe = setup.replace(/\\\n/g, ' ').split('\n')
       .map((line) => line.replace(/\s+#.*$/, '').trim()).filter((line) => !line.startsWith('#'));
     const requireRecipe = (name, pattern) => assert.ok(recipe.some((line) => pattern.test(line)),
       `setup: missing provider for ${name}`);
+    // Ubuntu supplies the shell, core utilities, git, awk, grep, sed, diff and tar.
+    // setup-node, setup-go and the Rust step supply these three toolchains.
+    const providers = new Set([...tools, 'perl', 'podchecker', 'perlcritic', 'perltidy', 'prove',
+      'mh_style', 'mh_lint', 'mh_metric', 'mkoctfile', 'octave', 'x86_64-w64-mingw32-gcc',
+      'wine', 'eslint', 'prettier']);
+    const declared = [...gate.matchAll(/for tool in ([^;\n]+); do/g)]
+      .flatMap((match) => match[1].split(/\s+/));
+    for (const match of gate.matchAll(/require_tool "([\w+.-]+)"|command -v ([\w+.-]+)/g)) {
+      declared.push(match[1] ?? match[2]);
+    }
+    for (const name of declared) assert.ok(providers.has(name), `setup: unknown gate tool ${name}`);
+    const installedTargets = recipe.filter((line) => line.startsWith('rustup target add ')).join(' ');
+    for (const match of gate.matchAll(/\b(?:aarch64|thumbv7em|wasm32|x86_64)-[a-z0-9_-]+/g)) {
+      // Environment variable suffixes and output paths are not Rust target names.
+      if (!/^(?:aarch64-unknown-linux-gnu|thumbv7em-none-eabihf|wasm32-unknown-unknown|x86_64-pc-windows-gnu)$/.test(match[0])) continue;
+      assert.ok(installedTargets.split(/\s+/).includes(match[0]), `setup: missing provider for ${match[0]}`);
+    }
+
     const apt = recipe.find((line) => line.startsWith('sudo apt-get install ')) ?? '';
     const packages = apt.split(/\s+/).slice(4).map((item) => item.split('=')[0]);
     // These packages supply the commands, headers, sysroot and optional binding tools.
@@ -78,6 +96,18 @@ if (process.argv[2] === '--check-workflows') {
 
   const setup = readFileSync(join(root, '.github/workflows/gate-setup.sh'), 'utf8');
   test('setup supplies the gate prerequisites at fixed language-tool versions', () => checkSetup(setup));
+  test('a new gate tool needs a setup provider', () => {
+    assert.throws(() => checkSetup(setup, 'for tool in new-checker; do\n  require_tool "$tool"\ndone'),
+      /setup: unknown gate tool new-checker/);
+  });
+  test('Perl formatter version and search path agree with setup', () => {
+    const gate = readFileSync(join(root, 'tools/gate.sh'), 'utf8');
+    assert.match(gate, /PATH="\$HOME\/perl5\/bin:\$PATH"/);
+    assert.match(gate, /step "Perl: perltidy 20260826 -st shows no change"/);
+    assert.match(gate, /\$Perl::Tidy::VERSION eq "20260826"/);
+    assert.match(setup, /Perl::Tidy@20260826/);
+  });
+
   // Given a removed install, when checked, then the error names that prerequisite.
   for (const name of ['Perl::Tidy', 'setuptools', 'wheel', 'eslint', 'prettier', 'typescript-eslint',
     '@types/node', 'python3-venv', 'gcc-aarch64-linux-gnu', 'x86_64-pc-windows-gnu']) {
@@ -180,7 +210,7 @@ if (process.argv[2] === '--check-workflows') {
     assert.equal((workflow.match(/^  \w+:$/gm) ?? []).length, 1);
     assert.match(workflow, /rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt\n\s+rustup default 1\.100\.1/);
     assert.doesNotMatch(workflow, /dtolnay\/rust-toolchain/);
-    assert.match(workflow, /node-version: 22/);
+    assert.match(workflow, /node-version: '22\.22\.1'/);
     assert.match(workflow, /go-version: '1\.26\.11'\n\s+cache: false/);
     assert.match(workflow, /run: bash \.github\/workflows\/gate-setup\.sh[\s\S]*run: node --test \.github\/workflows\/gate-prerequisites\.mjs[\s\S]*run: nice -n 10 tools\/gate\.sh/);
     checkWorkflowPins(join(root, '.github/workflows'));
