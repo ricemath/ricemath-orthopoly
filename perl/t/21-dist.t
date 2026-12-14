@@ -58,9 +58,10 @@ my $meta
     File::Spec->catfile( $copy, 'Math-RiceMath-Orthopoly-v0.1.1', 'META.json' ),
     { lazy_validation => 0 } );
 my $data = $meta->as_struct;
-is( $data->{'meta-spec'}{version}, 2,                        'metadata uses meta-spec 2' );
-is( $data->{author},  ['Kevin J. Rice <info@ricemath.com>'], 'metadata names the author' );
-is( $data->{license}, [qw(mit apache_2_0)],                  'metadata permits either licence' );
+is( $data->{'meta-spec'}{version}, 2,                       'metadata uses meta-spec 2' );
+is( $data->{author}, ['Kevin J. Rice <info@ricemath.com>'], 'metadata names the author' );
+my %licenses = map { $_ => 1 } @{ $data->{license} };
+is( [ sort keys %licenses ], [qw(apache_2_0 mit)], 'metadata permits either licence' );
 is( $data->{resources},
     {   homepage   => 'https://github.com/ricemath/ricemath-orthopoly/blob/HEAD/docs/perl.md',
         repository => {
