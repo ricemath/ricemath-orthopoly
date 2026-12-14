@@ -160,7 +160,7 @@ for (const f of fns) {
   const errs = errorBullets(f, doc);
   const lines = [
     `### \`${f.name}\``, "",
-    `- **In plain words:** ${doc.words}`,
+    `- **In plain words:** ${doc.words}`, "",
     `- **Call:** \`o.f64.${f.name}(${args})\`. The TypeScript signature is \`${sig}\`.`,
     `  For single precision, call \`o.f32.${f.name}(${args})\`. It takes the same arguments, rounds the inputs to \`f32\` and returns \`Float32Array\` where \`f64\` returns \`Float64Array\`. A \`number\` result is a JavaScript number that holds an \`f32\` value.`,
     "- **Inputs:**", "",
