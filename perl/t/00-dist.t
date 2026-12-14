@@ -3,14 +3,19 @@ package main;
 use strict;
 use warnings;
 use Test2::V0;
-use File::Find ();
-use File::Spec ();
-use FindBin    ();
-use Carp       qw(croak);
+use File::Find                     ();
+use File::Spec                     ();
+use FindBin                        ();
+use Carp                           qw(croak);
+use version                        ();
+use ExtUtils::MakeMaker            ();
+use Math::RiceMath::Orthopoly::FFI ();
 
 my $perl_dir = File::Spec->catdir( $FindBin::Bin, File::Spec->updir );
 my $root     = File::Spec->catdir( $perl_dir,     File::Spec->updir );
 
+my $build_file = qr/\A (?: Makefile (?: [.]old )? | pm_to_blib ) \z/xms;
+my $meta_file  = qr/\A (?: MYMETA[.] | META[.](?:yml|json) \z )/xms;
 my %on_disk;
 File::Find::find(
     {   no_chdir => 1,
@@ -18,7 +23,7 @@ File::Find::find(
             return if -d $File::Find::name;
             my $rel = File::Spec->abs2rel( $File::Find::name, $perl_dir );
             $rel =~ s{\\}{/}gxms;
-            return if $rel =~ m{\A (?: blib/ | Makefile \z | Makefile[.]old \z | pm_to_blib \z | MYMETA[.] | META[.](?:yml|json) \z )}xms;
+            return if $rel =~ m{\A blib/}xms || $rel =~ $build_file || $rel =~ $meta_file;
             $on_disk{$rel} = 1;
         },
     },
@@ -52,10 +57,18 @@ if ( -f $cargo_file ) {
     close $cargo or croak "Cargo.toml: $!";
 }
 
-ok( lives { require Math::RiceMath::Orthopoly }, 'the module loads' );
-ok( version::is_strict($Math::RiceMath::Orthopoly::VERSION), '$VERSION is strict' );
+my $version = MM->parse_version(
+    File::Spec->catfile( $perl_dir, 'lib', 'Math', 'RiceMath', 'Orthopoly.pm' ) );
+ok( version::is_strict($version), '$VERSION is strict' );
+is( $version, 'v0.1.1', 'distribution version is v0.1.1' );
+subtest 'module loading' => sub {
+    my $found = eval { Math::RiceMath::Orthopoly::FFI::find_library() };
+    plan( skip_all => 'native library not found' ) if !$found;
+    ok( lives { require Math::RiceMath::Orthopoly }, 'the module loads' );
+    done_testing;
+};
 if ( defined $cargo_version ) {
-    ( my $plain = $Math::RiceMath::Orthopoly::VERSION ) =~ s{\A v}{}xms;
+    ( my $plain = $version ) =~ s{\A v}{}xms;
     is( $plain, $cargo_version, '$VERSION equals the Cargo.toml version' );
 }
 

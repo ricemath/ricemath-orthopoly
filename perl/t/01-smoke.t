@@ -51,6 +51,11 @@ my $alien_file = library_file( File::Spec->catdir( $tmp->dirname, 'alien' ) );
         'Alien selects the first existing file' );
 }
 {
+    local $INC{'Alien/RiceMath.pm'} = __FILE__;
+    local *Alien::RiceMath::dynamic_libs = sub { croak 'Alien is unavailable' };
+    is( Math::RiceMath::Orthopoly::FFI::_alien(), undef, 'an optional Alien failure permits fallback' );
+}
+{
     local $INC{'FFI/CheckLib.pm'} = __FILE__;
     local *FFI::CheckLib::find_lib = sub { return $alien_file };
     is( Math::RiceMath::Orthopoly::FFI::_checklib( [$name] ), $alien_file,

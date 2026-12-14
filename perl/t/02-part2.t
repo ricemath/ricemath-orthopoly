@@ -6,6 +6,12 @@ use Carp                           qw(croak);
 use File::Spec                     ();
 use Cwd                            qw(getcwd);
 use FindBin                        ();
+BEGIN {
+    my $up = File::Spec->catdir( $FindBin::Bin, File::Spec->updir, File::Spec->updir );
+    if ( !-e File::Spec->catfile( $up, '.git' ) && !defined $ENV{RICEMATH_ORTHOPOLY_RESULTS} ) {
+        plan( skip_all => 'repository checkout or RICEMATH_ORTHOPOLY_RESULTS required' );
+    }
+}
 use Math::RiceMath::Orthopoly      ();
 use Math::RiceMath::Orthopoly::FFI ();
 

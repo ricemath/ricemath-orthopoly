@@ -42,8 +42,8 @@ sub _alien {
     return _optional(
         'Alien::RiceMath',
         sub {
-            my @dirs = Alien::RiceMath->dynamic_libs;
-            return $dirs[0];
+            my @files = Alien::RiceMath->dynamic_libs;
+            return ( grep { defined $_ && -f $_ } @files )[0];
         }
     );
 }
@@ -59,7 +59,7 @@ sub _checklib {
 }
 
 sub _search_dirs {
-    my $sep = $^O eq 'MSWin32' ? q{;} : q{:};
+    my $sep  = $^O eq 'MSWin32' ? q{;} : q{:};
     my @dirs = map { split /\Q$sep\E/xms, $ENV{$_} // q{} } qw(LD_LIBRARY_PATH DYLD_LIBRARY_PATH);
     push @dirs, split /\Q$sep\E/xms, $ENV{PATH} // q{} if $^O eq 'MSWin32';
     return ( @dirs, qw(/usr/local/lib /usr/lib /opt/homebrew/lib) );
@@ -78,7 +78,12 @@ sub find_library {
     }
     my $path = _alien();
     return $path if $path && -f $path;
-    $path = _first_file( [ map { File::Spec->catdir( $_, 'auto', 'share', 'dist', 'Math-RiceMath-Orthopoly' ) } @INC ], $names );
+    $path = _first_file(
+        [   map { File::Spec->catdir( $_, 'auto', 'share', 'dist', 'Math-RiceMath-Orthopoly' ) }
+                @INC
+        ],
+        $names
+    );
     return $path if $path;
     $path = _checklib($names) // _first_file( [ _search_dirs() ], $names );
     return $path if $path;
@@ -86,9 +91,10 @@ sub find_library {
     $root = dirname($root) for 1 .. 5;
     $path = _first_file( [ File::Spec->catdir( $root, 'target', 'release' ) ], $names );
     return $path if $path;
-    Math::RiceMath::Orthopoly::Error->throw(
+    return Math::RiceMath::Orthopoly::Error->throw(
         status  => 10,
-        message => 'LibraryNotFound: no native library ' . join( q{ or }, @{$names} )
+        message => 'LibraryNotFound: no native library '
+            . join( q{ or }, @{$names} )
             . ". Set RICEMATH_ORTHOPOLY_LIB to its path or get a prebuilt archive at $releases"
     );
 }
@@ -99,7 +105,8 @@ sub load {
     if ( !eval { $ffi->lib($path); $ffi->find_symbol('rm_orthopoly_version') } ) {
         Math::RiceMath::Orthopoly::Error->throw(
             status  => 10,
-            message => "LibraryNotFound: cannot load $path; set RICEMATH_ORTHOPOLY_LIB or get a prebuilt archive at $releases"
+            message =>
+                "LibraryNotFound: cannot load $path; set RICEMATH_ORTHOPOLY_LIB or get a prebuilt archive at $releases"
         );
     }
     $ffi->type( 'record(Math::RiceMath::Orthopoly::FFI::Detail)' => 'detail' );
