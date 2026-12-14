@@ -412,7 +412,7 @@ step "Python: pyo3 package (python/pyo3): fmt, clippy, build, wheel, tests"
     PYTHONPATH="$PWD/target/pyo3/site:$PWD/python" PYTHONDONTWRITEBYTECODE=1 RICEMATH_ORTHOPOLY_LIB="$PWD/target/release/libricemath_orthopoly_capi.so" RICEMATH_ORTHOPOLY_TRANSCRIPT="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/pyo3/tests
 )
 
-PATH="$PATH:$HOME/perl5/bin"; export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
+PATH="$HOME/perl5/bin:$PATH"; export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 PERL_FILES=$(find perl \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) 2>/dev/null | sort)
 for tool in perl podchecker perlcritic perltidy prove; do
   require_tool "$tool"
@@ -430,7 +430,8 @@ if [ -n "$PERL_FILES" ] && grep -nE '## *no critic' $PERL_FILES | grep -vE '## *
   fail "a no critic line needs a named policy and a ' -- ' reason"
 fi
 perlcritic --profile perl/.perlcriticrc $PERL_FILES
-step "Perl: perltidy -st shows no change"
+step "Perl: perltidy 20260826 -st shows no change"
+perl -MPerl::Tidy -e 'exit($Perl::Tidy::VERSION eq "20260826" ? 0 : 1)' || fail "required Perl::Tidy version is 20260826"
 for f in $PERL_FILES; do perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -; done
 step "Perl: tests under prove"
 cargo build --offline --locked $J --release -p ricemath-orthopoly-capi
