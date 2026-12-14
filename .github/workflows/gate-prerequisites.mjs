@@ -31,6 +31,62 @@ function checkWorkflowPins(folder) {
 if (process.argv[2] === '--check-workflows') {
   checkWorkflowPins(process.argv[3]);
 } else {
+  // Given each gate prerequisite, when setup is checked, then its provider must exist.
+  function checkSetup(setup) {
+    const recipe = setup.replace(/\\\n/g, ' ').split('\n')
+      .map((line) => line.replace(/\s+#.*$/, '').trim()).filter((line) => !line.startsWith('#'));
+    const requireRecipe = (name, pattern) => assert.ok(recipe.some((line) => pattern.test(line)),
+      `setup: missing provider for ${name}`);
+    const apt = recipe.find((line) => line.startsWith('sudo apt-get install ')) ?? '';
+    const packages = apt.split(/\s+/).slice(4).map((item) => item.split('=')[0]);
+    // These packages supply the commands, headers, sysroot and optional binding tools.
+    for (const name of ['build-essential', 'clang-tidy', 'cppcheck', 'gcc-aarch64-linux-gnu',
+      'libc6-dev-arm64-cross', 'python3-dev', 'python3-venv', 'python3-pip', 'qemu-user',
+      'perl', 'cpanminus', 'octave', 'octave-dev', 'gcc-mingw-w64-x86-64', 'wine']) {
+      assert.ok(packages.includes(name), `setup: missing provider for ${name}`);
+    }
+    for (const [name, version] of [['Perl::Tidy', '20260826'], ['Perl::Critic', '1.156'],
+      ['FFI::Platypus', '2.12'], ['Test2::Suite', '0.000162']]) {
+      requireRecipe(name, new RegExp(`^cpanm .*--local-lib="\\$HOME/perl5" .*${name}@${version.replaceAll('.', '\\.')}($| )`));
+    }
+    for (const [name, version] of [['ruff', '0.17.6'], ['maturin', '1.16.0'],
+      ['pytest', '9.2.0'], ['setuptools', '78.1.1'], ['wheel', '0.46.3'], ['miss-hit', '0.9.44']]) {
+      requireRecipe(name, new RegExp(`^python3 -m pip install .* ${name}==${version.replaceAll('.', '\\.')}($| )`));
+    }
+    for (const [name, version] of [['typescript', '5.9.3'], ['eslint', '9.39.5'],
+      ['prettier', '3.10.1'], ['typescript-eslint', '8.74.0'], ['@types/node', '22.20.7']]) {
+      requireRecipe(name, new RegExp(`^npm install .*--prefix "\\$JS_TOOLS" .*${name}@${version.replaceAll('.', '\\.')}($| )`));
+    }
+    for (const [name, version] of [['mvdan.cc/gofumpt', 'v0.8.0'],
+      ['golang.org/x/tools/cmd/goimports', 'v0.31.0'], ['honnef.co/go/tools/cmd/staticcheck', 'v0.8.2'],
+      ['github.com/golangci/golangci-lint/v2/cmd/golangci-lint', 'v2.15.0']]) {
+      assert.ok(recipe.includes(`go install ${name}@${version}`), `setup: missing provider for ${name}`);
+    }
+    for (const target of [...targets, 'x86_64-pc-windows-gnu']) {
+      requireRecipe(target, new RegExp(`^rustup target add .*\\b${target}\\b`));
+    }
+    for (const component of ['rustfmt', 'clippy']) {
+      requireRecipe(component, new RegExp(`^rustup component add .*\\b${component}\\b`));
+    }
+    for (const manifest of ['Cargo.toml', 'python/pyo3/Cargo.toml']) {
+      assert.ok(recipe.includes(`cargo fetch --locked --manifest-path ${manifest}`),
+        `setup: missing fetch for ${manifest}`);
+    }
+    assert.ok(recipe.includes('export PATH="$HOME/perl5/bin:$HOME/.cargo/bin:$HOME/.local/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin"'),
+      'setup: local tools must take precedence');
+  }
+
+  const setup = readFileSync(join(root, '.github/workflows/gate-setup.sh'), 'utf8');
+  test('setup supplies the gate prerequisites at fixed language-tool versions', () => checkSetup(setup));
+  // Given a removed install, when checked, then the error names that prerequisite.
+  for (const name of ['Perl::Tidy', 'setuptools', 'wheel', 'eslint', 'prettier', 'typescript-eslint',
+    '@types/node', 'python3-venv', 'gcc-aarch64-linux-gnu', 'x86_64-pc-windows-gnu']) {
+    test(`setup removal names ${name}`, () => {
+      const changed = setup.replaceAll(name, 'removed-prerequisite');
+      assert.throws(() => checkSetup(changed), (error) => error.message.includes(name));
+    });
+  }
+
   function prerequisiteCase({ missingTool, missingTarget, rustupFails = false, missingHeader = false, missingPytest = false }) {
     const folder = mkdtempSync(join(tmpdir(), 'gate-prerequisites-'));
     try {
