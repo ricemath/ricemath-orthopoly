@@ -29,8 +29,11 @@ const show = (value: number): string => String(Number(value.toPrecision(12)));
 function rangeRows(text: string): number[][] {
   const m = /^([A-Z]+)(\d+):([A-Z]+)(\d+)$/.exec(text);
   if (!m) throw new Error(`not a range: ${text}`);
-  const col = (s: string): number =>
-    [...s].reduce((a: number, c: string) => a * 26 + c.charCodeAt(0) - 64, 0);
+  const col = (letters: string): number => {
+    let n = 0;
+    for (let i = 0; i < letters.length; i++) n = n * 26 + letters.charCodeAt(i) - 64;
+    return n;
+  };
   const rows = Number(m[4]) - Number(m[2]) + 1;
   const cols = col(m[3] ?? "") - col(m[1] ?? "") + 1;
   return Array.from({ length: rows }, (): number[] => new Array<number>(cols).fill(0));
