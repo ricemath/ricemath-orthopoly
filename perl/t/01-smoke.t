@@ -38,11 +38,11 @@ close $fh or croak "close placeholder: $!";
     is( Math::RiceMath::Orthopoly::FFI::_alien(), undef,
         'optional Alien failure permits fallback' );
     local @INC                                    = ( $tmp->dirname );
-    local *Math::RiceMath::Orthopoly::FFI::_alien = sub { return $file };
-    local $ENV{RICEMATH_ORTHOPOLY_LIB}            = __FILE__;
-    is( Math::RiceMath::Orthopoly::FFI::find_library(), __FILE__, 'override precedes Alien' );
+    local *Math::RiceMath::Orthopoly::FFI::_alien = sub { return __FILE__ };
+    local $ENV{RICEMATH_ORTHOPOLY_LIB}            = $file;
+    is( Math::RiceMath::Orthopoly::FFI::find_library(), $file, 'override precedes Alien' );
     local $ENV{RICEMATH_ORTHOPOLY_LIB} = q{};
-    is( Math::RiceMath::Orthopoly::FFI::find_library(), $file, 'Alien precedes share scan' );
+    is( Math::RiceMath::Orthopoly::FFI::find_library(), __FILE__, 'Alien precedes share scan' );
     local *Math::RiceMath::Orthopoly::FFI::_alien    = sub {return};
     local *Math::RiceMath::Orthopoly::FFI::_checklib = sub { croak 'share must precede CheckLib' };
     is( Math::RiceMath::Orthopoly::FFI::find_library(), $file, 'share precedes CheckLib' );
