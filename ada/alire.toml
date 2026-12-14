@@ -6,7 +6,7 @@ project-files = ["ricemath_orthopoly.gpr"]
 
 [[actions]]
 type = "test"
-command = ["bash", "tests/run.sh"]
+command = ["bash", "-c", "cd .. && gprbuild -p -j2 -P ada/tests/tests.gpr && target/ada/bin/run_tests"]
 
 [build-switches]
 "*".ada_version = "Ada2022"

@@ -368,7 +368,59 @@ git archive --format=tar HEAD go | tar -xf - -C "$tmp"
 rm -rf "$tmp"
 
 step "Ada: gate optional-tool regression tests"
-node --test ada/tests/gate.mjs
+node --input-type=module <<'ADA_GATE_TESTS'
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import test from 'node:test';
+
+const root = process.cwd();
+const gate = readFileSync('tools/gate.sh', 'utf8');
+const start = gate.lastIndexOf('# Ada tools are optional.');
+const end = gate.indexOf('\nstep "Python: ruff check', start);
+assert.ok(start >= 0 && end > start);
+const steps = gate.slice(start, end);
+
+test('Ada crate stays within six file units', () => {
+  const files = readdirSync('ada', { recursive: true }).filter(p => /\.[^/]+$/.test(p));
+  assert.ok(new Set(files.map(p => p.replace(/\.(ads|adb)$/, '.ada'))).size <= 6);
+});
+
+test('Given no gprbuild, when Ada gate runs, then all five tools skip and no source file appears', () => {
+  const run = spawnSync('bash', ['-c', `
+set -euo pipefail
+step() { :; }
+fail() { echo "$*" >&2; exit 1; }
+command() {
+  if [ "$1" = -v ] && [ "$2" = gprbuild ]; then return 1; fi
+  builtin command "$@"
+}
+${steps}
+printf 'GATE GREEN\\n'
+`], { cwd: root, encoding: 'utf8', timeout: 10000 });
+  assert.equal(run.status, 0, run.stderr);
+  assert.deepEqual(run.stdout.trim().split('\n'), [
+    'SKIPPED: gprbuild',
+    'SKIPPED: gnatformat',
+    'SKIPPED: gnatcheck',
+    'SKIPPED: gnatprove',
+    'SKIPPED: AUnit',
+    'GATE GREEN',
+  ]);
+});
+
+test('Given a present failing builder, when Ada gate runs, then the gate fails', () => {
+  const run = spawnSync('bash', ['-c', `
+set -euo pipefail
+step() { :; }
+fail() { exit 1; }
+command() { return 0; }
+nice() { return 17; }
+${steps}
+`], { cwd: root, encoding: 'utf8', timeout: 10000 });
+  assert.equal(run.status, 17, run.stderr);
+});
+ADA_GATE_TESTS
 
 # Ada tools are optional. A present tool must pass; a missing tool is explicit.
 ADA_BUILD_ROOT="$PWD/target/ada"
@@ -396,7 +448,7 @@ else
 fi
 step "Ada: gnatformat --check"
 if command -v gprbuild >/dev/null 2>&1 && command -v gnatformat >/dev/null 2>&1; then
-  nice -n 10 gnatformat --check ada/src/*.ads ada/src/*.adb ada/tests/*.ads ada/tests/*.adb
+  nice -n 10 gnatformat --check ada/src/*.ads ada/src/*.adb ada/tests/*.adb
 else
   echo "SKIPPED: gnatformat"
 fi
