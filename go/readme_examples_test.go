@@ -31,7 +31,7 @@ func goRun(t *testing.T, src string) string {
 // and compares its output with that text block.
 func TestReadmeExamplesRun(t *testing.T) {
 	readme := readLocal(t, "README.md")
-	pairs := regexp.MustCompile("(?s)```go\n(.*?)```\n\n```text\n(.*?)```").FindAllStringSubmatch(readme, -1)
+	pairs := regexp.MustCompile("```go\n([^`]*)```\n\n```text\n([^`]*)```").FindAllStringSubmatch(readme, -1)
 	if len(pairs) < 40 {
 		t.Fatalf("README.md has %d example pairs, want at least 40", len(pairs))
 	}
