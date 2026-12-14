@@ -61,8 +61,8 @@ package body Contracts is
          "ten decimal digits");
       Assert (Display ((Success, 0, 0, "", "")) = "", "success");
       Assert
-        (Display ((Empty_Slice, 128, 0, (1 .. 128 => 'x'), ""))
-         = "slice " & (1 .. 128 => 'x') & " is empty",
+        (Display ((Empty_Slice, 128, 0, [1 .. 128 => 'x'], ""))
+         = "slice " & [1 .. 128 => 'x'] & " is empty",
          "full text capacity");
    end Error_Text;
 
