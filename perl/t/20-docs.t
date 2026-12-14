@@ -42,9 +42,12 @@ for my $i ( 0 .. ( @got > @want ? $#got : $#want ) ) {
 }
 
 # Run every example block of the page and compare its output with the text block after it.
-my @pairs = $doc =~ m{
-    ```perl \n ((?:(?!```).)*?) ``` \s* (?:<!--[^\n]*-->\s*)? ```text \n ((?:(?!```).)*?) ```
-}xmsg;
+my $fence   = qr/```/xms;
+my $body    = qr/((?:(?!```).)*?)/xms;
+my $comment = qr/(?:<!--[^\n]*-->\s*)?/xms;
+my $perl_re = qr/${fence}perl \n $body $fence \s* $comment/xms;
+my $text_re = qr/${fence}text \n $body $fence/xms;
+my @pairs   = $doc =~ m{ $perl_re $text_re }xmsg;
 ok( @pairs >= 96, 'the page has an example for each function and for the quick start' );
 my $index = 0;
 while ( my ( $code, $want ) = splice @pairs, 0, 2 ) {
