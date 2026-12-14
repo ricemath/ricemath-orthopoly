@@ -22,7 +22,7 @@ const SECTIONS = ["## Install", "## Quick start", "## Functions", "## Errors", "
 /** Each ```js block that a ```text block follows: the code and the output that the page shows. */
 function examples() {
   const out = [];
-  const re = /```js\n([\s\S]*?)```\n\n```text\n([\s\S]*?)\n```\n/g;
+  const re = /```js\n((?:(?!```)[\s\S])*)```\n\n```text\n([\s\S]*?)\n```\n/g;
   for (const m of text.matchAll(re)) out.push({ code: m[1], shown: m[2], at: text.slice(0, m.index).split("\n").length });
   return out;
 }
