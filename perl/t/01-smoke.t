@@ -100,6 +100,34 @@ sub library_file {
             $alien_file, 'core scan finds an existing file' );
     }
 
+    {
+        local $ENV{RICEMATH_ORTHOPOLY_LIB}                 = q{};
+        local *Math::RiceMath::Orthopoly::FFI::_alien      = sub {return};
+        local *Math::RiceMath::Orthopoly::FFI::_checklib   = sub {return};
+        local *Math::RiceMath::Orthopoly::FFI::_first_file = sub {return};
+        my $error = dies { Math::RiceMath::Orthopoly::FFI::find_library() };
+        isa_ok( $error, ['Math::RiceMath::Orthopoly::Error::LibraryNotFound'] );
+        like( "$error", qr/\Q$name\E/xms, 'exhausted discovery names the platform library' );
+        like( "$error", qr/RICEMATH_ORTHOPOLY_LIB/xms, 'exhausted discovery names the override' );
+        like(
+            "$error",
+            qr{https://github[.]com/ricemath/ricemath-orthopoly/releases}xms,
+            'exhausted discovery names the archive URL'
+        );
+    }
+    {
+        local $ENV{LD_LIBRARY_PATH}   = '/test/ld';
+        local $ENV{DYLD_LIBRARY_PATH} = '/test/dyld';
+        my @dirs = Math::RiceMath::Orthopoly::FFI::_search_dirs();
+        is( [ @dirs[ 0, 1 ] ],
+            [ '/test/ld', '/test/dyld' ],
+            'core scan includes both library paths in order'
+        );
+        is( [ @dirs[ -3 .. -1 ] ],
+            [qw(/usr/local/lib /usr/lib /opt/homebrew/lib)],
+            'core scan includes the standard directories'
+        );
+    }
 }
 
 subtest 'live FFI calls' => sub {
