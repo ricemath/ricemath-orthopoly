@@ -2326,13 +2326,13 @@ Output:
 ```python
 import pyrmathorthopoly as op
 
-print(op.Family.JACOBI, int(op.Family.JACOBI))
+print(op.Family.JACOBI.name, int(op.Family.JACOBI))
 ```
 
 Output:
 
 ```text
-Family.JACOBI 7
+JACOBI 7
 ```
 
 **Method:** It is an integer enumeration, so a plain integer code works in its place.
