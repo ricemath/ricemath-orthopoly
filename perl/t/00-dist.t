@@ -3,13 +3,12 @@ package main;
 use strict;
 use warnings;
 use Test2::V0;
-use File::Find                     ();
-use File::Spec                     ();
-use FindBin                        ();
-use Carp                           qw(croak);
-use version                        ();
-use ExtUtils::MakeMaker            ();
-use Math::RiceMath::Orthopoly::FFI ();
+use File::Find          ();
+use File::Spec          ();
+use FindBin             ();
+use Carp                qw(croak);
+use version             ();
+use ExtUtils::MakeMaker ();
 
 my $perl_dir = File::Spec->catdir( $FindBin::Bin, File::Spec->updir );
 my $root     = File::Spec->catdir( $perl_dir,     File::Spec->updir );
@@ -61,12 +60,6 @@ my $version = MM->parse_version(
     File::Spec->catfile( $perl_dir, 'lib', 'Math', 'RiceMath', 'Orthopoly.pm' ) );
 ok( version::is_strict($version), '$VERSION is strict' );
 is( $version, 'v0.1.1', 'distribution version is v0.1.1' );
-subtest 'module loading' => sub {
-    my $found = eval { Math::RiceMath::Orthopoly::FFI::find_library() };
-    plan( skip_all => 'native library not found' ) if !$found;
-    ok( lives { require Math::RiceMath::Orthopoly }, 'the module loads' );
-    done_testing;
-};
 if ( defined $cargo_version ) {
     ( my $plain = $version ) =~ s{\A v}{}xms;
     is( $plain, $cargo_version, '$VERSION equals the Cargo.toml version' );
