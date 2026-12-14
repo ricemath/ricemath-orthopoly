@@ -1,0 +1,12 @@
+name = "ricemath_orthopoly"
+description = "Native Ada orthogonal polynomials and Gaussian quadrature"
+version = "0.1.1"
+licenses = "MIT OR Apache-2.0"
+project-files = ["ricemath_orthopoly.gpr"]
+
+[[test]]
+runner = "external"
+command = ["gprbuild", "-p", "-P", "tests/tests.gpr"]
+
+[build-switches]
+"*".ada_version = "Ada2022"
