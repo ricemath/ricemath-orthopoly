@@ -19,7 +19,11 @@ fn check_workflow(w: &str) -> Option<String> {
         }
     }
     for line in w.lines() {
-        if let Some(rest) = line.trim_start().trim_start_matches("- ").strip_prefix("uses:") {
+        if let Some(rest) = line
+            .trim_start()
+            .trim_start_matches("- ")
+            .strip_prefix("uses:")
+        {
             let spec = rest.trim().split_whitespace().next().unwrap_or("");
             let sha = spec.split('@').nth(1).unwrap_or("");
             if sha.len() != 40 || !sha.bytes().all(|b| b.is_ascii_hexdigit()) {
@@ -54,7 +58,10 @@ fn check_workflow(w: &str) -> Option<String> {
 
 #[test]
 fn workflow_is_valid() {
-    assert_eq!(check_workflow(&read(".github/workflows/c-release.yml")), None);
+    assert_eq!(
+        check_workflow(&read(".github/workflows/c-release.yml")),
+        None
+    );
 }
 
 #[test]
