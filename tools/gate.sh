@@ -372,109 +372,59 @@ node --input-type=module <<'ADA_GATE_TESTS'
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
-import test from 'node:test';
-
-const root = process.cwd();
 const gate = readFileSync('tools/gate.sh', 'utf8');
 const start = gate.lastIndexOf('# Ada tools are optional.');
-const end = gate.indexOf('\nstep "Python: ruff check', start);
-assert.ok(start >= 0 && end > start);
-const steps = gate.slice(start, end);
-
-test('Ada crate stays within six file units', () => {
-  const files = readdirSync('ada', { recursive: true }).filter(p => /\.[^/]+$/.test(p));
-  assert.ok(new Set(files.map(p => p.replace(/\.(ads|adb)$/, '.ada'))).size <= 6);
-});
-
-test('Given no gprbuild, when Ada gate runs, then all five tools skip and no source file appears', () => {
-  const run = spawnSync('bash', ['-c', `
-set -euo pipefail
-step() { :; }
-fail() { echo "$*" >&2; exit 1; }
-command() {
-  if [ "$1" = -v ] && [ "$2" = gprbuild ]; then return 1; fi
-  builtin command "$@"
-}
-${steps}
-printf 'GATE GREEN\\n'
-`], { cwd: root, encoding: 'utf8', timeout: 10000 });
-  assert.equal(run.status, 0, run.stderr);
-  assert.deepEqual(run.stdout.trim().split('\n'), [
-    'SKIPPED: gprbuild',
-    'SKIPPED: gnatformat',
-    'SKIPPED: gnatcheck',
-    'SKIPPED: gnatprove',
-    'SKIPPED: AUnit',
-    'GATE GREEN',
-  ]);
-});
-
-test('Given a present failing builder, when Ada gate runs, then the gate fails', () => {
-  const run = spawnSync('bash', ['-c', `
-set -euo pipefail
-step() { :; }
-fail() { exit 1; }
-command() { return 0; }
+const steps = gate.slice(start, gate.indexOf('\nstep "Python: ruff check', start));
+const files = readdirSync('ada', { recursive: true }).filter(p => /\.[^/]+$/.test(p));
+assert.ok(new Set(files.map(p => p.replace(/\.(ads|adb)$/, '.ada'))).size <= 6);
+// Given no builder, all tools skip; a present failing builder must fail.
+for (const missing of [true, false]) {
+  const run = spawnSync('bash', ['-c', `set -euo pipefail
+step() { :; }; fail() { exit 1; }
+command() { if [ "$2" = gprbuild ]; then return ${missing ? 1 : 0}; fi; builtin command "$@"; }
 nice() { return 17; }
 ${steps}
-`], { cwd: root, encoding: 'utf8', timeout: 10000 });
-  assert.equal(run.status, 17, run.stderr);
-});
+printf 'GATE GREEN\\n'`], { encoding: 'utf8', timeout: 10000 });
+  assert.equal(run.status, missing ? 0 : 17, run.stderr);
+  if (missing) assert.deepEqual(run.stdout.trim().split('\n'),
+    ['gprbuild', 'gnatformat', 'gnatcheck', 'gnatprove', 'AUnit'].map(t => `SKIPPED: ${t}`).concat('GATE GREEN'));
+}
 ADA_GATE_TESTS
 
 # Ada tools are optional. A present tool must pass; a missing tool is explicit.
-ADA_BUILD_ROOT="$PWD/target/ada"
-export ADA_BUILD_ROOT
+export ADA_BUILD_ROOT="$PWD/target/ada"
 mkdir -p "$ADA_BUILD_ROOT"
 ada_files_before=$(find ada -type f | sort)
-step "Ada: Alire version and licence match Cargo.toml"
 python3 -I - <<'ADA_METADATA'
 from pathlib import Path
 import tomllib
-
 cargo = tomllib.loads(Path("Cargo.toml").read_text())["package"]
 ada = tomllib.loads(Path("ada/alire.toml").read_text())
-assert ada["version"] == cargo["version"], "Ada version differs from Cargo"
-assert ada["licenses"] == cargo["license"], "Ada licence differs from Cargo"
-assert ada["name"] == "ricemath_orthopoly", "Ada crate name differs"
-assert ada["project-files"] == ["ricemath_orthopoly.gpr"]
-assert "depends-on" not in ada, "Ada library must be dependency free"
+assert ada["version"] == cargo["version"] and ada["licenses"] == cargo["license"]
+assert ada["name"] == "ricemath_orthopoly"
+assert ada["project-files"] == ["ricemath_orthopoly.gpr"] and "depends-on" not in ada
 ADA_METADATA
-step "Ada: build with warnings as errors"
-if command -v gprbuild >/dev/null 2>&1; then
-  nice -n 10 gprbuild -p -j2 -P ada/ricemath_orthopoly.gpr
-else
-  echo "SKIPPED: gprbuild"
-fi
-step "Ada: gnatformat --check"
-if command -v gprbuild >/dev/null 2>&1 && command -v gnatformat >/dev/null 2>&1; then
-  nice -n 10 gnatformat --check ada/src/*.ads ada/src/*.adb ada/tests/*.adb
-else
-  echo "SKIPPED: gnatformat"
-fi
-step "Ada: gnatcheck"
-if command -v gprbuild >/dev/null 2>&1 && command -v gnatcheck >/dev/null 2>&1; then
-  nice -n 10 gnatcheck -P ada/ricemath_orthopoly.gpr -U \
-    -o "$ADA_BUILD_ROOT/gnatcheck.out" -rules -from=ada/gnatcheck.rules
-else
-  echo "SKIPPED: gnatcheck"
-fi
-step "Ada: gnatprove level 2, silver, SPARK units"
-if command -v gprbuild >/dev/null 2>&1 && command -v gnatprove >/dev/null 2>&1; then
-  nice -n 10 gnatprove -P ada/ricemath_orthopoly.gpr -j2 \
-    --level=2 --mode=silver --checks-as-errors=on --warnings=error
-else
-  echo "SKIPPED: gnatprove"
-fi
+ada_step() {
+  local tool=$1
+  shift
+  step "Ada: $tool"
+  if command -v gprbuild >/dev/null 2>&1 && command -v "$tool" >/dev/null 2>&1; then
+    nice -n 10 "$tool" "$@"
+  else
+    echo "SKIPPED: $tool"
+  fi
+}
+ada_step gprbuild -p -j2 -P ada/ricemath_orthopoly.gpr
+ada_step gnatformat --check ada/src/*.ads ada/src/*.adb ada/tests/*.adb
+ada_step gnatcheck -P ada/ricemath_orthopoly.gpr -U -o "$ADA_BUILD_ROOT/gnatcheck.out" -rules -from=ada/gnatcheck.rules
+ada_step gnatprove -P ada/ricemath_orthopoly.gpr -j2 --level=2 --mode=silver --checks-as-errors=on --warnings=error
 step "Ada: AUnit tests for Float and Long_Float"
-if command -v gprbuild >/dev/null 2>&1 && \
-    gprls -P ada/tests/tests.gpr >/dev/null 2>&1; then
+if command -v gprbuild >/dev/null 2>&1 && gprls -P ada/tests/tests.gpr >/dev/null 2>&1; then
   nice -n 10 gprbuild -p -j2 -P ada/tests/tests.gpr
   nice -n 10 "$ADA_BUILD_ROOT/bin/run_tests"
 else
   echo "SKIPPED: AUnit"
 fi
-step "Ada: build leaves no files in ada/"
 [ "$ada_files_before" = "$(find ada -type f | sort)" ] || fail "Ada build left files under ada/"
 
 step "Python: ruff check and ruff format --check (python/)"
