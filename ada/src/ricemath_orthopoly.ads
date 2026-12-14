@@ -11,8 +11,6 @@ is
       Length_Mismatch,
       Empty_Slice,
       No_Convergence);
-   --  Strings are owned by the value. No allocation or exception is needed.
-   --  Rust uses static names and reasons; each current text fits this bound.
    subtype Text_Length is Natural range 0 .. 128;
    type Error
      (Kind          : Status_Kind := Success;
@@ -81,15 +79,11 @@ is
          Jacobi);
       type Family (Kind : Family_Kind := Legendre) is record
          case Kind is
-            when Laguerre | Jacobi =>
+            when Laguerre =>
                Alpha : Real;
-               case Kind is
-                  when Jacobi =>
-                     Beta : Real;
 
-                  when others =>
-                     null;
-               end case;
+            when Jacobi =>
+               Jacobi_Alpha, Beta : Real;
 
             when Gegenbauer =>
                Lambda : Real;
@@ -98,7 +92,6 @@ is
                null;
          end case;
       end record;
-      --  Scalar, derivative and recurrence results share the Rust error value.
       type Result
         (Kind          : Status_Kind := Success;
          Name_Length   : Text_Length := 0;

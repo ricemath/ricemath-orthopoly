@@ -372,8 +372,7 @@ node --input-type=module <<'ADA_GATE_TESTS'
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
-const gate = readFileSync('tools/gate.sh', 'utf8');
-const start = gate.lastIndexOf('# Ada tools are optional.');
+const gate = readFileSync('tools/gate.sh', 'utf8'), start = gate.lastIndexOf('# Ada tools are optional.');
 const steps = gate.slice(start, gate.indexOf('\nstep "Python: ruff check', start));
 const files = readdirSync('ada', { recursive: true }).filter(p => /\.[^/]+$/.test(p));
 assert.ok(new Set(files.map(p => p.replace(/\.(ads|adb)$/, '.ada'))).size <= 6);
@@ -405,9 +404,7 @@ assert ada["name"] == "ricemath_orthopoly"
 assert ada["project-files"] == ["ricemath_orthopoly.gpr"] and "depends-on" not in ada
 ADA_METADATA
 ada_step() {
-  local tool=$1
-  shift
-  step "Ada: $tool"
+  local tool=$1; shift; step "Ada: $tool"
   if command -v gprbuild >/dev/null 2>&1 && command -v "$tool" >/dev/null 2>&1; then
     nice -n 10 "$tool" "$@"
   else
