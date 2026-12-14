@@ -5,6 +5,8 @@ worksheet function (UDF) for each numerical routine of the C library. The source
 [`excel-xll/`](../excel-xll/): `src/xll.c` holds the UDFs, `src/udf_list.h` the list of UDFs and
 `src/xll_abi.h` the Excel declarations.
 
+The main page for Excel, with a section for every function (call, inputs, result, errors and an example), is [docs/excel.md](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/excel.md). This page keeps the install steps and the technical text of the XLL route.
+
 ## Status
 
 - 64-bit Excel for Windows only. The XLL does not load in 32-bit Excel, Excel for Mac or Excel on the web.
