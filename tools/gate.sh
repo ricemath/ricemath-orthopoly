@@ -369,14 +369,12 @@ rm -rf "$tmp"
 
 step "Ada: gate optional-tool regression tests"
 node --input-type=module <<'ADA_GATE_TESTS'
-import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import assert from 'node:assert/strict'; import { readFileSync, readdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 const gate = readFileSync('tools/gate.sh', 'utf8'), start = gate.lastIndexOf('# Ada tools are optional.');
 const steps = gate.slice(start, gate.indexOf('\nstep "Python: ruff check', start));
 const files = readdirSync('ada', { recursive: true }).filter(p => /\.[^/]+$/.test(p));
 assert.ok(new Set(files.map(p => p.replace(/\.(ads|adb)$/, '.ada'))).size <= 6);
-// Given no builder, all tools skip; a present failing builder must fail.
 for (const missing of [true, false]) {
   const run = spawnSync('bash', ['-c', `set -euo pipefail
 step() { :; }; fail() { exit 1; }
@@ -389,7 +387,6 @@ printf 'GATE GREEN\\n'`], { encoding: 'utf8', timeout: 10000 });
     ['gprbuild', 'gnatformat', 'gnatcheck', 'gnatprove', 'AUnit'].map(t => `SKIPPED: ${t}`).concat('GATE GREEN'));
 }
 ADA_GATE_TESTS
-
 # Ada tools are optional. A present tool must pass; a missing tool is explicit.
 export ADA_BUILD_ROOT="$PWD/target/ada"
 mkdir -p "$ADA_BUILD_ROOT"

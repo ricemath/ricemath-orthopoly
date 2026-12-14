@@ -79,11 +79,15 @@ is
          Jacobi);
       type Family (Kind : Family_Kind := Legendre) is record
          case Kind is
-            when Laguerre =>
+            when Laguerre | Jacobi =>
                Alpha : Real;
+               case Kind is
+                  when Jacobi =>
+                     Beta : Real;
 
-            when Jacobi =>
-               Jacobi_Alpha, Beta : Real;
+                  when others =>
+                     null;
+               end case;
 
             when Gegenbauer =>
                Lambda : Real;

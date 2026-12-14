@@ -3,10 +3,3 @@ description = "Native Ada orthogonal polynomials and Gaussian quadrature"
 version = "0.1.1"
 licenses = "MIT OR Apache-2.0"
 project-files = ["ricemath_orthopoly.gpr"]
-
-[[actions]]
-type = "test"
-command = ["bash", "-c", "cd .. && gprbuild -p -j2 -P ada/tests/tests.gpr && target/ada/bin/run_tests"]
-
-[build-switches]
-"*".ada_version = "Ada2022"
