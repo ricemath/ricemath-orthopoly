@@ -3,7 +3,10 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 fn root() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).parent().expect("root").to_path_buf()
+    Path::new(env!("CARGO_MANIFEST_DIR"))
+        .parent()
+        .expect("root")
+        .to_path_buf()
 }
 
 /// Find the static library; build it when the test run did not.
@@ -12,14 +15,24 @@ fn static_lib() -> PathBuf {
     let find = || {
         ["release", "debug"]
             .iter()
-            .map(|p| root.join("target").join(p).join("libricemath_orthopoly_capi.a"))
+            .map(|p| {
+                root.join("target")
+                    .join(p)
+                    .join("libricemath_orthopoly_capi.a")
+            })
             .find(|p| p.exists())
     };
     if let Some(p) = find() {
         return p;
     }
     let status = Command::new("cargo")
-        .args(["build", "--offline", "--locked", "-p", "ricemath-orthopoly-capi"])
+        .args([
+            "build",
+            "--offline",
+            "--locked",
+            "-p",
+            "ricemath-orthopoly-capi",
+        ])
         .current_dir(&root)
         .status()
         .expect("cargo");
@@ -60,9 +73,14 @@ fn program(code: &str) -> String {
     if code.contains("int main") {
         return code.to_string();
     }
-    let mut src = String::from("#include \"ricemath_orthopoly.h\"\n#include <stdio.h>\n\nint main(void) {\n");
+    let mut src =
+        String::from("#include \"ricemath_orthopoly.h\"\n#include <stdio.h>\n\nint main(void) {\n");
     for l in code.lines() {
-        src.push_str(&if l.is_empty() { "\n".to_string() } else { format!("    {l}\n") });
+        src.push_str(&if l.is_empty() {
+            "\n".to_string()
+        } else {
+            format!("    {l}\n")
+        });
     }
     src.push_str("    return 0;\n}\n");
     src
@@ -91,9 +109,17 @@ fn each_c_block_prints_the_text_block_after_it() {
             .arg(&exe)
             .output()
             .expect("cc");
-        assert!(cc.status.success(), "block {i}: {}", String::from_utf8_lossy(&cc.stderr));
+        assert!(
+            cc.status.success(),
+            "block {i}: {}",
+            String::from_utf8_lossy(&cc.stderr)
+        );
         let run = Command::new(&exe).output().expect("run");
-        assert_eq!(String::from_utf8_lossy(&run.stdout), *expected, "block {i}:\n{code}");
+        assert_eq!(
+            String::from_utf8_lossy(&run.stdout),
+            *expected,
+            "block {i}:\n{code}"
+        );
     }
 }
 
@@ -102,12 +128,22 @@ fn page_has_a_section_for_each_function_of_the_header() {
     // Given the header, when each rm_orthopoly_ function is searched, then the page has its section.
     let root = root();
     let page = std::fs::read_to_string(root.join("docs/c-api.md")).expect("page");
-    let header = std::fs::read_to_string(root.join("capi/include/ricemath_orthopoly.h")).expect("header");
+    let header =
+        std::fs::read_to_string(root.join("capi/include/ricemath_orthopoly.h")).expect("header");
     let mut count = 0;
     for l in header.lines() {
-        let Some(rest) = l.split("rm_orthopoly_").nth(1) else { continue };
-        let name: String = rest.chars().take_while(|c| c.is_ascii_lowercase() || *c == '_' || c.is_ascii_digit()).collect();
-        if !l.contains('(') || name.ends_with("_f32") || name.is_empty() || l.trim_start().starts_with("//") {
+        let Some(rest) = l.split("rm_orthopoly_").nth(1) else {
+            continue;
+        };
+        let name: String = rest
+            .chars()
+            .take_while(|c| c.is_ascii_lowercase() || *c == '_' || c.is_ascii_digit())
+            .collect();
+        if !l.contains('(')
+            || name.ends_with("_f32")
+            || name.is_empty()
+            || l.trim_start().starts_with("//")
+        {
             continue;
         }
         if ["status_name", "version", "max_order", "error"].contains(&name.as_str()) {
