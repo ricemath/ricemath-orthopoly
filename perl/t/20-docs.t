@@ -5,6 +5,7 @@ use warnings;
 use Test2::V0;
 use Carp       qw(croak);
 use File::Spec ();
+use File::Temp ();
 use FindBin    ();
 
 my $perl_dir = File::Spec->catdir( $FindBin::Bin, File::Spec->updir );
@@ -22,7 +23,7 @@ sub slurp {
 }
 
 my $doc          = slurp( File::Spec->catfile( $root, 'docs', 'perl.md' ) );
-my ($perl_block) = $doc =~ m{ ^\#\#\ Example\n.*?```perl \n (.*?) ``` }xms;
+my ($perl_block) = $doc =~ m{ ```perl \n ((?:(?!```).)*?) ``` \s* \Q$marker\E }xms;
 my ($after)      = $doc =~ m{ \Q$marker\E \s* ```text \n (.*?) ``` }xms;
 ok( defined $perl_block, 'the document has a perl block' );
 ok( defined $after,      'the document has a text block after the marker' );
@@ -38,6 +39,27 @@ my @got  = split /\n/xms, $output;
 my @want = split /\n/xms, $after // q{};
 for my $i ( 0 .. ( @got > @want ? $#got : $#want ) ) {
     is( $got[$i], $want[$i], 'output line ' . ( $i + 1 ) . ' equals the document' );
+}
+
+# Run every example block of the page and compare its output with the text block after it.
+my $fence   = qr/```/xms;
+my $body    = qr/((?:(?!```).)*?)/xms;
+my $comment = qr/(?:<!--[^\n]*-->\s*)?/xms;
+my $perl_re = qr/${fence}perl \n $body $fence \s* $comment/xms;
+my $text_re = qr/${fence}text \n $body $fence/xms;
+my @pairs   = $doc =~ m{ $perl_re $text_re }xmsg;
+ok( @pairs >= 96, 'the page has an example for each function and for the quick start' );
+my $index = 0;
+
+while ( my ( $code, $want ) = splice @pairs, 0, 2 ) {
+    $index++;
+    my $file = File::Temp->new( SUFFIX => '.pl' );
+    print {$file} $code or croak "write: $!";
+    close $file         or croak "close: $!";
+    open my $pipe, '-|', $^X, "-I$lib", $file->filename or croak "run: $!";
+    my $got = do { local $/ = undef; <$pipe> };
+    ok( close($pipe), "example $index runs" );
+    is( $got, $want, "example $index prints the text of the page" );
 }
 
 require Math::RiceMath::Orthopoly;
