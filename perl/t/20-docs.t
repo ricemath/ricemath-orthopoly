@@ -50,6 +50,7 @@ my $text_re = qr/${fence}text \n $body $fence/xms;
 my @pairs   = $doc =~ m{ $perl_re $text_re }xmsg;
 ok( @pairs >= 96, 'the page has an example for each function and for the quick start' );
 my $index = 0;
+
 while ( my ( $code, $want ) = splice @pairs, 0, 2 ) {
     $index++;
     my $file = File::Temp->new( SUFFIX => '.pl' );
