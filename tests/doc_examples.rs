@@ -49,13 +49,6 @@ fn readme_sections_and_root_function_index() {
 
 /// Tested copies of the README examples. Each copy has the lines of its README block.
 /// `println!` writes to a buffer, and the test compares it with the printed result in the README.
-#[allow(
-    clippy::all,
-    clippy::pedantic,
-    clippy::restriction,
-    unused_imports,
-    unused_variables
-)]
 mod readme_examples {
     use std::cell::RefCell;
 
