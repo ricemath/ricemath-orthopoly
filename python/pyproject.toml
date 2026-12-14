@@ -5,7 +5,8 @@ build-backend = "maturin"
 [project]
 name = "pyrmathorthopoly"
 version = "0.1.1"
-description = "Calculate classical orthogonal polynomials and Gauss quadrature rules in double and single precision."
+description = "Calculate orthogonal polynomials and the Gauss rules that find the area under a curve."
+keywords = ["orthogonal polynomials", "Gauss quadrature", "numerical integration", "Legendre", "Chebyshev", "Hermite", "Laguerre", "Jacobi", "Gegenbauer", "special functions"]
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
 requires-python = ">=3.11"
@@ -13,14 +14,22 @@ readme = "README.md"
 dependencies = []
 classifiers = [
     "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Education",
     "Intended Audience :: Science/Research",
     "Operating System :: MacOS",
     "Operating System :: Microsoft :: Windows",
     "Operating System :: POSIX :: Linux",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: Implementation :: CPython",
     "Programming Language :: Rust",
+    "Topic :: Scientific/Engineering",
     "Topic :: Scientific/Engineering :: Mathematics",
+    "Topic :: Software Development :: Libraries :: Python Modules",
     "Typing :: Typed",
 ]
 
