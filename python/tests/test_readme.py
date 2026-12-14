@@ -47,8 +47,9 @@ def test_example_outputs() -> None:
     for code, expected in EXAMPLES:
         if op.BACKEND != "pyo3" and any(word in code for word in BATCH_WORDS):
             continue
-        output = subprocess.check_output(  # noqa: S603
-            [sys.executable, "-c", code],
+        output = subprocess.check_output(
+            [sys.executable, "-"],
+            input=code,
             stderr=subprocess.STDOUT,
             text=True,
             timeout=30,
