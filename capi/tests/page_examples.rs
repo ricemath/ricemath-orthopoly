@@ -1,5 +1,5 @@
 //! The C blocks of docs/c-api.md run and print what the page shows.
-#![allow(clippy::expect_used)]
+#![allow(clippy::expect_used, reason = "test code may panic on setup failure")]
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
