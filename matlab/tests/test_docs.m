@@ -46,3 +46,15 @@ end
 %!     assert(~isempty(strfind(text, ['`', names{index}, '`'])), ...
 %!            ['docs/matlab.md does not name ', names{index}]);
 %! end
+
+%!test
+%! % Given each example block of docs/matlab.md, when it runs, then its output equals the block after it.
+%! text = doc_text();
+%! pairs = regexp(text, '```matlab\n((?:  )?[^`]*?)```\s*\n\s*Printed result:\s*\n\s*```text\n([^`]*?)```', 'tokens');
+%! assert(numel(pairs) > 40, 'docs/matlab.md has too few run-and-compare examples');
+%! for index = 1:numel(pairs)
+%!     code = regexprep(pairs{index}{1}, '(^|\n)  ', '$1');
+%!     shown = strtrim(regexprep(pairs{index}{2}, '(^|\n)  ', '$1'));
+%!     actual = strtrim(evalc(code));
+%!     assert(actual, shown, sprintf('docs/matlab.md example %d differs', index));
+%! end
