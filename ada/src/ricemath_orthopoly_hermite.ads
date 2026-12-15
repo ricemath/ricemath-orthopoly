@@ -24,9 +24,7 @@ is
      (N : Natural; X : Base.Real) return Base.Derivative_Result;
    --  H(k)(x) into Values (Values'First + k) for each k.
    procedure Hermite_H_All
-     (X      : Base.Real;
-      Values : in out Base.Real_Array;
-      Result : out Base.Error);
+     (X : Base.Real; Values : in out Base.Real_Array; Result : out Base.Error);
 
    --  He(n)(x), probabilists. Units: none.
    function Hermite_He (N : Natural; X : Base.Real) return Base.Value_Result;
@@ -35,7 +33,5 @@ is
      (N : Natural; X : Base.Real) return Base.Derivative_Result;
    --  He(k)(x) into Values (Values'First + k) for each k.
    procedure Hermite_He_All
-     (X      : Base.Real;
-      Values : in out Base.Real_Array;
-      Result : out Base.Error);
+     (X : Base.Real; Values : in out Base.Real_Array; Result : out Base.Error);
 end Ricemath_Orthopoly_Hermite;

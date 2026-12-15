@@ -67,14 +67,8 @@ package body Hermite_Jacobi_Tests is
             when Hermite_He => H.Hermite_He_With_Derivative (N, X),
             when Jacobi_P   => J.Jacobi_P_With_Derivative (N, A, B, X));
 
-      procedure Fill
-        (Kind : Function_Kind;
-         A, B, X : Real;
-         Last : Natural);
-      procedure Fill
-        (Kind : Function_Kind;
-         A, B, X : Real;
-         Last : Natural) is
+      procedure Fill (Kind : Function_Kind; A, B, X : Real; Last : Natural);
+      procedure Fill (Kind : Function_Kind; A, B, X : Real; Last : Natural) is
       begin
          case Kind is
             when Hermite_H  =>

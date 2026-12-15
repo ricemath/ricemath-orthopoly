@@ -1,0 +1,13 @@
+ORTHOPOLY-ADA-7: Ada Hermite and Jacobi packages with fixture replay
+
+Add Ricemath_Orthopoly_Hermite (H and He: value, derivative, fill) and
+Ricemath_Orthopoly_Jacobi (value, derivative, fill), with the checks and
+error order of src/hermite.rs and src/jacobi.rs. Add AUnit replay of the
+hermite_h, hermite_he and jacobi_p rows of eval.tsv and eval_f32.tsv, and
+ports of the Rust validation and doc-example tests.
+
+The library and the tests build with warnings as errors and gnatformat is
+clean. The test binary was not run in this session (the run needed
+approval), so the replay result is not verified here.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>

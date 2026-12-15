@@ -45,15 +45,12 @@ package body Ricemath_Orthopoly_Jacobi is
    begin
       if K = 0 then
          return
-           ((Sum + Base.Two) / Base.Two,
-            (Alpha - Beta) / Base.Two,
-            Base.Zero);
+           ((Sum + Base.Two) / Base.Two, (Alpha - Beta) / Base.Two, Base.Zero);
       end if;
       declare
          J   : constant Real := Real (K);
          S   : constant Real := Base.Two * J + Sum;
-         Den : constant Real :=
-           Base.Two * Real (K + 1) * (J + Sum + Base.One);
+         Den : constant Real := Base.Two * Real (K + 1) * (J + Sum + Base.One);
       begin
          return
            ((S + Base.One) * (S + Base.Two) / Den,

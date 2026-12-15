@@ -94,9 +94,7 @@ package body Ricemath_Orthopoly_Hermite is
    is (Slope_Of (N, X, Coef_H'Access));
 
    procedure Hermite_H_All
-     (X      : Real;
-      Values : in out Base.Real_Array;
-      Result : out Base.Error) is
+     (X : Real; Values : in out Base.Real_Array; Result : out Base.Error) is
    begin
       Fill_All (X, Values, Coef_H'Access, Result);
    end Hermite_H_All;
@@ -109,9 +107,7 @@ package body Ricemath_Orthopoly_Hermite is
    is (Slope_Of (N, X, Coef_He'Access));
 
    procedure Hermite_He_All
-     (X      : Real;
-      Values : in out Base.Real_Array;
-      Result : out Base.Error) is
+     (X : Real; Values : in out Base.Real_Array; Result : out Base.Error) is
    begin
       Fill_All (X, Values, Coef_He'Access, Result);
    end Hermite_He_All;
