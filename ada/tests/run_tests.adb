@@ -280,6 +280,7 @@ with AUnit.Test_Caller;
 with AUnit.Test_Suites; use AUnit.Test_Suites;
 with Chebyshev_Discrete_Tests;
 with Crate_Tests;
+with Doc_Tests;
 with Gauss_Chebyshev_Tests;
 with Gauss_Legendre_Tests;
 with Gegenbauer_Golub_Tests;
@@ -301,6 +302,7 @@ procedure Run_Tests is
      AUnit.Test_Caller (Laguerre_Legendre_Tests.Test);
    package Series_Caller is new
      AUnit.Test_Caller (Recurrence_Series_Tests.Test);
+   package Doc_Caller is new AUnit.Test_Caller (Doc_Tests.Test);
    function Suite return Access_Test_Suite;
    function Suite return Access_Test_Suite is
       Result : constant Access_Test_Suite := new Test_Suite;
@@ -340,6 +342,12 @@ procedure Run_Tests is
         (Series_Caller.Create
            ("recurrence series replay",
             Recurrence_Series_Tests.Replay'Access));
+      Result.Add_Test
+        (Doc_Caller.Create ("document example", Doc_Tests.Example'Access));
+      Result.Add_Test
+        (Doc_Caller.Create ("alire fields", Doc_Tests.Alire'Access));
+      Result.Add_Test
+        (Doc_Caller.Create ("document functions", Doc_Tests.Functions'Access));
       return Result;
    end Suite;
    function Run is new AUnit.Run.Test_Runner_With_Status (Suite);
