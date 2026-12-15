@@ -17,16 +17,15 @@ my $build_file = qr/\A (?: Makefile (?: [.]old )? | pm_to_blib ) \z/xms;
 my $meta_file  = qr/\A (?: MYMETA[.] | META[.](?:yml|json) \z )/xms;
 my %on_disk;
 File::Find::find(
-    {
-        no_chdir => 1,
+    {   no_chdir => 1,
         wanted   => sub {
             return if -d $File::Find::name;
             my $rel = File::Spec->abs2rel( $File::Find::name, $perl_dir );
             $rel =~ s{\\}{/}gxms;
             return
-                 if $rel =~ m{\A blib/}xms
-              || $rel    =~ $build_file
-              || $rel    =~ $meta_file;
+                   if $rel =~ m{\A blib/}xms
+                || $rel    =~ $build_file
+                || $rel    =~ $meta_file;
             $on_disk{$rel} = 1;
         },
     },
@@ -35,7 +34,7 @@ File::Find::find(
 
 my %in_manifest;
 open my $fh, '<', File::Spec->catfile( $perl_dir, 'MANIFEST' )
-  or croak "MANIFEST: $!";
+    or croak "MANIFEST: $!";
 while ( my $line = <$fh> ) {
     chomp $line;
     next if $line eq q{};
@@ -45,10 +44,8 @@ while ( my $line = <$fh> ) {
 }
 close $fh or croak "MANIFEST: $!";
 
-is( [ grep { !$in_manifest{$_} } sort keys %on_disk ],
-    [], 'every file of perl/ is in MANIFEST' );
-is( [ grep { !$on_disk{$_} } sort keys %in_manifest ],
-    [], 'every MANIFEST line exists' );
+is( [ grep { !$in_manifest{$_} } sort keys %on_disk ], [], 'every file of perl/ is in MANIFEST' );
+is( [ grep { !$on_disk{$_} } sort keys %in_manifest ], [], 'every MANIFEST line exists' );
 
 my $cargo_file = File::Spec->catfile( $root, 'Cargo.toml' );
 my $cargo_version;
@@ -64,8 +61,7 @@ if ( -f $cargo_file ) {
 }
 
 my $version = MM->parse_version(
-    File::Spec->catfile( $perl_dir, 'lib', 'Math', 'RiceMath', 'Orthopoly.pm' )
-);
+    File::Spec->catfile( $perl_dir, 'lib', 'Math', 'RiceMath', 'Orthopoly.pm' ) );
 ok( version::is_strict($version), '$VERSION is strict' );
 is( $version, 'v0.1.1', 'distribution version is v0.1.1' );
 if ( defined $cargo_version ) {
@@ -120,11 +116,7 @@ like(
     qr{ startsWith\(github[.]ref, \s* 'refs/tags/perl-v'\) }xms,
     'publish is restricted to perl-v* tags'
 );
-like(
-    $workflow_text,
-    qr{cpan-upload \s+ -u}xms,
-    'workflow uploads with cpan-upload'
-);
+like( $workflow_text, qr{cpan-upload \s+ -u}xms, 'workflow uploads with cpan-upload' );
 like(
     $workflow_text,
     qr{cpan-upload \s+ -u \s+ "\$PAUSE_USER"}xms,
