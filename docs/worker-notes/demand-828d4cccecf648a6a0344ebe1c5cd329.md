@@ -29,3 +29,4 @@ The worker git shim corrupts archive output; /usr/bin/git yields a valid 68-memb
 - 2026-12-15T06:40:31Z launcher: no commit for 62 s; 1287 s elapsed. Files changed so far: ada/src/ricemath_orthopoly_floats.adb, ada/src/ricemath_orthopoly_floats.ads, ada/tests/fixture_reader.adb, ada/tests/fixture_reader.ads, ada/tests/fixture_replay.adb, ada/tests/fixture_replay.ads, ada/tests/helper_tests.adb, ada/tests/helper_tests.ads, ada/tests/run_tests.adb, docs/worker-notes/demand-828d4cccecf648a6a0344ebe1c5cd329.md.
 The AUnit suite still passes after the explicit SPARK annotation. Waiting for the cached gate rerun before applying the archive-only environment workaround.
 The cached gate rerun is progressing through platform checks. The only observed failure remains the worker archive shim; the read-only workaround is ready.
+The rerun again passed ARM64 build checks and reached QEMU. Source work is complete; validation continues.
