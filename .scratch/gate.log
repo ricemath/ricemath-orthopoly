@@ -2498,3 +2498,9 @@ C99 smoke: 569 checks
 == C library: example of docs/c-api.md, static and shared library, output as in the document
 
 == WebAssembly: module builds; wrapper smoke test and types check under Node
+   Compiling libm v0.2.16
+   Compiling ricemath-orthopoly v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-129334-e1ff625f066940308319ae94d8ab467b/demand-be97fc3223f44fe8b149540f19687c33-20261215-001450/work)
+   Compiling ricemath-orthopoly-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-129334-e1ff625f066940308319ae94d8ab467b/demand-be97fc3223f44fe8b149540f19687c33-20261215-001450/work/capi)
+   Compiling ricemath-orthopoly-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-129334-e1ff625f066940308319ae94d8ab467b/demand-be97fc3223f44fe8b149540f19687c33-20261215-001450/work/wasm)
+    Finished `release` profile [optimized] target(s) in 6.89s
+types check: 4 exports, 10 declarations, 48 members match
