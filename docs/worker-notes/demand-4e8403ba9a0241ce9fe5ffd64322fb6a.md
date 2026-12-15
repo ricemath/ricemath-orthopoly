@@ -13,3 +13,5 @@ The exact Ada gate steps passed all 38 proof checks and both tests. System Git p
 Python ctypes and installed-wheel replay passed; the remainder is checking pyo3 and the other bindings before the final full-gate rerun.
 Python pyo3 tests and Perl suites including the standalone tarball passed. The gate remainder is now at MATLAB/Octave; no code, fixture, lint, or gate changes were needed.
 Octave fixture replay is progressing past 15000 calls with no failure. I am letting the existing checks finish before rerunning the complete gate with intact Git archive output.
+Octave finished fixture replay without test failure; the remaining commands reached Excel checks. I am continuing to the final gate result.
+All remaining checks passed up to Wine, which could not write its server directory under /run/user/1000. I started the unchanged full gate using system Git for read-only commands and XDG_RUNTIME_DIR under target/xll to address both sandbox limitations.
