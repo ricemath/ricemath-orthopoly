@@ -23,3 +23,5 @@ The final full gate is running with environment-only fixes for Git archive trunc
 - 2026-12-15T09:40:06Z launcher: no commit for 60 s; 1003 s elapsed. Files changed so far: .github/workflows/cpan.yml, .scratch/fix.pl, .scratch/funcs.pod, .scratch/gate.log, .scratch/gate2.log, .scratch/gate3.log, .scratch/gate4.log, .scratch/gate5.log, .scratch/gen.py, .scratch/head.pod, .scratch/mid.pod, .scratch/new.pm.
 Final full-gate rerun has passed initial lint and integrity checks and continues through the Rust test configurations; no new failures have appeared.
 The final full rerun progressed through Octave to Excel without stopping; Git isolation is no longer blocking the gate. I am awaiting XLL and the final result.
+The final full gate reached XLL cross-build and lint after passing Excel. I am waiting for the Wine harness and final build steps.
+The full gate passed all steps through XLL lint but Wine still used /run/user despite XDG_RUNTIME_DIR. I am checking the Wine invocation for a supported environment-only workaround; source and Ada checks remain complete.
