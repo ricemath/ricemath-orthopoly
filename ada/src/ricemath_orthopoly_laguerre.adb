@@ -34,8 +34,7 @@ package body Ricemath_Orthopoly_Laguerre is
          (Real (K) + Alpha) / K1);
    end Coef;
 
-   function Value_Of (N : Natural; Alpha, X : Real) return Base.Value_Result
-   is
+   function Value_Of (N : Natural; Alpha, X : Real) return Base.Value_Result is
       Item : constant Base.Error := Check (N, Alpha, X);
 
       function Step (K : Natural) return Recur.Coefficients

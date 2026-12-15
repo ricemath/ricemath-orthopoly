@@ -101,7 +101,7 @@ package body Laguerre_Legendre_Tests is
       end Row_Check;
 
       procedure Rust_Tests is
-         Big   : constant Natural := Ricemath_Orthopoly_Errors.Max_Order + 1;
+         Big   : constant Natural := Base.Max_Order + 1;
          Slice : Base.Real_Array (0 .. 2) := [9.0, 9.0, 9.0];
          Empty : Base.Real_Array (1 .. 0);
       begin
@@ -128,7 +128,7 @@ package body Laguerre_Legendre_Tests is
             "legendre values");
          Assert
            (P.Legendre_P (Big, 0.5).Failure.Kind
-              = Ricemath_Orthopoly_Errors.Order_Too_Large
+            = Ricemath_Orthopoly_Errors.Order_Too_Large
             and P.Legendre_P (Big, 0.5).Failure.Name = "n"
             and P.Legendre_P_With_Derivative (2, F.NaN).Failure.Name = "x",
             "legendre errors");
@@ -186,8 +186,7 @@ package body Laguerre_Legendre_Tests is
                  P.Legendre_P_With_Derivative (N, X);
                Q   : constant Long_Float := P.Legendre_P (N - 1, X).Value;
                Lhs : constant Long_Float := (1.0 - X * X) * V.Derivative;
-               Rhs : constant Long_Float :=
-                 Long_Float (N) * (Q - X * V.Value);
+               Rhs : constant Long_Float := Long_Float (N) * (Q - X * V.Value);
                Tol : constant Long_Float :=
                  64.0
                  * (Long_Float (N) + 1.0)

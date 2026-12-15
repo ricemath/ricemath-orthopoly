@@ -27,8 +27,7 @@ is
       Result      : out Base.Error);
 
    --  P_n(x) as a result value. Units: none. Errors: "n", "x".
-   function Legendre_P
-     (N : Natural; X : Base.Real) return Base.Value_Result;
+   function Legendre_P (N : Natural; X : Base.Real) return Base.Value_Result;
 
    --  P_n(x) and P_n'(x) as a result value.
    function Legendre_P_With_Derivative
