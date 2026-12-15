@@ -6,3 +6,5 @@ Added a monotonicity invariant to the decimal loop so the prover can reason abou
 The focused proof is running with the unchanged gate options; no fixtures, public signatures, lint settings, or gate commands have changed.
 The fixed focused GNATprove run passed all 36 checks with the exact gate options. Started tools/gate.sh for full validation; retained the existing zero and maximum-count AUnit regression cases.
 Full gate has passed prerequisites, fixture integrity, spec checks, formatting, and Rust clippy so far; the one-line Ada invariant is the only source change.
+The unchanged baseline eventually passed 34 checks after a much longer unrolled proof, so the reported failure is timing-sensitive. The invariant run passed 36 checks quickly and removes reliance on unrolling.
+Full gate is progressing through C binding lint after Rust lint and documentation checks; the baseline proof's eventual success does not change the compact invariant fix.
