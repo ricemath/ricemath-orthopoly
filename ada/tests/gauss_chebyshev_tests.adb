@@ -68,7 +68,7 @@ package body Gauss_Chebyshev_Tests is
          "mismatch");
       G.Gauss_Chebyshev_U (Nodes (0 .. 2), Wts (0 .. 1), Failed);
       Assert (Failed.Name = "weights", "mismatch u");
-      G.Gauss_Chebyshev_U (Nodes (1 .. 0), Wts (1 .. 0), Failed);
+      G.Gauss_Chebyshev_U (Nodes (0 .. -1), Wts (0 .. -1), Failed);
       Assert
         (Failed.Kind = Ricemath_Orthopoly_Errors.Empty_Slice
          and then Failed.Name = "nodes",
