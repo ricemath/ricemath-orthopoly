@@ -185,7 +185,8 @@ package body Gegenbauer_Golub_Tests is
             Failed);
          Assert
            (Failed.Kind = Ricemath_Orthopoly_Errors.Invalid_Input
-            and then Failed.Name = (if Case_Number <= 2 then "alpha" else "beta")
+            and then Failed.Name
+                     = (if Case_Number <= 2 then "alpha" else "beta")
             and then Nodes (0 .. 1) = [7.0, 7.0]
             and then Wts (0 .. 1) = [8.0, 8.0]
             and then Work (0 .. 1) = [9.0, 9.0],
@@ -242,7 +243,7 @@ package body Gegenbauer_Golub_Tests is
       end loop;
       Assert (Count > 300, "row count" & Natural'Image (Count));
       --  Given bad coefficients, when run, then the first bad input is named
-      --  and no array changes (Rust validates_all_coefficients_before_writing).
+      --  and no array changes (Rust test of coefficient checks).
       for Case_Number in 1 .. 6 loop
          Bad_Input (Case_Number);
       end loop;
