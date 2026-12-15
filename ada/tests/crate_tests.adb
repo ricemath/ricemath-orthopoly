@@ -2,6 +2,8 @@ with Ada.Text_IO;
 with AUnit.Assertions; use AUnit.Assertions;
 with Ricemath_Orthopoly;
 with Ricemath_Orthopoly_Errors;
+with Ricemath_Orthopoly_F32;
+with Ricemath_Orthopoly_F64;
 
 package body Crate_Tests is
    generic
@@ -44,8 +46,8 @@ package body Crate_Tests is
 
    procedure Contract (T : in out Test) is
       pragma Unreferenced (T);
-      package F32 is new Ricemath_Orthopoly (Float);
-      package F64 is new Ricemath_Orthopoly (Long_Float);
+      package F32 renames Ricemath_Orthopoly_F32;
+      package F64 renames Ricemath_Orthopoly_F64;
       use Ricemath_Orthopoly_Errors;
       File  : Ada.Text_IO.File_Type;
       Found : Boolean := False;
