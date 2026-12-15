@@ -2477,3 +2477,4 @@ C99 smoke: 569 checks
 
 == WebAssembly: module builds; wrapper smoke test and types check under Node
     Finished `release` profile [optimized] target(s) in 0.04s
+types check: 4 exports, 10 declarations, 48 members match
