@@ -40,13 +40,20 @@ package body Recurrence_Series_Tests is
          A    : constant Real := To_Real (Table_Item, Row, "a");
       begin
          return
-           (if Name = "legendre" then (Kind => Base.Legendre)
-            elsif Name = "chebyshev_t" then (Kind => Base.Chebyshev_T)
-            elsif Name = "chebyshev_u" then (Kind => Base.Chebyshev_U)
-            elsif Name = "hermite_h" then (Kind => Base.Hermite_H)
-            elsif Name = "hermite_he" then (Kind => Base.Hermite_He)
-            elsif Name = "laguerre" then (Base.Laguerre, A)
-            elsif Name = "gegenbauer" then (Base.Gegenbauer, A)
+           (if Name = "legendre"
+            then (Kind => Base.Legendre)
+            elsif Name = "chebyshev_t"
+            then (Kind => Base.Chebyshev_T)
+            elsif Name = "chebyshev_u"
+            then (Kind => Base.Chebyshev_U)
+            elsif Name = "hermite_h"
+            then (Kind => Base.Hermite_H)
+            elsif Name = "hermite_he"
+            then (Kind => Base.Hermite_He)
+            elsif Name = "laguerre"
+            then (Base.Laguerre, A)
+            elsif Name = "gegenbauer"
+            then (Base.Gegenbauer, A)
             else (Base.Jacobi, A, To_Real (Table_Item, Row, "b")));
       end Family_Of;
 
@@ -74,10 +81,27 @@ package body Recurrence_Series_Tests is
       end Recurrence_Row;
 
       function Coeffs_Of (Row : Positive) return Base.Real_Array is
-         Text   : constant String := Field (Series_Item, Row, "coeffs");
-         Result : Base.Real_Array (1 .. 1 + Natural'(for all_ => 0));
+         Text  : constant String := Field (Series_Item, Row, "coeffs");
+         Count : Natural := 1;
+         Start : Positive := Text'First;
+         Index : Positive := 1;
       begin
-         return Result;
+         for C of Text loop
+            Count := Count + (if C = ',' then 1 else 0);
+         end loop;
+         return Result : Base.Real_Array (1 .. Count) do
+            for I in Text'Range loop
+               if Text (I) = ',' or else I = Text'Last then
+                  Result (Index) :=
+                    Real
+                      (Number
+                         (Text
+                            (Start .. (if Text (I) = ',' then I - 1 else I))));
+                  Index := Index + 1;
+                  Start := I + 1;
+               end if;
+            end loop;
+         end return;
       end Coeffs_Of;
 
       --  Given a series row, when replayed, then it passes by bound.
@@ -96,6 +120,8 @@ package body Recurrence_Series_Tests is
            (R.Check_Row (Series_Item, Row, V.Value, "o", "mag", "k"), "o");
       end Series_Row;
 
+      use Ricemath_Orthopoly_Errors;
+
       --  Rust test validation_order_preserves_output_on_error and examples.
       procedure Rust_Recurrence is
          Bad   : constant Base.Family := (Base.Laguerre, -1.0);
@@ -104,41 +130,35 @@ package body Recurrence_Series_Tests is
          B2    : Base.Real_Array (0 .. 1) := [9.0, 9.0];
          B3    : Base.Real_Array (0 .. 2) := [9.0, 9.0, 9.0];
          Fail  : Base.Error;
-         Pair  : Rec.Pair_Result;
          Big   : constant Rec.Pair_Result :=
            Rec.Recurrence_Coefficients (Bad, Base.Max_Order + 1);
+         Pair  : constant Rec.Pair_Result :=
+           Rec.Recurrence_Coefficients ((Base.Laguerre, 0.0), 2);
       begin
          Assert
            (not Big.Success
-            and then Big.Failure.Kind
-                     = Ricemath_Orthopoly_Errors.Order_Too_Large
+            and then Big.Failure.Kind = Order_Too_Large
             and then Big.Failure.Name = "k",
             "order first");
          Rec.Recurrence_Table (Bad, Empty, B3, Fail);
-         Assert
-           (Fail.Kind = Ricemath_Orthopoly_Errors.Empty_Slice
-            and Fail.Name = "alpha",
-            "empty");
+         Assert (Fail.Kind = Empty_Slice and Fail.Name = "alpha", "empty");
          Rec.Recurrence_Table (Bad, A, B2, Fail);
          Assert
-           (Fail.Kind = Ricemath_Orthopoly_Errors.Length_Mismatch
+           (Fail.Kind = Length_Mismatch
             and Fail.Name = "beta"
             and A = [7.0, 7.0, 7.0]
             and B2 = [9.0, 9.0],
             "mismatch");
          Rec.Recurrence_Table (Bad, A, B3, Fail);
          Assert
-           (Fail.Kind = Ricemath_Orthopoly_Errors.Invalid_Input
+           (Fail.Kind = Invalid_Input
             and Fail.Name = "alpha"
             and A = [7.0, 7.0, 7.0]
             and B3 = [9.0, 9.0, 9.0],
             "invalid");
-         --  Doc example: Laguerre alpha 0, k 2 gives (5, 4).
-         Pair := Rec.Recurrence_Coefficients ((Base.Laguerre, 0.0), 2);
-         Assert (Pair.Alpha = 5.0 and Pair.Beta = 4.0, "laguerre");
-         --  Doc example: Hermite H table of 3.
+         Assert (Pair.Alpha = 5.0 and Pair.Beta = 4.0, "laguerre example");
          Rec.Recurrence_Table ((Kind => Base.Hermite_H), A, B3, Fail);
-         Assert (A = [0.0, 0.0, 0.0] and B3 (2) = 1.0, "hermite");
+         Assert (A = [0.0, 0.0, 0.0] and B3 (2) = 1.0, "hermite example");
       end Rust_Recurrence;
 
       --  Rust test series_accept_finite_inputs_and_check_boundaries.
@@ -165,8 +185,7 @@ package body Recurrence_Series_Tests is
                Assert (S ([1.0, 1.0], 2.0).Value = 3.0, "two");
                Assert (S ([1.0, 1.0], -2.0).Value = -1.0, "minus two");
                Assert
-                 (S (Empty, 0.0).Failure.Kind
-                  = Ricemath_Orthopoly_Errors.Empty_Slice
+                 (S (Empty, 0.0).Failure.Kind = Empty_Slice
                   and S (Empty, 0.0).Failure.Name = "coeffs",
                   "empty");
                for B of Bad loop
@@ -175,13 +194,11 @@ package body Recurrence_Series_Tests is
                end loop;
                Assert (S (Big.all, 0.0).Value = 1.0, "max order");
                Assert
-                 (S (Huge.all, 0.0).Failure.Kind
-                  = Ricemath_Orthopoly_Errors.Order_Too_Large
+                 (S (Huge.all, 0.0).Failure.Kind = Order_Too_Large
                   and S (Huge.all, 0.0).Failure.Name = "coeffs",
                   "too large");
             end;
          end loop;
-         --  Doc examples: Chebyshev 0.5 and Legendre 1.625 at x = 0.5.
          Assert (Ser.Chebyshev_Series ([1.0, 2.0, 3.0], 0.5).Value = 0.5, "T");
          Assert
            (Ser.Legendre_Series ([1.0, 2.0, 3.0], 0.5).Value = 1.625, "P");

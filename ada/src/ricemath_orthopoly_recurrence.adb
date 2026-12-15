@@ -55,22 +55,32 @@ package body Ricemath_Orthopoly_Recurrence is
       S  : constant Real := A + B;
       T  : constant Real := Base.Two * N + S;
       Al : constant Real :=
-        (if A = B then Base.Zero
-         elsif K = 0 then (B - A) / (S + Base.Two)
+        (if A = B
+         then Base.Zero
+         elsif K = 0
+         then (B - A) / (S + Base.Two)
          else (B - A) * S / (T * (T + Base.Two)));
       Be : constant Real :=
         (if K = 0
          then
            F.Exp
-             ((S + Base.One) * F.Ln (Base.Two)
-              + F.Ln_Gamma (A + Base.One) + F.Ln_Gamma (B + Base.One)
+             ((S + Base.One)
+              * F.Ln (Base.Two)
+              + F.Ln_Gamma (A + Base.One)
+              + F.Ln_Gamma (B + Base.One)
               - F.Ln_Gamma (S + Base.Two))
          elsif K = 1
          then
-           Four * (Base.One + A) * (Base.One + B)
+           Four
+           * (Base.One + A)
+           * (Base.One + B)
            / ((Base.Two + S) * (Base.Two + S) * (Real (3) + S))
          else
-           Four * N * (N + A) * (N + B) * (N + S)
+           Four
+           * N
+           * (N + A)
+           * (N + B)
+           * (N + S)
            / (T * T * (T + Base.One) * (T - Base.One)));
    begin
       return (Success => True, Alpha => Al, Beta => Be);
@@ -83,13 +93,16 @@ package body Ricemath_Orthopoly_Recurrence is
       if K = 0 then
          return
            F.Exp
-             (Base.Half * F.Ln (Base.Pi) + F.Ln_Gamma (L + Base.Half)
+             (Base.Half
+              * F.Ln (Base.Pi)
+              + F.Ln_Gamma (L + Base.Half)
               - F.Ln_Gamma (L + Base.One));
       elsif K = 1 then
          return Base.One / (Base.Two * (L + Base.One));
       end if;
       return
-        N * (N + Base.Two * L - Base.One)
+        N
+        * (N + Base.Two * L - Base.One)
         / (Four * (N + L) * (N + L - Base.One));
    end Gegenbauer_Beta;
 
@@ -102,28 +115,44 @@ package body Ricemath_Orthopoly_Recurrence is
       case Item.Kind is
          when Base.Legendre    =>
             return
-              (True, Z,
-               (if K = 0 then Base.Two else N * N / (Four * N * N - Base.One)));
+              (True,
+               Z,
+               (if K = 0
+                then Base.Two
+                else N * N / (Four * N * N - Base.One)));
+
          when Base.Chebyshev_T =>
             return
-              (True, Z,
-               (if K = 0 then Base.Pi elsif K = 1 then Base.Half else Quarter));
+              (True,
+               Z,
+               (if K = 0
+                then Base.Pi
+                elsif K = 1
+                then Base.Half
+                else Quarter));
+
          when Base.Chebyshev_U =>
-            return
-              (True, Z, (if K = 0 then Base.Pi * Base.Half else Quarter));
+            return (True, Z, (if K = 0 then Base.Pi * Base.Half else Quarter));
+
          when Base.Hermite_H   =>
             return
               (True, Z, (if K = 0 then F.Sqrt (Base.Pi) else N * Base.Half));
+
          when Base.Hermite_He  =>
             return
               (True, Z, (if K = 0 then F.Sqrt (Base.Two * Base.Pi) else N));
+
          when Base.Laguerre    =>
             return
-              (True, Base.Two * N + Item.Alpha + Base.One,
-               (if K = 0 then F.Exp (F.Ln_Gamma (Item.Alpha + Base.One))
+              (True,
+               Base.Two * N + Item.Alpha + Base.One,
+               (if K = 0
+                then F.Exp (F.Ln_Gamma (Item.Alpha + Base.One))
                 else N * (N + Item.Alpha)));
+
          when Base.Gegenbauer  =>
             return (True, Z, Gegenbauer_Beta (Item.Lambda, K));
+
          when Base.Jacobi      =>
             return Jacobi_Pair (Item.Alpha, Item.Beta, K);
       end case;
@@ -155,8 +184,10 @@ package body Ricemath_Orthopoly_Recurrence is
         Checks.Check_Len ("beta", Beta'Length, Alpha'Length);
    begin
       Result :=
-        (if not Checks.Is_Ok (Slice) then Slice
-         elsif not Checks.Is_Ok (Length) then Length
+        (if not Checks.Is_Ok (Slice)
+         then Slice
+         elsif not Checks.Is_Ok (Length)
+         then Length
          else Check_Family (Item));
       if Checks.Is_Ok (Result) then
          for K in 0 .. Alpha'Length - 1 loop
