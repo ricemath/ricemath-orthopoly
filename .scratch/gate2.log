@@ -2588,4 +2588,105 @@ pyo3 /home/kevin/.cache/skybuild-keeper-runs/run-129334-e1ff625f066940308319ae94
     Finished `release` profile [optimized] target(s) in 14.21s
 📦 Built wheel for abi3 Python ≥ 3.11 to target/pyo3/wheels/pyrmathorthopoly-0.1.1-cp311-abi3-manylinux_2_34_x86_64.whl
 ........................................................................ [ 51%]
-..........
+....................................................................     [100%]
+140 passed in 5.70s
+
+== Perl: perl -c and podchecker (perl/)
+perl/examples/example.pl syntax OK
+perl/lib/Math/RiceMath/Orthopoly/Error.pm syntax OK
+perl/lib/Math/RiceMath/Orthopoly/FFI.pm syntax OK
+perl/lib/Math/RiceMath/Orthopoly.pm syntax OK
+perl/Makefile.PL syntax OK
+perl/t/00-dist.t syntax OK
+perl/t/01-smoke.t syntax OK
+perl/t/02-part2.t syntax OK
+perl/t/03-part3.t syntax OK
+perl/t/10-replay.t syntax OK
+perl/t/20-docs.t syntax OK
+perl/t/21-dist.t syntax OK
+perl/t/22-pod.t syntax OK
+perl/t/lib/Replay.pm syntax OK
+
+== Perl: perlcritic severity 3 with perl/.perlcriticrc
+perl/examples/example.pl source OK
+perl/lib/Math/RiceMath/Orthopoly/Error.pm source OK
+perl/lib/Math/RiceMath/Orthopoly/FFI.pm source OK
+perl/lib/Math/RiceMath/Orthopoly.pm source OK
+perl/Makefile.PL source OK
+perl/t/00-dist.t source OK
+perl/t/01-smoke.t source OK
+perl/t/02-part2.t source OK
+perl/t/03-part3.t source OK
+perl/t/10-replay.t source OK
+perl/t/20-docs.t source OK
+perl/t/21-dist.t source OK
+perl/t/22-pod.t source OK
+perl/t/lib/Replay.pm source OK
+
+== Perl: perltidy 20260826 -st shows no change
+--- perl/t/22-pod.t	2026-12-15 00:30:00.682191971 -0600
++++ -	2026-12-15 00:35:40.658677148 -0600
+@@ -4,16 +4,16 @@
+ use warnings;
+ 
+ use Test2::V0;
+-use Carp qw(croak);
+-use FindBin ();
+-use File::Find ();
+-use File::Spec ();
+-use File::Temp ();
++use Carp         qw(croak);
++use FindBin      ();
++use File::Find   ();
++use File::Spec   ();
++use File::Temp   ();
+ use Pod::Checker ();
+ 
+ # The test runs in the repository and in an unpacked CPAN tarball: lib/ is next to t/.
+ my $root = File::Spec->catdir( $FindBin::Bin, File::Spec->updir );
+-my $lib  = File::Spec->catdir( $root, 'lib' );
++my $lib  = File::Spec->catdir( $root,         'lib' );
+ my $main = File::Spec->catfile( $lib, qw(Math RiceMath Orthopoly.pm) );
+ 
+ sub slurp {
+@@ -44,12 +44,13 @@
+     is( $checker->num_warnings, 0, "$module has 0 POD warnings" );
+ }
+ 
+-my $source = slurp($main);
+-my @heads  = $source =~ /^=head1[ ]+(.+?)[ ]*$/gxms;
++my $source   = slurp($main);
++my @heads    = $source =~ /^=head1[ ]+(.+?)[ ]*$/gxms;
+ my @required = (
+-    'NAME',          'VERSION',      'SYNOPSIS',                'DESCRIPTION',
+-    'INSTALLATION',  'EXPORTS',      'FUNCTIONS',               'ERRORS',
+-    'NUMBER TYPES AND ACCURACY', 'SEE ALSO', 'SUPPORT', 'AUTHOR', 'COPYRIGHT AND LICENSE',
++    'NAME',                      'VERSION',  'SYNOPSIS',  'DESCRIPTION',
++    'INSTALLATION',              'EXPORTS',  'FUNCTIONS', 'ERRORS',
++    'NUMBER TYPES AND ACCURACY', 'SEE ALSO', 'SUPPORT',   'AUTHOR',
++    'COPYRIGHT AND LICENSE',
+ );
+ is( \@heads, \@required, 'the 13 required =head1 sections exist in order' );
+ like( $source, qr{https://justanyone[.]com}xms, 'the POD names https://justanyone.com' );
+@@ -63,7 +64,7 @@
+     my $current;
+     for my $line ( split /\n/xms, ( split /^__END__$/xms, $source, 2 )[1] ) {
+         if ( $line =~ /^=head2[ ]+(\S+)/xms ) { $current = $1; $doc{$current} = q{}; next }
+-        if ( $line =~ /^=head1/xms )         { undef $current; next }
++        if ( $line =~ /^=head1/xms ) { undef $current; next }
+         $doc{$current} .= $line if defined $current;
+     }
+     for my $name (@exports) {
+@@ -73,9 +74,10 @@
+ 
+ my ($synopsis) = $source =~ /^=head1[ ]+SYNOPSIS\n(.*?)^=head1/xms;
+ ok( defined $synopsis, 'SYNOPSIS section found' );
+-my $code = join "\n", map { s/\A[ ]{4}//xmsr } grep { $_ eq q{} || /\A[ ]{4}/xms } split /\n/xms, $synopsis;
++my $code = join "\n", map {s/\A[ ]{4}//xmsr} grep { $_ eq q{} || /\A[ ]{4}/xms } split /\n/xms,
++    $synopsis;
+ like( $code, qr/\buse[ ]+Math::RiceMath::Orthopoly\b/xms, 'the SYNOPSIS loads the module' );
+-like( $code, qr/\bprintf?\b/xms, 'the SYNOPSIS prints a result' );
++like( $code, qr/\bprintf?\b/xms,                          'the SYNOPSIS prints a result' );
+ my $only_version = qr{\A\s*(?:print|say)\s+\$\S*VERSION}xms;
+ unlike( $code, $only_version, 'not only VERSION' );
+ 
