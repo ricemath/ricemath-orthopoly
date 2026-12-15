@@ -5,3 +5,4 @@ Located the failing conversion in the 20-digit formatting loop; running the unch
 Added a monotonicity invariant to the decimal loop so the prover can reason about one iteration instead of unrolling all 20 divisions; awaiting baseline proof completion before rerunning.
 The focused proof is running with the unchanged gate options; no fixtures, public signatures, lint settings, or gate commands have changed.
 The fixed focused GNATprove run passed all 36 checks with the exact gate options. Started tools/gate.sh for full validation; retained the existing zero and maximum-count AUnit regression cases.
+Full gate has passed prerequisites, fixture integrity, spec checks, formatting, and Rust clippy so far; the one-line Ada invariant is the only source change.
