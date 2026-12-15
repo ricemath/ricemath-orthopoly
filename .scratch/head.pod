@@ -1,0 +1,76 @@
+
+=head1 NAME
+
+Math::RiceMath::Orthopoly - orthogonal polynomial values, recurrence coefficients and Gauss rules from a verified Rust core
+
+=head1 VERSION
+
+This document describes version v0.1.1.
+
+=head1 SYNOPSIS
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::Orthopoly qw(legendre_p gauss_legendre);
+
+    # One value: the Legendre polynomial of order 3 at the point 0.5.
+    printf "legendre_p(3, 0.5) = %.6f\n", legendre_p( 3, 0.5 );
+
+    # A Gauss rule with 4 nodes. The weights add up to 2.
+    my @nodes   = (0) x 4;
+    my @weights = (0) x 4;
+    gauss_legendre( \@nodes, \@weights );
+    my $sum = 0;
+    $sum += $_ for @weights;
+    printf "sum of weights = %.6f\n", $sum;
+
+This program prints C<legendre_p(3, 0.5) = -0.437500> and C<sum of weights = 2.000000>.
+
+=head1 DESCRIPTION
+
+This module calculates orthogonal polynomials. It gives the value of a polynomial at a point.
+It gives the recurrence coefficients of a family.
+It gives Gauss rules: lists of nodes and weights that find the area under a curve.
+It sums series of Chebyshev and Legendre polynomials.
+
+The module calls the verified Rust core.
+It does this through the C<ricemath-orthopoly-capi> C shared library, with L<FFI::Platypus>.
+Prebuilt binaries are at L<https://github.com/ricemath/ricemath-orthopoly/releases>.
+You can also set C<RICEMATH_ORTHOPOLY_LIB> to the path of the library file.
+Set it before the module loads.
+
+Each function has a twin with the suffix C<_f32> for single precision.
+Arguments are positional.
+Array references are filled in place.
+You make the output arrays and the scratch arrays before the call.
+
+A family is a name or an array reference.
+The names are C<legendre>, C<chebyshev_t>, C<chebyshev_u>, C<hermite_h>, C<hermite_he>, C<laguerre>, C<gegenbauer> and C<jacobi>.
+An array reference holds the name and its parameters, for example C<['jacobi', 1, 2]>.
+An unknown name throws C<UnknownFamily>.
+
+=head1 INSTALLATION
+
+Install the prebuilt C<ricemath-orthopoly-capi> shared library.
+Download it from L<https://github.com/ricemath/ricemath-orthopoly/releases>.
+You can also set C<RICEMATH_ORTHOPOLY_LIB> to the library file path.
+Then install the module:
+
+    cpanm Math::RiceMath::Orthopoly
+
+The module needs Perl 5.20 or later.
+It needs L<FFI::Platypus> version 2.00 or later.
+It needs no C compiler when it loads.
+
+=head1 EXPORTS
+
+The module exports nothing by default.
+Name the functions that you want in the import line.
+Every function in C<@EXPORT_OK> is a public function:
+
+    use Math::RiceMath::Orthopoly qw(legendre_p gauss_legendre);
+
+=head1 FUNCTIONS
+
+Every function below is in C<@EXPORT_OK>. Each has a C<_f32> twin.
+
