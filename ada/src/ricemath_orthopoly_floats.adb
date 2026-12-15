@@ -1,8 +1,8 @@
 package body Ricemath_Orthopoly_Floats is
    --  Wider intermediates avoid cancellation in the gamma recurrence.
-   package Wide_Math is new
+   package Wide is new
      Ada.Numerics.Generic_Elementary_Functions (Long_Long_Float);
-   function Positive_Log_Gamma (X : Long_Long_Float) return Long_Long_Float;
+   function Log_Gamma (X : Long_Long_Float) return Long_Long_Float;
    function Sqrt (X : Real) return Real
    is (if X < 0.0 or else Is_Nan (X) then NaN else Math.Sqrt (X));
    function Ln (X : Real) return Real
@@ -61,33 +61,33 @@ package body Ricemath_Orthopoly_Floats is
       end if;
       return A * Sqrt (1.0 + (B / A) * (B / A));
    end Hypot;
-   function Positive_Log_Gamma (X : Long_Long_Float) return Long_Long_Float is
-      Z               : Long_Long_Float := X;
-      Correction      : Long_Long_Float := 0.0;
-      Q, Series       : Long_Long_Float;
-      Half_Log_Two_Pi : constant Long_Float := 0.9189385332046727;
+   function Log_Gamma (X : Long_Long_Float) return Long_Long_Float is
+      Z      : Long_Long_Float := X;
+      Shift  : Long_Long_Float := 0.0;
+      Q, Sum : Long_Long_Float;
+      C64    : constant Long_Float := 0.9189385332046727;
    begin
       if X = 1.0 or else X = 2.0 then
          return 0.0;
       end if;
       --  Shift the gamma recurrence before the Stirling expansion.
       while Z < 16.0 loop
-         Correction := Correction + Wide_Math.Log (Z);
+         Shift := Shift + Wide.Log (Z);
          Z := Z + 1.0;
       end loop;
       Q := 1.0 / (Z * Z);
-      Series :=
+      Sum :=
         1.0
         / 12.0
         + Q
           * (-1.0 / 360.0
              + Q * (1.0 / 1260.0 + Q * (-1.0 / 1680.0 + Q * (1.0 / 1188.0))));
       return
-        ((Z - 0.5) * Wide_Math.Log (Z) - Z)
-        + Long_Long_Float (Half_Log_Two_Pi)
-        + Series / Z
-        - Correction;
-   end Positive_Log_Gamma;
+        ((Z - 0.5) * Wide.Log (Z) - Z)
+        + Long_Long_Float (C64)
+        + Sum / Z
+        - Shift;
+   end Log_Gamma;
    function Ln_Gamma (X : Real) return Real is
       Pi_64 : constant Long_Float := 3.141592653589793;
       Pi    : constant Real := Real (Pi_64);
@@ -103,8 +103,8 @@ package body Ricemath_Orthopoly_Floats is
          return
            Ln (Pi)
            - Ln (abs Math.Sin (X, 2.0))
-           - Real (Positive_Log_Gamma (1.0 - Long_Long_Float (X)));
+           - Real (Log_Gamma (1.0 - Long_Long_Float (X)));
       end if;
-      return Real (Positive_Log_Gamma (Long_Long_Float (X)));
+      return Real (Log_Gamma (Long_Long_Float (X)));
    end Ln_Gamma;
 end Ricemath_Orthopoly_Floats;

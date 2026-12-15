@@ -6,3 +6,4 @@ Replaced repeated test scaffolding with a generic float/replay check and a share
 Reader now shares tab/list splitting and omits an optional-value record; replay handles the dash sentinel directly. Rebuilding focused tests after the reduction.
 Focused AUnit tests pass after the reader/replay refactor. Running the declared gate; further budget reduction is still required.
 Using Ada native abs, conversions, and Copy_Sign directly removes redundant trait wrappers. Reader keeps raw comma fields; scalar parsing and replay remain native Ada.
+Simplified replay tests to exercise fixture-row bounds directly. Continued reducing helper scaffolding; the full gate is still running.

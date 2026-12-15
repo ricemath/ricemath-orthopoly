@@ -66,9 +66,7 @@ package body Fixture_Reader is
             return Cells (I + 1);
          end if;
       end loop;
-      raise Data_Error
-        with
-          "line" & Split (Item (Row + 1), ASCII.HT) (1) & ": missing " & Name;
+      raise Data_Error with "line" & Cells (1) & ": missing " & Name;
    end Field;
    function Number (Text : String) return Long_Float is
    begin
