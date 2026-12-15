@@ -89,6 +89,9 @@ package body Helper_Tests is
       Check (F.Copy_Sign (2.0, -0.0), -2.0);
       Check (F.Pow (-2.0, 3.0), -8.0);
       Check (F.Pow (-1.0, F.Infinity), 1.0);
+      Assert (F.Pow (-F.Infinity, 0.5) = F.Infinity, "infinite base");
+      Assert (F.Is_Nan (F.Exp (F.NaN)), "exp NaN");
+      Assert (F.From_F64 (Long_Float'Last) > 0.0, "large conversion");
       Check (F.Hypot (0.0, -0.0), 0.0);
       Assert (F.Hypot (F.NaN, F.Infinity) = F.Infinity, "hypot infinity");
       Assert (F.Is_Nan (F.Pow (-2.0, 0.5)), "power domain");

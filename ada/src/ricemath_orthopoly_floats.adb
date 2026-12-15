@@ -31,6 +31,8 @@ package body Ricemath_Orthopoly_Floats is
          return NaN;
       elsif abs X = 1.0 and then not Is_Finite (Y) then
          return 1.0;
+      elsif abs X = Infinity then
+         Result := (if Y < 0.0 then 0.0 else Infinity);
       elsif X = 0.0 then
          Result := (if Y < 0.0 then Infinity else 0.0);
       elsif X < 0.0 and then Real'Truncation (Y) /= Y then

@@ -9,3 +9,4 @@ All four focused AUnit tests pass. The full gate is running; I am adding replay 
 Log-gamma now uses wider Ada elementary arithmetic before rounding to the requested type. Rechecking generated bounds without changing fixtures.
 Generated gamma normalization checks now pass for Float and Long_Float. Added numeric line diagnostics, route X bounds, empty-field tests, and IEEE edge cases.
 The expanded AUnit suite passes. Formatting and Ada lint are being checked while the full gate continues.
+The direct lint command needed the gate GPR_PROJECT_PATH; reran it with that environment. Added large conversion and infinite power checks.
