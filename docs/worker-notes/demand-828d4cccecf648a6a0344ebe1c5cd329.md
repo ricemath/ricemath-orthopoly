@@ -22,3 +22,4 @@ ARM64 runtime and C library checks passed. The full gate is building WebAssembly
 WebAssembly fixture replay passed for both precisions. The full gate is checking the Go port.
 Go build, vet, and formatting checks passed; static analysis is running. All focused Ada checks remain green.
 Go static analysis passed. Race tests and benchmarks are running before the remaining cross builds and binding checks.
+The gate continues through Go race tests. No failures have been reported; Ada tests, lint, formatting, and proof have passed.
