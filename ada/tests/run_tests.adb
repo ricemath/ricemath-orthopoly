@@ -66,8 +66,10 @@ package body Crate_Tests is
             begin
                Check_Error
                  ((Order_Too_Large, 1, 0, "n", "", Value, Value),
-                  "n = " & Image (2 .. Image'Last)
-                  & " is above the limit " & Image (2 .. Image'Last));
+                  "n = "
+                  & Image (2 .. Image'Last)
+                  & " is above the limit "
+                  & Image (2 .. Image'Last));
             end;
          end loop;
          if Exponent < 19 then
