@@ -119,56 +119,54 @@ The index lists each free function that [the crate root](https://github.com/rice
 - Each function returns `Result<…, Error>`, except the `Family` methods `support` and `is_symmetric`.
 - Fill forms return `()` and write caller slices.
 
-| Function | Returns or writes (units) | Main inputs (units) | Note |
-|---|---|---|---|
-| [`chebyshev_t`](#chebyshev_t) | T_n (dimensionless) | n (count), x (dimensionless) | Chebyshev first kind; forward recurrence. |
-| [`chebyshev_t_all`](#chebyshev_t_all) | T_k in out (dimensionless) | x (dimensionless), out (slice) | Chebyshev first kind; orders 0 through out.len() − 1. |
-| [`chebyshev_t_with_derivative`](#chebyshev_t_with_derivative) | T_n and d/dx (dimensionless) | n (count), x (dimensionless) | Chebyshev first kind; differentiated recurrence. |
-| [`chebyshev_u`](#chebyshev_u) | U_n (dimensionless) | n (count), x (dimensionless) | Chebyshev second kind; forward recurrence. |
-| [`chebyshev_u_all`](#chebyshev_u_all) | U_k in out (dimensionless) | x (dimensionless), out (slice) | Chebyshev second kind; orders 0 through out.len() − 1. |
-| [`chebyshev_u_with_derivative`](#chebyshev_u_with_derivative) | U_n and d/dx (dimensionless) | n (count), x (dimensionless) | Chebyshev second kind; differentiated recurrence. |
-| [`legendre_p`](#legendre_p) | P_n (dimensionless) | n (count), x (dimensionless) | Legendre; forward recurrence. |
-| [`legendre_p_all`](#legendre_p_all) | P_k in out (dimensionless) | x (dimensionless), out (slice) | Legendre; orders 0 through out.len() − 1. |
-| [`legendre_p_with_derivative`](#legendre_p_with_derivative) | P_n and d/dx (dimensionless) | n (count), x (dimensionless) | Legendre; differentiated recurrence. |
-| [`lanczos`](#lanczos) | alpha, beta (recurrence units above) | nodes (node units), weights (measure units), outputs, work | Lanczos; m output pairs, work length 2N. |
-| [`stieltjes`](#stieltjes) | alpha, beta (recurrence units above) | nodes (node units), weights (measure units), outputs, work | Discrete Stieltjes; m output pairs, work length 2N. |
-| [`gauss_chebyshev_t`](#gauss_chebyshev_t) | nodes, weights (dimensionless) | equal output slices; n = nodes.len() | Weight (1−x²)^(−1/2) on [−1, 1]; closed form. |
-| [`gauss_chebyshev_u`](#gauss_chebyshev_u) | nodes, weights (dimensionless) | equal output slices; n = nodes.len() | Weight (1−x²)^(1/2) on [−1, 1]; closed form. |
-| [`gauss_gegenbauer`](#gauss_gegenbauer) | nodes, weights (dimensionless) | lambda (dimensionless), equal nodes/weights/work | Weight (1−x²)^(lambda−1/2) on [−1, 1]; Golub–Welsch. |
-| [`gauss_gen_laguerre`](#gauss_gen_laguerre) | nodes, weights (dimensionless) | alpha (dimensionless), equal nodes/weights/work | Weight x^alpha exp(−x) on [0, ∞); Golub–Welsch. |
-| [`gauss_hermite`](#gauss_hermite) | nodes, weights (dimensionless) | nodes, weights, work (equal slices) | Weight exp(−x²) on the real line; Golub–Welsch. |
-| [`gauss_hermite_e`](#gauss_hermite_e) | nodes, weights (dimensionless) | nodes, weights, work (equal slices) | Weight exp(−x²/2) on the real line; Golub–Welsch. |
-| [`gauss_jacobi`](#gauss_jacobi) | nodes, weights (dimensionless) | alpha, beta (dimensionless), equal nodes/weights/work | Weight (1−x)^alpha (1+x)^beta on [−1, 1]; Golub–Welsch. |
-| [`gauss_laguerre`](#gauss_laguerre) | nodes, weights (dimensionless) | nodes, weights, work (equal slices) | Weight exp(−x) on [0, ∞); Golub–Welsch. |
-| [`gauss_legendre`](#gauss_legendre) | nodes, weights (dimensionless) | equal output slices; n = nodes.len() | Weight 1 on [−1, 1]; Newton iteration. |
-| [`gauss_lobatto_legendre`](#gauss_lobatto_legendre) | nodes, weights (dimensionless) | equal output slices; n ≥ 2 (count) | Weight 1 on [−1, 1]; includes both endpoints. |
-| [`gauss_radau_legendre`](#gauss_radau_legendre) | nodes, weights (dimensionless) | equal output slices; n ≥ 1 (count) | Weight 1 on [−1, 1]; includes left endpoint −1. |
-| [`gegenbauer_c`](#gegenbauer_c) | C_n^(lambda) (dimensionless) | n (count), lambda, x (dimensionless) | Gegenbauer / ultraspherical; forward recurrence. |
-| [`gegenbauer_c_all`](#gegenbauer_c_all) | C_k^(lambda) in out (dimensionless) | lambda, x (dimensionless), out (slice) | Gegenbauer / ultraspherical; orders 0 through out.len() − 1. |
-| [`gegenbauer_c_with_derivative`](#gegenbauer_c_with_derivative) | C_n^(lambda) and d/dx (dimensionless) | n (count), lambda, x (dimensionless) | Gegenbauer / ultraspherical; differentiated recurrence. |
-| [`gauss_from_recurrence`](#gauss_from_recurrence) | nodes (node units), weights (measure units) | alpha, beta (recurrence units), equal nodes/weights/work | All slices length n; Golub–Welsch with implicit QL and refinement. |
-| [`hermite_h`](#hermite_h) | H_n (dimensionless) | n (count), x (dimensionless) | Physicists’ Hermite; forward recurrence. |
-| [`hermite_h_all`](#hermite_h_all) | H_k in out (dimensionless) | x (dimensionless), out (slice) | Physicists’ Hermite; orders 0 through out.len() − 1. |
-| [`hermite_h_with_derivative`](#hermite_h_with_derivative) | H_n and d/dx (dimensionless) | n (count), x (dimensionless) | Physicists’ Hermite; differentiated recurrence. |
-| [`hermite_he`](#hermite_he) | He_n (dimensionless) | n (count), x (dimensionless) | Probabilists’ Hermite; forward recurrence. |
-| [`hermite_he_all`](#hermite_he_all) | He_k in out (dimensionless) | x (dimensionless), out (slice) | Probabilists’ Hermite; orders 0 through out.len() − 1. |
-| [`hermite_he_with_derivative`](#hermite_he_with_derivative) | He_n and d/dx (dimensionless) | n (count), x (dimensionless) | Probabilists’ Hermite; differentiated recurrence. |
-| [`jacobi_p`](#jacobi_p) | P_n^(alpha,beta) (dimensionless) | n (count), alpha, beta, x (dimensionless) | Jacobi; forward recurrence. |
-| [`jacobi_p_all`](#jacobi_p_all) | P_k^(alpha,beta) in out (dimensionless) | alpha, beta, x (dimensionless), out (slice) | Jacobi; orders 0 through out.len() − 1. |
-| [`jacobi_p_with_derivative`](#jacobi_p_with_derivative) | P_n^(alpha,beta) and d/dx (dimensionless) | n (count), alpha, beta, x (dimensionless) | Jacobi; differentiated recurrence. |
-| [`gen_laguerre_l`](#gen_laguerre_l) | L_n^(alpha) (dimensionless) | n (count), alpha, x (dimensionless) | Generalized Laguerre; forward recurrence. |
-| [`gen_laguerre_l_all`](#gen_laguerre_l_all) | L_k^(alpha) in out (dimensionless) | alpha, x (dimensionless), out (slice) | Generalized Laguerre; orders 0 through out.len() − 1. |
-| [`gen_laguerre_l_with_derivative`](#gen_laguerre_l_with_derivative) | L_n^(alpha) and d/dx (dimensionless) | n (count), alpha, x (dimensionless) | Generalized Laguerre; differentiated recurrence. |
-| [`laguerre_l`](#laguerre_l) | L_n (dimensionless) | n (count), x (dimensionless) | Laguerre; forward recurrence. |
-| [`laguerre_l_all`](#laguerre_l_all) | L_k in out (dimensionless) | x (dimensionless), out (slice) | Laguerre; orders 0 through out.len() − 1. |
-| [`laguerre_l_with_derivative`](#laguerre_l_with_derivative) | L_n and d/dx (dimensionless) | n (count), x (dimensionless) | Laguerre; differentiated recurrence. |
-| [`recurrence_coefficients`](#recurrence_coefficients) | (alpha_k, beta_k) (recurrence units above) | Family, k (count) | Monic convention; beta_0 is weight integral. |
-| [`recurrence_table`](#recurrence_table) | alpha, beta (recurrence units above) | Family, equal output slices | Indices 0 through len − 1. |
-| [`chebyshev_series`](#chebyshev_series) | sum c_k T_k(x) (coefficient units) | finite coeffs (result units), x (dimensionless) | Clenshaw summation; c_0 is not halved. |
-| [`legendre_series`](#legendre_series) | sum c_k P_k(x) (coefficient units) | finite coeffs (result units), x (dimensionless) | Clenshaw summation. |
-| [`Family::check`](#familycheck) | nothing (`()`) | the family | Checks the shape parameters. |
-| [`Family::support`](#familysupport) | low and high end (dimensionless) | the family | Gives the range of the weight. |
-| [`Family::is_symmetric`](#familyis_symmetric) | `bool` | the family | Tells if the family is symmetric about zero. |
+- [`chebyshev_t`](#chebyshev_t): returns T_n (dimensionless); inputs n (count), x (dimensionless). Chebyshev first kind; forward recurrence.
+- [`chebyshev_t_all`](#chebyshev_t_all): returns T_k in out (dimensionless); inputs x (dimensionless), out (slice). Chebyshev first kind; orders 0 through out.len() − 1.
+- [`chebyshev_t_with_derivative`](#chebyshev_t_with_derivative): returns T_n and d/dx (dimensionless); inputs n (count), x (dimensionless). Chebyshev first kind; differentiated recurrence.
+- [`chebyshev_u`](#chebyshev_u): returns U_n (dimensionless); inputs n (count), x (dimensionless). Chebyshev second kind; forward recurrence.
+- [`chebyshev_u_all`](#chebyshev_u_all): returns U_k in out (dimensionless); inputs x (dimensionless), out (slice). Chebyshev second kind; orders 0 through out.len() − 1.
+- [`chebyshev_u_with_derivative`](#chebyshev_u_with_derivative): returns U_n and d/dx (dimensionless); inputs n (count), x (dimensionless). Chebyshev second kind; differentiated recurrence.
+- [`legendre_p`](#legendre_p): returns P_n (dimensionless); inputs n (count), x (dimensionless). Legendre; forward recurrence.
+- [`legendre_p_all`](#legendre_p_all): returns P_k in out (dimensionless); inputs x (dimensionless), out (slice). Legendre; orders 0 through out.len() − 1.
+- [`legendre_p_with_derivative`](#legendre_p_with_derivative): returns P_n and d/dx (dimensionless); inputs n (count), x (dimensionless). Legendre; differentiated recurrence.
+- [`lanczos`](#lanczos): returns alpha, beta (recurrence units above); inputs nodes (node units), weights (measure units), outputs, work. Lanczos; m output pairs, work length 2N.
+- [`stieltjes`](#stieltjes): returns alpha, beta (recurrence units above); inputs nodes (node units), weights (measure units), outputs, work. Discrete Stieltjes; m output pairs, work length 2N.
+- [`gauss_chebyshev_t`](#gauss_chebyshev_t): returns nodes, weights (dimensionless); inputs equal output slices; n = nodes.len(). Weight (1−x²)^(−1/2) on [−1, 1]; closed form.
+- [`gauss_chebyshev_u`](#gauss_chebyshev_u): returns nodes, weights (dimensionless); inputs equal output slices; n = nodes.len(). Weight (1−x²)^(1/2) on [−1, 1]; closed form.
+- [`gauss_gegenbauer`](#gauss_gegenbauer): returns nodes, weights (dimensionless); inputs lambda (dimensionless), equal nodes/weights/work. Weight (1−x²)^(lambda−1/2) on [−1, 1]; Golub–Welsch.
+- [`gauss_gen_laguerre`](#gauss_gen_laguerre): returns nodes, weights (dimensionless); inputs alpha (dimensionless), equal nodes/weights/work. Weight x^alpha exp(−x) on [0, ∞); Golub–Welsch.
+- [`gauss_hermite`](#gauss_hermite): returns nodes, weights (dimensionless); inputs nodes, weights, work (equal slices). Weight exp(−x²) on the real line; Golub–Welsch.
+- [`gauss_hermite_e`](#gauss_hermite_e): returns nodes, weights (dimensionless); inputs nodes, weights, work (equal slices). Weight exp(−x²/2) on the real line; Golub–Welsch.
+- [`gauss_jacobi`](#gauss_jacobi): returns nodes, weights (dimensionless); inputs alpha, beta (dimensionless), equal nodes/weights/work. Weight (1−x)^alpha (1+x)^beta on [−1, 1]; Golub–Welsch.
+- [`gauss_laguerre`](#gauss_laguerre): returns nodes, weights (dimensionless); inputs nodes, weights, work (equal slices). Weight exp(−x) on [0, ∞); Golub–Welsch.
+- [`gauss_legendre`](#gauss_legendre): returns nodes, weights (dimensionless); inputs equal output slices; n = nodes.len(). Weight 1 on [−1, 1]; Newton iteration.
+- [`gauss_lobatto_legendre`](#gauss_lobatto_legendre): returns nodes, weights (dimensionless); inputs equal output slices; n ≥ 2 (count). Weight 1 on [−1, 1]; includes both endpoints.
+- [`gauss_radau_legendre`](#gauss_radau_legendre): returns nodes, weights (dimensionless); inputs equal output slices; n ≥ 1 (count). Weight 1 on [−1, 1]; includes left endpoint −1.
+- [`gegenbauer_c`](#gegenbauer_c): returns C_n^(lambda) (dimensionless); inputs n (count), lambda, x (dimensionless). Gegenbauer / ultraspherical; forward recurrence.
+- [`gegenbauer_c_all`](#gegenbauer_c_all): returns C_k^(lambda) in out (dimensionless); inputs lambda, x (dimensionless), out (slice). Gegenbauer / ultraspherical; orders 0 through out.len() − 1.
+- [`gegenbauer_c_with_derivative`](#gegenbauer_c_with_derivative): returns C_n^(lambda) and d/dx (dimensionless); inputs n (count), lambda, x (dimensionless). Gegenbauer / ultraspherical; differentiated recurrence.
+- [`gauss_from_recurrence`](#gauss_from_recurrence): returns nodes (node units), weights (measure units); inputs alpha, beta (recurrence units), equal nodes/weights/work. All slices length n; Golub–Welsch with implicit QL and refinement.
+- [`hermite_h`](#hermite_h): returns H_n (dimensionless); inputs n (count), x (dimensionless). Physicists’ Hermite; forward recurrence.
+- [`hermite_h_all`](#hermite_h_all): returns H_k in out (dimensionless); inputs x (dimensionless), out (slice). Physicists’ Hermite; orders 0 through out.len() − 1.
+- [`hermite_h_with_derivative`](#hermite_h_with_derivative): returns H_n and d/dx (dimensionless); inputs n (count), x (dimensionless). Physicists’ Hermite; differentiated recurrence.
+- [`hermite_he`](#hermite_he): returns He_n (dimensionless); inputs n (count), x (dimensionless). Probabilists’ Hermite; forward recurrence.
+- [`hermite_he_all`](#hermite_he_all): returns He_k in out (dimensionless); inputs x (dimensionless), out (slice). Probabilists’ Hermite; orders 0 through out.len() − 1.
+- [`hermite_he_with_derivative`](#hermite_he_with_derivative): returns He_n and d/dx (dimensionless); inputs n (count), x (dimensionless). Probabilists’ Hermite; differentiated recurrence.
+- [`jacobi_p`](#jacobi_p): returns P_n^(alpha,beta) (dimensionless); inputs n (count), alpha, beta, x (dimensionless). Jacobi; forward recurrence.
+- [`jacobi_p_all`](#jacobi_p_all): returns P_k^(alpha,beta) in out (dimensionless); inputs alpha, beta, x (dimensionless), out (slice). Jacobi; orders 0 through out.len() − 1.
+- [`jacobi_p_with_derivative`](#jacobi_p_with_derivative): returns P_n^(alpha,beta) and d/dx (dimensionless); inputs n (count), alpha, beta, x (dimensionless). Jacobi; differentiated recurrence.
+- [`gen_laguerre_l`](#gen_laguerre_l): returns L_n^(alpha) (dimensionless); inputs n (count), alpha, x (dimensionless). Generalized Laguerre; forward recurrence.
+- [`gen_laguerre_l_all`](#gen_laguerre_l_all): returns L_k^(alpha) in out (dimensionless); inputs alpha, x (dimensionless), out (slice). Generalized Laguerre; orders 0 through out.len() − 1.
+- [`gen_laguerre_l_with_derivative`](#gen_laguerre_l_with_derivative): returns L_n^(alpha) and d/dx (dimensionless); inputs n (count), alpha, x (dimensionless). Generalized Laguerre; differentiated recurrence.
+- [`laguerre_l`](#laguerre_l): returns L_n (dimensionless); inputs n (count), x (dimensionless). Laguerre; forward recurrence.
+- [`laguerre_l_all`](#laguerre_l_all): returns L_k in out (dimensionless); inputs x (dimensionless), out (slice). Laguerre; orders 0 through out.len() − 1.
+- [`laguerre_l_with_derivative`](#laguerre_l_with_derivative): returns L_n and d/dx (dimensionless); inputs n (count), x (dimensionless). Laguerre; differentiated recurrence.
+- [`recurrence_coefficients`](#recurrence_coefficients): returns (alpha_k, beta_k) (recurrence units above); inputs Family, k (count). Monic convention; beta_0 is weight integral.
+- [`recurrence_table`](#recurrence_table): returns alpha, beta (recurrence units above); inputs Family, equal output slices. Indices 0 through len − 1.
+- [`chebyshev_series`](#chebyshev_series): returns sum c_k T_k(x) (coefficient units); inputs finite coeffs (result units), x (dimensionless). Clenshaw summation; c_0 is not halved.
+- [`legendre_series`](#legendre_series): returns sum c_k P_k(x) (coefficient units); inputs finite coeffs (result units), x (dimensionless). Clenshaw summation.
+- [`Family::check`](#familycheck): returns nothing (`()`); inputs the family. Checks the shape parameters.
+- [`Family::support`](#familysupport): returns low and high end (dimensionless); inputs the family. Gives the range of the weight.
+- [`Family::is_symmetric`](#familyis_symmetric): returns `bool`; inputs the family. Tells if the family is symmetric about zero.
 
 ### `legendre_p`
 
@@ -2356,12 +2354,10 @@ Input rules:
 
 `Family<T>` is a non-exhaustive enum. It names one family of polynomials. `T` is `f32` or `f64`. Its methods have their own sections above.
 
-| Variant | Field | Type | Meaning | Limits |
-|---|---|---|---|---|
-| `Legendre`, `ChebyshevT`, `ChebyshevU`, `HermiteH`, `HermiteHe` | none | none | A family with no shape parameter. | none |
-| `Laguerre { alpha }` | `alpha` | `T` | Shape parameter, dimensionless. | finite and greater than -1 |
-| `Gegenbauer { lambda }` | `lambda` | `T` | Shape parameter, dimensionless. | finite, greater than -1/2 and not 0 |
-| `Jacobi { alpha, beta }` | `alpha`, `beta` | `T` | Shape parameters, dimensionless. | each finite and greater than -1 |
+- `Legendre`, `ChebyshevT`, `ChebyshevU`, `HermiteH`, `HermiteHe`: field none; type none; a family with no shape parameter; limits none.
+- `Laguerre { alpha }`: field `alpha`; type `T`; shape parameter, dimensionless; limits finite and greater than -1.
+- `Gegenbauer { lambda }`: field `lambda`; type `T`; shape parameter, dimensionless; limits finite, greater than -1/2 and not 0.
+- `Jacobi { alpha, beta }`: field `alpha`, `beta`; type `T`; shape parameters, dimensionless; limits each finite and greater than -1.
 
 ## Accuracy
 

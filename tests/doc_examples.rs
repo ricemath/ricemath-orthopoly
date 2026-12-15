@@ -33,14 +33,13 @@ fn readme_sections_and_root_function_index() {
         }
     }
     let mut indexed = BTreeSet::new();
-    for line in readme.lines().filter(|line| line.starts_with("| [`")) {
+    for line in readme.lines().filter(|line| line.starts_with("- [`")) {
         let name = line.split('`').nth(1).unwrap_or_default();
-        assert_eq!(line.matches('|').count(), 5, "four columns: {name}");
+        assert!(line.contains("): returns "), "list form: {name}");
         if name.starts_with("Family::") {
             continue;
         }
         assert!(indexed.insert(name), "duplicate function: {name}");
-        assert_eq!(line.matches('|').count(), 5, "four columns: {name}");
     }
     assert!(!exports.is_empty());
     assert_eq!(indexed, exports);
