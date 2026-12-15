@@ -37,3 +37,4 @@ The archive-workaround gate run passed integrity and lint checks and is running 
 Final review found and fixed the f64-to-f32 finite rounding boundary near overflow. Added a derived-value test; the full gate has not reached Ada yet.
 - 2026-12-15T06:48:58Z launcher: no commit for 61 s; 1794 s elapsed. Files changed so far: ada/src/ricemath_orthopoly_floats.adb, ada/src/ricemath_orthopoly_floats.ads, ada/tests/fixture_reader.adb, ada/tests/fixture_reader.ads, ada/tests/fixture_replay.adb, ada/tests/fixture_replay.ads, ada/tests/helper_tests.adb, ada/tests/helper_tests.ads, ada/tests/run_tests.adb, docs/worker-notes/demand-828d4cccecf648a6a0344ebe1c5cd329.md.
 The gate passed C checks again and is validating WebAssembly. The conversion-boundary test will run in its Ada stage.
+The workaround gate run reached Go race tests without failures. Ada validation follows the isolated Go module check.
