@@ -1,0 +1,118 @@
+with Ada.Directories;
+with Ada.Exceptions;
+with Ada.Strings.Fixed;
+with Ada.Text_IO;
+with AUnit.Assertions; use AUnit.Assertions;
+with Fixture_Reader;
+with Fixture_Replay;
+with Ricemath_Orthopoly_Floats;
+
+package body Helper_Tests is
+   procedure Fixtures (T : in out Test) is
+      pragma Unreferenced (T);
+      use Ada.Directories;
+      Search : Search_Type;
+      Entry_Item : Directory_Entry_Type;
+      File : Ada.Text_IO.File_Type;
+      Count : Natural;
+   begin
+      --  Given each TSV, when read, then its row count matches Go input.
+      Start_Search (Search, "tests/fixtures", "*.tsv", (Ordinary_File => True,
+                    others => False));
+      while More_Entries (Search) loop
+         Get_Next_Entry (Search, Entry_Item);
+         declare
+            Table : constant Fixture_Reader.Table :=
+              Fixture_Reader.Read (Full_Name (Entry_Item));
+         begin
+            Count := 0;
+            Ada.Text_IO.Open (File, Ada.Text_IO.In_File,
+                             "go/testdata/fixtures/" & Simple_Name (Entry_Item));
+            while not Ada.Text_IO.End_Of_File (File) loop
+               declare
+                  Line : constant String := Ada.Text_IO.Get_Line (File);
+               begin
+                  if Line'Length = 0 or else Line (Line'First) /= '#' then
+                     Count := Count + 1;
+                  end if;
+               end;
+            end loop;
+            Ada.Text_IO.Close (File);
+            Assert (Fixture_Reader.Row_Count (Table) = Count - 1,
+                    Simple_Name (Entry_Item));
+         end;
+      end loop;
+      End_Search (Search);
+   end Fixtures;
+
+   generic
+      type Real is digits <>;
+   procedure Check_Floats;
+
+   procedure Check_Floats is
+      package F is new Ricemath_Orthopoly_Floats (Real);
+      package R is new Fixture_Replay (Real);
+      procedure Check (Actual, Expected : Real);
+      procedure Check (Actual, Expected : Real) is
+      begin
+         Assert (R.Matches (Long_Float (Actual), Long_Float (Expected),
+                 32.0 * Long_Float (Real'Model_Epsilon)), "float helper");
+      end Check;
+   begin
+      Check (F.Sqrt (4.0), 2.0);
+      Check (F.Hypot (3.0, 4.0), 5.0);
+      Check (F.Pow (2.0, 10.0), 1024.0);
+      Check (F.Ln (1.0), 0.0);
+      Check (F.Exp (0.0), 1.0);
+      Check (F.Sin (0.0), 0.0);
+      Check (F.Cos (0.0), 1.0);
+      Check (F.Ln_Gamma (1.0), 0.0);
+      Check (F.Ln_Gamma (2.0), 0.0);
+      Check (F.Copy_Sign (2.0, -0.0), -2.0);
+      Check (F.Maximum (1.0, F.NaN), 1.0);
+      Check (F.Minimum (F.NaN, 2.0), 2.0);
+      Assert (F.Is_Sign_Negative (-0.0), "negative zero");
+      Assert (F.Is_Nan (F.NaN) and not F.Is_Finite (F.Infinity), "flags");
+   end Check_Floats;
+   procedure Check_32 is new Check_Floats (Float);
+   procedure Check_64 is new Check_Floats (Long_Float);
+
+   procedure Floats (T : in out Test) is
+      pragma Unreferenced (T);
+   begin
+      Check_32;
+      Check_64;
+   end Floats;
+
+   procedure Guards (T : in out Test) is
+      pragma Unreferenced (T);
+      File : Ada.Text_IO.File_Type;
+      use Fixture_Reader;
+      package R is new Fixture_Replay (Long_Float);
+   begin
+      --  Given a malformed row, when read, then its physical line is named.
+      Ada.Text_IO.Create (File, Ada.Text_IO.Out_File, "target/ada/bad.tsv");
+      Ada.Text_IO.Put_Line (File, "# comment");
+      Ada.Text_IO.Put_Line (File, "a" & ASCII.HT & "b");
+      Ada.Text_IO.Put_Line (File, "wrong width");
+      Ada.Text_IO.Close (File);
+      begin
+         declare
+            Item : constant Table := Read ("target/ada/bad.tsv");
+         begin
+            Assert (Row_Count (Item) = 0, "bad row accepted");
+         end;
+         Assert (False, "bad row accepted");
+      exception
+         when E : Data_Error =>
+            Assert (Ada.Strings.Fixed.Index
+              (Ada.Exceptions.Exception_Message (E), "line 3") > 0,
+              "missing line number");
+      end;
+      Assert (not R.Matches (1.0, 0.0, 0.0), "wrong result accepted");
+      Assert (not R.Matches (Number ("NaN"), 0.0, 1.0), "NaN accepted");
+      Assert (R.Matches (Number ("inf"), Number ("inf"), 0.0), "infinity");
+      Assert (not Optional_Number ("-").Present, "optional reference");
+      Assert (Numbers ("1,2,3")'Length = 3, "list");
+   end Guards;
+end Helper_Tests;
