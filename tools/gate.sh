@@ -394,7 +394,7 @@ nice -n 10 gnatcheck -P ada/tests/tests.gpr -U -j2 -rules -from=../gnatcheck.rul
 step "Ada: gnatprove level 2, silver"
 nice -n 10 gnatprove -P ada/ricemath_orthopoly.gpr -j2 --level=2 --mode=silver --warnings=error --checks-as-errors=on --timeout=5 --counterexamples=off
 step "Ada: AUnit tests for Float and Long_Float"
-nice -n 10 gprbuild -p -j2 -eI3 -P ada/tests/tests.gpr
+nice -n 10 gprbuild -p -j2 -eI3 -P ada/tests/tests.gpr run_tests.adb
 target/ada/bin/run_tests
 step "Ada: build output stays outside ada/"
 if find ada -type f \( -name '*.o' -o -name '*.ali' -o -name '*.a' -o -name '*.lexch' \) | grep -q .; then
