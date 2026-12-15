@@ -2579,3 +2579,14 @@ pyo3 /home/kevin/.cache/skybuild-keeper-runs/run-129334-e1ff625f066940308319ae94
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.11s
    Compiling pyo3-ffi v0.30.1
    Compiling pyo3 v0.30.1
+   Compiling ricemath-orthopoly-pyo3 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-129334-e1ff625f066940308319ae94d8ab467b/demand-be97fc3223f44fe8b149540f19687c33-20261215-001450/work/python/pyo3)
+    Finished `release` profile [optimized] target(s) in 20.87s
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options features, bindings from pyproject.toml
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3 v0.30.1
+   Compiling ricemath-orthopoly-pyo3 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-129334-e1ff625f066940308319ae94d8ab467b/demand-be97fc3223f44fe8b149540f19687c33-20261215-001450/work/python/pyo3)
+    Finished `release` profile [optimized] target(s) in 14.60s
+📦 Built wheel for abi3 Python ≥ 3.11 to target/pyo3/wheels/pyrmathorthopoly-0.1.1-cp311-abi3-manylinux_2_34_x86_64.whl
