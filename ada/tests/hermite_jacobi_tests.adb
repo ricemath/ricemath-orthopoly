@@ -1,10 +1,12 @@
-with AUnit.Assertions; use AUnit.Assertions;
+with AUnit.Assertions;        use AUnit.Assertions;
 with Ada.Characters.Handling; use Ada.Characters.Handling;
-with Fixture_Reader;   use Fixture_Reader;
+with Fixture_Reader;          use Fixture_Reader;
 with Fixture_Replay;
-with Ricemath_Orthopoly;  with Ricemath_Orthopoly_Errors;
+with Ricemath_Orthopoly;
+with Ricemath_Orthopoly_Errors;
 with Ricemath_Orthopoly_Floats;
-with Ricemath_Orthopoly_Hermite;  with Ricemath_Orthopoly_Jacobi;
+with Ricemath_Orthopoly_Hermite;
+with Ricemath_Orthopoly_Jacobi;
 
 package body Hermite_Jacobi_Tests is
    use type Ricemath_Orthopoly_Errors.Status_Kind;
@@ -59,9 +61,14 @@ package body Hermite_Jacobi_Tests is
       procedure Fill (Kind : Function_Kind; A, B, X : Real; Last : Natural) is
       begin
          case Kind is
-            when Hermite_H  => H.Hermite_H_All (X, Values (0 .. Last), Failed);
-            when Hermite_He => H.Hermite_He_All (X, Values (0 .. Last), Failed);
-            when Jacobi_P   => J.Jacobi_P_All (A, B, X, Values (0 .. Last), Failed);
+            when Hermite_H  =>
+               H.Hermite_H_All (X, Values (0 .. Last), Failed);
+
+            when Hermite_He =>
+               H.Hermite_He_All (X, Values (0 .. Last), Failed);
+
+            when Jacobi_P   =>
+               J.Jacobi_P_All (A, B, X, Values (0 .. Last), Failed);
          end case;
       end Fill;
 
@@ -75,15 +82,22 @@ package body Hermite_Jacobi_Tests is
          D    : constant Base.Derivative_Result := Slope (Kind, N, A, B, X);
          Name : constant String := Field (Item, Row, "error");
       begin
-         if Name /= "-" then  --  An error row names its input.
-            Assert (not V.Success and not D.Success and V.Failure.Name = Name
-                    and D.Failure.Name = Name, "error row " & Name);
+         if Name /= "-" then
+            --  An error row names its input.
+            Assert
+              (not V.Success
+               and not D.Success
+               and V.Failure.Name = Name
+               and D.Failure.Name = Name,
+               "error row " & Name);
             return;
          end if;
          Count := Count + 1;
          Assert (V.Success and D.Success, "success row");
-         Assert (R.Check_Row (Item, Row, V.Value, "o", "mag", "k")
-                 and R.Check_Row (Item, Row, D.Value, "o", "mag", "k"), "v");
+         Assert
+           (R.Check_Row (Item, Row, V.Value, "o", "mag", "k")
+            and R.Check_Row (Item, Row, D.Value, "o", "mag", "k"),
+            "v");
          Assert (R.Check_Row (Item, Row, D.Derivative, "d", "dmag", "k"), "d");
          if N < Values'Length then
             Fill (Kind, A, B, X, N);
@@ -109,14 +123,17 @@ package body Hermite_Jacobi_Tests is
       end loop;
       Assert (Count > 1000, "row count" & Natural'Image (Count));
       --  Given the Rust doc examples, when ported, then values agree.
-      Assert (H.Hermite_H (2, 1.0).Value = 2.0
-              and J.Jacobi_P (1, 0.0, 0.0, 1.0).Value = 1.0
-              and H.Hermite_He_With_Derivative (2, 1.0).Derivative = 2.0,
-              "v");
+      Assert
+        (H.Hermite_H (2, 1.0).Value = 2.0
+         and J.Jacobi_P (1, 0.0, 0.0, 1.0).Value = 1.0
+         and H.Hermite_He_With_Derivative (2, 1.0).Derivative = 2.0,
+         "v");
       --  Given bad parameters, when run, then errors follow the Rust order.
-      Assert (J.Jacobi_P (1, -1.0, F.NaN, F.NaN).Failure.Name = "alpha"
-              and J.Jacobi_P (1, 0.0, -1.0, F.NaN).Failure.Name = "beta"
-              and J.Jacobi_P (1, 0.0, 0.0, F.NaN).Failure.Name = "x", "o");
+      Assert
+        (J.Jacobi_P (1, -1.0, F.NaN, F.NaN).Failure.Name = "alpha"
+         and J.Jacobi_P (1, 0.0, -1.0, F.NaN).Failure.Name = "beta"
+         and J.Jacobi_P (1, 0.0, 0.0, F.NaN).Failure.Name = "x",
+         "o");
    end Check_Replay;
 
    procedure Replay_F64 is new Check_Replay (Long_Float, "");
