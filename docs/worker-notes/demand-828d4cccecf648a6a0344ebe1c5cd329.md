@@ -44,3 +44,4 @@ About five minutes remain. Ada is fully validated; Python ctypes and the first w
 Standalone pyo3 checks passed. The gate is now checking Perl; all Ada validation remains green.
 Perl checks passed, including its standalone package. The gate reached the Octave/MEX tests; final source diff checks are clean.
 Octave/MEX checks passed and the gate reached Excel checks. All new test procedures are below 80 lines, and the source diff check is clean.
+The gate passed through Excel and XLL build/lint checks, then Wine failed because /run/user/1000 is read-only. Retrying the remaining gate steps with a writable runtime directory.
