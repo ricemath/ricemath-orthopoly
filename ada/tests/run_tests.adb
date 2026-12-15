@@ -20,7 +20,6 @@ package body Crate_Tests is
 
    procedure Check_Constants is
       package Values is new Ricemath_Orthopoly (Real);
-      procedure Check (Actual, Expected : Real);
       procedure Check (Actual, Expected : Real) is
       begin
          Assert (Actual = Expected, "float constant");
@@ -43,8 +42,6 @@ package body Crate_Tests is
    procedure Check_F32 is new Check_Constants (Float, 24, -126, 127);
    procedure Check_F64 is new Check_Constants (Long_Float, 53, -1022, 1023);
 
-   procedure Check_Error
-     (Item : Ricemath_Orthopoly_Errors.Error; Expected : String);
    procedure Check_Error
      (Item : Ricemath_Orthopoly_Errors.Error; Expected : String) is
    begin

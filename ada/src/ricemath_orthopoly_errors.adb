@@ -33,19 +33,15 @@ is
          when Order_Too_Large =>
             return
               Item.Name
-              & " = "
-              & Image (Item.Value)
-              & " is above the limit "
-              & Image (Item.Max);
+              & (" = " & Image (Item.Value))
+              & (" is above the limit " & Image (Item.Max));
 
          when Length_Mismatch =>
             return
               "slice "
               & Item.Name
-              & " has length "
-              & Image (Item.Found)
-              & ", it must have length "
-              & Image (Item.Expected);
+              & (" has length " & Image (Item.Found))
+              & (", it must have length " & Image (Item.Expected));
 
          when Empty_Slice     =>
             return "slice " & Item.Name & " is empty";
