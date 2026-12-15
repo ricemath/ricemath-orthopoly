@@ -180,10 +180,8 @@ The index lists each free function that [the crate root](https://github.com/rice
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `n` | `usize` | count | the order of the polynomial. | It must be 0 or more and at most `MAX_ORDER` (1,048,576). |
-  | `x` | `T` | none (dimensionless) | the point where you want the value. | It must be finite (not NaN and not infinite). Most uses take `x` from -1 to 1 for this family. |
+  - `n` (`usize`, unit count): the order of the polynomial. Limits: It must be 0 or more and at most `MAX_ORDER` (1,048,576).
+  - `x` (`T`, no unit): the point where you want the value. Limits: It must be finite (not NaN and not infinite). Most uses take `x` from -1 to 1 for this family.
 
 - **Result:** `Result<T, Error>`. The value, as a number of the same type as `x` (`f32` or `f64`).
 
@@ -215,15 +213,16 @@ The index lists each free function that [the crate root](https://github.com/rice
 - **Call:**
 
   ```rust
-  pub fn legendre_p_with_derivative<T: Float>(n: usize, x: T) -> Result<(T, T), Error>;
+  pub fn legendre_p_with_derivative<T: Float>(
+      n: usize,
+      x: T,
+  ) -> Result<(T, T), Error>;
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `n` | `usize, x: T) -> Result<(T` | count | the order of the polynomial. | It must be 0 or more and at most `MAX_ORDER` (1,048,576). |
-  | `x` | `?` | none (dimensionless) | the point where you want the value. | It must be finite (not NaN and not infinite). Most uses take `x` from -1 to 1 for this family. |
+  - `n` (`usize, x: T) -> Result<(T`, unit count): the order of the polynomial. Limits: It must be 0 or more and at most `MAX_ORDER` (1,048,576).
+  - `x` (`?`, no unit): the point where you want the value. Limits: It must be finite (not NaN and not infinite). Most uses take `x` from -1 to 1 for this family.
 
 - **Result:** `Result<(T, T), Error>`. A pair: the value and the slope, both of the same type as `x`.
 
@@ -255,15 +254,16 @@ The index lists each free function that [the crate root](https://github.com/rice
 - **Call:**
 
   ```rust
-  pub fn legendre_p_all<T: Float>(x: T, out: &mut [T]) -> Result<(), Error>;
+  pub fn legendre_p_all<T: Float>(
+      x: T,
+      out: &mut [T],
+  ) -> Result<(), Error>;
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `x` | `T` | none (dimensionless) | the point where you want the values. | It must be finite (not NaN and not infinite). |
-  | `out` | `&mut [T]) -> Result<(` | none (dimensionless) | the list (slice) that receives the values. | The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577. |
+  - `x` (`T`, no unit): the point where you want the values. Limits: It must be finite (not NaN and not infinite).
+  - `out` (`&mut [T]) -> Result<(`, no unit): the list (slice) that receives the values. Limits: The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577.
 
 - **Result:** `Result<(), Error>`. Nothing. On success, `out[k]` holds the value for order `k`. On failure, `out` stays unchanged.
 
@@ -302,10 +302,8 @@ The index lists each free function that [the crate root](https://github.com/rice
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `n` | `usize` | count | the order of the polynomial. | It must be 0 or more and at most `MAX_ORDER` (1,048,576). |
-  | `x` | `T` | none (dimensionless) | the point where you want the value. | It must be finite (not NaN and not infinite). Most uses take `x` from -1 to 1 for this family. |
+  - `n` (`usize`, unit count): the order of the polynomial. Limits: It must be 0 or more and at most `MAX_ORDER` (1,048,576).
+  - `x` (`T`, no unit): the point where you want the value. Limits: It must be finite (not NaN and not infinite). Most uses take `x` from -1 to 1 for this family.
 
 - **Result:** `Result<T, Error>`. The value, as a number of the same type as `x` (`f32` or `f64`).
 
@@ -337,15 +335,16 @@ The index lists each free function that [the crate root](https://github.com/rice
 - **Call:**
 
   ```rust
-  pub fn chebyshev_t_with_derivative<T: Float>(n: usize, x: T) -> Result<(T, T), Error>;
+  pub fn chebyshev_t_with_derivative<T: Float>(
+      n: usize,
+      x: T,
+  ) -> Result<(T, T), Error>;
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `n` | `usize, x: T) -> Result<(T` | count | the order of the polynomial. | It must be 0 or more and at most `MAX_ORDER` (1,048,576). |
-  | `x` | `?` | none (dimensionless) | the point where you want the value. | It must be finite (not NaN and not infinite). Most uses take `x` from -1 to 1 for this family. |
+  - `n` (`usize, x: T) -> Result<(T`, unit count): the order of the polynomial. Limits: It must be 0 or more and at most `MAX_ORDER` (1,048,576).
+  - `x` (`?`, no unit): the point where you want the value. Limits: It must be finite (not NaN and not infinite). Most uses take `x` from -1 to 1 for this family.
 
 - **Result:** `Result<(T, T), Error>`. A pair: the value and the slope, both of the same type as `x`.
 
@@ -377,15 +376,16 @@ The index lists each free function that [the crate root](https://github.com/rice
 - **Call:**
 
   ```rust
-  pub fn chebyshev_t_all<T: Float>(x: T, out: &mut [T]) -> Result<(), Error>;
+  pub fn chebyshev_t_all<T: Float>(
+      x: T,
+      out: &mut [T],
+  ) -> Result<(), Error>;
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `x` | `T` | none (dimensionless) | the point where you want the values. | It must be finite (not NaN and not infinite). |
-  | `out` | `&mut [T]) -> Result<(` | none (dimensionless) | the list (slice) that receives the values. | The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577. |
+  - `x` (`T`, no unit): the point where you want the values. Limits: It must be finite (not NaN and not infinite).
+  - `out` (`&mut [T]) -> Result<(`, no unit): the list (slice) that receives the values. Limits: The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577.
 
 - **Result:** `Result<(), Error>`. Nothing. On success, `out[k]` holds the value for order `k`. On failure, `out` stays unchanged.
 
@@ -424,10 +424,8 @@ The index lists each free function that [the crate root](https://github.com/rice
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `n` | `usize` | count | the order of the polynomial. | It must be 0 or more and at most `MAX_ORDER` (1,048,576). |
-  | `x` | `T` | none (dimensionless) | the point where you want the value. | It must be finite (not NaN and not infinite). Most uses take `x` from -1 to 1 for this family. |
+  - `n` (`usize`, unit count): the order of the polynomial. Limits: It must be 0 or more and at most `MAX_ORDER` (1,048,576).
+  - `x` (`T`, no unit): the point where you want the value. Limits: It must be finite (not NaN and not infinite). Most uses take `x` from -1 to 1 for this family.
 
 - **Result:** `Result<T, Error>`. The value, as a number of the same type as `x` (`f32` or `f64`).
 
@@ -459,15 +457,16 @@ The index lists each free function that [the crate root](https://github.com/rice
 - **Call:**
 
   ```rust
-  pub fn chebyshev_u_with_derivative<T: Float>(n: usize, x: T) -> Result<(T, T), Error>;
+  pub fn chebyshev_u_with_derivative<T: Float>(
+      n: usize,
+      x: T,
+  ) -> Result<(T, T), Error>;
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `n` | `usize, x: T) -> Result<(T` | count | the order of the polynomial. | It must be 0 or more and at most `MAX_ORDER` (1,048,576). |
-  | `x` | `?` | none (dimensionless) | the point where you want the value. | It must be finite (not NaN and not infinite). Most uses take `x` from -1 to 1 for this family. |
+  - `n` (`usize, x: T) -> Result<(T`, unit count): the order of the polynomial. Limits: It must be 0 or more and at most `MAX_ORDER` (1,048,576).
+  - `x` (`?`, no unit): the point where you want the value. Limits: It must be finite (not NaN and not infinite). Most uses take `x` from -1 to 1 for this family.
 
 - **Result:** `Result<(T, T), Error>`. A pair: the value and the slope, both of the same type as `x`.
 
@@ -499,15 +498,16 @@ The index lists each free function that [the crate root](https://github.com/rice
 - **Call:**
 
   ```rust
-  pub fn chebyshev_u_all<T: Float>(x: T, out: &mut [T]) -> Result<(), Error>;
+  pub fn chebyshev_u_all<T: Float>(
+      x: T,
+      out: &mut [T],
+  ) -> Result<(), Error>;
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `x` | `T` | none (dimensionless) | the point where you want the values. | It must be finite (not NaN and not infinite). |
-  | `out` | `&mut [T]) -> Result<(` | none (dimensionless) | the list (slice) that receives the values. | The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577. |
+  - `x` (`T`, no unit): the point where you want the values. Limits: It must be finite (not NaN and not infinite).
+  - `out` (`&mut [T]) -> Result<(`, no unit): the list (slice) that receives the values. Limits: The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577.
 
 - **Result:** `Result<(), Error>`. Nothing. On success, `out[k]` holds the value for order `k`. On failure, `out` stays unchanged.
 
@@ -546,10 +546,8 @@ The index lists each free function that [the crate root](https://github.com/rice
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `n` | `usize` | count | the order of the polynomial. | It must be 0 or more and at most `MAX_ORDER` (1,048,576). |
-  | `x` | `T` | none (dimensionless) | the point where you want the value. | It must be finite (not NaN and not infinite). Any finite number is allowed. |
+  - `n` (`usize`, unit count): the order of the polynomial. Limits: It must be 0 or more and at most `MAX_ORDER` (1,048,576).
+  - `x` (`T`, no unit): the point where you want the value. Limits: It must be finite (not NaN and not infinite). Any finite number is allowed.
 
 - **Result:** `Result<T, Error>`. The value, as a number of the same type as `x` (`f32` or `f64`).
 
@@ -581,15 +579,16 @@ The index lists each free function that [the crate root](https://github.com/rice
 - **Call:**
 
   ```rust
-  pub fn hermite_h_with_derivative<T: Float>(n: usize, x: T) -> Result<(T, T), Error>;
+  pub fn hermite_h_with_derivative<T: Float>(
+      n: usize,
+      x: T,
+  ) -> Result<(T, T), Error>;
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `n` | `usize, x: T) -> Result<(T` | count | the order of the polynomial. | It must be 0 or more and at most `MAX_ORDER` (1,048,576). |
-  | `x` | `?` | none (dimensionless) | the point where you want the value. | It must be finite (not NaN and not infinite). Any finite number is allowed. |
+  - `n` (`usize, x: T) -> Result<(T`, unit count): the order of the polynomial. Limits: It must be 0 or more and at most `MAX_ORDER` (1,048,576).
+  - `x` (`?`, no unit): the point where you want the value. Limits: It must be finite (not NaN and not infinite). Any finite number is allowed.
 
 - **Result:** `Result<(T, T), Error>`. A pair: the value and the slope, both of the same type as `x`.
 
@@ -621,15 +620,16 @@ The index lists each free function that [the crate root](https://github.com/rice
 - **Call:**
 
   ```rust
-  pub fn hermite_h_all<T: Float>(x: T, out: &mut [T]) -> Result<(), Error>;
+  pub fn hermite_h_all<T: Float>(
+      x: T,
+      out: &mut [T],
+  ) -> Result<(), Error>;
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `x` | `T` | none (dimensionless) | the point where you want the values. | It must be finite (not NaN and not infinite). |
-  | `out` | `&mut [T]) -> Result<(` | none (dimensionless) | the list (slice) that receives the values. | The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577. |
+  - `x` (`T`, no unit): the point where you want the values. Limits: It must be finite (not NaN and not infinite).
+  - `out` (`&mut [T]) -> Result<(`, no unit): the list (slice) that receives the values. Limits: The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577.
 
 - **Result:** `Result<(), Error>`. Nothing. On success, `out[k]` holds the value for order `k`. On failure, `out` stays unchanged.
 
@@ -668,10 +668,8 @@ The index lists each free function that [the crate root](https://github.com/rice
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `n` | `usize` | count | the order of the polynomial. | It must be 0 or more and at most `MAX_ORDER` (1,048,576). |
-  | `x` | `T` | none (dimensionless) | the point where you want the value. | It must be finite (not NaN and not infinite). Any finite number is allowed. |
+  - `n` (`usize`, unit count): the order of the polynomial. Limits: It must be 0 or more and at most `MAX_ORDER` (1,048,576).
+  - `x` (`T`, no unit): the point where you want the value. Limits: It must be finite (not NaN and not infinite). Any finite number is allowed.
 
 - **Result:** `Result<T, Error>`. The value, as a number of the same type as `x` (`f32` or `f64`).
 
@@ -703,15 +701,16 @@ The index lists each free function that [the crate root](https://github.com/rice
 - **Call:**
 
   ```rust
-  pub fn hermite_he_with_derivative<T: Float>(n: usize, x: T) -> Result<(T, T), Error>;
+  pub fn hermite_he_with_derivative<T: Float>(
+      n: usize,
+      x: T,
+  ) -> Result<(T, T), Error>;
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `n` | `usize, x: T) -> Result<(T` | count | the order of the polynomial. | It must be 0 or more and at most `MAX_ORDER` (1,048,576). |
-  | `x` | `?` | none (dimensionless) | the point where you want the value. | It must be finite (not NaN and not infinite). Any finite number is allowed. |
+  - `n` (`usize, x: T) -> Result<(T`, unit count): the order of the polynomial. Limits: It must be 0 or more and at most `MAX_ORDER` (1,048,576).
+  - `x` (`?`, no unit): the point where you want the value. Limits: It must be finite (not NaN and not infinite). Any finite number is allowed.
 
 - **Result:** `Result<(T, T), Error>`. A pair: the value and the slope, both of the same type as `x`.
 
@@ -743,15 +742,16 @@ The index lists each free function that [the crate root](https://github.com/rice
 - **Call:**
 
   ```rust
-  pub fn hermite_he_all<T: Float>(x: T, out: &mut [T]) -> Result<(), Error>;
+  pub fn hermite_he_all<T: Float>(
+      x: T,
+      out: &mut [T],
+  ) -> Result<(), Error>;
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `x` | `T` | none (dimensionless) | the point where you want the values. | It must be finite (not NaN and not infinite). |
-  | `out` | `&mut [T]) -> Result<(` | none (dimensionless) | the list (slice) that receives the values. | The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577. |
+  - `x` (`T`, no unit): the point where you want the values. Limits: It must be finite (not NaN and not infinite).
+  - `out` (`&mut [T]) -> Result<(`, no unit): the list (slice) that receives the values. Limits: The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577.
 
 - **Result:** `Result<(), Error>`. Nothing. On success, `out[k]` holds the value for order `k`. On failure, `out` stays unchanged.
 
@@ -790,10 +790,8 @@ The index lists each free function that [the crate root](https://github.com/rice
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `n` | `usize` | count | the order of the polynomial. | It must be 0 or more and at most `MAX_ORDER` (1,048,576). |
-  | `x` | `T` | none (dimensionless) | the point where you want the value. | It must be finite (not NaN and not infinite). Most uses take `x` of 0 or more for this family. |
+  - `n` (`usize`, unit count): the order of the polynomial. Limits: It must be 0 or more and at most `MAX_ORDER` (1,048,576).
+  - `x` (`T`, no unit): the point where you want the value. Limits: It must be finite (not NaN and not infinite). Most uses take `x` of 0 or more for this family.
 
 - **Result:** `Result<T, Error>`. The value, as a number of the same type as `x` (`f32` or `f64`).
 
@@ -825,15 +823,16 @@ The index lists each free function that [the crate root](https://github.com/rice
 - **Call:**
 
   ```rust
-  pub fn laguerre_l_with_derivative<T: Float>(n: usize, x: T) -> Result<(T, T), Error>;
+  pub fn laguerre_l_with_derivative<T: Float>(
+      n: usize,
+      x: T,
+  ) -> Result<(T, T), Error>;
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `n` | `usize, x: T) -> Result<(T` | count | the order of the polynomial. | It must be 0 or more and at most `MAX_ORDER` (1,048,576). |
-  | `x` | `?` | none (dimensionless) | the point where you want the value. | It must be finite (not NaN and not infinite). Most uses take `x` of 0 or more for this family. |
+  - `n` (`usize, x: T) -> Result<(T`, unit count): the order of the polynomial. Limits: It must be 0 or more and at most `MAX_ORDER` (1,048,576).
+  - `x` (`?`, no unit): the point where you want the value. Limits: It must be finite (not NaN and not infinite). Most uses take `x` of 0 or more for this family.
 
 - **Result:** `Result<(T, T), Error>`. A pair: the value and the slope, both of the same type as `x`.
 
@@ -865,15 +864,16 @@ The index lists each free function that [the crate root](https://github.com/rice
 - **Call:**
 
   ```rust
-  pub fn laguerre_l_all<T: Float>(x: T, out: &mut [T]) -> Result<(), Error>;
+  pub fn laguerre_l_all<T: Float>(
+      x: T,
+      out: &mut [T],
+  ) -> Result<(), Error>;
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `x` | `T` | none (dimensionless) | the point where you want the values. | It must be finite (not NaN and not infinite). |
-  | `out` | `&mut [T]) -> Result<(` | none (dimensionless) | the list (slice) that receives the values. | The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577. |
+  - `x` (`T`, no unit): the point where you want the values. Limits: It must be finite (not NaN and not infinite).
+  - `out` (`&mut [T]) -> Result<(`, no unit): the list (slice) that receives the values. Limits: The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577.
 
 - **Result:** `Result<(), Error>`. Nothing. On success, `out[k]` holds the value for order `k`. On failure, `out` stays unchanged.
 
@@ -907,16 +907,18 @@ The index lists each free function that [the crate root](https://github.com/rice
 - **Call:**
 
   ```rust
-  pub fn gen_laguerre_l<T: Float>(n: usize, alpha: T, x: T) -> Result<T, Error>;
+  pub fn gen_laguerre_l<T: Float>(
+      n: usize,
+      alpha: T,
+      x: T,
+  ) -> Result<T, Error>;
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `n` | `usize` | count | the order of the polynomial. | It must be 0 or more and at most `MAX_ORDER` (1,048,576). |
-  | `alpha` | `T` | none (dimensionless) | the shape parameter. | It must be finite and greater than -1. The value 0 gives the plain Laguerre polynomial. |
-  | `x` | `T` | none (dimensionless) | the point where you want the value. | It must be finite (not NaN and not infinite). Most uses take `x` of 0 or more for this family. |
+  - `n` (`usize`, unit count): the order of the polynomial. Limits: It must be 0 or more and at most `MAX_ORDER` (1,048,576).
+  - `alpha` (`T`, no unit): the shape parameter. Limits: It must be finite and greater than -1. The value 0 gives the plain Laguerre polynomial.
+  - `x` (`T`, no unit): the point where you want the value. Limits: It must be finite (not NaN and not infinite). Most uses take `x` of 0 or more for this family.
 
 - **Result:** `Result<T, Error>`. The value, as a number of the same type as `x` (`f32` or `f64`).
 
@@ -958,11 +960,9 @@ The index lists each free function that [the crate root](https://github.com/rice
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `n` | `usize, alpha: T, x: T, ) -> Result<(T` | count | the order of the polynomial. | It must be 0 or more and at most `MAX_ORDER` (1,048,576). |
-  | `alpha` | `?` | none (dimensionless) | the shape parameter. | It must be finite and greater than -1. The value 0 gives the plain Laguerre polynomial. |
-  | `x` | `?` | none (dimensionless) | the point where you want the value. | It must be finite (not NaN and not infinite). Most uses take `x` of 0 or more for this family. |
+  - `n` (`usize, alpha: T, x: T, ) -> Result<(T`, unit count): the order of the polynomial. Limits: It must be 0 or more and at most `MAX_ORDER` (1,048,576).
+  - `alpha` (`?`, no unit): the shape parameter. Limits: It must be finite and greater than -1. The value 0 gives the plain Laguerre polynomial.
+  - `x` (`?`, no unit): the point where you want the value. Limits: It must be finite (not NaN and not infinite). Most uses take `x` of 0 or more for this family.
 
 - **Result:** `Result<(T, T), Error>`. A pair: the value and the slope, both of the same type as `x`.
 
@@ -995,16 +995,18 @@ The index lists each free function that [the crate root](https://github.com/rice
 - **Call:**
 
   ```rust
-  pub fn gen_laguerre_l_all<T: Float>(alpha: T, x: T, out: &mut [T]) -> Result<(), Error>;
+  pub fn gen_laguerre_l_all<T: Float>(
+      alpha: T,
+      x: T,
+      out: &mut [T],
+  ) -> Result<(), Error>;
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `x` | `T` | none (dimensionless) | the point where you want the values. | It must be finite (not NaN and not infinite). |
-  | `alpha` | `T` | none (dimensionless) | the shape parameter. | It must be finite and greater than -1. The value 0 gives the plain Laguerre polynomial. |
-  | `out` | `&mut [T]) -> Result<(` | none (dimensionless) | the list (slice) that receives the values. | The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577. |
+  - `x` (`T`, no unit): the point where you want the values. Limits: It must be finite (not NaN and not infinite).
+  - `alpha` (`T`, no unit): the shape parameter. Limits: It must be finite and greater than -1. The value 0 gives the plain Laguerre polynomial.
+  - `out` (`&mut [T]) -> Result<(`, no unit): the list (slice) that receives the values. Limits: The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577.
 
 - **Result:** `Result<(), Error>`. Nothing. On success, `out[k]` holds the value for order `k`. On failure, `out` stays unchanged.
 
@@ -1039,16 +1041,18 @@ The index lists each free function that [the crate root](https://github.com/rice
 - **Call:**
 
   ```rust
-  pub fn gegenbauer_c<T: Float>(n: usize, lambda: T, x: T) -> Result<T, Error>;
+  pub fn gegenbauer_c<T: Float>(
+      n: usize,
+      lambda: T,
+      x: T,
+  ) -> Result<T, Error>;
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `n` | `usize` | count | the order of the polynomial. | It must be 0 or more and at most `MAX_ORDER` (1,048,576). |
-  | `lambda` | `T` | none (dimensionless) | the shape parameter. | It must be finite, greater than -1/2 and not 0. |
-  | `x` | `T` | none (dimensionless) | the point where you want the value. | It must be finite (not NaN and not infinite). Most uses take `x` from -1 to 1 for this family. |
+  - `n` (`usize`, unit count): the order of the polynomial. Limits: It must be 0 or more and at most `MAX_ORDER` (1,048,576).
+  - `lambda` (`T`, no unit): the shape parameter. Limits: It must be finite, greater than -1/2 and not 0.
+  - `x` (`T`, no unit): the point where you want the value. Limits: It must be finite (not NaN and not infinite). Most uses take `x` from -1 to 1 for this family.
 
 - **Result:** `Result<T, Error>`. The value, as a number of the same type as `x` (`f32` or `f64`).
 
@@ -1090,11 +1094,9 @@ The index lists each free function that [the crate root](https://github.com/rice
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `n` | `usize, lambda: T, x: T, ) -> Result<(T` | count | the order of the polynomial. | It must be 0 or more and at most `MAX_ORDER` (1,048,576). |
-  | `lambda` | `?` | none (dimensionless) | the shape parameter. | It must be finite, greater than -1/2 and not 0. |
-  | `x` | `?` | none (dimensionless) | the point where you want the value. | It must be finite (not NaN and not infinite). Most uses take `x` from -1 to 1 for this family. |
+  - `n` (`usize, lambda: T, x: T, ) -> Result<(T`, unit count): the order of the polynomial. Limits: It must be 0 or more and at most `MAX_ORDER` (1,048,576).
+  - `lambda` (`?`, no unit): the shape parameter. Limits: It must be finite, greater than -1/2 and not 0.
+  - `x` (`?`, no unit): the point where you want the value. Limits: It must be finite (not NaN and not infinite). Most uses take `x` from -1 to 1 for this family.
 
 - **Result:** `Result<(T, T), Error>`. A pair: the value and the slope, both of the same type as `x`.
 
@@ -1127,16 +1129,18 @@ The index lists each free function that [the crate root](https://github.com/rice
 - **Call:**
 
   ```rust
-  pub fn gegenbauer_c_all<T: Float>(lambda: T, x: T, out: &mut [T]) -> Result<(), Error>;
+  pub fn gegenbauer_c_all<T: Float>(
+      lambda: T,
+      x: T,
+      out: &mut [T],
+  ) -> Result<(), Error>;
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `x` | `T` | none (dimensionless) | the point where you want the values. | It must be finite (not NaN and not infinite). |
-  | `lambda` | `T` | none (dimensionless) | the shape parameter. | It must be finite, greater than -1/2 and not 0. |
-  | `out` | `&mut [T]) -> Result<(` | none (dimensionless) | the list (slice) that receives the values. | The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577. |
+  - `x` (`T`, no unit): the point where you want the values. Limits: It must be finite (not NaN and not infinite).
+  - `lambda` (`T`, no unit): the shape parameter. Limits: It must be finite, greater than -1/2 and not 0.
+  - `out` (`&mut [T]) -> Result<(`, no unit): the list (slice) that receives the values. Limits: The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577.
 
 - **Result:** `Result<(), Error>`. Nothing. On success, `out[k]` holds the value for order `k`. On failure, `out` stays unchanged.
 
@@ -1171,17 +1175,20 @@ The index lists each free function that [the crate root](https://github.com/rice
 - **Call:**
 
   ```rust
-  pub fn jacobi_p<T: Float>(n: usize, alpha: T, beta: T, x: T) -> Result<T, Error>;
+  pub fn jacobi_p<T: Float>(
+      n: usize,
+      alpha: T,
+      beta: T,
+      x: T,
+  ) -> Result<T, Error>;
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `n` | `usize` | count | the order of the polynomial. | It must be 0 or more and at most `MAX_ORDER` (1,048,576). |
-  | `alpha` | `T` | none (dimensionless) | the first shape parameter. | It must be finite and greater than -1. |
-  | `beta` | `T` | none (dimensionless) | the second shape parameter. | It must be finite and greater than -1. |
-  | `x` | `T` | none (dimensionless) | the point where you want the value. | It must be finite (not NaN and not infinite). Most uses take `x` from -1 to 1 for this family. |
+  - `n` (`usize`, unit count): the order of the polynomial. Limits: It must be 0 or more and at most `MAX_ORDER` (1,048,576).
+  - `alpha` (`T`, no unit): the first shape parameter. Limits: It must be finite and greater than -1.
+  - `beta` (`T`, no unit): the second shape parameter. Limits: It must be finite and greater than -1.
+  - `x` (`T`, no unit): the point where you want the value. Limits: It must be finite (not NaN and not infinite). Most uses take `x` from -1 to 1 for this family.
 
 - **Result:** `Result<T, Error>`. The value, as a number of the same type as `x` (`f32` or `f64`).
 
@@ -1225,12 +1232,10 @@ The index lists each free function that [the crate root](https://github.com/rice
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `n` | `usize, alpha: T, beta: T, x: T, ) -> Result<(T` | count | the order of the polynomial. | It must be 0 or more and at most `MAX_ORDER` (1,048,576). |
-  | `alpha` | `?` | none (dimensionless) | the first shape parameter. | It must be finite and greater than -1. |
-  | `beta` | `?` | none (dimensionless) | the second shape parameter. | It must be finite and greater than -1. |
-  | `x` | `?` | none (dimensionless) | the point where you want the value. | It must be finite (not NaN and not infinite). Most uses take `x` from -1 to 1 for this family. |
+  - `n` (`usize, alpha: T, beta: T, x: T, ) -> Result<(T`, unit count): the order of the polynomial. Limits: It must be 0 or more and at most `MAX_ORDER` (1,048,576).
+  - `alpha` (`?`, no unit): the first shape parameter. Limits: It must be finite and greater than -1.
+  - `beta` (`?`, no unit): the second shape parameter. Limits: It must be finite and greater than -1.
+  - `x` (`?`, no unit): the point where you want the value. Limits: It must be finite (not NaN and not infinite). Most uses take `x` from -1 to 1 for this family.
 
 - **Result:** `Result<(T, T), Error>`. A pair: the value and the slope, both of the same type as `x`.
 
@@ -1264,17 +1269,20 @@ The index lists each free function that [the crate root](https://github.com/rice
 - **Call:**
 
   ```rust
-  pub fn jacobi_p_all<T: Float>(alpha: T, beta: T, x: T, out: &mut [T]) -> Result<(), Error>;
+  pub fn jacobi_p_all<T: Float>(
+      alpha: T,
+      beta: T,
+      x: T,
+      out: &mut [T],
+  ) -> Result<(), Error>;
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `x` | `T` | none (dimensionless) | the point where you want the values. | It must be finite (not NaN and not infinite). |
-  | `alpha` | `T` | none (dimensionless) | the first shape parameter. | It must be finite and greater than -1. |
-  | `beta` | `T` | none (dimensionless) | the second shape parameter. | It must be finite and greater than -1. |
-  | `out` | `&mut [T]) -> Result<(` | none (dimensionless) | the list (slice) that receives the values. | The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577. |
+  - `x` (`T`, no unit): the point where you want the values. Limits: It must be finite (not NaN and not infinite).
+  - `alpha` (`T`, no unit): the first shape parameter. Limits: It must be finite and greater than -1.
+  - `beta` (`T`, no unit): the second shape parameter. Limits: It must be finite and greater than -1.
+  - `out` (`&mut [T]) -> Result<(`, no unit): the list (slice) that receives the values. Limits: The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577.
 
 - **Result:** `Result<(), Error>`. Nothing. On success, `out[k]` holds the value for order `k`. On failure, `out` stays unchanged.
 
@@ -1310,15 +1318,16 @@ The index lists each free function that [the crate root](https://github.com/rice
 - **Call:**
 
   ```rust
-  pub fn recurrence_coefficients<T: Float>(family: Family<T>, k: usize) -> Result<(T, T), Error>;
+  pub fn recurrence_coefficients<T: Float>(
+      family: Family<T>,
+      k: usize,
+  ) -> Result<(T, T), Error>;
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `family` | `Family<T>, k: usize) -> Result<(T` | none (dimensionless) | the family, as a `Family` value (for example `Family::Legendre` or `Family::Jacobi { alpha, beta }`). | Laguerre and Jacobi need `alpha` and Jacobi needs `beta`, each finite and greater than -1. Gegenbauer needs `lambda`, finite, greater than -1/2 and not 0. |
-  | `k` | `?` | count | the step. | It must be 0 or more and at most `MAX_ORDER` (1,048,576). |
+  - `family` (`Family<T>, k: usize) -> Result<(T`, no unit): the family, as a `Family` value (for example `Family::Legendre` or `Family::Jacobi { alpha, beta }`). Limits: Laguerre and Jacobi need `alpha` and Jacobi needs `beta`, each finite and greater than -1. Gegenbauer needs `lambda`, finite, greater than -1/2 and not 0.
+  - `k` (`?`, unit count): the step. Limits: It must be 0 or more and at most `MAX_ORDER` (1,048,576).
 
 - **Result:** `Result<(T, T), Error>`. A pair `(alpha, beta)` of numbers of the same type as the shape parameters of `family`.
 
@@ -1359,11 +1368,9 @@ The index lists each free function that [the crate root](https://github.com/rice
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `family` | `Family<T>` | none (dimensionless) | the family, as a `Family` value (for example `Family::Legendre` or `Family::Jacobi { alpha, beta }`). | Laguerre and Jacobi need `alpha` and Jacobi needs `beta`, each finite and greater than -1. Gegenbauer needs `lambda`, finite, greater than -1/2 and not 0. |
-  | `alpha` | `&mut [T]` | recurrence units of the family | the list that receives the first number of each pair. | It must have 1 or more entries, and at most 1,048,577. |
-  | `beta` | `&mut [T], ) -> Result<(` | recurrence units of the family | the list that receives the second number of each pair. | It must have the same length as `alpha`. |
+  - `family` (`Family<T>`, no unit): the family, as a `Family` value (for example `Family::Legendre` or `Family::Jacobi { alpha, beta }`). Limits: Laguerre and Jacobi need `alpha` and Jacobi needs `beta`, each finite and greater than -1. Gegenbauer needs `lambda`, finite, greater than -1/2 and not 0.
+  - `alpha` (`&mut [T]`, unit recurrence units of the family): the list that receives the first number of each pair. Limits: It must have 1 or more entries, and at most 1,048,577.
+  - `beta` (`&mut [T], ) -> Result<(`, unit recurrence units of the family): the list that receives the second number of each pair. Limits: It must have the same length as `alpha`.
 
 - **Result:** `Result<(), Error>`. Nothing. On success, `alpha[k]` and `beta[k]` hold the pair for step `k`.
 
@@ -1401,15 +1408,16 @@ The index lists each free function that [the crate root](https://github.com/rice
 - **Call:**
 
   ```rust
-  pub fn gauss_legendre<T: Float>(nodes: &mut [T], weights: &mut [T]) -> Result<(), Error>;
+  pub fn gauss_legendre<T: Float>(
+      nodes: &mut [T],
+      weights: &mut [T],
+  ) -> Result<(), Error>;
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `nodes` | `&mut [T]` | none (dimensionless) | the list that receives the nodes. | The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576. |
-  | `weights` | `&mut [T]) -> Result<(` | none (dimensionless) | the list that receives the weights. | It must have the same length as `nodes`. |
+  - `nodes` (`&mut [T]`, no unit): the list that receives the nodes. Limits: The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576.
+  - `weights` (`&mut [T]) -> Result<(`, no unit): the list that receives the weights. Limits: It must have the same length as `nodes`.
 
 - **Result:** `Result<(), Error>`. Nothing. On success, `nodes` and `weights` hold the rule.
 
@@ -1447,15 +1455,16 @@ The index lists each free function that [the crate root](https://github.com/rice
 - **Call:**
 
   ```rust
-  pub fn gauss_chebyshev_t<T: Float>(nodes: &mut [T], weights: &mut [T]) -> Result<(), Error>;
+  pub fn gauss_chebyshev_t<T: Float>(
+      nodes: &mut [T],
+      weights: &mut [T],
+  ) -> Result<(), Error>;
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `nodes` | `&mut [T]` | none (dimensionless) | the list that receives the nodes. | The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576. |
-  | `weights` | `&mut [T]) -> Result<(` | none (dimensionless) | the list that receives the weights. | It must have the same length as `nodes`. |
+  - `nodes` (`&mut [T]`, no unit): the list that receives the nodes. Limits: The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576.
+  - `weights` (`&mut [T]) -> Result<(`, no unit): the list that receives the weights. Limits: It must have the same length as `nodes`.
 
 - **Result:** `Result<(), Error>`. Nothing. On success, `nodes` and `weights` hold the rule.
 
@@ -1492,15 +1501,16 @@ The index lists each free function that [the crate root](https://github.com/rice
 - **Call:**
 
   ```rust
-  pub fn gauss_chebyshev_u<T: Float>(nodes: &mut [T], weights: &mut [T]) -> Result<(), Error>;
+  pub fn gauss_chebyshev_u<T: Float>(
+      nodes: &mut [T],
+      weights: &mut [T],
+  ) -> Result<(), Error>;
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `nodes` | `&mut [T]` | none (dimensionless) | the list that receives the nodes. | The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576. |
-  | `weights` | `&mut [T]) -> Result<(` | none (dimensionless) | the list that receives the weights. | It must have the same length as `nodes`. |
+  - `nodes` (`&mut [T]`, no unit): the list that receives the nodes. Limits: The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576.
+  - `weights` (`&mut [T]) -> Result<(`, no unit): the list that receives the weights. Limits: It must have the same length as `nodes`.
 
 - **Result:** `Result<(), Error>`. Nothing. On success, `nodes` and `weights` hold the rule.
 
@@ -1545,10 +1555,8 @@ The index lists each free function that [the crate root](https://github.com/rice
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `nodes` | `&mut [T]` | none (dimensionless) | the list that receives the nodes. | The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576. It needs at least 2 nodes. |
-  | `weights` | `&mut [T], ) -> Result<(` | none (dimensionless) | the list that receives the weights. | It must have the same length as `nodes`. |
+  - `nodes` (`&mut [T]`, no unit): the list that receives the nodes. Limits: The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576. It needs at least 2 nodes.
+  - `weights` (`&mut [T], ) -> Result<(`, no unit): the list that receives the weights. Limits: It must have the same length as `nodes`.
 
 - **Result:** `Result<(), Error>`. Nothing. On success, `nodes` and `weights` hold the rule.
 
@@ -1587,15 +1595,16 @@ The index lists each free function that [the crate root](https://github.com/rice
 - **Call:**
 
   ```rust
-  pub fn gauss_radau_legendre<T: Float>(nodes: &mut [T], weights: &mut [T]) -> Result<(), Error>;
+  pub fn gauss_radau_legendre<T: Float>(
+      nodes: &mut [T],
+      weights: &mut [T],
+  ) -> Result<(), Error>;
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `nodes` | `&mut [T]` | none (dimensionless) | the list that receives the nodes. | The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576. One node is allowed. |
-  | `weights` | `&mut [T]) -> Result<(` | none (dimensionless) | the list that receives the weights. | It must have the same length as `nodes`. |
+  - `nodes` (`&mut [T]`, no unit): the list that receives the nodes. Limits: The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576. One node is allowed.
+  - `weights` (`&mut [T]) -> Result<(`, no unit): the list that receives the weights. Limits: It must have the same length as `nodes`.
 
 - **Result:** `Result<(), Error>`. Nothing. On success, `nodes` and `weights` hold the rule.
 
@@ -1642,11 +1651,9 @@ The index lists each free function that [the crate root](https://github.com/rice
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `nodes` | `&mut [T]` | none (dimensionless) | the list that receives the nodes. | The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576. |
-  | `weights` | `&mut [T]` | none (dimensionless) | the list that receives the weights. | It must have the same length as `nodes`. |
-  | `work` | `&mut [T], ) -> Result<(` | none (dimensionless) | scratch space that the function overwrites. | It must have the same length as `nodes`. |
+  - `nodes` (`&mut [T]`, no unit): the list that receives the nodes. Limits: The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576.
+  - `weights` (`&mut [T]`, no unit): the list that receives the weights. Limits: It must have the same length as `nodes`.
+  - `work` (`&mut [T], ) -> Result<(`, no unit): scratch space that the function overwrites. Limits: It must have the same length as `nodes`.
 
 - **Result:** `Result<(), Error>`. Nothing. On success, `nodes` and `weights` hold the rule.
 
@@ -1694,11 +1701,9 @@ The index lists each free function that [the crate root](https://github.com/rice
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `nodes` | `&mut [T]` | none (dimensionless) | the list that receives the nodes. | The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576. |
-  | `weights` | `&mut [T]` | none (dimensionless) | the list that receives the weights. | It must have the same length as `nodes`. |
-  | `work` | `&mut [T], ) -> Result<(` | none (dimensionless) | scratch space that the function overwrites. | It must have the same length as `nodes`. |
+  - `nodes` (`&mut [T]`, no unit): the list that receives the nodes. Limits: The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576.
+  - `weights` (`&mut [T]`, no unit): the list that receives the weights. Limits: It must have the same length as `nodes`.
+  - `work` (`&mut [T], ) -> Result<(`, no unit): scratch space that the function overwrites. Limits: It must have the same length as `nodes`.
 
 - **Result:** `Result<(), Error>`. Nothing. On success, `nodes` and `weights` hold the rule.
 
@@ -1746,11 +1751,9 @@ The index lists each free function that [the crate root](https://github.com/rice
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `nodes` | `&mut [T]` | none (dimensionless) | the list that receives the nodes. | The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576. |
-  | `weights` | `&mut [T]` | none (dimensionless) | the list that receives the weights. | It must have the same length as `nodes`. |
-  | `work` | `&mut [T], ) -> Result<(` | none (dimensionless) | scratch space that the function overwrites. | It must have the same length as `nodes`. |
+  - `nodes` (`&mut [T]`, no unit): the list that receives the nodes. Limits: The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576.
+  - `weights` (`&mut [T]`, no unit): the list that receives the weights. Limits: It must have the same length as `nodes`.
+  - `work` (`&mut [T], ) -> Result<(`, no unit): scratch space that the function overwrites. Limits: It must have the same length as `nodes`.
 
 - **Result:** `Result<(), Error>`. Nothing. On success, `nodes` and `weights` hold the rule.
 
@@ -1799,12 +1802,10 @@ The index lists each free function that [the crate root](https://github.com/rice
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `alpha` | `T` | none (dimensionless) | the shape parameter. | It must be finite and greater than -1. |
-  | `nodes` | `&mut [T]` | none (dimensionless) | the list that receives the nodes. | The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576. |
-  | `weights` | `&mut [T]` | none (dimensionless) | the list that receives the weights. | It must have the same length as `nodes`. |
-  | `work` | `&mut [T], ) -> Result<(` | none (dimensionless) | scratch space that the function overwrites. | It must have the same length as `nodes`. |
+  - `alpha` (`T`, no unit): the shape parameter. Limits: It must be finite and greater than -1.
+  - `nodes` (`&mut [T]`, no unit): the list that receives the nodes. Limits: The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576.
+  - `weights` (`&mut [T]`, no unit): the list that receives the weights. Limits: It must have the same length as `nodes`.
+  - `work` (`&mut [T], ) -> Result<(`, no unit): scratch space that the function overwrites. Limits: It must have the same length as `nodes`.
 
 - **Result:** `Result<(), Error>`. Nothing. On success, `nodes` and `weights` hold the rule.
 
@@ -1854,12 +1855,10 @@ The index lists each free function that [the crate root](https://github.com/rice
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `lambda` | `T` | none (dimensionless) | the shape parameter. | It must be finite, greater than -1/2 and not 0. |
-  | `nodes` | `&mut [T]` | none (dimensionless) | the list that receives the nodes. | The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576. |
-  | `weights` | `&mut [T]` | none (dimensionless) | the list that receives the weights. | It must have the same length as `nodes`. |
-  | `work` | `&mut [T], ) -> Result<(` | none (dimensionless) | scratch space that the function overwrites. | It must have the same length as `nodes`. |
+  - `lambda` (`T`, no unit): the shape parameter. Limits: It must be finite, greater than -1/2 and not 0.
+  - `nodes` (`&mut [T]`, no unit): the list that receives the nodes. Limits: The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576.
+  - `weights` (`&mut [T]`, no unit): the list that receives the weights. Limits: It must have the same length as `nodes`.
+  - `work` (`&mut [T], ) -> Result<(`, no unit): scratch space that the function overwrites. Limits: It must have the same length as `nodes`.
 
 - **Result:** `Result<(), Error>`. Nothing. On success, `nodes` and `weights` hold the rule.
 
@@ -1910,13 +1909,11 @@ The index lists each free function that [the crate root](https://github.com/rice
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `alpha` | `T` | none (dimensionless) | the first shape parameter. | It must be finite and greater than -1. |
-  | `beta` | `T` | none (dimensionless) | the second shape parameter. | It must be finite and greater than -1. |
-  | `nodes` | `&mut [T]` | none (dimensionless) | the list that receives the nodes. | The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576. |
-  | `weights` | `&mut [T]` | none (dimensionless) | the list that receives the weights. | It must have the same length as `nodes`. |
-  | `work` | `&mut [T], ) -> Result<(` | none (dimensionless) | scratch space that the function overwrites. | It must have the same length as `nodes`. |
+  - `alpha` (`T`, no unit): the first shape parameter. Limits: It must be finite and greater than -1.
+  - `beta` (`T`, no unit): the second shape parameter. Limits: It must be finite and greater than -1.
+  - `nodes` (`&mut [T]`, no unit): the list that receives the nodes. Limits: The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576.
+  - `weights` (`&mut [T]`, no unit): the list that receives the weights. Limits: It must have the same length as `nodes`.
+  - `work` (`&mut [T], ) -> Result<(`, no unit): scratch space that the function overwrites. Limits: It must have the same length as `nodes`.
 
 - **Result:** `Result<(), Error>`. Nothing. On success, `nodes` and `weights` hold the rule.
 
@@ -1967,10 +1964,8 @@ The index lists each free function that [the crate root](https://github.com/rice
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `alpha` | `&[T]` | node units | the first number of each recurrence pair. | It has the unit of your variable. Each entry must be finite. |
-  | `beta` | `&[T]` | squared node units (`beta[0]`: measure units) | the second number of each recurrence pair. | Entry 0 is the total mass; it sets the unit of the weights. Each entry must be finite and greater than 0. Give the monic form, not the orthonormal form. |
+  - `alpha` (`&[T]`, unit node units): the first number of each recurrence pair. Limits: It has the unit of your variable. Each entry must be finite.
+  - `beta` (`&[T]`, unit squared node units (`beta[0]`: measure units)): the second number of each recurrence pair. Limits: Entry 0 is the total mass; it sets the unit of the weights. Each entry must be finite and greater than 0. Give the monic form, not the orthonormal form.
 
 - **Result:** `Result<(), Error>`. Nothing. On success, `nodes` and `weights` hold the rule.
 
@@ -2013,15 +2008,16 @@ The index lists each free function that [the crate root](https://github.com/rice
 - **Call:**
 
   ```rust
-  pub fn chebyshev_series<T: Float>(coeffs: &[T], x: T) -> Result<T, Error>;
+  pub fn chebyshev_series<T: Float>(
+      coeffs: &[T],
+      x: T,
+  ) -> Result<T, Error>;
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `coeffs` | `&[T]` | result units | the factor of each polynomial; entry `k` goes with order `k`. | They have the unit of the curve. It must have 1 or more entries. Each entry must be finite. |
-  | `x` | `T` | none (dimensionless) | the point. | It must be finite. The accuracy limits hold for `x` from -1 to 1. |
+  - `coeffs` (`&[T]`, unit result units): the factor of each polynomial; entry `k` goes with order `k`. Limits: They have the unit of the curve. It must have 1 or more entries. Each entry must be finite.
+  - `x` (`T`, no unit): the point. Limits: It must be finite. The accuracy limits hold for `x` from -1 to 1.
 
 - **Result:** `Result<T, Error>`. The value of the sum, as a number of the same type as `x`.
 
@@ -2056,15 +2052,16 @@ The index lists each free function that [the crate root](https://github.com/rice
 - **Call:**
 
   ```rust
-  pub fn legendre_series<T: Float>(coeffs: &[T], x: T) -> Result<T, Error>;
+  pub fn legendre_series<T: Float>(
+      coeffs: &[T],
+      x: T,
+  ) -> Result<T, Error>;
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `coeffs` | `&[T]` | result units | the factor of each polynomial; entry `k` goes with order `k`. | They have the unit of the curve. It must have 1 or more entries. Each entry must be finite. |
-  | `x` | `T` | none (dimensionless) | the point. | It must be finite. The accuracy limits hold for `x` from -1 to 1. |
+  - `coeffs` (`&[T]`, unit result units): the factor of each polynomial; entry `k` goes with order `k`. Limits: They have the unit of the curve. It must have 1 or more entries. Each entry must be finite.
+  - `x` (`T`, no unit): the point. Limits: It must be finite. The accuracy limits hold for `x` from -1 to 1.
 
 - **Result:** `Result<T, Error>`. The value of the sum, as a number of the same type as `x`.
 
@@ -2110,13 +2107,11 @@ The index lists each free function that [the crate root](https://github.com/rice
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `nodes` | `&[T]` | node units (your variable) | the points, `N` of them, in the unit of your variable. | Each must be finite. `N` is from 1 to 1,048,576. |
-  | `weights` | `&[T]` | measure units (mass) | the mass of each point, `N` of them. | Each must be finite and greater than 0. |
-  | `alpha` | `&mut [T]` | recurrence units | lists that receive the coefficients. | They must have the same length, from 1 up to `N`. |
-  | `beta` | `&mut [T]` | recurrence units | lists that receive the coefficients. | They must have the same length, from 1 up to `N`. |
-  | `work` | `&mut [T], ) -> Result<(` | none | scratch space of exactly 2 times `N` entries. | none |
+  - `nodes` (`&[T]`, unit node units (your variable)): the points, `N` of them, in the unit of your variable. Limits: Each must be finite. `N` is from 1 to 1,048,576.
+  - `weights` (`&[T]`, unit measure units (mass)): the mass of each point, `N` of them. Limits: Each must be finite and greater than 0.
+  - `alpha` (`&mut [T]`, unit recurrence units): lists that receive the coefficients. Limits: They must have the same length, from 1 up to `N`.
+  - `beta` (`&mut [T]`, unit recurrence units): lists that receive the coefficients. Limits: They must have the same length, from 1 up to `N`.
+  - `work` (`&mut [T], ) -> Result<(`, no unit): scratch space of exactly 2 times `N` entries. Limits: none.
 
 - **Result:** `Result<(), Error>`. Nothing. On success, `alpha` and `beta` hold the coefficients. `beta[0]` is the total mass.
 
@@ -2169,13 +2164,11 @@ The index lists each free function that [the crate root](https://github.com/rice
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `nodes` | `&[T]` | node units (your variable) | the points, `N` of them, in the unit of your variable. | Each must be finite. `N` is from 1 to 1,048,576. |
-  | `weights` | `&[T]` | measure units (mass) | the mass of each point, `N` of them. | Each must be finite and greater than 0. |
-  | `alpha` | `&mut [T]` | recurrence units | lists that receive the coefficients. | They must have the same length, from 1 up to `N`. |
-  | `beta` | `&mut [T]` | recurrence units | lists that receive the coefficients. | They must have the same length, from 1 up to `N`. |
-  | `work` | `&mut [T], ) -> Result<(` | none | scratch space of exactly 2 times `N` entries. | none |
+  - `nodes` (`&[T]`, unit node units (your variable)): the points, `N` of them, in the unit of your variable. Limits: Each must be finite. `N` is from 1 to 1,048,576.
+  - `weights` (`&[T]`, unit measure units (mass)): the mass of each point, `N` of them. Limits: Each must be finite and greater than 0.
+  - `alpha` (`&mut [T]`, unit recurrence units): lists that receive the coefficients. Limits: They must have the same length, from 1 up to `N`.
+  - `beta` (`&mut [T]`, unit recurrence units): lists that receive the coefficients. Limits: They must have the same length, from 1 up to `N`.
+  - `work` (`&mut [T], ) -> Result<(`, no unit): scratch space of exactly 2 times `N` entries. Limits: none.
 
 - **Result:** `Result<(), Error>`. Nothing. On success, `alpha` and `beta` hold the coefficients. `beta[0]` is the total mass.
 
@@ -2223,9 +2216,7 @@ The index lists each free function that [the crate root](https://github.com/rice
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `self` | `&self` | none | the family. | Laguerre and Jacobi need `alpha` greater than -1, and Jacobi needs `beta` greater than -1. Gegenbauer needs `lambda` greater than -1/2 and not 0. All must be finite. |
+  - `self` (`&self`, no unit): the family. Limits: Laguerre and Jacobi need `alpha` greater than -1, and Jacobi needs `beta` greater than -1. Gegenbauer needs `lambda` greater than -1/2 and not 0. All must be finite.
 
 - **Result:** `Result<(), Error>`. Nothing on success.
 
@@ -2264,9 +2255,7 @@ The index lists each free function that [the crate root](https://github.com/rice
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `self` | `&self` | none | the family. | none |
+  - `self` (`&self`, no unit): the family. Limits: none.
 
 - **Result:** `(T, T)`. A pair with the low end and the high end of the range. An end can be infinite.
 
@@ -2304,9 +2293,7 @@ The index lists each free function that [the crate root](https://github.com/rice
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `self` | `&self` | none | the family. | none |
+  - `self` (`&self`, no unit): the family. Limits: none.
 
 - **Result:** `bool`. `true` or `false`.
 
