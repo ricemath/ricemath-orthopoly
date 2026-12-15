@@ -213,11 +213,11 @@ package body Chebyshev_Discrete_Tests is
                   Assert
                     (R.Check_Row
                        (Item, Row, Alpha (K), "alpha", "scale", "k_tol"),
-                     "alpha");
+                     "alpha" & Natural'Image (Row));
                   Assert
                     (R.Check_Row
                        (Item, Row, Beta (K), "beta", "beta", "k_tol"),
-                     "beta");
+                     "beta" & Natural'Image (Row));
                end;
             end if;
          end loop;
