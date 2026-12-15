@@ -2553,3 +2553,21 @@ wasm replay: 14727 f64 calls and 14535 f32 calls with equal bits
 0 issues.
 
 == Go: tests with the race detector, benchmarks once
+ok  	ricemath.com/orthopoly	8.077s
+ok  	ricemath.com/orthopoly/cgo	20.089s
+?   	ricemath.com/orthopoly/internal/fixture	[no test files]
+PASS
+ok  	ricemath.com/orthopoly	0.007s
+goos: linux
+goarch: amd64
+pkg: ricemath.com/orthopoly/cgo
+cpu: Intel(R) Xeon(R) CPU E5-2699 v4 @ 2.20GHz
+BenchmarkGaussJacobiGo-88       	       1	   1732969 ns/op
+BenchmarkGaussJacobiCgo-88      	       1	    954877 ns/op
+BenchmarkGaussLegendreGo-88     	       1	   2575494 ns/op
+BenchmarkGaussLegendreCgo-88    	       1	    519469 ns/op
+PASS
+ok  	ricemath.com/orthopoly/cgo	0.021s
+?   	ricemath.com/orthopoly/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
