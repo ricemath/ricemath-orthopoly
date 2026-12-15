@@ -29,12 +29,9 @@ for name, lines in secs:
 
     def flush():
         if tbl:
-            out.append('=over 4\n')
             for r in tbl:
                 c = [x.strip() for x in r.strip().strip('|').split('|')]
-                out.append('=item C<< %s >>\n' % c[0].strip('`'))
-                out.append(clean('Type: %s. Meaning: %s Limits: %s' % (c[1], c[3], c[4])) + '\n')
-            out.append('=back\n')
+                out.append(clean('%s: type %s. Meaning: %s Limits: %s' % (c[0], c[1], c[3], c[4])) + '\n')
             del tbl[:]
 
     for l in lines:

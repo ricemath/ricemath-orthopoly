@@ -6,17 +6,9 @@ Call: C<< legendre_p($n, $x) >>. It returns the number. Single precision: C<< le
 
 Inputs: 
 
-=over 4
+C<< n >>: type integer. Meaning: the order of the polynomial. Limits: It must be 0 or more and at most 1,048,576.
 
-=item C<< n >>
-
-Type: integer. Meaning: the order of the polynomial. Limits: It must be 0 or more and at most 1,048,576.
-
-=item C<< x >>
-
-Type: number. Meaning: the point where you want the value. Limits: It must be finite (not NaN and not infinite). Most uses take C<< x >> from -1 to 1 for this family.
-
-=back
+C<< x >>: type number. Meaning: the point where you want the value. Limits: It must be finite (not NaN and not infinite). Most uses take C<< x >> from -1 to 1 for this family.
 
 Result: A number (a Perl number, double precision). It has no unit.
 
@@ -51,17 +43,9 @@ Call: C<< legendre_p_with_derivative($n, $x) >>. It returns a hash reference. Si
 
 Inputs: 
 
-=over 4
+C<< n >>: type integer. Meaning: the order of the polynomial. Limits: It must be 0 or more and at most 1,048,576.
 
-=item C<< n >>
-
-Type: integer. Meaning: the order of the polynomial. Limits: It must be 0 or more and at most 1,048,576.
-
-=item C<< x >>
-
-Type: number. Meaning: the point where you want the value. Limits: It must be finite (not NaN and not infinite). Most uses take C<< x >> from -1 to 1 for this family.
-
-=back
+C<< x >>: type number. Meaning: the point where you want the value. Limits: It must be finite (not NaN and not infinite). Most uses take C<< x >> from -1 to 1 for this family.
 
 Result: A hash reference with two numbers: C<< value >> (the polynomial) and C<< derivative >> (its slope at C<< x >>).
 
@@ -96,17 +80,9 @@ Call: C<< legendre_p_all($x, $out) >>. It fills the array references in place an
 
 Inputs: 
 
-=over 4
+C<< x >>: type number. Meaning: the point where you want the values. Limits: It must be finite (not NaN and not infinite).
 
-=item C<< x >>
-
-Type: number. Meaning: the point where you want the values. Limits: It must be finite (not NaN and not infinite).
-
-=item C<< out >>
-
-Type: array reference of numbers. Meaning: the list (array reference) that receives the values. Limits: The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577.
-
-=back
+C<< out >>: type array reference of numbers. Meaning: the list (array reference) that receives the values. Limits: The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577.
 
 Result: Nothing: the function returns C<< undef >>. On success, C<< $out->[$k] >> holds the value for order C<< k >>. On failure, C<< out >> stays unchanged.
 
@@ -144,17 +120,9 @@ Call: C<< chebyshev_t($n, $x) >>. It returns the number. Single precision: C<< c
 
 Inputs: 
 
-=over 4
+C<< n >>: type integer. Meaning: the order of the polynomial. Limits: It must be 0 or more and at most 1,048,576.
 
-=item C<< n >>
-
-Type: integer. Meaning: the order of the polynomial. Limits: It must be 0 or more and at most 1,048,576.
-
-=item C<< x >>
-
-Type: number. Meaning: the point where you want the value. Limits: It must be finite (not NaN and not infinite). Most uses take C<< x >> from -1 to 1 for this family.
-
-=back
+C<< x >>: type number. Meaning: the point where you want the value. Limits: It must be finite (not NaN and not infinite). Most uses take C<< x >> from -1 to 1 for this family.
 
 Result: A number (a Perl number, double precision). It has no unit.
 
@@ -189,17 +157,9 @@ Call: C<< chebyshev_t_with_derivative($n, $x) >>. It returns a hash reference. S
 
 Inputs: 
 
-=over 4
+C<< n >>: type integer. Meaning: the order of the polynomial. Limits: It must be 0 or more and at most 1,048,576.
 
-=item C<< n >>
-
-Type: integer. Meaning: the order of the polynomial. Limits: It must be 0 or more and at most 1,048,576.
-
-=item C<< x >>
-
-Type: number. Meaning: the point where you want the value. Limits: It must be finite (not NaN and not infinite). Most uses take C<< x >> from -1 to 1 for this family.
-
-=back
+C<< x >>: type number. Meaning: the point where you want the value. Limits: It must be finite (not NaN and not infinite). Most uses take C<< x >> from -1 to 1 for this family.
 
 Result: A hash reference with two numbers: C<< value >> (the polynomial) and C<< derivative >> (its slope at C<< x >>).
 
@@ -234,17 +194,9 @@ Call: C<< chebyshev_t_all($x, $out) >>. It fills the array references in place a
 
 Inputs: 
 
-=over 4
+C<< x >>: type number. Meaning: the point where you want the values. Limits: It must be finite (not NaN and not infinite).
 
-=item C<< x >>
-
-Type: number. Meaning: the point where you want the values. Limits: It must be finite (not NaN and not infinite).
-
-=item C<< out >>
-
-Type: array reference of numbers. Meaning: the list (array reference) that receives the values. Limits: The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577.
-
-=back
+C<< out >>: type array reference of numbers. Meaning: the list (array reference) that receives the values. Limits: The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577.
 
 Result: Nothing: the function returns C<< undef >>. On success, C<< $out->[$k] >> holds the value for order C<< k >>. On failure, C<< out >> stays unchanged.
 
@@ -282,17 +234,9 @@ Call: C<< chebyshev_u($n, $x) >>. It returns the number. Single precision: C<< c
 
 Inputs: 
 
-=over 4
+C<< n >>: type integer. Meaning: the order of the polynomial. Limits: It must be 0 or more and at most 1,048,576.
 
-=item C<< n >>
-
-Type: integer. Meaning: the order of the polynomial. Limits: It must be 0 or more and at most 1,048,576.
-
-=item C<< x >>
-
-Type: number. Meaning: the point where you want the value. Limits: It must be finite (not NaN and not infinite). Most uses take C<< x >> from -1 to 1 for this family.
-
-=back
+C<< x >>: type number. Meaning: the point where you want the value. Limits: It must be finite (not NaN and not infinite). Most uses take C<< x >> from -1 to 1 for this family.
 
 Result: A number (a Perl number, double precision). It has no unit.
 
@@ -327,17 +271,9 @@ Call: C<< chebyshev_u_with_derivative($n, $x) >>. It returns a hash reference. S
 
 Inputs: 
 
-=over 4
+C<< n >>: type integer. Meaning: the order of the polynomial. Limits: It must be 0 or more and at most 1,048,576.
 
-=item C<< n >>
-
-Type: integer. Meaning: the order of the polynomial. Limits: It must be 0 or more and at most 1,048,576.
-
-=item C<< x >>
-
-Type: number. Meaning: the point where you want the value. Limits: It must be finite (not NaN and not infinite). Most uses take C<< x >> from -1 to 1 for this family.
-
-=back
+C<< x >>: type number. Meaning: the point where you want the value. Limits: It must be finite (not NaN and not infinite). Most uses take C<< x >> from -1 to 1 for this family.
 
 Result: A hash reference with two numbers: C<< value >> (the polynomial) and C<< derivative >> (its slope at C<< x >>).
 
@@ -372,17 +308,9 @@ Call: C<< chebyshev_u_all($x, $out) >>. It fills the array references in place a
 
 Inputs: 
 
-=over 4
+C<< x >>: type number. Meaning: the point where you want the values. Limits: It must be finite (not NaN and not infinite).
 
-=item C<< x >>
-
-Type: number. Meaning: the point where you want the values. Limits: It must be finite (not NaN and not infinite).
-
-=item C<< out >>
-
-Type: array reference of numbers. Meaning: the list (array reference) that receives the values. Limits: The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577.
-
-=back
+C<< out >>: type array reference of numbers. Meaning: the list (array reference) that receives the values. Limits: The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577.
 
 Result: Nothing: the function returns C<< undef >>. On success, C<< $out->[$k] >> holds the value for order C<< k >>. On failure, C<< out >> stays unchanged.
 
@@ -420,17 +348,9 @@ Call: C<< hermite_h($n, $x) >>. It returns the number. Single precision: C<< her
 
 Inputs: 
 
-=over 4
+C<< n >>: type integer. Meaning: the order of the polynomial. Limits: It must be 0 or more and at most 1,048,576.
 
-=item C<< n >>
-
-Type: integer. Meaning: the order of the polynomial. Limits: It must be 0 or more and at most 1,048,576.
-
-=item C<< x >>
-
-Type: number. Meaning: the point where you want the value. Limits: It must be finite (not NaN and not infinite). Any finite number is allowed.
-
-=back
+C<< x >>: type number. Meaning: the point where you want the value. Limits: It must be finite (not NaN and not infinite). Any finite number is allowed.
 
 Result: A number (a Perl number, double precision). It has no unit.
 
@@ -465,17 +385,9 @@ Call: C<< hermite_h_with_derivative($n, $x) >>. It returns a hash reference. Sin
 
 Inputs: 
 
-=over 4
+C<< n >>: type integer. Meaning: the order of the polynomial. Limits: It must be 0 or more and at most 1,048,576.
 
-=item C<< n >>
-
-Type: integer. Meaning: the order of the polynomial. Limits: It must be 0 or more and at most 1,048,576.
-
-=item C<< x >>
-
-Type: number. Meaning: the point where you want the value. Limits: It must be finite (not NaN and not infinite). Any finite number is allowed.
-
-=back
+C<< x >>: type number. Meaning: the point where you want the value. Limits: It must be finite (not NaN and not infinite). Any finite number is allowed.
 
 Result: A hash reference with two numbers: C<< value >> (the polynomial) and C<< derivative >> (its slope at C<< x >>).
 
@@ -510,17 +422,9 @@ Call: C<< hermite_h_all($x, $out) >>. It fills the array references in place and
 
 Inputs: 
 
-=over 4
+C<< x >>: type number. Meaning: the point where you want the values. Limits: It must be finite (not NaN and not infinite).
 
-=item C<< x >>
-
-Type: number. Meaning: the point where you want the values. Limits: It must be finite (not NaN and not infinite).
-
-=item C<< out >>
-
-Type: array reference of numbers. Meaning: the list (array reference) that receives the values. Limits: The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577.
-
-=back
+C<< out >>: type array reference of numbers. Meaning: the list (array reference) that receives the values. Limits: The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577.
 
 Result: Nothing: the function returns C<< undef >>. On success, C<< $out->[$k] >> holds the value for order C<< k >>. On failure, C<< out >> stays unchanged.
 
@@ -558,17 +462,9 @@ Call: C<< hermite_he($n, $x) >>. It returns the number. Single precision: C<< he
 
 Inputs: 
 
-=over 4
+C<< n >>: type integer. Meaning: the order of the polynomial. Limits: It must be 0 or more and at most 1,048,576.
 
-=item C<< n >>
-
-Type: integer. Meaning: the order of the polynomial. Limits: It must be 0 or more and at most 1,048,576.
-
-=item C<< x >>
-
-Type: number. Meaning: the point where you want the value. Limits: It must be finite (not NaN and not infinite). Any finite number is allowed.
-
-=back
+C<< x >>: type number. Meaning: the point where you want the value. Limits: It must be finite (not NaN and not infinite). Any finite number is allowed.
 
 Result: A number (a Perl number, double precision). It has no unit.
 
@@ -603,17 +499,9 @@ Call: C<< hermite_he_with_derivative($n, $x) >>. It returns a hash reference. Si
 
 Inputs: 
 
-=over 4
+C<< n >>: type integer. Meaning: the order of the polynomial. Limits: It must be 0 or more and at most 1,048,576.
 
-=item C<< n >>
-
-Type: integer. Meaning: the order of the polynomial. Limits: It must be 0 or more and at most 1,048,576.
-
-=item C<< x >>
-
-Type: number. Meaning: the point where you want the value. Limits: It must be finite (not NaN and not infinite). Any finite number is allowed.
-
-=back
+C<< x >>: type number. Meaning: the point where you want the value. Limits: It must be finite (not NaN and not infinite). Any finite number is allowed.
 
 Result: A hash reference with two numbers: C<< value >> (the polynomial) and C<< derivative >> (its slope at C<< x >>).
 
@@ -648,17 +536,9 @@ Call: C<< hermite_he_all($x, $out) >>. It fills the array references in place an
 
 Inputs: 
 
-=over 4
+C<< x >>: type number. Meaning: the point where you want the values. Limits: It must be finite (not NaN and not infinite).
 
-=item C<< x >>
-
-Type: number. Meaning: the point where you want the values. Limits: It must be finite (not NaN and not infinite).
-
-=item C<< out >>
-
-Type: array reference of numbers. Meaning: the list (array reference) that receives the values. Limits: The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577.
-
-=back
+C<< out >>: type array reference of numbers. Meaning: the list (array reference) that receives the values. Limits: The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577.
 
 Result: Nothing: the function returns C<< undef >>. On success, C<< $out->[$k] >> holds the value for order C<< k >>. On failure, C<< out >> stays unchanged.
 
@@ -696,17 +576,9 @@ Call: C<< laguerre_l($n, $x) >>. It returns the number. Single precision: C<< la
 
 Inputs: 
 
-=over 4
+C<< n >>: type integer. Meaning: the order of the polynomial. Limits: It must be 0 or more and at most 1,048,576.
 
-=item C<< n >>
-
-Type: integer. Meaning: the order of the polynomial. Limits: It must be 0 or more and at most 1,048,576.
-
-=item C<< x >>
-
-Type: number. Meaning: the point where you want the value. Limits: It must be finite (not NaN and not infinite). Most uses take C<< x >> of 0 or more for this family.
-
-=back
+C<< x >>: type number. Meaning: the point where you want the value. Limits: It must be finite (not NaN and not infinite). Most uses take C<< x >> of 0 or more for this family.
 
 Result: A number (a Perl number, double precision). It has no unit.
 
@@ -741,17 +613,9 @@ Call: C<< laguerre_l_with_derivative($n, $x) >>. It returns a hash reference. Si
 
 Inputs: 
 
-=over 4
+C<< n >>: type integer. Meaning: the order of the polynomial. Limits: It must be 0 or more and at most 1,048,576.
 
-=item C<< n >>
-
-Type: integer. Meaning: the order of the polynomial. Limits: It must be 0 or more and at most 1,048,576.
-
-=item C<< x >>
-
-Type: number. Meaning: the point where you want the value. Limits: It must be finite (not NaN and not infinite). Most uses take C<< x >> of 0 or more for this family.
-
-=back
+C<< x >>: type number. Meaning: the point where you want the value. Limits: It must be finite (not NaN and not infinite). Most uses take C<< x >> of 0 or more for this family.
 
 Result: A hash reference with two numbers: C<< value >> (the polynomial) and C<< derivative >> (its slope at C<< x >>).
 
@@ -786,17 +650,9 @@ Call: C<< laguerre_l_all($x, $out) >>. It fills the array references in place an
 
 Inputs: 
 
-=over 4
+C<< x >>: type number. Meaning: the point where you want the values. Limits: It must be finite (not NaN and not infinite).
 
-=item C<< x >>
-
-Type: number. Meaning: the point where you want the values. Limits: It must be finite (not NaN and not infinite).
-
-=item C<< out >>
-
-Type: array reference of numbers. Meaning: the list (array reference) that receives the values. Limits: The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577.
-
-=back
+C<< out >>: type array reference of numbers. Meaning: the list (array reference) that receives the values. Limits: The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577.
 
 Result: Nothing: the function returns C<< undef >>. On success, C<< $out->[$k] >> holds the value for order C<< k >>. On failure, C<< out >> stays unchanged.
 
@@ -834,21 +690,11 @@ Call: C<< gen_laguerre_l($n, $alpha, $x) >>. It returns the number. Single preci
 
 Inputs: 
 
-=over 4
+C<< n >>: type integer. Meaning: the order of the polynomial. Limits: It must be 0 or more and at most 1,048,576.
 
-=item C<< n >>
+C<< alpha >>: type number. Meaning: the shape parameter. Limits: It must be finite and greater than -1. The value 0 gives the plain Laguerre polynomial.
 
-Type: integer. Meaning: the order of the polynomial. Limits: It must be 0 or more and at most 1,048,576.
-
-=item C<< alpha >>
-
-Type: number. Meaning: the shape parameter. Limits: It must be finite and greater than -1. The value 0 gives the plain Laguerre polynomial.
-
-=item C<< x >>
-
-Type: number. Meaning: the point where you want the value. Limits: It must be finite (not NaN and not infinite). Most uses take C<< x >> of 0 or more for this family.
-
-=back
+C<< x >>: type number. Meaning: the point where you want the value. Limits: It must be finite (not NaN and not infinite). Most uses take C<< x >> of 0 or more for this family.
 
 Result: A number (a Perl number, double precision). It has no unit.
 
@@ -885,21 +731,11 @@ Call: C<< gen_laguerre_l_with_derivative($n, $alpha, $x) >>. It returns a hash r
 
 Inputs: 
 
-=over 4
+C<< n >>: type integer. Meaning: the order of the polynomial. Limits: It must be 0 or more and at most 1,048,576.
 
-=item C<< n >>
+C<< alpha >>: type number. Meaning: the shape parameter. Limits: It must be finite and greater than -1. The value 0 gives the plain Laguerre polynomial.
 
-Type: integer. Meaning: the order of the polynomial. Limits: It must be 0 or more and at most 1,048,576.
-
-=item C<< alpha >>
-
-Type: number. Meaning: the shape parameter. Limits: It must be finite and greater than -1. The value 0 gives the plain Laguerre polynomial.
-
-=item C<< x >>
-
-Type: number. Meaning: the point where you want the value. Limits: It must be finite (not NaN and not infinite). Most uses take C<< x >> of 0 or more for this family.
-
-=back
+C<< x >>: type number. Meaning: the point where you want the value. Limits: It must be finite (not NaN and not infinite). Most uses take C<< x >> of 0 or more for this family.
 
 Result: A hash reference with two numbers: C<< value >> (the polynomial) and C<< derivative >> (its slope at C<< x >>).
 
@@ -936,21 +772,11 @@ Call: C<< gen_laguerre_l_all($alpha, $x, $out) >>. It fills the array references
 
 Inputs: 
 
-=over 4
+C<< x >>: type number. Meaning: the point where you want the values. Limits: It must be finite (not NaN and not infinite).
 
-=item C<< x >>
+C<< alpha >>: type number. Meaning: the shape parameter. Limits: It must be finite and greater than -1. The value 0 gives the plain Laguerre polynomial.
 
-Type: number. Meaning: the point where you want the values. Limits: It must be finite (not NaN and not infinite).
-
-=item C<< alpha >>
-
-Type: number. Meaning: the shape parameter. Limits: It must be finite and greater than -1. The value 0 gives the plain Laguerre polynomial.
-
-=item C<< out >>
-
-Type: array reference of numbers. Meaning: the list (array reference) that receives the values. Limits: The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577.
-
-=back
+C<< out >>: type array reference of numbers. Meaning: the list (array reference) that receives the values. Limits: The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577.
 
 Result: Nothing: the function returns C<< undef >>. On success, C<< $out->[$k] >> holds the value for order C<< k >>. On failure, C<< out >> stays unchanged.
 
@@ -990,21 +816,11 @@ Call: C<< gegenbauer_c($n, $lambda, $x) >>. It returns the number. Single precis
 
 Inputs: 
 
-=over 4
+C<< n >>: type integer. Meaning: the order of the polynomial. Limits: It must be 0 or more and at most 1,048,576.
 
-=item C<< n >>
+C<< lambda >>: type number. Meaning: the shape parameter. Limits: It must be finite, greater than -1/2 and not 0.
 
-Type: integer. Meaning: the order of the polynomial. Limits: It must be 0 or more and at most 1,048,576.
-
-=item C<< lambda >>
-
-Type: number. Meaning: the shape parameter. Limits: It must be finite, greater than -1/2 and not 0.
-
-=item C<< x >>
-
-Type: number. Meaning: the point where you want the value. Limits: It must be finite (not NaN and not infinite). Most uses take C<< x >> from -1 to 1 for this family.
-
-=back
+C<< x >>: type number. Meaning: the point where you want the value. Limits: It must be finite (not NaN and not infinite). Most uses take C<< x >> from -1 to 1 for this family.
 
 Result: A number (a Perl number, double precision). It has no unit.
 
@@ -1041,21 +857,11 @@ Call: C<< gegenbauer_c_with_derivative($n, $lambda, $x) >>. It returns a hash re
 
 Inputs: 
 
-=over 4
+C<< n >>: type integer. Meaning: the order of the polynomial. Limits: It must be 0 or more and at most 1,048,576.
 
-=item C<< n >>
+C<< lambda >>: type number. Meaning: the shape parameter. Limits: It must be finite, greater than -1/2 and not 0.
 
-Type: integer. Meaning: the order of the polynomial. Limits: It must be 0 or more and at most 1,048,576.
-
-=item C<< lambda >>
-
-Type: number. Meaning: the shape parameter. Limits: It must be finite, greater than -1/2 and not 0.
-
-=item C<< x >>
-
-Type: number. Meaning: the point where you want the value. Limits: It must be finite (not NaN and not infinite). Most uses take C<< x >> from -1 to 1 for this family.
-
-=back
+C<< x >>: type number. Meaning: the point where you want the value. Limits: It must be finite (not NaN and not infinite). Most uses take C<< x >> from -1 to 1 for this family.
 
 Result: A hash reference with two numbers: C<< value >> (the polynomial) and C<< derivative >> (its slope at C<< x >>).
 
@@ -1092,21 +898,11 @@ Call: C<< gegenbauer_c_all($lambda, $x, $out) >>. It fills the array references 
 
 Inputs: 
 
-=over 4
+C<< x >>: type number. Meaning: the point where you want the values. Limits: It must be finite (not NaN and not infinite).
 
-=item C<< x >>
+C<< lambda >>: type number. Meaning: the shape parameter. Limits: It must be finite, greater than -1/2 and not 0.
 
-Type: number. Meaning: the point where you want the values. Limits: It must be finite (not NaN and not infinite).
-
-=item C<< lambda >>
-
-Type: number. Meaning: the shape parameter. Limits: It must be finite, greater than -1/2 and not 0.
-
-=item C<< out >>
-
-Type: array reference of numbers. Meaning: the list (array reference) that receives the values. Limits: The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577.
-
-=back
+C<< out >>: type array reference of numbers. Meaning: the list (array reference) that receives the values. Limits: The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577.
 
 Result: Nothing: the function returns C<< undef >>. On success, C<< $out->[$k] >> holds the value for order C<< k >>. On failure, C<< out >> stays unchanged.
 
@@ -1146,25 +942,13 @@ Call: C<< jacobi_p($n, $alpha, $beta, $x) >>. It returns the number. Single prec
 
 Inputs: 
 
-=over 4
+C<< n >>: type integer. Meaning: the order of the polynomial. Limits: It must be 0 or more and at most 1,048,576.
 
-=item C<< n >>
+C<< alpha >>: type number. Meaning: the first shape parameter. Limits: It must be finite and greater than -1.
 
-Type: integer. Meaning: the order of the polynomial. Limits: It must be 0 or more and at most 1,048,576.
+C<< beta >>: type number. Meaning: the second shape parameter. Limits: It must be finite and greater than -1.
 
-=item C<< alpha >>
-
-Type: number. Meaning: the first shape parameter. Limits: It must be finite and greater than -1.
-
-=item C<< beta >>
-
-Type: number. Meaning: the second shape parameter. Limits: It must be finite and greater than -1.
-
-=item C<< x >>
-
-Type: number. Meaning: the point where you want the value. Limits: It must be finite (not NaN and not infinite). Most uses take C<< x >> from -1 to 1 for this family.
-
-=back
+C<< x >>: type number. Meaning: the point where you want the value. Limits: It must be finite (not NaN and not infinite). Most uses take C<< x >> from -1 to 1 for this family.
 
 Result: A number (a Perl number, double precision). It has no unit.
 
@@ -1203,25 +987,13 @@ Call: C<< jacobi_p_with_derivative($n, $alpha, $beta, $x) >>. It returns a hash 
 
 Inputs: 
 
-=over 4
+C<< n >>: type integer. Meaning: the order of the polynomial. Limits: It must be 0 or more and at most 1,048,576.
 
-=item C<< n >>
+C<< alpha >>: type number. Meaning: the first shape parameter. Limits: It must be finite and greater than -1.
 
-Type: integer. Meaning: the order of the polynomial. Limits: It must be 0 or more and at most 1,048,576.
+C<< beta >>: type number. Meaning: the second shape parameter. Limits: It must be finite and greater than -1.
 
-=item C<< alpha >>
-
-Type: number. Meaning: the first shape parameter. Limits: It must be finite and greater than -1.
-
-=item C<< beta >>
-
-Type: number. Meaning: the second shape parameter. Limits: It must be finite and greater than -1.
-
-=item C<< x >>
-
-Type: number. Meaning: the point where you want the value. Limits: It must be finite (not NaN and not infinite). Most uses take C<< x >> from -1 to 1 for this family.
-
-=back
+C<< x >>: type number. Meaning: the point where you want the value. Limits: It must be finite (not NaN and not infinite). Most uses take C<< x >> from -1 to 1 for this family.
 
 Result: A hash reference with two numbers: C<< value >> (the polynomial) and C<< derivative >> (its slope at C<< x >>).
 
@@ -1260,25 +1032,13 @@ Call: C<< jacobi_p_all($alpha, $beta, $x, $out) >>. It fills the array reference
 
 Inputs: 
 
-=over 4
+C<< x >>: type number. Meaning: the point where you want the values. Limits: It must be finite (not NaN and not infinite).
 
-=item C<< x >>
+C<< alpha >>: type number. Meaning: the first shape parameter. Limits: It must be finite and greater than -1.
 
-Type: number. Meaning: the point where you want the values. Limits: It must be finite (not NaN and not infinite).
+C<< beta >>: type number. Meaning: the second shape parameter. Limits: It must be finite and greater than -1.
 
-=item C<< alpha >>
-
-Type: number. Meaning: the first shape parameter. Limits: It must be finite and greater than -1.
-
-=item C<< beta >>
-
-Type: number. Meaning: the second shape parameter. Limits: It must be finite and greater than -1.
-
-=item C<< out >>
-
-Type: array reference of numbers. Meaning: the list (array reference) that receives the values. Limits: The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577.
-
-=back
+C<< out >>: type array reference of numbers. Meaning: the list (array reference) that receives the values. Limits: The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577.
 
 Result: Nothing: the function returns C<< undef >>. On success, C<< $out->[$k] >> holds the value for order C<< k >>. On failure, C<< out >> stays unchanged.
 
@@ -1320,17 +1080,9 @@ Call: C<< recurrence_coefficients($family, $k) >>. It returns a hash reference. 
 
 Inputs: 
 
-=over 4
+C<< family >>: type string, or array reference. Meaning: the family: a name (C<< legendre >>, C<< chebyshev_t >>, C<< chebyshev_u >>, C<< hermite_h >>, C<< hermite_he >>, C<< laguerre >>, C<< gegenbauer >>, C<< jacobi >>) or an array reference such as C<< ['jacobi', 1, 2] >> Limits: Laguerre and Jacobi need C<< alpha >>, and Jacobi needs C<< beta >>, each finite and greater than -1. Gegenbauer needs C<< lambda >>, finite, greater than -1/2 and not 0. An unknown name gives C<< UnknownFamily >>.
 
-=item C<< family >>
-
-Type: string, or array reference. Meaning: the family: a name (C<< legendre >>, C<< chebyshev_t >>, C<< chebyshev_u >>, C<< hermite_h >>, C<< hermite_he >>, C<< laguerre >>, C<< gegenbauer >>, C<< jacobi >>) or an array reference such as C<< ['jacobi', 1, 2] >> Limits: Laguerre and Jacobi need C<< alpha >>, and Jacobi needs C<< beta >>, each finite and greater than -1. Gegenbauer needs C<< lambda >>, finite, greater than -1/2 and not 0. An unknown name gives C<< UnknownFamily >>.
-
-=item C<< k >>
-
-Type: integer. Meaning: the step. Limits: It must be 0 or more and at most 1,048,576.
-
-=back
+C<< k >>: type integer. Meaning: the step. Limits: It must be 0 or more and at most 1,048,576.
 
 Result: A hash reference with two numbers: C<< alpha >> and C<< beta >>. They are the pair for step C<< k >>, in the monic form.
 
@@ -1365,21 +1117,11 @@ Call: C<< recurrence_table($family, $alpha, $beta) >>. It fills the array refere
 
 Inputs: 
 
-=over 4
+C<< family >>: type string, or array reference. Meaning: the family: a name (C<< legendre >>, C<< chebyshev_t >>, C<< chebyshev_u >>, C<< hermite_h >>, C<< hermite_he >>, C<< laguerre >>, C<< gegenbauer >>, C<< jacobi >>) or an array reference such as C<< ['jacobi', 1, 2] >> Limits: Laguerre and Jacobi need C<< alpha >>, and Jacobi needs C<< beta >>, each finite and greater than -1. Gegenbauer needs C<< lambda >>, finite, greater than -1/2 and not 0. An unknown name gives C<< UnknownFamily >>.
 
-=item C<< family >>
+C<< alpha >>: type array reference of numbers. Meaning: the list that receives the first number of each pair. Limits: It must have 1 or more entries, and at most 1,048,577.
 
-Type: string, or array reference. Meaning: the family: a name (C<< legendre >>, C<< chebyshev_t >>, C<< chebyshev_u >>, C<< hermite_h >>, C<< hermite_he >>, C<< laguerre >>, C<< gegenbauer >>, C<< jacobi >>) or an array reference such as C<< ['jacobi', 1, 2] >> Limits: Laguerre and Jacobi need C<< alpha >>, and Jacobi needs C<< beta >>, each finite and greater than -1. Gegenbauer needs C<< lambda >>, finite, greater than -1/2 and not 0. An unknown name gives C<< UnknownFamily >>.
-
-=item C<< alpha >>
-
-Type: array reference of numbers. Meaning: the list that receives the first number of each pair. Limits: It must have 1 or more entries, and at most 1,048,577.
-
-=item C<< beta >>
-
-Type: array reference of numbers. Meaning: the list that receives the second number of each pair. Limits: It must have the same length as C<< alpha >>.
-
-=back
+C<< beta >>: type array reference of numbers. Meaning: the list that receives the second number of each pair. Limits: It must have the same length as C<< alpha >>.
 
 Result: Nothing: the function returns C<< undef >>. On success, C<< $alpha->[$k] >> and C<< $beta->[$k] >> hold the pair for step C<< k >>.
 
@@ -1422,17 +1164,9 @@ Call: C<< gauss_legendre($nodes, $weights) >>. It fills the array references in 
 
 Inputs: 
 
-=over 4
+C<< nodes >>: type array reference of numbers. Meaning: the list that receives the nodes. Limits: The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576.
 
-=item C<< nodes >>
-
-Type: array reference of numbers. Meaning: the list that receives the nodes. Limits: The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576.
-
-=item C<< weights >>
-
-Type: array reference of numbers. Meaning: the list that receives the weights. Limits: It must have the same length as C<< nodes >>.
-
-=back
+C<< weights >>: type array reference of numbers. Meaning: the list that receives the weights. Limits: It must have the same length as C<< nodes >>.
 
 Result: Nothing: the function returns C<< undef >>. On success, C<< nodes >> and C<< weights >> hold the rule.
 
@@ -1475,17 +1209,9 @@ Call: C<< gauss_chebyshev_t($nodes, $weights) >>. It fills the array references 
 
 Inputs: 
 
-=over 4
+C<< nodes >>: type array reference of numbers. Meaning: the list that receives the nodes. Limits: The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576.
 
-=item C<< nodes >>
-
-Type: array reference of numbers. Meaning: the list that receives the nodes. Limits: The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576.
-
-=item C<< weights >>
-
-Type: array reference of numbers. Meaning: the list that receives the weights. Limits: It must have the same length as C<< nodes >>.
-
-=back
+C<< weights >>: type array reference of numbers. Meaning: the list that receives the weights. Limits: It must have the same length as C<< nodes >>.
 
 Result: Nothing: the function returns C<< undef >>. On success, C<< nodes >> and C<< weights >> hold the rule.
 
@@ -1526,17 +1252,9 @@ Call: C<< gauss_chebyshev_u($nodes, $weights) >>. It fills the array references 
 
 Inputs: 
 
-=over 4
+C<< nodes >>: type array reference of numbers. Meaning: the list that receives the nodes. Limits: The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576.
 
-=item C<< nodes >>
-
-Type: array reference of numbers. Meaning: the list that receives the nodes. Limits: The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576.
-
-=item C<< weights >>
-
-Type: array reference of numbers. Meaning: the list that receives the weights. Limits: It must have the same length as C<< nodes >>.
-
-=back
+C<< weights >>: type array reference of numbers. Meaning: the list that receives the weights. Limits: It must have the same length as C<< nodes >>.
 
 Result: Nothing: the function returns C<< undef >>. On success, C<< nodes >> and C<< weights >> hold the rule.
 
@@ -1577,17 +1295,9 @@ Call: C<< gauss_lobatto_legendre($nodes, $weights) >>. It fills the array refere
 
 Inputs: 
 
-=over 4
+C<< nodes >>: type array reference of numbers. Meaning: the list that receives the nodes. Limits: The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576. It needs at least 2 nodes.
 
-=item C<< nodes >>
-
-Type: array reference of numbers. Meaning: the list that receives the nodes. Limits: The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576. It needs at least 2 nodes.
-
-=item C<< weights >>
-
-Type: array reference of numbers. Meaning: the list that receives the weights. Limits: It must have the same length as C<< nodes >>.
-
-=back
+C<< weights >>: type array reference of numbers. Meaning: the list that receives the weights. Limits: It must have the same length as C<< nodes >>.
 
 Result: Nothing: the function returns C<< undef >>. On success, C<< nodes >> and C<< weights >> hold the rule.
 
@@ -1632,17 +1342,9 @@ Call: C<< gauss_radau_legendre($nodes, $weights) >>. It fills the array referenc
 
 Inputs: 
 
-=over 4
+C<< nodes >>: type array reference of numbers. Meaning: the list that receives the nodes. Limits: The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576. One node is allowed.
 
-=item C<< nodes >>
-
-Type: array reference of numbers. Meaning: the list that receives the nodes. Limits: The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576. One node is allowed.
-
-=item C<< weights >>
-
-Type: array reference of numbers. Meaning: the list that receives the weights. Limits: It must have the same length as C<< nodes >>.
-
-=back
+C<< weights >>: type array reference of numbers. Meaning: the list that receives the weights. Limits: It must have the same length as C<< nodes >>.
 
 Result: Nothing: the function returns C<< undef >>. On success, C<< nodes >> and C<< weights >> hold the rule.
 
@@ -1685,21 +1387,11 @@ Call: C<< gauss_hermite($nodes, $weights, $work) >>. It fills the array referenc
 
 Inputs: 
 
-=over 4
+C<< nodes >>: type array reference of numbers. Meaning: the list that receives the nodes. Limits: The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576.
 
-=item C<< nodes >>
+C<< weights >>: type array reference of numbers. Meaning: the list that receives the weights. Limits: It must have the same length as C<< nodes >>.
 
-Type: array reference of numbers. Meaning: the list that receives the nodes. Limits: The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576.
-
-=item C<< weights >>
-
-Type: array reference of numbers. Meaning: the list that receives the weights. Limits: It must have the same length as C<< nodes >>.
-
-=item C<< work >>
-
-Type: array reference of numbers. Meaning: scratch space that the function overwrites. Limits: It must have the same length as C<< nodes >>.
-
-=back
+C<< work >>: type array reference of numbers. Meaning: scratch space that the function overwrites. Limits: It must have the same length as C<< nodes >>.
 
 Result: Nothing: the function returns C<< undef >>. On success, C<< nodes >> and C<< weights >> hold the rule.
 
@@ -1743,21 +1435,11 @@ Call: C<< gauss_hermite_e($nodes, $weights, $work) >>. It fills the array refere
 
 Inputs: 
 
-=over 4
+C<< nodes >>: type array reference of numbers. Meaning: the list that receives the nodes. Limits: The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576.
 
-=item C<< nodes >>
+C<< weights >>: type array reference of numbers. Meaning: the list that receives the weights. Limits: It must have the same length as C<< nodes >>.
 
-Type: array reference of numbers. Meaning: the list that receives the nodes. Limits: The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576.
-
-=item C<< weights >>
-
-Type: array reference of numbers. Meaning: the list that receives the weights. Limits: It must have the same length as C<< nodes >>.
-
-=item C<< work >>
-
-Type: array reference of numbers. Meaning: scratch space that the function overwrites. Limits: It must have the same length as C<< nodes >>.
-
-=back
+C<< work >>: type array reference of numbers. Meaning: scratch space that the function overwrites. Limits: It must have the same length as C<< nodes >>.
 
 Result: Nothing: the function returns C<< undef >>. On success, C<< nodes >> and C<< weights >> hold the rule.
 
@@ -1801,21 +1483,11 @@ Call: C<< gauss_laguerre($nodes, $weights, $work) >>. It fills the array referen
 
 Inputs: 
 
-=over 4
+C<< nodes >>: type array reference of numbers. Meaning: the list that receives the nodes. Limits: The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576.
 
-=item C<< nodes >>
+C<< weights >>: type array reference of numbers. Meaning: the list that receives the weights. Limits: It must have the same length as C<< nodes >>.
 
-Type: array reference of numbers. Meaning: the list that receives the nodes. Limits: The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576.
-
-=item C<< weights >>
-
-Type: array reference of numbers. Meaning: the list that receives the weights. Limits: It must have the same length as C<< nodes >>.
-
-=item C<< work >>
-
-Type: array reference of numbers. Meaning: scratch space that the function overwrites. Limits: It must have the same length as C<< nodes >>.
-
-=back
+C<< work >>: type array reference of numbers. Meaning: scratch space that the function overwrites. Limits: It must have the same length as C<< nodes >>.
 
 Result: Nothing: the function returns C<< undef >>. On success, C<< nodes >> and C<< weights >> hold the rule.
 
@@ -1859,25 +1531,13 @@ Call: C<< gauss_gen_laguerre($alpha, $nodes, $weights, $work) >>. It fills the a
 
 Inputs: 
 
-=over 4
+C<< alpha >>: type number. Meaning: the shape parameter. Limits: It must be finite and greater than -1.
 
-=item C<< alpha >>
+C<< nodes >>: type array reference of numbers. Meaning: the list that receives the nodes. Limits: The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576.
 
-Type: number. Meaning: the shape parameter. Limits: It must be finite and greater than -1.
+C<< weights >>: type array reference of numbers. Meaning: the list that receives the weights. Limits: It must have the same length as C<< nodes >>.
 
-=item C<< nodes >>
-
-Type: array reference of numbers. Meaning: the list that receives the nodes. Limits: The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576.
-
-=item C<< weights >>
-
-Type: array reference of numbers. Meaning: the list that receives the weights. Limits: It must have the same length as C<< nodes >>.
-
-=item C<< work >>
-
-Type: array reference of numbers. Meaning: scratch space that the function overwrites. Limits: It must have the same length as C<< nodes >>.
-
-=back
+C<< work >>: type array reference of numbers. Meaning: scratch space that the function overwrites. Limits: It must have the same length as C<< nodes >>.
 
 Result: Nothing: the function returns C<< undef >>. On success, C<< nodes >> and C<< weights >> hold the rule.
 
@@ -1923,25 +1583,13 @@ Call: C<< gauss_gegenbauer($lambda, $nodes, $weights, $work) >>. It fills the ar
 
 Inputs: 
 
-=over 4
+C<< lambda >>: type number. Meaning: the shape parameter. Limits: It must be finite, greater than -1/2 and not 0.
 
-=item C<< lambda >>
+C<< nodes >>: type array reference of numbers. Meaning: the list that receives the nodes. Limits: The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576.
 
-Type: number. Meaning: the shape parameter. Limits: It must be finite, greater than -1/2 and not 0.
+C<< weights >>: type array reference of numbers. Meaning: the list that receives the weights. Limits: It must have the same length as C<< nodes >>.
 
-=item C<< nodes >>
-
-Type: array reference of numbers. Meaning: the list that receives the nodes. Limits: The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576.
-
-=item C<< weights >>
-
-Type: array reference of numbers. Meaning: the list that receives the weights. Limits: It must have the same length as C<< nodes >>.
-
-=item C<< work >>
-
-Type: array reference of numbers. Meaning: scratch space that the function overwrites. Limits: It must have the same length as C<< nodes >>.
-
-=back
+C<< work >>: type array reference of numbers. Meaning: scratch space that the function overwrites. Limits: It must have the same length as C<< nodes >>.
 
 Result: Nothing: the function returns C<< undef >>. On success, C<< nodes >> and C<< weights >> hold the rule.
 
@@ -1987,29 +1635,15 @@ Call: C<< gauss_jacobi($alpha, $beta, $nodes, $weights, $work) >>. It fills the 
 
 Inputs: 
 
-=over 4
+C<< alpha >>: type number. Meaning: the first shape parameter. Limits: It must be finite and greater than -1.
 
-=item C<< alpha >>
+C<< beta >>: type number. Meaning: the second shape parameter. Limits: It must be finite and greater than -1.
 
-Type: number. Meaning: the first shape parameter. Limits: It must be finite and greater than -1.
+C<< nodes >>: type array reference of numbers. Meaning: the list that receives the nodes. Limits: The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576.
 
-=item C<< beta >>
+C<< weights >>: type array reference of numbers. Meaning: the list that receives the weights. Limits: It must have the same length as C<< nodes >>.
 
-Type: number. Meaning: the second shape parameter. Limits: It must be finite and greater than -1.
-
-=item C<< nodes >>
-
-Type: array reference of numbers. Meaning: the list that receives the nodes. Limits: The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576.
-
-=item C<< weights >>
-
-Type: array reference of numbers. Meaning: the list that receives the weights. Limits: It must have the same length as C<< nodes >>.
-
-=item C<< work >>
-
-Type: array reference of numbers. Meaning: scratch space that the function overwrites. Limits: It must have the same length as C<< nodes >>.
-
-=back
+C<< work >>: type array reference of numbers. Meaning: scratch space that the function overwrites. Limits: It must have the same length as C<< nodes >>.
 
 Result: Nothing: the function returns C<< undef >>. On success, C<< nodes >> and C<< weights >> hold the rule.
 
@@ -2055,29 +1689,15 @@ Call: C<< gauss_from_recurrence($alpha, $beta, $nodes, $weights, $work) >>. It f
 
 Inputs: 
 
-=over 4
+C<< alpha >>: type array reference of numbers. Meaning: the first number of each recurrence pair. Limits: Each entry must be finite.
 
-=item C<< alpha >>
+C<< beta >>: type array reference of numbers. Meaning: the second number of each recurrence pair. Limits: Each entry must be finite and greater than 0. Give the monic form, not the orthonormal form.
 
-Type: array reference of numbers. Meaning: the first number of each recurrence pair. Limits: Each entry must be finite.
+C<< nodes >>: type array reference of numbers. Meaning: lists that the caller makes. Limits: All five lists must have the same length, from 1 to 1,048,576. The nodes come out sorted.
 
-=item C<< beta >>
+C<< weights >>: type array reference of numbers. Meaning: lists that the caller makes. Limits: All five lists must have the same length, from 1 to 1,048,576. The nodes come out sorted.
 
-Type: array reference of numbers. Meaning: the second number of each recurrence pair. Limits: Each entry must be finite and greater than 0. Give the monic form, not the orthonormal form.
-
-=item C<< nodes >>
-
-Type: array reference of numbers. Meaning: lists that the caller makes. Limits: All five lists must have the same length, from 1 to 1,048,576. The nodes come out sorted.
-
-=item C<< weights >>
-
-Type: array reference of numbers. Meaning: lists that the caller makes. Limits: All five lists must have the same length, from 1 to 1,048,576. The nodes come out sorted.
-
-=item C<< work >>
-
-Type: array reference of numbers. Meaning: lists that the caller makes. Limits: All five lists must have the same length, from 1 to 1,048,576. The nodes come out sorted.
-
-=back
+C<< work >>: type array reference of numbers. Meaning: lists that the caller makes. Limits: All five lists must have the same length, from 1 to 1,048,576. The nodes come out sorted.
 
 Result: Nothing: the function returns C<< undef >>. On success, C<< nodes >> and C<< weights >> hold the rule.
 
@@ -2126,17 +1746,9 @@ Call: C<< chebyshev_series($coeffs, $x) >>. It returns the number. Single precis
 
 Inputs: 
 
-=over 4
+C<< coeffs >>: type array reference of numbers. Meaning: the factor of each polynomial; entry C<< k >> goes with order C<< k >>. Limits: It must have 1 or more entries. Each entry must be finite.
 
-=item C<< coeffs >>
-
-Type: array reference of numbers. Meaning: the factor of each polynomial; entry C<< k >> goes with order C<< k >>. Limits: It must have 1 or more entries. Each entry must be finite.
-
-=item C<< x >>
-
-Type: number. Meaning: the point. Limits: It must be finite. The accuracy limits hold for C<< x >> from -1 to 1.
-
-=back
+C<< x >>: type number. Meaning: the point. Limits: It must be finite. The accuracy limits hold for C<< x >> from -1 to 1.
 
 Result: A number (double precision). It has the unit of the curve.
 
@@ -2175,17 +1787,9 @@ Call: C<< legendre_series($coeffs, $x) >>. It returns the number. Single precisi
 
 Inputs: 
 
-=over 4
+C<< coeffs >>: type array reference of numbers. Meaning: the factor of each polynomial; entry C<< k >> goes with order C<< k >>. Limits: It must have 1 or more entries. Each entry must be finite.
 
-=item C<< coeffs >>
-
-Type: array reference of numbers. Meaning: the factor of each polynomial; entry C<< k >> goes with order C<< k >>. Limits: It must have 1 or more entries. Each entry must be finite.
-
-=item C<< x >>
-
-Type: number. Meaning: the point. Limits: It must be finite. The accuracy limits hold for C<< x >> from -1 to 1.
-
-=back
+C<< x >>: type number. Meaning: the point. Limits: It must be finite. The accuracy limits hold for C<< x >> from -1 to 1.
 
 Result: A number (double precision). It has the unit of the curve.
 
@@ -2224,29 +1828,15 @@ Call: C<< stieltjes($nodes, $weights, $alpha, $beta, $work) >>. It fills the arr
 
 Inputs: 
 
-=over 4
+C<< nodes >>: type array reference of numbers. Meaning: the points, C<< N >> of them, in the unit of your variable. Limits: Each must be finite. C<< N >> is from 1 to 1,048,576.
 
-=item C<< nodes >>
+C<< weights >>: type array reference of numbers. Meaning: the mass of each point, C<< N >> of them. Limits: Each must be finite and greater than 0.
 
-Type: array reference of numbers. Meaning: the points, C<< N >> of them, in the unit of your variable. Limits: Each must be finite. C<< N >> is from 1 to 1,048,576.
+C<< alpha >>: type array reference of numbers. Meaning: array references that receive the coefficients. Limits: They must have the same length, from 1 up to C<< N >>.
 
-=item C<< weights >>
+C<< beta >>: type array reference of numbers. Meaning: array references that receive the coefficients. Limits: They must have the same length, from 1 up to C<< N >>.
 
-Type: array reference of numbers. Meaning: the mass of each point, C<< N >> of them. Limits: Each must be finite and greater than 0.
-
-=item C<< alpha >>
-
-Type: array reference of numbers. Meaning: array references that receive the coefficients. Limits: They must have the same length, from 1 up to C<< N >>.
-
-=item C<< beta >>
-
-Type: array reference of numbers. Meaning: array references that receive the coefficients. Limits: They must have the same length, from 1 up to C<< N >>.
-
-=item C<< work >>
-
-Type: array reference of numbers. Meaning: scratch space of exactly 2 times C<< N >> entries. Limits: -
-
-=back
+C<< work >>: type array reference of numbers. Meaning: scratch space of exactly 2 times C<< N >> entries. Limits: -
 
 Result: Nothing: the function returns C<< undef >>. On success, C<< alpha >> and C<< beta >> hold the coefficients. C<< $beta->[0] >> is the total mass.
 
@@ -2294,29 +1884,15 @@ Call: C<< lanczos($nodes, $weights, $alpha, $beta, $work) >>. It fills the array
 
 Inputs: 
 
-=over 4
+C<< nodes >>: type array reference of numbers. Meaning: the points, C<< N >> of them, in the unit of your variable. Limits: Each must be finite. C<< N >> is from 1 to 1,048,576.
 
-=item C<< nodes >>
+C<< weights >>: type array reference of numbers. Meaning: the mass of each point, C<< N >> of them. Limits: Each must be finite and greater than 0.
 
-Type: array reference of numbers. Meaning: the points, C<< N >> of them, in the unit of your variable. Limits: Each must be finite. C<< N >> is from 1 to 1,048,576.
+C<< alpha >>: type array reference of numbers. Meaning: array references that receive the coefficients. Limits: They must have the same length, from 1 up to C<< N >>.
 
-=item C<< weights >>
+C<< beta >>: type array reference of numbers. Meaning: array references that receive the coefficients. Limits: They must have the same length, from 1 up to C<< N >>.
 
-Type: array reference of numbers. Meaning: the mass of each point, C<< N >> of them. Limits: Each must be finite and greater than 0.
-
-=item C<< alpha >>
-
-Type: array reference of numbers. Meaning: array references that receive the coefficients. Limits: They must have the same length, from 1 up to C<< N >>.
-
-=item C<< beta >>
-
-Type: array reference of numbers. Meaning: array references that receive the coefficients. Limits: They must have the same length, from 1 up to C<< N >>.
-
-=item C<< work >>
-
-Type: array reference of numbers. Meaning: scratch space of exactly 2 times C<< N >> entries. Limits: -
-
-=back
+C<< work >>: type array reference of numbers. Meaning: scratch space of exactly 2 times C<< N >> entries. Limits: -
 
 Result: Nothing: the function returns C<< undef >>. On success, C<< alpha >> and C<< beta >> hold the coefficients. C<< $beta->[0] >> is the total mass.
 

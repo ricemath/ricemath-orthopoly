@@ -2590,3 +2590,34 @@ pyo3 /home/kevin/.cache/skybuild-keeper-runs/run-129334-e1ff625f066940308319ae94
    Compiling ricemath-orthopoly-pyo3 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-129334-e1ff625f066940308319ae94d8ab467b/demand-be97fc3223f44fe8b149540f19687c33-20261215-001450/work/python/pyo3)
     Finished `release` profile [optimized] target(s) in 14.60s
 📦 Built wheel for abi3 Python ≥ 3.11 to target/pyo3/wheels/pyrmathorthopoly-0.1.1-cp311-abi3-manylinux_2_34_x86_64.whl
+........................................................................ [ 51%]
+....................................................................     [100%]
+140 passed in 6.12s
+
+== Perl: perl -c and podchecker (perl/)
+perl/examples/example.pl syntax OK
+perl/lib/Math/RiceMath/Orthopoly/Error.pm syntax OK
+perl/lib/Math/RiceMath/Orthopoly/FFI.pm syntax OK
+perl/lib/Math/RiceMath/Orthopoly.pm syntax OK
+perl/Makefile.PL syntax OK
+perl/t/00-dist.t syntax OK
+perl/t/01-smoke.t syntax OK
+perl/t/02-part2.t syntax OK
+perl/t/03-part3.t syntax OK
+perl/t/10-replay.t syntax OK
+perl/t/20-docs.t syntax OK
+perl/t/21-dist.t syntax OK
+perl/t/22-pod.t syntax OK
+perl/t/lib/Replay.pm syntax OK
+gate: ERROR: podchecker: *** WARNING: multiple occurrences (12) of link target 'alpha' at line - in file perl/lib/Math/RiceMath/Orthopoly.pm
+*** WARNING: multiple occurrences (8) of link target 'beta' at line - in file perl/lib/Math/RiceMath/Orthopoly.pm
+*** WARNING: multiple occurrences (2) of link target 'coeffs' at line - in file perl/lib/Math/RiceMath/Orthopoly.pm
+*** WARNING: multiple occurrences (2) of link target 'family' at line - in file perl/lib/Math/RiceMath/Orthopoly.pm
+*** WARNING: multiple occurrences (4) of link target 'lambda' at line - in file perl/lib/Math/RiceMath/Orthopoly.pm
+*** WARNING: multiple occurrences (18) of link target 'n' at line - in file perl/lib/Math/RiceMath/Orthopoly.pm
+*** WARNING: multiple occurrences (14) of link target 'nodes' at line - in file perl/lib/Math/RiceMath/Orthopoly.pm
+*** WARNING: multiple occurrences (9) of link target 'out' at line - in file perl/lib/Math/RiceMath/Orthopoly.pm
+*** WARNING: multiple occurrences (14) of link target 'weights' at line - in file perl/lib/Math/RiceMath/Orthopoly.pm
+*** WARNING: multiple occurrences (9) of link target 'work' at line - in file perl/lib/Math/RiceMath/Orthopoly.pm
+*** WARNING: multiple occurrences (29) of link target 'x' at line - in file perl/lib/Math/RiceMath/Orthopoly.pm
+perl/lib/Math/RiceMath/Orthopoly.pm pod syntax OK.
