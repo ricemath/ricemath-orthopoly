@@ -120,11 +120,7 @@ like(
     qr{ startsWith\(github[.]ref, \s* 'refs/tags/perl-v'\) }xms,
     'publish is restricted to perl-v* tags'
 );
-like(
-    $workflow_text,
-    qr{cpan-upload \s+ -u}xms,
-    'workflow uploads with cpan-upload'
-);
+like( $workflow_text, qr{cpan-upload \s+ -u}xms, 'workflow uploads with cpan-upload' );
 like(
     $workflow_text,
     qr{cpan-upload \s+ -u \s+ "\$PAUSE_USER"}xms,
