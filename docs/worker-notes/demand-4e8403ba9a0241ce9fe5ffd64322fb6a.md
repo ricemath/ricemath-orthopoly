@@ -47,3 +47,4 @@ Final full-gate run continues sequentially with no other test load; the Ada impl
 Final full-gate run continues sequentially with no other test load; the Ada implementation remains the one-line loop invariant with 36 fresh proof checks passed.
 About five minutes remain in the session. The Ada fix and focused checks are complete; waiting for the final sequential gate result and making no further source changes.
 Final full-gate run continues sequentially with no other test load; the Ada implementation remains the one-line loop invariant with 36 fresh proof checks passed.
+Final full-gate run continues sequentially with no other test load; the Ada implementation remains the one-line loop invariant with 36 fresh proof checks passed.
