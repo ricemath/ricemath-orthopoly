@@ -292,8 +292,7 @@ procedure Run_Tests is
      AUnit.Test_Caller (Gauss_Legendre_Tests.Test);
    package Chebyshev_Caller is new
      AUnit.Test_Caller (Chebyshev_Discrete_Tests.Test);
-   package Golub_Caller is new
-     AUnit.Test_Caller (Gegenbauer_Golub_Tests.Test);
+   package Golub_Caller is new AUnit.Test_Caller (Gegenbauer_Golub_Tests.Test);
    function Suite return Access_Test_Suite;
    function Suite return Access_Test_Suite is
       Result : constant Access_Test_Suite := new Test_Suite;

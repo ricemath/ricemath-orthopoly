@@ -9,11 +9,7 @@ package body Ricemath_Orthopoly_Golub_Welsch is
    use type Real;
 
    function Failure (Reason : String) return Base.Error
-   is (Ricemath_Orthopoly_Errors.No_Convergence,
-       0,
-       Reason'Length,
-       "",
-       Reason);
+   is (Ricemath_Orthopoly_Errors.No_Convergence, 0, Reason'Length, "", Reason);
 
    --  Rust gauss_from_recurrence checks, in spec order.
    function Check
@@ -206,9 +202,9 @@ package body Ricemath_Orthopoly_Golub_Welsch is
    end Refine;
 
    procedure Gauss_From_Recurrence
-     (Alpha, Beta         : Base.Real_Array;
+     (Alpha, Beta          : Base.Real_Array;
       Nodes, Weights, Work : in out Base.Real_Array;
-      Result              : out Base.Error)
+      Result               : out Base.Error)
    is
       N    : constant Natural := Nodes'Length;
       X, W : Real;

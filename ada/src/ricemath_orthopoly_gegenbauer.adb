@@ -38,10 +38,10 @@ package body Ricemath_Orthopoly_Gegenbauer is
 
       --  Rust gegenbauer::coef: A = 2 (k+lambda) / (k+1), B = 0,
       --  C = (k+2 lambda-1) / (k+1).
-      function Coef (K : Natural) return Recur.Coefficients is
-        ((Base.Two * (Real (K) + Lambda) / Real (K + 1),
-          Base.Zero,
-          (Real (K) + Base.Two * Lambda - Base.One) / Real (K + 1)));
+      function Coef (K : Natural) return Recur.Coefficients
+      is ((Base.Two * (Real (K) + Lambda) / Real (K + 1),
+           Base.Zero,
+           (Real (K) + Base.Two * Lambda - Base.One) / Real (K + 1)));
    begin
       if Checks.Is_Ok (Item) then
          return (Success => True, Value => Recur.Value (N, X, Coef'Access));
@@ -55,10 +55,10 @@ package body Ricemath_Orthopoly_Gegenbauer is
       Item         : constant Base.Error := Check (N, Lambda, X);
       Value, Slope : Real;
 
-      function Coef (K : Natural) return Recur.Coefficients is
-        ((Base.Two * (Real (K) + Lambda) / Real (K + 1),
-          Base.Zero,
-          (Real (K) + Base.Two * Lambda - Base.One) / Real (K + 1)));
+      function Coef (K : Natural) return Recur.Coefficients
+      is ((Base.Two * (Real (K) + Lambda) / Real (K + 1),
+           Base.Zero,
+           (Real (K) + Base.Two * Lambda - Base.One) / Real (K + 1)));
    begin
       if not Checks.Is_Ok (Item) then
          return (Success => False, Failure => Item);
@@ -72,10 +72,10 @@ package body Ricemath_Orthopoly_Gegenbauer is
       Values    : in out Base.Real_Array;
       Result    : out Base.Error)
    is
-      function Coef (K : Natural) return Recur.Coefficients is
-        ((Base.Two * (Real (K) + Lambda) / Real (K + 1),
-          Base.Zero,
-          (Real (K) + Base.Two * Lambda - Base.One) / Real (K + 1)));
+      function Coef (K : Natural) return Recur.Coefficients
+      is ((Base.Two * (Real (K) + Lambda) / Real (K + 1),
+           Base.Zero,
+           (Real (K) + Base.Two * Lambda - Base.One) / Real (K + 1)));
    begin
       Result := Checks.Check_Slice ("out", Values'Length, 1);
       if Checks.Is_Ok (Result) then

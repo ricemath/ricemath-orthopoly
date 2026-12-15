@@ -20,9 +20,9 @@ is
    --  All outputs stay unchanged for these. No_Convergence for a QL sweep
    --  limit (30 n), overflow, or a weight that is not finite and positive.
    procedure Gauss_From_Recurrence
-     (Alpha, Beta         : Base.Real_Array;
+     (Alpha, Beta          : Base.Real_Array;
       Nodes, Weights, Work : in out Base.Real_Array;
-      Result              : out Base.Error)
+      Result               : out Base.Error)
    with
      Pre =>
        Alpha'First = 0
