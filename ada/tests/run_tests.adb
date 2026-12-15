@@ -169,7 +169,8 @@ package body Crate_Tests is
       Power : Ricemath_Orthopoly_Errors.Count := 1;
       procedure Check (Value : Ricemath_Orthopoly_Errors.Count);
       procedure Check (Value : Ricemath_Orthopoly_Errors.Count) is
-         With_Space : constant String := Ricemath_Orthopoly_Errors.Count'Image (Value);
+         With_Space : constant String :=
+           Ricemath_Orthopoly_Errors.Count'Image (Value);
          Expected   : constant String :=
            With_Space (With_Space'First + 1 .. With_Space'Last);
       begin
