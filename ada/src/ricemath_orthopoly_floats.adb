@@ -3,14 +3,6 @@ package body Ricemath_Orthopoly_Floats is
    package Wide is new
      Ada.Numerics.Generic_Elementary_Functions (Long_Long_Float);
    function Log_Gamma (X : Long_Long_Float) return Long_Long_Float;
-   function Sqrt (X : Real) return Real
-   is (if X < 0.0 or else Is_Nan (X) then NaN else Math.Sqrt (X));
-   function Ln (X : Real) return Real
-   is (if X < 0.0 or else Is_Nan (X)
-       then NaN
-       elsif X = 0.0
-       then -Infinity
-       else Math.Log (X));
    function Exp (X : Real) return Real is
    begin
       return Math.Exp (X);
@@ -18,10 +10,6 @@ package body Ricemath_Orthopoly_Floats is
       when Constraint_Error =>
          return Infinity;
    end Exp;
-   function Sin (X : Real) return Real
-   is (if Is_Finite (X) then Math.Sin (X) else NaN);
-   function Cos (X : Real) return Real
-   is (if Is_Finite (X) then Math.Cos (X) else NaN);
    function Pow (X, Y : Real) return Real is
       Result : Real;
    begin
@@ -52,14 +40,14 @@ package body Ricemath_Orthopoly_Floats is
       A : constant Real := Maximum (abs X, abs Y);
       B : constant Real := Minimum (abs X, abs Y);
    begin
-      if abs X = Infinity or else abs Y = Infinity then
-         return Infinity;
-      elsif Is_Nan (X) or else Is_Nan (Y) then
-         return NaN;
-      elsif A = 0.0 then
-         return 0.0;
-      end if;
-      return A * Sqrt (1.0 + (B / A) * (B / A));
+      return
+        (if abs X = Infinity or else abs Y = Infinity
+         then Infinity
+         elsif Is_Nan (X) or else Is_Nan (Y)
+         then NaN
+         elsif A = 0.0
+         then 0.0
+         else A * Sqrt (1.0 + (B / A) * (B / A)));
    end Hypot;
    function Log_Gamma (X : Long_Long_Float) return Long_Long_Float is
       Z      : Long_Long_Float := X;
@@ -67,9 +55,6 @@ package body Ricemath_Orthopoly_Floats is
       Q, Sum : Long_Long_Float;
       C64    : constant Long_Float := 0.9189385332046727;
    begin
-      if X = 1.0 or else X = 2.0 then
-         return 0.0;
-      end if;
       --  Shift the gamma recurrence before the Stirling expansion.
       while Z < 16.0 loop
          Shift := Shift + Wide.Log (Z);
@@ -92,19 +77,17 @@ package body Ricemath_Orthopoly_Floats is
       Pi_64 : constant Long_Float := 3.141592653589793;
       Pi    : constant Real := Real (Pi_64);
    begin
-      if Is_Nan (X) then
-         return NaN;
-      elsif not Is_Finite (X) then
-         return Infinity;
-      elsif X <= 0.0 then
-         if X = Real'Truncation (X) then
-            return Infinity;
-         end if;
-         return
+      return
+        (if Is_Nan (X)
+         then NaN
+         elsif not Is_Finite (X)
+           or else (X <= 0.0 and then X = Real'Truncation (X))
+         then Infinity
+         elsif X < 0.0
+         then
            Ln (Pi)
            - Ln (abs Math.Sin (X, 2.0))
-           - Real (Log_Gamma (1.0 - Long_Long_Float (X)));
-      end if;
-      return Real (Log_Gamma (Long_Long_Float (X)));
+           - Real (Log_Gamma (1.0 - Long_Long_Float (X)))
+         else Real (Log_Gamma (Long_Long_Float (X))));
    end Ln_Gamma;
 end Ricemath_Orthopoly_Floats;
