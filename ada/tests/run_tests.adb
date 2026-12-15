@@ -1,19 +1,96 @@
 with AUnit.Test_Fixtures;
 
-package Crate_Tests is
+--  Native floating assertions are outside SPARK.
+
+package Crate_Tests
+  with SPARK_Mode => Off
+is
    type Test is new AUnit.Test_Fixtures.Test_Fixture with null record;
    procedure Contract (T : in out Test);
+   procedure Fixtures (T : in out Test);
+   procedure Guards (T : in out Test);
    procedure Decimal_Formatting (T : in out Test);
 end Crate_Tests;
 
-with Ada.Text_IO;
+with Ada.Directories;  use Ada.Directories;
+with Ada.Exceptions;
+with Ada.Strings.Fixed;
+with Ada.Text_IO;      use Ada.Text_IO;
 with AUnit.Assertions; use AUnit.Assertions;
+with Fixture_Reader;   use Fixture_Reader;
+with Fixture_Replay;
+with Ricemath_Orthopoly_Floats;
 with Ricemath_Orthopoly;
 with Ricemath_Orthopoly_Errors;
 with Ricemath_Orthopoly_F32;
 with Ricemath_Orthopoly_F64;
 
 package body Crate_Tests is
+   function Cell (Item : Table; Row : Positive; Name : String) return String
+   renames Fixture_Reader.Field;
+   procedure Fixtures (T : in out Test) is
+      pragma Unreferenced (T);
+      Search     : Search_Type;
+      Entry_Item : Directory_Entry_Type;
+      File       : File_Type;
+      Count      : Natural;
+      First      : Character;
+      At_End     : Boolean;
+   begin
+      --  Given each TSV, when read, then its row count matches Go input.
+      Start_Search (Search, "tests/fixtures", "*.tsv");
+      while More_Entries (Search) loop
+         Get_Next_Entry (Search, Entry_Item);
+         Open
+           (File, In_File, "go/testdata/fixtures/" & Simple_Name (Entry_Item));
+         Count := 0;
+         while not End_Of_File (File) loop
+            Look_Ahead (File, First, At_End);
+            if At_End or else First /= '#' then
+               Count := Count + 1;
+            end if;
+            Skip_Line (File);
+         end loop;
+         Close (File);
+         Assert
+           (Row_Count (Read (Full_Name (Entry_Item))) = Count - 1,
+            Simple_Name (Entry_Item));
+      end loop;
+      End_Search (Search);
+   end Fixtures;
+   procedure Guards (T : in out Test) is
+      pragma Unreferenced (T);
+      File : File_Type;
+      package R is new Fixture_Replay (Long_Float);
+   begin
+      --  Given bad rows, when parsed, then physical line numbers are named.
+      for Bad_Width in Boolean loop
+         Create (File, Out_File, "target/ada/bad.tsv");
+         Put_Line (File, "# comment");
+         Put_Line (File, "a" & ASCII.HT & "b");
+         Put_Line (File, (if Bad_Width then "bad" else "bad" & ASCII.HT));
+         Close (File);
+         begin
+            declare
+               Item : constant Table := Read ("target/ada/bad.tsv");
+            begin
+               Assert (Cell (Item, 1, "b") = "", "empty");
+               Assert (Numeric_Field (Item, 1, "a") = 0.0, "bad number");
+            end;
+            Assert (False, "bad row accepted");
+         exception
+            when E : Fixture_Reader.Data_Error =>
+               Assert
+                 (Ada.Strings.Fixed.Index
+                    (Ada.Exceptions.Exception_Message (E), "line 3")
+                  > 0,
+                  "line");
+         end;
+      end loop;
+      Assert (not R.Matches (1.0, 0.0, 0.0), "wrong result");
+      Assert (not R.Matches (Number ("NaN"), 0.0, 1.0), "NaN");
+      Assert (R.Matches (Number ("inf"), Number ("inf"), 0.0), "infinity");
+   end Guards;
    generic
       type Real is digits <>;
       Mantissa, Minimum_Exponent, Maximum_Exponent : Integer;
@@ -21,6 +98,13 @@ package body Crate_Tests is
 
    procedure Check_Constants is
       package Values is new Ricemath_Orthopoly (Real);
+      package F is new Ricemath_Orthopoly_Floats (Real);
+      package R is new Fixture_Replay (Real);
+      Suffix : constant String :=
+        (if Real'Machine_Mantissa = 24 then "_f32" else "");
+      Item   : constant Table :=
+        Read ("tests/fixtures/recurrence" & Suffix & ".tsv");
+      Actual : Real;
       procedure Check (Actual, Expected : Real);
       procedure Check (Actual, Expected : Real) is
       begin
@@ -39,6 +123,33 @@ package body Crate_Tests is
       Check (Values.Min_Positive, 2.0**Minimum_Exponent);
       Assert (Values.Infinity > Values.Max, "infinity");
       Check (Real (Values.Mantissa_Digits), Real (Mantissa));
+      Check (F.Sqrt (9.0), 3.0);
+      Check (F.Maximum (1.0, F.NaN), 1.0);
+      Check (F.Minimum (F.NaN, 2.0), 2.0);
+      Check (F.Hypot (3.0, 4.0), 5.0);
+      Check (F.Pow (2.0, 10.0), 1024.0);
+      Check (F.Ln (1.0), 0.0);
+      Check (F.Exp (0.0), 1.0);
+      Check (F.Sin (0.0), 0.0);
+      Check (F.Cos (0.0), 1.0);
+      Assert (abs F.Ln_Gamma (1.0) <= 32.0 * Real'Model_Epsilon, "gamma");
+      Assert
+        (F.Is_Nan (F.Sqrt (-1.0)) and not F.Is_Finite (F.Infinity), "domain");
+      Assert
+        (F.Ln (0.0) = -F.Infinity and F.Ln_Gamma (0.0) = F.Infinity, "poles");
+      Assert (F.Hypot (F.NaN, F.Infinity) = F.Infinity, "hypot infinity");
+      --  Given fixture rows, when replayed, then bounds reject wrong signs.
+      for I in 1 .. Row_Count (Item) loop
+         if Cell (Item, I, "error") = "-" then
+            Actual := Real (Numeric_Field (Item, I, "beta"));
+            Assert
+              (R.Check_Row (Item, I, Actual, "beta", "beta", "k_tol"), "row");
+            Assert
+              (not R.Check_Row (Item, I, -Actual, "beta", "beta", "k_tol"),
+               "sign");
+            exit;
+         end if;
+      end loop;
    end Check_Constants;
 
    procedure Check_F32 is new Check_Constants (Float, 24, -126, 127);
@@ -54,19 +165,32 @@ package body Crate_Tests is
 
    procedure Decimal_Formatting (T : in out Test) is
       pragma Unreferenced (T);
-      use Ricemath_Orthopoly_Errors;
-      Power : Count := 1;
-      procedure Check (Value : Count);
-      procedure Check (Value : Count) is
-         With_Space : constant String := Count'Image (Value);
+      use type Ricemath_Orthopoly_Errors.Count;
+      Power : Ricemath_Orthopoly_Errors.Count := 1;
+      procedure Check (Value : Ricemath_Orthopoly_Errors.Count);
+      procedure Check (Value : Ricemath_Orthopoly_Errors.Count) is
+         With_Space : constant String :=
+           Ricemath_Orthopoly_Errors.Count'Image (Value);
          Expected   : constant String :=
            With_Space (With_Space'First + 1 .. With_Space'Last);
       begin
          Check_Error
-           ((Order_Too_Large, 1, 0, "n", "", Value, Value),
+           ((Ricemath_Orthopoly_Errors.Order_Too_Large,
+             1,
+             0,
+             "n",
+             "",
+             Value,
+             Value),
             "n = " & Expected & " is above the limit " & Expected);
          Check_Error
-           ((Length_Mismatch, 3, 0, "out", "", Value, Value),
+           ((Ricemath_Orthopoly_Errors.Length_Mismatch,
+             3,
+             0,
+             "out",
+             "",
+             Value,
+             Value),
             "slice out has length "
             & Expected
             & ", it must have length "
@@ -74,7 +198,7 @@ package body Crate_Tests is
       end Check;
    begin
       --  Given counts, when formatted, then all digits and boundaries agree.
-      for Value in Count range 0 .. 99 loop
+      for Value in Ricemath_Orthopoly_Errors.Count range 0 .. 99 loop
          Check (Value);
       end loop;
       for Exponent in 1 .. 19 loop
@@ -83,7 +207,7 @@ package body Crate_Tests is
          Check (Power);
          Check (Power + 1);
       end loop;
-      Check (Count'Last);
+      Check (Ricemath_Orthopoly_Errors.Count'Last);
    end Decimal_Formatting;
 
    procedure Contract (T : in out Test) is
@@ -114,6 +238,20 @@ package body Crate_Tests is
          "invalid input x: must be finite");
       Check_Error
         ((Order_Too_Large, 1, 0, "n", "", 9, 8), "n = 9 is above the limit 8");
+      --  Given decimal boundaries, when formatted, then no zero is lost.
+      Check_Error
+        ((Order_Too_Large, 1, 0, "n", "", 10, 100),
+         "n = 10 is above the limit 100");
+      Check_Error
+        ((Length_Mismatch,
+          1,
+          0,
+          "x",
+          "",
+          Ricemath_Orthopoly_Errors.Count'Last,
+          Ricemath_Orthopoly_Errors.Count'Last),
+         "slice x has length 18446744073709551615, it must have length "
+         & "18446744073709551615");
       Check_Error
         ((Length_Mismatch, 7, 0, "weights", "", 4, 3),
          "slice weights has length 3, it must have length 4");
@@ -121,7 +259,13 @@ package body Crate_Tests is
       Check_Error
         ((No_Convergence, 0, 9, "", "iteration"), "no convergence: iteration");
       Check_Error
-        ((Order_Too_Large, 0, 0, "", "", 0, Count'Last),
+        ((Order_Too_Large,
+          0,
+          0,
+          "",
+          "",
+          0,
+          Ricemath_Orthopoly_Errors.Count'Last),
          " = 0 is above the limit 18446744073709551615");
       --  Given both float types, when constants are read, then Rust agrees.
       Check_F32;
@@ -145,6 +289,10 @@ procedure Run_Tests is
    begin
       Result.Add_Test
         (Caller.Create ("crate contract", Crate_Tests.Contract'Access));
+      Result.Add_Test
+        (Caller.Create ("fixture reader", Crate_Tests.Fixtures'Access));
+      Result.Add_Test
+        (Caller.Create ("replay guards", Crate_Tests.Guards'Access));
       Result.Add_Test
         (Caller.Create
            ("decimal formatting", Crate_Tests.Decimal_Formatting'Access));
