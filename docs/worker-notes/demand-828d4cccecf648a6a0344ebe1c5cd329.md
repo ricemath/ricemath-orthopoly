@@ -34,3 +34,4 @@ The cached rerun passed C checks again and reached WebAssembly. No source change
 The rerun passed WebAssembly and Go static analysis again, and is running Go race tests.
 Started the full gate with /usr/bin/git used only for the exact read-only Go archive command. The gate script and every check remain unchanged.
 The archive-workaround gate run passed integrity and lint checks and is running Rust tests. No source or fixture changes were needed.
+Final review found and fixed the f64-to-f32 finite rounding boundary near overflow. Added a derived-value test; the full gate has not reached Ada yet.

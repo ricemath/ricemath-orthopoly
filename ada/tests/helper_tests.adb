@@ -76,6 +76,14 @@ package body Helper_Tests is
       Check (F.Maximum (2.0, 1.0), 2.0);
       Check (F.Minimum (2.0, 1.0), 1.0);
       Check (F.From_F64 (0.5), 0.5);
+      if Real'Machine_Mantissa = 24 then
+         Assert
+           (F.From_F64
+              (Long_Float (Real'Last) * (1.0 + Long_Float'Model_Epsilon))
+            = Real'Last,
+            "finite rounding at overflow boundary");
+         Assert (F.From_F64 (2.0**128) = F.Infinity, "conversion overflow");
+      end if;
       Check (F.From_Natural (8), 8.0);
       Assert (F.To_F64 (0.5) = 0.5, "conversion");
       Check (F.Hypot (3.0, 4.0), 5.0);
