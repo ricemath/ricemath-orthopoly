@@ -1,0 +1,16 @@
+use strict;
+use warnings;
+my $f = 'perl/t/22-pod.t';
+open my $in, '<', $f or die $!;
+local $/ = undef;
+my $t = <$in>;
+close $in;
+$t =~ s/^use Carp qw\(croak\);\n.*?^use Pod::Checker \(\);\n/use Carp         qw(croak);\nuse FindBin      ();\nuse File::Find   ();\nuse File::Spec   ();\nuse File::Temp   ();\nuse Pod::Checker ();\n/ms;
+$t =~ s/\$root, 'lib' \)/\$root,         'lib' )/;
+$t =~ s/^my \$source = slurp.*?^\);\n/my \$source   = slurp(\$main);\nmy \@heads    = \$source =~ \/^=head1[ ]+(.+?)[ ]*\$\/gxms;\nmy \@required = (\n    'NAME',                      'VERSION',  'SYNOPSIS',  'DESCRIPTION',\n    'INSTALLATION',              'EXPORTS',  'FUNCTIONS', 'ERRORS',\n    'NUMBER TYPES AND ACCURACY', 'SEE ALSO', 'SUPPORT',   'AUTHOR',\n    'COPYRIGHT AND LICENSE',\n);\n/ms;
+$t =~ s/=head1\/xms \)         \{/=head1\/xms ) {/;
+$t =~ s/map \{ s\/\\A\[ \]\{4\}\/\/xmsr \} (.*?) split \/\\n\/xms, \$synopsis;/map {s\/\\A[ ]{4}\/\/xmsr} $1 split \/\\n\/xms,\n    \$synopsis;/;
+$t =~ s/qr\/\\bprintf\?\\b\/xms, 'the/qr\/\\bprintf?\\b\/xms,                          'the/;
+open my $out, '>', $f or die $!;
+print {$out} $t;
+close $out or die $!;

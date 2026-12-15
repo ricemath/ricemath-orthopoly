@@ -4,16 +4,16 @@ use strict;
 use warnings;
 
 use Test2::V0;
-use Carp qw(croak);
-use FindBin ();
-use File::Find ();
-use File::Spec ();
-use File::Temp ();
+use Carp         qw(croak);
+use FindBin      ();
+use File::Find   ();
+use File::Spec   ();
+use File::Temp   ();
 use Pod::Checker ();
 
 # The test runs in the repository and in an unpacked CPAN tarball: lib/ is next to t/.
 my $root = File::Spec->catdir( $FindBin::Bin, File::Spec->updir );
-my $lib  = File::Spec->catdir( $root, 'lib' );
+my $lib  = File::Spec->catdir( $root,         'lib' );
 my $main = File::Spec->catfile( $lib, qw(Math RiceMath Orthopoly.pm) );
 
 sub slurp {
@@ -44,12 +44,13 @@ for my $module (@modules) {
     is( $checker->num_warnings, 0, "$module has 0 POD warnings" );
 }
 
-my $source = slurp($main);
-my @heads  = $source =~ /^=head1[ ]+(.+?)[ ]*$/gxms;
+my $source   = slurp($main);
+my @heads    = $source =~ /^=head1[ ]+(.+?)[ ]*$/gxms;
 my @required = (
-    'NAME',          'VERSION',      'SYNOPSIS',                'DESCRIPTION',
-    'INSTALLATION',  'EXPORTS',      'FUNCTIONS',               'ERRORS',
-    'NUMBER TYPES AND ACCURACY', 'SEE ALSO', 'SUPPORT', 'AUTHOR', 'COPYRIGHT AND LICENSE',
+    'NAME',                      'VERSION',  'SYNOPSIS',  'DESCRIPTION',
+    'INSTALLATION',              'EXPORTS',  'FUNCTIONS', 'ERRORS',
+    'NUMBER TYPES AND ACCURACY', 'SEE ALSO', 'SUPPORT',   'AUTHOR',
+    'COPYRIGHT AND LICENSE',
 );
 is( \@heads, \@required, 'the 13 required =head1 sections exist in order' );
 like( $source, qr{https://justanyone[.]com}xms, 'the POD names https://justanyone.com' );
@@ -63,7 +64,7 @@ require Math::RiceMath::Orthopoly;
     my $current;
     for my $line ( split /\n/xms, ( split /^__END__$/xms, $source, 2 )[1] ) {
         if ( $line =~ /^=head2[ ]+(\S+)/xms ) { $current = $1; $doc{$current} = q{}; next }
-        if ( $line =~ /^=head1/xms )         { undef $current; next }
+        if ( $line =~ /^=head1/xms ) { undef $current; next }
         $doc{$current} .= $line if defined $current;
     }
     for my $name (@exports) {
@@ -73,9 +74,10 @@ require Math::RiceMath::Orthopoly;
 
 my ($synopsis) = $source =~ /^=head1[ ]+SYNOPSIS\n(.*?)^=head1/xms;
 ok( defined $synopsis, 'SYNOPSIS section found' );
-my $code = join "\n", map { s/\A[ ]{4}//xmsr } grep { $_ eq q{} || /\A[ ]{4}/xms } split /\n/xms, $synopsis;
+my $code = join "\n", map {s/\A[ ]{4}//xmsr} grep { $_ eq q{} || /\A[ ]{4}/xms } split /\n/xms,
+    $synopsis;
 like( $code, qr/\buse[ ]+Math::RiceMath::Orthopoly\b/xms, 'the SYNOPSIS loads the module' );
-like( $code, qr/\bprintf?\b/xms, 'the SYNOPSIS prints a result' );
+like( $code, qr/\bprintf?\b/xms,                          'the SYNOPSIS prints a result' );
 my $only_version = qr{\A\s*(?:print|say)\s+\$\S*VERSION}xms;
 unlike( $code, $only_version, 'not only VERSION' );
 
