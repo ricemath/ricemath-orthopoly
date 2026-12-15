@@ -4,6 +4,7 @@ with Ricemath_Orthopoly_Floats;
 
 package body Fixture_Reader is
    package F is new Ricemath_Orthopoly_Floats (Long_Float);
+   function Split (Text : String; Separator : Character) return Lines.Vector;
    function Split (Text : String; Separator : Character) return Lines.Vector is
       Result : Lines.Vector;
       Start  : Positive := Text'First;
@@ -55,6 +56,7 @@ package body Fixture_Reader is
    end Read;
    function Row_Count (Item : Table) return Natural
    is (Natural (Item.Length) - 1);
+   function Location (Item : Table; Row : Positive) return String;
    function Location (Item : Table; Row : Positive) return String
    is ("line" & Split (Item (Row + 1), ASCII.HT) (1));
    function Field (Item : Table; Row : Positive; Name : String) return String

@@ -9,6 +9,5 @@ package Fixture_Replay with SPARK_Mode => Off is
      (Item                  : Fixture_Reader.Table;
       Row                   : Positive;
       Actual                : Real;
-      Oracle, Scale, Factor : String;
-      Route_X               : String := "") return Boolean;
+      Oracle, Scale, Factor : String) return Boolean;
 end Fixture_Replay;

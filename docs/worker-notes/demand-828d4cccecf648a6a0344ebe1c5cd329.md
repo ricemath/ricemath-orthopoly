@@ -14,3 +14,4 @@ Reused each existing precision-specific crate test to invoke float helper checks
 The full gate stopped in the existing Go standalone-copy step with a tar archive error, before reaching Ada. Reusing the existing generic constant checker reduces more test scaffolding.
 Fixed the malformed-width test scope so it catches initialization errors. Removed redundant replay dependencies and simplified the gamma polynomial without changing its coefficients.
 All three AUnit cases pass, including both precisions through the existing crate contract. Removed unnecessary local forward declarations and measured the final diff against the dependency head.
+Kept the replay API to row-bound checks and explicit bounded comparisons, without an unused route-specific convenience parameter. Restored forward declarations required by GNAT style.

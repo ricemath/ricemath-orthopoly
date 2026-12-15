@@ -47,6 +47,7 @@ package body Ricemath_Orthopoly_Floats is
          then 0.0
          else A * Sqrt (1.0 + (B / A) * (B / A)));
    end Hypot;
+   function Log_Gamma (X : Long_Long_Float) return Long_Long_Float;
    function Log_Gamma (X : Long_Long_Float) return Long_Long_Float is
       Z      : Long_Long_Float := X;
       Shift  : Long_Long_Float := 0.0;
