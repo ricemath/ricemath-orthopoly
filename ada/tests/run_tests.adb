@@ -73,8 +73,7 @@ package body Crate_Tests is
       end loop;
       Ada.Text_IO.Close (File);
       Assert (Found, "Cargo version");
-      --  Given every Error variant, when formatted,
-      --  then Rust Display agrees.
+      --  Given each Error, when formatted, then Rust Display agrees.
       Check_Error
         ((Invalid_Input, 1, 14, "x", "must be finite"),
          "invalid input x: must be finite");
