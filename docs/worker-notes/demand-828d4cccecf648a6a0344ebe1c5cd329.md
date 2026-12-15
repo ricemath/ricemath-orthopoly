@@ -20,3 +20,4 @@ The gate is still running its remaining language and platform checks. The Ada co
 Scalar and ARM64 SIMD checks passed; the gate reached QEMU runtime checks. Continuing validation only.
 ARM64 runtime and C library checks passed. The full gate is building WebAssembly and running Node checks.
 WebAssembly fixture replay passed for both precisions. The full gate is checking the Go port.
+Go build, vet, and formatting checks passed; static analysis is running. All focused Ada checks remain green.
