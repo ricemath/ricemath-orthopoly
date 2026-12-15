@@ -11,3 +11,4 @@ Simplified replay tests to exercise fixture-row bounds directly. Continued reduc
 Reused the existing AUnit fixture rather than maintaining a second fixture type. Moved short math expressions to their declarations and preserved exceptional numeric behavior.
 - 2026-12-15T07:09:18Z launcher: no commit for 60 s; 650 s elapsed. Files changed so far: ada/src/ricemath_orthopoly_floats.adb, ada/src/ricemath_orthopoly_floats.ads, ada/tests/fixture_reader.adb, ada/tests/fixture_reader.ads, ada/tests/fixture_replay.adb, ada/tests/fixture_replay.ads, ada/tests/run_tests.adb, docs/worker-notes/demand-828d4cccecf648a6a0344ebe1c5cd329.md.
 Reused each existing precision-specific crate test to invoke float helper checks. Removed the extra AUnit test fixture and registration layer.
+The full gate stopped in the existing Go standalone-copy step with a tar archive error, before reaching Ada. Reusing the existing generic constant checker reduces more test scaffolding.
