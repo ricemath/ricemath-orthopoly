@@ -43,3 +43,4 @@ All Ada gate steps passed, including the new conversion-boundary test, lint, for
 About five minutes remain. Ada is fully validated; Python ctypes and the first wheel replay passed, and standalone pyo3 validation is running.
 Standalone pyo3 checks passed. The gate is now checking Perl; all Ada validation remains green.
 Perl checks passed, including its standalone package. The gate reached the Octave/MEX tests; final source diff checks are clean.
+Octave/MEX checks passed and the gate reached Excel checks. All new test procedures are below 80 lines, and the source diff check is clean.
