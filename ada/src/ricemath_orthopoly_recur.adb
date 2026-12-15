@@ -1,4 +1,14 @@
 package body Ricemath_Orthopoly_Recur is
+   use type Base.Real;
+
+   function Finite (X : Real) return Boolean;
+   function Negative (X : Real) return Boolean;
+   function Infinity
+     (Last : Real;
+      K, N : Natural;
+      X    : Real;
+      Coef : not null access function (K : Natural) return Coefficients)
+      return Real;
    function Finite (X : Real) return Boolean
    is (abs X <= Real'Last);
 

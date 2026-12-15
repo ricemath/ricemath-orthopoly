@@ -8,24 +8,42 @@ package body Ricemath_Orthopoly_Chebyshev is
    type Coefficient_Function is
      not null access function (K : Natural) return Recur.Coefficients;
 
+   function Coef_T (K : Natural) return Recur.Coefficients;
+   function Coef_U (K : Natural) return Recur.Coefficients;
+   function Check (N : Natural; X : Real) return Base.Error;
+   function Check_All (X : Real; Length : Natural) return Base.Error;
+   function Scalar
+     (N : Natural; X : Real; Coef : Coefficient_Function)
+      return Base.Value_Result;
+   function Pair
+     (N : Natural; X : Real; Coef : Coefficient_Function)
+      return Base.Derivative_Result;
+   procedure Fill_All
+     (X      : Real;
+      Values : in out Base.Real_Array;
+      Coef   : Coefficient_Function;
+      Result : out Base.Error);
+
    --  DLMF Table 18.9.1: A(0) = 1 and A(k) = 2 for T; B = 0; C = 1.
    function Coef_T (K : Natural) return Recur.Coefficients
-   is ((if K = 0 then Base.One else Base.Two, Base.Zero, Base.One));
+   is ((if K = 0 then Base.One else Base.Two), Base.Zero, Base.One);
 
    --  DLMF Table 18.9.1: A(k) = 2, B = 0, C = 1 for U.
    function Coef_U (K : Natural) return Recur.Coefficients
-   is ((Base.Two, Base.Zero, Base.One));
+   is (Base.Two, Base.Zero, Base.One);
 
    function Check (N : Natural; X : Real) return Base.Error is
       Item : constant Base.Error := Checks.Check_Order ("n", Checks.Count (N));
    begin
-      return (if Checks.Is_Ok (Item) then Checks.Check_Finite ("x", X) else Item);
+      return
+        (if Checks.Is_Ok (Item) then Checks.Check_Finite ("x", X) else Item);
    end Check;
 
    function Check_All (X : Real; Length : Natural) return Base.Error is
       Item : constant Base.Error := Checks.Check_Slice ("out", Length, 1);
    begin
-      return (if Checks.Is_Ok (Item) then Checks.Check_Finite ("x", X) else Item);
+      return
+        (if Checks.Is_Ok (Item) then Checks.Check_Finite ("x", X) else Item);
    end Check_All;
 
    function Scalar

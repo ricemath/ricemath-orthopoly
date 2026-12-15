@@ -6,7 +6,11 @@ package body Ricemath_Orthopoly_Discrete is
    package Checks is new Ricemath_Orthopoly_Checks (Base);
    package F is new Ricemath_Orthopoly_Floats (Base.Real);
    subtype Real is Base.Real;
-   use type Ricemath_Orthopoly_Errors.Count;
+   use type Base.Real;
+
+   function Finite (X : Real) return Boolean;
+   function Check_Inputs
+     (Nodes, Weights, Alpha, Beta, Work : Base.Real_Array) return Base.Error;
 
    Breakdown : constant String :=
      "discrete Stieltjes residual has no positive finite norm";
@@ -92,7 +96,8 @@ package body Ricemath_Orthopoly_Discrete is
          exit when K + 1 = Alpha'Length;
          Norm := 0.0;
          for I in 0 .. N - 1 loop
-            Residual := (Nodes (I) - Mean) * Work (N + I) - Coupling * Work (I);
+            Residual :=
+              (Nodes (I) - Mean) * Work (N + I) - Coupling * Work (I);
             Work (I) := Residual;
             Norm := Norm + Weights (I) * Residual * Residual;
          end loop;

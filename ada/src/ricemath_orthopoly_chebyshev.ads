@@ -1,7 +1,8 @@
 with Ricemath_Orthopoly;
 
 --  Chebyshev polynomials T(n)(x) and U(n)(x) (Rust src/chebyshev.rs).
---  Recurrence of DLMF 18.9.1: p(k+1) = 2 x p(k) - p(k-1); T(1) = x, U(1) = 2 x.
+--  Recurrence of DLMF 18.9.1: p(k+1) = 2 x p(k) - p(k-1); T(1) = x,
+--  U(1) = 2 x.
 --  x is a finite, dimensionless coordinate, not an angle. On [-1, 1],
 --  |T(n)| <= 1 and |U(n)| <= n + 1; outside it a value can overflow to a
 --  signed infinity. Errors, checked in this order:
