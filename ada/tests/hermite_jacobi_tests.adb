@@ -11,6 +11,7 @@ with Ricemath_Orthopoly_Jacobi;
 package body Hermite_Jacobi_Tests is
    use type Ricemath_Orthopoly_Errors.Status_Kind;
 
+   pragma Style_Checks ("-s");  --  Test helpers have no separate spec.
    type Function_Kind is (Hermite_H, Hermite_He, Jacobi_P);
 
    generic
