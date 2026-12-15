@@ -8,3 +8,4 @@ The full gate has passed the workspace Rust tests and all 61 core doctests; it i
 Standard and no_std Rust suites, documentation checks, and the microcontroller build passed. The gate is progressing through SIMD checks without reproducing the reported failure.
 SIMD host tests and aarch64 unit tests passed. The full gate is continuing with binding tests; no code changes have been required.
 All aarch64 batch checks passed, as did the C smoke test (569 checks) and wasm smoke test (40695 checks). The gate remains active and green so far.
+Wasm fixture replay agrees bit-for-bit for 14727 f64 and 14535 f32 calls. Go build, vet, formatting, and static analysis passed; race tests are running.
