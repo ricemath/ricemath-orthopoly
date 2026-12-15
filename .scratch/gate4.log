@@ -2279,3 +2279,205 @@ test d3_3_output_slice_limits ... ok
 test skipped_gauss_both_precisions ... ok
 test eval_derivative_scale_bound_rejects_just_outside_both_precisions ... ok
 test eval_value_bound_rejects_just_outside_both_precisions ... ok
+test d3_2_order_limits_all_families ... ok
+
+test result: ok. 44 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.16s
+
+     Running tests/validation_pages.rs (target/debug/build/ricemath-orthopoly/62dc23344f975439/out/validation_pages-62dc23344f975439)
+
+running 7 tests
+test no_page_without_spec ... ok
+test every_public_function_has_a_page ... ok
+test routes_match_specs ... ok
+test sources_match_specs ... ok
+test every_spec_has_a_page ... ok
+test report_values_match ... ok
+test row_counts_match_fixtures ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+
+   Doc-tests ricemath_orthopoly
+
+running 61 tests
+test src/batch.rs - batch::BatchError (line 23) ... ok
+test src/batch.rs - batch::BATCH_CHUNK (line 10) ... ok
+test src/batch.rs - batch::chebyshev_series_batch (line 169) ... ok
+test src/batch.rs - batch::legendre_series_batch (line 210) ... ok
+test src/chebyshev.rs - chebyshev::chebyshev_t (line 40) ... ok
+test src/batch.rs - batch::batch_kernel (line 274) ... ok
+test src/batch.rs - batch::eval_batch (line 109) ... ok
+test src/chebyshev.rs - chebyshev::chebyshev_t_all (line 104) ... ok
+test src/chebyshev.rs - chebyshev::chebyshev_t_with_derivative (line 73) ... ok
+test src/discrete.rs - discrete::stieltjes (line 87) ... ok
+test src/chebyshev.rs - chebyshev::chebyshev_u_all (line 207) ... ok
+test src/chebyshev.rs - chebyshev::chebyshev_u (line 140) ... ok
+test src/chebyshev.rs - chebyshev::chebyshev_u_with_derivative (line 173) ... ok
+test src/error.rs - error::Error (line 29) ... ok
+test src/error.rs - error::MAX_ORDER (line 16) ... ok
+test src/family.rs - family::Family (line 25) ... ok
+test src/discrete.rs - discrete::lanczos (line 181) ... ok
+test src/gauss_chebyshev.rs - gauss_chebyshev::gauss_chebyshev_u (line 95) ... ok
+test src/family.rs - family::Family<T>::check (line 84) ... ok
+test src/family.rs - family::Family<T>::support (line 138) ... ok
+test src/float.rs - float::Float (line 63) ... ok
+test src/gauss_chebyshev.rs - gauss_chebyshev::gauss_chebyshev_t (line 35) ... ok
+test src/family.rs - family::Family<T>::is_symmetric (line 169) ... ok
+test src/gauss_classical.rs - gauss_classical::gauss_gegenbauer (line 242) ... ok
+test src/gauss_classical.rs - gauss_classical::gauss_gen_laguerre (line 188) ... ok
+test src/gauss_classical.rs - gauss_classical::gauss_hermite (line 44) ... ok
+test src/gauss_lobatto.rs - gauss_lobatto::gauss_lobatto_legendre (line 72) ... ok
+test src/gauss_lobatto.rs - gauss_lobatto::gauss_radau_legendre (line 150) ... ok
+test src/gauss_legendre.rs - gauss_legendre::gauss_legendre (line 38) ... ok
+test src/gegenbauer.rs - gegenbauer::gegenbauer_c (line 47) ... ok
+test src/gauss_classical.rs - gauss_classical::gauss_laguerre (line 138) ... ok
+test src/gauss_classical.rs - gauss_classical::gauss_hermite_e (line 91) ... ok
+test src/gegenbauer.rs - gegenbauer::gegenbauer_c_all (line 136) ... ok
+test src/hermite.rs - hermite::hermite_h_all (line 137) ... ok
+test src/golub_welsch.rs - golub_welsch::gauss_from_recurrence (line 69) ... ok
+test src/hermite.rs - hermite::hermite_h (line 45) ... ok
+test src/gauss_classical.rs - gauss_classical::gauss_jacobi (line 295) ... ok
+test src/hermite.rs - hermite::hermite_h_with_derivative (line 90) ... ok
+test src/gegenbauer.rs - gegenbauer::gegenbauer_c_with_derivative (line 91) ... ok
+test src/hermite.rs - hermite::hermite_he (line 183) ... ok
+test src/hermite.rs - hermite::hermite_he_all (line 275) ... ok
+test src/hermite.rs - hermite::hermite_he_with_derivative (line 228) ... ok
+test src/jacobi.rs - jacobi::jacobi_p (line 53) ... ok
+test src/laguerre.rs - laguerre::gen_laguerre_l (line 170) ... ok
+test src/jacobi.rs - jacobi::jacobi_p_with_derivative (line 100) ... ok
+test src/jacobi.rs - jacobi::jacobi_p_all (line 155) ... ok
+test src/laguerre.rs - laguerre::gen_laguerre_l_all (line 257) ... ok
+test src/laguerre.rs - laguerre::gen_laguerre_l_with_derivative (line 212) ... ok
+test src/laguerre.rs - laguerre::laguerre_l (line 44) ... ok
+test src/laguerre.rs - laguerre::laguerre_l_all (line 127) ... ok
+test src/laguerre.rs - laguerre::laguerre_l_with_derivative (line 84) ... ok
+test src/legendre.rs - legendre::legendre_p_all (line 116) ... ok
+test src/legendre.rs - legendre::legendre_p (line 42) ... ok
+test src/lib.rs - (line 12) ... ok
+test src/legendre.rs - legendre::legendre_p_with_derivative (line 78) ... ok
+test src/lib.rs - (line 28) ... ok
+test src/lib.rs - VERSION (line 107) ... ok
+test src/recurrence.rs - recurrence::recurrence_table (line 88) ... ok
+test src/recurrence.rs - recurrence::recurrence_coefficients (line 40) ... ok
+test src/series.rs - series::chebyshev_series (line 47) ... ok
+test src/series.rs - series::legendre_series (line 107) ... ok
+
+test result: ok. 61 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+all doctests ran in 0.84s; merged doctests compilation took 0.81s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.02s
+
+== SIMD: batch tests with the scalar kernel forced
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.02s
+     Running tests/batch.rs (target/debug/build/ricemath-orthopoly/30dae9307719ba61/out/batch-30dae9307719ba61)
+
+running 7 tests
+test errors ... ok
+test kernel_name ... ok
+test chunk_edges ... ok
+test overflow_lanes ... ok
+test series_lanes_equal_scalar ... ok
+test fixture_lanes_equal_scalar_f32 ... ok
+test fixture_lanes_equal_scalar_f64 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/batch_kernels.rs (target/debug/build/ricemath-orthopoly/71b2742c4ef10757/out/batch_kernels-71b2742c4ef10757)
+
+running 4 tests
+test special_values ... ok
+test odd_lane_counts ... ok
+test feature_dispatch_matches_forced_scalar_bits ... ok
+test dispatch_matches_scalar_routines ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+
+
+== SIMD: aarch64 NEON kernels pass clippy and build without std (aarch64-unknown-linux-gnu)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.11s
+   Compiling libm v0.2.16
+   Compiling ricemath-orthopoly v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-129334-e1ff625f066940308319ae94d8ab467b/demand-be97fc3223f44fe8b149540f19687c33-20261215-001450/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.09s
+
+== SIMD: aarch64 batch tests under qemu-user
+   Compiling libm v0.2.16
+   Compiling ricemath-orthopoly v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-129334-e1ff625f066940308319ae94d8ab467b/demand-be97fc3223f44fe8b149540f19687c33-20261215-001450/work)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.58s
+     Running unittests src/lib.rs (target/aarch64-unknown-linux-gnu/debug/build/ricemath-orthopoly/d956e13a66e4f0e0/out/ricemath_orthopoly-d956e13a66e4f0e0)
+
+running 34 tests
+test batch::kernel::tests::recurrence_step_adds_b_to_a_times_x ... ok
+test batch::kernel::tests::recurrence_step_uses_the_product_c_times_previous ... ok
+test batch::kernel::tests::recurrence_step_leaves_a_finished_lane_with_a_finite_step_unchanged ... ok
+test batch::kernel::tests::recurrence_step_marks_overflow_and_skips_done_lanes ... ok
+test chebyshev::tests::values_and_errors ... ok
+test error::tests::checks ... ok
+test family::tests::parameter_rules ... ok
+test error::tests::errors_display ... ok
+test family::tests::support_and_symmetry ... ok
+test float::tests::conversions_flags_and_order ... ok
+test float::tests::libm_functions_are_used ... ok
+test gauss_lobatto::tests::invalid_interior_seeds_fail_before_evaluation ... ok
+test gauss_lobatto::tests::step_leaving_the_open_interval_is_rejected ... ok
+test gauss_lobatto::tests::interior_newton_rejects_invalid_steps_and_exhaustion ... ok
+test golub_welsch::tests::ql_deflates_at_epsilon_times_larger_neighbor ... ok
+test golub_welsch::tests::christoffel_rejects_nonfinite_weight_with_finite_node ... ok
+test golub_welsch::tests::ql_three_by_three_eigenvectors_before_refinement ... ok
+test golub_welsch::tests::ql_rejects_infinite_node_with_finite_residual ... ok
+test golub_welsch::tests::ql_eigenpairs_survive_coefficient_failure ... ok
+test legendre::tests::values_and_errors ... ok
+test golub_welsch::tests::rank_one_ql_preserves_exact_zero_eigenvalues ... ok
+test golub_welsch::tests::sort_keeps_the_order_of_equal_nodes ... ok
+test recur::tests::derivative_overflow_still_finishes_value ... ok
+test recur::tests::overflow_sign_uses_both_terms_of_each_step ... ok
+test recur::tests::overflow_tail_sign_counts_every_later_coefficient ... ok
+test recur::tests::fill_keeps_last_finite_term_before_overflow ... ok
+test recur::tests::small_orders ... ok
+test tests::version_is_set ... ok
+test simd::tests::dispatch_flags_match_the_machine ... ok
+test golub_welsch::tests::ql_subnormal_stagnation_stops_at_sweep_limit ... ok
+test recur::tests::overflow_gives_signed_infinity ... ok
+test simd::tests::scalar_override_disables_both_flags ... ok
+test simd::aarch64::tests::random_f32 ... ok
+test simd::aarch64::tests::random_f64 ... ok
+
+test result: ok. 34 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.44s
+
+     Running tests/batch.rs (target/aarch64-unknown-linux-gnu/debug/build/ricemath-orthopoly/28e84225360d8f44/out/batch-28e84225360d8f44)
+
+running 7 tests
+test kernel_name ... ok
+test errors ... ok
+test chunk_edges ... ok
+test series_lanes_equal_scalar ... ok
+test overflow_lanes ... ok
+test fixture_lanes_equal_scalar_f32 ... ok
+test fixture_lanes_equal_scalar_f64 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.45s
+
+     Running tests/batch_kernels.rs (target/aarch64-unknown-linux-gnu/debug/build/ricemath-orthopoly/371ae0bfbe7df3bd/out/batch_kernels-371ae0bfbe7df3bd)
+
+running 4 tests
+test special_values ... ok
+test odd_lane_counts ... ok
+test feature_dispatch_matches_forced_scalar_bits ... ok
+test dispatch_matches_scalar_routines ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.96s
+
+
+== C library: release build
+    Finished `release` profile [optimized] target(s) in 0.02s
+
+== C library: header is valid C99
+
+== C library: header is valid C++11
+
+== C library: C99 smoke test
+C99 smoke: 569 checks
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== WebAssembly: module builds; wrapper smoke test and types check under Node
+    Finished `release` profile [optimized] target(s) in 0.04s
+types check: 4 exports, 10 declarations, 48 members match
