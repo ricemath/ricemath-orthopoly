@@ -1,0 +1,1532 @@
+# Ada package ricemath_orthopoly
+
+**Languages:** [Rust](https://github.com/ricemath/ricemath-orthopoly/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-orthopoly/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-orthopoly/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-orthopoly/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#vb)
+
+The Ada library in `ada/` is a native Ada 2022 port of the Rust crate.
+It gives you the values of orthogonal polynomials and the nodes and weights of Gauss rules.
+It uses no allocation and no library other than the Ada standard library.
+You can use it with `Float` or `Long_Float`.
+
+## Install
+
+- With Alire: `alr with ricemath_orthopoly`.
+- From a clone: build `ada/ricemath_orthopoly.gpr` with `gprbuild -P ada/ricemath_orthopoly.gpr`, then add `with "ricemath_orthopoly.gpr";` to your project file.
+- Use GNAT with Ada 2022 support (`-gnat2022`).
+
+## Use
+
+Each package is generic. It takes one instance of `Ricemath_Orthopoly`, called `Base` here.
+Use the ready instance `Ricemath_Orthopoly_F64` (`Long_Float`) or `Ricemath_Orthopoly_F32` (`Float`).
+`Base.Max_Order` is 1,048,576.
+
+```ada
+with Ricemath_Orthopoly_F64;
+with Ricemath_Orthopoly_Legendre;
+package Base renames Ricemath_Orthopoly_F64;
+package Pkg is new Ricemath_Orthopoly_Legendre (Base);
+```
+
+## Errors
+
+A function with one result returns a record. `Success` is `True` and `Value` holds the result, or `Success` is `False` and `Failure` holds the error.
+A procedure has an `out Base.Error` parameter `Result` or `Failure`. Its `Kind` is `Okay` when all is well.
+The other kinds are `Invalid_Input`, `Order_Too_Large`, `Length_Mismatch`, `Empty_Slice` and `No_Convergence`.
+`Base.Text (Failure)` gives the same text as the Rust `Display`.
+No routine raises an exception for a bad input. All arrays of a rule start at index 0.
+
+## Example
+
+The code of `ada/examples/orthopoly_example.adb` (procedure `Run`). An AUnit test keeps this text equal to the file and the output equal to the program.
+
+```ada
+procedure Run (Put : not null access procedure (Line : String)) is
+   Nodes, Weights : Base.Real_Array (0 .. 4);
+   Failure        : Base.Error;
+   Integral       : Long_Float := 0.0;
+begin
+   Rule.Gauss_Legendre (Nodes, Weights, Failure);
+   if Failure.Kind /= Ricemath_Orthopoly_Errors.Okay then
+      Put (Base.Text (Failure));
+      return;
+   end if;
+   for I in Nodes'Range loop
+      Put (Image (Nodes (I)) & " " & Image (Weights (I)));
+      Integral := Integral + Weights (I) * Nodes (I) ** 8;
+   end loop;
+   Put ("integral of x^8 on [-1, 1]: " & Image (Integral));
+   declare
+      Bad : constant Base.Value_Result :=
+        Hermite.Hermite_H (Base.Max_Order + 1, 0.5);
+   begin
+      if not Bad.Success then
+         Put (Base.Status_Kind'Image (Bad.Failure.Kind));
+         Put (Base.Text (Bad.Failure));
+      end if;
+   end;
+end Run;
+```
+
+<!-- expected output of ada/examples/orthopoly_example.adb -->
+```text
+-0.906179845939 0.236926885056
+-0.538469310106 0.478628670499
+0.000000000000 0.568888888889
+0.538469310106 0.478628670499
+0.906179845939 0.236926885056
+integral of x^8 on [-1, 1]: 0.222222222222
+ORDER_TOO_LARGE
+n = 1048577 is above the limit 1048576
+```
+
+## Functions
+
+### Chebyshev_Series
+
+**In plain words:** Tells you the value at `x` of a sum of Chebyshev polynomials, when you know the factor of each one. Use it when you fitted a curve with this family and now need its value at a point.
+
+**Ada call:** in the package `Ricemath_Orthopoly_Series`.
+
+```ada
+function Chebyshev_Series (Coeffs : Base.Real_Array; X : Base.Real) return Base.Value_Result;
+```
+
+**Inputs:**
+
+- **`Coeffs`**: the factor of each polynomial; entry `k` goes with order `k`. They have the unit of the curve. It must have 1 or more entries. Each entry must be finite.
+- **`X`**: the point. It has no unit. It must be finite. The accuracy limits hold for `X` from -1 to 1.
+
+**Units:** The coefficients and the result share one unit (the unit of the series value). X has no unit and the bound holds on -1 to 1 only.
+
+**Result:** The value of the sum, as a number of the same type as `X`.
+
+**Errors:** the kind and the text come from `Base.Error`.
+
+- `Coeffs` is empty.
+- `Coeffs` has more than 1,048,577 entries.
+- An entry of `Coeffs` is NaN or infinite.
+- `X` is NaN or infinite.
+
+**Example:**
+
+```ada
+package Pkg is new Ricemath_Orthopoly_Series (Base);
+declare
+   Coeffs : constant Base.Real_Array := (0 => 1.0, 1 => 0.5, 2 => 0.25);
+   R : constant Base.Value_Result := Pkg.Chebyshev_Series (Coeffs, 0.3);
+begin
+   if R.Success then
+      Ada.Text_IO.Put_Line (Long_Float'Image (R.Value));
+   else
+      Ada.Text_IO.Put_Line (Base.Text (R.Failure));
+   end if;
+end;
+```
+
+### Chebyshev_T
+
+**In plain words:** Tells you the value of the Chebyshev polynomial of the first kind of order `n` at the point `x`. Use it when you need one value, because it stays between -1 and 1 on the range -1 to 1, so it is good for curve fitting.
+
+**Ada call:** in the package `Ricemath_Orthopoly_Chebyshev`.
+
+```ada
+function Chebyshev_T (N : Natural; X : Base.Real) return Base.Value_Result;
+```
+
+**Inputs:**
+
+- **`N`**: the order of the polynomial. It is a whole number with no unit. It must be 0 or more and at most `Max_Order` (1,048,576).
+- **`X`**: the point where you want the value. It is a number with no unit. It must be finite (not NaN and not infinite). Most uses take `X` from -1 to 1 for this family.
+
+**Units:** No unit. N is a count of steps. X and the shape values have no unit.
+
+**Result:** The value, as a number of the same type as `X` (`Float` or `Long_Float`).
+
+**Errors:** the kind and the text come from `Base.Error`.
+
+- `N` is above `Max_Order` (1,048,576).
+- `X` is NaN or infinite.
+
+**Example:**
+
+```ada
+package Pkg is new Ricemath_Orthopoly_Chebyshev (Base);
+declare
+   R : constant Base.Value_Result := Pkg.Chebyshev_T (5, 0.3);
+begin
+   if R.Success then
+      Ada.Text_IO.Put_Line (Long_Float'Image (R.Value));
+   else
+      Ada.Text_IO.Put_Line (Base.Text (R.Failure));
+   end if;
+end;
+```
+
+### Chebyshev_T_All
+
+**In plain words:** Fills a list with the values of the Chebyshev polynomial of the first kind for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
+
+**Ada call:** in the package `Ricemath_Orthopoly_Chebyshev`.
+
+```ada
+procedure Chebyshev_T_All (X : Base.Real; Values : in out Base.Real_Array; Result : out Base.Error);
+```
+
+**Inputs:**
+
+- **`X`**: the point where you want the values. It is a number with no unit. It must be finite (not NaN and not infinite).
+- **`Values`**: the list (slice) that receives the values. The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577.
+
+**Units:** No unit. N is a count of steps. X and the shape values have no unit.
+
+**Result:** Nothing. On success, `out[k]` holds the value for order `k`. On failure, `Values` stays unchanged.
+
+**Errors:** the kind and the text come from `Base.Error`.
+
+- `Values` is empty.
+- `Values` has more than 1,048,577 entries (the order is above `Max_Order`).
+- `X` is NaN or infinite.
+
+**Example:**
+
+```ada
+package Pkg is new Ricemath_Orthopoly_Chebyshev (Base);
+declare
+   Values  : Base.Real_Array (0 .. 5);
+   Failure : Base.Error;
+begin
+   Pkg.Chebyshev_T_All (0.3, Values, Failure);
+   if Failure.Kind /= Base.Status_Kind'(Base.Okay) then
+      Ada.Text_IO.Put_Line (Base.Text (Failure));
+   end if;
+end;
+```
+
+### Chebyshev_T_With_Derivative
+
+**In plain words:** Tells you the value of the Chebyshev polynomial of the first kind and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
+
+**Ada call:** in the package `Ricemath_Orthopoly_Chebyshev`.
+
+```ada
+function Chebyshev_T_With_Derivative (N : Natural; X : Base.Real) return Base.Derivative_Result;
+```
+
+**Inputs:**
+
+- **`N`**: the order of the polynomial. It is a whole number with no unit. It must be 0 or more and at most `Max_Order` (1,048,576).
+- **`X`**: the point where you want the value. It is a number with no unit. It must be finite (not NaN and not infinite). Most uses take `X` from -1 to 1 for this family.
+
+**Units:** No unit. N is a count of steps. X and the shape values have no unit.
+
+**Result:** A pair: the value and the slope, both of the same type as `X`.
+
+**Errors:** the kind and the text come from `Base.Error`.
+
+- `N` is above `Max_Order` (1,048,576).
+- `X` is NaN or infinite.
+
+**Example:**
+
+```ada
+package Pkg is new Ricemath_Orthopoly_Chebyshev (Base);
+declare
+   R : constant Base.Derivative_Result := Pkg.Chebyshev_T_With_Derivative (5, 0.3);
+begin
+   if R.Success then
+      Ada.Text_IO.Put_Line (Long_Float'Image (R.Value) & Long_Float'Image (R.Derivative));
+   else
+      Ada.Text_IO.Put_Line (Base.Text (R.Failure));
+   end if;
+end;
+```
+
+### Chebyshev_U
+
+**In plain words:** Tells you the value of the Chebyshev polynomial of the second kind of order `n` at the point `x`. Use it when you need one value, because it is the partner of the first kind and is used in some integrals.
+
+**Ada call:** in the package `Ricemath_Orthopoly_Chebyshev`.
+
+```ada
+function Chebyshev_U (N : Natural; X : Base.Real) return Base.Value_Result;
+```
+
+**Inputs:**
+
+- **`N`**: the order of the polynomial. It is a whole number with no unit. It must be 0 or more and at most `Max_Order` (1,048,576).
+- **`X`**: the point where you want the value. It is a number with no unit. It must be finite (not NaN and not infinite). Most uses take `X` from -1 to 1 for this family.
+
+**Units:** No unit. N is a count of steps. X and the shape values have no unit.
+
+**Result:** The value, as a number of the same type as `X` (`Float` or `Long_Float`).
+
+**Errors:** the kind and the text come from `Base.Error`.
+
+- `N` is above `Max_Order` (1,048,576).
+- `X` is NaN or infinite.
+
+**Example:**
+
+```ada
+package Pkg is new Ricemath_Orthopoly_Chebyshev (Base);
+declare
+   R : constant Base.Value_Result := Pkg.Chebyshev_U (5, 0.3);
+begin
+   if R.Success then
+      Ada.Text_IO.Put_Line (Long_Float'Image (R.Value));
+   else
+      Ada.Text_IO.Put_Line (Base.Text (R.Failure));
+   end if;
+end;
+```
+
+### Chebyshev_U_All
+
+**In plain words:** Fills a list with the values of the Chebyshev polynomial of the second kind for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
+
+**Ada call:** in the package `Ricemath_Orthopoly_Chebyshev`.
+
+```ada
+procedure Chebyshev_U_All (X : Base.Real; Values : in out Base.Real_Array; Result : out Base.Error);
+```
+
+**Inputs:**
+
+- **`X`**: the point where you want the values. It is a number with no unit. It must be finite (not NaN and not infinite).
+- **`Values`**: the list (slice) that receives the values. The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577.
+
+**Units:** No unit. N is a count of steps. X and the shape values have no unit.
+
+**Result:** Nothing. On success, `out[k]` holds the value for order `k`. On failure, `Values` stays unchanged.
+
+**Errors:** the kind and the text come from `Base.Error`.
+
+- `Values` is empty.
+- `Values` has more than 1,048,577 entries (the order is above `Max_Order`).
+- `X` is NaN or infinite.
+
+**Example:**
+
+```ada
+package Pkg is new Ricemath_Orthopoly_Chebyshev (Base);
+declare
+   Values  : Base.Real_Array (0 .. 5);
+   Failure : Base.Error;
+begin
+   Pkg.Chebyshev_U_All (0.3, Values, Failure);
+   if Failure.Kind /= Base.Status_Kind'(Base.Okay) then
+      Ada.Text_IO.Put_Line (Base.Text (Failure));
+   end if;
+end;
+```
+
+### Chebyshev_U_With_Derivative
+
+**In plain words:** Tells you the value of the Chebyshev polynomial of the second kind and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
+
+**Ada call:** in the package `Ricemath_Orthopoly_Chebyshev`.
+
+```ada
+function Chebyshev_U_With_Derivative (N : Natural; X : Base.Real) return Base.Derivative_Result;
+```
+
+**Inputs:**
+
+- **`N`**: the order of the polynomial. It is a whole number with no unit. It must be 0 or more and at most `Max_Order` (1,048,576).
+- **`X`**: the point where you want the value. It is a number with no unit. It must be finite (not NaN and not infinite). Most uses take `X` from -1 to 1 for this family.
+
+**Units:** No unit. N is a count of steps. X and the shape values have no unit.
+
+**Result:** A pair: the value and the slope, both of the same type as `X`.
+
+**Errors:** the kind and the text come from `Base.Error`.
+
+- `N` is above `Max_Order` (1,048,576).
+- `X` is NaN or infinite.
+
+**Example:**
+
+```ada
+package Pkg is new Ricemath_Orthopoly_Chebyshev (Base);
+declare
+   R : constant Base.Derivative_Result := Pkg.Chebyshev_U_With_Derivative (5, 0.3);
+begin
+   if R.Success then
+      Ada.Text_IO.Put_Line (Long_Float'Image (R.Value) & Long_Float'Image (R.Derivative));
+   else
+      Ada.Text_IO.Put_Line (Base.Text (R.Failure));
+   end if;
+end;
+```
+
+### Gauss_Chebyshev_T
+
+**In plain words:** Gives you the points and factors for a Gauss rule on the range -1 to 1, with the weight that is large near both ends. Use it when your integral has this kind of weight in it.
+
+**Ada call:** in the package `Ricemath_Orthopoly_Gauss_Chebyshev`.
+
+```ada
+procedure Gauss_Chebyshev_T (Nodes, Weights : in out Base.Real_Array; Result : out Base.Error);
+```
+
+**Inputs:**
+
+- **`Nodes`**: the list that receives the nodes. The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576.
+- **`Weights`**: the list that receives the weights. It must have the same length as `Nodes`.
+
+**Units:** Nodes have no unit (the range -1 to 1). The weights sum to the total mass of the weight function.
+
+**Result:** Nothing. On success, `Nodes` and `Weights` hold the rule.
+
+**Errors:** the kind and the text come from `Base.Error`.
+
+- `Nodes` is empty.
+- `Nodes` has more than 1,048,576 entries.
+- `Weights` has a different length than `Nodes`.
+
+**Example:**
+
+```ada
+package Pkg is new Ricemath_Orthopoly_Gauss_Chebyshev (Base);
+declare
+   Nodes, Weights : Base.Real_Array (0 .. 4);
+   Failure        : Base.Error;
+begin
+   Pkg.Gauss_Chebyshev_T (Nodes, Weights, Failure);
+   if Failure.Kind /= Base.Status_Kind'(Base.Okay) then
+      Ada.Text_IO.Put_Line (Base.Text (Failure));
+   end if;
+end;
+```
+
+### Gauss_Chebyshev_U
+
+**In plain words:** Gives you the points and factors for a Gauss rule on the range -1 to 1, with the weight that is small near both ends. Use it when your integral has this kind of weight in it.
+
+**Ada call:** in the package `Ricemath_Orthopoly_Gauss_Chebyshev`.
+
+```ada
+procedure Gauss_Chebyshev_U (Nodes, Weights : in out Base.Real_Array; Result : out Base.Error);
+```
+
+**Inputs:**
+
+- **`Nodes`**: the list that receives the nodes. The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576.
+- **`Weights`**: the list that receives the weights. It must have the same length as `Nodes`.
+
+**Units:** Nodes have no unit (the range -1 to 1). The weights sum to the total mass of the weight function.
+
+**Result:** Nothing. On success, `Nodes` and `Weights` hold the rule.
+
+**Errors:** the kind and the text come from `Base.Error`.
+
+- `Nodes` is empty.
+- `Nodes` has more than 1,048,576 entries.
+- `Weights` has a different length than `Nodes`.
+
+**Example:**
+
+```ada
+package Pkg is new Ricemath_Orthopoly_Gauss_Chebyshev (Base);
+declare
+   Nodes, Weights : Base.Real_Array (0 .. 4);
+   Failure        : Base.Error;
+begin
+   Pkg.Gauss_Chebyshev_U (Nodes, Weights, Failure);
+   if Failure.Kind /= Base.Status_Kind'(Base.Okay) then
+      Ada.Text_IO.Put_Line (Base.Text (Failure));
+   end if;
+end;
+```
+
+### Gegenbauer_C
+
+**In plain words:** Tells you the value of the Gegenbauer polynomial of order `n` at the point `x`. Use it when you need one value, because it fits problems on the range -1 to 1 with a weight that you tune with `lambda`.
+
+**Ada call:** in the package `Ricemath_Orthopoly_Gegenbauer`.
+
+```ada
+function Gegenbauer_C (N : Natural; Lambda, X : Base.Real) return Base.Value_Result;
+```
+
+**Inputs:**
+
+- **`N`**: the order of the polynomial. It is a whole number with no unit. It must be 0 or more and at most `Max_Order` (1,048,576).
+- **`Lambda`**: the shape parameter. It is a number with no unit. It must be finite, greater than -1/2 and not 0.
+- **`X`**: the point where you want the value. It is a number with no unit. It must be finite (not NaN and not infinite). Most uses take `X` from -1 to 1 for this family.
+
+**Units:** No unit. N is a count of steps. X and the shape values have no unit.
+
+**Result:** The value, as a number of the same type as `X` (`Float` or `Long_Float`).
+
+**Errors:** the kind and the text come from `Base.Error`.
+
+- `N` is above `Max_Order` (1,048,576).
+- `Lambda` is NaN, infinite or outside its allowed range.
+- `X` is NaN or infinite.
+
+**Example:**
+
+```ada
+package Pkg is new Ricemath_Orthopoly_Gegenbauer (Base);
+declare
+   R : constant Base.Value_Result := Pkg.Gegenbauer_C (5, 1.0, 0.3);
+begin
+   if R.Success then
+      Ada.Text_IO.Put_Line (Long_Float'Image (R.Value));
+   else
+      Ada.Text_IO.Put_Line (Base.Text (R.Failure));
+   end if;
+end;
+```
+
+### Gegenbauer_C_All
+
+**In plain words:** Fills a list with the values of the Gegenbauer polynomial for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
+
+**Ada call:** in the package `Ricemath_Orthopoly_Gegenbauer`.
+
+```ada
+procedure Gegenbauer_C_All (Lambda, X : Base.Real;
+```
+
+**Inputs:**
+
+- **`x`**: the point where you want the values. It is a number with no unit. It must be finite (not NaN and not infinite).
+- **`lambda`**: the shape parameter. It is a number with no unit. It must be finite, greater than -1/2 and not 0.
+- **`Values`**: the list (slice) that receives the values. The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577.
+
+**Units:** No unit. N is a count of steps. X and the shape values have no unit.
+
+**Result:** Nothing. On success, `out[k]` holds the value for order `k`. On failure, `Values` stays unchanged.
+
+**Errors:** the kind and the text come from `Base.Error`.
+
+- `Values` is empty.
+- `Values` has more than 1,048,577 entries (the order is above `Max_Order`).
+- `lambda` is NaN, infinite or outside its allowed range.
+- `x` is NaN or infinite.
+
+**Example:**
+
+```ada
+package Pkg is new Ricemath_Orthopoly_Gegenbauer (Base);
+declare
+   Values  : Base.Real_Array (0 .. 5);
+   Failure : Base.Error;
+begin
+   Pkg.Gegenbauer_C_All (1.0, 0.3, Values, Failure);
+   if Failure.Kind /= Base.Status_Kind'(Base.Okay) then
+      Ada.Text_IO.Put_Line (Base.Text (Failure));
+   end if;
+end;
+```
+
+### Gegenbauer_C_With_Derivative
+
+**In plain words:** Tells you the value of the Gegenbauer polynomial and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
+
+**Ada call:** in the package `Ricemath_Orthopoly_Gegenbauer`.
+
+```ada
+function Gegenbauer_C_With_Derivative (N : Natural; Lambda, X : Base.Real) return Base.Derivative_Result;
+```
+
+**Inputs:**
+
+- **`N`**: the order of the polynomial. It is a whole number with no unit. It must be 0 or more and at most `Max_Order` (1,048,576).
+- **`Lambda`**: the shape parameter. It is a number with no unit. It must be finite, greater than -1/2 and not 0.
+- **`X`**: the point where you want the value. It is a number with no unit. It must be finite (not NaN and not infinite). Most uses take `X` from -1 to 1 for this family.
+
+**Units:** No unit. N is a count of steps. X and the shape values have no unit.
+
+**Result:** A pair: the value and the slope, both of the same type as `X`.
+
+**Errors:** the kind and the text come from `Base.Error`.
+
+- `N` is above `Max_Order` (1,048,576).
+- `Lambda` is NaN, infinite or outside its allowed range.
+- `X` is NaN or infinite.
+
+**Example:**
+
+```ada
+package Pkg is new Ricemath_Orthopoly_Gegenbauer (Base);
+declare
+   R : constant Base.Derivative_Result := Pkg.Gegenbauer_C_With_Derivative (5, 1.0, 0.3);
+begin
+   if R.Success then
+      Ada.Text_IO.Put_Line (Long_Float'Image (R.Value) & Long_Float'Image (R.Derivative));
+   else
+      Ada.Text_IO.Put_Line (Base.Text (R.Failure));
+   end if;
+end;
+```
+
+### Gen_Laguerre_L
+
+**In plain words:** Tells you the value of the generalized Laguerre polynomial of order `n` at the point `x`. Use it when you need one value, because it fits problems on the range from 0 to infinity when you must tune the weight with `alpha`.
+
+**Ada call:** in the package `Ricemath_Orthopoly_Laguerre`.
+
+```ada
+function Gen_Laguerre_L (N : Natural; Alpha, X : Base.Real) return Base.Value_Result;
+```
+
+**Inputs:**
+
+- **`N`**: the order of the polynomial. It is a whole number with no unit. It must be 0 or more and at most `Max_Order` (1,048,576).
+- **`Alpha`**: the shape parameter. It is a number with no unit. It must be finite and greater than -1. The value 0 gives the plain Laguerre polynomial.
+- **`X`**: the point where you want the value. It is a number with no unit. It must be finite (not NaN and not infinite). Most uses take `X` of 0 or more for this family.
+
+**Units:** No unit. N is a count of steps. X and the shape values have no unit.
+
+**Result:** The value, as a number of the same type as `X` (`Float` or `Long_Float`).
+
+**Errors:** the kind and the text come from `Base.Error`.
+
+- `N` is above `Max_Order` (1,048,576).
+- `Alpha` is NaN, infinite or outside its allowed range.
+- `X` is NaN or infinite.
+
+**Example:**
+
+```ada
+package Pkg is new Ricemath_Orthopoly_Laguerre (Base);
+declare
+   R : constant Base.Value_Result := Pkg.Gen_Laguerre_L (5, 0.5, 0.3);
+begin
+   if R.Success then
+      Ada.Text_IO.Put_Line (Long_Float'Image (R.Value));
+   else
+      Ada.Text_IO.Put_Line (Base.Text (R.Failure));
+   end if;
+end;
+```
+
+### Gen_Laguerre_L_All
+
+**In plain words:** Fills a list with the values of the generalized Laguerre polynomial for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
+
+**Ada call:** in the package `Ricemath_Orthopoly_Laguerre`.
+
+```ada
+procedure Gen_Laguerre_L_All (Alpha, X : Base.Real;
+```
+
+**Inputs:**
+
+- **`x`**: the point where you want the values. It is a number with no unit. It must be finite (not NaN and not infinite).
+- **`alpha`**: the shape parameter. It is a number with no unit. It must be finite and greater than -1. The value 0 gives the plain Laguerre polynomial.
+- **`Values`**: the list (slice) that receives the values. The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577.
+
+**Units:** No unit. N is a count of steps. X and the shape values have no unit.
+
+**Result:** Nothing. On success, `out[k]` holds the value for order `k`. On failure, `Values` stays unchanged.
+
+**Errors:** the kind and the text come from `Base.Error`.
+
+- `Values` is empty.
+- `Values` has more than 1,048,577 entries (the order is above `Max_Order`).
+- `alpha` is NaN, infinite or outside its allowed range.
+- `x` is NaN or infinite.
+
+**Example:**
+
+```ada
+package Pkg is new Ricemath_Orthopoly_Laguerre (Base);
+declare
+   Values  : Base.Real_Array (0 .. 5);
+   Failure : Base.Error;
+begin
+   Pkg.Gen_Laguerre_L_All (0.5, 0.3, Values, Failure);
+   if Failure.Kind /= Base.Status_Kind'(Base.Okay) then
+      Ada.Text_IO.Put_Line (Base.Text (Failure));
+   end if;
+end;
+```
+
+### Gen_Laguerre_L_With_Derivative
+
+**In plain words:** Tells you the value of the generalized Laguerre polynomial and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
+
+**Ada call:** in the package `Ricemath_Orthopoly_Laguerre`.
+
+```ada
+function Gen_Laguerre_L_With_Derivative (N : Natural; Alpha, X : Base.Real) return Base.Derivative_Result;
+```
+
+**Inputs:**
+
+- **`N`**: the order of the polynomial. It is a whole number with no unit. It must be 0 or more and at most `Max_Order` (1,048,576).
+- **`Alpha`**: the shape parameter. It is a number with no unit. It must be finite and greater than -1. The value 0 gives the plain Laguerre polynomial.
+- **`X`**: the point where you want the value. It is a number with no unit. It must be finite (not NaN and not infinite). Most uses take `X` of 0 or more for this family.
+
+**Units:** No unit. N is a count of steps. X and the shape values have no unit.
+
+**Result:** A pair: the value and the slope, both of the same type as `X`.
+
+**Errors:** the kind and the text come from `Base.Error`.
+
+- `N` is above `Max_Order` (1,048,576).
+- `Alpha` is NaN, infinite or outside its allowed range.
+- `X` is NaN or infinite.
+
+**Example:**
+
+```ada
+package Pkg is new Ricemath_Orthopoly_Laguerre (Base);
+declare
+   R : constant Base.Derivative_Result := Pkg.Gen_Laguerre_L_With_Derivative (5, 0.5, 0.3);
+begin
+   if R.Success then
+      Ada.Text_IO.Put_Line (Long_Float'Image (R.Value) & Long_Float'Image (R.Derivative));
+   else
+      Ada.Text_IO.Put_Line (Base.Text (R.Failure));
+   end if;
+end;
+```
+
+### Hermite_H
+
+**In plain words:** Tells you the value of the Hermite polynomial in the physicists' form of order `n` at the point `x`. Use it when you need one value, because it fits problems on the whole number line, such as the quantum oscillator.
+
+**Ada call:** in the package `Ricemath_Orthopoly_Hermite`.
+
+```ada
+function Hermite_H (N : Natural; X : Base.Real) return Base.Value_Result;
+```
+
+**Inputs:**
+
+- **`N`**: the order of the polynomial. It is a whole number with no unit. It must be 0 or more and at most `Max_Order` (1,048,576).
+- **`X`**: the point where you want the value. It is a number with no unit. It must be finite (not NaN and not infinite). Any finite number is allowed.
+
+**Units:** No unit. N is a count of steps. X and the shape values have no unit.
+
+**Result:** The value, as a number of the same type as `X` (`Float` or `Long_Float`).
+
+**Errors:** the kind and the text come from `Base.Error`.
+
+- `N` is above `Max_Order` (1,048,576).
+- `X` is NaN or infinite.
+
+**Example:**
+
+```ada
+package Pkg is new Ricemath_Orthopoly_Hermite (Base);
+declare
+   R : constant Base.Value_Result := Pkg.Hermite_H (5, 0.3);
+begin
+   if R.Success then
+      Ada.Text_IO.Put_Line (Long_Float'Image (R.Value));
+   else
+      Ada.Text_IO.Put_Line (Base.Text (R.Failure));
+   end if;
+end;
+```
+
+### Hermite_H_All
+
+**In plain words:** Fills a list with the values of the Hermite polynomial in the physicists' form for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
+
+**Ada call:** in the package `Ricemath_Orthopoly_Hermite`.
+
+```ada
+procedure Hermite_H_All (X : Base.Real; Values : in out Base.Real_Array; Result : out Base.Error);
+```
+
+**Inputs:**
+
+- **`X`**: the point where you want the values. It is a number with no unit. It must be finite (not NaN and not infinite).
+- **`Values`**: the list (slice) that receives the values. The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577.
+
+**Units:** No unit. N is a count of steps. X and the shape values have no unit.
+
+**Result:** Nothing. On success, `out[k]` holds the value for order `k`. On failure, `Values` stays unchanged.
+
+**Errors:** the kind and the text come from `Base.Error`.
+
+- `Values` is empty.
+- `Values` has more than 1,048,577 entries (the order is above `Max_Order`).
+- `X` is NaN or infinite.
+
+**Example:**
+
+```ada
+package Pkg is new Ricemath_Orthopoly_Hermite (Base);
+declare
+   Values  : Base.Real_Array (0 .. 5);
+   Failure : Base.Error;
+begin
+   Pkg.Hermite_H_All (0.3, Values, Failure);
+   if Failure.Kind /= Base.Status_Kind'(Base.Okay) then
+      Ada.Text_IO.Put_Line (Base.Text (Failure));
+   end if;
+end;
+```
+
+### Hermite_H_With_Derivative
+
+**In plain words:** Tells you the value of the Hermite polynomial in the physicists' form and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
+
+**Ada call:** in the package `Ricemath_Orthopoly_Hermite`.
+
+```ada
+function Hermite_H_With_Derivative (N : Natural; X : Base.Real) return Base.Derivative_Result;
+```
+
+**Inputs:**
+
+- **`N`**: the order of the polynomial. It is a whole number with no unit. It must be 0 or more and at most `Max_Order` (1,048,576).
+- **`X`**: the point where you want the value. It is a number with no unit. It must be finite (not NaN and not infinite). Any finite number is allowed.
+
+**Units:** No unit. N is a count of steps. X and the shape values have no unit.
+
+**Result:** A pair: the value and the slope, both of the same type as `X`.
+
+**Errors:** the kind and the text come from `Base.Error`.
+
+- `N` is above `Max_Order` (1,048,576).
+- `X` is NaN or infinite.
+
+**Example:**
+
+```ada
+package Pkg is new Ricemath_Orthopoly_Hermite (Base);
+declare
+   R : constant Base.Derivative_Result := Pkg.Hermite_H_With_Derivative (5, 0.3);
+begin
+   if R.Success then
+      Ada.Text_IO.Put_Line (Long_Float'Image (R.Value) & Long_Float'Image (R.Derivative));
+   else
+      Ada.Text_IO.Put_Line (Base.Text (R.Failure));
+   end if;
+end;
+```
+
+### Hermite_He
+
+**In plain words:** Tells you the value of the Hermite polynomial in the probabilists' form of order `n` at the point `x`. Use it when you need one value, because it fits problems with the bell curve of statistics.
+
+**Ada call:** in the package `Ricemath_Orthopoly_Hermite`.
+
+```ada
+function Hermite_He (N : Natural; X : Base.Real) return Base.Value_Result;
+```
+
+**Inputs:**
+
+- **`N`**: the order of the polynomial. It is a whole number with no unit. It must be 0 or more and at most `Max_Order` (1,048,576).
+- **`X`**: the point where you want the value. It is a number with no unit. It must be finite (not NaN and not infinite). Any finite number is allowed.
+
+**Units:** No unit. N is a count of steps. X and the shape values have no unit.
+
+**Result:** The value, as a number of the same type as `X` (`Float` or `Long_Float`).
+
+**Errors:** the kind and the text come from `Base.Error`.
+
+- `N` is above `Max_Order` (1,048,576).
+- `X` is NaN or infinite.
+
+**Example:**
+
+```ada
+package Pkg is new Ricemath_Orthopoly_Hermite (Base);
+declare
+   R : constant Base.Value_Result := Pkg.Hermite_He (5, 0.3);
+begin
+   if R.Success then
+      Ada.Text_IO.Put_Line (Long_Float'Image (R.Value));
+   else
+      Ada.Text_IO.Put_Line (Base.Text (R.Failure));
+   end if;
+end;
+```
+
+### Hermite_He_All
+
+**In plain words:** Fills a list with the values of the Hermite polynomial in the probabilists' form for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
+
+**Ada call:** in the package `Ricemath_Orthopoly_Hermite`.
+
+```ada
+procedure Hermite_He_All (X : Base.Real; Values : in out Base.Real_Array; Result : out Base.Error);
+```
+
+**Inputs:**
+
+- **`X`**: the point where you want the values. It is a number with no unit. It must be finite (not NaN and not infinite).
+- **`Values`**: the list (slice) that receives the values. The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577.
+
+**Units:** No unit. N is a count of steps. X and the shape values have no unit.
+
+**Result:** Nothing. On success, `out[k]` holds the value for order `k`. On failure, `Values` stays unchanged.
+
+**Errors:** the kind and the text come from `Base.Error`.
+
+- `Values` is empty.
+- `Values` has more than 1,048,577 entries (the order is above `Max_Order`).
+- `X` is NaN or infinite.
+
+**Example:**
+
+```ada
+package Pkg is new Ricemath_Orthopoly_Hermite (Base);
+declare
+   Values  : Base.Real_Array (0 .. 5);
+   Failure : Base.Error;
+begin
+   Pkg.Hermite_He_All (0.3, Values, Failure);
+   if Failure.Kind /= Base.Status_Kind'(Base.Okay) then
+      Ada.Text_IO.Put_Line (Base.Text (Failure));
+   end if;
+end;
+```
+
+### Hermite_He_With_Derivative
+
+**In plain words:** Tells you the value of the Hermite polynomial in the probabilists' form and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
+
+**Ada call:** in the package `Ricemath_Orthopoly_Hermite`.
+
+```ada
+function Hermite_He_With_Derivative (N : Natural; X : Base.Real) return Base.Derivative_Result;
+```
+
+**Inputs:**
+
+- **`N`**: the order of the polynomial. It is a whole number with no unit. It must be 0 or more and at most `Max_Order` (1,048,576).
+- **`X`**: the point where you want the value. It is a number with no unit. It must be finite (not NaN and not infinite). Any finite number is allowed.
+
+**Units:** No unit. N is a count of steps. X and the shape values have no unit.
+
+**Result:** A pair: the value and the slope, both of the same type as `X`.
+
+**Errors:** the kind and the text come from `Base.Error`.
+
+- `N` is above `Max_Order` (1,048,576).
+- `X` is NaN or infinite.
+
+**Example:**
+
+```ada
+package Pkg is new Ricemath_Orthopoly_Hermite (Base);
+declare
+   R : constant Base.Derivative_Result := Pkg.Hermite_He_With_Derivative (5, 0.3);
+begin
+   if R.Success then
+      Ada.Text_IO.Put_Line (Long_Float'Image (R.Value) & Long_Float'Image (R.Derivative));
+   else
+      Ada.Text_IO.Put_Line (Base.Text (R.Failure));
+   end if;
+end;
+```
+
+### Jacobi_P
+
+**In plain words:** Tells you the value of the Jacobi polynomial of order `n` at the point `x`. Use it when you need one value, because it is the general family on the range -1 to 1; the Legendre, Chebyshev and Gegenbauer families are special cases.
+
+**Ada call:** in the package `Ricemath_Orthopoly_Jacobi`.
+
+```ada
+function Jacobi_P (N : Natural; Alpha, Beta, X : Base.Real) return Base.Value_Result;
+```
+
+**Inputs:**
+
+- **`N`**: the order of the polynomial. It is a whole number with no unit. It must be 0 or more and at most `Max_Order` (1,048,576).
+- **`Alpha`**: the first shape parameter. It is a number with no unit. It must be finite and greater than -1.
+- **`Beta`**: the second shape parameter. It is a number with no unit. It must be finite and greater than -1.
+- **`X`**: the point where you want the value. It is a number with no unit. It must be finite (not NaN and not infinite). Most uses take `X` from -1 to 1 for this family.
+
+**Units:** No unit. N is a count of steps. X and the shape values have no unit.
+
+**Result:** The value, as a number of the same type as `X` (`Float` or `Long_Float`).
+
+**Errors:** the kind and the text come from `Base.Error`.
+
+- `N` is above `Max_Order` (1,048,576).
+- `Alpha` is NaN, infinite or outside its allowed range.
+- `Beta` is NaN, infinite or outside its allowed range.
+- `X` is NaN or infinite.
+
+**Example:**
+
+```ada
+package Pkg is new Ricemath_Orthopoly_Jacobi (Base);
+declare
+   R : constant Base.Value_Result := Pkg.Jacobi_P (5, 0.5, 0.5, 0.3);
+begin
+   if R.Success then
+      Ada.Text_IO.Put_Line (Long_Float'Image (R.Value));
+   else
+      Ada.Text_IO.Put_Line (Base.Text (R.Failure));
+   end if;
+end;
+```
+
+### Jacobi_P_All
+
+**In plain words:** Fills a list with the values of the Jacobi polynomial for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
+
+**Ada call:** in the package `Ricemath_Orthopoly_Jacobi`.
+
+```ada
+procedure Jacobi_P_All (Alpha, Beta, X : Base.Real;
+```
+
+**Inputs:**
+
+- **`x`**: the point where you want the values. It is a number with no unit. It must be finite (not NaN and not infinite).
+- **`alpha`**: the first shape parameter. It is a number with no unit. It must be finite and greater than -1.
+- **`beta`**: the second shape parameter. It is a number with no unit. It must be finite and greater than -1.
+- **`Values`**: the list (slice) that receives the values. The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577.
+
+**Units:** No unit. N is a count of steps. X and the shape values have no unit.
+
+**Result:** Nothing. On success, `out[k]` holds the value for order `k`. On failure, `Values` stays unchanged.
+
+**Errors:** the kind and the text come from `Base.Error`.
+
+- `Values` is empty.
+- `Values` has more than 1,048,577 entries (the order is above `Max_Order`).
+- `alpha` is NaN, infinite or outside its allowed range.
+- `beta` is NaN, infinite or outside its allowed range.
+- `x` is NaN or infinite.
+
+**Example:**
+
+```ada
+package Pkg is new Ricemath_Orthopoly_Jacobi (Base);
+declare
+   Values  : Base.Real_Array (0 .. 5);
+   Failure : Base.Error;
+begin
+   Pkg.Jacobi_P_All (0.5, 0.5, 0.3, Values, Failure);
+   if Failure.Kind /= Base.Status_Kind'(Base.Okay) then
+      Ada.Text_IO.Put_Line (Base.Text (Failure));
+   end if;
+end;
+```
+
+### Jacobi_P_With_Derivative
+
+**In plain words:** Tells you the value of the Jacobi polynomial and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
+
+**Ada call:** in the package `Ricemath_Orthopoly_Jacobi`.
+
+```ada
+function Jacobi_P_With_Derivative (N : Natural; Alpha, Beta, X : Base.Real) return Base.Derivative_Result;
+```
+
+**Inputs:**
+
+- **`N`**: the order of the polynomial. It is a whole number with no unit. It must be 0 or more and at most `Max_Order` (1,048,576).
+- **`Alpha`**: the first shape parameter. It is a number with no unit. It must be finite and greater than -1.
+- **`Beta`**: the second shape parameter. It is a number with no unit. It must be finite and greater than -1.
+- **`X`**: the point where you want the value. It is a number with no unit. It must be finite (not NaN and not infinite). Most uses take `X` from -1 to 1 for this family.
+
+**Units:** No unit. N is a count of steps. X and the shape values have no unit.
+
+**Result:** A pair: the value and the slope, both of the same type as `X`.
+
+**Errors:** the kind and the text come from `Base.Error`.
+
+- `N` is above `Max_Order` (1,048,576).
+- `Alpha` is NaN, infinite or outside its allowed range.
+- `Beta` is NaN, infinite or outside its allowed range.
+- `X` is NaN or infinite.
+
+**Example:**
+
+```ada
+package Pkg is new Ricemath_Orthopoly_Jacobi (Base);
+declare
+   R : constant Base.Derivative_Result := Pkg.Jacobi_P_With_Derivative (5, 0.5, 0.5, 0.3);
+begin
+   if R.Success then
+      Ada.Text_IO.Put_Line (Long_Float'Image (R.Value) & Long_Float'Image (R.Derivative));
+   else
+      Ada.Text_IO.Put_Line (Base.Text (R.Failure));
+   end if;
+end;
+```
+
+### Laguerre_L
+
+**In plain words:** Tells you the value of the Laguerre polynomial of order `n` at the point `x`. Use it when you need one value, because it fits problems on the range from 0 to infinity, with a weight that falls fast.
+
+**Ada call:** in the package `Ricemath_Orthopoly_Laguerre`.
+
+```ada
+function Laguerre_L (N : Natural; X : Base.Real) return Base.Value_Result;
+```
+
+**Inputs:**
+
+- **`N`**: the order of the polynomial. It is a whole number with no unit. It must be 0 or more and at most `Max_Order` (1,048,576).
+- **`X`**: the point where you want the value. It is a number with no unit. It must be finite (not NaN and not infinite). Most uses take `X` of 0 or more for this family.
+
+**Units:** No unit. N is a count of steps. X and the shape values have no unit.
+
+**Result:** The value, as a number of the same type as `X` (`Float` or `Long_Float`).
+
+**Errors:** the kind and the text come from `Base.Error`.
+
+- `N` is above `Max_Order` (1,048,576).
+- `X` is NaN or infinite.
+
+**Example:**
+
+```ada
+package Pkg is new Ricemath_Orthopoly_Laguerre (Base);
+declare
+   R : constant Base.Value_Result := Pkg.Laguerre_L (5, 0.3);
+begin
+   if R.Success then
+      Ada.Text_IO.Put_Line (Long_Float'Image (R.Value));
+   else
+      Ada.Text_IO.Put_Line (Base.Text (R.Failure));
+   end if;
+end;
+```
+
+### Laguerre_L_All
+
+**In plain words:** Fills a list with the values of the Laguerre polynomial for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
+
+**Ada call:** in the package `Ricemath_Orthopoly_Laguerre`.
+
+```ada
+procedure Laguerre_L_All (X : Base.Real; Values : in out Base.Real_Array; Result : out Base.Error);
+```
+
+**Inputs:**
+
+- **`X`**: the point where you want the values. It is a number with no unit. It must be finite (not NaN and not infinite).
+- **`Values`**: the list (slice) that receives the values. The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577.
+
+**Units:** No unit. N is a count of steps. X and the shape values have no unit.
+
+**Result:** Nothing. On success, `out[k]` holds the value for order `k`. On failure, `Values` stays unchanged.
+
+**Errors:** the kind and the text come from `Base.Error`.
+
+- `Values` is empty.
+- `Values` has more than 1,048,577 entries (the order is above `Max_Order`).
+- `X` is NaN or infinite.
+
+**Example:**
+
+```ada
+package Pkg is new Ricemath_Orthopoly_Laguerre (Base);
+declare
+   Values  : Base.Real_Array (0 .. 5);
+   Failure : Base.Error;
+begin
+   Pkg.Laguerre_L_All (0.3, Values, Failure);
+   if Failure.Kind /= Base.Status_Kind'(Base.Okay) then
+      Ada.Text_IO.Put_Line (Base.Text (Failure));
+   end if;
+end;
+```
+
+### Laguerre_L_With_Derivative
+
+**In plain words:** Tells you the value of the Laguerre polynomial and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
+
+**Ada call:** in the package `Ricemath_Orthopoly_Laguerre`.
+
+```ada
+function Laguerre_L_With_Derivative (N : Natural; X : Base.Real) return Base.Derivative_Result;
+```
+
+**Inputs:**
+
+- **`N`**: the order of the polynomial. It is a whole number with no unit. It must be 0 or more and at most `Max_Order` (1,048,576).
+- **`X`**: the point where you want the value. It is a number with no unit. It must be finite (not NaN and not infinite). Most uses take `X` of 0 or more for this family.
+
+**Units:** No unit. N is a count of steps. X and the shape values have no unit.
+
+**Result:** A pair: the value and the slope, both of the same type as `X`.
+
+**Errors:** the kind and the text come from `Base.Error`.
+
+- `N` is above `Max_Order` (1,048,576).
+- `X` is NaN or infinite.
+
+**Example:**
+
+```ada
+package Pkg is new Ricemath_Orthopoly_Laguerre (Base);
+declare
+   R : constant Base.Derivative_Result := Pkg.Laguerre_L_With_Derivative (5, 0.3);
+begin
+   if R.Success then
+      Ada.Text_IO.Put_Line (Long_Float'Image (R.Value) & Long_Float'Image (R.Derivative));
+   else
+      Ada.Text_IO.Put_Line (Base.Text (R.Failure));
+   end if;
+end;
+```
+
+### Lanczos
+
+**In plain words:** Finds the recurrence coefficients of a list of weighted points, with a method that stays accurate when `stieltjes` loses digits. Use it for larger lists.
+
+**Ada call:** in the package `Ricemath_Orthopoly_Discrete`.
+
+```ada
+procedure Lanczos (Nodes, Weights : Base.Real_Array;
+```
+
+**Inputs:**
+
+- **`nodes`**: the points, `N` of them, in the unit of your variable. Each must be finite. `N` is from 1 to 1,048,576.
+- **`weights`**: the mass of each point, `N` of them. Each must be finite and greater than 0.
+- **`alpha`** and **`beta`**: lists that receive the coefficients. They must have the same length, from 1 up to `N`.
+- **`work`**: scratch space of exactly 2 times `N` entries.
+
+**Units:** Nodes and Alpha have the unit of your variable. Weights are masses. Beta has the mass times the unit of the nodes squared to the power k.
+
+**Result:** Nothing. On success, `alpha` and `beta` hold the coefficients. `beta[0]` is the total mass.
+
+**Errors:** the kind and the text come from `Base.Error`.
+
+- `nodes` is empty.
+- `nodes` has more than 1,048,576 entries.
+- `weights`, `alpha`, `beta` or `work` has a wrong length.
+- A node is NaN or infinite, or a weight is NaN, infinite or not above 0.
+
+**Example:**
+
+```ada
+package Pkg is new Ricemath_Orthopoly_Discrete (Base);
+declare
+   Nodes   : constant Base.Real_Array := (0 => 0.0, 1 => 1.0, 2 => 2.0);
+   Weights : constant Base.Real_Array := (0 => 1.0, 1 => 1.0, 2 => 1.0);
+   Alpha, Beta : Base.Real_Array (0 .. 2);
+   Work    : Base.Real_Array (0 .. 5);
+   Failure : Base.Error;
+begin
+   Pkg.Lanczos (Nodes, Weights, Alpha, Beta, Work, Failure);
+   if Failure.Kind /= Base.Status_Kind'(Base.Okay) then
+      Ada.Text_IO.Put_Line (Base.Text (Failure));
+   end if;
+end;
+```
+
+### Legendre_P
+
+**In plain words:** Tells you the value of the Legendre polynomial of order `n` at the point `x`. Use it when you need one value, because it is the basic family on the range -1 to 1, used for averages and for curve fitting.
+
+**Ada call:** in the package `Ricemath_Orthopoly_Legendre`.
+
+```ada
+procedure Legendre_P (N : Natural;
+function Legendre_P (N : Natural; X : Base.Real) return Base.Value_Result;
+```
+
+**Inputs:**
+
+- **`N`**: the order of the polynomial. It is a whole number with no unit. It must be 0 or more and at most `Max_Order` (1,048,576).
+- **`X`**: the point where you want the value. It is a number with no unit. It must be finite (not NaN and not infinite). Most uses take `X` from -1 to 1 for this family.
+
+**Units:** No unit. N is a count of steps. X and the shape values have no unit.
+
+**Result:** The value, as a number of the same type as `X` (`Float` or `Long_Float`).
+
+**Errors:** the kind and the text come from `Base.Error`.
+
+- `N` is above `Max_Order` (1,048,576).
+- `X` is NaN or infinite.
+
+**Example:**
+
+```ada
+package Pkg is new Ricemath_Orthopoly_Legendre (Base);
+declare
+   R : constant Base.Value_Result := Pkg.Legendre_P (5, 0.3);
+begin
+   if R.Success then
+      Ada.Text_IO.Put_Line (Long_Float'Image (R.Value));
+   else
+      Ada.Text_IO.Put_Line (Base.Text (R.Failure));
+   end if;
+end;
+```
+
+### Legendre_P_All
+
+**In plain words:** Fills a list with the values of the Legendre polynomial for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
+
+**Ada call:** in the package `Ricemath_Orthopoly_Legendre`.
+
+```ada
+procedure Legendre_P_All (X : Base.Real; Values : in out Base.Real_Array; Result : out Base.Error);
+```
+
+**Inputs:**
+
+- **`X`**: the point where you want the values. It is a number with no unit. It must be finite (not NaN and not infinite).
+- **`Values`**: the list (slice) that receives the values. The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577.
+
+**Units:** No unit. N is a count of steps. X and the shape values have no unit.
+
+**Result:** Nothing. On success, `out[k]` holds the value for order `k`. On failure, `Values` stays unchanged.
+
+**Errors:** the kind and the text come from `Base.Error`.
+
+- `Values` is empty.
+- `Values` has more than 1,048,577 entries (the order is above `Max_Order`).
+- `X` is NaN or infinite.
+
+**Example:**
+
+```ada
+package Pkg is new Ricemath_Orthopoly_Legendre (Base);
+declare
+   Values  : Base.Real_Array (0 .. 5);
+   Failure : Base.Error;
+begin
+   Pkg.Legendre_P_All (0.3, Values, Failure);
+   if Failure.Kind /= Base.Status_Kind'(Base.Okay) then
+      Ada.Text_IO.Put_Line (Base.Text (Failure));
+   end if;
+end;
+```
+
+### Legendre_P_With_Derivative
+
+**In plain words:** Tells you the value of the Legendre polynomial and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
+
+**Ada call:** in the package `Ricemath_Orthopoly_Legendre`.
+
+```ada
+procedure Legendre_P_With_Derivative (N : Natural;
+function Legendre_P_With_Derivative (N : Natural; X : Base.Real) return Base.Derivative_Result;
+```
+
+**Inputs:**
+
+- **`N`**: the order of the polynomial. It is a whole number with no unit. It must be 0 or more and at most `Max_Order` (1,048,576).
+- **`X`**: the point where you want the value. It is a number with no unit. It must be finite (not NaN and not infinite). Most uses take `X` from -1 to 1 for this family.
+
+**Units:** No unit. N is a count of steps. X and the shape values have no unit.
+
+**Result:** A pair: the value and the slope, both of the same type as `X`.
+
+**Errors:** the kind and the text come from `Base.Error`.
+
+- `N` is above `Max_Order` (1,048,576).
+- `X` is NaN or infinite.
+
+**Example:**
+
+```ada
+package Pkg is new Ricemath_Orthopoly_Legendre (Base);
+declare
+   R : constant Base.Derivative_Result := Pkg.Legendre_P_With_Derivative (5, 0.3);
+begin
+   if R.Success then
+      Ada.Text_IO.Put_Line (Long_Float'Image (R.Value) & Long_Float'Image (R.Derivative));
+   else
+      Ada.Text_IO.Put_Line (Base.Text (R.Failure));
+   end if;
+end;
+```
+
+### Legendre_Series
+
+**In plain words:** Tells you the value at `x` of a sum of Legendre polynomials, when you know the factor of each one. Use it when you fitted a curve with this family and now need its value at a point.
+
+**Ada call:** in the package `Ricemath_Orthopoly_Series`.
+
+```ada
+function Legendre_Series (Coeffs : Base.Real_Array; X : Base.Real) return Base.Value_Result;
+```
+
+**Inputs:**
+
+- **`Coeffs`**: the factor of each polynomial; entry `k` goes with order `k`. They have the unit of the curve. It must have 1 or more entries. Each entry must be finite.
+- **`X`**: the point. It has no unit. It must be finite. The accuracy limits hold for `X` from -1 to 1.
+
+**Units:** The coefficients and the result share one unit (the unit of the series value). X has no unit and the bound holds on -1 to 1 only.
+
+**Result:** The value of the sum, as a number of the same type as `X`.
+
+**Errors:** the kind and the text come from `Base.Error`.
+
+- `Coeffs` is empty.
+- `Coeffs` has more than 1,048,577 entries.
+- An entry of `Coeffs` is NaN or infinite.
+- `X` is NaN or infinite.
+
+**Example:**
+
+```ada
+package Pkg is new Ricemath_Orthopoly_Series (Base);
+declare
+   Coeffs : constant Base.Real_Array := (0 => 1.0, 1 => 0.5, 2 => 0.25);
+   R : constant Base.Value_Result := Pkg.Legendre_Series (Coeffs, 0.3);
+begin
+   if R.Success then
+      Ada.Text_IO.Put_Line (Long_Float'Image (R.Value));
+   else
+      Ada.Text_IO.Put_Line (Base.Text (R.Failure));
+   end if;
+end;
+```
+
+### Recurrence_Coefficients
+
+**In plain words:** Tells you the two numbers that link order `k` of a family to the next order, in the monic form. Use it when you build a Gauss rule for your own weight or check a family by hand.
+
+**Ada call:** in the package `Ricemath_Orthopoly_Recurrence`.
+
+```ada
+function Recurrence_Coefficients (Item : Base.Family; K : Natural) return Pair_Result;
+```
+
+**Inputs:**
+
+- **`family`**: the family, as a `Family` value (for example `Family::Legendre` or `Family::Jacobi { alpha, beta }`). Its shape parameters have no unit. Laguerre and Jacobi need `alpha` and Jacobi needs `beta`, each finite and greater than -1. Gegenbauer needs `lambda`, finite, greater than -1/2 and not 0.
+- **`K`**: the step. It is a whole number with no unit. It must be 0 or more and at most `Max_Order` (1,048,576).
+
+**Units:** The shape values Alpha, Beta and Lambda have no unit. The pairs have no unit.
+
+**Result:** A pair `(alpha, beta)` of numbers of the same type as the shape parameters of `family`.
+
+**Errors:** the kind and the text come from `Base.Error`.
+
+- `K` is above `Max_Order`.
+- A shape parameter of `family` is NaN, infinite or outside its allowed range.
+
+**Example:**
+
+```ada
+package Pkg is new Ricemath_Orthopoly_Recurrence (Base);
+declare
+   R : constant Pkg.Pair_Result :=
+     Pkg.Recurrence_Coefficients ((Kind => Base.Legendre), 3);
+begin
+   if not R.Success then
+      Ada.Text_IO.Put_Line (Base.Text (R.Failure));
+   end if;
+   if Failure.Kind /= Base.Status_Kind'(Base.Okay) then
+      Ada.Text_IO.Put_Line (Base.Text (Failure));
+   end if;
+end;
+```
+
+### Recurrence_Table
+
+**In plain words:** Fills two lists with the recurrence coefficients of a family for many steps at once. Use it when you need the whole table, for example to feed `gauss_from_recurrence`.
+
+**Ada call:** in the package `Ricemath_Orthopoly_Recurrence`.
+
+```ada
+procedure Recurrence_Table (Item : Base.Family;
+```
+
+**Inputs:**
+
+- **`family`**: the family, as a `Family` value (for example `Family::Legendre` or `Family::Jacobi { alpha, beta }`). Its shape parameters have no unit. Laguerre and Jacobi need `alpha` and Jacobi needs `beta`, each finite and greater than -1. Gegenbauer needs `lambda`, finite, greater than -1/2 and not 0.
+- **`alpha`**: the list that receives the first number of each pair. It must have 1 or more entries, and at most 1,048,577.
+- **`beta`**: the list that receives the second number of each pair. It must have the same length as `alpha`.
+
+**Units:** The shape values Alpha, Beta and Lambda have no unit. The pairs have no unit.
+
+**Result:** Nothing. On success, `alpha[k]` and `beta[k]` hold the pair for step `k`.
+
+**Errors:** the kind and the text come from `Base.Error`.
+
+- `alpha` is empty.
+- `alpha` has more than 1,048,577 entries.
+- `beta` and `alpha` have different lengths.
+- A shape parameter of `family` is NaN, infinite or outside its allowed range.
+
+**Example:**
+
+```ada
+package Pkg is new Ricemath_Orthopoly_Recurrence (Base);
+declare
+   Alpha, Beta : Base.Real_Array (0 .. 7);
+   Failure     : Base.Error;
+begin
+   Pkg.Recurrence_Table ((Kind => Base.Legendre), Alpha, Beta, Failure);
+   if Failure.Kind /= Base.Status_Kind'(Base.Okay) then
+      Ada.Text_IO.Put_Line (Base.Text (Failure));
+   end if;
+end;
+```
+
+### Stieltjes
+
+**In plain words:** Finds the recurrence coefficients of a list of weighted points. Use it when you have measured points with masses and want the polynomials that fit them.
+
+**Ada call:** in the package `Ricemath_Orthopoly_Discrete`.
+
+```ada
+procedure Stieltjes (Nodes, Weights : Base.Real_Array;
+```
+
+**Inputs:**
+
+- **`nodes`**: the points, `N` of them, in the unit of your variable. Each must be finite. `N` is from 1 to 1,048,576.
+- **`weights`**: the mass of each point, `N` of them. Each must be finite and greater than 0.
+- **`alpha`** and **`beta`**: lists that receive the coefficients. They must have the same length, from 1 up to `N`.
+- **`work`**: scratch space of exactly 2 times `N` entries.
+
+**Units:** Nodes and Alpha have the unit of your variable. Weights are masses. Beta has the mass times the unit of the nodes squared to the power k.
+
+**Result:** Nothing. On success, `alpha` and `beta` hold the coefficients. `beta[0]` is the total mass.
+
+**Errors:** the kind and the text come from `Base.Error`.
+
+- `nodes` is empty.
+- `nodes` has more than 1,048,576 entries.
+- `weights`, `alpha`, `beta` or `work` has a wrong length.
+- A node is NaN or infinite, or a weight is NaN, infinite or not above 0.
+- A residual norm is not above 0 or is not finite. This happens when there are too few different points.
+
+**Example:**
+
+```ada
+package Pkg is new Ricemath_Orthopoly_Discrete (Base);
+declare
+   Nodes   : constant Base.Real_Array := (0 => 0.0, 1 => 1.0, 2 => 2.0);
+   Weights : constant Base.Real_Array := (0 => 1.0, 1 => 1.0, 2 => 1.0);
+   Alpha, Beta : Base.Real_Array (0 .. 2);
+   Work    : Base.Real_Array (0 .. 5);
+   Failure : Base.Error;
+begin
+   Pkg.Stieltjes (Nodes, Weights, Alpha, Beta, Work, Failure);
+   if Failure.Kind /= Base.Status_Kind'(Base.Okay) then
+      Ada.Text_IO.Put_Line (Base.Text (Failure));
+   end if;
+end;
+```
+
+## Not in the Ada library
+
+The Gauss rules of the classical weights are not in this release. Make them with `Recurrence_Table` and `Gauss_From_Recurrence`, as the example of `Gauss_From_Recurrence` shows.
+
+Not in this language: `gauss_gegenbauer`, `gauss_gen_laguerre`, `gauss_hermite`, `gauss_hermite_e`, `gauss_jacobi`, `gauss_laguerre`, `gauss_lobatto_legendre`, `gauss_radau_legendre`
+
+## Release notes
+
+- 0.1.1: the first Ada release. It has the polynomial values, the series sums, the recurrence tables and the rules for Legendre and Chebyshev weights. It also has `Gauss_From_Recurrence`, `Stieltjes` and `Lanczos`.
+
+## Licence
+
+MIT or Apache 2.0, at your option. See the footer.
+
+For the other languages, see the links in the first line. All functions are described on the [function page](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/functions.md).
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-orthopoly/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-orthopoly/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
