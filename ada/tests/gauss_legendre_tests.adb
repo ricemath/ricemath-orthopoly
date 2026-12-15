@@ -42,22 +42,22 @@ package body Gauss_Legendre_Tests is
          Calls := Calls + 1;
          Result := (Ricemath_Orthopoly_Errors.Okay, 0, 0, "", "");
          case Mode is
-            when 0 =>
+            when 0      =>
                Step := (if X < 1.0 then -0.5 else 0.0);
 
-            when 1 =>
+            when 1      =>
                Step := -1.0;
 
-            when 2 =>
+            when 2      =>
                Step := 1.0;
 
-            when 3 =>
+            when 3      =>
                Step := F.NaN;
 
-            when 4 =>
+            when 4      =>
                Step := F.Infinity;
 
-            when 5 =>
+            when 5      =>
                Step := 2.0 * X;
 
             when others =>
@@ -71,10 +71,10 @@ package body Gauss_Legendre_Tests is
          I : constant Natural := Natural (Numeric_Field (Item, Row, "i"));
       begin
          case Rule is
-            when 0 =>
+            when 0      =>
                G.Gauss_Legendre (Nodes (0 .. N - 1), Wts (0 .. N - 1), Failed);
 
-            when 1 =>
+            when 1      =>
                L.Gauss_Lobatto_Legendre
                  (Nodes (0 .. N - 1), Wts (0 .. N - 1), Failed);
 
@@ -107,10 +107,10 @@ package body Gauss_Legendre_Tests is
          procedure Run (Nodes, Weights : in out Base.Real_Array) is
          begin
             case Which is
-               when 0 =>
+               when 0      =>
                   G.Gauss_Legendre (Nodes, Weights, Failed);
 
-               when 1 =>
+               when 1      =>
                   L.Gauss_Lobatto_Legendre (Nodes, Weights, Failed);
 
                when others =>
@@ -128,8 +128,7 @@ package body Gauss_Legendre_Tests is
             and then Failed.Found = 1,
             "mismatch");
          Assert
-           (Nodes (0 .. 1) = [9.0, 9.0] and Wts (0 .. 0) = [7.0],
-            "unchanged");
+           (Nodes (0 .. 1) = [9.0, 9.0] and Wts (0 .. 0) = [7.0], "unchanged");
          Run (Nodes (0 .. -1), Wts (0 .. 0));
          Assert
            (Failed.Kind = Ricemath_Orthopoly_Errors.Empty_Slice

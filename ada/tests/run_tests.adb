@@ -287,7 +287,8 @@ procedure Run_Tests is
    use type AUnit.Status;
    package Caller is new AUnit.Test_Caller (Crate_Tests.Test);
    package Gauss_Caller is new AUnit.Test_Caller (Gauss_Chebyshev_Tests.Test);
-   package Legendre_Caller is new AUnit.Test_Caller (Gauss_Legendre_Tests.Test);
+   package Legendre_Caller is new
+     AUnit.Test_Caller (Gauss_Legendre_Tests.Test);
    package Chebyshev_Caller is new
      AUnit.Test_Caller (Chebyshev_Discrete_Tests.Test);
    function Suite return Access_Test_Suite;
