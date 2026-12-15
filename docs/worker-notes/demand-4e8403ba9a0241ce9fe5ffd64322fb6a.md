@@ -10,3 +10,4 @@ The unchanged baseline eventually passed 34 checks after a much longer unrolled 
 Full gate is progressing through C binding lint after Rust lint and documentation checks; the baseline proof's eventual success does not change the compact invariant fix.
 - 2026-12-15T08:41:54Z launcher: no commit for 60 s; 274 s elapsed. Files changed so far: .github/workflows/cpan.yml, .scratch/fix.pl, .scratch/funcs.pod, .scratch/gate.log, .scratch/gate2.log, .scratch/gate3.log, .scratch/gate4.log, .scratch/gate5.log, .scratch/gen.py, .scratch/head.pod, .scratch/mid.pod, .scratch/new.pm.
 The full gate is running its Rust test build; the focused Ada silver proof has passed, and no further source changes are needed so far.
+Full gate continues with no failure reported; retaining the validated one-line Ada invariant and waiting for the remaining test phases.
