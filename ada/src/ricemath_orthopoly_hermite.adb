@@ -5,6 +5,7 @@ package body Ricemath_Orthopoly_Hermite is
    package Checks is new Ricemath_Orthopoly_Checks (Base);
    package Recur is new Ricemath_Orthopoly_Recur (Base);
    subtype Real is Base.Real;
+   pragma Style_Checks ("-s");  --  Private helpers have no separate spec.
 
    --  Rust coef_h: A = 2, B = 0, C = 2 k. Then coef_he: 1, 0, k.
    function Coef_H (K : Natural) return Recur.Coefficients
@@ -17,12 +18,6 @@ package body Ricemath_Orthopoly_Hermite is
        then Checks.Check_Finite ("x", X)
        else Checks.Check_Order ("n", Checks.Count (N)));
 
-   procedure Fill_All
-     (X      : Real;
-      Values : in out Base.Real_Array;
-      Coef   :
-        not null access function (K : Natural) return Recur.Coefficients;
-      Result : out Base.Error);
    procedure Fill_All
      (X      : Real;
       Values : in out Base.Real_Array;
@@ -48,11 +43,6 @@ package body Ricemath_Orthopoly_Hermite is
        then (Success => True, Value => Recur.Value (N, X, Coef))
        else (Success => False, Failure => Check (N, X)));
 
-   function Slope_Of
-     (N    : Natural;
-      X    : Real;
-      Coef : not null access function (K : Natural) return Recur.Coefficients)
-      return Base.Derivative_Result;
    function Slope_Of
      (N    : Natural;
       X    : Real;

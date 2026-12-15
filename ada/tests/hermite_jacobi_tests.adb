@@ -60,16 +60,13 @@ package body Hermite_Jacobi_Tests is
 
       procedure Fill (Kind : Function_Kind; A, B, X : Real; Last : Natural) is
       begin
-         case Kind is
-            when Hermite_H  =>
-               H.Hermite_H_All (X, Values (0 .. Last), Failed);
-
-            when Hermite_He =>
-               H.Hermite_He_All (X, Values (0 .. Last), Failed);
-
-            when Jacobi_P   =>
-               J.Jacobi_P_All (A, B, X, Values (0 .. Last), Failed);
-         end case;
+         if Kind = Hermite_H then
+            H.Hermite_H_All (X, Values (0 .. Last), Failed);
+         elsif Kind = Hermite_He then
+            H.Hermite_He_All (X, Values (0 .. Last), Failed);
+         else
+            J.Jacobi_P_All (A, B, X, Values (0 .. Last), Failed);
+         end if;
       end Fill;
 
       procedure Row_Check (Kind : Function_Kind; Row : Positive) is
@@ -84,12 +81,8 @@ package body Hermite_Jacobi_Tests is
       begin
          if Name /= "-" then
             --  An error row names its input.
-            Assert
-              (not V.Success
-               and not D.Success
-               and V.Failure.Name = Name
-               and D.Failure.Name = Name,
-               "error row " & Name);
+            Assert (not V.Success and not D.Success, "error " & Name);
+            Assert (V.Failure.Name = Name and D.Failure.Name = Name, "name");
             return;
          end if;
          Count := Count + 1;
