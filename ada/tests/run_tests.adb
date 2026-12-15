@@ -20,26 +20,25 @@ package body Crate_Tests is
 
    procedure Check_Constants is
       package Values is new Ricemath_Orthopoly (Real);
-      function Equal (Left, Right : Real) return Boolean;
-      function Equal (Left, Right : Real) return Boolean
-      is (Left = Right);
+      procedure Check (Actual, Expected : Real);
+      procedure Check (Actual, Expected : Real) is
+      begin
+         Assert (Actual = Expected, "float constant");
+      end Check;
       function Same (Left, Right : Integer) return Boolean;
       function Same (Left, Right : Integer) return Boolean
       is (Left = Right);
    begin
       Assert (Same (Values.Max_Order, 2**20), "order limit");
       Assert (Same (Values.Batch_Chunk, 64), "batch chunk");
-      Assert (Equal (Values.Zero, 0.0), "zero");
-      Assert (Equal (Values.One, 1.0), "one");
-      Assert (Equal (Values.Two, 2.0), "two");
-      Assert (Equal (Values.Half, 0.5), "half");
-      Assert (Equal (Values.Pi, Real (Long_Float'(3.141592653589793))), "pi");
-      Assert (Equal (Values.Epsilon, 2.0**(1 - Mantissa)), "epsilon");
-      Assert
-        (Equal
-           (Values.Max, (2.0 - 2.0**(1 - Mantissa)) * 2.0**Maximum_Exponent),
-         "max");
-      Assert (Equal (Values.Min_Positive, 2.0**Minimum_Exponent), "min");
+      Check (Values.Zero, 0.0);
+      Check (Values.One, 1.0);
+      Check (Values.Two, 2.0);
+      Check (Values.Half, 0.5);
+      Check (Values.Pi, Real (Long_Float'(3.141592653589793)));
+      Check (Values.Epsilon, 2.0**(1 - Mantissa));
+      Check (Values.Max, (2.0 - 2.0**(1 - Mantissa)) * 2.0**Maximum_Exponent);
+      Check (Values.Min_Positive, 2.0**Minimum_Exponent);
       Assert (Values.Infinity > Values.Max, "infinity");
       Assert (Same (Values.Mantissa_Digits, Mantissa), "mantissa");
    end Check_Constants;
