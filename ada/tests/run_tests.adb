@@ -51,6 +51,14 @@ package body Crate_Tests is
    function Same_Text (Left, Right : String) return Boolean
    is (Left = Right);
 
+   procedure Check_Error
+     (Item : Ricemath_Orthopoly_Errors.Error; Expected : String);
+   procedure Check_Error
+     (Item : Ricemath_Orthopoly_Errors.Error; Expected : String) is
+   begin
+      Assert (Ricemath_Orthopoly_Errors.Text (Item) = Expected, Expected);
+   end Check_Error;
+
    procedure Contract (T : in out Test) is
       pragma Unreferenced (T);
       package F32 renames Ricemath_Orthopoly_F32;
@@ -75,29 +83,20 @@ package body Crate_Tests is
         (Found and then Same_Text (F32.Version, F64.Version), "Cargo version");
       --  Given every Error variant, when formatted,
       --  then Rust Display agrees.
-      Assert
-        (Text ((Invalid_Input, 1, 14, "x", "must be finite"))
-         = "invalid input x: must be finite",
-         "invalid input");
-      Assert
-        (Text ((Order_Too_Large, 1, 0, "n", "", 9, 8))
-         = "n = 9 is above the limit 8",
-         "order");
-      Assert
-        (Text ((Length_Mismatch, 7, 0, "weights", "", 4, 3))
-         = "slice weights has length 3, it must have length 4",
-         "length");
-      Assert
-        (Text ((Empty_Slice, 3, 0, "out", "")) = "slice out is empty",
-         "empty");
-      Assert
-        (Text ((No_Convergence, 0, 9, "", "iteration"))
-         = "no convergence: iteration",
-         "convergence");
-      Assert
-        (Text ((Order_Too_Large, 0, 0, "", "", 0, Count'Last))
-         = " = 0 is above the limit 18446744073709551615",
-         "count bounds");
+      Check_Error
+        ((Invalid_Input, 1, 14, "x", "must be finite"),
+         "invalid input x: must be finite");
+      Check_Error
+        ((Order_Too_Large, 1, 0, "n", "", 9, 8), "n = 9 is above the limit 8");
+      Check_Error
+        ((Length_Mismatch, 7, 0, "weights", "", 4, 3),
+         "slice weights has length 3, it must have length 4");
+      Check_Error ((Empty_Slice, 3, 0, "out", ""), "slice out is empty");
+      Check_Error
+        ((No_Convergence, 0, 9, "", "iteration"), "no convergence: iteration");
+      Check_Error
+        ((Order_Too_Large, 0, 0, "", "", 0, Count'Last),
+         " = 0 is above the limit 18446744073709551615");
       --  Given both float types, when constants are read, then Rust agrees.
       Check_F32;
       Check_F64;
