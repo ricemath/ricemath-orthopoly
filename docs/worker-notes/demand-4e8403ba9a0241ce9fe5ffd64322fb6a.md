@@ -16,3 +16,5 @@ The rerun continues through Rust checks with system Git selected; no source or g
 The full rerun passed standard and no_std suites again and is progressing through SIMD and cross-platform checks.
 The rerun has passed the aarch64 unit tests and continues through batch and binding checks; the task's formatter fix remains valid without edits.
 The rerun passed all aarch64 batch checks and the C and wasm smoke tests again. It is continuing through the remaining bindings.
+The system-Git rerun stopped at Go cgo linking with disk quota exceeded. The full gate cannot finish in this environment; no gate or lint rule was weakened.
+Final: the existing decimal helper fix passes all 38 silver proof checks, both AUnit tests, gnatformat, and both gnatcheck commands. No additional source change was needed; full gate completion remains blocked by disk quota.
