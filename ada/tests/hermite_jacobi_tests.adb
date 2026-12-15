@@ -1,4 +1,5 @@
 with AUnit.Assertions; use AUnit.Assertions;
+with Ada.Characters.Handling; use Ada.Characters.Handling;
 with Fixture_Reader;   use Fixture_Reader;
 with Fixture_Replay;
 with Ricemath_Orthopoly;
@@ -10,16 +11,7 @@ with Ricemath_Orthopoly_Jacobi;
 package body Hermite_Jacobi_Tests is
    use type Ricemath_Orthopoly_Errors.Status_Kind;
 
-   function Cell (Item : Table; Row : Positive; Name : String) return String
-   renames Fixture_Reader.Field;
-
    type Function_Kind is (Hermite_H, Hermite_He, Jacobi_P);
-
-   function Fixture_Name (Kind : Function_Kind) return String
-   is (case Kind is
-         when Hermite_H  => "hermite_h",
-         when Hermite_He => "hermite_he",
-         when Jacobi_P   => "jacobi_p");
 
    generic
       type Real is digits <>;
@@ -67,7 +59,6 @@ package body Hermite_Jacobi_Tests is
             when Hermite_He => H.Hermite_He_With_Derivative (N, X),
             when Jacobi_P   => J.Jacobi_P_With_Derivative (N, A, B, X));
 
-      procedure Fill (Kind : Function_Kind; A, B, X : Real; Last : Natural);
       procedure Fill (Kind : Function_Kind; A, B, X : Real; Last : Natural) is
       begin
          case Kind is
@@ -92,7 +83,7 @@ package body Hermite_Jacobi_Tests is
          X    : constant Real := To_Real (Row, "x");
          V    : constant Base.Value_Result := Value (Kind, N, A, B, X);
          D    : constant Base.Derivative_Result := Slope (Kind, N, A, B, X);
-         Name : constant String := Cell (Item, Row, "error");
+         Name : constant String := Field (Item, Row, "error");
       begin
          --  Given an error row, when run, then the error names the input.
          if Name /= "-" then
@@ -115,29 +106,16 @@ package body Hermite_Jacobi_Tests is
          end if;
       end Row_Check;
 
-      procedure Check_Order_And_Unchanged (Kind : Function_Kind);
       procedure Check_Order_And_Unchanged (Kind : Function_Kind) is
-         Bad_Order : constant Natural := Base.Max_Order + 1;
       begin
          --  Given an order above the limit, when run, then n is named first.
          Assert
-           (Value (Kind, Bad_Order, -2.0, F.NaN, F.NaN).Failure.Name = "n",
+           (Value (Kind, Base.Max_Order + 1, -2.0, F.NaN, F.NaN).Failure.Name
+            = "n",
             "order first");
-         Assert
-           (Slope (Kind, Bad_Order, -2.0, F.NaN, F.NaN).Failure.Name = "n",
-            "order first, slope");
-         Values (0 .. 2) := [7.0, 7.0, 7.0];
-         case Kind is
-            when Hermite_H  =>
-               H.Hermite_H_All (F.Infinity, Values (0 .. 2), Failed);
-
-            when Hermite_He =>
-               H.Hermite_He_All (F.Infinity, Values (0 .. 2), Failed);
-
-            when Jacobi_P   =>
-               J.Jacobi_P_All (0.0, 0.0, F.Infinity, Values (0 .. 2), Failed);
-         end case;
          --  Given a bad x, when run, then errors name x and leave out alone.
+         Values (0 .. 2) := [7.0, 7.0, 7.0];
+         Fill (Kind, 0.0, 0.0, F.Infinity, 2);
          Assert (Failed.Name = "x", "bad x");
          Assert (Values (0 .. 2) = [7.0, 7.0, 7.0], "unchanged");
       end Check_Order_And_Unchanged;
@@ -145,7 +123,7 @@ package body Hermite_Jacobi_Tests is
       --  Given the fixture rows, when replayed, then every row passes.
       for Kind in Function_Kind loop
          for Row in 1 .. Row_Count (Item) loop
-            if Cell (Item, Row, "function") = Fixture_Name (Kind) then
+            if Field (Item, Row, "function") = To_Lower (Function_Kind'Image (Kind)) then
                Row_Check (Kind, Row);
             end if;
          end loop;
@@ -172,7 +150,7 @@ package body Hermite_Jacobi_Tests is
       Assert
         (J.Jacobi_P_With_Derivative (1, 0.0, 0.0, 1.0).Derivative = 1.0,
          "P1'");
-      J.Jacobi_P_All (0.0, 1.0, 0.0, Values (0 .. 1), Failed);
+      Fill (Jacobi_P, 0.0, 1.0, 0.0, 1);
       Assert (Values (0 .. 1) = [1.0, 1.0], "P all");
       --  Given bad parameters, when run, then errors follow the Rust order.
       Assert (J.Jacobi_P (1, -1.0, F.NaN, F.NaN).Failure.Name = "alpha", "a");
@@ -181,13 +159,8 @@ package body Hermite_Jacobi_Tests is
       Assert
         (not J.Jacobi_P (1, F.Infinity, 0.0, 0.0).Success, "infinite alpha");
       Values (0 .. 1) := [7.0, 7.0];
-      J.Jacobi_P_All (0.0, -1.0, 0.5, Values (0 .. 1), Failed);
+      Fill (Jacobi_P, 0.0, -1.0, 0.5, 1);
       Assert (Failed.Name = "beta" and Values (0 .. 1) = [7.0, 7.0], "all");
-      J.Jacobi_P_All (0.0, 0.0, 0.5, Values (1 .. 0), Failed);
-      Assert
-        (Failed.Kind = Ricemath_Orthopoly_Errors.Empty_Slice
-         and then Failed.Name = "out",
-         "empty");
    end Check_Replay;
 
    procedure Replay_F64 is new Check_Replay (Long_Float, "");

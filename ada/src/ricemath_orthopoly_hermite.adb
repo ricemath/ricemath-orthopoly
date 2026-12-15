@@ -15,7 +15,6 @@ package body Ricemath_Orthopoly_Hermite is
    is ((Base.One, Base.Zero, Real (K)));
 
    --  Rust check_order, then check_finite.
-   function Check (N : Natural; X : Real) return Base.Error;
    function Check (N : Natural; X : Real) return Base.Error is
       Item : constant Base.Error := Checks.Check_Order ("n", Checks.Count (N));
    begin
@@ -24,12 +23,6 @@ package body Ricemath_Orthopoly_Hermite is
    end Check;
 
    --  Rust slice check, then check_finite; fills when both pass.
-   procedure Fill_All
-     (X      : Real;
-      Values : in out Base.Real_Array;
-      Coef   :
-        not null access function (K : Natural) return Recur.Coefficients;
-      Result : out Base.Error);
    procedure Fill_All
      (X      : Real;
       Values : in out Base.Real_Array;
@@ -50,11 +43,6 @@ package body Ricemath_Orthopoly_Hermite is
      (N    : Natural;
       X    : Real;
       Coef : not null access function (K : Natural) return Recur.Coefficients)
-      return Base.Value_Result;
-   function Value_Of
-     (N    : Natural;
-      X    : Real;
-      Coef : not null access function (K : Natural) return Recur.Coefficients)
       return Base.Value_Result
    is
       Item : constant Base.Error := Check (N, X);
@@ -65,11 +53,6 @@ package body Ricemath_Orthopoly_Hermite is
       return (Success => False, Failure => Item);
    end Value_Of;
 
-   function Slope_Of
-     (N    : Natural;
-      X    : Real;
-      Coef : not null access function (K : Natural) return Recur.Coefficients)
-      return Base.Derivative_Result;
    function Slope_Of
      (N    : Natural;
       X    : Real;

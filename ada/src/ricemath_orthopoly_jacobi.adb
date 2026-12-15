@@ -10,7 +10,6 @@ package body Ricemath_Orthopoly_Jacobi is
    Reason : constant String := "must be finite and greater than -1";
 
    --  Rust check_above: finite and above -1.
-   function Check_Above (Name : String; Value : Real) return Base.Error;
    function Check_Above (Name : String; Value : Real) return Base.Error
    is (if Checks.Is_Ok (Checks.Check_Finite (Name, Value))
          and then Value > -Base.One
@@ -18,7 +17,6 @@ package body Ricemath_Orthopoly_Jacobi is
        else Checks.Invalid (Name, Reason));
 
    --  Rust Family::Jacobi check: alpha, then beta.
-   function Check_Family (Alpha, Beta : Real) return Base.Error;
    function Check_Family (Alpha, Beta : Real) return Base.Error is
       Item : constant Base.Error := Check_Above ("alpha", Alpha);
    begin
@@ -27,7 +25,6 @@ package body Ricemath_Orthopoly_Jacobi is
    end Check_Family;
 
    --  Rust check_order, family check, then check_finite.
-   function Check (N : Natural; Alpha, Beta, X : Real) return Base.Error;
    function Check (N : Natural; Alpha, Beta, X : Real) return Base.Error is
       Item : Base.Error := Checks.Check_Order ("n", Checks.Count (N));
    begin
@@ -39,7 +36,6 @@ package body Ricemath_Orthopoly_Jacobi is
    end Check;
 
    --  Rust jacobi::coef, same order of operations.
-   function Coef (K : Natural; Alpha, Beta : Real) return Recur.Coefficients;
    function Coef (K : Natural; Alpha, Beta : Real) return Recur.Coefficients is
       Sum : constant Real := Alpha + Beta;
    begin
