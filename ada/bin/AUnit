@@ -1,4 +1,0 @@
-#!/usr/bin/env bash
-# AUnit is a library. Check its installed project without building it.
-set -euo pipefail
-exec gprls -P aunit -s

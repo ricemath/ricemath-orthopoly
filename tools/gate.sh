@@ -9,15 +9,15 @@ if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then
 fi
 export GPR_PROJECT_PATH="/usr/share/gpr${GPR_PROJECT_PATH:+:$GPR_PROJECT_PATH}"
 cd "$(dirname "$0")/.."
-export PATH="$PWD/ada/bin:$PATH"
 export CARGO_NET_OFFLINE=true
 J="-j 2"
 
 fail() { printf 'gate: ERROR: %s\n' "$*" >&2; exit 1; }
 require_tool() {
-  command -v "$1" >/dev/null 2>&1 || fail "required tool $1 is not installed"
   if [ "$1" = AUnit ]; then
-    AUnit >/dev/null 2>&1 || fail "required tool AUnit is not installed"
+    gprls -P aunit -s >/dev/null 2>&1 || fail "required tool AUnit is not installed"
+  else
+    command -v "$1" >/dev/null 2>&1 || fail "required tool $1 is not installed"
   fi
 }
 require_target() {
