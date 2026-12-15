@@ -19,3 +19,4 @@ GNATprove completed: all 34 checks proved. SIMD validation is the current full-g
 The gate is still running its remaining language and platform checks. The Ada code and tests remain unchanged and validated.
 Scalar and ARM64 SIMD checks passed; the gate reached QEMU runtime checks. Continuing validation only.
 ARM64 runtime and C library checks passed. The full gate is building WebAssembly and running Node checks.
+WebAssembly fixture replay passed for both precisions. The full gate is checking the Go port.
