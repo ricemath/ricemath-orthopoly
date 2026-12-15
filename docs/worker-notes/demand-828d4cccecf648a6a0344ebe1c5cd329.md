@@ -39,3 +39,4 @@ Final review found and fixed the f64-to-f32 finite rounding boundary near overfl
 The gate passed C checks again and is validating WebAssembly. The conversion-boundary test will run in its Ada stage.
 The workaround gate run reached Go race tests without failures. Ada validation follows the isolated Go module check.
 The archive-only workaround passed the isolated Go check. The full gate reached Ada and passed its build and formatting checks.
+All Ada gate steps passed, including the new conversion-boundary test, lint, formatting, and 34 proved checks. The Python wheel and remaining bindings are being checked.
