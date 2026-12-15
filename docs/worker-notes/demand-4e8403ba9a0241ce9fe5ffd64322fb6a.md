@@ -14,3 +14,5 @@ The worker Git shim truncates binary archive output; /usr/bin/git produces a val
 The unchanged full gate is rerunning with system Git to avoid archive truncation; the focused Ada proof, tests, formatting, and lint are already green.
 The rerun continues through Rust checks with system Git selected; no source or gate changes have been made.
 The full rerun passed standard and no_std suites again and is progressing through SIMD and cross-platform checks.
+The rerun has passed the aarch64 unit tests and continues through batch and binding checks; the task's formatter fix remains valid without edits.
+The rerun passed all aarch64 batch checks and the C and wasm smoke tests again. It is continuing through the remaining bindings.
