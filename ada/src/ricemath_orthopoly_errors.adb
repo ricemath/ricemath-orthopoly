@@ -4,8 +4,10 @@ is
    function Image (Value : Count) return String
    with Post => Image'Result'Length in 1 .. 20;
    function Image (Value : Count) return String is
+      --  Decimal extraction needs ordinary integer arithmetic, without wraparound.
+      type Decimal_Count is range 0 .. 2**64 - 1;
       Digits_Text : String (1 .. 20);
-      Remaining   : Count := Value;
+      Remaining   : Decimal_Count := Decimal_Count (Value);
       First       : Positive := 1;
    begin
       for Index in reverse Digits_Text'Range loop
