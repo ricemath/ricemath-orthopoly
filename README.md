@@ -1114,7 +1114,8 @@ The index lists each free function that [the crate root](https://github.com/rice
 
   ```rust
   use ricemath_orthopoly::gegenbauer_c_with_derivative;
-  let (value, slope) = gegenbauer_c_with_derivative(3, 1.5_f64, 0.5_f64)?;
+  let (value, slope) =
+      gegenbauer_c_with_derivative(3, 1.5_f64, 0.5_f64)?;
   println!("{value:.6} {slope:.6}");
   ```
 
@@ -1254,7 +1255,8 @@ The index lists each free function that [the crate root](https://github.com/rice
 
   ```rust
   use ricemath_orthopoly::jacobi_p_with_derivative;
-  let (value, slope) = jacobi_p_with_derivative(3, 0.5_f64, 1.0_f64, 0.5_f64)?;
+  let (value, slope) =
+      jacobi_p_with_derivative(3, 0.5_f64, 1.0_f64, 0.5_f64)?;
   println!("{value:.6} {slope:.6}");
   ```
 
@@ -1344,7 +1346,8 @@ The index lists each free function that [the crate root](https://github.com/rice
 
   ```rust
   use ricemath_orthopoly::{Family, recurrence_coefficients};
-  let (alpha, beta) = recurrence_coefficients(Family::<f64>::Legendre, 3)?;
+  let (alpha, beta) =
+      recurrence_coefficients(Family::<f64>::Legendre, 3)?;
   println!("{alpha:.6} {beta:.6}");
   ```
 
@@ -1984,14 +1987,22 @@ The index lists each free function that [the crate root](https://github.com/rice
 - **Example:**
 
   ```rust
-  use ricemath_orthopoly::{Family, gauss_from_recurrence, recurrence_table};
+  use ricemath_orthopoly::{
+      Family, gauss_from_recurrence, recurrence_table,
+  };
   let mut alpha = [0.0_f64; 3];
   let mut beta = [0.0_f64; 3];
   recurrence_table(Family::<f64>::Legendre, &mut alpha, &mut beta)?;
   let mut nodes = [0.0_f64; 3];
   let mut weights = [0.0_f64; 3];
   let mut work = [0.0_f64; 3];
-  gauss_from_recurrence(&alpha, &beta, &mut nodes, &mut weights, &mut work)?;
+  gauss_from_recurrence(
+      &alpha,
+      &beta,
+      &mut nodes,
+      &mut weights,
+      &mut work,
+  )?;
   println!("{nodes:.6?}");
   println!("{weights:.6?}");
   ```
