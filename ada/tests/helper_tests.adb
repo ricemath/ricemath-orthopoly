@@ -17,11 +17,7 @@ package body Helper_Tests is
       Count      : Natural;
    begin
       --  Given each TSV, when read, then its row count matches Go input.
-      Start_Search
-        (Search,
-         "tests/fixtures",
-         "*.tsv",
-         [Ordinary_File => True, others => False]);
+      Start_Search (Search, "tests/fixtures", "*.tsv");
       while More_Entries (Search) loop
          Get_Next_Entry (Search, Entry_Item);
          declare
@@ -160,34 +156,39 @@ package body Helper_Tests is
       Replay_64;
    end Floats;
 
+   procedure Expect_Error
+     (Item : Fixture_Reader.Table; Column : String; Line : Positive);
+   procedure Expect_Error
+     (Item : Fixture_Reader.Table; Column : String; Line : Positive)
+   is
+      use Fixture_Reader;
+   begin
+      if Column = "" then
+         Assert (Row_Count (Read ("target/ada/bad.tsv")) = 0, "bad width");
+      else
+         Assert (Numeric_Field (Item, 1, Column) = 0.0, "bad number");
+      end if;
+      Assert (False, "bad input accepted");
+   exception
+      when E : Data_Error =>
+         Assert
+           (Ada.Strings.Fixed.Index
+              (Ada.Exceptions.Exception_Message (E), "line" & Line'Image)
+            > 0,
+            "line missing");
+   end Expect_Error;
    procedure Check_Fields;
    procedure Check_Fields is
+      Tab  : constant Character := ASCII.HT;
       use Fixture_Reader;
       File : Ada.Text_IO.File_Type;
       package R is new Fixture_Replay (Long_Float);
    begin
       Ada.Text_IO.Create (File, Ada.Text_IO.Out_File, "target/ada/fields.tsv");
       Ada.Text_IO.Put_Line
-        (File,
-         "o"
-         & ASCII.HT
-         & "mag"
-         & ASCII.HT
-         & "k"
-         & ASCII.HT
-         & "ref"
-         & ASCII.HT
-         & "empty");
+        (File, "o" & Tab & "mag" & Tab & "k" & Tab & "ref" & Tab & "empty");
       Ada.Text_IO.Put_Line
-        (File,
-         "2"
-         & ASCII.HT
-         & "4"
-         & ASCII.HT
-         & "16"
-         & ASCII.HT
-         & "2.000000000000001"
-         & ASCII.HT);
+        (File, "2" & Tab & "4" & Tab & "16" & Tab & "2.000000000000001" & Tab);
       Ada.Text_IO.Close (File);
       declare
          Item  : constant Table := Read ("target/ada/fields.tsv");
@@ -200,21 +201,7 @@ package body Helper_Tests is
          Assert
            (not R.Check_Row (Item, 1, 2.0 + 2.0 * Bound, "o", "mag", "k"),
             "bound exceeded");
-         begin
-            declare
-               Bad : constant Long_Float := Numeric_Field (Item, 1, "empty");
-            begin
-               Assert (Bad = 0.0, "empty number accepted");
-            end;
-            Assert (False, "empty number accepted");
-         exception
-            when E : Data_Error =>
-               Assert
-                 (Ada.Strings.Fixed.Index
-                    (Ada.Exceptions.Exception_Message (E), "line 2")
-                  > 0,
-                  "bad numeric line missing");
-         end;
+         Expect_Error (Item, "empty", 2);
       end;
    end Check_Fields;
 
@@ -231,21 +218,7 @@ package body Helper_Tests is
       Ada.Text_IO.Put_Line (File, "a" & ASCII.HT & "b");
       Ada.Text_IO.Put_Line (File, "wrong width");
       Ada.Text_IO.Close (File);
-      begin
-         declare
-            Item : constant Table := Read ("target/ada/bad.tsv");
-         begin
-            Assert (Row_Count (Item) = 0, "bad row accepted");
-         end;
-         Assert (False, "bad row accepted");
-      exception
-         when E : Data_Error =>
-            Assert
-              (Ada.Strings.Fixed.Index
-                 (Ada.Exceptions.Exception_Message (E), "line 3")
-               > 0,
-               "missing line number");
-      end;
+      Expect_Error ((others => <>), "", 3);
       Assert (not R.Matches (1.0, 0.0, 0.0), "wrong result accepted");
       Assert (not R.Matches (Number ("NaN"), 0.0, 1.0), "NaN accepted");
       Assert (R.Matches (Number ("inf"), Number ("inf"), 0.0), "infinity");

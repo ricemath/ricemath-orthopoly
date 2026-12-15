@@ -23,7 +23,6 @@ package body Fixture_Reader is
       File        : Ada.Text_IO.File_Type;
       Result      : Table;
       Line_Number : Natural := 0;
-      Have_Header : Boolean := False;
    begin
       Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path);
       while not Ada.Text_IO.End_Of_File (File) loop
@@ -33,17 +32,12 @@ package body Fixture_Reader is
          begin
             Line_Number := Line_Number + 1;
             if Text'Length = 0 or else Text (Text'First) /= '#' then
-               if not Have_Header then
+               if Result.Columns.Is_Empty then
                   Result.Columns := Fields;
-                  Have_Header := True;
                elsif Natural (Fields.Length) /= Natural (Result.Columns.Length)
                then
                   raise Data_Error
-                    with
-                      Path
-                      & ": line"
-                      & Line_Number'Image
-                      & ": wrong field count";
+                    with "line" & Line_Number'Image & ": wrong width";
                else
                   Result.Rows.Append (Text);
                   Result.Line_Numbers.Append (Line_Number'Image);
@@ -52,9 +46,9 @@ package body Fixture_Reader is
          end;
       end loop;
       Ada.Text_IO.Close (File);
-      if not Have_Header then
+      if Result.Columns.Is_Empty then
          raise Data_Error
-           with Path & ": line" & Line_Number'Image & ": missing columns";
+           with "line" & Line_Number'Image & ": missing columns";
       end if;
       return Result;
    exception
@@ -104,8 +98,6 @@ package body Fixture_Reader is
            with
              "line"
              & Item.Line_Numbers (Row)
-             & ": "
-             & Name
              & ": "
              & Ada.Exceptions.Exception_Message (E);
    end Numeric_Field;
