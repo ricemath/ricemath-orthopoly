@@ -2504,3 +2504,45 @@ C99 smoke: 569 checks
    Compiling ricemath-orthopoly-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-129334-e1ff625f066940308319ae94d8ab467b/demand-be97fc3223f44fe8b149540f19687c33-20261215-001450/work/wasm)
     Finished `release` profile [optimized] target(s) in 6.89s
 types check: 4 exports, 10 declarations, 48 members match
+wasm smoke: 40695 checks passed
+TAP version 13
+# Subtest: each example of the page prints the output that the page shows
+ok 1 - each example of the page prints the output that the page shows
+  ---
+  duration_ms: 3723.014775
+  type: 'test'
+  ...
+# Subtest: the page has a section for each function of the type declarations
+ok 2 - the page has a section for each function of the type declarations
+  ---
+  duration_ms: 35.22695
+  type: 'test'
+  ...
+# Subtest: the sections are in the order of the row
+ok 3 - the sections are in the order of the row
+  ---
+  duration_ms: 1.475627
+  type: 'test'
+  ...
+# Subtest: every link starts with https:// or is a \# link inside the page
+ok 4 - every link starts with https:// or is a \# link inside the page
+  ---
+  duration_ms: 8.77852
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4019.267282
+
+== WebAssembly: fixture replay under Node, same bits as the Rust core (f64 and f32)
+wasm replay: 14727 f64 calls and 14535 f32 calls with equal bits
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+
+== Go: build, vet, standard library only (go/)
