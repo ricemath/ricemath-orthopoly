@@ -42,3 +42,4 @@ The archive-only workaround passed the isolated Go check. The full gate reached 
 All Ada gate steps passed, including the new conversion-boundary test, lint, formatting, and 34 proved checks. The Python wheel and remaining bindings are being checked.
 About five minutes remain. Ada is fully validated; Python ctypes and the first wheel replay passed, and standalone pyo3 validation is running.
 Standalone pyo3 checks passed. The gate is now checking Perl; all Ada validation remains green.
+Perl checks passed, including its standalone package. The gate reached the Octave/MEX tests; final source diff checks are clean.
