@@ -1,0 +1,8 @@
+ORTHOPOLY-ADA-5: cut to the bloat budget; Gauss-Legendre only
+
+Keep gauss_legendre, the legendre helper and the Gauss-Legendre replay
+(f64 and f32) with the Rust doc and error tests.
+Left for a continuation row: gauss_lobatto (Lobatto, Radau, interior
+Newton) and its replay and Rust-test ports. Its files were removed here.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
