@@ -40,3 +40,4 @@ The isolated standalone Go tests passed, confirming the earlier directory collis
 Final full-gate run continues sequentially with no other test load; the Ada implementation remains the one-line loop invariant with 36 fresh proof checks passed.
 Final full-gate run continues sequentially with no other test load; the Ada implementation remains the one-line loop invariant with 36 fresh proof checks passed.
 Final full-gate run continues sequentially with no other test load; the Ada implementation remains the one-line loop invariant with 36 fresh proof checks passed.
+Final full-gate run continues sequentially with no other test load; the Ada implementation remains the one-line loop invariant with 36 fresh proof checks passed.
