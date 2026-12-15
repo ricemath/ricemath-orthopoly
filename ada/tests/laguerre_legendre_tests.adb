@@ -101,7 +101,7 @@ package body Laguerre_Legendre_Tests is
       end Row_Check;
 
       procedure Rust_Tests is
-         Big   : constant Natural := 1_000_000;
+         Big   : constant Natural := Ricemath_Orthopoly_Errors.Max_Order + 1;
          Slice : Base.Real_Array (0 .. 2) := [9.0, 9.0, 9.0];
          Empty : Base.Real_Array (1 .. 0);
       begin
