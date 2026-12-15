@@ -9,3 +9,5 @@ Standard and no_std Rust suites, documentation checks, and the microcontroller b
 SIMD host tests and aarch64 unit tests passed. The full gate is continuing with binding tests; no code changes have been required.
 All aarch64 batch checks passed, as did the C smoke test (569 checks) and wasm smoke test (40695 checks). The gate remains active and green so far.
 Wasm fixture replay agrees bit-for-bit for 14727 f64 and 14535 f32 calls. Go build, vet, formatting, and static analysis passed; race tests are running.
+The gate passed Go race tests and cross builds, then stopped because git archive output was not a tar archive in the isolated Go-module step. I am checking the environment restriction and running the Ada lint stages separately.
+The worker Git shim truncates binary archive output; /usr/bin/git produces a valid 68-entry archive. Ada formatting and both lint checks pass. I am rerunning the unchanged gate with system Git first on PATH.
