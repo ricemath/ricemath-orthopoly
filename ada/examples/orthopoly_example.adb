@@ -32,7 +32,7 @@ package body Orthopoly_Example is
       end if;
       for I in Nodes'Range loop
          Put (Image (Nodes (I)) & " " & Image (Weights (I)));
-         Integral := Integral + Weights (I) * Nodes (I) ** 8;
+         Integral := Integral + Weights (I) * Nodes (I)**8;
       end loop;
       Put ("integral of x^8 on [-1, 1]: " & Image (Integral));
       declare

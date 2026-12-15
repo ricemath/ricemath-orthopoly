@@ -51,7 +51,7 @@ begin
    end if;
    for I in Nodes'Range loop
       Put (Image (Nodes (I)) & " " & Image (Weights (I)));
-      Integral := Integral + Weights (I) * Nodes (I) ** 8;
+      Integral := Integral + Weights (I) * Nodes (I)**8;
    end loop;
    Put ("integral of x^8 on [-1, 1]: " & Image (Integral));
    declare
@@ -73,7 +73,7 @@ end Run;
 0.000000000000 0.568888888889
 0.538469310106 0.478628670499
 0.906179845939 0.236926885056
-integral of x^8 on [-1, 1]: 0.222222222223
+integral of x^8 on [-1, 1]: 0.222222222222
 ORDER_TOO_LARGE
 n = 1048577 is above the limit 1048576
 ```
