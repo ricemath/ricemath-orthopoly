@@ -7,3 +7,4 @@ Focused Ada runtime checks are green. The full gate has passed its initial check
 The full gate has passed the workspace Rust tests and all 61 core doctests; it is checking generated reports next. No failing check has reproduced.
 Standard and no_std Rust suites, documentation checks, and the microcontroller build passed. The gate is progressing through SIMD checks without reproducing the reported failure.
 SIMD host tests and aarch64 unit tests passed. The full gate is continuing with binding tests; no code changes have been required.
+All aarch64 batch checks passed, as did the C smoke test (569 checks) and wasm smoke test (40695 checks). The gate remains active and green so far.
