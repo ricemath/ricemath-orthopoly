@@ -110,22 +110,18 @@ package body Hermite_Jacobi_Tests is
          --  Given a bad x, when run, then errors name x and leave out alone.
          Values (0 .. 2) := [7.0, 7.0, 7.0];
          Fill (Kind, 0.0, 0.0, F.Infinity, 2);
-         Assert
-           (Failed.Name = "x" and Values (0 .. 2) = [7.0, 7.0, 7.0], "bad x");
+         Assert (Failed.Name = "x" and Values (0 .. 2) = [7.0, 7.0, 7.0], "x");
       end loop;
       Assert (Count > 1000, "row count" & Natural'Image (Count));
       --  Given the Rust doc examples, when ported, then values agree.
-      Assert
-        (H.Hermite_H (2, 1.0).Value = 2.0
-         and H.Hermite_He_With_Derivative (2, 1.0).Derivative = 2.0
-         and J.Jacobi_P (1, 0.0, 0.0, 1.0).Value = 1.0,
-         "values");
+      Assert (H.Hermite_H (2, 1.0).Value = 2.0
+              and J.Jacobi_P (1, 0.0, 0.0, 1.0).Value = 1.0
+              and H.Hermite_He_With_Derivative (2, 1.0).Derivative = 2.0,
+              "v");
       --  Given bad parameters, when run, then errors follow the Rust order.
-      Assert
-        (J.Jacobi_P (1, -1.0, F.NaN, F.NaN).Failure.Name = "alpha"
-         and J.Jacobi_P (1, 0.0, -1.0, F.NaN).Failure.Name = "beta"
-         and J.Jacobi_P (1, 0.0, 0.0, F.NaN).Failure.Name = "x",
-         "order");
+      Assert (J.Jacobi_P (1, -1.0, F.NaN, F.NaN).Failure.Name = "alpha"
+              and J.Jacobi_P (1, 0.0, -1.0, F.NaN).Failure.Name = "beta"
+              and J.Jacobi_P (1, 0.0, 0.0, F.NaN).Failure.Name = "x", "o");
    end Check_Replay;
 
    procedure Replay_F64 is new Check_Replay (Long_Float, "");
