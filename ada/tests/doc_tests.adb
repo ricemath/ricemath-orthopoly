@@ -1,9 +1,9 @@
 with Ada.Containers.Vectors;
-with Ada.Directories;  use Ada.Directories;
+with Ada.Directories;       use Ada.Directories;
 with Ada.Strings.Fixed;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with Ada.Text_IO;
-with AUnit.Assertions; use AUnit.Assertions;
+with AUnit.Assertions;      use AUnit.Assertions;
 with Orthopoly_Example;
 
 package body Doc_Tests is
@@ -71,12 +71,12 @@ package body Doc_Tests is
             Expected : constant String := Line (Source, I);
          begin
             Assert
-              (Line (Doc, Code + I - First + 1) = Expected (4 .. Expected'Last),
+              (Line (Doc, Code + I - First + 1)
+               = Expected (Expected'First + 3 .. Expected'Last),
                "docs/ada.md example code, source line" & I'Image);
          end;
       end loop;
-      Assert
-        (Line (Doc, Code + Last - First + 2) = "```", "example code end");
+      Assert (Line (Doc, Code + Last - First + 2) = "```", "example code end");
       --  Given the program, when it runs, then each line is in the document.
       Orthopoly_Example.Run (Collect'Access);
       for I in 1 .. Natural (Output.Length) loop
@@ -103,12 +103,8 @@ package body Doc_Tests is
 
    procedure Alire (T : in out Test) is
       pragma Unreferenced (T);
-      Item : constant Lines := Read_Lines ("ada/alire.toml");
-      Text : constant String := Line (Item, 1);
-      pragma Unreferenced (Text);
-   begin
-      --  Given alire.toml, when read, then each index field is present.
-      for Field of
+      Item   : constant Lines := Read_Lines ("ada/alire.toml");
+      Fields : constant array (1 .. 8) of Unbounded_String :=
         [To_Unbounded_String ("description = """),
          To_Unbounded_String ("long-description = """),
          To_Unbounded_String ("website = ""https://ricemath.com/orthopoly"""),
@@ -117,8 +113,10 @@ package body Doc_Tests is
            ("maintainers = [""Kevin J. Rice <info@ricemath.com>""]"),
          To_Unbounded_String ("maintainers-logins = [""justanyone""]"),
          To_Unbounded_String ("licenses = "),
-         To_Unbounded_String ("tags = [")]
-      loop
+         To_Unbounded_String ("tags = [")];
+   begin
+      --  Given alire.toml, when read, then each index field is present.
+      for Field of Fields loop
          Assert (Has (Item, To_String (Field)), To_String (Field));
       end loop;
       --  Given the description line, then it has at most 72 characters.
@@ -132,7 +130,12 @@ package body Doc_Tests is
 
    procedure Check_Spec (Doc : Lines; Path : String);
    procedure Check_Spec (Doc : Lines; Path : String) is
-      Spec : constant Lines := Read_Lines (Path);
+      Spec   : constant Lines := Read_Lines (Path);
+      Labels : constant array (1 .. 4) of Unbounded_String :=
+        [To_Unbounded_String ("**Ada call:**"),
+         To_Unbounded_String ("**Units:**"),
+         To_Unbounded_String ("**Errors:**"),
+         To_Unbounded_String ("**Example:**")];
    begin
       for I in 1 .. Natural (Spec.Length) loop
          declare
@@ -155,34 +158,28 @@ package body Doc_Tests is
                   end loop;
                   declare
                      Name  : constant String := Text (Head .. Stop - 1);
-                     Where : constant Natural :=
-                       Find (Doc, 1, "### " & Name);
+                     Where : constant Natural := Find (Doc, 1, "### " & Name);
                   begin
                      Assert (Where > 0, Name & " has no section");
-                     for Label of
-                       [To_Unbounded_String ("**Ada call:**"),
-                        To_Unbounded_String ("**Units:**"),
-                        To_Unbounded_String ("**Errors:**"),
-                        To_Unbounded_String ("**Example:**")]
-                     loop
+                     for Label of Labels loop
                         declare
                            Found : Boolean := False;
                            J     : Positive := Where + 1;
                         begin
                            while J <= Natural (Doc.Length)
-                             and then
-                               Ada.Strings.Fixed.Head (Line (Doc, J), 4)
-                               /= "### "
+                             and then Ada.Strings.Fixed.Head (Line (Doc, J), 4)
+                                      /= "### "
                            loop
                               if Ada.Strings.Fixed.Head
-                                  (Line (Doc, J), Length (Label))
+                                   (Line (Doc, J), Length (Label))
                                 = To_String (Label)
                               then
                                  Found := True;
                               end if;
                               J := J + 1;
                            end loop;
-                           Assert (Found, Name & " lacks " & To_String (Label));
+                           Assert
+                             (Found, Name & " lacks " & To_String (Label));
                         end;
                      end loop;
                   end;
