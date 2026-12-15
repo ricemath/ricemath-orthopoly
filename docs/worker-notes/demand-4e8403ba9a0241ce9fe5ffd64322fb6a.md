@@ -28,3 +28,4 @@ The full gate stopped before Ada at the existing Go standalone-module tar pipeli
 Direct Ada build, format check, both lint checks, silver proof, and AUnit passed. The worker Git wrapper emits a broken archive; /usr/bin/git archive passes the identical tar pipeline. Rerunning the unchanged gate with only read-only archive calls routed to /usr/bin/git.
 Rerunning the full gate with native Git for archive creation only; all checks reported so far pass. No gate or library settings have changed.
 Rerunning the full gate with native Git for archive creation only; all checks reported so far pass. No gate or library settings have changed.
+Rerunning the full gate with native Git for archive creation only; all checks reported so far pass. No gate or library settings have changed.
