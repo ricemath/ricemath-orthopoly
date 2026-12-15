@@ -70,6 +70,14 @@ package body Helper_Tests is
       end Check;
    begin
       Check (F.Sqrt (4.0), 2.0);
+      Check (F.Sqrt (9.0), 3.0);
+      Check (F.Absolute (-2.0), 2.0);
+      Check (F.Copy_Sign (3.0, -1.0), -3.0);
+      Check (F.Maximum (2.0, 1.0), 2.0);
+      Check (F.Minimum (2.0, 1.0), 1.0);
+      Check (F.From_F64 (0.5), 0.5);
+      Check (F.From_Natural (8), 8.0);
+      Assert (F.To_F64 (0.5) = 0.5, "conversion");
       Check (F.Hypot (3.0, 4.0), 5.0);
       Check (F.Pow (2.0, 10.0), 1024.0);
       Check (F.Ln (1.0), 0.0);
@@ -87,11 +95,49 @@ package body Helper_Tests is
    procedure Check_32 is new Check_Floats (Float);
    procedure Check_64 is new Check_Floats (Long_Float);
 
+   generic
+      type Real is digits <>;
+   procedure Replay_Gamma;
+   procedure Replay_Gamma is
+      use Fixture_Reader;
+      package F is new Ricemath_Orthopoly_Floats (Real);
+      package R is new Fixture_Replay (Real);
+      Suffix  : constant String :=
+        (if Real'Machine_Mantissa = 24 then "_f32" else "");
+      Item    : constant Table :=
+        Read ("tests/fixtures/recurrence" & Suffix & ".tsv");
+      Actual  : Real;
+      Checked : Natural := 0;
+   begin
+      --  Given gamma normalizations, when replayed, then row bounds hold.
+      for I in 1 .. Row_Count (Item) loop
+         if Field (Item, I, "family") = "laguerre"
+           and then Field (Item, I, "k") = "0"
+           and then Field (Item, I, "error") = "-"
+         then
+            Actual :=
+              F.Exp (F.Ln_Gamma (Real (Number (Field (Item, I, "a"))) + 1.0));
+            Assert
+              (R.Check_Row (Item, I, Actual, "beta", "beta", "k_tol"),
+               "gamma normalization row" & I'Image);
+            Assert
+              (not R.Check_Row (Item, I, -Actual, "beta", "beta", "k_tol"),
+               "wrong normalization accepted");
+            Checked := Checked + 1;
+         end if;
+      end loop;
+      Assert (Checked > 0, "no normalizations replayed");
+   end Replay_Gamma;
+   procedure Replay_32 is new Replay_Gamma (Float);
+   procedure Replay_64 is new Replay_Gamma (Long_Float);
+
    procedure Floats (T : in out Test) is
       pragma Unreferenced (T);
    begin
       Check_32;
       Check_64;
+      Replay_32;
+      Replay_64;
    end Floats;
 
    procedure Guards (T : in out Test) is
