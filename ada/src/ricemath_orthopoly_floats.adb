@@ -28,13 +28,12 @@ package body Ricemath_Orthopoly_Floats is
       else
          Result := Exp (Y * Ln (abs X));
       end if;
-      if (Real'Copy_Sign (1.0, X) < 0.0)
-        and then Is_Finite (Y)
-        and then abs (Y - 2.0 * Real'Truncation (Y / 2.0)) = 1.0
-      then
-         return -Result;
-      end if;
-      return Result;
+      return
+        (if Real'Copy_Sign (1.0, X) < 0.0
+           and then Is_Finite (Y)
+           and then abs (Y - 2.0 * Real'Truncation (Y / 2.0)) = 1.0
+         then -Result
+         else Result);
    end Pow;
    function Hypot (X, Y : Real) return Real is
       A : constant Real := Maximum (abs X, abs Y);
@@ -61,12 +60,11 @@ package body Ricemath_Orthopoly_Floats is
          Z := Z + 1.0;
       end loop;
       Q := 1.0 / (Z * Z);
-      Sum :=
-        1.0
-        / 12.0
-        + Q
-          * (-1.0 / 360.0
-             + Q * (1.0 / 1260.0 + Q * (-1.0 / 1680.0 + Q * (1.0 / 1188.0))));
+      Sum := 1.0 / 1188.0;
+      Sum := Sum * Q - 1.0 / 1680.0;
+      Sum := Sum * Q + 1.0 / 1260.0;
+      Sum := Sum * Q - 1.0 / 360.0;
+      Sum := Sum * Q + 1.0 / 12.0;
       return
         ((Z - 0.5) * Wide.Log (Z) - Z)
         + Long_Long_Float (C64)

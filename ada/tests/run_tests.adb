@@ -66,11 +66,13 @@ package body Crate_Tests is
          Put_Line (File, "a" & ASCII.HT & "b");
          Put_Line (File, (if Bad_Width then "bad" else "bad" & ASCII.HT));
          Close (File);
-         declare
-            Item : constant Table := Read ("target/ada/bad.tsv");
          begin
-            Assert (Cell (Item, 1, "b") = "", "empty");
-            Assert (Numeric_Field (Item, 1, "a") = 0.0, "bad number");
+            declare
+               Item : constant Table := Read ("target/ada/bad.tsv");
+            begin
+               Assert (Cell (Item, 1, "b") = "", "empty");
+               Assert (Numeric_Field (Item, 1, "a") = 0.0, "bad number");
+            end;
             Assert (False, "bad row accepted");
          exception
             when E : Fixture_Reader.Data_Error =>
