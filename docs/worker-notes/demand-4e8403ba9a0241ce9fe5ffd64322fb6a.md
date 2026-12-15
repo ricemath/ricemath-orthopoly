@@ -15,3 +15,4 @@ Python pyo3 tests and Perl suites including the standalone tarball passed. The g
 Octave fixture replay is progressing past 15000 calls with no failure. I am letting the existing checks finish before rerunning the complete gate with intact Git archive output.
 Octave finished fixture replay without test failure; the remaining commands reached Excel checks. I am continuing to the final gate result.
 All remaining checks passed up to Wine, which could not write its server directory under /run/user/1000. I started the unchanged full gate using system Git for read-only commands and XDG_RUNTIME_DIR under target/xll to address both sandbox limitations.
+The final full gate is running with environment-only fixes for Git archive truncation and the Wine runtime directory; repository gate commands and thresholds remain unchanged.
