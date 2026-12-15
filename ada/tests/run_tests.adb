@@ -190,6 +190,14 @@ package body Crate_Tests is
          "invalid input x: must be finite");
       Check_Error
         ((Order_Too_Large, 1, 0, "n", "", 9, 8), "n = 9 is above the limit 8");
+      --  Given decimal boundaries, when formatted, then no zero is lost.
+      Check_Error
+        ((Order_Too_Large, 1, 0, "n", "", 10, 100),
+         "n = 10 is above the limit 100");
+      Check_Error
+        ((Length_Mismatch, 1, 0, "x", "", Count'Last, Count'Last),
+         "slice x has length 18446744073709551615, it must have length "
+         & "18446744073709551615");
       Check_Error
         ((Length_Mismatch, 7, 0, "weights", "", 4, 3),
          "slice weights has length 3, it must have length 4");
