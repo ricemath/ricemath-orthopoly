@@ -34,8 +34,10 @@ package body Gauss_Legendre_Tests is
       for Row in 1 .. Row_Count (Item) loop
          if Field (Item, Row, "rule") = "gauss_legendre" then
             declare
-               N : constant Natural := Natural (Numeric_Field (Item, Row, "n"));
-               I : constant Natural := Natural (Numeric_Field (Item, Row, "i"));
+               N : constant Natural :=
+                 Natural (Numeric_Field (Item, Row, "n"));
+               I : constant Natural :=
+                 Natural (Numeric_Field (Item, Row, "i"));
             begin
                G.Gauss_Legendre (Nodes (0 .. N - 1), Wts (0 .. N - 1), Failed);
                Assert (Failed.Kind = Ricemath_Orthopoly_Errors.Okay, "rule");
