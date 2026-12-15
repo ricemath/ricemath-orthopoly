@@ -9,6 +9,7 @@ is
    procedure Contract (T : in out Test);
    procedure Fixtures (T : in out Test);
    procedure Guards (T : in out Test);
+   procedure Decimal_Formatting (T : in out Test);
 end Crate_Tests;
 
 with Ada.Directories;  use Ada.Directories;
@@ -162,6 +163,40 @@ package body Crate_Tests is
       Assert (Ricemath_Orthopoly_Errors.Text (Item) = Expected, Expected);
    end Check_Error;
 
+   procedure Decimal_Formatting (T : in out Test) is
+      pragma Unreferenced (T);
+      use Ricemath_Orthopoly_Errors;
+      Power : Count := 1;
+      procedure Check (Value : Count);
+      procedure Check (Value : Count) is
+         With_Space : constant String := Count'Image (Value);
+         Expected   : constant String :=
+           With_Space (With_Space'First + 1 .. With_Space'Last);
+      begin
+         Check_Error
+           ((Order_Too_Large, 1, 0, "n", "", Value, Value),
+            "n = " & Expected & " is above the limit " & Expected);
+         Check_Error
+           ((Length_Mismatch, 3, 0, "out", "", Value, Value),
+            "slice out has length "
+            & Expected
+            & ", it must have length "
+            & Expected);
+      end Check;
+   begin
+      --  Given counts, when formatted, then all digits and boundaries agree.
+      for Value in Count range 0 .. 99 loop
+         Check (Value);
+      end loop;
+      for Exponent in 1 .. 19 loop
+         Power := Power * 10;
+         Check (Power - 1);
+         Check (Power);
+         Check (Power + 1);
+      end loop;
+      Check (Count'Last);
+   end Decimal_Formatting;
+
    procedure Contract (T : in out Test) is
       pragma Unreferenced (T);
       package F32 renames Ricemath_Orthopoly_F32;
@@ -245,6 +280,9 @@ procedure Run_Tests is
         (Caller.Create ("fixture reader", Crate_Tests.Fixtures'Access));
       Result.Add_Test
         (Caller.Create ("replay guards", Crate_Tests.Guards'Access));
+      Result.Add_Test
+        (Caller.Create
+           ("decimal formatting", Crate_Tests.Decimal_Formatting'Access));
       return Result;
    end Suite;
    function Run is new AUnit.Run.Test_Runner_With_Status (Suite);
