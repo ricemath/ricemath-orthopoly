@@ -1,0 +1,1931 @@
+=head2 legendre_p
+
+In plain words: Tells you the value of the Legendre polynomial of order C<< n >> at the point C<< x >>. Use it when you need one value, because it is the basic family on the range -1 to 1, used for averages and for curve fitting.
+
+Call: C<< legendre_p($n, $x) >>. It returns the number. Single precision: C<< legendre_p_f32 >>, with the same arguments and the limits of single precision.
+
+Inputs: 
+
+C<< n >>: type integer. Meaning: the order of the polynomial. Limits: It must be 0 or more and at most 1,048,576.
+
+C<< x >>: type number. Meaning: the point where you want the value. Limits: It must be finite (not NaN and not infinite). Most uses take C<< x >> from -1 to 1 for this family.
+
+Result: A number (a Perl number, double precision). It has no unit.
+
+Errors: the function throws an exception object (see Errors). The cases are:
+
+Case: C<< OrderTooLarge >>: C<< n >> is above 1,048,576. Use a smaller order or a shorter array.
+
+Case: C<< InvalidInput >>: C<< x >> is NaN or infinite. Give finite numbers inside the limits of the inputs.
+
+Example: 
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::Orthopoly qw(legendre_p);
+
+    my $r = legendre_p(3, 0.5);
+    printf "legendre_p = %.6f\n", $r;
+
+Output:
+
+    legendre_p = -0.437500
+
+=head2 legendre_p_f32
+
+The single precision twin of C<< legendre_p >>. It takes the same arguments and has the limits of single precision.
+
+=head2 legendre_p_with_derivative
+
+In plain words: Tells you the value of the Legendre polynomial and its slope at the point C<< x >>. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
+
+Call: C<< legendre_p_with_derivative($n, $x) >>. It returns a hash reference. Single precision: C<< legendre_p_with_derivative_f32 >>, with the same arguments and the limits of single precision.
+
+Inputs: 
+
+C<< n >>: type integer. Meaning: the order of the polynomial. Limits: It must be 0 or more and at most 1,048,576.
+
+C<< x >>: type number. Meaning: the point where you want the value. Limits: It must be finite (not NaN and not infinite). Most uses take C<< x >> from -1 to 1 for this family.
+
+Result: A hash reference with two numbers: C<< value >> (the polynomial) and C<< derivative >> (its slope at C<< x >>).
+
+Errors: the function throws an exception object (see Errors). The cases are:
+
+Case: C<< OrderTooLarge >>: C<< n >> is above 1,048,576. Use a smaller order or a shorter array.
+
+Case: C<< InvalidInput >>: C<< x >> is NaN or infinite. Give finite numbers inside the limits of the inputs.
+
+Example: 
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::Orthopoly qw(legendre_p_with_derivative);
+
+    my $r = legendre_p_with_derivative(3, 0.5);
+    printf "value = %.6f, derivative = %.6f\n", $r->{value}, $r->{derivative};
+
+Output:
+
+    value = -0.437500, derivative = 0.375000
+
+=head2 legendre_p_with_derivative_f32
+
+The single precision twin of C<< legendre_p_with_derivative >>. It takes the same arguments and has the limits of single precision.
+
+=head2 legendre_p_all
+
+In plain words: Fills a list with the values of the Legendre polynomial for every order from 0 up to the length of the list minus one. All values are for the same point C<< x >>. Use it when you need many orders at one point.
+
+Call: C<< legendre_p_all($x, $out) >>. It fills the array references in place and returns C<< undef >>. Single precision: C<< legendre_p_all_f32 >>, with the same arguments and the limits of single precision.
+
+Inputs: 
+
+C<< x >>: type number. Meaning: the point where you want the values. Limits: It must be finite (not NaN and not infinite).
+
+C<< out >>: type array reference of numbers. Meaning: the list (array reference) that receives the values. Limits: The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577.
+
+Result: Nothing: the function returns C<< undef >>. On success, C<< $out->[$k] >> holds the value for order C<< k >>. On failure, C<< out >> stays unchanged.
+
+Errors: the function throws an exception object (see Errors). The cases are:
+
+Case: C<< EmptySlice >>: C<< out >> is empty. Give an array with at least one entry.
+
+Case: C<< OrderTooLarge >>: C<< out >> has more than 1,048,577 entries (the order is above 1,048,576). Use a smaller order or a shorter array.
+
+Case: C<< InvalidInput >>: C<< x >> is NaN or infinite. Give finite numbers inside the limits of the inputs.
+
+Example: 
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::Orthopoly qw(legendre_p_all);
+
+    my @out = (0) x 4;
+    legendre_p_all(0.5, \@out);
+    printf "%s = %s\n", 'out', join q{ }, map { sprintf '%.6f', $_ } @out;
+
+Output:
+
+    out = 1.000000 0.500000 -0.125000 -0.437500
+
+=head2 legendre_p_all_f32
+
+The single precision twin of C<< legendre_p_all >>. It takes the same arguments and has the limits of single precision.
+
+=head2 chebyshev_t
+
+In plain words: Tells you the value of the Chebyshev polynomial of the first kind of order C<< n >> at the point C<< x >>. Use it when you need one value, because it stays between -1 and 1 on the range -1 to 1, so it is good for curve fitting.
+
+Call: C<< chebyshev_t($n, $x) >>. It returns the number. Single precision: C<< chebyshev_t_f32 >>, with the same arguments and the limits of single precision.
+
+Inputs: 
+
+C<< n >>: type integer. Meaning: the order of the polynomial. Limits: It must be 0 or more and at most 1,048,576.
+
+C<< x >>: type number. Meaning: the point where you want the value. Limits: It must be finite (not NaN and not infinite). Most uses take C<< x >> from -1 to 1 for this family.
+
+Result: A number (a Perl number, double precision). It has no unit.
+
+Errors: the function throws an exception object (see Errors). The cases are:
+
+Case: C<< OrderTooLarge >>: C<< n >> is above 1,048,576. Use a smaller order or a shorter array.
+
+Case: C<< InvalidInput >>: C<< x >> is NaN or infinite. Give finite numbers inside the limits of the inputs.
+
+Example: 
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::Orthopoly qw(chebyshev_t);
+
+    my $r = chebyshev_t(3, 0.5);
+    printf "chebyshev_t = %.6f\n", $r;
+
+Output:
+
+    chebyshev_t = -1.000000
+
+=head2 chebyshev_t_f32
+
+The single precision twin of C<< chebyshev_t >>. It takes the same arguments and has the limits of single precision.
+
+=head2 chebyshev_t_with_derivative
+
+In plain words: Tells you the value of the Chebyshev polynomial of the first kind and its slope at the point C<< x >>. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
+
+Call: C<< chebyshev_t_with_derivative($n, $x) >>. It returns a hash reference. Single precision: C<< chebyshev_t_with_derivative_f32 >>, with the same arguments and the limits of single precision.
+
+Inputs: 
+
+C<< n >>: type integer. Meaning: the order of the polynomial. Limits: It must be 0 or more and at most 1,048,576.
+
+C<< x >>: type number. Meaning: the point where you want the value. Limits: It must be finite (not NaN and not infinite). Most uses take C<< x >> from -1 to 1 for this family.
+
+Result: A hash reference with two numbers: C<< value >> (the polynomial) and C<< derivative >> (its slope at C<< x >>).
+
+Errors: the function throws an exception object (see Errors). The cases are:
+
+Case: C<< OrderTooLarge >>: C<< n >> is above 1,048,576. Use a smaller order or a shorter array.
+
+Case: C<< InvalidInput >>: C<< x >> is NaN or infinite. Give finite numbers inside the limits of the inputs.
+
+Example: 
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::Orthopoly qw(chebyshev_t_with_derivative);
+
+    my $r = chebyshev_t_with_derivative(3, 0.5);
+    printf "value = %.6f, derivative = %.6f\n", $r->{value}, $r->{derivative};
+
+Output:
+
+    value = -1.000000, derivative = 0.000000
+
+=head2 chebyshev_t_with_derivative_f32
+
+The single precision twin of C<< chebyshev_t_with_derivative >>. It takes the same arguments and has the limits of single precision.
+
+=head2 chebyshev_t_all
+
+In plain words: Fills a list with the values of the Chebyshev polynomial of the first kind for every order from 0 up to the length of the list minus one. All values are for the same point C<< x >>. Use it when you need many orders at one point.
+
+Call: C<< chebyshev_t_all($x, $out) >>. It fills the array references in place and returns C<< undef >>. Single precision: C<< chebyshev_t_all_f32 >>, with the same arguments and the limits of single precision.
+
+Inputs: 
+
+C<< x >>: type number. Meaning: the point where you want the values. Limits: It must be finite (not NaN and not infinite).
+
+C<< out >>: type array reference of numbers. Meaning: the list (array reference) that receives the values. Limits: The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577.
+
+Result: Nothing: the function returns C<< undef >>. On success, C<< $out->[$k] >> holds the value for order C<< k >>. On failure, C<< out >> stays unchanged.
+
+Errors: the function throws an exception object (see Errors). The cases are:
+
+Case: C<< EmptySlice >>: C<< out >> is empty. Give an array with at least one entry.
+
+Case: C<< OrderTooLarge >>: C<< out >> has more than 1,048,577 entries (the order is above 1,048,576). Use a smaller order or a shorter array.
+
+Case: C<< InvalidInput >>: C<< x >> is NaN or infinite. Give finite numbers inside the limits of the inputs.
+
+Example: 
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::Orthopoly qw(chebyshev_t_all);
+
+    my @out = (0) x 4;
+    chebyshev_t_all(0.5, \@out);
+    printf "%s = %s\n", 'out', join q{ }, map { sprintf '%.6f', $_ } @out;
+
+Output:
+
+    out = 1.000000 0.500000 -0.500000 -1.000000
+
+=head2 chebyshev_t_all_f32
+
+The single precision twin of C<< chebyshev_t_all >>. It takes the same arguments and has the limits of single precision.
+
+=head2 chebyshev_u
+
+In plain words: Tells you the value of the Chebyshev polynomial of the second kind of order C<< n >> at the point C<< x >>. Use it when you need one value, because it is the partner of the first kind and is used in some integrals.
+
+Call: C<< chebyshev_u($n, $x) >>. It returns the number. Single precision: C<< chebyshev_u_f32 >>, with the same arguments and the limits of single precision.
+
+Inputs: 
+
+C<< n >>: type integer. Meaning: the order of the polynomial. Limits: It must be 0 or more and at most 1,048,576.
+
+C<< x >>: type number. Meaning: the point where you want the value. Limits: It must be finite (not NaN and not infinite). Most uses take C<< x >> from -1 to 1 for this family.
+
+Result: A number (a Perl number, double precision). It has no unit.
+
+Errors: the function throws an exception object (see Errors). The cases are:
+
+Case: C<< OrderTooLarge >>: C<< n >> is above 1,048,576. Use a smaller order or a shorter array.
+
+Case: C<< InvalidInput >>: C<< x >> is NaN or infinite. Give finite numbers inside the limits of the inputs.
+
+Example: 
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::Orthopoly qw(chebyshev_u);
+
+    my $r = chebyshev_u(3, 0.5);
+    printf "chebyshev_u = %.6f\n", $r;
+
+Output:
+
+    chebyshev_u = -1.000000
+
+=head2 chebyshev_u_f32
+
+The single precision twin of C<< chebyshev_u >>. It takes the same arguments and has the limits of single precision.
+
+=head2 chebyshev_u_with_derivative
+
+In plain words: Tells you the value of the Chebyshev polynomial of the second kind and its slope at the point C<< x >>. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
+
+Call: C<< chebyshev_u_with_derivative($n, $x) >>. It returns a hash reference. Single precision: C<< chebyshev_u_with_derivative_f32 >>, with the same arguments and the limits of single precision.
+
+Inputs: 
+
+C<< n >>: type integer. Meaning: the order of the polynomial. Limits: It must be 0 or more and at most 1,048,576.
+
+C<< x >>: type number. Meaning: the point where you want the value. Limits: It must be finite (not NaN and not infinite). Most uses take C<< x >> from -1 to 1 for this family.
+
+Result: A hash reference with two numbers: C<< value >> (the polynomial) and C<< derivative >> (its slope at C<< x >>).
+
+Errors: the function throws an exception object (see Errors). The cases are:
+
+Case: C<< OrderTooLarge >>: C<< n >> is above 1,048,576. Use a smaller order or a shorter array.
+
+Case: C<< InvalidInput >>: C<< x >> is NaN or infinite. Give finite numbers inside the limits of the inputs.
+
+Example: 
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::Orthopoly qw(chebyshev_u_with_derivative);
+
+    my $r = chebyshev_u_with_derivative(3, 0.5);
+    printf "value = %.6f, derivative = %.6f\n", $r->{value}, $r->{derivative};
+
+Output:
+
+    value = -1.000000, derivative = 2.000000
+
+=head2 chebyshev_u_with_derivative_f32
+
+The single precision twin of C<< chebyshev_u_with_derivative >>. It takes the same arguments and has the limits of single precision.
+
+=head2 chebyshev_u_all
+
+In plain words: Fills a list with the values of the Chebyshev polynomial of the second kind for every order from 0 up to the length of the list minus one. All values are for the same point C<< x >>. Use it when you need many orders at one point.
+
+Call: C<< chebyshev_u_all($x, $out) >>. It fills the array references in place and returns C<< undef >>. Single precision: C<< chebyshev_u_all_f32 >>, with the same arguments and the limits of single precision.
+
+Inputs: 
+
+C<< x >>: type number. Meaning: the point where you want the values. Limits: It must be finite (not NaN and not infinite).
+
+C<< out >>: type array reference of numbers. Meaning: the list (array reference) that receives the values. Limits: The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577.
+
+Result: Nothing: the function returns C<< undef >>. On success, C<< $out->[$k] >> holds the value for order C<< k >>. On failure, C<< out >> stays unchanged.
+
+Errors: the function throws an exception object (see Errors). The cases are:
+
+Case: C<< EmptySlice >>: C<< out >> is empty. Give an array with at least one entry.
+
+Case: C<< OrderTooLarge >>: C<< out >> has more than 1,048,577 entries (the order is above 1,048,576). Use a smaller order or a shorter array.
+
+Case: C<< InvalidInput >>: C<< x >> is NaN or infinite. Give finite numbers inside the limits of the inputs.
+
+Example: 
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::Orthopoly qw(chebyshev_u_all);
+
+    my @out = (0) x 4;
+    chebyshev_u_all(0.5, \@out);
+    printf "%s = %s\n", 'out', join q{ }, map { sprintf '%.6f', $_ } @out;
+
+Output:
+
+    out = 1.000000 1.000000 0.000000 -1.000000
+
+=head2 chebyshev_u_all_f32
+
+The single precision twin of C<< chebyshev_u_all >>. It takes the same arguments and has the limits of single precision.
+
+=head2 hermite_h
+
+In plain words: Tells you the value of the Hermite polynomial in the physicists' form of order C<< n >> at the point C<< x >>. Use it when you need one value, because it fits problems on the whole number line, such as the quantum oscillator.
+
+Call: C<< hermite_h($n, $x) >>. It returns the number. Single precision: C<< hermite_h_f32 >>, with the same arguments and the limits of single precision.
+
+Inputs: 
+
+C<< n >>: type integer. Meaning: the order of the polynomial. Limits: It must be 0 or more and at most 1,048,576.
+
+C<< x >>: type number. Meaning: the point where you want the value. Limits: It must be finite (not NaN and not infinite). Any finite number is allowed.
+
+Result: A number (a Perl number, double precision). It has no unit.
+
+Errors: the function throws an exception object (see Errors). The cases are:
+
+Case: C<< OrderTooLarge >>: C<< n >> is above 1,048,576. Use a smaller order or a shorter array.
+
+Case: C<< InvalidInput >>: C<< x >> is NaN or infinite. Give finite numbers inside the limits of the inputs.
+
+Example: 
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::Orthopoly qw(hermite_h);
+
+    my $r = hermite_h(3, 0.5);
+    printf "hermite_h = %.6f\n", $r;
+
+Output:
+
+    hermite_h = -5.000000
+
+=head2 hermite_h_f32
+
+The single precision twin of C<< hermite_h >>. It takes the same arguments and has the limits of single precision.
+
+=head2 hermite_h_with_derivative
+
+In plain words: Tells you the value of the Hermite polynomial in the physicists' form and its slope at the point C<< x >>. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
+
+Call: C<< hermite_h_with_derivative($n, $x) >>. It returns a hash reference. Single precision: C<< hermite_h_with_derivative_f32 >>, with the same arguments and the limits of single precision.
+
+Inputs: 
+
+C<< n >>: type integer. Meaning: the order of the polynomial. Limits: It must be 0 or more and at most 1,048,576.
+
+C<< x >>: type number. Meaning: the point where you want the value. Limits: It must be finite (not NaN and not infinite). Any finite number is allowed.
+
+Result: A hash reference with two numbers: C<< value >> (the polynomial) and C<< derivative >> (its slope at C<< x >>).
+
+Errors: the function throws an exception object (see Errors). The cases are:
+
+Case: C<< OrderTooLarge >>: C<< n >> is above 1,048,576. Use a smaller order or a shorter array.
+
+Case: C<< InvalidInput >>: C<< x >> is NaN or infinite. Give finite numbers inside the limits of the inputs.
+
+Example: 
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::Orthopoly qw(hermite_h_with_derivative);
+
+    my $r = hermite_h_with_derivative(3, 0.5);
+    printf "value = %.6f, derivative = %.6f\n", $r->{value}, $r->{derivative};
+
+Output:
+
+    value = -5.000000, derivative = -6.000000
+
+=head2 hermite_h_with_derivative_f32
+
+The single precision twin of C<< hermite_h_with_derivative >>. It takes the same arguments and has the limits of single precision.
+
+=head2 hermite_h_all
+
+In plain words: Fills a list with the values of the Hermite polynomial in the physicists' form for every order from 0 up to the length of the list minus one. All values are for the same point C<< x >>. Use it when you need many orders at one point.
+
+Call: C<< hermite_h_all($x, $out) >>. It fills the array references in place and returns C<< undef >>. Single precision: C<< hermite_h_all_f32 >>, with the same arguments and the limits of single precision.
+
+Inputs: 
+
+C<< x >>: type number. Meaning: the point where you want the values. Limits: It must be finite (not NaN and not infinite).
+
+C<< out >>: type array reference of numbers. Meaning: the list (array reference) that receives the values. Limits: The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577.
+
+Result: Nothing: the function returns C<< undef >>. On success, C<< $out->[$k] >> holds the value for order C<< k >>. On failure, C<< out >> stays unchanged.
+
+Errors: the function throws an exception object (see Errors). The cases are:
+
+Case: C<< EmptySlice >>: C<< out >> is empty. Give an array with at least one entry.
+
+Case: C<< OrderTooLarge >>: C<< out >> has more than 1,048,577 entries (the order is above 1,048,576). Use a smaller order or a shorter array.
+
+Case: C<< InvalidInput >>: C<< x >> is NaN or infinite. Give finite numbers inside the limits of the inputs.
+
+Example: 
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::Orthopoly qw(hermite_h_all);
+
+    my @out = (0) x 4;
+    hermite_h_all(0.5, \@out);
+    printf "%s = %s\n", 'out', join q{ }, map { sprintf '%.6f', $_ } @out;
+
+Output:
+
+    out = 1.000000 1.000000 -1.000000 -5.000000
+
+=head2 hermite_h_all_f32
+
+The single precision twin of C<< hermite_h_all >>. It takes the same arguments and has the limits of single precision.
+
+=head2 hermite_he
+
+In plain words: Tells you the value of the Hermite polynomial in the probabilists' form of order C<< n >> at the point C<< x >>. Use it when you need one value, because it fits problems with the bell curve of statistics.
+
+Call: C<< hermite_he($n, $x) >>. It returns the number. Single precision: C<< hermite_he_f32 >>, with the same arguments and the limits of single precision.
+
+Inputs: 
+
+C<< n >>: type integer. Meaning: the order of the polynomial. Limits: It must be 0 or more and at most 1,048,576.
+
+C<< x >>: type number. Meaning: the point where you want the value. Limits: It must be finite (not NaN and not infinite). Any finite number is allowed.
+
+Result: A number (a Perl number, double precision). It has no unit.
+
+Errors: the function throws an exception object (see Errors). The cases are:
+
+Case: C<< OrderTooLarge >>: C<< n >> is above 1,048,576. Use a smaller order or a shorter array.
+
+Case: C<< InvalidInput >>: C<< x >> is NaN or infinite. Give finite numbers inside the limits of the inputs.
+
+Example: 
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::Orthopoly qw(hermite_he);
+
+    my $r = hermite_he(3, 0.5);
+    printf "hermite_he = %.6f\n", $r;
+
+Output:
+
+    hermite_he = -1.375000
+
+=head2 hermite_he_f32
+
+The single precision twin of C<< hermite_he >>. It takes the same arguments and has the limits of single precision.
+
+=head2 hermite_he_with_derivative
+
+In plain words: Tells you the value of the Hermite polynomial in the probabilists' form and its slope at the point C<< x >>. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
+
+Call: C<< hermite_he_with_derivative($n, $x) >>. It returns a hash reference. Single precision: C<< hermite_he_with_derivative_f32 >>, with the same arguments and the limits of single precision.
+
+Inputs: 
+
+C<< n >>: type integer. Meaning: the order of the polynomial. Limits: It must be 0 or more and at most 1,048,576.
+
+C<< x >>: type number. Meaning: the point where you want the value. Limits: It must be finite (not NaN and not infinite). Any finite number is allowed.
+
+Result: A hash reference with two numbers: C<< value >> (the polynomial) and C<< derivative >> (its slope at C<< x >>).
+
+Errors: the function throws an exception object (see Errors). The cases are:
+
+Case: C<< OrderTooLarge >>: C<< n >> is above 1,048,576. Use a smaller order or a shorter array.
+
+Case: C<< InvalidInput >>: C<< x >> is NaN or infinite. Give finite numbers inside the limits of the inputs.
+
+Example: 
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::Orthopoly qw(hermite_he_with_derivative);
+
+    my $r = hermite_he_with_derivative(3, 0.5);
+    printf "value = %.6f, derivative = %.6f\n", $r->{value}, $r->{derivative};
+
+Output:
+
+    value = -1.375000, derivative = -2.250000
+
+=head2 hermite_he_with_derivative_f32
+
+The single precision twin of C<< hermite_he_with_derivative >>. It takes the same arguments and has the limits of single precision.
+
+=head2 hermite_he_all
+
+In plain words: Fills a list with the values of the Hermite polynomial in the probabilists' form for every order from 0 up to the length of the list minus one. All values are for the same point C<< x >>. Use it when you need many orders at one point.
+
+Call: C<< hermite_he_all($x, $out) >>. It fills the array references in place and returns C<< undef >>. Single precision: C<< hermite_he_all_f32 >>, with the same arguments and the limits of single precision.
+
+Inputs: 
+
+C<< x >>: type number. Meaning: the point where you want the values. Limits: It must be finite (not NaN and not infinite).
+
+C<< out >>: type array reference of numbers. Meaning: the list (array reference) that receives the values. Limits: The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577.
+
+Result: Nothing: the function returns C<< undef >>. On success, C<< $out->[$k] >> holds the value for order C<< k >>. On failure, C<< out >> stays unchanged.
+
+Errors: the function throws an exception object (see Errors). The cases are:
+
+Case: C<< EmptySlice >>: C<< out >> is empty. Give an array with at least one entry.
+
+Case: C<< OrderTooLarge >>: C<< out >> has more than 1,048,577 entries (the order is above 1,048,576). Use a smaller order or a shorter array.
+
+Case: C<< InvalidInput >>: C<< x >> is NaN or infinite. Give finite numbers inside the limits of the inputs.
+
+Example: 
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::Orthopoly qw(hermite_he_all);
+
+    my @out = (0) x 4;
+    hermite_he_all(0.5, \@out);
+    printf "%s = %s\n", 'out', join q{ }, map { sprintf '%.6f', $_ } @out;
+
+Output:
+
+    out = 1.000000 0.500000 -0.750000 -1.375000
+
+=head2 hermite_he_all_f32
+
+The single precision twin of C<< hermite_he_all >>. It takes the same arguments and has the limits of single precision.
+
+=head2 laguerre_l
+
+In plain words: Tells you the value of the Laguerre polynomial of order C<< n >> at the point C<< x >>. Use it when you need one value, because it fits problems on the range from 0 to infinity, with a weight that falls fast.
+
+Call: C<< laguerre_l($n, $x) >>. It returns the number. Single precision: C<< laguerre_l_f32 >>, with the same arguments and the limits of single precision.
+
+Inputs: 
+
+C<< n >>: type integer. Meaning: the order of the polynomial. Limits: It must be 0 or more and at most 1,048,576.
+
+C<< x >>: type number. Meaning: the point where you want the value. Limits: It must be finite (not NaN and not infinite). Most uses take C<< x >> of 0 or more for this family.
+
+Result: A number (a Perl number, double precision). It has no unit.
+
+Errors: the function throws an exception object (see Errors). The cases are:
+
+Case: C<< OrderTooLarge >>: C<< n >> is above 1,048,576. Use a smaller order or a shorter array.
+
+Case: C<< InvalidInput >>: C<< x >> is NaN or infinite. Give finite numbers inside the limits of the inputs.
+
+Example: 
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::Orthopoly qw(laguerre_l);
+
+    my $r = laguerre_l(3, 1.0);
+    printf "laguerre_l = %.6f\n", $r;
+
+Output:
+
+    laguerre_l = -0.666667
+
+=head2 laguerre_l_f32
+
+The single precision twin of C<< laguerre_l >>. It takes the same arguments and has the limits of single precision.
+
+=head2 laguerre_l_with_derivative
+
+In plain words: Tells you the value of the Laguerre polynomial and its slope at the point C<< x >>. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
+
+Call: C<< laguerre_l_with_derivative($n, $x) >>. It returns a hash reference. Single precision: C<< laguerre_l_with_derivative_f32 >>, with the same arguments and the limits of single precision.
+
+Inputs: 
+
+C<< n >>: type integer. Meaning: the order of the polynomial. Limits: It must be 0 or more and at most 1,048,576.
+
+C<< x >>: type number. Meaning: the point where you want the value. Limits: It must be finite (not NaN and not infinite). Most uses take C<< x >> of 0 or more for this family.
+
+Result: A hash reference with two numbers: C<< value >> (the polynomial) and C<< derivative >> (its slope at C<< x >>).
+
+Errors: the function throws an exception object (see Errors). The cases are:
+
+Case: C<< OrderTooLarge >>: C<< n >> is above 1,048,576. Use a smaller order or a shorter array.
+
+Case: C<< InvalidInput >>: C<< x >> is NaN or infinite. Give finite numbers inside the limits of the inputs.
+
+Example: 
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::Orthopoly qw(laguerre_l_with_derivative);
+
+    my $r = laguerre_l_with_derivative(3, 1.0);
+    printf "value = %.6f, derivative = %.6f\n", $r->{value}, $r->{derivative};
+
+Output:
+
+    value = -0.666667, derivative = -0.500000
+
+=head2 laguerre_l_with_derivative_f32
+
+The single precision twin of C<< laguerre_l_with_derivative >>. It takes the same arguments and has the limits of single precision.
+
+=head2 laguerre_l_all
+
+In plain words: Fills a list with the values of the Laguerre polynomial for every order from 0 up to the length of the list minus one. All values are for the same point C<< x >>. Use it when you need many orders at one point.
+
+Call: C<< laguerre_l_all($x, $out) >>. It fills the array references in place and returns C<< undef >>. Single precision: C<< laguerre_l_all_f32 >>, with the same arguments and the limits of single precision.
+
+Inputs: 
+
+C<< x >>: type number. Meaning: the point where you want the values. Limits: It must be finite (not NaN and not infinite).
+
+C<< out >>: type array reference of numbers. Meaning: the list (array reference) that receives the values. Limits: The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577.
+
+Result: Nothing: the function returns C<< undef >>. On success, C<< $out->[$k] >> holds the value for order C<< k >>. On failure, C<< out >> stays unchanged.
+
+Errors: the function throws an exception object (see Errors). The cases are:
+
+Case: C<< EmptySlice >>: C<< out >> is empty. Give an array with at least one entry.
+
+Case: C<< OrderTooLarge >>: C<< out >> has more than 1,048,577 entries (the order is above 1,048,576). Use a smaller order or a shorter array.
+
+Case: C<< InvalidInput >>: C<< x >> is NaN or infinite. Give finite numbers inside the limits of the inputs.
+
+Example: 
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::Orthopoly qw(laguerre_l_all);
+
+    my @out = (0) x 4;
+    laguerre_l_all(1.0, \@out);
+    printf "%s = %s\n", 'out', join q{ }, map { sprintf '%.6f', $_ } @out;
+
+Output:
+
+    out = 1.000000 0.000000 -0.500000 -0.666667
+
+=head2 laguerre_l_all_f32
+
+The single precision twin of C<< laguerre_l_all >>. It takes the same arguments and has the limits of single precision.
+
+=head2 gen_laguerre_l
+
+In plain words: Tells you the value of the generalized Laguerre polynomial of order C<< n >> at the point C<< x >>. Use it when you need one value, because it fits problems on the range from 0 to infinity when you must tune the weight with C<< alpha >>.
+
+Call: C<< gen_laguerre_l($n, $alpha, $x) >>. It returns the number. Single precision: C<< gen_laguerre_l_f32 >>, with the same arguments and the limits of single precision.
+
+Inputs: 
+
+C<< n >>: type integer. Meaning: the order of the polynomial. Limits: It must be 0 or more and at most 1,048,576.
+
+C<< alpha >>: type number. Meaning: the shape parameter. Limits: It must be finite and greater than -1. The value 0 gives the plain Laguerre polynomial.
+
+C<< x >>: type number. Meaning: the point where you want the value. Limits: It must be finite (not NaN and not infinite). Most uses take C<< x >> of 0 or more for this family.
+
+Result: A number (a Perl number, double precision). It has no unit.
+
+Errors: the function throws an exception object (see Errors). The cases are:
+
+Case: C<< OrderTooLarge >>: C<< n >> is above 1,048,576. Use a smaller order or a shorter array.
+
+Case: C<< InvalidInput >>: C<< alpha >> is NaN, infinite or outside its allowed range. Give finite numbers inside the limits of the inputs.
+
+Case: C<< InvalidInput >>: C<< x >> is NaN or infinite. Give finite numbers inside the limits of the inputs.
+
+Example: 
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::Orthopoly qw(gen_laguerre_l);
+
+    my $r = gen_laguerre_l(3, 0.5, 1.0);
+    printf "gen_laguerre_l = %.6f\n", $r;
+
+Output:
+
+    gen_laguerre_l = -0.604167
+
+=head2 gen_laguerre_l_f32
+
+The single precision twin of C<< gen_laguerre_l >>. It takes the same arguments and has the limits of single precision.
+
+=head2 gen_laguerre_l_with_derivative
+
+In plain words: Tells you the value of the generalized Laguerre polynomial and its slope at the point C<< x >>. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
+
+Call: C<< gen_laguerre_l_with_derivative($n, $alpha, $x) >>. It returns a hash reference. Single precision: C<< gen_laguerre_l_with_derivative_f32 >>, with the same arguments and the limits of single precision.
+
+Inputs: 
+
+C<< n >>: type integer. Meaning: the order of the polynomial. Limits: It must be 0 or more and at most 1,048,576.
+
+C<< alpha >>: type number. Meaning: the shape parameter. Limits: It must be finite and greater than -1. The value 0 gives the plain Laguerre polynomial.
+
+C<< x >>: type number. Meaning: the point where you want the value. Limits: It must be finite (not NaN and not infinite). Most uses take C<< x >> of 0 or more for this family.
+
+Result: A hash reference with two numbers: C<< value >> (the polynomial) and C<< derivative >> (its slope at C<< x >>).
+
+Errors: the function throws an exception object (see Errors). The cases are:
+
+Case: C<< OrderTooLarge >>: C<< n >> is above 1,048,576. Use a smaller order or a shorter array.
+
+Case: C<< InvalidInput >>: C<< alpha >> is NaN, infinite or outside its allowed range. Give finite numbers inside the limits of the inputs.
+
+Case: C<< InvalidInput >>: C<< x >> is NaN or infinite. Give finite numbers inside the limits of the inputs.
+
+Example: 
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::Orthopoly qw(gen_laguerre_l_with_derivative);
+
+    my $r = gen_laguerre_l_with_derivative(3, 0.5, 1.0);
+    printf "value = %.6f, derivative = %.6f\n", $r->{value}, $r->{derivative};
+
+Output:
+
+    value = -0.604167, derivative = -1.375000
+
+=head2 gen_laguerre_l_with_derivative_f32
+
+The single precision twin of C<< gen_laguerre_l_with_derivative >>. It takes the same arguments and has the limits of single precision.
+
+=head2 gen_laguerre_l_all
+
+In plain words: Fills a list with the values of the generalized Laguerre polynomial for every order from 0 up to the length of the list minus one. All values are for the same point C<< x >>. Use it when you need many orders at one point.
+
+Call: C<< gen_laguerre_l_all($alpha, $x, $out) >>. It fills the array references in place and returns C<< undef >>. Single precision: C<< gen_laguerre_l_all_f32 >>, with the same arguments and the limits of single precision.
+
+Inputs: 
+
+C<< x >>: type number. Meaning: the point where you want the values. Limits: It must be finite (not NaN and not infinite).
+
+C<< alpha >>: type number. Meaning: the shape parameter. Limits: It must be finite and greater than -1. The value 0 gives the plain Laguerre polynomial.
+
+C<< out >>: type array reference of numbers. Meaning: the list (array reference) that receives the values. Limits: The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577.
+
+Result: Nothing: the function returns C<< undef >>. On success, C<< $out->[$k] >> holds the value for order C<< k >>. On failure, C<< out >> stays unchanged.
+
+Errors: the function throws an exception object (see Errors). The cases are:
+
+Case: C<< EmptySlice >>: C<< out >> is empty. Give an array with at least one entry.
+
+Case: C<< OrderTooLarge >>: C<< out >> has more than 1,048,577 entries (the order is above 1,048,576). Use a smaller order or a shorter array.
+
+Case: C<< InvalidInput >>: C<< alpha >> is NaN, infinite or outside its allowed range. Give finite numbers inside the limits of the inputs.
+
+Case: C<< InvalidInput >>: C<< x >> is NaN or infinite. Give finite numbers inside the limits of the inputs.
+
+Example: 
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::Orthopoly qw(gen_laguerre_l_all);
+
+    my @out = (0) x 4;
+    gen_laguerre_l_all(0.5, 1.0, \@out);
+    printf "%s = %s\n", 'out', join q{ }, map { sprintf '%.6f', $_ } @out;
+
+Output:
+
+    out = 1.000000 0.500000 -0.125000 -0.604167
+
+=head2 gen_laguerre_l_all_f32
+
+The single precision twin of C<< gen_laguerre_l_all >>. It takes the same arguments and has the limits of single precision.
+
+=head2 gegenbauer_c
+
+In plain words: Tells you the value of the Gegenbauer polynomial of order C<< n >> at the point C<< x >>. Use it when you need one value, because it fits problems on the range -1 to 1 with a weight that you tune with C<< lambda >>.
+
+Call: C<< gegenbauer_c($n, $lambda, $x) >>. It returns the number. Single precision: C<< gegenbauer_c_f32 >>, with the same arguments and the limits of single precision.
+
+Inputs: 
+
+C<< n >>: type integer. Meaning: the order of the polynomial. Limits: It must be 0 or more and at most 1,048,576.
+
+C<< lambda >>: type number. Meaning: the shape parameter. Limits: It must be finite, greater than -1/2 and not 0.
+
+C<< x >>: type number. Meaning: the point where you want the value. Limits: It must be finite (not NaN and not infinite). Most uses take C<< x >> from -1 to 1 for this family.
+
+Result: A number (a Perl number, double precision). It has no unit.
+
+Errors: the function throws an exception object (see Errors). The cases are:
+
+Case: C<< OrderTooLarge >>: C<< n >> is above 1,048,576. Use a smaller order or a shorter array.
+
+Case: C<< InvalidInput >>: C<< lambda >> is NaN, infinite or outside its allowed range. Give finite numbers inside the limits of the inputs.
+
+Case: C<< InvalidInput >>: C<< x >> is NaN or infinite. Give finite numbers inside the limits of the inputs.
+
+Example: 
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::Orthopoly qw(gegenbauer_c);
+
+    my $r = gegenbauer_c(3, 1.5, 0.5);
+    printf "gegenbauer_c = %.6f\n", $r;
+
+Output:
+
+    gegenbauer_c = -1.562500
+
+=head2 gegenbauer_c_f32
+
+The single precision twin of C<< gegenbauer_c >>. It takes the same arguments and has the limits of single precision.
+
+=head2 gegenbauer_c_with_derivative
+
+In plain words: Tells you the value of the Gegenbauer polynomial and its slope at the point C<< x >>. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
+
+Call: C<< gegenbauer_c_with_derivative($n, $lambda, $x) >>. It returns a hash reference. Single precision: C<< gegenbauer_c_with_derivative_f32 >>, with the same arguments and the limits of single precision.
+
+Inputs: 
+
+C<< n >>: type integer. Meaning: the order of the polynomial. Limits: It must be 0 or more and at most 1,048,576.
+
+C<< lambda >>: type number. Meaning: the shape parameter. Limits: It must be finite, greater than -1/2 and not 0.
+
+C<< x >>: type number. Meaning: the point where you want the value. Limits: It must be finite (not NaN and not infinite). Most uses take C<< x >> from -1 to 1 for this family.
+
+Result: A hash reference with two numbers: C<< value >> (the polynomial) and C<< derivative >> (its slope at C<< x >>).
+
+Errors: the function throws an exception object (see Errors). The cases are:
+
+Case: C<< OrderTooLarge >>: C<< n >> is above 1,048,576. Use a smaller order or a shorter array.
+
+Case: C<< InvalidInput >>: C<< lambda >> is NaN, infinite or outside its allowed range. Give finite numbers inside the limits of the inputs.
+
+Case: C<< InvalidInput >>: C<< x >> is NaN or infinite. Give finite numbers inside the limits of the inputs.
+
+Example: 
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::Orthopoly qw(gegenbauer_c_with_derivative);
+
+    my $r = gegenbauer_c_with_derivative(3, 1.5, 0.5);
+    printf "value = %.6f, derivative = %.6f\n", $r->{value}, $r->{derivative};
+
+Output:
+
+    value = -1.562500, derivative = 5.625000
+
+=head2 gegenbauer_c_with_derivative_f32
+
+The single precision twin of C<< gegenbauer_c_with_derivative >>. It takes the same arguments and has the limits of single precision.
+
+=head2 gegenbauer_c_all
+
+In plain words: Fills a list with the values of the Gegenbauer polynomial for every order from 0 up to the length of the list minus one. All values are for the same point C<< x >>. Use it when you need many orders at one point.
+
+Call: C<< gegenbauer_c_all($lambda, $x, $out) >>. It fills the array references in place and returns C<< undef >>. Single precision: C<< gegenbauer_c_all_f32 >>, with the same arguments and the limits of single precision.
+
+Inputs: 
+
+C<< x >>: type number. Meaning: the point where you want the values. Limits: It must be finite (not NaN and not infinite).
+
+C<< lambda >>: type number. Meaning: the shape parameter. Limits: It must be finite, greater than -1/2 and not 0.
+
+C<< out >>: type array reference of numbers. Meaning: the list (array reference) that receives the values. Limits: The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577.
+
+Result: Nothing: the function returns C<< undef >>. On success, C<< $out->[$k] >> holds the value for order C<< k >>. On failure, C<< out >> stays unchanged.
+
+Errors: the function throws an exception object (see Errors). The cases are:
+
+Case: C<< EmptySlice >>: C<< out >> is empty. Give an array with at least one entry.
+
+Case: C<< OrderTooLarge >>: C<< out >> has more than 1,048,577 entries (the order is above 1,048,576). Use a smaller order or a shorter array.
+
+Case: C<< InvalidInput >>: C<< lambda >> is NaN, infinite or outside its allowed range. Give finite numbers inside the limits of the inputs.
+
+Case: C<< InvalidInput >>: C<< x >> is NaN or infinite. Give finite numbers inside the limits of the inputs.
+
+Example: 
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::Orthopoly qw(gegenbauer_c_all);
+
+    my @out = (0) x 4;
+    gegenbauer_c_all(1.5, 0.5, \@out);
+    printf "%s = %s\n", 'out', join q{ }, map { sprintf '%.6f', $_ } @out;
+
+Output:
+
+    out = 1.000000 1.500000 0.375000 -1.562500
+
+=head2 gegenbauer_c_all_f32
+
+The single precision twin of C<< gegenbauer_c_all >>. It takes the same arguments and has the limits of single precision.
+
+=head2 jacobi_p
+
+In plain words: Tells you the value of the Jacobi polynomial of order C<< n >> at the point C<< x >>. Use it when you need one value, because it is the general family on the range -1 to 1; the Legendre, Chebyshev and Gegenbauer families are special cases.
+
+Call: C<< jacobi_p($n, $alpha, $beta, $x) >>. It returns the number. Single precision: C<< jacobi_p_f32 >>, with the same arguments and the limits of single precision.
+
+Inputs: 
+
+C<< n >>: type integer. Meaning: the order of the polynomial. Limits: It must be 0 or more and at most 1,048,576.
+
+C<< alpha >>: type number. Meaning: the first shape parameter. Limits: It must be finite and greater than -1.
+
+C<< beta >>: type number. Meaning: the second shape parameter. Limits: It must be finite and greater than -1.
+
+C<< x >>: type number. Meaning: the point where you want the value. Limits: It must be finite (not NaN and not infinite). Most uses take C<< x >> from -1 to 1 for this family.
+
+Result: A number (a Perl number, double precision). It has no unit.
+
+Errors: the function throws an exception object (see Errors). The cases are:
+
+Case: C<< OrderTooLarge >>: C<< n >> is above 1,048,576. Use a smaller order or a shorter array.
+
+Case: C<< InvalidInput >>: C<< alpha >> is NaN, infinite or outside its allowed range. Give finite numbers inside the limits of the inputs.
+
+Case: C<< InvalidInput >>: C<< beta >> is NaN, infinite or outside its allowed range. Give finite numbers inside the limits of the inputs.
+
+Case: C<< InvalidInput >>: C<< x >> is NaN or infinite. Give finite numbers inside the limits of the inputs.
+
+Example: 
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::Orthopoly qw(jacobi_p);
+
+    my $r = jacobi_p(3, 1, 2, 0.5);
+    printf "jacobi_p = %.6f\n", $r;
+
+Output:
+
+    jacobi_p = -0.812500
+
+=head2 jacobi_p_f32
+
+The single precision twin of C<< jacobi_p >>. It takes the same arguments and has the limits of single precision.
+
+=head2 jacobi_p_with_derivative
+
+In plain words: Tells you the value of the Jacobi polynomial and its slope at the point C<< x >>. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
+
+Call: C<< jacobi_p_with_derivative($n, $alpha, $beta, $x) >>. It returns a hash reference. Single precision: C<< jacobi_p_with_derivative_f32 >>, with the same arguments and the limits of single precision.
+
+Inputs: 
+
+C<< n >>: type integer. Meaning: the order of the polynomial. Limits: It must be 0 or more and at most 1,048,576.
+
+C<< alpha >>: type number. Meaning: the first shape parameter. Limits: It must be finite and greater than -1.
+
+C<< beta >>: type number. Meaning: the second shape parameter. Limits: It must be finite and greater than -1.
+
+C<< x >>: type number. Meaning: the point where you want the value. Limits: It must be finite (not NaN and not infinite). Most uses take C<< x >> from -1 to 1 for this family.
+
+Result: A hash reference with two numbers: C<< value >> (the polynomial) and C<< derivative >> (its slope at C<< x >>).
+
+Errors: the function throws an exception object (see Errors). The cases are:
+
+Case: C<< OrderTooLarge >>: C<< n >> is above 1,048,576. Use a smaller order or a shorter array.
+
+Case: C<< InvalidInput >>: C<< alpha >> is NaN, infinite or outside its allowed range. Give finite numbers inside the limits of the inputs.
+
+Case: C<< InvalidInput >>: C<< beta >> is NaN, infinite or outside its allowed range. Give finite numbers inside the limits of the inputs.
+
+Case: C<< InvalidInput >>: C<< x >> is NaN or infinite. Give finite numbers inside the limits of the inputs.
+
+Example: 
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::Orthopoly qw(jacobi_p_with_derivative);
+
+    my $r = jacobi_p_with_derivative(3, 1, 2, 0.5);
+    printf "value = %.6f, derivative = %.6f\n", $r->{value}, $r->{derivative};
+
+Output:
+
+    value = -0.812500, derivative = 0.875000
+
+=head2 jacobi_p_with_derivative_f32
+
+The single precision twin of C<< jacobi_p_with_derivative >>. It takes the same arguments and has the limits of single precision.
+
+=head2 jacobi_p_all
+
+In plain words: Fills a list with the values of the Jacobi polynomial for every order from 0 up to the length of the list minus one. All values are for the same point C<< x >>. Use it when you need many orders at one point.
+
+Call: C<< jacobi_p_all($alpha, $beta, $x, $out) >>. It fills the array references in place and returns C<< undef >>. Single precision: C<< jacobi_p_all_f32 >>, with the same arguments and the limits of single precision.
+
+Inputs: 
+
+C<< x >>: type number. Meaning: the point where you want the values. Limits: It must be finite (not NaN and not infinite).
+
+C<< alpha >>: type number. Meaning: the first shape parameter. Limits: It must be finite and greater than -1.
+
+C<< beta >>: type number. Meaning: the second shape parameter. Limits: It must be finite and greater than -1.
+
+C<< out >>: type array reference of numbers. Meaning: the list (array reference) that receives the values. Limits: The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577.
+
+Result: Nothing: the function returns C<< undef >>. On success, C<< $out->[$k] >> holds the value for order C<< k >>. On failure, C<< out >> stays unchanged.
+
+Errors: the function throws an exception object (see Errors). The cases are:
+
+Case: C<< EmptySlice >>: C<< out >> is empty. Give an array with at least one entry.
+
+Case: C<< OrderTooLarge >>: C<< out >> has more than 1,048,577 entries (the order is above 1,048,576). Use a smaller order or a shorter array.
+
+Case: C<< InvalidInput >>: C<< alpha >> is NaN, infinite or outside its allowed range. Give finite numbers inside the limits of the inputs.
+
+Case: C<< InvalidInput >>: C<< beta >> is NaN, infinite or outside its allowed range. Give finite numbers inside the limits of the inputs.
+
+Case: C<< InvalidInput >>: C<< x >> is NaN or infinite. Give finite numbers inside the limits of the inputs.
+
+Example: 
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::Orthopoly qw(jacobi_p_all);
+
+    my @out = (0) x 4;
+    jacobi_p_all(1, 2, 0.5, \@out);
+    printf "%s = %s\n", 'out', join q{ }, map { sprintf '%.6f', $_ } @out;
+
+Output:
+
+    out = 1.000000 0.750000 -0.187500 -0.812500
+
+=head2 jacobi_p_all_f32
+
+The single precision twin of C<< jacobi_p_all >>. It takes the same arguments and has the limits of single precision.
+
+=head2 recurrence_coefficients
+
+In plain words: Tells you the two numbers that link order C<< k >> of a family to the next order, in the monic form. Use it when you build a Gauss rule for your own weight or check a family by hand.
+
+Call: C<< recurrence_coefficients($family, $k) >>. It returns a hash reference. Single precision: C<< recurrence_coefficients_f32 >>, with the same arguments and the limits of single precision.
+
+Inputs: 
+
+C<< family >>: type string, or array reference. Meaning: the family: a name (C<< legendre >>, C<< chebyshev_t >>, C<< chebyshev_u >>, C<< hermite_h >>, C<< hermite_he >>, C<< laguerre >>, C<< gegenbauer >>, C<< jacobi >>) or an array reference such as C<< ['jacobi', 1, 2] >> Limits: Laguerre and Jacobi need C<< alpha >>, and Jacobi needs C<< beta >>, each finite and greater than -1. Gegenbauer needs C<< lambda >>, finite, greater than -1/2 and not 0. An unknown name gives C<< UnknownFamily >>.
+
+C<< k >>: type integer. Meaning: the step. Limits: It must be 0 or more and at most 1,048,576.
+
+Result: A hash reference with two numbers: C<< alpha >> and C<< beta >>. They are the pair for step C<< k >>, in the monic form.
+
+Errors: the function throws an exception object (see Errors). The cases are:
+
+Case: C<< OrderTooLarge >>: C<< k >> is above 1,048,576. Use a smaller order or a shorter array.
+
+Case: C<< InvalidInput >>: A shape parameter of C<< family >> is NaN, infinite or outside its allowed range. Give finite numbers inside the limits of the inputs.
+
+Example: 
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::Orthopoly qw(recurrence_coefficients);
+
+    my $r = recurrence_coefficients(['jacobi', 1, 2], 2);
+    printf "alpha = %.6f, beta = %.6f\n", $r->{alpha}, $r->{beta};
+
+Output:
+
+    alpha = 0.047619, beta = 0.204082
+
+=head2 recurrence_coefficients_f32
+
+The single precision twin of C<< recurrence_coefficients >>. It takes the same arguments and has the limits of single precision.
+
+=head2 recurrence_table
+
+In plain words: Fills two lists with the recurrence coefficients of a family for many steps at once. Use it when you need the whole table, for example to feed C<< gauss_from_recurrence >>.
+
+Call: C<< recurrence_table($family, $alpha, $beta) >>. It fills the array references in place and returns C<< undef >>. Single precision: C<< recurrence_table_f32 >>, with the same arguments and the limits of single precision.
+
+Inputs: 
+
+C<< family >>: type string, or array reference. Meaning: the family: a name (C<< legendre >>, C<< chebyshev_t >>, C<< chebyshev_u >>, C<< hermite_h >>, C<< hermite_he >>, C<< laguerre >>, C<< gegenbauer >>, C<< jacobi >>) or an array reference such as C<< ['jacobi', 1, 2] >> Limits: Laguerre and Jacobi need C<< alpha >>, and Jacobi needs C<< beta >>, each finite and greater than -1. Gegenbauer needs C<< lambda >>, finite, greater than -1/2 and not 0. An unknown name gives C<< UnknownFamily >>.
+
+C<< alpha >>: type array reference of numbers. Meaning: the list that receives the first number of each pair. Limits: It must have 1 or more entries, and at most 1,048,577.
+
+C<< beta >>: type array reference of numbers. Meaning: the list that receives the second number of each pair. Limits: It must have the same length as C<< alpha >>.
+
+Result: Nothing: the function returns C<< undef >>. On success, C<< $alpha->[$k] >> and C<< $beta->[$k] >> hold the pair for step C<< k >>.
+
+Errors: the function throws an exception object (see Errors). The cases are:
+
+Case: C<< EmptySlice >>: C<< alpha >> is empty. Give an array with at least one entry.
+
+Case: C<< InvalidInput >>: C<< alpha >> has more than 1,048,577 entries. Give finite numbers inside the limits of the inputs.
+
+Case: C<< LengthMismatch >>: C<< beta >> and C<< alpha >> have different lengths. Make the arrays the same length.
+
+Case: C<< InvalidInput >>: A shape parameter of C<< family >> is NaN, infinite or outside its allowed range. Give finite numbers inside the limits of the inputs.
+
+Example: 
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::Orthopoly qw(recurrence_table);
+
+    my @alpha = (0) x 3;
+    my @beta = (0) x 3;
+    recurrence_table('legendre', \@alpha, \@beta);
+    printf "%s = %s\n", 'alpha', join q{ }, map { sprintf '%.6f', $_ } @alpha;
+    printf "%s = %s\n", 'beta', join q{ }, map { sprintf '%.6f', $_ } @beta;
+
+Output:
+
+    alpha = 0.000000 0.000000 0.000000
+    beta = 2.000000 0.333333 0.266667
+
+=head2 recurrence_table_f32
+
+The single precision twin of C<< recurrence_table >>. It takes the same arguments and has the limits of single precision.
+
+=head2 gauss_legendre
+
+In plain words: Gives you the points and factors for a Gauss rule that integrates a smooth function over the range -1 to 1. Use it when you need an area under a curve and each computation of the curve is costly.
+
+Call: C<< gauss_legendre($nodes, $weights) >>. It fills the array references in place and returns C<< undef >>. Single precision: C<< gauss_legendre_f32 >>, with the same arguments and the limits of single precision.
+
+Inputs: 
+
+C<< nodes >>: type array reference of numbers. Meaning: the list that receives the nodes. Limits: The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576.
+
+C<< weights >>: type array reference of numbers. Meaning: the list that receives the weights. Limits: It must have the same length as C<< nodes >>.
+
+Result: Nothing: the function returns C<< undef >>. On success, C<< nodes >> and C<< weights >> hold the rule.
+
+Errors: the function throws an exception object (see Errors). The cases are:
+
+Case: C<< EmptySlice >>: C<< nodes >> is empty. Give an array with at least one entry.
+
+Case: C<< InvalidInput >>: C<< nodes >> has more than 1,048,576 entries. Give finite numbers inside the limits of the inputs.
+
+Case: C<< LengthMismatch >>: C<< weights >> has a different length than C<< nodes >>. Make the arrays the same length.
+
+Case: C<< NoConvergence >>: The method does not converge. Use other input. The method did not finish in its limit of steps.
+
+Example: 
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::Orthopoly qw(gauss_legendre);
+
+    my @nodes = (0) x 3;
+    my @weights = (0) x 3;
+    gauss_legendre(\@nodes, \@weights);
+    printf "%s = %s\n", 'nodes', join q{ }, map { sprintf '%.6f', $_ } @nodes;
+    printf "%s = %s\n", 'weights', join q{ }, map { sprintf '%.6f', $_ } @weights;
+
+Output:
+
+    nodes = -0.774597 0.000000 0.774597
+    weights = 0.555556 0.888889 0.555556
+
+=head2 gauss_legendre_f32
+
+The single precision twin of C<< gauss_legendre >>. It takes the same arguments and has the limits of single precision.
+
+=head2 gauss_chebyshev_t
+
+In plain words: Gives you the points and factors for a Gauss rule on the range -1 to 1, with the weight that is large near both ends. Use it when your integral has this kind of weight in it.
+
+Call: C<< gauss_chebyshev_t($nodes, $weights) >>. It fills the array references in place and returns C<< undef >>. Single precision: C<< gauss_chebyshev_t_f32 >>, with the same arguments and the limits of single precision.
+
+Inputs: 
+
+C<< nodes >>: type array reference of numbers. Meaning: the list that receives the nodes. Limits: The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576.
+
+C<< weights >>: type array reference of numbers. Meaning: the list that receives the weights. Limits: It must have the same length as C<< nodes >>.
+
+Result: Nothing: the function returns C<< undef >>. On success, C<< nodes >> and C<< weights >> hold the rule.
+
+Errors: the function throws an exception object (see Errors). The cases are:
+
+Case: C<< EmptySlice >>: C<< nodes >> is empty. Give an array with at least one entry.
+
+Case: C<< InvalidInput >>: C<< nodes >> has more than 1,048,576 entries. Give finite numbers inside the limits of the inputs.
+
+Case: C<< LengthMismatch >>: C<< weights >> has a different length than C<< nodes >>. Make the arrays the same length.
+
+Example: 
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::Orthopoly qw(gauss_chebyshev_t);
+
+    my @nodes = (0) x 4;
+    my @weights = (0) x 4;
+    gauss_chebyshev_t(\@nodes, \@weights);
+    printf "%s = %s\n", 'nodes', join q{ }, map { sprintf '%.6f', $_ } @nodes;
+    printf "%s = %s\n", 'weights', join q{ }, map { sprintf '%.6f', $_ } @weights;
+
+Output:
+
+    nodes = -0.923880 -0.382683 0.382683 0.923880
+    weights = 0.785398 0.785398 0.785398 0.785398
+
+=head2 gauss_chebyshev_t_f32
+
+The single precision twin of C<< gauss_chebyshev_t >>. It takes the same arguments and has the limits of single precision.
+
+=head2 gauss_chebyshev_u
+
+In plain words: Gives you the points and factors for a Gauss rule on the range -1 to 1, with the weight that is small near both ends. Use it when your integral has this kind of weight in it.
+
+Call: C<< gauss_chebyshev_u($nodes, $weights) >>. It fills the array references in place and returns C<< undef >>. Single precision: C<< gauss_chebyshev_u_f32 >>, with the same arguments and the limits of single precision.
+
+Inputs: 
+
+C<< nodes >>: type array reference of numbers. Meaning: the list that receives the nodes. Limits: The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576.
+
+C<< weights >>: type array reference of numbers. Meaning: the list that receives the weights. Limits: It must have the same length as C<< nodes >>.
+
+Result: Nothing: the function returns C<< undef >>. On success, C<< nodes >> and C<< weights >> hold the rule.
+
+Errors: the function throws an exception object (see Errors). The cases are:
+
+Case: C<< EmptySlice >>: C<< nodes >> is empty. Give an array with at least one entry.
+
+Case: C<< InvalidInput >>: C<< nodes >> has more than 1,048,576 entries. Give finite numbers inside the limits of the inputs.
+
+Case: C<< LengthMismatch >>: C<< weights >> has a different length than C<< nodes >>. Make the arrays the same length.
+
+Example: 
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::Orthopoly qw(gauss_chebyshev_u);
+
+    my @nodes = (0) x 4;
+    my @weights = (0) x 4;
+    gauss_chebyshev_u(\@nodes, \@weights);
+    printf "%s = %s\n", 'nodes', join q{ }, map { sprintf '%.6f', $_ } @nodes;
+    printf "%s = %s\n", 'weights', join q{ }, map { sprintf '%.6f', $_ } @weights;
+
+Output:
+
+    nodes = -0.809017 -0.309017 0.309017 0.809017
+    weights = 0.217079 0.568319 0.568319 0.217079
+
+=head2 gauss_chebyshev_u_f32
+
+The single precision twin of C<< gauss_chebyshev_u >>. It takes the same arguments and has the limits of single precision.
+
+=head2 gauss_lobatto_legendre
+
+In plain words: Gives you a Gauss rule on the range -1 to 1 that uses both ends of the range as nodes. Use it when your method needs the values at the ends, as in some solvers of differential equations.
+
+Call: C<< gauss_lobatto_legendre($nodes, $weights) >>. It fills the array references in place and returns C<< undef >>. Single precision: C<< gauss_lobatto_legendre_f32 >>, with the same arguments and the limits of single precision.
+
+Inputs: 
+
+C<< nodes >>: type array reference of numbers. Meaning: the list that receives the nodes. Limits: The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576. It needs at least 2 nodes.
+
+C<< weights >>: type array reference of numbers. Meaning: the list that receives the weights. Limits: It must have the same length as C<< nodes >>.
+
+Result: Nothing: the function returns C<< undef >>. On success, C<< nodes >> and C<< weights >> hold the rule.
+
+Errors: the function throws an exception object (see Errors). The cases are:
+
+Case: C<< EmptySlice >>: C<< nodes >> is empty. Give an array with at least one entry.
+
+Case: C<< InvalidInput >>: C<< nodes >> has more than 1,048,576 entries. Give finite numbers inside the limits of the inputs.
+
+Case: C<< LengthMismatch >>: C<< weights >> has a different length than C<< nodes >>. Make the arrays the same length.
+
+Case: C<< InvalidInput >>: C<< nodes >> has exactly 1 entry. Give finite numbers inside the limits of the inputs.
+
+Case: C<< NoConvergence >>: The Newton steps do not converge in 64 steps. Then the outputs may be partly written. Use other input. The method did not finish in its limit of steps.
+
+Example: 
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::Orthopoly qw(gauss_lobatto_legendre);
+
+    my @nodes = (0) x 4;
+    my @weights = (0) x 4;
+    gauss_lobatto_legendre(\@nodes, \@weights);
+    printf "%s = %s\n", 'nodes', join q{ }, map { sprintf '%.6f', $_ } @nodes;
+    printf "%s = %s\n", 'weights', join q{ }, map { sprintf '%.6f', $_ } @weights;
+
+Output:
+
+    nodes = -1.000000 -0.447214 0.447214 1.000000
+    weights = 0.166667 0.833333 0.833333 0.166667
+
+=head2 gauss_lobatto_legendre_f32
+
+The single precision twin of C<< gauss_lobatto_legendre >>. It takes the same arguments and has the limits of single precision.
+
+=head2 gauss_radau_legendre
+
+In plain words: Gives you a Gauss rule on the range -1 to 1 that uses the left end, -1, as a node. Use it when your method needs the value at that end but not at the other.
+
+Call: C<< gauss_radau_legendre($nodes, $weights) >>. It fills the array references in place and returns C<< undef >>. Single precision: C<< gauss_radau_legendre_f32 >>, with the same arguments and the limits of single precision.
+
+Inputs: 
+
+C<< nodes >>: type array reference of numbers. Meaning: the list that receives the nodes. Limits: The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576. One node is allowed.
+
+C<< weights >>: type array reference of numbers. Meaning: the list that receives the weights. Limits: It must have the same length as C<< nodes >>.
+
+Result: Nothing: the function returns C<< undef >>. On success, C<< nodes >> and C<< weights >> hold the rule.
+
+Errors: the function throws an exception object (see Errors). The cases are:
+
+Case: C<< EmptySlice >>: C<< nodes >> is empty. Give an array with at least one entry.
+
+Case: C<< InvalidInput >>: C<< nodes >> has more than 1,048,576 entries. Give finite numbers inside the limits of the inputs.
+
+Case: C<< LengthMismatch >>: C<< weights >> has a different length than C<< nodes >>. Make the arrays the same length.
+
+Case: C<< NoConvergence >>: The Newton steps do not converge in 64 steps. Then the outputs may be partly written. Use other input. The method did not finish in its limit of steps.
+
+Example: 
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::Orthopoly qw(gauss_radau_legendre);
+
+    my @nodes = (0) x 4;
+    my @weights = (0) x 4;
+    gauss_radau_legendre(\@nodes, \@weights);
+    printf "%s = %s\n", 'nodes', join q{ }, map { sprintf '%.6f', $_ } @nodes;
+    printf "%s = %s\n", 'weights', join q{ }, map { sprintf '%.6f', $_ } @weights;
+
+Output:
+
+    nodes = -1.000000 -0.575319 0.181066 0.822824
+    weights = 0.125000 0.657689 0.776387 0.440924
+
+=head2 gauss_radau_legendre_f32
+
+The single precision twin of C<< gauss_radau_legendre >>. It takes the same arguments and has the limits of single precision.
+
+=head2 gauss_hermite
+
+In plain words: Gives you the points and factors for a Gauss rule on the whole number line, with a bell-shaped weight (physicists' form). Use it when your integral has this kind of weight in it.
+
+Call: C<< gauss_hermite($nodes, $weights, $work) >>. It fills the array references in place and returns C<< undef >>. Single precision: C<< gauss_hermite_f32 >>, with the same arguments and the limits of single precision.
+
+Inputs: 
+
+C<< nodes >>: type array reference of numbers. Meaning: the list that receives the nodes. Limits: The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576.
+
+C<< weights >>: type array reference of numbers. Meaning: the list that receives the weights. Limits: It must have the same length as C<< nodes >>.
+
+C<< work >>: type array reference of numbers. Meaning: scratch space that the function overwrites. Limits: It must have the same length as C<< nodes >>.
+
+Result: Nothing: the function returns C<< undef >>. On success, C<< nodes >> and C<< weights >> hold the rule.
+
+Errors: the function throws an exception object (see Errors). The cases are:
+
+Case: C<< EmptySlice >>: C<< nodes >> is empty. Give an array with at least one entry.
+
+Case: C<< InvalidInput >>: C<< nodes >> has more than 1,048,576 entries. Give finite numbers inside the limits of the inputs.
+
+Case: C<< LengthMismatch >>: C<< weights >> or C<< work >> has a different length than C<< nodes >>. Make the arrays the same length.
+
+Case: C<< NoConvergence >>: The method does not converge, or a node or weight cannot be stored as a number of the chosen type. Use other input. The method did not finish in its limit of steps.
+
+Example: 
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::Orthopoly qw(gauss_hermite);
+
+    my @nodes = (0) x 4;
+    my @weights = (0) x 4;
+    my @work = (0) x 4;
+    gauss_hermite(\@nodes, \@weights, \@work);
+    printf "%s = %s\n", 'nodes', join q{ }, map { sprintf '%.6f', $_ } @nodes;
+    printf "%s = %s\n", 'weights', join q{ }, map { sprintf '%.6f', $_ } @weights;
+
+Output:
+
+    nodes = -1.650680 -0.524648 0.524648 1.650680
+    weights = 0.081313 0.804914 0.804914 0.081313
+
+=head2 gauss_hermite_f32
+
+The single precision twin of C<< gauss_hermite >>. It takes the same arguments and has the limits of single precision.
+
+=head2 gauss_hermite_e
+
+In plain words: Gives you the points and factors for a Gauss rule on the whole number line, with the bell curve of statistics as the weight (probabilists' form). Use it when your integral has this kind of weight in it.
+
+Call: C<< gauss_hermite_e($nodes, $weights, $work) >>. It fills the array references in place and returns C<< undef >>. Single precision: C<< gauss_hermite_e_f32 >>, with the same arguments and the limits of single precision.
+
+Inputs: 
+
+C<< nodes >>: type array reference of numbers. Meaning: the list that receives the nodes. Limits: The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576.
+
+C<< weights >>: type array reference of numbers. Meaning: the list that receives the weights. Limits: It must have the same length as C<< nodes >>.
+
+C<< work >>: type array reference of numbers. Meaning: scratch space that the function overwrites. Limits: It must have the same length as C<< nodes >>.
+
+Result: Nothing: the function returns C<< undef >>. On success, C<< nodes >> and C<< weights >> hold the rule.
+
+Errors: the function throws an exception object (see Errors). The cases are:
+
+Case: C<< EmptySlice >>: C<< nodes >> is empty. Give an array with at least one entry.
+
+Case: C<< InvalidInput >>: C<< nodes >> has more than 1,048,576 entries. Give finite numbers inside the limits of the inputs.
+
+Case: C<< LengthMismatch >>: C<< weights >> or C<< work >> has a different length than C<< nodes >>. Make the arrays the same length.
+
+Case: C<< NoConvergence >>: The method does not converge, or a node or weight cannot be stored as a number of the chosen type. Use other input. The method did not finish in its limit of steps.
+
+Example: 
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::Orthopoly qw(gauss_hermite_e);
+
+    my @nodes = (0) x 4;
+    my @weights = (0) x 4;
+    my @work = (0) x 4;
+    gauss_hermite_e(\@nodes, \@weights, \@work);
+    printf "%s = %s\n", 'nodes', join q{ }, map { sprintf '%.6f', $_ } @nodes;
+    printf "%s = %s\n", 'weights', join q{ }, map { sprintf '%.6f', $_ } @weights;
+
+Output:
+
+    nodes = -2.334414 -0.741964 0.741964 2.334414
+    weights = 0.114994 1.138320 1.138320 0.114994
+
+=head2 gauss_hermite_e_f32
+
+The single precision twin of C<< gauss_hermite_e >>. It takes the same arguments and has the limits of single precision.
+
+=head2 gauss_laguerre
+
+In plain words: Gives you the points and factors for a Gauss rule on the range from 0 to infinity, with a weight that falls fast. Use it when your integral has this kind of weight in it.
+
+Call: C<< gauss_laguerre($nodes, $weights, $work) >>. It fills the array references in place and returns C<< undef >>. Single precision: C<< gauss_laguerre_f32 >>, with the same arguments and the limits of single precision.
+
+Inputs: 
+
+C<< nodes >>: type array reference of numbers. Meaning: the list that receives the nodes. Limits: The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576.
+
+C<< weights >>: type array reference of numbers. Meaning: the list that receives the weights. Limits: It must have the same length as C<< nodes >>.
+
+C<< work >>: type array reference of numbers. Meaning: scratch space that the function overwrites. Limits: It must have the same length as C<< nodes >>.
+
+Result: Nothing: the function returns C<< undef >>. On success, C<< nodes >> and C<< weights >> hold the rule.
+
+Errors: the function throws an exception object (see Errors). The cases are:
+
+Case: C<< EmptySlice >>: C<< nodes >> is empty. Give an array with at least one entry.
+
+Case: C<< InvalidInput >>: C<< nodes >> has more than 1,048,576 entries. Give finite numbers inside the limits of the inputs.
+
+Case: C<< LengthMismatch >>: C<< weights >> or C<< work >> has a different length than C<< nodes >>. Make the arrays the same length.
+
+Case: C<< NoConvergence >>: The method does not converge, or a node or weight cannot be stored as a number of the chosen type. Use other input. The method did not finish in its limit of steps.
+
+Example: 
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::Orthopoly qw(gauss_laguerre);
+
+    my @nodes = (0) x 4;
+    my @weights = (0) x 4;
+    my @work = (0) x 4;
+    gauss_laguerre(\@nodes, \@weights, \@work);
+    printf "%s = %s\n", 'nodes', join q{ }, map { sprintf '%.6f', $_ } @nodes;
+    printf "%s = %s\n", 'weights', join q{ }, map { sprintf '%.6f', $_ } @weights;
+
+Output:
+
+    nodes = 0.322548 1.745761 4.536620 9.395071
+    weights = 0.603154 0.357419 0.038888 0.000539
+
+=head2 gauss_laguerre_f32
+
+The single precision twin of C<< gauss_laguerre >>. It takes the same arguments and has the limits of single precision.
+
+=head2 gauss_gen_laguerre
+
+In plain words: Gives you the points and factors for a Gauss rule on the range from 0 to infinity, with a weight that you tune with C<< alpha >>. Use it when your integral has this kind of weight in it.
+
+Call: C<< gauss_gen_laguerre($alpha, $nodes, $weights, $work) >>. It fills the array references in place and returns C<< undef >>. Single precision: C<< gauss_gen_laguerre_f32 >>, with the same arguments and the limits of single precision.
+
+Inputs: 
+
+C<< alpha >>: type number. Meaning: the shape parameter. Limits: It must be finite and greater than -1.
+
+C<< nodes >>: type array reference of numbers. Meaning: the list that receives the nodes. Limits: The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576.
+
+C<< weights >>: type array reference of numbers. Meaning: the list that receives the weights. Limits: It must have the same length as C<< nodes >>.
+
+C<< work >>: type array reference of numbers. Meaning: scratch space that the function overwrites. Limits: It must have the same length as C<< nodes >>.
+
+Result: Nothing: the function returns C<< undef >>. On success, C<< nodes >> and C<< weights >> hold the rule.
+
+Errors: the function throws an exception object (see Errors). The cases are:
+
+Case: C<< EmptySlice >>: C<< nodes >> is empty. Give an array with at least one entry.
+
+Case: C<< InvalidInput >>: C<< nodes >> has more than 1,048,576 entries. Give finite numbers inside the limits of the inputs.
+
+Case: C<< LengthMismatch >>: C<< weights >> or C<< work >> has a different length than C<< nodes >>. Make the arrays the same length.
+
+Case: C<< InvalidInput >>: C<< alpha >> is NaN, infinite or outside its allowed range. Give finite numbers inside the limits of the inputs.
+
+Case: C<< NoConvergence >>: The method does not converge, or a node or weight cannot be stored as a number of the chosen type. Use other input. The method did not finish in its limit of steps.
+
+Example: 
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::Orthopoly qw(gauss_gen_laguerre);
+
+    my @nodes = (0) x 4;
+    my @weights = (0) x 4;
+    my @work = (0) x 4;
+    gauss_gen_laguerre(0.5, \@nodes, \@weights, \@work);
+    printf "%s = %s\n", 'nodes', join q{ }, map { sprintf '%.6f', $_ } @nodes;
+    printf "%s = %s\n", 'weights', join q{ }, map { sprintf '%.6f', $_ } @weights;
+
+Output:
+
+    nodes = 0.523526 2.156649 5.137388 10.182438
+    weights = 0.453009 0.381617 0.050795 0.000807
+
+=head2 gauss_gen_laguerre_f32
+
+The single precision twin of C<< gauss_gen_laguerre >>. It takes the same arguments and has the limits of single precision.
+
+=head2 gauss_gegenbauer
+
+In plain words: Gives you the points and factors for a Gauss rule on the range -1 to 1, with a weight that you tune with C<< lambda >>. Use it when your integral has this kind of weight in it.
+
+Call: C<< gauss_gegenbauer($lambda, $nodes, $weights, $work) >>. It fills the array references in place and returns C<< undef >>. Single precision: C<< gauss_gegenbauer_f32 >>, with the same arguments and the limits of single precision.
+
+Inputs: 
+
+C<< lambda >>: type number. Meaning: the shape parameter. Limits: It must be finite, greater than -1/2 and not 0.
+
+C<< nodes >>: type array reference of numbers. Meaning: the list that receives the nodes. Limits: The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576.
+
+C<< weights >>: type array reference of numbers. Meaning: the list that receives the weights. Limits: It must have the same length as C<< nodes >>.
+
+C<< work >>: type array reference of numbers. Meaning: scratch space that the function overwrites. Limits: It must have the same length as C<< nodes >>.
+
+Result: Nothing: the function returns C<< undef >>. On success, C<< nodes >> and C<< weights >> hold the rule.
+
+Errors: the function throws an exception object (see Errors). The cases are:
+
+Case: C<< EmptySlice >>: C<< nodes >> is empty. Give an array with at least one entry.
+
+Case: C<< InvalidInput >>: C<< nodes >> has more than 1,048,576 entries. Give finite numbers inside the limits of the inputs.
+
+Case: C<< LengthMismatch >>: C<< weights >> or C<< work >> has a different length than C<< nodes >>. Make the arrays the same length.
+
+Case: C<< InvalidInput >>: C<< lambda >> is NaN, infinite or outside its allowed range. Give finite numbers inside the limits of the inputs.
+
+Case: C<< NoConvergence >>: The method does not converge, or a node or weight cannot be stored as a number of the chosen type. Use other input. The method did not finish in its limit of steps.
+
+Example: 
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::Orthopoly qw(gauss_gegenbauer);
+
+    my @nodes = (0) x 4;
+    my @weights = (0) x 4;
+    my @work = (0) x 4;
+    gauss_gegenbauer(1.5, \@nodes, \@weights, \@work);
+    printf "%s = %s\n", 'nodes', join q{ }, map { sprintf '%.6f', $_ } @nodes;
+    printf "%s = %s\n", 'weights', join q{ }, map { sprintf '%.6f', $_ } @weights;
+
+Output:
+
+    nodes = -0.765055 -0.285232 0.285232 0.765055
+    weights = 0.156950 0.509717 0.509717 0.156950
+
+=head2 gauss_gegenbauer_f32
+
+The single precision twin of C<< gauss_gegenbauer >>. It takes the same arguments and has the limits of single precision.
+
+=head2 gauss_jacobi
+
+In plain words: Gives you the points and factors for a Gauss rule on the range -1 to 1, with a weight that you tune with C<< alpha >> and C<< beta >>. Use it when your integral has this kind of weight in it.
+
+Call: C<< gauss_jacobi($alpha, $beta, $nodes, $weights, $work) >>. It fills the array references in place and returns C<< undef >>. Single precision: C<< gauss_jacobi_f32 >>, with the same arguments and the limits of single precision.
+
+Inputs: 
+
+C<< alpha >>: type number. Meaning: the first shape parameter. Limits: It must be finite and greater than -1.
+
+C<< beta >>: type number. Meaning: the second shape parameter. Limits: It must be finite and greater than -1.
+
+C<< nodes >>: type array reference of numbers. Meaning: the list that receives the nodes. Limits: The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576.
+
+C<< weights >>: type array reference of numbers. Meaning: the list that receives the weights. Limits: It must have the same length as C<< nodes >>.
+
+C<< work >>: type array reference of numbers. Meaning: scratch space that the function overwrites. Limits: It must have the same length as C<< nodes >>.
+
+Result: Nothing: the function returns C<< undef >>. On success, C<< nodes >> and C<< weights >> hold the rule.
+
+Errors: the function throws an exception object (see Errors). The cases are:
+
+Case: C<< EmptySlice >>: C<< nodes >> is empty. Give an array with at least one entry.
+
+Case: C<< InvalidInput >>: C<< nodes >> has more than 1,048,576 entries. Give finite numbers inside the limits of the inputs.
+
+Case: C<< LengthMismatch >>: C<< weights >> or C<< work >> has a different length than C<< nodes >>. Make the arrays the same length.
+
+Case: C<< InvalidInput >>: C<< alpha >> or C<< beta >> is NaN, infinite or outside its allowed range. Give finite numbers inside the limits of the inputs.
+
+Case: C<< NoConvergence >>: The method does not converge, or a node or weight cannot be stored as a number of the chosen type. Use other input. The method did not finish in its limit of steps.
+
+Example: 
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::Orthopoly qw(gauss_jacobi);
+
+    my @nodes = (0) x 4;
+    my @weights = (0) x 4;
+    my @work = (0) x 4;
+    gauss_jacobi(1, 2, \@nodes, \@weights, \@work);
+    printf "%s = %s\n", 'nodes', join q{ }, map { sprintf '%.6f', $_ } @nodes;
+    printf "%s = %s\n", 'weights', join q{ }, map { sprintf '%.6f', $_ } @weights;
+
+Output:
+
+    nodes = -0.650779 -0.156370 0.373489 0.797296
+    weights = 0.086663 0.441233 0.590153 0.215284
+
+=head2 gauss_jacobi_f32
+
+The single precision twin of C<< gauss_jacobi >>. It takes the same arguments and has the limits of single precision.
+
+=head2 gauss_from_recurrence
+
+In plain words: Gives you a Gauss rule for your own weight, when you know its recurrence coefficients. Use it when no ready function fits your weight.
+
+Call: C<< gauss_from_recurrence($alpha, $beta, $nodes, $weights, $work) >>. It fills the array references in place and returns C<< undef >>. Single precision: C<< gauss_from_recurrence_f32 >>, with the same arguments and the limits of single precision.
+
+Inputs: 
+
+C<< alpha >>: type array reference of numbers. Meaning: the first number of each recurrence pair. Limits: Each entry must be finite.
+
+C<< beta >>: type array reference of numbers. Meaning: the second number of each recurrence pair. Limits: Each entry must be finite and greater than 0. Give the monic form, not the orthonormal form.
+
+C<< nodes >>: type array reference of numbers. Meaning: lists that the caller makes. Limits: All five lists must have the same length, from 1 to 1,048,576. The nodes come out sorted.
+
+C<< weights >>: type array reference of numbers. Meaning: lists that the caller makes. Limits: All five lists must have the same length, from 1 to 1,048,576. The nodes come out sorted.
+
+C<< work >>: type array reference of numbers. Meaning: lists that the caller makes. Limits: All five lists must have the same length, from 1 to 1,048,576. The nodes come out sorted.
+
+Result: Nothing: the function returns C<< undef >>. On success, C<< nodes >> and C<< weights >> hold the rule.
+
+Errors: the function throws an exception object (see Errors). The cases are:
+
+Case: C<< EmptySlice >>: C<< alpha >> (the first list) is empty. Give an array with at least one entry.
+
+Case: C<< OrderTooLarge >>: The length is above 1,048,576. Use a smaller order or a shorter array.
+
+Case: C<< LengthMismatch >>: The five lists have different lengths. Make the arrays the same length.
+
+Case: C<< InvalidInput >>: An entry of C<< alpha >> is NaN or infinite, or an entry of C<< beta >> is NaN, infinite or not above 0. Give finite numbers inside the limits of the inputs.
+
+Case: C<< NoConvergence >>: The method uses more than 30 times the length of QL sweeps, a value overflows, or a node or weight cannot be stored. Use other input. The method did not finish in its limit of steps.
+
+Example: 
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::Orthopoly qw(gauss_from_recurrence recurrence_table);
+
+    my @alpha = (0) x 3;
+    my @beta = (0) x 3;
+    recurrence_table('legendre', \@alpha, \@beta);
+    my @nodes = (0) x 3;
+    my @weights = (0) x 3;
+    my @work = (0) x 3;
+    gauss_from_recurrence(\@alpha, \@beta, \@nodes, \@weights, \@work);
+    printf "%s = %s\n", 'nodes', join q{ }, map { sprintf '%.6f', $_ } @nodes;
+    printf "%s = %s\n", 'weights', join q{ }, map { sprintf '%.6f', $_ } @weights;
+
+Output:
+
+    nodes = -0.774597 0.000000 0.774597
+    weights = 0.555556 0.888889 0.555556
+
+=head2 gauss_from_recurrence_f32
+
+The single precision twin of C<< gauss_from_recurrence >>. It takes the same arguments and has the limits of single precision.
+
+=head2 chebyshev_series
+
+In plain words: Tells you the value at C<< x >> of a sum of Chebyshev polynomials, when you know the factor of each one. Use it when you fitted a curve with this family and now need its value at a point.
+
+Call: C<< chebyshev_series($coeffs, $x) >>. It returns the number. Single precision: C<< chebyshev_series_f32 >>, with the same arguments and the limits of single precision.
+
+Inputs: 
+
+C<< coeffs >>: type array reference of numbers. Meaning: the factor of each polynomial; entry C<< k >> goes with order C<< k >>. Limits: It must have 1 or more entries. Each entry must be finite.
+
+C<< x >>: type number. Meaning: the point. Limits: It must be finite. The accuracy limits hold for C<< x >> from -1 to 1.
+
+Result: A number (double precision). It has the unit of the curve.
+
+Errors: the function throws an exception object (see Errors). The cases are:
+
+Case: C<< EmptySlice >>: C<< coeffs >> is empty. Give an array with at least one entry.
+
+Case: C<< InvalidInput >>: C<< coeffs >> has more than 1,048,577 entries. Give finite numbers inside the limits of the inputs.
+
+Case: C<< InvalidInput >>: An entry of C<< coeffs >> is NaN or infinite. Give finite numbers inside the limits of the inputs.
+
+Case: C<< InvalidInput >>: C<< x >> is NaN or infinite. Give finite numbers inside the limits of the inputs.
+
+Example: 
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::Orthopoly qw(chebyshev_series);
+
+    my $r = chebyshev_series([1, 2, 3], 0.5);
+    printf "chebyshev_series = %.6f\n", $r;
+
+Output:
+
+    chebyshev_series = 0.500000
+
+=head2 chebyshev_series_f32
+
+The single precision twin of C<< chebyshev_series >>. It takes the same arguments and has the limits of single precision.
+
+=head2 legendre_series
+
+In plain words: Tells you the value at C<< x >> of a sum of Legendre polynomials, when you know the factor of each one. Use it when you fitted a curve with this family and now need its value at a point.
+
+Call: C<< legendre_series($coeffs, $x) >>. It returns the number. Single precision: C<< legendre_series_f32 >>, with the same arguments and the limits of single precision.
+
+Inputs: 
+
+C<< coeffs >>: type array reference of numbers. Meaning: the factor of each polynomial; entry C<< k >> goes with order C<< k >>. Limits: It must have 1 or more entries. Each entry must be finite.
+
+C<< x >>: type number. Meaning: the point. Limits: It must be finite. The accuracy limits hold for C<< x >> from -1 to 1.
+
+Result: A number (double precision). It has the unit of the curve.
+
+Errors: the function throws an exception object (see Errors). The cases are:
+
+Case: C<< EmptySlice >>: C<< coeffs >> is empty. Give an array with at least one entry.
+
+Case: C<< InvalidInput >>: C<< coeffs >> has more than 1,048,577 entries. Give finite numbers inside the limits of the inputs.
+
+Case: C<< InvalidInput >>: An entry of C<< coeffs >> is NaN or infinite. Give finite numbers inside the limits of the inputs.
+
+Case: C<< InvalidInput >>: C<< x >> is NaN or infinite. Give finite numbers inside the limits of the inputs.
+
+Example: 
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::Orthopoly qw(legendre_series);
+
+    my $r = legendre_series([1, 2, 3], 0.5);
+    printf "legendre_series = %.6f\n", $r;
+
+Output:
+
+    legendre_series = 1.625000
+
+=head2 legendre_series_f32
+
+The single precision twin of C<< legendre_series >>. It takes the same arguments and has the limits of single precision.
+
+=head2 stieltjes
+
+In plain words: Finds the recurrence coefficients of a list of weighted points. Use it when you have measured points with masses and want the polynomials that fit them.
+
+Call: C<< stieltjes($nodes, $weights, $alpha, $beta, $work) >>. It fills the array references in place and returns C<< undef >>. Single precision: C<< stieltjes_f32 >>, with the same arguments and the limits of single precision.
+
+Inputs: 
+
+C<< nodes >>: type array reference of numbers. Meaning: the points, C<< N >> of them, in the unit of your variable. Limits: Each must be finite. C<< N >> is from 1 to 1,048,576.
+
+C<< weights >>: type array reference of numbers. Meaning: the mass of each point, C<< N >> of them. Limits: Each must be finite and greater than 0.
+
+C<< alpha >>: type array reference of numbers. Meaning: array references that receive the coefficients. Limits: They must have the same length, from 1 up to C<< N >>.
+
+C<< beta >>: type array reference of numbers. Meaning: array references that receive the coefficients. Limits: They must have the same length, from 1 up to C<< N >>.
+
+C<< work >>: type array reference of numbers. Meaning: scratch space of exactly 2 times C<< N >> entries. Limits: -
+
+Result: Nothing: the function returns C<< undef >>. On success, C<< alpha >> and C<< beta >> hold the coefficients. C<< $beta->[0] >> is the total mass.
+
+Errors: the function throws an exception object (see Errors). The cases are:
+
+Case: C<< EmptySlice >>: C<< nodes >> is empty. Give an array with at least one entry.
+
+Case: C<< InvalidInput >>: C<< nodes >> has more than 1,048,576 entries. Give finite numbers inside the limits of the inputs.
+
+Case: C<< LengthMismatch >>: C<< weights >>, C<< alpha >>, C<< beta >> or C<< work >> has a wrong length. Make the arrays the same length.
+
+Case: C<< InvalidInput >>: A node is NaN or infinite, or a weight is NaN, infinite or not above 0. Give finite numbers inside the limits of the inputs.
+
+Case: C<< InvalidInput >>: A residual norm is not above 0 or is not finite. This happens when there are too few different points. Give finite numbers inside the limits of the inputs.
+
+Example: 
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::Orthopoly qw(stieltjes);
+
+    my @nodes = (0.0, 1.0, 2.0, 3.0);
+    my @weights = (1.0, 1.0, 1.0, 1.0);
+    my @alpha = (0) x 2;
+    my @beta = (0) x 2;
+    my @work = (0) x 8;
+    stieltjes(\@nodes, \@weights, \@alpha, \@beta, \@work);
+    printf "%s = %s\n", 'alpha', join q{ }, map { sprintf '%.6f', $_ } @alpha;
+    printf "%s = %s\n", 'beta', join q{ }, map { sprintf '%.6f', $_ } @beta;
+
+Output:
+
+    alpha = 1.500000 1.500000
+    beta = 4.000000 1.250000
+
+=head2 stieltjes_f32
+
+The single precision twin of C<< stieltjes >>. It takes the same arguments and has the limits of single precision.
+
+=head2 lanczos
+
+In plain words: Finds the recurrence coefficients of a list of weighted points, with a method that stays accurate when C<< stieltjes >> loses digits. Use it for larger lists.
+
+Call: C<< lanczos($nodes, $weights, $alpha, $beta, $work) >>. It fills the array references in place and returns C<< undef >>. Single precision: C<< lanczos_f32 >>, with the same arguments and the limits of single precision.
+
+Inputs: 
+
+C<< nodes >>: type array reference of numbers. Meaning: the points, C<< N >> of them, in the unit of your variable. Limits: Each must be finite. C<< N >> is from 1 to 1,048,576.
+
+C<< weights >>: type array reference of numbers. Meaning: the mass of each point, C<< N >> of them. Limits: Each must be finite and greater than 0.
+
+C<< alpha >>: type array reference of numbers. Meaning: array references that receive the coefficients. Limits: They must have the same length, from 1 up to C<< N >>.
+
+C<< beta >>: type array reference of numbers. Meaning: array references that receive the coefficients. Limits: They must have the same length, from 1 up to C<< N >>.
+
+C<< work >>: type array reference of numbers. Meaning: scratch space of exactly 2 times C<< N >> entries. Limits: -
+
+Result: Nothing: the function returns C<< undef >>. On success, C<< alpha >> and C<< beta >> hold the coefficients. C<< $beta->[0] >> is the total mass.
+
+Errors: the function throws an exception object (see Errors). The cases are:
+
+Case: C<< EmptySlice >>: C<< nodes >> is empty. Give an array with at least one entry.
+
+Case: C<< InvalidInput >>: C<< nodes >> has more than 1,048,576 entries. Give finite numbers inside the limits of the inputs.
+
+Case: C<< LengthMismatch >>: C<< weights >>, C<< alpha >>, C<< beta >> or C<< work >> has a wrong length. Make the arrays the same length.
+
+Case: C<< InvalidInput >>: A node is NaN or infinite, or a weight is NaN, infinite or not above 0. Give finite numbers inside the limits of the inputs.
+
+Example: 
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::Orthopoly qw(lanczos);
+
+    my @nodes = (0.0, 1.0, 2.0, 3.0);
+    my @weights = (1.0, 1.0, 1.0, 1.0);
+    my @alpha = (0) x 2;
+    my @beta = (0) x 2;
+    my @work = (0) x 8;
+    lanczos(\@nodes, \@weights, \@alpha, \@beta, \@work);
+    printf "%s = %s\n", 'alpha', join q{ }, map { sprintf '%.6f', $_ } @alpha;
+    printf "%s = %s\n", 'beta', join q{ }, map { sprintf '%.6f', $_ } @beta;
+
+Output:
+
+    alpha = 1.500000 1.500000
+    beta = 4.000000 1.250000
+
+=head2 lanczos_f32
+
+The single precision twin of C<< lanczos >>. It takes the same arguments and has the limits of single precision.
