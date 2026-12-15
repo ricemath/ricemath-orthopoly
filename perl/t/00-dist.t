@@ -125,6 +125,16 @@ like(
     qr{cpan-upload \s+ -u}xms,
     'workflow uploads with cpan-upload'
 );
+like(
+    $workflow_text,
+    qr{cpan-upload \s+ -u \s+ "\$PAUSE_USER"}xms,
+    'workflow passes the PAUSE username to cpan-upload'
+);
+like(
+    $workflow_text,
+    qr{cpan-upload \s+ -u \s+ "\$PAUSE_USER" \s+ -p \s+ "\$PAUSE_PASSWORD"}xms,
+    'workflow passes the PAUSE password to cpan-upload'
+);
 
 done_testing;
 
