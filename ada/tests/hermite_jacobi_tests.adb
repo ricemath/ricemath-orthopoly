@@ -2,11 +2,9 @@ with AUnit.Assertions; use AUnit.Assertions;
 with Ada.Characters.Handling; use Ada.Characters.Handling;
 with Fixture_Reader;   use Fixture_Reader;
 with Fixture_Replay;
-with Ricemath_Orthopoly;
-with Ricemath_Orthopoly_Errors;
+with Ricemath_Orthopoly;  with Ricemath_Orthopoly_Errors;
 with Ricemath_Orthopoly_Floats;
-with Ricemath_Orthopoly_Hermite;
-with Ricemath_Orthopoly_Jacobi;
+with Ricemath_Orthopoly_Hermite;  with Ricemath_Orthopoly_Jacobi;
 
 package body Hermite_Jacobi_Tests is
    use type Ricemath_Orthopoly_Errors.Status_Kind;
@@ -60,13 +58,11 @@ package body Hermite_Jacobi_Tests is
 
       procedure Fill (Kind : Function_Kind; A, B, X : Real; Last : Natural) is
       begin
-         if Kind = Hermite_H then
-            H.Hermite_H_All (X, Values (0 .. Last), Failed);
-         elsif Kind = Hermite_He then
-            H.Hermite_He_All (X, Values (0 .. Last), Failed);
-         else
-            J.Jacobi_P_All (A, B, X, Values (0 .. Last), Failed);
-         end if;
+         case Kind is
+            when Hermite_H  => H.Hermite_H_All (X, Values (0 .. Last), Failed);
+            when Hermite_He => H.Hermite_He_All (X, Values (0 .. Last), Failed);
+            when Jacobi_P   => J.Jacobi_P_All (A, B, X, Values (0 .. Last), Failed);
+         end case;
       end Fill;
 
       procedure Row_Check (Kind : Function_Kind; Row : Positive) is
@@ -89,10 +85,8 @@ package body Hermite_Jacobi_Tests is
          end if;
          Count := Count + 1;
          Assert (V.Success and D.Success, "success row");
-         Assert
-           (R.Check_Row (Item, Row, V.Value, "o", "mag", "k")
-            and R.Check_Row (Item, Row, D.Value, "o", "mag", "k"),
-            "value");
+         Assert (R.Check_Row (Item, Row, V.Value, "o", "mag", "k")
+                 and R.Check_Row (Item, Row, D.Value, "o", "mag", "k"), "v");
          Assert
            (R.Check_Row (Item, Row, D.Derivative, "d", "dmag", "k"), "slope");
          if N < Values'Length then
