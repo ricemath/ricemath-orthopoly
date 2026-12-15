@@ -175,10 +175,22 @@ package body Crate_Tests is
            With_Space (With_Space'First + 1 .. With_Space'Last);
       begin
          Check_Error
-           ((Ricemath_Orthopoly_Errors.Order_Too_Large, 1, 0, "n", "", Value, Value),
+           ((Ricemath_Orthopoly_Errors.Order_Too_Large,
+             1,
+             0,
+             "n",
+             "",
+             Value,
+             Value),
             "n = " & Expected & " is above the limit " & Expected);
          Check_Error
-           ((Ricemath_Orthopoly_Errors.Length_Mismatch, 3, 0, "out", "", Value, Value),
+           ((Ricemath_Orthopoly_Errors.Length_Mismatch,
+             3,
+             0,
+             "out",
+             "",
+             Value,
+             Value),
             "slice out has length "
             & Expected
             & ", it must have length "
