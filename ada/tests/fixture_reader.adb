@@ -1,3 +1,4 @@
+with Ada.Exceptions;
 with Ada.Strings.Fixed;
 with Ada.Text_IO;
 with Ricemath_Orthopoly_Floats;
@@ -93,6 +94,21 @@ package body Fixture_Reader is
       when Constraint_Error =>
          raise Data_Error with "bad number: " & Text;
    end Number;
+   function Numeric_Field
+     (Item : Table; Row : Positive; Name : String) return Long_Float is
+   begin
+      return Number (Field (Item, Row, Name));
+   exception
+      when E : Data_Error =>
+         raise Data_Error
+           with
+             "line"
+             & Item.Line_Numbers (Row)
+             & ": "
+             & Name
+             & ": "
+             & Ada.Exceptions.Exception_Message (E);
+   end Numeric_Field;
    function Optional_Number (Text : String) return Optional_Value
    is (if Text = "-" then (Present => False) else (True, Number (Text)));
    function Numbers (Text : String) return Values is

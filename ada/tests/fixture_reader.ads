@@ -15,7 +15,10 @@ is
    function Read (Path : String) return Table;
    function Row_Count (Item : Table) return Natural;
    function Field (Item : Table; Row : Positive; Name : String) return String;
+   --  Scalar and list parsing follow the Rust TSV loader. A dash is absent.
    function Number (Text : String) return Long_Float;
+   function Numeric_Field
+     (Item : Table; Row : Positive; Name : String) return Long_Float;
    type Optional_Value (Present : Boolean := False) is record
       case Present is
          when True =>

@@ -20,7 +20,7 @@ package body Fixture_Replay is
    is
       use Fixture_Reader;
       function Get (Name : String) return Long_Float
-      is (Number (Field (Item, Row, Name)));
+      is (Numeric_Field (Item, Row, Name));
       Oracle    : constant Long_Float := Get (Oracle_Column);
       Bound     : constant Long_Float :=
         Get (Factor_Column)

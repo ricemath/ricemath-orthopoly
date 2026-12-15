@@ -1,4 +1,5 @@
 package body Ricemath_Orthopoly_Floats is
+   --  Wider intermediates avoid cancellation in the gamma recurrence.
    package Wide_Math is new
      Ada.Numerics.Generic_Elementary_Functions (Long_Long_Float);
    function Positive_Log_Gamma (X : Long_Long_Float) return Long_Long_Float;
@@ -28,6 +29,8 @@ package body Ricemath_Orthopoly_Floats is
          return 1.0;
       elsif Is_Nan (X) or else Is_Nan (Y) then
          return NaN;
+      elsif abs X = 1.0 and then not Is_Finite (Y) then
+         return 1.0;
       elsif X = 0.0 then
          Result := (if Y < 0.0 then Infinity else 0.0);
       elsif X < 0.0 and then Real'Truncation (Y) /= Y then

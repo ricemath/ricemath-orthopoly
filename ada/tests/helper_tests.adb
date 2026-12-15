@@ -87,6 +87,15 @@ package body Helper_Tests is
       Check (F.Ln_Gamma (1.0), 0.0);
       Check (F.Ln_Gamma (2.0), 0.0);
       Check (F.Copy_Sign (2.0, -0.0), -2.0);
+      Check (F.Pow (-2.0, 3.0), -8.0);
+      Check (F.Pow (-1.0, F.Infinity), 1.0);
+      Check (F.Hypot (0.0, -0.0), 0.0);
+      Assert (F.Hypot (F.NaN, F.Infinity) = F.Infinity, "hypot infinity");
+      Assert (F.Is_Nan (F.Pow (-2.0, 0.5)), "power domain");
+      Assert (F.Is_Nan (F.Sqrt (-1.0)), "sqrt domain");
+      Assert (F.Ln (0.0) = -F.Infinity, "log pole");
+      Assert (F.Ln_Gamma (0.0) = F.Infinity, "gamma pole");
+      Assert (F.Is_Nan (F.Sin (F.Infinity)), "sin domain");
       Check (F.Maximum (1.0, F.NaN), 1.0);
       Check (F.Minimum (F.NaN, 2.0), 2.0);
       Assert (F.Is_Sign_Negative (-0.0), "negative zero");
@@ -140,12 +149,71 @@ package body Helper_Tests is
       Replay_64;
    end Floats;
 
+   procedure Check_Fields;
+   procedure Check_Fields is
+      use Fixture_Reader;
+      File : Ada.Text_IO.File_Type;
+      package R is new Fixture_Replay (Long_Float);
+   begin
+      Ada.Text_IO.Create (File, Ada.Text_IO.Out_File, "target/ada/fields.tsv");
+      Ada.Text_IO.Put_Line
+        (File,
+         "o"
+         & ASCII.HT
+         & "mag"
+         & ASCII.HT
+         & "k"
+         & ASCII.HT
+         & "ref"
+         & ASCII.HT
+         & "empty");
+      Ada.Text_IO.Put_Line
+        (File,
+         "2"
+         & ASCII.HT
+         & "4"
+         & ASCII.HT
+         & "16"
+         & ASCII.HT
+         & "2.000000000000001"
+         & ASCII.HT);
+      Ada.Text_IO.Close (File);
+      declare
+         Item  : constant Table := Read ("target/ada/fields.tsv");
+         Bound : constant Long_Float := 16.0 * Long_Float'Model_Epsilon * 4.0;
+      begin
+         Assert (Field (Item, 1, "empty") = "", "trailing empty field");
+         Assert
+           (R.Check_Row (Item, 1, 2.0 + Bound, "o", "mag", "k", "ref"),
+            "bound endpoint or route X");
+         Assert
+           (not R.Check_Row (Item, 1, 2.0 + 2.0 * Bound, "o", "mag", "k"),
+            "bound exceeded");
+         begin
+            declare
+               Bad : constant Long_Float := Numeric_Field (Item, 1, "empty");
+            begin
+               Assert (Bad = 0.0, "empty number accepted");
+            end;
+            Assert (False, "empty number accepted");
+         exception
+            when E : Data_Error =>
+               Assert
+                 (Ada.Strings.Fixed.Index
+                    (Ada.Exceptions.Exception_Message (E), "line 2")
+                  > 0,
+                  "bad numeric line missing");
+         end;
+      end;
+   end Check_Fields;
+
    procedure Guards (T : in out Test) is
       pragma Unreferenced (T);
       File : Ada.Text_IO.File_Type;
       use Fixture_Reader;
       package R is new Fixture_Replay (Long_Float);
    begin
+      Check_Fields;
       --  Given a malformed row, when read, then its physical line is named.
       Ada.Text_IO.Create (File, Ada.Text_IO.Out_File, "target/ada/bad.tsv");
       Ada.Text_IO.Put_Line (File, "# comment");
