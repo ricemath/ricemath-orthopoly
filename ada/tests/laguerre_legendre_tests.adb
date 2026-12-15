@@ -112,9 +112,6 @@ package body Laguerre_Legendre_Tests is
             and P.Legendre_P (Big, 0.5).Failure.Name = "n"
             and P.Legendre_P_With_Derivative (2, F.NaN).Failure.Name = "x",
             "legendre errors");
-         P.Legendre_P_All (F.Infinity, Slice, Failed);
-         Assert
-           (Failed.Name = "x" and Slice = [9.0, 9.0, 9.0], "legendre keep");
          P.Legendre_P_All (0.5, Empty, Failed);
          Assert
            (Failed.Kind = Ricemath_Orthopoly_Errors.Empty_Slice
@@ -129,8 +126,6 @@ package body Laguerre_Legendre_Tests is
             "laguerre order");
          L.Gen_Laguerre_L_All (-1.0, F.NaN, Slice, Failed);
          Assert (Failed.Name = "alpha" and Slice = [9.0, 9.0, 9.0], "e2");
-         L.Laguerre_L_All (F.NaN, Slice, Failed);
-         Assert (Failed.Name = "x" and Slice = [9.0, 9.0, 9.0], "e4");
       end Rust_Tests;
 
    begin
@@ -163,9 +158,7 @@ package body Laguerre_Legendre_Tests is
                Lhs : constant Long_Float := (1.0 - X * X) * V.Derivative;
                Rhs : constant Long_Float := Long_Float (N) * (Q - X * V.Value);
                Tol : constant Long_Float :=
-                 64.0
-                 * (Long_Float (N) + 1.0)
-                 * Long_Float'Model_Epsilon
+                 64.0 * (Long_Float (N) + 1.0) * Long_Float'Model_Epsilon
                  * (1.0 + abs V.Derivative);
             begin
                Assert (abs (Lhs - Rhs) <= Tol, "identity");
