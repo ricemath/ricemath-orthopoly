@@ -7,3 +7,5 @@ Tests were written first; the initial build failed. Added reader, float wrappers
 The focused Ada build now passes strict compiler checks. Running the AUnit suite and extending fixture-bound coverage.
 All four focused AUnit tests pass. The full gate is running; I am adding replay checks that use generated recurrence tolerances.
 Log-gamma now uses wider Ada elementary arithmetic before rounding to the requested type. Rechecking generated bounds without changing fixtures.
+Generated gamma normalization checks now pass for Float and Long_Float. Added numeric line diagnostics, route X bounds, empty-field tests, and IEEE edge cases.
+The expanded AUnit suite passes. Formatting and Ada lint are being checked while the full gate continues.
