@@ -33,3 +33,4 @@ The rerun again passed ARM64 build checks and reached QEMU. Source work is compl
 The cached rerun passed C checks again and reached WebAssembly. No source changes are pending.
 The rerun passed WebAssembly and Go static analysis again, and is running Go race tests.
 Started the full gate with /usr/bin/git used only for the exact read-only Go archive command. The gate script and every check remain unchanged.
+The archive-workaround gate run passed integrity and lint checks and is running Rust tests. No source or fixture changes were needed.
