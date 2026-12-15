@@ -49,7 +49,8 @@ package body Ricemath_Orthopoly_Floats is
          then
            Real
              (Wide.Sqrt
-                (Long_Long_Float (A) * Long_Long_Float (A)
+                (Long_Long_Float (A)
+                 * Long_Long_Float (A)
                  + Long_Long_Float (B) * Long_Long_Float (B)))
          else A * Sqrt (1.0 + (B / A) * (B / A)));
    end Hypot;
