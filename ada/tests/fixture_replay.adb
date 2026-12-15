@@ -15,31 +15,26 @@ package body Fixture_Replay is
      (Item                                       : Fixture_Reader.Table;
       Row                                        : Positive;
       Actual                                     : Real;
-      Oracle_Column, Scale_Column, Factor_Column : String;
-      Route_X_Column                             : String := "") return Boolean
+      Oracle, Scale, Factor : String;
+      Route_X                             : String := "") return Boolean
    is
       use Fixture_Reader;
       function Get (Name : String) return Long_Float
       is (Numeric_Field (Item, Row, Name));
-      Oracle    : constant Long_Float := Get (Oracle_Column);
-      Bound     : constant Long_Float :=
-        Get (Factor_Column)
-        * Long_Float (Real'Model_Epsilon)
-        * Get (Scale_Column);
-      Reference : Optional_Value;
+      Target    : constant Long_Float := Get (Oracle);
+      Bound : constant Long_Float := Get (Factor) * Long_Float (Real'Model_Epsilon) * Get (Scale);
+
    begin
-      if not Matches (Long_Float (Actual), Oracle, Bound) then
+      if not Matches (Long_Float (Actual), Target, Bound) then
          return False;
-      elsif Route_X_Column /= "" then
-         Reference := Optional_Number (Field (Item, Row, Route_X_Column));
-         if Reference.Present then
-            return
-              Matches
-                (Long_Float (Actual),
-                 Reference.Value,
-                 Bound + abs (Reference.Value - Oracle));
-         end if;
-      end if;
+      elsif Route_X /= "" then
+         declare
+            Text : constant String := Field (Item, Row, Route_X);
+         begin
+            return Text = "-" or else Matches (Long_Float (Actual), Number (Text),
+                   Bound + abs (Number (Text) - Target));
+         end;
+   end if;
       return True;
    end Check_Row;
 end Fixture_Replay;

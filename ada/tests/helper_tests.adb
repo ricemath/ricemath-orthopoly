@@ -86,12 +86,12 @@ package body Helper_Tests is
       Assert (F.Hypot (F.NaN, F.Infinity) = F.Infinity, "hypot infinity");
       --  Given gamma fixture rows, when replayed, then row bounds hold.
       for I in 1 .. Row_Count (Item) loop
-         if Field (Item, I, "family") = "laguerre"
-           and then Field (Item, I, "k") = "0"
-           and then Field (Item, I, "error") = "-"
+         if Fixture_Reader.Field (Item, I, "family") = "laguerre"
+           and then Fixture_Reader.Field (Item, I, "k") = "0"
+           and then Fixture_Reader.Field (Item, I, "error") = "-"
          then
             Actual :=
-              F.Exp (F.Ln_Gamma (Real (Numeric_Field (Item, I, "a")) + 1.0));
+              F.Exp (F.Ln_Gamma (Real (Numeric_Fixture_Reader.Field (Item, I, "a")) + 1.0));
             Assert
               (R.Check_Row (Item, I, Actual, "beta", "beta", "k_tol"),
                "gamma");
@@ -125,12 +125,12 @@ package body Helper_Tests is
             declare
                Item : constant Table := Read ("target/ada/bad.tsv");
             begin
-               Assert (Field (Item, 1, "b") = "", "empty field");
-               Assert (Numeric_Field (Item, 1, "a") = 0.0, "bad number");
+               Assert (Fixture_Reader.Field (Item, 1, "b") = "", "empty field");
+               Assert (Numeric_Fixture_Reader.Field (Item, 1, "a") = 0.0, "bad number");
             end;
             Assert (False, "bad row accepted");
          exception
-            when E : Data_Error =>
+            when E : Fixture_Reader.Data_Error =>
                Assert
                  (Ada.Strings.Fixed.Index
                     (Ada.Exceptions.Exception_Message (E), "line 3")
