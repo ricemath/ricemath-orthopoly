@@ -17,8 +17,7 @@ package body Ricemath_Orthopoly_Legendre is
    end Coef;
 
    --  Rust check_order, then check_finite.
-   function Check
-     (N : Natural; X : Real) return Base.Error;
+   function Check (N : Natural; X : Real) return Base.Error;
    function Check (N : Natural; X : Real) return Base.Error is
       Item : constant Base.Error :=
         Checks.Check_Order ("n", Ricemath_Orthopoly_Errors.Count (N));
@@ -38,10 +37,8 @@ package body Ricemath_Orthopoly_Legendre is
    end Legendre_P;
 
    procedure Legendre_P_With_Derivative
-     (N           : Natural;
-      X           : Real;
-      Item, Slope : out Real;
-      Result      : out Base.Error) is
+     (N : Natural; X : Real; Item, Slope : out Real; Result : out Base.Error)
+   is
    begin
       Item := Base.Zero;
       Slope := Base.Zero;

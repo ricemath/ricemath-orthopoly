@@ -12,11 +12,7 @@ package body Ricemath_Orthopoly_Gauss_Lobatto is
 
    function Fail (Reason : String) return Base.Error;
    function Fail (Reason : String) return Base.Error
-   is (Ricemath_Orthopoly_Errors.No_Convergence,
-       0,
-       Reason'Length,
-       "",
-       Reason);
+   is (Ricemath_Orthopoly_Errors.No_Convergence, 0, Reason'Length, "", Reason);
 
    --  Rust check_slice then check_len.
    function Check (Nodes, Weights : Base.Real_Array) return Base.Error;
@@ -66,11 +62,11 @@ package body Ricemath_Orthopoly_Gauss_Lobatto is
    procedure Gauss_Lobatto_Legendre
      (Nodes, Weights : in out Base.Real_Array; Result : out Base.Error)
    is
-      N      : constant Natural := Nodes'Length;
-      Scale  : Real;
-      Seed   : Real;
-      X, W   : Real;
-      P      : Real;
+      N     : constant Natural := Nodes'Length;
+      Scale : Real;
+      Seed  : Real;
+      X, W  : Real;
+      P     : Real;
 
       procedure Step_At (X : Real; Step : out Real; Result : out Base.Error);
       procedure Step_At (X : Real; Step : out Real; Result : out Base.Error) is

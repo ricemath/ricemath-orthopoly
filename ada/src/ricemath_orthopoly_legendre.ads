@@ -12,7 +12,10 @@ package Ricemath_Orthopoly_Legendre with
 is
    --  P_n(x) from the recurrence (k+1) P(k+1) = (2k+1) x P(k) - k P(k-1).
    procedure Legendre_P
-     (N : Natural; X : Base.Real; Item : out Base.Real; Result : out Base.Error);
+     (N      : Natural;
+      X      : Base.Real;
+      Item   : out Base.Real;
+      Result : out Base.Error);
 
    --  P_n(x) and the derivative P_n'(x).
    procedure Legendre_P_With_Derivative
