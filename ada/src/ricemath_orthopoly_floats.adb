@@ -2,7 +2,6 @@ package body Ricemath_Orthopoly_Floats is
    --  Wider intermediates avoid cancellation in the gamma recurrence.
    package Wide is new
      Ada.Numerics.Generic_Elementary_Functions (Long_Long_Float);
-   function Log_Gamma (X : Long_Long_Float) return Long_Long_Float;
    function Exp (X : Real) return Real is
    begin
       return Math.Exp (X);

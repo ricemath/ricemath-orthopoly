@@ -13,3 +13,4 @@ Reused the existing AUnit fixture rather than maintaining a second fixture type.
 Reused each existing precision-specific crate test to invoke float helper checks. Removed the extra AUnit test fixture and registration layer.
 The full gate stopped in the existing Go standalone-copy step with a tar archive error, before reaching Ada. Reusing the existing generic constant checker reduces more test scaffolding.
 Fixed the malformed-width test scope so it catches initialization errors. Removed redundant replay dependencies and simplified the gamma polynomial without changing its coefficients.
+All three AUnit cases pass, including both precisions through the existing crate contract. Removed unnecessary local forward declarations and measured the final diff against the dependency head.

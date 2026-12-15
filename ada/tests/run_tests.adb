@@ -15,7 +15,6 @@ with AUnit.Assertions; use AUnit.Assertions;
 with Fixture_Reader;   use Fixture_Reader;
 with Fixture_Replay;
 with Ricemath_Orthopoly_Floats;
-
 with Ricemath_Orthopoly;
 with Ricemath_Orthopoly_Errors;
 with Ricemath_Orthopoly_F32;
@@ -119,7 +118,6 @@ package body Crate_Tests is
       Check (Values.Min_Positive, 2.0**Minimum_Exponent);
       Assert (Values.Infinity > Values.Max, "infinity");
       Check (Real (Values.Mantissa_Digits), Real (Mantissa));
-      --  Given Go helper inputs, when evaluated, then tolerance holds.
       Check (F.Sqrt (9.0), 3.0);
       Check (F.Maximum (1.0, F.NaN), 1.0);
       Check (F.Minimum (F.NaN, 2.0), 2.0);
