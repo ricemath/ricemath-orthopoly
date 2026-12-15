@@ -16,3 +16,4 @@ Octave fixture replay is progressing past 15000 calls with no failure. I am lett
 Octave finished fixture replay without test failure; the remaining commands reached Excel checks. I am continuing to the final gate result.
 All remaining checks passed up to Wine, which could not write its server directory under /run/user/1000. I started the unchanged full gate using system Git for read-only commands and XDG_RUNTIME_DIR under target/xll to address both sandbox limitations.
 The final full gate is running with environment-only fixes for Git archive truncation and the Wine runtime directory; repository gate commands and thresholds remain unchanged.
+- 2026-12-15T09:36:03Z launcher: no commit for 60 s; 759 s elapsed. Files changed so far: .github/workflows/cpan.yml, .scratch/fix.pl, .scratch/funcs.pod, .scratch/gate.log, .scratch/gate2.log, .scratch/gate3.log, .scratch/gate4.log, .scratch/gate5.log, .scratch/gen.py, .scratch/head.pod, .scratch/mid.pod, .scratch/new.pm.
