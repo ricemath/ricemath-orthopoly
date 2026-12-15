@@ -278,11 +278,14 @@ with AUnit.Reporter.Text;
 with AUnit.Run;
 with AUnit.Test_Caller;
 with AUnit.Test_Suites; use AUnit.Test_Suites;
+with Chebyshev_Discrete_Tests;
 with Crate_Tests;
 
 procedure Run_Tests is
    use type AUnit.Status;
    package Caller is new AUnit.Test_Caller (Crate_Tests.Test);
+   package Chebyshev_Caller is new
+     AUnit.Test_Caller (Chebyshev_Discrete_Tests.Test);
    function Suite return Access_Test_Suite;
    function Suite return Access_Test_Suite is
       Result : constant Access_Test_Suite := new Test_Suite;
@@ -296,6 +299,12 @@ procedure Run_Tests is
       Result.Add_Test
         (Caller.Create
            ("decimal formatting", Crate_Tests.Decimal_Formatting'Access));
+      Result.Add_Test
+        (Chebyshev_Caller.Create
+           ("chebyshev replay", Chebyshev_Discrete_Tests.Chebyshev'Access));
+      Result.Add_Test
+        (Chebyshev_Caller.Create
+           ("discrete replay", Chebyshev_Discrete_Tests.Discrete'Access));
       return Result;
    end Suite;
    function Run is new AUnit.Run.Test_Runner_With_Status (Suite);

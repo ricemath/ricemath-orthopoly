@@ -45,6 +45,14 @@ package body Ricemath_Orthopoly_Floats is
          then NaN
          elsif A = 0.0
          then 0.0
+         elsif Long_Long_Float (A) < 1.0E100
+           and then Long_Long_Float (B) > 1.0E-100
+         then
+           Real
+             (Wide.Sqrt
+                (Long_Long_Float (A)
+                 * Long_Long_Float (A)
+                 + Long_Long_Float (B) * Long_Long_Float (B)))
          else A * Sqrt (1.0 + (B / A) * (B / A)));
    end Hypot;
    function Log_Gamma (X : Long_Long_Float) return Long_Long_Float;
