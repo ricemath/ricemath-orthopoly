@@ -13,3 +13,4 @@ The gate passed Go race tests and cross builds, then stopped because git archive
 The worker Git shim truncates binary archive output; /usr/bin/git produces a valid 68-entry archive. Ada formatting and both lint checks pass. I am rerunning the unchanged gate with system Git first on PATH.
 The unchanged full gate is rerunning with system Git to avoid archive truncation; the focused Ada proof, tests, formatting, and lint are already green.
 The rerun continues through Rust checks with system Git selected; no source or gate changes have been made.
+The full rerun passed standard and no_std suites again and is progressing through SIMD and cross-platform checks.
