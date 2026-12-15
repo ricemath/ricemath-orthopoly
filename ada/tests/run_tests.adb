@@ -283,6 +283,7 @@ with Crate_Tests;
 with Gauss_Chebyshev_Tests;
 with Gauss_Legendre_Tests;
 with Gegenbauer_Golub_Tests;
+with Hermite_Jacobi_Tests;
 
 procedure Run_Tests is
    use type AUnit.Status;
@@ -293,6 +294,7 @@ procedure Run_Tests is
    package Chebyshev_Caller is new
      AUnit.Test_Caller (Chebyshev_Discrete_Tests.Test);
    package Golub_Caller is new AUnit.Test_Caller (Gegenbauer_Golub_Tests.Test);
+   package Hermite_Caller is new AUnit.Test_Caller (Hermite_Jacobi_Tests.Test);
    function Suite return Access_Test_Suite;
    function Suite return Access_Test_Suite is
       Result : constant Access_Test_Suite := new Test_Suite;
@@ -321,6 +323,9 @@ procedure Run_Tests is
       Result.Add_Test
         (Golub_Caller.Create
            ("gegenbauer golub replay", Gegenbauer_Golub_Tests.Replay'Access));
+      Result.Add_Test
+        (Hermite_Caller.Create
+           ("hermite jacobi replay", Hermite_Jacobi_Tests.Replay'Access));
       return Result;
    end Suite;
    function Run is new AUnit.Run.Test_Runner_With_Status (Suite);

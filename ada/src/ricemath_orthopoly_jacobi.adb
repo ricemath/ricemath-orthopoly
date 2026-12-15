@@ -22,7 +22,8 @@ package body Ricemath_Orthopoly_Jacobi is
    function Check_Family (Alpha, Beta : Real) return Base.Error is
       Item : constant Base.Error := Check_Above ("alpha", Alpha);
    begin
-      return (if Checks.Is_Ok (Item) then Check_Above ("beta", Beta) else Item);
+      return
+        (if Checks.Is_Ok (Item) then Check_Above ("beta", Beta) else Item);
    end Check_Family;
 
    --  Rust check_order, family check, then check_finite.
