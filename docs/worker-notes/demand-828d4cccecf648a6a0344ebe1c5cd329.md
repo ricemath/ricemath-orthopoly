@@ -24,3 +24,4 @@ Go build, vet, and formatting checks passed; static analysis is running. All foc
 Go static analysis passed. Race tests and benchmarks are running before the remaining cross builds and binding checks.
 The gate continues through Go race tests. No failures have been reported; Ada tests, lint, formatting, and proof have passed.
 Go race tests passed; cross builds are running. Added the explicit SPARK_Mode Off annotation to the float test package.
+The full gate stopped at the isolated Go archive step: tar reported that git archive did not produce a tar archive. Investigating the read-only archive command before concluding validation.
