@@ -3,3 +3,4 @@ I will keep the planned scope and fix only the code or tests needed for the repo
 I will run focused Ada checks before the full project gate and record the outcomes here.
 The existing proof passes in its current directory; I am checking a fresh target/ada build to exclude cached results before simplifying the modular conversion.
 Fresh original proof also passed, indicating a prover timing issue. I isolated digit conversion in a bounded helper and added AUnit coverage for every digit, powers of ten and their neighbors, zero, and the maximum count.
+Focused verification passed: 38 SPARK proof checks, gnatformat, both gnatcheck projects, and both AUnit tests. The unchanged full project gate is now running.
