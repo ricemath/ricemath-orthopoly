@@ -1,6 +1,6 @@
 with AUnit.Test_Fixtures;
 with Ada.Text_IO;
-with AUnit.Assertions; use AUnit.Assertions;
+with AUnit.Assertions;  use AUnit.Assertions;
 with Ricemath_Orthopoly;
 with Ricemath_Orthopoly_Errors;
 with Ricemath_Orthopoly_F32;
@@ -38,11 +38,13 @@ procedure Run_Tests is
          Assert (Equal (Values.One, 1.0), "one");
          Assert (Equal (Values.Two, 2.0), "two");
          Assert (Equal (Values.Half, 0.5), "half");
-         Assert (Equal (Values.Pi, Real (Long_Float'(3.141592653589793))), "pi");
+         Assert
+           (Equal (Values.Pi, Real (Long_Float'(3.141592653589793))), "pi");
          Assert (Equal (Values.Epsilon, 2.0**(1 - Mantissa)), "epsilon");
          Assert
            (Equal
-              (Values.Max, (2.0 - 2.0**(1 - Mantissa)) * 2.0**Maximum_Exponent),
+              (Values.Max,
+               (2.0 - 2.0**(1 - Mantissa)) * 2.0**Maximum_Exponent),
             "max");
          Assert (Equal (Values.Min_Positive, 2.0**Minimum_Exponent), "min");
          Assert (Values.Infinity > Values.Max, "infinity");
@@ -77,8 +79,10 @@ procedure Run_Tests is
          end loop;
          Ada.Text_IO.Close (File);
          Assert
-           (Found and then Same_Text (F32.Version, F64.Version), "Cargo version");
-         --  Given every Error variant, when formatted, then Rust Display agrees.
+           (Found and then Same_Text (F32.Version, F64.Version),
+            "Cargo version");
+         --  Given every Error variant, when formatted,
+         --  then Rust Display agrees.
          Assert
            (Text ((Invalid_Input, 1, 14, "x", "must be finite"))
             = "invalid input x: must be finite",

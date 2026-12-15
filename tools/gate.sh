@@ -15,7 +15,13 @@ J="-j 2"
 fail() { printf 'gate: ERROR: %s\n' "$*" >&2; exit 1; }
 require_tool() {
   if [ "$1" = AUnit ]; then
-    gprls -P aunit -s >/dev/null 2>&1 || fail "required tool AUnit is not installed"
+    if command -v AUnit >/dev/null 2>&1; then
+      AUnit >/dev/null 2>&1 || fail "required tool AUnit is not installed"
+    else
+      local sources
+      sources=$(gprls -P aunit -s 2>/dev/null) || fail "required tool AUnit is not installed"
+      [[ "$sources" == *aunit.ads* ]] || fail "required tool AUnit is not installed"
+    fi
   else
     command -v "$1" >/dev/null 2>&1 || fail "required tool $1 is not installed"
   fi

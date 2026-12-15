@@ -1,3 +1,6 @@
+package body Ricemath_Orthopoly is
+end Ricemath_Orthopoly;
+
 package body Ricemath_Orthopoly_Errors
   with SPARK_Mode => On
 is
