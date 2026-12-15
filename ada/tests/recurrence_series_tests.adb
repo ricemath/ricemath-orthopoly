@@ -37,7 +37,9 @@ package body Recurrence_Series_Tests is
 
       function Family_Of (Row : Positive) return Base.Family is
          Name : constant String := Field (Table_Item, Row, "family");
-         A    : constant Real := To_Real (Table_Item, Row, "a");
+         A    : constant Real :=
+           (if Field (Table_Item, Row, "a") = "-" then 0.0
+            else To_Real (Table_Item, Row, "a"));
       begin
          return
            (if Name = "legendre"
