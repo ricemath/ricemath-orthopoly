@@ -18,10 +18,12 @@ package body Ricemath_Orthopoly_Hermite is
        else Checks.Check_Order ("n", Checks.Count (N)));
 
    procedure Fill_All
-     (X      : Real;
-      Values : in out Base.Real_Array;
-      Coef   :
-        not null access function (K : Natural) return Recur.Coefficients;
+     (X : Real; Values : in out Base.Real_Array;
+      Coef : not null access function (K : Natural) return Recur.Coefficients;
+      Result : out Base.Error);
+   procedure Fill_All
+     (X : Real; Values : in out Base.Real_Array;
+      Coef : not null access function (K : Natural) return Recur.Coefficients;
       Result : out Base.Error) is
    begin
       Result :=
@@ -43,8 +45,11 @@ package body Ricemath_Orthopoly_Hermite is
        else (Success => False, Failure => Check (N, X)));
 
    function Slope_Of
-     (N    : Natural;
-      X    : Real;
+     (N : Natural; X : Real;
+      Coef : not null access function (K : Natural) return Recur.Coefficients)
+      return Base.Derivative_Result;
+   function Slope_Of
+     (N : Natural; X : Real;
       Coef : not null access function (K : Natural) return Recur.Coefficients)
       return Base.Derivative_Result
    is

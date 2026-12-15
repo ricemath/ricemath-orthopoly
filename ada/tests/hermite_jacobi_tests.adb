@@ -67,33 +67,28 @@ package body Hermite_Jacobi_Tests is
 
       procedure Row_Check (Kind : Function_Kind; Row : Positive) is
          N    : constant Natural := Natural (Numeric_Field (Item, Row, "n"));
-         A    : constant Real :=
-           (if Kind = Jacobi_P then To_Real (Row, "a") else 0.0);
-         B    : constant Real :=
-           (if Kind = Jacobi_P then To_Real (Row, "b") else 0.0);
+         J    : constant Boolean := Kind = Jacobi_P;
+         A    : constant Real := (if J then To_Real (Row, "a") else 0.0);
+         B    : constant Real := (if J then To_Real (Row, "b") else 0.0);
          X    : constant Real := To_Real (Row, "x");
          V    : constant Base.Value_Result := Value (Kind, N, A, B, X);
          D    : constant Base.Derivative_Result := Slope (Kind, N, A, B, X);
          Name : constant String := Field (Item, Row, "error");
       begin
          if Name /= "-" then  --  An error row names its input.
-            Assert
-              (not V.Success and not D.Success and V.Failure.Name = Name
-               and D.Failure.Name = Name,
-               "error row " & Name);
+            Assert (not V.Success and not D.Success and V.Failure.Name = Name
+                    and D.Failure.Name = Name, "error row " & Name);
             return;
          end if;
          Count := Count + 1;
          Assert (V.Success and D.Success, "success row");
          Assert (R.Check_Row (Item, Row, V.Value, "o", "mag", "k")
                  and R.Check_Row (Item, Row, D.Value, "o", "mag", "k"), "v");
-         Assert
-           (R.Check_Row (Item, Row, D.Derivative, "d", "dmag", "k"), "slope");
+         Assert (R.Check_Row (Item, Row, D.Derivative, "d", "dmag", "k"), "d");
          if N < Values'Length then
             Fill (Kind, A, B, X, N);
             Assert (Failed.Kind = Ricemath_Orthopoly_Errors.Okay, "all");
-            Assert
-              (R.Check_Row (Item, Row, Values (N), "o", "mag", "k"), "fill");
+            Assert (R.Check_Row (Item, Row, Values (N), "o", "mag", "k"), "f");
          end if;
       end Row_Check;
 
