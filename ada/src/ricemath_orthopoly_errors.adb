@@ -1,7 +1,8 @@
 package body Ricemath_Orthopoly_Errors
   with SPARK_Mode => On
 is
-   function Image (Value : Count) return String;
+   function Image (Value : Count) return String
+   with Post => Image'Result'Length in 1 .. 20;
    function Image (Value : Count) return String is
       Full : constant String := Count'Image (Value);
    begin
