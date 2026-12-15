@@ -17,3 +17,4 @@ All three AUnit cases pass, including both precisions through the existing crate
 Kept the replay API to row-bound checks and explicit bounded comparisons, without an unused route-specific convenience parameter. Restored forward declarations required by GNAT style.
 Finalizing the row-bound replay API and running Ada compiler, format, lint, and proof steps directly because the full gate stopped before Ada.
 Final source budget: 399 added Ada lines against the dependency head. Three AUnit cases pass; full gate remains blocked by the Go standalone-copy tar error.
+Finished: Ada build, gnatformat, both gnatcheck steps, and gnatprove pass (34 checks proved). AUnit passes in 0.11 s. The full gate did not reach GATE GREEN because its Go archive step failed.
