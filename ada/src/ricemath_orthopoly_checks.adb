@@ -1,5 +1,6 @@
 package body Ricemath_Orthopoly_Checks is
    use Ricemath_Orthopoly_Errors;
+   use type Base.Real;
 
    function Check_Order (Name : String; N : Count) return Error
    is (if N <= Count (Base.Max_Order)
