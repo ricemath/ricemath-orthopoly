@@ -6,3 +6,4 @@ The exact silver proof passes all 38 checks, and both AUnit tests pass, includin
 Focused Ada runtime checks are green. The full gate has passed its initial checks and C lint and is continuing through the remaining bindings; the existing source fix is retained.
 The full gate has passed the workspace Rust tests and all 61 core doctests; it is checking generated reports next. No failing check has reproduced.
 Standard and no_std Rust suites, documentation checks, and the microcontroller build passed. The gate is progressing through SIMD checks without reproducing the reported failure.
+SIMD host tests and aarch64 unit tests passed. The full gate is continuing with binding tests; no code changes have been required.
