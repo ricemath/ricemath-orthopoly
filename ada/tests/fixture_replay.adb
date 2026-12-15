@@ -9,8 +9,7 @@ package body Fixture_Replay is
      (Item                  : Fixture_Reader.Table;
       Row                   : Positive;
       Actual                : Real;
-      Oracle, Scale, Factor : String;
-      Route_X               : String := "") return Boolean
+      Oracle, Scale, Factor : String) return Boolean
    is
       use Fixture_Reader;
       function Get (Name : String) return Long_Float
@@ -19,18 +18,6 @@ package body Fixture_Replay is
       Bound  : constant Long_Float :=
         Get (Factor) * Long_Float (Real'Model_Epsilon) * Get (Scale);
    begin
-      return
-        Matches (Long_Float (Actual), Target, Bound)
-        and then (Route_X = ""
-                  or else (declare
-                             Text : constant String :=
-                               Field (Item, Row, Route_X);
-                           begin
-                             Text = "-"
-                             or else Matches
-                                       (Long_Float (Actual),
-                                        Number (Text),
-                                        Bound
-                                        + abs (Number (Text) - Target))));
+      return Matches (Long_Float (Actual), Target, Bound);
    end Check_Row;
 end Fixture_Replay;

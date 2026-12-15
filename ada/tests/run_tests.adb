@@ -1,6 +1,10 @@
 with AUnit.Test_Fixtures;
 
-package Crate_Tests is
+--  Native floating assertions are outside SPARK.
+
+package Crate_Tests
+  with SPARK_Mode => Off
+is
    type Test is new AUnit.Test_Fixtures.Test_Fixture with null record;
    procedure Contract (T : in out Test);
    procedure Fixtures (T : in out Test);
