@@ -21,8 +21,11 @@ package Ricemath_Orthopoly with SPARK_Mode => Off is
    Pi              : constant Real := Real (Pi_64);
    Epsilon         : constant Real := Real'Model_Epsilon;
    Max             : constant Real := Real'Last;
-   Min_Positive    : constant Real := Real'Model_Small;
-   Infinity        : constant Real := Real'Machine (Real'Last * 2.0);
+   Min_Positive    : constant Real :=
+     Real (Real'Machine_Radix)**(Real'Machine_Emin - 1);
+   function Positive_Infinity (Value : Real) return Real
+   is (Value * 2.0);
+   Infinity        : constant Real := Positive_Infinity (Real'Last);
    Mantissa_Digits : constant Positive := Real'Machine_Mantissa;
 
    type Family_Kind is

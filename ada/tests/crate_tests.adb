@@ -4,6 +4,44 @@ with Ricemath_Orthopoly;
 with Ricemath_Orthopoly_Errors;
 
 package body Crate_Tests is
+   generic
+      type Real is digits <>;
+      Mantissa, Minimum_Exponent, Maximum_Exponent : Integer;
+   procedure Check_Constants;
+
+   procedure Check_Constants is
+      package Values is new Ricemath_Orthopoly (Real);
+      function Equal (Left, Right : Real) return Boolean;
+      function Equal (Left, Right : Real) return Boolean
+      is (Left = Right);
+      function Same (Left, Right : Integer) return Boolean;
+      function Same (Left, Right : Integer) return Boolean
+      is (Left = Right);
+   begin
+      Assert (Same (Values.Max_Order, 2**20), "order limit");
+      Assert (Same (Values.Batch_Chunk, 64), "batch chunk");
+      Assert (Equal (Values.Zero, 0.0), "zero");
+      Assert (Equal (Values.One, 1.0), "one");
+      Assert (Equal (Values.Two, 2.0), "two");
+      Assert (Equal (Values.Half, 0.5), "half");
+      Assert (Equal (Values.Pi, Real (Long_Float'(3.141592653589793))), "pi");
+      Assert (Equal (Values.Epsilon, 2.0**(1 - Mantissa)), "epsilon");
+      Assert
+        (Equal
+           (Values.Max, (2.0 - 2.0**(1 - Mantissa)) * 2.0**Maximum_Exponent),
+         "max");
+      Assert (Equal (Values.Min_Positive, 2.0**Minimum_Exponent), "min");
+      Assert (Values.Infinity > Values.Max, "infinity");
+      Assert (Same (Values.Mantissa_Digits, Mantissa), "mantissa");
+   end Check_Constants;
+
+   procedure Check_F32 is new Check_Constants (Float, 24, -126, 127);
+   procedure Check_F64 is new Check_Constants (Long_Float, 53, -1022, 1023);
+
+   function Same_Text (Left, Right : String) return Boolean;
+   function Same_Text (Left, Right : String) return Boolean
+   is (Left = Right);
+
    procedure Contract (T : in out Test) is
       pragma Unreferenced (T);
       package F32 is new Ricemath_Orthopoly (Float);
@@ -24,7 +62,8 @@ package body Crate_Tests is
          end;
       end loop;
       Ada.Text_IO.Close (File);
-      Assert (Found and then F32.Version = F64.Version, "Cargo version");
+      Assert
+        (Found and then Same_Text (F32.Version, F64.Version), "Cargo version");
       --  Given every Error variant, when formatted, then Rust Display agrees.
       Assert
         (Text ((Invalid_Input, 1, 14, "x", "must be finite"))
@@ -50,27 +89,7 @@ package body Crate_Tests is
          = " = 0 is above the limit 18446744073709551615",
          "count bounds");
       --  Given both float types, when constants are read, then Rust agrees.
-      Assert (F32.Max_Order = 2**20 and F64.Max_Order = 2**20, "order limit");
-      Assert (F32.Batch_Chunk = 64 and F64.Batch_Chunk = 64, "batch chunk");
-      Assert (F32.Zero = 0.0 and F64.Zero = 0.0, "zero");
-      Assert (F32.One = 1.0 and F64.One = 1.0, "one");
-      Assert (F32.Two = 2.0 and F64.Two = 2.0, "two");
-      Assert (F32.Half = 0.5 and F64.Half = 0.5, "half");
-      Assert
-        (F32.Pi = Float (Long_Float'(3.141592653589793))
-         and F64.Pi = 3.141592653589793,
-         "pi");
-      Assert
-        (F32.Epsilon = 2.0**(-23) and F64.Epsilon = 2.0**(-52), "epsilon");
-      Assert
-        (F32.Max = (2.0 - 2.0**(-23)) * 2.0**127
-         and F64.Max = (2.0 - 2.0**(-52)) * 2.0**1023,
-         "max");
-      Assert
-        (F32.Min_Positive = 2.0**(-126) and F64.Min_Positive = 2.0**(-1022),
-         "min positive");
-      Assert (F32.Infinity > F32.Max and F64.Infinity > F64.Max, "infinity");
-      Assert
-        (F32.Mantissa_Digits = 24 and F64.Mantissa_Digits = 53, "mantissa");
+      Check_F32;
+      Check_F64;
    end Contract;
 end Crate_Tests;
