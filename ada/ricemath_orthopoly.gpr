@@ -13,8 +13,7 @@ project Ricemath_Orthopoly is
       for Implementation ("Ricemath_Orthopoly_Errors") use "ricemath_orthopoly_errors.adb" at 1;
    end Naming;
    package Compiler is
-      for Default_Switches ("Ada") use
-        ("-gnat2022", "-gnatwa", "-gnatwe", "-gnata", "-gnatVa", "-gnatVF",
-         "-ffp-contract=off", "-O1", "-gnaty");
+      for Default_Switches ("Ada") use ("-gnat2022", "-gnatwa", "-gnatwe",
+        "-gnata", "-gnatVa", "-gnatVF", "-ffp-contract=off", "-O1", "-gnaty");
    end Compiler;
 end Ricemath_Orthopoly;
