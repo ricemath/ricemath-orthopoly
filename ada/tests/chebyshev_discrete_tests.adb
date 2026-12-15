@@ -25,7 +25,9 @@ package body Chebyshev_Discrete_Tests is
       package C is new Ricemath_Orthopoly_Chebyshev (Base);
       package F is new Ricemath_Orthopoly_Floats (Real);
       package R is new Fixture_Replay (Real);
-      Item   : constant Table := Read ("tests/fixtures/eval" & Suffix & ".tsv");
+      use type Base.Real_Array;
+      Item   : constant Table :=
+        Read ("tests/fixtures/eval" & Suffix & ".tsv");
       Eps    : constant Long_Float := Long_Float (Real'Model_Epsilon);
       Values : Base.Real_Array (0 .. 1023);
       Failed : Base.Error;
@@ -43,16 +45,17 @@ package body Chebyshev_Discrete_Tests is
 
       procedure Row_Check (Row : Positive; U : Boolean);
       procedure Row_Check (Row : Positive; U : Boolean) is
-         N      : constant Natural := Natural (Num (Row, "n"));
-         X      : constant Real := To_Real (Num (Row, "x"));
-         Bound  : constant Long_Float := Num (Row, "k") * Eps * Num (Row, "mag");
-         V      : constant Base.Value_Result :=
+         N     : constant Natural := Natural (Num (Row, "n"));
+         X     : constant Real := To_Real (Num (Row, "x"));
+         Bound : constant Long_Float :=
+           Num (Row, "k") * Eps * Num (Row, "mag");
+         V     : constant Base.Value_Result :=
            (if U then C.Chebyshev_U (N, X) else C.Chebyshev_T (N, X));
-         D      : constant Base.Derivative_Result :=
+         D     : constant Base.Derivative_Result :=
            (if U
             then C.Chebyshev_U_With_Derivative (N, X)
             else C.Chebyshev_T_With_Derivative (N, X));
-         Name   : constant String := Cell (Item, Row, "error");
+         Name  : constant String := Cell (Item, Row, "error");
       begin
          --  Given an error row, when run, then the error names the input.
          if Name /= "-" then
@@ -76,11 +79,14 @@ package body Chebyshev_Discrete_Tests is
             Assert
               (R.Check_Row (Item, Row, Values (N), "o", "mag", "k"), "fill");
          end if;
-         if Cell (Item, Row, "parity") = "sym" and then abs Num (Row, "o") <= 1.0E300 then
+         if Cell (Item, Row, "parity") = "sym"
+           and then abs Num (Row, "o") <= 1.0E300
+         then
             declare
-               P : constant Base.Value_Result :=
+               P    : constant Base.Value_Result :=
                  (if U then C.Chebyshev_U (N, -X) else C.Chebyshev_T (N, -X));
-               Sign : constant Long_Float := (if N mod 2 = 0 then 1.0 else -1.0);
+               Sign : constant Long_Float :=
+                 (if N mod 2 = 0 then 1.0 else -1.0);
             begin
                Assert
                  (R.Matches
@@ -133,7 +139,9 @@ package body Chebyshev_Discrete_Tests is
       package Base is new Ricemath_Orthopoly (Real);
       package D is new Ricemath_Orthopoly_Discrete (Base);
       package R is new Fixture_Replay (Real);
-      Item   : constant Table := Read ("tests/fixtures/discrete" & Suffix & ".tsv");
+      use type Base.Real_Array;
+      Item   : constant Table :=
+        Read ("tests/fixtures/discrete" & Suffix & ".tsv");
       Rules  : constant Table := Read ("tests/fixtures/gauss.tsv");
       Starts : Row_Maps.Map;
       Alpha  : Base.Real_Array (0 .. 31);
@@ -144,9 +152,12 @@ package body Chebyshev_Discrete_Tests is
 
       function Key (T : Table; Row : Positive) return String
       is (Cell (T, Row, "rule")
-          & ":" & Cell (T, Row, "a")
-          & ":" & Cell (T, Row, "b")
-          & ":" & Cell (T, Row, "n"));
+          & ":"
+          & Cell (T, Row, "a")
+          & ":"
+          & Cell (T, Row, "b")
+          & ":"
+          & Cell (T, Row, "n"));
    begin
       for Row in 1 .. Row_Count (Rules) loop
          if Cell (Rules, Row, "i") = "0" then
@@ -157,11 +168,14 @@ package body Chebyshev_Discrete_Tests is
       --  then the coefficient is within the tolerance of the row.
       for Method in 1 .. 2 loop
          for Row in 1 .. Row_Count (Item) loop
-            if Cell (Item, Row, "method") = (if Method = 1 then "stieltjes" else "lanczos") then
+            if Cell (Item, Row, "method")
+              = (if Method = 1 then "stieltjes" else "lanczos")
+            then
                Count := Count + 1;
                if Cell (Item, Row, "k") = "0" then
                   declare
-                     N     : constant Natural := Natural (Numeric_Field (Item, Row, "n"));
+                     N     : constant Natural :=
+                       Natural (Numeric_Field (Item, Row, "n"));
                      First : constant Positive := Starts (Key (Item, Row));
                      X, W  : Base.Real_Array (0 .. N - 1);
                   begin
@@ -170,18 +184,39 @@ package body Chebyshev_Discrete_Tests is
                         W (I) := Real (Numeric_Field (Rules, First + I, "w"));
                      end loop;
                      if Method = 1 then
-                        D.Stieltjes (X, W, Alpha (0 .. N - 1), Beta (0 .. N - 1), Work (0 .. 2 * N - 1), Failed);
+                        D.Stieltjes
+                          (X,
+                           W,
+                           Alpha (0 .. N - 1),
+                           Beta (0 .. N - 1),
+                           Work (0 .. 2 * N - 1),
+                           Failed);
                      else
-                        D.Lanczos (X, W, Alpha (0 .. N - 1), Beta (0 .. N - 1), Work (0 .. 2 * N - 1), Failed);
+                        D.Lanczos
+                          (X,
+                           W,
+                           Alpha (0 .. N - 1),
+                           Beta (0 .. N - 1),
+                           Work (0 .. 2 * N - 1),
+                           Failed);
                      end if;
-                     Assert (Failed.Kind = Ricemath_Orthopoly_Errors.Okay, "method failed");
+                     Assert
+                       (Failed.Kind = Ricemath_Orthopoly_Errors.Okay,
+                        "method failed");
                   end;
                end if;
                declare
-                  K : constant Natural := Natural (Numeric_Field (Item, Row, "k"));
+                  K : constant Natural :=
+                    Natural (Numeric_Field (Item, Row, "k"));
                begin
-                  Assert (R.Check_Row (Item, Row, Alpha (K), "alpha", "scale", "k_tol"), "alpha");
-                  Assert (R.Check_Row (Item, Row, Beta (K), "beta", "beta", "k_tol"), "beta");
+                  Assert
+                    (R.Check_Row
+                       (Item, Row, Alpha (K), "alpha", "scale", "k_tol"),
+                     "alpha");
+                  Assert
+                    (R.Check_Row
+                       (Item, Row, Beta (K), "beta", "beta", "k_tol"),
+                     "beta");
                end;
             end if;
          end loop;
@@ -192,25 +227,31 @@ package body Chebyshev_Discrete_Tests is
          Nodes : constant Base.Real_Array := [-1.0, 1.0];
          Wts   : constant Base.Real_Array := [1.0, 3.0];
          One   : Base.Real_Array (0 .. 0);
-         Two   : Base.Real_Array (0 .. 1) := [7.0, 7.0];
+         A     : Base.Real_Array (0 .. 1) := [7.0, 7.0];
+         B     : Base.Real_Array (0 .. 1) := [7.0, 7.0];
+         Short : Base.Real_Array (0 .. 1);
          Four  : Base.Real_Array (0 .. 3) := [others => 7.0];
-         Empty : Base.Real_Array (1 .. 0);
+         Empty : Base.Real_Array (0 .. -1);
       begin
-         D.Stieltjes (Empty, Empty, Two, Two, Four, Failed);
+         D.Stieltjes (Empty, Empty, A, B, Four, Failed);
          Assert (Failed.Name = "nodes", "empty nodes");
-         D.Lanczos (Nodes, Empty, Two, Two, Four, Failed);
+         D.Lanczos (Nodes, Empty, A, B, Four, Failed);
          Assert (Failed.Name = "weights", "weights length");
-         D.Lanczos (Nodes, Wts, Two, One, Four, Failed);
+         D.Lanczos (Nodes, Wts, A, One, Four, Failed);
          Assert (Failed.Name = "beta", "beta length");
-         D.Lanczos (Nodes, Wts, Two, Two, Two, Failed);
+         D.Lanczos (Nodes, Wts, A, B, Short, Failed);
          Assert (Failed.Name = "work", "work length");
-         D.Stieltjes ([1.0, 1.0], [0.0, 1.0], Two, Two, Four, Failed);
+         D.Stieltjes ([1.0, 1.0], [0.0, 1.0], A, B, Four, Failed);
          Assert (Failed.Name = "weights", "weights value");
-         D.Stieltjes ([Base.Infinity, 1.0], Wts, Two, Two, Four, Failed);
+         D.Stieltjes ([Base.Infinity, 1.0], Wts, A, B, Four, Failed);
          Assert (Failed.Name = "nodes", "nodes value");
-         Assert (Two = [7.0, 7.0] and Four = [7.0, 7.0, 7.0, 7.0], "untouched");
-         D.Stieltjes ([0.0, 0.0], [1.0, 1.0], Two, Two, Four, Failed);
-         Assert (Failed.Kind = Ricemath_Orthopoly_Errors.No_Convergence, "breakdown");
+         Assert
+           (A = [7.0, 7.0] and B = [7.0, 7.0] and Four = [others => 7.0],
+            "untouched");
+         D.Stieltjes ([0.0, 0.0], [1.0, 1.0], A, B, Four, Failed);
+         Assert
+           (Failed.Kind = Ricemath_Orthopoly_Errors.No_Convergence,
+            "breakdown");
       end;
    end Check_Discrete;
 

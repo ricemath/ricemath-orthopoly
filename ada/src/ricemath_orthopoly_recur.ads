@@ -6,9 +6,9 @@ with Ricemath_Orthopoly;
 
 generic
    with package Base is new Ricemath_Orthopoly (<>);
-package Ricemath_Orthopoly_Recur
-  with SPARK_Mode => Off
---  Float arithmetic is outside SPARK.
+package Ricemath_Orthopoly_Recur with
+    SPARK_Mode => Off
+    --  Float arithmetic is outside SPARK.
 is
    subtype Real is Base.Real;
    type Coefficients is record
@@ -22,9 +22,9 @@ is
       return Real;
    --  p(n)(x) and its derivative with respect to x.
    procedure Value_And_Derivative
-     (N          : Natural;
-      X          : Real;
-      Coef       : not null access function (K : Natural) return Coefficients;
+     (N           : Natural;
+      X           : Real;
+      Coef        : not null access function (K : Natural) return Coefficients;
       Item, Slope : out Real);
    --  Writes p(k)(x) into Values (Values'First + k) for every index.
    procedure Fill

@@ -60,9 +60,9 @@ package body Ricemath_Orthopoly_Recur is
    end Value;
 
    procedure Value_And_Derivative
-     (N          : Natural;
-      X          : Real;
-      Coef       : not null access function (K : Natural) return Coefficients;
+     (N           : Natural;
+      X           : Real;
+      Coef        : not null access function (K : Natural) return Coefficients;
       Item, Slope : out Real)
    is
       P0     : Real := 0.0;

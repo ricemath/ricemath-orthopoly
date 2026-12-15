@@ -126,12 +126,12 @@ package body Ricemath_Orthopoly_Discrete is
       Work           : in out Base.Real_Array;
       Result         : out Base.Error)
    is
-      N              : constant Natural := Nodes'Length;
-      Mass           : Real;
-      C, S, Root     : Real;
-      A, B, T        : Real;
-      CC, SS, CS     : Real;
-      Bulge, Radius  : Real;
+      N             : constant Natural := Nodes'Length;
+      Mass          : Real;
+      C, S, Root    : Real;
+      A, B, T       : Real;
+      CC, SS, CS    : Real;
+      Bulge, Radius : Real;
    begin
       Result := Check_Inputs (Nodes, Weights, Alpha, Beta, Work);
       if not Checks.Is_Ok (Result) then

@@ -12,13 +12,12 @@ with Ricemath_Orthopoly;
 
 generic
    with package Base is new Ricemath_Orthopoly (<>);
-package Ricemath_Orthopoly_Chebyshev
-  with SPARK_Mode => Off
---  Float arithmetic is outside SPARK.
+package Ricemath_Orthopoly_Chebyshev with
+    SPARK_Mode => Off
+    --  Float arithmetic is outside SPARK.
 is
    --  T(n)(x), the first kind. Units: none.
-   function Chebyshev_T
-     (N : Natural; X : Base.Real) return Base.Value_Result;
+   function Chebyshev_T (N : Natural; X : Base.Real) return Base.Value_Result;
    --  T(n)(x) and T(n)'(x); T(n)'(1) = n**2.
    function Chebyshev_T_With_Derivative
      (N : Natural; X : Base.Real) return Base.Derivative_Result;
@@ -26,8 +25,7 @@ is
    procedure Chebyshev_T_All
      (X : Base.Real; Values : in out Base.Real_Array; Result : out Base.Error);
    --  U(n)(x), the second kind. Units: none.
-   function Chebyshev_U
-     (N : Natural; X : Base.Real) return Base.Value_Result;
+   function Chebyshev_U (N : Natural; X : Base.Real) return Base.Value_Result;
    --  U(n)(x) and U(n)'(x).
    function Chebyshev_U_With_Derivative
      (N : Natural; X : Base.Real) return Base.Derivative_Result;

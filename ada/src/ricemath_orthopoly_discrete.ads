@@ -15,9 +15,9 @@ with Ricemath_Orthopoly;
 
 generic
    with package Base is new Ricemath_Orthopoly (<>);
-package Ricemath_Orthopoly_Discrete
-  with SPARK_Mode => Off
---  Float arithmetic is outside SPARK.
+package Ricemath_Orthopoly_Discrete with
+    SPARK_Mode => Off
+    --  Float arithmetic is outside SPARK.
 is
    --  Stieltjes procedure in orthonormal form. No_Convergence means that a
    --  residual norm is not positive and finite (fewer support points than

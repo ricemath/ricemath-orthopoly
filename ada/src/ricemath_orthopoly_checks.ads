@@ -6,9 +6,9 @@ with Ricemath_Orthopoly_Errors;
 
 generic
    with package Base is new Ricemath_Orthopoly (<>);
-package Ricemath_Orthopoly_Checks
-  with SPARK_Mode => Off
---  Float values and error records are outside SPARK.
+package Ricemath_Orthopoly_Checks with
+    SPARK_Mode => Off
+    --  Float values and error records are outside SPARK.
 is
    use type Ricemath_Orthopoly_Errors.Status_Kind;
    subtype Error is Base.Error;

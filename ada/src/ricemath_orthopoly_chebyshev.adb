@@ -84,8 +84,7 @@ package body Ricemath_Orthopoly_Chebyshev is
       end if;
    end Fill_All;
 
-   function Chebyshev_T
-     (N : Natural; X : Base.Real) return Base.Value_Result
+   function Chebyshev_T (N : Natural; X : Base.Real) return Base.Value_Result
    is (Scalar (N, X, Coef_T'Access));
 
    function Chebyshev_T_With_Derivative
@@ -99,8 +98,7 @@ package body Ricemath_Orthopoly_Chebyshev is
       Fill_All (X, Values, Coef_T'Access, Result);
    end Chebyshev_T_All;
 
-   function Chebyshev_U
-     (N : Natural; X : Base.Real) return Base.Value_Result
+   function Chebyshev_U (N : Natural; X : Base.Real) return Base.Value_Result
    is (Scalar (N, X, Coef_U'Access));
 
    function Chebyshev_U_With_Derivative
