@@ -10,3 +10,5 @@ Log-gamma now uses wider Ada elementary arithmetic before rounding to the reques
 Generated gamma normalization checks now pass for Float and Long_Float. Added numeric line diagnostics, route X bounds, empty-field tests, and IEEE edge cases.
 The expanded AUnit suite passes. Formatting and Ada lint are being checked while the full gate continues.
 The direct lint command needed the gate GPR_PROJECT_PATH; reran it with that environment. Added large conversion and infinite power checks.
+All focused tests and both gnatcheck targets pass. The full gate passed the standard Rust tests and is now checking no_std mode.
+Implementation is complete within eight new Ada files. Waiting for proof and full-gate results; no fixture or shared source changes were made.
