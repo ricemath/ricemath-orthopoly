@@ -2,32 +2,38 @@ with Ricemath_Orthopoly_Errors;
 
 generic
    type Real is digits <>;
---  Float constants and records use native floating point, outside SPARK.
+   --  Float constants and records use native floating point, outside SPARK.
 package Ricemath_Orthopoly with SPARK_Mode => Off is
-   Version : constant String := "0.1.1";
-   Max_Order : constant := 2 ** 20;
+   Version     : constant String := "0.1.1";
+   Max_Order   : constant := 2**20;
    Batch_Chunk : constant := 64;
    subtype Status_Kind is Ricemath_Orthopoly_Errors.Status_Kind;
    subtype Error is Ricemath_Orthopoly_Errors.Error;
    subtype Batch_Error is Ricemath_Orthopoly_Errors.Batch_Error;
    function Text (Item : Error) return String
-     renames Ricemath_Orthopoly_Errors.Text;
+   renames Ricemath_Orthopoly_Errors.Text;
 
-   Zero : constant Real := 0.0;
-   One : constant Real := 1.0;
-   Two : constant Real := 2.0;
-   Half : constant Real := 0.5;
-   Pi_64 : constant Long_Float := 3.141592653589793;
-   Pi : constant Real := Real (Pi_64);
-   Epsilon : constant Real := Real'Model_Epsilon;
-   Max : constant Real := Real'Last;
-   Min_Positive : constant Real := Real'Model_Small;
-   Infinity : constant Real := Real'Machine (Real'Last * 2.0);
-   Mantissa_Digits : constant := Real'Machine_Mantissa;
+   Zero            : constant Real := 0.0;
+   One             : constant Real := 1.0;
+   Two             : constant Real := 2.0;
+   Half            : constant Real := 0.5;
+   Pi_64           : constant Long_Float := 3.141592653589793;
+   Pi              : constant Real := Real (Pi_64);
+   Epsilon         : constant Real := Real'Model_Epsilon;
+   Max             : constant Real := Real'Last;
+   Min_Positive    : constant Real := Real'Model_Small;
+   Infinity        : constant Real := Real'Machine (Real'Last * 2.0);
+   Mantissa_Digits : constant Positive := Real'Machine_Mantissa;
 
    type Family_Kind is
-     (Legendre, Chebyshev_T, Chebyshev_U, Hermite_H, Hermite_He, Laguerre,
-      Gegenbauer, Jacobi);
+     (Legendre,
+      Chebyshev_T,
+      Chebyshev_U,
+      Hermite_H,
+      Hermite_He,
+      Laguerre,
+      Gegenbauer,
+      Jacobi);
    type Family (Kind : Family_Kind := Legendre) is record
       case Kind is
          when Laguerre | Jacobi =>
@@ -35,11 +41,14 @@ package Ricemath_Orthopoly with SPARK_Mode => Off is
             case Kind is
                when Jacobi =>
                   Beta : Real := 0.0;
+
                when others =>
                   null;
             end case;
+
          when Gegenbauer =>
             Lambda : Real := 1.0;
+
          when others =>
             null;
       end case;
@@ -49,6 +58,7 @@ package Ricemath_Orthopoly with SPARK_Mode => Off is
       case Success is
          when True =>
             Value : Real := 0.0;
+
          when False =>
             Failure : Error;
       end case;
@@ -57,6 +67,7 @@ package Ricemath_Orthopoly with SPARK_Mode => Off is
       case Success is
          when True =>
             Value, Derivative : Real := 0.0;
+
          when False =>
             Failure : Error;
       end case;
