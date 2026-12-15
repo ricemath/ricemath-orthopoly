@@ -8,101 +8,67 @@ package body Ricemath_Orthopoly_Recurrence is
    use type Real;
    pragma Style_Checks ("-s");  --  Private helpers have no separate spec.
 
-   Above_One   : constant String := "must be finite and greater than -1";
-   Lambda_Rule : constant String :=
-     "must be finite, greater than -1/2 and not 0";
-   Four        : constant Real := Base.Two * Base.Two;
-   Quarter     : constant Real := Base.One / Four;
+   Above_One : constant String := "must be finite and greater than -1";
+   Lam_Rule  : constant String := "must be finite, greater than -1/2 and not 0";
+   Four      : constant Real := Base.Two * Base.Two;
 
    --  Rust check_above: finite and above Bound.
-   function Check_Above
-     (Name : String; Value, Bound : Real; Reason : String) return Base.Error
-   is (if Checks.Is_Ok (Checks.Check_Finite (Name, Value))
-         and then Value > Bound
+   function Above
+     (Name : String; Value, Bound : Real; Why : String) return Base.Error
+   is (if Checks.Is_Ok (Checks.Check_Finite (Name, Value)) and then Value > Bound
        then Checks.No_Error
-       else Checks.Invalid (Name, Reason));
+       else Checks.Invalid (Name, Why));
 
    --  Rust Family::check.
    function Check_Family (Item : Base.Family) return Base.Error is
-      Alpha : Base.Error;
+      A : Base.Error;
    begin
       case Item.Kind is
          when Base.Laguerre   =>
-            return Check_Above ("alpha", Item.Alpha, -Base.One, Above_One);
-
+            return Above ("alpha", Item.Alpha, -Base.One, Above_One);
          when Base.Gegenbauer =>
-            return
-              (if Item.Lambda = Base.Zero
-               then Checks.Invalid ("lambda", Lambda_Rule)
-               else
-                 Check_Above ("lambda", Item.Lambda, -Base.Half, Lambda_Rule));
-
+            return (if Item.Lambda = Base.Zero
+                    then Checks.Invalid ("lambda", Lam_Rule)
+                    else Above ("lambda", Item.Lambda, -Base.Half, Lam_Rule));
          when Base.Jacobi     =>
-            Alpha := Check_Above ("alpha", Item.Alpha, -Base.One, Above_One);
-            return
-              (if Checks.Is_Ok (Alpha)
-               then Check_Above ("beta", Item.Beta, -Base.One, Above_One)
-               else Alpha);
-
+            A := Above ("alpha", Item.Alpha, -Base.One, Above_One);
+            return (if Checks.Is_Ok (A)
+                    then Above ("beta", Item.Beta, -Base.One, Above_One)
+                    else A);
          when others          =>
             return Checks.No_Error;
       end case;
    end Check_Family;
 
-   --  Jacobi alpha(k) and beta(k), same operation order as Rust.
-   function Jacobi_Pair (A, B : Real; K : Natural) return Pair_Result is
-      N  : constant Real := Real (K);
-      S  : constant Real := A + B;
-      T  : constant Real := Base.Two * N + S;
-      Al : constant Real :=
-        (if A = B
-         then Base.Zero
-         elsif K = 0
-         then (B - A) / (S + Base.Two)
-         else (B - A) * S / (T * (T + Base.Two)));
-      Be : constant Real :=
-        (if K = 0
-         then
-           F.Exp
-             ((S + Base.One)
-              * F.Ln (Base.Two)
-              + F.Ln_Gamma (A + Base.One)
-              + F.Ln_Gamma (B + Base.One)
-              - F.Ln_Gamma (S + Base.Two))
-         elsif K = 1
-         then
-           Four
-           * (Base.One + A)
-           * (Base.One + B)
-           / ((Base.Two + S) * (Base.Two + S) * (Real (3) + S))
-         else
-           Four
-           * N
-           * (N + A)
-           * (N + B)
-           * (N + S)
-           / (T * T * (T + Base.One) * (T - Base.One)));
+   --  Jacobi beta(k), same operation order as Rust.
+   function Jacobi_Beta (A, B : Real; K : Natural) return Real is
+      N : constant Real := Real (K);
+      S : constant Real := A + B;
+      T : constant Real := Base.Two * N + S;
    begin
-      return (Success => True, Alpha => Al, Beta => Be);
-   end Jacobi_Pair;
+      if K = 0 then
+         return F.Exp ((S + Base.One) * F.Ln (Base.Two)
+                       + F.Ln_Gamma (A + Base.One) + F.Ln_Gamma (B + Base.One)
+                       - F.Ln_Gamma (S + Base.Two));
+      elsif K = 1 then
+         return Four * (Base.One + A) * (Base.One + B)
+           / ((Base.Two + S) * (Base.Two + S) * (Real (3) + S));
+      end if;
+      return Four * N * (N + A) * (N + B) * (N + S)
+        / (T * T * (T + Base.One) * (T - Base.One));
+   end Jacobi_Beta;
 
    --  Gegenbauer beta(k), same operation order as Rust.
    function Gegenbauer_Beta (L : Real; K : Natural) return Real is
       N : constant Real := Real (K);
    begin
       if K = 0 then
-         return
-           F.Exp
-             (Base.Half
-              * F.Ln (Base.Pi)
-              + F.Ln_Gamma (L + Base.Half)
-              - F.Ln_Gamma (L + Base.One));
+         return F.Exp (Base.Half * F.Ln (Base.Pi) + F.Ln_Gamma (L + Base.Half)
+                       - F.Ln_Gamma (L + Base.One));
       elsif K = 1 then
          return Base.One / (Base.Two * (L + Base.One));
       end if;
-      return
-        N
-        * (N + Base.Two * L - Base.One)
+      return N * (N + Base.Two * L - Base.One)
         / (Four * (N + L) * (N + L - Base.One));
    end Gegenbauer_Beta;
 
@@ -111,50 +77,39 @@ package body Ricemath_Orthopoly_Recurrence is
    is
       N : constant Real := Real (K);
       Z : constant Real := Base.Zero;
+      Q : constant Real := Base.One / Four;
+      function P (Beta : Real; Alpha : Real := Z) return Pair_Result
+      is (True, Alpha, Beta);
    begin
       case Item.Kind is
          when Base.Legendre    =>
-            return
-              (True,
-               Z,
-               (if K = 0
-                then Base.Two
-                else N * N / (Four * N * N - Base.One)));
-
+            return P (if K = 0 then Base.Two else N * N / (Four * N * N - Base.One));
          when Base.Chebyshev_T =>
-            return
-              (True,
-               Z,
-               (if K = 0
-                then Base.Pi
-                elsif K = 1
-                then Base.Half
-                else Quarter));
-
+            return P (if K = 0 then Base.Pi elsif K = 1 then Base.Half else Q);
          when Base.Chebyshev_U =>
-            return (True, Z, (if K = 0 then Base.Pi * Base.Half else Quarter));
-
+            return P (if K = 0 then Base.Pi * Base.Half else Q);
          when Base.Hermite_H   =>
-            return
-              (True, Z, (if K = 0 then F.Sqrt (Base.Pi) else N * Base.Half));
-
+            return P (if K = 0 then F.Sqrt (Base.Pi) else N * Base.Half);
          when Base.Hermite_He  =>
-            return
-              (True, Z, (if K = 0 then F.Sqrt (Base.Two * Base.Pi) else N));
-
+            return P (if K = 0 then F.Sqrt (Base.Two * Base.Pi) else N);
          when Base.Laguerre    =>
-            return
-              (True,
-               Base.Two * N + Item.Alpha + Base.One,
-               (if K = 0
-                then F.Exp (F.Ln_Gamma (Item.Alpha + Base.One))
-                else N * (N + Item.Alpha)));
-
+            return P (if K = 0 then F.Exp (F.Ln_Gamma (Item.Alpha + Base.One))
+                      else N * (N + Item.Alpha),
+                      Base.Two * N + Item.Alpha + Base.One);
          when Base.Gegenbauer  =>
-            return (True, Z, Gegenbauer_Beta (Item.Lambda, K));
-
+            return P (Gegenbauer_Beta (Item.Lambda, K));
          when Base.Jacobi      =>
-            return Jacobi_Pair (Item.Alpha, Item.Beta, K);
+            declare
+               A : constant Real := Item.Alpha;
+               B : constant Real := Item.Beta;
+               S : constant Real := A + B;
+               T : constant Real := Base.Two * N + S;
+            begin
+               return P (Jacobi_Beta (A, B, K),
+                         (if A = B then Z
+                          elsif K = 0 then (B - A) / (S + Base.Two)
+                          else (B - A) * S / (T * (T + Base.Two))));
+            end;
       end case;
    end Coefficients;
 
@@ -183,12 +138,9 @@ package body Ricemath_Orthopoly_Recurrence is
       Length : constant Base.Error :=
         Checks.Check_Len ("beta", Beta'Length, Alpha'Length);
    begin
-      Result :=
-        (if not Checks.Is_Ok (Slice)
-         then Slice
-         elsif not Checks.Is_Ok (Length)
-         then Length
-         else Check_Family (Item));
+      Result := (if not Checks.Is_Ok (Slice) then Slice
+                 elsif not Checks.Is_Ok (Length) then Length
+                 else Check_Family (Item));
       if Checks.Is_Ok (Result) then
          for K in 0 .. Alpha'Length - 1 loop
             declare
