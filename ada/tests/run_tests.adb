@@ -166,10 +166,10 @@ package body Crate_Tests is
    procedure Decimal_Formatting (T : in out Test) is
       pragma Unreferenced (T);
       use Ricemath_Orthopoly_Errors;
-      Power : Count := 1;
-      procedure Check (Value : Count);
-      procedure Check (Value : Count) is
-         With_Space : constant String := Count'Image (Value);
+      Power : Ricemath_Orthopoly_Errors.Count := 1;
+      procedure Check (Value : Ricemath_Orthopoly_Errors.Count);
+      procedure Check (Value : Ricemath_Orthopoly_Errors.Count) is
+         With_Space : constant String := Ricemath_Orthopoly_Errors.Count'Image (Value);
          Expected   : constant String :=
            With_Space (With_Space'First + 1 .. With_Space'Last);
       begin
@@ -185,7 +185,7 @@ package body Crate_Tests is
       end Check;
    begin
       --  Given counts, when formatted, then all digits and boundaries agree.
-      for Value in Count range 0 .. 99 loop
+      for Value in Ricemath_Orthopoly_Errors.Count range 0 .. 99 loop
          Check (Value);
       end loop;
       for Exponent in 1 .. 19 loop
@@ -194,7 +194,7 @@ package body Crate_Tests is
          Check (Power);
          Check (Power + 1);
       end loop;
-      Check (Count'Last);
+      Check (Ricemath_Orthopoly_Errors.Count'Last);
    end Decimal_Formatting;
 
    procedure Contract (T : in out Test) is
