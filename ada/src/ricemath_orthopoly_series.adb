@@ -51,7 +51,8 @@ package body Ricemath_Orthopoly_Series is
          return (Success => False, Failure => Item);
       end if;
       for K in reverse 0 .. Coeffs'Length - 1 loop
-         B := Coeffs (Coeffs'First + K)
+         B :=
+           Coeffs (Coeffs'First + K)
            + Real (2 * K + 1) / Real (K + 1) * (X * B1)
            - Real (K + 1) / Real (K + 2) * B2;
          B2 := B1;

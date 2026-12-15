@@ -30,23 +30,31 @@ package body Recurrence_Series_Tests is
       Ser_Tab : constant Table :=
         Read ("tests/fixtures/series" & Suffix & ".tsv");
 
-      function Num (T : Table; Row : Positive; Name : String) return Real is
-        (Real (Numeric_Field (T, Row, Name)));
+      function Num (T : Table; Row : Positive; Name : String) return Real
+      is (Real (Numeric_Field (T, Row, Name)));
 
       function Family_Of (Row : Positive) return Base.Family is
          Name : constant String := Field (Rec_Tab, Row, "family");
          A    : constant Real :=
-           (if Field (Rec_Tab, Row, "a") = "-" then 0.0
+           (if Field (Rec_Tab, Row, "a") = "-"
+            then 0.0
             else Num (Rec_Tab, Row, "a"));
       begin
          return
-           (if Name = "legendre" then (Kind => Base.Legendre)
-            elsif Name = "chebyshev_t" then (Kind => Base.Chebyshev_T)
-            elsif Name = "chebyshev_u" then (Kind => Base.Chebyshev_U)
-            elsif Name = "hermite_h" then (Kind => Base.Hermite_H)
-            elsif Name = "hermite_he" then (Kind => Base.Hermite_He)
-            elsif Name = "laguerre" then (Base.Laguerre, A)
-            elsif Name = "gegenbauer" then (Base.Gegenbauer, A)
+           (if Name = "legendre"
+            then (Kind => Base.Legendre)
+            elsif Name = "chebyshev_t"
+            then (Kind => Base.Chebyshev_T)
+            elsif Name = "chebyshev_u"
+            then (Kind => Base.Chebyshev_U)
+            elsif Name = "hermite_h"
+            then (Kind => Base.Hermite_H)
+            elsif Name = "hermite_he"
+            then (Kind => Base.Hermite_He)
+            elsif Name = "laguerre"
+            then (Base.Laguerre, A)
+            elsif Name = "gegenbauer"
+            then (Base.Gegenbauer, A)
             else (Base.Jacobi, A, Num (Rec_Tab, Row, "b")));
       end Family_Of;
 
@@ -128,13 +136,17 @@ package body Recurrence_Series_Tests is
          Assert (Fail.Kind = Empty_Slice and Fail.Name = "alpha", "empty");
          Rec.Recurrence_Table (Bad, A, B2, Fail);
          Assert
-           (Fail.Kind = Length_Mismatch and Fail.Name = "beta"
-            and A = [7.0, 7.0, 7.0] and B2 = [9.0, 9.0],
+           (Fail.Kind = Length_Mismatch
+            and Fail.Name = "beta"
+            and A = [7.0, 7.0, 7.0]
+            and B2 = [9.0, 9.0],
             "mismatch");
          Rec.Recurrence_Table (Bad, A, B3, Fail);
          Assert
-           (Fail.Kind = Invalid_Input and Fail.Name = "alpha"
-            and A = [7.0, 7.0, 7.0] and B3 = [9.0, 9.0, 9.0],
+           (Fail.Kind = Invalid_Input
+            and Fail.Name = "alpha"
+            and A = [7.0, 7.0, 7.0]
+            and B3 = [9.0, 9.0, 9.0],
             "invalid");
          Assert (Pair.Alpha = 5.0 and Pair.Beta = 4.0, "laguerre example");
          Rec.Recurrence_Table ((Kind => Base.Hermite_H), A, B3, Fail);
@@ -156,7 +168,8 @@ package body Recurrence_Series_Tests is
             declare
                function S
                  (C : Base.Real_Array; X : Real) return Base.Value_Result
-               is (if Cheb then Ser.Chebyshev_Series (C, X)
+               is (if Cheb
+                   then Ser.Chebyshev_Series (C, X)
                    else Ser.Legendre_Series (C, X));
             begin
                Assert (S ([1.0, 1.0], 2.0).Value = 3.0, "two");
