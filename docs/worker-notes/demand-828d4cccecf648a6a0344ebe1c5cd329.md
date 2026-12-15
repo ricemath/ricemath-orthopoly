@@ -25,3 +25,4 @@ Go static analysis passed. Race tests and benchmarks are running before the rema
 The gate continues through Go race tests. No failures have been reported; Ada tests, lint, formatting, and proof have passed.
 Go race tests passed; cross builds are running. Added the explicit SPARK_Mode Off annotation to the float test package.
 The full gate stopped at the isolated Go archive step: tar reported that git archive did not produce a tar archive. Investigating the read-only archive command before concluding validation.
+The worker git shim corrupts archive output; /usr/bin/git yields a valid 68-member archive. The next gate run will route only the exact read-only archive command to that binary.
