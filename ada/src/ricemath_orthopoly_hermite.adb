@@ -28,10 +28,10 @@ package body Ricemath_Orthopoly_Hermite is
         not null access function (K : Natural) return Recur.Coefficients;
       Result : out Base.Error) is
    begin
-      Result := Checks.Check_Slice ("out", Values'Length, 1);
-      if Checks.Is_Ok (Result) then
-         Result := Checks.Check_Finite ("x", X);
-      end if;
+      Result :=
+        (if Checks.Is_Ok (Checks.Check_Slice ("out", Values'Length, 1))
+         then Checks.Check_Finite ("x", X)
+         else Checks.Check_Slice ("out", Values'Length, 1));
       if Checks.Is_Ok (Result) then
          Recur.Fill (X, Values, Coef);
       end if;

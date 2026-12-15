@@ -102,19 +102,6 @@ package body Hermite_Jacobi_Tests is
          end if;
       end Row_Check;
 
-      procedure Edge (Kind : Function_Kind) is
-         Bad_Order : constant Natural := Base.Max_Order + 1;
-      begin
-         --  Given an order above the limit, when run, then n is named first.
-         Assert
-           (Value (Kind, Bad_Order, -2.0, F.NaN, F.NaN).Failure.Name = "n",
-            "order first");
-         --  Given a bad x, when run, then errors name x and leave out alone.
-         Values (0 .. 2) := [7.0, 7.0, 7.0];
-         Fill (Kind, 0.0, 0.0, F.Infinity, 2);
-         Assert
-           (Failed.Name = "x" and Values (0 .. 2) = [7.0, 7.0, 7.0], "bad x");
-      end Edge;
    begin
       --  Given the fixture rows, when replayed, then every row passes.
       for Kind in Function_Kind loop
@@ -125,7 +112,16 @@ package body Hermite_Jacobi_Tests is
                Row_Check (Kind, Row);
             end if;
          end loop;
-         Edge (Kind);
+         --  Given an order above the limit, when run, then n is named first.
+         Assert
+           (Value (Kind, Base.Max_Order + 1, -2.0, F.NaN, F.NaN).Failure.Name
+            = "n",
+            "order first");
+         --  Given a bad x, when run, then errors name x and leave out alone.
+         Values (0 .. 2) := [7.0, 7.0, 7.0];
+         Fill (Kind, 0.0, 0.0, F.Infinity, 2);
+         Assert
+           (Failed.Name = "x" and Values (0 .. 2) = [7.0, 7.0, 7.0], "bad x");
       end loop;
       Assert (Count > 1000, "row count" & Natural'Image (Count));
       --  Given the Rust doc examples, when ported, then values agree.

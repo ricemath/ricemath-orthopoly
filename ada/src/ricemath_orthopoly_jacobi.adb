@@ -86,13 +86,12 @@ package body Ricemath_Orthopoly_Jacobi is
       function Local (K : Natural) return Recur.Coefficients
       is (Coef (K, Alpha, Beta));
    begin
-      Result := Checks.Check_Slice ("out", Values'Length, 1);
-      if Checks.Is_Ok (Result) then
-         Result := Check_Family (Alpha, Beta);
-      end if;
-      if Checks.Is_Ok (Result) then
-         Result := Checks.Check_Finite ("x", X);
-      end if;
+      Result :=
+        (if not Checks.Is_Ok (Checks.Check_Slice ("out", Values'Length, 1))
+         then Checks.Check_Slice ("out", Values'Length, 1)
+         elsif not Checks.Is_Ok (Check_Family (Alpha, Beta))
+         then Check_Family (Alpha, Beta)
+         else Checks.Check_Finite ("x", X));
       if Checks.Is_Ok (Result) then
          Recur.Fill (X, Values, Local'Access);
       end if;
