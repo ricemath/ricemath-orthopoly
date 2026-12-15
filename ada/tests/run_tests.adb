@@ -165,7 +165,7 @@ package body Crate_Tests is
 
    procedure Decimal_Formatting (T : in out Test) is
       pragma Unreferenced (T);
-      use Ricemath_Orthopoly_Errors;
+      use type Ricemath_Orthopoly_Errors.Count;
       Power : Ricemath_Orthopoly_Errors.Count := 1;
       procedure Check (Value : Ricemath_Orthopoly_Errors.Count);
       procedure Check (Value : Ricemath_Orthopoly_Errors.Count) is
@@ -175,10 +175,10 @@ package body Crate_Tests is
            With_Space (With_Space'First + 1 .. With_Space'Last);
       begin
          Check_Error
-           ((Order_Too_Large, 1, 0, "n", "", Value, Value),
+           ((Ricemath_Orthopoly_Errors.Order_Too_Large, 1, 0, "n", "", Value, Value),
             "n = " & Expected & " is above the limit " & Expected);
          Check_Error
-           ((Length_Mismatch, 3, 0, "out", "", Value, Value),
+           ((Ricemath_Orthopoly_Errors.Length_Mismatch, 3, 0, "out", "", Value, Value),
             "slice out has length "
             & Expected
             & ", it must have length "
