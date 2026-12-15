@@ -4,9 +4,20 @@ is
    function Image (Value : Count) return String
    with Post => Image'Result'Length in 1 .. 20;
    function Image (Value : Count) return String is
-      Full : constant String := Count'Image (Value);
+      Digits_Text : String (1 .. 20) := (others => '0');
+      Remaining   : Count := Value;
+      First       : Positive := 1;
    begin
-      return Full (Full'First + 1 .. Full'Last);
+      for Index in reverse Digits_Text'Range loop
+         Digits_Text (Index) :=
+           Character'Val (Character'Pos ('0') + Natural (Remaining mod 10));
+         Remaining := Remaining / 10;
+      end loop;
+      while First < Digits_Text'Last and then Digits_Text (First) = '0' loop
+         pragma Loop_Invariant (First in Digits_Text'Range);
+         First := First + 1;
+      end loop;
+      return Digits_Text (First .. Digits_Text'Last);
    end Image;
 
    function Text (Item : Error) return String is
