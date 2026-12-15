@@ -1,0 +1,7 @@
+ORTHOPOLY-ADA-5: Ada Gauss-Legendre, Gauss-Lobatto and Gauss-Radau with fixture replay
+
+Add the Legendre helper package, Gauss_Legendre, Gauss_Lobatto (Lobatto, Radau,
+Interior_Newton), and a replay test of 465 f64 and 219 f32 fixture rows plus
+ports of the Rust tests. Full gate not yet seen green at commit time.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
