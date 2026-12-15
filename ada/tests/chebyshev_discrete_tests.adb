@@ -48,7 +48,9 @@ package body Chebyshev_Discrete_Tests is
          N     : constant Natural := Natural (Num (Row, "n"));
          X     : constant Real := To_Real (Num (Row, "x"));
          Bound : constant Long_Float :=
-           Num (Row, "k") * Eps * Num (Row, "mag");
+           (if Cell (Item, Row, "error") /= "-"
+            then 0.0
+            else Num (Row, "k") * Eps * Num (Row, "mag"));
          V     : constant Base.Value_Result :=
            (if U then C.Chebyshev_U (N, X) else C.Chebyshev_T (N, X));
          D     : constant Base.Derivative_Result :=
