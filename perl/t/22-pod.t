@@ -1,7 +1,10 @@
+package main;
+
 use strict;
 use warnings;
 
 use Test2::V0;
+use Carp qw(croak);
 use FindBin ();
 use File::Find ();
 use File::Spec ();
@@ -15,10 +18,10 @@ my $main = File::Spec->catfile( $lib, qw(Math RiceMath Orthopoly.pm) );
 
 sub slurp {
     my ($path) = @_;
-    open my $fh, '<', $path or die "Cannot open $path: $!";
+    open my $fh, '<', $path or croak "Cannot open $path: $!";
     local $/ = undef;
     my $text = <$fh>;
-    close $fh or die "Cannot close $path: $!";
+    close $fh or croak "Cannot close $path: $!";
     return $text;
 }
 
@@ -34,9 +37,9 @@ ok( scalar @modules, 'lib/ holds at least one module' );
 
 for my $module (@modules) {
     my $checker = Pod::Checker->new( -warnings => 2 );
-    open my $null, '>', File::Spec->devnull or die "Cannot open null device: $!";
+    open my $null, '>', File::Spec->devnull or croak "Cannot open null device: $!";
     $checker->parse_from_file( $module, $null );
-    close $null or die "Cannot close null device: $!";
+    close $null or croak "Cannot close null device: $!";
     is( $checker->num_errors,   0, "$module has 0 POD errors" );
     is( $checker->num_warnings, 0, "$module has 0 POD warnings" );
 }
@@ -70,22 +73,25 @@ require Math::RiceMath::Orthopoly;
 
 my ($synopsis) = $source =~ /^=head1[ ]+SYNOPSIS\n(.*?)^=head1/xms;
 ok( defined $synopsis, 'SYNOPSIS section found' );
-my $code = join "\n", map { s/\A[ ]{4}//xmsr } grep { /\A[ ]{4}|\A\z/xms } split /\n/xms, $synopsis;
+my $code = join "\n", map { s/\A[ ]{4}//xmsr } grep { $_ eq q{} || /\A[ ]{4}/xms } split /\n/xms, $synopsis;
 like( $code, qr/\buse[ ]+Math::RiceMath::Orthopoly\b/xms, 'the SYNOPSIS loads the module' );
 like( $code, qr/\bprintf?\b/xms, 'the SYNOPSIS prints a result' );
-unlike( $code, qr/\A\s*(?:print|say)\s+\$(?:Math::RiceMath::Orthopoly::)?VERSION/xms, 'not only VERSION' );
+my $only_version = qr{\A\s*(?:print|say)\s+\$\S*VERSION}xms;
+unlike( $code, $only_version, 'not only VERSION' );
 
 SKIP: {
     my $probe = File::Temp->new( SUFFIX => '.pl' );
     print {$probe} "use Math::RiceMath::Orthopoly (); 1;\n";
-    close $probe or die 'Cannot close probe';
+    close $probe or croak 'Cannot close probe';
     my $loaded = system( $^X, "-I$lib", $probe->filename, ) == 0;
     skip 'no native ricemath-orthopoly-capi library on this machine', 2
         if !$loaded && !$ENV{RICEMATH_ORTHOPOLY_LIB};
     my $script = File::Temp->new( SUFFIX => '.pl' );
     print {$script} $code, "\n";
-    close $script or die 'Cannot close script';
-    my $output = qx{"$^X" "-I$lib" "@{[ $script->filename ]}"};
+    close $script or croak 'Cannot close script';
+    open my $pipe, q{-|}, $^X, "-I$lib", $script->filename or croak "Cannot run SYNOPSIS: $!";
+    my $output = do { local $/ = undef; <$pipe> };
+    close $pipe or croak "SYNOPSIS failed: $?";
     is( $? >> 8, 0, 'the SYNOPSIS exits 0' );
     like( $output, qr/\S/xms, 'the SYNOPSIS prints non-empty output' );
 }
@@ -97,3 +103,5 @@ $version =~ s/\Av//xms;
 like( slurp($changes), qr/\bv?\Q$version\E\b/xms, "Changes mentions version $version" );
 
 done_testing;
+
+1;
