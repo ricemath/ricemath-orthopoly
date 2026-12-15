@@ -158,7 +158,9 @@ package body Laguerre_Legendre_Tests is
                Lhs : constant Long_Float := (1.0 - X * X) * V.Derivative;
                Rhs : constant Long_Float := Long_Float (N) * (Q - X * V.Value);
                Tol : constant Long_Float :=
-                 64.0 * (Long_Float (N) + 1.0) * Long_Float'Model_Epsilon
+                 64.0
+                 * (Long_Float (N) + 1.0)
+                 * Long_Float'Model_Epsilon
                  * (1.0 + abs V.Derivative);
             begin
                Assert (abs (Lhs - Rhs) <= Tol, "identity");
