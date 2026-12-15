@@ -80,31 +80,51 @@ my $workflow_text = do { local $/ = undef; <$workflow_fh> };
 close $workflow_fh or croak "CPAN workflow: $!";
 like(
     $workflow_text,
-    qr/^\s+tags:\s*\['v\*',\s*'perl-v\*'\]/m,
+    qr{
+        ^ \s+ tags: \s* \[ 'v\*', \s* 'perl-v\*' \]
+    }xms,
     'workflow triggers on v* and perl-v* tags'
 );
 like(
     $workflow_text,
-    qr/^\s+workflow_dispatch:\s*$/m,
+    qr{
+        ^ \s+ workflow_dispatch: \s* $
+    }xms,
     'workflow supports manual runs'
 );
 like(
     $workflow_text,
-    qr/^\s+environment:\s+cpan\s*$/m,
+    qr{
+        ^ \s+ environment: \s+ cpan \s* $
+    }xms,
     'publish uses the cpan environment'
 );
 like(
     $workflow_text,
-    qr/fastapi[.]metacpan[.]org\/v1\/release/,
+    qr{fastapi[.]metacpan[.]org/v1/release}xms,
     'workflow checks MetaCPAN for duplicates'
+);
+my ($publish_if) = $workflow_text =~ m{^ \s+ if: (.*) $}xms;
+like(
+    $publish_if,
+    qr{ github[.]event_name \s* == \s* 'push' }xms,
+    'publish is restricted to push events'
+);
+like(
+    $publish_if,
+    qr{ startsWith\(github[.]ref, \s* 'refs/tags/v'\) }xms,
+    'publish is restricted to v* tags'
+);
+like(
+    $publish_if,
+    qr{ startsWith\(github[.]ref, \s* 'refs/tags/perl-v'\) }xms,
+    'publish is restricted to perl-v* tags'
 );
 like(
     $workflow_text,
-qr/if:\s*github[.]event_name\s*==\s*'push'.*startsWith\(github[.]ref,\s*'refs\/tags\/v'.*startsWith\(github[.]ref,\s*'refs\/tags\/perl-v'/s,
-    'publish is restricted to tag pushes'
+    qr{cpan-upload \s+ -u}xms,
+    'workflow uploads with cpan-upload'
 );
-like( $workflow_text, qr/cpan-upload\s+-u/,
-    'workflow uploads with cpan-upload' );
 
 done_testing;
 
