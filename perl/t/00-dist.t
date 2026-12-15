@@ -100,7 +100,7 @@ like(
     qr{fastapi[.]metacpan[.]org/v1/release}xms,
     'workflow checks MetaCPAN for duplicates'
 );
-my ($publish_if) = $workflow_text =~ m{^ \s+ if: (.*) $}xms;
+my ($publish_if) = $workflow_text =~ m{^ \s+ if: ([^\n]*) $}xms;
 like(
     $publish_if,
     qr{ github[.]event_name \s* == \s* 'push' }xms,
