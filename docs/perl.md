@@ -6,11 +6,19 @@ This library does two jobs with special families of curves called orthogonal pol
 
 ## Install
 
-The module is not on CPAN. Build it from a checkout of this repository.
+Install the native C library. Download a release from [GitHub releases](https://github.com/ricemath/ricemath-orthopoly/releases). Set `RICEMATH_ORTHOPOLY_LIB` to the library file path before the module loads. You can also install the library on your system and make it available to the dynamic loader.
+
+Install the Perl module from [MetaCPAN](https://metacpan.org/pod/Math::RiceMath::Orthopoly):
+
+```sh
+cpanm Math::RiceMath::Orthopoly
+```
+
+To build from source, use a checkout of this repository:
 
 1. Build the C library. You need a Rust toolchain: `cargo build --release -p ricemath-orthopoly-capi`.
-2. Install the Perl module `FFI::Platypus`, version 2.00 or later. It is the only runtime dependency. The tests also use `Test2::V0`.
-3. Set the variable `RICEMATH_ORTHOPOLY_LIB` to the path of `libricemath_orthopoly_capi.so` (on macOS, `libricemath_orthopoly_capi.dylib`). Do this before the module loads. If you do not set it, the module looks in `target/release/` of the checkout.
+2. Install `FFI::Platypus`, version 2.00 or later. It is the only runtime dependency. The tests also use `Test2::V0`.
+3. Set `RICEMATH_ORTHOPOLY_LIB` to the library path. On Linux, use `target/release/libricemath_orthopoly_capi.so`. On macOS, use `libricemath_orthopoly_capi.dylib`. Set it before the module loads.
 4. Run Perl with the module folder on the path: `perl -Iperl/lib your_program.pl`.
 
 Supported versions and platforms:

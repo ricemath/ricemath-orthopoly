@@ -1,0 +1,89 @@
+name: CPAN
+
+on:
+  push:
+    tags: ['v*', 'perl-v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: never
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # pinned checkout
+      - name: Build the C library
+        run: cargo build --locked --release -p ricemath-orthopoly-capi
+      - name: Install Perl dependencies
+        run: cpanm --notest FFI::Platypus Test2::V0
+      - name: Build and test the distribution archive
+        shell: bash
+        run: |
+          cd perl
+          perl Makefile.PL
+          make distcheck
+          make dist
+      - name: Test the unpacked archive against the C library
+        shell: bash
+        run: |
+          archive=$(find perl -maxdepth 1 -name 'Math-RiceMath-Orthopoly-*.tar.gz' -print -quit)
+          test -n "$archive"
+          unpack="$RUNNER_TEMP/cpan-unpack"
+          mkdir -p "$unpack"
+          tar -xzf "$archive" -C "$unpack"
+          cd "$unpack"/Math-RiceMath-Orthopoly-*
+          perl Makefile.PL
+          RICEMATH_ORTHOPOLY_LIB="$GITHUB_WORKSPACE/target/release/libricemath_orthopoly_capi.so" make test
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # pinned upload-artifact
+        with:
+          name: perl-dist
+          path: perl/Math-RiceMath-Orthopoly-*.tar.gz
+          if-no-files-found: error
+
+  publish:
+    needs: test
+    if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/perl-v'))
+    runs-on: ubuntu-24.04
+    environment: cpan
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # pinned download-artifact
+        with:
+          name: perl-dist
+          path: dist
+      - name: Check the tag version and skip existing releases
+        shell: bash
+        run: |
+          tag="$GITHUB_REF_NAME"
+          want="${tag#perl-}"
+          want="${want#v}"
+          archive=(dist/Math-RiceMath-Orthopoly-*.tar.gz)
+          test -f "${archive[0]}"
+          filename=$(basename "${archive[0]}")
+          have="${filename#Math-RiceMath-Orthopoly-}"
+          have="${have%.tar.gz}"
+          have="${have#v}"
+          if [ "$want" != "$have" ]; then
+            echo "tag version $want does not match tarball version $have" >&2
+            exit 1
+          fi
+          status=$(curl --silent --output /dev/null --write-out '%{http_code}' "https://fastapi.metacpan.org/v1/release/Math-RiceMath-Orthopoly-$have")
+          if [ "$status" = 200 ]; then
+            echo "Release $have already exists on MetaCPAN; skipping upload."
+            exit 0
+          fi
+          if [ "$status" != 404 ]; then
+            echo "MetaCPAN returned HTTP $status" >&2
+            exit 1
+          fi
+      - name: Upload to CPAN
+        shell: bash
+        env:
+          PAUSE_USER: ${{ secrets.PAUSE_USER }}
+          PAUSE_PASSWORD: ${{ secrets.PAUSE_PASSWORD }}
+        run: |
+          cpanm --notest CPAN::Uploader
+          cpan-upload -u "$PAUSE_USER" -p "$PAUSE_PASSWORD" dist/Math-RiceMath-Orthopoly-*.tar.gz
