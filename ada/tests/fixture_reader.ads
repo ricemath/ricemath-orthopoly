@@ -13,6 +13,4 @@ is
    function Number (Text : String) return Long_Float;
    function Numeric_Field
      (Item : Table; Row : Positive; Name : String) return Long_Float;
-   type Values is array (Positive range <>) of Long_Float;
-   function Numbers (Text : String) return Values;
 end Fixture_Reader;

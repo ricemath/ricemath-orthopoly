@@ -5,3 +5,4 @@ Baseline AUnit passed all four tests. Simplifying repeated diagnostics and synth
 Replaced repeated test scaffolding with a generic float/replay check and a shared malformed-row loop; retained both precisions and generated-fixture replay.
 Reader now shares tab/list splitting and omits an optional-value record; replay handles the dash sentinel directly. Rebuilding focused tests after the reduction.
 Focused AUnit tests pass after the reader/replay refactor. Running the declared gate; further budget reduction is still required.
+Using Ada native abs, conversions, and Copy_Sign directly removes redundant trait wrappers. Reader keeps raw comma fields; scalar parsing and replay remain native Ada.

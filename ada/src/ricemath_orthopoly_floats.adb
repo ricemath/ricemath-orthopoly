@@ -40,7 +40,7 @@ package body Ricemath_Orthopoly_Floats is
       else
          Result := Exp (Y * Ln (abs X));
       end if;
-      if Is_Sign_Negative (X)
+      if (Real'Copy_Sign (1.0, X) < 0.0)
         and then Is_Finite (Y)
         and then abs (Y - 2.0 * Real'Truncation (Y / 2.0)) = 1.0
       then

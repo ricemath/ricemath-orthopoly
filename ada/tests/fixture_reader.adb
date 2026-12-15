@@ -1,4 +1,3 @@
-with Ada.Exceptions;
 with Ada.Strings.Fixed;
 with Ada.Text_IO; use Ada.Text_IO;
 with Ricemath_Orthopoly_Floats;
@@ -90,17 +89,8 @@ package body Fixture_Reader is
    begin
       return Number (Field (Item, Row, Name));
    exception
-      when E : Data_Error =>
+      when Data_Error =>
          raise Data_Error
-           with
-             "line"
-             & Split (Item (Row + 1), ASCII.HT) (1)
-             & ": "
-             & Ada.Exceptions.Exception_Message (E);
+           with "line" & Split (Item (Row + 1), ASCII.HT) (1) & ": bad number";
    end Numeric_Field;
-   function Numbers (Text : String) return Values is
-      Cells : constant Lines.Vector := Split (Text, ',');
-   begin
-      return [for I in 1 .. Natural (Cells.Length) => Number (Cells (I))];
-   end Numbers;
 end Fixture_Reader;

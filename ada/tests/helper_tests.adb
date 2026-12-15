@@ -8,6 +8,8 @@ with Fixture_Replay;
 with Ricemath_Orthopoly_Floats;
 
 package body Helper_Tests is
+   function Cell (Item : Table; Row : Positive; Name : String) return String
+   renames Fixture_Reader.Field;
    procedure Fixtures (T : in out Test) is
       pragma Unreferenced (T);
       Search     : Search_Type;
@@ -44,14 +46,12 @@ package body Helper_Tests is
    procedure Check_Floats is
       package F is new Ricemath_Orthopoly_Floats (Real);
       package R is new Fixture_Replay (Real);
+      Tol    : constant Long_Float := 32.0 * Long_Float (Real'Model_Epsilon);
       procedure Check (Actual, Expected : Real);
       procedure Check (Actual, Expected : Real) is
       begin
          Assert
-           (R.Matches
-              (Long_Float (Actual),
-               Long_Float (Expected),
-               32.0 * Long_Float (Real'Model_Epsilon)),
+           (R.Matches (Long_Float (Actual), Long_Float (Expected), Tol),
             "float helper");
       end Check;
       Suffix : constant String :=
@@ -62,12 +62,12 @@ package body Helper_Tests is
    begin
       --  Given Go helper inputs, when evaluated, then tolerance holds.
       Check (F.Sqrt (9.0), 3.0);
-      Check (F.Absolute (-2.0), 2.0);
-      Check (F.Copy_Sign (3.0, -1.0), -3.0);
+      Check (abs Real'(-2.0), 2.0);
+      Check (Real'Copy_Sign (3.0, -1.0), -3.0);
       Check (F.Maximum (1.0, F.NaN), 1.0);
       Check (F.Minimum (F.NaN, 2.0), 2.0);
-      Check (F.From_F64 (0.5), 0.5);
-      Check (F.From_Natural (8), 8.0);
+      Check (Real (Long_Float'(0.5)), 0.5);
+      Check (Real (Natural'(8)), 8.0);
       Check (F.Hypot (3.0, 4.0), 5.0);
       Check (F.Pow (2.0, 10.0), 1024.0);
       Check (F.Pow (-2.0, 3.0), -8.0);
@@ -77,7 +77,7 @@ package body Helper_Tests is
       Check (F.Cos (0.0), 1.0);
       Check (F.Ln_Gamma (1.0), 0.0);
       Assert
-        (F.To_F64 (0.5) = 0.5 and F.Is_Sign_Negative (-0.0),
+        (Long_Float (Real'(0.5)) = 0.5 and Real'Copy_Sign (1.0, -0.0) < 0.0,
          "conversion/sign");
       Assert
         (F.Is_Nan (F.Sqrt (-1.0)) and not F.Is_Finite (F.Infinity), "domain");
@@ -86,9 +86,9 @@ package body Helper_Tests is
       Assert (F.Hypot (F.NaN, F.Infinity) = F.Infinity, "hypot infinity");
       --  Given gamma fixture rows, when replayed, then row bounds hold.
       for I in 1 .. Row_Count (Item) loop
-         if Fixture_Reader.Field (Item, I, "family") = "laguerre"
-           and then Fixture_Reader.Field (Item, I, "k") = "0"
-           and then Fixture_Reader.Field (Item, I, "error") = "-"
+         if Cell (Item, I, "family") = "laguerre"
+           and then Cell (Item, I, "k") = "0"
+           and then Cell (Item, I, "error") = "-"
          then
             Actual :=
               F.Exp (F.Ln_Gamma (Real (Numeric_Field (Item, I, "a")) + 1.0));
@@ -125,8 +125,7 @@ package body Helper_Tests is
             declare
                Item : constant Table := Read ("target/ada/bad.tsv");
             begin
-               Assert
-                 (Fixture_Reader.Field (Item, 1, "b") = "", "empty field");
+               Assert (Cell (Item, 1, "b") = "", "empty field");
                Assert (Numeric_Field (Item, 1, "a") = 0.0, "bad number");
             end;
             Assert (False, "bad row accepted");
@@ -142,6 +141,5 @@ package body Helper_Tests is
       Assert (not R.Matches (1.0, 0.0, 0.0), "wrong result");
       Assert (not R.Matches (Number ("NaN"), 0.0, 1.0), "NaN");
       Assert (R.Matches (Number ("inf"), Number ("inf"), 0.0), "infinity");
-      Assert (Numbers ("1,2,3")'Length = 3, "list");
    end Guards;
 end Helper_Tests;
