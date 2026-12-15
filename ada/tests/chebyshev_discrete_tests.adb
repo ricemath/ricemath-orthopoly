@@ -139,7 +139,6 @@ package body Chebyshev_Discrete_Tests is
       package Base is new Ricemath_Orthopoly (Real);
       package D is new Ricemath_Orthopoly_Discrete (Base);
       package R is new Fixture_Replay (Real);
-      use type Base.Real_Array;
       Item   : constant Table :=
         Read ("tests/fixtures/discrete" & Suffix & ".tsv");
       Rules  : constant Table := Read ("tests/fixtures/gauss.tsv");
