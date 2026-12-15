@@ -19,8 +19,8 @@ require_tool() {
       AUnit >/dev/null 2>&1 || fail "required tool AUnit is not installed"
     else
       local sources
-      sources=$(gprls -P aunit -s 2>/dev/null) || fail "required tool AUnit is not installed"
-      [[ "$sources" == *aunit.ads* ]] || fail "required tool AUnit is not installed"
+      sources=$(gprls -P aunit -v -s 2>/dev/null) || fail "required tool AUnit is not installed"
+      [[ "$sources" == */aunit/* ]] || fail "required tool AUnit is not installed"
     fi
   else
     command -v "$1" >/dev/null 2>&1 || fail "required tool $1 is not installed"
