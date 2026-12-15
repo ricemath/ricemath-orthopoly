@@ -31,3 +31,4 @@ Rerunning the full gate with native Git for archive creation only; all checks re
 Rerunning the full gate with native Git for archive creation only; all checks reported so far pass. No gate or library settings have changed.
 Rerunning the full gate with native Git for archive creation only; all checks reported so far pass. No gate or library settings have changed.
 Rerunning the full gate with native Git for archive creation only; all checks reported so far pass. No gate or library settings have changed.
+The native-Git rerun passed archive extraction, then the standalone Go test failed because _doccheck already exists in the archived tree. This is outside the Ada task scope. The forced fresh Ada proof passed all 36 checks; all direct Ada lint/build/AUnit checks passed.
