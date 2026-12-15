@@ -70,6 +70,12 @@ package body Crate_Tests is
                   & Image (2 .. Image'Last)
                   & " is above the limit "
                   & Image (2 .. Image'Last));
+               Check_Error
+                 ((Length_Mismatch, 3, 0, "out", "", Value, Value),
+                  "slice out has length "
+                  & Image (2 .. Image'Last)
+                  & ", it must have length "
+                  & Image (2 .. Image'Last));
             end;
          end loop;
          if Exponent < 19 then
