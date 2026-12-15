@@ -58,15 +58,13 @@ package body Ricemath_Orthopoly_Jacobi is
    function Jacobi_P
      (N : Natural; Alpha, Beta, X : Real) return Base.Value_Result
    is
-      Item : constant Base.Error := Check (N, Alpha, Beta, X);
-
       function Local (K : Natural) return Recur.Coefficients
       is (Coef (K, Alpha, Beta));
    begin
-      if Checks.Is_Ok (Item) then
-         return (Success => True, Value => Recur.Value (N, X, Local'Access));
-      end if;
-      return (Success => False, Failure => Item);
+      return
+        (if Checks.Is_Ok (Check (N, Alpha, Beta, X))
+         then (Success => True, Value => Recur.Value (N, X, Local'Access))
+         else (Success => False, Failure => Check (N, Alpha, Beta, X)));
    end Jacobi_P;
 
    function Jacobi_P_With_Derivative

@@ -85,9 +85,10 @@ package body Hermite_Jacobi_Tests is
       begin
          --  Given an error row, when run, then the error names the input.
          if Name /= "-" then
-            Assert (not V.Success and not D.Success, "error row " & Name);
-            Assert (V.Failure.Name = Name, "error name " & Name);
-            Assert (D.Failure.Name = Name, "error name " & Name);
+            Assert
+              (not V.Success and not D.Success and V.Failure.Name = Name
+               and D.Failure.Name = Name,
+               "error row " & Name);
             return;
          end if;
          Count := Count + 1;

@@ -1,15 +1,12 @@
 with Ricemath_Orthopoly;
 
 --  Hermite polynomials H(n)(x) and He(n)(x) (Rust src/hermite.rs).
---  Recurrences of DLMF 18.9.1 and Table 18.9.1:
---  H(k+1) = 2 x H(k) - 2 k H(k-1), with H(0) = 1 and H(1) = 2 x.
---  He(k+1) = x He(k) - k He(k-1), with He(0) = 1 and He(1) = x.
---  x is dimensionless and any finite value. A value that overflows is a
---  signed infinity, not an error.
---  Errors, checked in this order: Order_Too_Large for n > Max_Order (name
---  "n"), then Invalid_Input for x (name "x"). The _All procedures check
---  Empty_Slice and Order_Too_Large (name "out") first, then x. They write
---  nothing on error.
+--  DLMF 18.9.1: H(k+1) = 2 x H(k) - 2 k H(k-1), H(0) = 1, H(1) = 2 x.
+--  He(k+1) = x He(k) - k He(k-1), He(0) = 1, He(1) = x.
+--  x is dimensionless and finite. Overflow gives an infinity.
+--  Errors in order: "n" (Order_Too_Large), "x". The _All procedures check
+--  "out" (Empty_Slice, Order_Too_Large) first, then "x", and write nothing
+--  on error.
 
 generic
    with package Base is new Ricemath_Orthopoly (<>);

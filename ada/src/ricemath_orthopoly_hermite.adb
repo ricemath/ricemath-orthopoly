@@ -44,14 +44,9 @@ package body Ricemath_Orthopoly_Hermite is
       X    : Real;
       Coef : not null access function (K : Natural) return Recur.Coefficients)
       return Base.Value_Result
-   is
-      Item : constant Base.Error := Check (N, X);
-   begin
-      if Checks.Is_Ok (Item) then
-         return (Success => True, Value => Recur.Value (N, X, Coef));
-      end if;
-      return (Success => False, Failure => Item);
-   end Value_Of;
+   is (if Checks.Is_Ok (Check (N, X))
+       then (Success => True, Value => Recur.Value (N, X, Coef))
+       else (Success => False, Failure => Check (N, X)));
 
    function Slope_Of
      (N    : Natural;
