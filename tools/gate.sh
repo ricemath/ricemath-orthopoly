@@ -4,12 +4,22 @@
 # "GATE GREEN".
 set -euo pipefail
 export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin"
+if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then
+  export PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"
+fi
+export GPR_PROJECT_PATH="/usr/share/gpr${GPR_PROJECT_PATH:+:$GPR_PROJECT_PATH}"
 cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
 J="-j 2"
 
 fail() { printf 'gate: ERROR: %s\n' "$*" >&2; exit 1; }
-require_tool() { command -v "$1" >/dev/null 2>&1 || fail "required tool $1 is not installed"; }
+require_tool() {
+  if [ "$1" = AUnit ]; then
+    gprls -P aunit -s >/dev/null 2>&1 || fail "required tool AUnit is not installed"
+  else
+    command -v "$1" >/dev/null 2>&1 || fail "required tool $1 is not installed"
+  fi
+}
 require_target() {
   local installed
   installed=$(rustup target list --installed) || fail "cannot list installed Rust targets"
@@ -19,7 +29,7 @@ require_target() {
   esac
 }
 
-for tool in aarch64-linux-gnu-gcc c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint maturin node python3 qemu-aarch64 ruff rustup staticcheck tsc; do
+for tool in aarch64-linux-gnu-gcc c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint gnat gprbuild gprls gnatformat gnatcheck gnatprove AUnit maturin node python3 qemu-aarch64 ruff rustup staticcheck tsc; do
   require_tool "$tool"
 done
 for target in aarch64-unknown-linux-gnu thumbv7em-none-eabihf wasm32-unknown-unknown; do
@@ -366,6 +376,19 @@ git archive --format=tar HEAD go | tar -xf - -C "$tmp"
   go mod tidy -diff
 )
 rm -rf "$tmp"
+
+step "Ada: build with warnings as errors"
+export ADA_BUILD_DIR="$PWD/target/ada"
+nice -n 10 gprbuild -p -j2 -P ada/ricemath_orthopoly.gpr
+step "Ada: gnatformat --check"
+gnatformat --check ada/src/*.ad? ada/tests/*.ad?
+step "Ada: gnatcheck"
+nice -n 10 gnatcheck -P ada/ricemath_orthopoly.gpr -U -j2 -rules -from=gnatcheck.rules
+step "Ada: gnatprove level 2, silver"
+nice -n 10 gnatprove -P ada/ricemath_orthopoly.gpr -j2 --level=2 --mode=silver --warnings=error
+step "Ada: AUnit tests for Float and Long_Float"
+nice -n 10 gprbuild -p -j2 -P ada/tests/tests.gpr
+target/ada/bin/run_tests
 
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml python
