@@ -6,3 +6,4 @@ I will run focused Ada checks and the declared project gate.
 Tests were written first; the initial build failed. Added reader, float wrappers, and replay bounds next.
 The focused Ada build now passes strict compiler checks. Running the AUnit suite and extending fixture-bound coverage.
 All four focused AUnit tests pass. The full gate is running; I am adding replay checks that use generated recurrence tolerances.
+Log-gamma now uses wider Ada elementary arithmetic before rounding to the requested type. Rechecking generated bounds without changing fixtures.
