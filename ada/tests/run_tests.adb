@@ -4,7 +4,6 @@ package Crate_Tests is
    type Test is new AUnit.Test_Fixtures.Test_Fixture with null record;
    procedure Contract (T : in out Test);
    procedure Fixtures (T : in out Test);
-   procedure Floats (T : in out Test);
    procedure Guards (T : in out Test);
 end Crate_Tests;
 
@@ -106,14 +105,6 @@ package body Crate_Tests is
          end if;
       end loop;
    end Check_Floats;
-   procedure Check_32 is new Check_Floats (Float);
-   procedure Check_64 is new Check_Floats (Long_Float);
-   procedure Floats (T : in out Test) is
-      pragma Unreferenced (T);
-   begin
-      Check_32;
-      Check_64;
-   end Floats;
    procedure Guards (T : in out Test) is
       pragma Unreferenced (T);
       File : File_Type;
@@ -152,6 +143,7 @@ package body Crate_Tests is
 
    procedure Check_Constants is
       package Values is new Ricemath_Orthopoly (Real);
+      procedure Helpers is new Check_Floats (Real);
       procedure Check (Actual, Expected : Real);
       procedure Check (Actual, Expected : Real) is
       begin
@@ -170,6 +162,7 @@ package body Crate_Tests is
       Check (Values.Min_Positive, 2.0**Minimum_Exponent);
       Assert (Values.Infinity > Values.Max, "infinity");
       Check (Real (Values.Mantissa_Digits), Real (Mantissa));
+      Helpers;
    end Check_Constants;
 
    procedure Check_F32 is new Check_Constants (Float, 24, -126, 127);
@@ -218,7 +211,13 @@ package body Crate_Tests is
       Check_Error
         ((No_Convergence, 0, 9, "", "iteration"), "no convergence: iteration");
       Check_Error
-        ((Order_Too_Large, 0, 0, "", "", 0, Count'Last),
+        ((Order_Too_Large,
+          0,
+          0,
+          "",
+          "",
+          0,
+          Ricemath_Orthopoly_Errors.Count'Last),
          " = 0 is above the limit 18446744073709551615");
       --  Given both float types, when constants are read, then Rust agrees.
       Check_F32;
@@ -244,8 +243,6 @@ procedure Run_Tests is
         (Caller.Create ("crate contract", Crate_Tests.Contract'Access));
       Result.Add_Test
         (Caller.Create ("fixture reader", Crate_Tests.Fixtures'Access));
-      Result.Add_Test
-        (Caller.Create ("float helpers", Crate_Tests.Floats'Access));
       Result.Add_Test
         (Caller.Create ("replay guards", Crate_Tests.Guards'Access));
       return Result;
