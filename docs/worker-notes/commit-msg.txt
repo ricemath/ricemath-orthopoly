@@ -1,5 +1,0 @@
-ORTHOPOLY-ADA-7: trim Hermite and Jacobi Ada files to the line budget
-
-Compact the tests and drop duplicate helper specs. The gate is green.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
