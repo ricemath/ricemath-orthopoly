@@ -2474,3 +2474,7 @@ test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 C99 smoke: 569 checks
 
 == C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== WebAssembly: module builds; wrapper smoke test and types check under Node
+    Finished `release` profile [optimized] target(s) in 0.04s
+types check: 4 exports, 10 declarations, 48 members match
