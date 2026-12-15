@@ -1,10 +1,12 @@
 with Ada.Long_Float_Text_IO;
 with Ada.Strings.Fixed;
+with Ricemath_Orthopoly_Errors;
 with Ricemath_Orthopoly_F64;
 with Ricemath_Orthopoly_Gauss_Legendre;
 with Ricemath_Orthopoly_Hermite;
 
 package body Orthopoly_Example is
+   use type Ricemath_Orthopoly_Errors.Status_Kind;
    package Base renames Ricemath_Orthopoly_F64;
    package Rule is new Ricemath_Orthopoly_Gauss_Legendre (Base);
    package Hermite is new Ricemath_Orthopoly_Hermite (Base);
@@ -18,13 +20,13 @@ package body Orthopoly_Example is
    end Image;
 
    --  begin example
-   procedure Run (Put : not null Line_Writer) is
+   procedure Run (Put : not null access procedure (Line : String)) is
       Nodes, Weights : Base.Real_Array (0 .. 4);
       Failure        : Base.Error;
       Integral       : Long_Float := 0.0;
    begin
       Rule.Gauss_Legendre (Nodes, Weights, Failure);
-      if Failure.Kind /= Base.Okay then
+      if Failure.Kind /= Ricemath_Orthopoly_Errors.Okay then
          Put (Base.Text (Failure));
          return;
       end if;

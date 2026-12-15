@@ -2,8 +2,7 @@
 --  equal to the document.
 
 package Orthopoly_Example is
-   type Line_Writer is access procedure (Line : String);
 
    --  Write each output line of the example to Put.
-   procedure Run (Put : not null Line_Writer);
+   procedure Run (Put : not null access procedure (Line : String));
 end Orthopoly_Example;
