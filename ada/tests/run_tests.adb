@@ -195,7 +195,13 @@ package body Crate_Tests is
         ((Order_Too_Large, 1, 0, "n", "", 10, 100),
          "n = 10 is above the limit 100");
       Check_Error
-        ((Length_Mismatch, 1, 0, "x", "", Count'Last, Count'Last),
+        ((Length_Mismatch,
+          1,
+          0,
+          "x",
+          "",
+          Ricemath_Orthopoly_Errors.Count'Last,
+          Ricemath_Orthopoly_Errors.Count'Last),
          "slice x has length 18446744073709551615, it must have length "
          & "18446744073709551615");
       Check_Error
