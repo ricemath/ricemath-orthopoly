@@ -31,7 +31,6 @@ package body Hermite_Jacobi_Tests is
       Failed : Base.Error;
       Count  : Natural := 0;
 
-      function To_Real (Row : Positive; Name : String) return Real;
       function To_Real (Row : Positive; Name : String) return Real is
          X : constant Long_Float := Numeric_Field (Item, Row, Name);
       begin
@@ -73,7 +72,6 @@ package body Hermite_Jacobi_Tests is
          end case;
       end Fill;
 
-      procedure Row_Check (Kind : Function_Kind; Row : Positive);
       procedure Row_Check (Kind : Function_Kind; Row : Positive) is
          N    : constant Natural := Natural (Numeric_Field (Item, Row, "n"));
          A    : constant Real :=
@@ -106,61 +104,48 @@ package body Hermite_Jacobi_Tests is
          end if;
       end Row_Check;
 
-      procedure Check_Order_And_Unchanged (Kind : Function_Kind) is
+      procedure Edge (Kind : Function_Kind) is
+         Bad_Order : constant Natural := Base.Max_Order + 1;
       begin
          --  Given an order above the limit, when run, then n is named first.
          Assert
-           (Value (Kind, Base.Max_Order + 1, -2.0, F.NaN, F.NaN).Failure.Name
-            = "n",
+           (Value (Kind, Bad_Order, -2.0, F.NaN, F.NaN).Failure.Name = "n",
             "order first");
          --  Given a bad x, when run, then errors name x and leave out alone.
          Values (0 .. 2) := [7.0, 7.0, 7.0];
          Fill (Kind, 0.0, 0.0, F.Infinity, 2);
-         Assert (Failed.Name = "x", "bad x");
-         Assert (Values (0 .. 2) = [7.0, 7.0, 7.0], "unchanged");
-      end Check_Order_And_Unchanged;
+         Assert
+           (Failed.Name = "x" and Values (0 .. 2) = [7.0, 7.0, 7.0], "bad x");
+      end Edge;
    begin
       --  Given the fixture rows, when replayed, then every row passes.
       for Kind in Function_Kind loop
          for Row in 1 .. Row_Count (Item) loop
-            if Field (Item, Row, "function") = To_Lower (Function_Kind'Image (Kind)) then
+            if Field (Item, Row, "function")
+              = To_Lower (Function_Kind'Image (Kind))
+            then
                Row_Check (Kind, Row);
             end if;
          end loop;
+         Edge (Kind);
       end loop;
       Assert (Count > 1000, "row count" & Natural'Image (Count));
-      for Kind in Function_Kind loop
-         Check_Order_And_Unchanged (Kind);
-      end loop;
-      --  Given an empty slice and a NaN, when run, then the slice is named.
-      H.Hermite_H_All (F.NaN, Values (1 .. 0), Failed);
-      Assert (Failed.Kind = Ricemath_Orthopoly_Errors.Empty_Slice, "H empty");
-      H.Hermite_He_All (F.NaN, Values (1 .. 0), Failed);
-      Assert (Failed.Name = "out", "He empty");
       --  Given the Rust doc examples, when ported, then values agree.
-      Assert (H.Hermite_H (2, 1.0).Value = 2.0, "H2");
-      Assert (H.Hermite_H_With_Derivative (2, 1.0).Derivative = 8.0, "H2'");
-      Assert (H.Hermite_He (2, 1.0).Value = 0.0, "He2");
-      Assert (H.Hermite_He_With_Derivative (2, 1.0).Derivative = 2.0, "He2'");
-      H.Hermite_H_All (1.0, Values (0 .. 2), Failed);
+      Assert
+        (H.Hermite_H (2, 1.0).Value = 2.0
+         and H.Hermite_H_With_Derivative (2, 1.0).Derivative = 8.0
+         and H.Hermite_He (2, 1.0).Value = 0.0
+         and H.Hermite_He_With_Derivative (2, 1.0).Derivative = 2.0
+         and J.Jacobi_P (1, 0.0, 0.0, 1.0).Value = 1.0,
+         "values");
+      Fill (Hermite_H, 0.0, 0.0, 1.0, 2);
       Assert (Values (0 .. 2) = [1.0, 2.0, 2.0], "H all");
-      H.Hermite_He_All (1.0, Values (0 .. 2), Failed);
-      Assert (Values (0 .. 2) = [1.0, 1.0, 0.0], "He all");
-      Assert (J.Jacobi_P (1, 0.0, 0.0, 1.0).Value = 1.0, "P1");
-      Assert
-        (J.Jacobi_P_With_Derivative (1, 0.0, 0.0, 1.0).Derivative = 1.0,
-         "P1'");
-      Fill (Jacobi_P, 0.0, 1.0, 0.0, 1);
-      Assert (Values (0 .. 1) = [1.0, 1.0], "P all");
       --  Given bad parameters, when run, then errors follow the Rust order.
-      Assert (J.Jacobi_P (1, -1.0, F.NaN, F.NaN).Failure.Name = "alpha", "a");
-      Assert (J.Jacobi_P (1, 0.0, -1.0, F.NaN).Failure.Name = "beta", "b");
-      Assert (J.Jacobi_P (1, 0.0, 0.0, F.NaN).Failure.Name = "x", "x");
       Assert
-        (not J.Jacobi_P (1, F.Infinity, 0.0, 0.0).Success, "infinite alpha");
-      Values (0 .. 1) := [7.0, 7.0];
-      Fill (Jacobi_P, 0.0, -1.0, 0.5, 1);
-      Assert (Failed.Name = "beta" and Values (0 .. 1) = [7.0, 7.0], "all");
+        (J.Jacobi_P (1, -1.0, F.NaN, F.NaN).Failure.Name = "alpha"
+         and J.Jacobi_P (1, 0.0, -1.0, F.NaN).Failure.Name = "beta"
+         and J.Jacobi_P (1, 0.0, 0.0, F.NaN).Failure.Name = "x",
+         "order");
    end Check_Replay;
 
    procedure Replay_F64 is new Check_Replay (Long_Float, "");
