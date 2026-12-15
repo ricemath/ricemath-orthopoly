@@ -5,18 +5,12 @@ package Crate_Tests is
    procedure Contract (T : in out Test);
 end Crate_Tests;
 
-with AUnit.Test_Fixtures;
 with Ada.Text_IO;
-with AUnit.Assertions;  use AUnit.Assertions;
+with AUnit.Assertions; use AUnit.Assertions;
 with Ricemath_Orthopoly;
 with Ricemath_Orthopoly_Errors;
 with Ricemath_Orthopoly_F32;
 with Ricemath_Orthopoly_F64;
-with Ada.Command_Line;
-with AUnit.Reporter.Text;
-with AUnit.Run;
-with AUnit.Test_Caller;
-with AUnit.Test_Suites; use AUnit.Test_Suites;
 
 package body Crate_Tests is
    generic
@@ -110,19 +104,11 @@ package body Crate_Tests is
    end Contract;
 end Crate_Tests;
 
-with AUnit.Test_Fixtures;
-with Ada.Text_IO;
-with AUnit.Assertions;  use AUnit.Assertions;
-with Ricemath_Orthopoly;
-with Ricemath_Orthopoly_Errors;
-with Ricemath_Orthopoly_F32;
-with Ricemath_Orthopoly_F64;
 with Ada.Command_Line;
 with AUnit.Reporter.Text;
 with AUnit.Run;
 with AUnit.Test_Caller;
 with AUnit.Test_Suites; use AUnit.Test_Suites;
-
 with Crate_Tests;
 
 procedure Run_Tests is
