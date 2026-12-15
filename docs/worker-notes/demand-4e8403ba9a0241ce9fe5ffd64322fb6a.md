@@ -1,3 +1,5 @@
 I will inspect the Ada error formatter and the declared gate before changing code.
 The reported failure is a SPARK range proof for decimal digit conversion.
 I will preserve the task scope, add a regression where needed, and run focused Ada checks and the gate.
+The current formatter already isolates digits in a bounded helper and has decimal boundary tests; I am reproducing the exact silver proof before selecting a change.
+The exact silver proof passes all 38 checks, and both AUnit tests pass, including decimal powers and Count'Last. The full gate is running; no additional source change is justified yet.
