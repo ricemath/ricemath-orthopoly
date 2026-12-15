@@ -3,14 +3,11 @@ with Ricemath_Orthopoly_Floats;
 package body Fixture_Replay is
    package F is new Ricemath_Orthopoly_Floats (Long_Float);
    function Matches (Actual, Oracle, Bound : Long_Float) return Boolean
-   is (if F.Is_Nan (Actual)
-         or else F.Is_Nan (Oracle)
-         or else Bound < 0.0
-         or else F.Is_Nan (Bound)
-       then False
-       elsif not F.Is_Finite (Oracle)
-       then Actual = Oracle
-       else F.Is_Finite (Actual) and then abs (Actual - Oracle) <= Bound);
+   is (Bound >= 0.0
+       and then (Actual = Oracle
+                 or else (F.Is_Finite (Actual)
+                          and then F.Is_Finite (Oracle)
+                          and then abs (Actual - Oracle) <= Bound)));
    function Check_Row
      (Item                  : Fixture_Reader.Table;
       Row                   : Positive;

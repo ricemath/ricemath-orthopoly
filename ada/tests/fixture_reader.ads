@@ -5,9 +5,7 @@ package Fixture_Reader
   with SPARK_Mode => Off
 is
    package Lines is new Ada.Containers.Indefinite_Vectors (Positive, String);
-   type Table is record
-      Columns, Rows, Line_Numbers : Lines.Vector;
-   end record;
+   subtype Table is Lines.Vector;
    Data_Error : exception;
    function Read (Path : String) return Table;
    function Row_Count (Item : Table) return Natural;
