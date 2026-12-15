@@ -10,7 +10,7 @@ package body Gauss_Chebyshev_Tests is
 
    generic
       type Real is digits <>;
-      Suffix   : String;
+      Suffix : String;
       Expected : Natural;
    procedure Check_Rules;
 
