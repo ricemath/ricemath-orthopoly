@@ -381,13 +381,13 @@ if (process.argv[2] === '--check-workflows') {
     assert.equal(result.status, 1, result.stderr);
     assert.match(result.stderr, /cargo package --list failed/);
   });
-  test('release workflow: tag trigger, trusted publishing, pinned actions, no secrets', () => {
-    const text = readFileSync(join(root, '.github/workflows/release.yml'), 'utf8');
+  function checkReleaseWorkflow(text) {
     assert.match(text, /^name: release$/m);
     assert.match(text, /^on:\n  push:\n    tags: \["v\*"\]\n\npermissions:\n  contents: read\n/m);
     assert.equal((text.match(/^ {2}[\w-]+:$/gm) ?? []).length, 3, 'only push, check and publish-crate');
     assert.doesNotMatch(text, /pull_request|workflow_dispatch|schedule/);
-    assert.doesNotMatch(text, /secrets\./);
+    assert.doesNotMatch(text, /id-token|crates-io-auth-action/);
+    assert.equal((text.match(/secrets\./g) ?? []).length, 1, 'only the publish step may use a secret');
     const [check, publish] = text.split(/^ {2}publish-crate:$/m);
     assert.ok(publish, 'job publish-crate is required');
     assert.match(check, /^ {2}check:\n {4}runs-on: ubuntu-24\.04$/m);
@@ -395,15 +395,32 @@ if (process.argv[2] === '--check-workflows') {
     assert.match(check, /run: nice -n 10 tools\/gate\.sh[\s\S]*test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"[\s\S]*run: cargo publish --dry-run --locked/);
     assert.match(publish, /^ {4}needs: check$/m);
     assert.match(publish, /^ {4}environment: crates-io$/m);
-    assert.match(publish, /^ {4}permissions:\n {6}contents: read\n {6}id-token: write$/m);
+    assert.match(publish, /^ {4}permissions:\n {6}contents: read$/m);
     assert.match(publish, /id: exists[\s\S]*index\.crates\.io\/ri\/ce\/ricemath-orthopoly/);
-    assert.match(publish, /uses: rust-lang\/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1\.0\.6\n {8}id: auth\n {8}if: steps\.exists\.outputs\.found == 'false'/);
-    assert.match(publish, /if: steps\.exists\.outputs\.found == 'false'\n {8}run: cargo publish --locked\n {8}env:\n {10}CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}/);
+    assert.match(publish, /^ {6}- if: steps\.exists\.outputs\.found == 'false'\n {8}run: cargo publish --locked\n {8}env:\n {10}CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}\n(?= {6}- |$)/m);
     for (const line of text.split('\n').filter((row) => /^\s*(?:-\s*)?uses:/.test(row))) {
       assert.match(line, /@[0-9a-f]{40} # v\S+$/);
     }
-    assert.match(text, /never run[\s\S]*first version by hand[\s\S]*publishes nothing for a version that is on crates\.io/);
+    assert.match(text, /^# Publishes to crates\.io when a v\* tag is pushed\. The workflow publishes nothing for a version\n# that is already on crates\.io\. It uses the CARGO_REGISTRY_TOKEN secret of the ricemath organization\.\n/);
+  }
+  test('release workflow: tag trigger, organisation token, pinned actions', () => {
+    // Given the release workflow, when checked, then only the conditional publish step uses the secret.
+    checkReleaseWorkflow(readFileSync(join(root, '.github/workflows/release.yml'), 'utf8'));
   });
+  for (const placement of ['job', 'second step', 'extra step']) {
+    test(`release workflow: token at ${placement} fails`, () => {
+      // Given a misplaced token, when checked, then the release workflow is rejected.
+      const text = readFileSync(join(root, '.github/workflows/release.yml'), 'utf8');
+      const tokenEnv = '        env:\n          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n';
+      assert.ok(text.includes(tokenEnv), 'positive workflow must contain the step token');
+      const misplaced = placement === 'job'
+        ? text.replace(tokenEnv, '').replace('  publish-crate:\n',
+          '  publish-crate:\n    env:\n      CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n')
+        : (placement === 'second step' ? text.replace(tokenEnv, '') : text)
+          + '      - run: echo misplaced\n' + tokenEnv;
+      assert.throws(() => checkReleaseWorkflow(misplaced));
+    });
+  }
   for (const [name, line, passes] of [
     ['unpinned action', '      - uses: actions/checkout@v4', false],
     ['pinned action', '      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2', true],
