@@ -80,8 +80,7 @@ package body Hermite_Jacobi_Tests is
          D    : constant Base.Derivative_Result := Slope (Kind, N, A, B, X);
          Name : constant String := Field (Item, Row, "error");
       begin
-         --  Given an error row, when run, then the error names the input.
-         if Name /= "-" then
+         if Name /= "-" then  --  An error row names its input.
             Assert
               (not V.Success and not D.Success and V.Failure.Name = Name
                and D.Failure.Name = Name,
@@ -90,8 +89,10 @@ package body Hermite_Jacobi_Tests is
          end if;
          Count := Count + 1;
          Assert (V.Success and D.Success, "success row");
-         Assert (R.Check_Row (Item, Row, V.Value, "o", "mag", "k"), "value");
-         Assert (R.Check_Row (Item, Row, D.Value, "o", "mag", "k"), "pair");
+         Assert
+           (R.Check_Row (Item, Row, V.Value, "o", "mag", "k")
+            and R.Check_Row (Item, Row, D.Value, "o", "mag", "k"),
+            "value");
          Assert
            (R.Check_Row (Item, Row, D.Derivative, "d", "dmag", "k"), "slope");
          if N < Values'Length then

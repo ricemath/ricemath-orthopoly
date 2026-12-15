@@ -22,7 +22,6 @@ is
    --  H(k)(x) into Values (Values'First + k) for each k.
    procedure Hermite_H_All
      (X : Base.Real; Values : in out Base.Real_Array; Result : out Base.Error);
-
    --  He(n)(x), probabilists. Units: none.
    function Hermite_He (N : Natural; X : Base.Real) return Base.Value_Result;
    --  He(n)(x) and its slope with respect to x.

@@ -17,7 +17,6 @@ package body Ricemath_Orthopoly_Hermite is
        then Checks.Check_Finite ("x", X)
        else Checks.Check_Order ("n", Checks.Count (N)));
 
-   --  Rust slice check, then check_finite; fills when both pass.
    procedure Fill_All
      (X      : Real;
       Values : in out Base.Real_Array;
