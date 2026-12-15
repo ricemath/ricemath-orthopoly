@@ -30,7 +30,6 @@ package body Hermite_Jacobi_Tests is
         Read ("tests/fixtures/eval" & Suffix & ".tsv");
       Values : Base.Real_Array (0 .. 127);
       Failed : Base.Error;
-      Count  : Natural := 0;
 
       function To_Real (Row : Positive; Name : String) return Real is
          X : constant Long_Float := Numeric_Field (Item, Row, Name);
@@ -86,7 +85,6 @@ package body Hermite_Jacobi_Tests is
             Assert (V.Failure.Name = Name and D.Failure.Name = Name, "name");
             return;
          end if;
-         Count := Count + 1;
          Assert (V.Success and D.Success, "success row");
          Assert
            (R.Check_Row (Item, Row, V.Value, "o", "mag", "k")
@@ -115,7 +113,7 @@ package body Hermite_Jacobi_Tests is
          Fill (Kind, 0.0, 0.0, F.Infinity, 2);
          Assert (Failed.Name = "x" and Values (0 .. 2) = [7.0, 7.0, 7.0], "x");
       end loop;
-      Assert (Count > 1000, "row count" & Natural'Image (Count));
+      Assert (Row_Count (Item) > 1000, "row count");
       --  Given the Rust doc examples, when ported, then values agree.
       Assert
         (H.Hermite_H (2, 1.0).Value = 2.0
