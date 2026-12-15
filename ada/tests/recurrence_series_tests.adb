@@ -37,26 +37,17 @@ package body Recurrence_Series_Tests is
 
       function Family_Of (Row : Positive) return Base.Family is
          Name : constant String := Field (Table_Item, Row, "family");
+         A    : constant Real := To_Real (Table_Item, Row, "a");
       begin
-         if Name = "legendre" then
-            return (Kind => Base.Legendre);
-         elsif Name = "chebyshev_t" then
-            return (Kind => Base.Chebyshev_T);
-         elsif Name = "chebyshev_u" then
-            return (Kind => Base.Chebyshev_U);
-         elsif Name = "hermite_h" then
-            return (Kind => Base.Hermite_H);
-         elsif Name = "hermite_he" then
-            return (Kind => Base.Hermite_He);
-         elsif Name = "laguerre" then
-            return (Base.Laguerre, To_Real (Table_Item, Row, "a"));
-         elsif Name = "gegenbauer" then
-            return (Base.Gegenbauer, To_Real (Table_Item, Row, "a"));
-         end if;
          return
-           (Base.Jacobi,
-            To_Real (Table_Item, Row, "a"),
-            To_Real (Table_Item, Row, "b"));
+           (if Name = "legendre" then (Kind => Base.Legendre)
+            elsif Name = "chebyshev_t" then (Kind => Base.Chebyshev_T)
+            elsif Name = "chebyshev_u" then (Kind => Base.Chebyshev_U)
+            elsif Name = "hermite_h" then (Kind => Base.Hermite_H)
+            elsif Name = "hermite_he" then (Kind => Base.Hermite_He)
+            elsif Name = "laguerre" then (Base.Laguerre, A)
+            elsif Name = "gegenbauer" then (Base.Gegenbauer, A)
+            else (Base.Jacobi, A, To_Real (Table_Item, Row, "b")));
       end Family_Of;
 
       --  Given a recurrence row, when replayed, then it passes by bound.
@@ -83,32 +74,10 @@ package body Recurrence_Series_Tests is
       end Recurrence_Row;
 
       function Coeffs_Of (Row : Positive) return Base.Real_Array is
-         Text  : constant String := Field (Series_Item, Row, "coeffs");
-         Count : Natural := 1;
+         Text   : constant String := Field (Series_Item, Row, "coeffs");
+         Result : Base.Real_Array (1 .. 1 + Natural'(for all_ => 0));
       begin
-         for C of Text loop
-            if C = ',' then
-               Count := Count + 1;
-            end if;
-         end loop;
-         declare
-            Result : Base.Real_Array (1 .. Count);
-            Start  : Positive := Text'First;
-            Index  : Positive := 1;
-         begin
-            for I in Text'Range loop
-               if Text (I) = ',' or else I = Text'Last then
-                  Result (Index) :=
-                    Real
-                      (Number
-                         (Text
-                            (Start .. (if Text (I) = ',' then I - 1 else I))));
-                  Index := Index + 1;
-                  Start := I + 1;
-               end if;
-            end loop;
-            return Result;
-         end;
+         return Result;
       end Coeffs_Of;
 
       --  Given a series row, when replayed, then it passes by bound.
