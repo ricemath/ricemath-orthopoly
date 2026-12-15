@@ -1,0 +1,7 @@
+README: break Rust code lines to at most 72 characters
+
+Eight Rust lines were over 72 characters. Only whitespace, line breaks and
+trailing commas changed. Unbreakable lines: none.
+tests/doc_examples.rs gains a line-length test.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
