@@ -9,3 +9,4 @@ The full gate has passed default and no_std Rust suites and is running SIMD cove
 The full gate passed SIMD including aarch64 emulation, C smoke/example checks, and WebAssembly build/type checks; remaining binding checks are still running.
 The full gate stopped at the isolated Go module check: git archive did not produce a readable tar stream. I am checking this environment failure without changing the gate, then will verify the remaining declared checks.
 The git archive command returns only 12288 bytes with a literal truncation marker, so the sandbox cannot supply the Go isolation archive. I left the gate unchanged and started its exact Ada-through-final commands to verify all remaining steps.
+The exact Ada gate steps passed all 38 proof checks and both tests. System Git produces a valid archive, confirming binary truncation in the worker shim; I will use it for read-only gate Git commands on the final full run.
