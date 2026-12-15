@@ -2,10 +2,17 @@ package main;
 use strict;
 use warnings;
 use Test2::V0;
-use Carp                           qw(croak);
-use File::Spec                     ();
-use Cwd                            qw(getcwd);
-use FindBin                        ();
+use Carp       qw(croak);
+use File::Spec ();
+use Cwd        qw(getcwd);
+use FindBin    ();
+
+BEGIN {
+    my $up = File::Spec->catdir( $FindBin::Bin, File::Spec->updir, File::Spec->updir );
+    if ( !-e File::Spec->catfile( $up, '.git' ) && !defined $ENV{RICEMATH_ORTHOPOLY_RESULTS} ) {
+        plan( skip_all => 'repository checkout or RICEMATH_ORTHOPOLY_RESULTS required' );
+    }
+}
 use Math::RiceMath::Orthopoly      ();
 use Math::RiceMath::Orthopoly::FFI ();
 
@@ -122,9 +129,13 @@ is( [ $error->field, $error->found, $error->expected ], [ 'weights', 0, 1 ], 'le
     local $ENV{RICEMATH_ORTHOPOLY_LIB} = '/nonexistent/orthopoly';
     my $missing = dies { Math::RiceMath::Orthopoly::FFI::load() };
     isa_ok( $missing, ['Math::RiceMath::Orthopoly::Error::LibraryNotFound'] );
-    my $override = qr{RICEMATH_ORTHOPOLY_LIB=/nonexistent/orthopoly;}xms;
+    my $override = qr{RICEMATH_ORTHOPOLY_LIB=/nonexistent/orthopoly\b}xms;
     like( "$missing", $override, 'missing library names override' );
-    like( "$missing", qr{repository\s library: .*/target/release/}xms, 'and default' );
+    like(
+        "$missing",
+        qr{https://github[.]com/ricemath/ricemath-orthopoly/releases}xms,
+        'and prebuilt archives'
+    );
 }
 {
     local $ENV{RICEMATH_ORTHOPOLY_LIB} = undef;

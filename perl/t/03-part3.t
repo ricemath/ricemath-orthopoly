@@ -2,9 +2,16 @@ package main;
 use strict;
 use warnings;
 use Test2::V0;
-use Carp                      qw(croak);
-use File::Spec                ();
-use FindBin                   ();
+use Carp       qw(croak);
+use File::Spec ();
+use FindBin    ();
+
+BEGIN {
+    my $up = File::Spec->catdir( $FindBin::Bin, File::Spec->updir, File::Spec->updir );
+    if ( !-e File::Spec->catfile( $up, '.git' ) && !defined $ENV{RICEMATH_ORTHOPOLY_RESULTS} ) {
+        plan( skip_all => 'repository checkout or RICEMATH_ORTHOPOLY_RESULTS required' );
+    }
+}
 use Math::RiceMath::Orthopoly ();
 
 my $gauss_re = qr/\Agauss_(?:legendre|lobatto|radau)/xms;

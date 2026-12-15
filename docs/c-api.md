@@ -1,36 +1,2517 @@
-# C library
+# ricemath-orthopoly, for C
 
-The C library is a thin layer over the Rust crate: it has no algorithm of its own
-and returns the same floating-point bits as the Rust routines for the same inputs.
-The header is [`capi/include/ricemath_orthopoly.h`](../capi/include/ricemath_orthopoly.h);
-the wrappers are in [`capi/src/lib.rs`](../capi/src/lib.rs). It is not published.
+**Languages:** [Rust](https://github.com/ricemath/ricemath-orthopoly/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-orthopoly/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-orthopoly/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-orthopoly/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#vb)
 
-## Build and link on Linux
+This library does two jobs with special families of curves called orthogonal polynomials. First, it gives you the values of those curves at any point. Second, it gives you short lists of points and factors, called Gauss rules, to find the area under a curve. Engineers, scientists and data analysts use it when they must integrate or fit a smooth curve and do not want to compute it at thousands of points. For example, suppose each computation of your curve takes a long time. A Gauss rule with 5 points lets you compute the curve only 5 times, multiply each result by its factor and add them. For a smooth curve, the sum is very close to the true area. The library works on small devices, makes no memory requests and gives the same result on every platform.
 
-Build the static and shared libraries from the repository root:
+This page is for C programmers. The library is a C99 header and a static or shared library. The header also works in C++ (it has `extern "C"` guards), so you can include it in a C++ program too.
+
+## Install
+
+The C library is in this repository. It is in no package registry. Build it from a checkout with Rust 1.85 or newer. The checks run on Linux. Use a C99 compiler.
 
 ```sh
 cargo build --release -p ricemath-orthopoly-capi
 ```
 
-For a C99 program `prog.c`, link the static library:
+This makes `target/release/libricemath_orthopoly_capi.a` (static) and `target/release/libricemath_orthopoly_capi.so` (shared).
+
+- **Import line:** `#include "ricemath_orthopoly.h"`. The header is `capi/include/ricemath_orthopoly.h`. Give its folder to the compiler with `-I capi/include`.
+- **Link the static library:**
 
 ```sh
 cc -std=c99 -I capi/include prog.c target/release/libricemath_orthopoly_capi.a -ldl -lpthread -lm -o prog
 ./prog
 ```
 
-Or link the shared library and set its search path when running:
+- **Link the shared library**, and set its search path when you run the program:
 
 ```sh
 cc -std=c99 -I capi/include prog.c -L target/release -lricemath_orthopoly_capi -lm -o prog
 LD_LIBRARY_PATH=target/release ./prog
 ```
 
-Include `ricemath_orthopoly.h`. The C library currently uses Rust's standard library
-for panic handling; a `no_std` build of the C library for microcontrollers is not made yet.
+The library uses the Rust standard library for panic handling. A `no_std` build for microcontrollers does not exist yet.
 
-## Routines and arguments
+## Quick start
+
+A program that gets a result. It computes the Legendre polynomial of order 3 at 0.5:
+
+```c
+#include "ricemath_orthopoly.h"
+#include <stdio.h>
+
+int main(void) {
+    double out;
+    rm_orthopoly_error detail;
+
+    if (rm_orthopoly_legendre_p(3, 0.5, &out, &detail) != RM_ORTHOPOLY_OK) {
+        return 1;
+    }
+    printf("P_3(0.5) = %.15g\n", out);
+    return 0;
+}
+```
+
+Printed result:
+
+```text
+P_3(0.5) = -0.4375
+```
+
+A program that shows an error. Order 2,000,000 is above the largest order (1,048,576). The call returns status 2, and `detail` says which argument failed:
+
+```c
+#include "ricemath_orthopoly.h"
+#include <stdio.h>
+
+int main(void) {
+    double out;
+    rm_orthopoly_error detail;
+    int32_t status = rm_orthopoly_chebyshev_t(2000000, 0.5, &out, &detail);
+
+    if (status != RM_ORTHOPOLY_OK) {
+        printf("status = %d (%s), name = %s, value = %llu, limit = %llu\n", (int)status,
+               rm_orthopoly_status_name(status), detail.name,
+               (unsigned long long)detail.value, (unsigned long long)detail.limit);
+        return 1;
+    }
+    printf("%.15g\n", out);
+    return 0;
+}
+```
+
+Printed result:
+
+```text
+status = 2 (order_too_large), name = n, value = 2000000, limit = 1048576
+```
+
+A longer program, [`capi/examples/example.c`](https://github.com/ricemath/ricemath-orthopoly/blob/main/capi/examples/example.c), evaluates Legendre and Jacobi
+polynomials, prints a three-point Gauss-Legendre rule, integrates `x^4 exp(-x^2)`
+over the real line by summing `w_i x_i^4` with a five-point Gauss-Hermite rule,
+reads Laguerre recurrence coefficients, and reports an invalid Gegenbauer parameter.
+Build it with the commands above, replacing `prog.c` with `capi/examples/example.c`.
+The gate builds it with both libraries and compares both outputs with this block.
+
+<!-- expected output of capi/examples/example.c -->
+```text
+P_3(0.5) = -0.4375
+Jacobi f32: value = -0.193288, derivative = -2.22106
+Legendre: node = -0.774596669241483, weight = 0.555555555555555
+Legendre: node = 0, weight = 0.888888888888889
+Legendre: node = 0.774596669241483, weight = 0.555555555555555
+Integral x^4 exp(-x^2) = 1.32934038817914
+Laguerre: alpha_2 = 5.5, beta_2 = 5
+Gegenbauer: status = 1 (invalid_input), name = lambda, reason = must be finite, greater than -1/2 and not 0
+```
+
+## Prebuilt archives
+
+You can get prebuilt archives instead of building the library. They are on the [releases page](https://github.com/ricemath/ricemath-orthopoly/releases): https://github.com/ricemath/ricemath-orthopoly/releases
+
+Each archive has the C99 header, the shared library, the static library and the license files.
+
+- **Name:** `ricemath-orthopoly-capi-<version>-<target>.tar.gz`. On Windows the name ends in `.zip`.
+- **Targets:** `x86_64-unknown-linux-gnu`, `aarch64-unknown-linux-gnu`, `x86_64-apple-darwin`, `aarch64-apple-darwin` and `x86_64-pc-windows-msvc`.
+- **Check:** download `SHA256SUMS.txt` from the same release. Then run this command in the folder with the archives.
+
+```sh
+sha256sum -c SHA256SUMS.txt
+```
+
+## Functions
+
+Each routine has a `double` form `rm_orthopoly_<name>` and a `float` form `rm_orthopoly_<name>_f32`. Every routine returns an `int32_t` status. 0 means success. Each polynomial family has three forms: one value, one value with its slope (`_with_derivative`), and a list of orders (`_all`).
+
+Words to know:
+
+- **polynomial**: A sum of powers of a number, such as 1 + 2x + 3x squared.
+- **order**: The highest power in a polynomial; also the position of a polynomial in its family.
+- **orthogonal polynomials**: A family of polynomials that do not overlap in a special sense, one for each order.
+- **family**: A set of polynomials with one rule, for example the Legendre family.
+- **weight**: A function that says how much each point counts in an integral; also the factor in a Gauss rule.
+- **derivative**: The slope of a curve at a point.
+- **recurrence**: A rule that gives each polynomial from the two before it.
+- **monic**: A form of a polynomial where the highest power has the factor 1.
+- **quadrature**: The calculation of an area under a curve by a sum of a few values.
+- **Gauss rule**: A list of nodes and weights that gives a very good area for few points.
+- **node**: A point where you compute your function in a Gauss rule.
+- **Clenshaw summation**: A fast, stable way to add a series of polynomials.
+- **Golub–Welsch method**: A way to find a Gauss rule from the eigenvalues of a small matrix.
+- **Stieltjes procedure**: A way to find recurrence coefficients for a list of weighted points.
+- **Lanczos method**: A second way to find these coefficients, which keeps more digits.
+- **discrete measure**: A finite list of points, each with a mass.
+- **slice**: A list of numbers that the caller makes and gives to a function.
+- **`f32` and `f64`**: Number types with about 7 and 16 digits.
+- **`MAX_ORDER`**: The largest order that the library accepts: 1,048,576.
+- **NaN**: A value that means 'not a number'.
+
+The table is the index. Each name links to its section.
+
+| Function | Plain words |
+|---|---|
+| [`rm_orthopoly_legendre_p`](#legendre_p) | Tells you the value of the Legendre polynomial of order `n` at the point `x`. |
+| [`rm_orthopoly_legendre_p_with_derivative`](#legendre_p_with_derivative) | Tells you the value of the Legendre polynomial and its slope at the point `x`. |
+| [`rm_orthopoly_legendre_p_all`](#legendre_p_all) | Fills a list with the values of the Legendre polynomial for every order from 0 up to the length of the list minus one. |
+| [`rm_orthopoly_chebyshev_t`](#chebyshev_t) | Tells you the value of the Chebyshev polynomial of the first kind of order `n` at the point `x`. |
+| [`rm_orthopoly_chebyshev_t_with_derivative`](#chebyshev_t_with_derivative) | Tells you the value of the Chebyshev polynomial of the first kind and its slope at the point `x`. |
+| [`rm_orthopoly_chebyshev_t_all`](#chebyshev_t_all) | Fills a list with the values of the Chebyshev polynomial of the first kind for every order from 0 up to the length of the list minus one. |
+| [`rm_orthopoly_chebyshev_u`](#chebyshev_u) | Tells you the value of the Chebyshev polynomial of the second kind of order `n` at the point `x`. |
+| [`rm_orthopoly_chebyshev_u_with_derivative`](#chebyshev_u_with_derivative) | Tells you the value of the Chebyshev polynomial of the second kind and its slope at the point `x`. |
+| [`rm_orthopoly_chebyshev_u_all`](#chebyshev_u_all) | Fills a list with the values of the Chebyshev polynomial of the second kind for every order from 0 up to the length of the list minus one. |
+| [`rm_orthopoly_hermite_h`](#hermite_h) | Tells you the value of the Hermite polynomial in the physicists' form of order `n` at the point `x`. |
+| [`rm_orthopoly_hermite_h_with_derivative`](#hermite_h_with_derivative) | Tells you the value of the Hermite polynomial in the physicists' form and its slope at the point `x`. |
+| [`rm_orthopoly_hermite_h_all`](#hermite_h_all) | Fills a list with the values of the Hermite polynomial in the physicists' form for every order from 0 up to the length of the list minus one. |
+| [`rm_orthopoly_hermite_he`](#hermite_he) | Tells you the value of the Hermite polynomial in the probabilists' form of order `n` at the point `x`. |
+| [`rm_orthopoly_hermite_he_with_derivative`](#hermite_he_with_derivative) | Tells you the value of the Hermite polynomial in the probabilists' form and its slope at the point `x`. |
+| [`rm_orthopoly_hermite_he_all`](#hermite_he_all) | Fills a list with the values of the Hermite polynomial in the probabilists' form for every order from 0 up to the length of the list minus one. |
+| [`rm_orthopoly_laguerre_l`](#laguerre_l) | Tells you the value of the Laguerre polynomial of order `n` at the point `x`. |
+| [`rm_orthopoly_laguerre_l_with_derivative`](#laguerre_l_with_derivative) | Tells you the value of the Laguerre polynomial and its slope at the point `x`. |
+| [`rm_orthopoly_laguerre_l_all`](#laguerre_l_all) | Fills a list with the values of the Laguerre polynomial for every order from 0 up to the length of the list minus one. |
+| [`rm_orthopoly_gen_laguerre_l`](#gen_laguerre_l) | Tells you the value of the generalized Laguerre polynomial of order `n` at the point `x`. |
+| [`rm_orthopoly_gen_laguerre_l_with_derivative`](#gen_laguerre_l_with_derivative) | Tells you the value of the generalized Laguerre polynomial and its slope at the point `x`. |
+| [`rm_orthopoly_gen_laguerre_l_all`](#gen_laguerre_l_all) | Fills a list with the values of the generalized Laguerre polynomial for every order from 0 up to the length of the list minus one. |
+| [`rm_orthopoly_gegenbauer_c`](#gegenbauer_c) | Tells you the value of the Gegenbauer polynomial of order `n` at the point `x`. |
+| [`rm_orthopoly_gegenbauer_c_with_derivative`](#gegenbauer_c_with_derivative) | Tells you the value of the Gegenbauer polynomial and its slope at the point `x`. |
+| [`rm_orthopoly_gegenbauer_c_all`](#gegenbauer_c_all) | Fills a list with the values of the Gegenbauer polynomial for every order from 0 up to the length of the list minus one. |
+| [`rm_orthopoly_jacobi_p`](#jacobi_p) | Tells you the value of the Jacobi polynomial of order `n` at the point `x`. |
+| [`rm_orthopoly_jacobi_p_with_derivative`](#jacobi_p_with_derivative) | Tells you the value of the Jacobi polynomial and its slope at the point `x`. |
+| [`rm_orthopoly_jacobi_p_all`](#jacobi_p_all) | Fills a list with the values of the Jacobi polynomial for every order from 0 up to the length of the list minus one. |
+| [`rm_orthopoly_recurrence_coefficients`](#recurrence_coefficients) | Tells you the two numbers that link order `k` of a family to the next order, in the monic form. |
+| [`rm_orthopoly_recurrence_table`](#recurrence_table) | Fills two lists with the recurrence coefficients of a family for many steps at once. |
+| [`rm_orthopoly_gauss_legendre`](#gauss_legendre) | Gives you the points and factors for a Gauss rule that integrates a smooth function over the range -1 to 1. |
+| [`rm_orthopoly_gauss_chebyshev_t`](#gauss_chebyshev_t) | Gives you the points and factors for a Gauss rule on the range -1 to 1, with the weight that is large near both ends. |
+| [`rm_orthopoly_gauss_chebyshev_u`](#gauss_chebyshev_u) | Gives you the points and factors for a Gauss rule on the range -1 to 1, with the weight that is small near both ends. |
+| [`rm_orthopoly_gauss_lobatto_legendre`](#gauss_lobatto_legendre) | Gives you a Gauss rule on the range -1 to 1 that uses both ends of the range as nodes. |
+| [`rm_orthopoly_gauss_radau_legendre`](#gauss_radau_legendre) | Gives you a Gauss rule on the range -1 to 1 that uses the left end, -1, as a node. |
+| [`rm_orthopoly_gauss_hermite`](#gauss_hermite) | Gives you the points and factors for a Gauss rule on the whole number line, with a bell-shaped weight (physicists' form). |
+| [`rm_orthopoly_gauss_hermite_e`](#gauss_hermite_e) | Gives you the points and factors for a Gauss rule on the whole number line, with the bell curve of statistics as the weight (probabilists' form). |
+| [`rm_orthopoly_gauss_laguerre`](#gauss_laguerre) | Gives you the points and factors for a Gauss rule on the range from 0 to infinity, with a weight that falls fast. |
+| [`rm_orthopoly_gauss_gen_laguerre`](#gauss_gen_laguerre) | Gives you the points and factors for a Gauss rule on the range from 0 to infinity, with a weight that you tune with `alpha`. |
+| [`rm_orthopoly_gauss_gegenbauer`](#gauss_gegenbauer) | Gives you the points and factors for a Gauss rule on the range -1 to 1, with a weight that you tune with `lambda`. |
+| [`rm_orthopoly_gauss_jacobi`](#gauss_jacobi) | Gives you the points and factors for a Gauss rule on the range -1 to 1, with a weight that you tune with `alpha` and `beta`. |
+| [`rm_orthopoly_gauss_from_recurrence`](#gauss_from_recurrence) | Gives you a Gauss rule for your own weight, when you know its recurrence coefficients. |
+| [`rm_orthopoly_chebyshev_series`](#chebyshev_series) | Tells you the value at `x` of a sum of Chebyshev polynomials, when you know the factor of each one. |
+| [`rm_orthopoly_legendre_series`](#legendre_series) | Tells you the value at `x` of a sum of Legendre polynomials, when you know the factor of each one. |
+| [`rm_orthopoly_stieltjes`](#stieltjes) | Finds the recurrence coefficients of a list of weighted points. |
+| [`rm_orthopoly_lanczos`](#lanczos) | Finds the recurrence coefficients of a list of weighted points, with a method that stays accurate when `stieltjes` loses digits. |
+| [`rm_orthopoly_family_check`](#family_check) | Tells you if the shape parameters of a family are allowed. |
+| [`rm_orthopoly_family_support`](#family_support) | Tells you the range where the weight of the family lives. |
+| [`rm_orthopoly_family_is_symmetric`](#family_is_symmetric) | Tells you if the polynomials of the family are mirror images about zero. |
+
+### `legendre_p`
+
+- **In plain words:** Tells you the value of the Legendre polynomial of order `n` at the point `x`. Use it when you need one value, because it is the basic family on the range -1 to 1, used for averages and for curve fitting.
+
+- **Call:** `int32_t rm_orthopoly_legendre_p(size_t n, double x, double *out, rm_orthopoly_error *detail);` The `float` form is `rm_orthopoly_legendre_p_f32`. It has the same arguments with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `size_t` | none | the order of the polynomial. | It is a whole number with no unit. It must be 0 or more and at most `MAX_ORDER` (1,048,576). |
+| `x` | `double` (`float` in `_f32`) | none | the point where you want the value. | It is a number with no unit. It must be finite (not NaN and not infinite). Most uses take `x` from -1 to 1 for this family. |
+| `out` | `double *` (`float` in `_f32`) | none | the output value. One item. | Not null. |
+| `detail` | `rm_orthopoly_error *` | none | the error detail. One item. | May be `NULL`. Then you get the status code only. |
+
+- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. The value, as a number of the same type as `x` (`f32` or `f64`). On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
+
+- **Errors:** The function returns one of these status codes. Read `detail` for the cause.
+
+  - Status 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`): `n` is above `MAX_ORDER` (1,048,576). Correct the input.
+  - Status 1 (`RM_ORTHOPOLY_INVALID_INPUT`): `x` is NaN or infinite. Correct the input.
+  - Status 6 (`RM_ORTHOPOLY_NULL_POINTER`): a required pointer is null. Pass a valid pointer.
+  - Status 7 (`RM_ORTHOPOLY_PANIC`): the library caught an internal panic. This is a fault of the library. Report it on the issues page.
+
+- **Example:** This code goes in `main`, after `#include "ricemath_orthopoly.h"` and `#include <stdio.h>`.
+
+```c
+rm_orthopoly_error detail;
+double out;
+if (rm_orthopoly_legendre_p(3, 0.5, &out, &detail) != RM_ORTHOPOLY_OK) { return 1; }
+printf("%.15g\n", out);
+```
+
+Printed result:
+
+```text
+-0.4375
+```
+
+- **Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### `legendre_p_with_derivative`
+
+- **In plain words:** Tells you the value of the Legendre polynomial and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
+
+- **Call:** `int32_t rm_orthopoly_legendre_p_with_derivative(size_t n, double x, double *value, double *derivative, rm_orthopoly_error *detail);` The `float` form is `rm_orthopoly_legendre_p_with_derivative_f32`. It has the same arguments with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `size_t` | none | the order of the polynomial. | It is a whole number with no unit. It must be 0 or more and at most `MAX_ORDER` (1,048,576). |
+| `x` | `double` (`float` in `_f32`) | none | the point where you want the value. | It is a number with no unit. It must be finite (not NaN and not infinite). Most uses take `x` from -1 to 1 for this family. |
+| `value` | `double *` (`float` in `_f32`) | none | the output value. One item. | Not null. |
+| `derivative` | `double *` (`float` in `_f32`) | none | the output slope. One item. | Not null. |
+| `detail` | `rm_orthopoly_error *` | none | the error detail. One item. | May be `NULL`. Then you get the status code only. |
+
+- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. A pair: the value and the slope, both of the same type as `x`. On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
+
+- **Errors:** The function returns one of these status codes. Read `detail` for the cause.
+
+  - Status 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`): `n` is above `MAX_ORDER` (1,048,576). Correct the input.
+  - Status 1 (`RM_ORTHOPOLY_INVALID_INPUT`): `x` is NaN or infinite. Correct the input.
+  - Status 6 (`RM_ORTHOPOLY_NULL_POINTER`): a required pointer is null. Pass a valid pointer.
+  - Status 7 (`RM_ORTHOPOLY_PANIC`): the library caught an internal panic. This is a fault of the library. Report it on the issues page.
+
+- **Example:** This code goes in `main`, after `#include "ricemath_orthopoly.h"` and `#include <stdio.h>`.
+
+```c
+rm_orthopoly_error detail;
+double value, derivative;
+if (rm_orthopoly_legendre_p_with_derivative(3, 0.5, &value, &derivative, &detail) != RM_ORTHOPOLY_OK) { return 1; }
+printf("value = %.15g, derivative = %.15g\n", value, derivative);
+```
+
+Printed result:
+
+```text
+value = -0.4375, derivative = 0.375
+```
+
+- **Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### `legendre_p_all`
+
+- **In plain words:** Fills a list with the values of the Legendre polynomial for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
+
+- **Call:** `int32_t rm_orthopoly_legendre_p_all(double x, double *out, size_t len, rm_orthopoly_error *detail);` The `float` form is `rm_orthopoly_legendre_p_all_f32`. It has the same arguments with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` (`float` in `_f32`) | none | the point where you want the values. | It is a number with no unit. It must be finite (not NaN and not infinite). |
+| `out` | `double *` (`float` in `_f32`) | none | the list (slice) that receives the values. | The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577. |
+| `len` | `size_t` | none | the number of items in the output list. | At least 1. At most 1,048,576. |
+| `detail` | `rm_orthopoly_error *` | none | the error detail. One item. | May be `NULL`. Then you get the status code only. |
+
+- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. On success, `out[k]` holds the value for order `k`. On failure, `out` stays unchanged. On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
+
+- **Errors:** The function returns one of these status codes. Read `detail` for the cause.
+
+  - Status 4 (`RM_ORTHOPOLY_EMPTY_SLICE`): `out` is empty. Correct the input.
+  - Status 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`): `out` has more than 1,048,577 entries (the order is above `MAX_ORDER`). Correct the input.
+  - Status 1 (`RM_ORTHOPOLY_INVALID_INPUT`): `x` is NaN or infinite. Correct the input.
+  - Status 6 (`RM_ORTHOPOLY_NULL_POINTER`): a required pointer is null. Pass a valid pointer.
+  - Status 7 (`RM_ORTHOPOLY_PANIC`): the library caught an internal panic. This is a fault of the library. Report it on the issues page.
+
+- **Example:** This code goes in `main`, after `#include "ricemath_orthopoly.h"` and `#include <stdio.h>`.
+
+```c
+rm_orthopoly_error detail;
+double out[4];
+size_t i;
+if (rm_orthopoly_legendre_p_all(0.5, out, 4, &detail) != RM_ORTHOPOLY_OK) { return 1; }
+for (i = 0; i < 4; ++i) {
+    printf("order %u: %.15g\n", (unsigned)i, out[i]);
+}
+```
+
+Printed result:
+
+```text
+order 0: 1
+order 1: 0.5
+order 2: -0.125
+order 3: -0.4375
+```
+
+- **Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### `chebyshev_t`
+
+- **In plain words:** Tells you the value of the Chebyshev polynomial of the first kind of order `n` at the point `x`. Use it when you need one value, because it stays between -1 and 1 on the range -1 to 1, so it is good for curve fitting.
+
+- **Call:** `int32_t rm_orthopoly_chebyshev_t(size_t n, double x, double *out, rm_orthopoly_error *detail);` The `float` form is `rm_orthopoly_chebyshev_t_f32`. It has the same arguments with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `size_t` | none | the order of the polynomial. | It is a whole number with no unit. It must be 0 or more and at most `MAX_ORDER` (1,048,576). |
+| `x` | `double` (`float` in `_f32`) | none | the point where you want the value. | It is a number with no unit. It must be finite (not NaN and not infinite). Most uses take `x` from -1 to 1 for this family. |
+| `out` | `double *` (`float` in `_f32`) | none | the output value. One item. | Not null. |
+| `detail` | `rm_orthopoly_error *` | none | the error detail. One item. | May be `NULL`. Then you get the status code only. |
+
+- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. The value, as a number of the same type as `x` (`f32` or `f64`). On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
+
+- **Errors:** The function returns one of these status codes. Read `detail` for the cause.
+
+  - Status 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`): `n` is above `MAX_ORDER` (1,048,576). Correct the input.
+  - Status 1 (`RM_ORTHOPOLY_INVALID_INPUT`): `x` is NaN or infinite. Correct the input.
+  - Status 6 (`RM_ORTHOPOLY_NULL_POINTER`): a required pointer is null. Pass a valid pointer.
+  - Status 7 (`RM_ORTHOPOLY_PANIC`): the library caught an internal panic. This is a fault of the library. Report it on the issues page.
+
+- **Example:** This code goes in `main`, after `#include "ricemath_orthopoly.h"` and `#include <stdio.h>`.
+
+```c
+rm_orthopoly_error detail;
+double out;
+if (rm_orthopoly_chebyshev_t(3, 0.5, &out, &detail) != RM_ORTHOPOLY_OK) { return 1; }
+printf("%.15g\n", out);
+```
+
+Printed result:
+
+```text
+-1
+```
+
+- **Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### `chebyshev_t_with_derivative`
+
+- **In plain words:** Tells you the value of the Chebyshev polynomial of the first kind and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
+
+- **Call:** `int32_t rm_orthopoly_chebyshev_t_with_derivative(size_t n, double x, double *value, double *derivative, rm_orthopoly_error *detail);` The `float` form is `rm_orthopoly_chebyshev_t_with_derivative_f32`. It has the same arguments with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `size_t` | none | the order of the polynomial. | It is a whole number with no unit. It must be 0 or more and at most `MAX_ORDER` (1,048,576). |
+| `x` | `double` (`float` in `_f32`) | none | the point where you want the value. | It is a number with no unit. It must be finite (not NaN and not infinite). Most uses take `x` from -1 to 1 for this family. |
+| `value` | `double *` (`float` in `_f32`) | none | the output value. One item. | Not null. |
+| `derivative` | `double *` (`float` in `_f32`) | none | the output slope. One item. | Not null. |
+| `detail` | `rm_orthopoly_error *` | none | the error detail. One item. | May be `NULL`. Then you get the status code only. |
+
+- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. A pair: the value and the slope, both of the same type as `x`. On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
+
+- **Errors:** The function returns one of these status codes. Read `detail` for the cause.
+
+  - Status 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`): `n` is above `MAX_ORDER` (1,048,576). Correct the input.
+  - Status 1 (`RM_ORTHOPOLY_INVALID_INPUT`): `x` is NaN or infinite. Correct the input.
+  - Status 6 (`RM_ORTHOPOLY_NULL_POINTER`): a required pointer is null. Pass a valid pointer.
+  - Status 7 (`RM_ORTHOPOLY_PANIC`): the library caught an internal panic. This is a fault of the library. Report it on the issues page.
+
+- **Example:** This code goes in `main`, after `#include "ricemath_orthopoly.h"` and `#include <stdio.h>`.
+
+```c
+rm_orthopoly_error detail;
+double value, derivative;
+if (rm_orthopoly_chebyshev_t_with_derivative(3, 0.5, &value, &derivative, &detail) != RM_ORTHOPOLY_OK) { return 1; }
+printf("value = %.15g, derivative = %.15g\n", value, derivative);
+```
+
+Printed result:
+
+```text
+value = -1, derivative = 0
+```
+
+- **Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### `chebyshev_t_all`
+
+- **In plain words:** Fills a list with the values of the Chebyshev polynomial of the first kind for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
+
+- **Call:** `int32_t rm_orthopoly_chebyshev_t_all(double x, double *out, size_t len, rm_orthopoly_error *detail);` The `float` form is `rm_orthopoly_chebyshev_t_all_f32`. It has the same arguments with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` (`float` in `_f32`) | none | the point where you want the values. | It is a number with no unit. It must be finite (not NaN and not infinite). |
+| `out` | `double *` (`float` in `_f32`) | none | the list (slice) that receives the values. | The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577. |
+| `len` | `size_t` | none | the number of items in the output list. | At least 1. At most 1,048,576. |
+| `detail` | `rm_orthopoly_error *` | none | the error detail. One item. | May be `NULL`. Then you get the status code only. |
+
+- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. On success, `out[k]` holds the value for order `k`. On failure, `out` stays unchanged. On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
+
+- **Errors:** The function returns one of these status codes. Read `detail` for the cause.
+
+  - Status 4 (`RM_ORTHOPOLY_EMPTY_SLICE`): `out` is empty. Correct the input.
+  - Status 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`): `out` has more than 1,048,577 entries (the order is above `MAX_ORDER`). Correct the input.
+  - Status 1 (`RM_ORTHOPOLY_INVALID_INPUT`): `x` is NaN or infinite. Correct the input.
+  - Status 6 (`RM_ORTHOPOLY_NULL_POINTER`): a required pointer is null. Pass a valid pointer.
+  - Status 7 (`RM_ORTHOPOLY_PANIC`): the library caught an internal panic. This is a fault of the library. Report it on the issues page.
+
+- **Example:** This code goes in `main`, after `#include "ricemath_orthopoly.h"` and `#include <stdio.h>`.
+
+```c
+rm_orthopoly_error detail;
+double out[4];
+size_t i;
+if (rm_orthopoly_chebyshev_t_all(0.5, out, 4, &detail) != RM_ORTHOPOLY_OK) { return 1; }
+for (i = 0; i < 4; ++i) {
+    printf("order %u: %.15g\n", (unsigned)i, out[i]);
+}
+```
+
+Printed result:
+
+```text
+order 0: 1
+order 1: 0.5
+order 2: -0.5
+order 3: -1
+```
+
+- **Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### `chebyshev_u`
+
+- **In plain words:** Tells you the value of the Chebyshev polynomial of the second kind of order `n` at the point `x`. Use it when you need one value, because it is the partner of the first kind and is used in some integrals.
+
+- **Call:** `int32_t rm_orthopoly_chebyshev_u(size_t n, double x, double *out, rm_orthopoly_error *detail);` The `float` form is `rm_orthopoly_chebyshev_u_f32`. It has the same arguments with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `size_t` | none | the order of the polynomial. | It is a whole number with no unit. It must be 0 or more and at most `MAX_ORDER` (1,048,576). |
+| `x` | `double` (`float` in `_f32`) | none | the point where you want the value. | It is a number with no unit. It must be finite (not NaN and not infinite). Most uses take `x` from -1 to 1 for this family. |
+| `out` | `double *` (`float` in `_f32`) | none | the output value. One item. | Not null. |
+| `detail` | `rm_orthopoly_error *` | none | the error detail. One item. | May be `NULL`. Then you get the status code only. |
+
+- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. The value, as a number of the same type as `x` (`f32` or `f64`). On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
+
+- **Errors:** The function returns one of these status codes. Read `detail` for the cause.
+
+  - Status 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`): `n` is above `MAX_ORDER` (1,048,576). Correct the input.
+  - Status 1 (`RM_ORTHOPOLY_INVALID_INPUT`): `x` is NaN or infinite. Correct the input.
+  - Status 6 (`RM_ORTHOPOLY_NULL_POINTER`): a required pointer is null. Pass a valid pointer.
+  - Status 7 (`RM_ORTHOPOLY_PANIC`): the library caught an internal panic. This is a fault of the library. Report it on the issues page.
+
+- **Example:** This code goes in `main`, after `#include "ricemath_orthopoly.h"` and `#include <stdio.h>`.
+
+```c
+rm_orthopoly_error detail;
+double out;
+if (rm_orthopoly_chebyshev_u(3, 0.5, &out, &detail) != RM_ORTHOPOLY_OK) { return 1; }
+printf("%.15g\n", out);
+```
+
+Printed result:
+
+```text
+-1
+```
+
+- **Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### `chebyshev_u_with_derivative`
+
+- **In plain words:** Tells you the value of the Chebyshev polynomial of the second kind and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
+
+- **Call:** `int32_t rm_orthopoly_chebyshev_u_with_derivative(size_t n, double x, double *value, double *derivative, rm_orthopoly_error *detail);` The `float` form is `rm_orthopoly_chebyshev_u_with_derivative_f32`. It has the same arguments with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `size_t` | none | the order of the polynomial. | It is a whole number with no unit. It must be 0 or more and at most `MAX_ORDER` (1,048,576). |
+| `x` | `double` (`float` in `_f32`) | none | the point where you want the value. | It is a number with no unit. It must be finite (not NaN and not infinite). Most uses take `x` from -1 to 1 for this family. |
+| `value` | `double *` (`float` in `_f32`) | none | the output value. One item. | Not null. |
+| `derivative` | `double *` (`float` in `_f32`) | none | the output slope. One item. | Not null. |
+| `detail` | `rm_orthopoly_error *` | none | the error detail. One item. | May be `NULL`. Then you get the status code only. |
+
+- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. A pair: the value and the slope, both of the same type as `x`. On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
+
+- **Errors:** The function returns one of these status codes. Read `detail` for the cause.
+
+  - Status 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`): `n` is above `MAX_ORDER` (1,048,576). Correct the input.
+  - Status 1 (`RM_ORTHOPOLY_INVALID_INPUT`): `x` is NaN or infinite. Correct the input.
+  - Status 6 (`RM_ORTHOPOLY_NULL_POINTER`): a required pointer is null. Pass a valid pointer.
+  - Status 7 (`RM_ORTHOPOLY_PANIC`): the library caught an internal panic. This is a fault of the library. Report it on the issues page.
+
+- **Example:** This code goes in `main`, after `#include "ricemath_orthopoly.h"` and `#include <stdio.h>`.
+
+```c
+rm_orthopoly_error detail;
+double value, derivative;
+if (rm_orthopoly_chebyshev_u_with_derivative(3, 0.5, &value, &derivative, &detail) != RM_ORTHOPOLY_OK) { return 1; }
+printf("value = %.15g, derivative = %.15g\n", value, derivative);
+```
+
+Printed result:
+
+```text
+value = -1, derivative = 2
+```
+
+- **Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### `chebyshev_u_all`
+
+- **In plain words:** Fills a list with the values of the Chebyshev polynomial of the second kind for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
+
+- **Call:** `int32_t rm_orthopoly_chebyshev_u_all(double x, double *out, size_t len, rm_orthopoly_error *detail);` The `float` form is `rm_orthopoly_chebyshev_u_all_f32`. It has the same arguments with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` (`float` in `_f32`) | none | the point where you want the values. | It is a number with no unit. It must be finite (not NaN and not infinite). |
+| `out` | `double *` (`float` in `_f32`) | none | the list (slice) that receives the values. | The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577. |
+| `len` | `size_t` | none | the number of items in the output list. | At least 1. At most 1,048,576. |
+| `detail` | `rm_orthopoly_error *` | none | the error detail. One item. | May be `NULL`. Then you get the status code only. |
+
+- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. On success, `out[k]` holds the value for order `k`. On failure, `out` stays unchanged. On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
+
+- **Errors:** The function returns one of these status codes. Read `detail` for the cause.
+
+  - Status 4 (`RM_ORTHOPOLY_EMPTY_SLICE`): `out` is empty. Correct the input.
+  - Status 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`): `out` has more than 1,048,577 entries (the order is above `MAX_ORDER`). Correct the input.
+  - Status 1 (`RM_ORTHOPOLY_INVALID_INPUT`): `x` is NaN or infinite. Correct the input.
+  - Status 6 (`RM_ORTHOPOLY_NULL_POINTER`): a required pointer is null. Pass a valid pointer.
+  - Status 7 (`RM_ORTHOPOLY_PANIC`): the library caught an internal panic. This is a fault of the library. Report it on the issues page.
+
+- **Example:** This code goes in `main`, after `#include "ricemath_orthopoly.h"` and `#include <stdio.h>`.
+
+```c
+rm_orthopoly_error detail;
+double out[4];
+size_t i;
+if (rm_orthopoly_chebyshev_u_all(0.5, out, 4, &detail) != RM_ORTHOPOLY_OK) { return 1; }
+for (i = 0; i < 4; ++i) {
+    printf("order %u: %.15g\n", (unsigned)i, out[i]);
+}
+```
+
+Printed result:
+
+```text
+order 0: 1
+order 1: 1
+order 2: 0
+order 3: -1
+```
+
+- **Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### `hermite_h`
+
+- **In plain words:** Tells you the value of the Hermite polynomial in the physicists' form of order `n` at the point `x`. Use it when you need one value, because it fits problems on the whole number line, such as the quantum oscillator.
+
+- **Call:** `int32_t rm_orthopoly_hermite_h(size_t n, double x, double *out, rm_orthopoly_error *detail);` The `float` form is `rm_orthopoly_hermite_h_f32`. It has the same arguments with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `size_t` | none | the order of the polynomial. | It is a whole number with no unit. It must be 0 or more and at most `MAX_ORDER` (1,048,576). |
+| `x` | `double` (`float` in `_f32`) | none | the point where you want the value. | It is a number with no unit. It must be finite (not NaN and not infinite). Any finite number is allowed. |
+| `out` | `double *` (`float` in `_f32`) | none | the output value. One item. | Not null. |
+| `detail` | `rm_orthopoly_error *` | none | the error detail. One item. | May be `NULL`. Then you get the status code only. |
+
+- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. The value, as a number of the same type as `x` (`f32` or `f64`). On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
+
+- **Errors:** The function returns one of these status codes. Read `detail` for the cause.
+
+  - Status 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`): `n` is above `MAX_ORDER` (1,048,576). Correct the input.
+  - Status 1 (`RM_ORTHOPOLY_INVALID_INPUT`): `x` is NaN or infinite. Correct the input.
+  - Status 6 (`RM_ORTHOPOLY_NULL_POINTER`): a required pointer is null. Pass a valid pointer.
+  - Status 7 (`RM_ORTHOPOLY_PANIC`): the library caught an internal panic. This is a fault of the library. Report it on the issues page.
+
+- **Example:** This code goes in `main`, after `#include "ricemath_orthopoly.h"` and `#include <stdio.h>`.
+
+```c
+rm_orthopoly_error detail;
+double out;
+if (rm_orthopoly_hermite_h(3, 0.5, &out, &detail) != RM_ORTHOPOLY_OK) { return 1; }
+printf("%.15g\n", out);
+```
+
+Printed result:
+
+```text
+-5
+```
+
+- **Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### `hermite_h_with_derivative`
+
+- **In plain words:** Tells you the value of the Hermite polynomial in the physicists' form and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
+
+- **Call:** `int32_t rm_orthopoly_hermite_h_with_derivative(size_t n, double x, double *value, double *derivative, rm_orthopoly_error *detail);` The `float` form is `rm_orthopoly_hermite_h_with_derivative_f32`. It has the same arguments with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `size_t` | none | the order of the polynomial. | It is a whole number with no unit. It must be 0 or more and at most `MAX_ORDER` (1,048,576). |
+| `x` | `double` (`float` in `_f32`) | none | the point where you want the value. | It is a number with no unit. It must be finite (not NaN and not infinite). Any finite number is allowed. |
+| `value` | `double *` (`float` in `_f32`) | none | the output value. One item. | Not null. |
+| `derivative` | `double *` (`float` in `_f32`) | none | the output slope. One item. | Not null. |
+| `detail` | `rm_orthopoly_error *` | none | the error detail. One item. | May be `NULL`. Then you get the status code only. |
+
+- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. A pair: the value and the slope, both of the same type as `x`. On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
+
+- **Errors:** The function returns one of these status codes. Read `detail` for the cause.
+
+  - Status 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`): `n` is above `MAX_ORDER` (1,048,576). Correct the input.
+  - Status 1 (`RM_ORTHOPOLY_INVALID_INPUT`): `x` is NaN or infinite. Correct the input.
+  - Status 6 (`RM_ORTHOPOLY_NULL_POINTER`): a required pointer is null. Pass a valid pointer.
+  - Status 7 (`RM_ORTHOPOLY_PANIC`): the library caught an internal panic. This is a fault of the library. Report it on the issues page.
+
+- **Example:** This code goes in `main`, after `#include "ricemath_orthopoly.h"` and `#include <stdio.h>`.
+
+```c
+rm_orthopoly_error detail;
+double value, derivative;
+if (rm_orthopoly_hermite_h_with_derivative(3, 0.5, &value, &derivative, &detail) != RM_ORTHOPOLY_OK) { return 1; }
+printf("value = %.15g, derivative = %.15g\n", value, derivative);
+```
+
+Printed result:
+
+```text
+value = -5, derivative = -6
+```
+
+- **Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### `hermite_h_all`
+
+- **In plain words:** Fills a list with the values of the Hermite polynomial in the physicists' form for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
+
+- **Call:** `int32_t rm_orthopoly_hermite_h_all(double x, double *out, size_t len, rm_orthopoly_error *detail);` The `float` form is `rm_orthopoly_hermite_h_all_f32`. It has the same arguments with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` (`float` in `_f32`) | none | the point where you want the values. | It is a number with no unit. It must be finite (not NaN and not infinite). |
+| `out` | `double *` (`float` in `_f32`) | none | the list (slice) that receives the values. | The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577. |
+| `len` | `size_t` | none | the number of items in the output list. | At least 1. At most 1,048,576. |
+| `detail` | `rm_orthopoly_error *` | none | the error detail. One item. | May be `NULL`. Then you get the status code only. |
+
+- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. On success, `out[k]` holds the value for order `k`. On failure, `out` stays unchanged. On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
+
+- **Errors:** The function returns one of these status codes. Read `detail` for the cause.
+
+  - Status 4 (`RM_ORTHOPOLY_EMPTY_SLICE`): `out` is empty. Correct the input.
+  - Status 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`): `out` has more than 1,048,577 entries (the order is above `MAX_ORDER`). Correct the input.
+  - Status 1 (`RM_ORTHOPOLY_INVALID_INPUT`): `x` is NaN or infinite. Correct the input.
+  - Status 6 (`RM_ORTHOPOLY_NULL_POINTER`): a required pointer is null. Pass a valid pointer.
+  - Status 7 (`RM_ORTHOPOLY_PANIC`): the library caught an internal panic. This is a fault of the library. Report it on the issues page.
+
+- **Example:** This code goes in `main`, after `#include "ricemath_orthopoly.h"` and `#include <stdio.h>`.
+
+```c
+rm_orthopoly_error detail;
+double out[4];
+size_t i;
+if (rm_orthopoly_hermite_h_all(0.5, out, 4, &detail) != RM_ORTHOPOLY_OK) { return 1; }
+for (i = 0; i < 4; ++i) {
+    printf("order %u: %.15g\n", (unsigned)i, out[i]);
+}
+```
+
+Printed result:
+
+```text
+order 0: 1
+order 1: 1
+order 2: -1
+order 3: -5
+```
+
+- **Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### `hermite_he`
+
+- **In plain words:** Tells you the value of the Hermite polynomial in the probabilists' form of order `n` at the point `x`. Use it when you need one value, because it fits problems with the bell curve of statistics.
+
+- **Call:** `int32_t rm_orthopoly_hermite_he(size_t n, double x, double *out, rm_orthopoly_error *detail);` The `float` form is `rm_orthopoly_hermite_he_f32`. It has the same arguments with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `size_t` | none | the order of the polynomial. | It is a whole number with no unit. It must be 0 or more and at most `MAX_ORDER` (1,048,576). |
+| `x` | `double` (`float` in `_f32`) | none | the point where you want the value. | It is a number with no unit. It must be finite (not NaN and not infinite). Any finite number is allowed. |
+| `out` | `double *` (`float` in `_f32`) | none | the output value. One item. | Not null. |
+| `detail` | `rm_orthopoly_error *` | none | the error detail. One item. | May be `NULL`. Then you get the status code only. |
+
+- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. The value, as a number of the same type as `x` (`f32` or `f64`). On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
+
+- **Errors:** The function returns one of these status codes. Read `detail` for the cause.
+
+  - Status 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`): `n` is above `MAX_ORDER` (1,048,576). Correct the input.
+  - Status 1 (`RM_ORTHOPOLY_INVALID_INPUT`): `x` is NaN or infinite. Correct the input.
+  - Status 6 (`RM_ORTHOPOLY_NULL_POINTER`): a required pointer is null. Pass a valid pointer.
+  - Status 7 (`RM_ORTHOPOLY_PANIC`): the library caught an internal panic. This is a fault of the library. Report it on the issues page.
+
+- **Example:** This code goes in `main`, after `#include "ricemath_orthopoly.h"` and `#include <stdio.h>`.
+
+```c
+rm_orthopoly_error detail;
+double out;
+if (rm_orthopoly_hermite_he(3, 0.5, &out, &detail) != RM_ORTHOPOLY_OK) { return 1; }
+printf("%.15g\n", out);
+```
+
+Printed result:
+
+```text
+-1.375
+```
+
+- **Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### `hermite_he_with_derivative`
+
+- **In plain words:** Tells you the value of the Hermite polynomial in the probabilists' form and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
+
+- **Call:** `int32_t rm_orthopoly_hermite_he_with_derivative(size_t n, double x, double *value, double *derivative, rm_orthopoly_error *detail);` The `float` form is `rm_orthopoly_hermite_he_with_derivative_f32`. It has the same arguments with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `size_t` | none | the order of the polynomial. | It is a whole number with no unit. It must be 0 or more and at most `MAX_ORDER` (1,048,576). |
+| `x` | `double` (`float` in `_f32`) | none | the point where you want the value. | It is a number with no unit. It must be finite (not NaN and not infinite). Any finite number is allowed. |
+| `value` | `double *` (`float` in `_f32`) | none | the output value. One item. | Not null. |
+| `derivative` | `double *` (`float` in `_f32`) | none | the output slope. One item. | Not null. |
+| `detail` | `rm_orthopoly_error *` | none | the error detail. One item. | May be `NULL`. Then you get the status code only. |
+
+- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. A pair: the value and the slope, both of the same type as `x`. On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
+
+- **Errors:** The function returns one of these status codes. Read `detail` for the cause.
+
+  - Status 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`): `n` is above `MAX_ORDER` (1,048,576). Correct the input.
+  - Status 1 (`RM_ORTHOPOLY_INVALID_INPUT`): `x` is NaN or infinite. Correct the input.
+  - Status 6 (`RM_ORTHOPOLY_NULL_POINTER`): a required pointer is null. Pass a valid pointer.
+  - Status 7 (`RM_ORTHOPOLY_PANIC`): the library caught an internal panic. This is a fault of the library. Report it on the issues page.
+
+- **Example:** This code goes in `main`, after `#include "ricemath_orthopoly.h"` and `#include <stdio.h>`.
+
+```c
+rm_orthopoly_error detail;
+double value, derivative;
+if (rm_orthopoly_hermite_he_with_derivative(3, 0.5, &value, &derivative, &detail) != RM_ORTHOPOLY_OK) { return 1; }
+printf("value = %.15g, derivative = %.15g\n", value, derivative);
+```
+
+Printed result:
+
+```text
+value = -1.375, derivative = -2.25
+```
+
+- **Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### `hermite_he_all`
+
+- **In plain words:** Fills a list with the values of the Hermite polynomial in the probabilists' form for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
+
+- **Call:** `int32_t rm_orthopoly_hermite_he_all(double x, double *out, size_t len, rm_orthopoly_error *detail);` The `float` form is `rm_orthopoly_hermite_he_all_f32`. It has the same arguments with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` (`float` in `_f32`) | none | the point where you want the values. | It is a number with no unit. It must be finite (not NaN and not infinite). |
+| `out` | `double *` (`float` in `_f32`) | none | the list (slice) that receives the values. | The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577. |
+| `len` | `size_t` | none | the number of items in the output list. | At least 1. At most 1,048,576. |
+| `detail` | `rm_orthopoly_error *` | none | the error detail. One item. | May be `NULL`. Then you get the status code only. |
+
+- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. On success, `out[k]` holds the value for order `k`. On failure, `out` stays unchanged. On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
+
+- **Errors:** The function returns one of these status codes. Read `detail` for the cause.
+
+  - Status 4 (`RM_ORTHOPOLY_EMPTY_SLICE`): `out` is empty. Correct the input.
+  - Status 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`): `out` has more than 1,048,577 entries (the order is above `MAX_ORDER`). Correct the input.
+  - Status 1 (`RM_ORTHOPOLY_INVALID_INPUT`): `x` is NaN or infinite. Correct the input.
+  - Status 6 (`RM_ORTHOPOLY_NULL_POINTER`): a required pointer is null. Pass a valid pointer.
+  - Status 7 (`RM_ORTHOPOLY_PANIC`): the library caught an internal panic. This is a fault of the library. Report it on the issues page.
+
+- **Example:** This code goes in `main`, after `#include "ricemath_orthopoly.h"` and `#include <stdio.h>`.
+
+```c
+rm_orthopoly_error detail;
+double out[4];
+size_t i;
+if (rm_orthopoly_hermite_he_all(0.5, out, 4, &detail) != RM_ORTHOPOLY_OK) { return 1; }
+for (i = 0; i < 4; ++i) {
+    printf("order %u: %.15g\n", (unsigned)i, out[i]);
+}
+```
+
+Printed result:
+
+```text
+order 0: 1
+order 1: 0.5
+order 2: -0.75
+order 3: -1.375
+```
+
+- **Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### `laguerre_l`
+
+- **In plain words:** Tells you the value of the Laguerre polynomial of order `n` at the point `x`. Use it when you need one value, because it fits problems on the range from 0 to infinity, with a weight that falls fast.
+
+- **Call:** `int32_t rm_orthopoly_laguerre_l(size_t n, double x, double *out, rm_orthopoly_error *detail);` The `float` form is `rm_orthopoly_laguerre_l_f32`. It has the same arguments with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `size_t` | none | the order of the polynomial. | It is a whole number with no unit. It must be 0 or more and at most `MAX_ORDER` (1,048,576). |
+| `x` | `double` (`float` in `_f32`) | none | the point where you want the value. | It is a number with no unit. It must be finite (not NaN and not infinite). Most uses take `x` of 0 or more for this family. |
+| `out` | `double *` (`float` in `_f32`) | none | the output value. One item. | Not null. |
+| `detail` | `rm_orthopoly_error *` | none | the error detail. One item. | May be `NULL`. Then you get the status code only. |
+
+- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. The value, as a number of the same type as `x` (`f32` or `f64`). On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
+
+- **Errors:** The function returns one of these status codes. Read `detail` for the cause.
+
+  - Status 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`): `n` is above `MAX_ORDER` (1,048,576). Correct the input.
+  - Status 1 (`RM_ORTHOPOLY_INVALID_INPUT`): `x` is NaN or infinite. Correct the input.
+  - Status 6 (`RM_ORTHOPOLY_NULL_POINTER`): a required pointer is null. Pass a valid pointer.
+  - Status 7 (`RM_ORTHOPOLY_PANIC`): the library caught an internal panic. This is a fault of the library. Report it on the issues page.
+
+- **Example:** This code goes in `main`, after `#include "ricemath_orthopoly.h"` and `#include <stdio.h>`.
+
+```c
+rm_orthopoly_error detail;
+double out;
+if (rm_orthopoly_laguerre_l(3, 0.5, &out, &detail) != RM_ORTHOPOLY_OK) { return 1; }
+printf("%.15g\n", out);
+```
+
+Printed result:
+
+```text
+-0.145833333333333
+```
+
+- **Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### `laguerre_l_with_derivative`
+
+- **In plain words:** Tells you the value of the Laguerre polynomial and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
+
+- **Call:** `int32_t rm_orthopoly_laguerre_l_with_derivative(size_t n, double x, double *value, double *derivative, rm_orthopoly_error *detail);` The `float` form is `rm_orthopoly_laguerre_l_with_derivative_f32`. It has the same arguments with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `size_t` | none | the order of the polynomial. | It is a whole number with no unit. It must be 0 or more and at most `MAX_ORDER` (1,048,576). |
+| `x` | `double` (`float` in `_f32`) | none | the point where you want the value. | It is a number with no unit. It must be finite (not NaN and not infinite). Most uses take `x` of 0 or more for this family. |
+| `value` | `double *` (`float` in `_f32`) | none | the output value. One item. | Not null. |
+| `derivative` | `double *` (`float` in `_f32`) | none | the output slope. One item. | Not null. |
+| `detail` | `rm_orthopoly_error *` | none | the error detail. One item. | May be `NULL`. Then you get the status code only. |
+
+- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. A pair: the value and the slope, both of the same type as `x`. On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
+
+- **Errors:** The function returns one of these status codes. Read `detail` for the cause.
+
+  - Status 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`): `n` is above `MAX_ORDER` (1,048,576). Correct the input.
+  - Status 1 (`RM_ORTHOPOLY_INVALID_INPUT`): `x` is NaN or infinite. Correct the input.
+  - Status 6 (`RM_ORTHOPOLY_NULL_POINTER`): a required pointer is null. Pass a valid pointer.
+  - Status 7 (`RM_ORTHOPOLY_PANIC`): the library caught an internal panic. This is a fault of the library. Report it on the issues page.
+
+- **Example:** This code goes in `main`, after `#include "ricemath_orthopoly.h"` and `#include <stdio.h>`.
+
+```c
+rm_orthopoly_error detail;
+double value, derivative;
+if (rm_orthopoly_laguerre_l_with_derivative(3, 0.5, &value, &derivative, &detail) != RM_ORTHOPOLY_OK) { return 1; }
+printf("value = %.15g, derivative = %.15g\n", value, derivative);
+```
+
+Printed result:
+
+```text
+value = -0.145833333333333, derivative = -1.625
+```
+
+- **Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### `laguerre_l_all`
+
+- **In plain words:** Fills a list with the values of the Laguerre polynomial for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
+
+- **Call:** `int32_t rm_orthopoly_laguerre_l_all(double x, double *out, size_t len, rm_orthopoly_error *detail);` The `float` form is `rm_orthopoly_laguerre_l_all_f32`. It has the same arguments with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` (`float` in `_f32`) | none | the point where you want the values. | It is a number with no unit. It must be finite (not NaN and not infinite). |
+| `out` | `double *` (`float` in `_f32`) | none | the list (slice) that receives the values. | The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577. |
+| `len` | `size_t` | none | the number of items in the output list. | At least 1. At most 1,048,576. |
+| `detail` | `rm_orthopoly_error *` | none | the error detail. One item. | May be `NULL`. Then you get the status code only. |
+
+- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. On success, `out[k]` holds the value for order `k`. On failure, `out` stays unchanged. On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
+
+- **Errors:** The function returns one of these status codes. Read `detail` for the cause.
+
+  - Status 4 (`RM_ORTHOPOLY_EMPTY_SLICE`): `out` is empty. Correct the input.
+  - Status 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`): `out` has more than 1,048,577 entries (the order is above `MAX_ORDER`). Correct the input.
+  - Status 1 (`RM_ORTHOPOLY_INVALID_INPUT`): `x` is NaN or infinite. Correct the input.
+  - Status 6 (`RM_ORTHOPOLY_NULL_POINTER`): a required pointer is null. Pass a valid pointer.
+  - Status 7 (`RM_ORTHOPOLY_PANIC`): the library caught an internal panic. This is a fault of the library. Report it on the issues page.
+
+- **Example:** This code goes in `main`, after `#include "ricemath_orthopoly.h"` and `#include <stdio.h>`.
+
+```c
+rm_orthopoly_error detail;
+double out[4];
+size_t i;
+if (rm_orthopoly_laguerre_l_all(0.5, out, 4, &detail) != RM_ORTHOPOLY_OK) { return 1; }
+for (i = 0; i < 4; ++i) {
+    printf("order %u: %.15g\n", (unsigned)i, out[i]);
+}
+```
+
+Printed result:
+
+```text
+order 0: 1
+order 1: 0.5
+order 2: 0.125
+order 3: -0.145833333333333
+```
+
+- **Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### `gen_laguerre_l`
+
+- **In plain words:** Tells you the value of the generalized Laguerre polynomial of order `n` at the point `x`. Use it when you need one value, because it fits problems on the range from 0 to infinity when you must tune the weight with `alpha`.
+
+- **Call:** `int32_t rm_orthopoly_gen_laguerre_l(size_t n, double alpha, double x, double *out, rm_orthopoly_error *detail);` The `float` form is `rm_orthopoly_gen_laguerre_l_f32`. It has the same arguments with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `size_t` | none | the order of the polynomial. | It is a whole number with no unit. It must be 0 or more and at most `MAX_ORDER` (1,048,576). |
+| `alpha` | `double` (`float` in `_f32`) | none | the shape parameter. | It is a number with no unit. It must be finite and greater than -1. The value 0 gives the plain Laguerre polynomial. |
+| `x` | `double` (`float` in `_f32`) | none | the point where you want the value. | It is a number with no unit. It must be finite (not NaN and not infinite). Most uses take `x` of 0 or more for this family. |
+| `out` | `double *` (`float` in `_f32`) | none | the output value. One item. | Not null. |
+| `detail` | `rm_orthopoly_error *` | none | the error detail. One item. | May be `NULL`. Then you get the status code only. |
+
+- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. The value, as a number of the same type as `x` (`f32` or `f64`). On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
+
+- **Errors:** The function returns one of these status codes. Read `detail` for the cause.
+
+  - Status 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`): `n` is above `MAX_ORDER` (1,048,576). Correct the input.
+  - Status 1 (`RM_ORTHOPOLY_INVALID_INPUT`): `alpha` is NaN, infinite or outside its allowed range. Correct the input.
+  - Status 1 (`RM_ORTHOPOLY_INVALID_INPUT`): `x` is NaN or infinite. Correct the input.
+  - Status 6 (`RM_ORTHOPOLY_NULL_POINTER`): a required pointer is null. Pass a valid pointer.
+  - Status 7 (`RM_ORTHOPOLY_PANIC`): the library caught an internal panic. This is a fault of the library. Report it on the issues page.
+
+- **Example:** This code goes in `main`, after `#include "ricemath_orthopoly.h"` and `#include <stdio.h>`.
+
+```c
+rm_orthopoly_error detail;
+double out;
+if (rm_orthopoly_gen_laguerre_l(3, 1.5, 0.5, &out, &detail) != RM_ORTHOPOLY_OK) { return 1; }
+printf("%.15g\n", out);
+```
+
+Printed result:
+
+```text
+3.16666666666667
+```
+
+- **Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### `gen_laguerre_l_with_derivative`
+
+- **In plain words:** Tells you the value of the generalized Laguerre polynomial and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
+
+- **Call:** `int32_t rm_orthopoly_gen_laguerre_l_with_derivative(size_t n, double alpha, double x, double *value, double *derivative, rm_orthopoly_error *detail);` The `float` form is `rm_orthopoly_gen_laguerre_l_with_derivative_f32`. It has the same arguments with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `size_t` | none | the order of the polynomial. | It is a whole number with no unit. It must be 0 or more and at most `MAX_ORDER` (1,048,576). |
+| `alpha` | `double` (`float` in `_f32`) | none | the shape parameter. | It is a number with no unit. It must be finite and greater than -1. The value 0 gives the plain Laguerre polynomial. |
+| `x` | `double` (`float` in `_f32`) | none | the point where you want the value. | It is a number with no unit. It must be finite (not NaN and not infinite). Most uses take `x` of 0 or more for this family. |
+| `value` | `double *` (`float` in `_f32`) | none | the output value. One item. | Not null. |
+| `derivative` | `double *` (`float` in `_f32`) | none | the output slope. One item. | Not null. |
+| `detail` | `rm_orthopoly_error *` | none | the error detail. One item. | May be `NULL`. Then you get the status code only. |
+
+- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. A pair: the value and the slope, both of the same type as `x`. On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
+
+- **Errors:** The function returns one of these status codes. Read `detail` for the cause.
+
+  - Status 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`): `n` is above `MAX_ORDER` (1,048,576). Correct the input.
+  - Status 1 (`RM_ORTHOPOLY_INVALID_INPUT`): `alpha` is NaN, infinite or outside its allowed range. Correct the input.
+  - Status 1 (`RM_ORTHOPOLY_INVALID_INPUT`): `x` is NaN or infinite. Correct the input.
+  - Status 6 (`RM_ORTHOPOLY_NULL_POINTER`): a required pointer is null. Pass a valid pointer.
+  - Status 7 (`RM_ORTHOPOLY_PANIC`): the library caught an internal panic. This is a fault of the library. Report it on the issues page.
+
+- **Example:** This code goes in `main`, after `#include "ricemath_orthopoly.h"` and `#include <stdio.h>`.
+
+```c
+rm_orthopoly_error detail;
+double value, derivative;
+if (rm_orthopoly_gen_laguerre_l_with_derivative(3, 1.5, 0.5, &value, &derivative, &detail) != RM_ORTHOPOLY_OK) { return 1; }
+printf("value = %.15g, derivative = %.15g\n", value, derivative);
+```
+
+Printed result:
+
+```text
+value = 3.16666666666667, derivative = -5.75
+```
+
+- **Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### `gen_laguerre_l_all`
+
+- **In plain words:** Fills a list with the values of the generalized Laguerre polynomial for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
+
+- **Call:** `int32_t rm_orthopoly_gen_laguerre_l_all(double alpha, double x, double *out, size_t len, rm_orthopoly_error *detail);` The `float` form is `rm_orthopoly_gen_laguerre_l_all_f32`. It has the same arguments with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `alpha` | `double` (`float` in `_f32`) | none | the shape parameter. | It is a number with no unit. It must be finite and greater than -1. The value 0 gives the plain Laguerre polynomial. |
+| `x` | `double` (`float` in `_f32`) | none | the point where you want the values. | It is a number with no unit. It must be finite (not NaN and not infinite). |
+| `out` | `double *` (`float` in `_f32`) | none | the list (slice) that receives the values. | The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577. |
+| `len` | `size_t` | none | the number of items in the output list. | At least 1. At most 1,048,576. |
+| `detail` | `rm_orthopoly_error *` | none | the error detail. One item. | May be `NULL`. Then you get the status code only. |
+
+- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. On success, `out[k]` holds the value for order `k`. On failure, `out` stays unchanged. On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
+
+- **Errors:** The function returns one of these status codes. Read `detail` for the cause.
+
+  - Status 4 (`RM_ORTHOPOLY_EMPTY_SLICE`): `out` is empty. Correct the input.
+  - Status 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`): `out` has more than 1,048,577 entries (the order is above `MAX_ORDER`). Correct the input.
+  - Status 1 (`RM_ORTHOPOLY_INVALID_INPUT`): `alpha` is NaN, infinite or outside its allowed range. Correct the input.
+  - Status 1 (`RM_ORTHOPOLY_INVALID_INPUT`): `x` is NaN or infinite. Correct the input.
+  - Status 6 (`RM_ORTHOPOLY_NULL_POINTER`): a required pointer is null. Pass a valid pointer.
+  - Status 7 (`RM_ORTHOPOLY_PANIC`): the library caught an internal panic. This is a fault of the library. Report it on the issues page.
+
+- **Example:** This code goes in `main`, after `#include "ricemath_orthopoly.h"` and `#include <stdio.h>`.
+
+```c
+rm_orthopoly_error detail;
+double out[4];
+size_t i;
+if (rm_orthopoly_gen_laguerre_l_all(1.5, 0.5, out, 4, &detail) != RM_ORTHOPOLY_OK) { return 1; }
+for (i = 0; i < 4; ++i) {
+    printf("order %u: %.15g\n", (unsigned)i, out[i]);
+}
+```
+
+Printed result:
+
+```text
+order 0: 1
+order 1: 2
+order 2: 2.75
+order 3: 3.16666666666667
+```
+
+- **Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### `gegenbauer_c`
+
+- **In plain words:** Tells you the value of the Gegenbauer polynomial of order `n` at the point `x`. Use it when you need one value, because it fits problems on the range -1 to 1 with a weight that you tune with `lambda`.
+
+- **Call:** `int32_t rm_orthopoly_gegenbauer_c(size_t n, double lambda, double x, double *out, rm_orthopoly_error *detail);` The `float` form is `rm_orthopoly_gegenbauer_c_f32`. It has the same arguments with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `size_t` | none | the order of the polynomial. | It is a whole number with no unit. It must be 0 or more and at most `MAX_ORDER` (1,048,576). |
+| `lambda` | `double` (`float` in `_f32`) | none | the shape parameter. | It is a number with no unit. It must be finite, greater than -1/2 and not 0. |
+| `x` | `double` (`float` in `_f32`) | none | the point where you want the value. | It is a number with no unit. It must be finite (not NaN and not infinite). Most uses take `x` from -1 to 1 for this family. |
+| `out` | `double *` (`float` in `_f32`) | none | the output value. One item. | Not null. |
+| `detail` | `rm_orthopoly_error *` | none | the error detail. One item. | May be `NULL`. Then you get the status code only. |
+
+- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. The value, as a number of the same type as `x` (`f32` or `f64`). On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
+
+- **Errors:** The function returns one of these status codes. Read `detail` for the cause.
+
+  - Status 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`): `n` is above `MAX_ORDER` (1,048,576). Correct the input.
+  - Status 1 (`RM_ORTHOPOLY_INVALID_INPUT`): `lambda` is NaN, infinite or outside its allowed range. Correct the input.
+  - Status 1 (`RM_ORTHOPOLY_INVALID_INPUT`): `x` is NaN or infinite. Correct the input.
+  - Status 6 (`RM_ORTHOPOLY_NULL_POINTER`): a required pointer is null. Pass a valid pointer.
+  - Status 7 (`RM_ORTHOPOLY_PANIC`): the library caught an internal panic. This is a fault of the library. Report it on the issues page.
+
+- **Example:** This code goes in `main`, after `#include "ricemath_orthopoly.h"` and `#include <stdio.h>`.
+
+```c
+rm_orthopoly_error detail;
+double out;
+if (rm_orthopoly_gegenbauer_c(3, 1.5, 0.5, &out, &detail) != RM_ORTHOPOLY_OK) { return 1; }
+printf("%.15g\n", out);
+```
+
+Printed result:
+
+```text
+-1.5625
+```
+
+- **Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### `gegenbauer_c_with_derivative`
+
+- **In plain words:** Tells you the value of the Gegenbauer polynomial and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
+
+- **Call:** `int32_t rm_orthopoly_gegenbauer_c_with_derivative(size_t n, double lambda, double x, double *value, double *derivative, rm_orthopoly_error *detail);` The `float` form is `rm_orthopoly_gegenbauer_c_with_derivative_f32`. It has the same arguments with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `size_t` | none | the order of the polynomial. | It is a whole number with no unit. It must be 0 or more and at most `MAX_ORDER` (1,048,576). |
+| `lambda` | `double` (`float` in `_f32`) | none | the shape parameter. | It is a number with no unit. It must be finite, greater than -1/2 and not 0. |
+| `x` | `double` (`float` in `_f32`) | none | the point where you want the value. | It is a number with no unit. It must be finite (not NaN and not infinite). Most uses take `x` from -1 to 1 for this family. |
+| `value` | `double *` (`float` in `_f32`) | none | the output value. One item. | Not null. |
+| `derivative` | `double *` (`float` in `_f32`) | none | the output slope. One item. | Not null. |
+| `detail` | `rm_orthopoly_error *` | none | the error detail. One item. | May be `NULL`. Then you get the status code only. |
+
+- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. A pair: the value and the slope, both of the same type as `x`. On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
+
+- **Errors:** The function returns one of these status codes. Read `detail` for the cause.
+
+  - Status 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`): `n` is above `MAX_ORDER` (1,048,576). Correct the input.
+  - Status 1 (`RM_ORTHOPOLY_INVALID_INPUT`): `lambda` is NaN, infinite or outside its allowed range. Correct the input.
+  - Status 1 (`RM_ORTHOPOLY_INVALID_INPUT`): `x` is NaN or infinite. Correct the input.
+  - Status 6 (`RM_ORTHOPOLY_NULL_POINTER`): a required pointer is null. Pass a valid pointer.
+  - Status 7 (`RM_ORTHOPOLY_PANIC`): the library caught an internal panic. This is a fault of the library. Report it on the issues page.
+
+- **Example:** This code goes in `main`, after `#include "ricemath_orthopoly.h"` and `#include <stdio.h>`.
+
+```c
+rm_orthopoly_error detail;
+double value, derivative;
+if (rm_orthopoly_gegenbauer_c_with_derivative(3, 1.5, 0.5, &value, &derivative, &detail) != RM_ORTHOPOLY_OK) { return 1; }
+printf("value = %.15g, derivative = %.15g\n", value, derivative);
+```
+
+Printed result:
+
+```text
+value = -1.5625, derivative = 5.625
+```
+
+- **Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### `gegenbauer_c_all`
+
+- **In plain words:** Fills a list with the values of the Gegenbauer polynomial for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
+
+- **Call:** `int32_t rm_orthopoly_gegenbauer_c_all(double lambda, double x, double *out, size_t len, rm_orthopoly_error *detail);` The `float` form is `rm_orthopoly_gegenbauer_c_all_f32`. It has the same arguments with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `lambda` | `double` (`float` in `_f32`) | none | the shape parameter. | It is a number with no unit. It must be finite, greater than -1/2 and not 0. |
+| `x` | `double` (`float` in `_f32`) | none | the point where you want the values. | It is a number with no unit. It must be finite (not NaN and not infinite). |
+| `out` | `double *` (`float` in `_f32`) | none | the list (slice) that receives the values. | The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577. |
+| `len` | `size_t` | none | the number of items in the output list. | At least 1. At most 1,048,576. |
+| `detail` | `rm_orthopoly_error *` | none | the error detail. One item. | May be `NULL`. Then you get the status code only. |
+
+- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. On success, `out[k]` holds the value for order `k`. On failure, `out` stays unchanged. On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
+
+- **Errors:** The function returns one of these status codes. Read `detail` for the cause.
+
+  - Status 4 (`RM_ORTHOPOLY_EMPTY_SLICE`): `out` is empty. Correct the input.
+  - Status 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`): `out` has more than 1,048,577 entries (the order is above `MAX_ORDER`). Correct the input.
+  - Status 1 (`RM_ORTHOPOLY_INVALID_INPUT`): `lambda` is NaN, infinite or outside its allowed range. Correct the input.
+  - Status 1 (`RM_ORTHOPOLY_INVALID_INPUT`): `x` is NaN or infinite. Correct the input.
+  - Status 6 (`RM_ORTHOPOLY_NULL_POINTER`): a required pointer is null. Pass a valid pointer.
+  - Status 7 (`RM_ORTHOPOLY_PANIC`): the library caught an internal panic. This is a fault of the library. Report it on the issues page.
+
+- **Example:** This code goes in `main`, after `#include "ricemath_orthopoly.h"` and `#include <stdio.h>`.
+
+```c
+rm_orthopoly_error detail;
+double out[4];
+size_t i;
+if (rm_orthopoly_gegenbauer_c_all(1.5, 0.5, out, 4, &detail) != RM_ORTHOPOLY_OK) { return 1; }
+for (i = 0; i < 4; ++i) {
+    printf("order %u: %.15g\n", (unsigned)i, out[i]);
+}
+```
+
+Printed result:
+
+```text
+order 0: 1
+order 1: 1.5
+order 2: 0.375
+order 3: -1.5625
+```
+
+- **Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### `jacobi_p`
+
+- **In plain words:** Tells you the value of the Jacobi polynomial of order `n` at the point `x`. Use it when you need one value, because it is the general family on the range -1 to 1; the Legendre, Chebyshev and Gegenbauer families are special cases.
+
+- **Call:** `int32_t rm_orthopoly_jacobi_p(size_t n, double alpha, double beta, double x, double *out, rm_orthopoly_error *detail);` The `float` form is `rm_orthopoly_jacobi_p_f32`. It has the same arguments with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `size_t` | none | the order of the polynomial. | It is a whole number with no unit. It must be 0 or more and at most `MAX_ORDER` (1,048,576). |
+| `alpha` | `double` (`float` in `_f32`) | none | the first shape parameter. | It is a number with no unit. It must be finite and greater than -1. |
+| `beta` | `double` (`float` in `_f32`) | none | the second shape parameter. | It is a number with no unit. It must be finite and greater than -1. |
+| `x` | `double` (`float` in `_f32`) | none | the point where you want the value. | It is a number with no unit. It must be finite (not NaN and not infinite). Most uses take `x` from -1 to 1 for this family. |
+| `out` | `double *` (`float` in `_f32`) | none | the output value. One item. | Not null. |
+| `detail` | `rm_orthopoly_error *` | none | the error detail. One item. | May be `NULL`. Then you get the status code only. |
+
+- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. The value, as a number of the same type as `x` (`f32` or `f64`). On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
+
+- **Errors:** The function returns one of these status codes. Read `detail` for the cause.
+
+  - Status 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`): `n` is above `MAX_ORDER` (1,048,576). Correct the input.
+  - Status 1 (`RM_ORTHOPOLY_INVALID_INPUT`): `alpha` is NaN, infinite or outside its allowed range. Correct the input.
+  - Status 1 (`RM_ORTHOPOLY_INVALID_INPUT`): `beta` is NaN, infinite or outside its allowed range. Correct the input.
+  - Status 1 (`RM_ORTHOPOLY_INVALID_INPUT`): `x` is NaN or infinite. Correct the input.
+  - Status 6 (`RM_ORTHOPOLY_NULL_POINTER`): a required pointer is null. Pass a valid pointer.
+  - Status 7 (`RM_ORTHOPOLY_PANIC`): the library caught an internal panic. This is a fault of the library. Report it on the issues page.
+
+- **Example:** This code goes in `main`, after `#include "ricemath_orthopoly.h"` and `#include <stdio.h>`.
+
+```c
+rm_orthopoly_error detail;
+double out;
+if (rm_orthopoly_jacobi_p(3, 0.5, 1.5, 0.5, &out, &detail) != RM_ORTHOPOLY_OK) { return 1; }
+printf("%.15g\n", out);
+```
+
+Printed result:
+
+```text
+-0.65625
+```
+
+- **Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### `jacobi_p_with_derivative`
+
+- **In plain words:** Tells you the value of the Jacobi polynomial and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
+
+- **Call:** `int32_t rm_orthopoly_jacobi_p_with_derivative(size_t n, double alpha, double beta, double x, double *value, double *derivative, rm_orthopoly_error *detail);` The `float` form is `rm_orthopoly_jacobi_p_with_derivative_f32`. It has the same arguments with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `size_t` | none | the order of the polynomial. | It is a whole number with no unit. It must be 0 or more and at most `MAX_ORDER` (1,048,576). |
+| `alpha` | `double` (`float` in `_f32`) | none | the first shape parameter. | It is a number with no unit. It must be finite and greater than -1. |
+| `beta` | `double` (`float` in `_f32`) | none | the second shape parameter. | It is a number with no unit. It must be finite and greater than -1. |
+| `x` | `double` (`float` in `_f32`) | none | the point where you want the value. | It is a number with no unit. It must be finite (not NaN and not infinite). Most uses take `x` from -1 to 1 for this family. |
+| `value` | `double *` (`float` in `_f32`) | none | the output value. One item. | Not null. |
+| `derivative` | `double *` (`float` in `_f32`) | none | the output slope. One item. | Not null. |
+| `detail` | `rm_orthopoly_error *` | none | the error detail. One item. | May be `NULL`. Then you get the status code only. |
+
+- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. A pair: the value and the slope, both of the same type as `x`. On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
+
+- **Errors:** The function returns one of these status codes. Read `detail` for the cause.
+
+  - Status 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`): `n` is above `MAX_ORDER` (1,048,576). Correct the input.
+  - Status 1 (`RM_ORTHOPOLY_INVALID_INPUT`): `alpha` is NaN, infinite or outside its allowed range. Correct the input.
+  - Status 1 (`RM_ORTHOPOLY_INVALID_INPUT`): `beta` is NaN, infinite or outside its allowed range. Correct the input.
+  - Status 1 (`RM_ORTHOPOLY_INVALID_INPUT`): `x` is NaN or infinite. Correct the input.
+  - Status 6 (`RM_ORTHOPOLY_NULL_POINTER`): a required pointer is null. Pass a valid pointer.
+  - Status 7 (`RM_ORTHOPOLY_PANIC`): the library caught an internal panic. This is a fault of the library. Report it on the issues page.
+
+- **Example:** This code goes in `main`, after `#include "ricemath_orthopoly.h"` and `#include <stdio.h>`.
+
+```c
+rm_orthopoly_error detail;
+double value, derivative;
+if (rm_orthopoly_jacobi_p_with_derivative(3, 0.5, 1.5, 0.5, &value, &derivative, &detail) != RM_ORTHOPOLY_OK) { return 1; }
+printf("value = %.15g, derivative = %.15g\n", value, derivative);
+```
+
+Printed result:
+
+```text
+value = -0.65625, derivative = 2.22044604925031e-16
+```
+
+- **Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### `jacobi_p_all`
+
+- **In plain words:** Fills a list with the values of the Jacobi polynomial for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
+
+- **Call:** `int32_t rm_orthopoly_jacobi_p_all(double alpha, double beta, double x, double *out, size_t len, rm_orthopoly_error *detail);` The `float` form is `rm_orthopoly_jacobi_p_all_f32`. It has the same arguments with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `alpha` | `double` (`float` in `_f32`) | none | the first shape parameter. | It is a number with no unit. It must be finite and greater than -1. |
+| `beta` | `double` (`float` in `_f32`) | none | the second shape parameter. | It is a number with no unit. It must be finite and greater than -1. |
+| `x` | `double` (`float` in `_f32`) | none | the point where you want the values. | It is a number with no unit. It must be finite (not NaN and not infinite). |
+| `out` | `double *` (`float` in `_f32`) | none | the list (slice) that receives the values. | The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577. |
+| `len` | `size_t` | none | the number of items in the output list. | At least 1. At most 1,048,576. |
+| `detail` | `rm_orthopoly_error *` | none | the error detail. One item. | May be `NULL`. Then you get the status code only. |
+
+- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. On success, `out[k]` holds the value for order `k`. On failure, `out` stays unchanged. On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
+
+- **Errors:** The function returns one of these status codes. Read `detail` for the cause.
+
+  - Status 4 (`RM_ORTHOPOLY_EMPTY_SLICE`): `out` is empty. Correct the input.
+  - Status 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`): `out` has more than 1,048,577 entries (the order is above `MAX_ORDER`). Correct the input.
+  - Status 1 (`RM_ORTHOPOLY_INVALID_INPUT`): `alpha` is NaN, infinite or outside its allowed range. Correct the input.
+  - Status 1 (`RM_ORTHOPOLY_INVALID_INPUT`): `beta` is NaN, infinite or outside its allowed range. Correct the input.
+  - Status 1 (`RM_ORTHOPOLY_INVALID_INPUT`): `x` is NaN or infinite. Correct the input.
+  - Status 6 (`RM_ORTHOPOLY_NULL_POINTER`): a required pointer is null. Pass a valid pointer.
+  - Status 7 (`RM_ORTHOPOLY_PANIC`): the library caught an internal panic. This is a fault of the library. Report it on the issues page.
+
+- **Example:** This code goes in `main`, after `#include "ricemath_orthopoly.h"` and `#include <stdio.h>`.
+
+```c
+rm_orthopoly_error detail;
+double out[4];
+size_t i;
+if (rm_orthopoly_jacobi_p_all(0.5, 1.5, 0.5, out, 4, &detail) != RM_ORTHOPOLY_OK) { return 1; }
+for (i = 0; i < 4; ++i) {
+    printf("order %u: %.15g\n", (unsigned)i, out[i]);
+}
+```
+
+Printed result:
+
+```text
+order 0: 1
+order 1: 0.5
+order 2: -0.3125
+order 3: -0.65625
+```
+
+- **Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### `recurrence_coefficients`
+
+- **In plain words:** Tells you the two numbers that link order `k` of a family to the next order, in the monic form. Use it when you build a Gauss rule for your own weight or check a family by hand.
+
+- **Call:** `int32_t rm_orthopoly_recurrence_coefficients(int32_t family, double a, double b, size_t k, double *alpha, double *beta, rm_orthopoly_error *detail);` The `float` form is `rm_orthopoly_recurrence_coefficients_f32`. It has the same arguments with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `family` | `int32_t` | none | the family, as a `Family` value (for example `Family::Legendre` or `Family::Jacobi { alpha, beta }`). | Its shape parameters have no unit. Laguerre and Jacobi need `alpha` and Jacobi needs `beta`, each finite and greater than -1. Gegenbauer needs `lambda`, finite, greater than -1/2 and not 0. |
+| `a` | `double` (`float` in `_f32`) | none | the first shape parameter of the family (`alpha` or `lambda`). | Not used by families without a shape parameter; then use 0. |
+| `b` | `double` (`float` in `_f32`) | none | the second shape parameter of the family (`beta`). | Used by Jacobi only; otherwise use 0. |
+| `k` | `size_t` | none | the step. | It is a whole number with no unit. It must be 0 or more and at most `MAX_ORDER` (1,048,576). |
+| `alpha` | `double *` (`float` in `_f32`) | none | a list of numbers that the caller makes. | Length as in the table of arrays in the technical notes. |
+| `beta` | `double *` (`float` in `_f32`) | none | a list of numbers that the caller makes. | Length as in the table of arrays in the technical notes. |
+| `detail` | `rm_orthopoly_error *` | none | the error detail. One item. | May be `NULL`. Then you get the status code only. |
+
+- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. A pair `(alpha, beta)` of numbers of the same type as the shape parameters of `family`. On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
+
+- **Errors:** The function returns one of these status codes. Read `detail` for the cause.
+
+  - Status 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`): `k` is above `MAX_ORDER`. Correct the input.
+  - Status 1 (`RM_ORTHOPOLY_INVALID_INPUT`): A shape parameter of `family` is NaN, infinite or outside its allowed range. Correct the input.
+  - Status 6 (`RM_ORTHOPOLY_NULL_POINTER`): a required pointer is null. Pass a valid pointer.
+  - Status 7 (`RM_ORTHOPOLY_PANIC`): the library caught an internal panic. This is a fault of the library. Report it on the issues page.
+
+- **Example:** This code goes in `main`, after `#include "ricemath_orthopoly.h"` and `#include <stdio.h>`.
+
+```c
+rm_orthopoly_error detail;
+double alpha, beta;
+if (rm_orthopoly_recurrence_coefficients(RM_ORTHOPOLY_FAMILY_LAGUERRE, 0.5, 0.0, 2, &alpha, &beta, &detail) != RM_ORTHOPOLY_OK) { return 1; }
+printf("alpha = %.15g, beta = %.15g\n", alpha, beta);
+```
+
+Printed result:
+
+```text
+alpha = 5.5, beta = 5
+```
+
+- **Method:** It uses closed formulas for each family.
+
+### `recurrence_table`
+
+- **In plain words:** Fills two lists with the recurrence coefficients of a family for many steps at once. Use it when you need the whole table, for example to feed `gauss_from_recurrence`.
+
+- **Call:** `int32_t rm_orthopoly_recurrence_table(int32_t family, double a, double b, double *alpha, double *beta, size_t len, rm_orthopoly_error *detail);` The `float` form is `rm_orthopoly_recurrence_table_f32`. It has the same arguments with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `family` | `int32_t` | none | the family, as a `Family` value (for example `Family::Legendre` or `Family::Jacobi { alpha, beta }`). | Its shape parameters have no unit. Laguerre and Jacobi need `alpha` and Jacobi needs `beta`, each finite and greater than -1. Gegenbauer needs `lambda`, finite, greater than -1/2 and not 0. |
+| `a` | `double` (`float` in `_f32`) | none | the first shape parameter of the family (`alpha` or `lambda`). | Not used by families without a shape parameter; then use 0. |
+| `b` | `double` (`float` in `_f32`) | none | the second shape parameter of the family (`beta`). | Used by Jacobi only; otherwise use 0. |
+| `alpha` | `double *` (`float` in `_f32`) | none | the list that receives the first number of each pair. | It must have 1 or more entries, and at most 1,048,577. |
+| `beta` | `double *` (`float` in `_f32`) | none | the list that receives the second number of each pair. | It must have the same length as `alpha`. |
+| `len` | `size_t` | none | the number of items in the output list. | At least 1. At most 1,048,576. |
+| `detail` | `rm_orthopoly_error *` | none | the error detail. One item. | May be `NULL`. Then you get the status code only. |
+
+- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. On success, `alpha[k]` and `beta[k]` hold the pair for step `k`. On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
+
+- **Errors:** The function returns one of these status codes. Read `detail` for the cause.
+
+  - Status 4 (`RM_ORTHOPOLY_EMPTY_SLICE`): `alpha` is empty. Correct the input.
+  - Status 1 (`RM_ORTHOPOLY_INVALID_INPUT`): `alpha` has more than 1,048,577 entries. Correct the input.
+  - Status 3 (`RM_ORTHOPOLY_LENGTH_MISMATCH`): `beta` and `alpha` have different lengths. Correct the input.
+  - Status 1 (`RM_ORTHOPOLY_INVALID_INPUT`): A shape parameter of `family` is NaN, infinite or outside its allowed range. Correct the input.
+  - Status 6 (`RM_ORTHOPOLY_NULL_POINTER`): a required pointer is null. Pass a valid pointer.
+  - Status 7 (`RM_ORTHOPOLY_PANIC`): the library caught an internal panic. This is a fault of the library. Report it on the issues page.
+
+- **Example:** This code goes in `main`, after `#include "ricemath_orthopoly.h"` and `#include <stdio.h>`.
+
+```c
+rm_orthopoly_error detail;
+double alpha[3], beta[3];
+size_t i;
+if (rm_orthopoly_recurrence_table(RM_ORTHOPOLY_FAMILY_JACOBI, 0.5, 1.5, alpha, beta, 3, &detail) != RM_ORTHOPOLY_OK) { return 1; }
+for (i = 0; i < 3; ++i) {
+    printf("alpha = %.15g, beta = %.15g\n", alpha[i], beta[i]);
+}
+```
+
+Printed result:
+
+```text
+alpha = 0.25, beta = 1.5707963267949
+alpha = 0.0833333333333333, beta = 0.1875
+alpha = 0.0416666666666667, beta = 0.222222222222222
+```
+
+- **Method:** It uses closed formulas for each family.
+
+### `gauss_legendre`
+
+- **In plain words:** Gives you the points and factors for a Gauss rule that integrates a smooth function over the range -1 to 1. Use it when you need an area under a curve and each computation of the curve is costly.
+
+- **Call:** `int32_t rm_orthopoly_gauss_legendre(double *nodes, double *weights, size_t n, rm_orthopoly_error *detail);` The `float` form is `rm_orthopoly_gauss_legendre_f32`. It has the same arguments with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `nodes` | `double *` (`float` in `_f32`) | none | the list that receives the nodes. | The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576. |
+| `weights` | `double *` (`float` in `_f32`) | none | the list that receives the weights. | It must have the same length as `nodes`. |
+| `n` | `size_t` | none | the number of nodes or items. | At least 1. At most 1,048,576. |
+| `detail` | `rm_orthopoly_error *` | none | the error detail. One item. | May be `NULL`. Then you get the status code only. |
+
+- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. On success, `nodes` and `weights` hold the rule. On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
+
+- **Errors:** The function returns one of these status codes. Read `detail` for the cause.
+
+  - Status 4 (`RM_ORTHOPOLY_EMPTY_SLICE`): `nodes` is empty. Correct the input.
+  - Status 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`): `nodes` has more than 1,048,576 entries. Correct the input.
+  - Status 3 (`RM_ORTHOPOLY_LENGTH_MISMATCH`): `weights` has a different length than `nodes`. Correct the input.
+  - Status 5 (`RM_ORTHOPOLY_NO_CONVERGENCE`): The method does not converge. Correct the input.
+  - Status 6 (`RM_ORTHOPOLY_NULL_POINTER`): a required pointer is null. Pass a valid pointer.
+  - Status 7 (`RM_ORTHOPOLY_PANIC`): the library caught an internal panic. This is a fault of the library. Report it on the issues page.
+
+- **Example:** This code goes in `main`, after `#include "ricemath_orthopoly.h"` and `#include <stdio.h>`.
+
+```c
+rm_orthopoly_error detail;
+double nodes[3], weights[3];
+size_t i;
+if (rm_orthopoly_gauss_legendre(nodes, weights, 3, &detail) != RM_ORTHOPOLY_OK) { return 1; }
+for (i = 0; i < 3; ++i) {
+    printf("node = %.15g, weight = %.15g\n", nodes[i], weights[i]);
+}
+```
+
+Printed result:
+
+```text
+node = -0.774596669241483, weight = 0.555555555555555
+node = 0, weight = 0.888888888888889
+node = 0.774596669241483, weight = 0.555555555555555
+```
+
+- **Method:** It refines each node with Newton steps on the Legendre polynomial.
+
+### `gauss_chebyshev_t`
+
+- **In plain words:** Gives you the points and factors for a Gauss rule on the range -1 to 1, with the weight that is large near both ends. Use it when your integral has this kind of weight in it.
+
+- **Call:** `int32_t rm_orthopoly_gauss_chebyshev_t(double *nodes, double *weights, size_t n, rm_orthopoly_error *detail);` The `float` form is `rm_orthopoly_gauss_chebyshev_t_f32`. It has the same arguments with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `nodes` | `double *` (`float` in `_f32`) | none | the list that receives the nodes. | The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576. |
+| `weights` | `double *` (`float` in `_f32`) | none | the list that receives the weights. | It must have the same length as `nodes`. |
+| `n` | `size_t` | none | the number of nodes or items. | At least 1. At most 1,048,576. |
+| `detail` | `rm_orthopoly_error *` | none | the error detail. One item. | May be `NULL`. Then you get the status code only. |
+
+- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. On success, `nodes` and `weights` hold the rule. On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
+
+- **Errors:** The function returns one of these status codes. Read `detail` for the cause.
+
+  - Status 4 (`RM_ORTHOPOLY_EMPTY_SLICE`): `nodes` is empty. Correct the input.
+  - Status 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`): `nodes` has more than 1,048,576 entries. Correct the input.
+  - Status 3 (`RM_ORTHOPOLY_LENGTH_MISMATCH`): `weights` has a different length than `nodes`. Correct the input.
+  - Status 6 (`RM_ORTHOPOLY_NULL_POINTER`): a required pointer is null. Pass a valid pointer.
+  - Status 7 (`RM_ORTHOPOLY_PANIC`): the library caught an internal panic. This is a fault of the library. Report it on the issues page.
+
+- **Example:** This code goes in `main`, after `#include "ricemath_orthopoly.h"` and `#include <stdio.h>`.
+
+```c
+rm_orthopoly_error detail;
+double nodes[3], weights[3];
+size_t i;
+if (rm_orthopoly_gauss_chebyshev_t(nodes, weights, 3, &detail) != RM_ORTHOPOLY_OK) { return 1; }
+for (i = 0; i < 3; ++i) {
+    printf("node = %.15g, weight = %.15g\n", nodes[i], weights[i]);
+}
+```
+
+Printed result:
+
+```text
+node = -0.866025403784439, weight = 1.0471975511966
+node = 0, weight = 1.0471975511966
+node = 0.866025403784439, weight = 1.0471975511966
+```
+
+- **Method:** It writes the nodes and weights from closed formulas with the cosine and sine functions.
+
+### `gauss_chebyshev_u`
+
+- **In plain words:** Gives you the points and factors for a Gauss rule on the range -1 to 1, with the weight that is small near both ends. Use it when your integral has this kind of weight in it.
+
+- **Call:** `int32_t rm_orthopoly_gauss_chebyshev_u(double *nodes, double *weights, size_t n, rm_orthopoly_error *detail);` The `float` form is `rm_orthopoly_gauss_chebyshev_u_f32`. It has the same arguments with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `nodes` | `double *` (`float` in `_f32`) | none | the list that receives the nodes. | The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576. |
+| `weights` | `double *` (`float` in `_f32`) | none | the list that receives the weights. | It must have the same length as `nodes`. |
+| `n` | `size_t` | none | the number of nodes or items. | At least 1. At most 1,048,576. |
+| `detail` | `rm_orthopoly_error *` | none | the error detail. One item. | May be `NULL`. Then you get the status code only. |
+
+- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. On success, `nodes` and `weights` hold the rule. On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
+
+- **Errors:** The function returns one of these status codes. Read `detail` for the cause.
+
+  - Status 4 (`RM_ORTHOPOLY_EMPTY_SLICE`): `nodes` is empty. Correct the input.
+  - Status 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`): `nodes` has more than 1,048,576 entries. Correct the input.
+  - Status 3 (`RM_ORTHOPOLY_LENGTH_MISMATCH`): `weights` has a different length than `nodes`. Correct the input.
+  - Status 6 (`RM_ORTHOPOLY_NULL_POINTER`): a required pointer is null. Pass a valid pointer.
+  - Status 7 (`RM_ORTHOPOLY_PANIC`): the library caught an internal panic. This is a fault of the library. Report it on the issues page.
+
+- **Example:** This code goes in `main`, after `#include "ricemath_orthopoly.h"` and `#include <stdio.h>`.
+
+```c
+rm_orthopoly_error detail;
+double nodes[3], weights[3];
+size_t i;
+if (rm_orthopoly_gauss_chebyshev_u(nodes, weights, 3, &detail) != RM_ORTHOPOLY_OK) { return 1; }
+for (i = 0; i < 3; ++i) {
+    printf("node = %.15g, weight = %.15g\n", nodes[i], weights[i]);
+}
+```
+
+Printed result:
+
+```text
+node = -0.707106781186548, weight = 0.392699081698724
+node = 0, weight = 0.785398163397448
+node = 0.707106781186548, weight = 0.392699081698724
+```
+
+- **Method:** It writes the nodes and weights from closed formulas with the cosine and sine functions.
+
+### `gauss_lobatto_legendre`
+
+- **In plain words:** Gives you a Gauss rule on the range -1 to 1 that uses both ends of the range as nodes. Use it when your method needs the values at the ends, as in some solvers of differential equations.
+
+- **Call:** `int32_t rm_orthopoly_gauss_lobatto_legendre(double *nodes, double *weights, size_t n, rm_orthopoly_error *detail);` The `float` form is `rm_orthopoly_gauss_lobatto_legendre_f32`. It has the same arguments with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `nodes` | `double *` (`float` in `_f32`) | none | the list that receives the nodes. | The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576. It needs at least 2 nodes. |
+| `weights` | `double *` (`float` in `_f32`) | none | the list that receives the weights. | It must have the same length as `nodes`. |
+| `n` | `size_t` | none | the number of nodes or items. | At least 1. At most 1,048,576. |
+| `detail` | `rm_orthopoly_error *` | none | the error detail. One item. | May be `NULL`. Then you get the status code only. |
+
+- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. On success, `nodes` and `weights` hold the rule. On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
+
+- **Errors:** The function returns one of these status codes. Read `detail` for the cause.
+
+  - Status 4 (`RM_ORTHOPOLY_EMPTY_SLICE`): `nodes` is empty. Correct the input.
+  - Status 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`): `nodes` has more than 1,048,576 entries. Correct the input.
+  - Status 3 (`RM_ORTHOPOLY_LENGTH_MISMATCH`): `weights` has a different length than `nodes`. Correct the input.
+  - Status 1 (`RM_ORTHOPOLY_INVALID_INPUT`): `nodes` has exactly 1 entry. Correct the input.
+  - Status 5 (`RM_ORTHOPOLY_NO_CONVERGENCE`): The Newton steps do not converge in 64 steps. Then the outputs may be partly written. Correct the input.
+  - Status 6 (`RM_ORTHOPOLY_NULL_POINTER`): a required pointer is null. Pass a valid pointer.
+  - Status 7 (`RM_ORTHOPOLY_PANIC`): the library caught an internal panic. This is a fault of the library. Report it on the issues page.
+
+- **Example:** This code goes in `main`, after `#include "ricemath_orthopoly.h"` and `#include <stdio.h>`.
+
+```c
+rm_orthopoly_error detail;
+double nodes[3], weights[3];
+size_t i;
+if (rm_orthopoly_gauss_lobatto_legendre(nodes, weights, 3, &detail) != RM_ORTHOPOLY_OK) { return 1; }
+for (i = 0; i < 3; ++i) {
+    printf("node = %.15g, weight = %.15g\n", nodes[i], weights[i]);
+}
+```
+
+Printed result:
+
+```text
+node = -1, weight = 0.333333333333333
+node = -0, weight = 1.33333333333333
+node = 1, weight = 0.333333333333333
+```
+
+- **Method:** It finds the inner nodes with Newton steps on the slope of a Legendre polynomial.
+
+### `gauss_radau_legendre`
+
+- **In plain words:** Gives you a Gauss rule on the range -1 to 1 that uses the left end, -1, as a node. Use it when your method needs the value at that end but not at the other.
+
+- **Call:** `int32_t rm_orthopoly_gauss_radau_legendre(double *nodes, double *weights, size_t n, rm_orthopoly_error *detail);` The `float` form is `rm_orthopoly_gauss_radau_legendre_f32`. It has the same arguments with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `nodes` | `double *` (`float` in `_f32`) | none | the list that receives the nodes. | The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576. One node is allowed. |
+| `weights` | `double *` (`float` in `_f32`) | none | the list that receives the weights. | It must have the same length as `nodes`. |
+| `n` | `size_t` | none | the number of nodes or items. | At least 1. At most 1,048,576. |
+| `detail` | `rm_orthopoly_error *` | none | the error detail. One item. | May be `NULL`. Then you get the status code only. |
+
+- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. On success, `nodes` and `weights` hold the rule. On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
+
+- **Errors:** The function returns one of these status codes. Read `detail` for the cause.
+
+  - Status 4 (`RM_ORTHOPOLY_EMPTY_SLICE`): `nodes` is empty. Correct the input.
+  - Status 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`): `nodes` has more than 1,048,576 entries. Correct the input.
+  - Status 3 (`RM_ORTHOPOLY_LENGTH_MISMATCH`): `weights` has a different length than `nodes`. Correct the input.
+  - Status 5 (`RM_ORTHOPOLY_NO_CONVERGENCE`): The Newton steps do not converge in 64 steps. Then the outputs may be partly written. Correct the input.
+  - Status 6 (`RM_ORTHOPOLY_NULL_POINTER`): a required pointer is null. Pass a valid pointer.
+  - Status 7 (`RM_ORTHOPOLY_PANIC`): the library caught an internal panic. This is a fault of the library. Report it on the issues page.
+
+- **Example:** This code goes in `main`, after `#include "ricemath_orthopoly.h"` and `#include <stdio.h>`.
+
+```c
+rm_orthopoly_error detail;
+double nodes[3], weights[3];
+size_t i;
+if (rm_orthopoly_gauss_radau_legendre(nodes, weights, 3, &detail) != RM_ORTHOPOLY_OK) { return 1; }
+for (i = 0; i < 3; ++i) {
+    printf("node = %.15g, weight = %.15g\n", nodes[i], weights[i]);
+}
+```
+
+Printed result:
+
+```text
+node = -1, weight = 0.222222222222222
+node = -0.289897948556636, weight = 1.02497165237684
+node = 0.689897948556636, weight = 0.752806125400936
+```
+
+- **Method:** It finds the other nodes with Newton steps on a mix of two Legendre polynomials.
+
+### `gauss_hermite`
+
+- **In plain words:** Gives you the points and factors for a Gauss rule on the whole number line, with a bell-shaped weight (physicists' form). Use it when your integral has this kind of weight in it.
+
+- **Call:** `int32_t rm_orthopoly_gauss_hermite(double *nodes, double *weights, double *work, size_t n, rm_orthopoly_error *detail);` The `float` form is `rm_orthopoly_gauss_hermite_f32`. It has the same arguments with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `nodes` | `double *` (`float` in `_f32`) | none | the list that receives the nodes. | The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576. |
+| `weights` | `double *` (`float` in `_f32`) | none | the list that receives the weights. | It must have the same length as `nodes`. |
+| `work` | `double *` (`float` in `_f32`) | none | scratch list that the caller makes. | Length `n`. The contents on return are not defined. |
+| `n` | `size_t` | none | the number of nodes or items. | At least 1. At most 1,048,576. |
+| `detail` | `rm_orthopoly_error *` | none | the error detail. One item. | May be `NULL`. Then you get the status code only. |
+
+- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. On success, `nodes` and `weights` hold the rule. On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
+
+- **Errors:** The function returns one of these status codes. Read `detail` for the cause.
+
+  - Status 4 (`RM_ORTHOPOLY_EMPTY_SLICE`): `nodes` is empty. Correct the input.
+  - Status 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`): `nodes` has more than 1,048,576 entries. Correct the input.
+  - Status 3 (`RM_ORTHOPOLY_LENGTH_MISMATCH`): `weights` or `work` has a different length than `nodes`. Correct the input.
+  - Status 5 (`RM_ORTHOPOLY_NO_CONVERGENCE`): The method does not converge, or a node or weight cannot be stored as a number of the chosen type. Correct the input.
+  - Status 6 (`RM_ORTHOPOLY_NULL_POINTER`): a required pointer is null. Pass a valid pointer.
+  - Status 7 (`RM_ORTHOPOLY_PANIC`): the library caught an internal panic. This is a fault of the library. Report it on the issues page.
+
+- **Example:** This code goes in `main`, after `#include "ricemath_orthopoly.h"` and `#include <stdio.h>`.
+
+```c
+rm_orthopoly_error detail;
+double nodes[3], weights[3], work[3];
+size_t i;
+if (rm_orthopoly_gauss_hermite(nodes, weights, work, 3, &detail) != RM_ORTHOPOLY_OK) { return 1; }
+for (i = 0; i < 3; ++i) {
+    printf("node = %.15g, weight = %.15g\n", nodes[i], weights[i]);
+}
+```
+
+Printed result:
+
+```text
+node = -1.22474487139159, weight = 0.295408975150919
+node = 0, weight = 1.18163590060368
+node = 1.22474487139159, weight = 0.295408975150919
+```
+
+- **Method:** It builds the recurrence coefficients of the family and then finds the nodes with the Golub–Welsch method.
+
+### `gauss_hermite_e`
+
+- **In plain words:** Gives you the points and factors for a Gauss rule on the whole number line, with the bell curve of statistics as the weight (probabilists' form). Use it when your integral has this kind of weight in it.
+
+- **Call:** `int32_t rm_orthopoly_gauss_hermite_e(double *nodes, double *weights, double *work, size_t n, rm_orthopoly_error *detail);` The `float` form is `rm_orthopoly_gauss_hermite_e_f32`. It has the same arguments with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `nodes` | `double *` (`float` in `_f32`) | none | the list that receives the nodes. | The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576. |
+| `weights` | `double *` (`float` in `_f32`) | none | the list that receives the weights. | It must have the same length as `nodes`. |
+| `work` | `double *` (`float` in `_f32`) | none | scratch list that the caller makes. | Length `n`. The contents on return are not defined. |
+| `n` | `size_t` | none | the number of nodes or items. | At least 1. At most 1,048,576. |
+| `detail` | `rm_orthopoly_error *` | none | the error detail. One item. | May be `NULL`. Then you get the status code only. |
+
+- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. On success, `nodes` and `weights` hold the rule. On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
+
+- **Errors:** The function returns one of these status codes. Read `detail` for the cause.
+
+  - Status 4 (`RM_ORTHOPOLY_EMPTY_SLICE`): `nodes` is empty. Correct the input.
+  - Status 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`): `nodes` has more than 1,048,576 entries. Correct the input.
+  - Status 3 (`RM_ORTHOPOLY_LENGTH_MISMATCH`): `weights` or `work` has a different length than `nodes`. Correct the input.
+  - Status 5 (`RM_ORTHOPOLY_NO_CONVERGENCE`): The method does not converge, or a node or weight cannot be stored as a number of the chosen type. Correct the input.
+  - Status 6 (`RM_ORTHOPOLY_NULL_POINTER`): a required pointer is null. Pass a valid pointer.
+  - Status 7 (`RM_ORTHOPOLY_PANIC`): the library caught an internal panic. This is a fault of the library. Report it on the issues page.
+
+- **Example:** This code goes in `main`, after `#include "ricemath_orthopoly.h"` and `#include <stdio.h>`.
+
+```c
+rm_orthopoly_error detail;
+double nodes[3], weights[3], work[3];
+size_t i;
+if (rm_orthopoly_gauss_hermite_e(nodes, weights, work, 3, &detail) != RM_ORTHOPOLY_OK) { return 1; }
+for (i = 0; i < 3; ++i) {
+    printf("node = %.15g, weight = %.15g\n", nodes[i], weights[i]);
+}
+```
+
+Printed result:
+
+```text
+node = -1.73205080756888, weight = 0.417771379105167
+node = 0, weight = 1.67108551642067
+node = 1.73205080756888, weight = 0.417771379105167
+```
+
+- **Method:** It builds the recurrence coefficients of the family and then finds the nodes with the Golub–Welsch method.
+
+### `gauss_laguerre`
+
+- **In plain words:** Gives you the points and factors for a Gauss rule on the range from 0 to infinity, with a weight that falls fast. Use it when your integral has this kind of weight in it.
+
+- **Call:** `int32_t rm_orthopoly_gauss_laguerre(double *nodes, double *weights, double *work, size_t n, rm_orthopoly_error *detail);` The `float` form is `rm_orthopoly_gauss_laguerre_f32`. It has the same arguments with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `nodes` | `double *` (`float` in `_f32`) | none | the list that receives the nodes. | The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576. |
+| `weights` | `double *` (`float` in `_f32`) | none | the list that receives the weights. | It must have the same length as `nodes`. |
+| `work` | `double *` (`float` in `_f32`) | none | scratch list that the caller makes. | Length `n`. The contents on return are not defined. |
+| `n` | `size_t` | none | the number of nodes or items. | At least 1. At most 1,048,576. |
+| `detail` | `rm_orthopoly_error *` | none | the error detail. One item. | May be `NULL`. Then you get the status code only. |
+
+- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. On success, `nodes` and `weights` hold the rule. On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
+
+- **Errors:** The function returns one of these status codes. Read `detail` for the cause.
+
+  - Status 4 (`RM_ORTHOPOLY_EMPTY_SLICE`): `nodes` is empty. Correct the input.
+  - Status 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`): `nodes` has more than 1,048,576 entries. Correct the input.
+  - Status 3 (`RM_ORTHOPOLY_LENGTH_MISMATCH`): `weights` or `work` has a different length than `nodes`. Correct the input.
+  - Status 5 (`RM_ORTHOPOLY_NO_CONVERGENCE`): The method does not converge, or a node or weight cannot be stored as a number of the chosen type. Correct the input.
+  - Status 6 (`RM_ORTHOPOLY_NULL_POINTER`): a required pointer is null. Pass a valid pointer.
+  - Status 7 (`RM_ORTHOPOLY_PANIC`): the library caught an internal panic. This is a fault of the library. Report it on the issues page.
+
+- **Example:** This code goes in `main`, after `#include "ricemath_orthopoly.h"` and `#include <stdio.h>`.
+
+```c
+rm_orthopoly_error detail;
+double nodes[3], weights[3], work[3];
+size_t i;
+if (rm_orthopoly_gauss_laguerre(nodes, weights, work, 3, &detail) != RM_ORTHOPOLY_OK) { return 1; }
+for (i = 0; i < 3; ++i) {
+    printf("node = %.15g, weight = %.15g\n", nodes[i], weights[i]);
+}
+```
+
+Printed result:
+
+```text
+node = 0.415774556783479, weight = 0.711093009929173
+node = 2.29428036027904, weight = 0.278517733569241
+node = 6.28994508293748, weight = 0.0103892565015861
+```
+
+- **Method:** It builds the recurrence coefficients of the family and then finds the nodes with the Golub–Welsch method.
+
+### `gauss_gen_laguerre`
+
+- **In plain words:** Gives you the points and factors for a Gauss rule on the range from 0 to infinity, with a weight that you tune with `alpha`. Use it when your integral has this kind of weight in it.
+
+- **Call:** `int32_t rm_orthopoly_gauss_gen_laguerre(double alpha, double *nodes, double *weights, double *work, size_t n, rm_orthopoly_error *detail);` The `float` form is `rm_orthopoly_gauss_gen_laguerre_f32`. It has the same arguments with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `alpha` | `double` (`float` in `_f32`) | none | the shape parameter. | It is a number with no unit. It must be finite and greater than -1. |
+| `nodes` | `double *` (`float` in `_f32`) | none | the list that receives the nodes. | The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576. |
+| `weights` | `double *` (`float` in `_f32`) | none | the list that receives the weights. | It must have the same length as `nodes`. |
+| `work` | `double *` (`float` in `_f32`) | none | scratch list that the caller makes. | Length `n`. The contents on return are not defined. |
+| `n` | `size_t` | none | the number of nodes or items. | At least 1. At most 1,048,576. |
+| `detail` | `rm_orthopoly_error *` | none | the error detail. One item. | May be `NULL`. Then you get the status code only. |
+
+- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. On success, `nodes` and `weights` hold the rule. On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
+
+- **Errors:** The function returns one of these status codes. Read `detail` for the cause.
+
+  - Status 4 (`RM_ORTHOPOLY_EMPTY_SLICE`): `nodes` is empty. Correct the input.
+  - Status 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`): `nodes` has more than 1,048,576 entries. Correct the input.
+  - Status 3 (`RM_ORTHOPOLY_LENGTH_MISMATCH`): `weights` or `work` has a different length than `nodes`. Correct the input.
+  - Status 1 (`RM_ORTHOPOLY_INVALID_INPUT`): `alpha` is NaN, infinite or outside its allowed range. Correct the input.
+  - Status 5 (`RM_ORTHOPOLY_NO_CONVERGENCE`): The method does not converge, or a node or weight cannot be stored as a number of the chosen type. Correct the input.
+  - Status 6 (`RM_ORTHOPOLY_NULL_POINTER`): a required pointer is null. Pass a valid pointer.
+  - Status 7 (`RM_ORTHOPOLY_PANIC`): the library caught an internal panic. This is a fault of the library. Report it on the issues page.
+
+- **Example:** This code goes in `main`, after `#include "ricemath_orthopoly.h"` and `#include <stdio.h>`.
+
+```c
+rm_orthopoly_error detail;
+double nodes[3], weights[3], work[3];
+size_t i;
+if (rm_orthopoly_gauss_gen_laguerre(1.5, nodes, weights, work, 3, &detail) != RM_ORTHOPOLY_OK) { return 1; }
+for (i = 0; i < 3; ++i) {
+    printf("node = %.15g, weight = %.15g\n", nodes[i], weights[i]);
+}
+```
+
+Printed result:
+
+```text
+node = 1.22040231755888, weight = 0.730637894350016
+node = 3.80888072146707, weight = 0.566249100686606
+node = 8.47071696097405, weight = 0.0324533931425152
+```
+
+- **Method:** It builds the recurrence coefficients of the family and then finds the nodes with the Golub–Welsch method.
+
+### `gauss_gegenbauer`
+
+- **In plain words:** Gives you the points and factors for a Gauss rule on the range -1 to 1, with a weight that you tune with `lambda`. Use it when your integral has this kind of weight in it.
+
+- **Call:** `int32_t rm_orthopoly_gauss_gegenbauer(double lambda, double *nodes, double *weights, double *work, size_t n, rm_orthopoly_error *detail);` The `float` form is `rm_orthopoly_gauss_gegenbauer_f32`. It has the same arguments with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `lambda` | `double` (`float` in `_f32`) | none | the shape parameter. | It is a number with no unit. It must be finite, greater than -1/2 and not 0. |
+| `nodes` | `double *` (`float` in `_f32`) | none | the list that receives the nodes. | The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576. |
+| `weights` | `double *` (`float` in `_f32`) | none | the list that receives the weights. | It must have the same length as `nodes`. |
+| `work` | `double *` (`float` in `_f32`) | none | scratch list that the caller makes. | Length `n`. The contents on return are not defined. |
+| `n` | `size_t` | none | the number of nodes or items. | At least 1. At most 1,048,576. |
+| `detail` | `rm_orthopoly_error *` | none | the error detail. One item. | May be `NULL`. Then you get the status code only. |
+
+- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. On success, `nodes` and `weights` hold the rule. On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
+
+- **Errors:** The function returns one of these status codes. Read `detail` for the cause.
+
+  - Status 4 (`RM_ORTHOPOLY_EMPTY_SLICE`): `nodes` is empty. Correct the input.
+  - Status 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`): `nodes` has more than 1,048,576 entries. Correct the input.
+  - Status 3 (`RM_ORTHOPOLY_LENGTH_MISMATCH`): `weights` or `work` has a different length than `nodes`. Correct the input.
+  - Status 1 (`RM_ORTHOPOLY_INVALID_INPUT`): `lambda` is NaN, infinite or outside its allowed range. Correct the input.
+  - Status 5 (`RM_ORTHOPOLY_NO_CONVERGENCE`): The method does not converge, or a node or weight cannot be stored as a number of the chosen type. Correct the input.
+  - Status 6 (`RM_ORTHOPOLY_NULL_POINTER`): a required pointer is null. Pass a valid pointer.
+  - Status 7 (`RM_ORTHOPOLY_PANIC`): the library caught an internal panic. This is a fault of the library. Report it on the issues page.
+
+- **Example:** This code goes in `main`, after `#include "ricemath_orthopoly.h"` and `#include <stdio.h>`.
+
+```c
+rm_orthopoly_error detail;
+double nodes[3], weights[3], work[3];
+size_t i;
+if (rm_orthopoly_gauss_gegenbauer(1.5, nodes, weights, work, 3, &detail) != RM_ORTHOPOLY_OK) { return 1; }
+for (i = 0; i < 3; ++i) {
+    printf("node = %.15g, weight = %.15g\n", nodes[i], weights[i]);
+}
+```
+
+Printed result:
+
+```text
+node = -0.654653670707977, weight = 0.311111111111111
+node = 0, weight = 0.711111111111111
+node = 0.654653670707977, weight = 0.311111111111111
+```
+
+- **Method:** It builds the recurrence coefficients of the family and then finds the nodes with the Golub–Welsch method.
+
+### `gauss_jacobi`
+
+- **In plain words:** Gives you the points and factors for a Gauss rule on the range -1 to 1, with a weight that you tune with `alpha` and `beta`. Use it when your integral has this kind of weight in it.
+
+- **Call:** `int32_t rm_orthopoly_gauss_jacobi(double alpha, double beta, double *nodes, double *weights, double *work, size_t n, rm_orthopoly_error *detail);` The `float` form is `rm_orthopoly_gauss_jacobi_f32`. It has the same arguments with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `alpha` | `double` (`float` in `_f32`) | none | the first shape parameter. | It is a number with no unit. It must be finite and greater than -1. |
+| `beta` | `double` (`float` in `_f32`) | none | the second shape parameter. | It is a number with no unit. It must be finite and greater than -1. |
+| `nodes` | `double *` (`float` in `_f32`) | none | the list that receives the nodes. | The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576. |
+| `weights` | `double *` (`float` in `_f32`) | none | the list that receives the weights. | It must have the same length as `nodes`. |
+| `work` | `double *` (`float` in `_f32`) | none | scratch list that the caller makes. | Length `n`. The contents on return are not defined. |
+| `n` | `size_t` | none | the number of nodes or items. | At least 1. At most 1,048,576. |
+| `detail` | `rm_orthopoly_error *` | none | the error detail. One item. | May be `NULL`. Then you get the status code only. |
+
+- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. On success, `nodes` and `weights` hold the rule. On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
+
+- **Errors:** The function returns one of these status codes. Read `detail` for the cause.
+
+  - Status 4 (`RM_ORTHOPOLY_EMPTY_SLICE`): `nodes` is empty. Correct the input.
+  - Status 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`): `nodes` has more than 1,048,576 entries. Correct the input.
+  - Status 3 (`RM_ORTHOPOLY_LENGTH_MISMATCH`): `weights` or `work` has a different length than `nodes`. Correct the input.
+  - Status 1 (`RM_ORTHOPOLY_INVALID_INPUT`): `alpha` or `beta` is NaN, infinite or outside its allowed range. Correct the input.
+  - Status 5 (`RM_ORTHOPOLY_NO_CONVERGENCE`): The method does not converge, or a node or weight cannot be stored as a number of the chosen type. Correct the input.
+  - Status 6 (`RM_ORTHOPOLY_NULL_POINTER`): a required pointer is null. Pass a valid pointer.
+  - Status 7 (`RM_ORTHOPOLY_PANIC`): the library caught an internal panic. This is a fault of the library. Report it on the issues page.
+
+- **Example:** This code goes in `main`, after `#include "ricemath_orthopoly.h"` and `#include <stdio.h>`.
+
+```c
+rm_orthopoly_error detail;
+double nodes[3], weights[3], work[3];
+size_t i;
+if (rm_orthopoly_gauss_jacobi(0.5, 1.5, nodes, weights, work, 3, &detail) != RM_ORTHOPOLY_OK) { return 1; }
+for (i = 0; i < 3; ++i) {
+    printf("node = %.15g, weight = %.15g\n", nodes[i], weights[i]);
+}
+```
+
+Printed result:
+
+```text
+node = -0.537986204352048, weight = 0.241593923125581
+node = 0.15282886386478, weight = 0.803073960008211
+node = 0.760157340487268, weight = 0.526128443661105
+```
+
+- **Method:** It builds the recurrence coefficients of the family and then finds the nodes with the Golub–Welsch method.
+
+### `gauss_from_recurrence`
+
+- **In plain words:** Gives you a Gauss rule for your own weight, when you know its recurrence coefficients. Use it when no ready function fits your weight.
+
+- **Call:** `int32_t rm_orthopoly_gauss_from_recurrence(const double *alpha, const double *beta, double *nodes, double *weights, double *work, size_t n, rm_orthopoly_error *detail);` The `float` form is `rm_orthopoly_gauss_from_recurrence_f32`. It has the same arguments with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `alpha` | `const double *` (`float` in `_f32`) | none | the first number of each recurrence pair. | It has the unit of your variable. Each entry must be finite. |
+| `beta` | `const double *` (`float` in `_f32`) | none | the second number of each recurrence pair. | Entry 0 is the total mass; it sets the unit of the weights. Each entry must be finite and greater than 0. Give the monic form, not the orthonormal form. |
+| `nodes` | `double *` (`float` in `_f32`) | none | a list of numbers that the caller makes. | Length as in the table of arrays in the technical notes. |
+| `weights` | `double *` (`float` in `_f32`) | none | a list of numbers that the caller makes. | Length as in the table of arrays in the technical notes. |
+| `work` | `double *` (`float` in `_f32`) | none | scratch list that the caller makes. | Length `n`. The contents on return are not defined. |
+| `n` | `size_t` | none | the number of nodes or items. | At least 1. At most 1,048,576. |
+| `detail` | `rm_orthopoly_error *` | none | the error detail. One item. | May be `NULL`. Then you get the status code only. |
+
+- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. On success, `nodes` and `weights` hold the rule. On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
+
+- **Errors:** The function returns one of these status codes. Read `detail` for the cause.
+
+  - Status 4 (`RM_ORTHOPOLY_EMPTY_SLICE`): `alpha` (the first list) is empty. Correct the input.
+  - Status 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`): The length is above 1,048,576. Correct the input.
+  - Status 3 (`RM_ORTHOPOLY_LENGTH_MISMATCH`): The five lists have different lengths. Correct the input.
+  - Status 1 (`RM_ORTHOPOLY_INVALID_INPUT`): An entry of `alpha` is NaN or infinite, or an entry of `beta` is NaN, infinite or not above 0. Correct the input.
+  - Status 3 (`RM_ORTHOPOLY_LENGTH_MISMATCH`): The method uses more than 30 times the length of QL sweeps, a value overflows, or a node or weight cannot be stored. Correct the input.
+  - Status 6 (`RM_ORTHOPOLY_NULL_POINTER`): a required pointer is null. Pass a valid pointer.
+  - Status 7 (`RM_ORTHOPOLY_PANIC`): the library caught an internal panic. This is a fault of the library. Report it on the issues page.
+
+- **Example:** This code goes in `main`, after `#include "ricemath_orthopoly.h"` and `#include <stdio.h>`.
+
+```c
+rm_orthopoly_error detail;
+const double alpha[3] = {0.0, 0.0, 0.0};
+const double beta[3] = {2.0, 1.0 / 3.0, 4.0 / 15.0};
+double nodes[3], weights[3], work[3];
+size_t i;
+if (rm_orthopoly_gauss_from_recurrence(alpha, beta, nodes, weights, work, 3, &detail) != RM_ORTHOPOLY_OK) { return 1; }
+for (i = 0; i < 3; ++i) {
+    printf("node = %.15g, weight = %.15g\n", nodes[i], weights[i]);
+}
+```
+
+Printed result:
+
+```text
+node = -0.774596669241483, weight = 0.555555555555556
+node = 0, weight = 0.888888888888889
+node = 0.774596669241483, weight = 0.555555555555556
+```
+
+- **Method:** It finds the nodes as the eigenvalues of a small matrix that the coefficients make (Golub–Welsch method).
+
+### `chebyshev_series`
+
+- **In plain words:** Tells you the value at `x` of a sum of Chebyshev polynomials, when you know the factor of each one. Use it when you fitted a curve with this family and now need its value at a point.
+
+- **Call:** `int32_t rm_orthopoly_chebyshev_series(const double *coeffs, size_t len, double x, double *out, rm_orthopoly_error *detail);` The `float` form is `rm_orthopoly_chebyshev_series_f32`. It has the same arguments with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `coeffs` | `const double *` (`float` in `_f32`) | none | the factor of each polynomial; entry `k` goes with order `k`. | They have the unit of the curve. It must have 1 or more entries. Each entry must be finite. |
+| `len` | `size_t` | none | the number of items in the output list. | At least 1. At most 1,048,576. |
+| `x` | `double` (`float` in `_f32`) | none | the point. | It has no unit. It must be finite. The accuracy limits hold for `x` from -1 to 1. |
+| `out` | `double *` (`float` in `_f32`) | none | the output value. One item. | Not null. |
+| `detail` | `rm_orthopoly_error *` | none | the error detail. One item. | May be `NULL`. Then you get the status code only. |
+
+- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. The value of the sum, as a number of the same type as `x`. On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
+
+- **Errors:** The function returns one of these status codes. Read `detail` for the cause.
+
+  - Status 4 (`RM_ORTHOPOLY_EMPTY_SLICE`): `coeffs` is empty. Correct the input.
+  - Status 1 (`RM_ORTHOPOLY_INVALID_INPUT`): `coeffs` has more than 1,048,577 entries. Correct the input.
+  - Status 1 (`RM_ORTHOPOLY_INVALID_INPUT`): An entry of `coeffs` is NaN or infinite. Correct the input.
+  - Status 1 (`RM_ORTHOPOLY_INVALID_INPUT`): `x` is NaN or infinite. Correct the input.
+  - Status 6 (`RM_ORTHOPOLY_NULL_POINTER`): a required pointer is null. Pass a valid pointer.
+  - Status 7 (`RM_ORTHOPOLY_PANIC`): the library caught an internal panic. This is a fault of the library. Report it on the issues page.
+
+- **Example:** This code goes in `main`, after `#include "ricemath_orthopoly.h"` and `#include <stdio.h>`.
+
+```c
+rm_orthopoly_error detail;
+const double coeffs[3] = {1.0, 2.0, 3.0};
+double out;
+if (rm_orthopoly_chebyshev_series(coeffs, 3, 0.5, &out, &detail) != RM_ORTHOPOLY_OK) { return 1; }
+printf("%.15g\n", out);
+```
+
+Printed result:
+
+```text
+0.5
+```
+
+- **Method:** It uses Clenshaw summation, which adds the terms from the last one back to the first, with no list in memory.
+
+### `legendre_series`
+
+- **In plain words:** Tells you the value at `x` of a sum of Legendre polynomials, when you know the factor of each one. Use it when you fitted a curve with this family and now need its value at a point.
+
+- **Call:** `int32_t rm_orthopoly_legendre_series(const double *coeffs, size_t len, double x, double *out, rm_orthopoly_error *detail);` The `float` form is `rm_orthopoly_legendre_series_f32`. It has the same arguments with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `coeffs` | `const double *` (`float` in `_f32`) | none | the factor of each polynomial; entry `k` goes with order `k`. | They have the unit of the curve. It must have 1 or more entries. Each entry must be finite. |
+| `len` | `size_t` | none | the number of items in the output list. | At least 1. At most 1,048,576. |
+| `x` | `double` (`float` in `_f32`) | none | the point. | It has no unit. It must be finite. The accuracy limits hold for `x` from -1 to 1. |
+| `out` | `double *` (`float` in `_f32`) | none | the output value. One item. | Not null. |
+| `detail` | `rm_orthopoly_error *` | none | the error detail. One item. | May be `NULL`. Then you get the status code only. |
+
+- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. The value of the sum, as a number of the same type as `x`. On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
+
+- **Errors:** The function returns one of these status codes. Read `detail` for the cause.
+
+  - Status 4 (`RM_ORTHOPOLY_EMPTY_SLICE`): `coeffs` is empty. Correct the input.
+  - Status 1 (`RM_ORTHOPOLY_INVALID_INPUT`): `coeffs` has more than 1,048,577 entries. Correct the input.
+  - Status 1 (`RM_ORTHOPOLY_INVALID_INPUT`): An entry of `coeffs` is NaN or infinite. Correct the input.
+  - Status 1 (`RM_ORTHOPOLY_INVALID_INPUT`): `x` is NaN or infinite. Correct the input.
+  - Status 6 (`RM_ORTHOPOLY_NULL_POINTER`): a required pointer is null. Pass a valid pointer.
+  - Status 7 (`RM_ORTHOPOLY_PANIC`): the library caught an internal panic. This is a fault of the library. Report it on the issues page.
+
+- **Example:** This code goes in `main`, after `#include "ricemath_orthopoly.h"` and `#include <stdio.h>`.
+
+```c
+rm_orthopoly_error detail;
+const double coeffs[3] = {1.0, 2.0, 3.0};
+double out;
+if (rm_orthopoly_legendre_series(coeffs, 3, 0.5, &out, &detail) != RM_ORTHOPOLY_OK) { return 1; }
+printf("%.15g\n", out);
+```
+
+Printed result:
+
+```text
+1.625
+```
+
+- **Method:** It uses Clenshaw summation, which adds the terms from the last one back to the first, with no list in memory.
+
+### `stieltjes`
+
+- **In plain words:** Finds the recurrence coefficients of a list of weighted points. Use it when you have measured points with masses and want the polynomials that fit them.
+
+- **Call:** `int32_t rm_orthopoly_stieltjes(const double *nodes, const double *weights, size_t n, double *alpha, double *beta, size_t m, double *work, rm_orthopoly_error *detail);` The `float` form is `rm_orthopoly_stieltjes_f32`. It has the same arguments with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `nodes` | `const double *` (`float` in `_f32`) | none | the points, `N` of them, in the unit of your variable. | Each must be finite. `N` is from 1 to 1,048,576. |
+| `weights` | `const double *` (`float` in `_f32`) | none | the mass of each point, `N` of them. | Each must be finite and greater than 0. |
+| `n` | `size_t` | none | the number of nodes or items. | At least 1. At most 1,048,576. |
+| `alpha` | `double *` (`float` in `_f32`) | none | a list of numbers that the caller makes. | Length as in the table of arrays in the technical notes. |
+| `beta` | `double *` (`float` in `_f32`) | none | a list of numbers that the caller makes. | Length as in the table of arrays in the technical notes. |
+| `m` | `size_t` | none | the number of coefficients to compute. | 1 to `n`. |
+| `work` | `double *` (`float` in `_f32`) | none | scratch list that the caller makes. | Length `2*n`. The contents on return are not defined. |
+| `detail` | `rm_orthopoly_error *` | none | the error detail. One item. | May be `NULL`. Then you get the status code only. |
+
+- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. On success, `alpha` and `beta` hold the coefficients. `beta[0]` is the total mass. On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
+
+- **Errors:** The function returns one of these status codes. Read `detail` for the cause.
+
+  - Status 4 (`RM_ORTHOPOLY_EMPTY_SLICE`): `nodes` is empty. Correct the input.
+  - Status 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`): `nodes` has more than 1,048,576 entries. Correct the input.
+  - Status 3 (`RM_ORTHOPOLY_LENGTH_MISMATCH`): `weights`, `alpha`, `beta` or `work` has a wrong length. Correct the input.
+  - Status 1 (`RM_ORTHOPOLY_INVALID_INPUT`): A node is NaN or infinite, or a weight is NaN, infinite or not above 0. Correct the input.
+  - Status 1 (`RM_ORTHOPOLY_INVALID_INPUT`): A residual norm is not above 0 or is not finite. This happens when there are too few different points. Correct the input.
+  - Status 6 (`RM_ORTHOPOLY_NULL_POINTER`): a required pointer is null. Pass a valid pointer.
+  - Status 7 (`RM_ORTHOPOLY_PANIC`): the library caught an internal panic. This is a fault of the library. Report it on the issues page.
+
+- **Example:** This code goes in `main`, after `#include "ricemath_orthopoly.h"` and `#include <stdio.h>`.
+
+```c
+rm_orthopoly_error detail;
+const double nodes[3] = {-1.0, 0.0, 1.0};
+const double weights[3] = {0.25, 0.5, 0.25};
+double alpha[2], beta[2], work[6];
+size_t i;
+if (rm_orthopoly_stieltjes(nodes, weights, 3, alpha, beta, 2, work, &detail) != RM_ORTHOPOLY_OK) { return 1; }
+for (i = 0; i < 2; ++i) {
+    printf("alpha = %.15g, beta = %.15g\n", alpha[i], beta[i]);
+}
+```
+
+Printed result:
+
+```text
+alpha = 0, beta = 1
+alpha = 0, beta = 0.5
+```
+
+- **Method:** It builds each polynomial from the two before it and measures its size with the weights (the discrete Stieltjes procedure).
+
+### `lanczos`
+
+- **In plain words:** Finds the recurrence coefficients of a list of weighted points, with a method that stays accurate when `stieltjes` loses digits. Use it for larger lists.
+
+- **Call:** `int32_t rm_orthopoly_lanczos(const double *nodes, const double *weights, size_t n, double *alpha, double *beta, size_t m, double *work, rm_orthopoly_error *detail);` The `float` form is `rm_orthopoly_lanczos_f32`. It has the same arguments with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `nodes` | `const double *` (`float` in `_f32`) | none | the points, `N` of them, in the unit of your variable. | Each must be finite. `N` is from 1 to 1,048,576. |
+| `weights` | `const double *` (`float` in `_f32`) | none | the mass of each point, `N` of them. | Each must be finite and greater than 0. |
+| `n` | `size_t` | none | the number of nodes or items. | At least 1. At most 1,048,576. |
+| `alpha` | `double *` (`float` in `_f32`) | none | a list of numbers that the caller makes. | Length as in the table of arrays in the technical notes. |
+| `beta` | `double *` (`float` in `_f32`) | none | a list of numbers that the caller makes. | Length as in the table of arrays in the technical notes. |
+| `m` | `size_t` | none | the number of coefficients to compute. | 1 to `n`. |
+| `work` | `double *` (`float` in `_f32`) | none | scratch list that the caller makes. | Length `2*n`. The contents on return are not defined. |
+| `detail` | `rm_orthopoly_error *` | none | the error detail. One item. | May be `NULL`. Then you get the status code only. |
+
+- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. On success, `alpha` and `beta` hold the coefficients. `beta[0]` is the total mass. On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
+
+- **Errors:** The function returns one of these status codes. Read `detail` for the cause.
+
+  - Status 4 (`RM_ORTHOPOLY_EMPTY_SLICE`): `nodes` is empty. Correct the input.
+  - Status 2 (`RM_ORTHOPOLY_ORDER_TOO_LARGE`): `nodes` has more than 1,048,576 entries. Correct the input.
+  - Status 3 (`RM_ORTHOPOLY_LENGTH_MISMATCH`): `weights`, `alpha`, `beta` or `work` has a wrong length. Correct the input.
+  - Status 1 (`RM_ORTHOPOLY_INVALID_INPUT`): A node is NaN or infinite, or a weight is NaN, infinite or not above 0. Correct the input.
+  - Status 6 (`RM_ORTHOPOLY_NULL_POINTER`): a required pointer is null. Pass a valid pointer.
+  - Status 7 (`RM_ORTHOPOLY_PANIC`): the library caught an internal panic. This is a fault of the library. Report it on the issues page.
+
+- **Example:** This code goes in `main`, after `#include "ricemath_orthopoly.h"` and `#include <stdio.h>`.
+
+```c
+rm_orthopoly_error detail;
+const double nodes[3] = {-1.0, 0.0, 1.0};
+const double weights[3] = {0.25, 0.5, 0.25};
+double alpha[2], beta[2], work[6];
+size_t i;
+if (rm_orthopoly_lanczos(nodes, weights, 3, alpha, beta, 2, work, &detail) != RM_ORTHOPOLY_OK) { return 1; }
+for (i = 0; i < 2; ++i) {
+    printf("alpha = %.15g, beta = %.15g\n", alpha[i], beta[i]);
+}
+```
+
+Printed result:
+
+```text
+alpha = 0, beta = 1
+alpha = 2.77555756156289e-17, beta = 0.5
+```
+
+- **Method:** It turns the problem into a matrix and reduces it with plane rotations (the Lanczos method).
+
+### `family_check`
+
+- **In plain words:** Tells you if the shape parameters of a family are allowed. Use it before you build a rule.
+
+- **Call:** `int32_t rm_orthopoly_family_check(int32_t family, double a, double b, rm_orthopoly_error *detail);` The `float` form is `rm_orthopoly_family_check_f32`. It has the same arguments with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `family` | `int32_t` | none | the family code, one of the `RM_ORTHOPOLY_FAMILY_` constants. | 0 to 7. Other codes give status 9. |
+| `a` | `double` (`float` in `_f32`) | none | the first shape parameter of the family (`alpha` or `lambda`). | Not used by families without a shape parameter; then use 0. |
+| `b` | `double` (`float` in `_f32`) | none | the second shape parameter of the family (`beta`). | Used by Jacobi only; otherwise use 0. |
+| `detail` | `rm_orthopoly_error *` | none | the error detail. One item. | May be `NULL`. Then you get the status code only. |
+
+- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. Nothing on success. On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
+
+- **Errors:** The function returns one of these status codes. Read `detail` for the cause.
+
+  - Status 1 (`RM_ORTHOPOLY_INVALID_INPUT`): A shape parameter is NaN, infinite or outside its allowed range. Correct the input.
+  - Status 6 (`RM_ORTHOPOLY_NULL_POINTER`): a required pointer is null. Pass a valid pointer.
+  - Status 7 (`RM_ORTHOPOLY_PANIC`): the library caught an internal panic. This is a fault of the library. Report it on the issues page.
+
+- **Example:** This code goes in `main`, after `#include "ricemath_orthopoly.h"` and `#include <stdio.h>`.
+
+```c
+rm_orthopoly_error detail;
+int32_t status = rm_orthopoly_family_check(RM_ORTHOPOLY_FAMILY_JACOBI, 0.5, 1.5, &detail);
+printf("status = %d (%s)\n", (int)status, rm_orthopoly_status_name(status));
+```
+
+Printed result:
+
+```text
+status = 0 (ok)
+```
+
+- **Method:** It compares each parameter with its bound.
+
+### `family_support`
+
+- **In plain words:** Tells you the range where the weight of the family lives. Use it to know where the nodes of a rule will fall.
+
+- **Call:** `int32_t rm_orthopoly_family_support(int32_t family, double a, double b, double *lo, double *hi);` The `float` form is `rm_orthopoly_family_support_f32`. It has the same arguments with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `family` | `int32_t` | none | the family code, one of the `RM_ORTHOPOLY_FAMILY_` constants. | 0 to 7. Other codes give status 9. |
+| `a` | `double` (`float` in `_f32`) | none | the first shape parameter of the family (`alpha` or `lambda`). | Not used by families without a shape parameter; then use 0. |
+| `b` | `double` (`float` in `_f32`) | none | the second shape parameter of the family (`beta`). | Used by Jacobi only; otherwise use 0. |
+| `lo` | `double *` (`float` in `_f32`) | none | the output low end of the support. One item. | Not null. |
+| `hi` | `double *` (`float` in `_f32`) | none | the output high end of the support. One item. | Not null. |
+
+- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. A pair with the low end and the high end of the range. An end can be infinite. On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
+
+- **Errors:** The function returns one of these status codes. Read `detail` for the cause.
+
+  - No status for an input error: this function does not check the parameters.
+
+- **Example:** This code goes in `main`, after `#include "ricemath_orthopoly.h"` and `#include <stdio.h>`.
+
+```c
+double lo, hi;
+if (rm_orthopoly_family_support(RM_ORTHOPOLY_FAMILY_LAGUERRE, 0.5, 0.0, &lo, &hi) != RM_ORTHOPOLY_OK) { return 1; }
+printf("support = [%g, %g]\n", lo, hi);
+```
+
+Printed result:
+
+```text
+support = [0, inf]
+```
+
+- **Method:** It reads the range from a table of families.
+
+### `family_is_symmetric`
+
+- **In plain words:** Tells you if the polynomials of the family are mirror images about zero. Use it to know if the nodes of a rule come in pairs of equal size and opposite sign.
+
+- **Call:** `int32_t rm_orthopoly_family_is_symmetric(int32_t family, double a, double b, int32_t *out);` The `float` form is `rm_orthopoly_family_is_symmetric_f32`. It has the same arguments with `float` in place of `double`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `family` | `int32_t` | none | the family code, one of the `RM_ORTHOPOLY_FAMILY_` constants. | 0 to 7. Other codes give status 9. |
+| `a` | `double` (`float` in `_f32`) | none | the first shape parameter of the family (`alpha` or `lambda`). | Not used by families without a shape parameter; then use 0. |
+| `b` | `double` (`float` in `_f32`) | none | the second shape parameter of the family (`beta`). | Used by Jacobi only; otherwise use 0. |
+| `out` | `int32_t *` | none | the output value. One item. | Not null. |
+
+- **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success. `true` or `false`. On success the outputs are written. On any other status the scalar outputs do not change and the output lists are not defined.
+
+- **Errors:** The function returns one of these status codes. Read `detail` for the cause.
+
+  - No status for an input error: this function does not check the parameters.
+
+- **Example:** This code goes in `main`, after `#include "ricemath_orthopoly.h"` and `#include <stdio.h>`.
+
+```c
+int32_t out;
+if (rm_orthopoly_family_is_symmetric(RM_ORTHOPOLY_FAMILY_HERMITE_H, 0.0, 0.0, &out) != RM_ORTHOPOLY_OK) { return 1; }
+printf("symmetric = %d\n", (int)out);
+```
+
+Printed result:
+
+```text
+symmetric = 1
+```
+
+- **Method:** It reads the answer from a table of families.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-orthopoly/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-orthopoly/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
+
+## Errors
+
+Every routine returns a status code. Check it before you use the outputs. The constants have the prefix `RM_ORTHOPOLY_`. The function `rm_orthopoly_status_name(status)` returns the name of a code.
+
+Status constants have the prefix `RM_ORTHOPOLY_`.
+
+| Code | Constant | Meaning |
+|---|---|---|
+| 0 | `OK` | Success |
+| 1 | `INVALID_INPUT` | Invalid input |
+| 2 | `ORDER_TOO_LARGE` | Order exceeds the limit |
+| 3 | `LENGTH_MISMATCH` | Slice lengths disagree |
+| 4 | `EMPTY_SLICE` | Empty slice |
+| 5 | `NO_CONVERGENCE` | Iteration did not converge |
+| 6 | `NULL_POINTER` | Required pointer is null |
+| 7 | `PANIC` | Caught Rust panic |
+| 8 | `UNKNOWN_ERROR` | Unrecognized core error |
+| 9 | `UNKNOWN_FAMILY` | Unrecognized family code |
+
+A caught panic returns 7. An aborting panic cannot be caught.
+
+### How to read the error detail
+
+Pass a pointer to an `rm_orthopoly_error` as `detail`, or pass `NULL` if you need no detail. The type is:
+
+```c
+typedef struct rm_orthopoly_error {
+    uint64_t value;
+    uint64_t limit;
+    int32_t status;
+    char name[20];
+    char reason[64];
+} rm_orthopoly_error;
+```
+
+If `detail` is not `NULL`, the library fills it once before it returns, also on success. At first `value`, `limit`, `name` and `reason` are zero, and `status` is the returned status. Then the library copies these fields for the error:
+
+| Status | Fields filled beyond `status` |
+|---|---|
+| 1 | Argument `name` and `reason` |
+| 2 | `name`, offending order into `value`, maximum into `limit` |
+| 3 | `name`, found length into `value`, expected length into `limit` |
+| 4 | `name` |
+| 5 | `reason` |
+| 0, 6, 7, 8, 9 | None |
+
+The library copies text as bytes. It cuts `name` at 19 bytes and `reason` at 63 bytes, and adds zero bytes. The functions `family_support` and `family_is_symmetric` have no `detail` argument. An unknown family code returns 9 before the output pointers are checked.
+
+## Number types
+
+- `double` (`f64`) has about 16 digits. The routines `rm_orthopoly_<name>` use it.
+- `float` (`f32`) has about 7 digits. The routines `rm_orthopoly_<name>_f32` use it. They have the same arguments with `float` in place of `double`, and the same list lengths.
+- `size_t` holds orders and list lengths. The largest order is `rm_orthopoly_max_order()`: 1,048,576.
+- `int32_t` holds status codes and family codes. Use these constants with the prefix `RM_ORTHOPOLY_FAMILY_`:
+
+Use the `RM_ORTHOPOLY_FAMILY_` prefix with these constants. Only the indicated
+parameters are used; ignored arguments may be zero.
+
+| Code | Constant | Family | `a` | `b` |
+|---|---|---|---|---|
+| 0 | `LEGENDRE` | Legendre | ignored | ignored |
+| 1 | `CHEBYSHEV_T` | Chebyshev T | ignored | ignored |
+| 2 | `CHEBYSHEV_U` | Chebyshev U | ignored | ignored |
+| 3 | `HERMITE_H` | Hermite H | ignored | ignored |
+| 4 | `HERMITE_HE` | Hermite He | ignored | ignored |
+| 5 | `LAGUERRE` | Generalized Laguerre | alpha | ignored |
+| 6 | `GEGENBAUER` | Gegenbauer | lambda | ignored |
+| 7 | `JACOBI` | Jacobi | alpha | beta |
+
+An unknown family returns 9 before scalar output pointer checks.
+
+Three more functions have no `float` form. `const char *rm_orthopoly_status_name(int32_t status)` returns the name of a status (`"unknown"` for other codes). `const char *rm_orthopoly_version(void)` returns the core version. `size_t rm_orthopoly_max_order(void)` returns the largest order. The returned strings are static and end with a zero byte. Do not free them.
+
+## Accuracy
+
+The library was compared with values from a 60-digit reference computation and with a second source (a numeric package). The comparison covers all 45 routines, each for `f64` and for `f32`. The [validation report](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/validation-report.json) lists each routine.
+
+- The errors are scaled errors: the error divided by the size that the test allows. For values this size is a machine epsilon times a magnitude. For Gauss rules it is a node scale or a weight. So you cannot read them as absolute errors.
+- The largest scaled error for `f64` is 5.317 (routine `gen_laguerre_l_with_derivative`).
+- The largest scaled error for `f32` is 2.878 (routine `gen_laguerre_l_with_derivative`).
+- The C library returns the same floating-point bits as the Rust routines for the same inputs.
+- Where a value overflows inside the Hermite zeros, there is no accuracy promise.
+
+## Release notes
+
+Newest first. Only changes that a C user can see are here. The [full change log](https://github.com/ricemath/ricemath-orthopoly/blob/main/CHANGELOG.md) has all changes.
+
+- **Unreleased:** nothing yet.
+- **0.1.1 (2026-12-08):** the version number is now 0.1.1, the same as in the other packages. The C functions do not change.
+- **0.1.0 (2026-12-08):** the repository holds the C library in `capi/`: 45 routines for `double` and `float`, the families, the status codes and the error detail. It is in this repository and in no package registry.
+
+## Help
+
+If you find a fault or have a question, open an issue: [the issues page](https://github.com/ricemath/ricemath-orthopoly/issues).
+
+## Technical notes
+
+This part is for people who maintain the library.
+
+The C library is a thin layer over the Rust crate. It has no algorithm of its own. The wrappers are in [`capi/src/lib.rs`](https://github.com/ricemath/ricemath-orthopoly/blob/main/capi/src/lib.rs).
+
+### Routines and arguments
 
 Names are `rm_orthopoly_<routine>` for `double` (f64) and
 `rm_orthopoly_<routine>_f32` for `float` (f32). The table lists all 45 numerical
@@ -102,74 +2583,7 @@ returns the status name (`"unknown"` for other codes), `const char *rm_orthopoly
 returns the core version, and `size_t rm_orthopoly_max_order(void)` returns the largest
 supported polynomial order. Returned strings are static and zero-terminated; do not free them.
 
-## Families
-
-Use the `RM_ORTHOPOLY_FAMILY_` prefix with these constants. Only the indicated
-parameters are used; ignored arguments may be zero.
-
-| Code | Constant | Family | `a` | `b` |
-|---|---|---|---|---|
-| 0 | `LEGENDRE` | Legendre | ignored | ignored |
-| 1 | `CHEBYSHEV_T` | Chebyshev T | ignored | ignored |
-| 2 | `CHEBYSHEV_U` | Chebyshev U | ignored | ignored |
-| 3 | `HERMITE_H` | Hermite H | ignored | ignored |
-| 4 | `HERMITE_HE` | Hermite He | ignored | ignored |
-| 5 | `LAGUERRE` | Generalized Laguerre | alpha | ignored |
-| 6 | `GEGENBAUER` | Gegenbauer | lambda | ignored |
-| 7 | `JACOBI` | Jacobi | alpha | beta |
-
-An unknown family returns 9 before scalar output pointer checks.
-
-## Status and error details
-
-Status constants have the prefix `RM_ORTHOPOLY_`.
-
-| Code | Constant | Meaning |
-|---|---|---|
-| 0 | `OK` | Success |
-| 1 | `INVALID_INPUT` | Invalid input |
-| 2 | `ORDER_TOO_LARGE` | Order exceeds the limit |
-| 3 | `LENGTH_MISMATCH` | Slice lengths disagree |
-| 4 | `EMPTY_SLICE` | Empty slice |
-| 5 | `NO_CONVERGENCE` | Iteration did not converge |
-| 6 | `NULL_POINTER` | Required pointer is null |
-| 7 | `PANIC` | Caught Rust panic |
-| 8 | `UNKNOWN_ERROR` | Unrecognized core error |
-| 9 | `UNKNOWN_FAMILY` | Unrecognized family code |
-
-The header lists the statuses for each routine. Core calls are inside
-`catch_unwind(AssertUnwindSafe(...))`: a caught unwinding panic returns 7 rather
-than unwinding across the C boundary. An aborting panic cannot be caught.
-
-The header declares:
-
-```c
-typedef struct rm_orthopoly_error {
-    uint64_t value;
-    uint64_t limit;
-    int32_t status;
-    char name[20];
-    char reason[64];
-} rm_orthopoly_error;
-```
-
-`detail` may be `NULL`. Otherwise the wrapper fills it once before return, including
-on success. Initially `value`, `limit`, `name` and `reason` are zero, and `status`
-is the returned status. It then copies these fields for the corresponding error:
-
-| Status | Fields filled beyond `status` |
-|---|---|
-| 1 | Argument `name` and `reason` |
-| 2 | `name`, offending order into `value`, maximum into `limit` |
-| 3 | `name`, found length into `value`, expected length into `limit` |
-| 4 | `name` |
-| 5 | `reason` |
-| 0, 6, 7, 8, 9 | None |
-
-Text is copied as bytes, truncated to 19 bytes for `name` or 63 for `reason`,
-followed by zero bytes. `family_support` and `family_is_symmetric` have no `detail` argument.
-
-## Arrays, outputs and threads
+### Arrays, outputs and threads
 
 The caller owns every array; the library allocates nothing. Supply the lengths
 listed above, including scratch storage. Non-null pointers must be aligned and
@@ -187,23 +2601,13 @@ array contents undefined. Work arrays are scratch storage. Check status before
 using outputs. There is no global state: calls on separate data may run at the same
 time. The caller must keep each call's writable storage separate.
 
-## Example
+### Checks
 
-[`capi/examples/example.c`](../capi/examples/example.c) evaluates Legendre and Jacobi
-polynomials, prints a three-point Gauss-Legendre rule, integrates `x^4 exp(-x^2)`
-over the real line by summing `w_i x_i^4` with a five-point Gauss-Hermite rule,
-reads Laguerre recurrence coefficients, and reports an invalid Gegenbauer parameter.
-Build it with the commands above, replacing `prog.c` with `capi/examples/example.c`.
-The gate builds it with both libraries and compares both outputs with this block.
+The gate builds the example with the static and the shared library. It compares both outputs with the block marked `expected output of capi/examples/example.c`. The test `capi/tests/page_examples.rs` compiles and runs each C block of this page, and compares its output with the text block after it.
 
-<!-- expected output of capi/examples/example.c -->
-```text
-P_3(0.5) = -0.4375
-Jacobi f32: value = -0.193288, derivative = -2.22106
-Legendre: node = -0.774596669241483, weight = 0.555555555555555
-Legendre: node = 0, weight = 0.888888888888889
-Legendre: node = 0.774596669241483, weight = 0.555555555555555
-Integral x^4 exp(-x^2) = 1.32934038817914
-Laguerre: alpha_2 = 5.5, beta_2 = 5
-Gegenbauer: status = 1 (invalid_input), name = lambda, reason = must be finite, greater than -1/2 and not 0
-```
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-orthopoly/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-orthopoly/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

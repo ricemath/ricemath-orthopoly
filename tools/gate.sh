@@ -199,6 +199,10 @@ python3 -I tools/check_fixtures.py
 step "each public routine is in a spec, each spec names a routine module (standard-library check)"
 python3 -I tools/check_specs.py
 
+step "user pages: function sections, plain words, footer and banned text (standard-library check)"
+python3 -I tools/check_pages.py --self-test
+python3 -I tools/check_pages.py
+
 step "cargo fmt --check"
 cargo fmt --all --check
 
@@ -378,8 +382,8 @@ python3 -I - <<'PY' || fail "wheel check failed"
 import pathlib, sys, zipfile
 wheels = sorted(pathlib.Path("target/wheels").glob("*.whl"))
 names = [w.name for w in wheels]
-if len(wheels) != 1 or not names[0].startswith("pyrmathorthopoly-0.1.1-cp311-abi3-") or names[0].endswith("-any.whl"):
-  sys.exit(f"expected one pyrmathorthopoly-0.1.1-cp311-abi3-<platform> wheel, found {names}")
+if len(wheels) != 1 or not names[0].startswith("pyrmathorthopoly-0.1.2-cp311-abi3-") or names[0].endswith("-any.whl"):
+  sys.exit(f"expected one pyrmathorthopoly-0.1.2-cp311-abi3-<platform> wheel, found {names}")
 content = zipfile.ZipFile(wheels[0]).namelist()
 if not any(n.startswith("pyrmathorthopoly/_native_pyo3.") and n.endswith((".so", ".pyd")) for n in content):
   sys.exit(f"{names[0]} holds no compiled module pyrmathorthopoly/_native_pyo3")
@@ -388,7 +392,7 @@ if "pyrmathorthopoly/_ctypes_api.py" not in content:
 print(names[0])
 PY
 python3 -m venv --system-site-packages target/wheel-venv
-target/wheel-venv/bin/python -m pip install -q --no-deps --no-index target/wheels/pyrmathorthopoly-0.1.1-cp311-abi3-*.whl
+target/wheel-venv/bin/python -m pip install -q --no-deps --no-index target/wheels/pyrmathorthopoly-0.1.2-cp311-abi3-*.whl
 mkdir -p target/wheel-run
 (
   root=$PWD; cd target/wheel-run
@@ -408,7 +412,7 @@ step "Python: pyo3 package (python/pyo3): fmt, clippy, build, wheel, tests"
     PYTHONPATH="$PWD/target/pyo3/site:$PWD/python" PYTHONDONTWRITEBYTECODE=1 RICEMATH_ORTHOPOLY_LIB="$PWD/target/release/libricemath_orthopoly_capi.so" RICEMATH_ORTHOPOLY_TRANSCRIPT="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/pyo3/tests
 )
 
-PATH="$PATH:$HOME/perl5/bin"; export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
+PATH="$HOME/perl5/bin:$PATH"; export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 PERL_FILES=$(find perl \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) 2>/dev/null | sort)
 for tool in perl podchecker perlcritic perltidy prove; do
   require_tool "$tool"
@@ -426,13 +430,26 @@ if [ -n "$PERL_FILES" ] && grep -nE '## *no critic' $PERL_FILES | grep -vE '## *
   fail "a no critic line needs a named policy and a ' -- ' reason"
 fi
 perlcritic --profile perl/.perlcriticrc $PERL_FILES
-step "Perl: perltidy -st shows no change"
+step "Perl: perltidy 20260826 -st shows no change"
+perl -MPerl::Tidy -e 'exit($Perl::Tidy::VERSION eq "20260826" ? 0 : 1)' || fail "required Perl::Tidy version is 20260826"
 for f in $PERL_FILES; do perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -; done
 step "Perl: tests under prove"
 cargo build --offline --locked $J --release -p ricemath-orthopoly-capi
 mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-orthopoly-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_ORTHOPOLY_LIB="$PWD/target/release/libricemath_orthopoly_capi.so" RICEMATH_ORTHOPOLY_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+step "Perl: standalone tarball test outside the repository"
+(
+  perl_lib="$PWD/target/release/libricemath_orthopoly_capi.so"
+  src_tmp=$(mktemp -d); out_tmp=$(mktemp -d)
+  trap 'rm -rf "$src_tmp" "$out_tmp"' EXIT
+  cp -R perl "$src_tmp/perl"
+  (cd "$src_tmp/perl" && perl Makefile.PL && make distcheck && make dist)
+  tar -xzf "$src_tmp/perl/Math-RiceMath-Orthopoly-v0.1.2.tar.gz" -C "$out_tmp"
+  cd "$out_tmp/Math-RiceMath-Orthopoly-v0.1.2"
+  unset RICEMATH_ORTHOPOLY_RESULTS
+  perl Makefile.PL && RICEMATH_ORTHOPOLY_LIB="$perl_lib" make test
+)
 
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check

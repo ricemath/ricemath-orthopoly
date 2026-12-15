@@ -31,6 +31,112 @@ function checkWorkflowPins(folder) {
 if (process.argv[2] === '--check-workflows') {
   checkWorkflowPins(process.argv[3]);
 } else {
+  // Given each gate prerequisite, when setup is checked, then its provider must exist.
+  function checkSetup(setup, gate = readFileSync(join(root, 'tools/gate.sh'), 'utf8')) {
+    const recipe = setup.replace(/\\\n/g, ' ').split('\n')
+      .map((line) => line.replace(/\s+#.*$/, '').trim()).filter((line) => !line.startsWith('#'));
+    const requireRecipe = (name, pattern) => assert.ok(recipe.some((line) => pattern.test(line)),
+      `setup: missing provider for ${name}`);
+    // Ubuntu supplies the shell, core utilities, git, awk, grep, sed, diff and tar.
+    // setup-node, setup-go and the Rust step supply these three toolchains.
+    const providers = new Set([...tools, 'perl', 'podchecker', 'perlcritic', 'perltidy', 'prove',
+      'mh_style', 'mh_lint', 'mh_metric', 'mkoctfile', 'octave', 'x86_64-w64-mingw32-gcc',
+      'wine', 'eslint', 'prettier']);
+    const declared = [...gate.matchAll(/for tool in ([^;\n]+); do/g)]
+      .flatMap((match) => match[1].split(/\s+/));
+    for (const match of gate.matchAll(/require_tool "([\w+.-]+)"|command -v ([\w+.-]+)/g)) {
+      declared.push(match[1] ?? match[2]);
+    }
+    for (const name of declared) assert.ok(providers.has(name), `setup: unknown gate tool ${name}`);
+    const pythonModules = new Set(['sysconfig', 'shutil', 'pytest', 'setuptools', 'wheel']);
+    for (const match of gate.matchAll(/python3 -c 'import (\w+)/g)) {
+      assert.ok(pythonModules.has(match[1]), `setup: unknown Python module ${match[1]}`);
+    }
+
+    const installedTargets = recipe.filter((line) => line.startsWith('rustup target add ')).join(' ');
+    const gateTargets = [...gate.matchAll(/for target in ([^;\n]+); do/g)]
+      .flatMap((match) => match[1].split(/\s+/));
+    const xllTarget = gate.match(/^XLL_TARGET=(\S+)$/m);
+    if (xllTarget) gateTargets.push(xllTarget[1]);
+    for (const target of gateTargets) {
+      assert.ok(installedTargets.split(/\s+/).includes(target), `setup: missing provider for ${target}`);
+    }
+    const apt = recipe.find((line) => line.startsWith('sudo apt-get install ')) ?? '';
+    const packages = apt.split(/\s+/).slice(4).map((item) => item.split('=')[0]);
+    // These packages supply the commands, headers, sysroot and optional binding tools.
+    for (const name of ['build-essential', 'clang-tidy', 'cppcheck', 'gcc-aarch64-linux-gnu',
+      'libc6-dev-arm64-cross', 'python3-dev', 'python3-venv', 'python3-pip', 'qemu-user',
+      'perl', 'cpanminus', 'octave', 'octave-dev', 'gcc-mingw-w64-x86-64', 'wine']) {
+      assert.ok(packages.includes(name), `setup: missing provider for ${name}`);
+    }
+    for (const [name, version] of [['Perl::Tidy', '20260826'], ['Perl::Critic', '1.156'],
+      ['FFI::Platypus', '2.12'], ['Test2::Suite', '0.000162']]) {
+      requireRecipe(name, new RegExp(`^cpanm .*--local-lib="\\$HOME/perl5" .*${name}@${version.replaceAll('.', '\\.')}($| )`));
+    }
+    for (const [name, version] of [['ruff', '0.17.6'], ['maturin', '1.16.0'],
+      ['pytest', '9.2.0'], ['setuptools', '78.1.1'], ['wheel', '0.46.3'], ['miss-hit', '0.9.44']]) {
+      requireRecipe(name, new RegExp(`^python3 -m pip install .* ${name}==${version.replaceAll('.', '\\.')}($| )`));
+    }
+    for (const [name, version] of [['typescript', '5.9.3'], ['eslint', '9.39.5'],
+      ['prettier', '3.10.1'], ['typescript-eslint', '8.74.0'], ['@types/node', '22.20.7']]) {
+      requireRecipe(name, new RegExp(`^npm install .*--prefix "\\$JS_TOOLS" .*${name}@${version.replaceAll('.', '\\.')}($| )`));
+    }
+    for (const [name, version] of [['mvdan.cc/gofumpt', 'v0.8.0'],
+      ['golang.org/x/tools/cmd/goimports', 'v0.31.0'], ['honnef.co/go/tools/cmd/staticcheck', 'v0.8.2'],
+      ['github.com/golangci/golangci-lint/v2/cmd/golangci-lint', 'v2.15.0']]) {
+      assert.ok(recipe.includes(`go install ${name}@${version}`), `setup: missing provider for ${name}`);
+    }
+    for (const target of [...targets, 'x86_64-pc-windows-gnu']) {
+      requireRecipe(target, new RegExp(`^rustup target add .*\\b${target}\\b`));
+    }
+    for (const component of ['rustfmt', 'clippy']) {
+      requireRecipe(component, new RegExp(`^rustup component add .*\\b${component}\\b`));
+    }
+    for (const manifest of ['Cargo.toml', 'python/pyo3/Cargo.toml']) {
+      assert.ok(recipe.includes(`cargo fetch --locked --manifest-path ${manifest}`),
+        `setup: missing fetch for ${manifest}`);
+    }
+    assert.ok(recipe.includes('export PATH="$HOME/perl5/bin:$HOME/.cargo/bin:$HOME/.local/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin"'),
+      'setup: local tools must take precedence');
+  }
+
+  const setup = readFileSync(join(root, '.github/workflows/gate-setup.sh'), 'utf8');
+  test('setup supplies the gate prerequisites at fixed language-tool versions', () => checkSetup(setup));
+  test('a new gate tool needs a setup provider', () => {
+    assert.throws(() => checkSetup(setup, 'for tool in new-checker; do\n  require_tool "$tool"\ndone'),
+      /setup: unknown gate tool new-checker/);
+  });
+  test('a new Python module needs a setup provider', () => {
+    assert.throws(() => checkSetup(setup, "python3 -c 'import new_module'"),
+      /setup: unknown Python module new_module/);
+  });
+  test('a new gate target needs an install', () => {
+    assert.throws(() => checkSetup(setup, 'for target in new-rust-target; do\n  require_target "$target"\ndone'),
+      /setup: missing provider for new-rust-target/);
+  });
+  for (const manifest of ['Cargo.toml', 'python/pyo3/Cargo.toml']) {
+    test(`setup fetch removal names ${manifest}`, () => {
+      const changed = setup.replace(`cargo fetch --locked --manifest-path ${manifest}`, '');
+      assert.throws(() => checkSetup(changed), (error) => error.message.includes(manifest));
+    });
+  }
+  test('Perl formatter version and search path agree with setup', () => {
+    const gate = readFileSync(join(root, 'tools/gate.sh'), 'utf8');
+    assert.match(gate, /PATH="\$HOME\/perl5\/bin:\$PATH"/);
+    assert.match(gate, /step "Perl: perltidy 20260826 -st shows no change"/);
+    assert.match(gate, /\$Perl::Tidy::VERSION eq "20260826"/);
+    assert.match(setup, /Perl::Tidy@20260826/);
+  });
+
+  // Given a removed install, when checked, then the error names that prerequisite.
+  for (const name of ['Perl::Tidy', 'setuptools', 'wheel', 'eslint', 'prettier', 'typescript-eslint',
+    '@types/node', 'python3-venv', 'gcc-aarch64-linux-gnu', 'x86_64-pc-windows-gnu']) {
+    test(`setup removal names ${name}`, () => {
+      const changed = setup.replaceAll(name, 'removed-prerequisite');
+      assert.throws(() => checkSetup(changed), (error) => error.message.includes(name));
+    });
+  }
+
   function prerequisiteCase({ missingTool, missingTarget, rustupFails = false, missingHeader = false, missingPytest = false }) {
     const folder = mkdtempSync(join(tmpdir(), 'gate-prerequisites-'));
     try {
@@ -124,7 +230,7 @@ if (process.argv[2] === '--check-workflows') {
     assert.equal((workflow.match(/^  \w+:$/gm) ?? []).length, 1);
     assert.match(workflow, /rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt\n\s+rustup default 1\.100\.1/);
     assert.doesNotMatch(workflow, /dtolnay\/rust-toolchain/);
-    assert.match(workflow, /node-version: 22/);
+    assert.match(workflow, /node-version: '22\.22\.1'/);
     assert.match(workflow, /go-version: '1\.26\.11'\n\s+cache: false/);
     assert.match(workflow, /run: bash \.github\/workflows\/gate-setup\.sh[\s\S]*run: node --test \.github\/workflows\/gate-prerequisites\.mjs[\s\S]*run: nice -n 10 tools\/gate\.sh/);
     checkWorkflowPins(join(root, '.github/workflows'));
@@ -275,28 +381,28 @@ if (process.argv[2] === '--check-workflows') {
     assert.equal(result.status, 1, result.stderr);
     assert.match(result.stderr, /cargo package --list failed/);
   });
-  test('release workflow: tag trigger, trusted publishing, pinned actions, no secrets', () => {
+  test('release workflow: tag trigger, organization token, pinned actions, one secret', () => {
     const text = readFileSync(join(root, '.github/workflows/release.yml'), 'utf8');
     assert.match(text, /^name: release$/m);
     assert.match(text, /^on:\n  push:\n    tags: \["v\*"\]\n\npermissions:\n  contents: read\n/m);
     assert.equal((text.match(/^ {2}[\w-]+:$/gm) ?? []).length, 3, 'only push, check and publish-crate');
     assert.doesNotMatch(text, /pull_request|workflow_dispatch|schedule/);
-    assert.doesNotMatch(text, /secrets\./);
+    assert.deepEqual(text.match(/secrets\.\w+/g), ['secrets.CARGO_REGISTRY_TOKEN']);
+    assert.doesNotMatch(text, /id-token|crates-io-auth-action|has never run/);
     const [check, publish] = text.split(/^ {2}publish-crate:$/m);
     assert.ok(publish, 'job publish-crate is required');
     assert.match(check, /^ {2}check:\n {4}runs-on: ubuntu-24\.04$/m);
-    assert.doesNotMatch(check, /id-token/);
+    assert.doesNotMatch(check, /secrets\./);
     assert.match(check, /run: nice -n 10 tools\/gate\.sh[\s\S]*test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"[\s\S]*run: cargo publish --dry-run --locked/);
     assert.match(publish, /^ {4}needs: check$/m);
     assert.match(publish, /^ {4}environment: crates-io$/m);
-    assert.match(publish, /^ {4}permissions:\n {6}contents: read\n {6}id-token: write$/m);
+    assert.match(publish, /^ {4}permissions:\n {6}contents: read$/m);
     assert.match(publish, /id: exists[\s\S]*index\.crates\.io\/ri\/ce\/ricemath-orthopoly/);
-    assert.match(publish, /uses: rust-lang\/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1\.0\.6\n {8}id: auth\n {8}if: steps\.exists\.outputs\.found == 'false'/);
-    assert.match(publish, /if: steps\.exists\.outputs\.found == 'false'\n {8}run: cargo publish --locked\n {8}env:\n {10}CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}/);
+    assert.match(publish, /if: steps\.exists\.outputs\.found == 'false'\n {8}run: cargo publish --locked\n {8}env:\n {10}CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}/);
     for (const line of text.split('\n').filter((row) => /^\s*(?:-\s*)?uses:/.test(row))) {
       assert.match(line, /@[0-9a-f]{40} # v\S+$/);
     }
-    assert.match(text, /never run[\s\S]*first version by hand[\s\S]*publishes nothing for a version that is on crates\.io/);
+    assert.match(text, /publishes nothing for a version\n# that is already on crates\.io/);
   });
   for (const [name, line, passes] of [
     ['unpinned action', '      - uses: actions/checkout@v4', false],

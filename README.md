@@ -1,5 +1,9 @@
 # ricemath-orthopoly
 
+**Languages:** [Rust](https://github.com/ricemath/ricemath-orthopoly/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-orthopoly/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-orthopoly/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-orthopoly/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#vb)
+
+This library does two jobs with special families of curves called orthogonal polynomials. First, it gives you the values of those curves at any point. Second, it gives you short lists of points and factors, called Gauss rules, to find the area under a curve. Engineers, scientists and data analysts use it when they must integrate or fit a smooth curve and do not want to compute it at thousands of points. For example, suppose each computation of your curve takes a long time. A Gauss rule with 5 points lets you compute the curve only 5 times, multiply each result by its factor and add them. For a smooth curve, the sum is very close to the true area. The library works on small devices, makes no memory requests and gives the same result on every platform.
+
 This Rust crate calculates classical orthogonal polynomials and Gaussian quadrature for engineers and scientists.
 It uses three-term recurrences, Golub–Welsch, Clenshaw summation, Stieltjes and Lanczos methods.
 
@@ -7,9 +11,11 @@ It uses three-term recurrences, Golub–Welsch, Clenshaw summation, Stieltjes an
 - It does not allocate memory.
 - The default build has no unsafe code.
 - It supports `f32` and `f64`.
-- All transcendental math uses `libm`. See [platform checks and limitations](docs/platforms.md).
+- All transcendental math uses `libm`. See [platform checks and limitations](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/platforms.md).
 
 ## Install
+
+Add the crate to your project:
 
 ```sh
 cargo add ricemath-orthopoly
@@ -21,47 +27,84 @@ Or add this line below `[dependencies]` in `Cargo.toml`:
 ricemath-orthopoly = "0.1"
 ```
 
-For `no_std`, use `ricemath-orthopoly = { version = "0.1", default-features = false }`.
+- Releases on crates.io: 0.1.0 (2026-12-08), 0.1.1 (2026-12-08) and 0.1.2 (2026-12-14).
+- The crate needs Rust 1.85 or newer. It uses the 2024 edition.
+- The crate works on every platform that Rust supports. See [platform checks and limitations](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/platforms.md).
+- For `no_std`, use `ricemath-orthopoly = { version = "0.1", default-features = false }`.
+- For faster batch kernels, use `cargo add ricemath-orthopoly --features simd`. See [Number types](#number-types).
 
-For JavaScript, use the npm package (see [docs/wasm.md](docs/wasm.md)):
-
-```sh
-npm install @ricemath/orthopoly
-```
-
-## Example
-
-This example evaluates a Legendre polynomial.
-Then it integrates `x²` over `[-1, 1]` with a Gauss-Legendre rule.
-All inputs and outputs are dimensionless.
-Put these lines in a function that returns `Result<(), ricemath_orthopoly::Error>`.
+Import what you need at the top of your file:
 
 ```rust
-    use ricemath_orthopoly::{gauss_legendre, legendre_p_with_derivative};
-    let (value, derivative) = legendre_p_with_derivative(2, 1.0_f64)?;
-    assert_eq!((value, derivative), (1.0, 3.0));
+use ricemath_orthopoly::{gauss_legendre, legendre_p};
+```
+
+### The same library in other languages
+
+- Python: `pip install pyrmathorthopoly` (PyPI, release 0.1.1 on 2026-12-13). See [the Python page](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/python.md).
+- JavaScript and TypeScript: `npm install @ricemath/orthopoly` (npm, release 0.1.1 on 2026-12-11). See [the JavaScript page](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/wasm.md).
+- Go: no release yet, so `go get` does not work yet. Build it from a checkout of this repository, as [the Go page](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/go.md) shows.
+- C, Perl, MATLAB and Octave, and Excel: these are in this repository and in no package registry. Build them from a checkout: see [C](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/c-api.md), [Perl](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/perl.md), [MATLAB and Octave](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/matlab.md), [Excel add-in](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/excel.md) and [Excel XLL](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/excel-xll.md).
+
+## Quick start
+
+This program evaluates a Legendre polynomial and its slope. Then it finds the integral of `x²` over `[-1, 1]` with a Gauss-Legendre rule.
+All inputs and outputs are dimensionless.
+
+```rust
+use ricemath_orthopoly::{Error, gauss_legendre, legendre_p_with_derivative};
+
+fn main() -> Result<(), Error> {
+    let (value, slope) = legendre_p_with_derivative(2, 1.0_f64)?;
+    println!("P2(1) = {value}, slope = {slope}");
     let mut nodes = [0.0_f64; 4];
     let mut weights = [0.0_f64; 4];
     gauss_legendre(&mut nodes, &mut weights)?;
     let integral: f64 = nodes.iter().zip(weights).map(|(x, w)| w * x * x).sum();
-    assert!((integral - 2.0 / 3.0).abs() < 16.0 * f64::EPSILON);
-    assert!(nodes.windows(2).all(|pair| pair.first() < pair.get(1)));
+    println!("integral of x^2 on [-1, 1] = {integral:.6}");
     Ok(())
+}
 ```
 
-## What you can calculate
+Printed result:
 
-- [Evaluate Legendre, Chebyshev, Hermite, Laguerre, Gegenbauer (ultraspherical) and Jacobi polynomials and derivatives](docs/guide/evaluate-orthogonal-polynomials.md).
-- [Calculate monic recurrence coefficients for classical families](docs/guide/compute-monic-recurrence-coefficients.md).
-- [Calculate Gaussian quadrature nodes and weights, including Radau and Lobatto rules](docs/guide/compute-gaussian-quadrature.md).
-- [Sum Chebyshev and Legendre series with Clenshaw summation](docs/guide/sum-chebyshev-and-legendre-series.md).
-- [Recover recurrence coefficients from a discrete measure with Stieltjes or Lanczos](docs/guide/compute-discrete-measure-recurrence.md).
+```text
+P2(1) = 1, slope = 3
+integral of x^2 on [-1, 1] = 0.666667
+```
 
-The [guide index](docs/guide/index.md) has a "Which function do I need?" map.
+This program shows an error. `NaN` is not a finite number, so the function returns `Error::InvalidInput`.
+
+```rust
+use ricemath_orthopoly::legendre_p;
+
+fn main() {
+    match legendre_p(2, f64::NAN) {
+        Ok(value) => println!("value = {value}"),
+        Err(error) => println!("error: {error}"),
+    }
+}
+```
+
+Printed result:
+
+```text
+error: invalid input x: must be finite
+```
 
 ## Functions
 
-The table shows each free function that [the crate root](src/lib.rs) exports.
+Each function has its own section below. The table is an index: click a name to go to its section.
+Each section works for `f32` and `f64`. In a call, `T` means one of these two types.
+
+- [Evaluate Legendre, Chebyshev, Hermite, Laguerre, Gegenbauer (ultraspherical) and Jacobi polynomials and derivatives](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/guide/evaluate-orthogonal-polynomials.md).
+- [Calculate monic recurrence coefficients for classical families](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/guide/compute-monic-recurrence-coefficients.md).
+- [Calculate Gaussian quadrature nodes and weights, including Radau and Lobatto rules](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/guide/compute-gaussian-quadrature.md).
+- [Sum Chebyshev and Legendre series with Clenshaw summation](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/guide/sum-chebyshev-and-legendre-series.md).
+- [Recover recurrence coefficients from a discrete measure with Stieltjes or Lanczos](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/guide/compute-discrete-measure-recurrence.md).
+
+The [guide index](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/guide/index.md) has a "Which function do I need?" map.
+The index lists each free function that [the crate root](https://github.com/ricemath/ricemath-orthopoly/blob/main/src/lib.rs) exports, and the three methods of `Family`.
 
 - `x`, family parameters, polynomial values, derivatives with respect to `x`, nodes and classical weights are dimensionless.
 - Orders, indices and slice lengths are counts.
@@ -70,70 +113,2237 @@ The table shows each free function that [the crate root](src/lib.rs) exports.
 - For that measure, positive-index `beta` has squared node units.
 - For that measure, `beta[0]` and quadrature weights have measure units.
 - Classical normalized coordinates are dimensionless.
-- Each function returns `Result<…, Error>`.
+- Each function returns `Result<…, Error>`, except the `Family` methods `support` and `is_symmetric`.
 - Fill forms return `()` and write caller slices.
 
 | Function | Returns or writes (units) | Main inputs (units) | Note |
 |---|---|---|---|
-| `chebyshev_t` | T_n (dimensionless) | n (count), x (dimensionless) | Chebyshev first kind; forward recurrence. |
-| `chebyshev_t_all` | T_k in out (dimensionless) | x (dimensionless), out (slice) | Chebyshev first kind; orders 0 through out.len() − 1. |
-| `chebyshev_t_with_derivative` | T_n and d/dx (dimensionless) | n (count), x (dimensionless) | Chebyshev first kind; differentiated recurrence. |
-| `chebyshev_u` | U_n (dimensionless) | n (count), x (dimensionless) | Chebyshev second kind; forward recurrence. |
-| `chebyshev_u_all` | U_k in out (dimensionless) | x (dimensionless), out (slice) | Chebyshev second kind; orders 0 through out.len() − 1. |
-| `chebyshev_u_with_derivative` | U_n and d/dx (dimensionless) | n (count), x (dimensionless) | Chebyshev second kind; differentiated recurrence. |
-| `legendre_p` | P_n (dimensionless) | n (count), x (dimensionless) | Legendre; forward recurrence. |
-| `legendre_p_all` | P_k in out (dimensionless) | x (dimensionless), out (slice) | Legendre; orders 0 through out.len() − 1. |
-| `legendre_p_with_derivative` | P_n and d/dx (dimensionless) | n (count), x (dimensionless) | Legendre; differentiated recurrence. |
-| `lanczos` | alpha, beta (recurrence units above) | nodes (node units), weights (measure units), outputs, work | Lanczos; m output pairs, work length 2N. |
-| `stieltjes` | alpha, beta (recurrence units above) | nodes (node units), weights (measure units), outputs, work | Discrete Stieltjes; m output pairs, work length 2N. |
-| `gauss_chebyshev_t` | nodes, weights (dimensionless) | equal output slices; n = nodes.len() | Weight (1−x²)^(−1/2) on [−1, 1]; closed form. |
-| `gauss_chebyshev_u` | nodes, weights (dimensionless) | equal output slices; n = nodes.len() | Weight (1−x²)^(1/2) on [−1, 1]; closed form. |
-| `gauss_gegenbauer` | nodes, weights (dimensionless) | lambda (dimensionless), equal nodes/weights/work | Weight (1−x²)^(lambda−1/2) on [−1, 1]; Golub–Welsch. |
-| `gauss_gen_laguerre` | nodes, weights (dimensionless) | alpha (dimensionless), equal nodes/weights/work | Weight x^alpha exp(−x) on [0, ∞); Golub–Welsch. |
-| `gauss_hermite` | nodes, weights (dimensionless) | nodes, weights, work (equal slices) | Weight exp(−x²) on the real line; Golub–Welsch. |
-| `gauss_hermite_e` | nodes, weights (dimensionless) | nodes, weights, work (equal slices) | Weight exp(−x²/2) on the real line; Golub–Welsch. |
-| `gauss_jacobi` | nodes, weights (dimensionless) | alpha, beta (dimensionless), equal nodes/weights/work | Weight (1−x)^alpha (1+x)^beta on [−1, 1]; Golub–Welsch. |
-| `gauss_laguerre` | nodes, weights (dimensionless) | nodes, weights, work (equal slices) | Weight exp(−x) on [0, ∞); Golub–Welsch. |
-| `gauss_legendre` | nodes, weights (dimensionless) | equal output slices; n = nodes.len() | Weight 1 on [−1, 1]; Newton iteration. |
-| `gauss_lobatto_legendre` | nodes, weights (dimensionless) | equal output slices; n ≥ 2 (count) | Weight 1 on [−1, 1]; includes both endpoints. |
-| `gauss_radau_legendre` | nodes, weights (dimensionless) | equal output slices; n ≥ 1 (count) | Weight 1 on [−1, 1]; includes left endpoint −1. |
-| `gegenbauer_c` | C_n^(lambda) (dimensionless) | n (count), lambda, x (dimensionless) | Gegenbauer / ultraspherical; forward recurrence. |
-| `gegenbauer_c_all` | C_k^(lambda) in out (dimensionless) | lambda, x (dimensionless), out (slice) | Gegenbauer / ultraspherical; orders 0 through out.len() − 1. |
-| `gegenbauer_c_with_derivative` | C_n^(lambda) and d/dx (dimensionless) | n (count), lambda, x (dimensionless) | Gegenbauer / ultraspherical; differentiated recurrence. |
-| `gauss_from_recurrence` | nodes (node units), weights (measure units) | alpha, beta (recurrence units), equal nodes/weights/work | All slices length n; Golub–Welsch with implicit QL and refinement. |
-| `hermite_h` | H_n (dimensionless) | n (count), x (dimensionless) | Physicists’ Hermite; forward recurrence. |
-| `hermite_h_all` | H_k in out (dimensionless) | x (dimensionless), out (slice) | Physicists’ Hermite; orders 0 through out.len() − 1. |
-| `hermite_h_with_derivative` | H_n and d/dx (dimensionless) | n (count), x (dimensionless) | Physicists’ Hermite; differentiated recurrence. |
-| `hermite_he` | He_n (dimensionless) | n (count), x (dimensionless) | Probabilists’ Hermite; forward recurrence. |
-| `hermite_he_all` | He_k in out (dimensionless) | x (dimensionless), out (slice) | Probabilists’ Hermite; orders 0 through out.len() − 1. |
-| `hermite_he_with_derivative` | He_n and d/dx (dimensionless) | n (count), x (dimensionless) | Probabilists’ Hermite; differentiated recurrence. |
-| `jacobi_p` | P_n^(alpha,beta) (dimensionless) | n (count), alpha, beta, x (dimensionless) | Jacobi; forward recurrence. |
-| `jacobi_p_all` | P_k^(alpha,beta) in out (dimensionless) | alpha, beta, x (dimensionless), out (slice) | Jacobi; orders 0 through out.len() − 1. |
-| `jacobi_p_with_derivative` | P_n^(alpha,beta) and d/dx (dimensionless) | n (count), alpha, beta, x (dimensionless) | Jacobi; differentiated recurrence. |
-| `gen_laguerre_l` | L_n^(alpha) (dimensionless) | n (count), alpha, x (dimensionless) | Generalized Laguerre; forward recurrence. |
-| `gen_laguerre_l_all` | L_k^(alpha) in out (dimensionless) | alpha, x (dimensionless), out (slice) | Generalized Laguerre; orders 0 through out.len() − 1. |
-| `gen_laguerre_l_with_derivative` | L_n^(alpha) and d/dx (dimensionless) | n (count), alpha, x (dimensionless) | Generalized Laguerre; differentiated recurrence. |
-| `laguerre_l` | L_n (dimensionless) | n (count), x (dimensionless) | Laguerre; forward recurrence. |
-| `laguerre_l_all` | L_k in out (dimensionless) | x (dimensionless), out (slice) | Laguerre; orders 0 through out.len() − 1. |
-| `laguerre_l_with_derivative` | L_n and d/dx (dimensionless) | n (count), x (dimensionless) | Laguerre; differentiated recurrence. |
-| `recurrence_coefficients` | (alpha_k, beta_k) (recurrence units above) | Family, k (count) | Monic convention; beta_0 is weight integral. |
-| `recurrence_table` | alpha, beta (recurrence units above) | Family, equal output slices | Indices 0 through len − 1. |
-| `chebyshev_series` | sum c_k T_k(x) (coefficient units) | finite coeffs (result units), x (dimensionless) | Clenshaw summation; c_0 is not halved. |
-| `legendre_series` | sum c_k P_k(x) (coefficient units) | finite coeffs (result units), x (dimensionless) | Clenshaw summation. |
+| [`chebyshev_t`](#chebyshev_t) | T_n (dimensionless) | n (count), x (dimensionless) | Chebyshev first kind; forward recurrence. |
+| [`chebyshev_t_all`](#chebyshev_t_all) | T_k in out (dimensionless) | x (dimensionless), out (slice) | Chebyshev first kind; orders 0 through out.len() − 1. |
+| [`chebyshev_t_with_derivative`](#chebyshev_t_with_derivative) | T_n and d/dx (dimensionless) | n (count), x (dimensionless) | Chebyshev first kind; differentiated recurrence. |
+| [`chebyshev_u`](#chebyshev_u) | U_n (dimensionless) | n (count), x (dimensionless) | Chebyshev second kind; forward recurrence. |
+| [`chebyshev_u_all`](#chebyshev_u_all) | U_k in out (dimensionless) | x (dimensionless), out (slice) | Chebyshev second kind; orders 0 through out.len() − 1. |
+| [`chebyshev_u_with_derivative`](#chebyshev_u_with_derivative) | U_n and d/dx (dimensionless) | n (count), x (dimensionless) | Chebyshev second kind; differentiated recurrence. |
+| [`legendre_p`](#legendre_p) | P_n (dimensionless) | n (count), x (dimensionless) | Legendre; forward recurrence. |
+| [`legendre_p_all`](#legendre_p_all) | P_k in out (dimensionless) | x (dimensionless), out (slice) | Legendre; orders 0 through out.len() − 1. |
+| [`legendre_p_with_derivative`](#legendre_p_with_derivative) | P_n and d/dx (dimensionless) | n (count), x (dimensionless) | Legendre; differentiated recurrence. |
+| [`lanczos`](#lanczos) | alpha, beta (recurrence units above) | nodes (node units), weights (measure units), outputs, work | Lanczos; m output pairs, work length 2N. |
+| [`stieltjes`](#stieltjes) | alpha, beta (recurrence units above) | nodes (node units), weights (measure units), outputs, work | Discrete Stieltjes; m output pairs, work length 2N. |
+| [`gauss_chebyshev_t`](#gauss_chebyshev_t) | nodes, weights (dimensionless) | equal output slices; n = nodes.len() | Weight (1−x²)^(−1/2) on [−1, 1]; closed form. |
+| [`gauss_chebyshev_u`](#gauss_chebyshev_u) | nodes, weights (dimensionless) | equal output slices; n = nodes.len() | Weight (1−x²)^(1/2) on [−1, 1]; closed form. |
+| [`gauss_gegenbauer`](#gauss_gegenbauer) | nodes, weights (dimensionless) | lambda (dimensionless), equal nodes/weights/work | Weight (1−x²)^(lambda−1/2) on [−1, 1]; Golub–Welsch. |
+| [`gauss_gen_laguerre`](#gauss_gen_laguerre) | nodes, weights (dimensionless) | alpha (dimensionless), equal nodes/weights/work | Weight x^alpha exp(−x) on [0, ∞); Golub–Welsch. |
+| [`gauss_hermite`](#gauss_hermite) | nodes, weights (dimensionless) | nodes, weights, work (equal slices) | Weight exp(−x²) on the real line; Golub–Welsch. |
+| [`gauss_hermite_e`](#gauss_hermite_e) | nodes, weights (dimensionless) | nodes, weights, work (equal slices) | Weight exp(−x²/2) on the real line; Golub–Welsch. |
+| [`gauss_jacobi`](#gauss_jacobi) | nodes, weights (dimensionless) | alpha, beta (dimensionless), equal nodes/weights/work | Weight (1−x)^alpha (1+x)^beta on [−1, 1]; Golub–Welsch. |
+| [`gauss_laguerre`](#gauss_laguerre) | nodes, weights (dimensionless) | nodes, weights, work (equal slices) | Weight exp(−x) on [0, ∞); Golub–Welsch. |
+| [`gauss_legendre`](#gauss_legendre) | nodes, weights (dimensionless) | equal output slices; n = nodes.len() | Weight 1 on [−1, 1]; Newton iteration. |
+| [`gauss_lobatto_legendre`](#gauss_lobatto_legendre) | nodes, weights (dimensionless) | equal output slices; n ≥ 2 (count) | Weight 1 on [−1, 1]; includes both endpoints. |
+| [`gauss_radau_legendre`](#gauss_radau_legendre) | nodes, weights (dimensionless) | equal output slices; n ≥ 1 (count) | Weight 1 on [−1, 1]; includes left endpoint −1. |
+| [`gegenbauer_c`](#gegenbauer_c) | C_n^(lambda) (dimensionless) | n (count), lambda, x (dimensionless) | Gegenbauer / ultraspherical; forward recurrence. |
+| [`gegenbauer_c_all`](#gegenbauer_c_all) | C_k^(lambda) in out (dimensionless) | lambda, x (dimensionless), out (slice) | Gegenbauer / ultraspherical; orders 0 through out.len() − 1. |
+| [`gegenbauer_c_with_derivative`](#gegenbauer_c_with_derivative) | C_n^(lambda) and d/dx (dimensionless) | n (count), lambda, x (dimensionless) | Gegenbauer / ultraspherical; differentiated recurrence. |
+| [`gauss_from_recurrence`](#gauss_from_recurrence) | nodes (node units), weights (measure units) | alpha, beta (recurrence units), equal nodes/weights/work | All slices length n; Golub–Welsch with implicit QL and refinement. |
+| [`hermite_h`](#hermite_h) | H_n (dimensionless) | n (count), x (dimensionless) | Physicists’ Hermite; forward recurrence. |
+| [`hermite_h_all`](#hermite_h_all) | H_k in out (dimensionless) | x (dimensionless), out (slice) | Physicists’ Hermite; orders 0 through out.len() − 1. |
+| [`hermite_h_with_derivative`](#hermite_h_with_derivative) | H_n and d/dx (dimensionless) | n (count), x (dimensionless) | Physicists’ Hermite; differentiated recurrence. |
+| [`hermite_he`](#hermite_he) | He_n (dimensionless) | n (count), x (dimensionless) | Probabilists’ Hermite; forward recurrence. |
+| [`hermite_he_all`](#hermite_he_all) | He_k in out (dimensionless) | x (dimensionless), out (slice) | Probabilists’ Hermite; orders 0 through out.len() − 1. |
+| [`hermite_he_with_derivative`](#hermite_he_with_derivative) | He_n and d/dx (dimensionless) | n (count), x (dimensionless) | Probabilists’ Hermite; differentiated recurrence. |
+| [`jacobi_p`](#jacobi_p) | P_n^(alpha,beta) (dimensionless) | n (count), alpha, beta, x (dimensionless) | Jacobi; forward recurrence. |
+| [`jacobi_p_all`](#jacobi_p_all) | P_k^(alpha,beta) in out (dimensionless) | alpha, beta, x (dimensionless), out (slice) | Jacobi; orders 0 through out.len() − 1. |
+| [`jacobi_p_with_derivative`](#jacobi_p_with_derivative) | P_n^(alpha,beta) and d/dx (dimensionless) | n (count), alpha, beta, x (dimensionless) | Jacobi; differentiated recurrence. |
+| [`gen_laguerre_l`](#gen_laguerre_l) | L_n^(alpha) (dimensionless) | n (count), alpha, x (dimensionless) | Generalized Laguerre; forward recurrence. |
+| [`gen_laguerre_l_all`](#gen_laguerre_l_all) | L_k^(alpha) in out (dimensionless) | alpha, x (dimensionless), out (slice) | Generalized Laguerre; orders 0 through out.len() − 1. |
+| [`gen_laguerre_l_with_derivative`](#gen_laguerre_l_with_derivative) | L_n^(alpha) and d/dx (dimensionless) | n (count), alpha, x (dimensionless) | Generalized Laguerre; differentiated recurrence. |
+| [`laguerre_l`](#laguerre_l) | L_n (dimensionless) | n (count), x (dimensionless) | Laguerre; forward recurrence. |
+| [`laguerre_l_all`](#laguerre_l_all) | L_k in out (dimensionless) | x (dimensionless), out (slice) | Laguerre; orders 0 through out.len() − 1. |
+| [`laguerre_l_with_derivative`](#laguerre_l_with_derivative) | L_n and d/dx (dimensionless) | n (count), x (dimensionless) | Laguerre; differentiated recurrence. |
+| [`recurrence_coefficients`](#recurrence_coefficients) | (alpha_k, beta_k) (recurrence units above) | Family, k (count) | Monic convention; beta_0 is weight integral. |
+| [`recurrence_table`](#recurrence_table) | alpha, beta (recurrence units above) | Family, equal output slices | Indices 0 through len − 1. |
+| [`chebyshev_series`](#chebyshev_series) | sum c_k T_k(x) (coefficient units) | finite coeffs (result units), x (dimensionless) | Clenshaw summation; c_0 is not halved. |
+| [`legendre_series`](#legendre_series) | sum c_k P_k(x) (coefficient units) | finite coeffs (result units), x (dimensionless) | Clenshaw summation. |
+| [`Family::check`](#familycheck) | nothing (`()`) | the family | Checks the shape parameters. |
+| [`Family::support`](#familysupport) | low and high end (dimensionless) | the family | Gives the range of the weight. |
+| [`Family::is_symmetric`](#familyis_symmetric) | `bool` | the family | Tells if the family is symmetric about zero. |
 
-## Errors and number types
+### `legendre_p`
+
+- **In plain words:** Tells you the value of the Legendre polynomial of order `n` at the point `x`. Use it when you need one value, because it is the basic family on the range -1 to 1, used for averages and for curve fitting.
+
+- **Call:**
+
+  ```rust
+  pub fn legendre_p<T: Float>(n: usize, x: T) -> Result<T, Error>;
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `n` | `usize` | count | the order of the polynomial. | It must be 0 or more and at most `MAX_ORDER` (1,048,576). |
+  | `x` | `T` | none (dimensionless) | the point where you want the value. | It must be finite (not NaN and not infinite). Most uses take `x` from -1 to 1 for this family. |
+
+- **Result:** `Result<T, Error>`. The value, as a number of the same type as `x` (`f32` or `f64`).
+
+- **Errors:**
+
+  - `Error::OrderTooLarge`: `n` is above `MAX_ORDER` (1,048,576). To correct it, use an order or length of at most `MAX_ORDER`.
+  - `Error::InvalidInput`: `x` is NaN or infinite. To correct it, give finite values that are inside the limits in the table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_orthopoly::legendre_p;
+  let value = legendre_p(3, 0.5_f64)?;
+  println!("{value:.6}");
+  ```
+
+  Printed result:
+
+  ```text
+  -0.437500
+  ```
+
+- **Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### `legendre_p_with_derivative`
+
+- **In plain words:** Tells you the value of the Legendre polynomial and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
+
+- **Call:**
+
+  ```rust
+  pub fn legendre_p_with_derivative<T: Float>(n: usize, x: T) -> Result<(T, T), Error>;
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `n` | `usize, x: T) -> Result<(T` | count | the order of the polynomial. | It must be 0 or more and at most `MAX_ORDER` (1,048,576). |
+  | `x` | `?` | none (dimensionless) | the point where you want the value. | It must be finite (not NaN and not infinite). Most uses take `x` from -1 to 1 for this family. |
+
+- **Result:** `Result<(T, T), Error>`. A pair: the value and the slope, both of the same type as `x`.
+
+- **Errors:**
+
+  - `Error::OrderTooLarge`: `n` is above `MAX_ORDER` (1,048,576). To correct it, use an order or length of at most `MAX_ORDER`.
+  - `Error::InvalidInput`: `x` is NaN or infinite. To correct it, give finite values that are inside the limits in the table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_orthopoly::legendre_p_with_derivative;
+  let (value, slope) = legendre_p_with_derivative(3, 0.5_f64)?;
+  println!("{value:.6} {slope:.6}");
+  ```
+
+  Printed result:
+
+  ```text
+  -0.437500 0.375000
+  ```
+
+- **Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### `legendre_p_all`
+
+- **In plain words:** Fills a list with the values of the Legendre polynomial for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
+
+- **Call:**
+
+  ```rust
+  pub fn legendre_p_all<T: Float>(x: T, out: &mut [T]) -> Result<(), Error>;
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `T` | none (dimensionless) | the point where you want the values. | It must be finite (not NaN and not infinite). |
+  | `out` | `&mut [T]) -> Result<(` | none (dimensionless) | the list (slice) that receives the values. | The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577. |
+
+- **Result:** `Result<(), Error>`. Nothing. On success, `out[k]` holds the value for order `k`. On failure, `out` stays unchanged.
+
+- **Errors:**
+
+  - `Error::EmptySlice`: `out` is empty. To correct it, give a slice with at least one entry.
+  - `Error::OrderTooLarge`: `out` has more than 1,048,577 entries (the order is above `MAX_ORDER`). To correct it, use an order or length of at most `MAX_ORDER`.
+  - `Error::InvalidInput`: `x` is NaN or infinite. To correct it, give finite values that are inside the limits in the table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_orthopoly::legendre_p_all;
+  let mut out = [0.0_f64; 4];
+  legendre_p_all(0.5_f64, &mut out)?;
+  println!("{out:.6?}");
+  ```
+
+  Printed result:
+
+  ```text
+  [1.000000, 0.500000, -0.125000, -0.437500]
+  ```
+
+- **Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### `chebyshev_t`
+
+- **In plain words:** Tells you the value of the Chebyshev polynomial of the first kind of order `n` at the point `x`. Use it when you need one value, because it stays between -1 and 1 on the range -1 to 1, so it is good for curve fitting.
+
+- **Call:**
+
+  ```rust
+  pub fn chebyshev_t<T: Float>(n: usize, x: T) -> Result<T, Error>;
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `n` | `usize` | count | the order of the polynomial. | It must be 0 or more and at most `MAX_ORDER` (1,048,576). |
+  | `x` | `T` | none (dimensionless) | the point where you want the value. | It must be finite (not NaN and not infinite). Most uses take `x` from -1 to 1 for this family. |
+
+- **Result:** `Result<T, Error>`. The value, as a number of the same type as `x` (`f32` or `f64`).
+
+- **Errors:**
+
+  - `Error::OrderTooLarge`: `n` is above `MAX_ORDER` (1,048,576). To correct it, use an order or length of at most `MAX_ORDER`.
+  - `Error::InvalidInput`: `x` is NaN or infinite. To correct it, give finite values that are inside the limits in the table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_orthopoly::chebyshev_t;
+  let value = chebyshev_t(3, 0.5_f64)?;
+  println!("{value:.6}");
+  ```
+
+  Printed result:
+
+  ```text
+  -1.000000
+  ```
+
+- **Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### `chebyshev_t_with_derivative`
+
+- **In plain words:** Tells you the value of the Chebyshev polynomial of the first kind and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
+
+- **Call:**
+
+  ```rust
+  pub fn chebyshev_t_with_derivative<T: Float>(n: usize, x: T) -> Result<(T, T), Error>;
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `n` | `usize, x: T) -> Result<(T` | count | the order of the polynomial. | It must be 0 or more and at most `MAX_ORDER` (1,048,576). |
+  | `x` | `?` | none (dimensionless) | the point where you want the value. | It must be finite (not NaN and not infinite). Most uses take `x` from -1 to 1 for this family. |
+
+- **Result:** `Result<(T, T), Error>`. A pair: the value and the slope, both of the same type as `x`.
+
+- **Errors:**
+
+  - `Error::OrderTooLarge`: `n` is above `MAX_ORDER` (1,048,576). To correct it, use an order or length of at most `MAX_ORDER`.
+  - `Error::InvalidInput`: `x` is NaN or infinite. To correct it, give finite values that are inside the limits in the table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_orthopoly::chebyshev_t_with_derivative;
+  let (value, slope) = chebyshev_t_with_derivative(3, 0.5_f64)?;
+  println!("{value:.6} {slope:.6}");
+  ```
+
+  Printed result:
+
+  ```text
+  -1.000000 0.000000
+  ```
+
+- **Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### `chebyshev_t_all`
+
+- **In plain words:** Fills a list with the values of the Chebyshev polynomial of the first kind for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
+
+- **Call:**
+
+  ```rust
+  pub fn chebyshev_t_all<T: Float>(x: T, out: &mut [T]) -> Result<(), Error>;
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `T` | none (dimensionless) | the point where you want the values. | It must be finite (not NaN and not infinite). |
+  | `out` | `&mut [T]) -> Result<(` | none (dimensionless) | the list (slice) that receives the values. | The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577. |
+
+- **Result:** `Result<(), Error>`. Nothing. On success, `out[k]` holds the value for order `k`. On failure, `out` stays unchanged.
+
+- **Errors:**
+
+  - `Error::EmptySlice`: `out` is empty. To correct it, give a slice with at least one entry.
+  - `Error::OrderTooLarge`: `out` has more than 1,048,577 entries (the order is above `MAX_ORDER`). To correct it, use an order or length of at most `MAX_ORDER`.
+  - `Error::InvalidInput`: `x` is NaN or infinite. To correct it, give finite values that are inside the limits in the table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_orthopoly::chebyshev_t_all;
+  let mut out = [0.0_f64; 4];
+  chebyshev_t_all(0.5_f64, &mut out)?;
+  println!("{out:.6?}");
+  ```
+
+  Printed result:
+
+  ```text
+  [1.000000, 0.500000, -0.500000, -1.000000]
+  ```
+
+- **Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### `chebyshev_u`
+
+- **In plain words:** Tells you the value of the Chebyshev polynomial of the second kind of order `n` at the point `x`. Use it when you need one value, because it is the partner of the first kind and is used in some integrals.
+
+- **Call:**
+
+  ```rust
+  pub fn chebyshev_u<T: Float>(n: usize, x: T) -> Result<T, Error>;
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `n` | `usize` | count | the order of the polynomial. | It must be 0 or more and at most `MAX_ORDER` (1,048,576). |
+  | `x` | `T` | none (dimensionless) | the point where you want the value. | It must be finite (not NaN and not infinite). Most uses take `x` from -1 to 1 for this family. |
+
+- **Result:** `Result<T, Error>`. The value, as a number of the same type as `x` (`f32` or `f64`).
+
+- **Errors:**
+
+  - `Error::OrderTooLarge`: `n` is above `MAX_ORDER` (1,048,576). To correct it, use an order or length of at most `MAX_ORDER`.
+  - `Error::InvalidInput`: `x` is NaN or infinite. To correct it, give finite values that are inside the limits in the table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_orthopoly::chebyshev_u;
+  let value = chebyshev_u(3, 0.5_f64)?;
+  println!("{value:.6}");
+  ```
+
+  Printed result:
+
+  ```text
+  -1.000000
+  ```
+
+- **Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### `chebyshev_u_with_derivative`
+
+- **In plain words:** Tells you the value of the Chebyshev polynomial of the second kind and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
+
+- **Call:**
+
+  ```rust
+  pub fn chebyshev_u_with_derivative<T: Float>(n: usize, x: T) -> Result<(T, T), Error>;
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `n` | `usize, x: T) -> Result<(T` | count | the order of the polynomial. | It must be 0 or more and at most `MAX_ORDER` (1,048,576). |
+  | `x` | `?` | none (dimensionless) | the point where you want the value. | It must be finite (not NaN and not infinite). Most uses take `x` from -1 to 1 for this family. |
+
+- **Result:** `Result<(T, T), Error>`. A pair: the value and the slope, both of the same type as `x`.
+
+- **Errors:**
+
+  - `Error::OrderTooLarge`: `n` is above `MAX_ORDER` (1,048,576). To correct it, use an order or length of at most `MAX_ORDER`.
+  - `Error::InvalidInput`: `x` is NaN or infinite. To correct it, give finite values that are inside the limits in the table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_orthopoly::chebyshev_u_with_derivative;
+  let (value, slope) = chebyshev_u_with_derivative(3, 0.5_f64)?;
+  println!("{value:.6} {slope:.6}");
+  ```
+
+  Printed result:
+
+  ```text
+  -1.000000 2.000000
+  ```
+
+- **Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### `chebyshev_u_all`
+
+- **In plain words:** Fills a list with the values of the Chebyshev polynomial of the second kind for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
+
+- **Call:**
+
+  ```rust
+  pub fn chebyshev_u_all<T: Float>(x: T, out: &mut [T]) -> Result<(), Error>;
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `T` | none (dimensionless) | the point where you want the values. | It must be finite (not NaN and not infinite). |
+  | `out` | `&mut [T]) -> Result<(` | none (dimensionless) | the list (slice) that receives the values. | The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577. |
+
+- **Result:** `Result<(), Error>`. Nothing. On success, `out[k]` holds the value for order `k`. On failure, `out` stays unchanged.
+
+- **Errors:**
+
+  - `Error::EmptySlice`: `out` is empty. To correct it, give a slice with at least one entry.
+  - `Error::OrderTooLarge`: `out` has more than 1,048,577 entries (the order is above `MAX_ORDER`). To correct it, use an order or length of at most `MAX_ORDER`.
+  - `Error::InvalidInput`: `x` is NaN or infinite. To correct it, give finite values that are inside the limits in the table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_orthopoly::chebyshev_u_all;
+  let mut out = [0.0_f64; 4];
+  chebyshev_u_all(0.5_f64, &mut out)?;
+  println!("{out:.6?}");
+  ```
+
+  Printed result:
+
+  ```text
+  [1.000000, 1.000000, 0.000000, -1.000000]
+  ```
+
+- **Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### `hermite_h`
+
+- **In plain words:** Tells you the value of the Hermite polynomial in the physicists' form of order `n` at the point `x`. Use it when you need one value, because it fits problems on the whole number line, such as the quantum oscillator.
+
+- **Call:**
+
+  ```rust
+  pub fn hermite_h<T: Float>(n: usize, x: T) -> Result<T, Error>;
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `n` | `usize` | count | the order of the polynomial. | It must be 0 or more and at most `MAX_ORDER` (1,048,576). |
+  | `x` | `T` | none (dimensionless) | the point where you want the value. | It must be finite (not NaN and not infinite). Any finite number is allowed. |
+
+- **Result:** `Result<T, Error>`. The value, as a number of the same type as `x` (`f32` or `f64`).
+
+- **Errors:**
+
+  - `Error::OrderTooLarge`: `n` is above `MAX_ORDER` (1,048,576). To correct it, use an order or length of at most `MAX_ORDER`.
+  - `Error::InvalidInput`: `x` is NaN or infinite. To correct it, give finite values that are inside the limits in the table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_orthopoly::hermite_h;
+  let value = hermite_h(3, 1.5_f64)?;
+  println!("{value:.6}");
+  ```
+
+  Printed result:
+
+  ```text
+  9.000000
+  ```
+
+- **Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### `hermite_h_with_derivative`
+
+- **In plain words:** Tells you the value of the Hermite polynomial in the physicists' form and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
+
+- **Call:**
+
+  ```rust
+  pub fn hermite_h_with_derivative<T: Float>(n: usize, x: T) -> Result<(T, T), Error>;
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `n` | `usize, x: T) -> Result<(T` | count | the order of the polynomial. | It must be 0 or more and at most `MAX_ORDER` (1,048,576). |
+  | `x` | `?` | none (dimensionless) | the point where you want the value. | It must be finite (not NaN and not infinite). Any finite number is allowed. |
+
+- **Result:** `Result<(T, T), Error>`. A pair: the value and the slope, both of the same type as `x`.
+
+- **Errors:**
+
+  - `Error::OrderTooLarge`: `n` is above `MAX_ORDER` (1,048,576). To correct it, use an order or length of at most `MAX_ORDER`.
+  - `Error::InvalidInput`: `x` is NaN or infinite. To correct it, give finite values that are inside the limits in the table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_orthopoly::hermite_h_with_derivative;
+  let (value, slope) = hermite_h_with_derivative(3, 1.5_f64)?;
+  println!("{value:.6} {slope:.6}");
+  ```
+
+  Printed result:
+
+  ```text
+  9.000000 42.000000
+  ```
+
+- **Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### `hermite_h_all`
+
+- **In plain words:** Fills a list with the values of the Hermite polynomial in the physicists' form for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
+
+- **Call:**
+
+  ```rust
+  pub fn hermite_h_all<T: Float>(x: T, out: &mut [T]) -> Result<(), Error>;
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `T` | none (dimensionless) | the point where you want the values. | It must be finite (not NaN and not infinite). |
+  | `out` | `&mut [T]) -> Result<(` | none (dimensionless) | the list (slice) that receives the values. | The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577. |
+
+- **Result:** `Result<(), Error>`. Nothing. On success, `out[k]` holds the value for order `k`. On failure, `out` stays unchanged.
+
+- **Errors:**
+
+  - `Error::EmptySlice`: `out` is empty. To correct it, give a slice with at least one entry.
+  - `Error::OrderTooLarge`: `out` has more than 1,048,577 entries (the order is above `MAX_ORDER`). To correct it, use an order or length of at most `MAX_ORDER`.
+  - `Error::InvalidInput`: `x` is NaN or infinite. To correct it, give finite values that are inside the limits in the table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_orthopoly::hermite_h_all;
+  let mut out = [0.0_f64; 4];
+  hermite_h_all(1.5_f64, &mut out)?;
+  println!("{out:.6?}");
+  ```
+
+  Printed result:
+
+  ```text
+  [1.000000, 3.000000, 7.000000, 9.000000]
+  ```
+
+- **Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### `hermite_he`
+
+- **In plain words:** Tells you the value of the Hermite polynomial in the probabilists' form of order `n` at the point `x`. Use it when you need one value, because it fits problems with the bell curve of statistics.
+
+- **Call:**
+
+  ```rust
+  pub fn hermite_he<T: Float>(n: usize, x: T) -> Result<T, Error>;
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `n` | `usize` | count | the order of the polynomial. | It must be 0 or more and at most `MAX_ORDER` (1,048,576). |
+  | `x` | `T` | none (dimensionless) | the point where you want the value. | It must be finite (not NaN and not infinite). Any finite number is allowed. |
+
+- **Result:** `Result<T, Error>`. The value, as a number of the same type as `x` (`f32` or `f64`).
+
+- **Errors:**
+
+  - `Error::OrderTooLarge`: `n` is above `MAX_ORDER` (1,048,576). To correct it, use an order or length of at most `MAX_ORDER`.
+  - `Error::InvalidInput`: `x` is NaN or infinite. To correct it, give finite values that are inside the limits in the table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_orthopoly::hermite_he;
+  let value = hermite_he(3, 1.5_f64)?;
+  println!("{value:.6}");
+  ```
+
+  Printed result:
+
+  ```text
+  -1.125000
+  ```
+
+- **Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### `hermite_he_with_derivative`
+
+- **In plain words:** Tells you the value of the Hermite polynomial in the probabilists' form and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
+
+- **Call:**
+
+  ```rust
+  pub fn hermite_he_with_derivative<T: Float>(n: usize, x: T) -> Result<(T, T), Error>;
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `n` | `usize, x: T) -> Result<(T` | count | the order of the polynomial. | It must be 0 or more and at most `MAX_ORDER` (1,048,576). |
+  | `x` | `?` | none (dimensionless) | the point where you want the value. | It must be finite (not NaN and not infinite). Any finite number is allowed. |
+
+- **Result:** `Result<(T, T), Error>`. A pair: the value and the slope, both of the same type as `x`.
+
+- **Errors:**
+
+  - `Error::OrderTooLarge`: `n` is above `MAX_ORDER` (1,048,576). To correct it, use an order or length of at most `MAX_ORDER`.
+  - `Error::InvalidInput`: `x` is NaN or infinite. To correct it, give finite values that are inside the limits in the table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_orthopoly::hermite_he_with_derivative;
+  let (value, slope) = hermite_he_with_derivative(3, 1.5_f64)?;
+  println!("{value:.6} {slope:.6}");
+  ```
+
+  Printed result:
+
+  ```text
+  -1.125000 3.750000
+  ```
+
+- **Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### `hermite_he_all`
+
+- **In plain words:** Fills a list with the values of the Hermite polynomial in the probabilists' form for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
+
+- **Call:**
+
+  ```rust
+  pub fn hermite_he_all<T: Float>(x: T, out: &mut [T]) -> Result<(), Error>;
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `T` | none (dimensionless) | the point where you want the values. | It must be finite (not NaN and not infinite). |
+  | `out` | `&mut [T]) -> Result<(` | none (dimensionless) | the list (slice) that receives the values. | The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577. |
+
+- **Result:** `Result<(), Error>`. Nothing. On success, `out[k]` holds the value for order `k`. On failure, `out` stays unchanged.
+
+- **Errors:**
+
+  - `Error::EmptySlice`: `out` is empty. To correct it, give a slice with at least one entry.
+  - `Error::OrderTooLarge`: `out` has more than 1,048,577 entries (the order is above `MAX_ORDER`). To correct it, use an order or length of at most `MAX_ORDER`.
+  - `Error::InvalidInput`: `x` is NaN or infinite. To correct it, give finite values that are inside the limits in the table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_orthopoly::hermite_he_all;
+  let mut out = [0.0_f64; 4];
+  hermite_he_all(1.5_f64, &mut out)?;
+  println!("{out:.6?}");
+  ```
+
+  Printed result:
+
+  ```text
+  [1.000000, 1.500000, 1.250000, -1.125000]
+  ```
+
+- **Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### `laguerre_l`
+
+- **In plain words:** Tells you the value of the Laguerre polynomial of order `n` at the point `x`. Use it when you need one value, because it fits problems on the range from 0 to infinity, with a weight that falls fast.
+
+- **Call:**
+
+  ```rust
+  pub fn laguerre_l<T: Float>(n: usize, x: T) -> Result<T, Error>;
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `n` | `usize` | count | the order of the polynomial. | It must be 0 or more and at most `MAX_ORDER` (1,048,576). |
+  | `x` | `T` | none (dimensionless) | the point where you want the value. | It must be finite (not NaN and not infinite). Most uses take `x` of 0 or more for this family. |
+
+- **Result:** `Result<T, Error>`. The value, as a number of the same type as `x` (`f32` or `f64`).
+
+- **Errors:**
+
+  - `Error::OrderTooLarge`: `n` is above `MAX_ORDER` (1,048,576). To correct it, use an order or length of at most `MAX_ORDER`.
+  - `Error::InvalidInput`: `x` is NaN or infinite. To correct it, give finite values that are inside the limits in the table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_orthopoly::laguerre_l;
+  let value = laguerre_l(3, 1.5_f64)?;
+  println!("{value:.6}");
+  ```
+
+  Printed result:
+
+  ```text
+  -0.687500
+  ```
+
+- **Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### `laguerre_l_with_derivative`
+
+- **In plain words:** Tells you the value of the Laguerre polynomial and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
+
+- **Call:**
+
+  ```rust
+  pub fn laguerre_l_with_derivative<T: Float>(n: usize, x: T) -> Result<(T, T), Error>;
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `n` | `usize, x: T) -> Result<(T` | count | the order of the polynomial. | It must be 0 or more and at most `MAX_ORDER` (1,048,576). |
+  | `x` | `?` | none (dimensionless) | the point where you want the value. | It must be finite (not NaN and not infinite). Most uses take `x` of 0 or more for this family. |
+
+- **Result:** `Result<(T, T), Error>`. A pair: the value and the slope, both of the same type as `x`.
+
+- **Errors:**
+
+  - `Error::OrderTooLarge`: `n` is above `MAX_ORDER` (1,048,576). To correct it, use an order or length of at most `MAX_ORDER`.
+  - `Error::InvalidInput`: `x` is NaN or infinite. To correct it, give finite values that are inside the limits in the table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_orthopoly::laguerre_l_with_derivative;
+  let (value, slope) = laguerre_l_with_derivative(3, 1.5_f64)?;
+  println!("{value:.6} {slope:.6}");
+  ```
+
+  Printed result:
+
+  ```text
+  -0.687500 0.375000
+  ```
+
+- **Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### `laguerre_l_all`
+
+- **In plain words:** Fills a list with the values of the Laguerre polynomial for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
+
+- **Call:**
+
+  ```rust
+  pub fn laguerre_l_all<T: Float>(x: T, out: &mut [T]) -> Result<(), Error>;
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `T` | none (dimensionless) | the point where you want the values. | It must be finite (not NaN and not infinite). |
+  | `out` | `&mut [T]) -> Result<(` | none (dimensionless) | the list (slice) that receives the values. | The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577. |
+
+- **Result:** `Result<(), Error>`. Nothing. On success, `out[k]` holds the value for order `k`. On failure, `out` stays unchanged.
+
+- **Errors:**
+
+  - `Error::EmptySlice`: `out` is empty. To correct it, give a slice with at least one entry.
+  - `Error::OrderTooLarge`: `out` has more than 1,048,577 entries (the order is above `MAX_ORDER`). To correct it, use an order or length of at most `MAX_ORDER`.
+  - `Error::InvalidInput`: `x` is NaN or infinite. To correct it, give finite values that are inside the limits in the table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_orthopoly::laguerre_l_all;
+  let mut out = [0.0_f64; 4];
+  laguerre_l_all(1.5_f64, &mut out)?;
+  println!("{out:.6?}");
+  ```
+
+  Printed result:
+
+  ```text
+  [1.000000, -0.500000, -0.875000, -0.687500]
+  ```
+
+- **Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### `gen_laguerre_l`
+
+- **In plain words:** Tells you the value of the generalized Laguerre polynomial of order `n` at the point `x`. Use it when you need one value, because it fits problems on the range from 0 to infinity when you must tune the weight with `alpha`.
+
+- **Call:**
+
+  ```rust
+  pub fn gen_laguerre_l<T: Float>(n: usize, alpha: T, x: T) -> Result<T, Error>;
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `n` | `usize` | count | the order of the polynomial. | It must be 0 or more and at most `MAX_ORDER` (1,048,576). |
+  | `alpha` | `T` | none (dimensionless) | the shape parameter. | It must be finite and greater than -1. The value 0 gives the plain Laguerre polynomial. |
+  | `x` | `T` | none (dimensionless) | the point where you want the value. | It must be finite (not NaN and not infinite). Most uses take `x` of 0 or more for this family. |
+
+- **Result:** `Result<T, Error>`. The value, as a number of the same type as `x` (`f32` or `f64`).
+
+- **Errors:**
+
+  - `Error::OrderTooLarge`: `n` is above `MAX_ORDER` (1,048,576). To correct it, use an order or length of at most `MAX_ORDER`.
+  - `Error::InvalidInput`: `alpha` is NaN, infinite or outside its allowed range. To correct it, give finite values that are inside the limits in the table.
+  - `Error::InvalidInput`: `x` is NaN or infinite. To correct it, give finite values that are inside the limits in the table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_orthopoly::gen_laguerre_l;
+  let value = gen_laguerre_l(3, 0.5_f64, 1.5_f64)?;
+  println!("{value:.6}");
+  ```
+
+  Printed result:
+
+  ```text
+  -1.000000
+  ```
+
+- **Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### `gen_laguerre_l_with_derivative`
+
+- **In plain words:** Tells you the value of the generalized Laguerre polynomial and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
+
+- **Call:**
+
+  ```rust
+  pub fn gen_laguerre_l_with_derivative<T: Float>(
+      n: usize,
+      alpha: T,
+      x: T,
+  ) -> Result<(T, T), Error>;
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `n` | `usize, alpha: T, x: T, ) -> Result<(T` | count | the order of the polynomial. | It must be 0 or more and at most `MAX_ORDER` (1,048,576). |
+  | `alpha` | `?` | none (dimensionless) | the shape parameter. | It must be finite and greater than -1. The value 0 gives the plain Laguerre polynomial. |
+  | `x` | `?` | none (dimensionless) | the point where you want the value. | It must be finite (not NaN and not infinite). Most uses take `x` of 0 or more for this family. |
+
+- **Result:** `Result<(T, T), Error>`. A pair: the value and the slope, both of the same type as `x`.
+
+- **Errors:**
+
+  - `Error::OrderTooLarge`: `n` is above `MAX_ORDER` (1,048,576). To correct it, use an order or length of at most `MAX_ORDER`.
+  - `Error::InvalidInput`: `alpha` is NaN, infinite or outside its allowed range. To correct it, give finite values that are inside the limits in the table.
+  - `Error::InvalidInput`: `x` is NaN or infinite. To correct it, give finite values that are inside the limits in the table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_orthopoly::gen_laguerre_l_with_derivative;
+  let (value, slope) = gen_laguerre_l_with_derivative(3, 0.5_f64, 1.5_f64)?;
+  println!("{value:.6} {slope:.6}");
+  ```
+
+  Printed result:
+
+  ```text
+  -1.000000 -0.250000
+  ```
+
+- **Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### `gen_laguerre_l_all`
+
+- **In plain words:** Fills a list with the values of the generalized Laguerre polynomial for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
+
+- **Call:**
+
+  ```rust
+  pub fn gen_laguerre_l_all<T: Float>(alpha: T, x: T, out: &mut [T]) -> Result<(), Error>;
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `T` | none (dimensionless) | the point where you want the values. | It must be finite (not NaN and not infinite). |
+  | `alpha` | `T` | none (dimensionless) | the shape parameter. | It must be finite and greater than -1. The value 0 gives the plain Laguerre polynomial. |
+  | `out` | `&mut [T]) -> Result<(` | none (dimensionless) | the list (slice) that receives the values. | The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577. |
+
+- **Result:** `Result<(), Error>`. Nothing. On success, `out[k]` holds the value for order `k`. On failure, `out` stays unchanged.
+
+- **Errors:**
+
+  - `Error::EmptySlice`: `out` is empty. To correct it, give a slice with at least one entry.
+  - `Error::OrderTooLarge`: `out` has more than 1,048,577 entries (the order is above `MAX_ORDER`). To correct it, use an order or length of at most `MAX_ORDER`.
+  - `Error::InvalidInput`: `alpha` is NaN, infinite or outside its allowed range. To correct it, give finite values that are inside the limits in the table.
+  - `Error::InvalidInput`: `x` is NaN or infinite. To correct it, give finite values that are inside the limits in the table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_orthopoly::gen_laguerre_l_all;
+  let mut out = [0.0_f64; 4];
+  gen_laguerre_l_all(0.5_f64, 1.5_f64, &mut out)?;
+  println!("{out:.6?}");
+  ```
+
+  Printed result:
+
+  ```text
+  [1.000000, 0.000000, -0.750000, -1.000000]
+  ```
+
+- **Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### `gegenbauer_c`
+
+- **In plain words:** Tells you the value of the Gegenbauer polynomial of order `n` at the point `x`. Use it when you need one value, because it fits problems on the range -1 to 1 with a weight that you tune with `lambda`.
+
+- **Call:**
+
+  ```rust
+  pub fn gegenbauer_c<T: Float>(n: usize, lambda: T, x: T) -> Result<T, Error>;
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `n` | `usize` | count | the order of the polynomial. | It must be 0 or more and at most `MAX_ORDER` (1,048,576). |
+  | `lambda` | `T` | none (dimensionless) | the shape parameter. | It must be finite, greater than -1/2 and not 0. |
+  | `x` | `T` | none (dimensionless) | the point where you want the value. | It must be finite (not NaN and not infinite). Most uses take `x` from -1 to 1 for this family. |
+
+- **Result:** `Result<T, Error>`. The value, as a number of the same type as `x` (`f32` or `f64`).
+
+- **Errors:**
+
+  - `Error::OrderTooLarge`: `n` is above `MAX_ORDER` (1,048,576). To correct it, use an order or length of at most `MAX_ORDER`.
+  - `Error::InvalidInput`: `lambda` is NaN, infinite or outside its allowed range. To correct it, give finite values that are inside the limits in the table.
+  - `Error::InvalidInput`: `x` is NaN or infinite. To correct it, give finite values that are inside the limits in the table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_orthopoly::gegenbauer_c;
+  let value = gegenbauer_c(3, 1.5_f64, 0.5_f64)?;
+  println!("{value:.6}");
+  ```
+
+  Printed result:
+
+  ```text
+  -1.562500
+  ```
+
+- **Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### `gegenbauer_c_with_derivative`
+
+- **In plain words:** Tells you the value of the Gegenbauer polynomial and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
+
+- **Call:**
+
+  ```rust
+  pub fn gegenbauer_c_with_derivative<T: Float>(
+      n: usize,
+      lambda: T,
+      x: T,
+  ) -> Result<(T, T), Error>;
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `n` | `usize, lambda: T, x: T, ) -> Result<(T` | count | the order of the polynomial. | It must be 0 or more and at most `MAX_ORDER` (1,048,576). |
+  | `lambda` | `?` | none (dimensionless) | the shape parameter. | It must be finite, greater than -1/2 and not 0. |
+  | `x` | `?` | none (dimensionless) | the point where you want the value. | It must be finite (not NaN and not infinite). Most uses take `x` from -1 to 1 for this family. |
+
+- **Result:** `Result<(T, T), Error>`. A pair: the value and the slope, both of the same type as `x`.
+
+- **Errors:**
+
+  - `Error::OrderTooLarge`: `n` is above `MAX_ORDER` (1,048,576). To correct it, use an order or length of at most `MAX_ORDER`.
+  - `Error::InvalidInput`: `lambda` is NaN, infinite or outside its allowed range. To correct it, give finite values that are inside the limits in the table.
+  - `Error::InvalidInput`: `x` is NaN or infinite. To correct it, give finite values that are inside the limits in the table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_orthopoly::gegenbauer_c_with_derivative;
+  let (value, slope) = gegenbauer_c_with_derivative(3, 1.5_f64, 0.5_f64)?;
+  println!("{value:.6} {slope:.6}");
+  ```
+
+  Printed result:
+
+  ```text
+  -1.562500 5.625000
+  ```
+
+- **Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### `gegenbauer_c_all`
+
+- **In plain words:** Fills a list with the values of the Gegenbauer polynomial for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
+
+- **Call:**
+
+  ```rust
+  pub fn gegenbauer_c_all<T: Float>(lambda: T, x: T, out: &mut [T]) -> Result<(), Error>;
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `T` | none (dimensionless) | the point where you want the values. | It must be finite (not NaN and not infinite). |
+  | `lambda` | `T` | none (dimensionless) | the shape parameter. | It must be finite, greater than -1/2 and not 0. |
+  | `out` | `&mut [T]) -> Result<(` | none (dimensionless) | the list (slice) that receives the values. | The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577. |
+
+- **Result:** `Result<(), Error>`. Nothing. On success, `out[k]` holds the value for order `k`. On failure, `out` stays unchanged.
+
+- **Errors:**
+
+  - `Error::EmptySlice`: `out` is empty. To correct it, give a slice with at least one entry.
+  - `Error::OrderTooLarge`: `out` has more than 1,048,577 entries (the order is above `MAX_ORDER`). To correct it, use an order or length of at most `MAX_ORDER`.
+  - `Error::InvalidInput`: `lambda` is NaN, infinite or outside its allowed range. To correct it, give finite values that are inside the limits in the table.
+  - `Error::InvalidInput`: `x` is NaN or infinite. To correct it, give finite values that are inside the limits in the table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_orthopoly::gegenbauer_c_all;
+  let mut out = [0.0_f64; 4];
+  gegenbauer_c_all(1.5_f64, 0.5_f64, &mut out)?;
+  println!("{out:.6?}");
+  ```
+
+  Printed result:
+
+  ```text
+  [1.000000, 1.500000, 0.375000, -1.562500]
+  ```
+
+- **Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### `jacobi_p`
+
+- **In plain words:** Tells you the value of the Jacobi polynomial of order `n` at the point `x`. Use it when you need one value, because it is the general family on the range -1 to 1; the Legendre, Chebyshev and Gegenbauer families are special cases.
+
+- **Call:**
+
+  ```rust
+  pub fn jacobi_p<T: Float>(n: usize, alpha: T, beta: T, x: T) -> Result<T, Error>;
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `n` | `usize` | count | the order of the polynomial. | It must be 0 or more and at most `MAX_ORDER` (1,048,576). |
+  | `alpha` | `T` | none (dimensionless) | the first shape parameter. | It must be finite and greater than -1. |
+  | `beta` | `T` | none (dimensionless) | the second shape parameter. | It must be finite and greater than -1. |
+  | `x` | `T` | none (dimensionless) | the point where you want the value. | It must be finite (not NaN and not infinite). Most uses take `x` from -1 to 1 for this family. |
+
+- **Result:** `Result<T, Error>`. The value, as a number of the same type as `x` (`f32` or `f64`).
+
+- **Errors:**
+
+  - `Error::OrderTooLarge`: `n` is above `MAX_ORDER` (1,048,576). To correct it, use an order or length of at most `MAX_ORDER`.
+  - `Error::InvalidInput`: `alpha` is NaN, infinite or outside its allowed range. To correct it, give finite values that are inside the limits in the table.
+  - `Error::InvalidInput`: `beta` is NaN, infinite or outside its allowed range. To correct it, give finite values that are inside the limits in the table.
+  - `Error::InvalidInput`: `x` is NaN or infinite. To correct it, give finite values that are inside the limits in the table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_orthopoly::jacobi_p;
+  let value = jacobi_p(3, 0.5_f64, 1.0_f64, 0.5_f64)?;
+  println!("{value:.6}");
+  ```
+
+  Printed result:
+
+  ```text
+  -0.616211
+  ```
+
+- **Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### `jacobi_p_with_derivative`
+
+- **In plain words:** Tells you the value of the Jacobi polynomial and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
+
+- **Call:**
+
+  ```rust
+  pub fn jacobi_p_with_derivative<T: Float>(
+      n: usize,
+      alpha: T,
+      beta: T,
+      x: T,
+  ) -> Result<(T, T), Error>;
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `n` | `usize, alpha: T, beta: T, x: T, ) -> Result<(T` | count | the order of the polynomial. | It must be 0 or more and at most `MAX_ORDER` (1,048,576). |
+  | `alpha` | `?` | none (dimensionless) | the first shape parameter. | It must be finite and greater than -1. |
+  | `beta` | `?` | none (dimensionless) | the second shape parameter. | It must be finite and greater than -1. |
+  | `x` | `?` | none (dimensionless) | the point where you want the value. | It must be finite (not NaN and not infinite). Most uses take `x` from -1 to 1 for this family. |
+
+- **Result:** `Result<(T, T), Error>`. A pair: the value and the slope, both of the same type as `x`.
+
+- **Errors:**
+
+  - `Error::OrderTooLarge`: `n` is above `MAX_ORDER` (1,048,576). To correct it, use an order or length of at most `MAX_ORDER`.
+  - `Error::InvalidInput`: `alpha` is NaN, infinite or outside its allowed range. To correct it, give finite values that are inside the limits in the table.
+  - `Error::InvalidInput`: `beta` is NaN, infinite or outside its allowed range. To correct it, give finite values that are inside the limits in the table.
+  - `Error::InvalidInput`: `x` is NaN or infinite. To correct it, give finite values that are inside the limits in the table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_orthopoly::jacobi_p_with_derivative;
+  let (value, slope) = jacobi_p_with_derivative(3, 0.5_f64, 1.0_f64, 0.5_f64)?;
+  println!("{value:.6} {slope:.6}");
+  ```
+
+  Printed result:
+
+  ```text
+  -0.616211 0.580078
+  ```
+
+- **Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### `jacobi_p_all`
+
+- **In plain words:** Fills a list with the values of the Jacobi polynomial for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
+
+- **Call:**
+
+  ```rust
+  pub fn jacobi_p_all<T: Float>(alpha: T, beta: T, x: T, out: &mut [T]) -> Result<(), Error>;
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `T` | none (dimensionless) | the point where you want the values. | It must be finite (not NaN and not infinite). |
+  | `alpha` | `T` | none (dimensionless) | the first shape parameter. | It must be finite and greater than -1. |
+  | `beta` | `T` | none (dimensionless) | the second shape parameter. | It must be finite and greater than -1. |
+  | `out` | `&mut [T]) -> Result<(` | none (dimensionless) | the list (slice) that receives the values. | The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577. |
+
+- **Result:** `Result<(), Error>`. Nothing. On success, `out[k]` holds the value for order `k`. On failure, `out` stays unchanged.
+
+- **Errors:**
+
+  - `Error::EmptySlice`: `out` is empty. To correct it, give a slice with at least one entry.
+  - `Error::OrderTooLarge`: `out` has more than 1,048,577 entries (the order is above `MAX_ORDER`). To correct it, use an order or length of at most `MAX_ORDER`.
+  - `Error::InvalidInput`: `alpha` is NaN, infinite or outside its allowed range. To correct it, give finite values that are inside the limits in the table.
+  - `Error::InvalidInput`: `beta` is NaN, infinite or outside its allowed range. To correct it, give finite values that are inside the limits in the table.
+  - `Error::InvalidInput`: `x` is NaN or infinite. To correct it, give finite values that are inside the limits in the table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_orthopoly::jacobi_p_all;
+  let mut out = [0.0_f64; 4];
+  jacobi_p_all(0.5_f64, 1.0_f64, 0.5_f64, &mut out)?;
+  println!("{out:.6?}");
+  ```
+
+  Printed result:
+
+  ```text
+  [1.000000, 0.625000, -0.164062, -0.616211]
+  ```
+
+- **Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### `recurrence_coefficients`
+
+- **In plain words:** Tells you the two numbers that link order `k` of a family to the next order, in the monic form. Use it when you build a Gauss rule for your own weight or check a family by hand.
+
+- **Call:**
+
+  ```rust
+  pub fn recurrence_coefficients<T: Float>(family: Family<T>, k: usize) -> Result<(T, T), Error>;
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `family` | `Family<T>, k: usize) -> Result<(T` | none (dimensionless) | the family, as a `Family` value (for example `Family::Legendre` or `Family::Jacobi { alpha, beta }`). | Laguerre and Jacobi need `alpha` and Jacobi needs `beta`, each finite and greater than -1. Gegenbauer needs `lambda`, finite, greater than -1/2 and not 0. |
+  | `k` | `?` | count | the step. | It must be 0 or more and at most `MAX_ORDER` (1,048,576). |
+
+- **Result:** `Result<(T, T), Error>`. A pair `(alpha, beta)` of numbers of the same type as the shape parameters of `family`.
+
+- **Errors:**
+
+  - `Error::OrderTooLarge`: `k` is above `MAX_ORDER`. To correct it, use an order or length of at most `MAX_ORDER`.
+  - `Error::InvalidInput`: A shape parameter of `family` is NaN, infinite or outside its allowed range. To correct it, give finite values that are inside the limits in the table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_orthopoly::{Family, recurrence_coefficients};
+  let (alpha, beta) = recurrence_coefficients(Family::<f64>::Legendre, 3)?;
+  println!("{alpha:.6} {beta:.6}");
+  ```
+
+  Printed result:
+
+  ```text
+  0.000000 0.257143
+  ```
+
+- **Method:** It uses closed formulas for each family.
+
+### `recurrence_table`
+
+- **In plain words:** Fills two lists with the recurrence coefficients of a family for many steps at once. Use it when you need the whole table, for example to feed `gauss_from_recurrence`.
+
+- **Call:**
+
+  ```rust
+  pub fn recurrence_table<T: Float>(
+      family: Family<T>,
+      alpha: &mut [T],
+      beta: &mut [T],
+  ) -> Result<(), Error>;
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `family` | `Family<T>` | none (dimensionless) | the family, as a `Family` value (for example `Family::Legendre` or `Family::Jacobi { alpha, beta }`). | Laguerre and Jacobi need `alpha` and Jacobi needs `beta`, each finite and greater than -1. Gegenbauer needs `lambda`, finite, greater than -1/2 and not 0. |
+  | `alpha` | `&mut [T]` | recurrence units of the family | the list that receives the first number of each pair. | It must have 1 or more entries, and at most 1,048,577. |
+  | `beta` | `&mut [T], ) -> Result<(` | recurrence units of the family | the list that receives the second number of each pair. | It must have the same length as `alpha`. |
+
+- **Result:** `Result<(), Error>`. Nothing. On success, `alpha[k]` and `beta[k]` hold the pair for step `k`.
+
+- **Errors:**
+
+  - `Error::EmptySlice`: `alpha` is empty. To correct it, give a slice with at least one entry.
+  - `Error::OrderTooLarge`: `alpha` has more than 1,048,577 entries. To correct it, use an order or length of at most `MAX_ORDER`.
+  - `Error::LengthMismatch`: `beta` and `alpha` have different lengths. To correct it, give slices with the lengths that the table states.
+  - `Error::InvalidInput`: A shape parameter of `family` is NaN, infinite or outside its allowed range. To correct it, give finite values that are inside the limits in the table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_orthopoly::{Family, recurrence_table};
+  let mut alpha = [0.0_f64; 4];
+  let mut beta = [0.0_f64; 4];
+  recurrence_table(Family::<f64>::Legendre, &mut alpha, &mut beta)?;
+  println!("{alpha:.6?}");
+  println!("{beta:.6?}");
+  ```
+
+  Printed result:
+
+  ```text
+  [0.000000, 0.000000, 0.000000, 0.000000]
+  [2.000000, 0.333333, 0.266667, 0.257143]
+  ```
+
+- **Method:** It uses closed formulas for each family.
+
+### `gauss_legendre`
+
+- **In plain words:** Gives you the points and factors for a Gauss rule that integrates a smooth function over the range -1 to 1. Use it when you need an area under a curve and each computation of the curve is costly.
+
+- **Call:**
+
+  ```rust
+  pub fn gauss_legendre<T: Float>(nodes: &mut [T], weights: &mut [T]) -> Result<(), Error>;
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `nodes` | `&mut [T]` | none (dimensionless) | the list that receives the nodes. | The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576. |
+  | `weights` | `&mut [T]) -> Result<(` | none (dimensionless) | the list that receives the weights. | It must have the same length as `nodes`. |
+
+- **Result:** `Result<(), Error>`. Nothing. On success, `nodes` and `weights` hold the rule.
+
+- **Errors:**
+
+  - `Error::EmptySlice`: `nodes` is empty. To correct it, give a slice with at least one entry.
+  - `Error::OrderTooLarge`: `nodes` has more than 1,048,576 entries. To correct it, use an order or length of at most `MAX_ORDER`.
+  - `Error::LengthMismatch`: `weights` has a different length than `nodes`. To correct it, give slices with the lengths that the table states.
+  - `Error::NoConvergence`: The method does not converge. To correct it, use other inputs, because the method did not reach a result.
+
+- **Example:**
+
+  ```rust
+  use ricemath_orthopoly::gauss_legendre;
+  let mut nodes = [0.0_f64; 3];
+  let mut weights = [0.0_f64; 3];
+  gauss_legendre(&mut nodes, &mut weights)?;
+  println!("{nodes:.6?}");
+  println!("{weights:.6?}");
+  ```
+
+  Printed result:
+
+  ```text
+  [-0.774597, 0.000000, 0.774597]
+  [0.555556, 0.888889, 0.555556]
+  ```
+
+- **Method:** It refines each node with Newton steps on the Legendre polynomial.
+
+### `gauss_chebyshev_t`
+
+- **In plain words:** Gives you the points and factors for a Gauss rule on the range -1 to 1, with the weight that is large near both ends. Use it when your integral has this kind of weight in it.
+
+- **Call:**
+
+  ```rust
+  pub fn gauss_chebyshev_t<T: Float>(nodes: &mut [T], weights: &mut [T]) -> Result<(), Error>;
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `nodes` | `&mut [T]` | none (dimensionless) | the list that receives the nodes. | The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576. |
+  | `weights` | `&mut [T]) -> Result<(` | none (dimensionless) | the list that receives the weights. | It must have the same length as `nodes`. |
+
+- **Result:** `Result<(), Error>`. Nothing. On success, `nodes` and `weights` hold the rule.
+
+- **Errors:**
+
+  - `Error::EmptySlice`: `nodes` is empty. To correct it, give a slice with at least one entry.
+  - `Error::OrderTooLarge`: `nodes` has more than 1,048,576 entries. To correct it, use an order or length of at most `MAX_ORDER`.
+  - `Error::LengthMismatch`: `weights` has a different length than `nodes`. To correct it, give slices with the lengths that the table states.
+
+- **Example:**
+
+  ```rust
+  use ricemath_orthopoly::gauss_chebyshev_t;
+  let mut nodes = [0.0_f64; 3];
+  let mut weights = [0.0_f64; 3];
+  gauss_chebyshev_t(&mut nodes, &mut weights)?;
+  println!("{nodes:.6?}");
+  println!("{weights:.6?}");
+  ```
+
+  Printed result:
+
+  ```text
+  [-0.866025, 0.000000, 0.866025]
+  [1.047198, 1.047198, 1.047198]
+  ```
+
+- **Method:** It writes the nodes and weights from closed formulas with the cosine and sine functions.
+
+### `gauss_chebyshev_u`
+
+- **In plain words:** Gives you the points and factors for a Gauss rule on the range -1 to 1, with the weight that is small near both ends. Use it when your integral has this kind of weight in it.
+
+- **Call:**
+
+  ```rust
+  pub fn gauss_chebyshev_u<T: Float>(nodes: &mut [T], weights: &mut [T]) -> Result<(), Error>;
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `nodes` | `&mut [T]` | none (dimensionless) | the list that receives the nodes. | The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576. |
+  | `weights` | `&mut [T]) -> Result<(` | none (dimensionless) | the list that receives the weights. | It must have the same length as `nodes`. |
+
+- **Result:** `Result<(), Error>`. Nothing. On success, `nodes` and `weights` hold the rule.
+
+- **Errors:**
+
+  - `Error::EmptySlice`: `nodes` is empty. To correct it, give a slice with at least one entry.
+  - `Error::OrderTooLarge`: `nodes` has more than 1,048,576 entries. To correct it, use an order or length of at most `MAX_ORDER`.
+  - `Error::LengthMismatch`: `weights` has a different length than `nodes`. To correct it, give slices with the lengths that the table states.
+
+- **Example:**
+
+  ```rust
+  use ricemath_orthopoly::gauss_chebyshev_u;
+  let mut nodes = [0.0_f64; 3];
+  let mut weights = [0.0_f64; 3];
+  gauss_chebyshev_u(&mut nodes, &mut weights)?;
+  println!("{nodes:.6?}");
+  println!("{weights:.6?}");
+  ```
+
+  Printed result:
+
+  ```text
+  [-0.707107, 0.000000, 0.707107]
+  [0.392699, 0.785398, 0.392699]
+  ```
+
+- **Method:** It writes the nodes and weights from closed formulas with the cosine and sine functions.
+
+### `gauss_lobatto_legendre`
+
+- **In plain words:** Gives you a Gauss rule on the range -1 to 1 that uses both ends of the range as nodes. Use it when your method needs the values at the ends, as in some solvers of differential equations.
+
+- **Call:**
+
+  ```rust
+  pub fn gauss_lobatto_legendre<T: Float>(
+      nodes: &mut [T],
+      weights: &mut [T],
+  ) -> Result<(), Error>;
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `nodes` | `&mut [T]` | none (dimensionless) | the list that receives the nodes. | The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576. It needs at least 2 nodes. |
+  | `weights` | `&mut [T], ) -> Result<(` | none (dimensionless) | the list that receives the weights. | It must have the same length as `nodes`. |
+
+- **Result:** `Result<(), Error>`. Nothing. On success, `nodes` and `weights` hold the rule.
+
+- **Errors:**
+
+  - `Error::EmptySlice`: `nodes` is empty. To correct it, give a slice with at least one entry.
+  - `Error::OrderTooLarge`: `nodes` has more than 1,048,576 entries. To correct it, use an order or length of at most `MAX_ORDER`.
+  - `Error::LengthMismatch`: `weights` has a different length than `nodes`. To correct it, give slices with the lengths that the table states.
+  - `Error::InvalidInput`: `nodes` has exactly 1 entry. To correct it, give finite values that are inside the limits in the table.
+  - `Error::NoConvergence`: The Newton steps do not converge in 64 steps. Then the outputs may be partly written. To correct it, use other inputs, because the method did not reach a result.
+
+- **Example:**
+
+  ```rust
+  use ricemath_orthopoly::gauss_lobatto_legendre;
+  let mut nodes = [0.0_f64; 4];
+  let mut weights = [0.0_f64; 4];
+  gauss_lobatto_legendre(&mut nodes, &mut weights)?;
+  println!("{nodes:.6?}");
+  println!("{weights:.6?}");
+  ```
+
+  Printed result:
+
+  ```text
+  [-1.000000, -0.447214, 0.447214, 1.000000]
+  [0.166667, 0.833333, 0.833333, 0.166667]
+  ```
+
+- **Method:** It finds the inner nodes with Newton steps on the slope of a Legendre polynomial.
+
+### `gauss_radau_legendre`
+
+- **In plain words:** Gives you a Gauss rule on the range -1 to 1 that uses the left end, -1, as a node. Use it when your method needs the value at that end but not at the other.
+
+- **Call:**
+
+  ```rust
+  pub fn gauss_radau_legendre<T: Float>(nodes: &mut [T], weights: &mut [T]) -> Result<(), Error>;
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `nodes` | `&mut [T]` | none (dimensionless) | the list that receives the nodes. | The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576. One node is allowed. |
+  | `weights` | `&mut [T]) -> Result<(` | none (dimensionless) | the list that receives the weights. | It must have the same length as `nodes`. |
+
+- **Result:** `Result<(), Error>`. Nothing. On success, `nodes` and `weights` hold the rule.
+
+- **Errors:**
+
+  - `Error::EmptySlice`: `nodes` is empty. To correct it, give a slice with at least one entry.
+  - `Error::OrderTooLarge`: `nodes` has more than 1,048,576 entries. To correct it, use an order or length of at most `MAX_ORDER`.
+  - `Error::LengthMismatch`: `weights` has a different length than `nodes`. To correct it, give slices with the lengths that the table states.
+  - `Error::NoConvergence`: The Newton steps do not converge in 64 steps. Then the outputs may be partly written. To correct it, use other inputs, because the method did not reach a result.
+
+- **Example:**
+
+  ```rust
+  use ricemath_orthopoly::gauss_radau_legendre;
+  let mut nodes = [0.0_f64; 3];
+  let mut weights = [0.0_f64; 3];
+  gauss_radau_legendre(&mut nodes, &mut weights)?;
+  println!("{nodes:.6?}");
+  println!("{weights:.6?}");
+  ```
+
+  Printed result:
+
+  ```text
+  [-1.000000, -0.289898, 0.689898]
+  [0.222222, 1.024972, 0.752806]
+  ```
+
+- **Method:** It finds the other nodes with Newton steps on a mix of two Legendre polynomials.
+
+### `gauss_hermite`
+
+- **In plain words:** Gives you the points and factors for a Gauss rule on the whole number line, with a bell-shaped weight (physicists' form). Use it when your integral has this kind of weight in it.
+
+- **Call:**
+
+  ```rust
+  pub fn gauss_hermite<T: Float>(
+      nodes: &mut [T],
+      weights: &mut [T],
+      work: &mut [T],
+  ) -> Result<(), Error>;
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `nodes` | `&mut [T]` | none (dimensionless) | the list that receives the nodes. | The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576. |
+  | `weights` | `&mut [T]` | none (dimensionless) | the list that receives the weights. | It must have the same length as `nodes`. |
+  | `work` | `&mut [T], ) -> Result<(` | none (dimensionless) | scratch space that the function overwrites. | It must have the same length as `nodes`. |
+
+- **Result:** `Result<(), Error>`. Nothing. On success, `nodes` and `weights` hold the rule.
+
+- **Errors:**
+
+  - `Error::EmptySlice`: `nodes` is empty. To correct it, give a slice with at least one entry.
+  - `Error::OrderTooLarge`: `nodes` has more than 1,048,576 entries. To correct it, use an order or length of at most `MAX_ORDER`.
+  - `Error::LengthMismatch`: `weights` or `work` has a different length than `nodes`. To correct it, give slices with the lengths that the table states.
+  - `Error::NoConvergence`: The method does not converge, or a node or weight cannot be stored as a number of the chosen type. To correct it, use other inputs, because the method did not reach a result.
+
+- **Example:**
+
+  ```rust
+  use ricemath_orthopoly::gauss_hermite;
+  let mut nodes = [0.0_f64; 3];
+  let mut weights = [0.0_f64; 3];
+  let mut work = [0.0_f64; 3];
+  gauss_hermite(&mut nodes, &mut weights, &mut work)?;
+  println!("{nodes:.6?}");
+  println!("{weights:.6?}");
+  ```
+
+  Printed result:
+
+  ```text
+  [-1.224745, 0.000000, 1.224745]
+  [0.295409, 1.181636, 0.295409]
+  ```
+
+- **Method:** It builds the recurrence coefficients of the family and then finds the nodes with the Golub–Welsch method.
+
+### `gauss_hermite_e`
+
+- **In plain words:** Gives you the points and factors for a Gauss rule on the whole number line, with the bell curve of statistics as the weight (probabilists' form). Use it when your integral has this kind of weight in it.
+
+- **Call:**
+
+  ```rust
+  pub fn gauss_hermite_e<T: Float>(
+      nodes: &mut [T],
+      weights: &mut [T],
+      work: &mut [T],
+  ) -> Result<(), Error>;
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `nodes` | `&mut [T]` | none (dimensionless) | the list that receives the nodes. | The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576. |
+  | `weights` | `&mut [T]` | none (dimensionless) | the list that receives the weights. | It must have the same length as `nodes`. |
+  | `work` | `&mut [T], ) -> Result<(` | none (dimensionless) | scratch space that the function overwrites. | It must have the same length as `nodes`. |
+
+- **Result:** `Result<(), Error>`. Nothing. On success, `nodes` and `weights` hold the rule.
+
+- **Errors:**
+
+  - `Error::EmptySlice`: `nodes` is empty. To correct it, give a slice with at least one entry.
+  - `Error::OrderTooLarge`: `nodes` has more than 1,048,576 entries. To correct it, use an order or length of at most `MAX_ORDER`.
+  - `Error::LengthMismatch`: `weights` or `work` has a different length than `nodes`. To correct it, give slices with the lengths that the table states.
+  - `Error::NoConvergence`: The method does not converge, or a node or weight cannot be stored as a number of the chosen type. To correct it, use other inputs, because the method did not reach a result.
+
+- **Example:**
+
+  ```rust
+  use ricemath_orthopoly::gauss_hermite_e;
+  let mut nodes = [0.0_f64; 3];
+  let mut weights = [0.0_f64; 3];
+  let mut work = [0.0_f64; 3];
+  gauss_hermite_e(&mut nodes, &mut weights, &mut work)?;
+  println!("{nodes:.6?}");
+  println!("{weights:.6?}");
+  ```
+
+  Printed result:
+
+  ```text
+  [-1.732051, 0.000000, 1.732051]
+  [0.417771, 1.671086, 0.417771]
+  ```
+
+- **Method:** It builds the recurrence coefficients of the family and then finds the nodes with the Golub–Welsch method.
+
+### `gauss_laguerre`
+
+- **In plain words:** Gives you the points and factors for a Gauss rule on the range from 0 to infinity, with a weight that falls fast. Use it when your integral has this kind of weight in it.
+
+- **Call:**
+
+  ```rust
+  pub fn gauss_laguerre<T: Float>(
+      nodes: &mut [T],
+      weights: &mut [T],
+      work: &mut [T],
+  ) -> Result<(), Error>;
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `nodes` | `&mut [T]` | none (dimensionless) | the list that receives the nodes. | The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576. |
+  | `weights` | `&mut [T]` | none (dimensionless) | the list that receives the weights. | It must have the same length as `nodes`. |
+  | `work` | `&mut [T], ) -> Result<(` | none (dimensionless) | scratch space that the function overwrites. | It must have the same length as `nodes`. |
+
+- **Result:** `Result<(), Error>`. Nothing. On success, `nodes` and `weights` hold the rule.
+
+- **Errors:**
+
+  - `Error::EmptySlice`: `nodes` is empty. To correct it, give a slice with at least one entry.
+  - `Error::OrderTooLarge`: `nodes` has more than 1,048,576 entries. To correct it, use an order or length of at most `MAX_ORDER`.
+  - `Error::LengthMismatch`: `weights` or `work` has a different length than `nodes`. To correct it, give slices with the lengths that the table states.
+  - `Error::NoConvergence`: The method does not converge, or a node or weight cannot be stored as a number of the chosen type. To correct it, use other inputs, because the method did not reach a result.
+
+- **Example:**
+
+  ```rust
+  use ricemath_orthopoly::gauss_laguerre;
+  let mut nodes = [0.0_f64; 3];
+  let mut weights = [0.0_f64; 3];
+  let mut work = [0.0_f64; 3];
+  gauss_laguerre(&mut nodes, &mut weights, &mut work)?;
+  println!("{nodes:.6?}");
+  println!("{weights:.6?}");
+  ```
+
+  Printed result:
+
+  ```text
+  [0.415775, 2.294280, 6.289945]
+  [0.711093, 0.278518, 0.010389]
+  ```
+
+- **Method:** It builds the recurrence coefficients of the family and then finds the nodes with the Golub–Welsch method.
+
+### `gauss_gen_laguerre`
+
+- **In plain words:** Gives you the points and factors for a Gauss rule on the range from 0 to infinity, with a weight that you tune with `alpha`. Use it when your integral has this kind of weight in it.
+
+- **Call:**
+
+  ```rust
+  pub fn gauss_gen_laguerre<T: Float>(
+      alpha: T,
+      nodes: &mut [T],
+      weights: &mut [T],
+      work: &mut [T],
+  ) -> Result<(), Error>;
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `alpha` | `T` | none (dimensionless) | the shape parameter. | It must be finite and greater than -1. |
+  | `nodes` | `&mut [T]` | none (dimensionless) | the list that receives the nodes. | The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576. |
+  | `weights` | `&mut [T]` | none (dimensionless) | the list that receives the weights. | It must have the same length as `nodes`. |
+  | `work` | `&mut [T], ) -> Result<(` | none (dimensionless) | scratch space that the function overwrites. | It must have the same length as `nodes`. |
+
+- **Result:** `Result<(), Error>`. Nothing. On success, `nodes` and `weights` hold the rule.
+
+- **Errors:**
+
+  - `Error::EmptySlice`: `nodes` is empty. To correct it, give a slice with at least one entry.
+  - `Error::OrderTooLarge`: `nodes` has more than 1,048,576 entries. To correct it, use an order or length of at most `MAX_ORDER`.
+  - `Error::LengthMismatch`: `weights` or `work` has a different length than `nodes`. To correct it, give slices with the lengths that the table states.
+  - `Error::InvalidInput`: `alpha` is NaN, infinite or outside its allowed range. To correct it, give finite values that are inside the limits in the table.
+  - `Error::NoConvergence`: The method does not converge, or a node or weight cannot be stored as a number of the chosen type. To correct it, use other inputs, because the method did not reach a result.
+
+- **Example:**
+
+  ```rust
+  use ricemath_orthopoly::gauss_gen_laguerre;
+  let mut nodes = [0.0_f64; 3];
+  let mut weights = [0.0_f64; 3];
+  let mut work = [0.0_f64; 3];
+  gauss_gen_laguerre(0.5_f64, &mut nodes, &mut weights, &mut work)?;
+  println!("{nodes:.6?}");
+  println!("{weights:.6?}");
+  ```
+
+  Printed result:
+
+  ```text
+  [0.666326, 2.800775, 7.032899]
+  [0.567186, 0.305372, 0.013669]
+  ```
+
+- **Method:** It builds the recurrence coefficients of the family and then finds the nodes with the Golub–Welsch method.
+
+### `gauss_gegenbauer`
+
+- **In plain words:** Gives you the points and factors for a Gauss rule on the range -1 to 1, with a weight that you tune with `lambda`. Use it when your integral has this kind of weight in it.
+
+- **Call:**
+
+  ```rust
+  pub fn gauss_gegenbauer<T: Float>(
+      lambda: T,
+      nodes: &mut [T],
+      weights: &mut [T],
+      work: &mut [T],
+  ) -> Result<(), Error>;
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `lambda` | `T` | none (dimensionless) | the shape parameter. | It must be finite, greater than -1/2 and not 0. |
+  | `nodes` | `&mut [T]` | none (dimensionless) | the list that receives the nodes. | The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576. |
+  | `weights` | `&mut [T]` | none (dimensionless) | the list that receives the weights. | It must have the same length as `nodes`. |
+  | `work` | `&mut [T], ) -> Result<(` | none (dimensionless) | scratch space that the function overwrites. | It must have the same length as `nodes`. |
+
+- **Result:** `Result<(), Error>`. Nothing. On success, `nodes` and `weights` hold the rule.
+
+- **Errors:**
+
+  - `Error::EmptySlice`: `nodes` is empty. To correct it, give a slice with at least one entry.
+  - `Error::OrderTooLarge`: `nodes` has more than 1,048,576 entries. To correct it, use an order or length of at most `MAX_ORDER`.
+  - `Error::LengthMismatch`: `weights` or `work` has a different length than `nodes`. To correct it, give slices with the lengths that the table states.
+  - `Error::InvalidInput`: `lambda` is NaN, infinite or outside its allowed range. To correct it, give finite values that are inside the limits in the table.
+  - `Error::NoConvergence`: The method does not converge, or a node or weight cannot be stored as a number of the chosen type. To correct it, use other inputs, because the method did not reach a result.
+
+- **Example:**
+
+  ```rust
+  use ricemath_orthopoly::gauss_gegenbauer;
+  let mut nodes = [0.0_f64; 3];
+  let mut weights = [0.0_f64; 3];
+  let mut work = [0.0_f64; 3];
+  gauss_gegenbauer(1.5_f64, &mut nodes, &mut weights, &mut work)?;
+  println!("{nodes:.6?}");
+  println!("{weights:.6?}");
+  ```
+
+  Printed result:
+
+  ```text
+  [-0.654654, 0.000000, 0.654654]
+  [0.311111, 0.711111, 0.311111]
+  ```
+
+- **Method:** It builds the recurrence coefficients of the family and then finds the nodes with the Golub–Welsch method.
+
+### `gauss_jacobi`
+
+- **In plain words:** Gives you the points and factors for a Gauss rule on the range -1 to 1, with a weight that you tune with `alpha` and `beta`. Use it when your integral has this kind of weight in it.
+
+- **Call:**
+
+  ```rust
+  pub fn gauss_jacobi<T: Float>(
+      alpha: T,
+      beta: T,
+      nodes: &mut [T],
+      weights: &mut [T],
+      work: &mut [T],
+  ) -> Result<(), Error>;
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `alpha` | `T` | none (dimensionless) | the first shape parameter. | It must be finite and greater than -1. |
+  | `beta` | `T` | none (dimensionless) | the second shape parameter. | It must be finite and greater than -1. |
+  | `nodes` | `&mut [T]` | none (dimensionless) | the list that receives the nodes. | The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576. |
+  | `weights` | `&mut [T]` | none (dimensionless) | the list that receives the weights. | It must have the same length as `nodes`. |
+  | `work` | `&mut [T], ) -> Result<(` | none (dimensionless) | scratch space that the function overwrites. | It must have the same length as `nodes`. |
+
+- **Result:** `Result<(), Error>`. Nothing. On success, `nodes` and `weights` hold the rule.
+
+- **Errors:**
+
+  - `Error::EmptySlice`: `nodes` is empty. To correct it, give a slice with at least one entry.
+  - `Error::OrderTooLarge`: `nodes` has more than 1,048,576 entries. To correct it, use an order or length of at most `MAX_ORDER`.
+  - `Error::LengthMismatch`: `weights` or `work` has a different length than `nodes`. To correct it, give slices with the lengths that the table states.
+  - `Error::InvalidInput`: `alpha` or `beta` is NaN, infinite or outside its allowed range. To correct it, give finite values that are inside the limits in the table.
+  - `Error::NoConvergence`: The method does not converge, or a node or weight cannot be stored as a number of the chosen type. To correct it, use other inputs, because the method did not reach a result.
+
+- **Example:**
+
+  ```rust
+  use ricemath_orthopoly::gauss_jacobi;
+  let mut nodes = [0.0_f64; 3];
+  let mut weights = [0.0_f64; 3];
+  let mut work = [0.0_f64; 3];
+  gauss_jacobi(0.5_f64, 1.0_f64, &mut nodes, &mut weights, &mut work)?;
+  println!("{nodes:.6?}");
+  println!("{weights:.6?}");
+  ```
+
+  Printed result:
+
+  ```text
+  [-0.619129, 0.082837, 0.736291]
+  [0.288662, 0.771184, 0.448648]
+  ```
+
+- **Method:** It builds the recurrence coefficients of the family and then finds the nodes with the Golub–Welsch method.
+
+### `gauss_from_recurrence`
+
+- **In plain words:** Gives you a Gauss rule for your own weight, when you know its recurrence coefficients. Use it when no ready function fits your weight.
+
+- **Call:**
+
+  ```rust
+  pub fn gauss_from_recurrence<T: Float>(
+      alpha: &[T],
+      beta: &[T],
+      nodes: &mut [T],
+      weights: &mut [T],
+      work: &mut [T],
+  ) -> Result<(), Error>;
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `alpha` | `&[T]` | node units | the first number of each recurrence pair. | It has the unit of your variable. Each entry must be finite. |
+  | `beta` | `&[T]` | squared node units (`beta[0]`: measure units) | the second number of each recurrence pair. | Entry 0 is the total mass; it sets the unit of the weights. Each entry must be finite and greater than 0. Give the monic form, not the orthonormal form. |
+
+- **Result:** `Result<(), Error>`. Nothing. On success, `nodes` and `weights` hold the rule.
+
+- **Errors:**
+
+  - `Error::EmptySlice`: `alpha` (the first list) is empty. To correct it, give a slice with at least one entry.
+  - `Error::OrderTooLarge`: The length is above 1,048,576. To correct it, use an order or length of at most `MAX_ORDER`.
+  - `Error::LengthMismatch`: The five lists have different lengths. To correct it, give slices with the lengths that the table states.
+  - `Error::InvalidInput`: An entry of `alpha` is NaN or infinite, or an entry of `beta` is NaN, infinite or not above 0. To correct it, give finite values that are inside the limits in the table.
+  - `Error::LengthMismatch`: The method uses more than 30 times the length of QL sweeps, a value overflows, or a node or weight cannot be stored. To correct it, give slices with the lengths that the table states.
+
+- **Example:**
+
+  ```rust
+  use ricemath_orthopoly::{Family, gauss_from_recurrence, recurrence_table};
+  let mut alpha = [0.0_f64; 3];
+  let mut beta = [0.0_f64; 3];
+  recurrence_table(Family::<f64>::Legendre, &mut alpha, &mut beta)?;
+  let mut nodes = [0.0_f64; 3];
+  let mut weights = [0.0_f64; 3];
+  let mut work = [0.0_f64; 3];
+  gauss_from_recurrence(&alpha, &beta, &mut nodes, &mut weights, &mut work)?;
+  println!("{nodes:.6?}");
+  println!("{weights:.6?}");
+  ```
+
+  Printed result:
+
+  ```text
+  [-0.774597, 0.000000, 0.774597]
+  [0.555556, 0.888889, 0.555556]
+  ```
+
+- **Method:** It finds the nodes as the eigenvalues of a small matrix that the coefficients make (Golub–Welsch method).
+
+### `chebyshev_series`
+
+- **In plain words:** Tells you the value at `x` of a sum of Chebyshev polynomials, when you know the factor of each one. Use it when you fitted a curve with this family and now need its value at a point.
+
+- **Call:**
+
+  ```rust
+  pub fn chebyshev_series<T: Float>(coeffs: &[T], x: T) -> Result<T, Error>;
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `coeffs` | `&[T]` | result units | the factor of each polynomial; entry `k` goes with order `k`. | They have the unit of the curve. It must have 1 or more entries. Each entry must be finite. |
+  | `x` | `T` | none (dimensionless) | the point. | It must be finite. The accuracy limits hold for `x` from -1 to 1. |
+
+- **Result:** `Result<T, Error>`. The value of the sum, as a number of the same type as `x`.
+
+- **Errors:**
+
+  - `Error::EmptySlice`: `coeffs` is empty. To correct it, give a slice with at least one entry.
+  - `Error::OrderTooLarge`: `coeffs` has more than 1,048,577 entries. To correct it, use an order or length of at most `MAX_ORDER`.
+  - `Error::InvalidInput`: An entry of `coeffs` is NaN or infinite. To correct it, give finite values that are inside the limits in the table.
+  - `Error::InvalidInput`: `x` is NaN or infinite. To correct it, give finite values that are inside the limits in the table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_orthopoly::chebyshev_series;
+  let coeffs = [1.0_f64, 2.0, 3.0];
+  let value = chebyshev_series(&coeffs, 0.5_f64)?;
+  println!("{value:.6}");
+  ```
+
+  Printed result:
+
+  ```text
+  0.500000
+  ```
+
+- **Method:** It uses Clenshaw summation, which adds the terms from the last one back to the first, with no list in memory.
+
+### `legendre_series`
+
+- **In plain words:** Tells you the value at `x` of a sum of Legendre polynomials, when you know the factor of each one. Use it when you fitted a curve with this family and now need its value at a point.
+
+- **Call:**
+
+  ```rust
+  pub fn legendre_series<T: Float>(coeffs: &[T], x: T) -> Result<T, Error>;
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `coeffs` | `&[T]` | result units | the factor of each polynomial; entry `k` goes with order `k`. | They have the unit of the curve. It must have 1 or more entries. Each entry must be finite. |
+  | `x` | `T` | none (dimensionless) | the point. | It must be finite. The accuracy limits hold for `x` from -1 to 1. |
+
+- **Result:** `Result<T, Error>`. The value of the sum, as a number of the same type as `x`.
+
+- **Errors:**
+
+  - `Error::EmptySlice`: `coeffs` is empty. To correct it, give a slice with at least one entry.
+  - `Error::OrderTooLarge`: `coeffs` has more than 1,048,577 entries. To correct it, use an order or length of at most `MAX_ORDER`.
+  - `Error::InvalidInput`: An entry of `coeffs` is NaN or infinite. To correct it, give finite values that are inside the limits in the table.
+  - `Error::InvalidInput`: `x` is NaN or infinite. To correct it, give finite values that are inside the limits in the table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_orthopoly::legendre_series;
+  let coeffs = [1.0_f64, 2.0, 3.0];
+  let value = legendre_series(&coeffs, 0.5_f64)?;
+  println!("{value:.6}");
+  ```
+
+  Printed result:
+
+  ```text
+  1.625000
+  ```
+
+- **Method:** It uses Clenshaw summation, which adds the terms from the last one back to the first, with no list in memory.
+
+### `stieltjes`
+
+- **In plain words:** Finds the recurrence coefficients of a list of weighted points. Use it when you have measured points with masses and want the polynomials that fit them.
+
+- **Call:**
+
+  ```rust
+  pub fn stieltjes<T: Float>(
+      nodes: &[T],
+      weights: &[T],
+      alpha: &mut [T],
+      beta: &mut [T],
+      work: &mut [T],
+  ) -> Result<(), Error>;
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `nodes` | `&[T]` | node units (your variable) | the points, `N` of them, in the unit of your variable. | Each must be finite. `N` is from 1 to 1,048,576. |
+  | `weights` | `&[T]` | measure units (mass) | the mass of each point, `N` of them. | Each must be finite and greater than 0. |
+  | `alpha` | `&mut [T]` | recurrence units | lists that receive the coefficients. | They must have the same length, from 1 up to `N`. |
+  | `beta` | `&mut [T]` | recurrence units | lists that receive the coefficients. | They must have the same length, from 1 up to `N`. |
+  | `work` | `&mut [T], ) -> Result<(` | none | scratch space of exactly 2 times `N` entries. | none |
+
+- **Result:** `Result<(), Error>`. Nothing. On success, `alpha` and `beta` hold the coefficients. `beta[0]` is the total mass.
+
+- **Errors:**
+
+  - `Error::EmptySlice`: `nodes` is empty. To correct it, give a slice with at least one entry.
+  - `Error::OrderTooLarge`: `nodes` has more than 1,048,576 entries. To correct it, use an order or length of at most `MAX_ORDER`.
+  - `Error::LengthMismatch`: `weights`, `alpha`, `beta` or `work` has a wrong length. To correct it, give slices with the lengths that the table states.
+  - `Error::InvalidInput`: A node is NaN or infinite, or a weight is NaN, infinite or not above 0. To correct it, give finite values that are inside the limits in the table.
+  - `Error::NoConvergence`: A residual norm is not above 0 or is not finite. This happens when there are too few different points. To correct it, use other inputs, because the method did not reach a result.
+
+- **Example:**
+
+  ```rust
+  use ricemath_orthopoly::stieltjes;
+  let nodes = [0.0_f64, 1.0, 2.0, 3.0];
+  let weights = [1.0_f64; 4];
+  let mut alpha = [0.0_f64; 3];
+  let mut beta = [0.0_f64; 3];
+  let mut work = [0.0_f64; 8];
+  stieltjes(&nodes, &weights, &mut alpha, &mut beta, &mut work)?;
+  println!("{alpha:.6?}");
+  println!("{beta:.6?}");
+  ```
+
+  Printed result:
+
+  ```text
+  [1.500000, 1.500000, 1.500000]
+  [4.000000, 1.250000, 0.800000]
+  ```
+
+- **Method:** It builds each polynomial from the two before it and measures its size with the weights (the discrete Stieltjes procedure).
+
+### `lanczos`
+
+- **In plain words:** Finds the recurrence coefficients of a list of weighted points, with a method that stays accurate when `stieltjes` loses digits. Use it for larger lists.
+
+- **Call:**
+
+  ```rust
+  pub fn lanczos<T: Float>(
+      nodes: &[T],
+      weights: &[T],
+      alpha: &mut [T],
+      beta: &mut [T],
+      work: &mut [T],
+  ) -> Result<(), Error>;
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `nodes` | `&[T]` | node units (your variable) | the points, `N` of them, in the unit of your variable. | Each must be finite. `N` is from 1 to 1,048,576. |
+  | `weights` | `&[T]` | measure units (mass) | the mass of each point, `N` of them. | Each must be finite and greater than 0. |
+  | `alpha` | `&mut [T]` | recurrence units | lists that receive the coefficients. | They must have the same length, from 1 up to `N`. |
+  | `beta` | `&mut [T]` | recurrence units | lists that receive the coefficients. | They must have the same length, from 1 up to `N`. |
+  | `work` | `&mut [T], ) -> Result<(` | none | scratch space of exactly 2 times `N` entries. | none |
+
+- **Result:** `Result<(), Error>`. Nothing. On success, `alpha` and `beta` hold the coefficients. `beta[0]` is the total mass.
+
+- **Errors:**
+
+  - `Error::EmptySlice`: `nodes` is empty. To correct it, give a slice with at least one entry.
+  - `Error::OrderTooLarge`: `nodes` has more than 1,048,576 entries. To correct it, use an order or length of at most `MAX_ORDER`.
+  - `Error::LengthMismatch`: `weights`, `alpha`, `beta` or `work` has a wrong length. To correct it, give slices with the lengths that the table states.
+  - `Error::InvalidInput`: A node is NaN or infinite, or a weight is NaN, infinite or not above 0. To correct it, give finite values that are inside the limits in the table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_orthopoly::lanczos;
+  let nodes = [0.0_f64, 1.0, 2.0, 3.0];
+  let weights = [1.0_f64; 4];
+  let mut alpha = [0.0_f64; 3];
+  let mut beta = [0.0_f64; 3];
+  let mut work = [0.0_f64; 8];
+  lanczos(&nodes, &weights, &mut alpha, &mut beta, &mut work)?;
+  println!("{alpha:.6?}");
+  println!("{beta:.6?}");
+  ```
+
+  Printed result:
+
+  ```text
+  [1.500000, 1.500000, 1.500000]
+  [4.000000, 1.250000, 0.800000]
+  ```
+
+- **Method:** It turns the problem into a matrix and reduces it with plane rotations (the Lanczos method).
+
+### `Family::check`
+
+- **In plain words:** Tells you if the shape parameters of a family are allowed. Use it before you build a rule.
+
+- **Call:**
+
+  ```rust
+  impl<T: Float> Family<T> {
+      pub fn check(&self) -> Result<(), Error>;
+  }
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `self` | `&self` | none | the family. | Laguerre and Jacobi need `alpha` greater than -1, and Jacobi needs `beta` greater than -1. Gegenbauer needs `lambda` greater than -1/2 and not 0. All must be finite. |
+
+- **Result:** `Result<(), Error>`. Nothing on success.
+
+- **Errors:**
+
+  - `Error::InvalidInput`: A shape parameter is NaN, infinite or outside its allowed range. To correct it, give finite values that are inside the limits in the table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_orthopoly::Family;
+  let family = Family::Jacobi { alpha: 0.5_f64, beta: 1.0 };
+  family.check()?;
+  println!("the family is allowed");
+  ```
+
+  Printed result:
+
+  ```text
+  the family is allowed
+  ```
+
+- **Method:** It compares each parameter with its bound.
+
+### `Family::support`
+
+- **In plain words:** Tells you the range where the weight of the family lives. Use it to know where the nodes of a rule will fall.
+
+- **Call:**
+
+  ```rust
+  impl<T: Float> Family<T> {
+      pub fn support(&self) -> (T, T);
+  }
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `self` | `&self` | none | the family. | none |
+
+- **Result:** `(T, T)`. A pair with the low end and the high end of the range. An end can be infinite.
+
+- **Errors:**
+
+  - None. This function gives no error.
+
+- **Example:**
+
+  ```rust
+  use ricemath_orthopoly::Family;
+  let (low, high) = Family::<f64>::Laguerre { alpha: 0.5 }.support();
+  println!("{low} {high}");
+  ```
+
+  Printed result:
+
+  ```text
+  0 inf
+  ```
+
+- **Method:** It reads the range from a table of families.
+
+### `Family::is_symmetric`
+
+- **In plain words:** Tells you if the polynomials of the family are mirror images about zero. Use it to know if the nodes of a rule come in pairs of equal size and opposite sign.
+
+- **Call:**
+
+  ```rust
+  impl<T: Float> Family<T> {
+      pub fn is_symmetric(&self) -> bool;
+  }
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `self` | `&self` | none | the family. | none |
+
+- **Result:** `bool`. `true` or `false`.
+
+- **Errors:**
+
+  - None. This function gives no error.
+
+- **Example:**
+
+  ```rust
+  use ricemath_orthopoly::Family;
+  println!("{}", Family::<f64>::HermiteH.is_symmetric());
+  println!("{}", Family::<f64>::Laguerre { alpha: 0.5 }.is_symmetric());
+  ```
+
+  Printed result:
+
+  ```text
+  true
+  false
+  ```
+
+- **Method:** It reads the answer from a table of families.
+
+## Errors
 
 `Error` is a non-exhaustive enum. It implements `Display` and `core::error::Error`.
+Each variant tells you which input to correct.
 
-- `InvalidInput`: nonfinite inputs, invalid family parameters, nonpositive measure weights or recurrence beta, or a one-node Lobatto rule.
-- `OrderTooLarge`: a polynomial order, coefficient index or rule length is more than `MAX_ORDER` (`2^20`). Fill and series lengths allow degree `MAX_ORDER`.
+- `InvalidInput { name, reason }`: nonfinite inputs, invalid family parameters, nonpositive measure weights or recurrence beta, or a one-node Lobatto rule. `name` is the input and `reason` says what is wrong.
+- `OrderTooLarge { name, value }`: a polynomial order, coefficient index or rule length is more than `MAX_ORDER` (`2^20`). Fill and series lengths allow degree `MAX_ORDER`.
 - `LengthMismatch`: paired output slices or workspace lengths do not have the necessary lengths.
 - `EmptySlice`: a necessary output, coefficient or measure slice is empty.
 - `NoConvergence`: Newton or QL iteration fails, discrete recurrence breaks down, or a necessary numerical result has no representation.
 
 Input rules:
 
-- Evaluation and series accept each finite `x`. Fixture coverage is narrower than this input domain.
+- Evaluation and series accept each finite `x`. The tests cover a narrower range than this input domain.
 - Family parameters must be finite.
 - Laguerre and Jacobi require `alpha > -1`. Jacobi also requires `beta > -1`.
 - Gegenbauer requires `lambda > -1/2` and `lambda != 0`.
@@ -143,115 +2353,100 @@ Input rules:
 - Classical rules need equal node and weight lengths. Golub–Welsch rules also need workspace of that length.
 - Discrete routines require `N` finite nodes and positive finite weights, with `1 ≤ m ≤ N`.
 - Discrete routines require alpha and beta output lengths of `m`, and workspace length `2N`.
-- The [routine specs](spec/) give the check order and the output behavior on errors.
+- The [routine specs](https://github.com/ricemath/ricemath-orthopoly/blob/main/spec/) give the check order and the output behavior on errors.
 
-Number types and memory:
+## Number types
 
 - The sealed `Float` trait supports only `f32` and `f64`.
 - Select the type with a literal suffix or a type parameter.
-- The caller supplies arrays and workspace.
+- The caller supplies arrays and workspace. The crate allocates nothing.
 - Batch SIMD kernels are optional: `cargo add ricemath-orthopoly --features simd`.
 - This feature compiles the unsafe code in `src/simd/`.
 - The default batch kernels are scalar and give the same result bits.
 
-## Accuracy and validation
+`Family<T>` is a non-exhaustive enum. It names one family of polynomials. `T` is `f32` or `f64`. Its methods have their own sections above.
 
-The [validation report](docs/validation-report.json) records 45 routines for each of `f64` and `f32`.
-The counts include repeated fixture replays across routines.
+| Variant | Field | Type | Meaning | Limits |
+|---|---|---|---|---|
+| `Legendre`, `ChebyshevT`, `ChebyshevU`, `HermiteH`, `HermiteHe` | none | none | A family with no shape parameter. | none |
+| `Laguerre { alpha }` | `alpha` | `T` | Shape parameter, dimensionless. | finite and greater than -1 |
+| `Gegenbauer { lambda }` | `lambda` | `T` | Shape parameter, dimensionless. | finite, greater than -1/2 and not 0 |
+| `Jacobi { alpha, beta }` | `alpha`, `beta` | `T` | Shape parameters, dimensionless. | each finite and greater than -1 |
 
-- [C library](docs/c-api.md): static and shared libraries in [capi/](capi/), with a C99 header.
-- [JavaScript and TypeScript through WebAssembly](docs/wasm.md): module and wrapper in [wasm/](wasm/).
-- [Excel add-in](docs/excel.md): Office.js custom functions `ORTHOPOLY.*` in [excel/](excel/), over the WebAssembly module.
-- [Go](go/): Go implementation using the standard library, with module path in [go.mod](go/go.mod).
-- [Python](docs/python.md): ctypes package `pyrmathorthopoly` in [python/](python/), standard library only.
-- PyPI package `pyrmathorthopoly`: platform wheels of the Python package with the C library inside (`pip install pyrmathorthopoly`).
-- [MATLAB and Octave](docs/matlab.md): `ricemath.orthopoly` functions in [matlab/](matlab/) through one MEX gateway; see [docs/matlab.md](docs/matlab.md).
-- [Perl](docs/perl.md): FFI::Platypus module `Math::RiceMath::Orthopoly` in [perl/](perl/); see [docs/perl.md](docs/perl.md).
-- [Excel XLL](docs/excel-xll.md): native add-in for 64-bit Excel for Windows in [excel-xll/](excel-xll/) with `ORTHOPOLY.<ID>` worksheet functions; not signed.
+## Accuracy
 
-- `f64`: 17,735 value/coefficient rows, 461 rules, 6,341 nodes and 2,135 moments.
+The [validation report](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/validation-report.json) records 45 routines for each of `f64` and `f32`.
+The counts include repeated test replays across routines.
+
+What was compared:
+
+- Each result was compared with a value that mpmath calculated with 60 digits.
+- Each result was also compared with scipy in float64, or with a second formula where scipy has no routine.
+- Each result was checked for mathematical properties, for example that the nodes of a rule increase.
+
+How much was compared:
+
+- `f64`: 17,735 value and coefficient rows, 461 rules, 6,341 nodes and 2,135 moments.
 - `f32`: 17,627 rows, 377 rules, 2,897 nodes and 1,715 moments.
 - Each type also records 135 expected-error rows.
 - Infinity checks total 12 for `f64` and 288 for `f32`.
 
-Route O uses mpmath at 60 digits.
-Route X uses scipy float64, or a second oracle formula where scipy has no routine.
-Route P checks mathematical properties.
+The largest error against the 60-digit values:
 
-Report maxima are scaled errors, so you cannot compare them as absolute errors.
-Evaluation uses epsilon times a magnitude.
+- `f64`: 3.58 for values (`gen_laguerre_l`) and 5.317 for derivatives (`gen_laguerre_l_with_derivative`).
+- `f32`: 2.878 for values (`gen_laguerre_l`) and 2.218 for derivatives (`gen_laguerre_l_with_derivative`).
+
+These are scaled errors, so you cannot compare them as absolute errors.
+Evaluation uses epsilon times a magnitude as the scale.
 Gauss uses node scale or weight.
-Other groups use the full fixture bound.
+Other groups use the full test bound.
 
-The [specs](spec/) and [validation pages](docs/validation/) give ranges, tolerance factors and properties.
+The [specs](https://github.com/ricemath/ricemath-orthopoly/blob/main/spec/) and [validation pages](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/validation/) give ranges, tolerance factors and properties.
 Measured coverage is not a promise for each accepted input.
 
-## Other languages
+## Sources
 
-### Python
+The formulas come from the NIST Digital Library of Mathematical Functions (DLMF): chapter 18 for the polynomials and their recurrences, and section 3.5 for Gaussian quadrature. The text of these pages was read.
+The methods are Golub–Welsch (nodes and weights from a matrix), implicit QL iteration, Clenshaw summation, and the discrete Stieltjes and Lanczos methods. These methods come from papers and books that were not read for this crate. The code is written new from the formulas. No code from other libraries is used.
+The reference values come from mpmath, scipy and numpy. They are test tools only. Their code is not part of the crate.
+[PROVENANCE.md](https://github.com/ricemath/ricemath-orthopoly/blob/main/PROVENANCE.md) lists every source in detail, with its licence and with a "Read" column that says what was read.
 
-The `pyrmathorthopoly` package in `python/` binds the C library with ctypes
-(standard library only), with every routine in f64 and f32, replayed bit for bit
-against the fixture transcript. It is not published. See [docs/python.md](docs/python.md).
-The repository of this crate also contains a binding over the C library for Python; the compiled wheel uses pyo3.
-Status: complete, not yet published.
+## Release notes
 
-### C
+The newest release is first. This list shows what a user of the Rust crate can see. The [full change log](https://github.com/ricemath/ricemath-orthopoly/blob/main/CHANGELOG.md) has every release of every language.
 
-The repository of this crate also contains a binding over this crate for C (a C99 header, static and shared libraries).
-Status: complete, not yet published.
-See [docs/c-api.md](docs/c-api.md).
+### Rust 0.1.2 (2026-12-14)
 
-### WebAssembly and JavaScript
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- No change to the functions or their results.
 
-The repository of this crate also contains a binding over the C library for JavaScript and TypeScript through WebAssembly.
-Status: complete, not yet published.
-See [docs/wasm.md](docs/wasm.md).
+### Rust 0.1.1 (2026-12-08)
 
-### Go
+- The version number of the crate is now 0.1.1, the same as in the Python and JavaScript packages. The functions do not change.
 
-The repository of this crate also contains a complete port for Go (standard library only, `float32` and `float64`).
-Status: complete, not yet published.
-Install: `go get ricemath.com/orthopoly@latest`.
-Package page: https://pkg.go.dev/ricemath.com/orthopoly.
-See [docs/go.md](docs/go.md).
+### Rust 0.1.0 (2026-12-08)
 
-### Perl
+First release of the crate `ricemath-orthopoly` on crates.io.
 
-The repository of this crate also contains a binding over the C library for Perl (`Math::RiceMath::Orthopoly`, FFI::Platypus).
-Status: complete, not yet published.
-See [docs/perl.md](docs/perl.md).
+- Polynomial values for `f32` and `f64`: `legendre_p`, `chebyshev_t`, `chebyshev_u`, `hermite_h`, `hermite_he`, `laguerre_l`, `gen_laguerre_l`, `gegenbauer_c` and `jacobi_p`. Each has a form with the derivative (`_with_derivative`) and a form that fills a list of orders (`_all`). This makes 27 functions.
+- Recurrence coefficients of each family: `recurrence_coefficients` and `recurrence_table`.
+- Gauss rules (nodes and weights): `gauss_legendre`, `gauss_chebyshev_t`, `gauss_chebyshev_u`, `gauss_lobatto_legendre`, `gauss_radau_legendre`, `gauss_from_recurrence`, `gauss_hermite`, `gauss_hermite_e`, `gauss_laguerre`, `gauss_gen_laguerre`, `gauss_gegenbauer` and `gauss_jacobi`.
+- Sums of series: `chebyshev_series` and `legendre_series`.
+- Recurrence coefficients of a list of weighted points: `stieltjes` and `lanczos`.
+- All 45 functions are at the top level of the crate and in their modules. The types `Float`, `Family` and `Error`, and the constant `MAX_ORDER`, are public.
+- The crate works without the standard library (`no_std`), makes no memory requests, has no unsafe code in the default build and uses only `libm` as a dependency.
+- The optional feature `simd` turns on fast batch code. The default build uses plain scalar code.
+- Results are checked against high-precision values and against a second source. The [measured report](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/validation-report.json) shows the accuracy for both number types.
 
-### Excel (Office add-in)
+The [full change log](https://github.com/ricemath/ricemath-orthopoly/blob/main/CHANGELOG.md) lists every release.
 
-The repository of this crate also contains a binding over the C library for Excel (`ORTHOPOLY.*` custom functions, `f64` only).
-Status: complete, not yet published.
-See [docs/excel.md](docs/excel.md).
+## Help
 
-### Excel (XLL add-in)
+Ask a question or report a fault on [the issues page](https://github.com/ricemath/ricemath-orthopoly/issues).
 
-The repository of this crate also contains a binding over the C library for 64-bit Excel for Windows (an unsigned XLL).
-Status: complete, not yet published.
-See [docs/excel-xll.md](docs/excel-xll.md).
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
-### MATLAB and Octave
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-orthopoly/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-orthopoly/blob/main/LICENSE-APACHE), at your option.
 
-The repository of this crate also contains a binding over the C library for MATLAB and Octave (`ricemath.orthopoly`, one MEX gateway).
-Status: complete, not yet published.
-See [docs/matlab.md](docs/matlab.md).
-
-## Citations and licence
-
-The read states below are the states that the repository records. They are not new source readings.
-[PROVENANCE.md](PROVENANCE.md) lists the permitted sources. The [specs](spec/) keep the locators and dates.
-
-- NIST DLMF [classical families](https://dlmf.nist.gov/18.3), [recurrences and derivatives](https://dlmf.nist.gov/18.9), and [Gaussian quadrature](https://dlmf.nist.gov/3.5): `read: direct`, recorded 2026-11-29.
-- Golub and Welsch (1969), *Calculation of Gauss quadrature rules*: `read: none`, locator `missing`; Golub–Welsch method.
-- Golub and Van Loan, *Matrix Computations*: `read: none`, locator `missing`; implicit QL/QR iteration with Wilkinson shift.
-- Clenshaw (1955), *A note on the summation of Chebyshev series*: `read: none`, locator `missing`.
-- Gautschi (2004), *Orthogonal Polynomials: Computation and Approximation*: `read: none`, locator `missing`; discrete Stieltjes and Lanczos methods.
-- Gragg and Harrod (1984), *The numerically stable reconstruction of Jacobi matrices from spectral data*: `read: none`, locator `missing`.
-- Oracle packages: mpmath 1.3.0, scipy 1.16.3 and numpy 2.3.5 (BSD-3-Clause). Provenance permits documentation; scipy and numpy spec entries record `read: none`. Their code is not ported.
-- Lobatto and Radau formulas: no source text read (`read: none`, locator `missing`); closed-form moments provide independent validation.
-
-Licence: `MIT OR Apache-2.0`, as [Cargo.toml](Cargo.toml) declares. Copyright Kevin J. Rice.
+<!-- user-page -->

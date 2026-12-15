@@ -3,11 +3,13 @@ import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
+import { evaluate, setup } from "./page_examples.ts";
 
 const repo = join(import.meta.dirname, "../..");
 const MARKER = "<!-- expected output of excel/examples/example.ts -->";
 const doc = (): string => readFileSync(join(repo, "docs/excel.md"), "utf8");
-const SECTIONS = "Status|Functions|Errors|How it works|Build and sideload|Lint and tests|Example";
+const SECTIONS =
+  "Install|Quick start|Functions|Errors|Number types|Accuracy|Release notes|Help|Technical notes";
 const source = readFileSync(join(repo, "excel/examples/example.ts"), "utf8");
 
 interface Block {
@@ -78,7 +80,8 @@ await test("Given functions.json, when the document is read, then it names every
   const fns = (JSON.parse(json) as { functions: { id: string }[] }).functions;
   const ids = fns.map((f: { id: string }): string => f.id);
   const text = doc();
-  const unnamed = (id: string): boolean => !text.includes(`| \`ORTHOPOLY.${id}\` |`);
+  const unnamed = (id: string): boolean =>
+    !text.includes(`| [\`ORTHOPOLY.${id}\`](#${id.toLowerCase()}) |`);
   assert.deepEqual(ids.filter(unnamed), []);
   assert.equal(ids.length, 45);
 });
@@ -88,6 +91,54 @@ await test("Given the document, when read, then it has every section and no TODO
   for (const title of SECTIONS.split("|")) {
     assert.ok(text.includes(`\n## ${title}\n`), `section ${title} is missing`);
   }
-  assert.match(text, /## Build and sideload\n\nThese are owner steps\./);
+  assert.match(text, /node excel\/tools\/addin\.mjs build target\/excel\/dist/);
   assert.doesNotMatch(text, /TODO/);
+});
+
+await test("Given each excel block of the page, when replayed, then its output equals the next text block", async (): Promise<void> => {
+  const wasm = process.env.RICEMATH_ORTHOPOLY_WASM;
+  assert.ok(wasm, "RICEMATH_ORTHOPOLY_WASM must name the wasm module");
+  await setup(wasm);
+  const lines = doc().split("\n");
+  let checked = 0;
+  for (let i = 0; i < lines.length; i++) {
+    if (lines[i] !== "```excel") continue;
+    const formula = lines[i + 1] ?? "";
+    const open = lines.indexOf("```text", i + 2);
+    const end = lines.indexOf("```", open + 1);
+    assert.ok(
+      open > i && end > open,
+      `docs/excel.md:${String(i + 1)}: no text block after the formula`,
+    );
+    assert.deepEqual(
+      lines.slice(open + 1, end),
+      evaluate(formula),
+      `docs/excel.md:${String(i + 2)}: ${formula}`,
+    );
+    checked++;
+  }
+  assert.ok(checked >= 45, "every function has an example");
+});
+
+await test("Given the document, when read, then each function has a section with the fixed parts", (): void => {
+  const json = readFileSync(join(repo, "excel/generated/functions.json"), "utf8");
+  const ids = (JSON.parse(json) as { functions: { id: string }[] }).functions.map((f) => f.id);
+  const text = doc();
+  for (const id of ids) {
+    const at = text.indexOf(`\n### ${id.toLowerCase()}\n`);
+    assert.ok(at >= 0, `section ${id} is missing`);
+    const next = text.indexOf("\n## ", at);
+    const part = text.slice(at, next < 0 ? undefined : next);
+    for (const label of [
+      "In plain words",
+      "Call",
+      "Inputs",
+      "Result",
+      "Errors",
+      "Example",
+      "Method",
+    ]) {
+      assert.ok(part.includes(`**${label}:**`), `${id}: ${label} is missing`);
+    }
+  }
 });

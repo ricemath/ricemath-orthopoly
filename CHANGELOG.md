@@ -1,27 +1,37 @@
-# Changelog
+# Release notes
 
 ## Unreleased
 
-- SIMD batch kernels now require the opt-in `simd` feature; default builds use scalar kernels and forbid unsafe code.
+Nothing yet.
 
-- C library `capi/` (static and shared library, header `capi/include/ricemath_orthopoly.h`, a C function for every public routine in f64 and f32, not published).
-- WebAssembly module `wasm/` and JavaScript wrapper `wasm/js/` (`@ricemath/orthopoly`, private, not published); the fixture inputs replay under Node with the bits of the Rust core.
+## Rust 0.1.2 and Python 0.1.2 (2026-12-14)
 
-## 0.1.0 (not yet published)
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- No change to the functions or their results.
 
-- Classical polynomial evaluation for `f32` and `f64`: `legendre_p`, `chebyshev_t`, `chebyshev_u`,
-  `hermite_h`, `hermite_he`, `laguerre_l`, `gen_laguerre_l`, `gegenbauer_c` and `jacobi_p`, each with
-  `_with_derivative` and `_all` forms (27 routines).
-- Monic recurrence coefficients: `recurrence_coefficients` and `recurrence_table`.
-- Quadrature: `gauss_legendre`, `gauss_chebyshev_t`, `gauss_chebyshev_u`, `gauss_lobatto_legendre`,
-  `gauss_radau_legendre`, `gauss_from_recurrence`, `gauss_hermite`, `gauss_hermite_e`, `gauss_laguerre`,
-  `gauss_gen_laguerre`, `gauss_gegenbauer` and `gauss_jacobi`.
-- Clenshaw summation: `chebyshev_series` and `legendre_series`.
-- Discrete measure recurrence coefficients: `stieltjes` and `lanczos`.
-- All 45 routines are available at the crate root and through their public modules. The shared API
-  includes the sealed `Float` trait, `Family`, `Error` and `MAX_ORDER`.
-- Validation against route O (mpmath at 60 digits), route X (scipy or a second oracle formula) and
-  route P (properties). The gate checks [the measured report](docs/validation-report.json) against
-  the output of `examples/validation_report.rs` for both precisions.
-- `no_std` without the default `std` feature, no allocation, no unsafe code and `libm` as the only
-  dependency. Publication remains disabled until the owner follows the release checklist.
+## Python 0.1.1 (2026-12-13)
+
+- First Python release: the package `pyrmathorthopoly` on PyPI. It calls the Rust core, so it gives the same results as the Rust crate.
+
+## JavaScript 0.1.1 (2026-12-11)
+
+- First JavaScript and TypeScript release: the package `@ricemath/orthopoly` on npm. It runs the Rust core as WebAssembly, so it gives the same results as the Rust crate.
+
+## Rust 0.1.1 (2026-12-08)
+
+- The version number of the crate is now 0.1.1, the same as in the Python and JavaScript packages. The functions do not change.
+
+## Rust 0.1.0 (2026-12-08)
+
+First release of the crate `ricemath-orthopoly` on crates.io.
+
+- Polynomial values for `f32` and `f64`: `legendre_p`, `chebyshev_t`, `chebyshev_u`, `hermite_h`, `hermite_he`, `laguerre_l`, `gen_laguerre_l`, `gegenbauer_c` and `jacobi_p`. Each has a form with the derivative (`_with_derivative`) and a form that fills a list of orders (`_all`). This makes 27 functions.
+- Recurrence coefficients of each family: `recurrence_coefficients` and `recurrence_table`.
+- Gauss rules (nodes and weights): `gauss_legendre`, `gauss_chebyshev_t`, `gauss_chebyshev_u`, `gauss_lobatto_legendre`, `gauss_radau_legendre`, `gauss_from_recurrence`, `gauss_hermite`, `gauss_hermite_e`, `gauss_laguerre`, `gauss_gen_laguerre`, `gauss_gegenbauer` and `gauss_jacobi`.
+- Sums of series: `chebyshev_series` and `legendre_series`.
+- Recurrence coefficients of a list of weighted points: `stieltjes` and `lanczos`.
+- All 45 functions are at the top level of the crate and in their modules. The types `Float`, `Family` and `Error`, and the constant `MAX_ORDER`, are public.
+- The crate works without the standard library (`no_std`), makes no memory requests, has no unsafe code in the default build and uses only `libm` as a dependency.
+- The optional feature `simd` turns on fast batch code. The default build uses plain scalar code.
+- Results are checked against high-precision values and against a second source. The [measured report](docs/validation-report.json) shows the accuracy for both number types.
+- The repository also holds a C library (`capi/`), a WebAssembly module (`wasm/`), and pages for Go, Perl, MATLAB and Octave, and Excel. These are in the repository and are not in a package registry.

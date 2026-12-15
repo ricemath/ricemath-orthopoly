@@ -124,9 +124,9 @@ func TestReadmeHasSectionsInOrder(t *testing.T) {
 	readme := readLocal(t, "README.md")
 	pos := 0
 	for _, h := range []string{
-		"# orthopoly\n", "[![Go Reference](https://pkg.go.dev/badge/ricemath.com/orthopoly.svg)](https://pkg.go.dev/ricemath.com/orthopoly)",
-		"## Install\n", "## Example\n", "## Functions\n", "## Errors\n", "## Accuracy\n", "## Versions\n",
-		"## Documentation\n", "## Licence\n",
+		"# orthopoly, for Go\n", "**Languages:**", "[![Go Reference](https://pkg.go.dev/badge/ricemath.com/orthopoly.svg)](https://pkg.go.dev/ricemath.com/orthopoly)",
+		"## Install\n", "## Quick start\n", "## Functions\n", "## Errors\n", "## Number types\n", "## Accuracy\n",
+		"## Release notes\n", "## Help\n", "## Technical notes\n", "<!-- user-page -->",
 	} {
 		i := strings.Index(readme[pos:], h)
 		if i < 0 {
@@ -139,7 +139,8 @@ func TestReadmeHasSectionsInOrder(t *testing.T) {
 func TestReadmeExampleIsTheFirstMarkedExample(t *testing.T) {
 	readme := readLocal(t, "README.md")
 	ex := readLocal(t, "example_test.go")
-	m := regexp.MustCompile("(?s)```go\n(.*?)```\n\n```text\n(.*?)```").FindStringSubmatch(readme)
+	_, quick, _ := strings.Cut(readme, "\n## Quick start\n")
+	m := regexp.MustCompile("(?s)```go\n(.*?)```\n\n```text\n(.*?)```").FindStringSubmatch(quick)
 	if m == nil {
 		t.Fatal("README.md has no go block and text block")
 	}
@@ -164,7 +165,7 @@ func TestDocLinksResolve(t *testing.T) {
 	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md"} {
 		for _, m := range link.FindAllStringSubmatch(readLocal(t, name), -1) {
 			target := m[1]
-			if strings.HasPrefix(target, "https://") {
+			if strings.HasPrefix(target, "https://") || strings.HasPrefix(target, "#") {
 				continue
 			}
 			if strings.Contains(target, ":") || strings.HasPrefix(target, "/") || strings.HasPrefix(target, "..") {
@@ -181,7 +182,7 @@ func TestDocLinksResolve(t *testing.T) {
 func TestChangelogTopVersionIsVersion(t *testing.T) {
 	log := readLocal(t, "CHANGELOG.md")
 	m := regexp.MustCompile(`(?m)^## \[([^\]]+)\]`).FindStringSubmatch(log)
-	if m == nil || m[1] != Version {
+	if len(m) < 2 || m[1] != Version {
 		t.Fatalf("top version of CHANGELOG.md is %v, want %s", m, Version)
 	}
 	if !strings.Contains(log, "go/v<version>") {

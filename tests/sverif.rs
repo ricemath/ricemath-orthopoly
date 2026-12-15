@@ -618,8 +618,17 @@ fn binding_folders_are_named_in_plan_and_readme() {
         let name = format!("`{folder}`");
         assert!(scope.contains(&name), "PLAN.md scope lacks {folder}");
         assert!(!later.contains(folder), "PLAN.md defers {folder}");
-        let link = format!("]({folder})");
-        assert!(readme.contains(&link), "README.md lacks {folder}");
+        // The README links to a page of each binding with an absolute link.
+        let page = match folder {
+            "capi/" => "main/docs/c-api.md",
+            "wasm/" => "main/wasm/js/README.md",
+            "go/" => "main/go/README.md",
+            "python/" => "main/python/README.md",
+            "perl/" => "main/docs/perl.md",
+            "matlab/" => "main/docs/matlab.md",
+            _ => "main/docs/excel.md",
+        };
+        assert!(readme.contains(page), "README.md lacks {folder}");
     }
     for word in ["Python", "other\nlanguages", "other languages"] {
         assert!(!later.contains(word), "PLAN.md still defers {word}");
@@ -2110,7 +2119,7 @@ fn without_tests(text: &str) -> &str {
 
 // Given each core module, when its source is scanned, then it holds no
 // allocation, no unsafe outside src/simd/, and the crate metadata keeps
-// libm only, publish = false and forbid(unsafe_code) (D1.30).
+// libm only and forbid(unsafe_code) (D1.30).
 #[test]
 fn core_sources_allocate_nothing_and_confine_unsafe() {
     let cargo = source("Cargo.toml");
@@ -2122,7 +2131,6 @@ fn core_sources_allocate_nothing_and_confine_unsafe() {
         .filter(|l| !l.is_empty() && !l.starts_with('#'))
         .collect();
     assert_eq!(names, ["libm = \"0.2\""]);
-    assert!(cargo.contains("\npublish = false"));
     assert!(
         source("src/lib.rs").contains("#![cfg_attr(not(feature = \"simd\"), forbid(unsafe_code))]")
     );
