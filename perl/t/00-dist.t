@@ -13,6 +13,12 @@ use ExtUtils::MakeMaker ();
 my $perl_dir = File::Spec->catdir( $FindBin::Bin, File::Spec->updir );
 my $root     = File::Spec->catdir( $perl_dir,     File::Spec->updir );
 
+# The checks below read the repository (.github/, MANIFEST). An unpacked
+# tarball has neither, so the file skips there, as 20-docs.t and 21-dist.t do.
+if ( !-d File::Spec->catdir( $root, '.github' ) ) {
+    plan( skip_all => 'repository checkout required' );
+}
+
 my $build_file = qr/\A (?: Makefile (?: [.]old )? | pm_to_blib ) \z/xms;
 my $meta_file  = qr/\A (?: MYMETA[.] | META[.](?:yml|json) \z )/xms;
 my %on_disk;
