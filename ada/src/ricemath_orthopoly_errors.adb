@@ -10,7 +10,8 @@ is
    begin
       for Index in reverse Digits_Text'Range loop
          Digits_Text (Index) :=
-           Character'Val (Character'Pos ('0') + Natural (Remaining mod 10));
+           Character'Val
+             (Character'Pos ('0') + Natural (Count'Pos (Remaining) mod 10));
          Remaining := Remaining / 10;
       end loop;
       while First < Digits_Text'Last and then Digits_Text (First) = '0' loop
