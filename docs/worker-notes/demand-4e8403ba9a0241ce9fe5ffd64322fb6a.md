@@ -12,3 +12,4 @@ The git archive command returns only 12288 bytes with a literal truncation marke
 The exact Ada gate steps passed all 38 proof checks and both tests. System Git produces a valid archive, confirming binary truncation in the worker shim; I will use it for read-only gate Git commands on the final full run.
 Python ctypes and installed-wheel replay passed; the remainder is checking pyo3 and the other bindings before the final full-gate rerun.
 Python pyo3 tests and Perl suites including the standalone tarball passed. The gate remainder is now at MATLAB/Octave; no code, fixture, lint, or gate changes were needed.
+Octave fixture replay is progressing past 15000 calls with no failure. I am letting the existing checks finish before rerunning the complete gate with intact Git archive output.
