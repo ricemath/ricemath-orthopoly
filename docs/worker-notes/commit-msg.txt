@@ -1,3 +1,0 @@
-Note: merge of dev-002 already resolved, no conflict markers
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
