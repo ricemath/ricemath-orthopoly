@@ -26,3 +26,4 @@ Full gate continues with no failure reported; retaining the validated one-line A
 Full gate continues with no failure reported; retaining the validated one-line Ada invariant and waiting for the remaining test phases.
 The full gate stopped before Ada at the existing Go standalone-module tar pipeline: tar reported an invalid archive (exit 2). All preceding phases passed. I will inspect that pipeline and run the required Ada build, lint, proof, and AUnit checks directly without changing gate settings.
 Direct Ada build, format check, both lint checks, silver proof, and AUnit passed. The worker Git wrapper emits a broken archive; /usr/bin/git archive passes the identical tar pipeline. Rerunning the unchanged gate with only read-only archive calls routed to /usr/bin/git.
+Rerunning the full gate with native Git for archive creation only; all checks reported so far pass. No gate or library settings have changed.
