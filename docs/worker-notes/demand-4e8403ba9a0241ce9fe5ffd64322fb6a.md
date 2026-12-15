@@ -2,3 +2,5 @@ I will inspect the plan and Ada error formatting code to locate the unproved ran
 I will first add or identify a regression test, then make a narrow fix within the Ada task scope.
 I will run focused Ada checks and the declared project gate, recording results and any limitations here.
 Located the failing conversion in the 20-digit formatting loop; running the unchanged silver proof to reproduce it before editing. The existing AUnit contract already covers zero and Count'Last.
+Added a monotonicity invariant to the decimal loop so the prover can reason about one iteration instead of unrolling all 20 divisions; awaiting baseline proof completion before rerunning.
+The focused proof is running with the unchanged gate options; no fixtures, public signatures, lint settings, or gate commands have changed.
