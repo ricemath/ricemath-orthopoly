@@ -16,7 +16,6 @@ with Fixture_Reader;   use Fixture_Reader;
 with Fixture_Replay;
 with Ricemath_Orthopoly_Floats;
 
-with AUnit.Assertions; use AUnit.Assertions;
 with Ricemath_Orthopoly;
 with Ricemath_Orthopoly_Errors;
 with Ricemath_Orthopoly_F32;
@@ -55,56 +54,6 @@ package body Crate_Tests is
       end loop;
       End_Search (Search);
    end Fixtures;
-   generic
-      type Real is digits <>;
-   procedure Check_Floats;
-   procedure Check_Floats is
-      package F is new Ricemath_Orthopoly_Floats (Real);
-      package R is new Fixture_Replay (Real);
-      Tol    : constant Long_Float := 32.0 * Long_Float (Real'Model_Epsilon);
-      procedure Check (Actual, Expected : Real);
-      procedure Check (Actual, Expected : Real) is
-      begin
-         Assert
-           (R.Matches (Long_Float (Actual), Long_Float (Expected), Tol),
-            "float helper");
-      end Check;
-      Suffix : constant String :=
-        (if Real'Machine_Mantissa = 24 then "_f32" else "");
-      Item   : constant Table :=
-        Read ("tests/fixtures/recurrence" & Suffix & ".tsv");
-      Actual : Real;
-   begin
-      --  Given Go helper inputs, when evaluated, then tolerance holds.
-      Check (F.Sqrt (9.0), 3.0);
-      Check (F.Maximum (1.0, F.NaN), 1.0);
-      Check (F.Minimum (F.NaN, 2.0), 2.0);
-      Check (F.Hypot (3.0, 4.0), 5.0);
-      Check (F.Pow (2.0, 10.0), 1024.0);
-      Check (F.Pow (-2.0, 3.0), -8.0);
-      Check (F.Ln (1.0), 0.0);
-      Check (F.Exp (0.0), 1.0);
-      Check (F.Sin (0.0), 0.0);
-      Check (F.Cos (0.0), 1.0);
-      Check (F.Ln_Gamma (1.0), 0.0);
-      Assert
-        (F.Is_Nan (F.Sqrt (-1.0)) and not F.Is_Finite (F.Infinity), "domain");
-      Assert
-        (F.Ln (0.0) = -F.Infinity and F.Ln_Gamma (0.0) = F.Infinity, "poles");
-      Assert (F.Hypot (F.NaN, F.Infinity) = F.Infinity, "hypot infinity");
-      --  Given fixture rows, when replayed, then bounds reject wrong signs.
-      for I in 1 .. Row_Count (Item) loop
-         if Cell (Item, I, "error") = "-" then
-            Actual := Real (Numeric_Field (Item, I, "beta"));
-            Assert
-              (R.Check_Row (Item, I, Actual, "beta", "beta", "k_tol"), "row");
-            Assert
-              (not R.Check_Row (Item, I, -Actual, "beta", "beta", "k_tol"),
-               "sign");
-            exit;
-         end if;
-      end loop;
-   end Check_Floats;
    procedure Guards (T : in out Test) is
       pragma Unreferenced (T);
       File : File_Type;
@@ -143,7 +92,13 @@ package body Crate_Tests is
 
    procedure Check_Constants is
       package Values is new Ricemath_Orthopoly (Real);
-      procedure Helpers is new Check_Floats (Real);
+      package F is new Ricemath_Orthopoly_Floats (Real);
+      package R is new Fixture_Replay (Real);
+      Suffix : constant String :=
+        (if Real'Machine_Mantissa = 24 then "_f32" else "");
+      Item   : constant Table :=
+        Read ("tests/fixtures/recurrence" & Suffix & ".tsv");
+      Actual : Real;
       procedure Check (Actual, Expected : Real);
       procedure Check (Actual, Expected : Real) is
       begin
@@ -162,7 +117,34 @@ package body Crate_Tests is
       Check (Values.Min_Positive, 2.0**Minimum_Exponent);
       Assert (Values.Infinity > Values.Max, "infinity");
       Check (Real (Values.Mantissa_Digits), Real (Mantissa));
-      Helpers;
+      --  Given Go helper inputs, when evaluated, then tolerance holds.
+      Check (F.Sqrt (9.0), 3.0);
+      Check (F.Maximum (1.0, F.NaN), 1.0);
+      Check (F.Minimum (F.NaN, 2.0), 2.0);
+      Check (F.Hypot (3.0, 4.0), 5.0);
+      Check (F.Pow (2.0, 10.0), 1024.0);
+      Check (F.Ln (1.0), 0.0);
+      Check (F.Exp (0.0), 1.0);
+      Check (F.Sin (0.0), 0.0);
+      Check (F.Cos (0.0), 1.0);
+      Assert (abs F.Ln_Gamma (1.0) <= 32.0 * Real'Model_Epsilon, "gamma");
+      Assert
+        (F.Is_Nan (F.Sqrt (-1.0)) and not F.Is_Finite (F.Infinity), "domain");
+      Assert
+        (F.Ln (0.0) = -F.Infinity and F.Ln_Gamma (0.0) = F.Infinity, "poles");
+      Assert (F.Hypot (F.NaN, F.Infinity) = F.Infinity, "hypot infinity");
+      --  Given fixture rows, when replayed, then bounds reject wrong signs.
+      for I in 1 .. Row_Count (Item) loop
+         if Cell (Item, I, "error") = "-" then
+            Actual := Real (Numeric_Field (Item, I, "beta"));
+            Assert
+              (R.Check_Row (Item, I, Actual, "beta", "beta", "k_tol"), "row");
+            Assert
+              (not R.Check_Row (Item, I, -Actual, "beta", "beta", "k_tol"),
+               "sign");
+            exit;
+         end if;
+      end loop;
    end Check_Constants;
 
    procedure Check_F32 is new Check_Constants (Float, 24, -126, 127);

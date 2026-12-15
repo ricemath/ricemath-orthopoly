@@ -56,6 +56,9 @@ package body Fixture_Reader is
    end Read;
    function Row_Count (Item : Table) return Natural
    is (Natural (Item.Length) - 1);
+   function Location (Item : Table; Row : Positive) return String;
+   function Location (Item : Table; Row : Positive) return String
+   is ("line" & Split (Item (Row + 1), ASCII.HT) (1));
    function Field (Item : Table; Row : Positive; Name : String) return String
    is
       Header : constant Lines.Vector := Split (Item (1), ASCII.HT);
@@ -66,7 +69,7 @@ package body Fixture_Reader is
             return Cells (I + 1);
          end if;
       end loop;
-      raise Data_Error with "line" & Cells (1) & ": missing " & Name;
+      raise Data_Error with Location (Item, Row) & ": missing " & Name;
    end Field;
    function Number (Text : String) return Long_Float is
    begin
@@ -88,7 +91,6 @@ package body Fixture_Reader is
       return Number (Field (Item, Row, Name));
    exception
       when Data_Error =>
-         raise Data_Error
-           with "line" & Split (Item (Row + 1), ASCII.HT) (1) & ": bad number";
+         raise Data_Error with Location (Item, Row) & ": bad number";
    end Numeric_Field;
 end Fixture_Reader;
