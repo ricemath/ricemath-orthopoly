@@ -129,9 +129,9 @@ package body Ricemath_Orthopoly_Recurrence is
          when Base.Laguerre    =>
             return
               P
-                (if K = 0
-                 then F.Exp (F.Ln_Gamma (Item.Alpha + Base.One))
-                 else N * (N + Item.Alpha),
+                ((if K = 0
+                  then F.Exp (F.Ln_Gamma (Item.Alpha + Base.One))
+                  else N * (N + Item.Alpha)),
                  Base.Two * N + Item.Alpha + Base.One);
 
          when Base.Gegenbauer  =>

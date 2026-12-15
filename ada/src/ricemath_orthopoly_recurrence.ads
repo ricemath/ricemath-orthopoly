@@ -1,14 +1,9 @@
 with Ricemath_Orthopoly;
 
---  Monic recurrence coefficients (Rust src/recurrence.rs).
---  x p(k) = p(k+1) + alpha(k) p(k) + beta(k) p(k-1); beta(0) is the integral
---  of the weight. DLMF 3.5.30, Table 18.3.1 and 18.9.2. Symmetric families
---  have alpha(k) = 0 exactly. Parameters are dimensionless: Laguerre alpha
---  and Jacobi alpha, beta above -1; Gegenbauer lambda above -1/2, not 0.
---  Errors in order: Order_Too_Large for K above Max_Order (name "k"), then
---  Invalid_Input for "alpha", "beta" or "lambda". The table procedure checks
---  "alpha" (Empty_Slice, Order_Too_Large), then "beta" (Length_Mismatch),
---  then the family, and writes nothing on error.
+--  Monic recurrence (Rust src/recurrence.rs): x p(k) = p(k+1)
+--  + alpha(k) p(k) + beta(k) p(k-1). DLMF 3.5.30, Table 18.3.1. No units.
+--  Errors: Order_Too_Large ("k"), then Invalid_Input ("alpha", "beta",
+--  "lambda"). The table also checks the "alpha" slice, then "beta" length.
 
 generic
    with package Base is new Ricemath_Orthopoly (<>);
