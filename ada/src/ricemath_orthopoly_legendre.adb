@@ -47,4 +47,40 @@ package body Ricemath_Orthopoly_Legendre is
          Recur.Value_And_Derivative (N, X, Coef'Access, Item, Slope);
       end if;
    end Legendre_P_With_Derivative;
+
+   function Legendre_P (N : Natural; X : Real) return Base.Value_Result is
+      Item  : Real;
+      Error : Base.Error;
+   begin
+      Legendre_P (N, X, Item, Error);
+      return
+        (if Checks.Is_Ok (Error)
+         then (Success => True, Value => Item)
+         else (Success => False, Failure => Error));
+   end Legendre_P;
+
+   function Legendre_P_With_Derivative
+     (N : Natural; X : Real) return Base.Derivative_Result
+   is
+      Item, Slope : Real;
+      Error       : Base.Error;
+   begin
+      Legendre_P_With_Derivative (N, X, Item, Slope, Error);
+      return
+        (if Checks.Is_Ok (Error)
+         then (Success => True, Value => Item, Derivative => Slope)
+         else (Success => False, Failure => Error));
+   end Legendre_P_With_Derivative;
+
+   procedure Legendre_P_All
+     (X : Real; Values : in out Base.Real_Array; Result : out Base.Error) is
+   begin
+      Result := Checks.Check_Slice ("out", Values'Length, 1);
+      if Checks.Is_Ok (Result) then
+         Result := Checks.Check_Finite ("x", X);
+      end if;
+      if Checks.Is_Ok (Result) then
+         Recur.Fill (X, Values, Coef'Access);
+      end if;
+   end Legendre_P_All;
 end Ricemath_Orthopoly_Legendre;
