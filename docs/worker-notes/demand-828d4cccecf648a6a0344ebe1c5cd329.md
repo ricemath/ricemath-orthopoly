@@ -30,3 +30,4 @@ The worker git shim corrupts archive output; /usr/bin/git yields a valid 68-memb
 The AUnit suite still passes after the explicit SPARK annotation. Waiting for the cached gate rerun before applying the archive-only environment workaround.
 The cached gate rerun is progressing through platform checks. The only observed failure remains the worker archive shim; the read-only workaround is ready.
 The rerun again passed ARM64 build checks and reached QEMU. Source work is complete; validation continues.
+The cached rerun passed C checks again and reached WebAssembly. No source changes are pending.
