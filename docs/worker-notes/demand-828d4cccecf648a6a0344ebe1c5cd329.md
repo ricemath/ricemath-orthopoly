@@ -16,3 +16,4 @@ Implementation is complete within eight new Ada files. Waiting for proof and ful
 The full gate passed no_std tests and rustdoc, and reached the microcontroller build. No further code changes are needed.
 - 2026-12-15T06:29:30Z launcher: no commit for 60 s; 627 s elapsed. Files changed so far: ada/src/ricemath_orthopoly_floats.adb, ada/src/ricemath_orthopoly_floats.ads, ada/tests/fixture_reader.adb, ada/tests/fixture_reader.ads, ada/tests/fixture_replay.adb, ada/tests/fixture_replay.ads, ada/tests/helper_tests.adb, ada/tests/helper_tests.ads, ada/tests/run_tests.adb, docs/worker-notes/demand-828d4cccecf648a6a0344ebe1c5cd329.md.
 GNATprove completed: all 34 checks proved. SIMD validation is the current full-gate stage.
+The gate is still running its remaining language and platform checks. The Ada code and tests remain unchanged and validated.
