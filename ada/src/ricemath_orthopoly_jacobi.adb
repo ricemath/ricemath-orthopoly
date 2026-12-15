@@ -27,6 +27,7 @@ package body Ricemath_Orthopoly_Jacobi is
        else Checks.Check_Finite ("x", X));
 
    --  Rust jacobi::coef, same order of operations.
+   function Coef (K : Natural; Alpha, Beta : Real) return Recur.Coefficients;
    function Coef (K : Natural; Alpha, Beta : Real) return Recur.Coefficients is
       Sum : constant Real := Alpha + Beta;
    begin
