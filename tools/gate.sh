@@ -384,8 +384,9 @@ step "Ada: gnatformat --check"
 gnatformat --check ada/src/*.ad? ada/tests/*.ad?
 step "Ada: gnatcheck"
 nice -n 10 gnatcheck -P ada/ricemath_orthopoly.gpr -U -j2 -rules -from=gnatcheck.rules
+nice -n 10 gnatcheck -P ada/tests/tests.gpr -U -j2 -rules -from=../gnatcheck.rules
 step "Ada: gnatprove level 2, silver"
-nice -n 10 gnatprove -P ada/ricemath_orthopoly.gpr -j2 --level=2 --mode=silver --warnings=error --checks-as-errors=on --timeout=5
+nice -n 10 gnatprove -P ada/ricemath_orthopoly.gpr -j2 --level=2 --mode=silver --warnings=error --checks-as-errors=on --timeout=5 --counterexamples=off
 step "Ada: AUnit tests for Float and Long_Float"
 nice -n 10 gprbuild -p -j2 -P ada/tests/tests.gpr
 target/ada/bin/run_tests

@@ -4,7 +4,7 @@ is
    function Image (Value : Count) return String
    with Post => Image'Result'Length in 1 .. 20;
    function Image (Value : Count) return String is
-      Digits_Text : String (1 .. 20) := (others => '0');
+      Digits_Text : String (1 .. 20);
       Remaining   : Count := Value;
       First       : Positive := 1;
    begin
@@ -15,6 +15,7 @@ is
       end loop;
       while First < Digits_Text'Last and then Digits_Text (First) = '0' loop
          pragma Loop_Invariant (First in Digits_Text'Range);
+         pragma Loop_Variant (Increases => First);
          First := First + 1;
       end loop;
       return Digits_Text (First .. Digits_Text'Last);
