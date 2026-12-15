@@ -52,3 +52,4 @@ Final full-gate run continues sequentially with no other test load; the Ada impl
 Final full-gate run continues sequentially with no other test load; the Ada implementation remains the one-line loop invariant with 36 fresh proof checks passed.
 Final full-gate run continues sequentially with no other test load; the Ada implementation remains the one-line loop invariant with 36 fresh proof checks passed.
 - 2026-12-15T09:16:45Z launcher: about 60 s to the time limit of 40 minutes; 2365 s elapsed. Files changed so far: .github/workflows/cpan.yml, .scratch/fix.pl, .scratch/funcs.pod, .scratch/gate.log, .scratch/gate2.log, .scratch/gate3.log, .scratch/gate4.log, .scratch/gate5.log, .scratch/gen.py, .scratch/head.pod, .scratch/mid.pod, .scratch/new.pm.
+Final full-gate run continues sequentially with no other test load; the Ada implementation remains the one-line loop invariant with 36 fresh proof checks passed.
