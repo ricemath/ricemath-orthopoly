@@ -31,3 +31,4 @@ The AUnit suite still passes after the explicit SPARK annotation. Waiting for th
 The cached gate rerun is progressing through platform checks. The only observed failure remains the worker archive shim; the read-only workaround is ready.
 The rerun again passed ARM64 build checks and reached QEMU. Source work is complete; validation continues.
 The cached rerun passed C checks again and reached WebAssembly. No source changes are pending.
+The rerun passed WebAssembly and Go static analysis again, and is running Go race tests.
