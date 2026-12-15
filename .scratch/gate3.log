@@ -2626,3 +2626,646 @@ perl/t/22-pod.t source OK
 perl/t/lib/Replay.pm source OK
 
 == Perl: perltidy 20260826 -st shows no change
+
+== Perl: tests under prove
+    Finished `release` profile [optimized] target(s) in 0.01s
+perl/t/00-dist.t .... ok
+perl/t/01-smoke.t ... ok
+perl/t/02-part2.t ... ok
+perl/t/03-part3.t ... ok
+perl/t/10-replay.t .. ok
+perl/t/20-docs.t .... ok
+perl/t/21-dist.t .... ok
+
+# Failed test 'the 13 required =head1 sections exist in order'
+# at perl/t/22-pod.t line 55.
+# +------+------------------+----+---------------------------+
+# | PATH | GOT              | OP | CHECK                     |
+# +------+------------------+----+---------------------------+
+# | [1]  | DESCRIPTION      | eq | VERSION                   |
+# | [2]  | FUNCTIONS        | eq | SYNOPSIS                  |
+# | [3]  | ERRORS           | eq | DESCRIPTION               |
+# | [4]  | LICENSE          | eq | INSTALLATION              |
+# | [5]  | <DOES NOT EXIST> |    | EXPORTS                   |
+# | [6]  | <DOES NOT EXIST> |    | FUNCTIONS                 |
+# | [7]  | <DOES NOT EXIST> |    | ERRORS                    |
+# | [8]  | <DOES NOT EXIST> |    | NUMBER TYPES AND ACCURACY |
+# | [9]  | <DOES NOT EXIST> |    | SEE ALSO                  |
+# | [10] | <DOES NOT EXIST> |    | SUPPORT                   |
+# | [11] | <DOES NOT EXIST> |    | AUTHOR                    |
+# | [12] | <DOES NOT EXIST> |    | COPYRIGHT AND LICENSE     |
+# +------+------------------+----+---------------------------+
+
+# Failed test 'the POD names https://justanyone.com'
+# at perl/t/22-pod.t line 56.
+# +---------------------------------+----+---------------------------------+
+# | GOT                             | OP | CHECK                           |
+# +---------------------------------+----+---------------------------------+
+# | package Math::RiceMath::Orthopo | =~ | (?^msx:https://justanyone[.]com |
+# | ly;\n                           |    | )                               |
+# | \n                              |    |                                 |
+# | use strict;\n                   |    |                                 |
+# | use warnings;\n                 |    |                                 |
+# | \n                              |    |                                 |
+# | use Exporter 'import';\n        |    |                                 |
+# | \n                              |    |                                 |
+# | our $VERSION = 'v0.1.1';\n      |    |                                 |
+# | our @EXPORT_OK;\n               |    |                                 |
+# | use Math::RiceMath::Orthopoly:: |    |                                 |
+# | FFI ();\n                       |    |                                 |
+# | my $error_class = 'Math::RiceMa |    |                                 |
+# | th::Orthopoly::Error';\n        |    |                                 |
+# | my $ffi         = Math::RiceMat |    |                                 |
+# | h::Orthopoly::FFI::load();\n    |    |                                 |
+# | my @table;\n                    |    |                                 |
+# | my %family_code = (\n           |    |                                 |
+# |     legendre    => 0,\n         |    |                                 |
+# |     chebyshev_t => 1,\n         |    |                                 |
+# |     chebyshev_u => 2,\n         |    |                                 |
+# |     hermite_h   => 3,\n         |    |                                 |
+# |     hermite_he  => 4,\n         |    |                                 |
+# |     laguerre    => 5,\n         |    |                                 |
+# |     gegenbauer  => 6,\n         |    |                                 |
+# |     jacobi      => 7\n          |    |                                 |
+# | );\n                            |    |                                 |
+# | \n                              |    |                                 |
+# | for my $family (\n              |    |                                 |
+# |     qw(chebyshev_t chebyshev_u  |    |                                 |
+# | hermite_h hermite_he gegenbauer |    |                                 |
+# | _c jacobi_p\n                   |    |                                 |
+# |     laguerre_l gen_laguerre_l l |    |                                 |
+# | egendre_p)\n                    |    |                                 |
+# |     )\n                         |    |                                 |
+# | {\n                             |    |                                 |
+# |     my @params\n                |    |                                 |
+# |         = $family eq 'gegenbaue |    |                                 |
+# | r_c'   ? ('lambda')\n           |    |                                 |
+# |         : $family eq 'gen_lague |    |                                 |
+# | rre_l' ? ('alpha')\n            |    |                                 |
+# |         : $family eq 'jacobi_p' |    |                                 |
+# |        ? qw(alpha beta)\n       |    |                                 |
+# |         :                       |    |                                 |
+# |          ();\n                  |    |                                 |
+# |     push @table, map {\n        |    |                                 |
+# |         [   "$family$_", "rm_or |    |                                 |
+# | thopoly_$family$_",\n           |    |                                 |
+# |             [ ( $_ eq '_all' ?  |    |                                 |
+# | () : 'n' ), @params, 'x', ( $_  |    |                                 |
+# | eq '_all' ? 'out' : () ) ]\n    |    |                                 |
+# |         ]\n                     |    |                                 |
+# |     } q{}, '_with_derivative',  |    |                                 |
+# | '_all';\n                       |    |                                 |
+# | }\n                             |    |                                 |
+# | push @table,\n                  |    |                                 |
+# |     map { [ $_, "rm_orthopoly_$ |    |                                 |
+# | _", [qw(nodes weights)] ] } qw( |    |                                 |
+# | gauss_chebyshev_t gauss_chebysh |    |                                 |
+# | ev_u);\n                        |    |                                 |
+# | push @table,\n                  |    |                                 |
+# |     [\n                         |    |                                 |
+# |     'gauss_from_recurrence', 'r |    |                                 |
+# | m_orthopoly_gauss_from_recurren |    |                                 |
+# | ce',\n                          |    |                                 |
+# |     [qw(alpha beta nodes weight |    |                                 |
+# | s work)]\n                      |    |                                 |
+# |     ];\n                        |    |                                 |
+# | push @table,\n                  |    |                                 |
+# |     map { [ $_, "rm_orthopoly_$ |    |                                 |
+# | _", [qw(nodes weights alpha bet |    |                                 |
+# | a work)] ] } qw(stieltjes lancz |    |                                 |
+# | os);\n                          |    |                                 |
+# | my %rules = (\n                 |    |                                 |
+# |     gauss_legendre          =>  |    |                                 |
+# | [qw(nodes weights)],\n          |    |                                 |
+# |     gauss_lobatto_legendre  =>  |    |                                 |
+# | [qw(nodes weights)],\n          |    |                                 |
+# |     gauss_radau_legendre    =>  |    |                                 |
+# | [qw(nodes weights)],\n          |    |                                 |
+# |     gauss_hermite           =>  |    |                                 |
+# | [qw(nodes weights work)],\n     |    |                                 |
+# |     gauss_hermite_e         =>  |    |                                 |
+# | [qw(nodes weights work)],\n     |    |                                 |
+# |     gauss_laguerre          =>  |    |                                 |
+# | [qw(nodes weights work)],\n     |    |                                 |
+# |     gauss_gen_laguerre      =>  |    |                                 |
+# | [qw(alpha nodes weights work)], |    |                                 |
+# | \n                              |    |                                 |
+# |     gauss_gegenbauer        =>  |    |                                 |
+# | [qw(lambda nodes weights work)] |    |                                 |
+# | ,\n                             |    |                                 |
+# |     gauss_jacobi            =>  |    |                                 |
+# | [qw(alpha beta nodes weights wo |    |                                 |
+# | rk)],\n                         |    |                                 |
+# |     recurrence_coefficients =>  |    |                                 |
+# | [qw(family k)],\n               |    |                                 |
+# |     recurrence_table        =>  |    |                                 |
+# | [qw(family alpha beta)],\n      |    |                                 |
+# |     chebyshev_series        =>  |    |                                 |
+# | [qw(coeffs x)],\n               |    |                                 |
+# |     legendre_series         =>  |    |                                 |
+# | [qw(coeffs x)],\n               |    |                                 |
+# | );\n                            |    |                                 |
+# | push @table, map { [ $_, "rm_or |    |                                 |
+# | thopoly_$_", $rules{$_} ] } sor |    |                                 |
+# | t keys %rules;\n                |    |                                 |
+# | \n                              |    |                                 |
+# | sub _family {\n                 |    |                                 |
+# |     my ($family) = @_;\n        |    |                                 |
+# |     my ( $name, @param ) = ref  |    |                                 |
+# | $family eq 'ARRAY' ? @{$family} |    |                                 |
+# |  : ($family);\n                 |    |                                 |
+# |     return ( $family_code{ $nam |    |                                 |
+# | e // q{} } // -1, $param[0] //  |    |                                 |
+# | 0, $param[1] // 0 );\n          |    |                                 |
+# | }\n                             |    |                                 |
+# | \n                              |    |                                 |
+# | sub _prepare {\n                |    |                                 |
+# |     my ( $args, $list, $mode )  |    |                                 |
+# | = @_;\n                         |    |                                 |
+# |     if ( exists $args->{family} |    |                                 |
+# |  ) { splice @{$list}, 0, 1, _fa |    |                                 |
+# | mily( $args->{family} ) }\n     |    |                                 |
+# |     if ( exists $args->{out} )  |    |                                 |
+# |    { push @{$list}, _length( 'o |    |                                 |
+# | ut', $args->{out} ) }\n         |    |                                 |
+# |     if ( exists $args->{coeffs} |    |                                 |
+# |  ) { splice @{$list}, 1, 0, _le |    |                                 |
+# | ngth( 'coeffs', $args->{coeffs} |    |                                 |
+# |  ) }\n                          |    |                                 |
+# |     if ( $mode eq 'table' ) {\n |    |                                 |
+# |         my $len = _length( 'alp |    |                                 |
+# | ha', $args->{alpha} );\n        |    |                                 |
+# |         _length( 'beta', $args- |    |                                 |
+# | >{beta}, $len );\n              |    |                                 |
+# |         push @{$list}, $len;\n  |    |                                 |
+# |     }\n                         |    |                                 |
+# |     return if !exists $args->{n |    |                                 |
+# | odes};\n                        |    |                                 |
+# |     my $n = _length( 'nodes', $ |    |                                 |
+# | args->{nodes} );\n              |    |                                 |
+# |     _length( 'weights', $args-> |    |                                 |
+# | {weights}, $n );\n              |    |                                 |
+# |     if ( $mode eq 'discrete' )  |    |                                 |
+# | {\n                             |    |                                 |
+# |         my $m = _length( 'alpha |    |                                 |
+# | ', $args->{alpha} );\n          |    |                                 |
+# |         _length( 'beta', $args- |    |                                 |
+# | >{beta}, $m );\n                |    |                                 |
+# |         _length( 'work', $args- |    |                                 |
+# | >{work}, 2 * $n );\n            |    |                                 |
+# |         splice @{$list}, 2, 0,  |    |                                 |
+# | $n;\n                           |    |                                 |
+# |         splice @{$list}, 5, 0,  |    |                                 |
+# | $m;\n                           |    |                                 |
+# |         return;\n               |    |                                 |
+# |     }\n                         |    |                                 |
+# |     if    ( $mode eq 'recurrenc |    |                                 |
+# | e' ) { _length( $_,     $args-> |    |                                 |
+# | {$_},   $n ) for qw(alpha beta  |    |                                 |
+# | work) }\n                       |    |                                 |
+# |     elsif ( exists $args->{work |    |                                 |
+# | } )  { _length( 'work', $args-> |    |                                 |
+# | {work}, $n ) }\n                |    |                                 |
+# |     push @{$list}, $n;\n        |    |                                 |
+# |     return;\n                   |    |                                 |
+# | }\n                             |    |                                 |
+# | \n                              |    |                                 |
+# | sub _length {\n                 |    |                                 |
+# |     my ( $name, $array, $expect |    |                                 |
+# | ed ) = @_;\n                    |    |                                 |
+# |     if ( ref $array ne 'ARRAY'  |    |                                 |
+# | ) {\n                           |    |                                 |
+# |         $error_class->throw(\n  |    |                                 |
+# |             status => 1,\n      |    |                                 |
+# |             field  => $name,\n  |    |                                 |
+# |             reason => 'must be  |    |                                 |
+# | an array reference'\n           |    |                                 |
+# |         );\n                    |    |                                 |
+# |     }\n                         |    |                                 |
+# |     if ( defined $expected && @ |    |                                 |
+# | {$array} != $expected ) {\n     |    |                                 |
+# |         $error_class->throw(\n  |    |                                 |
+# |             status => 3,\n      |    |                                 |
+# |             field  => $name,\n  |    |                                 |
+# |             value  => scalar @{ |    |                                 |
+# | $array},\n                      |    |                                 |
+# |             limit  => $expected |    |                                 |
+# | \n                              |    |                                 |
+# |         );\n                    |    |                                 |
+# |     }\n                         |    |                                 |
+# |     return scalar @{$array};\n  |    |                                 |
+# | }\n                             |    |                                 |
+# | \n                              |    |                                 |
+# | sub _call {\n                   |    |                                 |
+# |     my ( $function, $names, $mo |    |                                 |
+# | de, @args ) = @_;\n             |    |                                 |
+# |     if ( @args != @{$names} ) { |    |                                 |
+# | \n                              |    |                                 |
+# |         $error_class->throw(\n  |    |                                 |
+# |             status => 3,\n      |    |                                 |
+# |             field  => 'argument |    |                                 |
+# | s',\n                           |    |                                 |
+# |             value  => scalar @a |    |                                 |
+# | rgs,\n                          |    |                                 |
+# |             limit  => scalar @{ |    |                                 |
+# | $names}\n                       |    |                                 |
+# |         );\n                    |    |                                 |
+# |     }\n                         |    |                                 |
+# |     my %args;\n                 |    |                                 |
+# |     @args{ @{$names} } = @args; |    |                                 |
+# | \n                              |    |                                 |
+# |     _prepare( \%args, \@args, $ |    |                                 |
+# | mode );\n                       |    |                                 |
+# |     my ( $value, $derivative )  |    |                                 |
+# | = ( 0, 0 );\n                   |    |                                 |
+# |     my $pair = $mode eq 'pair'  |    |                                 |
+# |   || $mode eq 'coef';\n         |    |                                 |
+# |     my $one  = $mode eq 'scalar |    |                                 |
+# | ' || $mode eq 'series';\n       |    |                                 |
+# |     push @args, \$value if $one |    |                                 |
+# |  || $pair;\n                    |    |                                 |
+# |     push @args, \$derivative if |    |                                 |
+# |  $pair;\n                       |    |                                 |
+# |     my $detail = Math::RiceMath |    |                                 |
+# | ::Orthopoly::FFI::Detail->new() |    |                                 |
+# | ;\n                             |    |                                 |
+# |     my $status = $function->cal |    |                                 |
+# | l( @args, $detail );\n          |    |                                 |
+# | \n                              |    |                                 |
+# |     if ($status) {\n            |    |                                 |
+# |         my %data = ( status =>  |    |                                 |
+# | $status );\n                    |    |                                 |
+# |         $data{field}  = ( split |    |                                 |
+# |  /\0/xms, $detail->name )[0]    |    |                                 |
+# | if $status >= 1 && $status <= 4 |    |                                 |
+# | ;\n                             |    |                                 |
+# |         $data{reason} = ( split |    |                                 |
+# |  /\0/xms, $detail->reason )[0]  |    |                                 |
+# | if $status == 1 || $status == 5 |    |                                 |
+# | ;\n                             |    |                                 |
+# |         @data{qw(value limit)}  |    |                                 |
+# | = ( $detail->value, $detail->li |    |                                 |
+# | mit )\n                         |    |                                 |
+# |             if $status == 2 ||  |    |                                 |
+# | $status == 3;\n                 |    |                                 |
+# |         $error_class->throw(%da |    |                                 |
+# | ta);\n                          |    |                                 |
+# |     }\n                         |    |                                 |
+# |     return { value => $value, d |    |                                 |
+# | erivative => $derivative } if $ |    |                                 |
+# | mode eq 'pair';\n               |    |                                 |
+# |     return { alpha => $value, b |    |                                 |
+# | eta       => $derivative } if $ |    |                                 |
+# | mode eq 'coef';\n               |    |                                 |
+# |     return $one ? $value : unde |    |                                 |
+# | f;\n                            |    |                                 |
+# | }\n                             |    |                                 |
+# | \n                              |    |                                 |
+# | sub _mode {\n                   |    |                                 |
+# |     my ($name) = @_;\n          |    |                                 |
+# |     return\n                    |    |                                 |
+# |           $name =~ /_with_deriv |    |                                 |
+# | ative\z/xms        ? 'pair'\n   |    |                                 |
+# |         : $name =~ /_all\z/xms  |    |                                 |
+# |                    ? 'array'\n  |    |                                 |
+# |         : $name =~ /\A(?:stielt |    |                                 |
+# | jes|lanczos)\z/xms ? 'discrete' |    |                                 |
+# | \n                              |    |                                 |
+# |         : $name eq 'gauss_from_ |    |                                 |
+# | recurrence'        ? 'recurrenc |    |                                 |
+# | e'\n                            |    |                                 |
+# |         : $name eq 'recurrence_ |    |                                 |
+# | coefficients'      ? 'coef'\n   |    |                                 |
+# |         : $name eq 'recurrence_ |    |                                 |
+# | table'             ? 'table'\n  |    |                                 |
+# |         : $name =~ /_series\z/x |    |                                 |
+# | ms                 ? 'series'\n |    |                                 |
+# |         : $name =~ /\Agauss_/xm |    |                                 |
+# | s                  ? 'arrays'\n |    |                                 |
+# |         :                       |    |                                 |
+# |                      'scalar';\ |    |                                 |
+# | n                               |    |                                 |
+# | }\n                             |    |                                 |
+# | \n                              |    |                                 |
+# | sub _types {\n                  |    |                                 |
+# |     my ( $mode, $real, $names ) |    |                                 |
+# |  = @_;\n                        |    |                                 |
+# |     my $arrays = $mode =~ /\A(? |    |                                 |
+# | :discrete|recurrence|table)\z/x |    |                                 |
+# | ms;\n                           |    |                                 |
+# |     my @types  = map {\n        |    |                                 |
+# |               $_ eq 'n' || $_ e |    |                                 |
+# | q 'k'                           |    |                                 |
+# |       ? 'size_t'\n              |    |                                 |
+# |             : $_ eq 'family'    |    |                                 |
+# +---------------------------------+----+---------------------------------+
+
+# Failed test 'chebyshev_t has a =head2 section with text'
+# at perl/t/22-pod.t line 71.
+
+# Failed test 'chebyshev_t_f32 has a =head2 section with text'
+# at perl/t/22-pod.t line 71.
+
+# Failed test 'chebyshev_t_with_derivative has a =head2 section with text'
+# at perl/t/22-pod.t line 71.
+
+# Failed test 'chebyshev_t_with_derivative_f32 has a =head2 section with text'
+# at perl/t/22-pod.t line 71.
+
+# Failed test 'chebyshev_t_all has a =head2 section with text'
+# at perl/t/22-pod.t line 71.
+
+# Failed test 'chebyshev_t_all_f32 has a =head2 section with text'
+# at perl/t/22-pod.t line 71.
+
+# Failed test 'chebyshev_u has a =head2 section with text'
+# at perl/t/22-pod.t line 71.
+
+# Failed test 'chebyshev_u_f32 has a =head2 section with text'
+# at perl/t/22-pod.t line 71.
+
+# Failed test 'chebyshev_u_with_derivative has a =head2 section with text'
+# at perl/t/22-pod.t line 71.
+
+# Failed test 'chebyshev_u_with_derivative_f32 has a =head2 section with text'
+# at perl/t/22-pod.t line 71.
+
+# Failed test 'chebyshev_u_all has a =head2 section with text'
+# at perl/t/22-pod.t line 71.
+
+# Failed test 'chebyshev_u_all_f32 has a =head2 section with text'
+# at perl/t/22-pod.t line 71.
+
+# Failed test 'hermite_h has a =head2 section with text'
+# at perl/t/22-pod.t line 71.
+
+# Failed test 'hermite_h_f32 has a =head2 section with text'
+# at perl/t/22-pod.t line 71.
+
+# Failed test 'hermite_h_with_derivative has a =head2 section with text'
+# at perl/t/22-pod.t line 71.
+
+# Failed test 'hermite_h_with_derivative_f32 has a =head2 section with text'
+# at perl/t/22-pod.t line 71.
+
+# Failed test 'hermite_h_all has a =head2 section with text'
+# at perl/t/22-pod.t line 71.
+
+# Failed test 'hermite_h_all_f32 has a =head2 section with text'
+# at perl/t/22-pod.t line 71.
+
+# Failed test 'hermite_he has a =head2 section with text'
+# at perl/t/22-pod.t line 71.
+
+# Failed test 'hermite_he_f32 has a =head2 section with text'
+# at perl/t/22-pod.t line 71.
+
+# Failed test 'hermite_he_with_derivative has a =head2 section with text'
+# at perl/t/22-pod.t line 71.
+
+# Failed test 'hermite_he_with_derivative_f32 has a =head2 section with text'
+# at perl/t/22-pod.t line 71.
+
+# Failed test 'hermite_he_all has a =head2 section with text'
+# at perl/t/22-pod.t line 71.
+
+# Failed test 'hermite_he_all_f32 has a =head2 section with text'
+# at perl/t/22-pod.t line 71.
+
+# Failed test 'gegenbauer_c has a =head2 section with text'
+# at perl/t/22-pod.t line 71.
+
+# Failed test 'gegenbauer_c_f32 has a =head2 section with text'
+# at perl/t/22-pod.t line 71.
+
+# Failed test 'gegenbauer_c_with_derivative has a =head2 section with text'
+# at perl/t/22-pod.t line 71.
+
+# Failed test 'gegenbauer_c_with_derivative_f32 has a =head2 section with text'
+# at perl/t/22-pod.t line 71.
+
+# Failed test 'gegenbauer_c_all has a =head2 section with text'
+# at perl/t/22-pod.t line 71.
+
+# Failed test 'gegenbauer_c_all_f32 has a =head2 section with text'
+# at perl/t/22-pod.t line 71.
+
+# Failed test 'jacobi_p has a =head2 section with text'
+# at perl/t/22-pod.t line 71.
+
+# Failed test 'jacobi_p_f32 has a =head2 section with text'
+# at perl/t/22-pod.t line 71.
+
+# Failed test 'jacobi_p_with_derivative has a =head2 section with text'
+# at perl/t/22-pod.t line 71.
+
+# Failed test 'jacobi_p_with_derivative_f32 has a =head2 section with text'
+# at perl/t/22-pod.t line 71.
+
+# Failed test 'jacobi_p_all has a =head2 section with text'
+# at perl/t/22-pod.t line 71.
+
+# Failed test 'jacobi_p_all_f32 has a =head2 section with text'
+# at perl/t/22-pod.t line 71.
+
+# Failed test 'laguerre_l has a =head2 section with text'
+# at perl/t/22-pod.t line 71.
+
+# Failed test 'laguerre_l_f32 has a =head2 section with text'
+# at perl/t/22-pod.t line 71.
+
+# Failed test 'laguerre_l_with_derivative has a =head2 section with text'
+# at perl/t/22-pod.t line 71.
+
+# Failed test 'laguerre_l_with_derivative_f32 has a =head2 section with text'
+# at perl/t/22-pod.t line 71.
+
+# Failed test 'laguerre_l_all has a =head2 section with text'
+# at perl/t/22-pod.t line 71.
+
+# Failed test 'laguerre_l_all_f32 has a =head2 section with text'
+# at perl/t/22-pod.t line 71.
+
+# Failed test 'gen_laguerre_l has a =head2 section with text'
+# at perl/t/22-pod.t line 71.
+
+# Failed test 'gen_laguerre_l_f32 has a =head2 section with text'
+# at perl/t/22-pod.t line 71.
+
+# Failed test 'gen_laguerre_l_with_derivative has a =head2 section with text'
+# at perl/t/22-pod.t line 71.
+
+# Failed test 'gen_laguerre_l_with_derivative_f32 has a =head2 section with text'
+# at perl/t/22-pod.t line 71.
+
+# Failed test 'gen_laguerre_l_all has a =head2 section with text'
+# at perl/t/22-pod.t line 71.
+
+# Failed test 'gen_laguerre_l_all_f32 has a =head2 section with text'
+# at perl/t/22-pod.t line 71.
+
+# Failed test 'legendre_p has a =head2 section with text'
+# at perl/t/22-pod.t line 71.
+
+# Failed test 'legendre_p_f32 has a =head2 section with text'
+# at perl/t/22-pod.t line 71.
+
+# Failed test 'legendre_p_with_derivative has a =head2 section with text'
+# at perl/t/22-pod.t line 71.
+
+# Failed test 'legendre_p_with_derivative_f32 has a =head2 section with text'
+# at perl/t/22-pod.t line 71.
+
+# Failed test 'legendre_p_all has a =head2 section with text'
+# at perl/t/22-pod.t line 71.
+
+# Failed test 'legendre_p_all_f32 has a =head2 section with text'
+# at perl/t/22-pod.t line 71.
+
+# Failed test 'gauss_chebyshev_t has a =head2 section with text'
+# at perl/t/22-pod.t line 71.
+
+# Failed test 'gauss_chebyshev_t_f32 has a =head2 section with text'
+# at perl/t/22-pod.t line 71.
+
+# Failed test 'gauss_chebyshev_u has a =head2 section with text'
+# at perl/t/22-pod.t line 71.
+
+# Failed test 'gauss_chebyshev_u_f32 has a =head2 section with text'
+# at perl/t/22-pod.t line 71.
+
+# Failed test 'gauss_from_recurrence has a =head2 section with text'
+# at perl/t/22-pod.t line 71.
+
+# Failed test 'gauss_from_recurrence_f32 has a =head2 section with text'
+# at perl/t/22-pod.t line 71.
+
+# Failed test 'stieltjes has a =head2 section with text'
+# at perl/t/22-pod.t line 71.
+
+# Failed test 'stieltjes_f32 has a =head2 section with text'
+# at perl/t/22-pod.t line 71.
+
+# Failed test 'lanczos has a =head2 section with text'
+# at perl/t/22-pod.t line 71.
+
+# Failed test 'lanczos_f32 has a =head2 section with text'
+# at perl/t/22-pod.t line 71.
+
+# Failed test 'chebyshev_series has a =head2 section with text'
+# at perl/t/22-pod.t line 71.
+
+# Failed test 'chebyshev_series_f32 has a =head2 section with text'
+# at perl/t/22-pod.t line 71.
+
+# Failed test 'gauss_gegenbauer has a =head2 section with text'
+# at perl/t/22-pod.t line 71.
+
+# Failed test 'gauss_gegenbauer_f32 has a =head2 section with text'
+# at perl/t/22-pod.t line 71.
+
+# Failed test 'gauss_gen_laguerre has a =head2 section with text'
+# at perl/t/22-pod.t line 71.
+
+# Failed test 'gauss_gen_laguerre_f32 has a =head2 section with text'
+# at perl/t/22-pod.t line 71.
+
+# Failed test 'gauss_hermite has a =head2 section with text'
+# at perl/t/22-pod.t line 71.
+
+# Failed test 'gauss_hermite_f32 has a =head2 section with text'
+# at perl/t/22-pod.t line 71.
+
+# Failed test 'gauss_hermite_e has a =head2 section with text'
+# at perl/t/22-pod.t line 71.
+
+# Failed test 'gauss_hermite_e_f32 has a =head2 section with text'
+# at perl/t/22-pod.t line 71.
+
+# Failed test 'gauss_jacobi has a =head2 section with text'
+# at perl/t/22-pod.t line 71.
+
+# Failed test 'gauss_jacobi_f32 has a =head2 section with text'
+# at perl/t/22-pod.t line 71.
+
+# Failed test 'gauss_laguerre has a =head2 section with text'
+# at perl/t/22-pod.t line 71.
+
+# Failed test 'gauss_laguerre_f32 has a =head2 section with text'
+# at perl/t/22-pod.t line 71.
+
+# Failed test 'gauss_legendre has a =head2 section with text'
+# at perl/t/22-pod.t line 71.
+
+# Failed test 'gauss_legendre_f32 has a =head2 section with text'
+# at perl/t/22-pod.t line 71.
+
+# Failed test 'gauss_lobatto_legendre has a =head2 section with text'
+# at perl/t/22-pod.t line 71.
+
+# Failed test 'gauss_lobatto_legendre_f32 has a =head2 section with text'
+# at perl/t/22-pod.t line 71.
+
+# Failed test 'gauss_radau_legendre has a =head2 section with text'
+# at perl/t/22-pod.t line 71.
+
+# Failed test 'gauss_radau_legendre_f32 has a =head2 section with text'
+# at perl/t/22-pod.t line 71.
+
+# Failed test 'legendre_series has a =head2 section with text'
+# at perl/t/22-pod.t line 71.
+
+# Failed test 'legendre_series_f32 has a =head2 section with text'
+# at perl/t/22-pod.t line 71.
+
+# Failed test 'recurrence_coefficients has a =head2 section with text'
+# at perl/t/22-pod.t line 71.
+
+# Failed test 'recurrence_coefficients_f32 has a =head2 section with text'
+# at perl/t/22-pod.t line 71.
+
+# Failed test 'recurrence_table has a =head2 section with text'
+# at perl/t/22-pod.t line 71.
+
+# Failed test 'recurrence_table_f32 has a =head2 section with text'
+# at perl/t/22-pod.t line 71.
+
+# Failed test 'SYNOPSIS section found'
+# at perl/t/22-pod.t line 76.
+Use of uninitialized value $synopsis in split at perl/t/22-pod.t line 77.
+
+# Failed test 'the SYNOPSIS loads the module'
+# at perl/t/22-pod.t line 79.
+# +-----+----+----------------------------------------------+
+# | GOT | OP | CHECK                                        |
+# +-----+----+----------------------------------------------+
+# |     | =~ | (?^msx:\buse[ ]+Math::RiceMath::Orthopoly\b) |
+# +-----+----+----------------------------------------------+
+
+# Failed test 'the SYNOPSIS prints a result'
+# at perl/t/22-pod.t line 80.
+# +-----+----+---------------------+
+# | GOT | OP | CHECK               |
+# +-----+----+---------------------+
+# |     | =~ | (?^msx:\bprintf?\b) |
+# +-----+----+---------------------+
+
+# Failed test 'the SYNOPSIS prints non-empty output'
+# at perl/t/22-pod.t line 98.
+# +-----+----+------------+
+# | GOT | OP | CHECK      |
+# +-----+----+------------+
+# |     | =~ | (?^msx:\S) |
+# +-----+----+------------+
+# Seeded srand with seed '20261215' from local date.
+perl/t/22-pod.t ..... 
+Dubious, test returned 96 (wstat 24576, 0x6000)
+Failed 96/108 subtests 
+
+Test Summary Report
+-------------------
+perl/t/22-pod.t   (Wstat: 24576 (exited 96) Tests: 108 Failed: 96)
+  Failed tests:  8-9, 11-103, 106
+  Non-zero exit status: 96
+Files=8, Tests=676,  8 wallclock secs ( 0.15 usr  0.02 sys +  6.74 cusr  1.20 csys =  8.11 CPU)
+Result: FAIL
