@@ -39,3 +39,4 @@ Python ctypes validation reached 105 passes and one timing failure: the existing
 The isolated standalone Go tests passed, confirming the earlier directory collision was transient. Starting one final sequential full-gate run with native Git only for archive creation and no concurrent tests, to avoid the Python timing interference.
 Final full-gate run continues sequentially with no other test load; the Ada implementation remains the one-line loop invariant with 36 fresh proof checks passed.
 Final full-gate run continues sequentially with no other test load; the Ada implementation remains the one-line loop invariant with 36 fresh proof checks passed.
+Final full-gate run continues sequentially with no other test load; the Ada implementation remains the one-line loop invariant with 36 fresh proof checks passed.
