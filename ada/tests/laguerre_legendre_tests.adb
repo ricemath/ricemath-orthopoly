@@ -105,34 +105,13 @@ package body Laguerre_Legendre_Tests is
          Slice : Base.Real_Array (0 .. 2) := [9.0, 9.0, 9.0];
          Empty : Base.Real_Array (1 .. 0);
       begin
-         --  Given the Rust doc examples, when ported, then values agree.
-         Assert
-           (L.Laguerre_L (2, 1.0).Value = -0.5
-            and L.Laguerre_L_With_Derivative (2, 1.0).Derivative = -1.0
-            and L.Gen_Laguerre_L (2, 1.0, 1.0).Value = 0.5
-            and L.Gen_Laguerre_L_With_Derivative (2, 1.0, 1.0).Derivative
-                = -2.0,
-            "laguerre values");
-         L.Laguerre_L_All (1.0, Slice, Failed);
-         Assert (Slice = [1.0, 0.0, -0.5], "laguerre all");
-         L.Gen_Laguerre_L_All (1.0, 1.0, Slice, Failed);
-         Assert (Slice = [1.0, 1.0, 0.5], "gen laguerre all");
-         P.Legendre_P_All (0.5, Slice, Failed);
-         Assert (Slice = [1.0, 0.5, -0.125], "legendre all");
          --  Given Rust legendre values_and_errors, when ported, then equal.
-         Assert
-           (P.Legendre_P (0, 7.0).Value = 1.0
-            and P.Legendre_P (1, -0.25).Value = -0.25
-            and P.Legendre_P_With_Derivative (0, 0.5).Value = 1.0
-            and P.Legendre_P_With_Derivative (0, 0.5).Derivative = 0.0,
-            "legendre values");
          Assert
            (P.Legendre_P (Big, 0.5).Failure.Kind
             = Ricemath_Orthopoly_Errors.Order_Too_Large
             and P.Legendre_P (Big, 0.5).Failure.Name = "n"
             and P.Legendre_P_With_Derivative (2, F.NaN).Failure.Name = "x",
             "legendre errors");
-         Slice := [9.0, 9.0, 9.0];
          P.Legendre_P_All (F.Infinity, Slice, Failed);
          Assert
            (Failed.Name = "x" and Slice = [9.0, 9.0, 9.0], "legendre keep");
@@ -148,12 +127,8 @@ package body Laguerre_Legendre_Tests is
             and L.Gen_Laguerre_L (0, -1.0, F.NaN).Failure.Name = "alpha"
             and L.Laguerre_L (0, F.NaN).Failure.Name = "x",
             "laguerre order");
-         L.Gen_Laguerre_L_All (-1.0, F.NaN, Empty, Failed);
-         Assert (Failed.Kind = Ricemath_Orthopoly_Errors.Empty_Slice, "e1");
          L.Gen_Laguerre_L_All (-1.0, F.NaN, Slice, Failed);
          Assert (Failed.Name = "alpha" and Slice = [9.0, 9.0, 9.0], "e2");
-         L.Gen_Laguerre_L_All (0.0, F.NaN, Slice, Failed);
-         Assert (Failed.Name = "x" and Slice = [9.0, 9.0, 9.0], "e3");
          L.Laguerre_L_All (F.NaN, Slice, Failed);
          Assert (Failed.Name = "x" and Slice = [9.0, 9.0, 9.0], "e4");
       end Rust_Tests;

@@ -72,10 +72,7 @@ package body Ricemath_Orthopoly_Laguerre is
    begin
       Result := Checks.Check_Slice ("out", Values'Length, 1);
       if Checks.Is_Ok (Result) then
-         Result := Check_Alpha (Alpha);
-      end if;
-      if Checks.Is_Ok (Result) then
-         Result := Checks.Check_Finite ("x", X);
+         Result := Check (0, Alpha, X);
       end if;
       if Checks.Is_Ok (Result) then
          Recur.Fill (X, Values, Step'Access);
