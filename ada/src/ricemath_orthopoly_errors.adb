@@ -4,7 +4,7 @@ is
    function Image (Value : Count) return String
    with Post => Image'Result'Length in 1 .. 20;
    function Image (Value : Count) return String is
-      --  Decimal extraction needs ordinary integer arithmetic, without wraparound.
+      --  Ordinary integer arithmetic makes decimal remainder bounds explicit.
       type Decimal_Count is range 0 .. 2**64 - 1;
       Digits_Text : String (1 .. 20);
       Remaining   : Decimal_Count := Decimal_Count (Value);
