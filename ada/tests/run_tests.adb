@@ -338,7 +338,8 @@ procedure Run_Tests is
             Laguerre_Legendre_Tests.Replay'Access));
       Result.Add_Test
         (Series_Caller.Create
-           ("recurrence series replay", Recurrence_Series_Tests.Replay'Access));
+           ("recurrence series replay",
+            Recurrence_Series_Tests.Replay'Access));
       return Result;
    end Suite;
    function Run is new AUnit.Run.Test_Runner_With_Status (Suite);

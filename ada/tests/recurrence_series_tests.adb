@@ -123,7 +123,8 @@ package body Recurrence_Series_Tests is
             else Ser.Legendre_Series (C, X));
       begin
          Assert (V.Success, "series success");
-         Assert (R.Check_Row (Series_Item, Row, V.Value, "o", "mag", "k"), "o");
+         Assert
+           (R.Check_Row (Series_Item, Row, V.Value, "o", "mag", "k"), "o");
       end Series_Row;
 
       --  Rust test validation_order_preserves_output_on_error and examples.
@@ -213,7 +214,8 @@ package body Recurrence_Series_Tests is
          end loop;
          --  Doc examples: Chebyshev 0.5 and Legendre 1.625 at x = 0.5.
          Assert (Ser.Chebyshev_Series ([1.0, 2.0, 3.0], 0.5).Value = 0.5, "T");
-         Assert (Ser.Legendre_Series ([1.0, 2.0, 3.0], 0.5).Value = 1.625, "P");
+         Assert
+           (Ser.Legendre_Series ([1.0, 2.0, 3.0], 0.5).Value = 1.625, "P");
       end Rust_Series;
 
    begin

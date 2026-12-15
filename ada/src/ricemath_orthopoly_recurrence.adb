@@ -63,7 +63,8 @@ package body Ricemath_Orthopoly_Recurrence is
         (if K = 0
          then
            F.Exp
-             ((S + Base.One) * F.Ln (Base.Two)
+             ((S + Base.One)
+              * F.Ln (Base.Two)
               + F.Ln_Gamma (A + Base.One)
               + F.Ln_Gamma (B + Base.One)
               - F.Ln_Gamma (S + Base.Two))
@@ -74,7 +75,11 @@ package body Ricemath_Orthopoly_Recurrence is
            * (Base.One + B)
            / ((Base.Two + S) * (Base.Two + S) * (Real (3) + S))
          else
-           Four * N * (N + A) * (N + B) * (N + S)
+           Four
+           * N
+           * (N + A)
+           * (N + B)
+           * (N + S)
            / (T * T * (T + Base.One) * (T - Base.One)));
    begin
       return (Success => True, Alpha => Al, Beta => Be);
@@ -88,14 +93,17 @@ package body Ricemath_Orthopoly_Recurrence is
       if K = 0 then
          return
            F.Exp
-             (Base.Half * F.Ln (Base.Pi)
+             (Base.Half
+              * F.Ln (Base.Pi)
               + F.Ln_Gamma (L + Base.Half)
               - F.Ln_Gamma (L + Base.One));
       elsif K = 1 then
          return Base.One / (Base.Two * (L + Base.One));
       end if;
       return
-        N * (N + Base.Two * L - Base.One) / (Four * (N + L) * (N + L - Base.One));
+        N
+        * (N + Base.Two * L - Base.One)
+        / (Four * (N + L) * (N + L - Base.One));
    end Gegenbauer_Beta;
 
    --  Rust coefficients: all inputs are checked before this call.
@@ -111,13 +119,19 @@ package body Ricemath_Orthopoly_Recurrence is
             return
               (True,
                Zero,
-               (if K = 0 then Base.Two else N * N / (Four * N * N - Base.One)));
+               (if K = 0
+                then Base.Two
+                else N * N / (Four * N * N - Base.One)));
 
          when Base.Chebyshev_T =>
             return
               (True,
                Zero,
-               (if K = 0 then Base.Pi elsif K = 1 then Base.Half else Quarter));
+               (if K = 0
+                then Base.Pi
+                elsif K = 1
+                then Base.Half
+                else Quarter));
 
          when Base.Chebyshev_U =>
             return
@@ -125,7 +139,9 @@ package body Ricemath_Orthopoly_Recurrence is
 
          when Base.Hermite_H   =>
             return
-              (True, Zero, (if K = 0 then F.Sqrt (Base.Pi) else N * Base.Half));
+              (True,
+               Zero,
+               (if K = 0 then F.Sqrt (Base.Pi) else N * Base.Half));
 
          when Base.Hermite_He  =>
             return
