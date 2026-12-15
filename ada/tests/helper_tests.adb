@@ -11,14 +11,17 @@ package body Helper_Tests is
    procedure Fixtures (T : in out Test) is
       pragma Unreferenced (T);
       use Ada.Directories;
-      Search : Search_Type;
+      Search     : Search_Type;
       Entry_Item : Directory_Entry_Type;
-      File : Ada.Text_IO.File_Type;
-      Count : Natural;
+      File       : Ada.Text_IO.File_Type;
+      Count      : Natural;
    begin
       --  Given each TSV, when read, then its row count matches Go input.
-      Start_Search (Search, "tests/fixtures", "*.tsv", (Ordinary_File => True,
-                    others => False));
+      Start_Search
+        (Search,
+         "tests/fixtures",
+         "*.tsv",
+         [Ordinary_File => True, others => False]);
       while More_Entries (Search) loop
          Get_Next_Entry (Search, Entry_Item);
          declare
@@ -26,8 +29,10 @@ package body Helper_Tests is
               Fixture_Reader.Read (Full_Name (Entry_Item));
          begin
             Count := 0;
-            Ada.Text_IO.Open (File, Ada.Text_IO.In_File,
-                             "go/testdata/fixtures/" & Simple_Name (Entry_Item));
+            Ada.Text_IO.Open
+              (File,
+               Ada.Text_IO.In_File,
+               "go/testdata/fixtures/" & Simple_Name (Entry_Item));
             while not Ada.Text_IO.End_Of_File (File) loop
                declare
                   Line : constant String := Ada.Text_IO.Get_Line (File);
@@ -38,8 +43,9 @@ package body Helper_Tests is
                end;
             end loop;
             Ada.Text_IO.Close (File);
-            Assert (Fixture_Reader.Row_Count (Table) = Count - 1,
-                    Simple_Name (Entry_Item));
+            Assert
+              (Fixture_Reader.Row_Count (Table) = Count - 1,
+               Simple_Name (Entry_Item));
          end;
       end loop;
       End_Search (Search);
@@ -55,8 +61,12 @@ package body Helper_Tests is
       procedure Check (Actual, Expected : Real);
       procedure Check (Actual, Expected : Real) is
       begin
-         Assert (R.Matches (Long_Float (Actual), Long_Float (Expected),
-                 32.0 * Long_Float (Real'Model_Epsilon)), "float helper");
+         Assert
+           (R.Matches
+              (Long_Float (Actual),
+               Long_Float (Expected),
+               32.0 * Long_Float (Real'Model_Epsilon)),
+            "float helper");
       end Check;
    begin
       Check (F.Sqrt (4.0), 2.0);
@@ -105,9 +115,11 @@ package body Helper_Tests is
          Assert (False, "bad row accepted");
       exception
          when E : Data_Error =>
-            Assert (Ada.Strings.Fixed.Index
-              (Ada.Exceptions.Exception_Message (E), "line 3") > 0,
-              "missing line number");
+            Assert
+              (Ada.Strings.Fixed.Index
+                 (Ada.Exceptions.Exception_Message (E), "line 3")
+               > 0,
+               "missing line number");
       end;
       Assert (not R.Matches (1.0, 0.0, 0.0), "wrong result accepted");
       Assert (not R.Matches (Number ("NaN"), 0.0, 1.0), "NaN accepted");

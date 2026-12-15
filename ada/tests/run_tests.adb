@@ -112,9 +112,12 @@ procedure Run_Tests is
    begin
       Result.Add_Test
         (Caller.Create ("crate contract", Crate_Tests.Contract'Access));
-      Result.Add_Test (Helpers.Create ("fixture reader", Helper_Tests.Fixtures'Access));
-      Result.Add_Test (Helpers.Create ("float helpers", Helper_Tests.Floats'Access));
-      Result.Add_Test (Helpers.Create ("replay guards", Helper_Tests.Guards'Access));
+      Result.Add_Test
+        (Helpers.Create ("fixture reader", Helper_Tests.Fixtures'Access));
+      Result.Add_Test
+        (Helpers.Create ("float helpers", Helper_Tests.Floats'Access));
+      Result.Add_Test
+        (Helpers.Create ("replay guards", Helper_Tests.Guards'Access));
       return Result;
    end Suite;
    function Run is new AUnit.Run.Test_Runner_With_Status (Suite);
