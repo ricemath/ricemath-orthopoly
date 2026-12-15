@@ -6,15 +6,12 @@ package body Ricemath_Orthopoly_Hermite is
    package Recur is new Ricemath_Orthopoly_Recur (Base);
    subtype Real is Base.Real;
 
-   --  Rust coef_h: A = 2, B = 0, C = 2 k.
+   --  Rust coef_h: A = 2, B = 0, C = 2 k. Then coef_he: 1, 0, k.
    function Coef_H (K : Natural) return Recur.Coefficients
    is ((Base.Two, Base.Zero, Real (2 * K)));
-
-   --  Rust coef_he: A = 1, B = 0, C = k.
    function Coef_He (K : Natural) return Recur.Coefficients
    is ((Base.One, Base.Zero, Real (K)));
 
-   --  Rust check_order, then check_finite.
    function Check (N : Natural; X : Real) return Base.Error
    is (if Checks.Is_Ok (Checks.Check_Order ("n", Checks.Count (N)))
        then Checks.Check_Finite ("x", X)

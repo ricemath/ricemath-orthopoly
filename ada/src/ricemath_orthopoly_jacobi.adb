@@ -7,22 +7,18 @@ package body Ricemath_Orthopoly_Jacobi is
    subtype Real is Base.Real;
    use type Real;
 
-   Reason : constant String := "must be finite and greater than -1";
-
    --  Rust check_above: finite and above -1.
    function Check_Above (Name : String; Value : Real) return Base.Error
    is (if Checks.Is_Ok (Checks.Check_Finite (Name, Value))
          and then Value > -Base.One
        then Checks.No_Error
-       else Checks.Invalid (Name, Reason));
+       else Checks.Invalid (Name, "must be finite and greater than -1"));
 
-   --  Rust Family::Jacobi check: alpha, then beta.
    function Check_Family (Alpha, Beta : Real) return Base.Error
    is (if Checks.Is_Ok (Check_Above ("alpha", Alpha))
        then Check_Above ("beta", Beta)
        else Check_Above ("alpha", Alpha));
 
-   --  Rust check_order, family check, then check_finite.
    function Check (N : Natural; Alpha, Beta, X : Real) return Base.Error
    is (if not Checks.Is_Ok (Checks.Check_Order ("n", Checks.Count (N)))
        then Checks.Check_Order ("n", Checks.Count (N))
