@@ -46,3 +46,4 @@ Perl checks passed, including its standalone package. The gate reached the Octav
 Octave/MEX checks passed and the gate reached Excel checks. All new test procedures are below 80 lines, and the source diff check is clean.
 The gate passed through Excel and XLL build/lint checks, then Wine failed because /run/user/1000 is read-only. Retrying the remaining gate steps with a writable runtime directory.
 All gate stages before the final Wine harness passed. Retrying Wine directly with XDG_RUNTIME_DIR under target/xll; no gate script changes were made.
+Finished: reader, float helpers, replay, and AUnit coverage are complete. All Ada gate checks passed, including 34 proved checks and all four AUnit tests. The full gate passed every preceding stage but its final XLL Wine harness cannot run because /run/user/1000 is read-only; writable runtime environment overrides did not resolve it. No GATE GREEN result is claimed.
