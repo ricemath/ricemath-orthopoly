@@ -7,3 +7,4 @@ Focused verification passed: 38 SPARK proof checks, gnatformat, both gnatcheck p
 The full gate has passed prerequisites, fixture integrity, formatting, lint checks, and the initial Rust suites; it continues through the remaining bindings and platform checks.
 The full gate has passed default and no_std Rust suites and is running SIMD coverage. No additional source changes are needed from the results so far.
 The full gate passed SIMD including aarch64 emulation, C smoke/example checks, and WebAssembly build/type checks; remaining binding checks are still running.
+The full gate stopped at the isolated Go module check: git archive did not produce a readable tar stream. I am checking this environment failure without changing the gate, then will verify the remaining declared checks.
