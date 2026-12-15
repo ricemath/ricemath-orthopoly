@@ -15,12 +15,10 @@ package body Ricemath_Orthopoly_Hermite is
    is ((Base.One, Base.Zero, Real (K)));
 
    --  Rust check_order, then check_finite.
-   function Check (N : Natural; X : Real) return Base.Error is
-      Item : constant Base.Error := Checks.Check_Order ("n", Checks.Count (N));
-   begin
-      return
-        (if Checks.Is_Ok (Item) then Checks.Check_Finite ("x", X) else Item);
-   end Check;
+   function Check (N : Natural; X : Real) return Base.Error
+   is (if Checks.Is_Ok (Checks.Check_Order ("n", Checks.Count (N)))
+       then Checks.Check_Finite ("x", X)
+       else Checks.Check_Order ("n", Checks.Count (N)));
 
    --  Rust slice check, then check_finite; fills when both pass.
    procedure Fill_All

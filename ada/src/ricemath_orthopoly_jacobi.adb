@@ -17,23 +17,18 @@ package body Ricemath_Orthopoly_Jacobi is
        else Checks.Invalid (Name, Reason));
 
    --  Rust Family::Jacobi check: alpha, then beta.
-   function Check_Family (Alpha, Beta : Real) return Base.Error is
-      Item : constant Base.Error := Check_Above ("alpha", Alpha);
-   begin
-      return
-        (if Checks.Is_Ok (Item) then Check_Above ("beta", Beta) else Item);
-   end Check_Family;
+   function Check_Family (Alpha, Beta : Real) return Base.Error
+   is (if Checks.Is_Ok (Check_Above ("alpha", Alpha))
+       then Check_Above ("beta", Beta)
+       else Check_Above ("alpha", Alpha));
 
    --  Rust check_order, family check, then check_finite.
-   function Check (N : Natural; Alpha, Beta, X : Real) return Base.Error is
-      Item : Base.Error := Checks.Check_Order ("n", Checks.Count (N));
-   begin
-      if Checks.Is_Ok (Item) then
-         Item := Check_Family (Alpha, Beta);
-      end if;
-      return
-        (if Checks.Is_Ok (Item) then Checks.Check_Finite ("x", X) else Item);
-   end Check;
+   function Check (N : Natural; Alpha, Beta, X : Real) return Base.Error
+   is (if not Checks.Is_Ok (Checks.Check_Order ("n", Checks.Count (N)))
+       then Checks.Check_Order ("n", Checks.Count (N))
+       elsif not Checks.Is_Ok (Check_Family (Alpha, Beta))
+       then Check_Family (Alpha, Beta)
+       else Checks.Check_Finite ("x", X));
 
    --  Rust jacobi::coef, same order of operations.
    function Coef (K : Natural; Alpha, Beta : Real) return Recur.Coefficients is
