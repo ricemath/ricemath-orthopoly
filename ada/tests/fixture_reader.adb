@@ -1,9 +1,9 @@
 with Ada.Exceptions;
-with Ada.Strings.Fixed;
-with Ada.Text_IO;
+with Ada.Text_IO; use Ada.Text_IO;
 with Ricemath_Orthopoly_Floats;
 
 package body Fixture_Reader is
+   use type Ada.Containers.Count_Type;
    package F is new Ricemath_Orthopoly_Floats (Long_Float);
    function Split (Text : String; Separator : Character) return Lines.Vector;
    function Split (Text : String; Separator : Character) return Lines.Vector is
@@ -20,41 +20,38 @@ package body Fixture_Reader is
       return Result;
    end Split;
    function Read (Path : String) return Table is
-      File        : Ada.Text_IO.File_Type;
-      Result      : Table;
-      Line_Number : Natural := 0;
+      File   : File_Type;
+      Result : Table;
+      Line   : Natural := 0;
    begin
-      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path);
-      while not Ada.Text_IO.End_Of_File (File) loop
+      Open (File, In_File, Path);
+      while not End_Of_File (File) loop
          declare
-            Text   : constant String := Ada.Text_IO.Get_Line (File);
-            Fields : constant Lines.Vector := Split (Text, ASCII.HT);
+            Text  : constant String := Get_Line (File);
+            Cells : constant Lines.Vector := Split (Text, ASCII.HT);
          begin
-            Line_Number := Line_Number + 1;
+            Line := Line + 1;
             if Text'Length = 0 or else Text (Text'First) /= '#' then
                if Result.Columns.Is_Empty then
-                  Result.Columns := Fields;
-               elsif Natural (Fields.Length) /= Natural (Result.Columns.Length)
-               then
-                  raise Data_Error
-                    with "line" & Line_Number'Image & ": wrong width";
+                  Result.Columns := Cells;
+               elsif Cells.Length /= Result.Columns.Length then
+                  raise Data_Error with "line" & Line'Image & ": wrong width";
                else
                   Result.Rows.Append (Text);
-                  Result.Line_Numbers.Append (Line_Number'Image);
+                  Result.Line_Numbers.Append (Line'Image);
                end if;
             end if;
          end;
       end loop;
-      Ada.Text_IO.Close (File);
+      Close (File);
       if Result.Columns.Is_Empty then
-         raise Data_Error
-           with "line" & Line_Number'Image & ": missing columns";
+         raise Data_Error with "line" & Line'Image & ": missing columns";
       end if;
       return Result;
    exception
       when others =>
-         if Ada.Text_IO.Is_Open (File) then
-            Ada.Text_IO.Close (File);
+         if Is_Open (File) then
+            Close (File);
          end if;
          raise;
    end Read;
@@ -62,28 +59,26 @@ package body Fixture_Reader is
    is (Natural (Item.Rows.Length));
    function Field (Item : Table; Row : Positive; Name : String) return String
    is
-      Fields : constant Lines.Vector := Split (Item.Rows (Row), ASCII.HT);
+      Cells : constant Lines.Vector := Split (Item.Rows (Row), ASCII.HT);
    begin
       for I in Item.Columns.First_Index .. Item.Columns.Last_Index loop
          if Item.Columns (I) = Name then
-            return Fields (I);
+            return Cells (I);
          end if;
       end loop;
       raise Data_Error
-        with "line" & Item.Line_Numbers (Row) & ": missing column " & Name;
+        with "line" & Item.Line_Numbers (Row) & ": missing " & Name;
    end Field;
    function Number (Text : String) return Long_Float is
-      Normal : constant String :=
-        Ada.Strings.Fixed.Trim (Text, Ada.Strings.Both);
    begin
-      if Normal = "inf" or else Normal = "+inf" then
-         return F.Infinity;
-      elsif Normal = "-inf" then
-         return -F.Infinity;
-      elsif Normal = "NaN" or else Normal = "nan" then
-         return F.NaN;
-      end if;
-      return Long_Float'Value (Normal);
+      return
+        (if Text = "inf" or Text = "+inf"
+         then F.Infinity
+         elsif Text = "-inf"
+         then -F.Infinity
+         elsif Text = "NaN" or Text = "nan"
+         then F.NaN
+         else Long_Float'Value (Text));
    exception
       when Constraint_Error =>
          raise Data_Error with "bad number: " & Text;
@@ -101,15 +96,9 @@ package body Fixture_Reader is
              & ": "
              & Ada.Exceptions.Exception_Message (E);
    end Numeric_Field;
-   function Optional_Number (Text : String) return Optional_Value
-   is (if Text = "-" then (Present => False) else (True, Number (Text)));
    function Numbers (Text : String) return Values is
-      Fields : constant Lines.Vector := Split (Text, ',');
-      Result : Values (1 .. Natural (Fields.Length));
+      Cells : constant Lines.Vector := Split (Text, ',');
    begin
-      for I in Result'Range loop
-         Result (I) := Number (Fields (I));
-      end loop;
-      return Result;
+      return (for I in 1 .. Natural (Cells.Length) => Number (Cells (I)));
    end Numbers;
 end Fixture_Reader;

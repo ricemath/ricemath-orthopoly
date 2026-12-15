@@ -91,7 +91,7 @@ package body Helper_Tests is
            and then Fixture_Reader.Field (Item, I, "error") = "-"
          then
             Actual :=
-              F.Exp (F.Ln_Gamma (Real (Numeric_Fixture_Reader.Field (Item, I, "a")) + 1.0));
+              F.Exp (F.Ln_Gamma (Real (Numeric_Field (Item, I, "a")) + 1.0));
             Assert
               (R.Check_Row (Item, I, Actual, "beta", "beta", "k_tol"),
                "gamma");
@@ -125,8 +125,9 @@ package body Helper_Tests is
             declare
                Item : constant Table := Read ("target/ada/bad.tsv");
             begin
-               Assert (Fixture_Reader.Field (Item, 1, "b") = "", "empty field");
-               Assert (Numeric_Fixture_Reader.Field (Item, 1, "a") = 0.0, "bad number");
+               Assert
+                 (Fixture_Reader.Field (Item, 1, "b") = "", "empty field");
+               Assert (Numeric_Field (Item, 1, "a") = 0.0, "bad number");
             end;
             Assert (False, "bad row accepted");
          exception
@@ -141,7 +142,6 @@ package body Helper_Tests is
       Assert (not R.Matches (1.0, 0.0, 0.0), "wrong result");
       Assert (not R.Matches (Number ("NaN"), 0.0, 1.0), "NaN");
       Assert (R.Matches (Number ("inf"), Number ("inf"), 0.0), "infinity");
-      Assert (not Optional_Number ("-").Present, "absent");
       Assert (Numbers ("1,2,3")'Length = 3, "list");
    end Guards;
 end Helper_Tests;

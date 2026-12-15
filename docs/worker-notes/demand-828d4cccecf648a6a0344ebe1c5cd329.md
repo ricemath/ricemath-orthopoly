@@ -3,3 +3,4 @@ Reduce the reported 650 lines to the 400-line budget while retaining required be
 Run focused Ada validation and the declared project gate; record any tool limits.
 Baseline AUnit passed all four tests. Simplifying repeated diagnostics and synthetic TSV setup before measuring the budget again.
 Replaced repeated test scaffolding with a generic float/replay check and a shared malformed-row loop; retained both precisions and generated-fixture replay.
+Reader now shares tab/list splitting and omits an optional-value record; replay handles the dash sentinel directly. Rebuilding focused tests after the reduction.

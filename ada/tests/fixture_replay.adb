@@ -12,17 +12,18 @@ package body Fixture_Replay is
        then Actual = Oracle
        else F.Is_Finite (Actual) and then abs (Actual - Oracle) <= Bound);
    function Check_Row
-     (Item                                       : Fixture_Reader.Table;
-      Row                                        : Positive;
-      Actual                                     : Real;
+     (Item                  : Fixture_Reader.Table;
+      Row                   : Positive;
+      Actual                : Real;
       Oracle, Scale, Factor : String;
-      Route_X                             : String := "") return Boolean
+      Route_X               : String := "") return Boolean
    is
       use Fixture_Reader;
       function Get (Name : String) return Long_Float
       is (Numeric_Field (Item, Row, Name));
-      Target    : constant Long_Float := Get (Oracle);
-      Bound : constant Long_Float := Get (Factor) * Long_Float (Real'Model_Epsilon) * Get (Scale);
+      Target : constant Long_Float := Get (Oracle);
+      Bound  : constant Long_Float :=
+        Get (Factor) * Long_Float (Real'Model_Epsilon) * Get (Scale);
 
    begin
       if not Matches (Long_Float (Actual), Target, Bound) then
@@ -31,10 +32,14 @@ package body Fixture_Replay is
          declare
             Text : constant String := Field (Item, Row, Route_X);
          begin
-            return Text = "-" or else Matches (Long_Float (Actual), Number (Text),
-                   Bound + abs (Number (Text) - Target));
+            return
+              Text = "-"
+              or else Matches
+                        (Long_Float (Actual),
+                         Number (Text),
+                         Bound + abs (Number (Text) - Target));
          end;
-   end if;
+      end if;
       return True;
    end Check_Row;
 end Fixture_Replay;
