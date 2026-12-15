@@ -246,7 +246,8 @@ package body Chebyshev_Discrete_Tests is
          D.Stieltjes ([Base.Infinity, 1.0], Wts, A, B, Four, Failed);
          Assert (Failed.Name = "nodes", "nodes value");
          Assert
-           (A = [7.0, 7.0] and B = [7.0, 7.0]
+           (A = [7.0, 7.0]
+            and B = [7.0, 7.0]
             and (for all V of Four => V = 7.0),
             "untouched");
          D.Stieltjes ([0.0, 0.0], [1.0, 1.0], A, B, Four, Failed);
