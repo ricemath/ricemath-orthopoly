@@ -3,6 +3,7 @@ with AUnit.Test_Fixtures;
 package Crate_Tests is
    type Test is new AUnit.Test_Fixtures.Test_Fixture with null record;
    procedure Contract (T : in out Test);
+   procedure Decimal_Boundaries (T : in out Test);
 end Crate_Tests;
 
 with Ada.Text_IO;
@@ -50,6 +51,30 @@ package body Crate_Tests is
    begin
       Assert (Ricemath_Orthopoly_Errors.Text (Item) = Expected, Expected);
    end Check_Error;
+
+   procedure Decimal_Boundaries (T : in out Test) is
+      pragma Unreferenced (T);
+      use Ricemath_Orthopoly_Errors;
+      Power : Count := 1;
+   begin
+      --  Given counts at decimal boundaries, when formatted, then Ada agrees.
+      for Exponent in 0 .. 19 loop
+         for Offset in Count range 0 .. 2 loop
+            declare
+               Value : constant Count := Power - 1 + Offset;
+               Image : constant String := Count'Image (Value);
+            begin
+               Check_Error
+                 ((Order_Too_Large, 1, 0, "n", "", Value, Value),
+                  "n = " & Image (2 .. Image'Last)
+                  & " is above the limit " & Image (2 .. Image'Last));
+            end;
+         end loop;
+         if Exponent < 19 then
+            Power := Power * 10;
+         end if;
+      end loop;
+   end Decimal_Boundaries;
 
    procedure Contract (T : in out Test) is
       pragma Unreferenced (T);
@@ -110,6 +135,9 @@ procedure Run_Tests is
    begin
       Result.Add_Test
         (Caller.Create ("crate contract", Crate_Tests.Contract'Access));
+      Result.Add_Test
+        (Caller.Create
+           ("decimal boundaries", Crate_Tests.Decimal_Boundaries'Access));
       return Result;
    end Suite;
    function Run is new AUnit.Run.Test_Runner_With_Status (Suite);
