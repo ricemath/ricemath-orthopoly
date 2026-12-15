@@ -6,18 +6,11 @@ project Ricemath_Orthopoly is
    for Library_Name use "ricemath_orthopoly";
    for Library_Kind use "static";
    package Naming is
-      for Specification ("Ricemath_Orthopoly_Errors") use
-        "ricemath_orthopoly.ads" at 1;
-      for Specification ("Ricemath_Orthopoly") use
-        "ricemath_orthopoly.ads" at 2;
-      for Specification ("Ricemath_Orthopoly_F32") use
-        "ricemath_orthopoly.ads" at 3;
-      for Specification ("Ricemath_Orthopoly_F64") use
-        "ricemath_orthopoly.ads" at 4;
-      for Implementation ("Ricemath_Orthopoly_Errors") use
-        "ricemath_orthopoly.adb" at 2;
-      for Implementation ("Ricemath_Orthopoly") use
-        "ricemath_orthopoly.adb" at 1;
+      for Specification ("Ricemath_Orthopoly_Errors") use "ricemath_orthopoly_errors.ads" at 1;
+      for Specification ("Ricemath_Orthopoly") use "ricemath_orthopoly_errors.ads" at 2;
+      for Specification ("Ricemath_Orthopoly_F32") use "ricemath_orthopoly_errors.ads" at 3;
+      for Specification ("Ricemath_Orthopoly_F64") use "ricemath_orthopoly_errors.ads" at 4;
+      for Implementation ("Ricemath_Orthopoly_Errors") use "ricemath_orthopoly_errors.adb" at 1;
    end Naming;
    package Compiler is
       for Default_Switches ("Ada") use

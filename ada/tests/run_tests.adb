@@ -25,12 +25,9 @@ package body Crate_Tests is
       begin
          Assert (Actual = Expected, "float constant");
       end Check;
-      function Same (Left, Right : Integer) return Boolean;
-      function Same (Left, Right : Integer) return Boolean
-      is (Left = Right);
    begin
-      Assert (Same (Values.Max_Order, 2**20), "order limit");
-      Assert (Same (Values.Batch_Chunk, 64), "batch chunk");
+      Check (Real (Values.Max_Order), 2.0**20);
+      Check (Real (Values.Batch_Chunk), 64.0);
       Check (Values.Zero, 0.0);
       Check (Values.One, 1.0);
       Check (Values.Two, 2.0);
@@ -40,15 +37,11 @@ package body Crate_Tests is
       Check (Values.Max, (2.0 - 2.0**(1 - Mantissa)) * 2.0**Maximum_Exponent);
       Check (Values.Min_Positive, 2.0**Minimum_Exponent);
       Assert (Values.Infinity > Values.Max, "infinity");
-      Assert (Same (Values.Mantissa_Digits, Mantissa), "mantissa");
+      Check (Real (Values.Mantissa_Digits), Real (Mantissa));
    end Check_Constants;
 
    procedure Check_F32 is new Check_Constants (Float, 24, -126, 127);
    procedure Check_F64 is new Check_Constants (Long_Float, 53, -1022, 1023);
-
-   function Same_Text (Left, Right : String) return Boolean;
-   function Same_Text (Left, Right : String) return Boolean
-   is (Left = Right);
 
    procedure Check_Error
      (Item : Ricemath_Orthopoly_Errors.Error; Expected : String);
@@ -73,13 +66,13 @@ package body Crate_Tests is
             Line : constant String := Ada.Text_IO.Get_Line (File);
          begin
             if Line = "version = """ & F32.Version & """" then
+               Assert (Line = "version = """ & F64.Version & """", "version");
                Found := True;
             end if;
          end;
       end loop;
       Ada.Text_IO.Close (File);
-      Assert
-        (Found and then Same_Text (F32.Version, F64.Version), "Cargo version");
+      Assert (Found, "Cargo version");
       --  Given every Error variant, when formatted,
       --  then Rust Display agrees.
       Check_Error
