@@ -742,6 +742,23 @@ fn readme_examples_print_the_documented_result() {
     }
 }
 
+#[test]
+fn readme_rust_lines_are_at_most_72_characters() {
+    // Given each Rust block of the README, when its lines are measured, then none is over 72.
+    let mut rust = false;
+    let mut checked = 0;
+    for (number, line) in include_str!("../README.md").lines().enumerate() {
+        if let Some(info) = line.trim_start().strip_prefix("```") {
+            rust = info == "rust";
+        } else if rust {
+            checked += 1;
+            let length = line.chars().count();
+            assert!(length <= 72, "README.md line {}: {length}", number + 1);
+        }
+    }
+    assert!(checked > 0);
+}
+
 fn string_list<'a>(text: &'a str, key: &str) -> Vec<&'a str> {
     let value = text.split_once(&format!("{key} = [")).unwrap_or_default().1;
     value
