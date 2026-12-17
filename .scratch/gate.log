@@ -2557,3 +2557,27 @@ running 4 tests
 test special_values ... ok
 test odd_lane_counts ... ok
 test feature_dispatch_matches_forced_scalar_bits ... ok
+test dispatch_matches_scalar_routines ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 18.16s
+
+
+== C library: release build
+    Finished `release` profile [optimized] target(s) in 0.08s
+
+== C library: header is valid C99
+
+== C library: header is valid C++11
+
+== C library: C99 smoke test
+C99 smoke: 569 checks
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== WebAssembly: module builds; wrapper smoke test and types check under Node
+   Compiling libm v0.2.16
+   Compiling ricemath-orthopoly v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-136627-32e27818151b41caa37e4769fe5edd32/demand-d601e08d646645dfb474f6f36ebb4294-20261216-235756/work)
+   Compiling ricemath-orthopoly-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-136627-32e27818151b41caa37e4769fe5edd32/demand-d601e08d646645dfb474f6f36ebb4294-20261216-235756/work/capi)
+   Compiling ricemath-orthopoly-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-136627-32e27818151b41caa37e4769fe5edd32/demand-d601e08d646645dfb474f6f36ebb4294-20261216-235756/work/wasm)
+    Finished `release` profile [optimized] target(s) in 7.38s
+types check: 4 exports, 10 declarations, 48 members match
