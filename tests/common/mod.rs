@@ -30,6 +30,33 @@ use std::path::PathBuf;
 
 use ricemath_orthopoly::{Error, Family, Float};
 
+/// Each integration target uses a different subset of the shared helpers. This names every
+/// helper once, so none of them is dead code in a target that does not call it.
+const _: () = {
+    type Value = fn(usize, f64, f64, f64) -> Result<f64, Error>;
+    type Pair = fn(usize, f64, f64, f64) -> Result<(f64, f64), Error>;
+    type Fill = fn(f64, f64, f64, &mut [f64]) -> Result<(), Error>;
+    type Gauss = fn(f64, f64, &mut [f64], &mut [f64]) -> Result<(), Error>;
+    type Rec = fn(Family<f64>, usize) -> Result<(f64, f64), Error>;
+    type RecTable = fn(Family<f64>, &mut [f64], &mut [f64]) -> Result<(), Error>;
+    type Series = fn(&[f64], f64) -> Result<f64, Error>;
+    type Discrete = fn(&[f64], &[f64], &mut [f64], &mut [f64]) -> Result<(), Error>;
+
+    let _ = (Table::read::<f64>, Table::col, Table::index);
+    let _ = (num, opt, within, less, eps::<f64>, error_name, expect_error::<f64>);
+    let _ = (finish, family::<f64>, rule_family);
+    let _ = (eval::rows::<f64>, eval::replay::<f64, Value>);
+    let _ = (eval::replay_with_derivative::<f64, Pair>, eval::replay_all::<f64, Fill>);
+    let _ = (gauss::Rule::n, gauss::rules::<f64>, gauss::check_rule);
+    let _ = (gauss::replay::<f64, Gauss>, gauss::replay_values::<f64, Gauss>);
+    let _ = (gauss::check_errors::<f64, Gauss>, gauss::oracle::<f64>);
+    let _ = (tables::rec_rows::<f64>, tables::coefficients::<f64>);
+    let _ = tables::replay_recurrence::<f64, Rec>;
+    let _ = tables::replay_recurrence_table::<f64, RecTable>;
+    let _ = tables::replay_series::<f64, Series>;
+    let _ = tables::replay_discrete::<f64, Discrete>;
+};
+
 /// One fixture file: the column names and the data rows (the header lines `#` are skipped).
 pub(crate) struct Table {
     pub name: String,
