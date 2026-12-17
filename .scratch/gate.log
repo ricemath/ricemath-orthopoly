@@ -2551,3 +2551,49 @@ C99 smoke: 569 checks
 == WebAssembly: module builds; wrapper smoke test and types check under Node
     Finished `release` profile [optimized] target(s) in 0.13s
 types check: 4 exports, 10 declarations, 48 members match
+wasm smoke: 40695 checks passed
+TAP version 13
+# Subtest: each example of the page prints the output that the page shows
+ok 1 - each example of the page prints the output that the page shows
+  ---
+  duration_ms: 3565.326464
+  type: 'test'
+  ...
+# Subtest: the page has a section for each function of the type declarations
+ok 2 - the page has a section for each function of the type declarations
+  ---
+  duration_ms: 10.080931
+  type: 'test'
+  ...
+# Subtest: the sections are in the order of the row
+ok 3 - the sections are in the order of the row
+  ---
+  duration_ms: 1.364703
+  type: 'test'
+  ...
+# Subtest: every link starts with https:// or is a \# link inside the page
+ok 4 - every link starts with https:// or is a \# link inside the page
+  ---
+  duration_ms: 10.575584
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3733.646198
+
+== WebAssembly: fixture replay under Node, same bits as the Rust core (f64 and f32)
+wasm replay: 14727 f64 calls and 14535 f32 calls with equal bits
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+
+== Go: build, vet, standard library only (go/)
+
+== Go: gofumpt -l and goimports -l print nothing
+
+== Go: staticcheck and golangci-lint
