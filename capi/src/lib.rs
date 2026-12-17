@@ -831,7 +831,13 @@ mod tests {
             let (mut v, mut detail) = (17.0_f64, blank(99));
             {
                 assert_eq!(
-                    call!(rm_orthopoly_gegenbauer_c(1, 0.0, 0.3, &raw mut v, &raw mut detail)),
+                    call!(rm_orthopoly_gegenbauer_c(
+                        1,
+                        0.0,
+                        0.3,
+                        &raw mut v,
+                        &raw mut detail
+                    )),
                     1
                 );
                 assert_eq!(detail.name, text_bytes("lambda"));
@@ -840,7 +846,14 @@ mod tests {
                     text_bytes("must be finite, greater than -1/2 and not 0")
                 );
                 assert_eq!(
-                    call!(rm_orthopoly_jacobi_p(1, 0.5, -1.0, 0.3, &raw mut v, &raw mut detail)),
+                    call!(rm_orthopoly_jacobi_p(
+                        1,
+                        0.5,
+                        -1.0,
+                        0.3,
+                        &raw mut v,
+                        &raw mut detail
+                    )),
                     1
                 );
                 assert_eq!(detail.name, text_bytes("beta"));
@@ -869,7 +882,13 @@ mod tests {
             let (mut v, mut detail) = (17.0_f32, blank(99));
             {
                 assert_eq!(
-                    call!(rm_orthopoly_gegenbauer_c_f32(1, 0.0, 0.3, &raw mut v, &raw mut detail)),
+                    call!(rm_orthopoly_gegenbauer_c_f32(
+                        1,
+                        0.0,
+                        0.3,
+                        &raw mut v,
+                        &raw mut detail
+                    )),
                     1
                 );
                 assert_eq!(detail.name, text_bytes("lambda"));
@@ -878,7 +897,14 @@ mod tests {
                     text_bytes("must be finite, greater than -1/2 and not 0")
                 );
                 assert_eq!(
-                    call!(rm_orthopoly_jacobi_p_f32(1, 0.5, -1.0, 0.3, &raw mut v, &raw mut detail)),
+                    call!(rm_orthopoly_jacobi_p_f32(
+                        1,
+                        0.5,
+                        -1.0,
+                        0.3,
+                        &raw mut v,
+                        &raw mut detail
+                    )),
                     1
                 );
                 assert_eq!(detail.name, text_bytes("beta"));
