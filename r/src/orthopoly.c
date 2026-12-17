@@ -290,6 +290,65 @@ SEXP C_family_is_symmetric(SEXP fam, SEXP aa, SEXP bb) {
     return result(s, ScalarLogical(out != 0), &e);
 }
 
+SEXP C_recurrence_table(SEXP fam, SEXP aa, SEXP bb, SEXP llen) {
+    err_t e;
+    size_t len;
+    clear(&e);
+    if (!to_size(llen, &len)) return bad("len", "must be a whole number >= 0");
+    if (len > 100000000) return bad("len", "too large");
+    double *al = (double *)calloc(len ? len : 1, sizeof(double));
+    double *be = (double *)calloc(len ? len : 1, sizeof(double));
+    if (!al || !be) {
+        free(al);
+        free(be);
+        return bad("len", "out of memory");
+    }
+    int32_t s = rm_orthopoly_recurrence_table(asInteger(fam), asReal(aa), asReal(bb),
+                                              len ? al : NULL, len ? be : NULL, len, &e);
+    SEXP r = rule_result(s, al, be, len, &e);
+    free(al);
+    free(be);
+    return r;
+}
+
+/* which 0: Stieltjes, 1: Lanczos. m is the number of coefficient pairs. */
+SEXP C_discrete(SEXP which, SEXP nodes, SEXP weights, SEXP mm) {
+    err_t e;
+    size_t m;
+    clear(&e);
+    int kind = asInteger(which);
+    if (kind != 0 && kind != 1) return bad("method", "unknown method");
+    if (TYPEOF(nodes) != REALSXP || TYPEOF(weights) != REALSXP) return bad("nodes", "must be numeric");
+    if (XLENGTH(nodes) != XLENGTH(weights)) {
+        e.status = RM_ORTHOPOLY_LENGTH_MISMATCH;
+        snprintf(e.name, sizeof e.name, "weights");
+        e.value = (uint64_t)XLENGTH(weights);
+        e.limit = (uint64_t)XLENGTH(nodes);
+        return result(e.status, R_NilValue, &e);
+    }
+    size_t n = (size_t)XLENGTH(nodes);
+    if (!to_size(mm, &m)) return bad("m", "must be a whole number >= 0");
+    if (n > 100000000 || m > 100000000) return bad("n", "too large");
+    double *al = (double *)calloc(m ? m : 1, sizeof(double));
+    double *be = (double *)calloc(m ? m : 1, sizeof(double));
+    double *work = (double *)calloc(n ? 2 * n : 1, sizeof(double));
+    if (!al || !be || !work) {
+        free(al);
+        free(be);
+        free(work);
+        return bad("n", "out of memory");
+    }
+    const double *nd = n ? REAL(nodes) : NULL;
+    const double *wt = n ? REAL(weights) : NULL;
+    int32_t s = kind == 0 ? rm_orthopoly_stieltjes(nd, wt, n, m ? al : NULL, m ? be : NULL, m, n ? work : NULL, &e)
+                          : rm_orthopoly_lanczos(nd, wt, n, m ? al : NULL, m ? be : NULL, m, n ? work : NULL, &e);
+    SEXP r = rule_result(s, al, be, m, &e);
+    free(al);
+    free(be);
+    free(work);
+    return r;
+}
+
 SEXP C_version(void) { return mkString(rm_orthopoly_version()); }
 SEXP C_max_order(void) { return ScalarReal((double)rm_orthopoly_max_order()); }
 SEXP C_status_name(SEXP s) { return mkString(rm_orthopoly_status_name(asInteger(s))); }
@@ -303,6 +362,8 @@ static const R_CallMethodDef calls[] = {
     {"C_family_check", (DL_FUNC)&C_family_check, 3},
     {"C_family_support", (DL_FUNC)&C_family_support, 3},
     {"C_family_is_symmetric", (DL_FUNC)&C_family_is_symmetric, 3},
+    {"C_recurrence_table", (DL_FUNC)&C_recurrence_table, 4},
+    {"C_discrete", (DL_FUNC)&C_discrete, 4},
     {"C_version", (DL_FUNC)&C_version, 0},
     {"C_max_order", (DL_FUNC)&C_max_order, 0},
     {"C_status_name", (DL_FUNC)&C_status_name, 1},

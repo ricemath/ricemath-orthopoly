@@ -98,6 +98,23 @@ op_family_is_symmetric <- function(family, a = 0, b = 0) {
   .check(C_family_is_symmetric(.family_index(family), as.numeric(a), as.numeric(b)))
 }
 
+#' Monic pairs for orders 0 to len - 1: list(alpha, beta).
+op_recurrence_table <- function(family, len, a = 0, b = 0) {
+  v <- .check(C_recurrence_table(.family_index(family), as.numeric(a), as.numeric(b), as.numeric(len)))
+  list(alpha = v[[1L]], beta = v[[2L]])
+}
+
+.discrete <- function(kind, nodes, weights, m) {
+  v <- .check(C_discrete(kind, as.numeric(nodes), as.numeric(weights), as.numeric(m)))
+  list(alpha = v[[1L]], beta = v[[2L]])
+}
+
+#' Stieltjes monic pairs of a discrete measure: list(alpha, beta).
+op_stieltjes <- function(nodes, weights, m = length(nodes)) .discrete(0L, nodes, weights, m)
+
+#' Lanczos monic pairs of a discrete measure: list(alpha, beta).
+op_lanczos <- function(nodes, weights, m = length(nodes)) .discrete(1L, nodes, weights, m)
+
 #' Version string of the C library.
 op_version <- function() C_version()
 
