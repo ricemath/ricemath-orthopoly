@@ -15,6 +15,14 @@
 //! Array contents on error follow the C API contract. Unknown selectors return
 //! 100 and clear all error fields except status, without calling the C API.
 //! A Rust panic traps (`WebAssembly.RuntimeError`). Allocation alignment is 8; use matching free.
+#![cfg_attr(
+    test,
+    expect(
+        clippy::cognitive_complexity,
+        clippy::multiple_unsafe_ops_per_block,
+        reason = "one test must hold every export call: the exports share static result buffers, so the checks cannot run in parallel tests, and the type-generic macros expand into one body"
+    )
+)]
 use core::alloc::Layout;
 use core::{cell::UnsafeCell, ffi::c_char};
 use ricemath_orthopoly_capi::{self as capi, RmOrthopolyError};
@@ -244,7 +252,7 @@ mod tests {
             let (value,derivative): ($t,$t) = $cd(5,$($param,)*$x).unwrap();
             assert_eq!($d($code,5,$a,$b,$x),0);
             assert_eq!((*$ptr()).to_bits(),value.to_bits()); assert_eq!($ptr().add(1).read().to_bits(),derivative.to_bits());
-            let (mut out,mut expected) = ([0.0 as $t;6],[0.0 as $t;6]);
+            let (mut out,mut expected): ([$t;6],[$t;6]) = ([0.0;6],[0.0;6]);
             $ca($($param,)*$x,&mut expected).unwrap(); assert_eq!($all($code,$a,$b,$x,out.as_mut_ptr(),6),0);
             for (got,want) in out.iter().zip(expected) { assert_eq!(got.to_bits(),want.to_bits()); }
         } )*};
@@ -271,7 +279,7 @@ mod tests {
                 let f = match code { 0=>Family::Legendre,1=>Family::ChebyshevT,2=>Family::ChebyshevU,3=>Family::HermiteH,4=>Family::HermiteHe,5=>Family::Laguerre{alpha:a},6=>Family::Gegenbauer{lambda:a},_=>Family::Jacobi{alpha:a,beta:b} };
                 f.check().unwrap(); assert_eq!($check(code,a,b),0);
                 assert_eq!($support(code,a,b),0); let (lo,hi) = f.support(); assert_eq!(bits(&pair()),bits(&[lo,hi]));
-                assert_eq!($sym(code,a,b),0); assert_eq!(result().to_bits(),(if f.is_symmetric(){1.0 as $t}else{0.0 as $t}).to_bits());
+                assert_eq!($sym(code,a,b),0); assert_eq!(result().to_bits(),<$t>::from(u8::from(f.is_symmetric())).to_bits());
                 let (al,be) = recurrence_coefficients(f,3).unwrap();
                 assert_eq!($rc(code,a,b,3),0); assert_eq!(bits(&pair()),bits(&[al,be]));
                 let (mut al,mut be,mut ea,mut eb) = ([0.0;8],[0.0;8],[0.0;8],[0.0;8]);
@@ -344,7 +352,7 @@ mod tests {
                 assert_eq!(CStr::from_ptr(rm_orthopoly_wasm_status_name(status)).to_str().unwrap(),name);
             }
             assert_eq!(CStr::from_ptr(rm_orthopoly_wasm_version()).to_str().unwrap(),VERSION);
-            assert_eq!(rm_orthopoly_wasm_max_order(), 1048576);
+            assert_eq!(rm_orthopoly_wasm_max_order(), 1_048_576);
         }};
     }
     #[test]
