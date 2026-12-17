@@ -986,3 +986,175 @@ test series_is_linear::f64 ... ok
 test series_is_linear::f32 ... ok
 test special_values::f32 ... ok
 test special_values::f64 ... ok
+test rule_exactness::f64 ... ok
+test rule_exactness::f32 ... ok
+test all_matches_single::f64 ... ok
+test rule_symmetry::f64 ... ok
+test rule_symmetry::f32 ... ok
+test all_matches_single::f32 ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.94s
+
+     Running tests/readme_for_users.rs (target/debug/build/ricemath-orthopoly/19ccac1d6545f407/out/readme_for_users-19ccac1d6545f407)
+
+running 3 tests
+test starts_with_the_crate_name_languages_and_a_description ... ok
+test has_no_text_about_repository_work ... ok
+test sections_are_in_the_order_for_a_user ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/recurrence.rs (target/debug/build/ricemath-orthopoly/6fd22adcddfba8a8/out/recurrence-6fd22adcddfba8a8)
+
+running 5 tests
+test validation_order_preserves_output_on_error ... ok
+test coefficients_replay_f64 ... ok
+test table_replays_f64 ... ok
+test coefficients_replay_f32 ... ok
+test table_replays_f32 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/replay_guard.rs (target/debug/build/ricemath-orthopoly/7e56d08c6e8503b0/out/replay_guard-7e56d08c6e8503b0)
+
+running 13 tests
+test eval_rejects_a_missing_input_check - should panic ... ok
+test eval_rejects_a_wrong_derivative - should panic ... ok
+test eval_rejects_a_value_off_by_a_small_factor - should panic ... ok
+test gauss_rejects_weights_off_by_a_small_factor - should panic ... ok
+test eval_rejects_a_fill_form_that_skips_the_last_order - should panic ... ok
+test gauss_rejects_a_missing_parameter_check - should panic ... ok
+test series_rejects_a_dropped_last_term - should panic ... ok
+test series_accepts_the_direct_sum ... ok
+test recurrence_accepts_the_oracle ... ok
+test recurrence_rejects_a_wrong_beta - should panic ... ok
+test gauss_accepts_the_oracle ... ok
+test discrete_accepts_a_plain_stieltjes ... ok
+test discrete_rejects_zero_coefficients - should panic ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+
+     Running tests/series.rs (target/debug/build/ricemath-orthopoly/654faad65877eec6/out/series-654faad65877eec6)
+
+running 3 tests
+test chebyshev_series_replays_the_fixtures ... ok
+test legendre_series_replays_the_fixtures ... ok
+test series_accept_finite_inputs_and_check_boundaries ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.19s
+
+     Running tests/sverif.rs (target/debug/build/ricemath-orthopoly/43394b29a5393cd9/out/sverif-43394b29a5393cd9)
+
+running 44 tests
+test d3_13_series_validation ... ok
+test d3_12_discrete_validation ... ok
+test d3_10_11_solver_validation ... ok
+test all_error_variants_payload_and_display ... ok
+test d3_14_multiple_fault_order ... ok
+test binding_folders_are_named_in_plan_and_readme ... ok
+test binding_contract_matrix_names_existing_tests ... ok
+test d3_6_to_8_signed_overflow ... ok
+test d3_5_jacobi_singular_sums ... ok
+test core_sources_allocate_nothing_and_confine_unsafe ... ok
+test d3_4_parameter_thresholds ... ok
+test d3_1_float_positions_both_types ... ok
+test d4_4_d4_5_reductions_scaling_and_reflection_both_precisions ... ok
+test d6_5_bounded_rules_one_node_and_range_both_precisions ... ok
+test d6_5_overflow_and_one_point_edges_both_precisions ... ok
+test binding_replays_have_inventory_guards_and_named_gaps ... ok
+test d6_5_f32_orders_through_20_and_one_node_solver_both_precisions ... ok
+test fill_forms_reject_empty_slice_and_match_values ... ok
+test fresh_discrete_measures_both_precisions ... ok
+test d4_2_reversed_derivative_parity_both_precisions ... ok
+test d4_1_prefix_and_derivative_value_both_precisions ... ok
+test fresh_jacobi_matrices_both_precisions ... ok
+test fresh_points_f32 ... ok
+test fresh_points_f64 ... ok
+test d4_3_recurrence_and_shifted_parameter_identities_both_precisions ... ok
+test fresh_guard_accepts_overlapping_fixture_orders ... ok
+test fresh_series_both_precisions ... ok
+test fresh_recurrence_both_precisions ... ok
+test non_finite_and_domain_errors ... ok
+test fresh_gauss_orders_both_precisions ... ok
+test parity_symmetry ... ok
+test public_item_docs_match_audit ... ok
+test recurrence_alpha_beta_bounds_reject_just_outside_both_precisions ... ok
+test gauss_node_weight_moment_bounds_reject_just_outside_both_precisions ... ok
+test fresh_remaining_rules_both_precisions ... ok
+test series_bound_rejects_just_outside_both_precisions ... ok
+test special_values ... ok
+test order_too_large_names_n ... ok
+test skipped_tables_both_precisions ... ok
+test skipped_gauss_both_precisions ... ok
+test eval_derivative_scale_bound_rejects_just_outside_both_precisions ... ok
+test eval_value_bound_rejects_just_outside_both_precisions ... ok
+test d3_3_output_slice_limits ... ok
+test d3_2_order_limits_all_families ... ok
+
+test result: ok. 44 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.08s
+
+     Running tests/validation_pages.rs (target/debug/build/ricemath-orthopoly/28f5f7c518e2bcb4/out/validation_pages-28f5f7c518e2bcb4)
+
+running 7 tests
+test no_page_without_spec ... ok
+test every_public_function_has_a_page ... ok
+test sources_match_specs ... ok
+test routes_match_specs ... ok
+test every_spec_has_a_page ... ok
+test report_values_match ... ok
+test row_counts_match_fixtures ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+
+     Running unittests src/lib.rs (target/debug/build/ricemath-orthopoly-capi/24bb8142a5ac020e/out/ricemath_orthopoly_capi-24bb8142a5ac020e)
+
+running 11 tests
+test tests::f64_tests::parameter_errors ... ok
+test tests::f32_tests::parameter_errors ... ok
+test tests::f32_tests::family_recurrence_and_series ... ok
+test tests::f64_tests::family_recurrence_and_series ... ok
+test tests::metadata_layout_and_text ... ok
+test tests::f64_tests::parameterized_evaluations ... ok
+test tests::f64_tests::evaluations_and_errors ... ok
+test tests::f32_tests::parameterized_evaluations ... ok
+test tests::f32_tests::evaluations_and_errors ... ok
+test tests::rules_f32 ... ok
+test tests::rules_f64 ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+     Running tests/c_release_workflow.rs (target/debug/build/ricemath-orthopoly-capi/83477e257b1ee797/out/c_release_workflow-83477e257b1ee797)
+
+running 4 tests
+test check_fails_when_pin_removed ... ok
+test docs_have_prebuilt_section ... ok
+test workflow_is_valid ... ok
+test check_fails_when_release_not_gated ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/header.rs (target/debug/build/ricemath-orthopoly-capi/d27d348b641f4ee8/out/header-d27d348b641f4ee8)
+
+running 2 tests
+test header_declares_all_exports ... ok
+test header_matches_rust_exports ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/mutants_1_error_detail.rs (target/debug/build/ricemath-orthopoly-capi/db5c71d496c708fc/out/mutants_1_error_detail-db5c71d496c708fc)
+
+running 2 tests
+test recurrence_overflow_error_detail_f64 ... ok
+test recurrence_overflow_error_detail_f32 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/page_examples.rs (target/debug/build/ricemath-orthopoly-capi/dc40717832396665/out/page_examples-dc40717832396665)
+
+running 2 tests
+test page_has_a_section_for_each_function_of_the_header ... ok
+test each_c_block_prints_the_text_block_after_it ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.21s
+
+     Running tests/replay.rs (target/debug/build/ricemath-orthopoly-capi/c825ecc0f697d6c3/out/replay-c825ecc0f697d6c3)
