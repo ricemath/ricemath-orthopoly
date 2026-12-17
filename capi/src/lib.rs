@@ -912,13 +912,10 @@ mod tests {
         .enumerate()
         .chain([(99, &"unknown")])
         {
+            let code = i32::try_from(status).unwrap();
             // SAFETY: status_name returns a static nul-terminated string.
-            assert_eq!(
-                unsafe { CStr::from_ptr(rm_orthopoly_status_name(i32::try_from(status).unwrap())) }
-                    .to_str()
-                    .unwrap(),
-                *name
-            );
+            let text = unsafe { CStr::from_ptr(rm_orthopoly_status_name(code)) };
+            assert_eq!(text.to_str().unwrap(), *name);
         }
         // SAFETY: metadata exports return static nul-terminated strings.
         unsafe {
