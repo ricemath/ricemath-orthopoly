@@ -1895,3 +1895,219 @@ test simd::tests::scalar_override_disables_both_flags ... ok
 test golub_welsch::tests::ql_subnormal_stagnation_stops_at_sweep_limit ... ok
 test recur::tests::overflow_tail_sign_counts_every_later_coefficient ... ok
 test float::tests::from_f64_rounds_to_nearest_even ... ok
+test simd::x86_64::tests::random_f32 ... ok
+test simd::x86_64::tests::random_f64 ... ok
+
+test result: ok. 37 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 36.85s
+
+     Running tests/batch.rs (target/debug/build/ricemath-orthopoly/30dae9307719ba61/out/batch-30dae9307719ba61)
+
+running 7 tests
+test errors ... ok
+test kernel_name ... ok
+test chunk_edges ... ok
+test overflow_lanes ... ok
+test series_lanes_equal_scalar ... ok
+test fixture_lanes_equal_scalar_f64 ... ok
+test fixture_lanes_equal_scalar_f32 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+
+     Running tests/batch_kernels.rs (target/debug/build/ricemath-orthopoly/71b2742c4ef10757/out/batch_kernels-71b2742c4ef10757)
+
+running 4 tests
+test special_values ... ok
+test odd_lane_counts ... ok
+test feature_dispatch_matches_forced_scalar_bits ... ok
+test dispatch_matches_scalar_routines ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.84s
+
+     Running tests/benchmarks_doc.rs (target/debug/build/ricemath-orthopoly/2b3b129188a8ac27/out/benchmarks_doc-2b3b129188a8ac27)
+
+running 2 tests
+test harness_names_batch_api_and_kernel_override ... ok
+test measured_document_covers_every_problem ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/chebyshev.rs (target/debug/build/ricemath-orthopoly/cb02d7b5a6f8285e/out/chebyshev-cb02d7b5a6f8285e)
+
+running 3 tests
+test derivative_of_t_is_n_times_u ... ok
+test chebyshev_t_replays_the_fixtures ... ok
+test chebyshev_u_replays_the_fixtures ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+
+     Running tests/discrete.rs (target/debug/build/ricemath-orthopoly/418a0cfb8277d232/out/discrete-418a0cfb8277d232)
+
+running 3 tests
+test discrete_input_contract_and_small_measures ... ok
+test stieltjes_replays_the_fixtures ... ok
+test lanczos_replays_the_fixtures ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.69s
+
+     Running tests/doc_examples.rs (target/debug/build/ricemath-orthopoly/35d3051c84d6157a/out/doc_examples-35d3051c84d6157a)
+
+running 13 tests
+test compute_discrete_measure_recurrence_block_1 ... ok
+test compute_monic_recurrence_coefficients_block_1 ... ok
+test guide_documented_edge_inputs ... ok
+test evaluate_orthogonal_polynomials_block_1 ... ok
+test compute_gaussian_quadrature_block_1 ... ok
+test search_metadata_limits_and_terms ... ok
+test sum_chebyshev_and_legendre_series_block_1 ... ok
+test readme_examples_print_the_documented_result ... ok
+test readme_rust_lines_are_at_most_72_characters ... ok
+test guide_pages_have_sections_and_executed_blocks ... ok
+test readme_and_guide_links_resolve ... ok
+test readme_sections_and_root_function_index ... ok
+test readme_list_checks_reject_a_removed_or_changed_item ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+
+     Running tests/edge_inputs.rs (target/debug/build/ricemath-orthopoly/b8c38ded10a229b7/out/edge_inputs-b8c38ded10a229b7)
+
+running 6 tests
+test edge::order_limits ... ok
+test edge::series_slices ... ok
+test edge::recurrence_input_slices ... ok
+test edge::rule_slices ... ok
+test edge::family_parameters ... ok
+test edge::polynomial_special_x ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/fixtures.rs (target/debug/build/ricemath-orthopoly/a918ef9e80ff6674/out/fixtures-a918ef9e80ff6674)
+
+running 2 tests
+test tolerance_factors_have_their_floors ... ok
+test both_files_of_each_pair_hold_the_plan ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+
+     Running tests/gauss_classical.rs (target/debug/build/ricemath-orthopoly/afe36decb0ccc4df/out/gauss_classical-afe36decb0ccc4df)
+
+running 9 tests
+test slice_errors_preserve_outputs ... ok
+test parameter_errors_preserve_outputs ... ok
+test wrappers_match_public_solver_bitwise ... ok
+test gauss_laguerre ... ok
+test gauss_hermite_e ... ok
+test gauss_hermite ... ok
+test gauss_gen_laguerre ... ok
+test gauss_gegenbauer ... ok
+test gauss_jacobi ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+
+     Running tests/gauss_legendre_chebyshev.rs (target/debug/build/ricemath-orthopoly/be031dfeadeb21e7/out/gauss_legendre_chebyshev-be031dfeadeb21e7)
+
+running 6 tests
+test gauss_chebyshev_t_f32_replay ... ok
+test gauss_legendre_f32_replay ... ok
+test gauss_chebyshev_u_f32_replay ... ok
+test gauss_chebyshev_t_f64_replay ... ok
+test gauss_chebyshev_u_f64_replay ... ok
+test gauss_legendre_f64_replay ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/gauss_lobatto.rs (target/debug/build/ricemath-orthopoly/4374b07137716677/out/gauss_lobatto-4374b07137716677)
+
+running 3 tests
+test invalid_inputs_leave_outputs_unchanged ... ok
+test rules_replay_f32 ... ok
+test rules_replay_f64 ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests/gegenbauer_jacobi.rs (target/debug/build/ricemath-orthopoly/ff1a834d8867abfc/out/gegenbauer_jacobi-ff1a834d8867abfc)
+
+running 12 tests
+test gegenbauer_c_replays_f64 ... ok
+test gegenbauer_c_with_derivative_replays_f32 ... ok
+test gegenbauer_c_with_derivative_replays_f64 ... ok
+test gegenbauer_c_all_replays_f64 ... ok
+test jacobi_p_all_replays_f64 ... ok
+test gegenbauer_c_replays_f32 ... ok
+test gegenbauer_c_all_replays_f32 ... ok
+test jacobi_p_all_replays_f32 ... ok
+test jacobi_p_replays_f64 ... ok
+test jacobi_p_with_derivative_replays_f64 ... ok
+test jacobi_p_replays_f32 ... ok
+test jacobi_p_with_derivative_replays_f32 ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+
+     Running tests/golub_welsch.rs (target/debug/build/ricemath-orthopoly/403964fb8e9bfb33/out/golub_welsch-403964fb8e9bfb33)
+
+running 11 tests
+test gauss_hermite ... ok
+test gauss_hermite_e ... ok
+test validates_all_coefficients_before_writing ... ok
+test validates_lengths_in_spec_order ... ok
+test gauss_laguerre ... ok
+test gauss_chebyshev_u ... ok
+test gauss_chebyshev_t ... ok
+test gauss_gen_laguerre ... ok
+test gauss_legendre ... ok
+test gauss_gegenbauer ... ok
+test gauss_jacobi ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.43s
+
+     Running tests/hermite.rs (target/debug/build/ricemath-orthopoly/6abc983d75b52b4b/out/hermite-6abc983d75b52b4b)
+
+running 13 tests
+test hermite_h_all_replays_f64_fixtures ... ok
+test hermite_h_value_replays_f32_fixtures ... ok
+test hermite_h_with_derivative_replays_f64_fixtures ... ok
+test hermite_h_value_replays_f64_fixtures ... ok
+test hermite_he_all_replays_f64_fixtures ... ok
+test validation_order_and_unchanged_output ... ok
+test hermite_h_with_derivative_replays_f32_fixtures ... ok
+test hermite_he_value_replays_f32_fixtures ... ok
+test hermite_he_all_replays_f32_fixtures ... ok
+test hermite_he_with_derivative_replays_f64_fixtures ... ok
+test hermite_he_value_replays_f64_fixtures ... ok
+test hermite_h_all_replays_f32_fixtures ... ok
+test hermite_he_with_derivative_replays_f32_fixtures ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/laguerre.rs (target/debug/build/ricemath-orthopoly/aca009bd7fccbca1/out/laguerre-aca009bd7fccbca1)
+
+running 13 tests
+test input_errors_follow_validation_order_and_preserve_output ... ok
+test laguerre_l_all_replays_f64 ... ok
+test gen_laguerre_l_with_derivative_replays_f32 ... ok
+test laguerre_l_all_replays_f32 ... ok
+test gen_laguerre_l_value_replays_f64 ... ok
+test gen_laguerre_l_all_replays_f32 ... ok
+test gen_laguerre_l_value_replays_f32 ... ok
+test gen_laguerre_l_all_replays_f64 ... ok
+test gen_laguerre_l_with_derivative_replays_f64 ... ok
+test laguerre_l_value_replays_f64 ... ok
+test laguerre_l_with_derivative_replays_f32 ... ok
+test laguerre_l_value_replays_f32 ... ok
+test laguerre_l_with_derivative_replays_f64 ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running tests/legendre.rs (target/debug/build/ricemath-orthopoly/12df334a79cbea63/out/legendre-12df334a79cbea63)
+
+running 5 tests
+test derivative_meets_the_derivative_identity ... ok
+test legendre_p_replays_the_f64_fixtures ... ok
+test legendre_p_replays_the_f32_fixtures ... ok
+test legendre_p_all_replays_the_fixtures ... ok
+test legendre_p_with_derivative_replays_the_fixtures ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/mutants_10_src_mod_gauss_legendre.rs (target/debug/build/ricemath-orthopoly/b1fd547cb479da56/out/mutants_10_src_mod_gauss_legendre-b1fd547cb479da56)
+
+running 2 tests
