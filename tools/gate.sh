@@ -610,6 +610,6 @@ step "R: package build and testthat (r/)"
 cargo build --offline --locked $J --release -p ricemath-orthopoly-capi
 mkdir -p target/r
 cargo run --offline --locked $J --quiet -p ricemath-orthopoly-wasm --example fixture_results > target/r/fixture_results.tsv
-RICEMATH_ORTHOPOLY_TRANSCRIPT="$PWD/target/r/fixture_results.tsv" r/run-tests.sh
+RICEMATH_ORTHOPOLY_TRANSCRIPT="$PWD/target/r/fixture_results.tsv" bash r/run-tests.sh
 
 printf '\nGATE GREEN\n'

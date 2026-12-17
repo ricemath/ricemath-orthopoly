@@ -3736,3 +3736,14 @@ built /home/kevin/.cache/skybuild-keeper-runs/run-136627-32e27818151b41caa37e476
 
 == XLL: UDF harness under wine
 wine: created the configuration directory '/home/kevin/.cache/skybuild-keeper-runs/run-136627-32e27818151b41caa37e4769fe5edd32/demand-d601e08d646645dfb474f6f36ebb4294-20261216-235756/work/target/xll/wine'
+XLL replay: 29262 lines, 13433 equal, 1294 not registered or not expressible, 14535 single precision, 0 differences
+=ORTHOPOLY.LEGENDRE_P(5, 0.3) -> 0.34538625
+=ORTHOPOLY.HERMITE_H(4, 0.7) -> -7.6784
+=ORTHOPOLY.JACOBI_P(3, 0.5, 0.25, 0.3) -> -0.548221679687
+=ORTHOPOLY.LEGENDRE_P(-1, 0.3) -> #NUM!
+XLL harness: 0 failures, 45 UDFs checked
+
+== R: package build and testthat (r/)
+    Finished `release` profile [optimized] target(s) in 0.17s
+tools/gate.sh: line 613: r/run-tests.sh: Permission denied
+exit 126
