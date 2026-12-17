@@ -5,6 +5,7 @@ Add an R package under r/ that calls the C library in capi/ through .Call, with 
 Why: the owner asked for R support laid out like python/ and go/, written only from the header and this repository, with the user page wired into tools/check_pages.py.
 
 Next: read the C header, an existing binding, gate.sh, and the page checker, then write the package.
+Header has 99 C functions. Wrappers follow the Python argument order so the fixture transcript can be replayed bit for bit. Rejected inputs become catchable R errors.
 - 2026-12-17T05:22:09Z launcher: no commit for 60 s; 124 s elapsed. Files changed so far: docs/worker-notes/demand-7f962c52db8b48e5b0aec4a6de8a1db0.md.
 - 2026-12-17T05:23:11Z launcher: no commit for 60 s; 186 s elapsed. Files changed so far: docs/worker-notes/demand-7f962c52db8b48e5b0aec4a6de8a1db0.md.
 - 2026-12-17T05:24:16Z launcher: no commit for 62 s; 250 s elapsed. Files changed so far: docs/worker-notes/demand-7f962c52db8b48e5b0aec4a6de8a1db0.md.
