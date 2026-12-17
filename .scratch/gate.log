@@ -2454,3 +2454,80 @@ running 4 tests
 test special_values ... ok
 test odd_lane_counts ... ok
 test feature_dispatch_matches_forced_scalar_bits ... ok
+test dispatch_matches_scalar_routines ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.65s
+
+
+== SIMD: aarch64 NEON kernels pass clippy and build without std (aarch64-unknown-linux-gnu)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.53s
+   Compiling libm v0.2.16
+   Compiling ricemath-orthopoly v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-136627-32e27818151b41caa37e4769fe5edd32/demand-d601e08d646645dfb474f6f36ebb4294-20261216-235756/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.93s
+
+== SIMD: aarch64 batch tests under qemu-user
+   Compiling libm v0.2.16
+   Compiling ricemath-orthopoly v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-136627-32e27818151b41caa37e4769fe5edd32/demand-d601e08d646645dfb474f6f36ebb4294-20261216-235756/work)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.96s
+     Running unittests src/lib.rs (target/aarch64-unknown-linux-gnu/debug/build/ricemath-orthopoly/d956e13a66e4f0e0/out/ricemath_orthopoly-d956e13a66e4f0e0)
+
+running 37 tests
+test batch::kernel::tests::recurrence_step_adds_b_to_a_times_x ... ok
+test batch::kernel::tests::recurrence_step_marks_overflow_and_skips_done_lanes ... ok
+test batch::kernel::tests::recurrence_step_leaves_a_finished_lane_with_a_finite_step_unchanged ... ok
+test batch::kernel::tests::recurrence_step_uses_the_product_c_times_previous ... ok
+test chebyshev::tests::values_and_errors ... ok
+test error::tests::checks ... ok
+test family::tests::parameter_rules ... ok
+test error::tests::errors_display ... ok
+test family::tests::support_and_symmetry ... ok
+test float::tests::conversions_flags_and_order ... ok
+test float::tests::from_f64_special_values ... ok
+test float::tests::from_usize_rounds_once ... ok
+test float::tests::libm_functions_are_used ... ok
+test gauss_lobatto::tests::invalid_interior_seeds_fail_before_evaluation ... ok
+test gauss_lobatto::tests::interior_newton_rejects_invalid_steps_and_exhaustion ... ok
+test gauss_lobatto::tests::step_leaving_the_open_interval_is_rejected ... ok
+test golub_welsch::tests::ql_deflates_at_epsilon_times_larger_neighbor ... ok
+test golub_welsch::tests::ql_rejects_infinite_node_with_finite_residual ... ok
+test golub_welsch::tests::ql_three_by_three_eigenvectors_before_refinement ... ok
+test golub_welsch::tests::christoffel_rejects_nonfinite_weight_with_finite_node ... ok
+test legendre::tests::values_and_errors ... ok
+test recur::tests::derivative_overflow_still_finishes_value ... ok
+test golub_welsch::tests::ql_eigenpairs_survive_coefficient_failure ... ok
+test golub_welsch::tests::sort_keeps_the_order_of_equal_nodes ... ok
+test recur::tests::overflow_sign_uses_both_terms_of_each_step ... ok
+test golub_welsch::tests::rank_one_ql_preserves_exact_zero_eigenvalues ... ok
+test recur::tests::small_orders ... ok
+test recur::tests::overflow_tail_sign_counts_every_later_coefficient ... ok
+test recur::tests::fill_keeps_last_finite_term_before_overflow ... ok
+test tests::version_is_set ... ok
+test simd::tests::dispatch_flags_match_the_machine ... ok
+test golub_welsch::tests::ql_subnormal_stagnation_stops_at_sweep_limit ... ok
+test recur::tests::overflow_gives_signed_infinity ... ok
+test simd::tests::scalar_override_disables_both_flags ... ok
+test float::tests::from_f64_rounds_to_nearest_even ... ok
+test simd::aarch64::tests::random_f32 ... ok
+test simd::aarch64::tests::random_f64 ... ok
+
+test result: ok. 37 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.97s
+
+     Running tests/batch.rs (target/aarch64-unknown-linux-gnu/debug/build/ricemath-orthopoly/28e84225360d8f44/out/batch-28e84225360d8f44)
+
+running 7 tests
+test errors ... ok
+test kernel_name ... ok
+test chunk_edges ... ok
+test overflow_lanes ... ok
+test series_lanes_equal_scalar ... ok
+test fixture_lanes_equal_scalar_f32 ... ok
+test fixture_lanes_equal_scalar_f64 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.12s
+
+     Running tests/batch_kernels.rs (target/aarch64-unknown-linux-gnu/debug/build/ricemath-orthopoly/371ae0bfbe7df3bd/out/batch_kernels-371ae0bfbe7df3bd)
+
+running 4 tests
+test special_values ... ok
+test odd_lane_counts ... ok
+test feature_dispatch_matches_forced_scalar_bits ... ok
