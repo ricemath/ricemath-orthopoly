@@ -4,3 +4,4 @@ Removed both expects: const _ anchor in common/mod.rs; u32-halves conversion in 
 clippy -D warnings clean; running gate.
 - 2026-12-17T04:21:51Z launcher: no commit for 61 s; 152 s elapsed. Files changed so far: docs/worker-notes/demand-e9e7eedb98e64b57b0ea85d87e1596fb.md, tests/common/mod.rs, tests/properties.rs, tools/lint/baseline.txt.
 - 2026-12-17T04:22:57Z launcher: no commit for 63 s; 218 s elapsed. Files changed so far: docs/worker-notes/demand-e9e7eedb98e64b57b0ea85d87e1596fb.md, tests/common/mod.rs, tests/properties.rs, tools/lint/baseline.txt.
+- 2026-12-17T04:24:00Z launcher: no commit for 61 s; 281 s elapsed. Files changed so far: docs/worker-notes/demand-e9e7eedb98e64b57b0ea85d87e1596fb.md, tests/common/mod.rs, tests/properties.rs, tools/lint/baseline.txt.
