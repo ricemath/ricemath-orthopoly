@@ -377,7 +377,7 @@ mod tests {
         let edges = [0, 1, 0x007F_FFFF, 0x0080_0000, 0x3F7F_FFFF, 0x7F7F_FFFE];
         for low in (0..0x7F7F_FFFF).step_by(65_521).chain(edges) {
             let (a, b) = (f32::from_bits(low), f32::from_bits(low + 1));
-            let middle = (f64::from(a) + f64::from(b)) * 0.5;
+            let middle = f64::midpoint(f64::from(a), f64::from(b));
             let even = if low & 1 == 0 { a } else { b };
             let below = f64::from_bits(middle.to_bits() - 1);
             let above = f64::from_bits(middle.to_bits() + 1);
@@ -415,12 +415,16 @@ mod tests {
             <f64 as Float>::from_usize((1 << 53) + 3),
             9_007_199_254_740_996.0
         );
-        // A step through a rounded `f64` would lose the last bit and then round down.
+        // The result is 2^60 + 2^37. A step through a rounded `f64` would lose the last bit of `n`
+        // and then round down.
         let n = (1 << 60) + (1 << 36) + 1;
-        assert_eq!(<f32 as Float>::from_usize(n), 1_152_921_642_045_800_448.0);
+        assert_eq!(
+            <f32 as Float>::from_usize(n),
+            f32::from_bits((187 << 23) | 1)
+        );
         assert_eq!(
             <f32 as Float>::from_usize(usize::MAX),
-            18_446_744_073_709_551_616.0
+            f32::from_bits(191 << 23)
         );
     }
 
