@@ -2686,4 +2686,8 @@ Build Libraries
 == Ada: gnatformat --check
 
 == Ada: gnatcheck
-Jobs remaining: 2Jobs remaining: 1     Jobs remaining: 0     Jobs remaining: 4
+Jobs remaining: 2Jobs remaining: 1     Jobs remaining: 0     Jobs remaining: 4Jobs remaining: 3     Jobs remaining: 2     Jobs remaining: 1     Jobs remaining: 0     
+== Ada: gnatprove level 2, silver
+Phase 1 of 3: generation of data representation information ...
+Phase 2 of 3: generation of Global contracts ...
+Phase 3 of 3: flow analysis and proof ...
