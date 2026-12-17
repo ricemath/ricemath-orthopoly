@@ -407,12 +407,21 @@ mod tests {
     fn from_usize_rounds_once() {
         assert_eq!(<f32 as Float>::from_usize((1 << 24) + 1), 16_777_216.0);
         assert_eq!(<f32 as Float>::from_usize((1 << 24) + 3), 16_777_220.0);
-        assert_eq!(<f64 as Float>::from_usize((1 << 53) + 1), 9_007_199_254_740_992.0);
-        assert_eq!(<f64 as Float>::from_usize((1 << 53) + 3), 9_007_199_254_740_996.0);
+        assert_eq!(
+            <f64 as Float>::from_usize((1 << 53) + 1),
+            9_007_199_254_740_992.0
+        );
+        assert_eq!(
+            <f64 as Float>::from_usize((1 << 53) + 3),
+            9_007_199_254_740_996.0
+        );
         // A step through a rounded `f64` would lose the last bit and then round down.
         let n = (1 << 60) + (1 << 36) + 1;
         assert_eq!(<f32 as Float>::from_usize(n), 1_152_921_642_045_800_448.0);
-        assert_eq!(<f32 as Float>::from_usize(usize::MAX), 18_446_744_073_709_551_616.0);
+        assert_eq!(
+            <f32 as Float>::from_usize(usize::MAX),
+            18_446_744_073_709_551_616.0
+        );
     }
 
     #[test]
