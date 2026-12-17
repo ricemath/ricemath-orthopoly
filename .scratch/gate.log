@@ -1772,3 +1772,107 @@ test skipped_gauss_both_precisions ... ok
 test eval_derivative_scale_bound_rejects_just_outside_both_precisions ... ok
 test eval_value_bound_rejects_just_outside_both_precisions ... ok
 test d3_3_output_slice_limits ... ok
+test d3_2_order_limits_all_families ... ok
+
+test result: ok. 44 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 11.63s
+
+     Running tests/validation_pages.rs (target/debug/build/ricemath-orthopoly/7d4b38e8d9d6179e/out/validation_pages-7d4b38e8d9d6179e)
+
+running 7 tests
+test no_page_without_spec ... ok
+test every_public_function_has_a_page ... ok
+test sources_match_specs ... ok
+test routes_match_specs ... ok
+test every_spec_has_a_page ... ok
+test report_values_match ... ok
+test row_counts_match_fixtures ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+
+   Doc-tests ricemath_orthopoly
+
+running 61 tests
+test src/batch.rs - batch::BatchError (line 23) ... ok
+test src/batch.rs - batch::batch_kernel (line 274) ... ok
+test src/batch.rs - batch::chebyshev_series_batch (line 169) ... ok
+test src/batch.rs - batch::eval_batch (line 109) ... ok
+test src/batch.rs - batch::BATCH_CHUNK (line 10) ... ok
+test src/chebyshev.rs - chebyshev::chebyshev_t_all (line 104) ... ok
+test src/chebyshev.rs - chebyshev::chebyshev_t (line 40) ... ok
+test src/batch.rs - batch::legendre_series_batch (line 210) ... ok
+test src/chebyshev.rs - chebyshev::chebyshev_t_with_derivative (line 73) ... ok
+test src/chebyshev.rs - chebyshev::chebyshev_u (line 140) ... ok
+test src/chebyshev.rs - chebyshev::chebyshev_u_with_derivative (line 173) ... ok
+test src/chebyshev.rs - chebyshev::chebyshev_u_all (line 207) ... ok
+test src/discrete.rs - discrete::lanczos (line 181) ... ok
+test src/discrete.rs - discrete::stieltjes (line 87) ... ok
+test src/error.rs - error::MAX_ORDER (line 16) ... ok
+test src/error.rs - error::Error (line 29) ... ok
+test src/family.rs - family::Family<T>::check (line 84) ... ok
+test src/family.rs - family::Family<T>::support (line 138) ... ok
+test src/family.rs - family::Family<T>::is_symmetric (line 169) ... ok
+test src/family.rs - family::Family (line 25) ... ok
+test src/gauss_chebyshev.rs - gauss_chebyshev::gauss_chebyshev_u (line 95) ... ok
+test src/gauss_classical.rs - gauss_classical::gauss_gen_laguerre (line 188) ... ok
+test src/float.rs - float::Float (line 63) ... ok
+test src/gauss_classical.rs - gauss_classical::gauss_gegenbauer (line 242) ... ok
+test src/gauss_classical.rs - gauss_classical::gauss_hermite_e (line 91) ... ok
+test src/gauss_classical.rs - gauss_classical::gauss_laguerre (line 138) ... ok
+test src/gauss_classical.rs - gauss_classical::gauss_hermite (line 44) ... ok
+test src/gauss_chebyshev.rs - gauss_chebyshev::gauss_chebyshev_t (line 35) ... ok
+test src/gauss_classical.rs - gauss_classical::gauss_jacobi (line 295) ... ok
+test src/gauss_lobatto.rs - gauss_lobatto::gauss_radau_legendre (line 150) ... ok
+test src/gauss_legendre.rs - gauss_legendre::gauss_legendre (line 38) ... ok
+test src/gauss_lobatto.rs - gauss_lobatto::gauss_lobatto_legendre (line 72) ... ok
+test src/gegenbauer.rs - gegenbauer::gegenbauer_c_all (line 136) ... ok
+test src/gegenbauer.rs - gegenbauer::gegenbauer_c_with_derivative (line 91) ... ok
+test src/gegenbauer.rs - gegenbauer::gegenbauer_c (line 47) ... ok
+test src/golub_welsch.rs - golub_welsch::gauss_from_recurrence (line 69) ... ok
+test src/hermite.rs - hermite::hermite_h_with_derivative (line 90) ... ok
+test src/hermite.rs - hermite::hermite_he_all (line 275) ... ok
+test src/hermite.rs - hermite::hermite_he (line 183) ... ok
+test src/hermite.rs - hermite::hermite_h_all (line 137) ... ok
+test src/hermite.rs - hermite::hermite_he_with_derivative (line 228) ... ok
+test src/jacobi.rs - jacobi::jacobi_p (line 53) ... ok
+test src/jacobi.rs - jacobi::jacobi_p_all (line 155) ... ok
+test src/laguerre.rs - laguerre::laguerre_l (line 44) ... ok
+test src/jacobi.rs - jacobi::jacobi_p_with_derivative (line 100) ... ok
+test src/laguerre.rs - laguerre::gen_laguerre_l (line 170) ... ok
+test src/laguerre.rs - laguerre::laguerre_l_all (line 127) ... ok
+test src/laguerre.rs - laguerre::gen_laguerre_l_with_derivative (line 212) ... ok
+test src/laguerre.rs - laguerre::gen_laguerre_l_all (line 257) ... ok
+test src/laguerre.rs - laguerre::laguerre_l_with_derivative (line 84) ... ok
+test src/hermite.rs - hermite::hermite_h (line 45) ... ok
+test src/legendre.rs - legendre::legendre_p (line 42) ... ok
+test src/lib.rs - VERSION (line 107) ... ok
+test src/legendre.rs - legendre::legendre_p_all (line 116) ... ok
+test src/lib.rs - (line 28) ... ok
+test src/lib.rs - (line 12) ... ok
+test src/legendre.rs - legendre::legendre_p_with_derivative (line 78) ... ok
+test src/recurrence.rs - recurrence::recurrence_table (line 88) ... ok
+test src/series.rs - series::chebyshev_series (line 47) ... ok
+test src/recurrence.rs - recurrence::recurrence_coefficients (line 40) ... ok
+test src/series.rs - series::legendre_series (line 107) ... ok
+
+test result: ok. 61 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+all doctests ran in 0.98s; merged doctests compilation took 0.87s
+
+== cargo doc, warnings are errors
+    Checking ricemath-orthopoly v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-136627-32e27818151b41caa37e4769fe5edd32/demand-d601e08d646645dfb474f6f36ebb4294-20261216-235756/work)
+ Documenting ricemath-orthopoly v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-136627-32e27818151b41caa37e4769fe5edd32/demand-d601e08d646645dfb474f6f36ebb4294-20261216-235756/work)
+    Checking ricemath-orthopoly-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-136627-32e27818151b41caa37e4769fe5edd32/demand-d601e08d646645dfb474f6f36ebb4294-20261216-235756/work/capi)
+ Documenting ricemath-orthopoly-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-136627-32e27818151b41caa37e4769fe5edd32/demand-d601e08d646645dfb474f6f36ebb4294-20261216-235756/work/capi)
+ Documenting ricemath-orthopoly-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-136627-32e27818151b41caa37e4769fe5edd32/demand-d601e08d646645dfb474f6f36ebb4294-20261216-235756/work/wasm)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.85s
+   Generated /home/kevin/.cache/skybuild-keeper-runs/run-136627-32e27818151b41caa37e4769fe5edd32/demand-d601e08d646645dfb474f6f36ebb4294-20261216-235756/work/target/doc/ricemath_orthopoly/index.html and 2 other files
+
+== no_std build for a microcontroller target (thumbv7em-none-eabihf)
+   Compiling libm v0.2.16
+   Compiling ricemath-orthopoly v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-136627-32e27818151b41caa37e4769fe5edd32/demand-d601e08d646645dfb474f6f36ebb4294-20261216-235756/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.80s
+
+== SIMD feature: clippy and tests with --features simd
+    Checking ricemath-orthopoly v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-136627-32e27818151b41caa37e4769fe5edd32/demand-d601e08d646645dfb474f6f36ebb4294-20261216-235756/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 9.78s
+   Compiling ricemath-orthopoly v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-136627-32e27818151b41caa37e4769fe5edd32/demand-d601e08d646645dfb474f6f36ebb4294-20261216-235756/work)
