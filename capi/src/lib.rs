@@ -6,17 +6,6 @@
 //! Detail may be null. Status 0 writes outputs; other statuses leave scalar outputs
 //! unchanged, and output array contents are undefined. Every core call is inside
 //! `catch_unwind(AssertUnwindSafe(..))`; a caught panic returns 7.
-#![cfg_attr(
-    test,
-    expect(
-        clippy::items_after_statements,
-        clippy::multiple_unsafe_ops_per_block,
-        clippy::undocumented_unsafe_blocks,
-        clippy::unreadable_literal,
-        trivial_numeric_casts,
-        reason = "lint standard v1 baseline: refactory clears it"
-    )
-)]
 use core::ffi::c_char;
 use core::panic::AssertUnwindSafe;
 use ricemath_orthopoly::{Error, Family, Float};
