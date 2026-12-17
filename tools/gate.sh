@@ -605,4 +605,14 @@ if xll_available; then
   else echo "SKIPPED: wine is not installed"; fi
 fi
 
+Rscript -e 'quit(status = if (requireNamespace("testthat", quietly = TRUE)) 0 else 1)' || fail "required R package testthat is missing"
+step "R: package build and testthat (r/)"
+cargo build --offline --locked $J --release -p ricemath-orthopoly-capi
+mkdir -p target/r/lib
+export ORTHOPOLY_INC="$PWD/capi/include"
+export ORTHOPOLY_A="$PWD/target/release/libricemath_orthopoly_capi.a"
+R CMD INSTALL --library=target/r/lib r
+cargo run --offline --locked $J --quiet -p ricemath-orthopoly-wasm --example fixture_results > target/r/fixture_results.tsv
+R_LIBS="$PWD/target/r/lib" RICEMATH_ORTHOPOLY_TRANSCRIPT="$PWD/target/r/fixture_results.tsv" Rscript -e 'testthat::test_dir("r/tests/testthat", stop_on_failure = TRUE)'
+
 printf '\nGATE GREEN\n'
