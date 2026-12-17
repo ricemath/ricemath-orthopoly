@@ -2639,3 +2639,33 @@ Summary logged in /home/kevin/.cache/skybuild-keeper-runs/run-136627-32e27818151
 
 == Ada: AUnit tests for Float and Long_Float
 gprbuild: "run_tests" up to date
+
+OK crate contract
+OK fixture reader
+OK replay guards
+OK decimal formatting
+OK chebyshev replay
+OK discrete replay
+OK gauss chebyshev replay
+OK gauss legendre replay
+OK gegenbauer golub replay
+OK hermite jacobi replay
+OK laguerre legendre replay
+OK recurrence series replay
+OK document example
+OK alire fields
+OK document functions
+
+Total Tests Run:   15
+Successful Tests:  15
+Failed Assertions: 0
+Unexpected Errors: 0
+
+== Ada: build output stays outside ada/
+
+== Python: ruff check and ruff format --check (python/)
+All checks passed!
+30 files already formatted
+
+== Python: package tests under pytest (ctypes over the C library)
+...............................
