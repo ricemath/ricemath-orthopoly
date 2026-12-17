@@ -2628,4 +2628,13 @@ ok  	ricemath.com/orthopoly	2.553s
 == Ada: gnatformat --check
 
 == Ada: gnatcheck
-Jobs remaining: 2Jobs remaining: 1     Jobs remaining: 0     Jobs remaining: 4
+Jobs remaining: 2Jobs remaining: 1     Jobs remaining: 0     Jobs remaining: 4Jobs remaining: 3     Jobs remaining: 2     Jobs remaining: 1     Jobs remaining: 0     
+== Ada: gnatprove level 2, silver
+Phase 1 of 3: generation of data representation information ...
+Phase 2 of 3: generation of Global contracts ...
+Phase 3 of 3: flow analysis and proof ...
+Success: all checks proved (38 checks).
+Summary logged in /home/kevin/.cache/skybuild-keeper-runs/run-136627-32e27818151b41caa37e4769fe5edd32/demand-d601e08d646645dfb474f6f36ebb4294-20261216-235756/work/target/ada/obj/gnatprove/gnatprove.out
+
+== Ada: AUnit tests for Float and Long_Float
+gprbuild: "run_tests" up to date
