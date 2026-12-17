@@ -1,0 +1,16 @@
+name = "ricemath_orthopoly"
+version = "0.1.1"
+license = "MIT OR Apache-2.0"
+author = "Kevin J. Rice"
+maintainer = "Kevin J. Rice"
+copyright = "Copyright 2026 Kevin J. Rice"
+description = "Fortran module for classical orthogonal polynomials and Gauss rules"
+
+[library]
+source-dir = "src"
+
+[build]
+auto-executables = true
+auto-tests = true
+auto-examples = true
+link = ["ricemath_orthopoly_capi", "pthread", "dl", "m"]
