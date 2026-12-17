@@ -2667,4 +2667,20 @@ All checks passed!
 30 files already formatted
 
 == Python: package tests under pytest (ctypes over the C library)
-.....................................
+........................................................................ [ 67%]
+..................................                                       [100%]
+106 passed in 23.36s
+
+== Python: wheel build (maturin, pyo3 module), install and replay
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options features, bindings from pyproject.toml
+    Finished `release` profile [optimized] target(s) in 0.75s
+📦 Built wheel for abi3 Python ≥ 3.11 to target/wheels/pyrmathorthopoly-0.1.1-cp311-abi3-manylinux_2_34_x86_64.whl
+pyrmathorthopoly-0.1.1-cp311-abi3-manylinux_2_34_x86_64.whl
+pyo3 /home/kevin/.cache/skybuild-keeper-runs/run-136627-32e27818151b41caa37e4769fe5edd32/demand-d601e08d646645dfb474f6f36ebb4294-20261216-235756/work/target/wheel-venv/lib/python3.14/site-packages/pyrmathorthopoly/_native_pyo3.abi3.so
+...............                                                          [100%]
+15 passed in 3.10s
+
+== Python: pyo3 package (python/pyo3): fmt, clippy, build, wheel, tests
