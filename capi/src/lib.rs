@@ -6,17 +6,6 @@
 //! Detail may be null. Status 0 writes outputs; other statuses leave scalar outputs
 //! unchanged, and output array contents are undefined. Every core call is inside
 //! `catch_unwind(AssertUnwindSafe(..))`; a caught panic returns 7.
-#![cfg_attr(
-    test,
-    expect(
-        clippy::items_after_statements,
-        clippy::multiple_unsafe_ops_per_block,
-        clippy::undocumented_unsafe_blocks,
-        clippy::unreadable_literal,
-        trivial_numeric_casts,
-        reason = "lint standard v1 baseline: refactory clears it"
-    )
-)]
 use core::ffi::c_char;
 use core::panic::AssertUnwindSafe;
 use ricemath_orthopoly::{Error, Family, Float};
@@ -506,7 +495,31 @@ pub extern "C" fn rm_orthopoly_max_order() -> usize {
 }
 #[cfg(test)]
 mod tests {
+    /// One unsafe call of the C API on distinct live local storage.
+    macro_rules! call {
+        ($e:expr) => {
+            // SAFETY: pointers refer to distinct live local storage.
+            unsafe { $e }
+        };
+    }
     use super::*;
+    /// Float type that a test literal converts to.
+    trait Lit {
+        fn from_f64(x: f64) -> Self;
+    }
+    impl Lit for f64 {
+        fn from_f64(x: f64) -> Self {
+            x
+        }
+    }
+    impl Lit for f32 {
+        fn from_f64(x: f64) -> Self {
+            format!("{x}").parse().unwrap()
+        }
+    }
+    fn lit<T: Lit>(x: f64) -> T {
+        T::from_f64(x)
+    }
     use core::{ffi::CStr, ptr::null_mut};
     use ricemath_orthopoly::MAX_ORDER;
     macro_rules! check_rules {
@@ -530,7 +543,7 @@ mod tests {
                 unsafe {
                     for &(core, c, lobatto, has_work) in rules {
                         for n in if lobatto { [2, 3, 5, 16] } else { [1, 2, 5, 16] } {
-                            let (mut x, mut w, mut work) = ([0.0 as $t; 16], [0.0 as $t; 16], [0.0 as $t; 16]);
+                            let (mut x, mut w, mut work) = ([lit::<$t>(0.0); 16], [lit::<$t>(0.0); 16], [lit::<$t>(0.0); 16]);
                             let (mut ex, mut ew, mut scratch) = (x, w, work);
                             assert_eq!(c(x.as_mut_ptr(), w.as_mut_ptr(), work.as_mut_ptr(), n, &mut detail), 0);
                             assert_eq!(detail, blank(0));
@@ -540,14 +553,14 @@ mod tests {
                         }
                         assert_eq!(c(null_mut(), null_mut(), null_mut(), 0, &mut detail), 4);
                         assert_eq!(detail.name, text_bytes("nodes"));
-                        let (mut x, mut w, mut work) = ([0.0 as $t; 3], [0.0 as $t; 3], [0.0 as $t; 3]);
+                        let (mut x, mut w, mut work) = ([lit::<$t>(0.0); 3], [lit::<$t>(0.0); 3], [lit::<$t>(0.0); 3]);
                         assert_eq!(c(null_mut(), w.as_mut_ptr(), work.as_mut_ptr(), 3, &mut detail), 6);
                         assert_eq!(detail, blank(6));
                         assert_eq!(c(x.as_mut_ptr(), null_mut(), work.as_mut_ptr(), 3, &mut detail), 6);
                         if has_work { assert_eq!(c(x.as_mut_ptr(), w.as_mut_ptr(), null_mut(), 3, &mut detail), 6); }
                     }
-                    let (mut x, mut w, mut work) = ([0.0 as $t; 5], [0.0 as $t; 5], [0.0 as $t; 5]);
-                    let (mut a, mut b) = ([0.0 as $t; 5], [0.0 as $t; 5]);
+                    let (mut x, mut w, mut work) = ([lit::<$t>(0.0); 5], [lit::<$t>(0.0); 5], [lit::<$t>(0.0); 5]);
+                    let (mut a, mut b) = ([lit::<$t>(0.0); 5], [lit::<$t>(0.0); 5]);
                     ricemath_orthopoly::recurrence::recurrence_table(Family::Legendre, &mut a, &mut b).unwrap();
                     let (mut ex, mut ew, mut scratch) = (x, w, work);
                     assert_eq!($from(a.as_ptr(), b.as_ptr(), x.as_mut_ptr(), w.as_mut_ptr(), work.as_mut_ptr(), 5, &mut detail), 0);
@@ -570,9 +583,9 @@ mod tests {
                     assert_eq!($laguerre(-1.0, x.as_mut_ptr(), w.as_mut_ptr(), work.as_mut_ptr(), 5, &mut detail), 1);
                     assert_eq!(detail.name, text_bytes("alpha"));
                     $(
-                        let nodes = [-1.0 as $t, 1.0];
-                        let mut weights = [1.0 as $t; 2];
-                        let (mut a, mut b, mut work) = ([0.0 as $t; 3], [0.0 as $t; 3], [0.0 as $t; 4]);
+                        let nodes = [lit::<$t>(-1.0), 1.0];
+                        let mut weights = [lit::<$t>(1.0); 2];
+                        let (mut a, mut b, mut work) = ([lit::<$t>(0.0); 3], [lit::<$t>(0.0); 3], [lit::<$t>(0.0); 4]);
                         let (mut ea, mut eb, mut scratch) = (a, b, work);
                         assert_eq!($discrete(nodes.as_ptr(), weights.as_ptr(), 2, a.as_mut_ptr(), b.as_mut_ptr(), 2, work.as_mut_ptr(), &mut detail), 0);
                         ricemath_orthopoly::discrete::$method(&nodes, &weights, &mut ea[..2], &mut eb[..2], &mut scratch).unwrap();
@@ -631,25 +644,25 @@ mod tests {
         ($t:ty; $($module:ident, $p:ident, $d:ident, $a:ident => $fp:ident, $fd:ident, $fa:ident;)*) => {
             #[test]
             fn evaluations_and_errors() {
-                $(
+                $({
                 use ricemath_orthopoly::$module::{$p, $d, $a};
                 let mut detail = blank(99);
-                let (mut value, mut derivative) = (17.0 as $t, 19.0 as $t);
+                let (mut value, mut derivative) = (lit::<$t>(17.0), lit::<$t>(19.0));
                 // SAFETY: all pointers below are null or refer to distinct live local storage.
                 unsafe {
                     for n in [0, 1, 5, 20] {
-                        for x in [-0.75 as $t, 0.3 as $t, 2.5 as $t] {
+                        for x in [lit::<$t>(-0.75), lit::<$t>(0.3), lit::<$t>(2.5)] {
                             assert_eq!($fp(n, x, &mut value, &mut detail), 0);
                             assert_eq!(value.to_bits(), $p(n, x).unwrap().to_bits());
                             assert_eq!(detail, blank(0));
                             assert_eq!($fd(n, x, &mut value, &mut derivative, &mut detail), 0);
                             let (v, d) = $d(n, x).unwrap();
                             assert_eq!((value.to_bits(), derivative.to_bits()), (v.to_bits(), d.to_bits()));
-                            let (mut out, mut expected) = ([0.0 as $t; 21], [0.0 as $t; 21]);
+                            let (mut out, mut expected) = ([lit::<$t>(0.0); 21], [lit::<$t>(0.0); 21]);
                             assert_eq!($fa(x, out.as_mut_ptr(), n + 1, &mut detail), 0);
                             $a(x, &mut expected[..=n]).unwrap();
                             for k in 0..=n { assert_eq!(out[k].to_bits(), expected[k].to_bits()); }
-                            let mut without = 0.0 as $t;
+                            let mut without = lit::<$t>(0.0);
                             assert_eq!($fp(n, x, &mut without, null_mut()), 0);
                             assert_eq!(without.to_bits(), value.to_bits());
                             assert_eq!($fd(n, x, &mut value, &mut derivative, null_mut()), 0);
@@ -680,7 +693,7 @@ mod tests {
                     assert_eq!(detail.value, (MAX_ORDER + 1) as u64);
                     assert_eq!(detail.limit, MAX_ORDER as u64);
                 }
-                )*
+                })*
             }
         };
     }
@@ -690,18 +703,18 @@ mod tests {
          @series: $($series:ident => $sum:ident;)*) => {
             #[test]
             fn parameterized_evaluations() {
-                let (mut v, mut d, mut detail) = (17.0 as $t, 19.0 as $t, blank(99));
+                let (mut v, mut d, mut detail) = (lit::<$t>(17.0), lit::<$t>(19.0), blank(99));
                 // SAFETY: pointers are null or refer to distinct live storage of the stated length.
                 unsafe { $(
                     for n in [0, 1, 5, 20] {
-                        for x in [-0.75 as $t, 0.3 as $t, 2.5 as $t] {
+                        for x in [lit::<$t>(-0.75), lit::<$t>(0.3), lit::<$t>(2.5)] {
                             assert_eq!($fp(n, $($param,)+ x, &mut v, &mut detail), 0);
                             assert_eq!(v.to_bits(), ricemath_orthopoly::$module::$p(n, $($param,)+ x).unwrap().to_bits());
                             assert_eq!(detail, blank(0));
                             assert_eq!($fd(n, $($param,)+ x, &mut v, &mut d, null_mut()), 0);
                             let (ev, ed) = ricemath_orthopoly::$module::$d(n, $($param,)+ x).unwrap();
                             assert_eq!((v.to_bits(), d.to_bits()), (ev.to_bits(), ed.to_bits()));
-                            let (mut out, mut expected) = ([0.0 as $t; 21], [0.0 as $t; 21]);
+                            let (mut out, mut expected) = ([lit::<$t>(0.0); 21], [lit::<$t>(0.0); 21]);
                             assert_eq!($fa($($param,)+ x, out.as_mut_ptr(), n + 1, &mut detail), 0);
                             ricemath_orthopoly::$module::$a($($param,)+ x, &mut expected[..=n]).unwrap();
                             for k in 0..=n { assert_eq!(out[k].to_bits(), expected[k].to_bits()); }
@@ -722,10 +735,10 @@ mod tests {
             #[test]
             fn family_recurrence_and_series() {
                 use ricemath_orthopoly::{Family, recurrence::{recurrence_coefficients, recurrence_table}, series};
-                let (mut v, mut d, mut sym, mut detail) = (17.0 as $t, 19.0 as $t, 23, blank(99));
+                let (mut v, mut d, mut sym, mut detail) = (lit::<$t>(17.0), lit::<$t>(19.0), 23, blank(99));
                 let families = [Family::Legendre, Family::ChebyshevT, Family::ChebyshevU,
-                    Family::HermiteH, Family::HermiteHe, Family::Laguerre { alpha: 0.5 as $t },
-                    Family::Gegenbauer { lambda: 0.5 as $t }, Family::Jacobi { alpha: 0.5 as $t, beta: -0.25 as $t }];
+                    Family::HermiteH, Family::HermiteHe, Family::Laguerre { alpha: lit::<$t>(0.5) },
+                    Family::Gegenbauer { lambda: lit::<$t>(0.5) }, Family::Jacobi { alpha: lit::<$t>(0.5), beta: lit::<$t>(-0.25) }];
                 let codes = [RM_ORTHOPOLY_FAMILY_LEGENDRE, RM_ORTHOPOLY_FAMILY_CHEBYSHEV_T,
                     RM_ORTHOPOLY_FAMILY_CHEBYSHEV_U, RM_ORTHOPOLY_FAMILY_HERMITE_H, RM_ORTHOPOLY_FAMILY_HERMITE_HE,
                     RM_ORTHOPOLY_FAMILY_LAGUERRE, RM_ORTHOPOLY_FAMILY_GEGENBAUER, RM_ORTHOPOLY_FAMILY_JACOBI];
@@ -747,7 +760,7 @@ mod tests {
                             let (a, b) = recurrence_coefficients(f, k).unwrap();
                             assert_eq!((v.to_bits(), d.to_bits()), (a.to_bits(), b.to_bits()));
                         }
-                        let (mut a, mut b, mut ea, mut eb) = ([0.0 as $t; 8], [0.0 as $t; 8], [0.0 as $t; 8], [0.0 as $t; 8]);
+                        let (mut a, mut b, mut ea, mut eb) = ([lit::<$t>(0.0); 8], [lit::<$t>(0.0); 8], [lit::<$t>(0.0); 8], [lit::<$t>(0.0); 8]);
                         assert_eq!($rt(code, 0.5, -0.25, a.as_mut_ptr(), b.as_mut_ptr(), 8, &mut detail), 0);
                         recurrence_table(f, &mut ea, &mut eb).unwrap();
                         for k in 0..8 { assert_eq!((a[k].to_bits(), b[k].to_bits()), (ea[k].to_bits(), eb[k].to_bits())); }
@@ -760,7 +773,7 @@ mod tests {
                         assert_eq!($fy(code, 0.5, -0.25, &mut sym), 9);
                         assert_eq!($rc(code, 0.5, -0.25, 0, &mut v, &mut d, &mut detail), 9);
                         assert_eq!(detail, blank(9));
-                        let (mut a, mut b) = ([17.0 as $t; 4], [19.0 as $t; 4]);
+                        let (mut a, mut b) = ([lit::<$t>(17.0); 4], [lit::<$t>(19.0); 4]);
                         assert_eq!($rt(code, 0.5, -0.25, a.as_mut_ptr(), b.as_mut_ptr(), 4, &mut detail), 9);
                         assert_eq!(detail, blank(9));
                         assert_eq!((a, b), ([17.0; 4], [19.0; 4]));
@@ -784,13 +797,13 @@ mod tests {
                     assert_eq!($fy(0, 0.0, 0.0, null_mut()), 6);
                     assert_eq!($rc(0, 0.0, 0.0, 0, null_mut(), &mut d, &mut detail), 6);
                     assert_eq!($rc(0, 0.0, 0.0, 0, &mut v, null_mut(), &mut detail), 6);
-                    let mut array = [0.0 as $t; 4];
+                    let mut array = [lit::<$t>(0.0); 4];
                     assert_eq!($rt(0, 0.0, 0.0, null_mut(), array.as_mut_ptr(), 4, &mut detail), 6);
                     assert_eq!($rt(0, 0.0, 0.0, array.as_mut_ptr(), null_mut(), 4, &mut detail), 6);
                     assert_eq!($rt(0, 0.0, 0.0, null_mut(), null_mut(), 0, &mut detail), 4);
                     assert_eq!(detail.name, text_bytes("alpha"));
                     $(
-                        let coeffs = [1.0 as $t, 2.0, 3.0];
+                        let coeffs = [lit::<$t>(1.0), 2.0, 3.0];
                         assert_eq!($sum(coeffs.as_ptr(), 3, 0.5, &mut v, &mut detail), 0);
                         assert_eq!(v.to_bits(), series::$series(&coeffs, 0.5).unwrap().to_bits());
                         assert_eq!($sum(core::ptr::null(), 0, 0.5, &mut v, &mut detail), 4);
@@ -816,10 +829,15 @@ mod tests {
         #[test]
         fn parameter_errors() {
             let (mut v, mut detail) = (17.0_f64, blank(99));
-            // SAFETY: pointers refer to distinct live local storage.
-            unsafe {
+            {
                 assert_eq!(
-                    rm_orthopoly_gegenbauer_c(1, 0.0, 0.3, &raw mut v, &raw mut detail),
+                    call!(rm_orthopoly_gegenbauer_c(
+                        1,
+                        0.0,
+                        0.3,
+                        &raw mut v,
+                        &raw mut detail
+                    )),
                     1
                 );
                 assert_eq!(detail.name, text_bytes("lambda"));
@@ -828,7 +846,14 @@ mod tests {
                     text_bytes("must be finite, greater than -1/2 and not 0")
                 );
                 assert_eq!(
-                    rm_orthopoly_jacobi_p(1, 0.5, -1.0, 0.3, &raw mut v, &raw mut detail),
+                    call!(rm_orthopoly_jacobi_p(
+                        1,
+                        0.5,
+                        -1.0,
+                        0.3,
+                        &raw mut v,
+                        &raw mut detail
+                    )),
                     1
                 );
                 assert_eq!(detail.name, text_bytes("beta"));
@@ -855,10 +880,15 @@ mod tests {
         #[test]
         fn parameter_errors() {
             let (mut v, mut detail) = (17.0_f32, blank(99));
-            // SAFETY: pointers refer to distinct live local storage.
-            unsafe {
+            {
                 assert_eq!(
-                    rm_orthopoly_gegenbauer_c_f32(1, 0.0, 0.3, &raw mut v, &raw mut detail),
+                    call!(rm_orthopoly_gegenbauer_c_f32(
+                        1,
+                        0.0,
+                        0.3,
+                        &raw mut v,
+                        &raw mut detail
+                    )),
                     1
                 );
                 assert_eq!(detail.name, text_bytes("lambda"));
@@ -867,7 +897,14 @@ mod tests {
                     text_bytes("must be finite, greater than -1/2 and not 0")
                 );
                 assert_eq!(
-                    rm_orthopoly_jacobi_p_f32(1, 0.5, -1.0, 0.3, &raw mut v, &raw mut detail),
+                    call!(rm_orthopoly_jacobi_p_f32(
+                        1,
+                        0.5,
+                        -1.0,
+                        0.3,
+                        &raw mut v,
+                        &raw mut detail
+                    )),
                     1
                 );
                 assert_eq!(detail.name, text_bytes("beta"));
@@ -901,13 +938,10 @@ mod tests {
         .enumerate()
         .chain([(99, &"unknown")])
         {
+            let code = i32::try_from(status).unwrap();
             // SAFETY: status_name returns a static nul-terminated string.
-            assert_eq!(
-                unsafe { CStr::from_ptr(rm_orthopoly_status_name(i32::try_from(status).unwrap())) }
-                    .to_str()
-                    .unwrap(),
-                *name
-            );
+            let text = unsafe { CStr::from_ptr(rm_orthopoly_status_name(code)) };
+            assert_eq!(text.to_str().unwrap(), *name);
         }
         // SAFETY: metadata exports return static nul-terminated strings.
         unsafe {
@@ -916,7 +950,7 @@ mod tests {
                 ricemath_orthopoly::VERSION
             );
         }
-        assert_eq!(rm_orthopoly_max_order(), 1048576);
+        assert_eq!(rm_orthopoly_max_order(), 1_048_576);
         assert_eq!(size_of::<RmOrthopolyError>(), 104);
         assert_eq!(core::mem::offset_of!(RmOrthopolyError, value), 0);
         assert_eq!(core::mem::offset_of!(RmOrthopolyError, limit), 8);
