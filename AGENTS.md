@@ -80,6 +80,10 @@
 
 11. The XLL `excel-xll/` is C over the static library of `capi/` with its own Excel C API declarations (`excel-xll/src/xll_abi.h`); never add, read or copy a Microsoft SDK file; XLL rows edit only `excel-xll/` (the document row also `docs/excel-xll.md` and `README.md`), add at most 6 new files, keep the XLL steps of `tools/gate.sh` green, and write a lint exception only as `// NOLINT(<check>): <reason>` or `// cppcheck-suppress <id> ; <reason>`.
 
+12. Ada rows edit only `ada/`, except files named by their task. Use Ada 2022 and no library dependency. Tests use AUnit. Keep all build output in `target/ada`. Use `SPARK_Mode => Off` with a one-line reason for float units and `On` for other library units. Write a lint exception as `pragma Annotate (GNATcheck, Exempt_On, "rule", "reason");` and close it with `pragma Annotate (GNATcheck, Exempt_Off, "rule");`. Keep each subprogram at most 80 lines.
+
+13. The R package `r/` (`ricemath.orthopoly`) calls the C library through `.Call`. R rows edit only `r/` (the document row also `r/README.md`, `tools/gate.sh`, `tools/check_pages.py` and the user-page Languages lines). Tests use testthat. Keep build output in `target/r`. No GPL code.
+
 ## 6. Where things are
 
 | Path | Content |

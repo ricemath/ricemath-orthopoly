@@ -8,8 +8,9 @@ import { test } from 'node:test';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const tools = ['aarch64-linux-gnu-gcc', 'c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck',
+  'gnat', 'gprbuild', 'gprls', 'gnatformat', 'gnatcheck', 'gnatprove', 'AUnit',
   'g++', 'gcc', 'go', 'gofumpt', 'goimports', 'golangci-lint', 'maturin', 'node',
-  'python3', 'qemu-aarch64', 'ruff', 'rustup', 'staticcheck', 'tsc'];
+  'python3', 'qemu-aarch64', 'R', 'Rscript', 'ruff', 'rustup', 'staticcheck', 'tsc'];
 const targets = ['aarch64-unknown-linux-gnu', 'thumbv7em-none-eabihf', 'wasm32-unknown-unknown'];
 
 function checkWorkflowPins(folder) {
@@ -381,14 +382,13 @@ if (process.argv[2] === '--check-workflows') {
     assert.equal(result.status, 1, result.stderr);
     assert.match(result.stderr, /cargo package --list failed/);
   });
-  test('release workflow: tag trigger, organization token, pinned actions, one secret', () => {
-    const text = readFileSync(join(root, '.github/workflows/release.yml'), 'utf8');
+  function checkReleaseWorkflow(text) {
     assert.match(text, /^name: release$/m);
     assert.match(text, /^on:\n  push:\n    tags: \["v\*"\]\n\npermissions:\n  contents: read\n/m);
     assert.equal((text.match(/^ {2}[\w-]+:$/gm) ?? []).length, 3, 'only push, check and publish-crate');
     assert.doesNotMatch(text, /pull_request|workflow_dispatch|schedule/);
-    assert.deepEqual(text.match(/secrets\.\w+/g), ['secrets.CARGO_REGISTRY_TOKEN']);
-    assert.doesNotMatch(text, /id-token|crates-io-auth-action|has never run/);
+    assert.doesNotMatch(text, /id-token|crates-io-auth-action/);
+    assert.equal((text.match(/secrets\./g) ?? []).length, 1, 'only the publish step may use a secret');
     const [check, publish] = text.split(/^ {2}publish-crate:$/m);
     assert.ok(publish, 'job publish-crate is required');
     assert.match(check, /^ {2}check:\n {4}runs-on: ubuntu-24\.04$/m);
@@ -398,12 +398,30 @@ if (process.argv[2] === '--check-workflows') {
     assert.match(publish, /^ {4}environment: crates-io$/m);
     assert.match(publish, /^ {4}permissions:\n {6}contents: read$/m);
     assert.match(publish, /id: exists[\s\S]*index\.crates\.io\/ri\/ce\/ricemath-orthopoly/);
-    assert.match(publish, /if: steps\.exists\.outputs\.found == 'false'\n {8}run: cargo publish --locked\n {8}env:\n {10}CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}/);
+    assert.match(publish, /^ {6}- if: steps\.exists\.outputs\.found == 'false'\n {8}run: cargo publish --locked\n {8}env:\n {10}CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}\n(?= {6}- |$)/m);
     for (const line of text.split('\n').filter((row) => /^\s*(?:-\s*)?uses:/.test(row))) {
       assert.match(line, /@[0-9a-f]{40} # v\S+$/);
     }
-    assert.match(text, /publishes nothing for a version\n# that is already on crates\.io/);
+    assert.match(text, /^# Publishes to crates\.io when a v\* tag is pushed\. The workflow publishes nothing for a version\n# that is already on crates\.io\. It uses the CARGO_REGISTRY_TOKEN secret of the ricemath organization\.\n/);
+  }
+  test('release workflow: tag trigger, organisation token, pinned actions', () => {
+    // Given the release workflow, when checked, then only the conditional publish step uses the secret.
+    checkReleaseWorkflow(readFileSync(join(root, '.github/workflows/release.yml'), 'utf8'));
   });
+  for (const placement of ['job', 'second step', 'extra step']) {
+    test(`release workflow: token at ${placement} fails`, () => {
+      // Given a misplaced token, when checked, then the release workflow is rejected.
+      const text = readFileSync(join(root, '.github/workflows/release.yml'), 'utf8');
+      const tokenEnv = '        env:\n          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n';
+      assert.ok(text.includes(tokenEnv), 'positive workflow must contain the step token');
+      const misplaced = placement === 'job'
+        ? text.replace(tokenEnv, '').replace('  publish-crate:\n',
+          '  publish-crate:\n    env:\n      CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n')
+        : (placement === 'second step' ? text.replace(tokenEnv, '') : text)
+          + '      - run: echo misplaced\n' + tokenEnv;
+      assert.throws(() => checkReleaseWorkflow(misplaced));
+    });
+  }
   for (const [name, line, passes] of [
     ['unpinned action', '      - uses: actions/checkout@v4', false],
     ['pinned action', '      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2', true],

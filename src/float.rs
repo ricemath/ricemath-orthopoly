@@ -154,8 +154,73 @@ pub trait Float:
     fn is_sign_negative(self) -> bool;
 }
 
+/// The high and the low 32 bits of `x`.
+const fn halves(x: u64) -> (u32, u32) {
+    let [a, b, c, d, e, f, g, h] = x.to_be_bytes();
+    (
+        u32::from_be_bytes([a, b, c, d]),
+        u32::from_be_bytes([e, f, g, h]),
+    )
+}
+
+/// The `f64` nearest to `n` (ties to even).
+fn widen_u64(n: u64) -> f64 {
+    let (high, low) = halves(n);
+    // The product and both conversions are exact, so only the sum rounds.
+    f64::from(high) * 4_294_967_296.0 + f64::from(low)
+}
+
+/// The `f32` nearest to `n` (ties to even).
+fn narrow_u64(n: u64) -> f32 {
+    // Above 53 bits, `n` goes to `f64` with "round to odd": the low 11 bits become one sticky bit.
+    // The value is then exact in `f64`, and the step to `f32` is the only rounding.
+    let exact = if n >> f64::MANTISSA_DIGITS == 0 {
+        n
+    } else {
+        (n & !0x7FF) | (u64::from(n & 0x7FF != 0) << 11)
+    };
+    narrow(widen_u64(exact))
+}
+
+/// The `f32` nearest to `v` (ties to even), with IEEE 754 overflow and underflow.
+///
+/// A NaN keeps its sign and the high bits of its payload, and is quiet.
+fn narrow(v: f64) -> f32 {
+    /// The bits of `f64` infinity.
+    const INFINITY: u64 = 0x7FF0_0000_0000_0000;
+    /// The biased `f64` exponent of the smallest normal `f32`, `2^-126`.
+    const MIN_NORMAL: u64 = 1023 - 126;
+    /// The biased `f64` exponent of `2^128`, the first power of two above every finite `f32`.
+    const OVERFLOW: u64 = 1023 + 128;
+
+    let bits = v.to_bits();
+    let sign = halves(bits).0 & 0x8000_0000;
+    let magnitude = bits & !(1 << 63);
+    let fraction = magnitude & ((1 << 52) - 1);
+    let exponent = magnitude >> 52;
+    if magnitude > INFINITY {
+        let payload = halves(fraction >> 29).1;
+        return f32::from_bits(sign | 0x7FC0_0000 | payload);
+    }
+    if exponent >= OVERFLOW {
+        return f32::from_bits(sign | f32::INFINITY.to_bits());
+    }
+    let significand = fraction | (u64::from(exponent != 0) << 52);
+    // Below `MIN_NORMAL` the result is subnormal and loses one more bit per exponent step.
+    // From 34 extra bits on, every value rounds to zero.
+    let floor = exponent.max(MIN_NORMAL);
+    let shift = 29 + (floor - exponent).min(34);
+    let kept = significand >> shift;
+    let rest = significand & ((1 << shift) - 1);
+    let half = 1 << (shift - 1);
+    let up = rest > half || (rest == half && kept & 1 == 1);
+    // The hidden bit of `kept` adds one to the exponent field, and so does a carry from rounding.
+    let encoded = ((floor - MIN_NORMAL) << 23) + kept + u64::from(up);
+    f32::from_bits(sign | halves(encoded).1)
+}
+
 macro_rules! impl_float {
-    ($t:ty, $bits:ty, $from_f64:expr, $pi:expr, $copysign:path, $sqrt:path, $hypot:path, $ln:path, $exp:path,
+    ($t:ty, $bits:ty, $from_f64:expr, $from_u64:expr, $pi:expr, $copysign:path, $sqrt:path, $hypot:path, $ln:path, $exp:path,
      $pow:path, $sin:path, $cos:path, $lgamma:path) => {
         impl Float for $t {
             const ZERO: Self = 0.0;
@@ -174,9 +239,9 @@ macro_rules! impl_float {
                 ($from_f64)(v)
             }
             #[inline]
-            #[expect(clippy::cast_precision_loss, reason = "The public conversion rounds arbitrary usize values to the nearest native float; validated orders are exact.")]
             fn from_usize(n: usize) -> Self {
-                n as $t
+                // No supported target has a `usize` wider than 64 bits.
+                ($from_u64)(u64::try_from(n).unwrap_or(u64::MAX))
             }
             #[inline]
             fn to_f64(self) -> f64 {
@@ -257,14 +322,8 @@ macro_rules! impl_float {
 impl_float!(
     f32,
     u32,
-    |v: f64| {
-        #[expect(
-            clippy::cast_possible_truncation,
-            reason = "The public f64-to-f32 conversion intentionally uses native IEEE rounding, including overflow and underflow."
-        )]
-        let rounded = v as f32;
-        rounded
-    },
+    narrow,
+    narrow_u64,
     core::f32::consts::PI,
     libm::copysignf,
     libm::sqrtf,
@@ -280,6 +339,7 @@ impl_float!(
     f64,
     u64,
     |v: f64| v,
+    widen_u64,
     core::f64::consts::PI,
     libm::copysign,
     libm::sqrt,
@@ -308,6 +368,64 @@ mod tests {
         assert_eq!(Float::ln_gamma(1.0_f64), 0.0);
         assert_eq!(Float::abs(-0.0_f64).to_bits(), 0);
         assert_eq!(Float::copysign(2.0_f32, -0.0), -2.0);
+    }
+
+    /// Each pair of adjacent `f32` values gives its midpoint, so the expected result of the
+    /// conversion is known on the midpoint and on both sides of it.
+    #[test]
+    fn from_f64_rounds_to_nearest_even() {
+        let edges = [0, 1, 0x007F_FFFF, 0x0080_0000, 0x3F7F_FFFF, 0x7F7F_FFFE];
+        for low in (0..0x7F7F_FFFF).step_by(65_521).chain(edges) {
+            let (a, b) = (f32::from_bits(low), f32::from_bits(low + 1));
+            let middle = f64::midpoint(f64::from(a), f64::from(b));
+            let even = if low & 1 == 0 { a } else { b };
+            let below = f64::from_bits(middle.to_bits() - 1);
+            let above = f64::from_bits(middle.to_bits() + 1);
+            for (v, want) in [(f64::from(a), a), (below, a), (middle, even), (above, b)] {
+                assert_eq!(<f32 as Float>::from_f64(v).to_bits(), want.to_bits());
+                assert_eq!(<f32 as Float>::from_f64(-v).to_bits(), (-want).to_bits());
+            }
+        }
+    }
+
+    #[test]
+    fn from_f64_special_values() {
+        let narrow = <f32 as Float>::from_f64;
+        // Half a unit above `f32::MAX` is the first value that goes to infinity.
+        let limit = f64::from(f32::MAX) + f64::from_bits((1023 + 103) << 52);
+        assert_eq!(narrow(f64::from_bits(limit.to_bits() - 1)), f32::MAX);
+        assert_eq!(narrow(limit), f32::INFINITY);
+        assert_eq!(narrow(-f64::MAX), f32::NEG_INFINITY);
+        assert_eq!(narrow(f64::INFINITY), f32::INFINITY);
+        assert_eq!(narrow(f64::MIN_POSITIVE).to_bits(), 0);
+        assert_eq!(narrow(-f64::from_bits(1)).to_bits(), (-0.0_f32).to_bits());
+        assert!(narrow(f64::NAN).is_nan());
+    }
+
+    #[cfg(target_pointer_width = "64")]
+    #[test]
+    fn from_usize_rounds_once() {
+        assert_eq!(<f32 as Float>::from_usize((1 << 24) + 1), 16_777_216.0);
+        assert_eq!(<f32 as Float>::from_usize((1 << 24) + 3), 16_777_220.0);
+        assert_eq!(
+            <f64 as Float>::from_usize((1 << 53) + 1),
+            9_007_199_254_740_992.0
+        );
+        assert_eq!(
+            <f64 as Float>::from_usize((1 << 53) + 3),
+            9_007_199_254_740_996.0
+        );
+        // The result is 2^60 + 2^37. A step through a rounded `f64` would lose the last bit of `n`
+        // and then round down.
+        let n = (1 << 60) + (1 << 36) + 1;
+        assert_eq!(
+            <f32 as Float>::from_usize(n),
+            f32::from_bits((187 << 23) | 1)
+        );
+        assert_eq!(
+            <f32 as Float>::from_usize(usize::MAX),
+            f32::from_bits(191 << 23)
+        );
     }
 
     #[test]

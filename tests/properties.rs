@@ -15,12 +15,8 @@ impl XorShift64 {
         x
     }
     /// A value in [0, 1).
-    #[expect(
-        clippy::cast_precision_loss,
-        reason = "Both integers have at most 53 significant bits and are exactly representable in f64"
-    )]
     fn unit(&mut self) -> f64 {
-        (self.next_u64() >> 11) as f64 / (1u64 << 53) as f64
+        exact_f64(self.next_u64() >> 11) / exact_f64(1u64 << 53)
     }
     fn range(&mut self, lo: f64, hi: f64) -> f64 {
         lo + (hi - lo) * self.unit()
@@ -29,6 +25,13 @@ impl XorShift64 {
     fn order(&mut self, max: usize) -> usize {
         usize::try_from(self.next_u64() % (u64::try_from(max).unwrap() + 1)).unwrap()
     }
+}
+
+/// `v` as `f64`, exact for `v <= 2^53`: both halves convert without loss and the sum fits.
+fn exact_f64(v: u64) -> f64 {
+    let high = u32::try_from(v >> 32).unwrap();
+    let low = u32::try_from(v & u64::from(u32::MAX)).unwrap();
+    f64::from(high) * 4_294_967_296.0 + f64::from(low)
 }
 
 const CASES: usize = 2000;

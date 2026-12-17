@@ -8,10 +8,11 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 sudo apt-get update
-sudo apt-get install -y build-essential clang-tidy cppcheck gcc-aarch64-linux-gnu libc6-dev-arm64-cross python3-dev python3-pip python3-venv qemu-user perl cpanminus octave octave-dev gcc-mingw-w64-x86-64 wine
+sudo apt-get install -y gnat gprbuild libaunit-dev alire build-essential clang-tidy cppcheck gcc-aarch64-linux-gnu libc6-dev-arm64-cross python3-dev python3-pip python3-venv qemu-user perl cpanminus octave octave-dev gcc-mingw-w64-x86-64 wine
 export PATH="$HOME/perl5/bin:$HOME/.cargo/bin:$HOME/.local/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 cpanm --notest --local-lib="$HOME/perl5" Perl::Tidy@20260826 Perl::Critic@1.156 FFI::Platypus@2.12 Test2::Suite@0.000162
+alr -n install --prefix="$HOME/.local" gnatformat gnatcheck gnatprove
 rustup component add rustfmt clippy
 rustup target add aarch64-unknown-linux-gnu thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"

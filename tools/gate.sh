@@ -3,13 +3,29 @@
 # Offline on purpose: nothing here may reach the network. The last line of a green run is
 # "GATE GREEN".
 set -euo pipefail
-export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin"
+export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH:$HOME/.local/rlang/bin:$HOME/.local/go/bin:$HOME/go/bin"
+if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then
+  export PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"
+fi
+export GPR_PROJECT_PATH="/usr/share/gpr${GPR_PROJECT_PATH:+:$GPR_PROJECT_PATH}"
 cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
 J="-j 2"
 
 fail() { printf 'gate: ERROR: %s\n' "$*" >&2; exit 1; }
-require_tool() { command -v "$1" >/dev/null 2>&1 || fail "required tool $1 is not installed"; }
+require_tool() {
+  if [ "$1" = AUnit ]; then
+    if command -v AUnit >/dev/null 2>&1; then
+      AUnit >/dev/null 2>&1 || fail "required tool AUnit is not installed"
+    else
+      local sources
+      sources=$(gprls -P aunit -v -s 2>/dev/null) || fail "required tool AUnit is not installed"
+      [[ "$sources" == */aunit/* ]] || fail "required tool AUnit is not installed"
+    fi
+  else
+    command -v "$1" >/dev/null 2>&1 || fail "required tool $1 is not installed"
+  fi
+}
 require_target() {
   local installed
   installed=$(rustup target list --installed) || fail "cannot list installed Rust targets"
@@ -19,7 +35,7 @@ require_target() {
   esac
 }
 
-for tool in aarch64-linux-gnu-gcc c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint maturin node python3 qemu-aarch64 ruff rustup staticcheck tsc; do
+for tool in aarch64-linux-gnu-gcc c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint gnat gprbuild gprls gnatformat gnatcheck gnatprove AUnit maturin node python3 qemu-aarch64 R Rscript ruff rustup staticcheck tsc; do
   require_tool "$tool"
 done
 for target in aarch64-unknown-linux-gnu thumbv7em-none-eabihf wasm32-unknown-unknown; do
@@ -367,6 +383,24 @@ git archive --format=tar HEAD go | tar -xf - -C "$tmp"
 )
 rm -rf "$tmp"
 
+step "Ada: build with warnings as errors"
+export ADA_BUILD_DIR="$PWD/target/ada"
+nice -n 10 gprbuild -p -j2 -P ada/ricemath_orthopoly.gpr
+step "Ada: gnatformat --check"
+gnatformat --check ada/src/*.ad? ada/tests/*.ad?
+step "Ada: gnatcheck"
+nice -n 10 gnatcheck -P ada/ricemath_orthopoly.gpr -U -j2 -rules -from=gnatcheck.rules
+nice -n 10 gnatcheck -P ada/tests/tests.gpr -U -j2 -rules -from=../gnatcheck.rules
+step "Ada: gnatprove level 2, silver"
+nice -n 10 gnatprove -P ada/ricemath_orthopoly.gpr -j2 --level=2 --mode=silver --warnings=error --checks-as-errors=on --timeout=5 --counterexamples=off
+step "Ada: AUnit tests for Float and Long_Float"
+nice -n 10 gprbuild -p -j2 -eI3 -P ada/tests/tests.gpr run_tests.adb
+target/ada/bin/run_tests
+step "Ada: build output stays outside ada/"
+if find ada -type f \( -name '*.o' -o -name '*.ali' -o -name '*.a' -o -name '*.lexch' \) | grep -q .; then
+  fail "Ada build output found under ada/"
+fi
+
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml python
 ruff format --config tools/lint/ruff.toml --check python
@@ -570,5 +604,12 @@ if xll_available; then
     WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_orthopoly.xll target/xll/fixture_results.tsv tests/fixtures
   else echo "SKIPPED: wine is not installed"; fi
 fi
+
+Rscript -e 'quit(status = if (requireNamespace("testthat", quietly = TRUE)) 0 else 1)' || fail "required R package testthat is missing"
+step "R: package build and testthat (r/)"
+cargo build --offline --locked $J --release -p ricemath-orthopoly-capi
+mkdir -p target/r
+cargo run --offline --locked $J --quiet -p ricemath-orthopoly-wasm --example fixture_results > target/r/fixture_results.tsv
+RICEMATH_ORTHOPOLY_TRANSCRIPT="$PWD/target/r/fixture_results.tsv" bash r/run-tests.sh
 
 printf '\nGATE GREEN\n'

@@ -22,6 +22,15 @@ fn readme_sections_and_root_function_index() {
         .filter(|line| line.starts_with("## "))
         .collect();
     assert_eq!(headings, expected);
+    let exports = root_functions();
+    assert!(!exports.is_empty());
+    assert_eq!(check_function_index(readme, &exports), Ok(()));
+    assert_eq!(check_variant_list(readme), Ok(()));
+    assert!(readme.contains("dimensionless"));
+}
+
+/// Root exports of `src/lib.rs` that are functions.
+fn root_functions() -> BTreeSet<&'static str> {
     let mut exports = BTreeSet::new();
     for item in include_str!("../src/lib.rs").split("pub use ").skip(1) {
         let statement = item.split(';').next().unwrap_or_default();
@@ -32,19 +41,112 @@ fn readme_sections_and_root_function_index() {
             }
         }
     }
+    exports
+}
+
+/// Each index item is `- [`name`](#anchor): returns R; inputs I. Note.` and the items
+/// name each root function and each `Family` method once.
+fn check_function_index(readme: &str, exports: &BTreeSet<&str>) -> Result<(), String> {
+    let mut expected = exports.clone();
+    expected.extend(["Family::check", "Family::support", "Family::is_symmetric"]);
     let mut indexed = BTreeSet::new();
-    for line in readme.lines().filter(|line| line.starts_with("| [`")) {
+    for line in readme.lines().filter(|line| line.starts_with("- [`")) {
         let name = line.split('`').nth(1).unwrap_or_default();
-        assert_eq!(line.matches('|').count(), 5, "four columns: {name}");
-        if name.starts_with("Family::") {
-            continue;
+        let anchor = name.replace("::", "").to_lowercase();
+        let parts = line
+            .strip_prefix(&format!("- [`{name}`](#{anchor}): returns "))
+            .and_then(|rest| rest.split_once("; inputs "))
+            .and_then(|(returns, rest)| Some((returns, rest.split_once(". ")?)));
+        let Some((returns, (inputs, note))) = parts else {
+            return Err(format!("list form: {name}"));
+        };
+        if returns.is_empty() || inputs.is_empty() || note.len() < 2 || !note.ends_with('.') {
+            return Err(format!("empty or cut part: {name}"));
         }
-        assert!(indexed.insert(name), "duplicate function: {name}");
-        assert_eq!(line.matches('|').count(), 5, "four columns: {name}");
+        if !indexed.insert(name) {
+            return Err(format!("duplicate function: {name}"));
+        }
     }
-    assert!(!exports.is_empty());
-    assert_eq!(indexed, exports);
-    assert!(readme.contains("dimensionless"));
+    if indexed == expected {
+        Ok(())
+    } else {
+        Err(format!("index differs: {indexed:?}"))
+    }
+}
+
+/// The `Family` list has one item for the variants with no field and one for each other
+/// variant of `src/family.rs`; each item gives the field, type, meaning and limits.
+fn check_variant_list(readme: &str) -> Result<(), String> {
+    let source = include_str!("../src/family.rs");
+    let body = source.split_once("pub enum Family<T> {").map(|p| p.1);
+    let body = body.and_then(|rest| rest.split_once("\n}")).map(|p| p.0);
+    let (mut unit, mut shaped) = (Vec::new(), Vec::<(&str, Vec<&str>)>::new());
+    for line in body.ok_or("no Family enum")?.lines() {
+        let code = line.trim();
+        if let Some(name) = code.strip_suffix(" {") {
+            shaped.push((name, Vec::new()));
+        } else if let Some(field) = code.strip_suffix(": T,") {
+            shaped.last_mut().ok_or("field first")?.1.push(field);
+        } else if code.starts_with(char::is_uppercase) {
+            unit.push(format!("`{}`", code.trim_end_matches(',')));
+        }
+    }
+    let mut expected = vec![(unit.join(", "), "none".to_owned(), "none")];
+    for (name, fields) in shaped {
+        let head = format!("`{name} {{ {} }}`", fields.join(", "));
+        expected.push((head, format!("`{}`", fields.join("`, `")), "`T`"));
+    }
+    let section = readme.split_once("`Family<T>` is a non-exhaustive enum.");
+    let items: Vec<_> = section
+        .ok_or("no Family section")?
+        .1
+        .lines()
+        .skip(1)
+        .skip_while(|line| !line.starts_with("- "))
+        .take_while(|line| line.starts_with("- "))
+        .collect();
+    if items.len() != expected.len() {
+        return Err(format!("variant items: {}", items.len()));
+    }
+    for (item, (head, field, kind)) in items.iter().zip(expected) {
+        let start = format!("- {head}: field {field}; type {kind}; ");
+        let parts = item.strip_prefix(&start).and_then(|rest| {
+            let (meaning, limits) = rest.split_once("; limits ")?;
+            Some((meaning, limits.strip_suffix('.')?))
+        });
+        if parts.is_none_or(|(meaning, limits)| meaning.is_empty() || limits.is_empty()) {
+            return Err(format!("variant item: {head}"));
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn readme_list_checks_reject_a_removed_or_changed_item() {
+    // Given a README with one list item removed or changed, when checked, then it fails.
+    let readme = include_str!("../README.md");
+    let exports = root_functions();
+    let check =
+        |text: &str| check_function_index(text, &exports).and_then(|()| check_variant_list(text));
+    assert_eq!(check(readme), Ok(()));
+    let items: Vec<_> = readme
+        .lines()
+        .filter(|line| line.starts_with("- [`") || line.contains(": field "))
+        .collect();
+    assert_eq!(items.len(), exports.len() + 3 + 4);
+    for item in items {
+        let mut mutants = vec![String::new(), item.trim_end_matches('.').to_owned()];
+        for label in ["returns ", "inputs ", "field ", "type ", "limits "] {
+            if item.contains(label) {
+                mutants.push(item.replacen(label, "", 1));
+            }
+        }
+        for mutant in mutants {
+            let changed = readme.replacen(&format!("{item}\n"), &format!("{mutant}\n"), 1);
+            assert_ne!(changed, readme);
+            assert!(check(&changed).is_err(), "accepted: {mutant:?} for {item}");
+        }
+    }
 }
 
 /// Tested copies of the README examples. Each copy has the lines of its README block.
@@ -638,6 +740,23 @@ fn readme_examples_print_the_documented_result() {
     for (index, (got, want)) in printed.iter().zip(&expected).enumerate() {
         assert_eq!(got.trim(), want.trim(), "example {index}");
     }
+}
+
+#[test]
+fn readme_rust_lines_are_at_most_72_characters() {
+    // Given each Rust block of the README, when its lines are measured, then none is over 72.
+    let mut rust = false;
+    let mut checked = 0;
+    for (number, line) in include_str!("../README.md").lines().enumerate() {
+        if let Some(info) = line.trim_start().strip_prefix("```") {
+            rust = info == "rust";
+        } else if rust {
+            checked += 1;
+            let length = line.chars().count();
+            assert!(length <= 72, "README.md line {}: {length}", number + 1);
+        }
+    }
+    assert!(checked > 0);
 }
 
 fn string_list<'a>(text: &'a str, key: &str) -> Vec<&'a str> {
