@@ -3727,3 +3727,12 @@ built /home/kevin/.cache/skybuild-keeper-runs/run-136627-32e27818151b41caa37e476
     Finished `release` profile [optimized] target(s) in 8.01s
 
 == XLL: cross build with -Werror
+
+== XLL: clang-tidy and cppcheck
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-136627-32e27818151b41caa37e4769fe5edd32/demand-d601e08d646645dfb474f6f36ebb4294-20261216-235756/work/excel-xll/src/xll.c.
+80681 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-136627-32e27818151b41caa37e4769fe5edd32/demand-d601e08d646645dfb474f6f36ebb4294-20261216-235756/work/excel-xll/tests/harness.c.
+162935 warnings generated.
+
+== XLL: UDF harness under wine
+wine: created the configuration directory '/home/kevin/.cache/skybuild-keeper-runs/run-136627-32e27818151b41caa37e4769fe5edd32/demand-d601e08d646645dfb474f6f36ebb4294-20261216-235756/work/target/xll/wine'
