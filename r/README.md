@@ -11,10 +11,12 @@ This library does two jobs with special families of curves called orthogonal pol
 You need R 4.0 or newer, a C compiler, the header `ricemath_orthopoly.h` and the static library `libricemath_orthopoly_capi.a` of the C library. Build the library with `cargo build --release -p ricemath-orthopoly-capi`. Then tell the installer where the files are, and install the package from the `r` folder:
 
 ```sh
-export ORTHOPOLY_INC=/path/to/capi/include
-export ORTHOPOLY_A=/path/to/target/release/libricemath_orthopoly_capi.a
+export RICEMATH_ORTHOPOLY_INCLUDE=/path/to/capi/include
+export RICEMATH_ORTHOPOLY_LIBDIR=/path/to/target/release
 R CMD INSTALL r
 ```
+
+`RICEMATH_ORTHOPOLY_LIBDIR` is the folder that holds `libricemath_orthopoly_capi.so` (and the static library of the same name). The header folder is `capi/include`.
 
 Then add this line to your program:
 
@@ -146,6 +148,36 @@ Each function takes plain R numbers and gives plain R numbers. No value has a un
 **Call:** `op_family_is_symmetric(family, a = 0, b = 0)`
 
 **Result:** `TRUE` or `FALSE`.
+
+### `op_recurrence_table`
+
+**In plain words:** Fills two lists with the recurrence coefficients of a family for many steps at once. Use it when you need the whole table, for example to feed `gauss_from_recurrence`.
+
+**Call:** `op_recurrence_table(family, len, a = 0, b = 0)`
+
+**Inputs:** `family`, `a` and `b` are the same as for `op_recurrence`. They have no unit. `len` is the number of pairs, from 1 up to `op_max_order()` plus one.
+
+**Result:** A list with `alpha` and `beta`. Entry `k` (starting at 1 in R) is the pair for step `k - 1`. The numbers have no unit.
+
+### `op_stieltjes`
+
+**In plain words:** Finds the recurrence coefficients of a list of weighted points. Use it when you have measured points with masses and want the polynomials that fit them.
+
+**Call:** `op_stieltjes(nodes, weights, m = length(nodes))`
+
+**Inputs:** `nodes` are the points, in the unit of your variable. `weights` are the masses. Both vectors have the same length, from 1 to `op_max_order()`. `m` is how many pairs you want, from 1 up to that length.
+
+**Result:** A list with `alpha` and `beta`. The numbers have no unit. `beta[1]` is the total mass.
+
+### `op_lanczos`
+
+**In plain words:** Finds the recurrence coefficients of a list of weighted points, with a method that stays accurate when `stieltjes` loses digits. Use it for larger lists.
+
+**Call:** `op_lanczos(nodes, weights, m = length(nodes))`
+
+**Inputs:** The same as `op_stieltjes`.
+
+**Result:** A list with `alpha` and `beta`, the same shape as `op_stieltjes`.
 
 ### `op_version`, `op_max_order` and `op_status_name`
 

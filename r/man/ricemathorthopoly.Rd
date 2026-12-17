@@ -7,6 +7,9 @@
 \alias{op_gauss}
 \alias{op_gauss_from_recurrence}
 \alias{op_recurrence}
+\alias{op_recurrence_table}
+\alias{op_stieltjes}
+\alias{op_lanczos}
 \alias{op_family_check}
 \alias{op_family_support}
 \alias{op_family_is_symmetric}
@@ -26,6 +29,9 @@ op_series(kind = c("chebyshev", "legendre"), coeffs, x)
 op_gauss(rule, n, params = numeric(0))
 op_gauss_from_recurrence(alpha, beta)
 op_recurrence(family, k, a = 0, b = 0)
+op_recurrence_table(family, len, a = 0, b = 0)
+op_stieltjes(nodes, weights, m = length(nodes))
+op_lanczos(nodes, weights, m = length(nodes))
 op_family_check(family, a = 0, b = 0)
 op_family_support(family, a = 0, b = 0)
 op_family_is_symmetric(family, a = 0, b = 0)
@@ -37,7 +43,7 @@ op_status_name(status)
   \item{fn}{one of legendre_p, chebyshev_t, chebyshev_u, hermite_h, hermite_he, laguerre_l,
     gen_laguerre_l, gegenbauer_c, jacobi_p.}
   \item{n}{order, a whole number from 0 (or the number of nodes).}
-  \item{len}{number of orders 0 to len - 1.}
+  \item{len}{number of orders or recurrence pairs, from 0 to len - 1.}
   \item{x}{one number.}
   \item{params}{alpha for gen_laguerre_l; lambda for gegenbauer_c; alpha and beta for jacobi_p.}
   \item{kind}{series kind.}
@@ -47,7 +53,9 @@ op_status_name(status)
   \item{alpha, beta}{recurrence vectors of equal length.}
   \item{family}{legendre, chebyshev_t, chebyshev_u, hermite_h, hermite_he, laguerre, gegenbauer or jacobi.}
   \item{k}{index of the recurrence pair.}
-  \item{a, b}{family parameters.}
+  \item{nodes, weights}{points and masses of a discrete measure. Nodes use the unit of the variable. Weights are masses.}
+  \item{m}{number of coefficient pairs to return, from 1 to the number of nodes.}
+  \item{a, b}{family parameters. They have no unit.}
   \item{status}{status code of the C library.}
 }
 \value{

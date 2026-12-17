@@ -25,6 +25,19 @@ test_that("input R can reject before the call also gives an error and no crash",
   expect_equal(op_eval("legendre_p", 2, 0.5), -0.125)
 })
 
+test_that("rejected table and discrete input gives an error and the process continues", {
+  e <- tryCatch(op_recurrence_table("legendre", 0), error = function(e) e)
+  expect_s3_class(e, "ricemath_orthopoly_error")
+  expect_equal(e$status, 4L)
+  e <- tryCatch(op_stieltjes(numeric(0), numeric(0)), error = function(e) e)
+  expect_equal(e$status, 4L)
+  e <- tryCatch(op_lanczos(c(0, 1), 1), error = function(e) e)
+  expect_equal(e$status, 3L)
+  e <- tryCatch(op_stieltjes(0, -1), error = function(e) e)
+  expect_equal(e$status, 1L)
+  expect_true(nzchar(op_version()))
+})
+
 test_that("small utilities work", {
   expect_true(nzchar(op_version()))
   expect_gt(op_max_order(), 100)
