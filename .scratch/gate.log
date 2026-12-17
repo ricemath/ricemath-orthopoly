@@ -2855,3 +2855,106 @@ perl/t/01-smoke.t ... ok
 perl/t/02-part2.t ... ok
 perl/t/03-part3.t ... ok
 perl/t/10-replay.t .. ok
+perl/t/20-docs.t .... ok
+perl/t/21-dist.t .... ok
+perl/t/22-pod.t ..... ok
+All tests successful.
+Files=8, Tests=676, 10 wallclock secs ( 0.16 usr  0.02 sys +  7.66 cusr  1.30 csys =  9.14 CPU)
+Result: PASS
+
+== Perl: standalone tarball test outside the repository
+Checking if your kit is complete...
+Looks good
+Generating a Unix-style Makefile
+Writing Makefile for Math::RiceMath::Orthopoly
+Writing MYMETA.yml and MYMETA.json
+"/usr/bin/perl" "-MExtUtils::Manifest=fullcheck" -e fullcheck
+rm -rf Math-RiceMath-Orthopoly-v0.1.1
+"/usr/bin/perl" "-MExtUtils::Manifest=manicopy,maniread" \
+	-e "manicopy(maniread(),'Math-RiceMath-Orthopoly-v0.1.1', 'best');"
+mkdir Math-RiceMath-Orthopoly-v0.1.1
+mkdir Math-RiceMath-Orthopoly-v0.1.1/lib
+mkdir Math-RiceMath-Orthopoly-v0.1.1/lib/Math
+mkdir Math-RiceMath-Orthopoly-v0.1.1/lib/Math/RiceMath
+mkdir Math-RiceMath-Orthopoly-v0.1.1/lib/Math/RiceMath/Orthopoly
+mkdir Math-RiceMath-Orthopoly-v0.1.1/t
+mkdir Math-RiceMath-Orthopoly-v0.1.1/examples
+mkdir Math-RiceMath-Orthopoly-v0.1.1/t/lib
+Generating META.yml
+Generating META.json
+tar cvf Math-RiceMath-Orthopoly-v0.1.1.tar Math-RiceMath-Orthopoly-v0.1.1
+Math-RiceMath-Orthopoly-v0.1.1/
+Math-RiceMath-Orthopoly-v0.1.1/META.json
+Math-RiceMath-Orthopoly-v0.1.1/META.yml
+Math-RiceMath-Orthopoly-v0.1.1/MANIFEST
+Math-RiceMath-Orthopoly-v0.1.1/README.md
+Math-RiceMath-Orthopoly-v0.1.1/Makefile.PL
+Math-RiceMath-Orthopoly-v0.1.1/examples/
+Math-RiceMath-Orthopoly-v0.1.1/examples/example.pl
+Math-RiceMath-Orthopoly-v0.1.1/.perlcriticrc
+Math-RiceMath-Orthopoly-v0.1.1/t/
+Math-RiceMath-Orthopoly-v0.1.1/t/01-smoke.t
+Math-RiceMath-Orthopoly-v0.1.1/t/lib/
+Math-RiceMath-Orthopoly-v0.1.1/t/lib/Replay.pm
+Math-RiceMath-Orthopoly-v0.1.1/t/10-replay.t
+Math-RiceMath-Orthopoly-v0.1.1/t/00-dist.t
+Math-RiceMath-Orthopoly-v0.1.1/t/02-part2.t
+Math-RiceMath-Orthopoly-v0.1.1/t/21-dist.t
+Math-RiceMath-Orthopoly-v0.1.1/t/20-docs.t
+Math-RiceMath-Orthopoly-v0.1.1/t/22-pod.t
+Math-RiceMath-Orthopoly-v0.1.1/t/03-part3.t
+Math-RiceMath-Orthopoly-v0.1.1/Changes
+Math-RiceMath-Orthopoly-v0.1.1/LICENSE
+Math-RiceMath-Orthopoly-v0.1.1/.perltidyrc
+Math-RiceMath-Orthopoly-v0.1.1/lib/
+Math-RiceMath-Orthopoly-v0.1.1/lib/Math/
+Math-RiceMath-Orthopoly-v0.1.1/lib/Math/RiceMath/
+Math-RiceMath-Orthopoly-v0.1.1/lib/Math/RiceMath/Orthopoly.pm
+Math-RiceMath-Orthopoly-v0.1.1/lib/Math/RiceMath/Orthopoly/
+Math-RiceMath-Orthopoly-v0.1.1/lib/Math/RiceMath/Orthopoly/FFI.pm
+Math-RiceMath-Orthopoly-v0.1.1/lib/Math/RiceMath/Orthopoly/Error.pm
+rm -rf Math-RiceMath-Orthopoly-v0.1.1
+gzip --best Math-RiceMath-Orthopoly-v0.1.1.tar
+Created Math-RiceMath-Orthopoly-v0.1.1.tar.gz
+Checking if your kit is complete...
+Looks good
+Generating a Unix-style Makefile
+Writing Makefile for Math::RiceMath::Orthopoly
+Writing MYMETA.yml and MYMETA.json
+cp lib/Math/RiceMath/Orthopoly/Error.pm blib/lib/Math/RiceMath/Orthopoly/Error.pm
+cp lib/Math/RiceMath/Orthopoly.pm blib/lib/Math/RiceMath/Orthopoly.pm
+cp lib/Math/RiceMath/Orthopoly/FFI.pm blib/lib/Math/RiceMath/Orthopoly/FFI.pm
+PERL_DL_NONLAZY=1 "/usr/bin/perl" "-MExtUtils::Command::MM" "-MTest::Harness" "-e" "undef *Test::Harness::Switches; test_harness(0, 'blib/lib', 'blib/arch')" t/*.t
+t/00-dist.t .... skipped: repository checkout required
+t/01-smoke.t ... ok
+t/02-part2.t ... skipped: repository checkout or RICEMATH_ORTHOPOLY_RESULTS required
+t/03-part3.t ... skipped: repository checkout or RICEMATH_ORTHOPOLY_RESULTS required
+t/10-replay.t .. skipped: repository checkout or RICEMATH_ORTHOPOLY_RESULTS required
+t/20-docs.t .... skipped: repository checkout required
+t/21-dist.t .... skipped: repository checkout required
+t/22-pod.t ..... ok
+All tests successful.
+Files=8, Tests=130,  3 wallclock secs ( 0.06 usr  0.02 sys +  1.83 cusr  0.24 csys =  2.15 CPU)
+Result: PASS
+
+== MATLAB: generated files match the C header
+
+== MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)
+MISS_HIT Style Summary: 10 file(s) analysed, everything seems fine; 51 file(s) excluded from analysis
+MISS_HIT Lint Summary: 10 file(s) analysed, everything seems fine; 51 file(s) excluded from analysis
+MISS_HIT Metric Summary: 10 file(s) analysed, everything seems fine; 51 file(s) excluded from analysis
+
+== MATLAB: MEX gateway C lint
+4487 warnings generated.
+
+== MATLAB: mkoctfile --mex build and Octave tests
+    Finished `release` profile [optimized] target(s) in 0.17s
+In file included from /home/kevin/.local/rlang/x86_64-conda-linux-gnu/sysroot/usr/include/inttypes.h:25,
+                 from /usr/include/octave-11.1.0/octave/oct-conf-post-public.h:29,
+                 from /usr/include/octave-11.1.0/octave/octave-config.h:98,
+                 from /usr/include/octave-11.1.0/octave/mex.h:54,
+                 from matlab/src/mex_core.c:2:
+/home/kevin/.local/rlang/x86_64-conda-linux-gnu/sysroot/usr/include/features.h:414:4: error: #warning _FORTIFY_SOURCE requires compiling with optimization (-O) [-Werror=cpp]
+  414 | #  warning _FORTIFY_SOURCE requires compiling with optimization (-O)
+      |    ^~~~~~~
+cc1: all warnings being treated as errors
