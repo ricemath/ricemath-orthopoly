@@ -12,3 +12,4 @@ clippy -D warnings clean; running gate.
 - 2026-12-17T04:29:20Z launcher: no commit for 60 s; 601 s elapsed. Files changed so far: docs/worker-notes/demand-e9e7eedb98e64b57b0ea85d87e1596fb.md, tests/common/mod.rs, tests/properties.rs, tools/lint/baseline.txt.
 gate hit 580s tool timeout (no failure); rerunning in background.
 - 2026-12-17T04:32:00Z launcher: no commit for 60 s; 761 s elapsed. Files changed so far: docs/worker-notes/demand-e9e7eedb98e64b57b0ea85d87e1596fb.md, tests/common/mod.rs, tests/properties.rs, tools/lint/baseline.txt.
+- 2026-12-17T04:33:04Z launcher: no commit for 61 s; 825 s elapsed. Files changed so far: docs/worker-notes/demand-e9e7eedb98e64b57b0ea85d87e1596fb.md, tests/common/mod.rs, tests/properties.rs, tools/lint/baseline.txt.
