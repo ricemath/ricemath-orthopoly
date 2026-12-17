@@ -2691,3 +2691,28 @@ Jobs remaining: 2Jobs remaining: 1     Jobs remaining: 0     Jobs remaining: 
 Phase 1 of 3: generation of data representation information ...
 Phase 2 of 3: generation of Global contracts ...
 Phase 3 of 3: flow analysis and proof ...
+Success: all checks proved (38 checks).
+Summary logged in /home/kevin/.cache/skybuild-keeper-runs/run-136627-32e27818151b41caa37e4769fe5edd32/demand-d601e08d646645dfb474f6f36ebb4294-20261216-235756/work/target/ada/obj/gnatprove/gnatprove.out
+
+== Ada: AUnit tests for Float and Long_Float
+Setup
+   [mkdir]        exec directory for project Tests
+Compile
+   [Ada]          run_tests.adb
+   [Ada]          chebyshev_discrete_tests.adb
+   [Ada]          run_tests.adb
+   [Ada]          doc_tests.adb
+   [Ada]          gauss_chebyshev_tests.adb
+   [Ada]          gauss_legendre_tests.adb
+   [Ada]          gegenbauer_golub_tests.adb
+   [Ada]          hermite_jacobi_tests.adb
+   [Ada]          laguerre_legendre_tests.adb
+   [Ada]          recurrence_series_tests.adb
+   [Ada]          fixture_reader.adb
+   [Ada]          fixture_replay.adb
+   [Ada]          orthopoly_example.adb
+Bind
+   [gprbind]      run_tests~3.bexch
+   [Ada]          run_tests~3.ali
+Link
+   [link]         run_tests.adb
