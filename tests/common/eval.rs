@@ -18,7 +18,7 @@
     expect(
         clippy::indexing_slicing,
         clippy::unwrap_used,
-        reason = "lint standard v1 baseline: refactory clears it"
+        reason = "test helper module: fixture rows have a fixed layout checked at load, so indexing and unwrap stop the test with a message on a bad row; the integration-test crates include it as a plain module, so clippy does not see a test cfg"
     )
 )]
 

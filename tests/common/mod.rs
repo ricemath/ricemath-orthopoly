@@ -16,7 +16,7 @@
     not(test),
     expect(
         clippy::panic,
-        reason = "lint standard v1 baseline: refactory clears it"
+        reason = "test helper module: it reports a broken fixture row or a failed check by panic, as a test does; the integration-test crates include it as a plain module, so clippy does not see a test cfg"
     )
 )]
 
