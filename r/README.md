@@ -1,0 +1,179 @@
+# ricemathorthopoly
+
+**Languages:** [Rust](https://github.com/ricemath/ricemath-orthopoly/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-orthopoly/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-orthopoly/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-orthopoly/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-orthopoly/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#java) | [Ada](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#vb)
+
+This library does two jobs with special families of curves called orthogonal polynomials. First, it gives you the values of those curves at any point. Second, it gives you short lists of points and factors, called Gauss rules, that find the area under a curve with few computations.
+
+`ricemathorthopoly` is the package of this library for R. It gives the Legendre, Chebyshev, Hermite, Laguerre, Gegenbauer and Jacobi families, and Gauss rules for them. You do not need to know Rust or C. The package calls the C library of this project.
+
+## Install
+
+You need R 4.0 or newer, a C compiler, the header `ricemath_orthopoly.h` and the static library `libricemath_orthopoly_capi.a` of the C library. Build the library with `cargo build --release -p ricemath-orthopoly-capi`. Then tell the installer where the files are, and install the package from the `r` folder:
+
+```sh
+export ORTHOPOLY_INC=/path/to/capi/include
+export ORTHOPOLY_A=/path/to/target/release/libricemath_orthopoly_capi.a
+R CMD INSTALL r
+```
+
+Then add this line to your program:
+
+```r
+library(ricemathorthopoly)
+```
+
+## Quick start
+
+```r
+library(ricemathorthopoly)
+
+print(op_eval("legendre_p", 3, 0.5))
+print(op_gauss("legendre", 3)$nodes)
+```
+
+Output:
+
+```text
+[1] -0.4375
+[1] -0.7745967  0.0000000  0.7745967
+```
+
+## How to read an error
+
+A call that the C library rejects does not stop R. It signals an R error that you can catch with `tryCatch`. The error has the class `ricemath_orthopoly_error`. Its message holds the name of the status and its number, then the name of the function and the reason. The error also holds the field `status`, the number of the status.
+
+```r
+r <- tryCatch(op_eval("legendre_p", 3, NaN), error = function(e) conditionMessage(e))
+print(r)
+```
+
+A wrong function name, rule name or family name is also an R error. It lists the names that you can use. Pass finite numbers, a whole order of 0 or more and at most `op_max_order()`, and shape parameters in their limits.
+
+## Functions
+
+Each function takes plain R numbers and gives plain R numbers. No value has a unit. The polynomial names are the names used in the other languages: `legendre_p`, `chebyshev_t`, `chebyshev_u`, `hermite_h`, `hermite_he`, `laguerre_l`, `gen_laguerre_l`, `gegenbauer_c` and `jacobi_p`. Shape parameters go in `params`: none for the first six, one (`alpha`) for `gen_laguerre_l` and `gegenbauer_c`, and two (`alpha`, `beta`) for `jacobi_p`.
+
+### `op_eval`
+
+**In plain words:** Tells you the value of the polynomial of order `n` at the point `x`. Use it when you need one value.
+
+**Call:** `op_eval(fn, n, x, params = numeric(0))`
+
+**Inputs:** `fn` is the function name (text). `n` is the order, a whole number from 0 to `op_max_order()`. `x` is the point, a finite number. `params` holds the shape parameters.
+
+**Result:** One number: the value of the polynomial at `x`. It has no unit.
+
+### `op_eval_derivative`
+
+**In plain words:** Tells you the value of the polynomial and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero.
+
+**Call:** `op_eval_derivative(fn, n, x, params = numeric(0))`
+
+**Inputs:** The same as `op_eval`.
+
+**Result:** A vector with two named numbers: `value` and `derivative`.
+
+### `op_eval_all`
+
+**In plain words:** Gives you the values of the polynomial for every order from 0 up to `len` minus one. All values are for the same point `x`. Use it when you need many orders at one point.
+
+**Call:** `op_eval_all(fn, len, x, params = numeric(0))`
+
+**Inputs:** `len` is the number of orders. The other inputs are as for `op_eval`.
+
+**Result:** A vector of `len` numbers.
+
+### `op_series`
+
+**In plain words:** Tells you the value at `x` of a sum of Chebyshev or Legendre polynomials, when you know the factor of each one. Use it when you fitted a curve with this family and now need its value at a point.
+
+**Call:** `op_series(kind = c("chebyshev", "legendre"), coeffs, x)`
+
+**Inputs:** `kind` is the family. `coeffs` is the vector of factors, from order 0. `x` is a finite number.
+
+**Result:** One number.
+
+### `op_gauss`
+
+**In plain words:** Gives you the points and factors for a Gauss rule that integrates a smooth function. Use it when you need an area under a curve and each computation of the curve is costly.
+
+**Call:** `op_gauss(rule, n, params = numeric(0))`
+
+**Inputs:** `rule` is one of `legendre`, `chebyshev_t`, `chebyshev_u`, `lobatto_legendre`, `radau_legendre`, `hermite`, `hermite_e`, `laguerre`, `gen_laguerre`, `gegenbauer` and `jacobi`. `n` is the number of nodes. `params` holds the shape parameters.
+
+**Result:** A list with `nodes` and `weights`, two vectors of `n` numbers.
+
+### `op_gauss_from_recurrence`
+
+**In plain words:** Gives you a Gauss rule for your own weight, when you know its recurrence coefficients. Use it when no ready function fits your weight.
+
+**Call:** `op_gauss_from_recurrence(alpha, beta)`
+
+**Inputs:** `alpha` and `beta` are the monic recurrence vectors.
+
+**Result:** A list with `nodes` and `weights`.
+
+### `op_recurrence`
+
+**In plain words:** Tells you the two numbers that link order `k` of a family to the next order, in the monic form. Use it when you build a Gauss rule for your own weight or check a family by hand.
+
+**Call:** `op_recurrence(family, k, a = 0, b = 0)`
+
+**Inputs:** `family` is one of `legendre`, `chebyshev_t`, `chebyshev_u`, `hermite_h`, `hermite_he`, `laguerre`, `gegenbauer` and `jacobi`. `k` is the order. `a` and `b` are the shape parameters.
+
+**Result:** A vector with two named numbers: `alpha` and `beta`.
+
+### `op_family_check`
+
+**In plain words:** Tells you if the shape parameters of a family are allowed. Use it before you build a rule.
+
+**Call:** `op_family_check(family, a = 0, b = 0)`
+
+**Result:** `TRUE` when they are allowed. Otherwise an R error.
+
+### `op_family_support`
+
+**In plain words:** Tells you the range where the weight of the family lives. Use it to know where the nodes of a rule will fall.
+
+**Call:** `op_family_support(family, a = 0, b = 0)`
+
+**Result:** A vector with two named numbers: `lo` and `hi`.
+
+### `op_family_is_symmetric`
+
+**In plain words:** Tells you if the polynomials of the family are mirror images about zero. Use it to know if the nodes of a rule come in pairs of equal size and opposite sign.
+
+**Call:** `op_family_is_symmetric(family, a = 0, b = 0)`
+
+**Result:** `TRUE` or `FALSE`.
+
+### `op_version`, `op_max_order` and `op_status_name`
+
+`op_version()` gives the version of the C library as text. `op_max_order()` gives the largest order, 1,048,576. `op_status_name(status)` gives the name of a status number.
+
+Not in this language: legendre_p, legendre_p_with_derivative, legendre_p_all, chebyshev_t, chebyshev_t_with_derivative, chebyshev_t_all, chebyshev_u, chebyshev_u_with_derivative, chebyshev_u_all, hermite_h, hermite_h_with_derivative, hermite_h_all, hermite_he, hermite_he_with_derivative, hermite_he_all, laguerre_l, laguerre_l_with_derivative, laguerre_l_all, gen_laguerre_l, gen_laguerre_l_with_derivative, gen_laguerre_l_all, gegenbauer_c, gegenbauer_c_with_derivative, gegenbauer_c_all, jacobi_p, jacobi_p_with_derivative, jacobi_p_all, recurrence_coefficients, recurrence_table, gauss_legendre, gauss_chebyshev_t, gauss_chebyshev_u, gauss_lobatto_legendre, gauss_radau_legendre, gauss_hermite, gauss_hermite_e, gauss_laguerre, gauss_gen_laguerre, gauss_gegenbauer, gauss_jacobi, gauss_from_recurrence, chebyshev_series, legendre_series, stieltjes, lanczos, Family::check, Family::support, Family::is_symmetric.
+
+In R, the functions with the prefix `op_` above cover these.
+
+## Release notes
+
+### R 0.1.0
+
+- First release of the package `ricemathorthopoly` for R. It calls the C library, so it gives the same results as the Rust crate.
+
+The full list is in the [CHANGELOG](https://github.com/ricemath/ricemath-orthopoly/blob/main/CHANGELOG.md).
+
+## Source
+
+The source of this package is in the folder [r](https://github.com/ricemath/ricemath-orthopoly/tree/main/r).
+
+## Help
+
+Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-orthopoly/issues).
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-orthopoly/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-orthopoly/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
