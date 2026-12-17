@@ -3,7 +3,7 @@
 # Offline on purpose: nothing here may reach the network. The last line of a green run is
 # "GATE GREEN".
 set -euo pipefail
-export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin"
+export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH:$HOME/.local/rlang/bin:$HOME/.local/go/bin:$HOME/go/bin"
 if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then
   export PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"
 fi
@@ -35,7 +35,7 @@ require_target() {
   esac
 }
 
-for tool in aarch64-linux-gnu-gcc c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint gnat gprbuild gprls gnatformat gnatcheck gnatprove AUnit maturin node python3 qemu-aarch64 ruff rustup staticcheck tsc; do
+for tool in aarch64-linux-gnu-gcc c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint gnat gprbuild gprls gnatformat gnatcheck gnatprove AUnit maturin node python3 qemu-aarch64 R Rscript ruff rustup staticcheck tsc; do
   require_tool "$tool"
 done
 for target in aarch64-unknown-linux-gnu thumbv7em-none-eabihf wasm32-unknown-unknown; do
@@ -604,5 +604,12 @@ if xll_available; then
     WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_orthopoly.xll target/xll/fixture_results.tsv tests/fixtures
   else echo "SKIPPED: wine is not installed"; fi
 fi
+
+Rscript -e 'quit(status = if (requireNamespace("testthat", quietly = TRUE)) 0 else 1)' || fail "required R package testthat is missing"
+step "R: package build and testthat (r/)"
+cargo build --offline --locked $J --release -p ricemath-orthopoly-capi
+mkdir -p target/r
+cargo run --offline --locked $J --quiet -p ricemath-orthopoly-wasm --example fixture_results > target/r/fixture_results.tsv
+RICEMATH_ORTHOPOLY_TRANSCRIPT="$PWD/target/r/fixture_results.tsv" bash r/run-tests.sh
 
 printf '\nGATE GREEN\n'

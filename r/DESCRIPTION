@@ -1,0 +1,14 @@
+Package: ricemathorthopoly
+Type: Package
+Title: Orthogonal Polynomials and Gauss Quadrature
+Version: 0.1.0
+Authors@R: person("Kevin J.", "Rice", role = c("aut", "cre", "cph"), email = "noreply@example.com")
+Description: Values and derivatives of classical orthogonal polynomials
+    (Legendre, Chebyshev, Hermite, Laguerre, Gegenbauer, Jacobi), Gauss
+    quadrature rules and three-term recurrence coefficients. The package calls
+    the ricemath-orthopoly C library.
+License: MIT + file LICENSE
+Encoding: UTF-8
+SystemRequirements: the ricemath-orthopoly C library (libricemath_orthopoly_capi)
+Suggests: testthat (>= 3.0.0)
+Config/testthat/edition: 3

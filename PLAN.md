@@ -33,6 +33,7 @@ Bindings in this repository, in scope (the rows table below does not list each o
 - `matlab/`: the MATLAB and Octave functions.
 - `excel/`: the Office.js Excel add-in.
 - `excel-xll/`: the XLL add-in for Excel for Windows.
+- `r/`: the R package. It calls the C library through `.Call`.
 
 Owner rules: licence `MIT OR Apache-2.0`, copyright holder Kevin J. Rice; all transcendental math through
 `libm`; `no_std` with the default feature `std`; no allocation; no unsafe code; `publish = false` until the
