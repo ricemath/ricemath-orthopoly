@@ -1,0 +1,140 @@
+with AUnit.Assertions;        use AUnit.Assertions;
+with Ada.Characters.Handling; use Ada.Characters.Handling;
+with Fixture_Reader;          use Fixture_Reader;
+with Fixture_Replay;
+with Ricemath_Orthopoly;
+with Ricemath_Orthopoly_Errors;
+with Ricemath_Orthopoly_Floats;
+with Ricemath_Orthopoly_Hermite;
+with Ricemath_Orthopoly_Jacobi;
+
+package body Hermite_Jacobi_Tests is
+   use type Ricemath_Orthopoly_Errors.Status_Kind;
+
+   pragma Style_Checks ("-s");  --  Test helpers have no separate spec.
+   type Function_Kind is (Hermite_H, Hermite_He, Jacobi_P);
+
+   generic
+      type Real is digits <>;
+      Suffix : String;
+   procedure Check_Replay;
+
+   procedure Check_Replay is
+      package Base is new Ricemath_Orthopoly (Real);
+      package H is new Ricemath_Orthopoly_Hermite (Base);
+      package J is new Ricemath_Orthopoly_Jacobi (Base);
+      package F is new Ricemath_Orthopoly_Floats (Real);
+      package R is new Fixture_Replay (Real);
+      use type Base.Real_Array;
+      Item   : constant Table :=
+        Read ("tests/fixtures/eval" & Suffix & ".tsv");
+      Values : Base.Real_Array (0 .. 127);
+      Failed : Base.Error;
+
+      function To_Real (Row : Positive; Name : String) return Real is
+         X : constant Long_Float := Numeric_Field (Item, Row, Name);
+      begin
+         return
+           (if X /= X
+            then F.NaN
+            elsif abs X > Long_Float (Real'Last)
+            then (if X < 0.0 then -F.Infinity else F.Infinity)
+            else Real (X));
+      end To_Real;
+
+      function Value
+        (Kind : Function_Kind; N : Natural; A, B, X : Real)
+         return Base.Value_Result
+      is (case Kind is
+            when Hermite_H  => H.Hermite_H (N, X),
+            when Hermite_He => H.Hermite_He (N, X),
+            when Jacobi_P   => J.Jacobi_P (N, A, B, X));
+
+      function Slope
+        (Kind : Function_Kind; N : Natural; A, B, X : Real)
+         return Base.Derivative_Result
+      is (case Kind is
+            when Hermite_H  => H.Hermite_H_With_Derivative (N, X),
+            when Hermite_He => H.Hermite_He_With_Derivative (N, X),
+            when Jacobi_P   => J.Jacobi_P_With_Derivative (N, A, B, X));
+
+      procedure Fill (Kind : Function_Kind; A, B, X : Real; Last : Natural) is
+      begin
+         if Kind = Hermite_H then
+            H.Hermite_H_All (X, Values (0 .. Last), Failed);
+         elsif Kind = Hermite_He then
+            H.Hermite_He_All (X, Values (0 .. Last), Failed);
+         else
+            J.Jacobi_P_All (A, B, X, Values (0 .. Last), Failed);
+         end if;
+      end Fill;
+
+      procedure Row_Check (Kind : Function_Kind; Row : Positive) is
+         N    : constant Natural := Natural (Numeric_Field (Item, Row, "n"));
+         J    : constant Boolean := Kind = Jacobi_P;
+         A    : constant Real := (if J then To_Real (Row, "a") else 0.0);
+         B    : constant Real := (if J then To_Real (Row, "b") else 0.0);
+         X    : constant Real := To_Real (Row, "x");
+         V    : constant Base.Value_Result := Value (Kind, N, A, B, X);
+         D    : constant Base.Derivative_Result := Slope (Kind, N, A, B, X);
+         Name : constant String := Field (Item, Row, "error");
+      begin
+         if Name /= "-" then
+            --  An error row names its input.
+            Assert (not V.Success and not D.Success, "error " & Name);
+            Assert (V.Failure.Name = Name and D.Failure.Name = Name, "name");
+            return;
+         end if;
+         Assert (V.Success and D.Success, "success row");
+         Assert
+           (R.Check_Row (Item, Row, V.Value, "o", "mag", "k")
+            and R.Check_Row (Item, Row, D.Value, "o", "mag", "k"),
+            "v");
+         Assert (R.Check_Row (Item, Row, D.Derivative, "d", "dmag", "k"), "d");
+         if N < Values'Length then
+            Fill (Kind, A, B, X, N);
+            Assert (Failed.Kind = Ricemath_Orthopoly_Errors.Okay, "all");
+            Assert (R.Check_Row (Item, Row, Values (N), "o", "mag", "k"), "f");
+         end if;
+      end Row_Check;
+
+   begin
+      --  Given the fixture rows, when replayed, then every row passes.
+      for Kind in Function_Kind loop
+         for Row in 1 .. Row_Count (Item) loop
+            if Field (Item, Row, "function")
+              = To_Lower (Function_Kind'Image (Kind))
+            then
+               Row_Check (Kind, Row);
+            end if;
+         end loop;
+         --  Given a bad x, when run, then errors name x and leave out alone.
+         Values (0 .. 2) := [7.0, 7.0, 7.0];
+         Fill (Kind, 0.0, 0.0, F.Infinity, 2);
+         Assert (Failed.Name = "x" and Values (0 .. 2) = [7.0, 7.0, 7.0], "x");
+      end loop;
+      Assert (Row_Count (Item) > 1000, "row count");
+      --  Given the Rust doc examples, when ported, then values agree.
+      Assert
+        (H.Hermite_H (2, 1.0).Value = 2.0
+         and J.Jacobi_P (1, 0.0, 0.0, 1.0).Value = 1.0
+         and H.Hermite_He_With_Derivative (2, 1.0).Derivative = 2.0,
+         "v");
+      --  Given bad parameters, when run, then errors follow the Rust order.
+      Assert
+        (J.Jacobi_P (1, -1.0, F.NaN, F.NaN).Failure.Name = "alpha"
+         and J.Jacobi_P (1, 0.0, -1.0, F.NaN).Failure.Name = "beta"
+         and J.Jacobi_P (1, 0.0, 0.0, F.NaN).Failure.Name = "x",
+         "o");
+   end Check_Replay;
+
+   procedure Replay_F64 is new Check_Replay (Long_Float, "");
+   procedure Replay_F32 is new Check_Replay (Float, "_f32");
+
+   procedure Replay (T : in out Test) is
+      pragma Unreferenced (T);
+   begin
+      Replay_F64;
+      Replay_F32;
+   end Replay;
+end Hermite_Jacobi_Tests;
