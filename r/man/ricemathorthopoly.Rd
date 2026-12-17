@@ -1,0 +1,62 @@
+\name{ricemathorthopoly}
+\alias{ricemathorthopoly}
+\alias{op_eval}
+\alias{op_eval_derivative}
+\alias{op_eval_all}
+\alias{op_series}
+\alias{op_gauss}
+\alias{op_gauss_from_recurrence}
+\alias{op_recurrence}
+\alias{op_family_check}
+\alias{op_family_support}
+\alias{op_family_is_symmetric}
+\alias{op_version}
+\alias{op_max_order}
+\alias{op_status_name}
+\title{Orthogonal polynomials and Gauss quadrature}
+\description{
+Values, derivatives, series sums, recurrence coefficients and Gauss rules of the
+classical orthogonal polynomials. Each function calls the ricemath-orthopoly C library.
+}
+\usage{
+op_eval(fn, n, x, params = numeric(0))
+op_eval_derivative(fn, n, x, params = numeric(0))
+op_eval_all(fn, len, x, params = numeric(0))
+op_series(kind = c("chebyshev", "legendre"), coeffs, x)
+op_gauss(rule, n, params = numeric(0))
+op_gauss_from_recurrence(alpha, beta)
+op_recurrence(family, k, a = 0, b = 0)
+op_family_check(family, a = 0, b = 0)
+op_family_support(family, a = 0, b = 0)
+op_family_is_symmetric(family, a = 0, b = 0)
+op_version()
+op_max_order()
+op_status_name(status)
+}
+\arguments{
+  \item{fn}{one of legendre_p, chebyshev_t, chebyshev_u, hermite_h, hermite_he, laguerre_l,
+    gen_laguerre_l, gegenbauer_c, jacobi_p.}
+  \item{n}{order, a whole number from 0 (or the number of nodes).}
+  \item{len}{number of orders 0 to len - 1.}
+  \item{x}{one number.}
+  \item{params}{alpha for gen_laguerre_l; lambda for gegenbauer_c; alpha and beta for jacobi_p.}
+  \item{kind}{series kind.}
+  \item{coeffs}{series coefficients.}
+  \item{rule}{legendre, chebyshev_t, chebyshev_u, lobatto_legendre, radau_legendre, hermite,
+    hermite_e, laguerre, gen_laguerre, gegenbauer or jacobi.}
+  \item{alpha, beta}{recurrence vectors of equal length.}
+  \item{family}{legendre, chebyshev_t, chebyshev_u, hermite_h, hermite_he, laguerre, gegenbauer or jacobi.}
+  \item{k}{index of the recurrence pair.}
+  \item{a, b}{family parameters.}
+  \item{status}{status code of the C library.}
+}
+\value{
+A number, a vector, or a list with nodes and weights. When the C library rejects the input,
+the function stops with an error of class \code{ricemath_orthopoly_error} that holds the
+\code{status} and \code{detail}.
+}
+\examples{
+\dontrun{
+op_eval("legendre_p", 2, 0.5)
+}
+}
