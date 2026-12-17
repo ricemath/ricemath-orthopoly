@@ -1,0 +1,34 @@
+>>SOURCE FORMAT FREE
+*> Copyright 2026 Kevin J. Rice
+*> SPDX-License-Identifier: MIT OR Apache-2.0
+*> Complete example: Legendre P_3(0.5) is exactly -7/16.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. EXAMPLE.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 N BINARY-DOUBLE UNSIGNED VALUE 3.
+01 X COMP-2 VALUE 0.5.
+01 OUT-VALUE COMP-2.
+01 DETAIL.
+    COPY "rm-error.cpy".
+01 STATUS BINARY-LONG SIGNED.
+PROCEDURE DIVISION.
+    CALL "rm_orthopoly_legendre_p"
+        USING BY VALUE N
+              BY VALUE X
+              BY REFERENCE OUT-VALUE
+              BY REFERENCE DETAIL
+        RETURNING STATUS
+    END-CALL
+    IF STATUS NOT = 0
+        DISPLAY "status " STATUS
+        STOP RUN RETURNING 1
+    END-IF
+    IF OUT-VALUE = -0.4375
+        DISPLAY "-0.4375"
+    ELSE
+        DISPLAY "value mismatch"
+        STOP RUN RETURNING 1
+    END-IF
+    STOP RUN RETURNING 0.
+END PROGRAM EXAMPLE.
