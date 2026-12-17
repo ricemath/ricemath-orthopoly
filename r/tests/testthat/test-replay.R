@@ -130,7 +130,7 @@ test_that("every supported call of the transcript agrees bit for bit", {
         bad <- c(bad, paste(routine, f[4], "expected status", status, "got",
                             if (inherits(got, "condition")) conditionMessage(got) else got))
       }
-    } else if (!identical(got, f[6])) {
+    } else if (!identical(got, if (is.na(f[6])) "" else f[6])) {
       bad <- c(bad, paste(routine, f[4],
                           if (inherits(got, "condition")) conditionMessage(got) else "bits differ"))
     }
