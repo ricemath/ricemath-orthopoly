@@ -43,18 +43,33 @@ const _: () = {
     type Discrete = fn(&[f64], &[f64], &mut [f64], &mut [f64]) -> Result<(), Error>;
 
     let _ = (Table::read::<f64>, Table::col, Table::index);
-    let _ = (num, opt, within, less, eps::<f64>, error_name, expect_error::<f64>);
+    let _ = (
+        num,
+        opt,
+        within,
+        less,
+        eps::<f64>,
+        error_name,
+        expect_error::<f64>,
+    );
     let _ = (finish, family::<f64>, rule_family);
     let _ = (eval::rows::<f64>, eval::replay::<f64, Value>);
-    let _ = (eval::replay_with_derivative::<f64, Pair>, eval::replay_all::<f64, Fill>);
+    let _ = (
+        eval::replay_with_derivative::<f64, Pair>,
+        eval::replay_all::<f64, Fill>,
+    );
     let _ = (gauss::Rule::n, gauss::rules::<f64>, gauss::check_rule);
-    let _ = (gauss::replay::<f64, Gauss>, gauss::replay_values::<f64, Gauss>);
+    let _ = (
+        gauss::replay::<f64, Gauss>,
+        gauss::replay_values::<f64, Gauss>,
+    );
     let _ = (gauss::check_errors::<f64, Gauss>, gauss::oracle::<f64>);
     let _ = (tables::rec_rows::<f64>, tables::coefficients::<f64>);
     let _ = tables::replay_recurrence::<f64, Rec>;
     let _ = tables::replay_recurrence_table::<f64, RecTable>;
     let _ = tables::replay_series::<f64, Series>;
     let _ = tables::replay_discrete::<f64, Discrete>;
+    let _ = |r: &eval::Row| r.function.len();
 };
 
 /// One fixture file: the column names and the data rows (the header lines `#` are skipped).
