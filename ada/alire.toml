@@ -15,7 +15,7 @@ Long_Float.
 
 Read more at https://ricemath.com/orthopoly
 """
-version = "0.1.1"
+version = "0.1.2"
 website = "https://ricemath.com/orthopoly"
 authors = ["Kevin J. Rice"]
 maintainers = ["Kevin J. Rice <info@ricemath.com>"]
