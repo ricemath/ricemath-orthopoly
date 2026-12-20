@@ -2119,7 +2119,7 @@ fn without_tests(text: &str) -> &str {
 
 // Given each core module, when its source is scanned, then it holds no
 // allocation, no unsafe outside src/simd/, and the crate metadata keeps
-// libm only, and forbid(unsafe_code) (D1.30).
+// libm only and forbid(unsafe_code) (D1.30).
 #[test]
 fn core_sources_allocate_nothing_and_confine_unsafe() {
     let cargo = source("Cargo.toml");
