@@ -11,7 +11,7 @@
 go get ricemath.com/orthopoly@latest
 ```
 
-To use a fixed version, run `go get ricemath.com/orthopoly@v0.1.1`.
+To use a fixed version, run `go get ricemath.com/orthopoly@v0.1.2`.
 
 Import the package with this line:
 

@@ -416,8 +416,8 @@ python3 -I - <<'PY' || fail "wheel check failed"
 import pathlib, sys, zipfile
 wheels = sorted(pathlib.Path("target/wheels").glob("*.whl"))
 names = [w.name for w in wheels]
-if len(wheels) != 1 or not names[0].startswith("pyrmathorthopoly-0.1.1-cp311-abi3-") or names[0].endswith("-any.whl"):
-  sys.exit(f"expected one pyrmathorthopoly-0.1.1-cp311-abi3-<platform> wheel, found {names}")
+if len(wheels) != 1 or not names[0].startswith("pyrmathorthopoly-0.1.2-cp311-abi3-") or names[0].endswith("-any.whl"):
+  sys.exit(f"expected one pyrmathorthopoly-0.1.2-cp311-abi3-<platform> wheel, found {names}")
 content = zipfile.ZipFile(wheels[0]).namelist()
 if not any(n.startswith("pyrmathorthopoly/_native_pyo3.") and n.endswith((".so", ".pyd")) for n in content):
   sys.exit(f"{names[0]} holds no compiled module pyrmathorthopoly/_native_pyo3")
@@ -426,7 +426,7 @@ if "pyrmathorthopoly/_ctypes_api.py" not in content:
 print(names[0])
 PY
 python3 -m venv --system-site-packages target/wheel-venv
-target/wheel-venv/bin/python -m pip install -q --no-deps --no-index target/wheels/pyrmathorthopoly-0.1.1-cp311-abi3-*.whl
+target/wheel-venv/bin/python -m pip install -q --no-deps --no-index target/wheels/pyrmathorthopoly-0.1.2-cp311-abi3-*.whl
 mkdir -p target/wheel-run
 (
   root=$PWD; cd target/wheel-run
@@ -479,8 +479,8 @@ step "Perl: standalone tarball test outside the repository"
   trap 'rm -rf "$src_tmp" "$out_tmp"' EXIT
   cp -R perl "$src_tmp/perl"
   (cd "$src_tmp/perl" && perl Makefile.PL && make distcheck && make dist)
-  tar -xzf "$src_tmp/perl/Math-RiceMath-Orthopoly-v0.1.1.tar.gz" -C "$out_tmp"
-  cd "$out_tmp/Math-RiceMath-Orthopoly-v0.1.1"
+  tar -xzf "$src_tmp/perl/Math-RiceMath-Orthopoly-v0.1.2.tar.gz" -C "$out_tmp"
+  cd "$out_tmp/Math-RiceMath-Orthopoly-v0.1.2"
   unset RICEMATH_ORTHOPOLY_RESULTS
   perl Makefile.PL && RICEMATH_ORTHOPOLY_LIB="$perl_lib" make test
 )

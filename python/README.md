@@ -2428,6 +2428,11 @@ The package calls the Rust crate [`ricemath-orthopoly`](https://crates.io/crates
 
 ## Release notes
 
+### Python 0.1.2 (2026-12-14)
+
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- No change to the functions or their results.
+
 ### Python 0.1.1 (2026-12-13)
 
 - First Python release: the package `pyrmathorthopoly` on PyPI. It calls the Rust core, so it gives the same results as the Rust crate.

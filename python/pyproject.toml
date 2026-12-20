@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "pyrmathorthopoly"
-version = "0.1.1"
+version = "0.1.2"
 description = "Calculate orthogonal polynomials and the Gauss rules that find the area under a curve."
 keywords = ["orthogonal polynomials", "Gauss quadrature", "numerical integration", "Legendre", "Chebyshev", "Hermite", "Laguerre", "Jacobi", "Gegenbauer", "special functions"]
 license = "MIT OR Apache-2.0"
