@@ -292,14 +292,7 @@ pub(crate) fn replay_all<T: Float, F: Fn(T, T, T, &mut [T]) -> Result<(), Error>
                 failures.push(format!("{at}: order beyond the filled slice"));
                 continue;
             };
-            common_checks::<T>(
-                row,
-                got.to_f64(),
-                &at,
-                &mut report,
-                &mut failures,
-                None,
-            );
+            common_checks::<T>(row, got.to_f64(), &at, &mut report, &mut failures, None);
         }
     }
     let Some(good) = rows.iter().find(|r| r.error.is_none()) else {
