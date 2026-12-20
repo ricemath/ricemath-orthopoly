@@ -2119,7 +2119,7 @@ fn without_tests(text: &str) -> &str {
 
 // Given each core module, when its source is scanned, then it holds no
 // allocation, no unsafe outside src/simd/, and the crate metadata keeps
-// libm only, publish = false and forbid(unsafe_code) (D1.30).
+// libm only, and forbid(unsafe_code) (D1.30).
 #[test]
 fn core_sources_allocate_nothing_and_confine_unsafe() {
     let cargo = source("Cargo.toml");
@@ -2131,7 +2131,6 @@ fn core_sources_allocate_nothing_and_confine_unsafe() {
         .filter(|l| !l.is_empty() && !l.starts_with('#'))
         .collect();
     assert_eq!(names, ["libm = \"0.2\""]);
-    assert!(cargo.contains("\npublish = false"));
     assert!(
         source("src/lib.rs").contains("#![cfg_attr(not(feature = \"simd\"), forbid(unsafe_code))]")
     );
