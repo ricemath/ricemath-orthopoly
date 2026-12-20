@@ -13,14 +13,6 @@
 //!   P_n^(b,a)(x)`) within `2 * k * eps * mag`; the value of the derivative form and of the fill
 //!   form agree with route O as the value form does; `p_0' = 0` exactly.
 //! - Errors: a row with `error = name` must give an error that names that input.
-#![cfg_attr(
-    not(test),
-    expect(
-        clippy::indexing_slicing,
-        clippy::unwrap_used,
-        reason = "test helper module: fixture rows have a fixed layout checked at load, so indexing and unwrap stop the test with a message on a bad row; the integration-test crates include it as a plain module, so clippy does not see a test cfg"
-    )
-)]
 
 use ricemath_orthopoly::{Error, Float, MAX_ORDER};
 
