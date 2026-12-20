@@ -29,7 +29,7 @@ Or add this line below `[dependencies]` in `Cargo.toml`:
 ricemath-orthopoly = "0.1"
 ```
 
-- Releases on crates.io: 0.1.0 (2026-12-08) and 0.1.1 (2026-12-08).
+- Releases on crates.io: 0.1.0 (2026-12-08), 0.1.1 (2026-12-08) and 0.1.2 (2026-12-14).
 - The crate needs Rust 1.85 or newer. It uses the 2024 edition.
 - The crate works on every platform that Rust supports. See [platform checks and limitations](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/platforms.md).
 - For `no_std`, use `ricemath-orthopoly = { version = "0.1", default-features = false }`.
@@ -2415,6 +2415,11 @@ The reference values come from mpmath, scipy and numpy. They are test tools only
 ## Release notes
 
 The newest release is first. This list shows what a user of the Rust crate can see. The [full change log](https://github.com/ricemath/ricemath-orthopoly/blob/main/CHANGELOG.md) has every release of every language.
+
+### Rust 0.1.2 (2026-12-14)
+
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- No change to the functions or their results.
 
 ### Rust 0.1.1 (2026-12-08)
 

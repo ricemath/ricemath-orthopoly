@@ -1911,7 +1911,7 @@ The Go module is a port of the Rust core. The Go tests compare it with the resul
 
 ## Release notes
 
-### Go 0.1.1 (no release date yet)
+### Go 0.1.2 (no release date yet)
 
 - First Go release. `go get` does not work yet.
 - Legendre, Chebyshev, Hermite, Laguerre, Gegenbauer and Jacobi polynomials, with slopes and fill forms.

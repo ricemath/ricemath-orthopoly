@@ -69,7 +69,7 @@ if ( -f $cargo_file ) {
 my $version = MM->parse_version(
     File::Spec->catfile( $perl_dir, 'lib', 'Math', 'RiceMath', 'Orthopoly.pm' ) );
 ok( version::is_strict($version), '$VERSION is strict' );
-is( $version, 'v0.1.1', 'distribution version is v0.1.1' );
+is( $version, 'v0.1.2', 'distribution version is v0.1.2' );
 if ( defined $cargo_version ) {
     ( my $plain = $version ) =~ s{\A v}{}xms;
     is( $plain, $cargo_version, '$VERSION equals the Cargo.toml version' );

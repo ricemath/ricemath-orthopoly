@@ -55,7 +55,7 @@ is( run_in_copy( $make, 'distcheck' ),   0, 'make distcheck works' );
 is( run_in_copy( $make, 'distmeta' ),    0, 'make distmeta works' );
 my $meta
     = CPAN::Meta->load_file(
-    File::Spec->catfile( $copy, 'Math-RiceMath-Orthopoly-v0.1.1', 'META.json' ),
+    File::Spec->catfile( $copy, 'Math-RiceMath-Orthopoly-v0.1.2', 'META.json' ),
     { lazy_validation => 0 } );
 my $data = $meta->as_struct;
 is( $data->{'meta-spec'}{version}, 2,                       'metadata uses meta-spec 2' );
@@ -74,7 +74,7 @@ is( run_in_copy( $make, 'dist' ), 0, 'make dist works' );
 my @tarballs = glob File::Spec->catfile( $copy, '*.tar.gz' );
 is( scalar @tarballs, 1, 'make dist wrote one tarball' );
 is( [ map { ( File::Spec->splitpath($_) )[2] } @tarballs ],
-    ['Math-RiceMath-Orthopoly-v0.1.1.tar.gz'],
+    ['Math-RiceMath-Orthopoly-v0.1.2.tar.gz'],
     'the tarball has the strict version name'
 );
 

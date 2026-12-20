@@ -158,7 +158,7 @@ All functions are in the package `ricemath.orthopoly`. Call them as `ricemath.or
 
 - **Call:** `version()`
 - **Inputs:** none.
-- **Result:** text (char row), unit: none. The version of the library, for example `0.1.1`.
+- **Result:** text (char row), unit: none. The version of the library, for example `0.1.2`.
 - **Errors:** the function throws an error with the identifier `ricemath:orthopoly:<kind>`.
 
   This function gives no library error for valid arguments.
@@ -172,7 +172,7 @@ All functions are in the package `ricemath.orthopoly`. Call them as `ricemath.or
   Printed result:
 
   ```text
-  0.1.1
+  0.1.2
   ```
 
 - **Method:** It reads a fixed table in the C library.

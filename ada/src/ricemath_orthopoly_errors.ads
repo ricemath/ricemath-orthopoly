@@ -53,7 +53,7 @@ generic
    type Real is digits <>;
    --  Float constants and records use native floating point, outside SPARK.
 package Ricemath_Orthopoly with SPARK_Mode => Off is
-   Version     : constant String := "0.1.1";
+   Version     : constant String := "0.1.2";
    Max_Order   : constant := 2**20;
    Batch_Chunk : constant := 64;
    subtype Status_Kind is Ricemath_Orthopoly_Errors.Status_Kind;
