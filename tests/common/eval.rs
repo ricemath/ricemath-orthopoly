@@ -13,14 +13,8 @@
 //!   P_n^(b,a)(x)`) within `2 * k * eps * mag`; the value of the derivative form and of the fill
 //!   form agree with route O as the value form does; `p_0' = 0` exactly.
 //! - Errors: a row with `error = name` must give an error that names that input.
-#![cfg_attr(
-    not(test),
-    expect(
-        clippy::indexing_slicing,
-        clippy::unwrap_used,
-        reason = "test helper module: fixture rows have a fixed layout checked at load, so indexing and unwrap stop the test with a message on a bad row; the integration-test crates include it as a plain module, so clippy does not see a test cfg"
-    )
-)]
+
+use std::collections::HashMap;
 
 use ricemath_orthopoly::{Error, Float, MAX_ORDER};
 
@@ -44,6 +38,14 @@ pub(crate) struct Row {
     pub error: Option<String>,
 }
 
+/// The cell of `row` in the column `name`, or an empty text when the column is missing.
+fn cell<'a>(row: &'a [String], columns: &HashMap<String, usize>, name: &str) -> &'a str {
+    columns
+        .get(name)
+        .and_then(|&i| row.get(i))
+        .map_or("", String::as_str)
+}
+
 /// The rows of `function` in the eval file of `T`.
 pub(crate) fn rows<T: Float>(function: &str) -> (String, Vec<Row>) {
     let t = Table::read::<T>("eval");
@@ -51,12 +53,12 @@ pub(crate) fn rows<T: Float>(function: &str) -> (String, Vec<Row>) {
     let rows: Vec<Row> = t
         .rows
         .iter()
-        .filter(|r| r[c["function"]] == function)
+        .filter(|r| cell(r, &c, "function") == function)
         .map(|r| {
-            let f = |name: &str| r[c[name]].as_str();
+            let f = |name: &str| cell(r, &c, name);
             Row {
                 function: f("function").to_string(),
-                n: f("n").parse().unwrap(),
+                n: f("n").parse().unwrap_or_default(),
                 a: opt(f("a")),
                 b: opt(f("b")),
                 x: num(f("x")),
@@ -128,7 +130,10 @@ fn common_checks<T: Float>(
     parity_value: Option<Result<T, Error>>,
 ) {
     let e = eps::<T>();
-    let o = row.o.unwrap();
+    let Some(o) = row.o else {
+        failures.push(format!("{at}: the row has no o column value"));
+        return;
+    };
     report.rows += 1;
     if o.is_infinite() {
         report.infinite_rows += 1;
@@ -229,7 +234,10 @@ pub(crate) fn replay_with_derivative<T: Float, F: Fn(usize, T, T, T) -> Result<(
         let pv =
             parity_args(row).map(|(a, b, x)| f(row.n, t(a), t(b), T::from_f64(x)).map(|v| v.0));
         common_checks::<T>(row, y, &at, &mut report, &mut failures, pv);
-        let d = row.d.unwrap();
+        let Some(d) = row.d else {
+            failures.push(format!("{at}: the row has no d column value"));
+            continue;
+        };
         if row.n == 0 && dy != 0.0 {
             failures.push(format!("{at}: P: p_0' = {dy:e}, not 0"));
         }
@@ -280,24 +288,27 @@ pub(crate) fn replay_all<T: Float, F: Fn(T, T, T, &mut [T]) -> Result<(), Error>
             .filter(|r| r.error.is_none() && (r.a, r.b, r.x) == (a, b, x))
         {
             let at = format!("{at} n={}", row.n);
-            common_checks::<T>(
-                row,
-                out[row.n].to_f64(),
-                &at,
-                &mut report,
-                &mut failures,
-                None,
-            );
+            let Some(got) = out.get(row.n) else {
+                failures.push(format!("{at}: order beyond the filled slice"));
+                continue;
+            };
+            common_checks::<T>(row, got.to_f64(), &at, &mut report, &mut failures, None);
         }
     }
-    let good = rows.iter().find(|r| r.error.is_none()).unwrap();
+    let Some(good) = rows.iter().find(|r| r.error.is_none()) else {
+        failures.push(format!("{function}: no row without an error"));
+        finish(&file, &failures);
+        return report;
+    };
     let (ga, gb) = (t(good.a), t(good.b));
     let at = format!("{function} (fill form)");
     expect_error(&at, f(ga, gb, T::HALF, &mut []), "out", &mut failures);
     let mut big = vec![T::ZERO; MAX_ORDER + 2];
     expect_error(&at, f(ga, gb, T::HALF, &mut big), "out", &mut failures);
     for row in rows.iter().filter(|r| r.error.is_some()) {
-        let name = row.error.as_deref().unwrap();
+        let Some(name) = row.error.as_deref() else {
+            continue;
+        };
         if name == "n" {
             continue;
         }

@@ -1,6 +1,5 @@
 # Only shrinks; a new exception adds its line in the same change.
 src/lib.rs 1
-tests/common/eval.rs 2
 tests/common/gauss.rs 3
 tests/common/mod.rs 1
 tests/common/tables.rs 3
