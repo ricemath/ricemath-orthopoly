@@ -1,1 +1,2 @@
 Plan: java/ FFM binding (Orthopoly.java, OrthopolyException, ErrorKind), plain-main tests replaying the core transcript, gate step, README page, check_pages update.
+- 2026-12-22T17:27:17Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-d1c1cc9d335b462eaf596d26cff4c39e.md.
