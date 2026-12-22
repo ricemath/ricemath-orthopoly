@@ -11,3 +11,4 @@ The full workspace tests and all 61 Rust doctests passed. The gate is comparing 
 The no-default-features build compiled successfully and its tests are passing so far. The gate continues without a reported failure.
 The no-default-features integration tests passed, including all three new workflow contracts. The gate is finishing that mode and continuing to the platform and language bindings.
 No-default-features tests, documentation and the microcontroller build passed. SIMD Clippy passed; SIMD tests are compiling next.
+SIMD compilation completed successfully. Its unit tests are passing so far; I am waiting for the remaining gate stages.
