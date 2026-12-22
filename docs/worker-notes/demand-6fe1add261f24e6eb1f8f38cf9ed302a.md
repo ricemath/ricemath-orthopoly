@@ -24,3 +24,4 @@ The gate rerun passed the no-default-features checks again and reached SIMD test
 SIMD and ARM unit tests passed on the gate rerun. I am waiting for the Go isolation step to confirm the archive workaround in the complete gate.
 C and WebAssembly checks passed again. Go static analysis reports zero issues, and the race tests are running before module isolation.
 The Go module-isolation check passed with the adapter. Ada build, formatting and lint passed; proof checks are running next.
+Ada proved all 38 checks and passed all 15 AUnit tests. Python formatting and lint passed; its binding tests are running now.
