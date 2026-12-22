@@ -612,4 +612,21 @@ mkdir -p target/r
 cargo run --offline --locked $J --quiet -p ricemath-orthopoly-wasm --example fixture_results > target/r/fixture_results.tsv
 RICEMATH_ORTHOPOLY_TRANSCRIPT="$PWD/target/r/fixture_results.tsv" bash r/run-tests.sh
 
+for tool in javac java javadoc; do
+  command -v "$tool" >/dev/null 2>&1 || fail "required tool $tool is not installed"
+done
+step "Java: javac, replay, coverage, errors and threads, javadoc (java/)"
+cargo build --offline --locked $J --release -p ricemath-orthopoly-capi
+rm -rf target/java
+mkdir -p target/java/classes target/java/test target/java/doc
+cargo run --offline --locked $J --quiet -p ricemath-orthopoly-wasm --example fixture_results > target/java/fixture_results.tsv
+javac -Xlint:all -Werror --release 22 -d target/java/classes java/src/main/java/com/ricemath/orthopoly/*.java
+javac -Xlint:all -Werror --release 22 -cp target/java/classes -d target/java/test java/src/test/java/com/ricemath/orthopoly/*.java
+JAVA_RUN="java --enable-native-access=ALL-UNNAMED -Dricemath.orthopoly.lib=$PWD/target/release/libricemath_orthopoly_capi.so -cp target/java/classes:target/java/test"
+$JAVA_RUN com.ricemath.orthopoly.ReplayTest target/java/fixture_results.tsv
+$JAVA_RUN com.ricemath.orthopoly.CoverageTest capi/include/ricemath_orthopoly.h java/README.md
+$JAVA_RUN com.ricemath.orthopoly.ErrorThreadTest
+JAVADOC_OUT=$(javadoc -Xdoclint:all -quiet --release 22 -d target/java/doc java/src/main/java/com/ricemath/orthopoly/*.java 2>&1) || { printf '%s\n' "$JAVADOC_OUT"; fail "javadoc failed"; }
+if printf '%s' "$JAVADOC_OUT" | grep -qi 'warning'; then printf '%s\n' "$JAVADOC_OUT"; fail "javadoc gave a warning"; fi
+
 printf '\nGATE GREEN\n'
