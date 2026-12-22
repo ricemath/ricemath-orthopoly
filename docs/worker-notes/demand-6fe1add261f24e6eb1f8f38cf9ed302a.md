@@ -28,3 +28,4 @@ Ada proved all 38 checks and passed all 15 AUnit tests. Python formatting and li
 Python passed 106 package tests. The compiled wheel built, installed with the pyo3 backend, and passed all 15 replay tests. The pyo3-specific checks continue.
 The pyo3-specific suite passed 140 tests. Perl tests and distribution checks passed. MATLAB generated-file, style and lint checks passed; MEX checks are running.
 MATLAB MEX build and initial Octave tests passed. The fixture replay has completed over 25,000 calls and is still running.
+Octave replay completed 29,262 calls with zero differences. Excel passed all 29 tests and built successfully. XLL cross-build and lint checks are running next.
