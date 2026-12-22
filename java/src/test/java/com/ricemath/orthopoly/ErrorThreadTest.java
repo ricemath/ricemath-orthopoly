@@ -3,6 +3,7 @@ package com.ricemath.orthopoly;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.CountDownLatch;
 
 /**
  * Given input that the library rejects, when a method is called, then an exception names the error
@@ -50,18 +51,27 @@ public final class ErrorThreadTest {
         check(Orthopoly.legendreP(2, 0.5) == -0.125, "legendre P2(0.5)");
         check(Orthopoly.version().length() > 0, "version");
         AtomicInteger bad = new AtomicInteger();
+        CountDownLatch start = new CountDownLatch(1);
         List<Thread> threads = new ArrayList<>();
         for (int t = 0; t < 4; t++) {
             Thread th = new Thread(() -> {
+                try {
+                    start.await();
+                } catch (InterruptedException error) {
+                    Thread.currentThread().interrupt();
+                    throw new AssertionError(error);
+                }
                 for (int i = 0; i < 2000; i++) {
                     if (Orthopoly.legendreP(2, 0.5) != -0.125 || Orthopoly.gaussLegendre(4).nodes().length != 4) {
                         bad.incrementAndGet();
                     }
                 }
             });
+            th.setUncaughtExceptionHandler((thread, error) -> bad.incrementAndGet());
             threads.add(th);
             th.start();
         }
+        start.countDown();
         for (Thread th : threads) {
             th.join();
         }

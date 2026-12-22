@@ -6,10 +6,15 @@ package com.ricemath.orthopoly;
  */
 public final class OrthopolyException extends RuntimeException {
     private static final long serialVersionUID = 1L;
+    /** The C status represented as an error kind. */
     private final ErrorKind kind;
+    /** The input count reported by C. */
     private final long value;
+    /** The limit or expected count reported by C. */
     private final long limit;
+    /** The argument name reported by C. */
     private final String field;
+    /** The reason text reported by C. */
     private final String reason;
 
     /**
