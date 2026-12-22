@@ -13,3 +13,4 @@ The no-default-features integration tests passed, including all three new workfl
 No-default-features tests, documentation and the microcontroller build passed. SIMD Clippy passed; SIMD tests are compiling next.
 SIMD compilation completed successfully. Its unit tests are passing so far; I am waiting for the remaining gate stages.
 SIMD tests and forced-scalar comparisons passed. ARM NEON checks are running next; no change to the implementation is needed.
+ARM QEMU tests, 569 C smoke checks, C and C++ headers, and WebAssembly build and type checks passed. The language-binding stages remain in progress.
