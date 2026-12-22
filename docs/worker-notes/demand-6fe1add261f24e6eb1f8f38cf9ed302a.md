@@ -9,3 +9,4 @@ The saved template bytes match all three pinned source hashes, and the publish j
 The gate passed the C, JavaScript, Python and shell lint stages. Workspace test compilation is still running; no new failure has been reported.
 The full workspace tests and all 61 Rust doctests passed. The gate is comparing the generated validation report before it continues through the binding checks.
 The no-default-features build compiled successfully and its tests are passing so far. The gate continues without a reported failure.
+The no-default-features integration tests passed, including all three new workflow contracts. The gate is finishing that mode and continuing to the platform and language bindings.
