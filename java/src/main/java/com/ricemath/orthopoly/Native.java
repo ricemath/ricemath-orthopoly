@@ -17,6 +17,8 @@ import java.util.Locale;
 import java.util.concurrent.ConcurrentHashMap;
 
 /** Loader of the C library and helpers for the calls. Not part of the public interface. */
+// FFM downcalls and library loading require native access from the caller.
+@SuppressWarnings("restricted")
 final class Native {
     /** Name of the system property that holds the path of the library file. */
     static final String PROPERTY = "ricemath.orthopoly.lib";

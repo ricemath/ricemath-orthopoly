@@ -50,14 +50,14 @@ public final class CoverageTest {
             String base = single ? c.substring(0, c.length() - 4) : c;
             boolean found = false;
             for (Method method : Orthopoly.class.getMethods()) {
-                if (!method.getName().equals(camel(base))) {
+                if (!(method.getName().equals(camel(base)) || (single && method.getName().equals(camel(base) + "F32")))) {
                     continue;
                 }
                 boolean hasFloat = false;
                 for (Class<?> p : method.getParameterTypes()) {
                     hasFloat |= p == float.class || p == float[].class;
                 }
-                found |= !single || hasFloat;
+                found |= !single || hasFloat || method.getName().endsWith("F32");
             }
             boolean named = readme.contains("`rm_orthopoly_" + c + "`");
             if (!found && !named) {

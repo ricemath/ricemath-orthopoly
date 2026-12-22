@@ -99,7 +99,13 @@ public final class ReplayTest {
 
     private static Method find(String name, List<Object> args, boolean single) {
         for (Method m : Orthopoly.class.getMethods()) {
-            if (!m.getName().equals(name) || m.getParameterCount() != args.size()) {
+            if (!(m.getName().equals(name) || (single && m.getName().equals(name + "F32"))) || m.getParameterCount() != args.size()) {
+                continue;
+            }
+            boolean floatResult = m.getReturnType() == float.class
+                || m.getReturnType() == float[].class || m.getReturnType().getSimpleName().endsWith("F32");
+            if (m.getReturnType() != void.class && m.getReturnType() != boolean.class
+                && floatResult != single) {
                 continue;
             }
             boolean ok = true;
@@ -182,7 +188,13 @@ public final class ReplayTest {
             }
             String got;
             try {
-                got = format(m.invoke(null, args.stream().map(a -> a).toArray()));
+                Object[] values = args.toArray();
+                for (int i = 0; i < values.length; i++) {
+                    if (m.getParameterTypes()[i] == int.class) {
+                        values[i] = Math.toIntExact((Long) values[i]);
+                    }
+                }
+                got = format(m.invoke(null, values));
                 if (!f[4].equals("0")) {
                     got = "no error";
                 }
