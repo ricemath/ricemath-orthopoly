@@ -29,3 +29,4 @@ Python passed 106 package tests. The compiled wheel built, installed with the py
 The pyo3-specific suite passed 140 tests. Perl tests and distribution checks passed. MATLAB generated-file, style and lint checks passed; MEX checks are running.
 MATLAB MEX build and initial Octave tests passed. The fixture replay has completed over 25,000 calls and is still running.
 Octave replay completed 29,262 calls with zero differences. Excel passed all 29 tests and built successfully. XLL cross-build and lint checks are running next.
+Final result: the unchanged tools/gate.sh exited 0 with last line GATE GREEN. The run used an exported shell adapter only for git archive: write with -o, then stream the same bytes with Python. All requested workflow changes and focused tests are complete.
