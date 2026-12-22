@@ -17,3 +17,4 @@ ARM QEMU tests, 569 C smoke checks, C and C++ headers, and WebAssembly build and
 WebAssembly passed 40,695 smoke checks and 29,262 bit-equal fixture replays. The Go build and vet stages are running now.
 Go formatting, static analysis and race tests passed with zero issues. I am waiting for the remaining binding checks to finish.
 The gate stopped after Go tests and cross builds passed: the module-isolation step rejected git archive output as an invalid tar archive. I will inspect that existing step and determine whether the sandbox caused the failure.
+The failure is specific to piped git archive output in this environment: writing the same archive with -o produces a valid archive, while piping it produces a truncated archive. The project gate itself has not been changed.
