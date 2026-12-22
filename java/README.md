@@ -9,9 +9,34 @@ It needs Java 22 or later and no third-party Java package.
 
 ## Install
 
-Get the [Java sources](https://github.com/ricemath/ricemath-orthopoly/tree/main/java)
-and the C library for your operating system and processor.
-Compile the sources and put the classes in a jar:
+Add one dependency. The jar from Maven Central holds the C library for each platform,
+so there is no C library to install.
+
+Maven:
+
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-orthopoly</artifactId>
+  <version>0.1.2</version>
+</dependency>
+```
+
+Gradle:
+
+```groovy
+implementation 'com.ricemath:ricemath-orthopoly:0.1.2'
+```
+
+Platforms in the jar (`native/<os>-<arch>/`): `linux-x86_64`, `linux-aarch64`,
+`macos-x86_64`, `macos-aarch64`, `windows-x86_64`.
+The loader writes the file of your platform to a private temporary folder of the process,
+loads it and removes it when the process ends.
+A platform that the jar does not hold gives an error that names the platform and the
+property `ricemath.orthopoly.lib`.
+
+To build from the [Java sources](https://github.com/ricemath/ricemath-orthopoly/tree/main/java)
+with your own C library, compile the sources and put the classes in a jar:
 
 ```sh
 mkdir -p classes
@@ -24,10 +49,10 @@ to select the C library. On macOS the file is `libricemath_orthopoly_capi.dylib`
 on Windows it is `ricemath_orthopoly_capi.dll`.
 The loader first checks that property, then `RICEMATH_ORTHOPOLY_LIB`, then a jar resource
 at `/native/<os>-<arch>/<library-file>`, then the system library path.
-Here `os` is the lowercase `os.name` with spaces removed and `arch` is lowercase `os.arch`.
-An explicit path must load successfully. A missing library error names the property and expected file.
+Here `os` is `linux`, `macos` or `windows` and `arch` is `x86_64` or `aarch64`.
+An explicit path must load successfully. A missing library error names the platform and the property.
 Enable native access on every run with `--enable-native-access=ALL-UNNAMED`.
-The current source jar does not include a native library.
+A jar that you compile yourself does not include a native library.
 
 ## Example
 
