@@ -26,3 +26,4 @@ C and WebAssembly checks passed again. Go static analysis reports zero issues, a
 The Go module-isolation check passed with the adapter. Ada build, formatting and lint passed; proof checks are running next.
 Ada proved all 38 checks and passed all 15 AUnit tests. Python formatting and lint passed; its binding tests are running now.
 Python passed 106 package tests. The compiled wheel built, installed with the pyo3 backend, and passed all 15 replay tests. The pyo3-specific checks continue.
+The pyo3-specific suite passed 140 tests. Perl tests and distribution checks passed. MATLAB generated-file, style and lint checks passed; MEX checks are running.
