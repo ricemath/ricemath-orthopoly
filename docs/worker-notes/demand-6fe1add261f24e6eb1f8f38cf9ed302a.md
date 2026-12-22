@@ -22,3 +22,4 @@ The temporary adapter now passes all 68 archive entries to tar. It uses the norm
 The gate rerun passed workflow checks, lint and the workspace tests again, including the existing C release workflow tests. It is continuing with cached builds and the archive adapter.
 The gate rerun passed the no-default-features checks again and reached SIMD tests. The temporary archive adapter is the only environment adjustment; no repository gate change was made.
 SIMD and ARM unit tests passed on the gate rerun. I am waiting for the Go isolation step to confirm the archive workaround in the complete gate.
+C and WebAssembly checks passed again. Go static analysis reports zero issues, and the race tests are running before module isolation.
