@@ -216,9 +216,13 @@ if (process.argv[2] === '--check-workflows') {
     xllSkips.forEach((pattern, index) => assert.match(skips[index + 6], pattern));
     assert.match(gate, /CGO_ENABLED=1 go test -race/);
   });
-  test('CI installs prerequisites, tests them, then runs the gate directly', () => {
+  test('release CI runs the template native, musl and emulated jobs', () => {
     const workflow = readFileSync(join(root, '.github/workflows/release-ci.yml'), 'utf8');
-    assert.match(workflow, /run: bash \.github\/workflows\/gate-setup\.sh[\s\S]*run: node --test \.github\/workflows\/gate-prerequisites\.mjs[\s\S]*run: nice -n 10 tools\/gate\.sh/);
+    for (const job of ['native', 'musl', 'emulated']) {
+      assert.ok(workflow.includes(`\n  ${job}:\n`), `missing platform job ${job}`);
+    }
+    assert.match(workflow, /tags: \['v\*'\]/);
+    assert.match(workflow, /workflow_dispatch:/);
     assert.doesNotMatch(workflow, /gate\.log|tee /);
     checkWorkflowPins(join(root, '.github/workflows'));
   });

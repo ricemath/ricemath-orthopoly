@@ -16,7 +16,13 @@ fn workflows_use_local_jobs_and_portable_runners() {
             for line in text.lines() {
                 if line.contains("uses:") {
                     assert!(!line.contains("/.github/workflows/"), "{line}");
-                    let pin = line.split_once('@').unwrap().1.split_whitespace().next().unwrap();
+                    let pin = line
+                        .split_once('@')
+                        .unwrap()
+                        .1
+                        .split_whitespace()
+                        .next()
+                        .unwrap();
                     assert_eq!(pin.len(), 40, "{line}");
                     assert!(pin.bytes().all(|byte| byte.is_ascii_hexdigit()));
                 }
@@ -61,12 +67,20 @@ fn wheel_images_and_native_runners_replay_local_fixtures() {
     let wheels = workflow("wheels");
     assert_eq!(wheels.matches("python/tests/test_replay.py").count(), 2);
     assert_eq!(wheels.matches("RICEMATH_ORTHOPOLY_TRANSCRIPT=").count(), 2);
-    assert_eq!(wheels.matches("--example \"$LIB_REPLAY_EXAMPLE\"").count(), 2);
+    assert_eq!(
+        wheels.matches("--example \"$LIB_REPLAY_EXAMPLE\"").count(),
+        2
+    );
     assert!(wheels.contains("LIB_REPLAY_EXAMPLE: fixture_results"));
     assert!(Path::new("wasm/examples/fixture_results.rs").is_file());
     assert!(!wheels.contains("catalog"));
     assert!(!wheels.contains("wheel_replay.py"));
-    for platform in ["linux-i686", "musllinux-aarch64", "windows-arm64", "macos-x86_64"] {
+    for platform in [
+        "linux-i686",
+        "musllinux-aarch64",
+        "windows-arm64",
+        "macos-x86_64",
+    ] {
         assert!(wheels.contains(platform), "{platform}");
     }
     assert!(wheels.contains("export RUSTUP_TOOLCHAIN=stable"));
