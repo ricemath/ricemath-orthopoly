@@ -18,3 +18,4 @@ WebAssembly passed 40,695 smoke checks and 29,262 bit-equal fixture replays. The
 Go formatting, static analysis and race tests passed with zero issues. I am waiting for the remaining binding checks to finish.
 The gate stopped after Go tests and cross builds passed: the module-isolation step rejected git archive output as an invalid tar archive. I will inspect that existing step and determine whether the sandbox caused the failure.
 The failure is specific to piped git archive output in this environment: writing the same archive with -o produces a valid archive, while piping it produces a truncated archive. The project gate itself has not been changed.
+The temporary adapter now passes all 68 archive entries to tar. It uses the normal git command with -o, then streams the file through Python to avoid binary truncation. The unchanged full gate is running again.
