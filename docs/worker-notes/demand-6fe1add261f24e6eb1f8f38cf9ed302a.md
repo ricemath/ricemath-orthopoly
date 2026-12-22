@@ -12,3 +12,4 @@ The no-default-features build compiled successfully and its tests are passing so
 The no-default-features integration tests passed, including all three new workflow contracts. The gate is finishing that mode and continuing to the platform and language bindings.
 No-default-features tests, documentation and the microcontroller build passed. SIMD Clippy passed; SIMD tests are compiling next.
 SIMD compilation completed successfully. Its unit tests are passing so far; I am waiting for the remaining gate stages.
+SIMD tests and forced-scalar comparisons passed. ARM NEON checks are running next; no change to the implementation is needed.
