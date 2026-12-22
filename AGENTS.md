@@ -84,6 +84,8 @@
 
 13. The R package `r/` (`ricemath.orthopoly`) calls the C library through `.Call`. R rows edit only `r/` (the document row also `r/README.md`, `tools/gate.sh`, `tools/check_pages.py` and the user-page Languages lines). Tests use testthat. Keep build output in `target/r`. No GPL code.
 
+14. Java rows edit `java/` and the gate and user-page files named by their task. Use Java 22 FFM, no JNI or third-party package. Tests are plain Java main programs. Compile with `javac -Xlint:all -Werror --release 22`; run with `--enable-native-access=ALL-UNNAMED`; keep `javadoc -Xdoclint:all` free of warnings.
+
 ## 6. Where things are
 
 | Path | Content |

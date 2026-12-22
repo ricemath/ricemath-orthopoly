@@ -35,7 +35,7 @@ require_target() {
   esac
 }
 
-for tool in aarch64-linux-gnu-gcc c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint gnat gprbuild gprls gnatformat gnatcheck gnatprove AUnit maturin node python3 qemu-aarch64 R Rscript ruff rustup staticcheck tsc; do
+for tool in aarch64-linux-gnu-gcc c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint gnat gprbuild gprls gnatformat gnatcheck gnatprove AUnit maturin node javac java javadoc python3 qemu-aarch64 R Rscript ruff rustup staticcheck tsc; do
   require_tool "$tool"
 done
 for target in aarch64-unknown-linux-gnu thumbv7em-none-eabihf wasm32-unknown-unknown; do
@@ -370,7 +370,8 @@ done
 (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
 step "Go: the module alone (a copy of go/ outside the repository)"
 tmp=$(mktemp -d)
-git archive --format=tar HEAD go | tar -xf - -C "$tmp"
+git archive --format=tar --output="$tmp/go.tar" HEAD go
+tar -xf "$tmp/go.tar" -C "$tmp"
 (
   cd "$tmp/go"
   unset RICEMATH_REPO_TESTS
@@ -611,5 +612,19 @@ cargo build --offline --locked $J --release -p ricemath-orthopoly-capi
 mkdir -p target/r
 cargo run --offline --locked $J --quiet -p ricemath-orthopoly-wasm --example fixture_results > target/r/fixture_results.tsv
 RICEMATH_ORTHOPOLY_TRANSCRIPT="$PWD/target/r/fixture_results.tsv" bash r/run-tests.sh
+
+step "Java: javac, replay, coverage, errors and threads, javadoc (java/)"
+cargo build --offline --locked $J --release -p ricemath-orthopoly-capi
+rm -rf target/java
+mkdir -p target/java/classes target/java/test target/java/doc
+cargo run --offline --locked $J --quiet -p ricemath-orthopoly-wasm --example fixture_results > target/java/fixture_results.tsv
+javac -Xlint:all -Werror --release 22 -d target/java/classes java/src/main/java/com/ricemath/orthopoly/*.java
+javac -Xlint:all -Werror --release 22 -cp target/java/classes -d target/java/test java/src/test/java/com/ricemath/orthopoly/*.java
+JAVA_RUN="java --enable-native-access=ALL-UNNAMED -Dricemath.orthopoly.lib=$PWD/target/release/libricemath_orthopoly_capi.so -cp target/java/classes:target/java/test"
+$JAVA_RUN com.ricemath.orthopoly.ReplayTest target/java/fixture_results.tsv
+$JAVA_RUN com.ricemath.orthopoly.CoverageTest capi/include/ricemath_orthopoly.h java/README.md
+$JAVA_RUN com.ricemath.orthopoly.ErrorThreadTest
+JAVADOC_OUT=$(javadoc -Xdoclint:all -quiet --release 22 -d target/java/doc java/src/main/java/com/ricemath/orthopoly/*.java 2>&1) || { printf '%s\n' "$JAVADOC_OUT"; fail "javadoc failed"; }
+if printf '%s' "$JAVADOC_OUT" | grep -qi 'warning'; then printf '%s\n' "$JAVADOC_OUT"; fail "javadoc gave a warning"; fi
 
 printf '\nGATE GREEN\n'

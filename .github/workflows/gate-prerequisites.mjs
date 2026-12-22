@@ -10,7 +10,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const tools = ['aarch64-linux-gnu-gcc', 'c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck',
   'gnat', 'gprbuild', 'gprls', 'gnatformat', 'gnatcheck', 'gnatprove', 'AUnit',
   'g++', 'gcc', 'go', 'gofumpt', 'goimports', 'golangci-lint', 'maturin', 'node',
-  'python3', 'qemu-aarch64', 'R', 'Rscript', 'ruff', 'rustup', 'staticcheck', 'tsc'];
+  'javac', 'java', 'javadoc', 'python3', 'qemu-aarch64', 'R', 'Rscript', 'ruff', 'rustup', 'staticcheck', 'tsc'];
 const targets = ['aarch64-unknown-linux-gnu', 'thumbv7em-none-eabihf', 'wasm32-unknown-unknown'];
 
 function checkWorkflowPins(folder) {
@@ -42,7 +42,7 @@ if (process.argv[2] === '--check-workflows') {
     // setup-node, setup-go and the Rust step supply these three toolchains.
     const providers = new Set([...tools, 'perl', 'podchecker', 'perlcritic', 'perltidy', 'prove',
       'mh_style', 'mh_lint', 'mh_metric', 'mkoctfile', 'octave', 'x86_64-w64-mingw32-gcc',
-      'wine', 'eslint', 'prettier']);
+      'wine', 'eslint', 'prettier', 'javac', 'java', 'javadoc']);
     const declared = [...gate.matchAll(/for tool in ([^;\n]+); do/g)]
       .flatMap((match) => match[1].split(/\s+/));
     for (const match of gate.matchAll(/require_tool "([\w+.-]+)"|command -v ([\w+.-]+)/g)) {
@@ -67,7 +67,7 @@ if (process.argv[2] === '--check-workflows') {
     // These packages supply the commands, headers, sysroot and optional binding tools.
     for (const name of ['build-essential', 'clang-tidy', 'cppcheck', 'gcc-aarch64-linux-gnu',
       'libc6-dev-arm64-cross', 'python3-dev', 'python3-venv', 'python3-pip', 'qemu-user',
-      'perl', 'cpanminus', 'octave', 'octave-dev', 'gcc-mingw-w64-x86-64', 'wine']) {
+      'perl', 'cpanminus', 'octave', 'octave-dev', 'gcc-mingw-w64-x86-64', 'wine', 'openjdk-25-jdk']) {
       assert.ok(packages.includes(name), `setup: missing provider for ${name}`);
     }
     for (const [name, version] of [['Perl::Tidy', '20260826'], ['Perl::Critic', '1.156'],
@@ -131,7 +131,7 @@ if (process.argv[2] === '--check-workflows') {
 
   // Given a removed install, when checked, then the error names that prerequisite.
   for (const name of ['Perl::Tidy', 'setuptools', 'wheel', 'eslint', 'prettier', 'typescript-eslint',
-    '@types/node', 'python3-venv', 'gcc-aarch64-linux-gnu', 'x86_64-pc-windows-gnu']) {
+    '@types/node', 'openjdk-25-jdk', 'python3-venv', 'gcc-aarch64-linux-gnu', 'x86_64-pc-windows-gnu']) {
     test(`setup removal names ${name}`, () => {
       const changed = setup.replaceAll(name, 'removed-prerequisite');
       assert.throws(() => checkSetup(changed), (error) => error.message.includes(name));
