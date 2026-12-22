@@ -15,3 +15,4 @@ SIMD compilation completed successfully. Its unit tests are passing so far; I am
 SIMD tests and forced-scalar comparisons passed. ARM NEON checks are running next; no change to the implementation is needed.
 ARM QEMU tests, 569 C smoke checks, C and C++ headers, and WebAssembly build and type checks passed. The language-binding stages remain in progress.
 WebAssembly passed 40,695 smoke checks and 29,262 bit-equal fixture replays. The Go build and vet stages are running now.
+Go formatting, static analysis and race tests passed with zero issues. I am waiting for the remaining binding checks to finish.
