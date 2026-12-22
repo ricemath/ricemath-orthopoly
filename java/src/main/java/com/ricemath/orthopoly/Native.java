@@ -59,6 +59,57 @@ final class Native {
             + " to the path of the file " + fileName() + ", or put that file on the system library path.");
     }
 
+    /** Gives the platform name os-arch (os: linux, macos, windows; arch: x86_64, aarch64) or the raw names. */
+    static String platform(String osName, String osArch) {
+        String name = osName.toLowerCase(Locale.ROOT);
+        String os = name.contains("linux") ? "linux"
+            : name.contains("mac") || name.contains("darwin") ? "macos"
+            : name.contains("windows") ? "windows" : name.replace(" ", "");
+        String a = osArch.toLowerCase(Locale.ROOT);
+        String arch = a.equals("amd64") || a.equals("x86_64") ? "x86_64"
+            : a.equals("aarch64") || a.equals("arm64") ? "aarch64" : a;
+        return os + "-" + arch;
+    }
+
+    private static String libraryFile(String platform) {
+        String prefix = platform.startsWith("windows-") ? "" : "lib";
+        String suffix = platform.startsWith("windows-") ? ".dll" : platform.startsWith("macos-") ? ".dylib" : ".so";
+        return prefix + LIBRARY + suffix;
+    }
+
+    private static String resourceName(String platform) {
+        return "/native/" + platform + "/" + libraryFile(platform);
+    }
+
+    /** True when the jar holds the library file of the platform. */
+    static boolean jarHolds(String platform) {
+        return Native.class.getResource(resourceName(platform)) != null;
+    }
+
+    /**
+     * Writes the library of the platform from the jar to a private temporary folder and returns the
+     * path of the file. The file and the folder are removed when the process ends.
+     */
+    static Path extract(String platform) {
+        try (InputStream in = Native.class.getResourceAsStream(resourceName(platform))) {
+            if (in == null) {
+                throw new UnsatisfiedLinkError("ricemath orthopoly library not loaded: the jar holds no library"
+                    + " for the platform " + platform + ". Set the system property " + PROPERTY
+                    + " or the environment variable " + ENVIRONMENT + " to the path of a library file.");
+            }
+            Path dir = Files.createTempDirectory("ricemath-orthopoly");
+            Path file = dir.resolve(libraryFile(platform));
+            Files.copy(in, file, StandardCopyOption.REPLACE_EXISTING);
+            Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+                file.toFile().delete();
+                dir.toFile().delete();
+            }));
+            return file;
+        } catch (IOException e) {
+            throw notFound("cannot write the library of " + platform + " to a temporary folder");
+        }
+    }
+
     private static synchronized SymbolLookup lookup() {
         if (lookup == null) {
             lookup = load();
@@ -79,23 +130,20 @@ final class Native {
                 throw notFound("cannot load " + path);
             }
         }
-        String os = System.getProperty("os.name", "").toLowerCase(Locale.ROOT).replace(" ", "");
-        String arch = System.getProperty("os.arch", "").toLowerCase(Locale.ROOT);
-        String resource = "/native/" + os + "-" + arch + "/" + fileName();
-        try (InputStream in = Native.class.getResourceAsStream(resource)) {
-            if (in != null) {
-                Path temp = Files.createTempFile("ricemath-orthopoly", fileName());
-                temp.toFile().deleteOnExit();
-                Files.copy(in, temp, StandardCopyOption.REPLACE_EXISTING);
+        String platform = platform(System.getProperty("os.name", ""), System.getProperty("os.arch", ""));
+        if (jarHolds(platform)) {
+            Path temp = extract(platform);
+            try {
                 return SymbolLookup.libraryLookup(temp, global);
+            } catch (IllegalArgumentException e) {
+                throw notFound("cannot load the library packed in the jar for " + platform);
             }
-        } catch (IOException | IllegalArgumentException e) {
-            throw notFound("cannot load the library packed in the jar");
         }
         try {
             return SymbolLookup.libraryLookup(fileName(), global);
         } catch (IllegalArgumentException e) {
-            throw notFound("not on the system library path");
+            throw notFound("the jar holds no library for the platform " + platform
+                + " and the file is not on the system library path");
         }
     }
 

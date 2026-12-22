@@ -627,4 +627,65 @@ $JAVA_RUN com.ricemath.orthopoly.ErrorThreadTest
 JAVADOC_OUT=$(javadoc -Xdoclint:all -quiet --release 22 -d target/java/doc java/src/main/java/com/ricemath/orthopoly/*.java 2>&1) || { printf '%s\n' "$JAVADOC_OUT"; fail "javadoc failed"; }
 if printf '%s' "$JAVADOC_OUT" | grep -qi 'warning'; then printf '%s\n' "$JAVADOC_OUT"; fail "javadoc gave a warning"; fi
 
+step "Java: jar with the library for this platform, replay from the jar, pom.xml, maven.yml"
+$JAVA_RUN com.ricemath.orthopoly.LoaderTest
+case "$(uname -m)" in
+  x86_64|amd64) JAR_ARCH=x86_64 ;;
+  aarch64|arm64) JAR_ARCH=aarch64 ;;
+  *) fail "unknown machine type for the Java jar: $(uname -m)" ;;
+esac
+JAR_PLATFORM="linux-$JAR_ARCH"
+rm -rf target/java-jar
+mkdir -p "target/java-jar/root/native/$JAR_PLATFORM"
+cp -r target/java/classes/. target/java-jar/root/
+cp target/release/libricemath_orthopoly_capi.so "target/java-jar/root/native/$JAR_PLATFORM/"
+jar --create --file target/java-jar/ricemath-orthopoly.jar -C target/java-jar/root .
+env -u RICEMATH_ORTHOPOLY_LIB -u LD_LIBRARY_PATH java --enable-native-access=ALL-UNNAMED -cp target/java-jar/ricemath-orthopoly.jar:target/java/test com.ricemath.orthopoly.ReplayTest target/java/fixture_results.tsv
+python3 -I - <<'PY'
+import re
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+def fail(message):
+    raise SystemExit(f"java/pom.xml or maven.yml: {message}")
+
+ns = {"m": "http://maven.apache.org/POM/4.0.0"}
+root = ET.parse("java/pom.xml").getroot()
+def get(path):
+    node = root.find(path, ns)
+    return node.text.strip() if node is not None and node.text else None
+for path, want in (("m:groupId", "com.ricemath"), ("m:artifactId", "ricemath-orthopoly"), ("m:url", "https://ricemath.com")):
+    if get(path) != want:
+        fail(f"{path} must be {want}")
+for path in ("m:name", "m:description", "m:developers/m:developer/m:name", "m:scm/m:url", "m:scm/m:connection"):
+    if not get(path):
+        fail(f"{path} is missing")
+names = " ".join(n.text for n in root.findall("m:licenses/m:license/m:name", ns))
+if "MIT" not in names or "Apache" not in names:
+    fail("both licences are needed")
+if root.find("m:dependencies", ns) is not None:
+    fail("no dependency is allowed")
+text = Path("java/pom.xml").read_text(encoding="utf-8")
+if "maven-source-plugin" not in text or "maven-javadoc-plugin" not in text:
+    fail("source and javadoc jars are needed")
+cargo = re.search(r'^version = "([^"]*)"', Path("Cargo.toml").read_text(encoding="utf-8"), re.M)
+if not cargo or get("m:version") != cargo[1]:
+    fail(f"version {get('m:version')} is not the Cargo.toml version {cargo and cargo[1]}")
+wf = Path(".github/workflows/maven.yml").read_text(encoding="utf-8")
+if "uses: ricemath/" in wf or re.search(r"uses:\s*\./", wf):
+    fail("no uses: line may name a workflow of another repository")
+for line in wf.splitlines():
+    m = re.match(r"\s*(?:-\s*)?uses:\s*(\S+)", line)
+    if m and not re.search(r"@[0-9a-f]{40}$", m[1]):
+        fail(f"action not pinned to a full commit id: {m[1]}")
+if wf.count("tags: ['v*']") != 1 or "environment: maven-central" not in wf:
+    fail("publish needs the v* tag and the environment maven-central")
+if "startsWith(github.ref_name, 'v')" not in wf or "github.ref_type == 'tag'" not in wf:
+    fail("the publish job must run only on a v* tag")
+if "workflow_dispatch" not in wf:
+    fail("a manual start is needed")
+print("pom.xml and maven.yml: fields, version, pins and publish rule are in place")
+PY
+python3 -I tools/check_action_pins.py
+
 printf '\nGATE GREEN\n'
