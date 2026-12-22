@@ -113,8 +113,6 @@ The C header defines no callbacks, so this API needs no callback interface.
 
 **Result:** the value.
 
-Float form: replace `double` inputs and arrays with `float`; the result uses `float` values.
-
 ### legendrePWithDerivative
 
 **In plain words:** Tells you the value of the Legendre polynomial and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
@@ -124,8 +122,6 @@ Float form: replace `double` inputs and arrays with `float`; the result uses `fl
 **Inputs:** `n`: the order, 0 or more; `x`: the point.
 
 **Result:** the value and the derivative.
-
-Float form: replace `double` inputs and arrays with `float`; the result uses `float` values.
 
 ### legendrePAll
 
@@ -137,8 +133,6 @@ Float form: replace `double` inputs and arrays with `float`; the result uses `fl
 
 **Result:** an array of `len` values.
 
-Float form: replace `double` inputs and arrays with `float`; the result uses `float` values.
-
 ### chebyshevT
 
 **In plain words:** Tells you the value of the Chebyshev polynomial of the first kind of order `n` at the point `x`. Use it when you need one value, because it stays between -1 and 1 on the range -1 to 1, so it is good for curve fitting.
@@ -148,8 +142,6 @@ Float form: replace `double` inputs and arrays with `float`; the result uses `fl
 **Inputs:** `n`: the order, 0 or more; `x`: the point.
 
 **Result:** the value.
-
-Float form: replace `double` inputs and arrays with `float`; the result uses `float` values.
 
 ### chebyshevTWithDerivative
 
@@ -161,8 +153,6 @@ Float form: replace `double` inputs and arrays with `float`; the result uses `fl
 
 **Result:** the value and the derivative.
 
-Float form: replace `double` inputs and arrays with `float`; the result uses `float` values.
-
 ### chebyshevTAll
 
 **In plain words:** Fills a list with the values of the Chebyshev polynomial of the first kind for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
@@ -172,8 +162,6 @@ Float form: replace `double` inputs and arrays with `float`; the result uses `fl
 **Inputs:** `x`: the point; `len`: the number of orders, 1 or more.
 
 **Result:** an array of `len` values.
-
-Float form: replace `double` inputs and arrays with `float`; the result uses `float` values.
 
 ### chebyshevU
 
@@ -185,8 +173,6 @@ Float form: replace `double` inputs and arrays with `float`; the result uses `fl
 
 **Result:** the value.
 
-Float form: replace `double` inputs and arrays with `float`; the result uses `float` values.
-
 ### chebyshevUWithDerivative
 
 **In plain words:** Tells you the value of the Chebyshev polynomial of the second kind and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
@@ -196,8 +182,6 @@ Float form: replace `double` inputs and arrays with `float`; the result uses `fl
 **Inputs:** `n`: the order, 0 or more; `x`: the point.
 
 **Result:** the value and the derivative.
-
-Float form: replace `double` inputs and arrays with `float`; the result uses `float` values.
 
 ### chebyshevUAll
 
@@ -209,8 +193,6 @@ Float form: replace `double` inputs and arrays with `float`; the result uses `fl
 
 **Result:** an array of `len` values.
 
-Float form: replace `double` inputs and arrays with `float`; the result uses `float` values.
-
 ### hermiteH
 
 **In plain words:** Tells you the value of the Hermite polynomial in the physicists' form of order `n` at the point `x`. Use it when you need one value, because it fits problems on the whole number line, such as the quantum oscillator.
@@ -220,8 +202,6 @@ Float form: replace `double` inputs and arrays with `float`; the result uses `fl
 **Inputs:** `n`: the order, 0 or more; `x`: the point.
 
 **Result:** the value.
-
-Float form: replace `double` inputs and arrays with `float`; the result uses `float` values.
 
 ### hermiteHWithDerivative
 
@@ -233,8 +213,6 @@ Float form: replace `double` inputs and arrays with `float`; the result uses `fl
 
 **Result:** the value and the derivative.
 
-Float form: replace `double` inputs and arrays with `float`; the result uses `float` values.
-
 ### hermiteHAll
 
 **In plain words:** Fills a list with the values of the Hermite polynomial in the physicists' form for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
@@ -244,8 +222,6 @@ Float form: replace `double` inputs and arrays with `float`; the result uses `fl
 **Inputs:** `x`: the point; `len`: the number of orders, 1 or more.
 
 **Result:** an array of `len` values.
-
-Float form: replace `double` inputs and arrays with `float`; the result uses `float` values.
 
 ### hermiteHe
 
@@ -257,8 +233,6 @@ Float form: replace `double` inputs and arrays with `float`; the result uses `fl
 
 **Result:** the value.
 
-Float form: replace `double` inputs and arrays with `float`; the result uses `float` values.
-
 ### hermiteHeWithDerivative
 
 **In plain words:** Tells you the value of the Hermite polynomial in the probabilists' form and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
@@ -268,8 +242,6 @@ Float form: replace `double` inputs and arrays with `float`; the result uses `fl
 **Inputs:** `n`: the order, 0 or more; `x`: the point.
 
 **Result:** the value and the derivative.
-
-Float form: replace `double` inputs and arrays with `float`; the result uses `float` values.
 
 ### hermiteHeAll
 
@@ -281,8 +253,6 @@ Float form: replace `double` inputs and arrays with `float`; the result uses `fl
 
 **Result:** an array of `len` values.
 
-Float form: replace `double` inputs and arrays with `float`; the result uses `float` values.
-
 ### laguerreL
 
 **In plain words:** Tells you the value of the Laguerre polynomial of order `n` at the point `x`. Use it when you need one value, because it fits problems on the range from 0 to infinity, with a weight that falls fast.
@@ -292,8 +262,6 @@ Float form: replace `double` inputs and arrays with `float`; the result uses `fl
 **Inputs:** `n`: the order, 0 or more; `x`: the point.
 
 **Result:** the value.
-
-Float form: replace `double` inputs and arrays with `float`; the result uses `float` values.
 
 ### laguerreLWithDerivative
 
@@ -305,8 +273,6 @@ Float form: replace `double` inputs and arrays with `float`; the result uses `fl
 
 **Result:** the value and the derivative.
 
-Float form: replace `double` inputs and arrays with `float`; the result uses `float` values.
-
 ### laguerreLAll
 
 **In plain words:** Fills a list with the values of the Laguerre polynomial for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
@@ -316,8 +282,6 @@ Float form: replace `double` inputs and arrays with `float`; the result uses `fl
 **Inputs:** `x`: the point; `len`: the number of orders, 1 or more.
 
 **Result:** an array of `len` values.
-
-Float form: replace `double` inputs and arrays with `float`; the result uses `float` values.
 
 ### genLaguerreL
 
@@ -329,8 +293,6 @@ Float form: replace `double` inputs and arrays with `float`; the result uses `fl
 
 **Result:** the value.
 
-Float form: replace `double` inputs and arrays with `float`; the result uses `float` values.
-
 ### genLaguerreLWithDerivative
 
 **In plain words:** Tells you the value of the generalized Laguerre polynomial and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
@@ -340,8 +302,6 @@ Float form: replace `double` inputs and arrays with `float`; the result uses `fl
 **Inputs:** `n`: the order, 0 or more; `alpha`: the parameter alpha; `x`: the point.
 
 **Result:** the value and the derivative.
-
-Float form: replace `double` inputs and arrays with `float`; the result uses `float` values.
 
 ### genLaguerreLAll
 
@@ -353,8 +313,6 @@ Float form: replace `double` inputs and arrays with `float`; the result uses `fl
 
 **Result:** an array of `len` values.
 
-Float form: replace `double` inputs and arrays with `float`; the result uses `float` values.
-
 ### gegenbauerC
 
 **In plain words:** Tells you the value of the Gegenbauer polynomial of order `n` at the point `x`. Use it when you need one value, because it fits problems on the range -1 to 1 with a weight that you tune with `lambda`.
@@ -364,8 +322,6 @@ Float form: replace `double` inputs and arrays with `float`; the result uses `fl
 **Inputs:** `n`: the order, 0 or more; `lambda`: the parameter lambda; `x`: the point.
 
 **Result:** the value.
-
-Float form: replace `double` inputs and arrays with `float`; the result uses `float` values.
 
 ### gegenbauerCWithDerivative
 
@@ -377,8 +333,6 @@ Float form: replace `double` inputs and arrays with `float`; the result uses `fl
 
 **Result:** the value and the derivative.
 
-Float form: replace `double` inputs and arrays with `float`; the result uses `float` values.
-
 ### gegenbauerCAll
 
 **In plain words:** Fills a list with the values of the Gegenbauer polynomial for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
@@ -388,8 +342,6 @@ Float form: replace `double` inputs and arrays with `float`; the result uses `fl
 **Inputs:** `lambda`: the parameter lambda; `x`: the point; `len`: the number of orders, 1 or more.
 
 **Result:** an array of `len` values.
-
-Float form: replace `double` inputs and arrays with `float`; the result uses `float` values.
 
 ### jacobiP
 
@@ -401,8 +353,6 @@ Float form: replace `double` inputs and arrays with `float`; the result uses `fl
 
 **Result:** the value.
 
-Float form: replace `double` inputs and arrays with `float`; the result uses `float` values.
-
 ### jacobiPWithDerivative
 
 **In plain words:** Tells you the value of the Jacobi polynomial and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
@@ -412,8 +362,6 @@ Float form: replace `double` inputs and arrays with `float`; the result uses `fl
 **Inputs:** `n`: the order, 0 or more; `alpha`: the parameter alpha; `beta`: the parameter beta; `x`: the point.
 
 **Result:** the value and the derivative.
-
-Float form: replace `double` inputs and arrays with `float`; the result uses `float` values.
 
 ### jacobiPAll
 
@@ -425,8 +373,6 @@ Float form: replace `double` inputs and arrays with `float`; the result uses `fl
 
 **Result:** an array of `len` values.
 
-Float form: replace `double` inputs and arrays with `float`; the result uses `float` values.
-
 ### familyCheck
 
 **In plain words:** Tells you if the shape parameters of a family are allowed. Use it before you build a rule.
@@ -436,8 +382,6 @@ Float form: replace `double` inputs and arrays with `float`; the result uses `fl
 **Inputs:** `family`: the family; `a`: the first parameter of the family, ignored by some families; `b`: the second parameter of the family, ignored by some families.
 
 **Result:** returns normally when valid; otherwise throws `OrthopolyException`.
-
-Float form: replace `double` inputs and arrays with `float`; the result uses `float` values.
 
 ### familySupport
 
@@ -449,8 +393,6 @@ Float form: replace `double` inputs and arrays with `float`; the result uses `fl
 
 **Result:** the end points.
 
-Float form: replace `double` inputs and arrays with `float`; the result uses `float` values.
-
 ### familyIsSymmetric
 
 **In plain words:** Tells you if the polynomials of the family are mirror images about zero. Use it to know if the nodes of a rule come in pairs of equal size and opposite sign.
@@ -460,8 +402,6 @@ Float form: replace `double` inputs and arrays with `float`; the result uses `fl
 **Inputs:** `family`: the family; `a`: the first parameter of the family, ignored by some families; `b`: the second parameter of the family, ignored by some families.
 
 **Result:** true when the weight is symmetric.
-
-Float form: replace `double` inputs and arrays with `float`; the result uses `float` values.
 
 ### recurrenceCoefficients
 
@@ -473,8 +413,6 @@ Float form: replace `double` inputs and arrays with `float`; the result uses `fl
 
 **Result:** the pair alpha and beta.
 
-Float form: replace `double` inputs and arrays with `float`; the result uses `float` values.
-
 ### recurrenceTable
 
 **In plain words:** Fills two lists with the recurrence coefficients of a family for many steps at once. Use it when you need the whole table, for example to feed `gauss_from_recurrence`.
@@ -484,8 +422,6 @@ Float form: replace `double` inputs and arrays with `float`; the result uses `fl
 **Inputs:** `family`: the family; `a`: the first parameter of the family, ignored by some families; `b`: the second parameter of the family, ignored by some families; `len`: the number of pairs, 1 or more.
 
 **Result:** the arrays alpha and beta.
-
-Float form: replace `double` inputs and arrays with `float`; the result uses `float` values.
 
 ### chebyshevSeries
 
@@ -497,8 +433,6 @@ Float form: replace `double` inputs and arrays with `float`; the result uses `fl
 
 **Result:** the sum.
 
-Float form: replace `double` inputs and arrays with `float`; the result uses `float` values.
-
 ### legendreSeries
 
 **In plain words:** Tells you the value at `x` of a sum of Legendre polynomials, when you know the factor of each one. Use it when you fitted a curve with this family and now need its value at a point.
@@ -508,8 +442,6 @@ Float form: replace `double` inputs and arrays with `float`; the result uses `fl
 **Inputs:** `coeffs`: the coefficients, lowest order first; `x`: the point.
 
 **Result:** the sum.
-
-Float form: replace `double` inputs and arrays with `float`; the result uses `float` values.
 
 ### gaussLegendre
 
@@ -617,8 +549,6 @@ Float form: `gaussLaguerreF32(int n)` returns `RuleF32`.
 
 **Result:** the nodes and the weights.
 
-Float form: replace `double` inputs and arrays with `float`; the result uses `float` values.
-
 ### gaussGegenbauer
 
 **In plain words:** Gives you the points and factors for a Gauss rule on the range -1 to 1, with a weight that you tune with `lambda`. Use it when your integral has this kind of weight in it.
@@ -628,8 +558,6 @@ Float form: replace `double` inputs and arrays with `float`; the result uses `fl
 **Inputs:** `lambda`: the parameter lambda; `n`: the number of nodes, 1 or more.
 
 **Result:** the nodes and the weights.
-
-Float form: replace `double` inputs and arrays with `float`; the result uses `float` values.
 
 ### gaussJacobi
 
@@ -641,8 +569,6 @@ Float form: replace `double` inputs and arrays with `float`; the result uses `fl
 
 **Result:** the nodes and the weights.
 
-Float form: replace `double` inputs and arrays with `float`; the result uses `float` values.
-
 ### gaussFromRecurrence
 
 **In plain words:** Gives you a Gauss rule for your own weight, when you know its recurrence coefficients. Use it when no ready function fits your weight.
@@ -652,8 +578,6 @@ Float form: replace `double` inputs and arrays with `float`; the result uses `fl
 **Inputs:** `alpha`: the coefficients alpha; `beta`: the coefficients beta, as many as alpha.
 
 **Result:** the nodes and the weights.
-
-Float form: replace `double` inputs and arrays with `float`; the result uses `float` values.
 
 ### stieltjes
 
@@ -665,8 +589,6 @@ Float form: replace `double` inputs and arrays with `float`; the result uses `fl
 
 **Result:** the arrays alpha and beta.
 
-Float form: replace `double` inputs and arrays with `float`; the result uses `float` values.
-
 ### lanczos
 
 **In plain words:** Finds the recurrence coefficients of a list of weighted points, with a method that stays accurate when `stieltjes` loses digits. Use it for larger lists.
@@ -676,8 +598,6 @@ Float form: replace `double` inputs and arrays with `float`; the result uses `fl
 **Inputs:** `nodes`: the nodes of the measure; `weights`: the weights of the measure, as many as nodes; `m`: the number of pairs, from 1 to the number of nodes.
 
 **Result:** the arrays alpha and beta.
-
-Float form: replace `double` inputs and arrays with `float`; the result uses `float` values.
 
 ### version
 
