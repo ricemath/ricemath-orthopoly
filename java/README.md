@@ -429,6 +429,8 @@ Float form: replace `double` inputs and arrays with `float`; the result uses `fl
 
 ### familyCheck
 
+**In plain words:** Tells you if the shape parameters of a family are allowed. Use it before you build a rule.
+
 `void familyCheck(Family family, double a, double b)`
 
 **Inputs:** `family`: the family; `a`: the first parameter of the family, ignored by some families; `b`: the second parameter of the family, ignored by some families.
@@ -439,6 +441,8 @@ Float form: replace `double` inputs and arrays with `float`; the result uses `fl
 
 ### familySupport
 
+**In plain words:** Tells you the range where the weight of the family lives. Use it to know where the nodes of a rule will fall.
+
 `Support familySupport(Family family, double a, double b)`
 
 **Inputs:** `family`: the family; `a`: the first parameter of the family, ignored by some families; `b`: the second parameter of the family, ignored by some families.
@@ -448,6 +452,8 @@ Float form: replace `double` inputs and arrays with `float`; the result uses `fl
 Float form: replace `double` inputs and arrays with `float`; the result uses `float` values.
 
 ### familyIsSymmetric
+
+**In plain words:** Tells you if the polynomials of the family are mirror images about zero. Use it to know if the nodes of a rule come in pairs of equal size and opposite sign.
 
 `boolean familyIsSymmetric(Family family, double a, double b)`
 

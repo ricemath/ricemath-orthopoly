@@ -10,7 +10,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const tools = ['aarch64-linux-gnu-gcc', 'c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck',
   'gnat', 'gprbuild', 'gprls', 'gnatformat', 'gnatcheck', 'gnatprove', 'AUnit',
   'g++', 'gcc', 'go', 'gofumpt', 'goimports', 'golangci-lint', 'maturin', 'node',
-  'python3', 'qemu-aarch64', 'R', 'Rscript', 'ruff', 'rustup', 'staticcheck', 'tsc'];
+  'javac', 'java', 'javadoc', 'python3', 'qemu-aarch64', 'R', 'Rscript', 'ruff', 'rustup', 'staticcheck', 'tsc'];
 const targets = ['aarch64-unknown-linux-gnu', 'thumbv7em-none-eabihf', 'wasm32-unknown-unknown'];
 
 function checkWorkflowPins(folder) {
@@ -131,7 +131,7 @@ if (process.argv[2] === '--check-workflows') {
 
   // Given a removed install, when checked, then the error names that prerequisite.
   for (const name of ['Perl::Tidy', 'setuptools', 'wheel', 'eslint', 'prettier', 'typescript-eslint',
-    '@types/node', 'python3-venv', 'gcc-aarch64-linux-gnu', 'x86_64-pc-windows-gnu']) {
+    '@types/node', 'openjdk-25-jdk', 'python3-venv', 'gcc-aarch64-linux-gnu', 'x86_64-pc-windows-gnu']) {
     test(`setup removal names ${name}`, () => {
       const changed = setup.replaceAll(name, 'removed-prerequisite');
       assert.throws(() => checkSetup(changed), (error) => error.message.includes(name));

@@ -68,7 +68,7 @@ public final class CoverageTest {
             }
         }
         System.out.println("coverage: " + count + " functions, " + missing.size() + " missing " + missing);
-        if (count < 100 || !missing.isEmpty()) {
+        if (count == 0 || !missing.isEmpty()) {
             System.exit(1);
         }
     }

@@ -35,7 +35,7 @@ require_target() {
   esac
 }
 
-for tool in aarch64-linux-gnu-gcc c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint gnat gprbuild gprls gnatformat gnatcheck gnatprove AUnit maturin node python3 qemu-aarch64 R Rscript ruff rustup staticcheck tsc; do
+for tool in aarch64-linux-gnu-gcc c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint gnat gprbuild gprls gnatformat gnatcheck gnatprove AUnit maturin node javac java javadoc python3 qemu-aarch64 R Rscript ruff rustup staticcheck tsc; do
   require_tool "$tool"
 done
 for target in aarch64-unknown-linux-gnu thumbv7em-none-eabihf wasm32-unknown-unknown; do
@@ -612,9 +612,6 @@ mkdir -p target/r
 cargo run --offline --locked $J --quiet -p ricemath-orthopoly-wasm --example fixture_results > target/r/fixture_results.tsv
 RICEMATH_ORTHOPOLY_TRANSCRIPT="$PWD/target/r/fixture_results.tsv" bash r/run-tests.sh
 
-for tool in javac java javadoc; do
-  command -v "$tool" >/dev/null 2>&1 || fail "required tool $tool is not installed"
-done
 step "Java: javac, replay, coverage, errors and threads, javadoc (java/)"
 cargo build --offline --locked $J --release -p ricemath-orthopoly-capi
 rm -rf target/java
