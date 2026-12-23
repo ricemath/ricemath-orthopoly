@@ -2631,7 +2631,19 @@ int main(void) {
 Output:
 
 ```text
-PLACEHOLDER
+plain L_3(0.5; 1.2) = -0.8305
+ordinary: -0.8305 +- 0.0448
+near the limit: -0.0855625 +- 0.0503 [warning: near_limit: input 1 is within 2 standard deviations of its limit or a corner]
+bad std_dev: error 10, name = std_dev
+outside the range: error 1, name = alpha
+pair, ordinary
+  value: -5 +- 0.06
+  derivative: -6 +- 0.24
+pair, too large
+  error 12
+pair, one output unavailable
+  value: -5.64938e+151 +- 2.77e+149
+  derivative: unavailable (unavailable: this output has no valid standard deviation)
 ```
 
 ### The lower-level form with linked inputs

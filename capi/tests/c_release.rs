@@ -110,8 +110,8 @@ fn page_has_the_plain_part_first_and_the_uncertainty_section_after_it() {
     }
     let section = &page[pos("## Numbers with an uncertainty")..pos("## Technical notes")];
     for t in [
-        "rm_orthopoly_legendre_p(",
-        "rm_orthopoly_legendre_p_u(",
+        "rm_orthopoly_gen_laguerre_l(",
+        "rm_orthopoly_gen_laguerre_l_u(",
         "std_dev",
         "near_limit",
         "unavailable",
@@ -149,7 +149,7 @@ fn page_example_is_the_example_file_and_prints_the_page_output() {
     let got = String::from_utf8_lossy(&run.stdout).to_string();
     assert_eq!(got, expected);
     // Then errors are told apart from warnings, and no invalid uncertainty is shown.
-    assert!(got.contains("error 10") && got.contains("error 1 "));
+    assert!(got.contains("error 10") && got.contains("error 1,"));
     assert!(got.contains("[warning: near_limit"));
     assert!(got.contains("unavailable"));
     assert!(!got.contains("nan"));
