@@ -1,0 +1,3 @@
+Format tests/doc_examples.rs (rustfmt diff was the gate failure); add worker notes
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
