@@ -19,7 +19,7 @@ fn check_source(path: &Path, count: &mut usize) {
             docs.push(doc.trim());
             continue;
         }
-        if line.starts_with("#[") {
+        if line.starts_with('#') {
             continue;
         }
         if line.starts_with("pub fn ")
@@ -73,5 +73,5 @@ fn every_public_function_explains_use_and_related_calls() {
         &Path::new(env!("CARGO_MANIFEST_DIR")).join("src"),
         &mut count,
     );
-    assert!(count >= 49, "the inventory must include the batch API");
+    assert!(count >= 70, "the inventory must include batch and Float methods");
 }

@@ -215,3 +215,33 @@ print(f'{len(results)} English Wikipedia reading links: HTTP 200')
         .expect("python3 link checker");
     assert!(status.success(), "reading-link verification failed");
 }
+
+#[test]
+fn introduction_is_short_and_topics_have_reading_links() {
+    // Given the guide, when its opening is read, then two sentences introduce three topic lists.
+    let intro = GUIDE
+        .split_once("## In plain words\n")
+        .expect("plain words section")
+        .1;
+    let opening = intro.trim_start().split("\n\n").next().expect("opening");
+    assert!(sentence_count(opening) <= 2, "opening exceeds two sentences");
+    for label in ["What you can do with it", "Who uses it", "Main topics"] {
+        let marker = format!("**{label}:**");
+        let list = intro
+            .split_once(&marker)
+            .expect("topic group")
+            .1
+            .split("\n**")
+            .next()
+            .expect("topic list")
+            .split("\n## ")
+            .next()
+            .expect("section boundary");
+        let bullets: Vec<_> = list.lines().filter(|line| line.starts_with("- ")).collect();
+        assert!(!bullets.is_empty(), "{label}: missing bullets");
+        if label == "Main topics" {
+            assert!(bullets.iter().all(|line| line.contains("https://en.wikipedia.org/wiki/")));
+        }
+    }
+    assert!(GUIDE.contains("## How the parts fit together\n"));
+}
