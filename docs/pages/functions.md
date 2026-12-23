@@ -6,7 +6,7 @@
 
 This library gives you the values of special families of curves, and short lists of points and factors that find the area under a curve. The curves are called <abbr title="A family of polynomials that do not overlap in a special sense, one for each order.">orthogonal polynomials</abbr> ([Wikipedia](https://en.wikipedia.org/wiki/Orthogonal_polynomials)). The lists are called <abbr title="A list of nodes and weights that gives a very good area for few points.">Gauss rules</abbr> ([Wikipedia](https://en.wikipedia.org/wiki/Gaussian_quadrature)). The library works on small devices, makes no memory requests and gives the same result on every platform.
 
-**A worked example.** Take the curve y = x squared from -1 to 1. Its true area is 2/3. Use the 2-point rule from [`gauss_legendre`](#gauss_legendre). Its two <abbr title="A point where you compute your function in a Gauss rule.">nodes</abbr> are about -0.577 and 0.577 (each is 1 divided by the square root of 3). Each <abbr title="A function that says how much each point counts in an integral; also the factor in a Gauss rule.">weight</abbr> is 1. Compute the curve at each node: 1/3 and 1/3. Multiply each by its weight and add. The sum is 2/3. Two computations of the curve gave the exact area.
+**A worked example.** Take the curve y = x squared from -1 to 1. Its true area is 2/3. Use the 2-point rule from [`gauss_legendre`](#gauss_legendre). Its two <abbr title="A point where you compute your function in a Gauss rule.">nodes</abbr> are about -0.577 and 0.577 (each is 1 divided by the [square root](https://en.wikipedia.org/wiki/Square_root) of 3). Each <abbr title="A function that says how much each point counts in an integral; also the factor in a Gauss rule.">weight</abbr> is 1. Compute the curve at each node: 1/3 and 1/3. Multiply each by its weight and add. The sum is 2/3. Two computations of the curve gave the exact area.
 
 ![The curve y = x squared from -1 to 1 with two red marks at the nodes -0.577 and 0.577, each with weight 1; the two values 1/3 and 1/3 add to the exact area 2/3.](../images/gauss-two-point-rule.svg)
 
@@ -57,11 +57,10 @@ Each term below has a hover definition where it first appears above, or a link t
 - **[Stieltjes procedure](https://en.wikipedia.org/wiki/Orthogonal_polynomials)**: A way to find recurrence coefficients for a list of weighted points.
 - **[Lanczos method](https://en.wikipedia.org/wiki/Lanczos_algorithm)**: A second way to find these coefficients, which can keep more digits.
 - **[discrete measure](https://en.wikipedia.org/wiki/Discrete_measure)**: A finite list of points, each with a mass.
-- **<abbr title="A view of consecutive entries in a caller-owned array.">slice</abbr>**: A list of numbers that the caller makes and gives to a function.
+- **[slice](https://en.wikipedia.org/wiki/Array_slicing)**: A list of numbers that the caller makes and gives to a function.
 - **`f32` and `f64`**: Number types with about 7 and 16 digits. See [single precision](https://en.wikipedia.org/wiki/Single-precision_floating-point_format) and [double precision](https://en.wikipedia.org/wiki/Double-precision_floating-point_format).
 - **<abbr title="The upper bound on accepted polynomial orders.">`MAX_ORDER`</abbr>**: The largest order that the library accepts: 1,048,576.
 - **[NaN](https://en.wikipedia.org/wiki/NaN)**: A value that means 'not a number'.
-
 - **[Legendre polynomials](https://en.wikipedia.org/wiki/Legendre_polynomials)**: The family with constant weight on -1 to 1.
 - **[Chebyshev polynomials](https://en.wikipedia.org/wiki/Chebyshev_polynomials)**: Two families on -1 to 1; the first kind uses T and the second kind uses U.
 - **[Hermite polynomials](https://en.wikipedia.org/wiki/Hermite_polynomials)**: Families on the whole number line with bell-shaped weights; H and He use different scalings.
@@ -81,14 +80,14 @@ Each term below has a hover definition where it first appears above, or a link t
 - **[zero or root](https://en.wikipedia.org/wiki/Zero_of_a_function)**: A point where a function has value 0.
 - **[convergence](https://en.wikipedia.org/wiki/Iterative_method)**: The approach to a result closely enough to meet the method's stopping rule.
 - **[Jacobi matrix](https://en.wikipedia.org/wiki/Jacobi_operator)**: A symmetric matrix made from monic recurrence coefficients, with entries only on three central diagonals.
-- **[implicit QL iteration](https://en.wikipedia.org/wiki/QR_algorithm)**: A repeated matrix calculation that finds eigenvalues using a triangular factor and an orthogonal factor; QL reverses the order used in QR.
+- **[implicit QL iteration](https://en.wikipedia.org/wiki/QR_algorithm)**: A repeated matrix calculation that finds eigenvalues using a [triangular factor](https://en.wikipedia.org/wiki/Triangular_matrix) and an [orthogonal factor](https://en.wikipedia.org/wiki/Orthogonal_matrix); QL reverses the order used in QR.
 - **[plane rotation](https://en.wikipedia.org/wiki/Givens_rotation)**: A rotation in two coordinates that removes a matrix entry while preserving lengths.
 - **[Christoffel weights](https://en.wikipedia.org/wiki/Gaussian_quadrature)**: Weights obtained from a sum of squared orthonormal polynomial values at each node.
 - **[residual](https://en.wikipedia.org/wiki/Residual_(numerical_analysis))**: The part left after the contributions already represented have been subtracted.
 - **[norm](https://en.wikipedia.org/wiki/Norm_(mathematics))**: A measure of size; a weighted residual norm uses the supplied point masses.
 - **[weighted mean](https://en.wikipedia.org/wiki/Weighted_arithmetic_mean)**: An average in which each entry contributes according to its weight.
 - **[series](https://en.wikipedia.org/wiki/Series_(mathematics))**: Here, a finite sum of polynomial terms, each multiplied by its coefficient.
-- **[cosine and sine](https://en.wikipedia.org/wiki/Trigonometric_functions)**: Functions of an angle; the rule formulas use angles in radians.
+- **[cosine and sine](https://en.wikipedia.org/wiki/Trigonometric_functions)**: Functions of an angle; the rule formulas use angles in [radians](https://en.wikipedia.org/wiki/Radian).
 - **[exponential](https://en.wikipedia.org/wiki/Exponential_function)**: The function exp(x), which raises the constant e to the power x.
 - **[overflow](https://en.wikipedia.org/wiki/Arithmetic_overflow)**: A computed size that exceeds what the chosen number type can hold; polynomial evaluation can return infinity.
 - **[rounding](https://en.wikipedia.org/wiki/Rounding)**: Replacing a number by a nearby value that the number type can store.
@@ -97,8 +96,8 @@ Each term below has a hover definition where it first appears above, or a link t
 - **[differential equation](https://en.wikipedia.org/wiki/Differential_equation)**: An equation involving a function and its derivatives.
 - **<abbr title="Caller-provided entries that a routine may overwrite while computing.">scratch space</abbr>**: Caller-provided entries that a routine may overwrite while computing.
 - **<abbr title="The amount assigned to a point, or the total integral of a weight.">mass</abbr>**: The amount assigned to a point, or the total integral of a weight.
-- **<abbr title="Having no physical unit; the input descriptions say when this applies.">dimensionless</abbr>**: Having no physical unit; the input descriptions say when this applies.
-- **<abbr title="The left or right end of an interval.">endpoint</abbr>**: The left or right end of an interval.
+- **[dimensionless](https://en.wikipedia.org/wiki/Dimensionless_quantity)**: Having no physical unit; the input descriptions say when this applies.
+- **[endpoint](https://en.wikipedia.org/wiki/Interval_(mathematics))**: The left or right end of an interval.
 - **<abbr title="One pass of QL updates through the active matrix entries.">QL sweep</abbr>**: One pass of QL updates through the active matrix entries.
 - **<abbr title="In formulas, sqrt means square root, exp means exponential, pi is the circle constant, and ^ means a power.">sqrt, exp, pi and ^</abbr>**: In formulas, sqrt means square root, exp means exponential, pi is the circle constant, and ^ means a power.
 
