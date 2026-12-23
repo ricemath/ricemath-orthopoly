@@ -19,8 +19,14 @@
 #include "ricemath_orthopoly_uncertain.h"
 #ifndef RICEMATH_MEASURED_PAIR_DEFINED
 #define RICEMATH_MEASURED_PAIR_DEFINED
-typedef struct rm_measured_pair_out { rm_measured_out value; rm_measured_out derivative; } rm_measured_pair_out;
-typedef struct rm_measured_pair_out_f32 { rm_measured_out_f32 value; rm_measured_out_f32 derivative; } rm_measured_pair_out_f32;
+typedef struct rm_measured_pair_out {
+    rm_measured_out value;
+    rm_measured_out derivative;
+} rm_measured_pair_out;
+typedef struct rm_measured_pair_out_f32 {
+    rm_measured_out_f32 value;
+    rm_measured_out_f32 derivative;
+} rm_measured_pair_out_f32;
 #endif
 #ifdef __cplusplus
 extern "C" {
