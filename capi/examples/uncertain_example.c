@@ -54,6 +54,7 @@ static int run_pair(const char *label, size_t n, double x, double sd, int quiet)
 int main(void) {
     double plain;
     rm_orthopoly_error detail;
+    static const double points[4] = {2.0, 6.0, 20.0, 60.0};
     size_t n;
     int32_t status = rm_orthopoly_gen_laguerre_l(3, 0.5, 1.2, &plain, &detail);
     if (status != RM_ORTHOPOLY_OK) {
@@ -68,7 +69,7 @@ int main(void) {
     run_pair("pair, too large", 100, 1e30, 1.0, 0);
     /* Look for an order where only one output of the pair is unavailable. */
     for (n = 4; n < 2000; ++n) {
-        double x = n % 4 == 0 ? 2.0 : n % 4 == 1 ? 6.0 : n % 4 == 2 ? 20.0 : 60.0;
+        double x = points[n % 4];
         if (run_pair("pair, one output unavailable", n, x, 0.001, 1)) {
             break;
         }

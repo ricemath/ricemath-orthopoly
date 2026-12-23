@@ -7,5 +7,5 @@ int main(void) {
     rm_measured x;
     x.value = 0.5;
     x.std_dev = 0.01;
-    return (int)sizeof(rm_measured_out) + (int)x.value + RM_ORTHOPOLY_NOTE_NEAR_LIMIT;
+    return (int)sizeof(rm_measured_out) + (int)x.value + (int)x.std_dev + RM_ORTHOPOLY_NOTE_NEAR_LIMIT;
 }
