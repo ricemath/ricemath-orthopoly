@@ -160,14 +160,21 @@ text = Path('docs/pages/functions.md').read_text()
 urls = sorted(set(re.findall(r'https://en\.wikipedia\.org/wiki/[^\s]*?(?=\)(?:[ .,*:;\n]|$))', text)))
 assert urls, 'no reading links'
 def check(url):
-    request = urllib.request.Request(url.split('#')[0], method='HEAD',
-        headers={'User-Agent': 'ricemath-orthopoly-docs-link-check/1.0'})
-    with urllib.request.urlopen(request, timeout=4) as response:
-        assert response.status == 200, (url, response.status)
-        assert response.url.startswith('https://en.wikipedia.org/wiki/'), response.url
-    return url
+    try:
+        request = urllib.request.Request(url.split('#')[0], method='HEAD',
+            headers={'User-Agent': 'ricemath-orthopoly-docs-link-check/1.0'})
+        with urllib.request.urlopen(request, timeout=4) as response:
+            assert response.status == 200, response.status
+            assert response.url.startswith('https://en.wikipedia.org/wiki/'), response.url
+        return None
+    except Exception as error:
+        return f'{url}: {error}'
 with concurrent.futures.ThreadPoolExecutor(max_workers=12) as pool:
     results = list(pool.map(check, urls))
+faults = [result for result in results if result]
+for fault in faults:
+    print(fault)
+assert not faults, f'{len(faults)} reading links failed'
 print(f'{len(results)} English Wikipedia reading links: HTTP 200')
 "#;
     let status = std::process::Command::new("python3")
