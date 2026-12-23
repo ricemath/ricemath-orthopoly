@@ -17,7 +17,9 @@ fn uncomment(text: &str) -> String {
         let mut tail = line;
         loop {
             if block {
-                let Some((_, rest)) = tail.split_once("*/") else { break };
+                let Some((_, rest)) = tail.split_once("*/") else {
+                    break;
+                };
                 tail = rest;
                 block = false;
             } else {
@@ -40,9 +42,15 @@ fn uncomment(text: &str) -> String {
 
 pub(crate) fn signatures(root: &Path) -> Fallible<Rows> {
     let lib = uncomment(&fs::read_to_string(root.join("src/lib.rs"))?);
-    let mut modules: Vec<String> = lib.lines().filter_map(|line| {
-        line.trim().strip_prefix("pub mod ").and_then(|s| s.strip_suffix(';')).map(str::to_owned)
-    }).collect();
+    let mut modules: Vec<String> = lib
+        .lines()
+        .filter_map(|line| {
+            line.trim()
+                .strip_prefix("pub mod ")
+                .and_then(|s| s.strip_suffix(';'))
+                .map(str::to_owned)
+        })
+        .collect();
     modules.push("family".into());
     let mut rows = Rows::new();
     for module in modules {
@@ -50,7 +58,10 @@ pub(crate) fn signatures(root: &Path) -> Fallible<Rows> {
         for declaration in source.split("pub fn ").skip(1) {
             let (signature, _) = declaration.split_once('{').ok_or("missing function body")?;
             let name = signature.split(['<', '(']).next().ok_or("missing name")?;
-            rows.insert(format!("rust|{module}::{name}"), compact(&format!("pub fn {signature}")));
+            rows.insert(
+                format!("rust|{module}::{name}"),
+                compact(&format!("pub fn {signature}")),
+            );
         }
     }
     let float = fs::read_to_string(root.join("src/float.rs"))?;
@@ -60,10 +71,18 @@ pub(crate) fn signatures(root: &Path) -> Fallible<Rows> {
     for declaration in trait_body.split("fn ").skip(1) {
         let signature = declaration.split(';').next().ok_or("trait method")?;
         let name = signature.split('(').next().ok_or("trait method name")?;
-        rows.insert(format!("rust|Float::{name}"), compact(&format!("fn {signature};")));
+        rows.insert(
+            format!("rust|Float::{name}"),
+            compact(&format!("fn {signature};")),
+        );
     }
-    let header = uncomment(&fs::read_to_string(root.join("capi/include/ricemath_orthopoly.h"))?);
-    for declaration in header.lines().filter(|line| line.contains("rm_orthopoly_") && line.contains('(')) {
+    let header = uncomment(&fs::read_to_string(
+        root.join("capi/include/ricemath_orthopoly.h"),
+    )?);
+    for declaration in header
+        .lines()
+        .filter(|line| line.contains("rm_orthopoly_") && line.contains('('))
+    {
         let start = declaration.find("rm_orthopoly_").ok_or("C name")?;
         let name = declaration[start..].split('(').next().ok_or("C function")?;
         rows.insert(format!("c|{name}"), compact(declaration));
@@ -72,19 +91,33 @@ pub(crate) fn signatures(root: &Path) -> Fallible<Rows> {
 }
 
 fn record<T: Float>(rows: &mut Rows, name: &str, point: usize, values: &[T]) {
-    let bits = values.iter().map(|value| {
-        if T::MANTISSA_DIGITS == 24 {
-            format!("{:08x}", <f32 as Float>::from_f64(value.to_f64()).to_bits())
-        } else {
-            format!("{:016x}", value.to_f64().to_bits())
-        }
-    }).collect::<Vec<_>>().join(",");
-    rows.insert(format!("bits|{name}/{}{point}", core::any::type_name::<T>()), bits);
+    let bits = values
+        .iter()
+        .map(|value| {
+            if T::MANTISSA_DIGITS == 24 {
+                format!("{:08x}", <f32 as Float>::from_f64(value.to_f64()).to_bits())
+            } else {
+                format!("{:016x}", value.to_f64().to_bits())
+            }
+        })
+        .collect::<Vec<_>>()
+        .join(",");
+    rows.insert(
+        format!("bits|{name}/{}{point}", core::any::type_name::<T>()),
+        bits,
+    );
 }
 
 fn scalar_results<T: Float>(rows: &mut Rows) -> Result<(), Error> {
     use ricemath_orthopoly as o;
-    for (point, (n, x, a, b)) in [(2, -0.375, 0.25, -0.25), (5, 0.25, 0.75, 0.125), (9, 0.625, 1.25, 0.5)].into_iter().enumerate() {
+    for (point, (n, x, a, b)) in [
+        (2, -0.375, 0.25, -0.25),
+        (5, 0.25, 0.75, 0.125),
+        (9, 0.625, 1.25, 0.5),
+    ]
+    .into_iter()
+    .enumerate()
+    {
         let (x, a, b) = (T::from_f64(x), T::from_f64(a), T::from_f64(b));
         macro_rules! pin {
             ($name:ident, $pair:ident $(, $arg:expr)*) => {{
@@ -103,28 +136,52 @@ fn scalar_results<T: Float>(rows: &mut Rows) -> Result<(), Error> {
         pin!(gegenbauer_c, gegenbauer_c_with_derivative, a);
         pin!(jacobi_p, jacobi_p_with_derivative, a, b);
         for (tag, family) in [
-            ("legendre", Family::Legendre), ("chebyshev_t", Family::ChebyshevT),
-            ("chebyshev_u", Family::ChebyshevU), ("hermite_h", Family::HermiteH),
-            ("hermite_he", Family::HermiteHe), ("laguerre", Family::Laguerre { alpha: a }),
+            ("legendre", Family::Legendre),
+            ("chebyshev_t", Family::ChebyshevT),
+            ("chebyshev_u", Family::ChebyshevU),
+            ("hermite_h", Family::HermiteH),
+            ("hermite_he", Family::HermiteHe),
+            ("laguerre", Family::Laguerre { alpha: a }),
             ("gegenbauer", Family::Gegenbauer { lambda: a }),
             ("jacobi", Family::Jacobi { alpha: a, beta: b }),
         ] {
             // Three indices include every discrete formula regime (0, 1, general).
             for k in [0, 1, n] {
                 let (al, be) = o::recurrence_coefficients(family, k)?;
-                record(rows, &format!("recurrence_coefficients/{tag}/k{k}"), point, &[al, be]);
+                record(
+                    rows,
+                    &format!("recurrence_coefficients/{tag}/k{k}"),
+                    point,
+                    &[al, be],
+                );
             }
             let (lo, hi) = family.support();
             record(rows, &format!("Family::support/{tag}"), point, &[lo, hi]);
         }
         for (name, value) in [
-            ("abs", x.abs()), ("copysign", a.copysign(x)), ("min", x.min(a)),
-            ("max", x.max(a)), ("sqrt", a.sqrt()), ("hypot", a.hypot(x)),
-            ("ln", a.ln()), ("exp", x.exp()), ("powf", a.powf(b)),
-            ("sin", x.sin()), ("cos", x.cos()), ("ln_gamma", a.ln_gamma()),
-            ("from_f64", x), ("from_usize", T::from_usize(n)),
-        ] { record(rows, &format!("Float::{name}"), point, &[value]); }
-        record(rows, &format!("Float::to_f64/from_{}", core::any::type_name::<T>()), point, &[x.to_f64()]);
+            ("abs", x.abs()),
+            ("copysign", a.copysign(x)),
+            ("min", x.min(a)),
+            ("max", x.max(a)),
+            ("sqrt", a.sqrt()),
+            ("hypot", a.hypot(x)),
+            ("ln", a.ln()),
+            ("exp", x.exp()),
+            ("powf", a.powf(b)),
+            ("sin", x.sin()),
+            ("cos", x.cos()),
+            ("ln_gamma", a.ln_gamma()),
+            ("from_f64", x),
+            ("from_usize", T::from_usize(n)),
+        ] {
+            record(rows, &format!("Float::{name}"), point, &[value]);
+        }
+        record(
+            rows,
+            &format!("Float::to_f64/from_{}", core::any::type_name::<T>()),
+            point,
+            &[x.to_f64()],
+        );
     }
     Ok(())
 }
@@ -137,7 +194,8 @@ pub(crate) fn snapshot(root: &Path) -> Fallible<Rows> {
 }
 
 pub(crate) fn differences(pinned: &Rows, actual: &Rows) -> Vec<String> {
-    pinned.iter().filter_map(|(key, value)| {
-        (actual.get(key) != Some(value)).then(|| key.clone())
-    }).collect()
+    pinned
+        .iter()
+        .filter_map(|(key, value)| (actual.get(key) != Some(value)).then(|| key.clone()))
+        .collect()
 }
