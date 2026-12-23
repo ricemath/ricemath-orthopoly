@@ -419,6 +419,7 @@ public static unsafe class Orthopoly
     /// <summary>Gauss rule from monic recurrence coefficients.</summary>
     public static Rule GaussFromRecurrence(ReadOnlySpan<double> alpha, ReadOnlySpan<double> beta)
     {
+        SameLength(alpha.Length, beta.Length, "beta");
         int n = alpha.Length;
         var nd = new double[n]; var w = new double[n]; var work = new double[n]; NativeError e; int status;
         fixed (double* pa = alpha) fixed (double* pb = beta) fixed (double* pn = nd) fixed (double* pw = w) fixed (double* pk = work) { status = Native.gauss_from_recurrence(pa, pb, pn, pw, pk, (nuint)n, &e); }
@@ -429,6 +430,7 @@ public static unsafe class Orthopoly
     /// <summary>Stieltjes monic pairs (m of them) from nodes and weights.</summary>
     public static MonicPairs Stieltjes(ReadOnlySpan<double> nodes, ReadOnlySpan<double> weights, int m)
     {
+        SameLength(nodes.Length, weights.Length, "weights");
         var al = new double[m]; var be = new double[m]; var work = new double[2 * nodes.Length]; NativeError e; int status;
         fixed (double* pn = nodes) fixed (double* pw = weights) fixed (double* pa = al) fixed (double* pb = be) fixed (double* pk = work) { status = Native.stieltjes(pn, pw, (nuint)nodes.Length, pa, pb, (nuint)m, pk, &e); }
         Check(status, &e);
@@ -438,6 +440,7 @@ public static unsafe class Orthopoly
     /// <summary>Lanczos monic pairs (m of them) from nodes and weights.</summary>
     public static MonicPairs Lanczos(ReadOnlySpan<double> nodes, ReadOnlySpan<double> weights, int m)
     {
+        SameLength(nodes.Length, weights.Length, "weights");
         var al = new double[m]; var be = new double[m]; var work = new double[2 * nodes.Length]; NativeError e; int status;
         fixed (double* pn = nodes) fixed (double* pw = weights) fixed (double* pa = al) fixed (double* pb = be) fixed (double* pk = work) { status = Native.lanczos(pn, pw, (nuint)nodes.Length, pa, pb, (nuint)m, pk, &e); }
         Check(status, &e);
@@ -857,6 +860,7 @@ public static unsafe class Orthopoly
     /// <summary>Gauss rule from monic recurrence coefficients.</summary>
     public static RuleF32 GaussFromRecurrence(ReadOnlySpan<float> alpha, ReadOnlySpan<float> beta)
     {
+        SameLength(alpha.Length, beta.Length, "beta");
         int n = alpha.Length;
         var nd = new float[n]; var w = new float[n]; var work = new float[n]; NativeError e; int status;
         fixed (float* pa = alpha) fixed (float* pb = beta) fixed (float* pn = nd) fixed (float* pw = w) fixed (float* pk = work) { status = Native.gauss_from_recurrence_f32(pa, pb, pn, pw, pk, (nuint)n, &e); }
@@ -867,6 +871,7 @@ public static unsafe class Orthopoly
     /// <summary>Stieltjes monic pairs (m of them) from nodes and weights.</summary>
     public static MonicPairsF32 Stieltjes(ReadOnlySpan<float> nodes, ReadOnlySpan<float> weights, int m)
     {
+        SameLength(nodes.Length, weights.Length, "weights");
         var al = new float[m]; var be = new float[m]; var work = new float[2 * nodes.Length]; NativeError e; int status;
         fixed (float* pn = nodes) fixed (float* pw = weights) fixed (float* pa = al) fixed (float* pb = be) fixed (float* pk = work) { status = Native.stieltjes_f32(pn, pw, (nuint)nodes.Length, pa, pb, (nuint)m, pk, &e); }
         Check(status, &e);
@@ -876,6 +881,7 @@ public static unsafe class Orthopoly
     /// <summary>Lanczos monic pairs (m of them) from nodes and weights.</summary>
     public static MonicPairsF32 Lanczos(ReadOnlySpan<float> nodes, ReadOnlySpan<float> weights, int m)
     {
+        SameLength(nodes.Length, weights.Length, "weights");
         var al = new float[m]; var be = new float[m]; var work = new float[2 * nodes.Length]; NativeError e; int status;
         fixed (float* pn = nodes) fixed (float* pw = weights) fixed (float* pa = al) fixed (float* pb = be) fixed (float* pk = work) { status = Native.lanczos_f32(pn, pw, (nuint)nodes.Length, pa, pb, (nuint)m, pk, &e); }
         Check(status, &e);
@@ -891,6 +897,11 @@ public static unsafe class Orthopoly
     private static void Check(int status, NativeError* e)
     {
         if (status != 0) { throw OrthopolyException.FromNative(status, e); }
+    }
+
+    private static void SameLength(int expected, int found, string name)
+    {
+        if (expected != found) { throw new OrthopolyException(ErrorKind.LengthMismatch, (ulong)found, (ulong)expected, name, "length differs"); }
     }
 
     private static void CheckPlain(int status)
