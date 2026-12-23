@@ -99,12 +99,12 @@ func poly(n int, v []float64, coef jetCoef) jet {
 func kf(k int) float64 { return float64(k) }
 
 // The constants below use N=1; the arithmetic of a constant needs no more.
-func coefLegendre(k int, v []jet) (jet, jet, jet) {
+func coefLegendre(k int, _ []jet) (jet, jet, jet) {
 	k1 := kf(k + 1)
 	return cst(1, float64(2*k+1)/k1), cst(1, 0), cst(1, kf(k)/k1)
 }
 
-func coefChebT(k int, v []jet) (jet, jet, jet) {
+func coefChebT(k int, _ []jet) (jet, jet, jet) {
 	a := 2.0
 	if k == 0 {
 		a = 1
@@ -112,15 +112,15 @@ func coefChebT(k int, v []jet) (jet, jet, jet) {
 	return cst(1, a), cst(1, 0), cst(1, 1)
 }
 
-func coefChebU(k int, v []jet) (jet, jet, jet) { return cst(1, 2), cst(1, 0), cst(1, 1) }
+func coefChebU(_ int, _ []jet) (jet, jet, jet) { return cst(1, 2), cst(1, 0), cst(1, 1) }
 
-func coefHermiteH(k int, v []jet) (jet, jet, jet) {
+func coefHermiteH(k int, _ []jet) (jet, jet, jet) {
 	return cst(1, 2), cst(1, 0), cst(1, float64(2*kf(k)))
 }
 
-func coefHermiteHe(k int, v []jet) (jet, jet, jet) { return cst(1, 1), cst(1, 0), cst(1, kf(k)) }
+func coefHermiteHe(k int, _ []jet) (jet, jet, jet) { return cst(1, 1), cst(1, 0), cst(1, kf(k)) }
 
-func coefLaguerre(k int, v []jet) (jet, jet, jet) {
+func coefLaguerre(k int, _ []jet) (jet, jet, jet) {
 	k1 := kf(k + 1)
 	return cst(1, -1.0/k1), cst(1, float64(2*k+1)/k1), cst(1, kf(k)/k1)
 }
