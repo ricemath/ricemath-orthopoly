@@ -6,6 +6,7 @@
 #include <string.h>
 
 typedef int32_t (*pfn)(size_t, const double *, const double *, const double *, double *, double *, uint32_t *, double *, rm_orthopoly_error *);
+typedef void (*vf)(void);
 typedef int32_t (*p1)(size_t, double, double *, rm_orthopoly_error *);
 typedef int32_t (*p2)(size_t, double, double, double *, rm_orthopoly_error *);
 typedef int32_t (*p3)(size_t, double, double, double, double *, rm_orthopoly_error *);
@@ -13,16 +14,16 @@ typedef int32_t (*p3)(size_t, double, double, double, double *, rm_orthopoly_err
 static int failures;
 #define CHECK(c) do { if (!(c)) { failures++; fprintf(stderr, "FAIL line %d: %s\n", __LINE__, #c); } } while (0)
 
-static const struct { const char *name; int nin; pfn der; pfn val; void *plain; } T[] = {
-    {"chebyshev_t", 1, rm_orthopoly_chebyshev_t_with_derivative_propagate, rm_orthopoly_chebyshev_t_propagate, (void *)rm_orthopoly_chebyshev_t},
-    {"chebyshev_u", 1, rm_orthopoly_chebyshev_u_with_derivative_propagate, rm_orthopoly_chebyshev_u_propagate, (void *)rm_orthopoly_chebyshev_u},
-    {"legendre_p", 1, rm_orthopoly_legendre_p_with_derivative_propagate, rm_orthopoly_legendre_p_propagate, (void *)rm_orthopoly_legendre_p},
-    {"hermite_h", 1, rm_orthopoly_hermite_h_with_derivative_propagate, rm_orthopoly_hermite_h_propagate, (void *)rm_orthopoly_hermite_h},
-    {"hermite_he", 1, rm_orthopoly_hermite_he_with_derivative_propagate, rm_orthopoly_hermite_he_propagate, (void *)rm_orthopoly_hermite_he},
-    {"laguerre_l", 1, rm_orthopoly_laguerre_l_with_derivative_propagate, rm_orthopoly_laguerre_l_propagate, (void *)rm_orthopoly_laguerre_l},
-    {"gegenbauer_c", 2, rm_orthopoly_gegenbauer_c_with_derivative_propagate, rm_orthopoly_gegenbauer_c_propagate, (void *)rm_orthopoly_gegenbauer_c},
-    {"gen_laguerre_l", 2, rm_orthopoly_gen_laguerre_l_with_derivative_propagate, rm_orthopoly_gen_laguerre_l_propagate, (void *)rm_orthopoly_gen_laguerre_l},
-    {"jacobi_p", 3, rm_orthopoly_jacobi_p_with_derivative_propagate, rm_orthopoly_jacobi_p_propagate, (void *)rm_orthopoly_jacobi_p},
+static const struct { const char *name; int nin; pfn der; pfn val; vf plain; } T[] = {
+    {"chebyshev_t", 1, rm_orthopoly_chebyshev_t_with_derivative_propagate, rm_orthopoly_chebyshev_t_propagate, (vf)rm_orthopoly_chebyshev_t},
+    {"chebyshev_u", 1, rm_orthopoly_chebyshev_u_with_derivative_propagate, rm_orthopoly_chebyshev_u_propagate, (vf)rm_orthopoly_chebyshev_u},
+    {"legendre_p", 1, rm_orthopoly_legendre_p_with_derivative_propagate, rm_orthopoly_legendre_p_propagate, (vf)rm_orthopoly_legendre_p},
+    {"hermite_h", 1, rm_orthopoly_hermite_h_with_derivative_propagate, rm_orthopoly_hermite_h_propagate, (vf)rm_orthopoly_hermite_h},
+    {"hermite_he", 1, rm_orthopoly_hermite_he_with_derivative_propagate, rm_orthopoly_hermite_he_propagate, (vf)rm_orthopoly_hermite_he},
+    {"laguerre_l", 1, rm_orthopoly_laguerre_l_with_derivative_propagate, rm_orthopoly_laguerre_l_propagate, (vf)rm_orthopoly_laguerre_l},
+    {"gegenbauer_c", 2, rm_orthopoly_gegenbauer_c_with_derivative_propagate, rm_orthopoly_gegenbauer_c_propagate, (vf)rm_orthopoly_gegenbauer_c},
+    {"gen_laguerre_l", 2, rm_orthopoly_gen_laguerre_l_with_derivative_propagate, rm_orthopoly_gen_laguerre_l_propagate, (vf)rm_orthopoly_gen_laguerre_l},
+    {"jacobi_p", 3, rm_orthopoly_jacobi_p_with_derivative_propagate, rm_orthopoly_jacobi_p_propagate, (vf)rm_orthopoly_jacobi_p},
 };
 
 static int plain(int i, size_t n, const double *v, double *out) {
@@ -114,9 +115,11 @@ static void limits(void) {
     double l[2] = {0.001, 0.3};
     uint32_t note;
     rm_orthopoly_error d;
+    u[0] = 3e-3;
     CHECK(rm_orthopoly_gen_laguerre_l_propagate(3, v, u, NULL, &ov, &os, &note, g, &d) == 0);
     CHECK(note == (RM_ORTHOPOLY_NOTE_NEAR_LIMIT | (1u << 8)));
     CHECK(strstr(rm_orthopoly_note_text(note), "near_limit") != NULL);
+    u[0] = 1e-3;
     CHECK(rm_orthopoly_gegenbauer_c_propagate(3, l, u, NULL, &ov, &os, &note, g, &d) == 0);
     CHECK(note == (RM_ORTHOPOLY_NOTE_NEAR_LIMIT | (1u << 8)));
     CHECK(os > 0.0 && isfinite(g[0]) && isfinite(g[1]));
