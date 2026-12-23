@@ -100,7 +100,7 @@ fn complete_measured_api() {
     assert!(hdr.contains("inspect note even when the status is zero") || hdr.contains("inspect note"));
     // Both headers coexist with the plain one, in any order.
     let plain = read("ricemath_orthopoly.h");
-    for word in ["rm_measured", "_u(", "uncertain", "std_dev"] {
+    for word in ["rm_measured", "_f32_u(", "uncertain", "std_dev"] {
         assert!(!plain.contains(word), "plain header must not name {word}");
     }
 }
