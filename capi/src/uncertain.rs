@@ -56,31 +56,27 @@ fn to_out<T: Float, const N: usize>(
     r: Result<Propagated<T, N>, Unavailable>,
     names: &[&str; N],
 ) -> Out<T, N> {
-    match r {
-        Ok(p) => {
-            let mut note = RM_ORTHOPOLY_NOTE_NONE;
-            if let Some(w) = p.output.warning
-                && w.kind == WarningKind::NearLimit
-            {
-                let i = names.iter().position(|n| *n == w.input).unwrap_or(0);
-                note = note_of(RM_ORTHOPOLY_NOTE_NEAR_LIMIT, i);
-            }
-            Out {
-                v: p.output.value,
-                s: p.output.std_dev,
-                note,
-                g: p.gradient,
-            }
+    if let Ok(p) = r {
+        let mut note = RM_ORTHOPOLY_NOTE_NONE;
+        if let Some(w) = p.output.warning
+            && w.kind == WarningKind::NearLimit
+        {
+            let i = names.iter().position(|n| *n == w.input).unwrap_or(0);
+            note = note_of(RM_ORTHOPOLY_NOTE_NEAR_LIMIT, i);
         }
-        Err(_) => {
-            let nan = T::from_f64(f64::NAN);
-            Out {
-                v: nan,
-                s: nan,
-                note: note_of(RM_ORTHOPOLY_NOTE_UNAVAILABLE, 0),
-                g: [nan; N],
-            }
-        }
+        return Out {
+            v: p.output.value,
+            s: p.output.std_dev,
+            note,
+            g: p.gradient,
+        };
+    }
+    let nan = T::from_f64(f64::NAN);
+    Out {
+        v: nan,
+        s: nan,
+        note: note_of(RM_ORTHOPOLY_NOTE_UNAVAILABLE, 0),
+        g: [nan; N],
     }
 }
 
