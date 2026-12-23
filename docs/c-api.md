@@ -2516,9 +2516,9 @@ Some inputs come from a measurement and have a standard deviation. The optional 
 | | Plain call | Measured call |
 |---|---|---|
 | Header | `ricemath_orthopoly.h` | `ricemath_orthopoly_measured.h` |
-| Name | `rm_orthopoly_legendre_p(n, x, &out, &detail)` | `rm_orthopoly_legendre_p_u(n, x, &out, &detail)` |
-| `float` name | `rm_orthopoly_legendre_p_f32` | `rm_orthopoly_legendre_p_f32_u` |
-| Real input | `double x` | `rm_measured x`, that is `{value, std_dev}` |
+| Name | `rm_orthopoly_gen_laguerre_l(n, alpha, x, &out, &detail)` | `rm_orthopoly_gen_laguerre_l_u(n, alpha, x, &out, &detail)` |
+| `float` name | `rm_orthopoly_gen_laguerre_l_f32` | `rm_orthopoly_gen_laguerre_l_f32_u` |
+| Real inputs | `double alpha, double x` | `rm_measured alpha, rm_measured x`, each `{value, std_dev}` |
 | Output | `double *out` | `rm_measured_out *out`: `value`, `std_dev`, `note` and `reserved` (zero) |
 | With derivative | two `double` outputs | one `rm_measured_pair_out` with `value` and `derivative` |
 
@@ -2539,8 +2539,8 @@ The plain status codes also apply. For example, an `x` outside the range of the 
 Then read the `note` of each output, **also when the status is `0`**. The low 8 bits of the note are the kind. The other bits are the one-based position of the input that caused it.
 
 - `RM_ORTHOPOLY_NOTE_NONE` (0): the standard deviation is valid.
-- `RM_ORTHOPOLY_NOTE_NEAR_LIMIT` (1, `near_limit`): the status is `0` and the standard deviation is valid, but a value is less than 2 standard deviations from a corner or limit of the function. The linear estimate may be too small there. Treat the result with care.
-- `RM_ORTHOPOLY_NOTE_UNAVAILABLE` (2, `unavailable`): the status is `0`, but this output has no valid standard deviation. Its `value`, `std_dev` and gradient are NaN. Do not use them. This happens when one of several outputs, for example the derivative, jumps inside the range of the input. The other outputs keep their notes.
+- `RM_ORTHOPOLY_NOTE_NEAR_LIMIT` (1, `near_limit`): the status is `0` and the standard deviation is valid, but an input is within 2 standard deviations of the limit of its range (for example `alpha` near -1 for the generalized Laguerre polynomial) or of a corner. The estimate from a straight line may be too small there. Treat the result with care.
+- `RM_ORTHOPOLY_NOTE_UNAVAILABLE` (2, `unavailable`): the status is `0`, but this output has no valid standard deviation. Its `value`, `std_dev` and gradient are NaN. Do not use them. This happens when the calculation of one of several outputs, for example the derivative of a Hermite polynomial of high order, overflows. The other outputs keep their own notes and valid values.
 
 `rm_orthopoly_note_text(note)` returns a static text for the kind. You must not free it or change it. You can keep it as long as the program runs. The text starts with the name of the kind, for example `near_limit: input 1 is within 2 standard deviations of its limit or a corner`. For no note the text is `no note`.
 
