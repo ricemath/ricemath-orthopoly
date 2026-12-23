@@ -14,9 +14,9 @@ This library gives you the values of special families of curves, and short lists
 
 **What you can do with it:**
 
-- Get the value of a polynomial of one <abbr title="A set of polynomials with one rule, for example the Legendre family.">family</abbr> at one point: [`legendre_p`](#legendre_p).
+- Get the value of a [polynomial](https://en.wikipedia.org/wiki/Polynomial) of one <abbr title="A set of polynomials with one rule, for example the Legendre family.">family</abbr> at one point: [`legendre_p`](#legendre_p).
 - Get a value and its slope together: [`legendre_p_with_derivative`](#legendre_p_with_derivative).
-- Get the values of all orders up to `n` in one call: [`legendre_p_all`](#legendre_p_all).
+- Get the values of all <abbr title="The degree, or highest power, of a polynomial.">orders</abbr> up to `n` in one call: [`legendre_p_all`](#legendre_p_all).
 - Find the area under a smooth curve with few computations: [`gauss_legendre`](#gauss_legendre).
 - Make a rule for your own weight: [`gauss_from_recurrence`](#gauss_from_recurrence).
 - Find the value of a fitted sum of polynomials at a point: [`chebyshev_series`](#chebyshev_series).
@@ -24,15 +24,15 @@ This library gives you the values of special families of curves, and short lists
 
 **Who uses it:**
 
-- Engineers who run a costly simulation and can afford only a few runs for each integral.
-- Physicists who need the energy levels or the wave shapes of the quantum oscillator, which use Hermite polynomials.
+- Engineers who run a costly <abbr title="A numerical model of a physical or mathematical process.">simulation</abbr> and can afford only a few runs for each [integral](https://en.wikipedia.org/wiki/Integral).
+- Physicists who need the energy levels or the wave shapes of the [quantum oscillator](https://en.wikipedia.org/wiki/Quantum_harmonic_oscillator), which use [Hermite polynomials](https://en.wikipedia.org/wiki/Hermite_polynomials).
 - Data analysts who fit a smooth curve to data and then need its value at new points.
 - Embedded programmers who need exact, repeatable numbers on a small device with no memory requests.
 
 **Main topics:**
 
 - **Polynomial values.** The value of each family at a point, with its slope if you ask. See [Polynomial values](#polynomial-values) and [Polynomial](https://en.wikipedia.org/wiki/Polynomial).
-- **Recurrence coefficients.** Two numbers from the <abbr title="A rule that gives each polynomial from the two before it.">recurrence</abbr> that link each polynomial to the next. See [Recurrence coefficients](#recurrence-coefficients) and [Orthogonal polynomials](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation).
+- **Recurrence <abbr title="Numbers multiplying terms in a formula.">coefficients</abbr>.** Two numbers from the <abbr title="A rule that gives each polynomial from the two before it.">recurrence</abbr> that link each polynomial to the next. See [Recurrence coefficients](#recurrence-coefficients) and [Orthogonal polynomials](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation).
 - **Gauss rules.** Points and factors that give a good area for few points. See [Gauss rules](#gauss-rules) and [Gaussian quadrature](https://en.wikipedia.org/wiki/Gaussian_quadrature).
 - **Series sums.** The value of a sum of polynomials, added in a stable way. See [Series sums](#series-sums) and [Clenshaw algorithm](https://en.wikipedia.org/wiki/Clenshaw_algorithm).
 - **Discrete measures.** Polynomials for a finite list of weighted points. See [Discrete measures](#discrete-measures) and [Measure](https://en.wikipedia.org/wiki/Measure_(mathematics)).
@@ -44,23 +44,63 @@ Each term below has a hover definition where it first appears above, or a link t
 - **[polynomial](https://en.wikipedia.org/wiki/Polynomial)**: A sum of powers of a number, such as 1 + 2x + 3x squared.
 - **[order](https://en.wikipedia.org/wiki/Degree_of_a_polynomial)**: The highest power in a polynomial; also the position of a polynomial in its family.
 - **[orthogonal polynomials](https://en.wikipedia.org/wiki/Orthogonal_polynomials)**: A family of polynomials that do not overlap in a special sense, one for each order.
-- **family**: A set of polynomials with one rule, for example the [Legendre](https://en.wikipedia.org/wiki/Legendre_polynomials) family.
+- **<abbr title="A set of polynomials with a shared defining rule.">family</abbr>**: A set of polynomials with one rule, for example the [Legendre](https://en.wikipedia.org/wiki/Legendre_polynomials) family.
 - **[weight](https://en.wikipedia.org/wiki/Weight_function)**: A function that says how much each point counts in an integral; also the factor in a Gauss rule.
 - **[derivative](https://en.wikipedia.org/wiki/Derivative)**: The slope of a curve at a point.
 - **[recurrence](https://en.wikipedia.org/wiki/Recurrence_relation)**: A rule that gives each polynomial from the two before it.
 - **[monic](https://en.wikipedia.org/wiki/Monic_polynomial)**: A form of a polynomial where the highest power has the factor 1.
 - **[quadrature](https://en.wikipedia.org/wiki/Numerical_integration)**: The calculation of an area under a curve by a sum of a few values.
 - **[Gauss rule](https://en.wikipedia.org/wiki/Gaussian_quadrature)**: A list of nodes and weights that gives a very good area for few points.
-- **node**: A point where you compute your function in a Gauss rule.
+- **<abbr title="A point where the integrand is evaluated.">node</abbr>**: A point where you compute your function in a Gauss rule.
 - **[Clenshaw summation](https://en.wikipedia.org/wiki/Clenshaw_algorithm)**: A fast, stable way to add a series of polynomials.
-- **[Golub–Welsch method](https://en.wikipedia.org/wiki/Gaussian_quadrature#The_Golub%E2%80%93Welsch_algorithm)**: A way to find a Gauss rule from the eigenvalues of a small matrix.
-- **Stieltjes procedure**: A way to find recurrence coefficients for a list of weighted points.
-- **[Lanczos method](https://en.wikipedia.org/wiki/Lanczos_algorithm)**: A second way to find these coefficients, which keeps more digits.
+- **[Golub–Welsch method](https://en.wikipedia.org/wiki/Gaussian_quadrature#The_Golub%E2%80%93Welsch_algorithm)**: A way to find a Gauss rule from the [eigenvalues](https://en.wikipedia.org/wiki/Eigenvalues_and_eigenvectors) of a small [matrix](https://en.wikipedia.org/wiki/Matrix_(mathematics)).
+- **[Stieltjes procedure](https://en.wikipedia.org/wiki/Stieltjes_procedure)**: A way to find recurrence coefficients for a list of weighted points.
+- **[Lanczos method](https://en.wikipedia.org/wiki/Lanczos_algorithm)**: A second way to find these coefficients, which can keep more digits.
 - **[discrete measure](https://en.wikipedia.org/wiki/Dirac_measure)**: A finite list of points, each with a mass.
-- **slice**: A list of numbers that the caller makes and gives to a function.
+- **<abbr title="A view of consecutive entries in a caller-owned array.">slice</abbr>**: A list of numbers that the caller makes and gives to a function.
 - **`f32` and `f64`**: Number types with about 7 and 16 digits. See [single precision](https://en.wikipedia.org/wiki/Single-precision_floating-point_format) and [double precision](https://en.wikipedia.org/wiki/Double-precision_floating-point_format).
-- **`MAX_ORDER`**: The largest order that the library accepts: 1,048,576.
+- **<abbr title="The upper bound on accepted polynomial orders.">`MAX_ORDER`</abbr>**: The largest order that the library accepts: 1,048,576.
 - **[NaN](https://en.wikipedia.org/wiki/NaN)**: A value that means 'not a number'.
+
+- **[Legendre polynomials](https://en.wikipedia.org/wiki/Legendre_polynomials)**: The family with constant weight on -1 to 1.
+- **[Chebyshev polynomials](https://en.wikipedia.org/wiki/Chebyshev_polynomials)**: Two families on -1 to 1; the first kind uses T and the second kind uses U.
+- **[Hermite polynomials](https://en.wikipedia.org/wiki/Hermite_polynomials)**: Families on the whole number line with bell-shaped weights; H and He use different scalings.
+- **[Laguerre polynomials](https://en.wikipedia.org/wiki/Laguerre_polynomials)**: Families on 0 to infinity with a rapidly falling exponential weight.
+- **[Gegenbauer polynomials](https://en.wikipedia.org/wiki/Gegenbauer_polynomials)**: A family on -1 to 1 whose weight has the same shape at both ends.
+- **[Jacobi polynomials](https://en.wikipedia.org/wiki/Jacobi_polynomials)**: A family on -1 to 1 with separate shape parameters for the two ends.
+- **[parameter](https://en.wikipedia.org/wiki/Parameter)**: A number that selects a member of a set of families or changes its shape.
+- **[coefficient](https://en.wikipedia.org/wiki/Coefficient)**: A factor multiplying a term; recurrence coefficients link orders, and series coefficients multiply polynomials.
+- **[integral](https://en.wikipedia.org/wiki/Integral)**: The accumulated area, with sign, over a range.
+- **[integrand](https://en.wikipedia.org/wiki/Integrand)**: The function being integrated.
+- **[support](https://en.wikipedia.org/wiki/Support_(mathematics))**: The range where the weight contributes to the integral.
+- **[symmetry](https://en.wikipedia.org/wiki/Even_and_odd_functions)**: Here, a weight has the same value at x and -x.
+- **[orthonormal](https://en.wikipedia.org/wiki/Orthonormality)**: Orthogonal polynomials scaled so each has weighted squared integral 1; this differs from monic scaling.
+- **[normalization](https://en.wikipedia.org/wiki/Normalization_(mathematics))**: The choice of scale for each polynomial.
+- **[closed formula](https://en.wikipedia.org/wiki/Closed-form_expression)**: An expression that computes a result directly without an iterative search.
+- **[Newton steps](https://en.wikipedia.org/wiki/Newton%27s_method)**: Updates that use a value and slope to move a guess toward a zero.
+- **[zero or root](https://en.wikipedia.org/wiki/Zero_of_a_function)**: A point where a function has value 0.
+- **[convergence](https://en.wikipedia.org/wiki/Convergence_of_a_numerical_method)**: The approach to a result closely enough to meet the method's stopping rule.
+- **[Jacobi matrix](https://en.wikipedia.org/wiki/Jacobi_operator)**: A symmetric matrix made from monic recurrence coefficients, with entries only on three central diagonals.
+- **[implicit QL iteration](https://en.wikipedia.org/wiki/QR_algorithm)**: A repeated matrix calculation that finds eigenvalues using a triangular factor and an orthogonal factor; QL reverses the order used in QR.
+- **[plane rotation](https://en.wikipedia.org/wiki/Givens_rotation)**: A rotation in two coordinates that removes a matrix entry while preserving lengths.
+- **[Christoffel weights](https://en.wikipedia.org/wiki/Christoffel_function)**: Weights obtained from a sum of squared orthonormal polynomial values at each node.
+- **[residual](https://en.wikipedia.org/wiki/Residual_(numerical_analysis))**: The part left after the contributions already represented have been subtracted.
+- **[norm](https://en.wikipedia.org/wiki/Norm_(mathematics))**: A measure of size; a weighted residual norm uses the supplied point masses.
+- **[weighted mean](https://en.wikipedia.org/wiki/Weighted_arithmetic_mean)**: An average in which each entry contributes according to its weight.
+- **[series](https://en.wikipedia.org/wiki/Series_(mathematics))**: Here, a finite sum of polynomial terms, each multiplied by its coefficient.
+- **[cosine and sine](https://en.wikipedia.org/wiki/Trigonometric_functions)**: Functions of an angle; the rule formulas use angles in radians.
+- **[exponential](https://en.wikipedia.org/wiki/Exponential_function)**: The function exp(x), which raises the constant e to the power x.
+- **[overflow](https://en.wikipedia.org/wiki/Arithmetic_overflow)**: A computed size that exceeds what the chosen number type can hold; polynomial evaluation can return infinity.
+- **[rounding](https://en.wikipedia.org/wiki/Rounding)**: Replacing a number by a nearby value that the number type can store.
+- **[finite](https://en.wikipedia.org/wiki/Finite)**: Neither infinite nor NaN.
+- **[accuracy](https://en.wikipedia.org/wiki/Accuracy_and_precision)**: How close a computed value is to the intended value; an input limit alone does not promise accuracy.
+- **[differential equation](https://en.wikipedia.org/wiki/Differential_equation)**: An equation involving a function and its derivatives.
+- **<abbr title="Caller-provided entries that a routine may overwrite while computing.">scratch space</abbr>**: Caller-provided entries that a routine may overwrite while computing.
+- **<abbr title="The amount assigned to a point, or the total integral of a weight.">mass</abbr>**: The amount assigned to a point, or the total integral of a weight.
+- **<abbr title="Having no physical unit; the input descriptions say when this applies.">dimensionless</abbr>**: Having no physical unit; the input descriptions say when this applies.
+- **<abbr title="The left or right end of an interval.">endpoint</abbr>**: The left or right end of an interval.
+- **<abbr title="One pass of QL updates through the active matrix entries.">QL sweep</abbr>**: One pass of QL updates through the active matrix entries.
+- **<abbr title="In formulas, sqrt means square root, exp means exponential, pi is the circle constant, and ^ means a power.">sqrt, exp, pi and ^</abbr>**: In formulas, sqrt means square root, exp means exponential, pi is the circle constant, and ^ means a power.
 
 ## How the parts fit together
 
@@ -69,7 +109,7 @@ Each term below has a hover definition where it first appears above, or a link t
 *Illustration, not to scale. It shows the links between function groups, not a data format.*
 
 - **Polynomial values** ([section](#polynomial-values)). Each family has three functions: one value, a value with its slope, and all orders. Call `Family::check` first if the family has shape parameters.
-- **Usual call order for a Gauss rule.** Pick your family. Call `Family::check` ([section](#familycheck)) for the shape parameters. Call the ready-made function, such as [`gauss_legendre`](#gauss_legendre), with two empty slices of the same length. Read the nodes and weights from the slices.
+- **Usual call order for a Gauss rule.** Pick your family. Call `Family::check` ([section](#familycheck)) for the shape parameters. Call the ready-made function, such as [`gauss_legendre`](#gauss_legendre), with two output slices of the same nonzero length. Read the nodes and weights from the slices.
 - **Rules for your own weight.** Make recurrence coefficients with [`recurrence_table`](#recurrence_table) (for a known family) or with [`stieltjes`](#stieltjes) or [`lanczos`](#lanczos) (for weighted points). Their results feed [`gauss_from_recurrence`](#gauss_from_recurrence).
 - **Alternatives.** [`lanczos`](#lanczos) is an alternative to [`stieltjes`](#stieltjes) when `stieltjes` loses digits. A ready-made rule is an alternative to `gauss_from_recurrence` when your weight matches a family.
 - **Series sums** ([section](#series-sums)). Use [`chebyshev_series`](#chebyshev_series) or [`legendre_series`](#legendre_series) after you have a factor for each polynomial. They do not need the other groups.
