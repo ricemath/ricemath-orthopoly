@@ -1,3 +1,3 @@
-Scope-page test skips the uncertain module (new forms, not plain functions)
+D6 item audit in tests/sverif.rs skips src/uncertain.rs (report.md is out of scope)
 
 Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
