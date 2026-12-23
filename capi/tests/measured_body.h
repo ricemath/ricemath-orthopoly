@@ -28,6 +28,7 @@ static const P(entry) P(table)[9] = {
     E(jacobi_p, 3, SFX),
 };
 #undef E
+#undef E_
 
 /* Calls the measured form of entry e (der selects the pair form); out points to MO or PO. */
 static int P(call_u)(const P(entry) *e, int der, size_t n, const T *v, const T *u, void *out, rm_orthopoly_error *d) {
