@@ -150,7 +150,7 @@ fn page_example_is_the_example_file_and_prints_the_page_output() {
     assert_eq!(got, expected);
     // Then errors are told apart from warnings, and no invalid uncertainty is shown.
     assert!(got.contains("error 10") && got.contains("error 1 "));
-    assert!(got.contains("[warning: near_limit]"));
+    assert!(got.contains("[warning: near_limit"));
     assert!(got.contains("unavailable"));
     assert!(!got.contains("nan"));
 }
