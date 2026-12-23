@@ -3,7 +3,7 @@
 #include "ricemath_orthopoly_uncertain.h"
 #include "ricemath_orthopoly_measured.h"
 
-int rm_packaged_headers_check(void) {
+int main(void) {
     rm_measured x;
     x.value = 0.5;
     x.std_dev = 0.01;
