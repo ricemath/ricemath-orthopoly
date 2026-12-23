@@ -5,6 +5,7 @@ Definitions: families.py, evaluated with mpmath at 50 decimal digits.
 """
 
 import re
+from collections.abc import Callable
 from pathlib import Path
 
 import families
@@ -63,7 +64,7 @@ def disposition(name: str, signature: str) -> tuple[str, str, str]:
     return "in scope", limits, seams
 
 
-def seam_row(label: str, function: object, at: object) -> str:
+def seam_row(label: str, function: Callable[[families.Num], families.Num], at: families.Num) -> str:
     """Measure analytic one-sided limits and derivatives at a removable seam."""
     # A nonzero distance avoids evaluation at the excluded input itself.
     h = mp.mpf("1e-20")
@@ -72,7 +73,7 @@ def seam_row(label: str, function: object, at: object) -> str:
     # Remove the first-order displacement to estimate the limits at the seam.
     step = (right - h * sr) - (left + h * sl)
     classification = "corner (smooth)" if abs(step) <= mp.mpf("1e-8") else "jump"
-    values = [mp.nstr(v, 18) for v in (step, sl, sr)]
+    values = [str(mp.nstr(v, 18)) for v in (step, sl, sr)]
     return f"| {label} | {' | '.join(values)} | {classification} |"
 
 
@@ -80,21 +81,21 @@ def measurements() -> list[str]:
     """Calculate the real-input branches present in the scalar source routines."""
     one, zero, x = mp.mpf(1), mp.mpf(0), mp.mpf("0.25")
     rows = []
-    for component, label in [(0, "value"), (1, "x derivative")]:
+    for component, label in ((0, "value"), (1, "x derivative")):
 
-        def value(a: object, component: int = component) -> object:
+        def value(a: families.Num, component: int = component) -> families.Num:
             return families.run("gegenbauer", 4, x, a, zero, one)[component][-1]
 
         rows.append(seam_row(f"G: gegenbauer_c {label}, n=4, x=0.25, lambda=0", value, zero))
-    for k in [0, 1, 2]:
-        for component, label in [(0, "alpha_k"), (1, "beta_k")]:
+    for k in (0, 1, 2):
+        for component, label in ((0, "alpha_k"), (1, "beta_k")):
 
-            def jacobi(a: object, k: int = k, component: int = component) -> object:
+            def jacobi(a: families.Num, k: int = k, component: int = component) -> families.Num:
                 return families.monic("jacobi", k, a, x, one)[component]
 
             rows.append(seam_row(f"J: Jacobi {label}, k={k}, beta=0.25, alpha=0.25", jacobi, x))
 
-            def gegenbauer(a: object, k: int = k, component: int = component) -> object:
+            def gegenbauer(a: families.Num, k: int = k, component: int = component) -> families.Num:
                 if k == 1:
                     return zero if component == 0 else one / (2 * (a + 1))
                 return families.monic("gegenbauer", k, a, zero, one)[component]
@@ -105,7 +106,6 @@ def measurements() -> list[str]:
 
 def main() -> None:
     """Write the complete table and reproducible measurement report."""
-    mp.mp.dps = 50
     lines = [
         "# Uncertainty scope of the plain API",
         "",
@@ -241,4 +241,5 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    with mp.workdps(50):
+        main()
