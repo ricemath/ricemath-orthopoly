@@ -62,7 +62,7 @@ pub(crate) fn signatures(root: &Path) -> Fallible<Rows> {
         let name = signature.split('(').next().ok_or("trait method name")?;
         rows.insert(format!("rust|Float::{name}"), compact(&format!("fn {signature};")));
     }
-    let header = uncomment(&fs::read_to_string(root.join("capi/include/ricemath_orthopoly.h")))?;
+    let header = uncomment(&fs::read_to_string(root.join("capi/include/ricemath_orthopoly.h"))?);
     for declaration in header.lines().filter(|line| line.contains("rm_orthopoly_") && line.contains('(')) {
         let start = declaration.find("rm_orthopoly_").ok_or("C name")?;
         let name = declaration[start..].split('(').next().ok_or("C function")?;
