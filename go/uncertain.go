@@ -1,7 +1,6 @@
 package orthopoly
 
 import (
-	"errors"
 	"fmt"
 	"math"
 )
@@ -174,7 +173,7 @@ func unavailable(reason string) Propagated {
 }
 
 func propagateOne(in []Measured, u []float64, corr [][]float64, o Output, warn *Warning, name func(int) string) Propagated {
-	if len(o.Gradient) != len(in) || !finite(o.Value) || !allFinite(o.Gradient) {
+	if len(o.Gradient) != len(in) || !isFinite(o.Value) || !allFinite(o.Gradient) {
 		return unavailable("the value or the gradient is not finite")
 	}
 	g := o.Gradient
@@ -187,7 +186,7 @@ func propagateOne(in []Measured, u []float64, corr [][]float64, o Output, warn *
 			}
 		}
 		if len(near) > 0 {
-			if s.Gradient == nil || s.Step < 0 || !finite(s.Step) {
+			if s.Gradient == nil || s.Step < 0 || !isFinite(s.Step) {
 				return unavailable("the seam data are not valid")
 			}
 			best, bestU := g, -1.0
@@ -222,7 +221,7 @@ func propagateOne(in []Measured, u []float64, corr [][]float64, o Output, warn *
 			}
 		}
 	}
-	if !finite(sd) {
+	if !isFinite(sd) {
 		return unavailable("the standard deviation is not finite")
 	}
 	return Propagated{
@@ -231,11 +230,11 @@ func propagateOne(in []Measured, u []float64, corr [][]float64, o Output, warn *
 	}
 }
 
-func finite(x float64) bool { return !math.IsNaN(x) && !math.IsInf(x, 0) }
+func isFinite(x float64) bool { return !math.IsNaN(x) && !math.IsInf(x, 0) }
 
 func allFinite(a []float64) bool {
 	for _, x := range a {
-		if !finite(x) {
+		if !isFinite(x) {
 			return false
 		}
 	}
@@ -257,7 +256,7 @@ func combine(g, u []float64, r [][]float64) float64 {
 			case i == j:
 				rij = 1
 			}
-			v += g[i] * g[j] * u[i] * u[j] * rij
+			v += float64(g[i] * g[j] * u[i] * u[j] * rij)
 		}
 	}
 	if v > 0 {
@@ -305,11 +304,9 @@ func checkCorr(r [][]float64, n int) error {
 		}
 		for p := i + 1; p < n; p++ {
 			for q := i + 1; q < n; q++ {
-				a[p][q] -= a[p][i] * a[i][q] / d
+				a[p][q] -= float64(a[p][i] * a[i][q] / d)
 			}
 		}
 	}
 	return nil
 }
-
-var _ = errors.As
