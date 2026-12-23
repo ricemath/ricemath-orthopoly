@@ -728,7 +728,7 @@ require(f"<version>{version}</version>" in spec, "version differs from Cargo.tom
 require(re.search(r'<license type="expression">MIT OR Apache-2\.0</license>', spec), "licence expression")
 require("<readme>README.md</readme>" in spec, "readme field")
 require(re.search(r"<repository [^>]*url=\"https://github.com/", spec), "repository field")
-require("<projectUrl>https://ricemath.com</projectUrl>" in spec, "project url")
+require(re.search(r"<projectUrl>https://ricemath\.com/?</projectUrl>", spec), "project url")
 require("<dependency " not in spec, "the package must have no dependency")
 print("nuget package: metadata, version and native library are in place")
 PY
