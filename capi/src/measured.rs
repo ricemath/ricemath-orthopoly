@@ -91,39 +91,381 @@ macro_rules! measured {
     };
 }
 
-measured!(f64, rm_orthopoly_chebyshev_t_u, rm_orthopoly_chebyshev_t_propagate, 1, MeasuredOut<f64>, |mk| mk(0), [p_x]);
-measured!(f32, rm_orthopoly_chebyshev_t_f32_u, rm_orthopoly_chebyshev_t_propagate_f32, 1, MeasuredOut<f32>, |mk| mk(0), [p_x]);
-measured!(f64, rm_orthopoly_chebyshev_t_with_derivative_u, rm_orthopoly_chebyshev_t_with_derivative_propagate, 2, MeasuredPairOut<f64>, |mk| MeasuredPairOut { value: mk(0), derivative: mk(1) }, [p_x]);
-measured!(f32, rm_orthopoly_chebyshev_t_with_derivative_f32_u, rm_orthopoly_chebyshev_t_with_derivative_propagate_f32, 2, MeasuredPairOut<f32>, |mk| MeasuredPairOut { value: mk(0), derivative: mk(1) }, [p_x]);
-measured!(f64, rm_orthopoly_chebyshev_u_u, rm_orthopoly_chebyshev_u_propagate, 1, MeasuredOut<f64>, |mk| mk(0), [p_x]);
-measured!(f32, rm_orthopoly_chebyshev_u_f32_u, rm_orthopoly_chebyshev_u_propagate_f32, 1, MeasuredOut<f32>, |mk| mk(0), [p_x]);
-measured!(f64, rm_orthopoly_chebyshev_u_with_derivative_u, rm_orthopoly_chebyshev_u_with_derivative_propagate, 2, MeasuredPairOut<f64>, |mk| MeasuredPairOut { value: mk(0), derivative: mk(1) }, [p_x]);
-measured!(f32, rm_orthopoly_chebyshev_u_with_derivative_f32_u, rm_orthopoly_chebyshev_u_with_derivative_propagate_f32, 2, MeasuredPairOut<f32>, |mk| MeasuredPairOut { value: mk(0), derivative: mk(1) }, [p_x]);
-measured!(f64, rm_orthopoly_legendre_p_u, rm_orthopoly_legendre_p_propagate, 1, MeasuredOut<f64>, |mk| mk(0), [p_x]);
-measured!(f32, rm_orthopoly_legendre_p_f32_u, rm_orthopoly_legendre_p_propagate_f32, 1, MeasuredOut<f32>, |mk| mk(0), [p_x]);
-measured!(f64, rm_orthopoly_legendre_p_with_derivative_u, rm_orthopoly_legendre_p_with_derivative_propagate, 2, MeasuredPairOut<f64>, |mk| MeasuredPairOut { value: mk(0), derivative: mk(1) }, [p_x]);
-measured!(f32, rm_orthopoly_legendre_p_with_derivative_f32_u, rm_orthopoly_legendre_p_with_derivative_propagate_f32, 2, MeasuredPairOut<f32>, |mk| MeasuredPairOut { value: mk(0), derivative: mk(1) }, [p_x]);
-measured!(f64, rm_orthopoly_hermite_h_u, rm_orthopoly_hermite_h_propagate, 1, MeasuredOut<f64>, |mk| mk(0), [p_x]);
-measured!(f32, rm_orthopoly_hermite_h_f32_u, rm_orthopoly_hermite_h_propagate_f32, 1, MeasuredOut<f32>, |mk| mk(0), [p_x]);
-measured!(f64, rm_orthopoly_hermite_h_with_derivative_u, rm_orthopoly_hermite_h_with_derivative_propagate, 2, MeasuredPairOut<f64>, |mk| MeasuredPairOut { value: mk(0), derivative: mk(1) }, [p_x]);
-measured!(f32, rm_orthopoly_hermite_h_with_derivative_f32_u, rm_orthopoly_hermite_h_with_derivative_propagate_f32, 2, MeasuredPairOut<f32>, |mk| MeasuredPairOut { value: mk(0), derivative: mk(1) }, [p_x]);
-measured!(f64, rm_orthopoly_hermite_he_u, rm_orthopoly_hermite_he_propagate, 1, MeasuredOut<f64>, |mk| mk(0), [p_x]);
-measured!(f32, rm_orthopoly_hermite_he_f32_u, rm_orthopoly_hermite_he_propagate_f32, 1, MeasuredOut<f32>, |mk| mk(0), [p_x]);
-measured!(f64, rm_orthopoly_hermite_he_with_derivative_u, rm_orthopoly_hermite_he_with_derivative_propagate, 2, MeasuredPairOut<f64>, |mk| MeasuredPairOut { value: mk(0), derivative: mk(1) }, [p_x]);
-measured!(f32, rm_orthopoly_hermite_he_with_derivative_f32_u, rm_orthopoly_hermite_he_with_derivative_propagate_f32, 2, MeasuredPairOut<f32>, |mk| MeasuredPairOut { value: mk(0), derivative: mk(1) }, [p_x]);
-measured!(f64, rm_orthopoly_laguerre_l_u, rm_orthopoly_laguerre_l_propagate, 1, MeasuredOut<f64>, |mk| mk(0), [p_x]);
-measured!(f32, rm_orthopoly_laguerre_l_f32_u, rm_orthopoly_laguerre_l_propagate_f32, 1, MeasuredOut<f32>, |mk| mk(0), [p_x]);
-measured!(f64, rm_orthopoly_laguerre_l_with_derivative_u, rm_orthopoly_laguerre_l_with_derivative_propagate, 2, MeasuredPairOut<f64>, |mk| MeasuredPairOut { value: mk(0), derivative: mk(1) }, [p_x]);
-measured!(f32, rm_orthopoly_laguerre_l_with_derivative_f32_u, rm_orthopoly_laguerre_l_with_derivative_propagate_f32, 2, MeasuredPairOut<f32>, |mk| MeasuredPairOut { value: mk(0), derivative: mk(1) }, [p_x]);
-measured!(f64, rm_orthopoly_gegenbauer_c_u, rm_orthopoly_gegenbauer_c_propagate, 1, MeasuredOut<f64>, |mk| mk(0), [p_lambda, p_x]);
-measured!(f32, rm_orthopoly_gegenbauer_c_f32_u, rm_orthopoly_gegenbauer_c_propagate_f32, 1, MeasuredOut<f32>, |mk| mk(0), [p_lambda, p_x]);
-measured!(f64, rm_orthopoly_gegenbauer_c_with_derivative_u, rm_orthopoly_gegenbauer_c_with_derivative_propagate, 2, MeasuredPairOut<f64>, |mk| MeasuredPairOut { value: mk(0), derivative: mk(1) }, [p_lambda, p_x]);
-measured!(f32, rm_orthopoly_gegenbauer_c_with_derivative_f32_u, rm_orthopoly_gegenbauer_c_with_derivative_propagate_f32, 2, MeasuredPairOut<f32>, |mk| MeasuredPairOut { value: mk(0), derivative: mk(1) }, [p_lambda, p_x]);
-measured!(f64, rm_orthopoly_gen_laguerre_l_u, rm_orthopoly_gen_laguerre_l_propagate, 1, MeasuredOut<f64>, |mk| mk(0), [p_alpha, p_x]);
-measured!(f32, rm_orthopoly_gen_laguerre_l_f32_u, rm_orthopoly_gen_laguerre_l_propagate_f32, 1, MeasuredOut<f32>, |mk| mk(0), [p_alpha, p_x]);
-measured!(f64, rm_orthopoly_gen_laguerre_l_with_derivative_u, rm_orthopoly_gen_laguerre_l_with_derivative_propagate, 2, MeasuredPairOut<f64>, |mk| MeasuredPairOut { value: mk(0), derivative: mk(1) }, [p_alpha, p_x]);
-measured!(f32, rm_orthopoly_gen_laguerre_l_with_derivative_f32_u, rm_orthopoly_gen_laguerre_l_with_derivative_propagate_f32, 2, MeasuredPairOut<f32>, |mk| MeasuredPairOut { value: mk(0), derivative: mk(1) }, [p_alpha, p_x]);
-measured!(f64, rm_orthopoly_jacobi_p_u, rm_orthopoly_jacobi_p_propagate, 1, MeasuredOut<f64>, |mk| mk(0), [p_alpha, p_beta, p_x]);
-measured!(f32, rm_orthopoly_jacobi_p_f32_u, rm_orthopoly_jacobi_p_propagate_f32, 1, MeasuredOut<f32>, |mk| mk(0), [p_alpha, p_beta, p_x]);
-measured!(f64, rm_orthopoly_jacobi_p_with_derivative_u, rm_orthopoly_jacobi_p_with_derivative_propagate, 2, MeasuredPairOut<f64>, |mk| MeasuredPairOut { value: mk(0), derivative: mk(1) }, [p_alpha, p_beta, p_x]);
-measured!(f32, rm_orthopoly_jacobi_p_with_derivative_f32_u, rm_orthopoly_jacobi_p_with_derivative_propagate_f32, 2, MeasuredPairOut<f32>, |mk| MeasuredPairOut { value: mk(0), derivative: mk(1) }, [p_alpha, p_beta, p_x]);
+measured!(
+    f64,
+    rm_orthopoly_chebyshev_t_u,
+    rm_orthopoly_chebyshev_t_propagate,
+    1,
+    MeasuredOut<f64>,
+    |mk| mk(0),
+    [p_x]
+);
+measured!(
+    f32,
+    rm_orthopoly_chebyshev_t_f32_u,
+    rm_orthopoly_chebyshev_t_propagate_f32,
+    1,
+    MeasuredOut<f32>,
+    |mk| mk(0),
+    [p_x]
+);
+measured!(
+    f64,
+    rm_orthopoly_chebyshev_t_with_derivative_u,
+    rm_orthopoly_chebyshev_t_with_derivative_propagate,
+    2,
+    MeasuredPairOut<f64>,
+    |mk| MeasuredPairOut {
+        value: mk(0),
+        derivative: mk(1)
+    },
+    [p_x]
+);
+measured!(
+    f32,
+    rm_orthopoly_chebyshev_t_with_derivative_f32_u,
+    rm_orthopoly_chebyshev_t_with_derivative_propagate_f32,
+    2,
+    MeasuredPairOut<f32>,
+    |mk| MeasuredPairOut {
+        value: mk(0),
+        derivative: mk(1)
+    },
+    [p_x]
+);
+measured!(
+    f64,
+    rm_orthopoly_chebyshev_u_u,
+    rm_orthopoly_chebyshev_u_propagate,
+    1,
+    MeasuredOut<f64>,
+    |mk| mk(0),
+    [p_x]
+);
+measured!(
+    f32,
+    rm_orthopoly_chebyshev_u_f32_u,
+    rm_orthopoly_chebyshev_u_propagate_f32,
+    1,
+    MeasuredOut<f32>,
+    |mk| mk(0),
+    [p_x]
+);
+measured!(
+    f64,
+    rm_orthopoly_chebyshev_u_with_derivative_u,
+    rm_orthopoly_chebyshev_u_with_derivative_propagate,
+    2,
+    MeasuredPairOut<f64>,
+    |mk| MeasuredPairOut {
+        value: mk(0),
+        derivative: mk(1)
+    },
+    [p_x]
+);
+measured!(
+    f32,
+    rm_orthopoly_chebyshev_u_with_derivative_f32_u,
+    rm_orthopoly_chebyshev_u_with_derivative_propagate_f32,
+    2,
+    MeasuredPairOut<f32>,
+    |mk| MeasuredPairOut {
+        value: mk(0),
+        derivative: mk(1)
+    },
+    [p_x]
+);
+measured!(
+    f64,
+    rm_orthopoly_legendre_p_u,
+    rm_orthopoly_legendre_p_propagate,
+    1,
+    MeasuredOut<f64>,
+    |mk| mk(0),
+    [p_x]
+);
+measured!(
+    f32,
+    rm_orthopoly_legendre_p_f32_u,
+    rm_orthopoly_legendre_p_propagate_f32,
+    1,
+    MeasuredOut<f32>,
+    |mk| mk(0),
+    [p_x]
+);
+measured!(
+    f64,
+    rm_orthopoly_legendre_p_with_derivative_u,
+    rm_orthopoly_legendre_p_with_derivative_propagate,
+    2,
+    MeasuredPairOut<f64>,
+    |mk| MeasuredPairOut {
+        value: mk(0),
+        derivative: mk(1)
+    },
+    [p_x]
+);
+measured!(
+    f32,
+    rm_orthopoly_legendre_p_with_derivative_f32_u,
+    rm_orthopoly_legendre_p_with_derivative_propagate_f32,
+    2,
+    MeasuredPairOut<f32>,
+    |mk| MeasuredPairOut {
+        value: mk(0),
+        derivative: mk(1)
+    },
+    [p_x]
+);
+measured!(
+    f64,
+    rm_orthopoly_hermite_h_u,
+    rm_orthopoly_hermite_h_propagate,
+    1,
+    MeasuredOut<f64>,
+    |mk| mk(0),
+    [p_x]
+);
+measured!(
+    f32,
+    rm_orthopoly_hermite_h_f32_u,
+    rm_orthopoly_hermite_h_propagate_f32,
+    1,
+    MeasuredOut<f32>,
+    |mk| mk(0),
+    [p_x]
+);
+measured!(
+    f64,
+    rm_orthopoly_hermite_h_with_derivative_u,
+    rm_orthopoly_hermite_h_with_derivative_propagate,
+    2,
+    MeasuredPairOut<f64>,
+    |mk| MeasuredPairOut {
+        value: mk(0),
+        derivative: mk(1)
+    },
+    [p_x]
+);
+measured!(
+    f32,
+    rm_orthopoly_hermite_h_with_derivative_f32_u,
+    rm_orthopoly_hermite_h_with_derivative_propagate_f32,
+    2,
+    MeasuredPairOut<f32>,
+    |mk| MeasuredPairOut {
+        value: mk(0),
+        derivative: mk(1)
+    },
+    [p_x]
+);
+measured!(
+    f64,
+    rm_orthopoly_hermite_he_u,
+    rm_orthopoly_hermite_he_propagate,
+    1,
+    MeasuredOut<f64>,
+    |mk| mk(0),
+    [p_x]
+);
+measured!(
+    f32,
+    rm_orthopoly_hermite_he_f32_u,
+    rm_orthopoly_hermite_he_propagate_f32,
+    1,
+    MeasuredOut<f32>,
+    |mk| mk(0),
+    [p_x]
+);
+measured!(
+    f64,
+    rm_orthopoly_hermite_he_with_derivative_u,
+    rm_orthopoly_hermite_he_with_derivative_propagate,
+    2,
+    MeasuredPairOut<f64>,
+    |mk| MeasuredPairOut {
+        value: mk(0),
+        derivative: mk(1)
+    },
+    [p_x]
+);
+measured!(
+    f32,
+    rm_orthopoly_hermite_he_with_derivative_f32_u,
+    rm_orthopoly_hermite_he_with_derivative_propagate_f32,
+    2,
+    MeasuredPairOut<f32>,
+    |mk| MeasuredPairOut {
+        value: mk(0),
+        derivative: mk(1)
+    },
+    [p_x]
+);
+measured!(
+    f64,
+    rm_orthopoly_laguerre_l_u,
+    rm_orthopoly_laguerre_l_propagate,
+    1,
+    MeasuredOut<f64>,
+    |mk| mk(0),
+    [p_x]
+);
+measured!(
+    f32,
+    rm_orthopoly_laguerre_l_f32_u,
+    rm_orthopoly_laguerre_l_propagate_f32,
+    1,
+    MeasuredOut<f32>,
+    |mk| mk(0),
+    [p_x]
+);
+measured!(
+    f64,
+    rm_orthopoly_laguerre_l_with_derivative_u,
+    rm_orthopoly_laguerre_l_with_derivative_propagate,
+    2,
+    MeasuredPairOut<f64>,
+    |mk| MeasuredPairOut {
+        value: mk(0),
+        derivative: mk(1)
+    },
+    [p_x]
+);
+measured!(
+    f32,
+    rm_orthopoly_laguerre_l_with_derivative_f32_u,
+    rm_orthopoly_laguerre_l_with_derivative_propagate_f32,
+    2,
+    MeasuredPairOut<f32>,
+    |mk| MeasuredPairOut {
+        value: mk(0),
+        derivative: mk(1)
+    },
+    [p_x]
+);
+measured!(
+    f64,
+    rm_orthopoly_gegenbauer_c_u,
+    rm_orthopoly_gegenbauer_c_propagate,
+    1,
+    MeasuredOut<f64>,
+    |mk| mk(0),
+    [p_lambda, p_x]
+);
+measured!(
+    f32,
+    rm_orthopoly_gegenbauer_c_f32_u,
+    rm_orthopoly_gegenbauer_c_propagate_f32,
+    1,
+    MeasuredOut<f32>,
+    |mk| mk(0),
+    [p_lambda, p_x]
+);
+measured!(
+    f64,
+    rm_orthopoly_gegenbauer_c_with_derivative_u,
+    rm_orthopoly_gegenbauer_c_with_derivative_propagate,
+    2,
+    MeasuredPairOut<f64>,
+    |mk| MeasuredPairOut {
+        value: mk(0),
+        derivative: mk(1)
+    },
+    [p_lambda, p_x]
+);
+measured!(
+    f32,
+    rm_orthopoly_gegenbauer_c_with_derivative_f32_u,
+    rm_orthopoly_gegenbauer_c_with_derivative_propagate_f32,
+    2,
+    MeasuredPairOut<f32>,
+    |mk| MeasuredPairOut {
+        value: mk(0),
+        derivative: mk(1)
+    },
+    [p_lambda, p_x]
+);
+measured!(
+    f64,
+    rm_orthopoly_gen_laguerre_l_u,
+    rm_orthopoly_gen_laguerre_l_propagate,
+    1,
+    MeasuredOut<f64>,
+    |mk| mk(0),
+    [p_alpha, p_x]
+);
+measured!(
+    f32,
+    rm_orthopoly_gen_laguerre_l_f32_u,
+    rm_orthopoly_gen_laguerre_l_propagate_f32,
+    1,
+    MeasuredOut<f32>,
+    |mk| mk(0),
+    [p_alpha, p_x]
+);
+measured!(
+    f64,
+    rm_orthopoly_gen_laguerre_l_with_derivative_u,
+    rm_orthopoly_gen_laguerre_l_with_derivative_propagate,
+    2,
+    MeasuredPairOut<f64>,
+    |mk| MeasuredPairOut {
+        value: mk(0),
+        derivative: mk(1)
+    },
+    [p_alpha, p_x]
+);
+measured!(
+    f32,
+    rm_orthopoly_gen_laguerre_l_with_derivative_f32_u,
+    rm_orthopoly_gen_laguerre_l_with_derivative_propagate_f32,
+    2,
+    MeasuredPairOut<f32>,
+    |mk| MeasuredPairOut {
+        value: mk(0),
+        derivative: mk(1)
+    },
+    [p_alpha, p_x]
+);
+measured!(
+    f64,
+    rm_orthopoly_jacobi_p_u,
+    rm_orthopoly_jacobi_p_propagate,
+    1,
+    MeasuredOut<f64>,
+    |mk| mk(0),
+    [p_alpha, p_beta, p_x]
+);
+measured!(
+    f32,
+    rm_orthopoly_jacobi_p_f32_u,
+    rm_orthopoly_jacobi_p_propagate_f32,
+    1,
+    MeasuredOut<f32>,
+    |mk| mk(0),
+    [p_alpha, p_beta, p_x]
+);
+measured!(
+    f64,
+    rm_orthopoly_jacobi_p_with_derivative_u,
+    rm_orthopoly_jacobi_p_with_derivative_propagate,
+    2,
+    MeasuredPairOut<f64>,
+    |mk| MeasuredPairOut {
+        value: mk(0),
+        derivative: mk(1)
+    },
+    [p_alpha, p_beta, p_x]
+);
+measured!(
+    f32,
+    rm_orthopoly_jacobi_p_with_derivative_f32_u,
+    rm_orthopoly_jacobi_p_with_derivative_propagate_f32,
+    2,
+    MeasuredPairOut<f32>,
+    |mk| MeasuredPairOut {
+        value: mk(0),
+        derivative: mk(1)
+    },
+    [p_alpha, p_beta, p_x]
+);

@@ -10,14 +10,24 @@ fn root() -> PathBuf {
 fn static_lib() -> PathBuf {
     let top = root().parent().expect("workspace").to_path_buf();
     let status = Command::new("cargo")
-        .args(["build", "--offline", "--locked", "-p", "ricemath-orthopoly-capi"])
+        .args([
+            "build",
+            "--offline",
+            "--locked",
+            "-p",
+            "ricemath-orthopoly-capi",
+        ])
         .current_dir(&top)
         .status()
         .expect("cargo runs");
     assert!(status.success());
     ["release", "debug"]
         .iter()
-        .map(|p| top.join("target").join(p).join("libricemath_orthopoly_capi.a"))
+        .map(|p| {
+            top.join("target")
+                .join(p)
+                .join("libricemath_orthopoly_capi.a")
+        })
         .find(|p| p.exists())
         .expect("static library")
 }
@@ -59,11 +69,18 @@ fn in_scope() -> Vec<(String, usize, bool)> {
     let mut v = Vec::new();
     for (f, n) in families {
         for der in [false, true] {
-            let name = if der { format!("{f}_with_derivative") } else { f.to_string() };
+            let name = if der {
+                format!("{f}_with_derivative")
+            } else {
+                f.to_string()
+            };
             // Each plain function exists in both precisions with the stated parameter count.
             for suf in ["", "_f32"] {
                 let decl = format!("int32_t rm_orthopoly_{name}{suf}(");
-                let line = plain.lines().find(|l| l.starts_with(&decl)).expect("plain declaration");
+                let line = plain
+                    .lines()
+                    .find(|l| l.starts_with(&decl))
+                    .expect("plain declaration");
                 let params = line.matches(',').count() + 1;
                 assert_eq!(params, 1 + n + if der { 2 } else { 1 } + 1, "{line}");
             }
@@ -80,16 +97,41 @@ fn complete_measured_api() {
     assert_eq!(scopes.len(), 18);
     for (name, n, der) in scopes {
         for (suf, m, out) in [
-            ("", "rm_measured", if der { "rm_measured_pair_out" } else { "rm_measured_out" }),
-            ("_f32", "rm_measured_f32", if der { "rm_measured_pair_out_f32" } else { "rm_measured_out_f32" }),
+            (
+                "",
+                "rm_measured",
+                if der {
+                    "rm_measured_pair_out"
+                } else {
+                    "rm_measured_out"
+                },
+            ),
+            (
+                "_f32",
+                "rm_measured_f32",
+                if der {
+                    "rm_measured_pair_out_f32"
+                } else {
+                    "rm_measured_out_f32"
+                },
+            ),
         ] {
             let names = ["alpha", "beta", "lambda", "x"];
             let _ = names;
             let decl = format!("int32_t rm_orthopoly_{name}{suf}_u(size_t n, ");
-            let line = hdr.lines().find(|l| l.starts_with(&decl)).expect("measured declaration");
+            let line = hdr
+                .lines()
+                .find(|l| l.starts_with(&decl))
+                .expect("measured declaration");
             assert_eq!(line.matches(&format!("{m} ")).count(), n, "{line}");
-            assert!(line.ends_with(&format!("{out} *out, rm_orthopoly_error *detail);")), "{line}");
-            assert!(!line.contains("double") && !line.contains("float"), "{line}");
+            assert!(
+                line.ends_with(&format!("{out} *out, rm_orthopoly_error *detail);")),
+                "{line}"
+            );
+            assert!(
+                !line.contains("double") && !line.contains("float"),
+                "{line}"
+            );
         }
     }
     // Parameter order is the plain order: x is always last.
@@ -97,7 +139,9 @@ fn complete_measured_api() {
         let last_input = line.rfind(" x,").or_else(|| line.rfind(" x "));
         assert!(last_input.is_some() || line.contains(" x, "), "{line}");
     }
-    assert!(hdr.contains("inspect note even when the status is zero") || hdr.contains("inspect note"));
+    assert!(
+        hdr.contains("inspect note even when the status is zero") || hdr.contains("inspect note")
+    );
     // Both headers coexist with the plain one, in any order.
     let plain = read("ricemath_orthopoly.h");
     for word in ["rm_measured", "_f32_u(", "uncertain", "std_dev"] {
@@ -110,7 +154,15 @@ fn measured_c99_harness() {
     let lib = static_lib();
     let exe = out_dir("harness").join("measured");
     run(Command::new("cc")
-        .args(["-std=c99", "-Wall", "-Wextra", "-Werror", "-pedantic", "-D_POSIX_C_SOURCE=200809L", "-I"])
+        .args([
+            "-std=c99",
+            "-Wall",
+            "-Wextra",
+            "-Werror",
+            "-pedantic",
+            "-D_POSIX_C_SOURCE=200809L",
+            "-I",
+        ])
         .arg(root().join("include"))
         .arg(root().join("tests/measured.c"))
         .arg(&lib)
@@ -137,7 +189,10 @@ fn plain_consumer_unchanged_and_symbols_exported() {
     for (name, _, _) in in_scope() {
         for suf in ["", "_f32"] {
             let sym = format!("rm_orthopoly_{name}{suf}_u");
-            assert!(syms.lines().any(|l| l.ends_with(&format!(" T {sym}"))), "missing {sym}");
+            assert!(
+                syms.lines().any(|l| l.ends_with(&format!(" T {sym}"))),
+                "missing {sym}"
+            );
         }
     }
 }
