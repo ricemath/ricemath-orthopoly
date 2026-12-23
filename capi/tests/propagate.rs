@@ -7,49 +7,50 @@ fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).to_path_buf()
 }
 
-fn static_lib() -> PathBuf {
+fn static_lib() -> Option<PathBuf> {
     // The static library sits in the profile directory, an ancestor of the test binary.
-    let exe = std::env::current_exe().expect("exe path");
+    let exe = std::env::current_exe().ok()?;
     exe.ancestors()
         .map(|d| d.join("libricemath_orthopoly_capi.a"))
         .find(|p| p.exists())
-        .unwrap_or_default()
 }
 
-fn out_dir(name: &str) -> PathBuf {
+fn out_dir(name: &str) -> std::io::Result<PathBuf> {
     let dir = std::env::temp_dir().join(format!("rm_propagate_{}_{name}", std::process::id()));
-    std::fs::create_dir_all(&dir).expect("temp dir");
-    dir
+    std::fs::create_dir_all(&dir)?;
+    Ok(dir)
 }
 
-fn run(cmd: &mut Command) {
-    let out = cmd.output().expect("tool runs");
+fn run(cmd: &mut Command) -> std::io::Result<()> {
+    let out = cmd.output()?;
     assert!(
         out.status.success(),
         "{cmd:?}\n{}\n{}",
         String::from_utf8_lossy(&out.stdout),
         String::from_utf8_lossy(&out.stderr)
     );
+    Ok(())
 }
 
 #[test]
 fn propagation_reference_replay_and_scenarios() {
-    let lib = static_lib();
-    assert!(lib.exists(), "build the capi static library first: {lib:?}");
-    let exe = out_dir("harness").join("propagate");
+    let lib = static_lib().expect("build the capi static library first");
+    let exe = out_dir("harness").expect("temp dir").join("propagate");
     run(Command::new("cc")
         .args(["-std=c99", "-Wall", "-Wextra", "-Werror", "-pedantic", "-I"])
         .arg(root().join("include"))
         .arg(root().join("tests/propagate.c"))
         .arg(&lib)
         .args(["-ldl", "-lpthread", "-lm", "-o"])
-        .arg(&exe));
-    run(Command::new(&exe).arg(root().join("../tests/data/uncertain_reference.tsv")));
+        .arg(&exe))
+    .expect("cc runs");
+    run(Command::new(&exe).arg(root().join("../tests/data/uncertain_reference.tsv")))
+        .expect("harness runs");
 }
 
 #[test]
 fn guarded_measured_abi_in_both_orders_c99_and_cxx() {
-    let dir = out_dir("guard");
+    let dir = out_dir("guard").expect("temp dir");
     let inc = root().join("include");
     run(Command::new("cc")
         .args([
@@ -62,7 +63,8 @@ fn guarded_measured_abi_in_both_orders_c99_and_cxx() {
             "-I",
         ])
         .arg(&inc)
-        .arg(root().join("tests/guarded_a.c")));
+        .arg(root().join("tests/guarded_a.c")))
+    .expect("cc runs");
     for (name, order) in [
         (
             "ab.cpp",
@@ -93,7 +95,8 @@ fn guarded_measured_abi_in_both_orders_c99_and_cxx() {
                 "-I",
             ])
             .arg(&inc)
-            .arg(&src));
+            .arg(&src))
+        .expect("c++ runs");
     }
     let plain = std::fs::read(inc.join("ricemath_orthopoly.h")).expect("plain header");
     assert!(!plain.windows(11).any(|w| w == b"rm_measured"));
