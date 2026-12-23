@@ -56,7 +56,7 @@ static uint64_t bits(double x) {
 
 static int parse_list(char *s, double *o) {
     int k = 0;
-    char *t = strtok(s, ",");
+    const char *t = strtok(s, ",");
     while (t != NULL && k < 3) {
         o[k] = strtod(t, NULL);
         k++;
@@ -171,12 +171,12 @@ static void replay(const char *path) {
 }
 
 static void correlation_and_exact(void) {
-    double v[3] = {0.5, 0.25, 0.3};
-    double u[3] = {1e-3, 2e-3, 1e-3};
-    double r[9] = {1, 0.5, 0, 0.5, 1, 0, 0, 0, 1};
-    double id[9] = {1, 0, 0, 0, 1, 0, 0, 0, 1};
-    double z[3] = {0, 0, 0};
-    double ux[3] = {0, 2e-3, 0};
+    const double v[3] = {0.5, 0.25, 0.3};
+    const double u[3] = {1e-3, 2e-3, 1e-3};
+    const double r[9] = {1, 0.5, 0, 0.5, 1, 0, 0, 0, 1};
+    const double id[9] = {1, 0, 0, 0, 1, 0, 0, 0, 1};
+    const double z[3] = {0, 0, 0};
+    const double ux[3] = {0, 2e-3, 0};
     double g[3] = {0, 0, 0};
     double ov = 0;
     double os = 0;
@@ -200,7 +200,7 @@ static void correlation_and_exact(void) {
 }
 
 static void limits(void) {
-    double v[2] = {-0.995, 0.3};
+    const double v[2] = {-0.995, 0.3};
     double u[2] = {3e-3, 1e-3};
     double l[2] = {0.001, 0.3};
     double g[2] = {0, 0};
@@ -220,8 +220,8 @@ static void limits(void) {
 }
 
 static void availability(void) {
-    double v[1] = {1e300};
-    double u[1] = {1.0};
+    const double v[1] = {1e300};
+    const double u[1] = {1.0};
     double ov[2] = {-7, -7};
     double os[2] = {-7, -7};
     double g[2] = {-7, -7};
@@ -233,8 +233,8 @@ static void availability(void) {
 }
 
 static void bad_std_devs(void) {
-    double v[3] = {0.5, 0.25, 0.3};
-    double bad[3] = {-1.0, INFINITY, NAN};
+    const double v[3] = {0.5, 0.25, 0.3};
+    const double bad[3] = {-1.0, INFINITY, NAN};
     double ov = -7;
     double os = -7;
     double g[3] = {-7, -7, -7};
@@ -252,8 +252,8 @@ static void bad_std_devs(void) {
 
 static void errors(void) {
     double v[3] = {0.5, 0.25, 0.3};
-    double u[3] = {1e-3, 1e-3, 1e-3};
-    double badr[9] = {1, 2, 0, 2, 1, 0, 0, 0, 1};
+    const double u[3] = {1e-3, 1e-3, 1e-3};
+    const double badr[9] = {1, 2, 0, 2, 1, 0, 0, 0, 1};
     double ov = -7;
     double os = -7;
     double g[3] = {-7, -7, -7};
