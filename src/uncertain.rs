@@ -15,7 +15,9 @@ use crate::chebyshev::{chebyshev_t, chebyshev_t_with_derivative, chebyshev_u_wit
 use crate::error::Error;
 use crate::float::Float;
 use crate::gegenbauer::{gegenbauer_c, gegenbauer_c_with_derivative};
-use crate::hermite::{hermite_h, hermite_h_with_derivative, hermite_he, hermite_he_with_derivative};
+use crate::hermite::{
+    hermite_h, hermite_h_with_derivative, hermite_he, hermite_he_with_derivative,
+};
 use crate::jacobi::{jacobi_p, jacobi_p_with_derivative};
 use crate::laguerre::{
     gen_laguerre_l, gen_laguerre_l_with_derivative, laguerre_l, laguerre_l_with_derivative,
@@ -289,7 +291,7 @@ impl<const N: usize> Div for Jet<N> {
 
 type Coef<const N: usize> = fn(usize, &[Jet<N>; N]) -> (Jet<N>, Jet<N>, Jet<N>);
 
-/// The recurrence `p_{k+1} = (A_k x + B_k) p_k - C_k p_{k-1}` in jets; `v[0]` is `x`.
+/// The recurrence `p_{k+1} = (A_k x + B_k) p_k - C_k p_{k-1}` in jets; the last variable is `x`.
 fn poly<const N: usize>(n: usize, v: [f64; N], coef: Coef<N>) -> Jet<N> {
     let mut vars = [Jet::<N>::cst(0.0); N];
     for (i, slot) in vars.iter_mut().enumerate() {
@@ -298,7 +300,7 @@ fn poly<const N: usize>(n: usize, v: [f64; N], coef: Coef<N>) -> Jet<N> {
     let (mut p0, mut p1) = (Jet::<N>::cst(0.0), Jet::<N>::cst(1.0));
     for k in 0..n {
         let (a, b, c) = coef(k, &vars);
-        let p2 = (a * vars[0] + b) * p1 - c * p0;
+        let p2 = (a * vars[N - 1] + b) * p1 - c * p0;
         if !p2.v.is_finite() {
             return Jet::cst(f64::NAN);
         }
@@ -324,7 +326,11 @@ fn c_legendre(k: usize, _v: &[J1; 1]) -> (J1, J1, J1) {
     )
 }
 fn c_cheb_t(k: usize, _v: &[J1; 1]) -> (J1, J1, J1) {
-    (J1::cst(if k == 0 { 1.0 } else { 2.0 }), J1::cst(0.0), J1::cst(1.0))
+    (
+        J1::cst(if k == 0 { 1.0 } else { 2.0 }),
+        J1::cst(0.0),
+        J1::cst(1.0),
+    )
 }
 fn c_cheb_u(_k: usize, _v: &[J1; 1]) -> (J1, J1, J1) {
     (J1::cst(2.0), J1::cst(0.0), J1::cst(1.0))
@@ -347,22 +353,26 @@ fn c_gen_laguerre(k: usize, v: &[Jet<2>; 2]) -> (Jet<2>, Jet<2>, Jet<2>) {
     let k1 = Jet::<2>::cst(k_(k + 1));
     (
         Jet::cst(-1.0) / k1,
-        (Jet::cst((2 * k + 1) as f64) + v[1]) / k1,
-        (Jet::cst(k_(k)) + v[1]) / k1,
+        (Jet::cst((2 * k + 1) as f64) + v[0]) / k1,
+        (Jet::cst(k_(k)) + v[0]) / k1,
     )
 }
 fn c_gegenbauer(k: usize, v: &[Jet<2>; 2]) -> (Jet<2>, Jet<2>, Jet<2>) {
-    let (j, next, two) = (Jet::<2>::cst(k_(k)), Jet::<2>::cst(k_(k + 1)), Jet::<2>::cst(2.0));
+    let (j, next, two) = (
+        Jet::<2>::cst(k_(k)),
+        Jet::<2>::cst(k_(k + 1)),
+        Jet::<2>::cst(2.0),
+    );
     (
-        two * (j + v[1]) / next,
+        two * (j + v[0]) / next,
         Jet::cst(0.0),
-        (j + two * v[1] - Jet::cst(1.0)) / next,
+        (j + two * v[0] - Jet::cst(1.0)) / next,
     )
 }
 fn c_jacobi(k: usize, v: &[Jet<3>; 3]) -> (Jet<3>, Jet<3>, Jet<3>) {
     let two = Jet::<3>::cst(2.0);
     let one = Jet::<3>::cst(1.0);
-    let (alpha, beta) = (v[1], v[2]);
+    let (alpha, beta) = (v[0], v[1]);
     let sum = alpha + beta;
     if k == 0 {
         return ((sum + two) / two, (alpha - beta) / two, Jet::cst(0.0));
@@ -571,7 +581,7 @@ fn pair<T: Float, const N: usize>(
     let p = prepare(inputs.0, inputs.1, inputs.2, dom)?;
     let jet = poly(n, p.v, coef);
     let value = finish(pv, &jet.g, &p, dom);
-    let derivative = finish(pd, &jet.h[0], &p, dom);
+    let derivative = finish(pd, &jet.h[N - 1], &p, dom);
     if let (Err(e), Err(_)) = (&value, &derivative) {
         return Err(UncertainError::Unavailable(*e));
     }
@@ -587,44 +597,1418 @@ fn dom1() -> Domain<1> {
 }
 fn dom_gegenbauer() -> Domain<2> {
     Domain {
-        names: ["x", "lambda"],
-        lower: [None, Some(-0.5)],
-        hole: [false, true],
+        names: ["lambda", "x"],
+        lower: [Some(-0.5), None],
+        hole: [true, false],
     }
 }
 fn dom_alpha() -> Domain<2> {
     Domain {
-        names: ["x", "alpha"],
-        lower: [None, Some(-1.0)],
+        names: ["alpha", "x"],
+        lower: [Some(-1.0), None],
         hole: [false, false],
     }
 }
 fn dom_jacobi() -> Domain<3> {
     Domain {
-        names: ["x", "alpha", "beta"],
-        lower: [None, Some(-1.0), Some(-1.0)],
+        names: ["alpha", "beta", "x"],
+        lower: [Some(-1.0), Some(-1.0), None],
         hole: [false, false, false],
     }
 }
 
-macro_rules! uncertain_fns {
-    // One output. `$f` is the plain function, `$args` its real inputs.
-    (value $f:ident, $name:ident, $prop:ident, $n:literal, [$($a:ident),+], $plain:expr, $dom:expr, $coef:expr, $ex:literal) => {
-        #[doc = concat!("The uncertain form of [`", stringify!($f), "`]: one [`Measured`] for each real input, in the order of the plain function. The value has the bits of the plain result; the standard deviation is propagated with the exact gradient.\n\n# Usage\n\nUse when the inputs are measured. The order `n` stays a plain integer. An input within 2 standard deviations of its limit gives the `near_limit` warning.\n\n# Errors\n\n[`UncertainError::Plain`] when the plain call refuses its input; [`UncertainError::Unavailable`] when the recurrence overflows.\n\n# How it fits\n\nThe `_propagate` form gives the gradient and takes a correlation matrix.\n\n# Examples\n\n```\nuse ricemath_orthopoly::{", stringify!($name), ", Measured};\n", $ex, "\n```\n\n# See also\n\n- [`", stringify!($f), "`] for the plain call.\n- [`", stringify!($prop), "`] for the gradient and correlations.")]
-        pub fn $name<T: Float>(n: usize, $($a: Measured<T>),+) -> Result<Uncertain<T>, UncertainError> {
-            let inputs = [$($a),+];
-            let values = inputs.map(|m| m.value());
-            let sds = inputs.map(|m| m.std_dev());
-            single(n, $plain(n, &values), (&values, &sds, None), &$dom(), $coef).map(|p| p.output)
-        }
-        #[doc = concat!("The lower-level form of [`", stringify!($name), "`]: arrays of values and standard deviations, an optional correlation matrix, and the full gradient (also for an exact input).\n\n# Usage\n\nThe correlation matrix is symmetric, has a unit diagonal and is positive semidefinite.\n\n# Errors\n\n[`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], [`UncertainError::Plain`] and [`UncertainError::Unavailable`].\n\n# How it fits\n\nThe same calculation as the `_u` form, with a correlation matrix.\n\n# Examples\n\n```\nuse ricemath_orthopoly::", stringify!($prop), ";\nlet r = ", stringify!($prop), "(2, &", $ex_values!(), ", &", $ex_sds!(), ", None).unwrap();\nassert!(r.output.std_dev.is_finite());\n```\n\n# See also\n\n- [`", stringify!($name), "`] for the call without a matrix.")]
-        pub fn $prop<T: Float>(
-            n: usize,
-            values: &[T; $n],
-            std_devs: &[T; $n],
-            corr: Option<&[[T; $n]; $n]>,
-        ) -> Result<Propagated<T, $n>, UncertainError> {
-            single(n, $plain(n, values), (values, std_devs, corr), &$dom(), $coef)
-        }
-    };
+/// The uncertain form of [`chebyshev_t`]: one [`Measured`] for each real input, in the order of the plain function. The value has the bits of the plain result; the standard deviation is propagated with the exact gradient.
+///
+/// # Usage
+///
+/// Use when the inputs are measured. The order `n` stays a plain integer. An input within 2 standard deviations of its limit gives the `near_limit` warning.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] when the plain call refuses its input; [`UncertainError::Unavailable`] when the recurrence overflows.
+///
+/// # How it fits
+///
+/// The `_propagate` form gives the gradient and takes a correlation matrix.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_orthopoly::{chebyshev_t_u, Measured};
+/// let r = chebyshev_t_u(2, Measured::new(0.5_f64, 0.01).unwrap()).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`chebyshev_t`] for the plain call.
+/// - [`chebyshev_t_propagate`] for the gradient and correlations.
+pub fn chebyshev_t_u<T: Float>(n: usize, x: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    let v = [x].map(|m| m.value());
+    let s = [x].map(|m| m.std_dev());
+    single(n, chebyshev_t(n, v[0]), (&v, &s, None), &dom1(), c_cheb_t).map(|p| p.output)
+}
+
+/// The lower-level form of [`chebyshev_t_u`]: arrays of values and standard deviations, an optional correlation matrix, and the full gradient (also for an exact input).
+///
+/// # Usage
+///
+/// The correlation matrix is symmetric, has a unit diagonal and is positive semidefinite.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # How it fits
+///
+/// The same calculation as the `_u` form, with a correlation matrix.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_orthopoly::chebyshev_t_propagate;
+/// let r = chebyshev_t_propagate(2, &[0.5], &[0.01; 1], None).unwrap();
+/// assert!(r.gradient.iter().all(|g| g.is_finite()));
+/// ```
+///
+/// # See also
+///
+/// - [`chebyshev_t_u`] for the call without a matrix.
+pub fn chebyshev_t_propagate<T: Float>(
+    n: usize,
+    values: &[T; 1],
+    std_devs: &[T; 1],
+    corr: Option<&[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    let v = values;
+    single(
+        n,
+        chebyshev_t(n, v[0]),
+        (values, std_devs, corr),
+        &dom1(),
+        c_cheb_t,
+    )
+}
+
+/// The uncertain form of [`chebyshev_t_with_derivative`]: one [`Measured`] for each real input, in the order of the plain function. The value has the bits of the plain result; the standard deviation is propagated with the exact gradient.
+///
+/// # Usage
+///
+/// Use when the inputs are measured. The order `n` stays a plain integer. An input within 2 standard deviations of its limit gives the `near_limit` warning.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] when the plain call refuses its input; [`UncertainError::Unavailable`] when the recurrence overflows.
+///
+/// # How it fits
+///
+/// The `_propagate` form gives the gradient and takes a correlation matrix.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_orthopoly::{chebyshev_t_with_derivative_u, Measured};
+/// let r = chebyshev_t_with_derivative_u(2, Measured::new(0.5_f64, 0.01).unwrap()).unwrap();
+/// assert!(r.value.is_ok() && r.derivative.is_ok());
+/// ```
+///
+/// # See also
+///
+/// - [`chebyshev_t_with_derivative`] for the plain call.
+/// - [`chebyshev_t_with_derivative_propagate`] for the gradient and correlations.
+pub fn chebyshev_t_with_derivative_u<T: Float>(
+    n: usize,
+    x: Measured<T>,
+) -> Result<ValueDerivative<T>, UncertainError> {
+    let v = [x].map(|m| m.value());
+    let s = [x].map(|m| m.std_dev());
+    pair(
+        n,
+        chebyshev_t_with_derivative(n, v[0]),
+        (&v, &s, None),
+        &dom1(),
+        c_cheb_t,
+    )
+    .map(|p| ValueDerivative {
+        value: to_field(p.value),
+        derivative: to_field(p.derivative),
+    })
+}
+
+/// The lower-level form of [`chebyshev_t_with_derivative_u`]: arrays of values and standard deviations, an optional correlation matrix, and the full gradient (also for an exact input).
+///
+/// # Usage
+///
+/// The correlation matrix is symmetric, has a unit diagonal and is positive semidefinite.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # How it fits
+///
+/// The same calculation as the `_u` form, with a correlation matrix.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_orthopoly::chebyshev_t_with_derivative_propagate;
+/// let r = chebyshev_t_with_derivative_propagate(2, &[0.5], &[0.01; 1], None).unwrap();
+/// assert!(r.value.is_ok());
+/// ```
+///
+/// # See also
+///
+/// - [`chebyshev_t_with_derivative_u`] for the call without a matrix.
+pub fn chebyshev_t_with_derivative_propagate<T: Float>(
+    n: usize,
+    values: &[T; 1],
+    std_devs: &[T; 1],
+    corr: Option<&[[T; 1]; 1]>,
+) -> Result<PropagatedPair<T, 1>, UncertainError> {
+    let v = values;
+    pair(
+        n,
+        chebyshev_t_with_derivative(n, v[0]),
+        (values, std_devs, corr),
+        &dom1(),
+        c_cheb_t,
+    )
+}
+
+/// The uncertain form of [`chebyshev_u_with_derivative`]: one [`Measured`] for each real input, in the order of the plain function. The value has the bits of the plain result; the standard deviation is propagated with the exact gradient.
+///
+/// # Usage
+///
+/// Use when the inputs are measured. The order `n` stays a plain integer. An input within 2 standard deviations of its limit gives the `near_limit` warning.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] when the plain call refuses its input; [`UncertainError::Unavailable`] when the recurrence overflows.
+///
+/// # How it fits
+///
+/// The `_propagate` form gives the gradient and takes a correlation matrix.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_orthopoly::{chebyshev_u_with_derivative_u, Measured};
+/// let r = chebyshev_u_with_derivative_u(2, Measured::new(0.5_f64, 0.01).unwrap()).unwrap();
+/// assert!(r.value.is_ok() && r.derivative.is_ok());
+/// ```
+///
+/// # See also
+///
+/// - [`chebyshev_u_with_derivative`] for the plain call.
+/// - [`chebyshev_u_with_derivative_propagate`] for the gradient and correlations.
+pub fn chebyshev_u_with_derivative_u<T: Float>(
+    n: usize,
+    x: Measured<T>,
+) -> Result<ValueDerivative<T>, UncertainError> {
+    let v = [x].map(|m| m.value());
+    let s = [x].map(|m| m.std_dev());
+    pair(
+        n,
+        chebyshev_u_with_derivative(n, v[0]),
+        (&v, &s, None),
+        &dom1(),
+        c_cheb_u,
+    )
+    .map(|p| ValueDerivative {
+        value: to_field(p.value),
+        derivative: to_field(p.derivative),
+    })
+}
+
+/// The lower-level form of [`chebyshev_u_with_derivative_u`]: arrays of values and standard deviations, an optional correlation matrix, and the full gradient (also for an exact input).
+///
+/// # Usage
+///
+/// The correlation matrix is symmetric, has a unit diagonal and is positive semidefinite.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # How it fits
+///
+/// The same calculation as the `_u` form, with a correlation matrix.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_orthopoly::chebyshev_u_with_derivative_propagate;
+/// let r = chebyshev_u_with_derivative_propagate(2, &[0.5], &[0.01; 1], None).unwrap();
+/// assert!(r.value.is_ok());
+/// ```
+///
+/// # See also
+///
+/// - [`chebyshev_u_with_derivative_u`] for the call without a matrix.
+pub fn chebyshev_u_with_derivative_propagate<T: Float>(
+    n: usize,
+    values: &[T; 1],
+    std_devs: &[T; 1],
+    corr: Option<&[[T; 1]; 1]>,
+) -> Result<PropagatedPair<T, 1>, UncertainError> {
+    let v = values;
+    pair(
+        n,
+        chebyshev_u_with_derivative(n, v[0]),
+        (values, std_devs, corr),
+        &dom1(),
+        c_cheb_u,
+    )
+}
+
+/// The uncertain form of [`gegenbauer_c`]: one [`Measured`] for each real input, in the order of the plain function. The value has the bits of the plain result; the standard deviation is propagated with the exact gradient.
+///
+/// # Usage
+///
+/// Use when the inputs are measured. The order `n` stays a plain integer. An input within 2 standard deviations of its limit gives the `near_limit` warning.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] when the plain call refuses its input; [`UncertainError::Unavailable`] when the recurrence overflows.
+///
+/// # How it fits
+///
+/// The `_propagate` form gives the gradient and takes a correlation matrix.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_orthopoly::{gegenbauer_c_u, Measured};
+/// let r = gegenbauer_c_u(2, Measured::new(1.5_f64, 0.01).unwrap(), Measured::new(0.5_f64, 0.01).unwrap()).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`gegenbauer_c`] for the plain call.
+/// - [`gegenbauer_c_propagate`] for the gradient and correlations.
+pub fn gegenbauer_c_u<T: Float>(
+    n: usize,
+    lambda: Measured<T>,
+    x: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let v = [lambda, x].map(|m| m.value());
+    let s = [lambda, x].map(|m| m.std_dev());
+    single(
+        n,
+        gegenbauer_c(n, v[0], v[1]),
+        (&v, &s, None),
+        &dom_gegenbauer(),
+        c_gegenbauer,
+    )
+    .map(|p| p.output)
+}
+
+/// The lower-level form of [`gegenbauer_c_u`]: arrays of values and standard deviations, an optional correlation matrix, and the full gradient (also for an exact input).
+///
+/// # Usage
+///
+/// The correlation matrix is symmetric, has a unit diagonal and is positive semidefinite.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # How it fits
+///
+/// The same calculation as the `_u` form, with a correlation matrix.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_orthopoly::gegenbauer_c_propagate;
+/// let r = gegenbauer_c_propagate(2, &[1.5, 0.5], &[0.01; 2], None).unwrap();
+/// assert!(r.gradient.iter().all(|g| g.is_finite()));
+/// ```
+///
+/// # See also
+///
+/// - [`gegenbauer_c_u`] for the call without a matrix.
+pub fn gegenbauer_c_propagate<T: Float>(
+    n: usize,
+    values: &[T; 2],
+    std_devs: &[T; 2],
+    corr: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    let v = values;
+    single(
+        n,
+        gegenbauer_c(n, v[0], v[1]),
+        (values, std_devs, corr),
+        &dom_gegenbauer(),
+        c_gegenbauer,
+    )
+}
+
+/// The uncertain form of [`gegenbauer_c_with_derivative`]: one [`Measured`] for each real input, in the order of the plain function. The value has the bits of the plain result; the standard deviation is propagated with the exact gradient.
+///
+/// # Usage
+///
+/// Use when the inputs are measured. The order `n` stays a plain integer. An input within 2 standard deviations of its limit gives the `near_limit` warning.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] when the plain call refuses its input; [`UncertainError::Unavailable`] when the recurrence overflows.
+///
+/// # How it fits
+///
+/// The `_propagate` form gives the gradient and takes a correlation matrix.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_orthopoly::{gegenbauer_c_with_derivative_u, Measured};
+/// let r = gegenbauer_c_with_derivative_u(2, Measured::new(1.5_f64, 0.01).unwrap(), Measured::new(0.5_f64, 0.01).unwrap()).unwrap();
+/// assert!(r.value.is_ok() && r.derivative.is_ok());
+/// ```
+///
+/// # See also
+///
+/// - [`gegenbauer_c_with_derivative`] for the plain call.
+/// - [`gegenbauer_c_with_derivative_propagate`] for the gradient and correlations.
+pub fn gegenbauer_c_with_derivative_u<T: Float>(
+    n: usize,
+    lambda: Measured<T>,
+    x: Measured<T>,
+) -> Result<ValueDerivative<T>, UncertainError> {
+    let v = [lambda, x].map(|m| m.value());
+    let s = [lambda, x].map(|m| m.std_dev());
+    pair(
+        n,
+        gegenbauer_c_with_derivative(n, v[0], v[1]),
+        (&v, &s, None),
+        &dom_gegenbauer(),
+        c_gegenbauer,
+    )
+    .map(|p| ValueDerivative {
+        value: to_field(p.value),
+        derivative: to_field(p.derivative),
+    })
+}
+
+/// The lower-level form of [`gegenbauer_c_with_derivative_u`]: arrays of values and standard deviations, an optional correlation matrix, and the full gradient (also for an exact input).
+///
+/// # Usage
+///
+/// The correlation matrix is symmetric, has a unit diagonal and is positive semidefinite.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # How it fits
+///
+/// The same calculation as the `_u` form, with a correlation matrix.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_orthopoly::gegenbauer_c_with_derivative_propagate;
+/// let r = gegenbauer_c_with_derivative_propagate(2, &[1.5, 0.5], &[0.01; 2], None).unwrap();
+/// assert!(r.value.is_ok());
+/// ```
+///
+/// # See also
+///
+/// - [`gegenbauer_c_with_derivative_u`] for the call without a matrix.
+pub fn gegenbauer_c_with_derivative_propagate<T: Float>(
+    n: usize,
+    values: &[T; 2],
+    std_devs: &[T; 2],
+    corr: Option<&[[T; 2]; 2]>,
+) -> Result<PropagatedPair<T, 2>, UncertainError> {
+    let v = values;
+    pair(
+        n,
+        gegenbauer_c_with_derivative(n, v[0], v[1]),
+        (values, std_devs, corr),
+        &dom_gegenbauer(),
+        c_gegenbauer,
+    )
+}
+
+/// The uncertain form of [`hermite_h`]: one [`Measured`] for each real input, in the order of the plain function. The value has the bits of the plain result; the standard deviation is propagated with the exact gradient.
+///
+/// # Usage
+///
+/// Use when the inputs are measured. The order `n` stays a plain integer. An input within 2 standard deviations of its limit gives the `near_limit` warning.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] when the plain call refuses its input; [`UncertainError::Unavailable`] when the recurrence overflows.
+///
+/// # How it fits
+///
+/// The `_propagate` form gives the gradient and takes a correlation matrix.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_orthopoly::{hermite_h_u, Measured};
+/// let r = hermite_h_u(2, Measured::new(0.5_f64, 0.01).unwrap()).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`hermite_h`] for the plain call.
+/// - [`hermite_h_propagate`] for the gradient and correlations.
+pub fn hermite_h_u<T: Float>(n: usize, x: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    let v = [x].map(|m| m.value());
+    let s = [x].map(|m| m.std_dev());
+    single(n, hermite_h(n, v[0]), (&v, &s, None), &dom1(), c_herm_h).map(|p| p.output)
+}
+
+/// The lower-level form of [`hermite_h_u`]: arrays of values and standard deviations, an optional correlation matrix, and the full gradient (also for an exact input).
+///
+/// # Usage
+///
+/// The correlation matrix is symmetric, has a unit diagonal and is positive semidefinite.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # How it fits
+///
+/// The same calculation as the `_u` form, with a correlation matrix.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_orthopoly::hermite_h_propagate;
+/// let r = hermite_h_propagate(2, &[0.5], &[0.01; 1], None).unwrap();
+/// assert!(r.gradient.iter().all(|g| g.is_finite()));
+/// ```
+///
+/// # See also
+///
+/// - [`hermite_h_u`] for the call without a matrix.
+pub fn hermite_h_propagate<T: Float>(
+    n: usize,
+    values: &[T; 1],
+    std_devs: &[T; 1],
+    corr: Option<&[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    let v = values;
+    single(
+        n,
+        hermite_h(n, v[0]),
+        (values, std_devs, corr),
+        &dom1(),
+        c_herm_h,
+    )
+}
+
+/// The uncertain form of [`hermite_h_with_derivative`]: one [`Measured`] for each real input, in the order of the plain function. The value has the bits of the plain result; the standard deviation is propagated with the exact gradient.
+///
+/// # Usage
+///
+/// Use when the inputs are measured. The order `n` stays a plain integer. An input within 2 standard deviations of its limit gives the `near_limit` warning.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] when the plain call refuses its input; [`UncertainError::Unavailable`] when the recurrence overflows.
+///
+/// # How it fits
+///
+/// The `_propagate` form gives the gradient and takes a correlation matrix.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_orthopoly::{hermite_h_with_derivative_u, Measured};
+/// let r = hermite_h_with_derivative_u(2, Measured::new(0.5_f64, 0.01).unwrap()).unwrap();
+/// assert!(r.value.is_ok() && r.derivative.is_ok());
+/// ```
+///
+/// # See also
+///
+/// - [`hermite_h_with_derivative`] for the plain call.
+/// - [`hermite_h_with_derivative_propagate`] for the gradient and correlations.
+pub fn hermite_h_with_derivative_u<T: Float>(
+    n: usize,
+    x: Measured<T>,
+) -> Result<ValueDerivative<T>, UncertainError> {
+    let v = [x].map(|m| m.value());
+    let s = [x].map(|m| m.std_dev());
+    pair(
+        n,
+        hermite_h_with_derivative(n, v[0]),
+        (&v, &s, None),
+        &dom1(),
+        c_herm_h,
+    )
+    .map(|p| ValueDerivative {
+        value: to_field(p.value),
+        derivative: to_field(p.derivative),
+    })
+}
+
+/// The lower-level form of [`hermite_h_with_derivative_u`]: arrays of values and standard deviations, an optional correlation matrix, and the full gradient (also for an exact input).
+///
+/// # Usage
+///
+/// The correlation matrix is symmetric, has a unit diagonal and is positive semidefinite.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # How it fits
+///
+/// The same calculation as the `_u` form, with a correlation matrix.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_orthopoly::hermite_h_with_derivative_propagate;
+/// let r = hermite_h_with_derivative_propagate(2, &[0.5], &[0.01; 1], None).unwrap();
+/// assert!(r.value.is_ok());
+/// ```
+///
+/// # See also
+///
+/// - [`hermite_h_with_derivative_u`] for the call without a matrix.
+pub fn hermite_h_with_derivative_propagate<T: Float>(
+    n: usize,
+    values: &[T; 1],
+    std_devs: &[T; 1],
+    corr: Option<&[[T; 1]; 1]>,
+) -> Result<PropagatedPair<T, 1>, UncertainError> {
+    let v = values;
+    pair(
+        n,
+        hermite_h_with_derivative(n, v[0]),
+        (values, std_devs, corr),
+        &dom1(),
+        c_herm_h,
+    )
+}
+
+/// The uncertain form of [`hermite_he`]: one [`Measured`] for each real input, in the order of the plain function. The value has the bits of the plain result; the standard deviation is propagated with the exact gradient.
+///
+/// # Usage
+///
+/// Use when the inputs are measured. The order `n` stays a plain integer. An input within 2 standard deviations of its limit gives the `near_limit` warning.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] when the plain call refuses its input; [`UncertainError::Unavailable`] when the recurrence overflows.
+///
+/// # How it fits
+///
+/// The `_propagate` form gives the gradient and takes a correlation matrix.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_orthopoly::{hermite_he_u, Measured};
+/// let r = hermite_he_u(2, Measured::new(0.5_f64, 0.01).unwrap()).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`hermite_he`] for the plain call.
+/// - [`hermite_he_propagate`] for the gradient and correlations.
+pub fn hermite_he_u<T: Float>(n: usize, x: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    let v = [x].map(|m| m.value());
+    let s = [x].map(|m| m.std_dev());
+    single(n, hermite_he(n, v[0]), (&v, &s, None), &dom1(), c_herm_he).map(|p| p.output)
+}
+
+/// The lower-level form of [`hermite_he_u`]: arrays of values and standard deviations, an optional correlation matrix, and the full gradient (also for an exact input).
+///
+/// # Usage
+///
+/// The correlation matrix is symmetric, has a unit diagonal and is positive semidefinite.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # How it fits
+///
+/// The same calculation as the `_u` form, with a correlation matrix.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_orthopoly::hermite_he_propagate;
+/// let r = hermite_he_propagate(2, &[0.5], &[0.01; 1], None).unwrap();
+/// assert!(r.gradient.iter().all(|g| g.is_finite()));
+/// ```
+///
+/// # See also
+///
+/// - [`hermite_he_u`] for the call without a matrix.
+pub fn hermite_he_propagate<T: Float>(
+    n: usize,
+    values: &[T; 1],
+    std_devs: &[T; 1],
+    corr: Option<&[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    let v = values;
+    single(
+        n,
+        hermite_he(n, v[0]),
+        (values, std_devs, corr),
+        &dom1(),
+        c_herm_he,
+    )
+}
+
+/// The uncertain form of [`hermite_he_with_derivative`]: one [`Measured`] for each real input, in the order of the plain function. The value has the bits of the plain result; the standard deviation is propagated with the exact gradient.
+///
+/// # Usage
+///
+/// Use when the inputs are measured. The order `n` stays a plain integer. An input within 2 standard deviations of its limit gives the `near_limit` warning.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] when the plain call refuses its input; [`UncertainError::Unavailable`] when the recurrence overflows.
+///
+/// # How it fits
+///
+/// The `_propagate` form gives the gradient and takes a correlation matrix.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_orthopoly::{hermite_he_with_derivative_u, Measured};
+/// let r = hermite_he_with_derivative_u(2, Measured::new(0.5_f64, 0.01).unwrap()).unwrap();
+/// assert!(r.value.is_ok() && r.derivative.is_ok());
+/// ```
+///
+/// # See also
+///
+/// - [`hermite_he_with_derivative`] for the plain call.
+/// - [`hermite_he_with_derivative_propagate`] for the gradient and correlations.
+pub fn hermite_he_with_derivative_u<T: Float>(
+    n: usize,
+    x: Measured<T>,
+) -> Result<ValueDerivative<T>, UncertainError> {
+    let v = [x].map(|m| m.value());
+    let s = [x].map(|m| m.std_dev());
+    pair(
+        n,
+        hermite_he_with_derivative(n, v[0]),
+        (&v, &s, None),
+        &dom1(),
+        c_herm_he,
+    )
+    .map(|p| ValueDerivative {
+        value: to_field(p.value),
+        derivative: to_field(p.derivative),
+    })
+}
+
+/// The lower-level form of [`hermite_he_with_derivative_u`]: arrays of values and standard deviations, an optional correlation matrix, and the full gradient (also for an exact input).
+///
+/// # Usage
+///
+/// The correlation matrix is symmetric, has a unit diagonal and is positive semidefinite.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # How it fits
+///
+/// The same calculation as the `_u` form, with a correlation matrix.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_orthopoly::hermite_he_with_derivative_propagate;
+/// let r = hermite_he_with_derivative_propagate(2, &[0.5], &[0.01; 1], None).unwrap();
+/// assert!(r.value.is_ok());
+/// ```
+///
+/// # See also
+///
+/// - [`hermite_he_with_derivative_u`] for the call without a matrix.
+pub fn hermite_he_with_derivative_propagate<T: Float>(
+    n: usize,
+    values: &[T; 1],
+    std_devs: &[T; 1],
+    corr: Option<&[[T; 1]; 1]>,
+) -> Result<PropagatedPair<T, 1>, UncertainError> {
+    let v = values;
+    pair(
+        n,
+        hermite_he_with_derivative(n, v[0]),
+        (values, std_devs, corr),
+        &dom1(),
+        c_herm_he,
+    )
+}
+
+/// The uncertain form of [`jacobi_p`]: one [`Measured`] for each real input, in the order of the plain function. The value has the bits of the plain result; the standard deviation is propagated with the exact gradient.
+///
+/// # Usage
+///
+/// Use when the inputs are measured. The order `n` stays a plain integer. An input within 2 standard deviations of its limit gives the `near_limit` warning.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] when the plain call refuses its input; [`UncertainError::Unavailable`] when the recurrence overflows.
+///
+/// # How it fits
+///
+/// The `_propagate` form gives the gradient and takes a correlation matrix.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_orthopoly::{jacobi_p_u, Measured};
+/// let r = jacobi_p_u(2, Measured::new(0.5_f64, 0.01).unwrap(), Measured::new(0.25_f64, 0.01).unwrap(), Measured::new(0.5_f64, 0.01).unwrap()).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`jacobi_p`] for the plain call.
+/// - [`jacobi_p_propagate`] for the gradient and correlations.
+pub fn jacobi_p_u<T: Float>(
+    n: usize,
+    alpha: Measured<T>,
+    beta: Measured<T>,
+    x: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let v = [alpha, beta, x].map(|m| m.value());
+    let s = [alpha, beta, x].map(|m| m.std_dev());
+    single(
+        n,
+        jacobi_p(n, v[0], v[1], v[2]),
+        (&v, &s, None),
+        &dom_jacobi(),
+        c_jacobi,
+    )
+    .map(|p| p.output)
+}
+
+/// The lower-level form of [`jacobi_p_u`]: arrays of values and standard deviations, an optional correlation matrix, and the full gradient (also for an exact input).
+///
+/// # Usage
+///
+/// The correlation matrix is symmetric, has a unit diagonal and is positive semidefinite.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # How it fits
+///
+/// The same calculation as the `_u` form, with a correlation matrix.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_orthopoly::jacobi_p_propagate;
+/// let r = jacobi_p_propagate(2, &[0.5, 0.25, 0.5], &[0.01; 3], None).unwrap();
+/// assert!(r.gradient.iter().all(|g| g.is_finite()));
+/// ```
+///
+/// # See also
+///
+/// - [`jacobi_p_u`] for the call without a matrix.
+pub fn jacobi_p_propagate<T: Float>(
+    n: usize,
+    values: &[T; 3],
+    std_devs: &[T; 3],
+    corr: Option<&[[T; 3]; 3]>,
+) -> Result<Propagated<T, 3>, UncertainError> {
+    let v = values;
+    single(
+        n,
+        jacobi_p(n, v[0], v[1], v[2]),
+        (values, std_devs, corr),
+        &dom_jacobi(),
+        c_jacobi,
+    )
+}
+
+/// The uncertain form of [`jacobi_p_with_derivative`]: one [`Measured`] for each real input, in the order of the plain function. The value has the bits of the plain result; the standard deviation is propagated with the exact gradient.
+///
+/// # Usage
+///
+/// Use when the inputs are measured. The order `n` stays a plain integer. An input within 2 standard deviations of its limit gives the `near_limit` warning.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] when the plain call refuses its input; [`UncertainError::Unavailable`] when the recurrence overflows.
+///
+/// # How it fits
+///
+/// The `_propagate` form gives the gradient and takes a correlation matrix.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_orthopoly::{jacobi_p_with_derivative_u, Measured};
+/// let r = jacobi_p_with_derivative_u(2, Measured::new(0.5_f64, 0.01).unwrap(), Measured::new(0.25_f64, 0.01).unwrap(), Measured::new(0.5_f64, 0.01).unwrap()).unwrap();
+/// assert!(r.value.is_ok() && r.derivative.is_ok());
+/// ```
+///
+/// # See also
+///
+/// - [`jacobi_p_with_derivative`] for the plain call.
+/// - [`jacobi_p_with_derivative_propagate`] for the gradient and correlations.
+pub fn jacobi_p_with_derivative_u<T: Float>(
+    n: usize,
+    alpha: Measured<T>,
+    beta: Measured<T>,
+    x: Measured<T>,
+) -> Result<ValueDerivative<T>, UncertainError> {
+    let v = [alpha, beta, x].map(|m| m.value());
+    let s = [alpha, beta, x].map(|m| m.std_dev());
+    pair(
+        n,
+        jacobi_p_with_derivative(n, v[0], v[1], v[2]),
+        (&v, &s, None),
+        &dom_jacobi(),
+        c_jacobi,
+    )
+    .map(|p| ValueDerivative {
+        value: to_field(p.value),
+        derivative: to_field(p.derivative),
+    })
+}
+
+/// The lower-level form of [`jacobi_p_with_derivative_u`]: arrays of values and standard deviations, an optional correlation matrix, and the full gradient (also for an exact input).
+///
+/// # Usage
+///
+/// The correlation matrix is symmetric, has a unit diagonal and is positive semidefinite.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # How it fits
+///
+/// The same calculation as the `_u` form, with a correlation matrix.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_orthopoly::jacobi_p_with_derivative_propagate;
+/// let r = jacobi_p_with_derivative_propagate(2, &[0.5, 0.25, 0.5], &[0.01; 3], None).unwrap();
+/// assert!(r.value.is_ok());
+/// ```
+///
+/// # See also
+///
+/// - [`jacobi_p_with_derivative_u`] for the call without a matrix.
+pub fn jacobi_p_with_derivative_propagate<T: Float>(
+    n: usize,
+    values: &[T; 3],
+    std_devs: &[T; 3],
+    corr: Option<&[[T; 3]; 3]>,
+) -> Result<PropagatedPair<T, 3>, UncertainError> {
+    let v = values;
+    pair(
+        n,
+        jacobi_p_with_derivative(n, v[0], v[1], v[2]),
+        (values, std_devs, corr),
+        &dom_jacobi(),
+        c_jacobi,
+    )
+}
+
+/// The uncertain form of [`laguerre_l`]: one [`Measured`] for each real input, in the order of the plain function. The value has the bits of the plain result; the standard deviation is propagated with the exact gradient.
+///
+/// # Usage
+///
+/// Use when the inputs are measured. The order `n` stays a plain integer. An input within 2 standard deviations of its limit gives the `near_limit` warning.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] when the plain call refuses its input; [`UncertainError::Unavailable`] when the recurrence overflows.
+///
+/// # How it fits
+///
+/// The `_propagate` form gives the gradient and takes a correlation matrix.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_orthopoly::{laguerre_l_u, Measured};
+/// let r = laguerre_l_u(2, Measured::new(0.5_f64, 0.01).unwrap()).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`laguerre_l`] for the plain call.
+/// - [`laguerre_l_propagate`] for the gradient and correlations.
+pub fn laguerre_l_u<T: Float>(n: usize, x: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    let v = [x].map(|m| m.value());
+    let s = [x].map(|m| m.std_dev());
+    single(n, laguerre_l(n, v[0]), (&v, &s, None), &dom1(), c_laguerre).map(|p| p.output)
+}
+
+/// The lower-level form of [`laguerre_l_u`]: arrays of values and standard deviations, an optional correlation matrix, and the full gradient (also for an exact input).
+///
+/// # Usage
+///
+/// The correlation matrix is symmetric, has a unit diagonal and is positive semidefinite.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # How it fits
+///
+/// The same calculation as the `_u` form, with a correlation matrix.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_orthopoly::laguerre_l_propagate;
+/// let r = laguerre_l_propagate(2, &[0.5], &[0.01; 1], None).unwrap();
+/// assert!(r.gradient.iter().all(|g| g.is_finite()));
+/// ```
+///
+/// # See also
+///
+/// - [`laguerre_l_u`] for the call without a matrix.
+pub fn laguerre_l_propagate<T: Float>(
+    n: usize,
+    values: &[T; 1],
+    std_devs: &[T; 1],
+    corr: Option<&[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    let v = values;
+    single(
+        n,
+        laguerre_l(n, v[0]),
+        (values, std_devs, corr),
+        &dom1(),
+        c_laguerre,
+    )
+}
+
+/// The uncertain form of [`laguerre_l_with_derivative`]: one [`Measured`] for each real input, in the order of the plain function. The value has the bits of the plain result; the standard deviation is propagated with the exact gradient.
+///
+/// # Usage
+///
+/// Use when the inputs are measured. The order `n` stays a plain integer. An input within 2 standard deviations of its limit gives the `near_limit` warning.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] when the plain call refuses its input; [`UncertainError::Unavailable`] when the recurrence overflows.
+///
+/// # How it fits
+///
+/// The `_propagate` form gives the gradient and takes a correlation matrix.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_orthopoly::{laguerre_l_with_derivative_u, Measured};
+/// let r = laguerre_l_with_derivative_u(2, Measured::new(0.5_f64, 0.01).unwrap()).unwrap();
+/// assert!(r.value.is_ok() && r.derivative.is_ok());
+/// ```
+///
+/// # See also
+///
+/// - [`laguerre_l_with_derivative`] for the plain call.
+/// - [`laguerre_l_with_derivative_propagate`] for the gradient and correlations.
+pub fn laguerre_l_with_derivative_u<T: Float>(
+    n: usize,
+    x: Measured<T>,
+) -> Result<ValueDerivative<T>, UncertainError> {
+    let v = [x].map(|m| m.value());
+    let s = [x].map(|m| m.std_dev());
+    pair(
+        n,
+        laguerre_l_with_derivative(n, v[0]),
+        (&v, &s, None),
+        &dom1(),
+        c_laguerre,
+    )
+    .map(|p| ValueDerivative {
+        value: to_field(p.value),
+        derivative: to_field(p.derivative),
+    })
+}
+
+/// The lower-level form of [`laguerre_l_with_derivative_u`]: arrays of values and standard deviations, an optional correlation matrix, and the full gradient (also for an exact input).
+///
+/// # Usage
+///
+/// The correlation matrix is symmetric, has a unit diagonal and is positive semidefinite.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # How it fits
+///
+/// The same calculation as the `_u` form, with a correlation matrix.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_orthopoly::laguerre_l_with_derivative_propagate;
+/// let r = laguerre_l_with_derivative_propagate(2, &[0.5], &[0.01; 1], None).unwrap();
+/// assert!(r.value.is_ok());
+/// ```
+///
+/// # See also
+///
+/// - [`laguerre_l_with_derivative_u`] for the call without a matrix.
+pub fn laguerre_l_with_derivative_propagate<T: Float>(
+    n: usize,
+    values: &[T; 1],
+    std_devs: &[T; 1],
+    corr: Option<&[[T; 1]; 1]>,
+) -> Result<PropagatedPair<T, 1>, UncertainError> {
+    let v = values;
+    pair(
+        n,
+        laguerre_l_with_derivative(n, v[0]),
+        (values, std_devs, corr),
+        &dom1(),
+        c_laguerre,
+    )
+}
+
+/// The uncertain form of [`gen_laguerre_l`]: one [`Measured`] for each real input, in the order of the plain function. The value has the bits of the plain result; the standard deviation is propagated with the exact gradient.
+///
+/// # Usage
+///
+/// Use when the inputs are measured. The order `n` stays a plain integer. An input within 2 standard deviations of its limit gives the `near_limit` warning.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] when the plain call refuses its input; [`UncertainError::Unavailable`] when the recurrence overflows.
+///
+/// # How it fits
+///
+/// The `_propagate` form gives the gradient and takes a correlation matrix.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_orthopoly::{gen_laguerre_l_u, Measured};
+/// let r = gen_laguerre_l_u(2, Measured::new(0.5_f64, 0.01).unwrap(), Measured::new(0.5_f64, 0.01).unwrap()).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`gen_laguerre_l`] for the plain call.
+/// - [`gen_laguerre_l_propagate`] for the gradient and correlations.
+pub fn gen_laguerre_l_u<T: Float>(
+    n: usize,
+    alpha: Measured<T>,
+    x: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let v = [alpha, x].map(|m| m.value());
+    let s = [alpha, x].map(|m| m.std_dev());
+    single(
+        n,
+        gen_laguerre_l(n, v[0], v[1]),
+        (&v, &s, None),
+        &dom_alpha(),
+        c_gen_laguerre,
+    )
+    .map(|p| p.output)
+}
+
+/// The lower-level form of [`gen_laguerre_l_u`]: arrays of values and standard deviations, an optional correlation matrix, and the full gradient (also for an exact input).
+///
+/// # Usage
+///
+/// The correlation matrix is symmetric, has a unit diagonal and is positive semidefinite.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # How it fits
+///
+/// The same calculation as the `_u` form, with a correlation matrix.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_orthopoly::gen_laguerre_l_propagate;
+/// let r = gen_laguerre_l_propagate(2, &[0.5, 0.5], &[0.01; 2], None).unwrap();
+/// assert!(r.gradient.iter().all(|g| g.is_finite()));
+/// ```
+///
+/// # See also
+///
+/// - [`gen_laguerre_l_u`] for the call without a matrix.
+pub fn gen_laguerre_l_propagate<T: Float>(
+    n: usize,
+    values: &[T; 2],
+    std_devs: &[T; 2],
+    corr: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    let v = values;
+    single(
+        n,
+        gen_laguerre_l(n, v[0], v[1]),
+        (values, std_devs, corr),
+        &dom_alpha(),
+        c_gen_laguerre,
+    )
+}
+
+/// The uncertain form of [`gen_laguerre_l_with_derivative`]: one [`Measured`] for each real input, in the order of the plain function. The value has the bits of the plain result; the standard deviation is propagated with the exact gradient.
+///
+/// # Usage
+///
+/// Use when the inputs are measured. The order `n` stays a plain integer. An input within 2 standard deviations of its limit gives the `near_limit` warning.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] when the plain call refuses its input; [`UncertainError::Unavailable`] when the recurrence overflows.
+///
+/// # How it fits
+///
+/// The `_propagate` form gives the gradient and takes a correlation matrix.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_orthopoly::{gen_laguerre_l_with_derivative_u, Measured};
+/// let r = gen_laguerre_l_with_derivative_u(2, Measured::new(0.5_f64, 0.01).unwrap(), Measured::new(0.5_f64, 0.01).unwrap()).unwrap();
+/// assert!(r.value.is_ok() && r.derivative.is_ok());
+/// ```
+///
+/// # See also
+///
+/// - [`gen_laguerre_l_with_derivative`] for the plain call.
+/// - [`gen_laguerre_l_with_derivative_propagate`] for the gradient and correlations.
+pub fn gen_laguerre_l_with_derivative_u<T: Float>(
+    n: usize,
+    alpha: Measured<T>,
+    x: Measured<T>,
+) -> Result<ValueDerivative<T>, UncertainError> {
+    let v = [alpha, x].map(|m| m.value());
+    let s = [alpha, x].map(|m| m.std_dev());
+    pair(
+        n,
+        gen_laguerre_l_with_derivative(n, v[0], v[1]),
+        (&v, &s, None),
+        &dom_alpha(),
+        c_gen_laguerre,
+    )
+    .map(|p| ValueDerivative {
+        value: to_field(p.value),
+        derivative: to_field(p.derivative),
+    })
+}
+
+/// The lower-level form of [`gen_laguerre_l_with_derivative_u`]: arrays of values and standard deviations, an optional correlation matrix, and the full gradient (also for an exact input).
+///
+/// # Usage
+///
+/// The correlation matrix is symmetric, has a unit diagonal and is positive semidefinite.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # How it fits
+///
+/// The same calculation as the `_u` form, with a correlation matrix.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_orthopoly::gen_laguerre_l_with_derivative_propagate;
+/// let r = gen_laguerre_l_with_derivative_propagate(2, &[0.5, 0.5], &[0.01; 2], None).unwrap();
+/// assert!(r.value.is_ok());
+/// ```
+///
+/// # See also
+///
+/// - [`gen_laguerre_l_with_derivative_u`] for the call without a matrix.
+pub fn gen_laguerre_l_with_derivative_propagate<T: Float>(
+    n: usize,
+    values: &[T; 2],
+    std_devs: &[T; 2],
+    corr: Option<&[[T; 2]; 2]>,
+) -> Result<PropagatedPair<T, 2>, UncertainError> {
+    let v = values;
+    pair(
+        n,
+        gen_laguerre_l_with_derivative(n, v[0], v[1]),
+        (values, std_devs, corr),
+        &dom_alpha(),
+        c_gen_laguerre,
+    )
+}
+
+/// The uncertain form of [`legendre_p`]: one [`Measured`] for each real input, in the order of the plain function. The value has the bits of the plain result; the standard deviation is propagated with the exact gradient.
+///
+/// # Usage
+///
+/// Use when the inputs are measured. The order `n` stays a plain integer. An input within 2 standard deviations of its limit gives the `near_limit` warning.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] when the plain call refuses its input; [`UncertainError::Unavailable`] when the recurrence overflows.
+///
+/// # How it fits
+///
+/// The `_propagate` form gives the gradient and takes a correlation matrix.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_orthopoly::{legendre_p_u, Measured};
+/// let r = legendre_p_u(2, Measured::new(0.5_f64, 0.01).unwrap()).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`legendre_p`] for the plain call.
+/// - [`legendre_p_propagate`] for the gradient and correlations.
+pub fn legendre_p_u<T: Float>(n: usize, x: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    let v = [x].map(|m| m.value());
+    let s = [x].map(|m| m.std_dev());
+    single(n, legendre_p(n, v[0]), (&v, &s, None), &dom1(), c_legendre).map(|p| p.output)
+}
+
+/// The lower-level form of [`legendre_p_u`]: arrays of values and standard deviations, an optional correlation matrix, and the full gradient (also for an exact input).
+///
+/// # Usage
+///
+/// The correlation matrix is symmetric, has a unit diagonal and is positive semidefinite.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # How it fits
+///
+/// The same calculation as the `_u` form, with a correlation matrix.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_orthopoly::legendre_p_propagate;
+/// let r = legendre_p_propagate(2, &[0.5], &[0.01; 1], None).unwrap();
+/// assert!(r.gradient.iter().all(|g| g.is_finite()));
+/// ```
+///
+/// # See also
+///
+/// - [`legendre_p_u`] for the call without a matrix.
+pub fn legendre_p_propagate<T: Float>(
+    n: usize,
+    values: &[T; 1],
+    std_devs: &[T; 1],
+    corr: Option<&[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    let v = values;
+    single(
+        n,
+        legendre_p(n, v[0]),
+        (values, std_devs, corr),
+        &dom1(),
+        c_legendre,
+    )
+}
+
+/// The uncertain form of [`legendre_p_with_derivative`]: one [`Measured`] for each real input, in the order of the plain function. The value has the bits of the plain result; the standard deviation is propagated with the exact gradient.
+///
+/// # Usage
+///
+/// Use when the inputs are measured. The order `n` stays a plain integer. An input within 2 standard deviations of its limit gives the `near_limit` warning.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] when the plain call refuses its input; [`UncertainError::Unavailable`] when the recurrence overflows.
+///
+/// # How it fits
+///
+/// The `_propagate` form gives the gradient and takes a correlation matrix.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_orthopoly::{legendre_p_with_derivative_u, Measured};
+/// let r = legendre_p_with_derivative_u(2, Measured::new(0.5_f64, 0.01).unwrap()).unwrap();
+/// assert!(r.value.is_ok() && r.derivative.is_ok());
+/// ```
+///
+/// # See also
+///
+/// - [`legendre_p_with_derivative`] for the plain call.
+/// - [`legendre_p_with_derivative_propagate`] for the gradient and correlations.
+pub fn legendre_p_with_derivative_u<T: Float>(
+    n: usize,
+    x: Measured<T>,
+) -> Result<ValueDerivative<T>, UncertainError> {
+    let v = [x].map(|m| m.value());
+    let s = [x].map(|m| m.std_dev());
+    pair(
+        n,
+        legendre_p_with_derivative(n, v[0]),
+        (&v, &s, None),
+        &dom1(),
+        c_legendre,
+    )
+    .map(|p| ValueDerivative {
+        value: to_field(p.value),
+        derivative: to_field(p.derivative),
+    })
+}
+
+/// The lower-level form of [`legendre_p_with_derivative_u`]: arrays of values and standard deviations, an optional correlation matrix, and the full gradient (also for an exact input).
+///
+/// # Usage
+///
+/// The correlation matrix is symmetric, has a unit diagonal and is positive semidefinite.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], [`UncertainError::Plain`] and [`UncertainError::Unavailable`].
+///
+/// # How it fits
+///
+/// The same calculation as the `_u` form, with a correlation matrix.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_orthopoly::legendre_p_with_derivative_propagate;
+/// let r = legendre_p_with_derivative_propagate(2, &[0.5], &[0.01; 1], None).unwrap();
+/// assert!(r.value.is_ok());
+/// ```
+///
+/// # See also
+///
+/// - [`legendre_p_with_derivative_u`] for the call without a matrix.
+pub fn legendre_p_with_derivative_propagate<T: Float>(
+    n: usize,
+    values: &[T; 1],
+    std_devs: &[T; 1],
+    corr: Option<&[[T; 1]; 1]>,
+) -> Result<PropagatedPair<T, 1>, UncertainError> {
+    let v = values;
+    pair(
+        n,
+        legendre_p_with_derivative(n, v[0]),
+        (values, std_devs, corr),
+        &dom1(),
+        c_legendre,
+    )
 }

@@ -66,6 +66,7 @@ pub mod laguerre;
 pub mod legendre;
 pub mod recurrence;
 pub mod series;
+pub mod uncertain;
 
 pub use error::{Error, MAX_ORDER};
 pub use family::Family;
@@ -99,6 +100,21 @@ pub use laguerre::{
 };
 pub use recurrence::{recurrence_coefficients, recurrence_table};
 pub use series::{chebyshev_series, legendre_series};
+pub use uncertain::{
+    Field, Measured, Propagated, PropagatedPair, Unavailable, Uncertain, UncertainError,
+    ValueDerivative, Warning, WarningKind, chebyshev_t_propagate, chebyshev_t_u,
+    chebyshev_t_with_derivative_propagate, chebyshev_t_with_derivative_u,
+    chebyshev_u_with_derivative_propagate, chebyshev_u_with_derivative_u, gegenbauer_c_propagate,
+    gegenbauer_c_u, gegenbauer_c_with_derivative_propagate, gegenbauer_c_with_derivative_u,
+    gen_laguerre_l_propagate, gen_laguerre_l_u, gen_laguerre_l_with_derivative_propagate,
+    gen_laguerre_l_with_derivative_u, hermite_h_propagate, hermite_h_u,
+    hermite_h_with_derivative_propagate, hermite_h_with_derivative_u, hermite_he_propagate,
+    hermite_he_u, hermite_he_with_derivative_propagate, hermite_he_with_derivative_u,
+    jacobi_p_propagate, jacobi_p_u, jacobi_p_with_derivative_propagate, jacobi_p_with_derivative_u,
+    laguerre_l_propagate, laguerre_l_u, laguerre_l_with_derivative_propagate,
+    laguerre_l_with_derivative_u, legendre_p_propagate, legendre_p_u,
+    legendre_p_with_derivative_propagate, legendre_p_with_derivative_u,
+};
 
 /// The crate version, from `Cargo.toml`.
 ///
