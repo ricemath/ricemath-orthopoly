@@ -163,7 +163,7 @@ fn measured_c99_harness() {
             "-I",
         ])
         .arg(root().join("include"))
-        .arg(root().join("tests/measured.c"))
+        .arg(root().join("../tests/c/measured.c"))
         .arg(&lib)
         .args(["-ldl", "-lpthread", "-lm", "-o"])
         .arg(&exe))
