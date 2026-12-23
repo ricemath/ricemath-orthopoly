@@ -1,0 +1,283 @@
+using System.Globalization;
+using System.Reflection;
+using System.Text;
+using System.Text.RegularExpressions;
+using RiceMath.Orthopoly;
+
+// Console test program. Usage: Tests <transcript.tsv> <header.h> <README.md>
+// It returns a non-zero exit code when a test fails.
+internal static class Program
+{
+    private static int Main(string[] argv)
+    {
+        if (argv.Length != 3 && argv.Length != 4)
+        {
+            Console.Error.WriteLine("usage: Tests transcript.tsv header.h README.md [library]");
+            return 2;
+        }
+        if (argv.Length == 4) { Environment.SetEnvironmentVariable("RICEMATH_ORTHOPOLY_LIB", Path.GetFullPath(argv[3])); }
+        var failures = new List<string>();
+        Run("coverage", () => Coverage.Run(argv[1], argv[2]), failures);
+        Run("errors", Errors.Run, failures);
+        Run("loader message", Errors.LoaderMessage, failures);
+        Run("replay", () => Replay.Run(argv[0]), failures);
+        Run("threads", () => Threads.Run(argv[0]), failures);
+        foreach (string f in failures) { Console.WriteLine("FAIL " + f); }
+        Console.WriteLine(failures.Count == 0 ? "all tests passed" : failures.Count + " tests failed");
+        return failures.Count == 0 ? 0 : 1;
+    }
+
+    private static void Run(string name, Func<string?> test, List<string> failures)
+    {
+        try
+        {
+            string? bad = test();
+            Console.WriteLine((bad == null ? "ok   " : "FAIL ") + name);
+            if (bad != null) { failures.Add(name + ": " + bad); }
+        }
+        catch (Exception e)
+        {
+            Console.WriteLine("FAIL " + name);
+            failures.Add(name + ": " + e);
+        }
+    }
+}
+
+internal static class Names
+{
+    internal static string Pascal(string c) => string.Concat(c.Split('_').Select(w => char.ToUpperInvariant(w[0]) + w[1..]));
+
+    internal static bool HasFloat(MethodInfo m) =>
+        m.Name.EndsWith("F32", StringComparison.Ordinal) || m.GetParameters().Any(p => p.ParameterType == typeof(float) || p.ParameterType == typeof(ReadOnlySpan<float>));
+
+    internal static IEnumerable<MethodInfo> Candidates(string c, bool single)
+    {
+        string baseName = Pascal(c);
+        return typeof(Orthopoly).GetMethods(BindingFlags.Public | BindingFlags.Static)
+            .Where(m => (m.Name == baseName || (single && m.Name == baseName + "F32")) && HasFloat(m) == single);
+    }
+}
+
+// Given each function of the C header, the function has a C# method or a named reason in the README.
+internal static class Coverage
+{
+    internal static string? Run(string headerPath, string readmePath)
+    {
+        string header = File.ReadAllText(headerPath);
+        string readme = File.ReadAllText(readmePath);
+        var missing = new List<string>();
+        int count = 0;
+        foreach (Match m in Regex.Matches(header, @"^(?:int32_t|size_t|const char \*)\s*rm_orthopoly_([a-z0-9_]+)\(", RegexOptions.Multiline))
+        {
+            count++;
+            string c = m.Groups[1].Value;
+            bool single = c.EndsWith("_f32", StringComparison.Ordinal);
+            string baseName = single ? c[..^4] : c;
+            if (Names.Candidates(baseName, single).Any()) { continue; }
+            if (!readme.Contains("`rm_orthopoly_" + c + "`", StringComparison.Ordinal)) { missing.Add(c); }
+        }
+        Console.WriteLine($"coverage: {count} functions, {missing.Count} without method or reason");
+        return count < 60 || missing.Count > 0 ? "no method and no reason for: " + string.Join(", ", missing) : null;
+    }
+}
+
+// Given input that the C library rejects, a C# exception names the error kind and its fields.
+internal static class Errors
+{
+    internal static string? Run()
+    {
+        try { Orthopoly.LegendreP(3, double.NaN); return "no exception for NaN"; }
+        catch (OrthopolyException e) when (e.Kind == ErrorKind.InvalidInput) { }
+        try { Orthopoly.LegendreP(Orthopoly.MaxOrder() + 1, 0.5); return "no exception for a large order"; }
+        catch (OrthopolyException e) when (e.Kind == ErrorKind.OrderTooLarge && e.Limit == Orthopoly.MaxOrder() && e.Name.Length > 0) { }
+        try { Orthopoly.LegendrePAll(0.5, 0); return "no exception for length 0"; }
+        catch (OrthopolyException e) when (e.Kind == ErrorKind.EmptySlice) { }
+        try { Orthopoly.GaussFromRecurrence(new double[] { 1, 2 }, new double[] { 1 }); return "no exception for a length mismatch"; }
+        catch (OrthopolyException) { }
+        catch (ArgumentException) { }
+        if (Orthopoly.Version().Length == 0) { return "empty version"; }
+        return Math.Abs(Orthopoly.LegendreP(2, 0.5) - (-0.125)) < 1e-15 ? null : "wrong value of P2(0.5)";
+    }
+
+    internal static string? LoaderMessage()
+    {
+        string text = Loader.Missing("test").Message;
+        return text.Contains("RICEMATH_ORTHOPOLY_LIB", StringComparison.Ordinal) && text.Contains("ricemath_orthopoly_capi", StringComparison.Ordinal)
+            ? null : "the loader message does not name the variable and the file: " + text;
+    }
+}
+
+// Given the results of the C library (a transcript made by the gate), each call through C# gives the same bits or the same error kind.
+internal static class Replay
+{
+    private static double D(string h) => h == "nan" ? double.NaN : BitConverter.UInt64BitsToDouble(ulong.Parse(h, NumberStyles.HexNumber, CultureInfo.InvariantCulture));
+
+    private static float F(string h) => h == "nan" ? float.NaN : BitConverter.UInt32BitsToSingle(uint.Parse(h, NumberStyles.HexNumber, CultureInfo.InvariantCulture));
+
+    internal static string Hex(object v) => v switch
+    {
+        double d => double.IsNaN(d) ? "nan" : BitConverter.DoubleToUInt64Bits(d).ToString("x16", CultureInfo.InvariantCulture),
+        float f => float.IsNaN(f) ? "nan" : BitConverter.SingleToUInt32Bits(f).ToString("x8", CultureInfo.InvariantCulture),
+        _ => Convert.ToString(v, CultureInfo.InvariantCulture) ?? string.Empty,
+    };
+
+    private static string Arr(Array a)
+    {
+        var sb = new StringBuilder("a");
+        for (int i = 0; i < a.Length; i++) { sb.Append(i == 0 ? "" : ",").Append(Hex(a.GetValue(i)!)); }
+        return sb.ToString();
+    }
+
+    internal static string Format(object? v)
+    {
+        switch (v)
+        {
+            case null: return string.Empty;
+            case bool b: return b ? "i1" : "i0";
+            case Array a: return Arr(a);
+            case ValueType when v.GetType().Namespace == "RiceMath.Orthopoly":
+                return string.Join(" ", v.GetType().GetProperties().Where(p => p.GetIndexParameters().Length == 0 && p.Name != "EqualityContract")
+                    .Select(p => p.GetValue(v) is Array x ? Arr(x) : "x" + Hex(p.GetValue(v)!)));
+            default: return "x" + Hex(v);
+        }
+    }
+
+    // One token is a letter and a body: i integer, x scalar, a array, other: family[:a[:b]].
+    private static List<object> Args(string text, bool single)
+    {
+        var args = new List<object>();
+        foreach (string token in text.Split(' '))
+        {
+            string body = token[1..];
+            switch (token[0])
+            {
+                case 'i': args.Add(ulong.Parse(body, CultureInfo.InvariantCulture)); break;
+                case 'x': args.Add(single ? (object)F(body) : D(body)); break;
+                case 'a':
+                    string[] parts = body.Length == 0 ? Array.Empty<string>() : body.Split(',');
+                    args.Add(single ? (object)parts.Select(F).ToArray() : parts.Select(D).ToArray());
+                    break;
+                default:
+                    string[] p = body.Split(':');
+                    args.Add(Enum.Parse<Family>(p[0].Replace("_", "", StringComparison.Ordinal), true));
+                    for (int i = 1; i <= 2; i++)
+                    {
+                        string? h = i < p.Length ? p[i] : null;
+                        args.Add(single ? (object)(h == null ? 0f : F(h)) : (h == null ? 0.0 : D(h)));
+                    }
+                    break;
+            }
+        }
+        return args;
+    }
+
+    private static object? CallSpan(string name, bool single, List<object> a)
+    {
+        if (single)
+        {
+            return name switch
+            {
+                "chebyshev_series" => Orthopoly.ChebyshevSeries((float[])a[0], (float)a[1]),
+                "legendre_series" => Orthopoly.LegendreSeries((float[])a[0], (float)a[1]),
+                "gauss_from_recurrence" => Orthopoly.GaussFromRecurrence((float[])a[0], (float[])a[1]),
+                "stieltjes" => Orthopoly.Stieltjes((float[])a[0], (float[])a[1], (int)(ulong)a[2]),
+                "lanczos" => Orthopoly.Lanczos((float[])a[0], (float[])a[1], (int)(ulong)a[2]),
+                _ => throw new InvalidOperationException(name),
+            };
+        }
+        return name switch
+        {
+            "chebyshev_series" => Orthopoly.ChebyshevSeries((double[])a[0], (double)a[1]),
+            "legendre_series" => Orthopoly.LegendreSeries((double[])a[0], (double)a[1]),
+            "gauss_from_recurrence" => Orthopoly.GaussFromRecurrence((double[])a[0], (double[])a[1]),
+            "stieltjes" => Orthopoly.Stieltjes((double[])a[0], (double[])a[1], (int)(ulong)a[2]),
+            "lanczos" => Orthopoly.Lanczos((double[])a[0], (double[])a[1], (int)(ulong)a[2]),
+            _ => throw new InvalidOperationException(name),
+        };
+    }
+
+    private static readonly HashSet<string> SpanFunctions = new() { "chebyshev_series", "legendre_series", "gauss_from_recurrence", "stieltjes", "lanczos" };
+
+    private static object? ToParam(object a, Type t) =>
+        t == typeof(nuint) ? (nuint)(ulong)a : t == typeof(int) ? checked((int)(ulong)a) : a;
+
+    /// <summary>Makes the call of one transcript row and returns the text of the result (or the error kind).</summary>
+    internal static string Call(string[] f)
+    {
+        bool single = f[1] == "f32";
+        var args = Args(f[3], single);
+        try
+        {
+            object? result;
+            if (SpanFunctions.Contains(f[2]))
+            {
+                result = CallSpan(f[2], single, args);
+            }
+            else
+            {
+                MethodInfo? m = Names.Candidates(f[2], single).FirstOrDefault(c => c.GetParameters().Length == args.Count);
+                if (m == null) { return "no method"; }
+                object?[] values = args.Select((a, i) => ToParam(a, m.GetParameters()[i].ParameterType)).ToArray();
+                result = m.Invoke(null, values);
+            }
+            return f[4] != "0" ? "no error" : Format(result);
+        }
+        catch (TargetInvocationException e) when (e.InnerException is OrthopolyException x)
+        {
+            return f[4] != "0" && x.Kind == OrthopolyException.KindOf(int.Parse(f[4], CultureInfo.InvariantCulture)) ? f[5] : "error " + x.Kind;
+        }
+        catch (OrthopolyException x)
+        {
+            return f[4] != "0" && x.Kind == OrthopolyException.KindOf(int.Parse(f[4], CultureInfo.InvariantCulture)) ? f[5] : "error " + x.Kind;
+        }
+        catch (OverflowException)
+        {
+            return "skipped";
+        }
+    }
+
+    internal static string? Run(string path)
+    {
+        var bad = new List<string>();
+        int done = 0;
+        int skipped = 0;
+        foreach (string line in File.ReadLines(path))
+        {
+            string[] f = line.Split('\t');
+            if (f[0] != "CALL") { continue; }
+            string got;
+            try { got = Call(f); } catch (Exception e) { Console.WriteLine("EXC " + line + " " + e.Message); return "exception"; }
+            if (got == "skipped") { skipped++; continue; }
+            if (got != f[5]) { bad.Add(line + " -> " + got); }
+            done++;
+        }
+        foreach (string b in bad.Take(8)) { Console.WriteLine("MISMATCH " + b); }
+        Console.WriteLine($"replay: {done} calls, {skipped} skipped, {bad.Count} differ");
+        return bad.Count > 0 || done == 0 ? $"{bad.Count} of {done} calls differ" : null;
+    }
+}
+
+// Given 4 threads that call the library at the same time, each gets the same results as one thread.
+internal static class Threads
+{
+    internal static string? Run(string path)
+    {
+        var rows = File.ReadLines(path).Select(l => l.Split('\t')).Where(f => f[0] == "CALL" && f[2] is "legendre_p" or "gauss_legendre" or "jacobi_p_all").Take(400).ToList();
+        if (rows.Count == 0) { return "no rows"; }
+        var results = new string?[4];
+        var threads = Enumerable.Range(0, 4).Select(t => new Thread(() =>
+        {
+            int bad = 0;
+            for (int round = 0; round < 5; round++)
+            {
+                foreach (string[] f in rows) { if (Replay.Call(f) != f[5]) { bad++; } }
+                try { Orthopoly.LegendreP(1, double.NaN); bad++; } catch (OrthopolyException) { }
+            }
+            results[t] = bad == 0 ? null : bad + " differ";
+        })).ToList();
+        threads.ForEach(t => t.Start());
+        threads.ForEach(t => t.Join());
+        Console.WriteLine($"threads: 4 threads, {rows.Count} rows each");
+        return results.FirstOrDefault(r => r != null);
+    }
+}

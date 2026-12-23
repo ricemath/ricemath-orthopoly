@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>RiceMath.Orthopoly</AssemblyName>
+    <RootNamespace>RiceMath.Orthopoly</RootNamespace>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <Version>0.1.2</Version>
+    <Description>Orthogonal polynomials, Gauss quadrature and recurrence coefficients over the ricemath-orthopoly C library.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="RiceMath.Orthopoly.Tests" />
+  </ItemGroup>
+</Project>
