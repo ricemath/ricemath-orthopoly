@@ -4,31 +4,75 @@
 
 ## In plain words
 
-This library does two jobs with special families of curves called orthogonal polynomials. First, it gives you the values of those curves at any point. Second, it gives you short lists of points and factors, called Gauss rules, to find the area under a curve. Engineers, scientists and data analysts use it when they must integrate or fit a smooth curve and do not want to compute it at thousands of points. For example, suppose each computation of your curve takes a long time. A Gauss rule with 5 points lets you compute the curve only 5 times, multiply each result by its factor and add them. For a smooth curve, the sum is very close to the true area. The library works on small devices, makes no memory requests and gives the same result on every platform.
+This library gives you the values of special families of curves, and short lists of points and factors that find the area under a curve. The curves are called <abbr title="A family of polynomials that do not overlap in a special sense, one for each order.">orthogonal polynomials</abbr> ([Wikipedia](https://en.wikipedia.org/wiki/Orthogonal_polynomials)). The lists are called <abbr title="A list of nodes and weights that gives a very good area for few points.">Gauss rules</abbr> ([Wikipedia](https://en.wikipedia.org/wiki/Gaussian_quadrature)). The library works on small devices, makes no memory requests and gives the same result on every platform.
+
+**A worked example.** Take the curve y = x squared from -1 to 1. Its true area is 2/3. Use the 2-point rule from [`gauss_legendre`](#gauss_legendre). Its two <abbr title="A point where you compute your function in a Gauss rule.">nodes</abbr> are about -0.577 and 0.577 (each is 1 divided by the square root of 3). Each <abbr title="A function that says how much each point counts in an integral; also the factor in a Gauss rule.">weight</abbr> is 1. Compute the curve at each node: 1/3 and 1/3. Multiply each by its weight and add. The sum is 2/3. Two computations of the curve gave the exact area.
+
+![The curve y = x squared from -1 to 1 with two red marks at the nodes -0.577 and 0.577, each with weight 1; the two values 1/3 and 1/3 add to the exact area 2/3.](../images/gauss-two-point-rule.svg)
+
+*Illustration, not to scale. The node and weight values are the standard 2-point Gauss–Legendre values.*
+
+**What you can do with it:**
+
+- Get the value of a polynomial of one <abbr title="A set of polynomials with one rule, for example the Legendre family.">family</abbr> at one point: [`legendre_p`](#legendre_p).
+- Get a value and its slope together: [`legendre_p_with_derivative`](#legendre_p_with_derivative).
+- Get the values of all orders up to `n` in one call: [`legendre_p_all`](#legendre_p_all).
+- Find the area under a smooth curve with few computations: [`gauss_legendre`](#gauss_legendre).
+- Make a rule for your own weight: [`gauss_from_recurrence`](#gauss_from_recurrence).
+- Find the value of a fitted sum of polynomials at a point: [`chebyshev_series`](#chebyshev_series).
+- Find the polynomials that fit measured points with masses: [`stieltjes`](#stieltjes).
+
+**Who uses it:**
+
+- Engineers who run a costly simulation and can afford only a few runs for each integral.
+- Physicists who need the energy levels or the wave shapes of the quantum oscillator, which use Hermite polynomials.
+- Data analysts who fit a smooth curve to data and then need its value at new points.
+- Embedded programmers who need exact, repeatable numbers on a small device with no memory requests.
+
+**Main topics:**
+
+- **Polynomial values.** The value of each family at a point, with its slope if you ask. See [Polynomial values](#polynomial-values) and [Polynomial](https://en.wikipedia.org/wiki/Polynomial).
+- **Recurrence coefficients.** Two numbers from the <abbr title="A rule that gives each polynomial from the two before it.">recurrence</abbr> that link each polynomial to the next. See [Recurrence coefficients](#recurrence-coefficients) and [Orthogonal polynomials](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation).
+- **Gauss rules.** Points and factors that give a good area for few points. See [Gauss rules](#gauss-rules) and [Gaussian quadrature](https://en.wikipedia.org/wiki/Gaussian_quadrature).
+- **Series sums.** The value of a sum of polynomials, added in a stable way. See [Series sums](#series-sums) and [Clenshaw algorithm](https://en.wikipedia.org/wiki/Clenshaw_algorithm).
+- **Discrete measures.** Polynomials for a finite list of weighted points. See [Discrete measures](#discrete-measures) and [Measure](https://en.wikipedia.org/wiki/Measure_(mathematics)).
 
 ## Words to know
 
-- **polynomial**: A sum of powers of a number, such as 1 + 2x + 3x squared.
-- **order**: The highest power in a polynomial; also the position of a polynomial in its family.
-- **orthogonal polynomials**: A family of polynomials that do not overlap in a special sense, one for each order.
-- **family**: A set of polynomials with one rule, for example the Legendre family.
-- **weight**: A function that says how much each point counts in an integral; also the factor in a Gauss rule.
-- **derivative**: The slope of a curve at a point.
-- **recurrence**: A rule that gives each polynomial from the two before it.
-- **monic**: A form of a polynomial where the highest power has the factor 1.
-- **quadrature**: The calculation of an area under a curve by a sum of a few values.
-- **Gauss rule**: A list of nodes and weights that gives a very good area for few points.
-- **node**: A point where you compute your function in a Gauss rule.
-- **Clenshaw summation**: A fast, stable way to add a series of polynomials.
-- **Golub–Welsch method**: A way to find a Gauss rule from the eigenvalues of a small matrix.
-- **Stieltjes procedure**: A way to find recurrence coefficients for a list of weighted points.
-- **Lanczos method**: A second way to find these coefficients, which keeps more digits.
-- **discrete measure**: A finite list of points, each with a mass.
-- **slice**: A list of numbers that the caller makes and gives to a function.
-- **`f32` and `f64`**: Number types with about 7 and 16 digits.
-- **`MAX_ORDER`**: The largest order that the library accepts: 1,048,576.
-- **NaN**: A value that means 'not a number'.
+Each term below has a hover definition where it first appears above, or a link to an English Wikipedia article. Wikipedia is a reading aid only. It is not a source for this library.
 
+- **[polynomial](https://en.wikipedia.org/wiki/Polynomial)**: A sum of powers of a number, such as 1 + 2x + 3x squared.
+- **[order](https://en.wikipedia.org/wiki/Degree_of_a_polynomial)**: The highest power in a polynomial; also the position of a polynomial in its family.
+- **[orthogonal polynomials](https://en.wikipedia.org/wiki/Orthogonal_polynomials)**: A family of polynomials that do not overlap in a special sense, one for each order.
+- **family**: A set of polynomials with one rule, for example the [Legendre](https://en.wikipedia.org/wiki/Legendre_polynomials) family.
+- **[weight](https://en.wikipedia.org/wiki/Weight_function)**: A function that says how much each point counts in an integral; also the factor in a Gauss rule.
+- **[derivative](https://en.wikipedia.org/wiki/Derivative)**: The slope of a curve at a point.
+- **[recurrence](https://en.wikipedia.org/wiki/Recurrence_relation)**: A rule that gives each polynomial from the two before it.
+- **[monic](https://en.wikipedia.org/wiki/Monic_polynomial)**: A form of a polynomial where the highest power has the factor 1.
+- **[quadrature](https://en.wikipedia.org/wiki/Numerical_integration)**: The calculation of an area under a curve by a sum of a few values.
+- **[Gauss rule](https://en.wikipedia.org/wiki/Gaussian_quadrature)**: A list of nodes and weights that gives a very good area for few points.
+- **node**: A point where you compute your function in a Gauss rule.
+- **[Clenshaw summation](https://en.wikipedia.org/wiki/Clenshaw_algorithm)**: A fast, stable way to add a series of polynomials.
+- **[Golub–Welsch method](https://en.wikipedia.org/wiki/Gaussian_quadrature#The_Golub%E2%80%93Welsch_algorithm)**: A way to find a Gauss rule from the eigenvalues of a small matrix.
+- **Stieltjes procedure**: A way to find recurrence coefficients for a list of weighted points.
+- **[Lanczos method](https://en.wikipedia.org/wiki/Lanczos_algorithm)**: A second way to find these coefficients, which keeps more digits.
+- **[discrete measure](https://en.wikipedia.org/wiki/Dirac_measure)**: A finite list of points, each with a mass.
+- **slice**: A list of numbers that the caller makes and gives to a function.
+- **`f32` and `f64`**: Number types with about 7 and 16 digits. See [single precision](https://en.wikipedia.org/wiki/Single-precision_floating-point_format) and [double precision](https://en.wikipedia.org/wiki/Double-precision_floating-point_format).
+- **`MAX_ORDER`**: The largest order that the library accepts: 1,048,576.
+- **[NaN](https://en.wikipedia.org/wiki/NaN)**: A value that means 'not a number'.
+
+## How the parts fit together
+
+![Boxes and arrows: discrete measures make recurrence coefficients, which feed gauss_from_recurrence in the Gauss rules group; ready-made Gauss rules are an alternative; polynomial values and series sums stand apart.](../images/function-map.svg)
+
+*Illustration, not to scale. It shows the links between function groups, not a data format.*
+
+- **Polynomial values** ([section](#polynomial-values)). Each family has three functions: one value, a value with its slope, and all orders. Call `Family::check` first if the family has shape parameters.
+- **Usual call order for a Gauss rule.** Pick your family. Call `Family::check` ([section](#familycheck)) for the shape parameters. Call the ready-made function, such as [`gauss_legendre`](#gauss_legendre), with two empty slices of the same length. Read the nodes and weights from the slices.
+- **Rules for your own weight.** Make recurrence coefficients with [`recurrence_table`](#recurrence_table) (for a known family) or with [`stieltjes`](#stieltjes) or [`lanczos`](#lanczos) (for weighted points). Their results feed [`gauss_from_recurrence`](#gauss_from_recurrence).
+- **Alternatives.** [`lanczos`](#lanczos) is an alternative to [`stieltjes`](#stieltjes) when `stieltjes` loses digits. A ready-made rule is an alternative to `gauss_from_recurrence` when your weight matches a family.
+- **Series sums** ([section](#series-sums)). Use [`chebyshev_series`](#chebyshev_series) or [`legendre_series`](#legendre_series) after you have a factor for each polynomial. They do not need the other groups.
 ## Polynomial values
 
 Each family has three functions: one for a single value, one for the value and the slope, and one for a whole list of orders.
