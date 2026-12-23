@@ -1,7 +1,7 @@
 # ruff: noqa: E501
 """Writes capi/src/measured.rs and the measured block of capi/include/ricemath_orthopoly_measured.h.
 
-Run from the repository root: python3 tools/capi_measured/gen_measured.py
+Run from the repository root: python3 tools/capi_measured/gen_measured.py && cargo fmt --all
 The list below is the in-scope C functions of docs/uncertainty-scope.md (value and with_derivative
 forms). recurrence_coefficients has no measured Rust routine and keeps its exclusion.
 """
