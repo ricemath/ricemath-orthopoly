@@ -61,7 +61,7 @@ impl<T: Float> Measured<T> {
     ///
     /// # See also
     ///
-    /// [`Measured`], [`crate::chebyshev::chebyshev_t_u`].
+    /// [`Measured`], [`crate::uncertain::chebyshev_t_u`].
     pub fn new(value: T, std_dev: T) -> Result<Self, UncertainError> {
         if std_dev.is_nan() || !std_dev.is_finite() || std_dev < T::ZERO {
             return Err(UncertainError::BadStdDev { input: "" });
@@ -83,7 +83,7 @@ impl<T: Float> Measured<T> {
     ///
     /// # See also
     ///
-    /// [`Measured`], [`crate::chebyshev::chebyshev_t_u`].
+    /// [`Measured`], [`crate::uncertain::chebyshev_t_u`].
     #[must_use]
     pub fn exact(value: T) -> Self {
         Self {
@@ -106,7 +106,7 @@ impl<T: Float> Measured<T> {
     ///
     /// # See also
     ///
-    /// [`Measured`], [`crate::chebyshev::chebyshev_t_u`].
+    /// [`Measured`], [`crate::uncertain::chebyshev_t_u`].
     #[must_use]
     pub fn value(&self) -> T {
         self.value
@@ -126,7 +126,7 @@ impl<T: Float> Measured<T> {
     ///
     /// # See also
     ///
-    /// [`Measured`], [`crate::chebyshev::chebyshev_t_u`].
+    /// [`Measured`], [`crate::uncertain::chebyshev_t_u`].
     #[must_use]
     pub fn std_dev(&self) -> T {
         self.std_dev
