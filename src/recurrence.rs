@@ -6,6 +6,8 @@
 use crate::error::{check_len, check_order, check_slice};
 use crate::{Error, Family, Float};
 
+/// Tells you the two numbers that link order `k` of a family to the next order, in the monic form. Use it when you build a Gauss rule for your own weight or check a family by hand.
+///
 /// Returns the monic recurrence coefficients `(alpha_k, beta_k)`.
 ///
 /// Symmetric families have `alpha_k = 0` exactly. For positive `k`, Legendre has
@@ -36,6 +38,12 @@ use crate::{Error, Family, Float};
 /// - [`Error::InvalidInput`] (name `"alpha"`, `"beta"` or `"lambda"`): a family parameter
 ///   is NaN, infinite or outside its rule.
 ///
+/// # How it fits
+///
+/// Each pair describes how to build the next monic polynomial from the two before it. [Closed formulas](https://en.wikipedia.org/wiki/Closed-form_expression) give the pair directly for the chosen family and index. At index 0, `beta` is the integral of the weight. For a symmetric family, `alpha` is exactly 0.
+///
+/// Use [`Family::check`] to check the family parameters. Use [`recurrence_table`] when you need several consecutive pairs.
+///
 /// # Examples
 /// ```
 /// use ricemath_orthopoly::{Family, recurrence_coefficients};
@@ -59,6 +67,8 @@ pub fn recurrence_coefficients<T: Float>(family: Family<T>, k: usize) -> Result<
     Ok(coefficients(family, k))
 }
 
+/// Fills two lists with the recurrence coefficients of a family for many steps at once. Use it when you need the whole table, for example to feed `gauss_from_recurrence`.
+///
 /// Fills `alpha[k]` and `beta[k]` with the monic recurrence coefficients.
 ///
 /// Uses the formulas of [`recurrence_coefficients`], including the weight integral
@@ -83,6 +93,12 @@ pub fn recurrence_coefficients<T: Float>(family: Family<T>, k: usize) -> Result<
 /// - [`Error::LengthMismatch`] (name `"beta"`): `beta` and `alpha` differ in length.
 /// - [`Error::InvalidInput`] (name `"alpha"`, `"beta"` or `"lambda"`): a family parameter
 ///   is NaN, infinite or outside its rule.
+///
+/// # How it fits
+///
+/// The output lists describe successive steps of the monic recurrence. [Closed formulas](https://en.wikipedia.org/wiki/Closed-form_expression) compute each pair without building polynomial values. The first `beta` entry is the total integral of the weight. The caller supplies both lists, so the function makes no memory requests.
+///
+/// Pass equal-length lists and a family that passes [`Family::check`]. Feed the table to [`gauss_from_recurrence`](crate::gauss_from_recurrence) to build a rule.
 ///
 /// # Examples
 /// ```

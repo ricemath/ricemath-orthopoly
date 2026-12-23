@@ -18,6 +18,8 @@ pub(crate) fn coef_u<T: Float>(_k: usize) -> (T, T, T) {
     (T::TWO, T::ZERO, T::ONE)
 }
 
+/// Tells you the value of the Chebyshev polynomial of the first kind of order `n` at the point `x`. Use it when you need one value, because it stays between -1 and 1 on the range -1 to 1, so it is good for curve fitting.
+///
 /// The Chebyshev polynomial of the first kind `T_n(x)`.
 ///
 /// # Usage
@@ -35,6 +37,12 @@ pub(crate) fn coef_u<T: Float>(_k: usize) -> (T, T, T) {
 /// - [`Error::OrderTooLarge`]: `n > crate::MAX_ORDER`.
 /// - [`Error::InvalidInput`]: `x` is NaN or infinite.
 ///
+/// # How it fits
+///
+/// Chebyshev polynomials of the first kind use the weight `1 / sqrt(1 - x^2)` on -1 to 1. The [three-term recurrence](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation) builds each order from the two before it. Only the two preceding values are kept as the order advances. Every finite `x` is accepted, and large results can overflow to infinity.
+///
+/// Choose [`chebyshev_t_with_derivative`] for the value and slope together. Choose [`chebyshev_t_all`] for many orders at the same point.
+///
 /// # Examples
 ///
 /// ```
@@ -51,6 +59,8 @@ pub fn chebyshev_t<T: Float>(n: usize, x: T) -> Result<T, Error> {
     Ok(recur::value(n, x, coef_t))
 }
 
+/// Tells you the value of the Chebyshev polynomial of the first kind and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
+///
 /// `(T_n(x), T_n'(x))`, both by the recurrence (`T_n'(1) = n^2`).
 ///
 /// # Usage
@@ -68,6 +78,12 @@ pub fn chebyshev_t<T: Float>(n: usize, x: T) -> Result<T, Error> {
 /// - [`Error::OrderTooLarge`]: `n > crate::MAX_ORDER`.
 /// - [`Error::InvalidInput`]: `x` is NaN or infinite.
 ///
+/// # How it fits
+///
+/// Chebyshev polynomials of the first kind use the weight `1 / sqrt(1 - x^2)` on -1 to 1. The [three-term recurrence](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation) builds each order from the two before it. The slope comes from differentiating the same recurrence without dividing by an endpoint factor. Every finite `x` is accepted, and large results can overflow to infinity.
+///
+/// Choose [`chebyshev_t`] when you only need the value. Use [`gauss_chebyshev_t`](crate::gauss_chebyshev_t) to get integration nodes and weights for this family.
+///
 /// # Examples
 ///
 /// ```
@@ -84,6 +100,8 @@ pub fn chebyshev_t_with_derivative<T: Float>(n: usize, x: T) -> Result<(T, T), E
     Ok(recur::value_and_derivative(n, x, coef_t))
 }
 
+/// Fills a list with the values of the Chebyshev polynomial of the first kind for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
+///
 /// Writes `T_k(x)` into `out[k]` for every `k < out.len()`.
 ///
 /// # Usage
@@ -98,6 +116,12 @@ pub fn chebyshev_t_with_derivative<T: Float>(n: usize, x: T) -> Result<(T, T), E
 /// - [`Error::EmptySlice`]: `out` is empty.
 /// - [`Error::OrderTooLarge`]: `out.len() - 1 > crate::MAX_ORDER`.
 /// - [`Error::InvalidInput`]: `x` is NaN or infinite.
+///
+/// # How it fits
+///
+/// Chebyshev polynomials of the first kind use the weight `1 / sqrt(1 - x^2)` on -1 to 1. The [three-term recurrence](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation) builds each order from the two before it. One forward pass writes each order into the matching output entry. Every finite `x` is accepted, and large results can overflow to infinity.
+///
+/// Choose [`chebyshev_t`] for one order. Choose [`chebyshev_t_with_derivative`] when you also need the slope.
 ///
 /// # Examples
 ///
@@ -118,6 +142,8 @@ pub fn chebyshev_t_all<T: Float>(x: T, out: &mut [T]) -> Result<(), Error> {
     Ok(())
 }
 
+/// Tells you the value of the Chebyshev polynomial of the second kind of order `n` at the point `x`. Use it when you need one value, because it is the partner of the first kind and is used in some integrals.
+///
 /// The Chebyshev polynomial of the second kind `U_n(x)`.
 ///
 /// # Usage
@@ -135,6 +161,12 @@ pub fn chebyshev_t_all<T: Float>(x: T, out: &mut [T]) -> Result<(), Error> {
 /// - [`Error::OrderTooLarge`]: `n > crate::MAX_ORDER`.
 /// - [`Error::InvalidInput`]: `x` is NaN or infinite.
 ///
+/// # How it fits
+///
+/// Chebyshev polynomials of the second kind use the weight `sqrt(1 - x^2)` on -1 to 1. The [three-term recurrence](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation) builds each order from the two before it. Only the two preceding values are kept as the order advances. Every finite `x` is accepted, and large results can overflow to infinity.
+///
+/// Choose [`chebyshev_u_with_derivative`] for the value and slope together. Choose [`chebyshev_u_all`] for many orders at the same point.
+///
 /// # Examples
 ///
 /// ```
@@ -151,6 +183,8 @@ pub fn chebyshev_u<T: Float>(n: usize, x: T) -> Result<T, Error> {
     Ok(recur::value(n, x, coef_u))
 }
 
+/// Tells you the value of the Chebyshev polynomial of the second kind and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
+///
 /// `(U_n(x), U_n'(x))`, both by the recurrence.
 ///
 /// # Usage
@@ -168,6 +202,12 @@ pub fn chebyshev_u<T: Float>(n: usize, x: T) -> Result<T, Error> {
 /// - [`Error::OrderTooLarge`]: `n > crate::MAX_ORDER`.
 /// - [`Error::InvalidInput`]: `x` is NaN or infinite.
 ///
+/// # How it fits
+///
+/// Chebyshev polynomials of the second kind use the weight `sqrt(1 - x^2)` on -1 to 1. The [three-term recurrence](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation) builds each order from the two before it. The slope comes from differentiating the same recurrence without dividing by an endpoint factor. Every finite `x` is accepted, and large results can overflow to infinity.
+///
+/// Choose [`chebyshev_u`] when you only need the value. Use [`gauss_chebyshev_u`](crate::gauss_chebyshev_u) to get integration nodes and weights for this family.
+///
 /// # Examples
 ///
 /// ```
@@ -184,6 +224,8 @@ pub fn chebyshev_u_with_derivative<T: Float>(n: usize, x: T) -> Result<(T, T), E
     Ok(recur::value_and_derivative(n, x, coef_u))
 }
 
+/// Fills a list with the values of the Chebyshev polynomial of the second kind for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
+///
 /// Writes `U_k(x)` into `out[k]` for every `k < out.len()`.
 ///
 /// # Usage
@@ -201,6 +243,12 @@ pub fn chebyshev_u_with_derivative<T: Float>(n: usize, x: T) -> Result<(T, T), E
 /// - [`Error::EmptySlice`]: `out` is empty.
 /// - [`Error::OrderTooLarge`]: `out.len() - 1 > crate::MAX_ORDER`.
 /// - [`Error::InvalidInput`]: `x` is NaN or infinite.
+///
+/// # How it fits
+///
+/// Chebyshev polynomials of the second kind use the weight `sqrt(1 - x^2)` on -1 to 1. The [three-term recurrence](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation) builds each order from the two before it. One forward pass writes each order into the matching output entry. Every finite `x` is accepted, and large results can overflow to infinity.
+///
+/// Choose [`chebyshev_u`] for one order. Choose [`chebyshev_u_with_derivative`] when you also need the slope.
 ///
 /// # Examples
 ///

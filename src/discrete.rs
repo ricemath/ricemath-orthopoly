@@ -52,6 +52,8 @@ fn entry_mut<T>(values: &mut [T], index: usize) -> Result<&mut T, Error> {
     values.get_mut(index).ok_or(INDEX_ERROR)
 }
 
+/// Finds the recurrence coefficients of a list of weighted points. Use it when you have measured points with masses and want the polynomials that fit them.
+///
 /// Computes monic recurrence coefficients by the discrete Stieltjes procedure.
 ///
 /// Two orthonormal polynomial vectors occupy `work`. The weighted residual norm
@@ -81,6 +83,12 @@ fn entry_mut<T>(values: &mut [T], index: usize) -> Result<&mut T, Error> {
 /// - [`Error::InvalidInput`]: nonfinite nodes, or nonfinite/nonpositive weights.
 /// - [`Error::NoConvergence`]: a residual norm is nonpositive or nonfinite,
 ///   including breakdown from too few distinct support points.
+///
+/// # How it fits
+///
+/// The output describes monic polynomials for the supplied weighted points. The [discrete Stieltjes procedure](https://en.wikipedia.org/wiki/Orthogonal_polynomials) builds one polynomial at a time. A weighted mean gives `alpha`, and the squared size of the remaining part gives the next `beta`. Too few distinct points can make that size vanish. The first `beta` entry retains the total mass.
+///
+/// Feed the output to [`gauss_from_recurrence`](crate::gauss_from_recurrence) to build a rule. Try [`lanczos`] when this procedure loses accuracy.
 ///
 /// # Examples
 ///
@@ -144,6 +152,8 @@ pub fn stieltjes<T: Float>(
     Ok(())
 }
 
+/// Finds the recurrence coefficients of a list of weighted points, with a method that stays accurate when `stieltjes` loses digits. Use it for larger lists.
+///
 /// Computes monic coefficients by Lanczos reconstruction with plane rotations.
 ///
 /// Each node is inserted into the Jacobi matrix. Givens rotations align the
@@ -175,6 +185,12 @@ pub fn stieltjes<T: Float>(
 /// Outputs are not checked for overflow: when a node difference overflows,
 /// `beta` can hold an infinite value and the call still returns `Ok`.
 /// [`stieltjes`] returns [`Error::NoConvergence`] for the same input.
+///
+/// # How it fits
+///
+/// The output describes monic polynomials for the same weighted points. The [Lanczos method](https://en.wikipedia.org/wiki/Lanczos_algorithm) reduces a matrix using plane rotations. These rotations combine points while retaining the recurrence information. The first `beta` entry retains the total mass. Both input and work arithmetic use the selected number type.
+///
+/// This is an alternative to [`stieltjes`] for the same data. Feed its coefficients to [`gauss_from_recurrence`](crate::gauss_from_recurrence) to build a rule.
 ///
 /// # Examples
 ///

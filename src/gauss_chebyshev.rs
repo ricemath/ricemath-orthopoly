@@ -7,6 +7,8 @@ const INDEX_ERROR: Error = Error::NoConvergence {
 use crate::error::{Error, check_len, check_slice};
 use crate::float::Float;
 
+/// Gives you the points and factors for a Gauss rule on the range -1 to 1, with the weight that is large near both ends. Use it when your integral has this kind of weight in it.
+///
 /// Writes the `n = nodes.len()` Gauss-Chebyshev first-kind rule in rising order.
 ///
 /// For the weight `1 / sqrt(1 - x^2)`, the nodes are
@@ -29,6 +31,12 @@ use crate::float::Float;
 /// Returns [`Error::EmptySlice`] for empty `nodes`, [`Error::OrderTooLarge`] for
 /// `n > crate::MAX_ORDER`, or [`Error::LengthMismatch`] if the slice lengths differ.
 /// Both slices remain unchanged on an error.
+///
+/// # How it fits
+///
+/// The rule includes the weight `1 / sqrt(1 - x^2)` on -1 to 1. [Closed formulas](https://en.wikipedia.org/wiki/Closed-form_expression) place the nodes using cosine values. All node weights equal `pi / n`, where `n` is the number of nodes. Apply the returned weights without applying the weight function again.
+///
+/// [`chebyshev_t`](crate::chebyshev_t) evaluates the polynomial whose zeros are these nodes. Choose [`gauss_chebyshev_u`] for the second-kind weight.
 ///
 /// # Examples
 ///
@@ -67,6 +75,8 @@ pub fn gauss_chebyshev_t<T: Float>(nodes: &mut [T], weights: &mut [T]) -> Result
     Ok(())
 }
 
+/// Gives you the points and factors for a Gauss rule on the range -1 to 1, with the weight that is small near both ends. Use it when your integral has this kind of weight in it.
+///
 /// Writes the `n = nodes.len()` Gauss-Chebyshev second-kind rule in rising order.
 ///
 /// For the weight `sqrt(1 - x^2)`, the nodes are `cos(i pi / (n + 1))` and
@@ -89,6 +99,12 @@ pub fn gauss_chebyshev_t<T: Float>(nodes: &mut [T], weights: &mut [T]) -> Result
 /// Returns [`Error::EmptySlice`] for empty `nodes`, [`Error::OrderTooLarge`] for
 /// `n > crate::MAX_ORDER`, or [`Error::LengthMismatch`] if the slice lengths differ.
 /// Both slices remain unchanged on an error.
+///
+/// # How it fits
+///
+/// The rule includes the weight `sqrt(1 - x^2)` on -1 to 1. [Closed formulas](https://en.wikipedia.org/wiki/Closed-form_expression) place the nodes using cosine values. Squared sine values set the weights, so they vary between nodes. Apply the returned weights without applying the weight function again.
+///
+/// [`chebyshev_u`](crate::chebyshev_u) evaluates the polynomial whose zeros are these nodes. Choose [`gauss_chebyshev_t`] for the first-kind weight.
 ///
 /// # Examples
 ///

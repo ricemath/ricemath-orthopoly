@@ -14,6 +14,8 @@ use crate::error::{check_above, check_finite, check_len, check_slice};
 use crate::recurrence::{recurrence_coefficients, recurrence_table};
 use crate::{Error, Family, Float};
 
+/// Gives you the points and factors for a Gauss rule on the whole number line, with a bell-shaped weight (physicists' form). Use it when your integral has this kind of weight in it.
+///
 /// Gauss-Hermite rule for `exp(-x^2)` on the real line.
 ///
 /// # Usage
@@ -39,6 +41,12 @@ use crate::{Error, Family, Float};
 /// or `work` length. [`Error::NoConvergence`] for failed iteration or
 /// unrepresentable intermediate values, nodes, or positive weights.
 ///
+/// # How it fits
+///
+/// The rule includes the weight `exp(-x^2)` on the whole number line. The [Golub–Welsch method](https://en.wikipedia.org/wiki/Gaussian_quadrature#The_Golub%E2%80%93Welsch_algorithm) turns the family recurrence coefficients into nodes and weights. Newton refinement and Christoffel weights improve the computed rule. The nodes come out in increasing order. Apply the returned weights without applying the weight function again.
+///
+/// [`recurrence_table`] supplies the family coefficients for a custom rule built with [`gauss_from_recurrence`](crate::gauss_from_recurrence). Compare [`gauss_hermite_e`] when choosing the weight for your integral.
+///
 /// # Examples
 ///
 /// ```
@@ -61,6 +69,8 @@ pub fn gauss_hermite<T: Float>(
     rule(Family::HermiteH, nodes, weights, work)
 }
 
+/// Gives you the points and factors for a Gauss rule on the whole number line, with the bell curve of statistics as the weight (probabilists' form). Use it when your integral has this kind of weight in it.
+///
 /// Gauss-Hermite-E rule for `exp(-x^2 / 2)` on the real line.
 ///
 /// # Usage
@@ -86,6 +96,12 @@ pub fn gauss_hermite<T: Float>(
 /// or `work` length. [`Error::NoConvergence`] for failed iteration or
 /// unrepresentable intermediate values, nodes, or positive weights.
 ///
+/// # How it fits
+///
+/// The rule includes the weight `exp(-x^2 / 2)` on the whole number line. The [Golub–Welsch method](https://en.wikipedia.org/wiki/Gaussian_quadrature#The_Golub%E2%80%93Welsch_algorithm) turns the family recurrence coefficients into nodes and weights. Newton refinement and Christoffel weights improve the computed rule. The nodes come out in increasing order. Apply the returned weights without applying the weight function again.
+///
+/// [`recurrence_table`] supplies the family coefficients for a custom rule built with [`gauss_from_recurrence`](crate::gauss_from_recurrence). Compare [`gauss_hermite`] when choosing the weight for your integral.
+///
 /// # Examples
 ///
 /// ```
@@ -108,6 +124,8 @@ pub fn gauss_hermite_e<T: Float>(
     rule(Family::HermiteHe, nodes, weights, work)
 }
 
+/// Gives you the points and factors for a Gauss rule on the range from 0 to infinity, with a weight that falls fast. Use it when your integral has this kind of weight in it.
+///
 /// Gauss-Laguerre rule for `exp(-x)` on `[0, infinity)`.
 ///
 /// # Usage
@@ -133,6 +151,12 @@ pub fn gauss_hermite_e<T: Float>(
 /// or `work` length. [`Error::NoConvergence`] for failed iteration or
 /// unrepresentable intermediate values, nodes, or positive weights.
 ///
+/// # How it fits
+///
+/// The rule includes the weight `exp(-x)` from 0 to infinity. The [Golub–Welsch method](https://en.wikipedia.org/wiki/Gaussian_quadrature#The_Golub%E2%80%93Welsch_algorithm) turns the family recurrence coefficients into nodes and weights. Newton refinement and Christoffel weights improve the computed rule. The nodes come out in increasing order. Apply the returned weights without applying the weight function again.
+///
+/// [`recurrence_table`] supplies the family coefficients for a custom rule built with [`gauss_from_recurrence`](crate::gauss_from_recurrence). Compare [`gauss_gen_laguerre`] when choosing the weight for your integral.
+///
 /// # Examples
 ///
 /// ```
@@ -155,6 +179,8 @@ pub fn gauss_laguerre<T: Float>(
     rule(Family::Laguerre { alpha: T::ZERO }, nodes, weights, work)
 }
 
+/// Gives you the points and factors for a Gauss rule on the range from 0 to infinity, with a weight that you tune with `alpha`. Use it when your integral has this kind of weight in it.
+///
 /// Generalized Gauss-Laguerre rule for `x^alpha exp(-x)` on `[0, infinity)`.
 ///
 /// # Usage
@@ -183,6 +209,12 @@ pub fn gauss_laguerre<T: Float>(
 /// nonfinite recurrence `alpha` coefficients or nonpositive/nonfinite recurrence
 /// `beta` coefficients produced by extreme parameters.
 ///
+/// # How it fits
+///
+/// The rule includes the weight `x^alpha exp(-x)` from 0 to infinity. The [Golub–Welsch method](https://en.wikipedia.org/wiki/Gaussian_quadrature#The_Golub%E2%80%93Welsch_algorithm) turns the family recurrence coefficients into nodes and weights. Newton refinement and Christoffel weights improve the computed rule. The nodes come out in increasing order. Apply the returned weights without applying the weight function again.
+///
+/// [`recurrence_table`] supplies the family coefficients for a custom rule built with [`gauss_from_recurrence`](crate::gauss_from_recurrence). Compare [`gauss_laguerre`] when choosing the weight for your integral.
+///
 /// # Examples
 ///
 /// ```
@@ -206,6 +238,8 @@ pub fn gauss_gen_laguerre<T: Float>(
     rule(Family::Laguerre { alpha }, nodes, weights, work)
 }
 
+/// Gives you the points and factors for a Gauss rule on the range -1 to 1, with a weight that you tune with `lambda`. Use it when your integral has this kind of weight in it.
+///
 /// Gauss-Gegenbauer rule for `(1 - x^2)^(lambda - 1/2)` on `[-1, 1]`.
 ///
 /// # Usage
@@ -237,6 +271,12 @@ pub fn gauss_gen_laguerre<T: Float>(
 /// also for nonfinite recurrence `alpha` coefficients or nonpositive/nonfinite
 /// recurrence `beta` coefficients produced by extreme parameters.
 ///
+/// # How it fits
+///
+/// The rule includes the weight `(1 - x^2)^(lambda - 1/2)` on -1 to 1. The [Golub–Welsch method](https://en.wikipedia.org/wiki/Gaussian_quadrature#The_Golub%E2%80%93Welsch_algorithm) turns the family recurrence coefficients into nodes and weights. Newton refinement and Christoffel weights improve the computed rule. The nodes come out in increasing order. Apply the returned weights without applying the weight function again.
+///
+/// [`recurrence_table`] supplies the family coefficients for a custom rule built with [`gauss_from_recurrence`](crate::gauss_from_recurrence). Compare [`gauss_jacobi`] when choosing the weight for your integral.
+///
 /// # Examples
 ///
 /// ```
@@ -261,6 +301,8 @@ pub fn gauss_gegenbauer<T: Float>(
     rule(Family::Gegenbauer { lambda }, nodes, weights, work)
 }
 
+/// Gives you the points and factors for a Gauss rule on the range -1 to 1, with a weight that you tune with `alpha` and `beta`. Use it when your integral has this kind of weight in it.
+///
 /// Gauss-Jacobi rule for `(1 - x)^alpha (1 + x)^beta` on `[-1, 1]`.
 ///
 /// # Usage
@@ -289,6 +331,12 @@ pub fn gauss_gegenbauer<T: Float>(
 /// [`Error::InvalidInput`] for nonfinite `alpha` or `beta`, or either `<= -1`;
 /// also for nonfinite recurrence `alpha` coefficients or nonpositive/nonfinite
 /// recurrence `beta` coefficients produced by extreme parameters.
+///
+/// # How it fits
+///
+/// The rule includes the weight `(1 - x)^alpha (1 + x)^beta` on -1 to 1. The [Golub–Welsch method](https://en.wikipedia.org/wiki/Gaussian_quadrature#The_Golub%E2%80%93Welsch_algorithm) turns the family recurrence coefficients into nodes and weights. Newton refinement and Christoffel weights improve the computed rule. The nodes come out in increasing order. Apply the returned weights without applying the weight function again.
+///
+/// [`recurrence_table`] supplies the family coefficients for a custom rule built with [`gauss_from_recurrence`](crate::gauss_from_recurrence). Compare [`gauss_gegenbauer`] when choosing the weight for your integral.
 ///
 /// # Examples
 ///

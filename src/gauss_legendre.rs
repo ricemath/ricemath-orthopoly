@@ -8,6 +8,8 @@ use crate::error::{Error, check_len, check_slice};
 use crate::float::Float;
 use crate::legendre::legendre_p_with_derivative;
 
+/// Gives you the points and factors for a Gauss rule that integrates a smooth function over the range -1 to 1. Use it when you need an area under a curve and each computation of the curve is costly.
+///
 /// Writes the `n = nodes.len()` Gauss-Legendre nodes in rising order and their weights.
 ///
 /// The nodes are the zeros of `P_n`; the weights are
@@ -32,6 +34,12 @@ use crate::legendre::legendre_p_with_derivative;
 /// `n > crate::MAX_ORDER`, or [`Error::LengthMismatch`] if the slice lengths differ.
 /// These checks leave both slices unchanged. Returns [`Error::NoConvergence`] if
 /// a root needs more than 100 Newton steps; the slices may then be partly filled.
+///
+/// # How it fits
+///
+/// The nodes are the zeros of the Legendre polynomial of the requested order. [Newton steps](https://en.wikipedia.org/wiki/Newton%27s_method) move each guess using the polynomial value and slope. The slope also determines the weight at each node. The nodes come out in increasing order on -1 to 1.
+///
+/// [`legendre_p_with_derivative`] supplies the values used in the node search. Choose [`gauss_lobatto_legendre`](crate::gauss_lobatto_legendre) when both ends must be nodes.
 ///
 /// # Examples
 ///
