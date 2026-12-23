@@ -164,7 +164,8 @@ def main() -> None:
                         f"|[v0, v1]: [{t}; 2], [s0, s1]: [{t}; 2], [n0, n1]: [u32; 2]| "
                         "MeasuredPairOut { "
                         "value: MeasuredOut { value: v0, std_dev: s0, note: n0, reserved: 0 }, "
-                        "derivative: MeasuredOut { value: v1, std_dev: s1, note: n1, reserved: 0 } }"
+                        "derivative: MeasuredOut { value: v1, std_dev: s1, note: n1, "
+                        "reserved: 0 } }"
                     )
                     cout = "rm_measured_pair_out" + sfx
                 else:
