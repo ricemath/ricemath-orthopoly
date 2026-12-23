@@ -38,7 +38,7 @@ fn root_functions() -> BTreeSet<&'static str> {
         let (_, names) = statement.split_once("::").unwrap_or_default();
         for name in names.trim_matches(['{', '}']).split(',').map(str::trim) {
             // The uncertain forms have their own README section, not an index row.
-            let uncertain = name.ends_with("_u") || name.ends_with("_propagate");
+            let uncertain = (name.ends_with("_u") && !matches!(name, "chebyshev_u" | "gauss_chebyshev_u")) || name.ends_with("_propagate");
             if name.starts_with(char::is_lowercase) && !uncertain {
                 assert!(exports.insert(name));
             }
