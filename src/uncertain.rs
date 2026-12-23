@@ -155,9 +155,7 @@ pub enum UncertainError {
 impl fmt::Display for UncertainError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::BadStdDev { input: "" } => {
-                f.write_str("std_dev is negative, infinite or NaN")
-            }
+            Self::BadStdDev { input: "" } => f.write_str("std_dev is negative, infinite or NaN"),
             Self::BadStdDev { input } => {
                 write!(f, "std_dev of input `{input}` is negative, infinite or NaN")
             }
@@ -291,7 +289,10 @@ impl<const N: usize> Mul for Jet<N> {
 impl<const N: usize> Div for Jet<N> {
     type Output = Self;
     fn div(self, o: Self) -> Self {
-        #[expect(clippy::suspicious_arithmetic_impl, reason = "division is multiplication by the jet reciprocal")]
+        #[expect(
+            clippy::suspicious_arithmetic_impl,
+            reason = "division is multiplication by the jet reciprocal"
+        )]
         {
             self * o.inv()
         }
@@ -410,13 +411,21 @@ fn to_f64s<T: Float, const N: usize>(a: &[T; N]) -> [f64; N] {
 fn check_corr<const N: usize>(r: &[[f64; N]; N]) -> Result<(), UncertainError> {
     let tol = 1e-10;
     for i in 0..N {
-        if (r[i][i] - 1.0).abs().partial_cmp(&tol).is_none_or(core::cmp::Ordering::is_gt) {
+        if (r[i][i] - 1.0)
+            .abs()
+            .partial_cmp(&tol)
+            .is_none_or(core::cmp::Ordering::is_gt)
+        {
             return Err(UncertainError::BadCorrelation {
                 reason: "has a diagonal other than 1",
             });
         }
         for j in 0..i {
-            if (r[i][j] - r[j][i]).abs().partial_cmp(&tol).is_none_or(core::cmp::Ordering::is_gt) {
+            if (r[i][j] - r[j][i])
+                .abs()
+                .partial_cmp(&tol)
+                .is_none_or(core::cmp::Ordering::is_gt)
+            {
                 return Err(UncertainError::BadCorrelation {
                     reason: "is not symmetric",
                 });
