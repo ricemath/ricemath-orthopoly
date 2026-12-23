@@ -1,3 +1,3 @@
-Format tests/doc_examples.rs (rustfmt diff was the gate failure); add worker notes
+Scope-page test skips the uncertain module (new forms, not plain functions)
 
 Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
