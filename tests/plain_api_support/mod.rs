@@ -53,6 +53,19 @@ pub(crate) fn signatures(root: &Path) -> Fallible<Rows> {
         .collect();
     modules.push("family".into());
     let mut rows = Rows::new();
+    for declaration in lib.split("pub use ").skip(1) {
+        let statement = declaration.split(';').next().ok_or("export statement")?;
+        let (module, names) = statement.split_once("::").ok_or("export module")?;
+        for name in names
+            .trim()
+            .trim_matches(['{', '}'])
+            .split(',')
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+        {
+            rows.insert(format!("export|{name}"), format!("{module}::{name}"));
+        }
+    }
     for module in modules {
         let source = uncomment(&fs::read_to_string(root.join(format!("src/{module}.rs")))?);
         for declaration in source.split("pub fn ").skip(1) {
@@ -196,6 +209,7 @@ pub(crate) fn snapshot(root: &Path) -> Fallible<Rows> {
 pub(crate) fn differences(pinned: &Rows, actual: &Rows) -> Vec<String> {
     pinned
         .iter()
-        .filter_map(|(key, value)| (actual.get(key) != Some(value)).then(|| key.clone()))
+        .filter(|(key, value)| actual.get(*key) != Some(*value))
+        .map(|(key, _)| key.clone())
         .collect()
 }

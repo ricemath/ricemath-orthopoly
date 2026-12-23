@@ -1,5 +1,7 @@
 //! Read-only compatibility pins. Regenerate intentionally with:
+//! ```sh
 //! nice -n 10 cargo bench --offline --locked -j 2 --bench plain_calls -- --write-pins
+//! ```
 //! These are compatibility observations, not independent accuracy oracle values.
 mod plain_api_support;
 use plain_api_support::{Rows, differences, signatures, snapshot};
@@ -43,7 +45,7 @@ fn pin_comparison_rejects_changes_and_removals_but_allows_additions() {
         assert_eq!(differences(&pinned, &Rows::new()), vec![key]);
         let mut extended = pinned.clone();
         extended.insert("new function".into(), "new".into());
-        assert!(differences(&pinned, &extended).is_empty());
+        assert_eq!(differences(&pinned, &extended), Vec::<String>::new());
     }
 }
 
