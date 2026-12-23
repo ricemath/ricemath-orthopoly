@@ -54,7 +54,7 @@ Each term below has a hover definition where it first appears above, or a link t
 - **<abbr title="A point where the integrand is evaluated.">node</abbr>**: A point where you compute your function in a Gauss rule.
 - **[Clenshaw summation](https://en.wikipedia.org/wiki/Clenshaw_algorithm)**: A fast, stable way to add a series of polynomials.
 - **[Golub–Welsch method](https://en.wikipedia.org/wiki/Gaussian_quadrature#The_Golub%E2%80%93Welsch_algorithm)**: A way to find a Gauss rule from the [eigenvalues](https://en.wikipedia.org/wiki/Eigenvalues_and_eigenvectors) of a small [matrix](https://en.wikipedia.org/wiki/Matrix_(mathematics)).
-- **[Stieltjes procedure](https://en.wikipedia.org/wiki/Stieltjes_procedure)**: A way to find recurrence coefficients for a list of weighted points.
+- **[Stieltjes procedure](https://en.wikipedia.org/wiki/Orthogonal_polynomials)**: A way to find recurrence coefficients for a list of weighted points.
 - **[Lanczos method](https://en.wikipedia.org/wiki/Lanczos_algorithm)**: A second way to find these coefficients, which can keep more digits.
 - **[discrete measure](https://en.wikipedia.org/wiki/Discrete_measure)**: A finite list of points, each with a mass.
 - **<abbr title="A view of consecutive entries in a caller-owned array.">slice</abbr>**: A list of numbers that the caller makes and gives to a function.
@@ -75,15 +75,15 @@ Each term below has a hover definition where it first appears above, or a link t
 - **[support](https://en.wikipedia.org/wiki/Support_(mathematics))**: The range where the weight contributes to the integral.
 - **[symmetry](https://en.wikipedia.org/wiki/Even_and_odd_functions)**: Here, a weight has the same value at x and -x.
 - **[orthonormal](https://en.wikipedia.org/wiki/Orthonormality)**: Orthogonal polynomials scaled so each has weighted squared integral 1; this differs from monic scaling.
-- **[normalization](https://en.wikipedia.org/wiki/Normalization_(mathematics))**: The choice of scale for each polynomial.
+- **[normalization](https://en.wikipedia.org/wiki/Orthogonal_polynomials)**: The choice of scale for each polynomial.
 - **[closed formula](https://en.wikipedia.org/wiki/Closed-form_expression)**: An expression that computes a result directly without an iterative search.
 - **[Newton steps](https://en.wikipedia.org/wiki/Newton%27s_method)**: Updates that use a value and slope to move a guess toward a zero.
 - **[zero or root](https://en.wikipedia.org/wiki/Zero_of_a_function)**: A point where a function has value 0.
-- **[convergence](https://en.wikipedia.org/wiki/Convergence_of_a_numerical_method)**: The approach to a result closely enough to meet the method's stopping rule.
+- **[convergence](https://en.wikipedia.org/wiki/Iterative_method)**: The approach to a result closely enough to meet the method's stopping rule.
 - **[Jacobi matrix](https://en.wikipedia.org/wiki/Jacobi_operator)**: A symmetric matrix made from monic recurrence coefficients, with entries only on three central diagonals.
 - **[implicit QL iteration](https://en.wikipedia.org/wiki/QR_algorithm)**: A repeated matrix calculation that finds eigenvalues using a triangular factor and an orthogonal factor; QL reverses the order used in QR.
 - **[plane rotation](https://en.wikipedia.org/wiki/Givens_rotation)**: A rotation in two coordinates that removes a matrix entry while preserving lengths.
-- **[Christoffel weights](https://en.wikipedia.org/wiki/Christoffel_function)**: Weights obtained from a sum of squared orthonormal polynomial values at each node.
+- **[Christoffel weights](https://en.wikipedia.org/wiki/Gaussian_quadrature)**: Weights obtained from a sum of squared orthonormal polynomial values at each node.
 - **[residual](https://en.wikipedia.org/wiki/Residual_(numerical_analysis))**: The part left after the contributions already represented have been subtracted.
 - **[norm](https://en.wikipedia.org/wiki/Norm_(mathematics))**: A measure of size; a weighted residual norm uses the supplied point masses.
 - **[weighted mean](https://en.wikipedia.org/wiki/Weighted_arithmetic_mean)**: An average in which each entry contributes according to its weight.
@@ -1161,7 +1161,7 @@ A discrete measure is a finite list of points, each with a mass. These two funct
 
 **In plain words:** Finds the recurrence coefficients of a list of weighted points. Use it when you have measured points with masses and want the polynomials that fit them.
 
-**More detail:** The output describes monic polynomials for the supplied weighted points. The [discrete Stieltjes procedure](https://en.wikipedia.org/wiki/Stieltjes_procedure) builds one polynomial at a time. A weighted mean gives `alpha`, and the squared size of the remaining part gives the next `beta`. Too few distinct points can make that size vanish. The first `beta` entry retains the total mass.
+**More detail:** The output describes monic polynomials for the supplied weighted points. The [discrete Stieltjes procedure](https://en.wikipedia.org/wiki/Orthogonal_polynomials) builds one polynomial at a time. A weighted mean gives `alpha`, and the squared size of the remaining part gives the next `beta`. Too few distinct points can make that size vanish. The first `beta` entry retains the total mass.
 
 **How it fits:** Feed the output to [`gauss_from_recurrence`](#gauss_from_recurrence) to build a rule. Try [`lanczos`](#lanczos) when this procedure loses accuracy.
 

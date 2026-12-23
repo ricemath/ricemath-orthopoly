@@ -157,7 +157,19 @@ import re
 import urllib.request
 from pathlib import Path
 text = Path('docs/pages/functions.md').read_text()
-urls = sorted(set(re.findall(r'https://en\.wikipedia\.org/wiki/[^\s]*?(?=\)(?:[ .,*:;\n]|$))', text)))
+urls = set()
+for match in re.finditer(r'\]\((https://en\.wikipedia\.org/wiki/)', text):
+    start = match.start(1)
+    depth = 1
+    for end in range(start, len(text)):
+        if text[end] == '(':
+            depth += 1
+        elif text[end] == ')':
+            depth -= 1
+        if depth == 0:
+            urls.add(text[start:end])
+            break
+urls = sorted(urls)
 assert urls, 'no reading links'
 def check(url):
     try:
