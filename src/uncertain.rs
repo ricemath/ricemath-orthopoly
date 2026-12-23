@@ -40,7 +40,7 @@ pub struct Measured<T> {
 }
 
 impl<T: Float> Measured<T> {
-    /// Makes a measured number. The value is not checked here; the function that gets it checks its range.
+    /// Makes a measured number; use it to wrap one input. The value is not checked here; the function that gets it checks its range.
     ///
     /// # Errors
     ///
@@ -68,7 +68,7 @@ impl<T: Float> Measured<T> {
         }
         Ok(Self { value, std_dev })
     }
-    /// Makes an exact number: the standard deviation is 0.
+    /// Makes an exact number: the standard deviation is 0; use it for a sure input.
     ///
     /// # Usage
     ///
@@ -91,7 +91,7 @@ impl<T: Float> Measured<T> {
             std_dev: T::ZERO,
         }
     }
-    /// The value.
+    /// The value; use it to read the nominal value.
     ///
     /// # Usage
     ///
@@ -111,7 +111,7 @@ impl<T: Float> Measured<T> {
     pub fn value(&self) -> T {
         self.value
     }
-    /// The standard deviation.
+    /// The standard deviation; use it to read the spread.
     ///
     /// # Usage
     ///
@@ -703,7 +703,7 @@ fn dom_jacobi() -> Domain<3> {
     }
 }
 
-/// The uncertain form of [`chebyshev_t`]: one [`Measured`] for each real input, in the order of the plain function. The value has the bits of the plain result; the standard deviation is propagated with the exact gradient.
+/// The uncertain form of [`chebyshev_t`]: one [`Measured`] for each real input, in the order of the plain function. The value has the bits of the plain result; the standard deviation is propagated with the exact gradient. Use it when the inputs are measured.
 ///
 /// # Usage
 ///
@@ -735,7 +735,7 @@ pub fn chebyshev_t_u<T: Float>(n: usize, x: Measured<T>) -> Result<Uncertain<T>,
     single(n, chebyshev_t(n, v[0]), (&v, &s, None), &dom1(), c_cheb_t).map(|p| p.output)
 }
 
-/// The lower-level form of [`chebyshev_t_u`]: arrays of values and standard deviations, an optional correlation matrix, and the full gradient (also for an exact input).
+/// The lower-level form of [`chebyshev_t_u`]: arrays of values and standard deviations, an optional correlation matrix, and the full gradient (also for an exact input). Use it for correlated inputs or for the gradient.
 ///
 /// # Usage
 ///
@@ -776,7 +776,7 @@ pub fn chebyshev_t_propagate<T: Float>(
     )
 }
 
-/// The uncertain form of [`chebyshev_t_with_derivative`]: one [`Measured`] for each real input, in the order of the plain function. The value has the bits of the plain result; the standard deviation is propagated with the exact gradient.
+/// The uncertain form of [`chebyshev_t_with_derivative`]: one [`Measured`] for each real input, in the order of the plain function. The value has the bits of the plain result; the standard deviation is propagated with the exact gradient. Use it when the inputs are measured.
 ///
 /// # Usage
 ///
@@ -821,7 +821,7 @@ pub fn chebyshev_t_with_derivative_u<T: Float>(
     })
 }
 
-/// The lower-level form of [`chebyshev_t_with_derivative_u`]: arrays of values and standard deviations, an optional correlation matrix, and the full gradient (also for an exact input).
+/// The lower-level form of [`chebyshev_t_with_derivative_u`]: arrays of values and standard deviations, an optional correlation matrix, and the full gradient (also for an exact input). Use it for correlated inputs or for the gradient.
 ///
 /// # Usage
 ///
@@ -862,7 +862,7 @@ pub fn chebyshev_t_with_derivative_propagate<T: Float>(
     )
 }
 
-/// The uncertain form of [`chebyshev_u_with_derivative`]: one [`Measured`] for each real input, in the order of the plain function. The value has the bits of the plain result; the standard deviation is propagated with the exact gradient.
+/// The uncertain form of [`chebyshev_u_with_derivative`]: one [`Measured`] for each real input, in the order of the plain function. The value has the bits of the plain result; the standard deviation is propagated with the exact gradient. Use it when the inputs are measured.
 ///
 /// # Usage
 ///
@@ -907,7 +907,7 @@ pub fn chebyshev_u_with_derivative_u<T: Float>(
     })
 }
 
-/// The lower-level form of [`chebyshev_u_with_derivative_u`]: arrays of values and standard deviations, an optional correlation matrix, and the full gradient (also for an exact input).
+/// The lower-level form of [`chebyshev_u_with_derivative_u`]: arrays of values and standard deviations, an optional correlation matrix, and the full gradient (also for an exact input). Use it for correlated inputs or for the gradient.
 ///
 /// # Usage
 ///
@@ -948,7 +948,7 @@ pub fn chebyshev_u_with_derivative_propagate<T: Float>(
     )
 }
 
-/// The uncertain form of [`gegenbauer_c`]: one [`Measured`] for each real input, in the order of the plain function. The value has the bits of the plain result; the standard deviation is propagated with the exact gradient.
+/// The uncertain form of [`gegenbauer_c`]: one [`Measured`] for each real input, in the order of the plain function. The value has the bits of the plain result; the standard deviation is propagated with the exact gradient. Use it when the inputs are measured.
 ///
 /// # Usage
 ///
@@ -991,7 +991,7 @@ pub fn gegenbauer_c_u<T: Float>(
     .map(|p| p.output)
 }
 
-/// The lower-level form of [`gegenbauer_c_u`]: arrays of values and standard deviations, an optional correlation matrix, and the full gradient (also for an exact input).
+/// The lower-level form of [`gegenbauer_c_u`]: arrays of values and standard deviations, an optional correlation matrix, and the full gradient (also for an exact input). Use it for correlated inputs or for the gradient.
 ///
 /// # Usage
 ///
@@ -1032,7 +1032,7 @@ pub fn gegenbauer_c_propagate<T: Float>(
     )
 }
 
-/// The uncertain form of [`gegenbauer_c_with_derivative`]: one [`Measured`] for each real input, in the order of the plain function. The value has the bits of the plain result; the standard deviation is propagated with the exact gradient.
+/// The uncertain form of [`gegenbauer_c_with_derivative`]: one [`Measured`] for each real input, in the order of the plain function. The value has the bits of the plain result; the standard deviation is propagated with the exact gradient. Use it when the inputs are measured.
 ///
 /// # Usage
 ///
@@ -1078,7 +1078,7 @@ pub fn gegenbauer_c_with_derivative_u<T: Float>(
     })
 }
 
-/// The lower-level form of [`gegenbauer_c_with_derivative_u`]: arrays of values and standard deviations, an optional correlation matrix, and the full gradient (also for an exact input).
+/// The lower-level form of [`gegenbauer_c_with_derivative_u`]: arrays of values and standard deviations, an optional correlation matrix, and the full gradient (also for an exact input). Use it for correlated inputs or for the gradient.
 ///
 /// # Usage
 ///
@@ -1119,7 +1119,7 @@ pub fn gegenbauer_c_with_derivative_propagate<T: Float>(
     )
 }
 
-/// The uncertain form of [`hermite_h`]: one [`Measured`] for each real input, in the order of the plain function. The value has the bits of the plain result; the standard deviation is propagated with the exact gradient.
+/// The uncertain form of [`hermite_h`]: one [`Measured`] for each real input, in the order of the plain function. The value has the bits of the plain result; the standard deviation is propagated with the exact gradient. Use it when the inputs are measured.
 ///
 /// # Usage
 ///
@@ -1151,7 +1151,7 @@ pub fn hermite_h_u<T: Float>(n: usize, x: Measured<T>) -> Result<Uncertain<T>, U
     single(n, hermite_h(n, v[0]), (&v, &s, None), &dom1(), c_herm_h).map(|p| p.output)
 }
 
-/// The lower-level form of [`hermite_h_u`]: arrays of values and standard deviations, an optional correlation matrix, and the full gradient (also for an exact input).
+/// The lower-level form of [`hermite_h_u`]: arrays of values and standard deviations, an optional correlation matrix, and the full gradient (also for an exact input). Use it for correlated inputs or for the gradient.
 ///
 /// # Usage
 ///
@@ -1192,7 +1192,7 @@ pub fn hermite_h_propagate<T: Float>(
     )
 }
 
-/// The uncertain form of [`hermite_h_with_derivative`]: one [`Measured`] for each real input, in the order of the plain function. The value has the bits of the plain result; the standard deviation is propagated with the exact gradient.
+/// The uncertain form of [`hermite_h_with_derivative`]: one [`Measured`] for each real input, in the order of the plain function. The value has the bits of the plain result; the standard deviation is propagated with the exact gradient. Use it when the inputs are measured.
 ///
 /// # Usage
 ///
@@ -1237,7 +1237,7 @@ pub fn hermite_h_with_derivative_u<T: Float>(
     })
 }
 
-/// The lower-level form of [`hermite_h_with_derivative_u`]: arrays of values and standard deviations, an optional correlation matrix, and the full gradient (also for an exact input).
+/// The lower-level form of [`hermite_h_with_derivative_u`]: arrays of values and standard deviations, an optional correlation matrix, and the full gradient (also for an exact input). Use it for correlated inputs or for the gradient.
 ///
 /// # Usage
 ///
@@ -1278,7 +1278,7 @@ pub fn hermite_h_with_derivative_propagate<T: Float>(
     )
 }
 
-/// The uncertain form of [`hermite_he`]: one [`Measured`] for each real input, in the order of the plain function. The value has the bits of the plain result; the standard deviation is propagated with the exact gradient.
+/// The uncertain form of [`hermite_he`]: one [`Measured`] for each real input, in the order of the plain function. The value has the bits of the plain result; the standard deviation is propagated with the exact gradient. Use it when the inputs are measured.
 ///
 /// # Usage
 ///
@@ -1310,7 +1310,7 @@ pub fn hermite_he_u<T: Float>(n: usize, x: Measured<T>) -> Result<Uncertain<T>, 
     single(n, hermite_he(n, v[0]), (&v, &s, None), &dom1(), c_herm_he).map(|p| p.output)
 }
 
-/// The lower-level form of [`hermite_he_u`]: arrays of values and standard deviations, an optional correlation matrix, and the full gradient (also for an exact input).
+/// The lower-level form of [`hermite_he_u`]: arrays of values and standard deviations, an optional correlation matrix, and the full gradient (also for an exact input). Use it for correlated inputs or for the gradient.
 ///
 /// # Usage
 ///
@@ -1351,7 +1351,7 @@ pub fn hermite_he_propagate<T: Float>(
     )
 }
 
-/// The uncertain form of [`hermite_he_with_derivative`]: one [`Measured`] for each real input, in the order of the plain function. The value has the bits of the plain result; the standard deviation is propagated with the exact gradient.
+/// The uncertain form of [`hermite_he_with_derivative`]: one [`Measured`] for each real input, in the order of the plain function. The value has the bits of the plain result; the standard deviation is propagated with the exact gradient. Use it when the inputs are measured.
 ///
 /// # Usage
 ///
@@ -1396,7 +1396,7 @@ pub fn hermite_he_with_derivative_u<T: Float>(
     })
 }
 
-/// The lower-level form of [`hermite_he_with_derivative_u`]: arrays of values and standard deviations, an optional correlation matrix, and the full gradient (also for an exact input).
+/// The lower-level form of [`hermite_he_with_derivative_u`]: arrays of values and standard deviations, an optional correlation matrix, and the full gradient (also for an exact input). Use it for correlated inputs or for the gradient.
 ///
 /// # Usage
 ///
@@ -1437,7 +1437,7 @@ pub fn hermite_he_with_derivative_propagate<T: Float>(
     )
 }
 
-/// The uncertain form of [`jacobi_p`]: one [`Measured`] for each real input, in the order of the plain function. The value has the bits of the plain result; the standard deviation is propagated with the exact gradient.
+/// The uncertain form of [`jacobi_p`]: one [`Measured`] for each real input, in the order of the plain function. The value has the bits of the plain result; the standard deviation is propagated with the exact gradient. Use it when the inputs are measured.
 ///
 /// # Usage
 ///
@@ -1481,7 +1481,7 @@ pub fn jacobi_p_u<T: Float>(
     .map(|p| p.output)
 }
 
-/// The lower-level form of [`jacobi_p_u`]: arrays of values and standard deviations, an optional correlation matrix, and the full gradient (also for an exact input).
+/// The lower-level form of [`jacobi_p_u`]: arrays of values and standard deviations, an optional correlation matrix, and the full gradient (also for an exact input). Use it for correlated inputs or for the gradient.
 ///
 /// # Usage
 ///
@@ -1522,7 +1522,7 @@ pub fn jacobi_p_propagate<T: Float>(
     )
 }
 
-/// The uncertain form of [`jacobi_p_with_derivative`]: one [`Measured`] for each real input, in the order of the plain function. The value has the bits of the plain result; the standard deviation is propagated with the exact gradient.
+/// The uncertain form of [`jacobi_p_with_derivative`]: one [`Measured`] for each real input, in the order of the plain function. The value has the bits of the plain result; the standard deviation is propagated with the exact gradient. Use it when the inputs are measured.
 ///
 /// # Usage
 ///
@@ -1569,7 +1569,7 @@ pub fn jacobi_p_with_derivative_u<T: Float>(
     })
 }
 
-/// The lower-level form of [`jacobi_p_with_derivative_u`]: arrays of values and standard deviations, an optional correlation matrix, and the full gradient (also for an exact input).
+/// The lower-level form of [`jacobi_p_with_derivative_u`]: arrays of values and standard deviations, an optional correlation matrix, and the full gradient (also for an exact input). Use it for correlated inputs or for the gradient.
 ///
 /// # Usage
 ///
@@ -1610,7 +1610,7 @@ pub fn jacobi_p_with_derivative_propagate<T: Float>(
     )
 }
 
-/// The uncertain form of [`laguerre_l`]: one [`Measured`] for each real input, in the order of the plain function. The value has the bits of the plain result; the standard deviation is propagated with the exact gradient.
+/// The uncertain form of [`laguerre_l`]: one [`Measured`] for each real input, in the order of the plain function. The value has the bits of the plain result; the standard deviation is propagated with the exact gradient. Use it when the inputs are measured.
 ///
 /// # Usage
 ///
@@ -1642,7 +1642,7 @@ pub fn laguerre_l_u<T: Float>(n: usize, x: Measured<T>) -> Result<Uncertain<T>, 
     single(n, laguerre_l(n, v[0]), (&v, &s, None), &dom1(), c_laguerre).map(|p| p.output)
 }
 
-/// The lower-level form of [`laguerre_l_u`]: arrays of values and standard deviations, an optional correlation matrix, and the full gradient (also for an exact input).
+/// The lower-level form of [`laguerre_l_u`]: arrays of values and standard deviations, an optional correlation matrix, and the full gradient (also for an exact input). Use it for correlated inputs or for the gradient.
 ///
 /// # Usage
 ///
@@ -1683,7 +1683,7 @@ pub fn laguerre_l_propagate<T: Float>(
     )
 }
 
-/// The uncertain form of [`laguerre_l_with_derivative`]: one [`Measured`] for each real input, in the order of the plain function. The value has the bits of the plain result; the standard deviation is propagated with the exact gradient.
+/// The uncertain form of [`laguerre_l_with_derivative`]: one [`Measured`] for each real input, in the order of the plain function. The value has the bits of the plain result; the standard deviation is propagated with the exact gradient. Use it when the inputs are measured.
 ///
 /// # Usage
 ///
@@ -1728,7 +1728,7 @@ pub fn laguerre_l_with_derivative_u<T: Float>(
     })
 }
 
-/// The lower-level form of [`laguerre_l_with_derivative_u`]: arrays of values and standard deviations, an optional correlation matrix, and the full gradient (also for an exact input).
+/// The lower-level form of [`laguerre_l_with_derivative_u`]: arrays of values and standard deviations, an optional correlation matrix, and the full gradient (also for an exact input). Use it for correlated inputs or for the gradient.
 ///
 /// # Usage
 ///
@@ -1769,7 +1769,7 @@ pub fn laguerre_l_with_derivative_propagate<T: Float>(
     )
 }
 
-/// The uncertain form of [`gen_laguerre_l`]: one [`Measured`] for each real input, in the order of the plain function. The value has the bits of the plain result; the standard deviation is propagated with the exact gradient.
+/// The uncertain form of [`gen_laguerre_l`]: one [`Measured`] for each real input, in the order of the plain function. The value has the bits of the plain result; the standard deviation is propagated with the exact gradient. Use it when the inputs are measured.
 ///
 /// # Usage
 ///
@@ -1812,7 +1812,7 @@ pub fn gen_laguerre_l_u<T: Float>(
     .map(|p| p.output)
 }
 
-/// The lower-level form of [`gen_laguerre_l_u`]: arrays of values and standard deviations, an optional correlation matrix, and the full gradient (also for an exact input).
+/// The lower-level form of [`gen_laguerre_l_u`]: arrays of values and standard deviations, an optional correlation matrix, and the full gradient (also for an exact input). Use it for correlated inputs or for the gradient.
 ///
 /// # Usage
 ///
@@ -1853,7 +1853,7 @@ pub fn gen_laguerre_l_propagate<T: Float>(
     )
 }
 
-/// The uncertain form of [`gen_laguerre_l_with_derivative`]: one [`Measured`] for each real input, in the order of the plain function. The value has the bits of the plain result; the standard deviation is propagated with the exact gradient.
+/// The uncertain form of [`gen_laguerre_l_with_derivative`]: one [`Measured`] for each real input, in the order of the plain function. The value has the bits of the plain result; the standard deviation is propagated with the exact gradient. Use it when the inputs are measured.
 ///
 /// # Usage
 ///
@@ -1899,7 +1899,7 @@ pub fn gen_laguerre_l_with_derivative_u<T: Float>(
     })
 }
 
-/// The lower-level form of [`gen_laguerre_l_with_derivative_u`]: arrays of values and standard deviations, an optional correlation matrix, and the full gradient (also for an exact input).
+/// The lower-level form of [`gen_laguerre_l_with_derivative_u`]: arrays of values and standard deviations, an optional correlation matrix, and the full gradient (also for an exact input). Use it for correlated inputs or for the gradient.
 ///
 /// # Usage
 ///
@@ -1940,7 +1940,7 @@ pub fn gen_laguerre_l_with_derivative_propagate<T: Float>(
     )
 }
 
-/// The uncertain form of [`legendre_p`]: one [`Measured`] for each real input, in the order of the plain function. The value has the bits of the plain result; the standard deviation is propagated with the exact gradient.
+/// The uncertain form of [`legendre_p`]: one [`Measured`] for each real input, in the order of the plain function. The value has the bits of the plain result; the standard deviation is propagated with the exact gradient. Use it when the inputs are measured.
 ///
 /// # Usage
 ///
@@ -1972,7 +1972,7 @@ pub fn legendre_p_u<T: Float>(n: usize, x: Measured<T>) -> Result<Uncertain<T>, 
     single(n, legendre_p(n, v[0]), (&v, &s, None), &dom1(), c_legendre).map(|p| p.output)
 }
 
-/// The lower-level form of [`legendre_p_u`]: arrays of values and standard deviations, an optional correlation matrix, and the full gradient (also for an exact input).
+/// The lower-level form of [`legendre_p_u`]: arrays of values and standard deviations, an optional correlation matrix, and the full gradient (also for an exact input). Use it for correlated inputs or for the gradient.
 ///
 /// # Usage
 ///
@@ -2013,7 +2013,7 @@ pub fn legendre_p_propagate<T: Float>(
     )
 }
 
-/// The uncertain form of [`legendre_p_with_derivative`]: one [`Measured`] for each real input, in the order of the plain function. The value has the bits of the plain result; the standard deviation is propagated with the exact gradient.
+/// The uncertain form of [`legendre_p_with_derivative`]: one [`Measured`] for each real input, in the order of the plain function. The value has the bits of the plain result; the standard deviation is propagated with the exact gradient. Use it when the inputs are measured.
 ///
 /// # Usage
 ///
@@ -2058,7 +2058,7 @@ pub fn legendre_p_with_derivative_u<T: Float>(
     })
 }
 
-/// The lower-level form of [`legendre_p_with_derivative_u`]: arrays of values and standard deviations, an optional correlation matrix, and the full gradient (also for an exact input).
+/// The lower-level form of [`legendre_p_with_derivative_u`]: arrays of values and standard deviations, an optional correlation matrix, and the full gradient (also for an exact input). Use it for correlated inputs or for the gradient.
 ///
 /// # Usage
 ///
