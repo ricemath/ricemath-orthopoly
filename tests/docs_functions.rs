@@ -151,7 +151,7 @@ fn complete_guide_terminology() {
 #[ignore = "requires HTTP access; the project gate is offline"]
 fn reading_links_resolve_to_english_articles() {
     // Check response metadata only: reading links are not mathematical sources.
-    let script = r#"
+    let script = r"
 import concurrent.futures
 import re
 import urllib.request
@@ -176,7 +176,7 @@ for fault in faults:
     print(fault)
 assert not faults, f'{len(faults)} reading links failed'
 print(f'{len(results)} English Wikipedia reading links: HTTP 200')
-"#;
+";
     let status = std::process::Command::new("python3")
         .args(["-I", "-c", script])
         .current_dir(env!("CARGO_MANIFEST_DIR"))
