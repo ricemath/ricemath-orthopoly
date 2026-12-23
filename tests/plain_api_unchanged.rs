@@ -56,7 +56,8 @@ fn uncertainty_scope_covers_public_functions() -> Fallible {
     let doc = fs::read_to_string(root.join("docs/uncertainty-scope.md"))?;
     for key in signatures(root)?
         .keys()
-        .filter(|key| key.starts_with("rust|"))
+        // The `uncertain` module holds the new uncertain forms, not plain functions.
+        .filter(|key| key.starts_with("rust|") && !key.starts_with("rust|uncertain::"))
     {
         let name = key.strip_prefix("rust|").ok_or("Rust key")?;
         let prefix = format!("| `{name}` | ");
