@@ -10,11 +10,12 @@ internal static class Program
 {
     private static int Main(string[] argv)
     {
-        if (argv.Length != 3)
+        if (argv.Length != 3 && argv.Length != 4)
         {
-            Console.Error.WriteLine("usage: Tests transcript.tsv header.h README.md");
+            Console.Error.WriteLine("usage: Tests transcript.tsv header.h README.md [library]");
             return 2;
         }
+        if (argv.Length == 4) { Environment.SetEnvironmentVariable("RICEMATH_ORTHOPOLY_LIB", Path.GetFullPath(argv[3])); }
         var failures = new List<string>();
         Run("coverage", () => Coverage.Run(argv[1], argv[2]), failures);
         Run("errors", Errors.Run, failures);
@@ -151,10 +152,10 @@ internal static class Replay
             switch (token[0])
             {
                 case 'i': args.Add(ulong.Parse(body, CultureInfo.InvariantCulture)); break;
-                case 'x': args.Add(single ? F(body) : D(body)); break;
+                case 'x': args.Add(single ? (object)F(body) : D(body)); break;
                 case 'a':
                     string[] parts = body.Length == 0 ? Array.Empty<string>() : body.Split(',');
-                    args.Add(single ? parts.Select(F).ToArray() : parts.Select(D).ToArray());
+                    args.Add(single ? (object)parts.Select(F).ToArray() : parts.Select(D).ToArray());
                     break;
                 default:
                     string[] p = body.Split(':');
@@ -162,7 +163,7 @@ internal static class Replay
                     for (int i = 1; i <= 2; i++)
                     {
                         string? h = i < p.Length ? p[i] : null;
-                        args.Add(single ? (h == null ? 0f : F(h)) : (h == null ? 0.0 : D(h)));
+                        args.Add(single ? (object)(h == null ? 0f : F(h)) : (h == null ? 0.0 : D(h)));
                     }
                     break;
             }
