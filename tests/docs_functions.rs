@@ -48,6 +48,23 @@ fn explain_each_result_and_method() {
             "{name}: {detail}"
         );
         assert!(entry.find("**In plain words:**") < entry.find("**More detail:**"));
+        let method = paragraph(entry, "Method");
+        for (name_of_method, article) in [
+            ("three-term recurrence", "Orthogonal_polynomials"),
+            ("closed formulas", "Closed-form_expression"),
+            ("Newton steps", "Newton%27s_method"),
+            ("Golub–Welsch", "Gaussian_quadrature"),
+            ("Clenshaw", "Clenshaw_algorithm"),
+            ("Stieltjes", "Orthogonal_polynomials"),
+            ("Lanczos", "Lanczos_algorithm"),
+        ] {
+            if method.contains(name_of_method) {
+                assert!(
+                    detail.contains(&format!("https://en.wikipedia.org/wiki/{article}")),
+                    "{name}: missing method reading link for {name_of_method}"
+                );
+            }
+        }
         for label in [
             "In plain words",
             "Inputs",
