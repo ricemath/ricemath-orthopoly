@@ -8,8 +8,14 @@
 //! ones: a parameter whose range `nominal +/- 2 std_dev` reaches the edge of its domain, and the
 //! hole `lambda = 0` of the Gegenbauer family (the polynomial is smooth there, both sides use the
 //! same recurrence, so the step across the seam is 0 and the result is a corner).
-//! The order `n` stays a plain integer. Variance is `sum g_i g_j u_i u_j r_ij`; a std_dev of 0
+//! The order `n` stays a plain integer. Variance is `sum g_i g_j u_i u_j r_ij`; a `std_dev` of 0
 //! is an exact input. A nonfinite result, such as a recurrence overflow, is unavailable.
+
+#![expect(
+    clippy::indexing_slicing,
+    clippy::cast_precision_loss,
+    reason = "const-generic arrays indexed by loops bounded by N; orders are small integers"
+)]
 
 use crate::chebyshev::{chebyshev_t, chebyshev_t_with_derivative, chebyshev_u_with_derivative};
 use crate::error::Error;
@@ -149,7 +155,7 @@ pub enum UncertainError {
 impl fmt::Display for UncertainError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::BadStdDev { input } if input.is_empty() => {
+            Self::BadStdDev { input: "" } => {
                 f.write_str("std_dev is negative, infinite or NaN")
             }
             Self::BadStdDev { input } => {
@@ -285,7 +291,10 @@ impl<const N: usize> Mul for Jet<N> {
 impl<const N: usize> Div for Jet<N> {
     type Output = Self;
     fn div(self, o: Self) -> Self {
-        self * o.inv()
+        #[expect(clippy::suspicious_arithmetic_impl, reason = "division is multiplication by the jet reciprocal")]
+        {
+            self * o.inv()
+        }
     }
 }
 
@@ -401,13 +410,13 @@ fn to_f64s<T: Float, const N: usize>(a: &[T; N]) -> [f64; N] {
 fn check_corr<const N: usize>(r: &[[f64; N]; N]) -> Result<(), UncertainError> {
     let tol = 1e-10;
     for i in 0..N {
-        if !((r[i][i] - 1.0).abs() <= tol) {
+        if (r[i][i] - 1.0).abs().partial_cmp(&tol) != Some(core::cmp::Ordering::Less) && (r[i][i] - 1.0).abs().partial_cmp(&tol) != Some(core::cmp::Ordering::Equal) {
             return Err(UncertainError::BadCorrelation {
                 reason: "has a diagonal other than 1",
             });
         }
         for j in 0..i {
-            if !((r[i][j] - r[j][i]).abs() <= tol) {
+            if (r[i][j] - r[j][i]).abs().partial_cmp(&tol).is_none_or(|o| o.is_gt()) {
                 return Err(UncertainError::BadCorrelation {
                     reason: "is not symmetric",
                 });
