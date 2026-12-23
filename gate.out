@@ -1143,3 +1143,415 @@ test skipped_gauss_both_precisions ... ok
 test eval_value_bound_rejects_just_outside_both_precisions ... ok
 test eval_derivative_scale_bound_rejects_just_outside_both_precisions ... ok
 test d3_3_output_slice_limits ... ok
+test d3_2_order_limits_all_families ... ok
+
+test result: ok. 44 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 11.53s
+
+     Running tests/uncertain.rs (target/debug/build/ricemath-orthopoly/9cbe0bd44eb09c45/out/uncertain-9cbe0bd44eb09c45)
+
+running 8 tests
+test bad_inputs_are_errors ... ok
+test f32_forms_round_once ... ok
+test gegenbauer_corner_at_lambda_zero_keeps_the_full_gradient ... ok
+test near_limit_warns_and_names_the_input ... ok
+test overflow_is_unavailable_never_infinite ... ok
+test value_bits_equal_plain_and_exact_inputs_give_zero ... ok
+test reference_gradients_agree_with_mpmath ... ok
+test monte_carlo_agrees_for_five_functions ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.77s
+
+     Running tests/validation_pages.rs (target/debug/build/ricemath-orthopoly/4fc04726414ae726/out/validation_pages-4fc04726414ae726)
+
+running 7 tests
+test no_page_without_spec ... ok
+test every_public_function_has_a_page ... ok
+test sources_match_specs ... ok
+test routes_match_specs ... ok
+test every_spec_has_a_page ... ok
+test report_values_match ... ok
+test row_counts_match_fixtures ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+
+     Running tests/wheels_manylinux.rs (target/debug/build/ricemath-orthopoly/d9640706848990be/out/wheels_manylinux-d9640706848990be)
+
+running 3 tests
+test wheel_images_and_native_runners_replay_local_fixtures ... ok
+test platform_templates_have_library_values_and_keep_publish ... ok
+test workflows_use_local_jobs_and_portable_runners ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/ricemath-orthopoly-capi/1b8805d86129bdfb/out/ricemath_orthopoly_capi-1b8805d86129bdfb)
+
+running 11 tests
+test tests::f32_tests::family_recurrence_and_series ... ok
+test tests::f32_tests::parameter_errors ... ok
+test tests::f64_tests::family_recurrence_and_series ... ok
+test tests::f64_tests::parameter_errors ... ok
+test tests::metadata_layout_and_text ... ok
+test tests::f64_tests::parameterized_evaluations ... ok
+test tests::f32_tests::parameterized_evaluations ... ok
+test tests::f64_tests::evaluations_and_errors ... ok
+test tests::f32_tests::evaluations_and_errors ... ok
+test tests::rules_f64 ... ok
+test tests::rules_f32 ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/c_release_workflow.rs (target/debug/build/ricemath-orthopoly-capi/1692d810a362968f/out/c_release_workflow-1692d810a362968f)
+
+running 4 tests
+test check_fails_when_pin_removed ... ok
+test check_fails_when_release_not_gated ... ok
+test docs_have_prebuilt_section ... ok
+test workflow_is_valid ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/header.rs (target/debug/build/ricemath-orthopoly-capi/4c89c03ea0ed30f8/out/header-4c89c03ea0ed30f8)
+
+running 2 tests
+test header_declares_all_exports ... ok
+test header_matches_rust_exports ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/mutants_1_error_detail.rs (target/debug/build/ricemath-orthopoly-capi/c42810db111a109f/out/mutants_1_error_detail-c42810db111a109f)
+
+running 2 tests
+test recurrence_overflow_error_detail_f32 ... ok
+test recurrence_overflow_error_detail_f64 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/page_examples.rs (target/debug/build/ricemath-orthopoly-capi/936201fc8fa645b9/out/page_examples-936201fc8fa645b9)
+
+running 2 tests
+test page_has_a_section_for_each_function_of_the_header ... ok
+test each_c_block_prints_the_text_block_after_it ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.20s
+
+     Running tests/replay.rs (target/debug/build/ricemath-orthopoly-capi/5fd52d683d603150/out/replay-5fd52d683d603150)
+
+running 2 tests
+test tests::replay_f32::replay ... ok
+test tests::replay_f64::replay ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.89s
+
+     Running tests/sverif_contracts.rs (target/debug/build/ricemath-orthopoly-capi/aaf2653fef027ff8/out/sverif_contracts-aaf2653fef027ff8)
+
+running 5 tests
+test independent_calls_refill_detail_and_null_detail_is_allowed ... ok
+test invalid_input_and_order_limit_keep_scalar_storage_both_precisions ... ok
+test length_empty_and_null_statuses_have_exact_payload_fields ... ok
+test utility_shapes_status_names_version_and_max_order ... ok
+test unknown_family_comes_first_and_writes_no_scalar ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/threads.rs (target/debug/build/ricemath-orthopoly-capi/68e8864b44a30415/out/threads-68e8864b44a30415)
+
+running 1 test
+test concurrent_c_calls_match_one_thread_bit_for_bit ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running unittests src/lib.rs (target/debug/build/ricemath-orthopoly-wasm/c26b1498421c8ab5/out/ricemath_orthopoly_wasm-c26b1498421c8ab5)
+
+running 1 test
+test tests::exports_match_core_and_boundary_contract ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ricemath_orthopoly
+
+running 99 tests
+test src/chebyshev.rs - chebyshev::chebyshev_t_all (line 128) ... ok
+test src/batch.rs - batch::chebyshev_series_batch (line 177) ... ok
+test src/batch.rs - batch::BATCH_CHUNK (line 10) ... ok
+test src/chebyshev.rs - chebyshev::chebyshev_t (line 48) ... ok
+test src/batch.rs - batch::batch_kernel (line 290) ... ok
+test src/batch.rs - batch::legendre_series_batch (line 222) ... ok
+test src/batch.rs - batch::BatchError (line 23) ... ok
+test src/batch.rs - batch::eval_batch (line 113) ... ok
+test src/chebyshev.rs - chebyshev::chebyshev_u (line 172) ... ok
+test src/chebyshev.rs - chebyshev::chebyshev_u_with_derivative (line 213) ... ok
+test src/chebyshev.rs - chebyshev::chebyshev_t_with_derivative (line 89) ... ok
+test src/error.rs - error::Error (line 29) ... ok
+test src/error.rs - error::MAX_ORDER (line 16) ... ok
+test src/chebyshev.rs - chebyshev::chebyshev_u_all (line 255) ... ok
+test src/discrete.rs - discrete::lanczos (line 197) ... ok
+test src/discrete.rs - discrete::stieltjes (line 95) ... ok
+test src/family.rs - family::Family<T>::is_symmetric (line 193) ... ok
+test src/family.rs - family::Family (line 25) ... ok
+test src/family.rs - family::Family<T>::check (line 92) ... ok
+test src/float.rs - float::Float (line 63) ... ok
+test src/family.rs - family::Family<T>::support (line 154) ... ok
+test src/gauss_chebyshev.rs - gauss_chebyshev::gauss_chebyshev_t (line 43) ... ok
+test src/gauss_chebyshev.rs - gauss_chebyshev::gauss_chebyshev_u (line 111) ... ok
+test src/gauss_classical.rs - gauss_classical::gauss_gegenbauer (line 282) ... ok
+test src/gauss_classical.rs - gauss_classical::gauss_gen_laguerre (line 220) ... ok
+test src/gauss_classical.rs - gauss_classical::gauss_hermite (line 52) ... ok
+test src/gauss_legendre.rs - gauss_legendre::gauss_legendre (line 46) ... ok
+test src/gauss_classical.rs - gauss_classical::gauss_laguerre (line 162) ... ok
+test src/gauss_classical.rs - gauss_classical::gauss_jacobi (line 343) ... ok
+test src/gauss_classical.rs - gauss_classical::gauss_hermite_e (line 107) ... ok
+test src/gauss_lobatto.rs - gauss_lobatto::gauss_lobatto_legendre (line 80) ... ok
+test src/gauss_lobatto.rs - gauss_lobatto::gauss_radau_legendre (line 166) ... ok
+test src/gegenbauer.rs - gegenbauer::gegenbauer_c (line 55) ... ok
+test src/hermite.rs - hermite::hermite_h_all (line 161) ... ok
+test src/hermite.rs - hermite::hermite_h (line 53) ... ok
+test src/gegenbauer.rs - gegenbauer::gegenbauer_c_all (line 160) ... ok
+test src/gegenbauer.rs - gegenbauer::gegenbauer_c_with_derivative (line 107) ... ok
+test src/hermite.rs - hermite::hermite_h_with_derivative (line 106) ... ok
+test src/golub_welsch.rs - golub_welsch::gauss_from_recurrence (line 77) ... ok
+test src/hermite.rs - hermite::hermite_he (line 215) ... ok
+test src/hermite.rs - hermite::hermite_he_all (line 323) ... ok
+test src/hermite.rs - hermite::hermite_he_with_derivative (line 268) ... ok
+test src/jacobi.rs - jacobi::jacobi_p_with_derivative (line 116) ... ok
+test src/laguerre.rs - laguerre::gen_laguerre_l (line 202) ... ok
+test src/jacobi.rs - jacobi::jacobi_p (line 61) ... ok
+test src/jacobi.rs - jacobi::jacobi_p_all (line 179) ... ok
+test src/laguerre.rs - laguerre::gen_laguerre_l_all (line 305) ... ok
+test src/laguerre.rs - laguerre::gen_laguerre_l_with_derivative (line 252) ... ok
+test src/laguerre.rs - laguerre::laguerre_l (line 52) ... ok
+test src/laguerre.rs - laguerre::laguerre_l_with_derivative (line 100) ... ok
+test src/legendre.rs - legendre::legendre_p_with_derivative (line 94) ... ok
+test src/legendre.rs - legendre::legendre_p_all (line 140) ... ok
+test src/laguerre.rs - laguerre::laguerre_l_all (line 151) ... ok
+test src/legendre.rs - legendre::legendre_p (line 50) ... ok
+test src/lib.rs - (line 12) ... ok
+test src/lib.rs - (line 28) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::exact (line 79) ... ok
+test src/recurrence.rs - recurrence::recurrence_table (line 104) ... ok
+test src/series.rs - series::chebyshev_series (line 55) ... ok
+test src/lib.rs - VERSION (line 123) ... ok
+test src/recurrence.rs - recurrence::recurrence_coefficients (line 48) ... ok
+test src/series.rs - series::legendre_series (line 123) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::new (line 55) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::std_dev (line 122) ... ok
+test src/uncertain.rs - uncertain::chebyshev_t_propagate (line 754) ... FAILED
+test src/uncertain.rs - uncertain::Measured<T>::value (line 102) ... ok
+test src/uncertain.rs - uncertain::gegenbauer_c_propagate (line 1010) ... FAILED
+test src/uncertain.rs - uncertain::chebyshev_t_with_derivative_propagate (line 840) ... ok
+test src/uncertain.rs - uncertain::chebyshev_u_with_derivative_propagate (line 926) ... ok
+test src/uncertain.rs - uncertain::chebyshev_t_u (line 722) ... ok
+test src/uncertain.rs - uncertain::chebyshev_t_with_derivative_u (line 795) ... ok
+test src/uncertain.rs - uncertain::chebyshev_u_with_derivative_u (line 881) ... ok
+test src/uncertain.rs - uncertain::gen_laguerre_l_propagate (line 1831) ... FAILED
+test src/uncertain.rs - uncertain::gegenbauer_c_u (line 967) ... ok
+test src/uncertain.rs - uncertain::hermite_h_propagate (line 1170) ... FAILED
+test src/uncertain.rs - uncertain::gegenbauer_c_with_derivative_propagate (line 1097) ... ok
+test src/uncertain.rs - uncertain::gen_laguerre_l_u (line 1788) ... ok
+test src/uncertain.rs - uncertain::gen_laguerre_l_with_derivative_propagate (line 1918) ... ok
+test src/uncertain.rs - uncertain::gegenbauer_c_with_derivative_u (line 1051) ... ok
+test src/uncertain.rs - uncertain::gen_laguerre_l_with_derivative_u (line 1872) ... ok
+test src/uncertain.rs - uncertain::hermite_he_propagate (line 1329) ... FAILED
+test src/uncertain.rs - uncertain::hermite_h_with_derivative_propagate (line 1256) ... ok
+test src/uncertain.rs - uncertain::hermite_h_u (line 1138) ... ok
+test src/uncertain.rs - uncertain::jacobi_p_propagate (line 1500) ... FAILED
+test src/uncertain.rs - uncertain::hermite_h_with_derivative_u (line 1211) ... ok
+test src/uncertain.rs - uncertain::hermite_he_u (line 1297) ... ok
+test src/uncertain.rs - uncertain::hermite_he_with_derivative_propagate (line 1415) ... ok
+test src/uncertain.rs - uncertain::laguerre_l_propagate (line 1661) ... FAILED
+test src/uncertain.rs - uncertain::hermite_he_with_derivative_u (line 1370) ... ok
+test src/uncertain.rs - uncertain::jacobi_p_with_derivative_propagate (line 1588) ... ok
+test src/uncertain.rs - uncertain::jacobi_p_u (line 1456) ... ok
+test src/uncertain.rs - uncertain::jacobi_p_with_derivative_u (line 1541) ... ok
+test src/uncertain.rs - uncertain::legendre_p_propagate (line 1991) ... FAILED
+test src/uncertain.rs - uncertain::laguerre_l_with_derivative_propagate (line 1747) ... ok
+test src/uncertain.rs - uncertain::laguerre_l_u (line 1629) ... ok
+test src/uncertain.rs - uncertain::laguerre_l_with_derivative_u (line 1702) ... ok
+test src/uncertain.rs - uncertain::legendre_p_u (line 1959) ... ok
+test src/uncertain.rs - uncertain::legendre_p_with_derivative_propagate (line 2077) ... ok
+test src/uncertain.rs - uncertain::legendre_p_with_derivative_u (line 2032) ... ok
+
+failures:
+
+---- src/uncertain.rs - uncertain::chebyshev_t_propagate (line 754) stdout ----
+error[E0599]: no method named `is_finite` found for reference `&{float}` in the current scope
+   --> src/uncertain.rs:758:37
+    |
+758 | assert!(r.gradient.iter().all(|g| g.is_finite()));
+    |                                     ^^^^^^^^^
+    |
+    = help: items from traits can only be used if the trait is in scope
+help: trait `Float` which provides `is_finite` is implemented but not in scope; perhaps you want to import it
+    |
+753 + use crate::ricemath_orthopoly::Float;
+    |
+help: there is a method `is_infinite` with a similar name
+    |
+758 | assert!(r.gradient.iter().all(|g| g.is_infinite()));
+    |                                        ++
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0599`.
+Couldn't compile the test.
+---- src/uncertain.rs - uncertain::gegenbauer_c_propagate (line 1010) stdout ----
+error[E0599]: no method named `is_finite` found for reference `&{float}` in the current scope
+    --> src/uncertain.rs:1014:37
+     |
+1014 | assert!(r.gradient.iter().all(|g| g.is_finite()));
+     |                                     ^^^^^^^^^
+     |
+     = help: items from traits can only be used if the trait is in scope
+help: trait `Float` which provides `is_finite` is implemented but not in scope; perhaps you want to import it
+     |
+1009 + use crate::ricemath_orthopoly::Float;
+     |
+help: there is a method `is_infinite` with a similar name
+     |
+1014 | assert!(r.gradient.iter().all(|g| g.is_infinite()));
+     |                                        ++
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0599`.
+Couldn't compile the test.
+---- src/uncertain.rs - uncertain::gen_laguerre_l_propagate (line 1831) stdout ----
+error[E0599]: no method named `is_finite` found for reference `&{float}` in the current scope
+    --> src/uncertain.rs:1835:37
+     |
+1835 | assert!(r.gradient.iter().all(|g| g.is_finite()));
+     |                                     ^^^^^^^^^
+     |
+     = help: items from traits can only be used if the trait is in scope
+help: trait `Float` which provides `is_finite` is implemented but not in scope; perhaps you want to import it
+     |
+1830 + use crate::ricemath_orthopoly::Float;
+     |
+help: there is a method `is_infinite` with a similar name
+     |
+1835 | assert!(r.gradient.iter().all(|g| g.is_infinite()));
+     |                                        ++
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0599`.
+Couldn't compile the test.
+---- src/uncertain.rs - uncertain::hermite_h_propagate (line 1170) stdout ----
+error[E0599]: no method named `is_finite` found for reference `&{float}` in the current scope
+    --> src/uncertain.rs:1174:37
+     |
+1174 | assert!(r.gradient.iter().all(|g| g.is_finite()));
+     |                                     ^^^^^^^^^
+     |
+     = help: items from traits can only be used if the trait is in scope
+help: trait `Float` which provides `is_finite` is implemented but not in scope; perhaps you want to import it
+     |
+1169 + use crate::ricemath_orthopoly::Float;
+     |
+help: there is a method `is_infinite` with a similar name
+     |
+1174 | assert!(r.gradient.iter().all(|g| g.is_infinite()));
+     |                                        ++
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0599`.
+Couldn't compile the test.
+---- src/uncertain.rs - uncertain::hermite_he_propagate (line 1329) stdout ----
+error[E0599]: no method named `is_finite` found for reference `&{float}` in the current scope
+    --> src/uncertain.rs:1333:37
+     |
+1333 | assert!(r.gradient.iter().all(|g| g.is_finite()));
+     |                                     ^^^^^^^^^
+     |
+     = help: items from traits can only be used if the trait is in scope
+help: trait `Float` which provides `is_finite` is implemented but not in scope; perhaps you want to import it
+     |
+1328 + use crate::ricemath_orthopoly::Float;
+     |
+help: there is a method `is_infinite` with a similar name
+     |
+1333 | assert!(r.gradient.iter().all(|g| g.is_infinite()));
+     |                                        ++
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0599`.
+Couldn't compile the test.
+---- src/uncertain.rs - uncertain::jacobi_p_propagate (line 1500) stdout ----
+error[E0599]: no method named `is_finite` found for reference `&{float}` in the current scope
+    --> src/uncertain.rs:1504:37
+     |
+1504 | assert!(r.gradient.iter().all(|g| g.is_finite()));
+     |                                     ^^^^^^^^^
+     |
+     = help: items from traits can only be used if the trait is in scope
+help: trait `Float` which provides `is_finite` is implemented but not in scope; perhaps you want to import it
+     |
+1499 + use crate::ricemath_orthopoly::Float;
+     |
+help: there is a method `is_infinite` with a similar name
+     |
+1504 | assert!(r.gradient.iter().all(|g| g.is_infinite()));
+     |                                        ++
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0599`.
+Couldn't compile the test.
+---- src/uncertain.rs - uncertain::laguerre_l_propagate (line 1661) stdout ----
+error[E0599]: no method named `is_finite` found for reference `&{float}` in the current scope
+    --> src/uncertain.rs:1665:37
+     |
+1665 | assert!(r.gradient.iter().all(|g| g.is_finite()));
+     |                                     ^^^^^^^^^
+     |
+     = help: items from traits can only be used if the trait is in scope
+help: trait `Float` which provides `is_finite` is implemented but not in scope; perhaps you want to import it
+     |
+1660 + use crate::ricemath_orthopoly::Float;
+     |
+help: there is a method `is_infinite` with a similar name
+     |
+1665 | assert!(r.gradient.iter().all(|g| g.is_infinite()));
+     |                                        ++
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0599`.
+Couldn't compile the test.
+---- src/uncertain.rs - uncertain::legendre_p_propagate (line 1991) stdout ----
+error[E0599]: no method named `is_finite` found for reference `&{float}` in the current scope
+    --> src/uncertain.rs:1995:37
+     |
+1995 | assert!(r.gradient.iter().all(|g| g.is_finite()));
+     |                                     ^^^^^^^^^
+     |
+     = help: items from traits can only be used if the trait is in scope
+help: trait `Float` which provides `is_finite` is implemented but not in scope; perhaps you want to import it
+     |
+1990 + use crate::ricemath_orthopoly::Float;
+     |
+help: there is a method `is_infinite` with a similar name
+     |
+1995 | assert!(r.gradient.iter().all(|g| g.is_infinite()));
+     |                                        ++
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0599`.
+Couldn't compile the test.
+
+failures:
+    src/uncertain.rs - uncertain::chebyshev_t_propagate (line 754)
+    src/uncertain.rs - uncertain::gegenbauer_c_propagate (line 1010)
+    src/uncertain.rs - uncertain::gen_laguerre_l_propagate (line 1831)
+    src/uncertain.rs - uncertain::hermite_h_propagate (line 1170)
+    src/uncertain.rs - uncertain::hermite_he_propagate (line 1329)
+    src/uncertain.rs - uncertain::jacobi_p_propagate (line 1500)
+    src/uncertain.rs - uncertain::laguerre_l_propagate (line 1661)
+    src/uncertain.rs - uncertain::legendre_p_propagate (line 1991)
+
+test result: FAILED. 91 passed; 8 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.63s
+
+all doctests ran in 2.98s; merged doctests compilation took 0.36s
+error: doctest failed, to rerun pass `-p ricemath-orthopoly --doc`
