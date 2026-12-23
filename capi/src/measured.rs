@@ -3,7 +3,28 @@
 //! each call runs the matching `_propagate` export with no correlation and no gradient.
 //! Status 0 writes the whole result struct; any other status leaves it untouched. Callers must
 //! inspect `note` even when the status is zero.
-use super::uncertain::*;
+use super::uncertain::{
+    rm_orthopoly_chebyshev_t_propagate, rm_orthopoly_chebyshev_t_propagate_f32,
+    rm_orthopoly_chebyshev_t_with_derivative_propagate,
+    rm_orthopoly_chebyshev_t_with_derivative_propagate_f32, rm_orthopoly_chebyshev_u_propagate,
+    rm_orthopoly_chebyshev_u_propagate_f32, rm_orthopoly_chebyshev_u_with_derivative_propagate,
+    rm_orthopoly_chebyshev_u_with_derivative_propagate_f32, rm_orthopoly_gegenbauer_c_propagate,
+    rm_orthopoly_gegenbauer_c_propagate_f32, rm_orthopoly_gegenbauer_c_with_derivative_propagate,
+    rm_orthopoly_gegenbauer_c_with_derivative_propagate_f32, rm_orthopoly_gen_laguerre_l_propagate,
+    rm_orthopoly_gen_laguerre_l_propagate_f32,
+    rm_orthopoly_gen_laguerre_l_with_derivative_propagate,
+    rm_orthopoly_gen_laguerre_l_with_derivative_propagate_f32, rm_orthopoly_hermite_h_propagate,
+    rm_orthopoly_hermite_h_propagate_f32, rm_orthopoly_hermite_h_with_derivative_propagate,
+    rm_orthopoly_hermite_h_with_derivative_propagate_f32, rm_orthopoly_hermite_he_propagate,
+    rm_orthopoly_hermite_he_propagate_f32, rm_orthopoly_hermite_he_with_derivative_propagate,
+    rm_orthopoly_hermite_he_with_derivative_propagate_f32, rm_orthopoly_jacobi_p_propagate,
+    rm_orthopoly_jacobi_p_propagate_f32, rm_orthopoly_jacobi_p_with_derivative_propagate,
+    rm_orthopoly_jacobi_p_with_derivative_propagate_f32, rm_orthopoly_laguerre_l_propagate,
+    rm_orthopoly_laguerre_l_propagate_f32, rm_orthopoly_laguerre_l_with_derivative_propagate,
+    rm_orthopoly_laguerre_l_with_derivative_propagate_f32, rm_orthopoly_legendre_p_propagate,
+    rm_orthopoly_legendre_p_propagate_f32, rm_orthopoly_legendre_p_with_derivative_propagate,
+    rm_orthopoly_legendre_p_with_derivative_propagate_f32,
+};
 use super::{RM_ORTHOPOLY_NULL_POINTER, RM_ORTHOPOLY_OK, RmOrthopolyError, blank, finish};
 
 /// A measured input (frozen layout: value, then standard deviation).
