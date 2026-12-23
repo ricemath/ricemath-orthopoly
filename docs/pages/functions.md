@@ -56,7 +56,7 @@ Each term below has a hover definition where it first appears above, or a link t
 - **[Golub–Welsch method](https://en.wikipedia.org/wiki/Gaussian_quadrature#The_Golub%E2%80%93Welsch_algorithm)**: A way to find a Gauss rule from the [eigenvalues](https://en.wikipedia.org/wiki/Eigenvalues_and_eigenvectors) of a small [matrix](https://en.wikipedia.org/wiki/Matrix_(mathematics)).
 - **[Stieltjes procedure](https://en.wikipedia.org/wiki/Stieltjes_procedure)**: A way to find recurrence coefficients for a list of weighted points.
 - **[Lanczos method](https://en.wikipedia.org/wiki/Lanczos_algorithm)**: A second way to find these coefficients, which can keep more digits.
-- **[discrete measure](https://en.wikipedia.org/wiki/Dirac_measure)**: A finite list of points, each with a mass.
+- **[discrete measure](https://en.wikipedia.org/wiki/Discrete_measure)**: A finite list of points, each with a mass.
 - **<abbr title="A view of consecutive entries in a caller-owned array.">slice</abbr>**: A list of numbers that the caller makes and gives to a function.
 - **`f32` and `f64`**: Number types with about 7 and 16 digits. See [single precision](https://en.wikipedia.org/wiki/Single-precision_floating-point_format) and [double precision](https://en.wikipedia.org/wiki/Double-precision_floating-point_format).
 - **<abbr title="The upper bound on accepted polynomial orders.">`MAX_ORDER`</abbr>**: The largest order that the library accepts: 1,048,576.
@@ -92,7 +92,7 @@ Each term below has a hover definition where it first appears above, or a link t
 - **[exponential](https://en.wikipedia.org/wiki/Exponential_function)**: The function exp(x), which raises the constant e to the power x.
 - **[overflow](https://en.wikipedia.org/wiki/Arithmetic_overflow)**: A computed size that exceeds what the chosen number type can hold; polynomial evaluation can return infinity.
 - **[rounding](https://en.wikipedia.org/wiki/Rounding)**: Replacing a number by a nearby value that the number type can store.
-- **[finite](https://en.wikipedia.org/wiki/Finite)**: Neither infinite nor NaN.
+- **<abbr title="Neither infinite nor NaN.">finite</abbr>**: Neither infinite nor NaN.
 - **[accuracy](https://en.wikipedia.org/wiki/Accuracy_and_precision)**: How close a computed value is to the intended value; an input limit alone does not promise accuracy.
 - **[differential equation](https://en.wikipedia.org/wiki/Differential_equation)**: An equation involving a function and its derivatives.
 - **<abbr title="Caller-provided entries that a routine may overwrite while computing.">scratch space</abbr>**: Caller-provided entries that a routine may overwrite while computing.

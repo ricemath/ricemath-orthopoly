@@ -43,9 +43,18 @@ fn sentence_count(text: &str) -> usize {
 fn explain_each_result_and_method() {
     for (name, entry) in entries() {
         let detail = paragraph(entry, "More detail");
-        assert!((2..=6).contains(&sentence_count(detail)), "{name}: {detail}");
+        assert!(
+            (2..=6).contains(&sentence_count(detail)),
+            "{name}: {detail}"
+        );
         assert!(entry.find("**In plain words:**") < entry.find("**More detail:**"));
-        for label in ["In plain words", "Inputs", "Result", "It fails when", "Method"] {
+        for label in [
+            "In plain words",
+            "Inputs",
+            "Result",
+            "It fails when",
+            "Method",
+        ] {
             assert!(entry.contains(&format!("**{label}:**")), "{name}: {label}");
         }
     }
@@ -61,13 +70,22 @@ fn connect_related_functions() {
     for (name, entry) in &entries {
         let fits = paragraph(entry, "How it fits");
         assert!((1..=3).contains(&sentence_count(fits)), "{name}: {fits}");
-        let links: Vec<_> = fits.split("](#").skip(1)
+        let links: Vec<_> = fits
+            .split("](#")
+            .skip(1)
             .map(|tail| tail.split(')').next().expect("link target"))
             .collect();
         assert!(!links.is_empty(), "{name}: related function link missing");
         for link in links {
-            assert!(anchors.iter().any(|anchor| anchor == link), "{name}: broken #{link}");
-            assert_ne!(link, name.to_lowercase().replace(':', ""), "{name}: self-link only");
+            assert!(
+                anchors.iter().any(|anchor| anchor == link),
+                "{name}: broken #{link}"
+            );
+            assert_ne!(
+                link,
+                name.to_lowercase().replace(':', ""),
+                "{name}: self-link only"
+            );
         }
     }
 }
@@ -77,14 +95,85 @@ fn preserve_public_function_coverage() {
     let lib = include_str!("../src/lib.rs");
     for block in lib.split("\npub use ").skip(1) {
         let declaration = block.split(';').next().expect("re-export declaration");
-        let Some((_, names)) = declaration.split_once("::") else { continue };
-        for name in names.trim().trim_matches(['{', '}']).split(',').map(str::trim) {
+        let Some((_, names)) = declaration.split_once("::") else {
+            continue;
+        };
+        for name in names
+            .trim()
+            .trim_matches(['{', '}'])
+            .split(',')
+            .map(str::trim)
+        {
             if name.starts_with(char::is_lowercase) {
-                assert!(entries().iter().any(|(heading, _)| *heading == name), "{name}");
+                assert!(
+                    entries().iter().any(|(heading, _)| *heading == name),
+                    "{name}"
+                );
             }
         }
     }
     for name in ["Family::check", "Family::support", "Family::is_symmetric"] {
         assert!(entries().iter().any(|(heading, _)| *heading == name));
     }
+}
+
+#[test]
+fn complete_guide_terminology() {
+    let glossary = GUIDE
+        .split_once("## Words to know\n")
+        .expect("glossary")
+        .1
+        .split("\n## ")
+        .next()
+        .expect("glossary body");
+    for line in glossary.lines().filter(|line| line.starts_with("- **")) {
+        assert!(
+            line.contains("https://en.wikipedia.org/wiki/") || line.contains("<abbr title="),
+            "glossary entry lacks a reading link or hover definition: {line}"
+        );
+    }
+    for term in [
+        "orthonormal",
+        "normalization",
+        "implicit QL iteration",
+        "Jacobi matrix",
+        "Christoffel weights",
+        "residual",
+        "norm",
+        "scratch space",
+        "overflow",
+    ] {
+        assert!(glossary.contains(term), "unexplained term: {term}");
+    }
+}
+
+#[test]
+#[ignore = "requires HTTP access; the project gate is offline"]
+fn reading_links_resolve_to_english_articles() {
+    // Check response metadata only: reading links are not mathematical sources.
+    let script = r#"
+import concurrent.futures
+import re
+import urllib.request
+from pathlib import Path
+text = Path('docs/pages/functions.md').read_text()
+urls = sorted(set(re.findall(r'https://en\.wikipedia\.org/wiki/[^\s]*?(?=\)(?:[ .,*:;\n]|$))', text)))
+assert urls, 'no reading links'
+def check(url):
+    request = urllib.request.Request(url.split('#')[0], method='HEAD',
+        headers={'User-Agent': 'ricemath-orthopoly-docs-link-check/1.0'})
+    with urllib.request.urlopen(request, timeout=4) as response:
+        assert response.status == 200, (url, response.status)
+        assert response.url.startswith('https://en.wikipedia.org/wiki/'), response.url
+    return url
+with concurrent.futures.ThreadPoolExecutor(max_workers=12) as pool:
+    results = list(pool.map(check, urls))
+print(f'{len(results)} English Wikipedia reading links: HTTP 200')
+"#;
+    let status = std::process::Command::new("python3")
+        .args(["-I", "-c", script])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .status()
+        .expect("python3 link checker");
+    assert!(status.success(), "reading-link verification failed");
 }
