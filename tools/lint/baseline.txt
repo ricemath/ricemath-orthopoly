@@ -4,5 +4,5 @@ tests/common/gauss.rs 3
 tests/common/mod.rs 1
 tests/common/tables.rs 3
 wasm/src/lib.rs 2
-src/uncertain.rs 2
+src/uncertain.rs 3
 tests/uncertain.rs 2
