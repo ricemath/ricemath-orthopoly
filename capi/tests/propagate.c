@@ -51,7 +51,7 @@ static void replay(const char *path) {
     while (fgets(line, sizeof line, f)) {
         char *fld[5];
         char *p = line;
-        double in[3], want[3], u[3], g[6], ov[2], os[2], vv;
+        double in[3] = {0.0, 0.0, 0.0}, want[3] = {0.0, 0.0, 0.0}, u[3], g[6], ov[2], os[2], vv;
         uint32_t note[2];
         rm_orthopoly_error d;
         int i, k, isder, nin = 0;
