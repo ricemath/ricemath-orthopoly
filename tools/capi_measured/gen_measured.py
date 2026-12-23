@@ -97,15 +97,8 @@ macro_rules! measured {
                 )
             };
             if st == RM_ORTHOPOLY_OK {
-                let mk = |i: usize| MeasuredOut {
-                    value: ov[i],
-                    std_dev: os[i],
-                    note: on[i],
-                    reserved: 0,
-                };
-                let build: fn(&dyn Fn(usize) -> MeasuredOut<$t>) -> $outty = $build;
                 // SAFETY: the caller guarantees `out` is valid for one result struct.
-                unsafe { out.write(build(&mk)) };
+                unsafe { out.write(($build)(ov, os, on)) };
             }
             st
         }
@@ -156,11 +149,11 @@ def main():
                 prop = f"rm_orthopoly_{fn}_propagate{suf}"
                 if der:
                     outty = f"MeasuredPairOut<{t}>"
-                    build = "|mk| MeasuredPairOut { value: mk(0), derivative: mk(1) }"
+                    build = f"|[v0, v1]: [{t}; 2], [s0, s1]: [{t}; 2], [n0, n1]: [u32; 2]| MeasuredPairOut {{ value: MeasuredOut {{ value: v0, std_dev: s0, note: n0, reserved: 0 }}, derivative: MeasuredOut {{ value: v1, std_dev: s1, note: n1, reserved: 0 }} }}"
                     cout = "rm_measured_pair_out" + sfx
                 else:
                     outty = f"MeasuredOut<{t}>"
-                    build = "|mk| mk(0)"
+                    build = f"|[v0]: [{t}; 1], [s0]: [{t}; 1], [n0]: [u32; 1]| MeasuredOut {{ value: v0, std_dev: s0, note: n0, reserved: 0 }}"
                     cout = "rm_measured_out" + sfx
                 ps = ", ".join(f"p_{p}" for p in params)
                 rs.append(f"measured!({t}, {cname}, {prop}, {k}, {outty}, {build}, [{ps}]);\n")

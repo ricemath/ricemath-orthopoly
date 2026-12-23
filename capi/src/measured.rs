@@ -76,15 +76,8 @@ macro_rules! measured {
                 )
             };
             if st == RM_ORTHOPOLY_OK {
-                let mk = |i: usize| MeasuredOut {
-                    value: ov[i],
-                    std_dev: os[i],
-                    note: on[i],
-                    reserved: 0,
-                };
-                let build: fn(&dyn Fn(usize) -> MeasuredOut<$t>) -> $outty = $build;
                 // SAFETY: the caller guarantees `out` is valid for one result struct.
-                unsafe { out.write(build(&mk)) };
+                unsafe { out.write(($build)(ov, os, on)) };
             }
             st
         }
@@ -97,7 +90,12 @@ measured!(
     rm_orthopoly_chebyshev_t_propagate,
     1,
     MeasuredOut<f64>,
-    |mk| mk(0),
+    |[v0]: [f64; 1], [s0]: [f64; 1], [n0]: [u32; 1]| MeasuredOut {
+        value: v0,
+        std_dev: s0,
+        note: n0,
+        reserved: 0
+    },
     [p_x]
 );
 measured!(
@@ -106,7 +104,12 @@ measured!(
     rm_orthopoly_chebyshev_t_propagate_f32,
     1,
     MeasuredOut<f32>,
-    |mk| mk(0),
+    |[v0]: [f32; 1], [s0]: [f32; 1], [n0]: [u32; 1]| MeasuredOut {
+        value: v0,
+        std_dev: s0,
+        note: n0,
+        reserved: 0
+    },
     [p_x]
 );
 measured!(
@@ -115,9 +118,19 @@ measured!(
     rm_orthopoly_chebyshev_t_with_derivative_propagate,
     2,
     MeasuredPairOut<f64>,
-    |mk| MeasuredPairOut {
-        value: mk(0),
-        derivative: mk(1)
+    |[v0, v1]: [f64; 2], [s0, s1]: [f64; 2], [n0, n1]: [u32; 2]| MeasuredPairOut {
+        value: MeasuredOut {
+            value: v0,
+            std_dev: s0,
+            note: n0,
+            reserved: 0
+        },
+        derivative: MeasuredOut {
+            value: v1,
+            std_dev: s1,
+            note: n1,
+            reserved: 0
+        }
     },
     [p_x]
 );
@@ -127,9 +140,19 @@ measured!(
     rm_orthopoly_chebyshev_t_with_derivative_propagate_f32,
     2,
     MeasuredPairOut<f32>,
-    |mk| MeasuredPairOut {
-        value: mk(0),
-        derivative: mk(1)
+    |[v0, v1]: [f32; 2], [s0, s1]: [f32; 2], [n0, n1]: [u32; 2]| MeasuredPairOut {
+        value: MeasuredOut {
+            value: v0,
+            std_dev: s0,
+            note: n0,
+            reserved: 0
+        },
+        derivative: MeasuredOut {
+            value: v1,
+            std_dev: s1,
+            note: n1,
+            reserved: 0
+        }
     },
     [p_x]
 );
@@ -139,7 +162,12 @@ measured!(
     rm_orthopoly_chebyshev_u_propagate,
     1,
     MeasuredOut<f64>,
-    |mk| mk(0),
+    |[v0]: [f64; 1], [s0]: [f64; 1], [n0]: [u32; 1]| MeasuredOut {
+        value: v0,
+        std_dev: s0,
+        note: n0,
+        reserved: 0
+    },
     [p_x]
 );
 measured!(
@@ -148,7 +176,12 @@ measured!(
     rm_orthopoly_chebyshev_u_propagate_f32,
     1,
     MeasuredOut<f32>,
-    |mk| mk(0),
+    |[v0]: [f32; 1], [s0]: [f32; 1], [n0]: [u32; 1]| MeasuredOut {
+        value: v0,
+        std_dev: s0,
+        note: n0,
+        reserved: 0
+    },
     [p_x]
 );
 measured!(
@@ -157,9 +190,19 @@ measured!(
     rm_orthopoly_chebyshev_u_with_derivative_propagate,
     2,
     MeasuredPairOut<f64>,
-    |mk| MeasuredPairOut {
-        value: mk(0),
-        derivative: mk(1)
+    |[v0, v1]: [f64; 2], [s0, s1]: [f64; 2], [n0, n1]: [u32; 2]| MeasuredPairOut {
+        value: MeasuredOut {
+            value: v0,
+            std_dev: s0,
+            note: n0,
+            reserved: 0
+        },
+        derivative: MeasuredOut {
+            value: v1,
+            std_dev: s1,
+            note: n1,
+            reserved: 0
+        }
     },
     [p_x]
 );
@@ -169,9 +212,19 @@ measured!(
     rm_orthopoly_chebyshev_u_with_derivative_propagate_f32,
     2,
     MeasuredPairOut<f32>,
-    |mk| MeasuredPairOut {
-        value: mk(0),
-        derivative: mk(1)
+    |[v0, v1]: [f32; 2], [s0, s1]: [f32; 2], [n0, n1]: [u32; 2]| MeasuredPairOut {
+        value: MeasuredOut {
+            value: v0,
+            std_dev: s0,
+            note: n0,
+            reserved: 0
+        },
+        derivative: MeasuredOut {
+            value: v1,
+            std_dev: s1,
+            note: n1,
+            reserved: 0
+        }
     },
     [p_x]
 );
@@ -181,7 +234,12 @@ measured!(
     rm_orthopoly_legendre_p_propagate,
     1,
     MeasuredOut<f64>,
-    |mk| mk(0),
+    |[v0]: [f64; 1], [s0]: [f64; 1], [n0]: [u32; 1]| MeasuredOut {
+        value: v0,
+        std_dev: s0,
+        note: n0,
+        reserved: 0
+    },
     [p_x]
 );
 measured!(
@@ -190,7 +248,12 @@ measured!(
     rm_orthopoly_legendre_p_propagate_f32,
     1,
     MeasuredOut<f32>,
-    |mk| mk(0),
+    |[v0]: [f32; 1], [s0]: [f32; 1], [n0]: [u32; 1]| MeasuredOut {
+        value: v0,
+        std_dev: s0,
+        note: n0,
+        reserved: 0
+    },
     [p_x]
 );
 measured!(
@@ -199,9 +262,19 @@ measured!(
     rm_orthopoly_legendre_p_with_derivative_propagate,
     2,
     MeasuredPairOut<f64>,
-    |mk| MeasuredPairOut {
-        value: mk(0),
-        derivative: mk(1)
+    |[v0, v1]: [f64; 2], [s0, s1]: [f64; 2], [n0, n1]: [u32; 2]| MeasuredPairOut {
+        value: MeasuredOut {
+            value: v0,
+            std_dev: s0,
+            note: n0,
+            reserved: 0
+        },
+        derivative: MeasuredOut {
+            value: v1,
+            std_dev: s1,
+            note: n1,
+            reserved: 0
+        }
     },
     [p_x]
 );
@@ -211,9 +284,19 @@ measured!(
     rm_orthopoly_legendre_p_with_derivative_propagate_f32,
     2,
     MeasuredPairOut<f32>,
-    |mk| MeasuredPairOut {
-        value: mk(0),
-        derivative: mk(1)
+    |[v0, v1]: [f32; 2], [s0, s1]: [f32; 2], [n0, n1]: [u32; 2]| MeasuredPairOut {
+        value: MeasuredOut {
+            value: v0,
+            std_dev: s0,
+            note: n0,
+            reserved: 0
+        },
+        derivative: MeasuredOut {
+            value: v1,
+            std_dev: s1,
+            note: n1,
+            reserved: 0
+        }
     },
     [p_x]
 );
@@ -223,7 +306,12 @@ measured!(
     rm_orthopoly_hermite_h_propagate,
     1,
     MeasuredOut<f64>,
-    |mk| mk(0),
+    |[v0]: [f64; 1], [s0]: [f64; 1], [n0]: [u32; 1]| MeasuredOut {
+        value: v0,
+        std_dev: s0,
+        note: n0,
+        reserved: 0
+    },
     [p_x]
 );
 measured!(
@@ -232,7 +320,12 @@ measured!(
     rm_orthopoly_hermite_h_propagate_f32,
     1,
     MeasuredOut<f32>,
-    |mk| mk(0),
+    |[v0]: [f32; 1], [s0]: [f32; 1], [n0]: [u32; 1]| MeasuredOut {
+        value: v0,
+        std_dev: s0,
+        note: n0,
+        reserved: 0
+    },
     [p_x]
 );
 measured!(
@@ -241,9 +334,19 @@ measured!(
     rm_orthopoly_hermite_h_with_derivative_propagate,
     2,
     MeasuredPairOut<f64>,
-    |mk| MeasuredPairOut {
-        value: mk(0),
-        derivative: mk(1)
+    |[v0, v1]: [f64; 2], [s0, s1]: [f64; 2], [n0, n1]: [u32; 2]| MeasuredPairOut {
+        value: MeasuredOut {
+            value: v0,
+            std_dev: s0,
+            note: n0,
+            reserved: 0
+        },
+        derivative: MeasuredOut {
+            value: v1,
+            std_dev: s1,
+            note: n1,
+            reserved: 0
+        }
     },
     [p_x]
 );
@@ -253,9 +356,19 @@ measured!(
     rm_orthopoly_hermite_h_with_derivative_propagate_f32,
     2,
     MeasuredPairOut<f32>,
-    |mk| MeasuredPairOut {
-        value: mk(0),
-        derivative: mk(1)
+    |[v0, v1]: [f32; 2], [s0, s1]: [f32; 2], [n0, n1]: [u32; 2]| MeasuredPairOut {
+        value: MeasuredOut {
+            value: v0,
+            std_dev: s0,
+            note: n0,
+            reserved: 0
+        },
+        derivative: MeasuredOut {
+            value: v1,
+            std_dev: s1,
+            note: n1,
+            reserved: 0
+        }
     },
     [p_x]
 );
@@ -265,7 +378,12 @@ measured!(
     rm_orthopoly_hermite_he_propagate,
     1,
     MeasuredOut<f64>,
-    |mk| mk(0),
+    |[v0]: [f64; 1], [s0]: [f64; 1], [n0]: [u32; 1]| MeasuredOut {
+        value: v0,
+        std_dev: s0,
+        note: n0,
+        reserved: 0
+    },
     [p_x]
 );
 measured!(
@@ -274,7 +392,12 @@ measured!(
     rm_orthopoly_hermite_he_propagate_f32,
     1,
     MeasuredOut<f32>,
-    |mk| mk(0),
+    |[v0]: [f32; 1], [s0]: [f32; 1], [n0]: [u32; 1]| MeasuredOut {
+        value: v0,
+        std_dev: s0,
+        note: n0,
+        reserved: 0
+    },
     [p_x]
 );
 measured!(
@@ -283,9 +406,19 @@ measured!(
     rm_orthopoly_hermite_he_with_derivative_propagate,
     2,
     MeasuredPairOut<f64>,
-    |mk| MeasuredPairOut {
-        value: mk(0),
-        derivative: mk(1)
+    |[v0, v1]: [f64; 2], [s0, s1]: [f64; 2], [n0, n1]: [u32; 2]| MeasuredPairOut {
+        value: MeasuredOut {
+            value: v0,
+            std_dev: s0,
+            note: n0,
+            reserved: 0
+        },
+        derivative: MeasuredOut {
+            value: v1,
+            std_dev: s1,
+            note: n1,
+            reserved: 0
+        }
     },
     [p_x]
 );
@@ -295,9 +428,19 @@ measured!(
     rm_orthopoly_hermite_he_with_derivative_propagate_f32,
     2,
     MeasuredPairOut<f32>,
-    |mk| MeasuredPairOut {
-        value: mk(0),
-        derivative: mk(1)
+    |[v0, v1]: [f32; 2], [s0, s1]: [f32; 2], [n0, n1]: [u32; 2]| MeasuredPairOut {
+        value: MeasuredOut {
+            value: v0,
+            std_dev: s0,
+            note: n0,
+            reserved: 0
+        },
+        derivative: MeasuredOut {
+            value: v1,
+            std_dev: s1,
+            note: n1,
+            reserved: 0
+        }
     },
     [p_x]
 );
@@ -307,7 +450,12 @@ measured!(
     rm_orthopoly_laguerre_l_propagate,
     1,
     MeasuredOut<f64>,
-    |mk| mk(0),
+    |[v0]: [f64; 1], [s0]: [f64; 1], [n0]: [u32; 1]| MeasuredOut {
+        value: v0,
+        std_dev: s0,
+        note: n0,
+        reserved: 0
+    },
     [p_x]
 );
 measured!(
@@ -316,7 +464,12 @@ measured!(
     rm_orthopoly_laguerre_l_propagate_f32,
     1,
     MeasuredOut<f32>,
-    |mk| mk(0),
+    |[v0]: [f32; 1], [s0]: [f32; 1], [n0]: [u32; 1]| MeasuredOut {
+        value: v0,
+        std_dev: s0,
+        note: n0,
+        reserved: 0
+    },
     [p_x]
 );
 measured!(
@@ -325,9 +478,19 @@ measured!(
     rm_orthopoly_laguerre_l_with_derivative_propagate,
     2,
     MeasuredPairOut<f64>,
-    |mk| MeasuredPairOut {
-        value: mk(0),
-        derivative: mk(1)
+    |[v0, v1]: [f64; 2], [s0, s1]: [f64; 2], [n0, n1]: [u32; 2]| MeasuredPairOut {
+        value: MeasuredOut {
+            value: v0,
+            std_dev: s0,
+            note: n0,
+            reserved: 0
+        },
+        derivative: MeasuredOut {
+            value: v1,
+            std_dev: s1,
+            note: n1,
+            reserved: 0
+        }
     },
     [p_x]
 );
@@ -337,9 +500,19 @@ measured!(
     rm_orthopoly_laguerre_l_with_derivative_propagate_f32,
     2,
     MeasuredPairOut<f32>,
-    |mk| MeasuredPairOut {
-        value: mk(0),
-        derivative: mk(1)
+    |[v0, v1]: [f32; 2], [s0, s1]: [f32; 2], [n0, n1]: [u32; 2]| MeasuredPairOut {
+        value: MeasuredOut {
+            value: v0,
+            std_dev: s0,
+            note: n0,
+            reserved: 0
+        },
+        derivative: MeasuredOut {
+            value: v1,
+            std_dev: s1,
+            note: n1,
+            reserved: 0
+        }
     },
     [p_x]
 );
@@ -349,7 +522,12 @@ measured!(
     rm_orthopoly_gegenbauer_c_propagate,
     1,
     MeasuredOut<f64>,
-    |mk| mk(0),
+    |[v0]: [f64; 1], [s0]: [f64; 1], [n0]: [u32; 1]| MeasuredOut {
+        value: v0,
+        std_dev: s0,
+        note: n0,
+        reserved: 0
+    },
     [p_lambda, p_x]
 );
 measured!(
@@ -358,7 +536,12 @@ measured!(
     rm_orthopoly_gegenbauer_c_propagate_f32,
     1,
     MeasuredOut<f32>,
-    |mk| mk(0),
+    |[v0]: [f32; 1], [s0]: [f32; 1], [n0]: [u32; 1]| MeasuredOut {
+        value: v0,
+        std_dev: s0,
+        note: n0,
+        reserved: 0
+    },
     [p_lambda, p_x]
 );
 measured!(
@@ -367,9 +550,19 @@ measured!(
     rm_orthopoly_gegenbauer_c_with_derivative_propagate,
     2,
     MeasuredPairOut<f64>,
-    |mk| MeasuredPairOut {
-        value: mk(0),
-        derivative: mk(1)
+    |[v0, v1]: [f64; 2], [s0, s1]: [f64; 2], [n0, n1]: [u32; 2]| MeasuredPairOut {
+        value: MeasuredOut {
+            value: v0,
+            std_dev: s0,
+            note: n0,
+            reserved: 0
+        },
+        derivative: MeasuredOut {
+            value: v1,
+            std_dev: s1,
+            note: n1,
+            reserved: 0
+        }
     },
     [p_lambda, p_x]
 );
@@ -379,9 +572,19 @@ measured!(
     rm_orthopoly_gegenbauer_c_with_derivative_propagate_f32,
     2,
     MeasuredPairOut<f32>,
-    |mk| MeasuredPairOut {
-        value: mk(0),
-        derivative: mk(1)
+    |[v0, v1]: [f32; 2], [s0, s1]: [f32; 2], [n0, n1]: [u32; 2]| MeasuredPairOut {
+        value: MeasuredOut {
+            value: v0,
+            std_dev: s0,
+            note: n0,
+            reserved: 0
+        },
+        derivative: MeasuredOut {
+            value: v1,
+            std_dev: s1,
+            note: n1,
+            reserved: 0
+        }
     },
     [p_lambda, p_x]
 );
@@ -391,7 +594,12 @@ measured!(
     rm_orthopoly_gen_laguerre_l_propagate,
     1,
     MeasuredOut<f64>,
-    |mk| mk(0),
+    |[v0]: [f64; 1], [s0]: [f64; 1], [n0]: [u32; 1]| MeasuredOut {
+        value: v0,
+        std_dev: s0,
+        note: n0,
+        reserved: 0
+    },
     [p_alpha, p_x]
 );
 measured!(
@@ -400,7 +608,12 @@ measured!(
     rm_orthopoly_gen_laguerre_l_propagate_f32,
     1,
     MeasuredOut<f32>,
-    |mk| mk(0),
+    |[v0]: [f32; 1], [s0]: [f32; 1], [n0]: [u32; 1]| MeasuredOut {
+        value: v0,
+        std_dev: s0,
+        note: n0,
+        reserved: 0
+    },
     [p_alpha, p_x]
 );
 measured!(
@@ -409,9 +622,19 @@ measured!(
     rm_orthopoly_gen_laguerre_l_with_derivative_propagate,
     2,
     MeasuredPairOut<f64>,
-    |mk| MeasuredPairOut {
-        value: mk(0),
-        derivative: mk(1)
+    |[v0, v1]: [f64; 2], [s0, s1]: [f64; 2], [n0, n1]: [u32; 2]| MeasuredPairOut {
+        value: MeasuredOut {
+            value: v0,
+            std_dev: s0,
+            note: n0,
+            reserved: 0
+        },
+        derivative: MeasuredOut {
+            value: v1,
+            std_dev: s1,
+            note: n1,
+            reserved: 0
+        }
     },
     [p_alpha, p_x]
 );
@@ -421,9 +644,19 @@ measured!(
     rm_orthopoly_gen_laguerre_l_with_derivative_propagate_f32,
     2,
     MeasuredPairOut<f32>,
-    |mk| MeasuredPairOut {
-        value: mk(0),
-        derivative: mk(1)
+    |[v0, v1]: [f32; 2], [s0, s1]: [f32; 2], [n0, n1]: [u32; 2]| MeasuredPairOut {
+        value: MeasuredOut {
+            value: v0,
+            std_dev: s0,
+            note: n0,
+            reserved: 0
+        },
+        derivative: MeasuredOut {
+            value: v1,
+            std_dev: s1,
+            note: n1,
+            reserved: 0
+        }
     },
     [p_alpha, p_x]
 );
@@ -433,7 +666,12 @@ measured!(
     rm_orthopoly_jacobi_p_propagate,
     1,
     MeasuredOut<f64>,
-    |mk| mk(0),
+    |[v0]: [f64; 1], [s0]: [f64; 1], [n0]: [u32; 1]| MeasuredOut {
+        value: v0,
+        std_dev: s0,
+        note: n0,
+        reserved: 0
+    },
     [p_alpha, p_beta, p_x]
 );
 measured!(
@@ -442,7 +680,12 @@ measured!(
     rm_orthopoly_jacobi_p_propagate_f32,
     1,
     MeasuredOut<f32>,
-    |mk| mk(0),
+    |[v0]: [f32; 1], [s0]: [f32; 1], [n0]: [u32; 1]| MeasuredOut {
+        value: v0,
+        std_dev: s0,
+        note: n0,
+        reserved: 0
+    },
     [p_alpha, p_beta, p_x]
 );
 measured!(
@@ -451,9 +694,19 @@ measured!(
     rm_orthopoly_jacobi_p_with_derivative_propagate,
     2,
     MeasuredPairOut<f64>,
-    |mk| MeasuredPairOut {
-        value: mk(0),
-        derivative: mk(1)
+    |[v0, v1]: [f64; 2], [s0, s1]: [f64; 2], [n0, n1]: [u32; 2]| MeasuredPairOut {
+        value: MeasuredOut {
+            value: v0,
+            std_dev: s0,
+            note: n0,
+            reserved: 0
+        },
+        derivative: MeasuredOut {
+            value: v1,
+            std_dev: s1,
+            note: n1,
+            reserved: 0
+        }
     },
     [p_alpha, p_beta, p_x]
 );
@@ -463,9 +716,19 @@ measured!(
     rm_orthopoly_jacobi_p_with_derivative_propagate_f32,
     2,
     MeasuredPairOut<f32>,
-    |mk| MeasuredPairOut {
-        value: mk(0),
-        derivative: mk(1)
+    |[v0, v1]: [f32; 2], [s0, s1]: [f32; 2], [n0, n1]: [u32; 2]| MeasuredPairOut {
+        value: MeasuredOut {
+            value: v0,
+            std_dev: s0,
+            note: n0,
+            reserved: 0
+        },
+        derivative: MeasuredOut {
+            value: v1,
+            std_dev: s1,
+            note: n1,
+            reserved: 0
+        }
     },
     [p_alpha, p_beta, p_x]
 );
