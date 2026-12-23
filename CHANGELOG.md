@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-Nothing yet.
+- C library: optional header `ricemath_orthopoly_measured.h` with measured calls `rm_orthopoly_<name>_u` and `rm_orthopoly_<name>_f32_u` for the polynomial functions and their `_with_derivative` forms. The plain header and the plain results do not change.
 
 ## Rust 0.1.2 and Python 0.1.2 (2026-12-14)
 
