@@ -1,5 +1,4 @@
 using System.Reflection;
-using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
 namespace RiceMath.Orthopoly;
@@ -13,7 +12,6 @@ internal static class Loader
         : OperatingSystem.IsMacOS() ? "libricemath_orthopoly_capi.dylib"
         : "libricemath_orthopoly_capi.so";
 
-    [ModuleInitializer]
     internal static void Install()
     {
         NativeLibrary.SetDllImportResolver(typeof(Loader).Assembly, Resolve);

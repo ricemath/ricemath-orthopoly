@@ -4,6 +4,8 @@ namespace RiceMath.Orthopoly;
 /// <summary>Orthogonal polynomials, series, Gauss rules and recurrence coefficients over the C library.</summary>
 public static unsafe class Orthopoly
 {
+    static Orthopoly() => Loader.Install();
+
     /// <summary>Value of order n of LegendreP.</summary>
     public static double LegendreP(nuint n, double x)
     {
