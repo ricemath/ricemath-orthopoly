@@ -1599,6 +1599,8 @@ The Gauss rules of the classical weights are not in this release. Make them with
 
 Not in this language: `gauss_lobatto_legendre`, `gauss_radau_legendre`, `gauss_hermite`, `gauss_hermite_e`, `gauss_laguerre`, `gauss_gen_laguerre`, `gauss_gegenbauer`, `gauss_jacobi`, `Family::check`, `Family::support`, `Family::is_symmetric`
 
+Not in this language: chebyshev_t_u, chebyshev_t_propagate, chebyshev_t_with_derivative_u, chebyshev_t_with_derivative_propagate, chebyshev_u_with_derivative_u, chebyshev_u_with_derivative_propagate, gegenbauer_c_u, gegenbauer_c_propagate, gegenbauer_c_with_derivative_u, gegenbauer_c_with_derivative_propagate, hermite_h_u, hermite_h_propagate, hermite_h_with_derivative_u, hermite_h_with_derivative_propagate, hermite_he_u, hermite_he_propagate, hermite_he_with_derivative_u, hermite_he_with_derivative_propagate, jacobi_p_u, jacobi_p_propagate, jacobi_p_with_derivative_u, jacobi_p_with_derivative_propagate, laguerre_l_u, laguerre_l_propagate, laguerre_l_with_derivative_u, laguerre_l_with_derivative_propagate, gen_laguerre_l_u, gen_laguerre_l_propagate, gen_laguerre_l_with_derivative_u, gen_laguerre_l_with_derivative_propagate, legendre_p_u, legendre_p_propagate, legendre_p_with_derivative_u, legendre_p_with_derivative_propagate
+
 ## Release notes
 
 - 0.1.1: the first Ada release. It has the polynomial values, the series sums, the recurrence tables and the rules for Legendre and Chebyshev weights. It also has `Gauss_From_Recurrence`, `Stieltjes` and `Lanczos`.

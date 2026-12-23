@@ -1535,6 +1535,8 @@ An error that is not from the wrapper is not mapped: Excel shows its own error.
 
 The library is checked against reference values that were computed at 60 digits, and against a second source. The [validation report](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/validation-report.json) records 45 routines for the type `f64`. Its largest error against the 60-digit values is 3.58 (gen_laguerre_l); its largest derivative error is 5.317 (gen_laguerre_l_with_derivative). These are scaled errors, so do not compare them with absolute errors. A measured result is not a promise for each accepted input. Excel shows 15 digits at most. The add-in returns the same bits as the library.
 
+Not in this language: chebyshev_t_u, chebyshev_t_propagate, chebyshev_t_with_derivative_u, chebyshev_t_with_derivative_propagate, chebyshev_u_with_derivative_u, chebyshev_u_with_derivative_propagate, gegenbauer_c_u, gegenbauer_c_propagate, gegenbauer_c_with_derivative_u, gegenbauer_c_with_derivative_propagate, hermite_h_u, hermite_h_propagate, hermite_h_with_derivative_u, hermite_h_with_derivative_propagate, hermite_he_u, hermite_he_propagate, hermite_he_with_derivative_u, hermite_he_with_derivative_propagate, jacobi_p_u, jacobi_p_propagate, jacobi_p_with_derivative_u, jacobi_p_with_derivative_propagate, laguerre_l_u, laguerre_l_propagate, laguerre_l_with_derivative_u, laguerre_l_with_derivative_propagate, gen_laguerre_l_u, gen_laguerre_l_propagate, gen_laguerre_l_with_derivative_u, gen_laguerre_l_with_derivative_propagate, legendre_p_u, legendre_p_propagate, legendre_p_with_derivative_u, legendre_p_with_derivative_propagate
+
 ## Release notes
 
 - **Unreleased:** nothing yet.
