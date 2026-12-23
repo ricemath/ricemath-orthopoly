@@ -9,10 +9,10 @@ fn root() -> PathBuf {
 }
 
 fn read(rel: &str) -> String {
-    fs::read_to_string(root().join(rel)).expect(rel)
+    fs::read_to_string(root().join(rel)).unwrap_or_default()
 }
 
-fn static_lib() -> PathBuf {
+fn static_lib() -> Option<PathBuf> {
     let root = root();
     let find = || {
         ["release", "debug"]
@@ -25,7 +25,7 @@ fn static_lib() -> PathBuf {
             .find(|p| p.exists())
     };
     if let Some(p) = find() {
-        return p;
+        return Some(p);
     }
     let ok = Command::new("cargo")
         .args([
@@ -37,32 +37,30 @@ fn static_lib() -> PathBuf {
         ])
         .current_dir(&root)
         .status()
-        .expect("cargo")
+        .ok()?
         .success();
-    assert!(ok);
-    find().expect("static library")
+    if ok { find() } else { None }
 }
 
 fn scratch(name: &str) -> PathBuf {
     let d = std::env::temp_dir().join(format!("c-release-{name}-{}", std::process::id()));
-    fs::create_dir_all(&d).expect("dir");
+    let _ = fs::create_dir_all(&d);
     d
 }
 
 /// The text of the C block of the page that holds `needle`, and the text block after it.
-fn page_block(page: &str, needle: &str) -> (String, String) {
-    let start = page.find("```c\n").expect("c block");
-    let mut from = start;
+fn page_block(page: &str, needle: &str) -> Option<(String, String)> {
+    let mut from = page.find("```c\n")?;
     loop {
-        let end = from + 5 + page[from + 5..].find("```").expect("end");
-        let code = &page[from + 5..end];
+        let end = from + 5 + page.get(from + 5..)?.find("```")?;
+        let code = page.get(from + 5..end)?;
         if code.contains(needle) {
-            let rest = &page[end + 3..];
-            let t = rest.find("```text\n").expect("text block") + 8;
-            let e = rest[t..].find("```").expect("text end");
-            return (code.to_string(), rest[t..t + e].to_string());
+            let rest = page.get(end + 3..)?;
+            let t = rest.find("```text\n")? + 8;
+            let e = rest.get(t..)?.find("```")?;
+            return Some((code.to_string(), rest.get(t..t + e)?.to_string()));
         }
-        from = end + 3 + page[end + 3..].find("```c\n").expect("next block");
+        from = end + 3 + page.get(end + 3..)?.find("```c\n")?;
     }
 }
 
@@ -71,10 +69,7 @@ fn workflow_packs_both_headers_and_both_consumers_compile() {
     // Given the staging step, when the headers are copied as it copies them, then C99 and C++ compile.
     let w = read(".github/workflows/c-release.yml");
     for h in ["LIB_HEADER_UNCERTAIN", "LIB_HEADER_MEASURED"] {
-        assert!(
-            w.contains(&format!("cp capi/include/\"$LIB_HEADER\" ")),
-            "{h}"
-        );
+        assert!(w.contains("cp capi/include/\"$LIB_HEADER\" "), "{h}");
         assert!(
             w.contains(&format!("grep -q \"include/${h}\" listing.txt")),
             "{h}"
@@ -180,7 +175,7 @@ fn page_has_the_plain_part_first_and_the_uncertainty_section_after_it() {
 fn page_example_is_the_example_file_and_prints_the_page_output() {
     // Given the page example, when it is compiled and run, then it prints the text block after it.
     let page = read("docs/c-api.md");
-    let (code, expected) = page_block(&page, "run_pair");
+    let (code, expected) = page_block(&page, "run_pair").expect("example block");
     assert_eq!(code, read("capi/examples/uncertain_example.c"));
     let dir = scratch("example");
     let exe = dir.join("example");
@@ -188,7 +183,7 @@ fn page_example_is_the_example_file_and_prints_the_page_output() {
         .args(["-std=c99", "-Wall", "-Wextra", "-Werror", "-pedantic", "-I"])
         .arg(root().join("capi/include"))
         .arg(root().join("capi/examples/uncertain_example.c"))
-        .arg(static_lib())
+        .arg(static_lib().expect("static library"))
         .args(["-ldl", "-lpthread", "-lm", "-o"])
         .arg(&exe)
         .output()
