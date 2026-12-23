@@ -6,6 +6,7 @@
 //! Detail may be null. Status 0 writes outputs; other statuses leave scalar outputs
 //! unchanged, and output array contents are undefined. Every core call is inside
 //! `catch_unwind(AssertUnwindSafe(..))`; a caught panic returns 7.
+pub mod uncertain;
 use core::ffi::c_char;
 use core::panic::AssertUnwindSafe;
 use ricemath_orthopoly::{Error, Family, Float};
