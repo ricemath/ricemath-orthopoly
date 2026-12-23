@@ -29,7 +29,7 @@ use super::{RM_ORTHOPOLY_NULL_POINTER, RM_ORTHOPOLY_OK, RmOrthopolyError, blank,
 
 /// A measured input (frozen layout: value, then standard deviation).
 #[repr(C)]
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Debug)]
 pub struct Measured<T> {
     /// The nominal value.
     pub value: T,
@@ -39,7 +39,7 @@ pub struct Measured<T> {
 
 /// A measured output (frozen layout: value, standard deviation, note, reserved).
 #[repr(C)]
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Debug)]
 pub struct MeasuredOut<T> {
     /// The nominal value.
     pub value: T,
@@ -53,7 +53,7 @@ pub struct MeasuredOut<T> {
 
 /// A value and its x derivative, each measured (frozen layout: value, then derivative).
 #[repr(C)]
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Debug)]
 pub struct MeasuredPairOut<T> {
     /// The polynomial value.
     pub value: MeasuredOut<T>,
