@@ -179,43 +179,20 @@ func propagateOne(in []Measured, u []float64, corr [][]float64, o Output, warn *
 	g := o.Gradient
 	sd := combine(g, u, corr)
 	if s := o.Seams; s != nil {
-		var near []int
-		for k, sm := range s.List {
-			if sm.Input >= 0 && sm.Input < len(in) && u[sm.Input] > 0 && math.Abs(in[sm.Input].Value-sm.At) <= 2*u[sm.Input] {
-				near = append(near, k)
+		if near := nearSeams(s, in, u); len(near) > 0 {
+			best, bestU, reason := worstSide(s, near, in, u, corr, g)
+			if reason != "" {
+				return unavailable(reason)
 			}
-		}
-		if len(near) > 0 {
-			if s.Gradient == nil || s.Step < 0 || !isFinite(s.Step) {
-				return unavailable("the seam data are not valid")
-			}
-			best, bestU := g, -1.0
-			for mask := 0; mask < 1<<len(near); mask++ {
-				side := make([]bool, len(s.List))
-				for b, k := range near {
-					side[k] = mask>>b&1 == 1
-				}
-				cg := s.Gradient(side)
-				if len(cg) != len(in) || !allFinite(cg) {
-					return unavailable("the side gradient is not finite")
-				}
-				if cu := combine(cg, u, corr); cu > bestU {
-					best, bestU = cg, cu
-				}
-			}
-			if s.Step > seamTol*bestU {
-				return unavailable("the output jumps across a seam")
-			}
-			scaled := make([]float64, len(best))
 			f := 1.0
 			if bestU > 0 { // an exact side has no spread to scale
 				f = (bestU + s.Step) / bestU
 			}
+			g = make([]float64, len(best))
 			for i, v := range best {
-				scaled[i] = v * f
+				g[i] = v * f
 			}
 			sd = bestU + s.Step
-			g = scaled
 			if warn == nil {
 				warn = &Warning{NearLimit, name(s.List[near[0]].Input)}
 			}
@@ -228,6 +205,42 @@ func propagateOne(in []Measured, u []float64, corr [][]float64, o Output, warn *
 		Output:   Uncertain{Value: o.Value, StdDev: sd, Warning: warn},
 		Gradient: append([]float64(nil), g...),
 	}
+}
+
+// nearSeams lists the seams within two standard deviations of their input.
+func nearSeams(s *Seams, in []Measured, u []float64) []int {
+	var near []int
+	for k, sm := range s.List {
+		if sm.Input >= 0 && sm.Input < len(in) && u[sm.Input] > 0 && math.Abs(in[sm.Input].Value-sm.At) <= 2*u[sm.Input] {
+			near = append(near, k)
+		}
+	}
+	return near
+}
+
+// worstSide compares all side combinations and returns the gradient with the largest spread.
+func worstSide(s *Seams, near []int, in []Measured, u []float64, corr [][]float64, g []float64) ([]float64, float64, string) {
+	if s.Gradient == nil || s.Step < 0 || !isFinite(s.Step) {
+		return nil, 0, "the seam data are not valid"
+	}
+	best, bestU := g, -1.0
+	for mask := 0; mask < 1<<len(near); mask++ {
+		side := make([]bool, len(s.List))
+		for b, k := range near {
+			side[k] = mask>>b&1 == 1
+		}
+		cg := s.Gradient(side)
+		if len(cg) != len(in) || !allFinite(cg) {
+			return nil, 0, "the side gradient is not finite"
+		}
+		if cu := combine(cg, u, corr); cu > bestU {
+			best, bestU = cg, cu
+		}
+	}
+	if s.Step > seamTol*bestU {
+		return nil, 0, "the output jumps across a seam"
+	}
+	return best, bestU, ""
 }
 
 func isFinite(x float64) bool { return !math.IsNaN(x) && !math.IsInf(x, 0) }
