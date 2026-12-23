@@ -5,3 +5,4 @@ tests/common/mod.rs 1
 tests/common/tables.rs 3
 wasm/src/lib.rs 2
 src/uncertain.rs 2
+tests/uncertain.rs 2

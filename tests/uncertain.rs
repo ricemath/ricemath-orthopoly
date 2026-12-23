@@ -4,6 +4,12 @@
 //! `tools/oracle/uncertain_reference.py` (mpmath, 50 digits). Tolerance: relative 1e-9 (absolute
 //! 1e-9 for a reference below 1). No function needs a larger one.
 
+#![expect(
+    clippy::cast_precision_loss,
+    clippy::cast_possible_truncation,
+    reason = "fixed-seed generator and an f32 rounding check need these casts"
+)]
+
 use ricemath_orthopoly::*;
 use std::fs;
 use std::path::Path;
@@ -195,8 +201,8 @@ fn gegenbauer_corner_at_lambda_zero_keeps_the_full_gradient() {
     let (a, b) = (a.value.unwrap(), b.value.unwrap());
     assert!((a.output.std_dev - b.output.std_dev).abs() < 0.05 * a.output.std_dev);
     assert!(a.output.warning.is_some() && b.output.warning.is_some());
-    // The reference slope at lambda = 0, n = 4, x = 0.25 is 0.265625 (docs/uncertainty-scope.md).
-    assert!((a.gradient[0] - 0.265625).abs() < 1e-2);
+    // The reference slope at lambda = 0, n = 4, x = 0.25 is 0.265_625 (docs/uncertainty-scope.md).
+    assert!((a.gradient[0] - 0.265_625).abs() < 1e-2);
 }
 
 #[test]
@@ -252,8 +258,8 @@ impl Rng {
     fn uniform(&mut self) -> f64 {
         self.0 = self
             .0
-            .wrapping_mul(6364136223846793005)
-            .wrapping_add(1442695040888963407);
+            .wrapping_mul(6_364_136_223_846_793_005)
+            .wrapping_add(1_442_695_040_888_963_407);
         ((self.0 >> 11) as f64 + 0.5) / (1u64 << 53) as f64
     }
     fn normal(&mut self) -> f64 {
@@ -266,14 +272,15 @@ impl Rng {
 fn monte_carlo(seed: u64, mut f: impl FnMut(&mut Rng) -> f64) -> f64 {
     let mut rng = Rng(seed);
     let (mut s, mut s2) = (0.0, 0.0);
-    let k = 100_000;
+    let k = 100_000_i32;
+    let kf = f64::from(k);
     for _ in 0..k {
         let y = f(&mut rng);
         s += y;
         s2 += y * y;
     }
-    let mean = s / k as f64;
-    ((s2 / k as f64 - mean * mean) * k as f64 / (k as f64 - 1.0)).sqrt()
+    let mean = s / kf;
+    ((s2 / kf - mean * mean) * kf / (kf - 1.0)).sqrt()
 }
 
 fn within(got: f64, mc: f64, what: &str) {

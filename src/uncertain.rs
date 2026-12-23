@@ -410,13 +410,13 @@ fn to_f64s<T: Float, const N: usize>(a: &[T; N]) -> [f64; N] {
 fn check_corr<const N: usize>(r: &[[f64; N]; N]) -> Result<(), UncertainError> {
     let tol = 1e-10;
     for i in 0..N {
-        if (r[i][i] - 1.0).abs().partial_cmp(&tol) != Some(core::cmp::Ordering::Less) && (r[i][i] - 1.0).abs().partial_cmp(&tol) != Some(core::cmp::Ordering::Equal) {
+        if (r[i][i] - 1.0).abs().partial_cmp(&tol).is_none_or(core::cmp::Ordering::is_gt) {
             return Err(UncertainError::BadCorrelation {
                 reason: "has a diagonal other than 1",
             });
         }
         for j in 0..i {
-            if (r[i][j] - r[j][i]).abs().partial_cmp(&tol).is_none_or(|o| o.is_gt()) {
+            if (r[i][j] - r[j][i]).abs().partial_cmp(&tol).is_none_or(core::cmp::Ordering::is_gt) {
                 return Err(UncertainError::BadCorrelation {
                     reason: "is not symmetric",
                 });
@@ -566,10 +566,12 @@ fn finish<T: Float, const N: usize>(
     })
 }
 
+type Inputs<'a, T, const N: usize> = (&'a [T; N], &'a [T; N], Option<&'a [[T; N]; N]>);
+
 fn single<T: Float, const N: usize>(
     n: usize,
     plain: Result<T, Error>,
-    inputs: (&[T; N], &[T; N], Option<&[[T; N]; N]>),
+    inputs: Inputs<'_, T, N>,
     dom: &Domain<N>,
     coef: Coef<N>,
 ) -> Result<Propagated<T, N>, UncertainError> {
@@ -582,7 +584,7 @@ fn single<T: Float, const N: usize>(
 fn pair<T: Float, const N: usize>(
     n: usize,
     plain: Result<(T, T), Error>,
-    inputs: (&[T; N], &[T; N], Option<&[[T; N]; N]>),
+    inputs: Inputs<'_, T, N>,
     dom: &Domain<N>,
     coef: Coef<N>,
 ) -> Result<PropagatedPair<T, N>, UncertainError> {
