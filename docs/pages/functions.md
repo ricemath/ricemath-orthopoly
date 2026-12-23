@@ -6,7 +6,7 @@
 
 This library gives you the values of special families of curves, and short lists of points and factors that find the area under a curve. The curves are called <abbr title="A family of polynomials that do not overlap in a special sense, one for each order.">orthogonal polynomials</abbr> ([Wikipedia](https://en.wikipedia.org/wiki/Orthogonal_polynomials)). The lists are called <abbr title="A list of nodes and weights that gives a very good area for few points.">Gauss rules</abbr> ([Wikipedia](https://en.wikipedia.org/wiki/Gaussian_quadrature)). The library works on small devices, makes no memory requests and gives the same result on every platform.
 
-**A worked example.** Take the curve y = x squared from -1 to 1. Its true area is 2/3. Use the 2-point rule from [`gauss_legendre`](#gauss_legendre). Its two <abbr title="A point where you compute your function in a Gauss rule.">nodes</abbr> are about -0.577 and 0.577 (each is 1 divided by the square root of 3). Each <abbr title="A function that says how much each point counts in an integral; also the factor in a Gauss rule.">weight</abbr> is 1. Compute the curve at each node: 1/3 and 1/3. Multiply each by its weight and add. The sum is 2/3. Two computations of the curve gave the exact area.
+**A worked example.** Take the curve y = x squared from -1 to 1. Its true area is 2/3. Use the 2-point rule from [`gauss_legendre`](#gauss_legendre). Its two <abbr title="A point where you compute your function in a Gauss rule.">nodes</abbr> are about -0.577 and 0.577 (each is 1 divided by the [square root](https://en.wikipedia.org/wiki/Square_root) of 3). Each <abbr title="A function that says how much each point counts in an integral; also the factor in a Gauss rule.">weight</abbr> is 1. Compute the curve at each node: 1/3 and 1/3. Multiply each by its weight and add. The sum is 2/3. Two computations of the curve gave the exact area.
 
 ![The curve y = x squared from -1 to 1 with two red marks at the nodes -0.577 and 0.577, each with weight 1; the two values 1/3 and 1/3 add to the exact area 2/3.](../images/gauss-two-point-rule.svg)
 
@@ -14,9 +14,9 @@ This library gives you the values of special families of curves, and short lists
 
 **What you can do with it:**
 
-- Get the value of a polynomial of one <abbr title="A set of polynomials with one rule, for example the Legendre family.">family</abbr> at one point: [`legendre_p`](#legendre_p).
+- Get the value of a [polynomial](https://en.wikipedia.org/wiki/Polynomial) of one <abbr title="A set of polynomials with one rule, for example the Legendre family.">family</abbr> at one point: [`legendre_p`](#legendre_p).
 - Get a value and its slope together: [`legendre_p_with_derivative`](#legendre_p_with_derivative).
-- Get the values of all orders up to `n` in one call: [`legendre_p_all`](#legendre_p_all).
+- Get the values of all <abbr title="The degree, or highest power, of a polynomial.">orders</abbr> up to `n` in one call: [`legendre_p_all`](#legendre_p_all).
 - Find the area under a smooth curve with few computations: [`gauss_legendre`](#gauss_legendre).
 - Make a rule for your own weight: [`gauss_from_recurrence`](#gauss_from_recurrence).
 - Find the value of a fitted sum of polynomials at a point: [`chebyshev_series`](#chebyshev_series).
@@ -24,15 +24,15 @@ This library gives you the values of special families of curves, and short lists
 
 **Who uses it:**
 
-- Engineers who run a costly simulation and can afford only a few runs for each integral.
-- Physicists who need the energy levels or the wave shapes of the quantum oscillator, which use Hermite polynomials.
+- Engineers who run a costly <abbr title="A numerical model of a physical or mathematical process.">simulation</abbr> and can afford only a few runs for each [integral](https://en.wikipedia.org/wiki/Integral).
+- Physicists who need the energy levels or the wave shapes of the [quantum oscillator](https://en.wikipedia.org/wiki/Quantum_harmonic_oscillator), which use [Hermite polynomials](https://en.wikipedia.org/wiki/Hermite_polynomials).
 - Data analysts who fit a smooth curve to data and then need its value at new points.
 - Embedded programmers who need exact, repeatable numbers on a small device with no memory requests.
 
 **Main topics:**
 
 - **Polynomial values.** The value of each family at a point, with its slope if you ask. See [Polynomial values](#polynomial-values) and [Polynomial](https://en.wikipedia.org/wiki/Polynomial).
-- **Recurrence coefficients.** Two numbers from the <abbr title="A rule that gives each polynomial from the two before it.">recurrence</abbr> that link each polynomial to the next. See [Recurrence coefficients](#recurrence-coefficients) and [Orthogonal polynomials](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation).
+- **Recurrence <abbr title="Numbers multiplying terms in a formula.">coefficients</abbr>.** Two numbers from the <abbr title="A rule that gives each polynomial from the two before it.">recurrence</abbr> that link each polynomial to the next. See [Recurrence coefficients](#recurrence-coefficients) and [Orthogonal polynomials](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation).
 - **Gauss rules.** Points and factors that give a good area for few points. See [Gauss rules](#gauss-rules) and [Gaussian quadrature](https://en.wikipedia.org/wiki/Gaussian_quadrature).
 - **Series sums.** The value of a sum of polynomials, added in a stable way. See [Series sums](#series-sums) and [Clenshaw algorithm](https://en.wikipedia.org/wiki/Clenshaw_algorithm).
 - **Discrete measures.** Polynomials for a finite list of weighted points. See [Discrete measures](#discrete-measures) and [Measure](https://en.wikipedia.org/wiki/Measure_(mathematics)).
@@ -44,23 +44,62 @@ Each term below has a hover definition where it first appears above, or a link t
 - **[polynomial](https://en.wikipedia.org/wiki/Polynomial)**: A sum of powers of a number, such as 1 + 2x + 3x squared.
 - **[order](https://en.wikipedia.org/wiki/Degree_of_a_polynomial)**: The highest power in a polynomial; also the position of a polynomial in its family.
 - **[orthogonal polynomials](https://en.wikipedia.org/wiki/Orthogonal_polynomials)**: A family of polynomials that do not overlap in a special sense, one for each order.
-- **family**: A set of polynomials with one rule, for example the [Legendre](https://en.wikipedia.org/wiki/Legendre_polynomials) family.
+- **<abbr title="A set of polynomials with a shared defining rule.">family</abbr>**: A set of polynomials with one rule, for example the [Legendre](https://en.wikipedia.org/wiki/Legendre_polynomials) family.
 - **[weight](https://en.wikipedia.org/wiki/Weight_function)**: A function that says how much each point counts in an integral; also the factor in a Gauss rule.
 - **[derivative](https://en.wikipedia.org/wiki/Derivative)**: The slope of a curve at a point.
 - **[recurrence](https://en.wikipedia.org/wiki/Recurrence_relation)**: A rule that gives each polynomial from the two before it.
 - **[monic](https://en.wikipedia.org/wiki/Monic_polynomial)**: A form of a polynomial where the highest power has the factor 1.
 - **[quadrature](https://en.wikipedia.org/wiki/Numerical_integration)**: The calculation of an area under a curve by a sum of a few values.
 - **[Gauss rule](https://en.wikipedia.org/wiki/Gaussian_quadrature)**: A list of nodes and weights that gives a very good area for few points.
-- **node**: A point where you compute your function in a Gauss rule.
+- **<abbr title="A point where the integrand is evaluated.">node</abbr>**: A point where you compute your function in a Gauss rule.
 - **[Clenshaw summation](https://en.wikipedia.org/wiki/Clenshaw_algorithm)**: A fast, stable way to add a series of polynomials.
-- **[Golub–Welsch method](https://en.wikipedia.org/wiki/Gaussian_quadrature#The_Golub%E2%80%93Welsch_algorithm)**: A way to find a Gauss rule from the eigenvalues of a small matrix.
-- **Stieltjes procedure**: A way to find recurrence coefficients for a list of weighted points.
-- **[Lanczos method](https://en.wikipedia.org/wiki/Lanczos_algorithm)**: A second way to find these coefficients, which keeps more digits.
-- **[discrete measure](https://en.wikipedia.org/wiki/Dirac_measure)**: A finite list of points, each with a mass.
-- **slice**: A list of numbers that the caller makes and gives to a function.
+- **[Golub–Welsch method](https://en.wikipedia.org/wiki/Gaussian_quadrature#The_Golub%E2%80%93Welsch_algorithm)**: A way to find a Gauss rule from the [eigenvalues](https://en.wikipedia.org/wiki/Eigenvalues_and_eigenvectors) of a small [matrix](https://en.wikipedia.org/wiki/Matrix_(mathematics)).
+- **[Stieltjes procedure](https://en.wikipedia.org/wiki/Orthogonal_polynomials)**: A way to find recurrence coefficients for a list of weighted points.
+- **[Lanczos method](https://en.wikipedia.org/wiki/Lanczos_algorithm)**: A second way to find these coefficients, which can keep more digits.
+- **[discrete measure](https://en.wikipedia.org/wiki/Discrete_measure)**: A finite list of points, each with a mass.
+- **[slice](https://en.wikipedia.org/wiki/Array_slicing)**: A list of numbers that the caller makes and gives to a function.
 - **`f32` and `f64`**: Number types with about 7 and 16 digits. See [single precision](https://en.wikipedia.org/wiki/Single-precision_floating-point_format) and [double precision](https://en.wikipedia.org/wiki/Double-precision_floating-point_format).
-- **`MAX_ORDER`**: The largest order that the library accepts: 1,048,576.
+- **<abbr title="The upper bound on accepted polynomial orders.">`MAX_ORDER`</abbr>**: The largest order that the library accepts: 1,048,576.
 - **[NaN](https://en.wikipedia.org/wiki/NaN)**: A value that means 'not a number'.
+- **[Legendre polynomials](https://en.wikipedia.org/wiki/Legendre_polynomials)**: The family with constant weight on -1 to 1.
+- **[Chebyshev polynomials](https://en.wikipedia.org/wiki/Chebyshev_polynomials)**: Two families on -1 to 1; the first kind uses T and the second kind uses U.
+- **[Hermite polynomials](https://en.wikipedia.org/wiki/Hermite_polynomials)**: Families on the whole number line with bell-shaped weights; H and He use different scalings.
+- **[Laguerre polynomials](https://en.wikipedia.org/wiki/Laguerre_polynomials)**: Families on 0 to infinity with a rapidly falling exponential weight.
+- **[Gegenbauer polynomials](https://en.wikipedia.org/wiki/Gegenbauer_polynomials)**: A family on -1 to 1 whose weight has the same shape at both ends.
+- **[Jacobi polynomials](https://en.wikipedia.org/wiki/Jacobi_polynomials)**: A family on -1 to 1 with separate shape parameters for the two ends.
+- **[parameter](https://en.wikipedia.org/wiki/Parameter)**: A number that selects a member of a set of families or changes its shape.
+- **[coefficient](https://en.wikipedia.org/wiki/Coefficient)**: A factor multiplying a term; recurrence coefficients link orders, and series coefficients multiply polynomials.
+- **[integral](https://en.wikipedia.org/wiki/Integral)**: The accumulated area, with sign, over a range.
+- **[integrand](https://en.wikipedia.org/wiki/Integrand)**: The function being integrated.
+- **[support](https://en.wikipedia.org/wiki/Support_(mathematics))**: The range where the weight contributes to the integral.
+- **[symmetry](https://en.wikipedia.org/wiki/Even_and_odd_functions)**: Here, a weight has the same value at x and -x.
+- **[orthonormal](https://en.wikipedia.org/wiki/Orthonormality)**: Orthogonal polynomials scaled so each has weighted squared integral 1; this differs from monic scaling.
+- **[normalization](https://en.wikipedia.org/wiki/Orthogonal_polynomials)**: The choice of scale for each polynomial.
+- **[closed formula](https://en.wikipedia.org/wiki/Closed-form_expression)**: An expression that computes a result directly without an iterative search.
+- **[Newton steps](https://en.wikipedia.org/wiki/Newton%27s_method)**: Updates that use a value and slope to move a guess toward a zero.
+- **[zero or root](https://en.wikipedia.org/wiki/Zero_of_a_function)**: A point where a function has value 0.
+- **[convergence](https://en.wikipedia.org/wiki/Iterative_method)**: The approach to a result closely enough to meet the method's stopping rule.
+- **[Jacobi matrix](https://en.wikipedia.org/wiki/Jacobi_operator)**: A symmetric matrix made from monic recurrence coefficients, with entries only on three central diagonals.
+- **[implicit QL iteration](https://en.wikipedia.org/wiki/QR_algorithm)**: A repeated matrix calculation that finds eigenvalues using an [orthogonal factor](https://en.wikipedia.org/wiki/Orthogonal_matrix) and a lower [triangular factor](https://en.wikipedia.org/wiki/Triangular_matrix); implicit updates avoid storing the full factors.
+- **[plane rotation](https://en.wikipedia.org/wiki/Givens_rotation)**: A rotation in two coordinates that removes a matrix entry while preserving lengths.
+- **[Christoffel weights](https://en.wikipedia.org/wiki/Gaussian_quadrature)**: Weights obtained from a sum of squared orthonormal polynomial values at each node.
+- **[residual](https://en.wikipedia.org/wiki/Residual_(numerical_analysis))**: The part left after the contributions already represented have been subtracted.
+- **[norm](https://en.wikipedia.org/wiki/Norm_(mathematics))**: A measure of size; a weighted residual norm uses the supplied point masses.
+- **[weighted mean](https://en.wikipedia.org/wiki/Weighted_arithmetic_mean)**: An average in which each entry contributes according to its weight.
+- **[series](https://en.wikipedia.org/wiki/Series_(mathematics))**: Here, a finite sum of polynomial terms, each multiplied by its coefficient.
+- **[cosine and sine](https://en.wikipedia.org/wiki/Trigonometric_functions)**: Functions of an angle; the rule formulas use angles in [radians](https://en.wikipedia.org/wiki/Radian).
+- **[exponential](https://en.wikipedia.org/wiki/Exponential_function)**: The function exp(x), which raises the constant e to the power x.
+- **[overflow](https://en.wikipedia.org/wiki/Arithmetic_overflow)**: A computed size that exceeds what the chosen number type can hold; polynomial evaluation can return infinity.
+- **[rounding](https://en.wikipedia.org/wiki/Rounding)**: Replacing a number by a nearby value that the number type can store.
+- **<abbr title="Neither infinite nor NaN.">finite</abbr>**: Neither infinite nor NaN.
+- **[accuracy](https://en.wikipedia.org/wiki/Accuracy_and_precision)**: How close a computed value is to the intended value; an input limit alone does not promise accuracy.
+- **[differential equation](https://en.wikipedia.org/wiki/Differential_equation)**: An equation involving a function and its derivatives.
+- **<abbr title="Caller-provided entries that a routine may overwrite while computing.">scratch space</abbr>**: Caller-provided entries that a routine may overwrite while computing.
+- **<abbr title="The amount assigned to a point, or the total integral of a weight.">mass</abbr>**: The amount assigned to a point, or the total integral of a weight.
+- **[dimensionless](https://en.wikipedia.org/wiki/Dimensionless_quantity)**: Having no physical unit; the input descriptions say when this applies.
+- **[endpoint](https://en.wikipedia.org/wiki/Interval_(mathematics))**: The left or right end of an interval.
+- **<abbr title="One pass of QL updates through the active matrix entries.">QL sweep</abbr>**: One pass of QL updates through the active matrix entries.
+- **<abbr title="In formulas, sqrt means square root, exp means exponential, pi is the circle constant, and ^ means a power.">sqrt, exp, pi and ^</abbr>**: In formulas, sqrt means square root, exp means exponential, pi is the circle constant, and ^ means a power.
 
 ## How the parts fit together
 
@@ -69,7 +108,7 @@ Each term below has a hover definition where it first appears above, or a link t
 *Illustration, not to scale. It shows the links between function groups, not a data format.*
 
 - **Polynomial values** ([section](#polynomial-values)). Each family has three functions: one value, a value with its slope, and all orders. Call `Family::check` first if the family has shape parameters.
-- **Usual call order for a Gauss rule.** Pick your family. Call `Family::check` ([section](#familycheck)) for the shape parameters. Call the ready-made function, such as [`gauss_legendre`](#gauss_legendre), with two empty slices of the same length. Read the nodes and weights from the slices.
+- **Usual call order for a Gauss rule.** Pick your family. Call `Family::check` ([section](#familycheck)) for the shape parameters. Call the ready-made function, such as [`gauss_legendre`](#gauss_legendre), with two output slices of the same nonzero length. Read the nodes and weights from the slices.
 - **Rules for your own weight.** Make recurrence coefficients with [`recurrence_table`](#recurrence_table) (for a known family) or with [`stieltjes`](#stieltjes) or [`lanczos`](#lanczos) (for weighted points). Their results feed [`gauss_from_recurrence`](#gauss_from_recurrence).
 - **Alternatives.** [`lanczos`](#lanczos) is an alternative to [`stieltjes`](#stieltjes) when `stieltjes` loses digits. A ready-made rule is an alternative to `gauss_from_recurrence` when your weight matches a family.
 - **Series sums** ([section](#series-sums)). Use [`chebyshev_series`](#chebyshev_series) or [`legendre_series`](#legendre_series) after you have a factor for each polynomial. They do not need the other groups.
@@ -80,6 +119,10 @@ Each family has three functions: one for a single value, one for the value and t
 ### legendre_p
 
 **In plain words:** Tells you the value of the Legendre polynomial of order `n` at the point `x`. Use it when you need one value, because it is the basic family on the range -1 to 1, used for averages and for curve fitting.
+
+**More detail:** Legendre polynomials use the constant weight 1 on -1 to 1. The [three-term recurrence](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation) builds each order from the two before it. Only the two preceding values are kept as the order advances. Every finite `x` is accepted, and large results can overflow to infinity.
+
+**How it fits:** Choose [`legendre_p_with_derivative`](#legendre_p_with_derivative) for the value and slope together. Choose [`legendre_p_all`](#legendre_p_all) for many orders at the same point.
 
 **Inputs:**
 
@@ -99,6 +142,10 @@ Each family has three functions: one for a single value, one for the value and t
 
 **In plain words:** Tells you the value of the Legendre polynomial and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
 
+**More detail:** Legendre polynomials use the constant weight 1 on -1 to 1. The [three-term recurrence](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation) builds each order from the two before it. The slope comes from differentiating the same recurrence without dividing by an endpoint factor. Every finite `x` is accepted, and large results can overflow to infinity.
+
+**How it fits:** Choose [`legendre_p`](#legendre_p) when you only need the value. Use [`gauss_legendre`](#gauss_legendre) to get integration nodes and weights for this family.
+
 **Inputs:**
 
 - **`n`**: the order of the polynomial. It is a whole number with no unit. It must be 0 or more and at most `MAX_ORDER` (1,048,576).
@@ -116,6 +163,10 @@ Each family has three functions: one for a single value, one for the value and t
 ### legendre_p_all
 
 **In plain words:** Fills a list with the values of the Legendre polynomial for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
+
+**More detail:** Legendre polynomials use the constant weight 1 on -1 to 1. The [three-term recurrence](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation) builds each order from the two before it. One forward pass writes each order into the matching output entry. Every finite `x` is accepted, and large results can overflow to infinity.
+
+**How it fits:** Choose [`legendre_p`](#legendre_p) for one order. Choose [`legendre_p_with_derivative`](#legendre_p_with_derivative) when you also need the slope.
 
 **Inputs:**
 
@@ -136,6 +187,10 @@ Each family has three functions: one for a single value, one for the value and t
 
 **In plain words:** Tells you the value of the Chebyshev polynomial of the first kind of order `n` at the point `x`. Use it when you need one value, because it stays between -1 and 1 on the range -1 to 1, so it is good for curve fitting.
 
+**More detail:** Chebyshev polynomials of the first kind use the weight `1 / sqrt(1 - x^2)` on -1 to 1. The [three-term recurrence](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation) builds each order from the two before it. Only the two preceding values are kept as the order advances. Every finite `x` is accepted, and large results can overflow to infinity.
+
+**How it fits:** Choose [`chebyshev_t_with_derivative`](#chebyshev_t_with_derivative) for the value and slope together. Choose [`chebyshev_t_all`](#chebyshev_t_all) for many orders at the same point.
+
 **Inputs:**
 
 - **`n`**: the order of the polynomial. It is a whole number with no unit. It must be 0 or more and at most `MAX_ORDER` (1,048,576).
@@ -154,6 +209,10 @@ Each family has three functions: one for a single value, one for the value and t
 
 **In plain words:** Tells you the value of the Chebyshev polynomial of the first kind and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
 
+**More detail:** Chebyshev polynomials of the first kind use the weight `1 / sqrt(1 - x^2)` on -1 to 1. The [three-term recurrence](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation) builds each order from the two before it. The slope comes from differentiating the same recurrence without dividing by an endpoint factor. Every finite `x` is accepted, and large results can overflow to infinity.
+
+**How it fits:** Choose [`chebyshev_t`](#chebyshev_t) when you only need the value. Use [`gauss_chebyshev_t`](#gauss_chebyshev_t) to get integration nodes and weights for this family.
+
 **Inputs:**
 
 - **`n`**: the order of the polynomial. It is a whole number with no unit. It must be 0 or more and at most `MAX_ORDER` (1,048,576).
@@ -171,6 +230,10 @@ Each family has three functions: one for a single value, one for the value and t
 ### chebyshev_t_all
 
 **In plain words:** Fills a list with the values of the Chebyshev polynomial of the first kind for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
+
+**More detail:** Chebyshev polynomials of the first kind use the weight `1 / sqrt(1 - x^2)` on -1 to 1. The [three-term recurrence](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation) builds each order from the two before it. One forward pass writes each order into the matching output entry. Every finite `x` is accepted, and large results can overflow to infinity.
+
+**How it fits:** Choose [`chebyshev_t`](#chebyshev_t) for one order. Choose [`chebyshev_t_with_derivative`](#chebyshev_t_with_derivative) when you also need the slope.
 
 **Inputs:**
 
@@ -191,6 +254,10 @@ Each family has three functions: one for a single value, one for the value and t
 
 **In plain words:** Tells you the value of the Chebyshev polynomial of the second kind of order `n` at the point `x`. Use it when you need one value, because it is the partner of the first kind and is used in some integrals.
 
+**More detail:** Chebyshev polynomials of the second kind use the weight `sqrt(1 - x^2)` on -1 to 1. The [three-term recurrence](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation) builds each order from the two before it. Only the two preceding values are kept as the order advances. Every finite `x` is accepted, and large results can overflow to infinity.
+
+**How it fits:** Choose [`chebyshev_u_with_derivative`](#chebyshev_u_with_derivative) for the value and slope together. Choose [`chebyshev_u_all`](#chebyshev_u_all) for many orders at the same point.
+
 **Inputs:**
 
 - **`n`**: the order of the polynomial. It is a whole number with no unit. It must be 0 or more and at most `MAX_ORDER` (1,048,576).
@@ -209,6 +276,10 @@ Each family has three functions: one for a single value, one for the value and t
 
 **In plain words:** Tells you the value of the Chebyshev polynomial of the second kind and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
 
+**More detail:** Chebyshev polynomials of the second kind use the weight `sqrt(1 - x^2)` on -1 to 1. The [three-term recurrence](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation) builds each order from the two before it. The slope comes from differentiating the same recurrence without dividing by an endpoint factor. Every finite `x` is accepted, and large results can overflow to infinity.
+
+**How it fits:** Choose [`chebyshev_u`](#chebyshev_u) when you only need the value. Use [`gauss_chebyshev_u`](#gauss_chebyshev_u) to get integration nodes and weights for this family.
+
 **Inputs:**
 
 - **`n`**: the order of the polynomial. It is a whole number with no unit. It must be 0 or more and at most `MAX_ORDER` (1,048,576).
@@ -226,6 +297,10 @@ Each family has three functions: one for a single value, one for the value and t
 ### chebyshev_u_all
 
 **In plain words:** Fills a list with the values of the Chebyshev polynomial of the second kind for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
+
+**More detail:** Chebyshev polynomials of the second kind use the weight `sqrt(1 - x^2)` on -1 to 1. The [three-term recurrence](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation) builds each order from the two before it. One forward pass writes each order into the matching output entry. Every finite `x` is accepted, and large results can overflow to infinity.
+
+**How it fits:** Choose [`chebyshev_u`](#chebyshev_u) for one order. Choose [`chebyshev_u_with_derivative`](#chebyshev_u_with_derivative) when you also need the slope.
 
 **Inputs:**
 
@@ -246,6 +321,10 @@ Each family has three functions: one for a single value, one for the value and t
 
 **In plain words:** Tells you the value of the Hermite polynomial in the physicists' form of order `n` at the point `x`. Use it when you need one value, because it fits problems on the whole number line, such as the quantum oscillator.
 
+**More detail:** The physicists' Hermite polynomials use the weight `exp(-x^2)` on the whole number line. The [three-term recurrence](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation) builds each order from the two before it. Only the two preceding values are kept as the order advances. Every finite `x` is accepted, and large results can overflow to infinity.
+
+**How it fits:** Choose [`hermite_h_with_derivative`](#hermite_h_with_derivative) for the value and slope together. Choose [`hermite_h_all`](#hermite_h_all) for many orders at the same point.
+
 **Inputs:**
 
 - **`n`**: the order of the polynomial. It is a whole number with no unit. It must be 0 or more and at most `MAX_ORDER` (1,048,576).
@@ -264,6 +343,10 @@ Each family has three functions: one for a single value, one for the value and t
 
 **In plain words:** Tells you the value of the Hermite polynomial in the physicists' form and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
 
+**More detail:** The physicists' Hermite polynomials use the weight `exp(-x^2)` on the whole number line. The [three-term recurrence](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation) builds each order from the two before it. The slope comes from differentiating the same recurrence without dividing by an endpoint factor. Every finite `x` is accepted, and large results can overflow to infinity.
+
+**How it fits:** Choose [`hermite_h`](#hermite_h) when you only need the value. Use [`gauss_hermite`](#gauss_hermite) to get integration nodes and weights for this family.
+
 **Inputs:**
 
 - **`n`**: the order of the polynomial. It is a whole number with no unit. It must be 0 or more and at most `MAX_ORDER` (1,048,576).
@@ -281,6 +364,10 @@ Each family has three functions: one for a single value, one for the value and t
 ### hermite_h_all
 
 **In plain words:** Fills a list with the values of the Hermite polynomial in the physicists' form for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
+
+**More detail:** The physicists' Hermite polynomials use the weight `exp(-x^2)` on the whole number line. The [three-term recurrence](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation) builds each order from the two before it. One forward pass writes each order into the matching output entry. Every finite `x` is accepted, and large results can overflow to infinity.
+
+**How it fits:** Choose [`hermite_h`](#hermite_h) for one order. Choose [`hermite_h_with_derivative`](#hermite_h_with_derivative) when you also need the slope.
 
 **Inputs:**
 
@@ -301,6 +388,10 @@ Each family has three functions: one for a single value, one for the value and t
 
 **In plain words:** Tells you the value of the Hermite polynomial in the probabilists' form of order `n` at the point `x`. Use it when you need one value, because it fits problems with the bell curve of statistics.
 
+**More detail:** The probabilists' Hermite polynomials use the weight `exp(-x^2 / 2)` on the whole number line. The [three-term recurrence](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation) builds each order from the two before it. Only the two preceding values are kept as the order advances. Every finite `x` is accepted, and large results can overflow to infinity.
+
+**How it fits:** Choose [`hermite_he_with_derivative`](#hermite_he_with_derivative) for the value and slope together. Choose [`hermite_he_all`](#hermite_he_all) for many orders at the same point.
+
 **Inputs:**
 
 - **`n`**: the order of the polynomial. It is a whole number with no unit. It must be 0 or more and at most `MAX_ORDER` (1,048,576).
@@ -319,6 +410,10 @@ Each family has three functions: one for a single value, one for the value and t
 
 **In plain words:** Tells you the value of the Hermite polynomial in the probabilists' form and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
 
+**More detail:** The probabilists' Hermite polynomials use the weight `exp(-x^2 / 2)` on the whole number line. The [three-term recurrence](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation) builds each order from the two before it. The slope comes from differentiating the same recurrence without dividing by an endpoint factor. Every finite `x` is accepted, and large results can overflow to infinity.
+
+**How it fits:** Choose [`hermite_he`](#hermite_he) when you only need the value. Use [`gauss_hermite_e`](#gauss_hermite_e) to get integration nodes and weights for this family.
+
 **Inputs:**
 
 - **`n`**: the order of the polynomial. It is a whole number with no unit. It must be 0 or more and at most `MAX_ORDER` (1,048,576).
@@ -336,6 +431,10 @@ Each family has three functions: one for a single value, one for the value and t
 ### hermite_he_all
 
 **In plain words:** Fills a list with the values of the Hermite polynomial in the probabilists' form for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
+
+**More detail:** The probabilists' Hermite polynomials use the weight `exp(-x^2 / 2)` on the whole number line. The [three-term recurrence](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation) builds each order from the two before it. One forward pass writes each order into the matching output entry. Every finite `x` is accepted, and large results can overflow to infinity.
+
+**How it fits:** Choose [`hermite_he`](#hermite_he) for one order. Choose [`hermite_he_with_derivative`](#hermite_he_with_derivative) when you also need the slope.
 
 **Inputs:**
 
@@ -356,6 +455,10 @@ Each family has three functions: one for a single value, one for the value and t
 
 **In plain words:** Tells you the value of the Laguerre polynomial of order `n` at the point `x`. Use it when you need one value, because it fits problems on the range from 0 to infinity, with a weight that falls fast.
 
+**More detail:** Laguerre polynomials use the weight `exp(-x)` from 0 to infinity. The [three-term recurrence](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation) builds each order from the two before it. Only the two preceding values are kept as the order advances. Every finite `x` is accepted, and large results can overflow to infinity.
+
+**How it fits:** Choose [`laguerre_l_with_derivative`](#laguerre_l_with_derivative) for the value and slope together. Choose [`laguerre_l_all`](#laguerre_l_all) for many orders at the same point.
+
 **Inputs:**
 
 - **`n`**: the order of the polynomial. It is a whole number with no unit. It must be 0 or more and at most `MAX_ORDER` (1,048,576).
@@ -373,6 +476,10 @@ Each family has three functions: one for a single value, one for the value and t
 ### laguerre_l_with_derivative
 
 **In plain words:** Tells you the value of the Laguerre polynomial and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
+
+**More detail:** Laguerre polynomials use the weight `exp(-x)` from 0 to infinity. The [three-term recurrence](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation) builds each order from the two before it. The slope comes from differentiating the same recurrence without dividing by an endpoint factor. Every finite `x` is accepted, and large results can overflow to infinity.
+
+**How it fits:** Choose [`laguerre_l`](#laguerre_l) when you only need the value. Use [`gauss_laguerre`](#gauss_laguerre) to get integration nodes and weights for this family.
 
 **Inputs:**
 
@@ -392,6 +499,10 @@ Each family has three functions: one for a single value, one for the value and t
 
 **In plain words:** Fills a list with the values of the Laguerre polynomial for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
 
+**More detail:** Laguerre polynomials use the weight `exp(-x)` from 0 to infinity. The [three-term recurrence](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation) builds each order from the two before it. One forward pass writes each order into the matching output entry. Every finite `x` is accepted, and large results can overflow to infinity.
+
+**How it fits:** Choose [`laguerre_l`](#laguerre_l) for one order. Choose [`laguerre_l_with_derivative`](#laguerre_l_with_derivative) when you also need the slope.
+
 **Inputs:**
 
 - **`x`**: the point where you want the values. It is a number with no unit. It must be finite (not NaN and not infinite).
@@ -410,6 +521,10 @@ Each family has three functions: one for a single value, one for the value and t
 ### gen_laguerre_l
 
 **In plain words:** Tells you the value of the generalized Laguerre polynomial of order `n` at the point `x`. Use it when you need one value, because it fits problems on the range from 0 to infinity when you must tune the weight with `alpha`.
+
+**More detail:** Generalized Laguerre polynomials use the weight `x^alpha exp(-x)` from 0 to infinity. The [three-term recurrence](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation) builds each order from the two before it. Only the two preceding values are kept as the order advances. Every finite `x` is accepted, and large results can overflow to infinity.
+
+**How it fits:** Choose [`gen_laguerre_l_with_derivative`](#gen_laguerre_l_with_derivative) for the value and slope together. Choose [`gen_laguerre_l_all`](#gen_laguerre_l_all) for many orders at the same point.
 
 **Inputs:**
 
@@ -431,6 +546,10 @@ Each family has three functions: one for a single value, one for the value and t
 
 **In plain words:** Tells you the value of the generalized Laguerre polynomial and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
 
+**More detail:** Generalized Laguerre polynomials use the weight `x^alpha exp(-x)` from 0 to infinity. The [three-term recurrence](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation) builds each order from the two before it. The slope comes from differentiating the same recurrence without dividing by an endpoint factor. Every finite `x` is accepted, and large results can overflow to infinity.
+
+**How it fits:** Choose [`gen_laguerre_l`](#gen_laguerre_l) when you only need the value. Use [`gauss_gen_laguerre`](#gauss_gen_laguerre) to get integration nodes and weights for this family.
+
 **Inputs:**
 
 - **`n`**: the order of the polynomial. It is a whole number with no unit. It must be 0 or more and at most `MAX_ORDER` (1,048,576).
@@ -450,6 +569,10 @@ Each family has three functions: one for a single value, one for the value and t
 ### gen_laguerre_l_all
 
 **In plain words:** Fills a list with the values of the generalized Laguerre polynomial for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
+
+**More detail:** Generalized Laguerre polynomials use the weight `x^alpha exp(-x)` from 0 to infinity. The [three-term recurrence](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation) builds each order from the two before it. One forward pass writes each order into the matching output entry. Every finite `x` is accepted, and large results can overflow to infinity.
+
+**How it fits:** Choose [`gen_laguerre_l`](#gen_laguerre_l) for one order. Choose [`gen_laguerre_l_with_derivative`](#gen_laguerre_l_with_derivative) when you also need the slope.
 
 **Inputs:**
 
@@ -472,6 +595,10 @@ Each family has three functions: one for a single value, one for the value and t
 
 **In plain words:** Tells you the value of the Gegenbauer polynomial of order `n` at the point `x`. Use it when you need one value, because it fits problems on the range -1 to 1 with a weight that you tune with `lambda`.
 
+**More detail:** Gegenbauer polynomials use the weight `(1 - x^2)^(lambda - 1/2)` on -1 to 1. The [three-term recurrence](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation) builds each order from the two before it. Only the two preceding values are kept as the order advances. Every finite `x` is accepted, and large results can overflow to infinity.
+
+**How it fits:** Choose [`gegenbauer_c_with_derivative`](#gegenbauer_c_with_derivative) for the value and slope together. Choose [`gegenbauer_c_all`](#gegenbauer_c_all) for many orders at the same point.
+
 **Inputs:**
 
 - **`n`**: the order of the polynomial. It is a whole number with no unit. It must be 0 or more and at most `MAX_ORDER` (1,048,576).
@@ -491,6 +618,10 @@ Each family has three functions: one for a single value, one for the value and t
 ### gegenbauer_c_with_derivative
 
 **In plain words:** Tells you the value of the Gegenbauer polynomial and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
+
+**More detail:** Gegenbauer polynomials use the weight `(1 - x^2)^(lambda - 1/2)` on -1 to 1. The [three-term recurrence](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation) builds each order from the two before it. The slope comes from differentiating the same recurrence without dividing by an endpoint factor. Every finite `x` is accepted, and large results can overflow to infinity.
+
+**How it fits:** Choose [`gegenbauer_c`](#gegenbauer_c) when you only need the value. Use [`gauss_gegenbauer`](#gauss_gegenbauer) to get integration nodes and weights for this family.
 
 **Inputs:**
 
@@ -512,6 +643,10 @@ Each family has three functions: one for a single value, one for the value and t
 
 **In plain words:** Fills a list with the values of the Gegenbauer polynomial for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
 
+**More detail:** Gegenbauer polynomials use the weight `(1 - x^2)^(lambda - 1/2)` on -1 to 1. The [three-term recurrence](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation) builds each order from the two before it. One forward pass writes each order into the matching output entry. Every finite `x` is accepted, and large results can overflow to infinity.
+
+**How it fits:** Choose [`gegenbauer_c`](#gegenbauer_c) for one order. Choose [`gegenbauer_c_with_derivative`](#gegenbauer_c_with_derivative) when you also need the slope.
+
 **Inputs:**
 
 - **`x`**: the point where you want the values. It is a number with no unit. It must be finite (not NaN and not infinite).
@@ -532,6 +667,10 @@ Each family has three functions: one for a single value, one for the value and t
 ### jacobi_p
 
 **In plain words:** Tells you the value of the Jacobi polynomial of order `n` at the point `x`. Use it when you need one value, because it is the general family on the range -1 to 1; the Legendre, Chebyshev and Gegenbauer families are special cases.
+
+**More detail:** Jacobi polynomials use the weight `(1 - x)^alpha (1 + x)^beta` on -1 to 1. The [three-term recurrence](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation) builds each order from the two before it. Only the two preceding values are kept as the order advances. Every finite `x` is accepted, and large results can overflow to infinity.
+
+**How it fits:** Choose [`jacobi_p_with_derivative`](#jacobi_p_with_derivative) for the value and slope together. Choose [`jacobi_p_all`](#jacobi_p_all) for many orders at the same point.
 
 **Inputs:**
 
@@ -555,6 +694,10 @@ Each family has three functions: one for a single value, one for the value and t
 
 **In plain words:** Tells you the value of the Jacobi polynomial and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
 
+**More detail:** Jacobi polynomials use the weight `(1 - x)^alpha (1 + x)^beta` on -1 to 1. The [three-term recurrence](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation) builds each order from the two before it. The slope comes from differentiating the same recurrence without dividing by an endpoint factor. Every finite `x` is accepted, and large results can overflow to infinity.
+
+**How it fits:** Choose [`jacobi_p`](#jacobi_p) when you only need the value. Use [`gauss_jacobi`](#gauss_jacobi) to get integration nodes and weights for this family.
+
 **Inputs:**
 
 - **`n`**: the order of the polynomial. It is a whole number with no unit. It must be 0 or more and at most `MAX_ORDER` (1,048,576).
@@ -576,6 +719,10 @@ Each family has three functions: one for a single value, one for the value and t
 ### jacobi_p_all
 
 **In plain words:** Fills a list with the values of the Jacobi polynomial for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
+
+**More detail:** Jacobi polynomials use the weight `(1 - x)^alpha (1 + x)^beta` on -1 to 1. The [three-term recurrence](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation) builds each order from the two before it. One forward pass writes each order into the matching output entry. Every finite `x` is accepted, and large results can overflow to infinity.
+
+**How it fits:** Choose [`jacobi_p`](#jacobi_p) for one order. Choose [`jacobi_p_with_derivative`](#jacobi_p_with_derivative) when you also need the slope.
 
 **Inputs:**
 
@@ -604,6 +751,10 @@ A recurrence coefficient pair links one order of a family to the next. You need 
 
 **In plain words:** Tells you the two numbers that link order `k` of a family to the next order, in the monic form. Use it when you build a Gauss rule for your own weight or check a family by hand.
 
+**More detail:** Each pair describes how to build the next monic polynomial from the two before it. [Closed formulas](https://en.wikipedia.org/wiki/Closed-form_expression) give the pair directly for the chosen family and index. At index 0, `beta` is the integral of the weight. For a symmetric family, `alpha` is exactly 0.
+
+**How it fits:** Use [`Family::check`](#familycheck) to check the family parameters. Use [`recurrence_table`](#recurrence_table) when you need several consecutive pairs.
+
 **Inputs:**
 
 - **`family`**: the family, as a `Family` value (for example `Family::Legendre` or `Family::Jacobi { alpha, beta }`). Its shape parameters have no unit. Laguerre and Jacobi need `alpha` and Jacobi needs `beta`, each finite and greater than -1. Gegenbauer needs `lambda`, finite, greater than -1/2 and not 0.
@@ -621,6 +772,10 @@ A recurrence coefficient pair links one order of a family to the next. You need 
 ### recurrence_table
 
 **In plain words:** Fills two lists with the recurrence coefficients of a family for many steps at once. Use it when you need the whole table, for example to feed `gauss_from_recurrence`.
+
+**More detail:** The output lists describe successive steps of the monic recurrence. [Closed formulas](https://en.wikipedia.org/wiki/Closed-form_expression) compute each pair without building polynomial values. The first `beta` entry is the total integral of the weight. The caller supplies both lists, so the function makes no memory requests.
+
+**How it fits:** Pass equal-length lists and a family that passes [`Family::check`](#familycheck). Feed the table to [`gauss_from_recurrence`](#gauss_from_recurrence) to build a rule.
 
 **Inputs:**
 
@@ -647,6 +802,10 @@ A Gauss rule is a list of points (nodes) and factors (weights). To integrate, yo
 
 **In plain words:** Gives you the points and factors for a Gauss rule that integrates a smooth function over the range -1 to 1. Use it when you need an area under a curve and each computation of the curve is costly.
 
+**More detail:** The nodes are the zeros of the Legendre polynomial of the requested order. [Newton steps](https://en.wikipedia.org/wiki/Newton%27s_method) move each guess using the polynomial value and slope. The slope also determines the weight at each node. The nodes come out in increasing order on -1 to 1.
+
+**How it fits:** [`legendre_p_with_derivative`](#legendre_p_with_derivative) supplies the values used in the node search. Choose [`gauss_lobatto_legendre`](#gauss_lobatto_legendre) when both ends must be nodes.
+
 **Inputs:**
 
 - **`nodes`**: the list that receives the nodes. The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576.
@@ -667,6 +826,10 @@ A Gauss rule is a list of points (nodes) and factors (weights). To integrate, yo
 
 **In plain words:** Gives you the points and factors for a Gauss rule on the range -1 to 1, with the weight that is large near both ends. Use it when your integral has this kind of weight in it.
 
+**More detail:** The rule includes the weight `1 / sqrt(1 - x^2)` on -1 to 1. [Closed formulas](https://en.wikipedia.org/wiki/Closed-form_expression) place the nodes using cosine values. All node weights equal `pi / n`, where `n` is the number of nodes. Apply the returned weights without applying the weight function again.
+
+**How it fits:** [`chebyshev_t`](#chebyshev_t) evaluates the polynomial whose zeros are these nodes. Choose [`gauss_chebyshev_u`](#gauss_chebyshev_u) for the second-kind weight.
+
 **Inputs:**
 
 - **`nodes`**: the list that receives the nodes. The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576.
@@ -686,6 +849,10 @@ A Gauss rule is a list of points (nodes) and factors (weights). To integrate, yo
 
 **In plain words:** Gives you the points and factors for a Gauss rule on the range -1 to 1, with the weight that is small near both ends. Use it when your integral has this kind of weight in it.
 
+**More detail:** The rule includes the weight `sqrt(1 - x^2)` on -1 to 1. [Closed formulas](https://en.wikipedia.org/wiki/Closed-form_expression) place the nodes using cosine values. Squared sine values set the weights, so they vary between nodes. Apply the returned weights without applying the weight function again.
+
+**How it fits:** [`chebyshev_u`](#chebyshev_u) evaluates the polynomial whose zeros are these nodes. Choose [`gauss_chebyshev_t`](#gauss_chebyshev_t) for the first-kind weight.
+
 **Inputs:**
 
 - **`nodes`**: the list that receives the nodes. The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576.
@@ -704,6 +871,10 @@ A Gauss rule is a list of points (nodes) and factors (weights). To integrate, yo
 ### gauss_lobatto_legendre
 
 **In plain words:** Gives you a Gauss rule on the range -1 to 1 that uses both ends of the range as nodes. Use it when your method needs the values at the ends, as in some solvers of differential equations.
+
+**More detail:** The rule fixes nodes at -1 and 1 and finds only the inner nodes. [Newton steps](https://en.wikipedia.org/wiki/Newton%27s_method) search for zeros of the slope of a Legendre polynomial. With exactly 2 nodes, there are no inner nodes to find. The iteration limit is 64 steps for each inner node.
+
+**How it fits:** Choose [`gauss_legendre`](#gauss_legendre) when neither endpoint must be included. Choose [`gauss_radau_legendre`](#gauss_radau_legendre) when only the left endpoint is required.
 
 **Inputs:**
 
@@ -726,6 +897,10 @@ A Gauss rule is a list of points (nodes) and factors (weights). To integrate, yo
 
 **In plain words:** Gives you a Gauss rule on the range -1 to 1 that uses the left end, -1, as a node. Use it when your method needs the value at that end but not at the other.
 
+**More detail:** The rule fixes the leftmost node at -1. [Newton steps](https://en.wikipedia.org/wiki/Newton%27s_method) find the remaining zeros of the sum of two consecutive Legendre polynomials. With exactly 1 node, the fixed node alone gives the rule. The iteration limit is 64 steps for each node being found.
+
+**How it fits:** Choose [`gauss_lobatto_legendre`](#gauss_lobatto_legendre) when both endpoints must be included. Choose [`gauss_legendre`](#gauss_legendre) when neither endpoint is required.
+
 **Inputs:**
 
 - **`nodes`**: the list that receives the nodes. The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576. One node is allowed.
@@ -745,6 +920,10 @@ A Gauss rule is a list of points (nodes) and factors (weights). To integrate, yo
 ### gauss_hermite
 
 **In plain words:** Gives you the points and factors for a Gauss rule on the whole number line, with a bell-shaped weight (physicists' form). Use it when your integral has this kind of weight in it.
+
+**More detail:** The rule includes the weight `exp(-x^2)` on the whole number line. The [Golub–Welsch method](https://en.wikipedia.org/wiki/Gaussian_quadrature#The_Golub%E2%80%93Welsch_algorithm) turns the family recurrence coefficients into nodes and weights. Newton refinement and Christoffel weights improve the computed rule. The nodes come out in increasing order. Apply the returned weights without applying the weight function again.
+
+**How it fits:** [`recurrence_table`](#recurrence_table) supplies the family coefficients for a custom rule built with [`gauss_from_recurrence`](#gauss_from_recurrence). Compare [`gauss_hermite_e`](#gauss_hermite_e) when choosing the weight for your integral.
 
 **Inputs:**
 
@@ -767,6 +946,10 @@ A Gauss rule is a list of points (nodes) and factors (weights). To integrate, yo
 
 **In plain words:** Gives you the points and factors for a Gauss rule on the whole number line, with the bell curve of statistics as the weight (probabilists' form). Use it when your integral has this kind of weight in it.
 
+**More detail:** The rule includes the weight `exp(-x^2 / 2)` on the whole number line. The [Golub–Welsch method](https://en.wikipedia.org/wiki/Gaussian_quadrature#The_Golub%E2%80%93Welsch_algorithm) turns the family recurrence coefficients into nodes and weights. Newton refinement and Christoffel weights improve the computed rule. The nodes come out in increasing order. Apply the returned weights without applying the weight function again.
+
+**How it fits:** [`recurrence_table`](#recurrence_table) supplies the family coefficients for a custom rule built with [`gauss_from_recurrence`](#gauss_from_recurrence). Compare [`gauss_hermite`](#gauss_hermite) when choosing the weight for your integral.
+
 **Inputs:**
 
 - **`nodes`**: the list that receives the nodes. The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576.
@@ -788,6 +971,10 @@ A Gauss rule is a list of points (nodes) and factors (weights). To integrate, yo
 
 **In plain words:** Gives you the points and factors for a Gauss rule on the range from 0 to infinity, with a weight that falls fast. Use it when your integral has this kind of weight in it.
 
+**More detail:** The rule includes the weight `exp(-x)` from 0 to infinity. The [Golub–Welsch method](https://en.wikipedia.org/wiki/Gaussian_quadrature#The_Golub%E2%80%93Welsch_algorithm) turns the family recurrence coefficients into nodes and weights. Newton refinement and Christoffel weights improve the computed rule. The nodes come out in increasing order. Apply the returned weights without applying the weight function again.
+
+**How it fits:** [`recurrence_table`](#recurrence_table) supplies the family coefficients for a custom rule built with [`gauss_from_recurrence`](#gauss_from_recurrence). Compare [`gauss_gen_laguerre`](#gauss_gen_laguerre) when choosing the weight for your integral.
+
 **Inputs:**
 
 - **`nodes`**: the list that receives the nodes. The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576.
@@ -808,6 +995,10 @@ A Gauss rule is a list of points (nodes) and factors (weights). To integrate, yo
 ### gauss_gen_laguerre
 
 **In plain words:** Gives you the points and factors for a Gauss rule on the range from 0 to infinity, with a weight that you tune with `alpha`. Use it when your integral has this kind of weight in it.
+
+**More detail:** The rule includes the weight `x^alpha exp(-x)` from 0 to infinity. The [Golub–Welsch method](https://en.wikipedia.org/wiki/Gaussian_quadrature#The_Golub%E2%80%93Welsch_algorithm) turns the family recurrence coefficients into nodes and weights. Newton refinement and Christoffel weights improve the computed rule. The nodes come out in increasing order. Apply the returned weights without applying the weight function again.
+
+**How it fits:** [`recurrence_table`](#recurrence_table) supplies the family coefficients for a custom rule built with [`gauss_from_recurrence`](#gauss_from_recurrence). Compare [`gauss_laguerre`](#gauss_laguerre) when choosing the weight for your integral.
 
 **Inputs:**
 
@@ -832,6 +1023,10 @@ A Gauss rule is a list of points (nodes) and factors (weights). To integrate, yo
 
 **In plain words:** Gives you the points and factors for a Gauss rule on the range -1 to 1, with a weight that you tune with `lambda`. Use it when your integral has this kind of weight in it.
 
+**More detail:** The rule includes the weight `(1 - x^2)^(lambda - 1/2)` on -1 to 1. The [Golub–Welsch method](https://en.wikipedia.org/wiki/Gaussian_quadrature#The_Golub%E2%80%93Welsch_algorithm) turns the family recurrence coefficients into nodes and weights. Newton refinement and Christoffel weights improve the computed rule. The nodes come out in increasing order. Apply the returned weights without applying the weight function again.
+
+**How it fits:** [`recurrence_table`](#recurrence_table) supplies the family coefficients for a custom rule built with [`gauss_from_recurrence`](#gauss_from_recurrence). Compare [`gauss_jacobi`](#gauss_jacobi) when choosing the weight for your integral.
+
 **Inputs:**
 
 - **`lambda`**: the shape parameter. It is a number with no unit. It must be finite, greater than -1/2 and not 0.
@@ -854,6 +1049,10 @@ A Gauss rule is a list of points (nodes) and factors (weights). To integrate, yo
 ### gauss_jacobi
 
 **In plain words:** Gives you the points and factors for a Gauss rule on the range -1 to 1, with a weight that you tune with `alpha` and `beta`. Use it when your integral has this kind of weight in it.
+
+**More detail:** The rule includes the weight `(1 - x)^alpha (1 + x)^beta` on -1 to 1. The [Golub–Welsch method](https://en.wikipedia.org/wiki/Gaussian_quadrature#The_Golub%E2%80%93Welsch_algorithm) turns the family recurrence coefficients into nodes and weights. Newton refinement and Christoffel weights improve the computed rule. The nodes come out in increasing order. Apply the returned weights without applying the weight function again.
+
+**How it fits:** [`recurrence_table`](#recurrence_table) supplies the family coefficients for a custom rule built with [`gauss_from_recurrence`](#gauss_from_recurrence). Compare [`gauss_gegenbauer`](#gauss_gegenbauer) when choosing the weight for your integral.
 
 **Inputs:**
 
@@ -878,6 +1077,10 @@ A Gauss rule is a list of points (nodes) and factors (weights). To integrate, yo
 ### gauss_from_recurrence
 
 **In plain words:** Gives you a Gauss rule for your own weight, when you know its recurrence coefficients. Use it when no ready function fits your weight.
+
+**More detail:** The monic coefficients define a symmetric Jacobi matrix. The [Golub–Welsch method](https://en.wikipedia.org/wiki/Gaussian_quadrature#The_Golub%E2%80%93Welsch_algorithm) finds the nodes from its eigenvalues. Implicit QL iteration carries only the matrix information needed for the rule. Newton refinement and Christoffel sums improve the small weights. The nodes come out in increasing order, and `beta[0]` sets the total weight.
+
+**How it fits:** Obtain coefficients from [`recurrence_table`](#recurrence_table) for a known family or [`stieltjes`](#stieltjes) for weighted points. Choose [`gauss_legendre`](#gauss_legendre) directly for constant weight on -1 to 1.
 
 **Inputs:**
 
@@ -905,6 +1108,10 @@ A series sum adds many polynomials of one family, each times its own factor. It 
 
 **In plain words:** Tells you the value at `x` of a sum of Chebyshev polynomials, when you know the factor of each one. Use it when you fitted a curve with this family and now need its value at a point.
 
+**More detail:** The result is the sum of `coeffs[k] * T_k(x)` over the supplied entries. [Clenshaw summation](https://en.wikipedia.org/wiki/Clenshaw_algorithm) works backward through the coefficients with two running values. The first coefficient is added in full. Every finite `x` is accepted, but the accuracy bound applies only on -1 to 1. Large values can overflow without an error.
+
+**How it fits:** Use [`chebyshev_t_all`](#chebyshev_t_all) to inspect the individual polynomial values. Choose [`legendre_series`](#legendre_series) when your coefficients belong to the Legendre family.
+
 **Inputs:**
 
 - **`coeffs`**: the factor of each polynomial; entry `k` goes with order `k`. They have the unit of the curve. It must have 1 or more entries. Each entry must be finite.
@@ -924,6 +1131,10 @@ A series sum adds many polynomials of one family, each times its own factor. It 
 ### legendre_series
 
 **In plain words:** Tells you the value at `x` of a sum of Legendre polynomials, when you know the factor of each one. Use it when you fitted a curve with this family and now need its value at a point.
+
+**More detail:** The result is the sum of `coeffs[k] * P_k(x)` over the supplied entries. [Clenshaw summation](https://en.wikipedia.org/wiki/Clenshaw_algorithm) works backward with the Legendre recurrence and two running values. The first coefficient is added in full. Every finite `x` is accepted, but the accuracy bound applies only on -1 to 1. Large values can overflow without an error.
+
+**How it fits:** Use [`legendre_p_all`](#legendre_p_all) to inspect the individual polynomial values. Choose [`chebyshev_series`](#chebyshev_series) when your coefficients belong to the Chebyshev family.
 
 **Inputs:**
 
@@ -949,6 +1160,10 @@ A discrete measure is a finite list of points, each with a mass. These two funct
 
 **In plain words:** Finds the recurrence coefficients of a list of weighted points. Use it when you have measured points with masses and want the polynomials that fit them.
 
+**More detail:** The output describes monic polynomials for the supplied weighted points. The [discrete Stieltjes procedure](https://en.wikipedia.org/wiki/Orthogonal_polynomials) builds one polynomial at a time. A weighted mean gives `alpha`, and the squared size of the remaining part gives the next `beta`. Too few distinct points can make that size vanish. The first `beta` entry retains the total mass.
+
+**How it fits:** Feed the output to [`gauss_from_recurrence`](#gauss_from_recurrence) to build a rule. Try [`lanczos`](#lanczos) when this procedure loses accuracy.
+
 **Inputs:**
 
 - **`nodes`**: the points, `N` of them, in the unit of your variable. Each must be finite. `N` is from 1 to 1,048,576.
@@ -971,6 +1186,10 @@ A discrete measure is a finite list of points, each with a mass. These two funct
 ### lanczos
 
 **In plain words:** Finds the recurrence coefficients of a list of weighted points, with a method that stays accurate when `stieltjes` loses digits. Use it for larger lists.
+
+**More detail:** The output describes monic polynomials for the same weighted points. The [Lanczos method](https://en.wikipedia.org/wiki/Lanczos_algorithm) reduces a matrix using plane rotations. These rotations combine points while retaining the recurrence information. The first `beta` entry retains the total mass. Both input and work arithmetic use the selected number type.
+
+**How it fits:** This is an alternative to [`stieltjes`](#stieltjes) for the same data. Feed its coefficients to [`gauss_from_recurrence`](#gauss_from_recurrence) to build a rule.
 
 **Inputs:**
 
@@ -998,6 +1217,10 @@ A discrete measure is a finite list of points, each with a mass. These two funct
 
 **In plain words:** Tells you if the shape parameters of a family are allowed. Use it before you build a rule.
 
+**More detail:** The check compares each shape parameter with its permitted bounds. Each parameter controls the shape of the family rather than the evaluation point. Every parameter must be finite, and equality at an excluded bound fails. Families without shape parameters always pass.
+
+**How it fits:** Call this before [`Family::support`](#familysupport) or [`Family::is_symmetric`](#familyis_symmetric) when the parameters may be invalid. [`recurrence_table`](#recurrence_table) also checks its family before computing.
+
 **Inputs:**
 
 - **`self`**: the family. Shape parameters have no unit. Laguerre and Jacobi need `alpha` greater than -1, and Jacobi needs `beta` greater than -1. Gegenbauer needs `lambda` greater than -1/2 and not 0. All must be finite.
@@ -1014,6 +1237,10 @@ A discrete measure is a finite list of points, each with a mass. These two funct
 
 **In plain words:** Tells you the range where the weight of the family lives. Use it to know where the nodes of a rule will fall.
 
+**More detail:** The result gives the two ends of the interval used by the weight. This interval is called the support. Hermite uses the whole number line, and Laguerre starts at 0. The other families use -1 to 1. This query does not limit where a polynomial may be evaluated.
+
+**How it fits:** Use [`Family::check`](#familycheck) first if you need parameter validation. Use [`Family::is_symmetric`](#familyis_symmetric) to ask about reflection around zero.
+
 **Inputs:**
 
 - **`self`**: the family.
@@ -1029,6 +1256,10 @@ A discrete measure is a finite list of points, each with a mass. These two funct
 ### Family::is_symmetric
 
 **In plain words:** Tells you if the polynomials of the family are mirror images about zero. Use it to know if the nodes of a rule come in pairs of equal size and opposite sign.
+
+**More detail:** The answer describes symmetry of the weight about zero. Laguerre returns `false`, and Jacobi returns `true` only when its two stored parameters are exactly equal. All the other families return `true`. The method does not check parameter validity or allow a tolerance for nearly equal values.
+
+**How it fits:** Use [`Family::check`](#familycheck) first to establish parameter validity. For a valid symmetric family, [`recurrence_coefficients`](#recurrence_coefficients) gives `alpha` equal to 0.
 
 **Inputs:**
 
