@@ -80,7 +80,7 @@ Each term below has a hover definition where it first appears above, or a link t
 - **[zero or root](https://en.wikipedia.org/wiki/Zero_of_a_function)**: A point where a function has value 0.
 - **[convergence](https://en.wikipedia.org/wiki/Iterative_method)**: The approach to a result closely enough to meet the method's stopping rule.
 - **[Jacobi matrix](https://en.wikipedia.org/wiki/Jacobi_operator)**: A symmetric matrix made from monic recurrence coefficients, with entries only on three central diagonals.
-- **[implicit QL iteration](https://en.wikipedia.org/wiki/QR_algorithm)**: A repeated matrix calculation that finds eigenvalues using a [triangular factor](https://en.wikipedia.org/wiki/Triangular_matrix) and an [orthogonal factor](https://en.wikipedia.org/wiki/Orthogonal_matrix); QL reverses the order used in QR.
+- **[implicit QL iteration](https://en.wikipedia.org/wiki/QR_algorithm)**: A repeated matrix calculation that finds eigenvalues using an [orthogonal factor](https://en.wikipedia.org/wiki/Orthogonal_matrix) and a lower [triangular factor](https://en.wikipedia.org/wiki/Triangular_matrix); implicit updates avoid storing the full factors.
 - **[plane rotation](https://en.wikipedia.org/wiki/Givens_rotation)**: A rotation in two coordinates that removes a matrix entry while preserving lengths.
 - **[Christoffel weights](https://en.wikipedia.org/wiki/Gaussian_quadrature)**: Weights obtained from a sum of squared orthonormal polynomial values at each node.
 - **[residual](https://en.wikipedia.org/wiki/Residual_(numerical_analysis))**: The part left after the contributions already represented have been subtracted.
