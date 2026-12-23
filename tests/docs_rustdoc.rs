@@ -31,7 +31,9 @@ fn check_source(path: &Path, count: &mut usize) {
             let opening = docs.split(|line| line.is_empty()).next().expect("opening");
             assert!(!opening.is_empty(), "{context}: explain the result");
             assert!(
-                opening.iter().any(|line| line.contains("Use ") || line.contains("use ")),
+                opening
+                    .iter()
+                    .any(|line| line.contains("Use ") || line.contains("use ")),
                 "{context}: explain when to use it"
             );
             let doc = docs.join("\n");
@@ -67,6 +69,9 @@ fn visit(path: &Path, count: &mut usize) {
 fn every_public_function_explains_use_and_related_calls() {
     // Given the public function inventory, when rustdoc is read, then it explains use and links related calls.
     let mut count = 0;
-    visit(&Path::new(env!("CARGO_MANIFEST_DIR")).join("src"), &mut count);
+    visit(
+        &Path::new(env!("CARGO_MANIFEST_DIR")).join("src"),
+        &mut count,
+    );
     assert!(count >= 49, "the inventory must include the batch API");
 }
