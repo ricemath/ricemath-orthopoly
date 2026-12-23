@@ -274,18 +274,23 @@ func (f ufn) propPair(n int, plain func(v []float64) (float64, float64, error), 
 func p1(n int, fn func(int, float64) (float64, error)) func([]float64) (float64, error) {
 	return func(v []float64) (float64, error) { return fn(n, v[0]) }
 }
+
 func p1d(n int, fn func(int, float64) (float64, float64, error)) func([]float64) (float64, float64, error) {
 	return func(v []float64) (float64, float64, error) { return fn(n, v[0]) }
 }
+
 func p2(n int, fn func(int, float64, float64) (float64, error)) func([]float64) (float64, error) {
 	return func(v []float64) (float64, error) { return fn(n, v[0], v[1]) }
 }
+
 func p2d(n int, fn func(int, float64, float64) (float64, float64, error)) func([]float64) (float64, float64, error) {
 	return func(v []float64) (float64, float64, error) { return fn(n, v[0], v[1]) }
 }
+
 func p3(n int, fn func(int, float64, float64, float64) (float64, error)) func([]float64) (float64, error) {
 	return func(v []float64) (float64, error) { return fn(n, v[0], v[1], v[2]) }
 }
+
 func p3d(n int, fn func(int, float64, float64, float64) (float64, float64, error)) func([]float64) (float64, float64, error) {
 	return func(v []float64) (float64, float64, error) { return fn(n, v[0], v[1], v[2]) }
 }
