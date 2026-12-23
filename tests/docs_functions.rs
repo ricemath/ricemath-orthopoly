@@ -173,7 +173,9 @@ import concurrent.futures
 import re
 import urllib.request
 from pathlib import Path
-text = Path('docs/pages/functions.md').read_text()
+texts = [Path('docs/pages/functions.md').read_text()]
+texts.extend(path.read_text() for path in Path('src').rglob('*.rs'))
+text = '\n'.join(texts)
 urls = set()
 for match in re.finditer(r'\]\((https://en\.wikipedia\.org/wiki/)', text):
     start = match.start(1)
