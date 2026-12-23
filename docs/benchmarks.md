@@ -40,3 +40,20 @@ SIMD speed-up is batch scalar kernel time divided by batch SIMD kernel time.
 The SIMD kernel is slower than the scalar kernel for: Legendre f64, 100000 lanes; Jacobi f64, 1000 lanes; Jacobi f64, 100000 lanes.
 
 Numbers vary per machine; the gate does not compare them. Every batch result equals the scalar routine bit for bit on every target. Before timing each way, the harness checks every lane against the scalar loop and exits with the lane index on a mismatch.
+
+Measured plain implementation: `0ad6cecef43b433da668a069a99563560ab0aa71` (library sources unchanged).
+
+## Plain scalar calls
+
+Run `nice -n 10 cargo bench --offline --locked -j 2 --bench plain_calls`. Release profile; median of 7 runs, 100000 calls each; black_box inputs, order and output. Order 50; x = -0.75 + (k % 1024)/1024; Jacobi alpha=0.5, beta=-0.5. Timings include input construction and validation, with no allocation in the timed loop. No speed threshold is enforced.
+
+Legendre, Chebyshev T and Jacobi represent the common plain evaluation workload; usage telemetry is not collected.
+
+Function | Type | Median ns/call
+--- | --- | ---
+`legendre_p` | f64 | 378.885
+`legendre_p` | f32 | 2496.369
+`chebyshev_t` | f64 | 137.235
+`chebyshev_t` | f32 | 137.993
+`jacobi_p` | f64 | 648.874
+`jacobi_p` | f32 | 2571.949
