@@ -588,6 +588,10 @@ fn pair<T: Float, const N: usize>(
     Ok(PropagatedPair { value, derivative })
 }
 
+fn to_field<T, const N: usize>(r: Result<Propagated<T, N>, Unavailable>) -> Field<T> {
+    r.map(|p| p.output)
+}
+
 fn dom1() -> Domain<1> {
     Domain {
         names: ["x"],
