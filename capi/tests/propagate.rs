@@ -8,11 +8,36 @@ fn root() -> PathBuf {
 }
 
 fn static_lib() -> Option<PathBuf> {
-    // The static library sits in the profile directory, an ancestor of the test binary.
-    let exe = std::env::current_exe().ok()?;
-    exe.ancestors()
-        .map(|d| d.join("libricemath_orthopoly_capi.a"))
-        .find(|p| p.exists())
+    // Look in the target directories; build the library when the test run did not.
+    let top = root().parent()?.to_path_buf();
+    let find = || {
+        ["release", "debug"]
+            .iter()
+            .map(|p| {
+                top.join("target")
+                    .join(p)
+                    .join("libricemath_orthopoly_capi.a")
+            })
+            .find(|p| p.exists())
+    };
+    if let Some(p) = find() {
+        return Some(p);
+    }
+    let status = Command::new("cargo")
+        .args([
+            "build",
+            "--offline",
+            "--locked",
+            "-p",
+            "ricemath-orthopoly-capi",
+        ])
+        .current_dir(&top)
+        .status()
+        .ok()?;
+    if !status.success() {
+        return None;
+    }
+    find()
 }
 
 fn out_dir(name: &str) -> std::io::Result<PathBuf> {
