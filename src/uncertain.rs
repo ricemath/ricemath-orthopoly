@@ -754,7 +754,7 @@ pub fn chebyshev_t_u<T: Float>(n: usize, x: Measured<T>) -> Result<Uncertain<T>,
 /// ```
 /// use ricemath_orthopoly::chebyshev_t_propagate;
 /// let r = chebyshev_t_propagate(2, &[0.5], &[0.01; 1], None).unwrap();
-/// assert!(r.gradient.iter().all(|g| g.is_finite()));
+/// assert!(r.gradient.iter().all(|g: &f64| g.is_finite()));
 /// ```
 ///
 /// # See also
@@ -1010,7 +1010,7 @@ pub fn gegenbauer_c_u<T: Float>(
 /// ```
 /// use ricemath_orthopoly::gegenbauer_c_propagate;
 /// let r = gegenbauer_c_propagate(2, &[1.5, 0.5], &[0.01; 2], None).unwrap();
-/// assert!(r.gradient.iter().all(|g| g.is_finite()));
+/// assert!(r.gradient.iter().all(|g: &f64| g.is_finite()));
 /// ```
 ///
 /// # See also
@@ -1170,7 +1170,7 @@ pub fn hermite_h_u<T: Float>(n: usize, x: Measured<T>) -> Result<Uncertain<T>, U
 /// ```
 /// use ricemath_orthopoly::hermite_h_propagate;
 /// let r = hermite_h_propagate(2, &[0.5], &[0.01; 1], None).unwrap();
-/// assert!(r.gradient.iter().all(|g| g.is_finite()));
+/// assert!(r.gradient.iter().all(|g: &f64| g.is_finite()));
 /// ```
 ///
 /// # See also
@@ -1329,7 +1329,7 @@ pub fn hermite_he_u<T: Float>(n: usize, x: Measured<T>) -> Result<Uncertain<T>, 
 /// ```
 /// use ricemath_orthopoly::hermite_he_propagate;
 /// let r = hermite_he_propagate(2, &[0.5], &[0.01; 1], None).unwrap();
-/// assert!(r.gradient.iter().all(|g| g.is_finite()));
+/// assert!(r.gradient.iter().all(|g: &f64| g.is_finite()));
 /// ```
 ///
 /// # See also
@@ -1500,7 +1500,7 @@ pub fn jacobi_p_u<T: Float>(
 /// ```
 /// use ricemath_orthopoly::jacobi_p_propagate;
 /// let r = jacobi_p_propagate(2, &[0.5, 0.25, 0.5], &[0.01; 3], None).unwrap();
-/// assert!(r.gradient.iter().all(|g| g.is_finite()));
+/// assert!(r.gradient.iter().all(|g: &f64| g.is_finite()));
 /// ```
 ///
 /// # See also
@@ -1661,7 +1661,7 @@ pub fn laguerre_l_u<T: Float>(n: usize, x: Measured<T>) -> Result<Uncertain<T>, 
 /// ```
 /// use ricemath_orthopoly::laguerre_l_propagate;
 /// let r = laguerre_l_propagate(2, &[0.5], &[0.01; 1], None).unwrap();
-/// assert!(r.gradient.iter().all(|g| g.is_finite()));
+/// assert!(r.gradient.iter().all(|g: &f64| g.is_finite()));
 /// ```
 ///
 /// # See also
@@ -1831,7 +1831,7 @@ pub fn gen_laguerre_l_u<T: Float>(
 /// ```
 /// use ricemath_orthopoly::gen_laguerre_l_propagate;
 /// let r = gen_laguerre_l_propagate(2, &[0.5, 0.5], &[0.01; 2], None).unwrap();
-/// assert!(r.gradient.iter().all(|g| g.is_finite()));
+/// assert!(r.gradient.iter().all(|g: &f64| g.is_finite()));
 /// ```
 ///
 /// # See also
@@ -1991,7 +1991,7 @@ pub fn legendre_p_u<T: Float>(n: usize, x: Measured<T>) -> Result<Uncertain<T>, 
 /// ```
 /// use ricemath_orthopoly::legendre_p_propagate;
 /// let r = legendre_p_propagate(2, &[0.5], &[0.01; 1], None).unwrap();
-/// assert!(r.gradient.iter().all(|g| g.is_finite()));
+/// assert!(r.gradient.iter().all(|g: &f64| g.is_finite()));
 /// ```
 ///
 /// # See also
