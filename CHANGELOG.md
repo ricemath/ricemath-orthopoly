@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-Nothing yet.
+- C#: the NuGet package `RiceMath.Orthopoly` holds the C library for six platforms. The workflow `nuget.yml` builds, tests and publishes it on a `v*` tag.
 
 ## Rust 0.1.2 and Python 0.1.2 (2026-12-14)
 
