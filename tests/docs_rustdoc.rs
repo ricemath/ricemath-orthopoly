@@ -73,5 +73,8 @@ fn every_public_function_explains_use_and_related_calls() {
         &Path::new(env!("CARGO_MANIFEST_DIR")).join("src"),
         &mut count,
     );
-    assert!(count >= 70, "the inventory must include batch and Float methods");
+    assert!(
+        count >= 70,
+        "the inventory must include batch and Float methods"
+    );
 }

@@ -224,7 +224,10 @@ fn introduction_is_short_and_topics_have_reading_links() {
         .expect("plain words section")
         .1;
     let opening = intro.trim_start().split("\n\n").next().expect("opening");
-    assert!(sentence_count(opening) <= 2, "opening exceeds two sentences");
+    assert!(
+        sentence_count(opening) <= 2,
+        "opening exceeds two sentences"
+    );
     for label in ["What you can do with it", "Who uses it", "Main topics"] {
         let marker = format!("**{label}:**");
         let list = intro
@@ -240,7 +243,11 @@ fn introduction_is_short_and_topics_have_reading_links() {
         let bullets: Vec<_> = list.lines().filter(|line| line.starts_with("- ")).collect();
         assert!(!bullets.is_empty(), "{label}: missing bullets");
         if label == "Main topics" {
-            assert!(bullets.iter().all(|line| line.contains("https://en.wikipedia.org/wiki/")));
+            assert!(
+                bullets
+                    .iter()
+                    .all(|line| line.contains("https://en.wikipedia.org/wiki/"))
+            );
         }
     }
     assert!(GUIDE.contains("## How the parts fit together\n"));
