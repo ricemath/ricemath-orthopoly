@@ -40,9 +40,10 @@ if (process.argv[2] === '--check-workflows') {
       `setup: missing provider for ${name}`);
     // Ubuntu supplies the shell, core utilities, git, awk, grep, sed, diff and tar.
     // setup-node, setup-go and the Rust step supply these three toolchains.
+    // The Ubuntu runner image ships the dotnet SDK.
     const providers = new Set([...tools, 'perl', 'podchecker', 'perlcritic', 'perltidy', 'prove',
       'mh_style', 'mh_lint', 'mh_metric', 'mkoctfile', 'octave', 'x86_64-w64-mingw32-gcc',
-      'wine', 'eslint', 'prettier', 'javac', 'java', 'javadoc']);
+      'wine', 'eslint', 'prettier', 'javac', 'java', 'javadoc', 'dotnet']);
     const declared = [...gate.matchAll(/for tool in ([^;\n]+); do/g)]
       .flatMap((match) => match[1].split(/\s+/));
     for (const match of gate.matchAll(/require_tool "([\w+.-]+)"|command -v ([\w+.-]+)/g)) {
