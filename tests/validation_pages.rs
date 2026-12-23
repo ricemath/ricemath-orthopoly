@@ -164,7 +164,11 @@ fn every_public_function_has_a_page() {
             statement.rsplit("::").next().unwrap()
         };
         for name in names.split(',').map(str::trim).filter(|s| !s.is_empty()) {
-            if name.starts_with(char::is_lowercase) {
+            // The uncertain forms are described in docs/pages/functions.md.
+            let uncertain = (name.ends_with("_u")
+                && !matches!(name, "chebyshev_u" | "gauss_chebyshev_u"))
+                || name.ends_with("_propagate");
+            if name.starts_with(char::is_lowercase) && !uncertain {
                 public.insert(name.to_string());
             }
         }

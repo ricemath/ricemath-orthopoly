@@ -163,6 +163,10 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	}
 	var rust []string
 	for _, m := range rustExport.FindAllStringSubmatch(string(src), -1) {
+		// The uncertain forms get their Go ports in the Go row.
+		if strings.HasPrefix(m[0], "pub use uncertain::") {
+			continue
+		}
 		for _, name := range strings.FieldsFunc(m[1], func(r rune) bool { return strings.ContainsRune("{}, \n", r) }) {
 			if !slices.Contains([]string{"Error", "MAX_ORDER", "Family", "Float"}, name) {
 				rust = append(rust, name)
