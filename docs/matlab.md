@@ -2178,6 +2178,8 @@ To get no error, call the gateway with two outputs: `[result, err] = ricemath_or
 
 The double results have the same bits as the results of the Rust core. The test `matlab/tests/test_replay.m` replays every row of the test table through the MEX file and compares the bits, the status codes and the detail fields with the Rust results. The largest error of the Rust core against a 60-digit reference is in the [accuracy report](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/validation-report.json). Single results are the single-precision exports of the same code.
 
+Not in this language: chebyshev_t_u, chebyshev_t_propagate, chebyshev_t_with_derivative_u, chebyshev_t_with_derivative_propagate, chebyshev_u_with_derivative_u, chebyshev_u_with_derivative_propagate, gegenbauer_c_u, gegenbauer_c_propagate, gegenbauer_c_with_derivative_u, gegenbauer_c_with_derivative_propagate, hermite_h_u, hermite_h_propagate, hermite_h_with_derivative_u, hermite_h_with_derivative_propagate, hermite_he_u, hermite_he_propagate, hermite_he_with_derivative_u, hermite_he_with_derivative_propagate, jacobi_p_u, jacobi_p_propagate, jacobi_p_with_derivative_u, jacobi_p_with_derivative_propagate, laguerre_l_u, laguerre_l_propagate, laguerre_l_with_derivative_u, laguerre_l_with_derivative_propagate, gen_laguerre_l_u, gen_laguerre_l_propagate, gen_laguerre_l_with_derivative_u, gen_laguerre_l_with_derivative_propagate, legendre_p_u, legendre_p_propagate, legendre_p_with_derivative_u, legendre_p_with_derivative_propagate
+
 ## Release notes
 
 Newest first. This list shows only what a user of MATLAB and Octave can see. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-orthopoly/blob/main/CHANGELOG.md).

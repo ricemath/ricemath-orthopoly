@@ -2207,7 +2207,8 @@ fn public_item_docs_match_audit() {
     let report = source("docs/sverif/report.md");
     let kinds = ["fn ", "const ", "struct ", "enum ", "trait ", "type "];
     let mut items = 0;
-    for file in core_files() {
+    // The uncertain forms have their own documentation checks (tests/uncertain.rs).
+    for file in core_files().into_iter().filter(|f| f != "src/uncertain.rs") {
         let text = source(&file);
         let lines: Vec<_> = without_tests(&text).lines().collect();
         for (i, line) in lines.iter().enumerate() {

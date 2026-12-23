@@ -1275,6 +1275,808 @@ A discrete measure is a finite list of points, each with a mass. These two funct
 
 **Method:** It reads the answer from a table of families.
 
+## Uncertain numbers
+
+Each function of this part takes numbers with an uncertainty: one `Measured` value (a number and its standard deviation) for each real input, in the order of the plain call. The plain call is not changed. The standard deviation of the result follows from the exact partial derivatives; a standard deviation of 0 marks an exact input. A `near_limit` warning never stops the result, and an output that cannot be given is marked unavailable with a reason. No polynomial here has a jump: each one is smooth in every input, so the only unavailable output is an overflow of the recurrence.
+### chebyshev_t_u
+
+**In plain words:** Tells you the value of `chebyshev_t` for inputs with an uncertainty, together with the uncertainty of the result. Use it when each input is a measured number; the plain call stays the right choice when it is not.
+
+**More detail:** Each real input is one `Measured` pair, and the order `n` stays a whole number. The value has the same bits as the plain result. The standard deviation comes from the exact derivatives of the [three-term recurrence](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation), taken to second order. This function has no limit on its inputs, so it gives no `near_limit` warning.
+
+**How it fits:** Choose [`chebyshev_t`](#chebyshev_t) when the inputs are exact. Use [`chebyshev_t_propagate`](#chebyshev_t_propagate) for the gradient and correlations.
+
+**Inputs:**
+
+- **`n`**: the order of the polynomial, a whole number from 0 to `MAX_ORDER`. It stays exact.
+- **`x`**: the point where you want the value. It is a number with no unit; give its standard deviation in the same unit.
+
+**Result:** The result holds the value with its standard deviation and an optional warning.
+
+**It fails when:**
+
+- The plain call refuses its input, for example when `n` is above `MAX_ORDER`.
+- A standard deviation is negative, infinite or NaN.
+- Every output is unavailable because the recurrence overflowed.
+
+**Method:** It differentiates the recurrence twice and combines the partial derivatives.
+### chebyshev_t_propagate
+
+**In plain words:** Tells you the value of `chebyshev_t` with the uncertainty of the result and the full gradient. Use it when your inputs are correlated or when you need the partial derivatives.
+
+**More detail:** It takes arrays of values and standard deviations and an optional correlation matrix; the matrix must be symmetric, have a unit diagonal and be positive semidefinite. The value has the same bits as the plain result. The standard deviation comes from the exact derivatives of the [three-term recurrence](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation), taken to second order. This function has no limit on its inputs, so it gives no `near_limit` warning.
+
+**How it fits:** Choose [`chebyshev_t`](#chebyshev_t) when the inputs are exact. Use [`chebyshev_t_u`](#chebyshev_t_u) for the call without a matrix.
+
+**Inputs:**
+
+- **`n`**: the order of the polynomial, a whole number from 0 to `MAX_ORDER`. It stays exact.
+- **`x`**: the point where you want the value. It is a number with no unit; give its standard deviation in the same unit.
+- **`std_devs`**: the standard deviation of each real input, at least 0.
+- **`corr`**: the correlation matrix, or none for independent inputs.
+
+**Result:** The result holds the value with its standard deviation and an optional warning, and the gradient with one partial derivative for every input.
+
+**It fails when:**
+
+- The plain call refuses its input, for example when `n` is above `MAX_ORDER`.
+- A standard deviation is negative, infinite or NaN, or the correlation matrix is not valid.
+- Every output is unavailable because the recurrence overflowed.
+
+**Method:** It differentiates the recurrence twice and combines the partial derivatives.
+### chebyshev_t_with_derivative_u
+
+**In plain words:** Tells you the value and the slope of `chebyshev_t_with_derivative` for inputs with an uncertainty, together with the uncertainty of the result. Use it when each input is a measured number; the plain call stays the right choice when it is not.
+
+**More detail:** Each real input is one `Measured` pair, and the order `n` stays a whole number. The value has the same bits as the plain result. The standard deviation comes from the exact derivatives of the [three-term recurrence](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation), taken to second order. This function has no limit on its inputs, so it gives no `near_limit` warning.
+
+**How it fits:** Choose [`chebyshev_t_with_derivative`](#chebyshev_t_with_derivative) when the inputs are exact. Use [`chebyshev_t_with_derivative_propagate`](#chebyshev_t_with_derivative_propagate) for the gradient and correlations.
+
+**Inputs:**
+
+- **`n`**: the order of the polynomial, a whole number from 0 to `MAX_ORDER`. It stays exact.
+- **`x`**: the point where you want the value. It is a number with no unit; give its standard deviation in the same unit.
+
+**Result:** The result holds the value and the slope, each with its standard deviation and an optional warning, or a reason when it is unavailable.
+
+**It fails when:**
+
+- The plain call refuses its input, for example when `n` is above `MAX_ORDER`.
+- A standard deviation is negative, infinite or NaN.
+- Every output is unavailable because the recurrence overflowed.
+
+**Method:** It differentiates the recurrence twice and combines the partial derivatives.
+### chebyshev_t_with_derivative_propagate
+
+**In plain words:** Tells you the value and the slope of `chebyshev_t_with_derivative` with the uncertainty of the result and the full gradient. Use it when your inputs are correlated or when you need the partial derivatives.
+
+**More detail:** It takes arrays of values and standard deviations and an optional correlation matrix; the matrix must be symmetric, have a unit diagonal and be positive semidefinite. The value has the same bits as the plain result. The standard deviation comes from the exact derivatives of the [three-term recurrence](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation), taken to second order. This function has no limit on its inputs, so it gives no `near_limit` warning.
+
+**How it fits:** Choose [`chebyshev_t_with_derivative`](#chebyshev_t_with_derivative) when the inputs are exact. Use [`chebyshev_t_with_derivative_u`](#chebyshev_t_with_derivative_u) for the call without a matrix.
+
+**Inputs:**
+
+- **`n`**: the order of the polynomial, a whole number from 0 to `MAX_ORDER`. It stays exact.
+- **`x`**: the point where you want the value. It is a number with no unit; give its standard deviation in the same unit.
+- **`std_devs`**: the standard deviation of each real input, at least 0.
+- **`corr`**: the correlation matrix, or none for independent inputs.
+
+**Result:** The result holds the value and the slope, each with its standard deviation and an optional warning, or a reason when it is unavailable, and the gradient with one partial derivative for every input.
+
+**It fails when:**
+
+- The plain call refuses its input, for example when `n` is above `MAX_ORDER`.
+- A standard deviation is negative, infinite or NaN, or the correlation matrix is not valid.
+- Every output is unavailable because the recurrence overflowed.
+
+**Method:** It differentiates the recurrence twice and combines the partial derivatives.
+### chebyshev_u_with_derivative_u
+
+**In plain words:** Tells you the value and the slope of `chebyshev_u_with_derivative` for inputs with an uncertainty, together with the uncertainty of the result. Use it when each input is a measured number; the plain call stays the right choice when it is not.
+
+**More detail:** Each real input is one `Measured` pair, and the order `n` stays a whole number. The value has the same bits as the plain result. The standard deviation comes from the exact derivatives of the [three-term recurrence](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation), taken to second order. This function has no limit on its inputs, so it gives no `near_limit` warning.
+
+**How it fits:** Choose [`chebyshev_u_with_derivative`](#chebyshev_u_with_derivative) when the inputs are exact. Use [`chebyshev_u_with_derivative_propagate`](#chebyshev_u_with_derivative_propagate) for the gradient and correlations.
+
+**Inputs:**
+
+- **`n`**: the order of the polynomial, a whole number from 0 to `MAX_ORDER`. It stays exact.
+- **`x`**: the point where you want the value. It is a number with no unit; give its standard deviation in the same unit.
+
+**Result:** The result holds the value and the slope, each with its standard deviation and an optional warning, or a reason when it is unavailable.
+
+**It fails when:**
+
+- The plain call refuses its input, for example when `n` is above `MAX_ORDER`.
+- A standard deviation is negative, infinite or NaN.
+- Every output is unavailable because the recurrence overflowed.
+
+**Method:** It differentiates the recurrence twice and combines the partial derivatives.
+### chebyshev_u_with_derivative_propagate
+
+**In plain words:** Tells you the value and the slope of `chebyshev_u_with_derivative` with the uncertainty of the result and the full gradient. Use it when your inputs are correlated or when you need the partial derivatives.
+
+**More detail:** It takes arrays of values and standard deviations and an optional correlation matrix; the matrix must be symmetric, have a unit diagonal and be positive semidefinite. The value has the same bits as the plain result. The standard deviation comes from the exact derivatives of the [three-term recurrence](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation), taken to second order. This function has no limit on its inputs, so it gives no `near_limit` warning.
+
+**How it fits:** Choose [`chebyshev_u_with_derivative`](#chebyshev_u_with_derivative) when the inputs are exact. Use [`chebyshev_u_with_derivative_u`](#chebyshev_u_with_derivative_u) for the call without a matrix.
+
+**Inputs:**
+
+- **`n`**: the order of the polynomial, a whole number from 0 to `MAX_ORDER`. It stays exact.
+- **`x`**: the point where you want the value. It is a number with no unit; give its standard deviation in the same unit.
+- **`std_devs`**: the standard deviation of each real input, at least 0.
+- **`corr`**: the correlation matrix, or none for independent inputs.
+
+**Result:** The result holds the value and the slope, each with its standard deviation and an optional warning, or a reason when it is unavailable, and the gradient with one partial derivative for every input.
+
+**It fails when:**
+
+- The plain call refuses its input, for example when `n` is above `MAX_ORDER`.
+- A standard deviation is negative, infinite or NaN, or the correlation matrix is not valid.
+- Every output is unavailable because the recurrence overflowed.
+
+**Method:** It differentiates the recurrence twice and combines the partial derivatives.
+### gegenbauer_c_u
+
+**In plain words:** Tells you the value of `gegenbauer_c` for inputs with an uncertainty, together with the uncertainty of the result. Use it when each input is a measured number; the plain call stays the right choice when it is not.
+
+**More detail:** Each real input is one `Measured` pair, and the order `n` stays a whole number. The value has the same bits as the plain result. The standard deviation comes from the exact derivatives of the [three-term recurrence](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation), taken to second order. The input `lambda` gives the `near_limit` warning when `lambda` minus two standard deviations reaches -0.5, or when `lambda` is within two standard deviations of 0 (a corner: the polynomial is smooth there, so the step is 0 and the standard deviation is the one of the smooth continuation).
+
+**How it fits:** Choose [`gegenbauer_c`](#gegenbauer_c) when the inputs are exact. Use [`gegenbauer_c_propagate`](#gegenbauer_c_propagate) for the gradient and correlations.
+
+**Inputs:**
+
+- **`n`**: the order of the polynomial, a whole number from 0 to `MAX_ORDER`. It stays exact.
+- **`lambda`**: the parameter of the Gegenbauer family. It must be above -0.5 and not 0; give its standard deviation too.
+- **`x`**: the point where you want the value. It is a number with no unit; give its standard deviation in the same unit.
+
+**Result:** The result holds the value with its standard deviation and an optional warning.
+
+**It fails when:**
+
+- The plain call refuses its input, for example when `n` is above `MAX_ORDER`.
+- A standard deviation is negative, infinite or NaN.
+- Every output is unavailable because the recurrence overflowed.
+
+**Method:** It differentiates the recurrence twice and combines the partial derivatives.
+### gegenbauer_c_propagate
+
+**In plain words:** Tells you the value of `gegenbauer_c` with the uncertainty of the result and the full gradient. Use it when your inputs are correlated or when you need the partial derivatives.
+
+**More detail:** It takes arrays of values and standard deviations and an optional correlation matrix; the matrix must be symmetric, have a unit diagonal and be positive semidefinite. The value has the same bits as the plain result. The standard deviation comes from the exact derivatives of the [three-term recurrence](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation), taken to second order. The input `lambda` gives the `near_limit` warning when `lambda` minus two standard deviations reaches -0.5, or when `lambda` is within two standard deviations of 0 (a corner: the polynomial is smooth there, so the step is 0 and the standard deviation is the one of the smooth continuation).
+
+**How it fits:** Choose [`gegenbauer_c`](#gegenbauer_c) when the inputs are exact. Use [`gegenbauer_c_u`](#gegenbauer_c_u) for the call without a matrix.
+
+**Inputs:**
+
+- **`n`**: the order of the polynomial, a whole number from 0 to `MAX_ORDER`. It stays exact.
+- **`lambda`**: the parameter of the Gegenbauer family. It must be above -0.5 and not 0; give its standard deviation too.
+- **`x`**: the point where you want the value. It is a number with no unit; give its standard deviation in the same unit.
+- **`std_devs`**: the standard deviation of each real input, at least 0.
+- **`corr`**: the correlation matrix, or none for independent inputs.
+
+**Result:** The result holds the value with its standard deviation and an optional warning, and the gradient with one partial derivative for every input.
+
+**It fails when:**
+
+- The plain call refuses its input, for example when `n` is above `MAX_ORDER`.
+- A standard deviation is negative, infinite or NaN, or the correlation matrix is not valid.
+- Every output is unavailable because the recurrence overflowed.
+
+**Method:** It differentiates the recurrence twice and combines the partial derivatives.
+### gegenbauer_c_with_derivative_u
+
+**In plain words:** Tells you the value and the slope of `gegenbauer_c_with_derivative` for inputs with an uncertainty, together with the uncertainty of the result. Use it when each input is a measured number; the plain call stays the right choice when it is not.
+
+**More detail:** Each real input is one `Measured` pair, and the order `n` stays a whole number. The value has the same bits as the plain result. The standard deviation comes from the exact derivatives of the [three-term recurrence](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation), taken to second order. The input `lambda` gives the `near_limit` warning when `lambda` minus two standard deviations reaches -0.5, or when `lambda` is within two standard deviations of 0 (a corner: the polynomial is smooth there, so the step is 0 and the standard deviation is the one of the smooth continuation).
+
+**How it fits:** Choose [`gegenbauer_c_with_derivative`](#gegenbauer_c_with_derivative) when the inputs are exact. Use [`gegenbauer_c_with_derivative_propagate`](#gegenbauer_c_with_derivative_propagate) for the gradient and correlations.
+
+**Inputs:**
+
+- **`n`**: the order of the polynomial, a whole number from 0 to `MAX_ORDER`. It stays exact.
+- **`lambda`**: the parameter of the Gegenbauer family. It must be above -0.5 and not 0; give its standard deviation too.
+- **`x`**: the point where you want the value. It is a number with no unit; give its standard deviation in the same unit.
+
+**Result:** The result holds the value and the slope, each with its standard deviation and an optional warning, or a reason when it is unavailable.
+
+**It fails when:**
+
+- The plain call refuses its input, for example when `n` is above `MAX_ORDER`.
+- A standard deviation is negative, infinite or NaN.
+- Every output is unavailable because the recurrence overflowed.
+
+**Method:** It differentiates the recurrence twice and combines the partial derivatives.
+### gegenbauer_c_with_derivative_propagate
+
+**In plain words:** Tells you the value and the slope of `gegenbauer_c_with_derivative` with the uncertainty of the result and the full gradient. Use it when your inputs are correlated or when you need the partial derivatives.
+
+**More detail:** It takes arrays of values and standard deviations and an optional correlation matrix; the matrix must be symmetric, have a unit diagonal and be positive semidefinite. The value has the same bits as the plain result. The standard deviation comes from the exact derivatives of the [three-term recurrence](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation), taken to second order. The input `lambda` gives the `near_limit` warning when `lambda` minus two standard deviations reaches -0.5, or when `lambda` is within two standard deviations of 0 (a corner: the polynomial is smooth there, so the step is 0 and the standard deviation is the one of the smooth continuation).
+
+**How it fits:** Choose [`gegenbauer_c_with_derivative`](#gegenbauer_c_with_derivative) when the inputs are exact. Use [`gegenbauer_c_with_derivative_u`](#gegenbauer_c_with_derivative_u) for the call without a matrix.
+
+**Inputs:**
+
+- **`n`**: the order of the polynomial, a whole number from 0 to `MAX_ORDER`. It stays exact.
+- **`lambda`**: the parameter of the Gegenbauer family. It must be above -0.5 and not 0; give its standard deviation too.
+- **`x`**: the point where you want the value. It is a number with no unit; give its standard deviation in the same unit.
+- **`std_devs`**: the standard deviation of each real input, at least 0.
+- **`corr`**: the correlation matrix, or none for independent inputs.
+
+**Result:** The result holds the value and the slope, each with its standard deviation and an optional warning, or a reason when it is unavailable, and the gradient with one partial derivative for every input.
+
+**It fails when:**
+
+- The plain call refuses its input, for example when `n` is above `MAX_ORDER`.
+- A standard deviation is negative, infinite or NaN, or the correlation matrix is not valid.
+- Every output is unavailable because the recurrence overflowed.
+
+**Method:** It differentiates the recurrence twice and combines the partial derivatives.
+### hermite_h_u
+
+**In plain words:** Tells you the value of `hermite_h` for inputs with an uncertainty, together with the uncertainty of the result. Use it when each input is a measured number; the plain call stays the right choice when it is not.
+
+**More detail:** Each real input is one `Measured` pair, and the order `n` stays a whole number. The value has the same bits as the plain result. The standard deviation comes from the exact derivatives of the [three-term recurrence](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation), taken to second order. This function has no limit on its inputs, so it gives no `near_limit` warning.
+
+**How it fits:** Choose [`hermite_h`](#hermite_h) when the inputs are exact. Use [`hermite_h_propagate`](#hermite_h_propagate) for the gradient and correlations.
+
+**Inputs:**
+
+- **`n`**: the order of the polynomial, a whole number from 0 to `MAX_ORDER`. It stays exact.
+- **`x`**: the point where you want the value. It is a number with no unit; give its standard deviation in the same unit.
+
+**Result:** The result holds the value with its standard deviation and an optional warning.
+
+**It fails when:**
+
+- The plain call refuses its input, for example when `n` is above `MAX_ORDER`.
+- A standard deviation is negative, infinite or NaN.
+- Every output is unavailable because the recurrence overflowed.
+
+**Method:** It differentiates the recurrence twice and combines the partial derivatives.
+### hermite_h_propagate
+
+**In plain words:** Tells you the value of `hermite_h` with the uncertainty of the result and the full gradient. Use it when your inputs are correlated or when you need the partial derivatives.
+
+**More detail:** It takes arrays of values and standard deviations and an optional correlation matrix; the matrix must be symmetric, have a unit diagonal and be positive semidefinite. The value has the same bits as the plain result. The standard deviation comes from the exact derivatives of the [three-term recurrence](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation), taken to second order. This function has no limit on its inputs, so it gives no `near_limit` warning.
+
+**How it fits:** Choose [`hermite_h`](#hermite_h) when the inputs are exact. Use [`hermite_h_u`](#hermite_h_u) for the call without a matrix.
+
+**Inputs:**
+
+- **`n`**: the order of the polynomial, a whole number from 0 to `MAX_ORDER`. It stays exact.
+- **`x`**: the point where you want the value. It is a number with no unit; give its standard deviation in the same unit.
+- **`std_devs`**: the standard deviation of each real input, at least 0.
+- **`corr`**: the correlation matrix, or none for independent inputs.
+
+**Result:** The result holds the value with its standard deviation and an optional warning, and the gradient with one partial derivative for every input.
+
+**It fails when:**
+
+- The plain call refuses its input, for example when `n` is above `MAX_ORDER`.
+- A standard deviation is negative, infinite or NaN, or the correlation matrix is not valid.
+- Every output is unavailable because the recurrence overflowed.
+
+**Method:** It differentiates the recurrence twice and combines the partial derivatives.
+### hermite_h_with_derivative_u
+
+**In plain words:** Tells you the value and the slope of `hermite_h_with_derivative` for inputs with an uncertainty, together with the uncertainty of the result. Use it when each input is a measured number; the plain call stays the right choice when it is not.
+
+**More detail:** Each real input is one `Measured` pair, and the order `n` stays a whole number. The value has the same bits as the plain result. The standard deviation comes from the exact derivatives of the [three-term recurrence](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation), taken to second order. This function has no limit on its inputs, so it gives no `near_limit` warning.
+
+**How it fits:** Choose [`hermite_h_with_derivative`](#hermite_h_with_derivative) when the inputs are exact. Use [`hermite_h_with_derivative_propagate`](#hermite_h_with_derivative_propagate) for the gradient and correlations.
+
+**Inputs:**
+
+- **`n`**: the order of the polynomial, a whole number from 0 to `MAX_ORDER`. It stays exact.
+- **`x`**: the point where you want the value. It is a number with no unit; give its standard deviation in the same unit.
+
+**Result:** The result holds the value and the slope, each with its standard deviation and an optional warning, or a reason when it is unavailable.
+
+**It fails when:**
+
+- The plain call refuses its input, for example when `n` is above `MAX_ORDER`.
+- A standard deviation is negative, infinite or NaN.
+- Every output is unavailable because the recurrence overflowed.
+
+**Method:** It differentiates the recurrence twice and combines the partial derivatives.
+### hermite_h_with_derivative_propagate
+
+**In plain words:** Tells you the value and the slope of `hermite_h_with_derivative` with the uncertainty of the result and the full gradient. Use it when your inputs are correlated or when you need the partial derivatives.
+
+**More detail:** It takes arrays of values and standard deviations and an optional correlation matrix; the matrix must be symmetric, have a unit diagonal and be positive semidefinite. The value has the same bits as the plain result. The standard deviation comes from the exact derivatives of the [three-term recurrence](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation), taken to second order. This function has no limit on its inputs, so it gives no `near_limit` warning.
+
+**How it fits:** Choose [`hermite_h_with_derivative`](#hermite_h_with_derivative) when the inputs are exact. Use [`hermite_h_with_derivative_u`](#hermite_h_with_derivative_u) for the call without a matrix.
+
+**Inputs:**
+
+- **`n`**: the order of the polynomial, a whole number from 0 to `MAX_ORDER`. It stays exact.
+- **`x`**: the point where you want the value. It is a number with no unit; give its standard deviation in the same unit.
+- **`std_devs`**: the standard deviation of each real input, at least 0.
+- **`corr`**: the correlation matrix, or none for independent inputs.
+
+**Result:** The result holds the value and the slope, each with its standard deviation and an optional warning, or a reason when it is unavailable, and the gradient with one partial derivative for every input.
+
+**It fails when:**
+
+- The plain call refuses its input, for example when `n` is above `MAX_ORDER`.
+- A standard deviation is negative, infinite or NaN, or the correlation matrix is not valid.
+- Every output is unavailable because the recurrence overflowed.
+
+**Method:** It differentiates the recurrence twice and combines the partial derivatives.
+### hermite_he_u
+
+**In plain words:** Tells you the value of `hermite_he` for inputs with an uncertainty, together with the uncertainty of the result. Use it when each input is a measured number; the plain call stays the right choice when it is not.
+
+**More detail:** Each real input is one `Measured` pair, and the order `n` stays a whole number. The value has the same bits as the plain result. The standard deviation comes from the exact derivatives of the [three-term recurrence](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation), taken to second order. This function has no limit on its inputs, so it gives no `near_limit` warning.
+
+**How it fits:** Choose [`hermite_he`](#hermite_he) when the inputs are exact. Use [`hermite_he_propagate`](#hermite_he_propagate) for the gradient and correlations.
+
+**Inputs:**
+
+- **`n`**: the order of the polynomial, a whole number from 0 to `MAX_ORDER`. It stays exact.
+- **`x`**: the point where you want the value. It is a number with no unit; give its standard deviation in the same unit.
+
+**Result:** The result holds the value with its standard deviation and an optional warning.
+
+**It fails when:**
+
+- The plain call refuses its input, for example when `n` is above `MAX_ORDER`.
+- A standard deviation is negative, infinite or NaN.
+- Every output is unavailable because the recurrence overflowed.
+
+**Method:** It differentiates the recurrence twice and combines the partial derivatives.
+### hermite_he_propagate
+
+**In plain words:** Tells you the value of `hermite_he` with the uncertainty of the result and the full gradient. Use it when your inputs are correlated or when you need the partial derivatives.
+
+**More detail:** It takes arrays of values and standard deviations and an optional correlation matrix; the matrix must be symmetric, have a unit diagonal and be positive semidefinite. The value has the same bits as the plain result. The standard deviation comes from the exact derivatives of the [three-term recurrence](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation), taken to second order. This function has no limit on its inputs, so it gives no `near_limit` warning.
+
+**How it fits:** Choose [`hermite_he`](#hermite_he) when the inputs are exact. Use [`hermite_he_u`](#hermite_he_u) for the call without a matrix.
+
+**Inputs:**
+
+- **`n`**: the order of the polynomial, a whole number from 0 to `MAX_ORDER`. It stays exact.
+- **`x`**: the point where you want the value. It is a number with no unit; give its standard deviation in the same unit.
+- **`std_devs`**: the standard deviation of each real input, at least 0.
+- **`corr`**: the correlation matrix, or none for independent inputs.
+
+**Result:** The result holds the value with its standard deviation and an optional warning, and the gradient with one partial derivative for every input.
+
+**It fails when:**
+
+- The plain call refuses its input, for example when `n` is above `MAX_ORDER`.
+- A standard deviation is negative, infinite or NaN, or the correlation matrix is not valid.
+- Every output is unavailable because the recurrence overflowed.
+
+**Method:** It differentiates the recurrence twice and combines the partial derivatives.
+### hermite_he_with_derivative_u
+
+**In plain words:** Tells you the value and the slope of `hermite_he_with_derivative` for inputs with an uncertainty, together with the uncertainty of the result. Use it when each input is a measured number; the plain call stays the right choice when it is not.
+
+**More detail:** Each real input is one `Measured` pair, and the order `n` stays a whole number. The value has the same bits as the plain result. The standard deviation comes from the exact derivatives of the [three-term recurrence](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation), taken to second order. This function has no limit on its inputs, so it gives no `near_limit` warning.
+
+**How it fits:** Choose [`hermite_he_with_derivative`](#hermite_he_with_derivative) when the inputs are exact. Use [`hermite_he_with_derivative_propagate`](#hermite_he_with_derivative_propagate) for the gradient and correlations.
+
+**Inputs:**
+
+- **`n`**: the order of the polynomial, a whole number from 0 to `MAX_ORDER`. It stays exact.
+- **`x`**: the point where you want the value. It is a number with no unit; give its standard deviation in the same unit.
+
+**Result:** The result holds the value and the slope, each with its standard deviation and an optional warning, or a reason when it is unavailable.
+
+**It fails when:**
+
+- The plain call refuses its input, for example when `n` is above `MAX_ORDER`.
+- A standard deviation is negative, infinite or NaN.
+- Every output is unavailable because the recurrence overflowed.
+
+**Method:** It differentiates the recurrence twice and combines the partial derivatives.
+### hermite_he_with_derivative_propagate
+
+**In plain words:** Tells you the value and the slope of `hermite_he_with_derivative` with the uncertainty of the result and the full gradient. Use it when your inputs are correlated or when you need the partial derivatives.
+
+**More detail:** It takes arrays of values and standard deviations and an optional correlation matrix; the matrix must be symmetric, have a unit diagonal and be positive semidefinite. The value has the same bits as the plain result. The standard deviation comes from the exact derivatives of the [three-term recurrence](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation), taken to second order. This function has no limit on its inputs, so it gives no `near_limit` warning.
+
+**How it fits:** Choose [`hermite_he_with_derivative`](#hermite_he_with_derivative) when the inputs are exact. Use [`hermite_he_with_derivative_u`](#hermite_he_with_derivative_u) for the call without a matrix.
+
+**Inputs:**
+
+- **`n`**: the order of the polynomial, a whole number from 0 to `MAX_ORDER`. It stays exact.
+- **`x`**: the point where you want the value. It is a number with no unit; give its standard deviation in the same unit.
+- **`std_devs`**: the standard deviation of each real input, at least 0.
+- **`corr`**: the correlation matrix, or none for independent inputs.
+
+**Result:** The result holds the value and the slope, each with its standard deviation and an optional warning, or a reason when it is unavailable, and the gradient with one partial derivative for every input.
+
+**It fails when:**
+
+- The plain call refuses its input, for example when `n` is above `MAX_ORDER`.
+- A standard deviation is negative, infinite or NaN, or the correlation matrix is not valid.
+- Every output is unavailable because the recurrence overflowed.
+
+**Method:** It differentiates the recurrence twice and combines the partial derivatives.
+### jacobi_p_u
+
+**In plain words:** Tells you the value of `jacobi_p` for inputs with an uncertainty, together with the uncertainty of the result. Use it when each input is a measured number; the plain call stays the right choice when it is not.
+
+**More detail:** Each real input is one `Measured` pair, and the order `n` stays a whole number. The value has the same bits as the plain result. The standard deviation comes from the exact derivatives of the [three-term recurrence](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation), taken to second order. The inputs `alpha` and `beta` give the `near_limit` warning, naming the input, when its value minus two standard deviations reaches -1.
+
+**How it fits:** Choose [`jacobi_p`](#jacobi_p) when the inputs are exact. Use [`jacobi_p_propagate`](#jacobi_p_propagate) for the gradient and correlations.
+
+**Inputs:**
+
+- **`n`**: the order of the polynomial, a whole number from 0 to `MAX_ORDER`. It stays exact.
+- **`alpha`**: the parameter of the family. It must be above -1; give its standard deviation too.
+- **`beta`**: the second parameter of the Jacobi family. It must be above -1; give its standard deviation too.
+- **`x`**: the point where you want the value. It is a number with no unit; give its standard deviation in the same unit.
+
+**Result:** The result holds the value with its standard deviation and an optional warning.
+
+**It fails when:**
+
+- The plain call refuses its input, for example when `n` is above `MAX_ORDER`.
+- A standard deviation is negative, infinite or NaN.
+- Every output is unavailable because the recurrence overflowed.
+
+**Method:** It differentiates the recurrence twice and combines the partial derivatives.
+### jacobi_p_propagate
+
+**In plain words:** Tells you the value of `jacobi_p` with the uncertainty of the result and the full gradient. Use it when your inputs are correlated or when you need the partial derivatives.
+
+**More detail:** It takes arrays of values and standard deviations and an optional correlation matrix; the matrix must be symmetric, have a unit diagonal and be positive semidefinite. The value has the same bits as the plain result. The standard deviation comes from the exact derivatives of the [three-term recurrence](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation), taken to second order. The inputs `alpha` and `beta` give the `near_limit` warning, naming the input, when its value minus two standard deviations reaches -1.
+
+**How it fits:** Choose [`jacobi_p`](#jacobi_p) when the inputs are exact. Use [`jacobi_p_u`](#jacobi_p_u) for the call without a matrix.
+
+**Inputs:**
+
+- **`n`**: the order of the polynomial, a whole number from 0 to `MAX_ORDER`. It stays exact.
+- **`alpha`**: the parameter of the family. It must be above -1; give its standard deviation too.
+- **`beta`**: the second parameter of the Jacobi family. It must be above -1; give its standard deviation too.
+- **`x`**: the point where you want the value. It is a number with no unit; give its standard deviation in the same unit.
+- **`std_devs`**: the standard deviation of each real input, at least 0.
+- **`corr`**: the correlation matrix, or none for independent inputs.
+
+**Result:** The result holds the value with its standard deviation and an optional warning, and the gradient with one partial derivative for every input.
+
+**It fails when:**
+
+- The plain call refuses its input, for example when `n` is above `MAX_ORDER`.
+- A standard deviation is negative, infinite or NaN, or the correlation matrix is not valid.
+- Every output is unavailable because the recurrence overflowed.
+
+**Method:** It differentiates the recurrence twice and combines the partial derivatives.
+### jacobi_p_with_derivative_u
+
+**In plain words:** Tells you the value and the slope of `jacobi_p_with_derivative` for inputs with an uncertainty, together with the uncertainty of the result. Use it when each input is a measured number; the plain call stays the right choice when it is not.
+
+**More detail:** Each real input is one `Measured` pair, and the order `n` stays a whole number. The value has the same bits as the plain result. The standard deviation comes from the exact derivatives of the [three-term recurrence](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation), taken to second order. The inputs `alpha` and `beta` give the `near_limit` warning, naming the input, when its value minus two standard deviations reaches -1.
+
+**How it fits:** Choose [`jacobi_p_with_derivative`](#jacobi_p_with_derivative) when the inputs are exact. Use [`jacobi_p_with_derivative_propagate`](#jacobi_p_with_derivative_propagate) for the gradient and correlations.
+
+**Inputs:**
+
+- **`n`**: the order of the polynomial, a whole number from 0 to `MAX_ORDER`. It stays exact.
+- **`alpha`**: the parameter of the family. It must be above -1; give its standard deviation too.
+- **`beta`**: the second parameter of the Jacobi family. It must be above -1; give its standard deviation too.
+- **`x`**: the point where you want the value. It is a number with no unit; give its standard deviation in the same unit.
+
+**Result:** The result holds the value and the slope, each with its standard deviation and an optional warning, or a reason when it is unavailable.
+
+**It fails when:**
+
+- The plain call refuses its input, for example when `n` is above `MAX_ORDER`.
+- A standard deviation is negative, infinite or NaN.
+- Every output is unavailable because the recurrence overflowed.
+
+**Method:** It differentiates the recurrence twice and combines the partial derivatives.
+### jacobi_p_with_derivative_propagate
+
+**In plain words:** Tells you the value and the slope of `jacobi_p_with_derivative` with the uncertainty of the result and the full gradient. Use it when your inputs are correlated or when you need the partial derivatives.
+
+**More detail:** It takes arrays of values and standard deviations and an optional correlation matrix; the matrix must be symmetric, have a unit diagonal and be positive semidefinite. The value has the same bits as the plain result. The standard deviation comes from the exact derivatives of the [three-term recurrence](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation), taken to second order. The inputs `alpha` and `beta` give the `near_limit` warning, naming the input, when its value minus two standard deviations reaches -1.
+
+**How it fits:** Choose [`jacobi_p_with_derivative`](#jacobi_p_with_derivative) when the inputs are exact. Use [`jacobi_p_with_derivative_u`](#jacobi_p_with_derivative_u) for the call without a matrix.
+
+**Inputs:**
+
+- **`n`**: the order of the polynomial, a whole number from 0 to `MAX_ORDER`. It stays exact.
+- **`alpha`**: the parameter of the family. It must be above -1; give its standard deviation too.
+- **`beta`**: the second parameter of the Jacobi family. It must be above -1; give its standard deviation too.
+- **`x`**: the point where you want the value. It is a number with no unit; give its standard deviation in the same unit.
+- **`std_devs`**: the standard deviation of each real input, at least 0.
+- **`corr`**: the correlation matrix, or none for independent inputs.
+
+**Result:** The result holds the value and the slope, each with its standard deviation and an optional warning, or a reason when it is unavailable, and the gradient with one partial derivative for every input.
+
+**It fails when:**
+
+- The plain call refuses its input, for example when `n` is above `MAX_ORDER`.
+- A standard deviation is negative, infinite or NaN, or the correlation matrix is not valid.
+- Every output is unavailable because the recurrence overflowed.
+
+**Method:** It differentiates the recurrence twice and combines the partial derivatives.
+### laguerre_l_u
+
+**In plain words:** Tells you the value of `laguerre_l` for inputs with an uncertainty, together with the uncertainty of the result. Use it when each input is a measured number; the plain call stays the right choice when it is not.
+
+**More detail:** Each real input is one `Measured` pair, and the order `n` stays a whole number. The value has the same bits as the plain result. The standard deviation comes from the exact derivatives of the [three-term recurrence](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation), taken to second order. This function has no limit on its inputs, so it gives no `near_limit` warning.
+
+**How it fits:** Choose [`laguerre_l`](#laguerre_l) when the inputs are exact. Use [`laguerre_l_propagate`](#laguerre_l_propagate) for the gradient and correlations.
+
+**Inputs:**
+
+- **`n`**: the order of the polynomial, a whole number from 0 to `MAX_ORDER`. It stays exact.
+- **`x`**: the point where you want the value. It is a number with no unit; give its standard deviation in the same unit.
+
+**Result:** The result holds the value with its standard deviation and an optional warning.
+
+**It fails when:**
+
+- The plain call refuses its input, for example when `n` is above `MAX_ORDER`.
+- A standard deviation is negative, infinite or NaN.
+- Every output is unavailable because the recurrence overflowed.
+
+**Method:** It differentiates the recurrence twice and combines the partial derivatives.
+### laguerre_l_propagate
+
+**In plain words:** Tells you the value of `laguerre_l` with the uncertainty of the result and the full gradient. Use it when your inputs are correlated or when you need the partial derivatives.
+
+**More detail:** It takes arrays of values and standard deviations and an optional correlation matrix; the matrix must be symmetric, have a unit diagonal and be positive semidefinite. The value has the same bits as the plain result. The standard deviation comes from the exact derivatives of the [three-term recurrence](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation), taken to second order. This function has no limit on its inputs, so it gives no `near_limit` warning.
+
+**How it fits:** Choose [`laguerre_l`](#laguerre_l) when the inputs are exact. Use [`laguerre_l_u`](#laguerre_l_u) for the call without a matrix.
+
+**Inputs:**
+
+- **`n`**: the order of the polynomial, a whole number from 0 to `MAX_ORDER`. It stays exact.
+- **`x`**: the point where you want the value. It is a number with no unit; give its standard deviation in the same unit.
+- **`std_devs`**: the standard deviation of each real input, at least 0.
+- **`corr`**: the correlation matrix, or none for independent inputs.
+
+**Result:** The result holds the value with its standard deviation and an optional warning, and the gradient with one partial derivative for every input.
+
+**It fails when:**
+
+- The plain call refuses its input, for example when `n` is above `MAX_ORDER`.
+- A standard deviation is negative, infinite or NaN, or the correlation matrix is not valid.
+- Every output is unavailable because the recurrence overflowed.
+
+**Method:** It differentiates the recurrence twice and combines the partial derivatives.
+### laguerre_l_with_derivative_u
+
+**In plain words:** Tells you the value and the slope of `laguerre_l_with_derivative` for inputs with an uncertainty, together with the uncertainty of the result. Use it when each input is a measured number; the plain call stays the right choice when it is not.
+
+**More detail:** Each real input is one `Measured` pair, and the order `n` stays a whole number. The value has the same bits as the plain result. The standard deviation comes from the exact derivatives of the [three-term recurrence](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation), taken to second order. This function has no limit on its inputs, so it gives no `near_limit` warning.
+
+**How it fits:** Choose [`laguerre_l_with_derivative`](#laguerre_l_with_derivative) when the inputs are exact. Use [`laguerre_l_with_derivative_propagate`](#laguerre_l_with_derivative_propagate) for the gradient and correlations.
+
+**Inputs:**
+
+- **`n`**: the order of the polynomial, a whole number from 0 to `MAX_ORDER`. It stays exact.
+- **`x`**: the point where you want the value. It is a number with no unit; give its standard deviation in the same unit.
+
+**Result:** The result holds the value and the slope, each with its standard deviation and an optional warning, or a reason when it is unavailable.
+
+**It fails when:**
+
+- The plain call refuses its input, for example when `n` is above `MAX_ORDER`.
+- A standard deviation is negative, infinite or NaN.
+- Every output is unavailable because the recurrence overflowed.
+
+**Method:** It differentiates the recurrence twice and combines the partial derivatives.
+### laguerre_l_with_derivative_propagate
+
+**In plain words:** Tells you the value and the slope of `laguerre_l_with_derivative` with the uncertainty of the result and the full gradient. Use it when your inputs are correlated or when you need the partial derivatives.
+
+**More detail:** It takes arrays of values and standard deviations and an optional correlation matrix; the matrix must be symmetric, have a unit diagonal and be positive semidefinite. The value has the same bits as the plain result. The standard deviation comes from the exact derivatives of the [three-term recurrence](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation), taken to second order. This function has no limit on its inputs, so it gives no `near_limit` warning.
+
+**How it fits:** Choose [`laguerre_l_with_derivative`](#laguerre_l_with_derivative) when the inputs are exact. Use [`laguerre_l_with_derivative_u`](#laguerre_l_with_derivative_u) for the call without a matrix.
+
+**Inputs:**
+
+- **`n`**: the order of the polynomial, a whole number from 0 to `MAX_ORDER`. It stays exact.
+- **`x`**: the point where you want the value. It is a number with no unit; give its standard deviation in the same unit.
+- **`std_devs`**: the standard deviation of each real input, at least 0.
+- **`corr`**: the correlation matrix, or none for independent inputs.
+
+**Result:** The result holds the value and the slope, each with its standard deviation and an optional warning, or a reason when it is unavailable, and the gradient with one partial derivative for every input.
+
+**It fails when:**
+
+- The plain call refuses its input, for example when `n` is above `MAX_ORDER`.
+- A standard deviation is negative, infinite or NaN, or the correlation matrix is not valid.
+- Every output is unavailable because the recurrence overflowed.
+
+**Method:** It differentiates the recurrence twice and combines the partial derivatives.
+### gen_laguerre_l_u
+
+**In plain words:** Tells you the value of `gen_laguerre_l` for inputs with an uncertainty, together with the uncertainty of the result. Use it when each input is a measured number; the plain call stays the right choice when it is not.
+
+**More detail:** Each real input is one `Measured` pair, and the order `n` stays a whole number. The value has the same bits as the plain result. The standard deviation comes from the exact derivatives of the [three-term recurrence](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation), taken to second order. The input `alpha` gives the `near_limit` warning when `alpha` minus two standard deviations reaches -1.
+
+**How it fits:** Choose [`gen_laguerre_l`](#gen_laguerre_l) when the inputs are exact. Use [`gen_laguerre_l_propagate`](#gen_laguerre_l_propagate) for the gradient and correlations.
+
+**Inputs:**
+
+- **`n`**: the order of the polynomial, a whole number from 0 to `MAX_ORDER`. It stays exact.
+- **`alpha`**: the parameter of the family. It must be above -1; give its standard deviation too.
+- **`x`**: the point where you want the value. It is a number with no unit; give its standard deviation in the same unit.
+
+**Result:** The result holds the value with its standard deviation and an optional warning.
+
+**It fails when:**
+
+- The plain call refuses its input, for example when `n` is above `MAX_ORDER`.
+- A standard deviation is negative, infinite or NaN.
+- Every output is unavailable because the recurrence overflowed.
+
+**Method:** It differentiates the recurrence twice and combines the partial derivatives.
+### gen_laguerre_l_propagate
+
+**In plain words:** Tells you the value of `gen_laguerre_l` with the uncertainty of the result and the full gradient. Use it when your inputs are correlated or when you need the partial derivatives.
+
+**More detail:** It takes arrays of values and standard deviations and an optional correlation matrix; the matrix must be symmetric, have a unit diagonal and be positive semidefinite. The value has the same bits as the plain result. The standard deviation comes from the exact derivatives of the [three-term recurrence](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation), taken to second order. The input `alpha` gives the `near_limit` warning when `alpha` minus two standard deviations reaches -1.
+
+**How it fits:** Choose [`gen_laguerre_l`](#gen_laguerre_l) when the inputs are exact. Use [`gen_laguerre_l_u`](#gen_laguerre_l_u) for the call without a matrix.
+
+**Inputs:**
+
+- **`n`**: the order of the polynomial, a whole number from 0 to `MAX_ORDER`. It stays exact.
+- **`alpha`**: the parameter of the family. It must be above -1; give its standard deviation too.
+- **`x`**: the point where you want the value. It is a number with no unit; give its standard deviation in the same unit.
+- **`std_devs`**: the standard deviation of each real input, at least 0.
+- **`corr`**: the correlation matrix, or none for independent inputs.
+
+**Result:** The result holds the value with its standard deviation and an optional warning, and the gradient with one partial derivative for every input.
+
+**It fails when:**
+
+- The plain call refuses its input, for example when `n` is above `MAX_ORDER`.
+- A standard deviation is negative, infinite or NaN, or the correlation matrix is not valid.
+- Every output is unavailable because the recurrence overflowed.
+
+**Method:** It differentiates the recurrence twice and combines the partial derivatives.
+### gen_laguerre_l_with_derivative_u
+
+**In plain words:** Tells you the value and the slope of `gen_laguerre_l_with_derivative` for inputs with an uncertainty, together with the uncertainty of the result. Use it when each input is a measured number; the plain call stays the right choice when it is not.
+
+**More detail:** Each real input is one `Measured` pair, and the order `n` stays a whole number. The value has the same bits as the plain result. The standard deviation comes from the exact derivatives of the [three-term recurrence](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation), taken to second order. The input `alpha` gives the `near_limit` warning when `alpha` minus two standard deviations reaches -1.
+
+**How it fits:** Choose [`gen_laguerre_l_with_derivative`](#gen_laguerre_l_with_derivative) when the inputs are exact. Use [`gen_laguerre_l_with_derivative_propagate`](#gen_laguerre_l_with_derivative_propagate) for the gradient and correlations.
+
+**Inputs:**
+
+- **`n`**: the order of the polynomial, a whole number from 0 to `MAX_ORDER`. It stays exact.
+- **`alpha`**: the parameter of the family. It must be above -1; give its standard deviation too.
+- **`x`**: the point where you want the value. It is a number with no unit; give its standard deviation in the same unit.
+
+**Result:** The result holds the value and the slope, each with its standard deviation and an optional warning, or a reason when it is unavailable.
+
+**It fails when:**
+
+- The plain call refuses its input, for example when `n` is above `MAX_ORDER`.
+- A standard deviation is negative, infinite or NaN.
+- Every output is unavailable because the recurrence overflowed.
+
+**Method:** It differentiates the recurrence twice and combines the partial derivatives.
+### gen_laguerre_l_with_derivative_propagate
+
+**In plain words:** Tells you the value and the slope of `gen_laguerre_l_with_derivative` with the uncertainty of the result and the full gradient. Use it when your inputs are correlated or when you need the partial derivatives.
+
+**More detail:** It takes arrays of values and standard deviations and an optional correlation matrix; the matrix must be symmetric, have a unit diagonal and be positive semidefinite. The value has the same bits as the plain result. The standard deviation comes from the exact derivatives of the [three-term recurrence](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation), taken to second order. The input `alpha` gives the `near_limit` warning when `alpha` minus two standard deviations reaches -1.
+
+**How it fits:** Choose [`gen_laguerre_l_with_derivative`](#gen_laguerre_l_with_derivative) when the inputs are exact. Use [`gen_laguerre_l_with_derivative_u`](#gen_laguerre_l_with_derivative_u) for the call without a matrix.
+
+**Inputs:**
+
+- **`n`**: the order of the polynomial, a whole number from 0 to `MAX_ORDER`. It stays exact.
+- **`alpha`**: the parameter of the family. It must be above -1; give its standard deviation too.
+- **`x`**: the point where you want the value. It is a number with no unit; give its standard deviation in the same unit.
+- **`std_devs`**: the standard deviation of each real input, at least 0.
+- **`corr`**: the correlation matrix, or none for independent inputs.
+
+**Result:** The result holds the value and the slope, each with its standard deviation and an optional warning, or a reason when it is unavailable, and the gradient with one partial derivative for every input.
+
+**It fails when:**
+
+- The plain call refuses its input, for example when `n` is above `MAX_ORDER`.
+- A standard deviation is negative, infinite or NaN, or the correlation matrix is not valid.
+- Every output is unavailable because the recurrence overflowed.
+
+**Method:** It differentiates the recurrence twice and combines the partial derivatives.
+### legendre_p_u
+
+**In plain words:** Tells you the value of `legendre_p` for inputs with an uncertainty, together with the uncertainty of the result. Use it when each input is a measured number; the plain call stays the right choice when it is not.
+
+**More detail:** Each real input is one `Measured` pair, and the order `n` stays a whole number. The value has the same bits as the plain result. The standard deviation comes from the exact derivatives of the [three-term recurrence](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation), taken to second order. This function has no limit on its inputs, so it gives no `near_limit` warning.
+
+**How it fits:** Choose [`legendre_p`](#legendre_p) when the inputs are exact. Use [`legendre_p_propagate`](#legendre_p_propagate) for the gradient and correlations.
+
+**Inputs:**
+
+- **`n`**: the order of the polynomial, a whole number from 0 to `MAX_ORDER`. It stays exact.
+- **`x`**: the point where you want the value. It is a number with no unit; give its standard deviation in the same unit.
+
+**Result:** The result holds the value with its standard deviation and an optional warning.
+
+**It fails when:**
+
+- The plain call refuses its input, for example when `n` is above `MAX_ORDER`.
+- A standard deviation is negative, infinite or NaN.
+- Every output is unavailable because the recurrence overflowed.
+
+**Method:** It differentiates the recurrence twice and combines the partial derivatives.
+### legendre_p_propagate
+
+**In plain words:** Tells you the value of `legendre_p` with the uncertainty of the result and the full gradient. Use it when your inputs are correlated or when you need the partial derivatives.
+
+**More detail:** It takes arrays of values and standard deviations and an optional correlation matrix; the matrix must be symmetric, have a unit diagonal and be positive semidefinite. The value has the same bits as the plain result. The standard deviation comes from the exact derivatives of the [three-term recurrence](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation), taken to second order. This function has no limit on its inputs, so it gives no `near_limit` warning.
+
+**How it fits:** Choose [`legendre_p`](#legendre_p) when the inputs are exact. Use [`legendre_p_u`](#legendre_p_u) for the call without a matrix.
+
+**Inputs:**
+
+- **`n`**: the order of the polynomial, a whole number from 0 to `MAX_ORDER`. It stays exact.
+- **`x`**: the point where you want the value. It is a number with no unit; give its standard deviation in the same unit.
+- **`std_devs`**: the standard deviation of each real input, at least 0.
+- **`corr`**: the correlation matrix, or none for independent inputs.
+
+**Result:** The result holds the value with its standard deviation and an optional warning, and the gradient with one partial derivative for every input.
+
+**It fails when:**
+
+- The plain call refuses its input, for example when `n` is above `MAX_ORDER`.
+- A standard deviation is negative, infinite or NaN, or the correlation matrix is not valid.
+- Every output is unavailable because the recurrence overflowed.
+
+**Method:** It differentiates the recurrence twice and combines the partial derivatives.
+### legendre_p_with_derivative_u
+
+**In plain words:** Tells you the value and the slope of `legendre_p_with_derivative` for inputs with an uncertainty, together with the uncertainty of the result. Use it when each input is a measured number; the plain call stays the right choice when it is not.
+
+**More detail:** Each real input is one `Measured` pair, and the order `n` stays a whole number. The value has the same bits as the plain result. The standard deviation comes from the exact derivatives of the [three-term recurrence](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation), taken to second order. This function has no limit on its inputs, so it gives no `near_limit` warning.
+
+**How it fits:** Choose [`legendre_p_with_derivative`](#legendre_p_with_derivative) when the inputs are exact. Use [`legendre_p_with_derivative_propagate`](#legendre_p_with_derivative_propagate) for the gradient and correlations.
+
+**Inputs:**
+
+- **`n`**: the order of the polynomial, a whole number from 0 to `MAX_ORDER`. It stays exact.
+- **`x`**: the point where you want the value. It is a number with no unit; give its standard deviation in the same unit.
+
+**Result:** The result holds the value and the slope, each with its standard deviation and an optional warning, or a reason when it is unavailable.
+
+**It fails when:**
+
+- The plain call refuses its input, for example when `n` is above `MAX_ORDER`.
+- A standard deviation is negative, infinite or NaN.
+- Every output is unavailable because the recurrence overflowed.
+
+**Method:** It differentiates the recurrence twice and combines the partial derivatives.
+### legendre_p_with_derivative_propagate
+
+**In plain words:** Tells you the value and the slope of `legendre_p_with_derivative` with the uncertainty of the result and the full gradient. Use it when your inputs are correlated or when you need the partial derivatives.
+
+**More detail:** It takes arrays of values and standard deviations and an optional correlation matrix; the matrix must be symmetric, have a unit diagonal and be positive semidefinite. The value has the same bits as the plain result. The standard deviation comes from the exact derivatives of the [three-term recurrence](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation), taken to second order. This function has no limit on its inputs, so it gives no `near_limit` warning.
+
+**How it fits:** Choose [`legendre_p_with_derivative`](#legendre_p_with_derivative) when the inputs are exact. Use [`legendre_p_with_derivative_u`](#legendre_p_with_derivative_u) for the call without a matrix.
+
+**Inputs:**
+
+- **`n`**: the order of the polynomial, a whole number from 0 to `MAX_ORDER`. It stays exact.
+- **`x`**: the point where you want the value. It is a number with no unit; give its standard deviation in the same unit.
+- **`std_devs`**: the standard deviation of each real input, at least 0.
+- **`corr`**: the correlation matrix, or none for independent inputs.
+
+**Result:** The result holds the value and the slope, each with its standard deviation and an optional warning, or a reason when it is unavailable, and the gradient with one partial derivative for every input.
+
+**It fails when:**
+
+- The plain call refuses its input, for example when `n` is above `MAX_ORDER`.
+- A standard deviation is negative, infinite or NaN, or the correlation matrix is not valid.
+- Every output is unavailable because the recurrence overflowed.
+
+**Method:** It differentiates the recurrence twice and combines the partial derivatives.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
