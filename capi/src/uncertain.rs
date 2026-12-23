@@ -58,13 +58,13 @@ fn to_out<T: Float, const N: usize>(
 ) -> Out<T, N> {
     match r {
         Ok(p) => {
-            let note = match p.output.warning {
-                Some(w) if w.kind == WarningKind::NearLimit => {
-                    let i = names.iter().position(|n| *n == w.input).unwrap_or(0);
-                    note_of(RM_ORTHOPOLY_NOTE_NEAR_LIMIT, i)
-                }
-                _ => RM_ORTHOPOLY_NOTE_NONE,
-            };
+            let mut note = RM_ORTHOPOLY_NOTE_NONE;
+            if let Some(w) = p.output.warning
+                && w.kind == WarningKind::NearLimit
+            {
+                let i = names.iter().position(|n| *n == w.input).unwrap_or(0);
+                note = note_of(RM_ORTHOPOLY_NOTE_NEAR_LIMIT, i);
+            }
             Out {
                 v: p.output.value,
                 s: p.output.std_dev,
@@ -137,30 +137,45 @@ unsafe fn run<T: Float, const N: usize, const K: usize>(
     }
     let result = catch_unwind(AssertUnwindSafe(|| {
         // SAFETY: the caller guarantees `value` and `std_dev` hold N items.
-        let v: [T; N] = core::array::from_fn(|i| unsafe { io.value.add(i).read() });
+        let vs = unsafe { core::slice::from_raw_parts(io.value, N) };
         // SAFETY: as above.
-        let s: [T; N] = core::array::from_fn(|i| unsafe { io.std_dev.add(i).read() });
-        let c: Option<[[T; N]; N]> = if io.corr.is_null() {
+        let ss = unsafe { core::slice::from_raw_parts(io.std_dev, N) };
+        let cs = if io.corr.is_null() {
             None
         } else {
             // SAFETY: the caller guarantees a non-null `corr` holds N*N items, row-major.
-            Some(core::array::from_fn(|i| {
-                core::array::from_fn(|j| unsafe { io.corr.add(i * N + j).read() })
-            }))
+            Some(unsafe { core::slice::from_raw_parts(io.corr, N * N) })
         };
+        let at = |a: &[T], i: usize| a.get(i).copied().unwrap_or(T::ZERO);
+        let v: [T; N] = core::array::from_fn(|i| at(vs, i));
+        let s: [T; N] = core::array::from_fn(|i| at(ss, i));
+        let c: Option<[[T; N]; N]> =
+            cs.map(|m| core::array::from_fn(|i| core::array::from_fn(|j| at(m, i * N + j))));
         match call(&v, &s, c.as_ref()) {
             Ok(outs) => {
+                // SAFETY: the caller guarantees K items in each output array.
+                let ov = unsafe { core::slice::from_raw_parts_mut(io.out_value, K) };
+                // SAFETY: as above.
+                let os = unsafe { core::slice::from_raw_parts_mut(io.out_std_dev, K) };
+                // SAFETY: as above.
+                let on = unsafe { core::slice::from_raw_parts_mut(io.out_note, K) };
+                let mut og: &mut [T] = &mut [];
+                if !io.out_grad.is_null() {
+                    // SAFETY: the caller guarantees K*N gradient items when non-null.
+                    og = unsafe { core::slice::from_raw_parts_mut(io.out_grad, K * N) };
+                }
                 for (k, o) in outs.iter().enumerate() {
-                    // SAFETY: the caller guarantees K items in each output array and K*N gradients.
-                    unsafe {
-                        io.out_value.add(k).write(o.v);
-                        io.out_std_dev.add(k).write(o.s);
-                        io.out_note.add(k).write(o.note);
-                        if !io.out_grad.is_null() {
-                            for (i, g) in o.g.iter().enumerate() {
-                                io.out_grad.add(k * N + i).write(*g);
-                            }
-                        }
+                    for (dst, src) in ov.iter_mut().skip(k).zip([o.v]) {
+                        *dst = src;
+                    }
+                    for (dst, src) in os.iter_mut().skip(k).zip([o.s]) {
+                        *dst = src;
+                    }
+                    for (dst, src) in on.iter_mut().skip(k).zip([o.note]) {
+                        *dst = src;
+                    }
+                    for (dst, src) in og.iter_mut().skip(k * N).zip(o.g) {
+                        *dst = src;
                     }
                 }
                 blank(RM_ORTHOPOLY_OK)
@@ -387,5 +402,5 @@ pub extern "C" fn rm_orthopoly_note_text(note: u32) -> *const c_char {
         (3, _) => 6,
         _ => 5,
     };
-    TEXTS[i].as_ptr().cast()
+    TEXTS.get(i).unwrap_or(&TEXTS[5]).as_ptr().cast()
 }
