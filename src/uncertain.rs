@@ -45,6 +45,23 @@ impl<T: Float> Measured<T> {
     /// # Errors
     ///
     /// [`UncertainError::BadStdDev`] when `std_dev` is negative, infinite or NaN.
+    ///
+    /// # Usage
+    ///
+    /// Wrap one input as a value and its standard deviation, in the unit of the value.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_orthopoly::Measured;
+    /// let m = Measured::new(0.5_f64, 0.01)?;
+    /// assert_eq!(m.value(), 0.5);
+    /// # Ok::<(), ricemath_orthopoly::UncertainError>(())
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Measured`], [`crate::chebyshev::chebyshev_t_u`].
     pub fn new(value: T, std_dev: T) -> Result<Self, UncertainError> {
         if std_dev.is_nan() || !std_dev.is_finite() || std_dev < T::ZERO {
             return Err(UncertainError::BadStdDev { input: "" });
@@ -52,6 +69,21 @@ impl<T: Float> Measured<T> {
         Ok(Self { value, std_dev })
     }
     /// Makes an exact number: the standard deviation is 0.
+    ///
+    /// # Usage
+    ///
+    /// Use for an input that has no uncertainty.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_orthopoly::Measured;
+    /// assert_eq!(Measured::exact(0.5_f64).std_dev(), 0.0);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Measured`], [`crate::chebyshev::chebyshev_t_u`].
     #[must_use]
     pub fn exact(value: T) -> Self {
         Self {
@@ -60,11 +92,41 @@ impl<T: Float> Measured<T> {
         }
     }
     /// The value.
+    ///
+    /// # Usage
+    ///
+    /// Reads the nominal value.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_orthopoly::Measured;
+    /// assert_eq!(Measured::exact(2.0_f64).value(), 2.0);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Measured`], [`crate::chebyshev::chebyshev_t_u`].
     #[must_use]
     pub fn value(&self) -> T {
         self.value
     }
     /// The standard deviation.
+    ///
+    /// # Usage
+    ///
+    /// Reads the standard deviation.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_orthopoly::Measured;
+    /// assert_eq!(Measured::exact(2.0_f64).std_dev(), 0.0);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Measured`], [`crate::chebyshev::chebyshev_t_u`].
     #[must_use]
     pub fn std_dev(&self) -> T {
         self.std_dev
