@@ -1,0 +1,165 @@
+name: nuget
+# Build the C library on real runners, put the files in one NuGet package (RiceMath.Orthopoly), run the C# replay
+# from that package on each platform, and publish. A tag v<version> publishes, in environment nuget.
+# A manual start (workflow_dispatch) builds and tests only. The runners carry the .NET 10 SDK.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: never
+  GIT_CONFIG_COUNT: '2'
+  GIT_CONFIG_KEY_0: core.autocrlf
+  GIT_CONFIG_VALUE_0: 'false'
+  GIT_CONFIG_KEY_1: core.eol
+  GIT_CONFIG_VALUE_1: lf
+
+concurrency:
+  group: nuget-${{ github.ref }}
+
+jobs:
+  native:
+    name: C library ${{ matrix.rid }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - rid: linux-x64
+            os: ubuntu-24.04
+            target: x86_64-unknown-linux-gnu
+            file: libricemath_orthopoly_capi.so
+          - rid: linux-arm64
+            os: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-gnu
+            file: libricemath_orthopoly_capi.so
+          - rid: osx-x64
+            os: macos-15-intel
+            target: x86_64-apple-darwin
+            file: libricemath_orthopoly_capi.dylib
+          - rid: osx-arm64
+            os: macos-15
+            target: aarch64-apple-darwin
+            file: libricemath_orthopoly_capi.dylib
+          - rid: win-x64
+            os: windows-2025
+            target: x86_64-pc-windows-msvc
+            file: ricemath_orthopoly_capi.dll
+          - rid: win-arm64
+            os: windows-11-arm
+            target: aarch64-pc-windows-msvc
+            file: ricemath_orthopoly_capi.dll
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # stable
+        with:
+          toolchain: stable
+          targets: ${{ matrix.target }}
+      - run: cargo fetch --locked --target "${{ matrix.target }}"
+      - name: Build the C library
+        run: cargo build --offline --locked --release --target "${{ matrix.target }}" -p ricemath-orthopoly-capi
+      - name: Stage the library as runtimes/<rid>/native
+        run: |
+          mkdir -p "stage/${{ matrix.rid }}/native"
+          cp "target/${{ matrix.target }}/release/${{ matrix.file }}" "stage/${{ matrix.rid }}/native/"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: native-${{ matrix.rid }}
+          path: stage
+          if-no-files-found: error
+
+  pack:
+    needs: native
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # stable
+        with:
+          toolchain: stable
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: native-*
+          path: native
+          merge-multiple: true
+      - name: Check the tag, make the package and the replay transcript
+        env:
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n 1)
+          if [ "$REF_TYPE" = tag ] && [ "$REF_NAME" != "v$version" ]; then
+            echo "::error::tag $REF_NAME does not match v$version in Cargo.toml" >&2
+            exit 1
+          fi
+          for rid in linux-x64 linux-arm64 osx-x64 osx-arm64 win-x64 win-arm64; do
+            test -n "$(ls native/$rid/native)" || { echo "::error::no library for $rid" >&2; exit 1; }
+          done
+          dotnet pack csharp/src/RiceMath.Orthopoly.csproj --configuration Release -nologo -p:NativeDir="$PWD/native" -p:PackageVersion="$version" --output pkg
+          test -s "pkg/RiceMath.Orthopoly.$version.nupkg"
+          cargo run --locked --quiet --release -p ricemath-orthopoly-wasm --example fixture_results > pkg/fixture_results.tsv
+          echo "$version" > pkg/version.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: package
+          path: pkg
+          if-no-files-found: error
+
+  replay:
+    name: replay from the package ${{ matrix.os }}
+    needs: pack
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-15-intel, macos-15, windows-2025, windows-11-arm]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: package
+          path: pkg
+      - name: Build the replay against the package only, with no library variable
+        run: |
+          version=$(cat pkg/version.txt)
+          unset RICEMATH_ORTHOPOLY_LIB
+          dotnet build csharp/package-tests/RiceMath.Orthopoly.PackageTests.csproj --configuration Release -nologo -v quiet -p:PackageVersion="$version" -p:RestoreSources="$PWD/pkg"
+          dotnet target/csharp/bin/RiceMath.Orthopoly.PackageTests/Release/net10.0/RiceMath.Orthopoly.Tests.dll pkg/fixture_results.tsv capi/include/ricemath_orthopoly.h csharp/README.md
+
+  publish:
+    needs: replay
+    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'v')
+    runs-on: ubuntu-24.04
+    environment: nuget
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: package
+          path: pkg
+      - name: Stop with a clear message when the secret is not set
+        env:
+          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+        run: |
+          if [ -z "$NUGET_API_KEY" ]; then
+            echo "::error::the secret NUGET_API_KEY is not set in environment nuget; nothing was published" >&2
+            exit 1
+          fi
+      - name: Push the package unless this version is already on NuGet
+        env:
+          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+        run: |
+          version=$(cat pkg/version.txt)
+          if curl -fsS https://api.nuget.org/v3-flatcontainer/ricemath.orthopoly/index.json | grep -q "\"$version\""; then
+            echo "RiceMath.Orthopoly $version is already on NuGet; nothing to do"
+            exit 0
+          fi
+          dotnet nuget push "pkg/RiceMath.Orthopoly.$version.nupkg" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
