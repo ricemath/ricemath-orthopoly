@@ -16,7 +16,8 @@ typedef struct P(entry) {
     P(vf) plain_der;
 } P(entry);
 
-#define E(nm, n, sfx)                                                                          \
+#define E(nm, n, sfx) E_(nm, n, sfx)
+#define E_(nm, n, sfx)                                                                         \
     {#nm, n, (P(vf))rm_orthopoly_##nm##sfx##_u, (P(vf))rm_orthopoly_##nm##_with_derivative##sfx##_u, \
      rm_orthopoly_##nm##_propagate##sfx, rm_orthopoly_##nm##_with_derivative_propagate##sfx,   \
      (P(vf))rm_orthopoly_##nm##sfx, (P(vf))rm_orthopoly_##nm##_with_derivative##sfx}
@@ -101,16 +102,16 @@ static void P(replay_row)(char **fld) {
     }
     CHECK(st_plain == 0);
     o = der != 0 ? &out.derivative : &out.value;
-    CHECK(bits_of(o->value) == bits_of(plainv[der]));
-    CHECK(bits_of(o->std_dev) == bits_of(ps[der]) && o->note == pn[der] && o->reserved == 0);
-    CHECK(bits_of(out.value.value) == bits_of(plainv[0]));
+    CHECK(BITS(o->value) == BITS(plainv[der]));
+    CHECK(BITS(o->std_dev) == BITS(ps[der]) && o->note == pn[der] && o->reserved == 0);
+    CHECK(BITS(out.value.value) == BITS(plainv[0]));
     if (der == 0) {
         T one[2] = {0, 0};
         MO single;
         CHECK(P(call_u)(&P(table)[i], 0, n, in, u, &single, &d) == 0);
         CHECK(P(call_plain)(&P(table)[i], 0, n, in, one, &d) == 0);
-        CHECK(bits_of(single.value) == bits_of(one[0]) && bits_of(single.value) == bits_of(out.value.value));
-        CHECK(bits_of(single.std_dev) == bits_of(out.value.std_dev) && single.note == out.value.note);
+        CHECK(BITS(single.value) == BITS(one[0]) && BITS(single.value) == BITS(out.value.value));
+        CHECK(BITS(single.std_dev) == BITS(out.value.std_dev) && single.note == out.value.note);
     }
     if (sizeof(T) == sizeof(double)) {
         double var = 0.0;
@@ -153,18 +154,18 @@ static void P(warnings)(void) {
     PO po;
     rm_orthopoly_error d;
     /* a valid range crossing warns with status zero and the note names input 1 */
-    CHECK(P(rm_gen_laguerre_u)((size_t)3, (M){v[0], u[0]}, (M){v[1], u[1]}, &o, &d) == 0);
+    CHECK(GEN_LAG_U((size_t)3, (M){v[0], u[0]}, (M){v[1], u[1]}, &o, &d) == 0);
     CHECK(o.note == (RM_ORTHOPOLY_NOTE_NEAR_LIMIT | (1u << 8)));
     CHECK(strstr(rm_orthopoly_note_text(o.note), "near_limit") != NULL);
     CHECK(o.std_dev > 0 && o.reserved == 0);
     /* exact inputs: zero deviation, no note */
-    CHECK(P(rm_gen_laguerre_u)((size_t)3, (M){(T)0.5, ex[0]}, (M){(T)0.3, ex[1]}, &o, &d) == 0);
+    CHECK(GEN_LAG_U((size_t)3, (M){(T)0.5, ex[0]}, (M){(T)0.3, ex[1]}, &o, &d) == 0);
     CHECK(o.std_dev == 0 && o.note == 0);
-    CHECK(P(rm_hermite_der_u)((size_t)5, (M){(T)0.3, (T)0}, &po, &d) == 0);
+    CHECK(HERMITE_DER_U((size_t)5, (M){(T)0.3, (T)0}, &po, &d) == 0);
     CHECK(po.value.std_dev == 0 && po.derivative.std_dev == 0 && po.value.note == 0 && po.derivative.note == 0);
     /* a second-input position is encoded as 256 times its one-based index */
-    CHECK(P(rm_jacobi_u)((size_t)3, (M){(T)0.5, u[1]}, (M){(T)0.5, u[1]}, (M){(T)0.99, (T)0.01}, &o, &d) == 0);
-    CHECK(o.note == (RM_ORTHOPOLY_NOTE_NEAR_LIMIT | (3u << 8)) || (o.note >> 8) >= 1);
+    CHECK(JACOBI_U((size_t)3, (M){(T)0.5, u[1]}, (M){(T)0.5, u[1]}, (M){(T)0.99, (T)0.01}, &o, &d) == 0);
+    CHECK(o.note == (RM_ORTHOPOLY_NOTE_NEAR_LIMIT | (3u << 8)));
 }
 
 static void P(partial_and_failures)(void) {
@@ -177,7 +178,7 @@ static void P(partial_and_failures)(void) {
     size_t n;
     /* search for a partly unavailable pair: status zero, NaN in one field only */
     for (n = 60; n < 400 && found == 0; n++) {
-        if (P(rm_hermite_der_u)(n, (M){(T)20, (T)1e-3}, &po, &d) == 0) {
+        if (HERMITE_DER_U(n, (M){(T)20, (T)1e-3}, &po, &d) == 0) {
             int a = (po.value.note & 0xff) == RM_ORTHOPOLY_NOTE_UNAVAILABLE;
             int b = (po.derivative.note & 0xff) == RM_ORTHOPOLY_NOTE_UNAVAILABLE;
             if (a != b) {
@@ -194,19 +195,19 @@ static void P(partial_and_failures)(void) {
     memset(&keep, 0xA5, sizeof keep);
     o = okeep;
     po = keep;
-    CHECK(P(rm_hermite_u)((size_t)3, ok, NULL, &d) == RM_ORTHOPOLY_NULL_POINTER);
+    CHECK(HERMITE_U((size_t)3, ok, NULL, &d) == RM_ORTHOPOLY_NULL_POINTER);
     bad[0].value = bad[1].value = bad[2].value = (T)0.3;
     bad[0].std_dev = (T)-1.0;
     bad[1].std_dev = (T)INFINITY;
     bad[2].std_dev = (T)NAN;
     for (k = 0; k < 3; k++) {
-        CHECK(P(rm_hermite_u)((size_t)3, bad[k], &o, &d) == RM_ORTHOPOLY_BAD_STD_DEV);
+        CHECK(HERMITE_U((size_t)3, bad[k], &o, &d) == RM_ORTHOPOLY_BAD_STD_DEV);
         CHECK(strcmp(d.name, "std_dev") == 0 && d.status == RM_ORTHOPOLY_BAD_STD_DEV);
-        CHECK(P(rm_hermite_der_u)((size_t)3, bad[k], &po, &d) == RM_ORTHOPOLY_BAD_STD_DEV);
+        CHECK(HERMITE_DER_U((size_t)3, bad[k], &po, &d) == RM_ORTHOPOLY_BAD_STD_DEV);
     }
-    CHECK(P(rm_gen_laguerre_u)((size_t)3, (M){(T)-1.0, (T)1e-3}, ok, &o, &d) == RM_ORTHOPOLY_INVALID_INPUT);
-    CHECK(P(rm_hermite_u)((size_t)-1, ok, &o, &d) == RM_ORTHOPOLY_ORDER_TOO_LARGE);
-    CHECK(P(rm_hermite_der_u)((size_t)100, (M){(T)1e30, (T)1.0}, &po, &d) == RM_ORTHOPOLY_UNAVAILABLE);
+    CHECK(GEN_LAG_U((size_t)3, (M){(T)-1.0, (T)1e-3}, ok, &o, &d) == RM_ORTHOPOLY_INVALID_INPUT);
+    CHECK(HERMITE_U((size_t)-1, ok, &o, &d) == RM_ORTHOPOLY_ORDER_TOO_LARGE);
+    CHECK(HERMITE_DER_U((size_t)100, (M){(T)1e30, (T)1.0}, &po, &d) == RM_ORTHOPOLY_UNAVAILABLE);
     CHECK(memcmp(&o, &okeep, sizeof o) == 0);
     CHECK(memcmp(&po, &keep, sizeof po) == 0);
 }
@@ -221,19 +222,19 @@ static void *P(worker)(void *arg) {
         MO o, ref;
         PO po;
         M x = {(T)(0.1 * (j->id + 1)), (T)1e-3};
-        int st = P(rm_hermite_u)((size_t)(5 + j->id), x, &o, &d);
+        int st = HERMITE_U((size_t)(5 + j->id), x, &o, &d);
         if (j->bad != 0) {
             M b = x;
             b.std_dev = (T)-1.0;
-            if (P(rm_hermite_u)((size_t)(5 + j->id), b, &o, &d) != RM_ORTHOPOLY_BAD_STD_DEV || strcmp(d.name, "std_dev") != 0) {
+            if (HERMITE_U((size_t)(5 + j->id), b, &o, &d) != RM_ORTHOPOLY_BAD_STD_DEV || strcmp(d.name, "std_dev") != 0) {
                 j->fails++;
             }
         }
-        if (st != 0 || P(rm_hermite_der_u)((size_t)(5 + j->id), x, &po, &d) != 0) {
+        if (st != 0 || HERMITE_DER_U((size_t)(5 + j->id), x, &po, &d) != 0) {
             j->fails++;
             continue;
         }
-        if (bits_of(po.value.value) != bits_of(o.value) || bits_of(po.value.std_dev) != bits_of(o.std_dev)) {
+        if (BITS(po.value.value) != BITS(o.value) || BITS(po.value.std_dev) != BITS(o.std_dev)) {
             j->fails++;
         }
         if (r == 0) {
