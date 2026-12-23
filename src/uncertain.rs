@@ -715,7 +715,7 @@ fn dom_jacobi() -> Domain<3> {
 ///
 /// # How it fits
 ///
-/// The `_propagate` form gives the gradient and takes a correlation matrix.
+/// The `_propagate` form gives the gradient and takes a correlation matrix; it returns a [`Propagated`].
 ///
 /// # Examples
 ///
@@ -747,7 +747,7 @@ pub fn chebyshev_t_u<T: Float>(n: usize, x: Measured<T>) -> Result<Uncertain<T>,
 ///
 /// # How it fits
 ///
-/// The same calculation as the `_u` form, with a correlation matrix.
+/// The same calculation as the `_u` form, with a correlation matrix; it returns a [`Propagated`].
 ///
 /// # Examples
 ///
@@ -788,7 +788,7 @@ pub fn chebyshev_t_propagate<T: Float>(
 ///
 /// # How it fits
 ///
-/// The `_propagate` form gives the gradient and takes a correlation matrix.
+/// The `_propagate` form gives the gradient and takes a correlation matrix; it returns a [`Propagated`].
 ///
 /// # Examples
 ///
@@ -833,7 +833,7 @@ pub fn chebyshev_t_with_derivative_u<T: Float>(
 ///
 /// # How it fits
 ///
-/// The same calculation as the `_u` form, with a correlation matrix.
+/// The same calculation as the `_u` form, with a correlation matrix; it returns a [`Propagated`].
 ///
 /// # Examples
 ///
@@ -874,7 +874,7 @@ pub fn chebyshev_t_with_derivative_propagate<T: Float>(
 ///
 /// # How it fits
 ///
-/// The `_propagate` form gives the gradient and takes a correlation matrix.
+/// The `_propagate` form gives the gradient and takes a correlation matrix; it returns a [`Propagated`].
 ///
 /// # Examples
 ///
@@ -919,7 +919,7 @@ pub fn chebyshev_u_with_derivative_u<T: Float>(
 ///
 /// # How it fits
 ///
-/// The same calculation as the `_u` form, with a correlation matrix.
+/// The same calculation as the `_u` form, with a correlation matrix; it returns a [`Propagated`].
 ///
 /// # Examples
 ///
@@ -960,7 +960,7 @@ pub fn chebyshev_u_with_derivative_propagate<T: Float>(
 ///
 /// # How it fits
 ///
-/// The `_propagate` form gives the gradient and takes a correlation matrix.
+/// The `_propagate` form gives the gradient and takes a correlation matrix; it returns a [`Propagated`].
 ///
 /// # Examples
 ///
@@ -1003,7 +1003,7 @@ pub fn gegenbauer_c_u<T: Float>(
 ///
 /// # How it fits
 ///
-/// The same calculation as the `_u` form, with a correlation matrix.
+/// The same calculation as the `_u` form, with a correlation matrix; it returns a [`Propagated`].
 ///
 /// # Examples
 ///
@@ -1044,7 +1044,7 @@ pub fn gegenbauer_c_propagate<T: Float>(
 ///
 /// # How it fits
 ///
-/// The `_propagate` form gives the gradient and takes a correlation matrix.
+/// The `_propagate` form gives the gradient and takes a correlation matrix; it returns a [`Propagated`].
 ///
 /// # Examples
 ///
@@ -1090,7 +1090,7 @@ pub fn gegenbauer_c_with_derivative_u<T: Float>(
 ///
 /// # How it fits
 ///
-/// The same calculation as the `_u` form, with a correlation matrix.
+/// The same calculation as the `_u` form, with a correlation matrix; it returns a [`Propagated`].
 ///
 /// # Examples
 ///
@@ -1131,7 +1131,7 @@ pub fn gegenbauer_c_with_derivative_propagate<T: Float>(
 ///
 /// # How it fits
 ///
-/// The `_propagate` form gives the gradient and takes a correlation matrix.
+/// The `_propagate` form gives the gradient and takes a correlation matrix; it returns a [`Propagated`].
 ///
 /// # Examples
 ///
@@ -1163,7 +1163,7 @@ pub fn hermite_h_u<T: Float>(n: usize, x: Measured<T>) -> Result<Uncertain<T>, U
 ///
 /// # How it fits
 ///
-/// The same calculation as the `_u` form, with a correlation matrix.
+/// The same calculation as the `_u` form, with a correlation matrix; it returns a [`Propagated`].
 ///
 /// # Examples
 ///
@@ -1204,7 +1204,7 @@ pub fn hermite_h_propagate<T: Float>(
 ///
 /// # How it fits
 ///
-/// The `_propagate` form gives the gradient and takes a correlation matrix.
+/// The `_propagate` form gives the gradient and takes a correlation matrix; it returns a [`Propagated`].
 ///
 /// # Examples
 ///
@@ -1249,7 +1249,7 @@ pub fn hermite_h_with_derivative_u<T: Float>(
 ///
 /// # How it fits
 ///
-/// The same calculation as the `_u` form, with a correlation matrix.
+/// The same calculation as the `_u` form, with a correlation matrix; it returns a [`Propagated`].
 ///
 /// # Examples
 ///
@@ -1290,7 +1290,7 @@ pub fn hermite_h_with_derivative_propagate<T: Float>(
 ///
 /// # How it fits
 ///
-/// The `_propagate` form gives the gradient and takes a correlation matrix.
+/// The `_propagate` form gives the gradient and takes a correlation matrix; it returns a [`Propagated`].
 ///
 /// # Examples
 ///
@@ -1322,7 +1322,7 @@ pub fn hermite_he_u<T: Float>(n: usize, x: Measured<T>) -> Result<Uncertain<T>, 
 ///
 /// # How it fits
 ///
-/// The same calculation as the `_u` form, with a correlation matrix.
+/// The same calculation as the `_u` form, with a correlation matrix; it returns a [`Propagated`].
 ///
 /// # Examples
 ///
@@ -1363,7 +1363,7 @@ pub fn hermite_he_propagate<T: Float>(
 ///
 /// # How it fits
 ///
-/// The `_propagate` form gives the gradient and takes a correlation matrix.
+/// The `_propagate` form gives the gradient and takes a correlation matrix; it returns a [`Propagated`].
 ///
 /// # Examples
 ///
@@ -1408,7 +1408,7 @@ pub fn hermite_he_with_derivative_u<T: Float>(
 ///
 /// # How it fits
 ///
-/// The same calculation as the `_u` form, with a correlation matrix.
+/// The same calculation as the `_u` form, with a correlation matrix; it returns a [`Propagated`].
 ///
 /// # Examples
 ///
@@ -1449,7 +1449,7 @@ pub fn hermite_he_with_derivative_propagate<T: Float>(
 ///
 /// # How it fits
 ///
-/// The `_propagate` form gives the gradient and takes a correlation matrix.
+/// The `_propagate` form gives the gradient and takes a correlation matrix; it returns a [`Propagated`].
 ///
 /// # Examples
 ///
@@ -1493,7 +1493,7 @@ pub fn jacobi_p_u<T: Float>(
 ///
 /// # How it fits
 ///
-/// The same calculation as the `_u` form, with a correlation matrix.
+/// The same calculation as the `_u` form, with a correlation matrix; it returns a [`Propagated`].
 ///
 /// # Examples
 ///
@@ -1534,7 +1534,7 @@ pub fn jacobi_p_propagate<T: Float>(
 ///
 /// # How it fits
 ///
-/// The `_propagate` form gives the gradient and takes a correlation matrix.
+/// The `_propagate` form gives the gradient and takes a correlation matrix; it returns a [`Propagated`].
 ///
 /// # Examples
 ///
@@ -1581,7 +1581,7 @@ pub fn jacobi_p_with_derivative_u<T: Float>(
 ///
 /// # How it fits
 ///
-/// The same calculation as the `_u` form, with a correlation matrix.
+/// The same calculation as the `_u` form, with a correlation matrix; it returns a [`Propagated`].
 ///
 /// # Examples
 ///
@@ -1622,7 +1622,7 @@ pub fn jacobi_p_with_derivative_propagate<T: Float>(
 ///
 /// # How it fits
 ///
-/// The `_propagate` form gives the gradient and takes a correlation matrix.
+/// The `_propagate` form gives the gradient and takes a correlation matrix; it returns a [`Propagated`].
 ///
 /// # Examples
 ///
@@ -1654,7 +1654,7 @@ pub fn laguerre_l_u<T: Float>(n: usize, x: Measured<T>) -> Result<Uncertain<T>, 
 ///
 /// # How it fits
 ///
-/// The same calculation as the `_u` form, with a correlation matrix.
+/// The same calculation as the `_u` form, with a correlation matrix; it returns a [`Propagated`].
 ///
 /// # Examples
 ///
@@ -1695,7 +1695,7 @@ pub fn laguerre_l_propagate<T: Float>(
 ///
 /// # How it fits
 ///
-/// The `_propagate` form gives the gradient and takes a correlation matrix.
+/// The `_propagate` form gives the gradient and takes a correlation matrix; it returns a [`Propagated`].
 ///
 /// # Examples
 ///
@@ -1740,7 +1740,7 @@ pub fn laguerre_l_with_derivative_u<T: Float>(
 ///
 /// # How it fits
 ///
-/// The same calculation as the `_u` form, with a correlation matrix.
+/// The same calculation as the `_u` form, with a correlation matrix; it returns a [`Propagated`].
 ///
 /// # Examples
 ///
@@ -1781,7 +1781,7 @@ pub fn laguerre_l_with_derivative_propagate<T: Float>(
 ///
 /// # How it fits
 ///
-/// The `_propagate` form gives the gradient and takes a correlation matrix.
+/// The `_propagate` form gives the gradient and takes a correlation matrix; it returns a [`Propagated`].
 ///
 /// # Examples
 ///
@@ -1824,7 +1824,7 @@ pub fn gen_laguerre_l_u<T: Float>(
 ///
 /// # How it fits
 ///
-/// The same calculation as the `_u` form, with a correlation matrix.
+/// The same calculation as the `_u` form, with a correlation matrix; it returns a [`Propagated`].
 ///
 /// # Examples
 ///
@@ -1865,7 +1865,7 @@ pub fn gen_laguerre_l_propagate<T: Float>(
 ///
 /// # How it fits
 ///
-/// The `_propagate` form gives the gradient and takes a correlation matrix.
+/// The `_propagate` form gives the gradient and takes a correlation matrix; it returns a [`Propagated`].
 ///
 /// # Examples
 ///
@@ -1911,7 +1911,7 @@ pub fn gen_laguerre_l_with_derivative_u<T: Float>(
 ///
 /// # How it fits
 ///
-/// The same calculation as the `_u` form, with a correlation matrix.
+/// The same calculation as the `_u` form, with a correlation matrix; it returns a [`Propagated`].
 ///
 /// # Examples
 ///
@@ -1952,7 +1952,7 @@ pub fn gen_laguerre_l_with_derivative_propagate<T: Float>(
 ///
 /// # How it fits
 ///
-/// The `_propagate` form gives the gradient and takes a correlation matrix.
+/// The `_propagate` form gives the gradient and takes a correlation matrix; it returns a [`Propagated`].
 ///
 /// # Examples
 ///
@@ -1984,7 +1984,7 @@ pub fn legendre_p_u<T: Float>(n: usize, x: Measured<T>) -> Result<Uncertain<T>, 
 ///
 /// # How it fits
 ///
-/// The same calculation as the `_u` form, with a correlation matrix.
+/// The same calculation as the `_u` form, with a correlation matrix; it returns a [`Propagated`].
 ///
 /// # Examples
 ///
@@ -2025,7 +2025,7 @@ pub fn legendre_p_propagate<T: Float>(
 ///
 /// # How it fits
 ///
-/// The `_propagate` form gives the gradient and takes a correlation matrix.
+/// The `_propagate` form gives the gradient and takes a correlation matrix; it returns a [`Propagated`].
 ///
 /// # Examples
 ///
@@ -2070,7 +2070,7 @@ pub fn legendre_p_with_derivative_u<T: Float>(
 ///
 /// # How it fits
 ///
-/// The same calculation as the `_u` form, with a correlation matrix.
+/// The same calculation as the `_u` form, with a correlation matrix; it returns a [`Propagated`].
 ///
 /// # Examples
 ///
