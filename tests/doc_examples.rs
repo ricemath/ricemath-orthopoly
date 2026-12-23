@@ -10,6 +10,7 @@ fn readme_sections_and_root_function_index() {
         "## Install",
         "## Quick start",
         "## Functions",
+        "## Uncertain numbers",
         "## Errors",
         "## Number types",
         "## Accuracy",
@@ -36,7 +37,9 @@ fn root_functions() -> BTreeSet<&'static str> {
         let statement = item.split(';').next().unwrap_or_default();
         let (_, names) = statement.split_once("::").unwrap_or_default();
         for name in names.trim_matches(['{', '}']).split(',').map(str::trim) {
-            if name.starts_with(char::is_lowercase) {
+            // The uncertain forms have their own README section, not an index row.
+            let uncertain = name.ends_with("_u") || name.ends_with("_propagate");
+            if name.starts_with(char::is_lowercase) && !uncertain {
                 assert!(exports.insert(name));
             }
         }
