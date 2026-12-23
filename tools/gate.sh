@@ -35,7 +35,7 @@ require_target() {
   esac
 }
 
-for tool in aarch64-linux-gnu-gcc c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint gnat gprbuild gprls gnatformat gnatcheck gnatprove AUnit maturin node javac java javadoc python3 qemu-aarch64 R Rscript ruff rustup staticcheck tsc; do
+for tool in aarch64-linux-gnu-gcc c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint gnat gprbuild gprls gnatformat gnatcheck gnatprove AUnit maturin node dotnet javac java javadoc python3 qemu-aarch64 R Rscript ruff rustup staticcheck tsc; do
   require_tool "$tool"
 done
 for target in aarch64-unknown-linux-gnu thumbv7em-none-eabihf wasm32-unknown-unknown; do
@@ -687,5 +687,13 @@ if "workflow_dispatch" not in wf:
 print("pom.xml and maven.yml: fields, version, pins and publish rule are in place")
 PY
 python3 -I tools/check_action_pins.py
+
+step "C#: build, format, replay, coverage, errors and threads (csharp/)"
+rm -rf target/csharp
+mkdir -p target/csharp
+cargo run --offline --locked $J --quiet -p ricemath-orthopoly-wasm --example fixture_results > target/csharp/fixture_results.tsv
+dotnet build csharp/tests/RiceMath.Orthopoly.Tests.csproj --configuration Release --no-incremental -nologo -v quiet
+dotnet format csharp/tests/RiceMath.Orthopoly.Tests.csproj --verify-no-changes --no-restore
+RICEMATH_ORTHOPOLY_LIB="$PWD/target/release/libricemath_orthopoly_capi.so" dotnet target/csharp/bin/RiceMath.Orthopoly.Tests/Release/net10.0/RiceMath.Orthopoly.Tests.dll target/csharp/fixture_results.tsv capi/include/ricemath_orthopoly.h csharp/README.md
 
 printf '\nGATE GREEN\n'
