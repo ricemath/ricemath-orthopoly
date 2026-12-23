@@ -13,7 +13,13 @@ typedef int32_t (*p2)(size_t, double, double, double *, rm_orthopoly_error *);
 typedef int32_t (*p3)(size_t, double, double, double, double *, rm_orthopoly_error *);
 
 static int failures;
-#define CHECK(c) do { if (!(c)) { failures++; fprintf(stderr, "FAIL line %d: %s\n", __LINE__, #c); } } while (0)
+static void check(int ok, int line) {
+    if (ok == 0) {
+        failures++;
+        fprintf(stderr, "FAIL line %d\n", line);
+    }
+}
+#define CHECK(c) check((c), __LINE__)
 
 static const struct { const char *name; int nin; pfn der; pfn val; vf plain; } T[] = {
     {"chebyshev_t", 1, rm_orthopoly_chebyshev_t_with_derivative_propagate, rm_orthopoly_chebyshev_t_propagate, (vf)rm_orthopoly_chebyshev_t},
@@ -116,7 +122,7 @@ static void replay_row(char **fld) {
     uint32_t note[2] = {0, 0};
     rm_orthopoly_error d;
     int i = find_fn(fld[0]);
-    int isder = strcmp(fld[1], "deriv") == 0 ? 1 : 0;
+    int isder = (int)(strcmp(fld[1], "deriv") == 0);
     int nin;
     int k;
     if (i == 9) {
