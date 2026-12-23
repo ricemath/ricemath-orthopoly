@@ -1,4 +1,3 @@
-# ruff: noqa: E501
 """Writes capi/src/measured.rs and the measured block of capi/include/ricemath_orthopoly_measured.h.
 
 Run from the repository root: python3 tools/capi_measured/gen_measured.py && cargo fmt --all
