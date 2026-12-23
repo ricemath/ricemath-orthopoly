@@ -729,7 +729,7 @@ require(re.search(r'<license type="expression">MIT OR Apache-2\.0</license>', sp
 require("<readme>README.md</readme>" in spec, "readme field")
 require(re.search(r"<repository [^>]*url=\"https://github.com/", spec), "repository field")
 require(re.search(r"<projectUrl>https://ricemath\.com/?</projectUrl>", spec), "project url")
-require("<dependency " not in spec, "the package must have no dependency")
+require("<dependency " not in spec, "the package lists no dependency")
 print("nuget package: metadata, version and native library are in place")
 PY
 dotnet build csharp/package-tests/RiceMath.Orthopoly.PackageTests.csproj --configuration Release --no-incremental -nologo -v quiet -p:PackageVersion="$CS_VERSION" -p:RestoreSources="$PWD/target/csharp/pkg"
