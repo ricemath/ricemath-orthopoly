@@ -1,5 +1,4 @@
 //! Shared read-only inventory used by the pin test and explicit snapshot command.
-use core::fmt::Write;
 use ricemath_orthopoly::{Error, Family, Float};
 use std::{collections::BTreeMap, fs, path::Path};
 
@@ -73,12 +72,13 @@ pub(crate) fn signatures(root: &Path) -> Fallible<Rows> {
 }
 
 fn record<T: Float>(rows: &mut Rows, name: &str, point: usize, values: &[T]) {
-    let mut bits = String::new();
-    for value in values {
-        if !bits.is_empty() { bits.push(','); }
-        // Widening f32 to f64 is exact, preserving signed zero and every result bit.
-        write!(bits, "{:016x}", value.to_f64().to_bits()).unwrap();
-    }
+    let bits = values.iter().map(|value| {
+        if T::MANTISSA_DIGITS == 24 {
+            format!("{:08x}", <f32 as Float>::from_f64(value.to_f64()).to_bits())
+        } else {
+            format!("{:016x}", value.to_f64().to_bits())
+        }
+    }).collect::<Vec<_>>().join(",");
     rows.insert(format!("bits|{name}/{}{point}", core::any::type_name::<T>()), bits);
 }
 
@@ -124,7 +124,7 @@ fn scalar_results<T: Float>(rows: &mut Rows) -> Result<(), Error> {
             ("sin", x.sin()), ("cos", x.cos()), ("ln_gamma", a.ln_gamma()),
             ("from_f64", x), ("from_usize", T::from_usize(n)),
         ] { record(rows, &format!("Float::{name}"), point, &[value]); }
-        record(rows, "Float::to_f64", point, &[x.to_f64()]);
+        record(rows, &format!("Float::to_f64/from_{}", core::any::type_name::<T>()), point, &[x.to_f64()]);
     }
     Ok(())
 }
