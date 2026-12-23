@@ -244,7 +244,8 @@ internal static class Replay
         {
             string[] f = line.Split('\t');
             if (f[0] != "CALL") { continue; }
-            string got = Call(f);
+            string got;
+            try { got = Call(f); } catch (Exception e) { Console.WriteLine("EXC " + line + " " + e.Message); return "exception"; }
             if (got == "skipped") { skipped++; continue; }
             if (got != f[5]) { bad.Add(line + " -> " + got); }
             done++;
