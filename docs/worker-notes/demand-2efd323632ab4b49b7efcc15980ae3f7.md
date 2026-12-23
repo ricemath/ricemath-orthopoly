@@ -1,3 +1,4 @@
 - Review finding: gate fails at Python lint (E501 x5 in tools/capi_measured/gen_measured.py).
 - Fix: add `# noqa: E501` on the long generator lines; generated output unchanged.
 - Next: run tools/gate.sh and confirm GATE GREEN.
+- 2026-12-23T21:34:57Z launcher: no commit for 60 s; 181 s elapsed. Files changed so far: capi/include/ricemath_orthopoly_measured.h, docs/worker-notes/demand-2efd323632ab4b49b7efcc15980ae3f7.md, go/uncertain_functions.go, go/uncertain_functions_test.go, go/uncertain_wrappers.go, tools/capi_measured/gen_measured.py.
