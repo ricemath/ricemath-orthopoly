@@ -20,9 +20,9 @@ use ricemath_orthopoly::{
     chebyshev_t_with_derivative_propagate, chebyshev_u_with_derivative_propagate,
     gegenbauer_c_propagate, gegenbauer_c_with_derivative_propagate, gen_laguerre_l_propagate,
     gen_laguerre_l_with_derivative_propagate, hermite_h_propagate,
-    hermite_h_with_derivative_propagate, hermite_he_propagate, hermite_he_with_derivative_propagate,
-    jacobi_p_propagate, jacobi_p_with_derivative_propagate, laguerre_l_propagate,
-    laguerre_l_with_derivative_propagate, legendre_p_propagate,
+    hermite_h_with_derivative_propagate, hermite_he_propagate,
+    hermite_he_with_derivative_propagate, jacobi_p_propagate, jacobi_p_with_derivative_propagate,
+    laguerre_l_propagate, laguerre_l_with_derivative_propagate, legendre_p_propagate,
     legendre_p_with_derivative_propagate,
 };
 use std::panic::catch_unwind;
@@ -108,11 +108,7 @@ fn uerror_detail(e: UncertainError) -> RmOrthopolyError {
 }
 
 type Call<'a, T, const N: usize, const K: usize> =
-    &'a dyn Fn(
-        &[T; N],
-        &[T; N],
-        Option<&[[T; N]; N]>,
-    ) -> Result<[Out<T, N>; K], UncertainError>;
+    &'a dyn Fn(&[T; N], &[T; N], Option<&[[T; N]; N]>) -> Result<[Out<T, N>; K], UncertainError>;
 
 struct Io<T> {
     value: *const T,
@@ -194,7 +190,15 @@ macro_rules! export_one {
             out_grad: *mut $t,
             detail: *mut RmOrthopolyError,
         ) -> i32 {
-            let io = Io { value, std_dev, corr, out_value, out_std_dev, out_note, out_grad };
+            let io = Io {
+                value,
+                std_dev,
+                corr,
+                out_value,
+                out_std_dev,
+                out_note,
+                out_grad,
+            };
             // SAFETY: pointers satisfy the documented C boundary contract.
             unsafe {
                 run::<$t, $n, $k>(detail, &io, &|$v, $s, $c| {
@@ -219,33 +223,147 @@ macro_rules! double {
     };
 }
 
-export_one!(f64, rm_orthopoly_chebyshev_u_propagate, 1, 1, |v, s, c, ord| {
-    chebyshev_u_with_derivative_propagate(ord, v, s, c)
-        .and_then(|p| p.value.map_err(UncertainError::Unavailable))
-        .map(|p| [to_out(Ok(p), &["x"])])
-});
-export_one!(f32, rm_orthopoly_chebyshev_u_propagate_f32, 1, 1, |v, s, c, ord| {
-    chebyshev_u_with_derivative_propagate(ord, v, s, c)
-        .and_then(|p| p.value.map_err(UncertainError::Unavailable))
-        .map(|p| [to_out(Ok(p), &["x"])])
-});
-single!(chebyshev_t_propagate, rm_orthopoly_chebyshev_t_propagate, rm_orthopoly_chebyshev_t_propagate_f32, 1, ["x"]);
-single!(legendre_p_propagate, rm_orthopoly_legendre_p_propagate, rm_orthopoly_legendre_p_propagate_f32, 1, ["x"]);
-single!(hermite_h_propagate, rm_orthopoly_hermite_h_propagate, rm_orthopoly_hermite_h_propagate_f32, 1, ["x"]);
-single!(hermite_he_propagate, rm_orthopoly_hermite_he_propagate, rm_orthopoly_hermite_he_propagate_f32, 1, ["x"]);
-single!(laguerre_l_propagate, rm_orthopoly_laguerre_l_propagate, rm_orthopoly_laguerre_l_propagate_f32, 1, ["x"]);
-single!(gegenbauer_c_propagate, rm_orthopoly_gegenbauer_c_propagate, rm_orthopoly_gegenbauer_c_propagate_f32, 2, ["lambda", "x"]);
-single!(gen_laguerre_l_propagate, rm_orthopoly_gen_laguerre_l_propagate, rm_orthopoly_gen_laguerre_l_propagate_f32, 2, ["alpha", "x"]);
-single!(jacobi_p_propagate, rm_orthopoly_jacobi_p_propagate, rm_orthopoly_jacobi_p_propagate_f32, 3, ["alpha", "beta", "x"]);
-double!(chebyshev_t_with_derivative_propagate, rm_orthopoly_chebyshev_t_with_derivative_propagate, rm_orthopoly_chebyshev_t_with_derivative_propagate_f32, 1, ["x"]);
-double!(legendre_p_with_derivative_propagate, rm_orthopoly_legendre_p_with_derivative_propagate, rm_orthopoly_legendre_p_with_derivative_propagate_f32, 1, ["x"]);
-double!(hermite_h_with_derivative_propagate, rm_orthopoly_hermite_h_with_derivative_propagate, rm_orthopoly_hermite_h_with_derivative_propagate_f32, 1, ["x"]);
-double!(hermite_he_with_derivative_propagate, rm_orthopoly_hermite_he_with_derivative_propagate, rm_orthopoly_hermite_he_with_derivative_propagate_f32, 1, ["x"]);
-double!(laguerre_l_with_derivative_propagate, rm_orthopoly_laguerre_l_with_derivative_propagate, rm_orthopoly_laguerre_l_with_derivative_propagate_f32, 1, ["x"]);
-double!(gegenbauer_c_with_derivative_propagate, rm_orthopoly_gegenbauer_c_with_derivative_propagate, rm_orthopoly_gegenbauer_c_with_derivative_propagate_f32, 2, ["lambda", "x"]);
-double!(gen_laguerre_l_with_derivative_propagate, rm_orthopoly_gen_laguerre_l_with_derivative_propagate, rm_orthopoly_gen_laguerre_l_with_derivative_propagate_f32, 2, ["alpha", "x"]);
-double!(jacobi_p_with_derivative_propagate, rm_orthopoly_jacobi_p_with_derivative_propagate, rm_orthopoly_jacobi_p_with_derivative_propagate_f32, 3, ["alpha", "beta", "x"]);
-double!(chebyshev_u_with_derivative_propagate, rm_orthopoly_chebyshev_u_with_derivative_propagate, rm_orthopoly_chebyshev_u_with_derivative_propagate_f32, 1, ["x"]);
+export_one!(
+    f64,
+    rm_orthopoly_chebyshev_u_propagate,
+    1,
+    1,
+    |v, s, c, ord| {
+        chebyshev_u_with_derivative_propagate(ord, v, s, c)
+            .and_then(|p| p.value.map_err(UncertainError::Unavailable))
+            .map(|p| [to_out(Ok(p), &["x"])])
+    }
+);
+export_one!(
+    f32,
+    rm_orthopoly_chebyshev_u_propagate_f32,
+    1,
+    1,
+    |v, s, c, ord| {
+        chebyshev_u_with_derivative_propagate(ord, v, s, c)
+            .and_then(|p| p.value.map_err(UncertainError::Unavailable))
+            .map(|p| [to_out(Ok(p), &["x"])])
+    }
+);
+single!(
+    chebyshev_t_propagate,
+    rm_orthopoly_chebyshev_t_propagate,
+    rm_orthopoly_chebyshev_t_propagate_f32,
+    1,
+    ["x"]
+);
+single!(
+    legendre_p_propagate,
+    rm_orthopoly_legendre_p_propagate,
+    rm_orthopoly_legendre_p_propagate_f32,
+    1,
+    ["x"]
+);
+single!(
+    hermite_h_propagate,
+    rm_orthopoly_hermite_h_propagate,
+    rm_orthopoly_hermite_h_propagate_f32,
+    1,
+    ["x"]
+);
+single!(
+    hermite_he_propagate,
+    rm_orthopoly_hermite_he_propagate,
+    rm_orthopoly_hermite_he_propagate_f32,
+    1,
+    ["x"]
+);
+single!(
+    laguerre_l_propagate,
+    rm_orthopoly_laguerre_l_propagate,
+    rm_orthopoly_laguerre_l_propagate_f32,
+    1,
+    ["x"]
+);
+single!(
+    gegenbauer_c_propagate,
+    rm_orthopoly_gegenbauer_c_propagate,
+    rm_orthopoly_gegenbauer_c_propagate_f32,
+    2,
+    ["lambda", "x"]
+);
+single!(
+    gen_laguerre_l_propagate,
+    rm_orthopoly_gen_laguerre_l_propagate,
+    rm_orthopoly_gen_laguerre_l_propagate_f32,
+    2,
+    ["alpha", "x"]
+);
+single!(
+    jacobi_p_propagate,
+    rm_orthopoly_jacobi_p_propagate,
+    rm_orthopoly_jacobi_p_propagate_f32,
+    3,
+    ["alpha", "beta", "x"]
+);
+double!(
+    chebyshev_t_with_derivative_propagate,
+    rm_orthopoly_chebyshev_t_with_derivative_propagate,
+    rm_orthopoly_chebyshev_t_with_derivative_propagate_f32,
+    1,
+    ["x"]
+);
+double!(
+    legendre_p_with_derivative_propagate,
+    rm_orthopoly_legendre_p_with_derivative_propagate,
+    rm_orthopoly_legendre_p_with_derivative_propagate_f32,
+    1,
+    ["x"]
+);
+double!(
+    hermite_h_with_derivative_propagate,
+    rm_orthopoly_hermite_h_with_derivative_propagate,
+    rm_orthopoly_hermite_h_with_derivative_propagate_f32,
+    1,
+    ["x"]
+);
+double!(
+    hermite_he_with_derivative_propagate,
+    rm_orthopoly_hermite_he_with_derivative_propagate,
+    rm_orthopoly_hermite_he_with_derivative_propagate_f32,
+    1,
+    ["x"]
+);
+double!(
+    laguerre_l_with_derivative_propagate,
+    rm_orthopoly_laguerre_l_with_derivative_propagate,
+    rm_orthopoly_laguerre_l_with_derivative_propagate_f32,
+    1,
+    ["x"]
+);
+double!(
+    gegenbauer_c_with_derivative_propagate,
+    rm_orthopoly_gegenbauer_c_with_derivative_propagate,
+    rm_orthopoly_gegenbauer_c_with_derivative_propagate_f32,
+    2,
+    ["lambda", "x"]
+);
+double!(
+    gen_laguerre_l_with_derivative_propagate,
+    rm_orthopoly_gen_laguerre_l_with_derivative_propagate,
+    rm_orthopoly_gen_laguerre_l_with_derivative_propagate_f32,
+    2,
+    ["alpha", "x"]
+);
+double!(
+    jacobi_p_with_derivative_propagate,
+    rm_orthopoly_jacobi_p_with_derivative_propagate,
+    rm_orthopoly_jacobi_p_with_derivative_propagate_f32,
+    3,
+    ["alpha", "beta", "x"]
+);
+double!(
+    chebyshev_u_with_derivative_propagate,
+    rm_orthopoly_chebyshev_u_with_derivative_propagate,
+    rm_orthopoly_chebyshev_u_with_derivative_propagate_f32,
+    1,
+    ["x"]
+);
 
 const TEXTS: [&str; 7] = [
     "no note\0",

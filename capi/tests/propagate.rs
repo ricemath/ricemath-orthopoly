@@ -52,12 +52,26 @@ fn guarded_measured_abi_in_both_orders_c99_and_cxx() {
     let dir = out_dir("guard");
     let inc = root().join("include");
     run(Command::new("cc")
-        .args(["-std=c99", "-Wall", "-Wextra", "-Werror", "-pedantic", "-fsyntax-only", "-I"])
+        .args([
+            "-std=c99",
+            "-Wall",
+            "-Wextra",
+            "-Werror",
+            "-pedantic",
+            "-fsyntax-only",
+            "-I",
+        ])
         .arg(&inc)
         .arg(root().join("tests/guarded_a.c")));
     for (name, order) in [
-        ("ab.cpp", "#include \"ricemath_orthopoly.h\"\n#include \"ricemath_orthopoly_uncertain.h\"\n"),
-        ("ba.cpp", "#include \"ricemath_orthopoly_uncertain.h\"\n#include \"ricemath_orthopoly.h\"\n"),
+        (
+            "ab.cpp",
+            "#include \"ricemath_orthopoly.h\"\n#include \"ricemath_orthopoly_uncertain.h\"\n",
+        ),
+        (
+            "ba.cpp",
+            "#include \"ricemath_orthopoly_uncertain.h\"\n#include \"ricemath_orthopoly.h\"\n",
+        ),
         (
             "dup.cpp",
             "#include \"ricemath_orthopoly_uncertain.h\"\n#include \"ricemath_orthopoly_uncertain.h\"\n",
@@ -70,7 +84,14 @@ fn guarded_measured_abi_in_both_orders_c99_and_cxx() {
         );
         std::fs::write(&src, text).expect("write");
         run(Command::new("c++")
-            .args(["-std=c++11", "-Wall", "-Wextra", "-Werror", "-fsyntax-only", "-I"])
+            .args([
+                "-std=c++11",
+                "-Wall",
+                "-Wextra",
+                "-Werror",
+                "-fsyntax-only",
+                "-I",
+            ])
             .arg(&inc)
             .arg(&src));
     }
