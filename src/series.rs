@@ -13,6 +13,8 @@ fn check_inputs<T: Float>(coeffs: &[T], x: T) -> Result<(), Error> {
     check_finite("x", x)
 }
 
+/// Tells you the value at `x` of a sum of Chebyshev polynomials, when you know the factor of each one. Use it when you fitted a curve with this family and now need its value at a point.
+///
 /// Computes `sum_{k=0}^{N-1} coeffs[k] T_k(x)`, with `N = coeffs.len()`.
 ///
 /// Clenshaw starts with `b_N = b_{N+1} = 0` and works backwards:
@@ -42,6 +44,12 @@ fn check_inputs<T: Float>(coeffs: &[T], x: T) -> Result<(), Error> {
 /// - [`Error::OrderTooLarge`] (name `"coeffs"`): degree exceeds [`crate::MAX_ORDER`].
 /// - [`Error::InvalidInput`] (name `"coeffs"`): a coefficient is NaN or infinite.
 /// - [`Error::InvalidInput`] (name `"x"`): `x` is NaN or infinite.
+///
+/// # How it fits
+///
+/// The result is the sum of `coeffs[k] * T_k(x)` over the supplied entries. [Clenshaw summation](https://en.wikipedia.org/wiki/Clenshaw_algorithm) works backward through the coefficients with two running values. The first coefficient is added in full. Every finite `x` is accepted, but the accuracy bound applies only on -1 to 1. Large values can overflow without an error.
+///
+/// Use [`chebyshev_t_all`](crate::chebyshev_t_all) to inspect the individual polynomial values. Choose [`legendre_series`] when your coefficients belong to the Legendre family.
 ///
 /// # Examples
 /// ```
@@ -73,6 +81,8 @@ pub fn chebyshev_series<T: Float>(coeffs: &[T], x: T) -> Result<T, Error> {
     Ok(first + x * b1 - b2)
 }
 
+/// Tells you the value at `x` of a sum of Legendre polynomials, when you know the factor of each one. Use it when you fitted a curve with this family and now need its value at a point.
+///
 /// Computes `sum_{k=0}^{N-1} coeffs[k] P_k(x)`, with `N = coeffs.len()`.
 ///
 /// Clenshaw starts with `b_N = b_{N+1} = 0` and works backwards:
@@ -102,6 +112,12 @@ pub fn chebyshev_series<T: Float>(coeffs: &[T], x: T) -> Result<T, Error> {
 /// - [`Error::OrderTooLarge`] (name `"coeffs"`): degree exceeds [`crate::MAX_ORDER`].
 /// - [`Error::InvalidInput`] (name `"coeffs"`): a coefficient is NaN or infinite.
 /// - [`Error::InvalidInput`] (name `"x"`): `x` is NaN or infinite.
+///
+/// # How it fits
+///
+/// The result is the sum of `coeffs[k] * P_k(x)` over the supplied entries. [Clenshaw summation](https://en.wikipedia.org/wiki/Clenshaw_algorithm) works backward with the Legendre recurrence and two running values. The first coefficient is added in full. Every finite `x` is accepted, but the accuracy bound applies only on -1 to 1. Large values can overflow without an error.
+///
+/// Use [`legendre_p_all`](crate::legendre_p_all) to inspect the individual polynomial values. Choose [`chebyshev_series`] when your coefficients belong to the Chebyshev family.
 ///
 /// # Examples
 /// ```

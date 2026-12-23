@@ -20,6 +20,8 @@ fn entry_mut<T>(values: &mut [T], index: usize) -> Result<&mut T, Error> {
     values.get_mut(index).ok_or(INDEX_ERROR)
 }
 
+/// Gives you a Gauss rule for your own weight, when you know its recurrence coefficients. Use it when no ready function fits your weight.
+///
 /// Computes a Gauss rule from the monic three-term recurrence.
 ///
 /// `alpha` is the Jacobi diagonal; `sqrt(beta[k])`, for `k >= 1`, is its
@@ -63,6 +65,12 @@ fn entry_mut<T>(values: &mut [T], index: usize) -> Result<&mut T, Error> {
 /// nonfinite/nonpositive `beta`. These input checks precede output writes.
 /// [`Error::NoConvergence`] for exceeding `30 * n` QL sweeps, intermediate
 /// overflow, or unrepresentable nodes or positive weights; outputs may be partial.
+///
+/// # How it fits
+///
+/// The monic coefficients define a symmetric Jacobi matrix. The [Golub–Welsch method](https://en.wikipedia.org/wiki/Gaussian_quadrature#The_Golub%E2%80%93Welsch_algorithm) finds the nodes from its eigenvalues. Implicit QL iteration carries only the matrix information needed for the rule. Newton refinement and Christoffel sums improve the small weights. The nodes come out in increasing order, and `beta[0]` sets the total weight.
+///
+/// Obtain coefficients from [`recurrence_table`](crate::recurrence_table) for a known family or [`stieltjes`](crate::stieltjes) for weighted points. Choose [`gauss_legendre`](crate::gauss_legendre()) directly for constant weight on -1 to 1.
 ///
 /// # Examples
 ///

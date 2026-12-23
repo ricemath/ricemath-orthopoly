@@ -18,6 +18,8 @@ pub(crate) fn coef<T: Float>(k: usize, alpha: T) -> (T, T, T) {
     )
 }
 
+/// Tells you the value of the Laguerre polynomial of order `n` at the point `x`. Use it when you need one value, because it fits problems on the range from 0 to infinity, with a weight that falls fast.
+///
 /// The Laguerre polynomial `L_n(x)`.
 ///
 /// Uses `(k+1) L_{k+1} = (2k+1-x) L_k - k L_{k-1}`; source via
@@ -39,6 +41,12 @@ pub(crate) fn coef<T: Float>(k: usize, alpha: T) -> (T, T, T) {
 /// - [`Error::OrderTooLarge`] (name `"n"`): `n > crate::MAX_ORDER`.
 /// - [`Error::InvalidInput`] (name `"x"`): `x` is NaN or infinite.
 ///
+/// # How it fits
+///
+/// Laguerre polynomials use the weight `exp(-x)` from 0 to infinity. The [three-term recurrence](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation) builds each order from the two before it. Only the two preceding values are kept as the order advances. Every finite `x` is accepted, and large results can overflow to infinity.
+///
+/// Choose [`laguerre_l_with_derivative`] for the value and slope together. Choose [`laguerre_l_all`] for many orders at the same point.
+///
 /// # Examples
 ///
 /// ```
@@ -57,6 +65,8 @@ pub fn laguerre_l<T: Float>(n: usize, x: T) -> Result<T, Error> {
     Ok(recur::value(n, x, |k| coef(k, T::ZERO)))
 }
 
+/// Tells you the value of the Laguerre polynomial and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
+///
 /// `(L_n(x), L_n'(x))` from the recurrence and its derivative.
 ///
 /// Uses `(k+1) L_{k+1} = (2k+1-x) L_k - k L_{k-1}`; source via
@@ -79,6 +89,12 @@ pub fn laguerre_l<T: Float>(n: usize, x: T) -> Result<T, Error> {
 /// - [`Error::OrderTooLarge`] (name `"n"`): `n > crate::MAX_ORDER`.
 /// - [`Error::InvalidInput`] (name `"x"`): `x` is NaN or infinite.
 ///
+/// # How it fits
+///
+/// Laguerre polynomials use the weight `exp(-x)` from 0 to infinity. The [three-term recurrence](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation) builds each order from the two before it. The slope comes from differentiating the same recurrence without dividing by an endpoint factor. Every finite `x` is accepted, and large results can overflow to infinity.
+///
+/// Choose [`laguerre_l`] when you only need the value. Use [`gauss_laguerre`](crate::gauss_laguerre) to get integration nodes and weights for this family.
+///
 /// # Examples
 ///
 /// ```
@@ -97,6 +113,8 @@ pub fn laguerre_l_with_derivative<T: Float>(n: usize, x: T) -> Result<(T, T), Er
     Ok(recur::value_and_derivative(n, x, |k| coef(k, T::ZERO)))
 }
 
+/// Fills a list with the values of the Laguerre polynomial for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
+///
 /// Writes `L_k(x)` into `out[k]` for every `k < out.len()`.
 ///
 /// Uses `(k+1) L_{k+1} = (2k+1-x) L_k - k L_{k-1}`; source via
@@ -122,6 +140,12 @@ pub fn laguerre_l_with_derivative<T: Float>(n: usize, x: T) -> Result<(T, T), Er
 ///
 /// Checks the slice before parameters and `x`; errors leave `out` unchanged.
 ///
+/// # How it fits
+///
+/// Laguerre polynomials use the weight `exp(-x)` from 0 to infinity. The [three-term recurrence](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation) builds each order from the two before it. One forward pass writes each order into the matching output entry. Every finite `x` is accepted, and large results can overflow to infinity.
+///
+/// Choose [`laguerre_l`] for one order. Choose [`laguerre_l_with_derivative`] when you also need the slope.
+///
 /// # Examples
 ///
 /// ```
@@ -143,6 +167,8 @@ pub fn laguerre_l_all<T: Float>(x: T, out: &mut [T]) -> Result<(), Error> {
     Ok(())
 }
 
+/// Tells you the value of the generalized Laguerre polynomial of order `n` at the point `x`. Use it when you need one value, because it fits problems on the range from 0 to infinity when you must tune the weight with `alpha`.
+///
 /// The generalized Laguerre polynomial `L_n^(alpha)(x)`.
 ///
 /// Uses `(k+1) p_{k+1} = (2k+1+alpha-x) p_k - (k+alpha) p_{k-1}`; source via
@@ -165,6 +191,12 @@ pub fn laguerre_l_all<T: Float>(x: T, out: &mut [T]) -> Result<(), Error> {
 /// - [`Error::InvalidInput`] (name `"alpha"`): `alpha` is NaN, infinite or at most `-1`.
 /// - [`Error::InvalidInput`] (name `"x"`): `x` is NaN or infinite.
 ///
+/// # How it fits
+///
+/// Generalized Laguerre polynomials use the weight `x^alpha exp(-x)` from 0 to infinity. The [three-term recurrence](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation) builds each order from the two before it. Only the two preceding values are kept as the order advances. Every finite `x` is accepted, and large results can overflow to infinity.
+///
+/// Choose [`gen_laguerre_l_with_derivative`] for the value and slope together. Choose [`gen_laguerre_l_all`] for many orders at the same point.
+///
 /// # Examples
 ///
 /// ```
@@ -184,6 +216,8 @@ pub fn gen_laguerre_l<T: Float>(n: usize, alpha: T, x: T) -> Result<T, Error> {
     Ok(recur::value(n, x, |k| coef(k, alpha)))
 }
 
+/// Tells you the value of the generalized Laguerre polynomial and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
+///
 /// `(L_n^(alpha)(x), (L_n^(alpha))'(x))` from the recurrence and its derivative.
 ///
 /// Uses `(k+1) p_{k+1} = (2k+1+alpha-x) p_k - (k+alpha) p_{k-1}`; source via
@@ -207,6 +241,12 @@ pub fn gen_laguerre_l<T: Float>(n: usize, alpha: T, x: T) -> Result<T, Error> {
 /// - [`Error::InvalidInput`] (name `"alpha"`): `alpha` is NaN, infinite or at most `-1`.
 /// - [`Error::InvalidInput`] (name `"x"`): `x` is NaN or infinite.
 ///
+/// # How it fits
+///
+/// Generalized Laguerre polynomials use the weight `x^alpha exp(-x)` from 0 to infinity. The [three-term recurrence](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation) builds each order from the two before it. The slope comes from differentiating the same recurrence without dividing by an endpoint factor. Every finite `x` is accepted, and large results can overflow to infinity.
+///
+/// Choose [`gen_laguerre_l`] when you only need the value. Use [`gauss_gen_laguerre`](crate::gauss_gen_laguerre) to get integration nodes and weights for this family.
+///
 /// # Examples
 ///
 /// ```
@@ -226,6 +266,8 @@ pub fn gen_laguerre_l_with_derivative<T: Float>(n: usize, alpha: T, x: T) -> Res
     Ok(recur::value_and_derivative(n, x, |k| coef(k, alpha)))
 }
 
+/// Fills a list with the values of the generalized Laguerre polynomial for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
+///
 /// Writes `L_k^(alpha)(x)` into `out[k]` for every `k < out.len()`.
 ///
 /// Uses `(k+1) p_{k+1} = (2k+1+alpha-x) p_k - (k+alpha) p_{k-1}`; source via
@@ -251,6 +293,12 @@ pub fn gen_laguerre_l_with_derivative<T: Float>(n: usize, alpha: T, x: T) -> Res
 /// - [`Error::InvalidInput`] (name `"x"`): `x` is NaN or infinite.
 ///
 /// Checks the slice before parameters and `x`; errors leave `out` unchanged.
+///
+/// # How it fits
+///
+/// Generalized Laguerre polynomials use the weight `x^alpha exp(-x)` from 0 to infinity. The [three-term recurrence](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation) builds each order from the two before it. One forward pass writes each order into the matching output entry. Every finite `x` is accepted, and large results can overflow to infinity.
+///
+/// Choose [`gen_laguerre_l`] for one order. Choose [`gen_laguerre_l_with_derivative`] when you also need the slope.
 ///
 /// # Examples
 ///

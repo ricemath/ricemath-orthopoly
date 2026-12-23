@@ -102,55 +102,181 @@ pub trait Float:
     const MANTISSA_DIGITS: u32;
 
     /// The value nearest to `v`.
+    /// Use it to bring a constant into a routine that accepts either number type.
+    ///
+    /// # How it fits
+    ///
+    /// Use [`Self::from_usize`] for an order or index. [`Self::to_f64`] converts in the other direction.
+    ///
+    /// [Background reading](https://en.wikipedia.org/wiki/Floating-point_arithmetic) explains the term.
     #[must_use]
     fn from_f64(v: f64) -> Self;
     /// The value nearest to `n` (exact for `n <= 2^24`, so for every order up to
     /// [`crate::MAX_ORDER`] and small multiples of it).
+    /// Use it to convert an order or index into the number type used by a calculation.
+    ///
+    /// # How it fits
+    ///
+    /// Use [`Self::from_f64`] for floating-point constants. [`Self::to_f64`] exposes the converted value as `f64`.
+    ///
+    /// [Background reading](https://en.wikipedia.org/wiki/Floating-point_arithmetic) explains the term.
     #[must_use]
     fn from_usize(n: usize) -> Self;
     /// The value as `f64` (exact).
+    /// Use it to inspect a generic result as a double-precision number.
+    ///
+    /// # How it fits
+    ///
+    /// Use [`Self::from_f64`] to convert back to the chosen type. [`Self::from_usize`] converts an integer index.
+    ///
+    /// [Background reading](https://en.wikipedia.org/wiki/Double-precision_floating-point_format) explains the term.
     fn to_f64(self) -> f64;
     /// The absolute value.
+    /// Use it to measure size without the sign.
+    ///
+    /// # How it fits
+    ///
+    /// Use [`Self::copysign`] to attach a sign to a magnitude. [`Self::is_sign_negative`] inspects the sign bit.
+    ///
+    /// [Background reading](https://en.wikipedia.org/wiki/Absolute_value) explains the term.
     #[must_use]
     fn abs(self) -> Self;
     /// The value with the sign of `sign`.
+    /// Use it to give a magnitude the sign of another value.
+    ///
+    /// # How it fits
+    ///
+    /// Use [`Self::abs`] to remove the sign. [`Self::is_sign_negative`] tests the sign bit, including signed zero.
+    ///
+    /// [Background reading](https://en.wikipedia.org/wiki/Sign_bit) explains the term.
     #[must_use]
     fn copysign(self, sign: Self) -> Self;
     /// The larger of two values (NaN is ignored).
+    /// Use it to select an upper scale from two computed values.
+    ///
+    /// # How it fits
+    ///
+    /// Use [`Self::min`] to select the smaller value. [`Self::is_nan`] checks for the NaN that this comparison ignores.
+    ///
+    /// [Background reading](https://en.wikipedia.org/wiki/NaN) explains the term.
     #[must_use]
     fn max(self, other: Self) -> Self;
     /// The smaller of two values (NaN is ignored).
+    /// Use it to select a lower scale from two computed values.
+    ///
+    /// # How it fits
+    ///
+    /// Use [`Self::max`] to select the larger value. [`Self::is_nan`] checks for the NaN that this comparison ignores.
+    ///
+    /// [Background reading](https://en.wikipedia.org/wiki/NaN) explains the term.
     #[must_use]
     fn min(self, other: Self) -> Self;
     /// The square root (libm).
+    /// Use it to recover a length from its square.
+    ///
+    /// # How it fits
+    ///
+    /// Use [`Self::hypot`] for the length of a pair without forming the squares directly. [`Self::powf`] handles other powers.
+    ///
+    /// [Background reading](https://en.wikipedia.org/wiki/Square_root) explains the term.
     #[must_use]
     fn sqrt(self) -> Self;
     /// `sqrt(self^2 + other^2)` without overflow in the squares (libm).
+    /// Use it to find the length of a pair when squaring directly could overflow.
+    ///
+    /// # How it fits
+    ///
+    /// Use [`Self::sqrt`] when the squared size is already available. [`Self::abs`] gives the size of one value.
+    ///
+    /// [Background reading](https://en.wikipedia.org/wiki/Hypot) explains the term.
     #[must_use]
     fn hypot(self, other: Self) -> Self;
     /// The natural logarithm (libm).
+    /// Use it to work with the logarithm of a positive scale.
+    ///
+    /// # How it fits
+    ///
+    /// Use [`Self::exp`] to return from a natural logarithm to a scale. [`Self::ln_gamma`] computes the log magnitude of the gamma function.
+    ///
+    /// [Background reading](https://en.wikipedia.org/wiki/Natural_logarithm) explains the term.
     #[must_use]
     fn ln(self) -> Self;
     /// `e` raised to the power `self` (libm).
+    /// Use it to turn a natural logarithm back into a scale.
+    ///
+    /// # How it fits
+    ///
+    /// Use [`Self::ln`] to take the natural logarithm. [`Self::powf`] raises an arbitrary base to a power.
+    ///
+    /// [Background reading](https://en.wikipedia.org/wiki/Exponential_function) explains the term.
     #[must_use]
     fn exp(self) -> Self;
     /// `self` raised to the power `e` (libm).
+    /// Use it when a power has a floating-point exponent.
+    ///
+    /// # How it fits
+    ///
+    /// Use [`Self::exp`] for powers of the constant e. [`Self::sqrt`] computes the square root.
+    ///
+    /// [Background reading](https://en.wikipedia.org/wiki/Exponentiation) explains the term.
     #[must_use]
     fn powf(self, e: Self) -> Self;
     /// The sine (libm).
+    /// Use it for the sine of an angle in radians.
+    ///
+    /// # How it fits
+    ///
+    /// Use [`Self::cos`] for the companion cosine. Both use the same angle unit.
+    ///
+    /// [Background reading](https://en.wikipedia.org/wiki/Trigonometric_functions) explains the term.
     #[must_use]
     fn sin(self) -> Self;
     /// The cosine (libm).
+    /// Use it for the cosine of an angle in radians.
+    ///
+    /// # How it fits
+    ///
+    /// Use [`Self::sin`] for the companion sine. Both use the same angle unit.
+    ///
+    /// [Background reading](https://en.wikipedia.org/wiki/Trigonometric_functions) explains the term.
     #[must_use]
     fn cos(self) -> Self;
     /// The natural logarithm of `|Gamma(self)|` (libm).
+    /// Use it when a gamma factor is too large to form before taking its logarithm.
+    ///
+    /// # How it fits
+    ///
+    /// Use [`Self::exp`] to turn a log magnitude into a magnitude. [`Self::ln`] handles an ordinary positive value.
+    ///
+    /// [Background reading](https://en.wikipedia.org/wiki/Gamma_function) explains the term.
     #[must_use]
     fn ln_gamma(self) -> Self;
     /// True for NaN.
+    /// Use it to detect a missing numerical result before comparing values.
+    ///
+    /// # How it fits
+    ///
+    /// Use [`Self::is_finite`] to reject both NaN and infinity. [`Self::is_sign_negative`] tests the sign bit instead.
+    ///
+    /// [Background reading](https://en.wikipedia.org/wiki/NaN) explains the term.
     fn is_nan(self) -> bool;
     /// True when the value is neither infinite nor NaN.
+    /// Use it to check that an input or result is a finite number.
+    ///
+    /// # How it fits
+    ///
+    /// Use [`Self::is_nan`] to test only for NaN. [`Self::abs`] measures a value after a finite-input check.
+    ///
+    /// [Background reading](https://en.wikipedia.org/wiki/Floating-point_arithmetic) explains the term.
     fn is_finite(self) -> bool;
     /// True when the sign bit is set (also for -0.0 and a negative NaN).
+    /// Use it when the sign of zero or NaN matters.
+    ///
+    /// # How it fits
+    ///
+    /// Use [`Self::copysign`] to transfer the sign to another value. [`Self::abs`] removes the sign.
+    ///
+    /// [Background reading](https://en.wikipedia.org/wiki/Signed_zero) explains the term.
     fn is_sign_negative(self) -> bool;
 }
 

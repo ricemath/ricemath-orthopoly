@@ -17,6 +17,8 @@ pub(crate) fn coef<T: Float>(k: usize) -> (T, T, T) {
     )
 }
 
+/// Tells you the value of the Legendre polynomial of order `n` at the point `x`. Use it when you need one value, because it is the basic family on the range -1 to 1, used for averages and for curve fitting.
+///
 /// The Legendre polynomial `P_n(x)`.
 ///
 /// Every finite `x` is accepted. On `[-1, 1]`, `|P_n(x)| <= 1`; outside it the value grows
@@ -37,6 +39,12 @@ pub(crate) fn coef<T: Float>(k: usize) -> (T, T, T) {
 /// - [`Error::OrderTooLarge`] (name `"n"`): `n > crate::MAX_ORDER`.
 /// - [`Error::InvalidInput`] (name `"x"`): `x` is NaN or infinite.
 ///
+/// # How it fits
+///
+/// Legendre polynomials use the constant weight 1 on -1 to 1. The [three-term recurrence](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation) builds each order from the two before it. Only the two preceding values are kept as the order advances. Every finite `x` is accepted, and large results can overflow to infinity.
+///
+/// Choose [`legendre_p_with_derivative`] for the value and slope together. Choose [`legendre_p_all`] for many orders at the same point.
+///
 /// # Examples
 ///
 /// ```
@@ -55,6 +63,8 @@ pub fn legendre_p<T: Float>(n: usize, x: T) -> Result<T, Error> {
     Ok(recur::value(n, x, coef))
 }
 
+/// Tells you the value of the Legendre polynomial and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
+///
 /// `(P_n(x), P_n'(x))`, both by the recurrence (no division by `1 - x^2`, so `x = +-1` needs
 /// no special case: `P_n'(1) = n (n + 1) / 2`).
 ///
@@ -72,6 +82,12 @@ pub fn legendre_p<T: Float>(n: usize, x: T) -> Result<T, Error> {
 ///
 /// - [`Error::OrderTooLarge`] (name `"n"`): `n > crate::MAX_ORDER`.
 /// - [`Error::InvalidInput`] (name `"x"`): `x` is NaN or infinite.
+///
+/// # How it fits
+///
+/// Legendre polynomials use the constant weight 1 on -1 to 1. The [three-term recurrence](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation) builds each order from the two before it. The slope comes from differentiating the same recurrence without dividing by an endpoint factor. Every finite `x` is accepted, and large results can overflow to infinity.
+///
+/// Choose [`legendre_p`] when you only need the value. Use [`gauss_legendre`](crate::gauss_legendre()) to get integration nodes and weights for this family.
 ///
 /// # Examples
 ///
@@ -91,6 +107,8 @@ pub fn legendre_p_with_derivative<T: Float>(n: usize, x: T) -> Result<(T, T), Er
     Ok(recur::value_and_derivative(n, x, coef))
 }
 
+/// Fills a list with the values of the Legendre polynomial for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
+///
 /// Writes `P_k(x)` into `out[k]` for every `k < out.len()` (the order is `out.len() - 1`).
 ///
 /// # Usage
@@ -110,6 +128,12 @@ pub fn legendre_p_with_derivative<T: Float>(n: usize, x: T) -> Result<(T, T), Er
 /// - [`Error::InvalidInput`] (name `"x"`): `x` is NaN or infinite.
 ///
 /// Checks the slice before parameters and `x`; errors leave `out` unchanged.
+///
+/// # How it fits
+///
+/// Legendre polynomials use the constant weight 1 on -1 to 1. The [three-term recurrence](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation) builds each order from the two before it. One forward pass writes each order into the matching output entry. Every finite `x` is accepted, and large results can overflow to infinity.
+///
+/// Choose [`legendre_p`] for one order. Choose [`legendre_p_with_derivative`] when you also need the slope.
 ///
 /// # Examples
 ///

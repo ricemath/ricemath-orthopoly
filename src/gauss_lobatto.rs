@@ -36,6 +36,8 @@ fn interior_newton<T: Float>(
     Err(Error::NoConvergence { reason })
 }
 
+/// Gives you a Gauss rule on the range -1 to 1 that uses both ends of the range as nodes. Use it when your method needs the values at the ends, as in some solvers of differential equations.
+///
 /// Fills the `n`-point Gauss-Lobatto rule, exact through degree `2n - 3`.
 ///
 /// The endpoints are `-1` and `1`; interior nodes are zeros of `P'_{n-1}`.
@@ -66,6 +68,12 @@ fn interior_newton<T: Float>(
 /// [`Error::InvalidInput`] for `nodes`. These checks precede any output writes.
 /// Newton iteration failing within 64 steps gives [`Error::NoConvergence`];
 /// outputs may then be partially written.
+///
+/// # How it fits
+///
+/// The rule fixes nodes at -1 and 1 and finds only the inner nodes. [Newton steps](https://en.wikipedia.org/wiki/Newton%27s_method) search for zeros of the slope of a Legendre polynomial. With exactly 2 nodes, there are no inner nodes to find. The iteration limit is 64 steps for each inner node.
+///
+/// Choose [`gauss_legendre`](crate::gauss_legendre()) when neither endpoint must be included. Choose [`gauss_radau_legendre`] when only the left endpoint is required.
 ///
 /// # Examples
 ///
@@ -118,6 +126,8 @@ pub fn gauss_lobatto_legendre<T: Float>(nodes: &mut [T], weights: &mut [T]) -> R
     Ok(())
 }
 
+/// Gives you a Gauss rule on the range -1 to 1 that uses the left end, -1, as a node. Use it when your method needs the value at that end but not at the other.
+///
 /// Fills the `n`-point left Gauss-Radau rule, exact through degree `2n - 2`.
 ///
 /// The first node is `-1`, with weight `2 / n^2`. Other nodes are the zeros
@@ -144,6 +154,12 @@ pub fn gauss_lobatto_legendre<T: Float>(nodes: &mut [T], weights: &mut [T]) -> R
 /// [`Error::LengthMismatch`] for `weights`. These checks precede output writes.
 /// Newton iteration failing within 64 steps gives [`Error::NoConvergence`];
 /// outputs may then be partially written. One node is valid.
+///
+/// # How it fits
+///
+/// The rule fixes the leftmost node at -1. [Newton steps](https://en.wikipedia.org/wiki/Newton%27s_method) find the remaining zeros of the sum of two consecutive Legendre polynomials. With exactly 1 node, the fixed node alone gives the rule. The iteration limit is 64 steps for each node being found.
+///
+/// Choose [`gauss_lobatto_legendre`] when both endpoints must be included. Choose [`gauss_legendre`](crate::gauss_legendre()) when neither endpoint is required.
 ///
 /// # Examples
 ///

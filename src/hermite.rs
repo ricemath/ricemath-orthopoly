@@ -15,6 +15,8 @@ pub(crate) fn coef_he<T: Float>(k: usize) -> (T, T, T) {
     (T::ONE, T::ZERO, T::from_usize(k))
 }
 
+/// Tells you the value of the Hermite polynomial in the physicists' form of order `n` at the point `x`. Use it when you need one value, because it fits problems on the whole number line, such as the quantum oscillator.
+///
 /// The Hermite polynomial `H_n(x)`.
 ///
 /// `H_0 = 1`, `H_1 = 2x`, `H_{k+1} = 2 x H_k - 2 k H_{k-1}`.
@@ -40,6 +42,12 @@ pub(crate) fn coef_he<T: Float>(k: usize) -> (T, T, T) {
 /// - [`Error::OrderTooLarge`] (name `"n"`): `n > crate::MAX_ORDER`.
 /// - [`Error::InvalidInput`] (name `"x"`): `x` is NaN or infinite.
 ///
+/// # How it fits
+///
+/// The physicists' Hermite polynomials use the weight `exp(-x^2)` on the whole number line. The [three-term recurrence](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation) builds each order from the two before it. Only the two preceding values are kept as the order advances. Every finite `x` is accepted, and large results can overflow to infinity.
+///
+/// Choose [`hermite_h_with_derivative`] for the value and slope together. Choose [`hermite_h_all`] for many orders at the same point.
+///
 /// # Examples
 ///
 /// ```
@@ -58,6 +66,8 @@ pub fn hermite_h<T: Float>(n: usize, x: T) -> Result<T, Error> {
     Ok(recur::value(n, x, coef_h))
 }
 
+/// Tells you the value of the Hermite polynomial in the physicists' form and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
+///
 /// `(H_n(x), H_n'(x))`, using the recurrence and its derivative.
 ///
 /// `H_0 = 1`, `H_1 = 2x`, `H_{k+1} = 2 x H_k - 2 k H_{k-1}`.
@@ -85,6 +95,12 @@ pub fn hermite_h<T: Float>(n: usize, x: T) -> Result<T, Error> {
 /// - [`Error::OrderTooLarge`] (name `"n"`): `n > crate::MAX_ORDER`.
 /// - [`Error::InvalidInput`] (name `"x"`): `x` is NaN or infinite.
 ///
+/// # How it fits
+///
+/// The physicists' Hermite polynomials use the weight `exp(-x^2)` on the whole number line. The [three-term recurrence](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation) builds each order from the two before it. The slope comes from differentiating the same recurrence without dividing by an endpoint factor. Every finite `x` is accepted, and large results can overflow to infinity.
+///
+/// Choose [`hermite_h`] when you only need the value. Use [`gauss_hermite`](crate::gauss_hermite) to get integration nodes and weights for this family.
+///
 /// # Examples
 ///
 /// ```
@@ -103,6 +119,8 @@ pub fn hermite_h_with_derivative<T: Float>(n: usize, x: T) -> Result<(T, T), Err
     Ok(recur::value_and_derivative(n, x, coef_h))
 }
 
+/// Fills a list with the values of the Hermite polynomial in the physicists' form for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
+///
 /// Writes `H_k(x)` into `out[k]` for every `k < out.len()`.
 ///
 /// `H_0 = 1`, `H_1 = 2x`, `H_{k+1} = 2 x H_k - 2 k H_{k-1}`.
@@ -132,6 +150,12 @@ pub fn hermite_h_with_derivative<T: Float>(n: usize, x: T) -> Result<(T, T), Err
 ///
 /// Checks the slice before parameters and `x`; errors leave `out` unchanged.
 ///
+/// # How it fits
+///
+/// The physicists' Hermite polynomials use the weight `exp(-x^2)` on the whole number line. The [three-term recurrence](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation) builds each order from the two before it. One forward pass writes each order into the matching output entry. Every finite `x` is accepted, and large results can overflow to infinity.
+///
+/// Choose [`hermite_h`] for one order. Choose [`hermite_h_with_derivative`] when you also need the slope.
+///
 /// # Examples
 ///
 /// ```
@@ -153,6 +177,8 @@ pub fn hermite_h_all<T: Float>(x: T, out: &mut [T]) -> Result<(), Error> {
     Ok(())
 }
 
+/// Tells you the value of the Hermite polynomial in the probabilists' form of order `n` at the point `x`. Use it when you need one value, because it fits problems with the bell curve of statistics.
+///
 /// The Hermite polynomial `He_n(x)`.
 ///
 /// `He_0 = 1`, `He_1 = x`, `He_{k+1} = x He_k - k He_{k-1}`.
@@ -178,6 +204,12 @@ pub fn hermite_h_all<T: Float>(x: T, out: &mut [T]) -> Result<(), Error> {
 /// - [`Error::OrderTooLarge`] (name `"n"`): `n > crate::MAX_ORDER`.
 /// - [`Error::InvalidInput`] (name `"x"`): `x` is NaN or infinite.
 ///
+/// # How it fits
+///
+/// The probabilists' Hermite polynomials use the weight `exp(-x^2 / 2)` on the whole number line. The [three-term recurrence](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation) builds each order from the two before it. Only the two preceding values are kept as the order advances. Every finite `x` is accepted, and large results can overflow to infinity.
+///
+/// Choose [`hermite_he_with_derivative`] for the value and slope together. Choose [`hermite_he_all`] for many orders at the same point.
+///
 /// # Examples
 ///
 /// ```
@@ -196,6 +228,8 @@ pub fn hermite_he<T: Float>(n: usize, x: T) -> Result<T, Error> {
     Ok(recur::value(n, x, coef_he))
 }
 
+/// Tells you the value of the Hermite polynomial in the probabilists' form and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
+///
 /// `(He_n(x), He_n'(x))`, using the recurrence and its derivative.
 ///
 /// `He_0 = 1`, `He_1 = x`, `He_{k+1} = x He_k - k He_{k-1}`.
@@ -223,6 +257,12 @@ pub fn hermite_he<T: Float>(n: usize, x: T) -> Result<T, Error> {
 /// - [`Error::OrderTooLarge`] (name `"n"`): `n > crate::MAX_ORDER`.
 /// - [`Error::InvalidInput`] (name `"x"`): `x` is NaN or infinite.
 ///
+/// # How it fits
+///
+/// The probabilists' Hermite polynomials use the weight `exp(-x^2 / 2)` on the whole number line. The [three-term recurrence](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation) builds each order from the two before it. The slope comes from differentiating the same recurrence without dividing by an endpoint factor. Every finite `x` is accepted, and large results can overflow to infinity.
+///
+/// Choose [`hermite_he`] when you only need the value. Use [`gauss_hermite_e`](crate::gauss_hermite_e) to get integration nodes and weights for this family.
+///
 /// # Examples
 ///
 /// ```
@@ -241,6 +281,8 @@ pub fn hermite_he_with_derivative<T: Float>(n: usize, x: T) -> Result<(T, T), Er
     Ok(recur::value_and_derivative(n, x, coef_he))
 }
 
+/// Fills a list with the values of the Hermite polynomial in the probabilists' form for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
+///
 /// Writes `He_k(x)` into `out[k]` for every `k < out.len()`.
 ///
 /// `He_0 = 1`, `He_1 = x`, `He_{k+1} = x He_k - k He_{k-1}`.
@@ -269,6 +311,12 @@ pub fn hermite_he_with_derivative<T: Float>(n: usize, x: T) -> Result<(T, T), Er
 /// - [`Error::InvalidInput`] (name `"x"`): `x` is NaN or infinite.
 ///
 /// Checks the slice before parameters and `x`; errors leave `out` unchanged.
+///
+/// # How it fits
+///
+/// The probabilists' Hermite polynomials use the weight `exp(-x^2 / 2)` on the whole number line. The [three-term recurrence](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation) builds each order from the two before it. One forward pass writes each order into the matching output entry. Every finite `x` is accepted, and large results can overflow to infinity.
+///
+/// Choose [`hermite_he`] for one order. Choose [`hermite_he_with_derivative`] when you also need the slope.
 ///
 /// # Examples
 ///

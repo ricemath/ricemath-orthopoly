@@ -84,7 +84,7 @@ fn coef_of<T: Float>(family: &Family<T>, k: usize) -> (T, T, T) {
         Family::Jacobi { alpha, beta } => crate::jacobi::coef(k, alpha, beta),
     }
 }
-/// Evaluates one family and order at every point; overflow follows the scalar sign rule.
+/// Evaluates one family and order at every point; overflow follows the scalar sign rule. Use it when you need the same polynomial at many points.
 ///
 /// # Usage
 ///
@@ -103,6 +103,10 @@ fn coef_of<T: Float>(family: &Family<T>, k: usize) -> (T, T, T) {
 /// [`BatchError::Input`] wraps [`Error::OrderTooLarge`] for excessive `n`, or
 /// [`Error::InvalidInput`] for invalid family parameters (`lane: None`) or the
 /// first nonfinite point (`lane: Some(index)`). All checks precede writes.
+///
+/// # How it fits
+///
+/// The [three-term recurrence](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation) advances the chosen order at each point. The result has the same bits as the scalar call at that point. Use [`crate::legendre_p`] for a single Legendre value or [`crate::legendre_p_all`] for many orders at one point.
 ///
 /// # Examples
 ///
@@ -143,7 +147,7 @@ pub fn eval_batch<T: Float>(
     }
     Ok(())
 }
-/// Sums a Chebyshev series at every point with scalar Clenshaw arithmetic.
+/// Sums a Chebyshev series at every point with scalar Clenshaw arithmetic. Use it to evaluate a fitted Chebyshev sum at many points.
 ///
 /// # Usage
 ///
@@ -163,6 +167,10 @@ pub fn eval_batch<T: Float>(
 /// [`Error::OrderTooLarge`] for excessive degree, or [`Error::InvalidInput`] for
 /// nonfinite coefficients (`lane: None`) or the first nonfinite point
 /// (`lane: Some(index)`). Errors leave `out` unchanged.
+///
+/// # How it fits
+///
+/// [Clenshaw summation](https://en.wikipedia.org/wiki/Clenshaw_algorithm) works backward through the same coefficients for each point. Use [`crate::chebyshev_series`] for one point or [`eval_batch`] for a single polynomial order.
 ///
 /// # Examples
 ///
@@ -184,7 +192,7 @@ pub fn chebyshev_series_batch<T: Float>(
 ) -> Result<(), BatchError> {
     series(coeffs, xs, out, true)
 }
-/// Sums a Legendre series at every point with scalar Clenshaw arithmetic.
+/// Sums a Legendre series at every point with scalar Clenshaw arithmetic. Use it to evaluate a fitted Legendre sum at many points.
 ///
 /// # Usage
 ///
@@ -204,6 +212,10 @@ pub fn chebyshev_series_batch<T: Float>(
 /// [`Error::OrderTooLarge`] for excessive degree, or [`Error::InvalidInput`] for
 /// nonfinite coefficients (`lane: None`) or the first nonfinite point
 /// (`lane: Some(index)`). Errors leave `out` unchanged.
+///
+/// # How it fits
+///
+/// [Clenshaw summation](https://en.wikipedia.org/wiki/Clenshaw_algorithm) works backward through the same coefficients for each point. Use [`crate::legendre_series`] for one point or [`eval_batch`] for a single polynomial order.
 ///
 /// # Examples
 ///
@@ -252,7 +264,7 @@ fn series<T: Float>(coeffs: &[T], xs: &[T], out: &mut [T], cheb: bool) -> Result
     }
     Ok(())
 }
-/// Reports the active lane kernel.
+/// Reports the active lane kernel. Use it to identify which implementation handles batch calculations.
 ///
 /// # Usage
 ///
@@ -268,6 +280,10 @@ fn series<T: Float>(coeffs: &[T], xs: &[T], out: &mut [T], cheb: bool) -> Result
 /// # Errors
 ///
 /// None: the function is infallible and returns no `Result`.
+///
+/// # How it fits
+///
+/// With [SIMD](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data), one instruction can operate on several values. [`eval_batch`], [`chebyshev_series_batch`] and [`legendre_series_batch`] use the selected kernel while preserving scalar result bits.
 ///
 /// # Examples
 ///

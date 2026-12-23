@@ -16,6 +16,8 @@ pub(crate) fn coef<T: Float>(k: usize, lambda: T) -> (T, T, T) {
     )
 }
 
+/// Tells you the value of the Gegenbauer polynomial of order `n` at the point `x`. Use it when you need one value, because it fits problems on the range -1 to 1 with a weight that you tune with `lambda`.
+///
 /// The polynomial of order `n`.
 ///
 /// `(k+1) p_{k+1} = 2(k+lambda) x p_k - (k+2lambda-1) p_{k-1}`.
@@ -42,6 +44,12 @@ pub(crate) fn coef<T: Float>(k: usize, lambda: T) -> (T, T, T) {
 /// `lambda` (nonfinite, `<= -1/2`, or zero) or nonfinite `x` gives
 /// [`Error::InvalidInput`] named for that input.
 ///
+/// # How it fits
+///
+/// Gegenbauer polynomials use the weight `(1 - x^2)^(lambda - 1/2)` on -1 to 1. The [three-term recurrence](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation) builds each order from the two before it. Only the two preceding values are kept as the order advances. Every finite `x` is accepted, and large results can overflow to infinity.
+///
+/// Choose [`gegenbauer_c_with_derivative`] for the value and slope together. Choose [`gegenbauer_c_all`] for many orders at the same point.
+///
 /// # Examples
 ///
 /// ```
@@ -61,6 +69,8 @@ pub fn gegenbauer_c<T: Float>(n: usize, lambda: T, x: T) -> Result<T, Error> {
     Ok(recur::value(n, x, |k| coef(k, lambda)))
 }
 
+/// Tells you the value of the Gegenbauer polynomial and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
+///
 /// The polynomial of order `n` and its first derivative, by differentiating the recurrence.
 ///
 /// `(k+1) p_{k+1} = 2(k+lambda) x p_k - (k+2lambda-1) p_{k-1}`.
@@ -86,6 +96,12 @@ pub fn gegenbauer_c<T: Float>(n: usize, lambda: T, x: T) -> Result<T, Error> {
 /// `lambda` (nonfinite, `<= -1/2`, or zero) or nonfinite `x` gives
 /// [`Error::InvalidInput`] named for that input.
 ///
+/// # How it fits
+///
+/// Gegenbauer polynomials use the weight `(1 - x^2)^(lambda - 1/2)` on -1 to 1. The [three-term recurrence](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation) builds each order from the two before it. The slope comes from differentiating the same recurrence without dividing by an endpoint factor. Every finite `x` is accepted, and large results can overflow to infinity.
+///
+/// Choose [`gegenbauer_c`] when you only need the value. Use [`gauss_gegenbauer`](crate::gauss_gegenbauer) to get integration nodes and weights for this family.
+///
 /// # Examples
 ///
 /// ```
@@ -104,6 +120,8 @@ pub fn gegenbauer_c_with_derivative<T: Float>(n: usize, lambda: T, x: T) -> Resu
     Ok(recur::value_and_derivative(n, x, |k| coef(k, lambda)))
 }
 
+/// Fills a list with the values of the Gegenbauer polynomial for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
+///
 /// Writes the polynomial of order `k` to `out[k]` for every `k < out.len()`.
 ///
 /// `(k+1) p_{k+1} = 2(k+lambda) x p_k - (k+2lambda-1) p_{k-1}`.
@@ -130,6 +148,12 @@ pub fn gegenbauer_c_with_derivative<T: Float>(n: usize, lambda: T, x: T) -> Resu
 /// gives [`Error::OrderTooLarge`], both named `"out"`. Nonfinite `x` or
 /// invalid `lambda` (nonfinite, `<= -1/2`, or zero) gives [`Error::InvalidInput`]
 /// named for that input. Checks precede all writes.
+///
+/// # How it fits
+///
+/// Gegenbauer polynomials use the weight `(1 - x^2)^(lambda - 1/2)` on -1 to 1. The [three-term recurrence](https://en.wikipedia.org/wiki/Orthogonal_polynomials#Recurrence_relation) builds each order from the two before it. One forward pass writes each order into the matching output entry. Every finite `x` is accepted, and large results can overflow to infinity.
+///
+/// Choose [`gegenbauer_c`] for one order. Choose [`gegenbauer_c_with_derivative`] when you also need the slope.
 ///
 /// # Examples
 ///

@@ -61,6 +61,8 @@ pub enum Family<T> {
 }
 
 impl<T: Float> Family<T> {
+    /// Tells you if the shape parameters of a family are allowed. Use it before you build a rule.
+    ///
     /// Checks the parameter rule of the table above.
     ///
     /// # Usage
@@ -78,6 +80,12 @@ impl<T: Float> Family<T> {
     ///
     /// [`Error::InvalidInput`] names `"alpha"`, `"beta"` or `"lambda"` when the
     /// parameter is NaN, infinite or violates the bounds in Usage.
+    ///
+    /// # How it fits
+    ///
+    /// The check compares each shape parameter with its permitted bounds. Each parameter controls the shape of the family rather than the evaluation point. Every parameter must be finite, and equality at an excluded bound fails. Families without shape parameters always pass.
+    ///
+    /// Call this before [`Family::support`] or [`Family::is_symmetric`] when the parameters may be invalid. [`recurrence_table`](crate::recurrence_table) also checks its family before computing.
     ///
     /// # Examples
     ///
@@ -120,6 +128,8 @@ impl<T: Float> Family<T> {
         }
     }
 
+    /// Tells you the range where the weight of the family lives. Use it to know where the nodes of a rule will fall.
+    ///
     /// The ends of the support: `(-1, 1)`, `(0, inf)` or `(-inf, inf)`.
     ///
     /// # Usage
@@ -132,6 +142,12 @@ impl<T: Float> Family<T> {
     ///
     /// For `T = f32`, the ends are `f32` values; they are exact (`-1`, `0`, `1` or
     /// an infinity).
+    ///
+    /// # How it fits
+    ///
+    /// The result gives the two ends of the interval used by the weight. This interval is called the support. Hermite uses the whole number line, and Laguerre starts at 0. The other families use -1 to 1. This query does not limit where a polynomial may be evaluated.
+    ///
+    /// Use [`Family::check`] first if you need parameter validation. Use [`Family::is_symmetric`] to ask about reflection around zero.
     ///
     /// # Examples
     ///
@@ -151,6 +167,8 @@ impl<T: Float> Family<T> {
         }
     }
 
+    /// Tells you if the polynomials of the family are mirror images about zero. Use it to know if the nodes of a rule come in pairs of equal size and opposite sign.
+    ///
     /// True when the weight is even (`w(-x) = w(x)`), so the Gauss nodes are symmetric and
     /// every `alpha_k` is 0.
     ///
@@ -163,6 +181,12 @@ impl<T: Float> Family<T> {
     ///
     /// For `T = f32`, `alpha` and `beta` are compared as `f32` values: values that
     /// differ in `f64` can be equal after rounding to `f32`.
+    ///
+    /// # How it fits
+    ///
+    /// The answer describes symmetry of the weight about zero. Laguerre returns `false`, and Jacobi returns `true` only when its two stored parameters are exactly equal. All the other families return `true`. The method does not check parameter validity or allow a tolerance for nearly equal values.
+    ///
+    /// Use [`Family::check`] first to establish parameter validity. For a valid symmetric family, [`recurrence_coefficients`](crate::recurrence_coefficients) gives `alpha` equal to 0.
     ///
     /// # Examples
     ///

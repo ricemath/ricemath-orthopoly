@@ -4,7 +4,9 @@
 
 ## In plain words
 
-This library gives you the values of special families of curves, and short lists of points and factors that find the area under a curve. The curves are called <abbr title="A family of polynomials that do not overlap in a special sense, one for each order.">orthogonal polynomials</abbr> ([Wikipedia](https://en.wikipedia.org/wiki/Orthogonal_polynomials)). The lists are called <abbr title="A list of nodes and weights that gives a very good area for few points.">Gauss rules</abbr> ([Wikipedia](https://en.wikipedia.org/wiki/Gaussian_quadrature)). The library works on small devices, makes no memory requests and gives the same result on every platform.
+This library gives you the values of special families of curves, and short lists of points and factors that find the area under a curve. The library works on small devices, makes no memory requests and gives the same result on every platform.
+
+The curves are called <abbr title="A family of polynomials that do not overlap in a special sense, one for each order.">orthogonal polynomials</abbr> ([Wikipedia](https://en.wikipedia.org/wiki/Orthogonal_polynomials)). The lists are called <abbr title="A list of nodes and weights that gives a very good area for few points.">Gauss rules</abbr> ([Wikipedia](https://en.wikipedia.org/wiki/Gaussian_quadrature)).
 
 **A worked example.** Take the curve y = x squared from -1 to 1. Its true area is 2/3. Use the 2-point rule from [`gauss_legendre`](#gauss_legendre). Its two <abbr title="A point where you compute your function in a Gauss rule.">nodes</abbr> are about -0.577 and 0.577 (each is 1 divided by the [square root](https://en.wikipedia.org/wiki/Square_root) of 3). Each <abbr title="A function that says how much each point counts in an integral; also the factor in a Gauss rule.">weight</abbr> is 1. Compute the curve at each node: 1/3 and 1/3. Multiply each by its weight and add. The sum is 2/3. Two computations of the curve gave the exact area.
 
