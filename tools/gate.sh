@@ -696,4 +696,71 @@ dotnet build csharp/tests/RiceMath.Orthopoly.Tests.csproj --configuration Releas
 dotnet format csharp/tests/RiceMath.Orthopoly.Tests.csproj --verify-no-changes --no-restore
 RICEMATH_ORTHOPOLY_LIB="$PWD/target/release/libricemath_orthopoly_capi.so" dotnet target/csharp/bin/RiceMath.Orthopoly.Tests/Release/net10.0/RiceMath.Orthopoly.Tests.dll target/csharp/fixture_results.tsv capi/include/ricemath_orthopoly.h csharp/README.md
 
+step "C#: package this platform into target/, replay against the package alone (no library variable)"
+case "$(uname -m)" in aarch64|arm64) CS_RID=linux-arm64 ;; *) CS_RID=linux-x64 ;; esac
+CS_VERSION=$(python3 -I -c 'import re,sys; print(re.search(r"^version = \"([^\"]+)\"", open("Cargo.toml").read(), re.M)[1])')
+mkdir -p "target/csharp/native/$CS_RID/native" target/csharp/pkg
+cp target/release/libricemath_orthopoly_capi.so "target/csharp/native/$CS_RID/native/"
+dotnet pack csharp/src/RiceMath.Orthopoly.csproj --configuration Release -nologo -v quiet -p:NativeDir="$PWD/target/csharp/native" -p:PackageVersion="$CS_VERSION" --output target/csharp/pkg
+python3 -I - "$CS_VERSION" "$CS_RID" <<'PY'
+import re
+import sys
+import zipfile
+from pathlib import Path
+
+version, rid = sys.argv[1], sys.argv[2]
+
+
+def require(condition, message):
+    if not condition:
+        raise SystemExit(f"nuget package: {message}")
+
+
+package = Path(f"target/csharp/pkg/RiceMath.Orthopoly.{version}.nupkg")
+require(package.is_file(), f"{package} is missing (the version must equal Cargo.toml: {version})")
+with zipfile.ZipFile(package) as z:
+    names = z.namelist()
+    spec = z.read("RiceMath.Orthopoly.nuspec").decode("utf-8")
+require(f"runtimes/{rid}/native/libricemath_orthopoly_capi.so" in names, "the C library is not in runtimes/<rid>/native")
+require("README.md" in names, "README.md is not in the package")
+require(re.search(r"<id>RiceMath\.Orthopoly</id>", spec), "package id")
+require(f"<version>{version}</version>" in spec, "version differs from Cargo.toml")
+require(re.search(r'<license type="expression">MIT OR Apache-2\.0</license>', spec), "licence expression")
+require("<readme>README.md</readme>" in spec, "readme field")
+require(re.search(r"<repository [^>]*url=\"https://github.com/", spec), "repository field")
+require("<projectUrl>https://ricemath.com</projectUrl>" in spec, "project url")
+require("<dependency " not in spec, "the package must have no dependency")
+print("nuget package: metadata, version and native library are in place")
+PY
+dotnet build csharp/package-tests/RiceMath.Orthopoly.PackageTests.csproj --configuration Release --no-incremental -nologo -v quiet -p:PackageVersion="$CS_VERSION" -p:RestoreSources="$PWD/target/csharp/pkg"
+env -u RICEMATH_ORTHOPOLY_LIB dotnet target/csharp/bin/RiceMath.Orthopoly.PackageTests/Release/net10.0/RiceMath.Orthopoly.Tests.dll target/csharp/fixture_results.tsv capi/include/ricemath_orthopoly.h csharp/README.md
+
+step "nuget.yml publishes only on a v tag, in environment nuget, with pinned actions and no foreign workflow"
+python3 -I - <<'PY'
+import re
+from pathlib import Path
+
+
+def require(condition, message):
+    if not condition:
+        raise SystemExit(f"nuget.yml: {message}")
+
+
+text = Path(".github/workflows/nuget.yml").read_text(encoding="utf-8")
+lines = text.splitlines()
+require(re.search(r"^    tags: \['v\*'\]\s*$", text, re.M) is not None, "the tag trigger must be v* only")
+require(re.search(r"^  workflow_dispatch:\s*$", text, re.M) is not None, "a manual start is needed")
+require(re.search(r"^    environment: nuget\s*$", text, re.M) is not None, "environment nuget is missing")
+for number, line in enumerate(lines, 1):
+    m = re.match(r"^\s*(?:-\s*)?uses\s*:\s*(\S+)", line)
+    if m:
+        require(re.fullmatch(r"[\w.-]+/[\w./-]+@[0-9a-f]{40}", m[1]) is not None, f"line {number}: action needs a full commit id: {m[1]}")
+        require(not m[1].startswith("ricemath/"), f"line {number}: no workflow of another repository")
+require(text.count("dotnet nuget push") == 1, "exactly one push step is expected")
+publish = text[text.index("\n  publish:"):]
+require("startsWith(github.ref_name, 'v')" in publish and "github.ref_type == 'tag'" in publish, "publish runs only on a v tag")
+require("startsWith(github.ref_name, 'v')" not in text[: text.index("\n  publish:")], "only the publish job may test the tag")
+print("nuget.yml: tag rule, environment, pins and publish rule are in place")
+PY
+
 printf '\nGATE GREEN\n'

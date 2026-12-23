@@ -4,8 +4,24 @@
     <RootNamespace>RiceMath.Orthopoly</RootNamespace>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <Version>0.1.2</Version>
+    <PackageId>RiceMath.Orthopoly</PackageId>
+    <Authors>RiceMath</Authors>
+    <PackageProjectUrl>https://ricemath.com</PackageProjectUrl>
+    <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/ricemath/ricemath-orthopoly</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageTags>orthogonal-polynomials;gauss-quadrature;legendre;chebyshev;numerics</PackageTags>
+    <!-- NativeDir holds one folder per runtime id, each with a native folder: rid/native/library. -->
+    <NativeDir></NativeDir>
     <Description>Orthogonal polynomials, Gauss quadrature and recurrence coefficients over the ricemath-orthopoly C library.</Description>
   </PropertyGroup>
+  <ItemGroup>
+    <None Include="../README.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(NativeDir)' != ''">
+    <None Include="$(NativeDir)/**/*" Pack="true" PackagePath="runtimes/%(RecursiveDir)" Visible="false" />
+  </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="RiceMath.Orthopoly.Tests" />
   </ItemGroup>

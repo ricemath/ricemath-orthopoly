@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The replay of csharp/tests, built against the package (PackageReference), not the project. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>RiceMath.Orthopoly.Tests</AssemblyName>
+    <IsPackable>false</IsPackable>
+    <PackageVersion Condition="'$(PackageVersion)' == ''">0.0.0</PackageVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../tests/*.cs" />
+    <PackageReference Include="RiceMath.Orthopoly" Version="$(PackageVersion)" />
+  </ItemGroup>
+</Project>
