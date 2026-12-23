@@ -1,0 +1,3 @@
+- Review finding: gate fails at Python lint (E501 x5 in tools/capi_measured/gen_measured.py).
+- Fix: add `# noqa: E501` on the long generator lines; generated output unchanged.
+- Next: run tools/gate.sh and confirm GATE GREEN.

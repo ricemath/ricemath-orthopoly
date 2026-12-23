@@ -133,7 +133,7 @@ typedef struct rm_measured_pair_out_f32 { rm_measured_out_f32 value; rm_measured
 #ifdef __cplusplus
 extern "C" {
 #endif
-"""
+"""  # noqa: E501
 
 
 def main() -> None:
@@ -154,17 +154,17 @@ def main() -> None:
                 prop = f"rm_orthopoly_{fn}_propagate{suf}"
                 if der:
                     outty = f"MeasuredPairOut<{t}>"
-                    build = f"|[v0, v1]: [{t}; 2], [s0, s1]: [{t}; 2], [n0, n1]: [u32; 2]| MeasuredPairOut {{ value: MeasuredOut {{ value: v0, std_dev: s0, note: n0, reserved: 0 }}, derivative: MeasuredOut {{ value: v1, std_dev: s1, note: n1, reserved: 0 }} }}"
+                    build = f"|[v0, v1]: [{t}; 2], [s0, s1]: [{t}; 2], [n0, n1]: [u32; 2]| MeasuredPairOut {{ value: MeasuredOut {{ value: v0, std_dev: s0, note: n0, reserved: 0 }}, derivative: MeasuredOut {{ value: v1, std_dev: s1, note: n1, reserved: 0 }} }}"  # noqa: E501
                     cout = "rm_measured_pair_out" + sfx
                 else:
                     outty = f"MeasuredOut<{t}>"
-                    build = f"|[v0]: [{t}; 1], [s0]: [{t}; 1], [n0]: [u32; 1]| MeasuredOut {{ value: v0, std_dev: s0, note: n0, reserved: 0 }}"
+                    build = f"|[v0]: [{t}; 1], [s0]: [{t}; 1], [n0]: [u32; 1]| MeasuredOut {{ value: v0, std_dev: s0, note: n0, reserved: 0 }}"  # noqa: E501
                     cout = "rm_measured_out" + sfx
                 ps = ", ".join(f"p_{p}" for p in params)
                 rs.append(f"measured!({t}, {cname}, {prop}, {k}, {outty}, {build}, [{ps}]);\n")
                 mt = "rm_measured" + sfx
                 args = ", ".join(f"{mt} {p}" for p in params)
-                h.append(f"int32_t {cname}(size_t n, {args}, {cout} *out, rm_orthopoly_error *detail);\n")
+                h.append(f"int32_t {cname}(size_t n, {args}, {cout} *out, rm_orthopoly_error *detail);\n")  # noqa: E501
     h.append("#ifdef __cplusplus\n}\n#endif\n#endif\n")
     root = pathlib.Path(__file__).resolve().parents[2]
     (root / "capi/src/measured.rs").write_text("".join(rs))
