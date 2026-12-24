@@ -785,4 +785,12 @@ require("startsWith(github.ref_name, 'v')" not in text[: text.index("\n  publish
 print("nuget.yml: tag rule, environment, pins and publish rule are in place")
 PY
 
+step "no tracked scratch or build file (git ls-files; the copy's files without git)"
+python3 -I tools/check_tracked_scratch.py --self-test
+if git rev-parse --git-dir >/dev/null 2>&1; then
+  git ls-files -z | python3 -I tools/check_tracked_scratch.py --null
+else
+  python3 -I tools/check_tracked_scratch.py
+fi
+
 printf '\nGATE GREEN\n'
