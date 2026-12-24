@@ -1,6 +1,5 @@
-Fix ruff findings in gen_assoc_legendre.py and refresh MANIFEST
+Fix PLR0911 in gen_uncertainty_scope.disposition
 
-Added annotations and docstrings, renamed the ambiguous variable l,
-reran the generator (fixture bytes unchanged).
+Replace three early returns with a prefix table; output unchanged.
 
 Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
