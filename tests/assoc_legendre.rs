@@ -34,8 +34,18 @@ fn rows() -> Vec<Row> {
         .skip(1)
         .map(|line| {
             let f: Vec<&str> = line.split('\t').collect();
-            let arg = if f[3] == "pi" { PI } else { f[3].parse().unwrap() };
-            let v = |s: &str| if s == "NA" { None } else { Some(s.parse::<f64>().unwrap()) };
+            let arg = if f[3] == "pi" {
+                PI
+            } else {
+                f[3].parse().unwrap()
+            };
+            let v = |s: &str| {
+                if s == "NA" {
+                    None
+                } else {
+                    Some(s.parse::<f64>().unwrap())
+                }
+            };
             Row {
                 kind: if f[0] == "val" { "val" } else { "dth" },
                 l: f[1].parse().unwrap(),
@@ -71,9 +81,20 @@ fn values_match_the_oracle_for_all_normalisations_and_both_phases() {
                 if let Some(w) = w {
                     // Near x = 1 at degree 200 or more the forward recurrence loses about
                     // l^2 * eps relative accuracy (measured 1e-10 at degree 2000).
-                    let slack = if r.l >= 200 && r.arg.abs() > 0.99 { 50.0 } else { 1.0 };
+                    let slack = if r.l >= 200 && r.arg.abs() > 0.99 {
+                        50.0
+                    } else {
+                        1.0
+                    };
                     let e = close(*g, w * s) / slack;
-                    assert!(e <= 1.0, "l={} m={} x={} got {g} want {}", r.l, r.m, r.arg, w * s);
+                    assert!(
+                        e <= 1.0,
+                        "l={} m={} x={} got {g} want {}",
+                        r.l,
+                        r.m,
+                        r.arg,
+                        w * s
+                    );
                     worst = worst.max(e);
                     n += 1;
                 }
@@ -90,9 +111,15 @@ fn angle_derivatives_match_the_oracle_including_the_poles() {
         for phase in [CS, NO] {
             let s = sign(phase, r.m);
             let got = [
-                assoc_legendre_p_with_dtheta(r.l, r.m, r.arg, phase).unwrap().1,
-                assoc_legendre_p_orthonormal_with_dtheta(r.l, r.m, r.arg, phase).unwrap().1,
-                assoc_legendre_p_schmidt_with_dtheta(r.l, r.m, r.arg, phase).unwrap().1,
+                assoc_legendre_p_with_dtheta(r.l, r.m, r.arg, phase)
+                    .unwrap()
+                    .1,
+                assoc_legendre_p_orthonormal_with_dtheta(r.l, r.m, r.arg, phase)
+                    .unwrap()
+                    .1,
+                assoc_legendre_p_schmidt_with_dtheta(r.l, r.m, r.arg, phase)
+                    .unwrap()
+                    .1,
             ];
             for (g, w) in got.iter().zip(r.vals) {
                 if let Some(w) = w {
@@ -101,7 +128,14 @@ fn angle_derivatives_match_the_oracle_including_the_poles() {
                     // high degree that rounding is amplified by about l^2 (documented limit).
                     let slack = if r.l >= 200 { 50.0 } else { 1.0 };
                     let e = close(*g, w * s) / slack;
-                    assert!(e <= 1.0, "l={} m={} t={} got {g} want {}", r.l, r.m, r.arg, w * s);
+                    assert!(
+                        e <= 1.0,
+                        "l={} m={} t={} got {g} want {}",
+                        r.l,
+                        r.m,
+                        r.arg,
+                        w * s
+                    );
                     worst = worst.max(e);
                 }
             }
@@ -281,6 +315,10 @@ fn each_limited_argument_gives_an_error() {
     let mut short = [0.0_f64; 5];
     assert!(matches!(
         assoc_legendre_p_orthonormal_all(2, 0.5, CS, &mut short),
-        Err(Error::LengthMismatch { name: "out", expected: 6, found: 5 })
+        Err(Error::LengthMismatch {
+            name: "out",
+            expected: 6,
+            found: 5
+        })
     ));
 }
