@@ -8,7 +8,42 @@ pyo3::create_exception!(pyrmathorthopoly, LengthMismatchError, OrthopolyError);
 pyo3::create_exception!(pyrmathorthopoly, EmptySliceError, OrthopolyError);
 pyo3::create_exception!(pyrmathorthopoly, NoConvergenceError, OrthopolyError);
 pyo3::create_exception!(pyrmathorthopoly, UnknownFamilyError, OrthopolyError);
+pyo3::create_exception!(pyrmathorthopoly, BadStdDevError, OrthopolyError);
+pyo3::create_exception!(pyrmathorthopoly, BadCorrelationError, OrthopolyError);
+pyo3::create_exception!(pyrmathorthopoly, UnavailableError, OrthopolyError);
+pyo3::create_exception!(pyrmathorthopoly, NearLimitWarning, PyUserWarning);
 pyo3::create_exception!(pyrmathorthopoly, BatchLengthError, PyValueError);
+
+/// Value and derivative of a measured call; an unavailable field is None with a reason.
+#[pyclass(module = "pyrmathorthopoly", get_all)]
+pub(super) struct UncertainResult {
+    value: Py<PyAny>,
+    derivative: Py<PyAny>,
+    unavailable: Py<PyAny>,
+}
+#[pymethods]
+impl UncertainResult {
+    #[new]
+    fn new(value: Py<PyAny>, derivative: Py<PyAny>, unavailable: Py<PyAny>) -> Self {
+        Self {
+            value,
+            derivative,
+            unavailable,
+        }
+    }
+    fn __iter__(&self, py: Python<'_>) -> PyResult<Py<PyAny>> {
+        let pair = pyo3::types::PyTuple::new(py, [&self.value, &self.derivative])?;
+        Ok(pair.try_iter()?.into_any().unbind())
+    }
+    fn __repr__(&self, py: Python<'_>) -> PyResult<String> {
+        Ok(format!(
+            "UncertainResult(value={}, derivative={}, unavailable={})",
+            self.value.bind(py).repr()?,
+            self.derivative.bind(py).repr()?,
+            self.unavailable.bind(py).repr()?
+        ))
+    }
+}
 pyo3::create_exception!(pyrmathorthopoly, LibraryNotFoundError, PyOSError);
 pub(super) fn map(error: Error) -> PyErr {
     detail(Some(error), 0)
