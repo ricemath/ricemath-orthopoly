@@ -202,11 +202,6 @@ public final class UncertainTest {
             != null, "boundary parameter rejected");
     }
 
-    /**
-     * Runs the checks.
-     *
-     * @param argv not used
-     */
     /** Given float inputs, when the f32 Propagate methods run, then they match the double form closely. */
     private static void f32() {
         Propagated d = Orthopoly.legendrePPropagate(3, new double[] {0.5}, new double[] {0.25}, null);
@@ -221,6 +216,11 @@ public final class UncertainTest {
             == ErrorKind.LENGTH_MISMATCH, "f32 length mismatch");
     }
 
+    /**
+     * Runs the checks.
+     *
+     * @param argv not used
+     */
     public static void main(String[] argv) {
         f32();
         measured();
