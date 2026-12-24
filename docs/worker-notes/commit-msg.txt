@@ -1,3 +1,0 @@
-perl: perltidy Measured.pm so the gate perltidy step passes
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
