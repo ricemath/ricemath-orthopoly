@@ -160,7 +160,7 @@ public final class UncertainTest {
     private static void correlated() {
         double[] in = {0.4, 0.9, 0.3};
         double[] sd = {0.02, 0.03, 0.05};
-        double[][] r = {{1.0, 0.5, -0.25}, {0.5, 1.0, 0.75}, {-0.25, 0.75, 1.0}};
+        double[][] r = {{1.0, 0.5, 0.25}, {0.5, 1.0, 0.5}, {0.25, 0.5, 1.0}};
         Propagated p = Orthopoly.jacobiPPropagate(4, in, sd, r);
         check(close(p.stdDev() * p.stdDev(), variance(p.gradient(), sd, r)), "correlated variance");
         PropagatedPair q = Orthopoly.jacobiPWithDerivativePropagate(4, in, sd, r);
