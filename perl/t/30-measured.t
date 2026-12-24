@@ -9,8 +9,11 @@ use Math::RiceMath::Orthopoly;
 
 my $root = File::Spec->catdir( $FindBin::Bin, File::Spec->updir, File::Spec->updir );
 my $ref  = File::Spec->catfile( $root, 'tests', 'data', 'uncertain_reference.tsv' );
-my $obj  = bless { value => 0.5, std_dev => 0.1 }, 'Math::RiceMath::Uncertain';
-my $inf  = 9**9**9;
+if ( !-e $ref ) {
+    plan( skip_all => 'repository checkout required' );
+}
+my $obj = bless { value => 0.5, std_dev => 0.1 }, 'Math::RiceMath::Uncertain';
+my $inf = 9**9**9;
 
 # Scenario: Plain Perl compatibility
 my $plain = Math::RiceMath::Orthopoly::legendre_p( 3, 0.5 );
