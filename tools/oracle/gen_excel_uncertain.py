@@ -100,3 +100,21 @@ for fn, cid, js, desc, ins in FAMILIES:
             f"    [{names}],\n  );\n}}\n"
         )
 Path("excel/src/uncertain.ts").write_text("".join(out))
+
+# register.ts: one line for each function, between two marker lines.
+reg = Path("excel/src/register.ts")
+text = reg.read_text()
+lines = []
+for fn, cid, js, desc, ins in FAMILIES:
+    for mid in ("", "_with_derivative"):
+        lines.append(f"  {cid}{mid.upper()}_U: u.{fn}{mid}_u,\n")
+begin, end = "  // _U begin\n", "  // _U end\n"
+block = begin + "".join(lines) + end
+if begin in text:
+    head, rest = text.split(begin, 1)
+    text = head + block + rest.split(end, 1)[1]
+else:
+    text = text.replace("};\n\nconst MODULE_NAME", block + "};\n\nconst MODULE_NAME", 1)
+    imp = 'import * as f from "./functions.ts";\n'
+    text = text.replace(imp, imp + 'import * as u from "./uncertain.ts";\n', 1)
+reg.write_text(text)

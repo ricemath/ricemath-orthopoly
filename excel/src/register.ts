@@ -2,6 +2,7 @@ import { load } from "../../wasm/js/orthopoly.js";
 import { setEngine, setErrorFactory } from "./engine.ts";
 import type { ExcelErrorCode } from "./engine.ts";
 import * as f from "./functions.ts";
+import * as u from "./uncertain.ts";
 
 // Ambient declarations for the few Office.js names used here (no typings package).
 declare const Office: { onReady(): Promise<unknown> };
@@ -58,6 +59,26 @@ const FUNCTIONS: Record<string, (...args: never[]) => unknown> = {
   GAUSS_JACOBI: f.gauss_jacobi,
   CHEBYSHEV_SERIES: f.chebyshev_series,
   LEGENDRE_SERIES: f.legendre_series,
+  // _U begin
+  CHEBYSHEV_T_U: u.chebyshev_t_u,
+  CHEBYSHEV_T_WITH_DERIVATIVE_U: u.chebyshev_t_with_derivative_u,
+  CHEBYSHEV_U_U: u.chebyshev_u_u,
+  CHEBYSHEV_U_WITH_DERIVATIVE_U: u.chebyshev_u_with_derivative_u,
+  GEGENBAUER_C_U: u.gegenbauer_c_u,
+  GEGENBAUER_C_WITH_DERIVATIVE_U: u.gegenbauer_c_with_derivative_u,
+  HERMITE_H_U: u.hermite_h_u,
+  HERMITE_H_WITH_DERIVATIVE_U: u.hermite_h_with_derivative_u,
+  HERMITE_HE_U: u.hermite_he_u,
+  HERMITE_HE_WITH_DERIVATIVE_U: u.hermite_he_with_derivative_u,
+  JACOBI_P_U: u.jacobi_p_u,
+  JACOBI_P_WITH_DERIVATIVE_U: u.jacobi_p_with_derivative_u,
+  LAGUERRE_L_U: u.laguerre_l_u,
+  LAGUERRE_L_WITH_DERIVATIVE_U: u.laguerre_l_with_derivative_u,
+  GEN_LAGUERRE_L_U: u.gen_laguerre_l_u,
+  GEN_LAGUERRE_L_WITH_DERIVATIVE_U: u.gen_laguerre_l_with_derivative_u,
+  LEGENDRE_P_U: u.legendre_p_u,
+  LEGENDRE_P_WITH_DERIVATIVE_U: u.legendre_p_with_derivative_u,
+  // _U end
 };
 
 const MODULE_NAME = "ricemath_orthopoly_wasm.wasm";
