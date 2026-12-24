@@ -189,6 +189,26 @@ In R, the functions with the prefix `op_` above cover these.
 
 Not in this language: chebyshev_t_u, chebyshev_t_propagate, chebyshev_t_with_derivative_u, chebyshev_t_with_derivative_propagate, chebyshev_u_with_derivative_u, chebyshev_u_with_derivative_propagate, gegenbauer_c_u, gegenbauer_c_propagate, gegenbauer_c_with_derivative_u, gegenbauer_c_with_derivative_propagate, hermite_h_u, hermite_h_propagate, hermite_h_with_derivative_u, hermite_h_with_derivative_propagate, hermite_he_u, hermite_he_propagate, hermite_he_with_derivative_u, hermite_he_with_derivative_propagate, jacobi_p_u, jacobi_p_propagate, jacobi_p_with_derivative_u, jacobi_p_with_derivative_propagate, laguerre_l_u, laguerre_l_propagate, laguerre_l_with_derivative_u, laguerre_l_with_derivative_propagate, gen_laguerre_l_u, gen_laguerre_l_propagate, gen_laguerre_l_with_derivative_u, gen_laguerre_l_with_derivative_propagate, legendre_p_u, legendre_p_propagate, legendre_p_with_derivative_u, legendre_p_with_derivative_propagate
 
+## Measured inputs (uncertainty)
+
+This section is separate from the plain calls above. You do not need it to use the package.
+
+An input of an in-scope function may also be an S3 object of class `uncertain` that has the accessors `nominal()` and `std_dev()`. The function keeps its name. A measured call does not take a batch (`op_eval_all`).
+
+Side by side:
+
+```r
+nominal <- function(x) x$value
+std_dev <- function(x) x$sd
+x <- structure(list(value = 0.3, sd = 0.01), class = "uncertain")
+
+plain <- op_eval("legendre_p", 3, 0.3)
+measured <- op_eval("legendre_p", 3, x)
+```
+
+- Plain calls do not change: the types, the errors and the result bits are the same, and no uncertainty code is run.
+- A rejected measured call signals the error class of the binding with the input name. Near a corner or an input limit, the result comes with a `near_limit` warning.
+
 ## Release notes
 
 ### R 0.1.0

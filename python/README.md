@@ -2337,6 +2337,28 @@ JACOBI 7
 
 **Method:** It is an integer enumeration, so a plain integer code works in its place.
 
+## Measured inputs (uncertainty)
+
+This section is separate from the plain calls above. You do not need it to use the package.
+
+A scalar argument of an in-scope function may also be an object with numeric `nominal` and `std_dev` attributes. The function keeps its name. The result is built from the same operators as the inputs, so one measured input used in two calls keeps its correlation. A `_with_derivative` call returns an `UncertainResult` with `value`, `derivative` and `unavailable`. An `_all` call does not take a measured element.
+
+Side by side:
+
+```python
+import pyrmathorthopoly as op
+
+class Measured:
+    def __init__(self, nominal, std_dev):
+        self.nominal, self.std_dev = nominal, std_dev
+
+plain = op.legendre_p(3, 0.3)
+measured = op.legendre_p(3, Measured(0.3, 0.01))
+```
+
+- Plain calls do not change: the types, the errors and the result bits are the same, and no uncertainty code is loaded.
+- A rejected measured call raises the error class of the binding with the input name. A bad `std_dev` raises `BadStdDevError`. Near a corner or an input limit, the result comes with `NearLimitWarning`.
+
 ## Errors
 
 The library errors are subclasses of `OrthopolyError`, which is a subclass of `Exception`. Catch `OrthopolyError` to catch all of them.
