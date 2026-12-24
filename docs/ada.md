@@ -78,6 +78,31 @@ ORDER_TOO_LARGE
 n = 1048577 is above the limit 1048576
 ```
 
+## Numbers with an uncertainty
+
+The plain example above comes first and does not change. Some inputs come from a measurement and have a standard deviation. The generic package `Ricemath_Orthopoly_Uncertain` gives each polynomial function (the value and the `_With_Derivative` forms) a same-name overload that takes a `Measured` for each real input, in the order of the plain function. The order `N` stays a plain integer. The package is in `ada/src/ricemath_orthopoly_uncertain.ads`, and the program `ada/examples/uncertain_main.adb` calls both forms.
+
+Both calls side by side (`Base` is `Ricemath_Orthopoly_F64`):
+
+```ada
+package Plain is new Ricemath_Orthopoly_Legendre (Base);
+package Measure is new Ricemath_Orthopoly_Uncertain (Base);
+use Plain;
+use Measure;
+
+Item  : constant Base.Value_Result := Legendre_P (3, 0.5);
+Fancy : constant Measure.Result :=
+  Legendre_P (3, Measure.Make (0.5, 0.01));
+```
+
+`Measure.Value (Fancy)` is the plain result, bit for bit. `Measure.Std_Dev (Fancy)` is the propagated standard deviation, and `Measure.Gradient_Of (Fancy)` is the exact partial derivatives in the order of the inputs. A `Std_Dev` of 0 (`Measure.Exact`) is an exact input. Pass a `Correlation` as the last argument to give the correlation of the inputs (the default is the identity). The variance is the sum of g(i) g(j) u(i) u(j) r(i, j) over all i and j.
+
+To read a note, call `Measure.Note_Of (Fancy)`. A `Near_Limit` note names the input (`Measure.Alpha`, `Measure.Beta`, `Measure.Lambda` or `Measure.X`) whose range, nominal +/- 2 `Std_Dev`, reaches the edge of its domain, or the lambda = 0 corner of the Gegenbauer family. `Measure.Image (Fancy)` shows the value, the standard deviation and the note, for example `near_limit: alpha`.
+
+Errors: `Bad_Std_Dev` for a `Std_Dev` that is negative, infinite or NaN (the message names the input). `Input_Error` for an invalid nominal input or another core error (the message is the text of the core error). `Bad_Correlation` for a matrix that is not a correlation matrix. When a recurrence overflows, the output is unavailable: `Measure.Available` is false, `Measure.Reason` gives the reason, and reading its value raises `Unavailable_Output`. When every output of a call is unavailable, `All_Unavailable` is raised.
+
+Plain calls do not change.
+
 ## Functions
 
 ### Legendre_P
