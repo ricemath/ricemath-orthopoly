@@ -4,6 +4,7 @@
 import ctypes as ct
 from collections.abc import Callable
 from inspect import Parameter, Signature
+from typing import Any
 
 from . import _uncertain
 from ._errors import check
@@ -26,7 +27,7 @@ def _make(name: str, parameters: tuple[str, ...], kind: str, suffix: str) -> Cal
     )
     native = getattr(LIB, f"rm_orthopoly_{name}")
 
-    def evaluate(*args: float, **kwargs: float) -> float | tuple[float, float] | list[float]:
+    def evaluate(*args: float, **kwargs: float) -> Any:
         bound = signature.bind(*args, **kwargs).arguments
         count = bound["length" if kind == "_all" else "n"]
         if not isinstance(count, int) or count < 0 or count > ct.c_size_t(-1).value:
