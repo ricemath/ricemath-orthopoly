@@ -70,12 +70,12 @@ sub _throw_status {
     my ( $status, $detail ) = @_;
     my $field = ( split /\0/xms, $detail->name )[0];
     my $why   = ( split /\0/xms, $detail->reason )[0];
-    if ( $status == 10 ) { _fail( 'std_dev', 'std_dev must be finite and not negative' ) }
+    if ( $status == 10 ) { _fail( 'std_dev',     'std_dev must be finite and not negative' ) }
     if ( $status == 11 ) { _fail( 'correlation', 'the correlation matrix is not valid' ) }
     if ( $status == 12 ) { _fail( 'unavailable', 'no output has a valid std_dev near a seam' ) }
     my %data = ( status => $status );
-    $data{field}  = $field if $status >= 1 && $status <= 4;
-    $data{reason} = $why   if $status == 1 || $status == 5;
+    $data{field}           = $field if $status >= 1 && $status <= 4;
+    $data{reason}          = $why   if $status == 1 || $status == 5;
     @data{qw(value limit)} = ( $detail->value, $detail->limit )
         if $status == 2 || $status == 3;
     return $error_class->throw(%data);
@@ -105,9 +105,9 @@ sub _item {
 
 # Same-name measured call. $spec is [ffi, cname, names, mode, real]; 'n' stays exact.
 sub call {
-    my ( $spec, @args ) = @_;
+    my ( $spec, @args )                       = @_;
     my ( $ffi, $cname, $names, $mode, $real ) = @{$spec};
-    my ( $n, $value, $sd, $input ) = _gather( $names, \@args );
+    my ( $n, $value, $sd, $input )            = _gather( $names, \@args );
     my $count = @{$value};
     my $k     = $mode eq 'pair' ? 2 : 1;
     my %out   = (
