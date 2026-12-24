@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "ricemath_orthopoly.h"
+#include "ricemath_orthopoly_uncertain.h"
 typedef int32_t (*invoke)(const double *, double *, rm_orthopoly_error *);
 typedef struct {
     const char *name;
@@ -32,6 +33,16 @@ typedef struct {
     int scalar_output;
     int work_factor;
 } slice_binding;
+typedef int32_t (*measured_invoke)(size_t, const double *, const double *, double *, double *,
+                                   double *, uint32_t *, rm_orthopoly_error *);
+typedef struct {
+    const char *name;
+    int inputs;
+    int outputs;
+    const char *labels;
+    measured_invoke f64;
+    measured_invoke f32;
+} measured_binding;
 #include "ricemath_orthopoly_mex_table.h"
 static void invalid(void) {
     mexErrMsgIdAndTxt("ricemath:orthopoly:invalid_input", "Invalid command, type, shape or argument count");
@@ -207,6 +218,73 @@ static void evaluate_slice(const slice_binding *entry, mxArray **result,
     slice_status(status, &detail);
 }
 
+static void measured_check(const mxArray *array, int count) {
+    if (!mxIsDouble(array) || mxIsComplex(array) || (int)mxGetNumberOfElements(array) != count) {
+        invalid();
+    }
+}
+static mxArray *measured_result(const measured_binding *entry, const double *values,
+                                const double *devs, const double *grad, const uint32_t *notes) {
+    const char *fields[5] = {"value", "std_dev", "gradient", "note", "names"};
+    mxArray *result = mxCreateStructMatrix(1, 1, 5, fields);
+    const mwSize rows = (mwSize)entry->outputs;
+    const mwSize cols = (mwSize)entry->inputs;
+    mxArray *value = mxCreateDoubleMatrix(rows, 1, mxREAL);
+    mxArray *dev = mxCreateDoubleMatrix(rows, 1, mxREAL);
+    mxArray *gradient = mxCreateDoubleMatrix(rows, cols, mxREAL);
+    mxArray *note = mxCreateDoubleMatrix(rows, 2, mxREAL);
+    for (mwSize row = 0; row < rows; ++row) {
+        mxGetPr(value)[row] = values[row];
+        mxGetPr(dev)[row] = devs[row];
+        for (mwSize col = 0; col < cols; ++col) {
+            mxGetPr(gradient)[(size_t)row + (size_t)col * (size_t)rows] =
+                grad[(size_t)row * (size_t)cols + (size_t)col];
+        }
+        mxGetPr(note)[row] = (double)(notes[row] & 255u);
+        mxGetPr(note)[(size_t)row + (size_t)rows] = (double)(notes[row] >> 8);
+    }
+    mxSetFieldByNumber(result, 0, 0, value);
+    mxSetFieldByNumber(result, 0, 1, dev);
+    mxSetFieldByNumber(result, 0, 2, gradient);
+    mxSetFieldByNumber(result, 0, 3, note);
+    mxSetFieldByNumber(result, 0, 4, mxCreateString(entry->labels));
+    return result;
+}
+/* measured, name, n, values, std_devs, single: propagate through the C uncertainty ABI. */
+static void evaluate_measured(mxArray **result, int nrhs, const mxArray **prhs) {
+    char name[96];
+    if (nrhs != 6 || !mxIsChar(prhs[1]) || mxGetString(prhs[1], name, sizeof(name)) != 0 ||
+        mxGetNumberOfElements(prhs[2]) != 1) { invalid(); return; }
+    for (size_t index = 0; index < sizeof(measured_bindings) / sizeof(measured_bindings[0]);
+         ++index) {
+        const measured_binding *entry = &measured_bindings[index];
+        if (strcmp(name, entry->name) != 0) { continue; }
+        const double order = number(prhs[2], 0);
+        check_integer(order, 'n');
+        measured_check(prhs[3], entry->inputs);
+        measured_check(prhs[4], entry->inputs);
+        double out_value[2] = {0};
+        double out_dev[2] = {0};
+        double grad[8] = {0};
+        uint32_t notes[2] = {0};
+        rm_orthopoly_error detail = {0};
+        const int32_t status = (mxGetScalar(prhs[5]) != 0 ? entry->f32 : entry->f64)(
+            (size_t)order, mxGetPr(prhs[3]), mxGetPr(prhs[4]), out_value, out_dev, grad, notes,
+            &detail);
+        if (status == RM_ORTHOPOLY_BAD_STD_DEV) {
+            mexErrMsgIdAndTxt("ricemath:orthopoly:bad_std_dev", "%s: %s", detail.name, detail.reason);
+        }
+        if (status == RM_ORTHOPOLY_UNAVAILABLE || status == RM_ORTHOPOLY_BAD_CORRELATION) {
+            mexErrMsgIdAndTxt("ricemath:orthopoly:unavailable",
+                              "%s: %s", detail.name, detail.reason);
+        }
+        slice_status(status, &detail);
+        *result = measured_result(entry, out_value, out_dev, grad, notes);
+        return;
+    }
+    invalid();
+}
+
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
     char command[96];
     if (nlhs > 1 || nrhs < 1 || !mxIsChar(prhs[0]) ||
@@ -216,6 +294,10 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
         const double status = number(prhs[1], 0);
         check_integer(status, 'i');
         plhs[0] = mxCreateString(rm_orthopoly_status_name((int32_t)status));
+        return;
+    }
+    if (strcmp(command, "measured") == 0) {
+        evaluate_measured(&plhs[0], nrhs, prhs);
         return;
     }
     for (size_t index = 0; index < sizeof(bindings) / sizeof(bindings[0]); ++index) {

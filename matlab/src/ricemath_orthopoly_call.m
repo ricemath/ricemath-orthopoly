@@ -19,6 +19,10 @@ function [result, err] = ricemath_orthopoly_call(name, slice, varargin)
 end
 
 function result = call_gateway(name, slice, args)
+    if ~slice && any(cellfun(@(v) ~isnumeric(v), args))
+        result = measured_call(name, args);
+        return
+    end
     if ~slice && all(cellfun(@isscalar, args))
         for index = 1:numel(args)
             check_real(args{index});
@@ -59,6 +63,78 @@ function result = call_gateway(name, slice, args)
         args{index} = repmat(value, dimensions ./ max(sizes, 1));
     end
     result = ricemath_orthopoly_mex(name, args{:});
+end
+
+function result = measured_call(name, args)
+    % Evaluate scalar measured structs mixed with plain numbers; the order stays exact.
+    count = numel(args) - 1;
+    values = zeros(1, count);
+    devs = zeros(1, count);
+    use_single = false;
+    order = 0;
+    for index = 1:numel(args)
+        item = args{index};
+        dev = 0;
+        if isstruct(item)
+            if index == 1 || ~isscalar(item) || ~isfield(item, 'value') || ...
+                    ~isfield(item, 'std_dev')
+                error('ricemath:orthopoly:invalid_input', ...
+                      'measured: a measured input must be a scalar struct with value and std_dev');
+            end
+            dev = item.std_dev;
+            item = item.value;
+            check_scalar(dev);
+        end
+        check_scalar(item);
+        use_single = use_single || isa(item, 'single') || isa(dev, 'single');
+        if index > 1
+            values(index - 1) = double(item);
+            devs(index - 1) = double(dev);
+        else
+            order = double(item);
+        end
+    end
+    raw = ricemath_orthopoly_mex('measured', name, order, values, devs, use_single);
+    result = shape_measured(raw, use_single);
+end
+
+function check_scalar(value)
+    if ~isnumeric(value) || ~isreal(value) || ~isscalar(value) || issparse(value)
+        error('ricemath:orthopoly:invalid_input', ...
+              'measured: values must be real numeric scalars');
+    end
+end
+
+function result = shape_measured(raw, use_single)
+    % Build value/std_dev/gradient/unavailable and warn for near_limit notes.
+    labels = strsplit(raw.names, ',');
+    rows = numel(raw.value);
+    items = cell(1, rows);
+    for row = 1:rows
+        item = struct('value', raw.value(row), 'std_dev', raw.std_dev(row), ...
+                      'gradient', raw.gradient(row, :), 'unavailable', '');
+        if use_single
+            item.value = single(item.value);
+            item.std_dev = single(item.std_dev);
+        end
+        kind = raw.note(row, 1);
+        position = raw.note(row, 2);
+        text = 'input';
+        if kind > 0 && position >= 1 && position <= numel(labels)
+            text = labels{position};
+        end
+        if kind == 1
+            warning('ricemath:orthopoly:near_limit', ...
+                    'near_limit: input %s is within two standard deviations of a limit', text);
+        elseif kind == 2
+            item.unavailable = ['jump near input ', text];
+        end
+        items{row} = item;
+    end
+    result = items{1};
+    if rows == 2
+        result = struct('value', items{1}, 'derivative', items{2});
+    end
 end
 
 function check_real(value)
