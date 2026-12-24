@@ -8,7 +8,6 @@ The patterns mirror the scratch and build block of .gitignore.
 
 import fnmatch
 import os
-import subprocess
 import sys
 from pathlib import Path
 
@@ -65,18 +64,9 @@ def _walk_files(root: Path) -> list[str]:
     return files
 
 
-def tracked_files(root: Path) -> list[str]:
-    """Files that git tracks; without git, the files of the copy."""
-    try:
-        # Fixed argument list, no shell, and the repository root is ours.
-        out = subprocess.run(  # noqa: S603 -- fixed argument list, no shell
-            ["git", "-C", str(root), "ls-files", "-z"],  # noqa: S607 -- git from PATH
-            check=True,
-            capture_output=True,
-        ).stdout
-    except (OSError, subprocess.CalledProcessError):
-        return _walk_files(root)
-    return [p for p in out.decode("utf-8", "surrogateescape").split("\0") if p]
+def _null_list(data: bytes) -> list[str]:
+    """Split a NUL-separated list of paths, as git ls-files -z writes it."""
+    return [p for p in data.decode("utf-8", "surrogateescape").split("\0") if p]
 
 
 def _fail(message: str) -> None:
@@ -122,8 +112,13 @@ def main() -> None:
     if "--self-test" in sys.argv[1:]:
         self_test()
         return
+    # --null: the list comes on stdin from git ls-files -z; without it, the files of this copy.
+    if "--null" in sys.argv[1:]:
+        paths = _null_list(sys.stdin.buffer.read())
+    else:
+        paths = _walk_files(Path.cwd())
     found = []
-    for path in tracked_files(Path.cwd()):
+    for path in paths:
         rule = offending(path)
         if rule is not None:
             found.append((path, rule))
