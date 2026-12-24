@@ -220,7 +220,6 @@ unsigned run_docs(HMODULE dll, const char *path);
 #define TEST_rectable(name) { double e[16]; const double d[5] = {0}; XLOPER12 *q[5] = {NULL, make_range(1, NULL, 5), make_range(2, NULL, 5), NULL, NULL}; \
     check(rm_orthopoly_##name(0, 0, 0, e, e + 5, 5, NULL) == 0); check_result(call_udf(symbol, "BQQ", d, q), e, 10, 0); \
     q[2] = make_range(2, NULL, 4); check_error(call_udf(symbol, "BQQ", d, q), xlerrValue); }
-#define UDFU(name, id, shape, help)
 #define UDF(name, id, shape, help) static int test_##name(HMODULE dll) { FARPROC symbol = GetProcAddress(dll, "xll_" #name); if (symbol == NULL) { return 1; } TEST_##shape(name); return 0; }
 #include "udf_list.h"
 #undef UDF
