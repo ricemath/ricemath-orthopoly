@@ -1,0 +1,1 @@
+- start: reading AGENTS.md, gate output shows perl Makefile.PL/dist steps; find which fails
