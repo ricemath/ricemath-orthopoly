@@ -20,6 +20,8 @@ package body Uncertain_Tests is
    package Jac is new Ricemath_Orthopoly_Jacobi (Base);
    package Lag is new Ricemath_Orthopoly_Laguerre (Base);
    package Leg is new Ricemath_Orthopoly_Legendre (Base);
+   use type U.Note_Kind;
+   use type U.Input_Name;
 
    pragma Style_Checks ("-s");  --  Test helpers have no separate spec.
 
@@ -197,7 +199,6 @@ package body Uncertain_Tests is
    procedure Invalid_Inputs (T : in out Test) is
       pragma Unreferenced (T);
       Seen : Natural := 0;
-      Zero : constant Long_Float := 0.0;
 
       procedure Call (Which : Positive);
       procedure Call (Which : Positive) is
@@ -208,10 +209,10 @@ package body Uncertain_Tests is
                R := U.Legendre_P (2, (0.5, -1.0));
 
             when 2      =>
-               R := U.Legendre_P (2, (0.5, 1.0 / Zero));
+               R := U.Legendre_P (2, (0.5, Base.Infinity));
 
             when 3      =>
-               R := U.Legendre_P (2, (1.0 / Zero, 0.1));
+               R := U.Legendre_P (2, (Base.Infinity, 0.1));
 
             when others =>
                R := U.Gen_Laguerre_L (2, (-2.0, 0.1), (0.5, 0.1));
