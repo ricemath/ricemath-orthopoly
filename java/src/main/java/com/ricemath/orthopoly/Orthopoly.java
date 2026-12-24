@@ -1917,4 +1917,272 @@ public final class Orthopoly {
     public static long maxOrder() {
         return Native.number("max_order");
     }
+
+    private static final String[] IN_X = {"x"};
+    private static final String[] IN_LAMBDA_X = {"lambda", "x"};
+    private static final String[] IN_ALPHA_X = {"alpha", "x"};
+    private static final String[] IN_JACOBI = {"alpha", "beta", "x"};
+
+    /**
+     * Propagates uncertainty through the Legendre P polynomial of order {@code n}. The inputs of
+     * every method that ends in Propagate are given in the order of the plain method: the
+     * parameters, then the point.
+     *
+     * @param n the order, 0 or more
+     * @param values the input values
+     * @param stdDevs the input standard deviations, finite and not negative
+     * @param corr the row-major correlation matrix with one row for each input, or null for the identity
+     * @return the value, its standard deviation, its gradient and its warnings
+     * @throws OrthopolyException when the library rejects the input
+     */
+    public static Propagated legendrePPropagate(long n, double[] values, double[] stdDevs, double[][] corr) {
+        return Uncertain.one("legendre_p_propagate", n, IN_X, values, stdDevs, corr);
+    }
+
+    /**
+     * Propagates uncertainty through the Legendre P polynomial and its derivative.
+     *
+     * @param n the order, 0 or more
+     * @param values the input values
+     * @param stdDevs the input standard deviations, finite and not negative
+     * @param corr the correlation matrix, or null for the identity
+     * @return the results for the value and for the derivative
+     * @throws OrthopolyException when the library rejects the input
+     */
+    public static PropagatedPair legendrePWithDerivativePropagate(long n, double[] values, double[] stdDevs,
+        double[][] corr) {
+        return Uncertain.two("legendre_p_with_derivative_propagate", n, IN_X, values, stdDevs, corr);
+    }
+
+    /**
+     * Propagates uncertainty through the Chebyshev T polynomial.
+     *
+     * @param n the order, 0 or more
+     * @param values the input values
+     * @param stdDevs the input standard deviations, finite and not negative
+     * @param corr the correlation matrix, or null for the identity
+     * @return the value, its standard deviation, its gradient and its warnings
+     * @throws OrthopolyException when the library rejects the input
+     */
+    public static Propagated chebyshevTPropagate(long n, double[] values, double[] stdDevs, double[][] corr) {
+        return Uncertain.one("chebyshev_t_propagate", n, IN_X, values, stdDevs, corr);
+    }
+
+    /**
+     * Propagates uncertainty through the Chebyshev T polynomial and its derivative.
+     *
+     * @param n the order, 0 or more
+     * @param values the input values
+     * @param stdDevs the input standard deviations, finite and not negative
+     * @param corr the correlation matrix, or null for the identity
+     * @return the results for the value and for the derivative
+     * @throws OrthopolyException when the library rejects the input
+     */
+    public static PropagatedPair chebyshevTWithDerivativePropagate(long n, double[] values, double[] stdDevs,
+        double[][] corr) {
+        return Uncertain.two("chebyshev_t_with_derivative_propagate", n, IN_X, values, stdDevs, corr);
+    }
+
+    /**
+     * Propagates uncertainty through the Chebyshev U polynomial.
+     *
+     * @param n the order, 0 or more
+     * @param values the input values
+     * @param stdDevs the input standard deviations, finite and not negative
+     * @param corr the correlation matrix, or null for the identity
+     * @return the value, its standard deviation, its gradient and its warnings
+     * @throws OrthopolyException when the library rejects the input
+     */
+    public static Propagated chebyshevUPropagate(long n, double[] values, double[] stdDevs, double[][] corr) {
+        return Uncertain.one("chebyshev_u_propagate", n, IN_X, values, stdDevs, corr);
+    }
+
+    /**
+     * Propagates uncertainty through the Chebyshev U polynomial and its derivative.
+     *
+     * @param n the order, 0 or more
+     * @param values the input values
+     * @param stdDevs the input standard deviations, finite and not negative
+     * @param corr the correlation matrix, or null for the identity
+     * @return the results for the value and for the derivative
+     * @throws OrthopolyException when the library rejects the input
+     */
+    public static PropagatedPair chebyshevUWithDerivativePropagate(long n, double[] values, double[] stdDevs,
+        double[][] corr) {
+        return Uncertain.two("chebyshev_u_with_derivative_propagate", n, IN_X, values, stdDevs, corr);
+    }
+
+    /**
+     * Propagates uncertainty through the Hermite H polynomial (physicists).
+     *
+     * @param n the order, 0 or more
+     * @param values the input values
+     * @param stdDevs the input standard deviations, finite and not negative
+     * @param corr the correlation matrix, or null for the identity
+     * @return the value, its standard deviation, its gradient and its warnings
+     * @throws OrthopolyException when the library rejects the input
+     */
+    public static Propagated hermiteHPropagate(long n, double[] values, double[] stdDevs, double[][] corr) {
+        return Uncertain.one("hermite_h_propagate", n, IN_X, values, stdDevs, corr);
+    }
+
+    /**
+     * Propagates uncertainty through the Hermite H polynomial and its derivative.
+     *
+     * @param n the order, 0 or more
+     * @param values the input values
+     * @param stdDevs the input standard deviations, finite and not negative
+     * @param corr the correlation matrix, or null for the identity
+     * @return the results for the value and for the derivative
+     * @throws OrthopolyException when the library rejects the input
+     */
+    public static PropagatedPair hermiteHWithDerivativePropagate(long n, double[] values, double[] stdDevs,
+        double[][] corr) {
+        return Uncertain.two("hermite_h_with_derivative_propagate", n, IN_X, values, stdDevs, corr);
+    }
+
+    /**
+     * Propagates uncertainty through the Hermite He polynomial (probabilists).
+     *
+     * @param n the order, 0 or more
+     * @param values the input values
+     * @param stdDevs the input standard deviations, finite and not negative
+     * @param corr the correlation matrix, or null for the identity
+     * @return the value, its standard deviation, its gradient and its warnings
+     * @throws OrthopolyException when the library rejects the input
+     */
+    public static Propagated hermiteHePropagate(long n, double[] values, double[] stdDevs, double[][] corr) {
+        return Uncertain.one("hermite_he_propagate", n, IN_X, values, stdDevs, corr);
+    }
+
+    /**
+     * Propagates uncertainty through the Hermite He polynomial and its derivative.
+     *
+     * @param n the order, 0 or more
+     * @param values the input values
+     * @param stdDevs the input standard deviations, finite and not negative
+     * @param corr the correlation matrix, or null for the identity
+     * @return the results for the value and for the derivative
+     * @throws OrthopolyException when the library rejects the input
+     */
+    public static PropagatedPair hermiteHeWithDerivativePropagate(long n, double[] values, double[] stdDevs,
+        double[][] corr) {
+        return Uncertain.two("hermite_he_with_derivative_propagate", n, IN_X, values, stdDevs, corr);
+    }
+
+    /**
+     * Propagates uncertainty through the Laguerre L polynomial.
+     *
+     * @param n the order, 0 or more
+     * @param values the input values
+     * @param stdDevs the input standard deviations, finite and not negative
+     * @param corr the correlation matrix, or null for the identity
+     * @return the value, its standard deviation, its gradient and its warnings
+     * @throws OrthopolyException when the library rejects the input
+     */
+    public static Propagated laguerreLPropagate(long n, double[] values, double[] stdDevs, double[][] corr) {
+        return Uncertain.one("laguerre_l_propagate", n, IN_X, values, stdDevs, corr);
+    }
+
+    /**
+     * Propagates uncertainty through the Laguerre L polynomial and its derivative.
+     *
+     * @param n the order, 0 or more
+     * @param values the input values
+     * @param stdDevs the input standard deviations, finite and not negative
+     * @param corr the correlation matrix, or null for the identity
+     * @return the results for the value and for the derivative
+     * @throws OrthopolyException when the library rejects the input
+     */
+    public static PropagatedPair laguerreLWithDerivativePropagate(long n, double[] values, double[] stdDevs,
+        double[][] corr) {
+        return Uncertain.two("laguerre_l_with_derivative_propagate", n, IN_X, values, stdDevs, corr);
+    }
+
+    /**
+     * Propagates uncertainty through the Gegenbauer C polynomial. The inputs are lambda, then x.
+     *
+     * @param n the order, 0 or more
+     * @param values the input values
+     * @param stdDevs the input standard deviations, finite and not negative
+     * @param corr the correlation matrix, or null for the identity
+     * @return the value, its standard deviation, its gradient and its warnings
+     * @throws OrthopolyException when the library rejects the input
+     */
+    public static Propagated gegenbauerCPropagate(long n, double[] values, double[] stdDevs, double[][] corr) {
+        return Uncertain.one("gegenbauer_c_propagate", n, IN_LAMBDA_X, values, stdDevs, corr);
+    }
+
+    /**
+     * Propagates uncertainty through the Gegenbauer C polynomial and its derivative.
+     *
+     * @param n the order, 0 or more
+     * @param values the input values: lambda, then x
+     * @param stdDevs the input standard deviations, finite and not negative
+     * @param corr the correlation matrix, or null for the identity
+     * @return the results for the value and for the derivative
+     * @throws OrthopolyException when the library rejects the input
+     */
+    public static PropagatedPair gegenbauerCWithDerivativePropagate(long n, double[] values, double[] stdDevs,
+        double[][] corr) {
+        return Uncertain.two("gegenbauer_c_with_derivative_propagate", n, IN_LAMBDA_X, values, stdDevs, corr);
+    }
+
+    /**
+     * Propagates uncertainty through the generalized Laguerre polynomial. The inputs are alpha, then x.
+     *
+     * @param n the order, 0 or more
+     * @param values the input values
+     * @param stdDevs the input standard deviations, finite and not negative
+     * @param corr the correlation matrix, or null for the identity
+     * @return the value, its standard deviation, its gradient and its warnings
+     * @throws OrthopolyException when the library rejects the input
+     */
+    public static Propagated genLaguerreLPropagate(long n, double[] values, double[] stdDevs, double[][] corr) {
+        return Uncertain.one("gen_laguerre_l_propagate", n, IN_ALPHA_X, values, stdDevs, corr);
+    }
+
+    /**
+     * Propagates uncertainty through the generalized Laguerre polynomial and its derivative.
+     *
+     * @param n the order, 0 or more
+     * @param values the input values: alpha, then x
+     * @param stdDevs the input standard deviations, finite and not negative
+     * @param corr the correlation matrix, or null for the identity
+     * @return the results for the value and for the derivative
+     * @throws OrthopolyException when the library rejects the input
+     */
+    public static PropagatedPair genLaguerreLWithDerivativePropagate(long n, double[] values, double[] stdDevs,
+        double[][] corr) {
+        return Uncertain.two("gen_laguerre_l_with_derivative_propagate", n, IN_ALPHA_X, values, stdDevs, corr);
+    }
+
+    /**
+     * Propagates uncertainty through the Jacobi P polynomial. The inputs are alpha, beta, then x.
+     *
+     * @param n the order, 0 or more
+     * @param values the input values
+     * @param stdDevs the input standard deviations, finite and not negative
+     * @param corr the correlation matrix, or null for the identity
+     * @return the value, its standard deviation, its gradient and its warnings
+     * @throws OrthopolyException when the library rejects the input
+     */
+    public static Propagated jacobiPPropagate(long n, double[] values, double[] stdDevs, double[][] corr) {
+        return Uncertain.one("jacobi_p_propagate", n, IN_JACOBI, values, stdDevs, corr);
+    }
+
+    /**
+     * Propagates uncertainty through the Jacobi P polynomial and its derivative.
+     *
+     * @param n the order, 0 or more
+     * @param values the input values: alpha, beta, then x
+     * @param stdDevs the input standard deviations, finite and not negative
+     * @param corr the correlation matrix, or null for the identity
+     * @return the results for the value and for the derivative
+     * @throws OrthopolyException when the library rejects the input
+     */
+    public static PropagatedPair jacobiPWithDerivativePropagate(long n, double[] values, double[] stdDevs,
+        double[][] corr) {
+        return Uncertain.two("jacobi_p_with_derivative_propagate", n, IN_JACOBI, values, stdDevs, corr);
+    }
 }
