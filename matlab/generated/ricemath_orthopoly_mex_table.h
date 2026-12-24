@@ -18,7 +18,7 @@ static int32_t measured_legendre_p_f32(size_t n, const double *v, const double *
     float fv[1], fs[1], fov[1], fos[1], fg[1];
     for (int i = 0; i < 1; ++i) { fv[i] = (float)v[i]; fs[i] = (float)s[i]; }
     const int32_t status = rm_orthopoly_legendre_p_propagate_f32(n, fv, fs, NULL, fov, fos, note, fg, detail);
-    for (int i = 0; i < 1; ++i) { ov[i] = (double)fov[i]; os[i] = (double)fos[i]; }}
+    for (int i = 0; i < 1; ++i) { ov[i] = (double)fov[i]; os[i] = (double)fos[i]; }
     for (int i = 0; i < 1; ++i) { g[i] = (double)fg[i]; }
     return status;
 }
@@ -45,7 +45,7 @@ static int32_t measured_legendre_p_with_derivative_f32(size_t n, const double *v
     float fv[1], fs[1], fov[2], fos[2], fg[2];
     for (int i = 0; i < 1; ++i) { fv[i] = (float)v[i]; fs[i] = (float)s[i]; }
     const int32_t status = rm_orthopoly_legendre_p_with_derivative_propagate_f32(n, fv, fs, NULL, fov, fos, note, fg, detail);
-    for (int i = 0; i < 2; ++i) { ov[i] = (double)fov[i]; os[i] = (double)fos[i]; }}
+    for (int i = 0; i < 2; ++i) { ov[i] = (double)fov[i]; os[i] = (double)fos[i]; }
     for (int i = 0; i < 2; ++i) { g[i] = (double)fg[i]; }
     return status;
 }
@@ -74,7 +74,7 @@ static int32_t measured_chebyshev_t_f32(size_t n, const double *v, const double 
     float fv[1], fs[1], fov[1], fos[1], fg[1];
     for (int i = 0; i < 1; ++i) { fv[i] = (float)v[i]; fs[i] = (float)s[i]; }
     const int32_t status = rm_orthopoly_chebyshev_t_propagate_f32(n, fv, fs, NULL, fov, fos, note, fg, detail);
-    for (int i = 0; i < 1; ++i) { ov[i] = (double)fov[i]; os[i] = (double)fos[i]; }}
+    for (int i = 0; i < 1; ++i) { ov[i] = (double)fov[i]; os[i] = (double)fos[i]; }
     for (int i = 0; i < 1; ++i) { g[i] = (double)fg[i]; }
     return status;
 }
@@ -101,7 +101,7 @@ static int32_t measured_chebyshev_t_with_derivative_f32(size_t n, const double *
     float fv[1], fs[1], fov[2], fos[2], fg[2];
     for (int i = 0; i < 1; ++i) { fv[i] = (float)v[i]; fs[i] = (float)s[i]; }
     const int32_t status = rm_orthopoly_chebyshev_t_with_derivative_propagate_f32(n, fv, fs, NULL, fov, fos, note, fg, detail);
-    for (int i = 0; i < 2; ++i) { ov[i] = (double)fov[i]; os[i] = (double)fos[i]; }}
+    for (int i = 0; i < 2; ++i) { ov[i] = (double)fov[i]; os[i] = (double)fos[i]; }
     for (int i = 0; i < 2; ++i) { g[i] = (double)fg[i]; }
     return status;
 }
@@ -130,7 +130,7 @@ static int32_t measured_chebyshev_u_f32(size_t n, const double *v, const double 
     float fv[1], fs[1], fov[1], fos[1], fg[1];
     for (int i = 0; i < 1; ++i) { fv[i] = (float)v[i]; fs[i] = (float)s[i]; }
     const int32_t status = rm_orthopoly_chebyshev_u_propagate_f32(n, fv, fs, NULL, fov, fos, note, fg, detail);
-    for (int i = 0; i < 1; ++i) { ov[i] = (double)fov[i]; os[i] = (double)fos[i]; }}
+    for (int i = 0; i < 1; ++i) { ov[i] = (double)fov[i]; os[i] = (double)fos[i]; }
     for (int i = 0; i < 1; ++i) { g[i] = (double)fg[i]; }
     return status;
 }
@@ -157,7 +157,7 @@ static int32_t measured_chebyshev_u_with_derivative_f32(size_t n, const double *
     float fv[1], fs[1], fov[2], fos[2], fg[2];
     for (int i = 0; i < 1; ++i) { fv[i] = (float)v[i]; fs[i] = (float)s[i]; }
     const int32_t status = rm_orthopoly_chebyshev_u_with_derivative_propagate_f32(n, fv, fs, NULL, fov, fos, note, fg, detail);
-    for (int i = 0; i < 2; ++i) { ov[i] = (double)fov[i]; os[i] = (double)fos[i]; }}
+    for (int i = 0; i < 2; ++i) { ov[i] = (double)fov[i]; os[i] = (double)fos[i]; }
     for (int i = 0; i < 2; ++i) { g[i] = (double)fg[i]; }
     return status;
 }
@@ -186,7 +186,7 @@ static int32_t measured_hermite_h_f32(size_t n, const double *v, const double *s
     float fv[1], fs[1], fov[1], fos[1], fg[1];
     for (int i = 0; i < 1; ++i) { fv[i] = (float)v[i]; fs[i] = (float)s[i]; }
     const int32_t status = rm_orthopoly_hermite_h_propagate_f32(n, fv, fs, NULL, fov, fos, note, fg, detail);
-    for (int i = 0; i < 1; ++i) { ov[i] = (double)fov[i]; os[i] = (double)fos[i]; }}
+    for (int i = 0; i < 1; ++i) { ov[i] = (double)fov[i]; os[i] = (double)fos[i]; }
     for (int i = 0; i < 1; ++i) { g[i] = (double)fg[i]; }
     return status;
 }
@@ -213,7 +213,7 @@ static int32_t measured_hermite_h_with_derivative_f32(size_t n, const double *v,
     float fv[1], fs[1], fov[2], fos[2], fg[2];
     for (int i = 0; i < 1; ++i) { fv[i] = (float)v[i]; fs[i] = (float)s[i]; }
     const int32_t status = rm_orthopoly_hermite_h_with_derivative_propagate_f32(n, fv, fs, NULL, fov, fos, note, fg, detail);
-    for (int i = 0; i < 2; ++i) { ov[i] = (double)fov[i]; os[i] = (double)fos[i]; }}
+    for (int i = 0; i < 2; ++i) { ov[i] = (double)fov[i]; os[i] = (double)fos[i]; }
     for (int i = 0; i < 2; ++i) { g[i] = (double)fg[i]; }
     return status;
 }
@@ -242,7 +242,7 @@ static int32_t measured_hermite_he_f32(size_t n, const double *v, const double *
     float fv[1], fs[1], fov[1], fos[1], fg[1];
     for (int i = 0; i < 1; ++i) { fv[i] = (float)v[i]; fs[i] = (float)s[i]; }
     const int32_t status = rm_orthopoly_hermite_he_propagate_f32(n, fv, fs, NULL, fov, fos, note, fg, detail);
-    for (int i = 0; i < 1; ++i) { ov[i] = (double)fov[i]; os[i] = (double)fos[i]; }}
+    for (int i = 0; i < 1; ++i) { ov[i] = (double)fov[i]; os[i] = (double)fos[i]; }
     for (int i = 0; i < 1; ++i) { g[i] = (double)fg[i]; }
     return status;
 }
@@ -269,7 +269,7 @@ static int32_t measured_hermite_he_with_derivative_f32(size_t n, const double *v
     float fv[1], fs[1], fov[2], fos[2], fg[2];
     for (int i = 0; i < 1; ++i) { fv[i] = (float)v[i]; fs[i] = (float)s[i]; }
     const int32_t status = rm_orthopoly_hermite_he_with_derivative_propagate_f32(n, fv, fs, NULL, fov, fos, note, fg, detail);
-    for (int i = 0; i < 2; ++i) { ov[i] = (double)fov[i]; os[i] = (double)fos[i]; }}
+    for (int i = 0; i < 2; ++i) { ov[i] = (double)fov[i]; os[i] = (double)fos[i]; }
     for (int i = 0; i < 2; ++i) { g[i] = (double)fg[i]; }
     return status;
 }
@@ -298,7 +298,7 @@ static int32_t measured_laguerre_l_f32(size_t n, const double *v, const double *
     float fv[1], fs[1], fov[1], fos[1], fg[1];
     for (int i = 0; i < 1; ++i) { fv[i] = (float)v[i]; fs[i] = (float)s[i]; }
     const int32_t status = rm_orthopoly_laguerre_l_propagate_f32(n, fv, fs, NULL, fov, fos, note, fg, detail);
-    for (int i = 0; i < 1; ++i) { ov[i] = (double)fov[i]; os[i] = (double)fos[i]; }}
+    for (int i = 0; i < 1; ++i) { ov[i] = (double)fov[i]; os[i] = (double)fos[i]; }
     for (int i = 0; i < 1; ++i) { g[i] = (double)fg[i]; }
     return status;
 }
@@ -325,7 +325,7 @@ static int32_t measured_laguerre_l_with_derivative_f32(size_t n, const double *v
     float fv[1], fs[1], fov[2], fos[2], fg[2];
     for (int i = 0; i < 1; ++i) { fv[i] = (float)v[i]; fs[i] = (float)s[i]; }
     const int32_t status = rm_orthopoly_laguerre_l_with_derivative_propagate_f32(n, fv, fs, NULL, fov, fos, note, fg, detail);
-    for (int i = 0; i < 2; ++i) { ov[i] = (double)fov[i]; os[i] = (double)fos[i]; }}
+    for (int i = 0; i < 2; ++i) { ov[i] = (double)fov[i]; os[i] = (double)fos[i]; }
     for (int i = 0; i < 2; ++i) { g[i] = (double)fg[i]; }
     return status;
 }
@@ -354,7 +354,7 @@ static int32_t measured_gen_laguerre_l_f32(size_t n, const double *v, const doub
     float fv[2], fs[2], fov[1], fos[1], fg[2];
     for (int i = 0; i < 2; ++i) { fv[i] = (float)v[i]; fs[i] = (float)s[i]; }
     const int32_t status = rm_orthopoly_gen_laguerre_l_propagate_f32(n, fv, fs, NULL, fov, fos, note, fg, detail);
-    for (int i = 0; i < 1; ++i) { ov[i] = (double)fov[i]; os[i] = (double)fos[i]; }}
+    for (int i = 0; i < 1; ++i) { ov[i] = (double)fov[i]; os[i] = (double)fos[i]; }
     for (int i = 0; i < 2; ++i) { g[i] = (double)fg[i]; }
     return status;
 }
@@ -381,7 +381,7 @@ static int32_t measured_gen_laguerre_l_with_derivative_f32(size_t n, const doubl
     float fv[2], fs[2], fov[2], fos[2], fg[4];
     for (int i = 0; i < 2; ++i) { fv[i] = (float)v[i]; fs[i] = (float)s[i]; }
     const int32_t status = rm_orthopoly_gen_laguerre_l_with_derivative_propagate_f32(n, fv, fs, NULL, fov, fos, note, fg, detail);
-    for (int i = 0; i < 2; ++i) { ov[i] = (double)fov[i]; os[i] = (double)fos[i]; }}
+    for (int i = 0; i < 2; ++i) { ov[i] = (double)fov[i]; os[i] = (double)fos[i]; }
     for (int i = 0; i < 4; ++i) { g[i] = (double)fg[i]; }
     return status;
 }
@@ -410,7 +410,7 @@ static int32_t measured_gegenbauer_c_f32(size_t n, const double *v, const double
     float fv[2], fs[2], fov[1], fos[1], fg[2];
     for (int i = 0; i < 2; ++i) { fv[i] = (float)v[i]; fs[i] = (float)s[i]; }
     const int32_t status = rm_orthopoly_gegenbauer_c_propagate_f32(n, fv, fs, NULL, fov, fos, note, fg, detail);
-    for (int i = 0; i < 1; ++i) { ov[i] = (double)fov[i]; os[i] = (double)fos[i]; }}
+    for (int i = 0; i < 1; ++i) { ov[i] = (double)fov[i]; os[i] = (double)fos[i]; }
     for (int i = 0; i < 2; ++i) { g[i] = (double)fg[i]; }
     return status;
 }
@@ -437,7 +437,7 @@ static int32_t measured_gegenbauer_c_with_derivative_f32(size_t n, const double 
     float fv[2], fs[2], fov[2], fos[2], fg[4];
     for (int i = 0; i < 2; ++i) { fv[i] = (float)v[i]; fs[i] = (float)s[i]; }
     const int32_t status = rm_orthopoly_gegenbauer_c_with_derivative_propagate_f32(n, fv, fs, NULL, fov, fos, note, fg, detail);
-    for (int i = 0; i < 2; ++i) { ov[i] = (double)fov[i]; os[i] = (double)fos[i]; }}
+    for (int i = 0; i < 2; ++i) { ov[i] = (double)fov[i]; os[i] = (double)fos[i]; }
     for (int i = 0; i < 4; ++i) { g[i] = (double)fg[i]; }
     return status;
 }
@@ -466,7 +466,7 @@ static int32_t measured_jacobi_p_f32(size_t n, const double *v, const double *s,
     float fv[3], fs[3], fov[1], fos[1], fg[3];
     for (int i = 0; i < 3; ++i) { fv[i] = (float)v[i]; fs[i] = (float)s[i]; }
     const int32_t status = rm_orthopoly_jacobi_p_propagate_f32(n, fv, fs, NULL, fov, fos, note, fg, detail);
-    for (int i = 0; i < 1; ++i) { ov[i] = (double)fov[i]; os[i] = (double)fos[i]; }}
+    for (int i = 0; i < 1; ++i) { ov[i] = (double)fov[i]; os[i] = (double)fos[i]; }
     for (int i = 0; i < 3; ++i) { g[i] = (double)fg[i]; }
     return status;
 }
@@ -493,7 +493,7 @@ static int32_t measured_jacobi_p_with_derivative_f32(size_t n, const double *v, 
     float fv[3], fs[3], fov[2], fos[2], fg[6];
     for (int i = 0; i < 3; ++i) { fv[i] = (float)v[i]; fs[i] = (float)s[i]; }
     const int32_t status = rm_orthopoly_jacobi_p_with_derivative_propagate_f32(n, fv, fs, NULL, fov, fos, note, fg, detail);
-    for (int i = 0; i < 2; ++i) { ov[i] = (double)fov[i]; os[i] = (double)fos[i]; }}
+    for (int i = 0; i < 2; ++i) { ov[i] = (double)fov[i]; os[i] = (double)fos[i]; }
     for (int i = 0; i < 6; ++i) { g[i] = (double)fg[i]; }
     return status;
 }

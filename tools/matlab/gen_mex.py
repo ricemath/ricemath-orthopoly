@@ -70,7 +70,7 @@ def measured_adapters(name: str, reals: int, outputs: int) -> list[str]:
         f"    const int32_t status = rm_orthopoly_{name}_propagate_f32(n, fv, fs, NULL, fov, fos, "
         "note, fg, detail);\n"
         f"    for (int i = 0; i < {outputs}; ++i) {{ ov[i] = (double)fov[i]; "
-        "os[i] = (double)fos[i]; }}\n"
+        "os[i] = (double)fos[i]; }\n"
         f"    for (int i = 0; i < {grad}; ++i) {{ g[i] = (double)fg[i]; }}\n"
         "    return status;\n}",
     ]
