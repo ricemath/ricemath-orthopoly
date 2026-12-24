@@ -1,5 +1,0 @@
-ORTHOPOLY-ASSOCIATED-LEGENDRE-RS: associated Legendre functions and spherical harmonics (wip)
-
-Module assoc_legendre, oracle generator, fixture and tests.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
