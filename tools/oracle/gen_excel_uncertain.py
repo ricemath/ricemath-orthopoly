@@ -1,10 +1,11 @@
-#!/usr/bin/env python3
 """Writes excel/src/uncertain.ts: the _U custom functions of the Excel add-in.
 
 Rerun with
     python3 tools/oracle/gen_excel_uncertain.py
 then run `node excel/tools/addin.mjs functions-json` and prettier.
 """
+
+# ruff: noqa: E501
 from pathlib import Path
 
 FAMILIES = [
@@ -15,7 +16,13 @@ FAMILIES = [
     ("hermite_he", "HERMITE_HE", "hermiteHe", "probabilists Hermite polynomial", ["x"]),
     ("jacobi_p", "JACOBI_P", "jacobiP", "Jacobi polynomial", ["alpha", "beta", "x"]),
     ("laguerre_l", "LAGUERRE_L", "laguerreL", "Laguerre polynomial", ["x"]),
-    ("gen_laguerre_l", "GEN_LAGUERRE_L", "genLaguerreL", "generalized Laguerre polynomial", ["alpha", "x"]),
+    (
+        "gen_laguerre_l",
+        "GEN_LAGUERRE_L",
+        "genLaguerreL",
+        "generalized Laguerre polynomial",
+        ["alpha", "x"],
+    ),
     ("legendre_p", "LEGENDRE_P", "legendreP", "Legendre polynomial", ["x"]),
 ]
 DOC = {
@@ -24,7 +31,7 @@ DOC = {
     "alpha": "Finite parameter, as in the plain function.",
     "beta": "Finite parameter, as in the plain function.",
 }
-HEAD = '''import { OrthopolyError, STATUS } from "../../wasm/js/orthopoly.js";
+HEAD = """import { OrthopolyError, STATUS } from "../../wasm/js/orthopoly.js";
 import type { MeasuredInput, MeasuredPair, MeasuredResult } from "../../wasm/js/orthopoly.js";
 import { call, degree, engine, notAvailable } from "./engine.ts";
 
@@ -72,7 +79,7 @@ function measured(
     return rows;
   });
 }
-'''
+"""
 
 out = [HEAD]
 for fn, cid, js, desc, ins in FAMILIES:
@@ -106,9 +113,8 @@ Path("excel/src/uncertain.ts").write_text("".join(out))
 reg = Path("excel/src/register.ts")
 text = reg.read_text()
 lines = []
-for fn, cid, js, desc, ins in FAMILIES:
-    for mid in ("", "_with_derivative"):
-        lines.append(f"  {cid}{mid.upper()}_U: u.{fn}{mid}_u,\n")
+for fn, cid, *_ in FAMILIES:
+    lines.extend(f"  {cid}{mid.upper()}_U: u.{fn}{mid}_u,\n" for mid in ("", "_with_derivative"))
 begin, end = "  // _U begin\n", "  // _U end\n"
 block = begin + "".join(lines) + end
 if begin in text:
