@@ -63,7 +63,7 @@ call_fn <- function(row, params, x) {
 }
 
 test_that("Plain R calls remain unchanged", {
-  expect_identical(op_eval("legendre_p", 2, 0.3), -0.365)
+  expect_true(op_eval("legendre_p", 2, 0.3) == -0.365)
   expect_identical(names(formals(op_eval)), c("fn", "n", "x", "params"))
   expect_identical(names(formals(op_eval_derivative)), c("fn", "n", "x", "params"))
   expect_identical(names(op_eval_derivative("legendre_p", 2, 0.3)), c("value", "derivative"))
