@@ -9,7 +9,13 @@ import java.util.List;
  * with the reason of the library.
  */
 public final class Propagated {
-    /** A warning of the library about one input. */
+    /**
+     * A warning of the library about one input.
+     *
+     * @param input the 1-based index of the input, or 0 when no input is named
+     * @param name the name of the input, or of the output when no input is named
+     * @param text the text of the library
+     */
     public record Warning(int input, String name, String text) {
     }
 

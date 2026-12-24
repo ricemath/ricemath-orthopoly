@@ -1,0 +1,6 @@
+ORTHOPOLY-UNCERTAIN-09-JAVA-1: Java Measured values and Propagate bindings
+
+Adds Measured, Propagated, PropagatedPair, the error kinds BAD_STD_DEV, BAD_CORRELATION and
+UNAVAILABLE, 18 Propagate methods over the C _propagate functions (f64), UncertainTest and its gate step.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
