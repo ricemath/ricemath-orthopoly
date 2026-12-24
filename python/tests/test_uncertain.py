@@ -18,6 +18,9 @@ from pyrmathorthopoly import _uncertain
 ROOT = Path(__file__).resolve().parents[2]
 REFERENCE = ROOT / "tests" / "data" / "uncertain_reference.tsv"
 PACKAGE = Path(op.__file__).parent
+pytestmark = pytest.mark.skipif(
+    op.BACKEND != "ctypes", reason="measured inputs are in the ctypes layer only"
+)
 STD = 1e-4
 
 
