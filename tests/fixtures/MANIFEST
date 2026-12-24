@@ -16,4 +16,4 @@ ec5b1b24c3aa5e77553a9c8ec908a54846d78c1c1d83fe23a126740f02d6561a  1533  tests/fi
 67dcc41ba0038883e628d71885adfbcaa27e96c034881817eaf5998470d2da68  848  tests/fixtures/assoc_legendre.tsv
 6132eebec2f7bc0b29aaf5e76cf7ce8d357317d8442e7fcfed711ce13553b803  0  tools/oracle/gen_assoc_legendre.py
 bd999047776434d44f6075ce726e84c13a350e98927114ea2d9f3de74c8edbc7  1363  tests/fixtures/zernike.tsv
-0b9b1eca4766135910a51ea8c84d2c05220706dc60385f938715212eb23245ac  0  tools/oracle/gen_zernike.py
+320a6c7aed91dfb9b7055b847654257a6534ca1a02e084e0fda6ba5956daa6b9  0  tools/oracle/gen_zernike.py

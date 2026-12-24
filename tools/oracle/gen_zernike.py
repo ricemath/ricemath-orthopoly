@@ -42,7 +42,7 @@ POINTS = [
     ("-0.625", "-0.25"),
     ("0.0009765625", "0.5"),
 ]
-ORDERS = list(range(11)) + [20, 31]
+ORDERS = [*range(11), 20, 31]
 
 
 def radial_coeffs(n: int, a: int) -> dict[int, int]:
