@@ -259,6 +259,29 @@ const o = await load(readFileSync('target/wasm/ricemath_orthopoly_wasm.wasm'));
 console.log(o.f64.legendreP(3, 0.5));
 ```
 
+## Measured inputs (uncertainty)
+
+This section is separate from the plain calls above. You do not need it to use the package.
+
+The nine value functions and the nine `WithDerivative` functions also accept a measured input. A measured input is a record `{ value, stdDev }`. You can mix records and plain numbers in the original argument order. The order `n` stays a plain number. The call returns `value`, `stdDev` and `gradient` (one partial derivative for each input, in argument order). The module exports `rm_orthopoly_wasm_propagate` and `rm_orthopoly_wasm_propagate_f32` for this; they call the C uncertainty functions.
+
+Side by side, with the same name:
+
+```js
+const plain = o.f64.legendreP(3, 0.3);                             // number
+const measured = o.f64.legendreP(3, { value: 0.3, stdDev: 0.01 }); // { value, stdDev, gradient, warnings }
+// measured.value is bit for bit equal to plain.
+```
+
+- A plain call is unchanged: the signatures, the types, the errors and the result bits are the same. The wrapper looks for records only when an argument is not a number.
+- The inputs are independent. The call assumes that the errors of the inputs have no correlation.
+- A `stdDev` of zero is exact. A call with only exact inputs returns `stdDev` 0.
+- For correlated inputs, use the gradient with your own covariance matrix C: the variance of the result is gᵀ C g, where g is `gradient`.
+- A `WithDerivative` call returns an array of two results (the value and the derivative). Its `unavailable` field lists each output that is `null`, with the reason. The other output is kept. A call with no output left throws.
+- If the interval of two standard deviations leaves the valid range of an input, or is near a corner of the function, the result is complete and `warnings` has an entry with the kind `near_limit` and the name of the input. The wrapper also calls `console.warn`.
+- A negative, infinite or NaN `stdDev` throws `OrthopolyError` with `input` equal to `std_dev`. An object that has a `gradient` field (a result of another uncertainty library) throws, because its correlations would be lost. An invalid nominal value throws the plain error.
+- `wasm/tests/measured.mjs` checks these rules against `tests/data/uncertain_reference.tsv`.
+
 ## Rules
 
 One instance is for one thread; serialize all calls and buffer access. Each result
