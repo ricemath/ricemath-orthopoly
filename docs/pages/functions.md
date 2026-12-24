@@ -823,7 +823,7 @@ A recurrence coefficient pair links one order of a family to the next. You need 
 
 **In plain words:** Tells you the coefficients `alpha_k` and `beta_k` with their uncertainty and the full gradient over the family parameters. Use it when the parameters are correlated or when you need the partial derivatives.
 
-**More detail:** The family parameters are plain values, and `std_devs` gives one standard deviation for each real slot in field order. For a family with one parameter the second slot is unused and its gradient entry is 0. The optional correlation matrix is two by two. The values have the same bits as the plain call.
+**More detail:** The family parameters are plain values, and `std_devs` gives one standard deviation for each real slot in field order. For a family with one parameter the second slot is unused and its gradient entry is 0. The optional correlation matrix is two by two. The gradient comes from the [closed formulas](https://en.wikipedia.org/wiki/Closed-form_expression). The values have the same bits as the plain call.
 
 **How it fits:** Choose [`recurrence_coefficients`](#recurrence_coefficients) when the inputs are exact. Use [`recurrence_coefficients_u`](#recurrence_coefficients_u) for the call without a matrix.
 
