@@ -2,7 +2,7 @@
 
 **Languages:** [Rust](https://github.com/ricemath/ricemath-orthopoly/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-orthopoly/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-orthopoly/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-orthopoly/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-orthopoly/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-orthopoly/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-orthopoly/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#vb)
 
-This library does two jobs with special families of curves called orthogonal polynomials. First, it gives you the values of those curves at any point. Second, it gives you short lists of points and factors, called Gauss rules, to find the area under a curve. Engineers, scientists and data analysts use it when they must integrate or fit a smooth curve and do not want to compute it at thousands of points. For example, suppose each computation of your curve takes a long time. A Gauss rule with 5 points lets you compute the curve only 5 times, multiply each result by its factor and add them. For a smooth curve, the sum is very close to the true area. The library works on small devices, makes no memory requests and gives the same result on every platform.
+This library gives you the values of special families of curves, and short lists of points and factors that find the area under a curve. The library works on small devices, makes no memory requests and gives the same result on every platform.
 
 This package runs the library in WebAssembly. Every number comes from the packaged `orthopoly.wasm` file. The JavaScript code only passes values to the module and back. The package has type declarations for TypeScript.
 
@@ -2170,6 +2170,28 @@ A failed call throws `OrthopolyError`, a subclass of `Error`. Its fields are:
 - Evaluation accepts a finite `x`.
 - Use one module instance for one thread.
 
+## Measured inputs (uncertainty)
+
+This section is separate from the plain calls above. You do not need it to use the package.
+
+The nine value functions and the nine `WithDerivative` functions also accept a measured input. A measured input is a record `{ value, stdDev }`. You can mix records and plain numbers in the original argument order. The order `n` stays a plain number. The call returns `value`, `stdDev` and `gradient` (one partial derivative for each input, in argument order).
+
+Side by side, with the same name:
+
+```js
+const plain = o.f64.legendreP(3, 0.3);                             // number
+const measured = o.f64.legendreP(3, { value: 0.3, stdDev: 0.01 }); // { value, stdDev, gradient, warnings }
+// measured.value is bit for bit equal to plain.
+```
+
+- A plain call is unchanged: the signatures, the types, the errors and the result bits are the same. The wrapper looks for records only when an argument is not a number.
+- The inputs are independent. The call assumes that the errors of the inputs have no correlation.
+- A `stdDev` of zero is exact. A call with only exact inputs returns `stdDev` 0.
+- For correlated inputs, use the gradient with your own covariance matrix C: the variance of the result is gᵀ C g, where g is `gradient`.
+- A `WithDerivative` call returns an array of two results (the value and the derivative). Its `unavailable` field lists each output that is `null`, with the reason. The other output is kept. A call with no output left throws.
+- If the interval of two standard deviations leaves the valid range of an input, or is near a corner of the function, the result is complete and `warnings` has an entry with the kind `near_limit` and the name of the input. The wrapper also calls `console.warn`.
+- A negative, infinite or NaN `stdDev` throws `OrthopolyError` with `input` equal to `std_dev`. An object that has a `gradient` field (a result of another uncertainty library) throws, because its correlations would be lost. An invalid nominal value throws the plain error.
+
 ## Accuracy
 
 The repository has a report of measured errors for each function. It compares each result with a value from a high-precision calculation. The error is in units of `eps` times the size of the value: `eps` is the spacing of numbers of the type, and the size is the magnitude of the terms that make the value.
@@ -2177,8 +2199,6 @@ The repository has a report of measured errors for each function. It compares ea
 - Largest error for the value, type `f32`: NaN. For the slope: NaN.
 
 The report covers all 45 functions for both types. The measured cases are not a promise for each accepted input. The JavaScript results are bit for bit equal to the results of the Rust core on the inputs that were replayed.
-
-Not in this language: chebyshev_t_u, chebyshev_t_propagate, chebyshev_t_with_derivative_u, chebyshev_t_with_derivative_propagate, chebyshev_u_with_derivative_u, chebyshev_u_with_derivative_propagate, gegenbauer_c_u, gegenbauer_c_propagate, gegenbauer_c_with_derivative_u, gegenbauer_c_with_derivative_propagate, hermite_h_u, hermite_h_propagate, hermite_h_with_derivative_u, hermite_h_with_derivative_propagate, hermite_he_u, hermite_he_propagate, hermite_he_with_derivative_u, hermite_he_with_derivative_propagate, jacobi_p_u, jacobi_p_propagate, jacobi_p_with_derivative_u, jacobi_p_with_derivative_propagate, laguerre_l_u, laguerre_l_propagate, laguerre_l_with_derivative_u, laguerre_l_with_derivative_propagate, gen_laguerre_l_u, gen_laguerre_l_propagate, gen_laguerre_l_with_derivative_u, gen_laguerre_l_with_derivative_propagate, legendre_p_u, legendre_p_propagate, legendre_p_with_derivative_u, legendre_p_with_derivative_propagate
 
 ## Release notes
 
