@@ -14,6 +14,13 @@
 #include <string.h>
 
 #define UDF(name, id, shape, help) {"xll_" #name, "ORTHOPOLY." #id, TYPES_##shape, help},
+#define UDFU(name, id, shape, help) {"xll_" #name "_u", "ORTHOPOLY." #id "_U", TYPES_##shape, help},
+#define TYPES_u1 "QBBQ$"
+#define TYPES_u2 "QBBBQQ$"
+#define TYPES_u3 "QBBBBQQQ$"
+#define TYPES_p1 "QBBQ$"
+#define TYPES_p2 "QBBBQQ$"
+#define TYPES_p3 "QBBBBQQQ$"
 #define TYPES_value "QBB$"
 #define TYPES_pair "QBB$"
 #define TYPES_all "QBQ$"
@@ -34,8 +41,10 @@
 #define TYPES_rectable "QBQQ$"
 static const struct { const char *proc, *name, *types, *help; } rows[] = {
 #include "udf_list.h"
+#include "udf_u_list.h"
 };
 #undef UDF
+#undef UDFU
 static unsigned seen[sizeof rows / sizeof rows[0]], failures, frees;
 static int reject_registration, reject_coercion;
 static void check(int ok) { if (!ok) { ++failures; (void)fprintf(stderr, "check failed\n"); } }
@@ -138,6 +147,9 @@ unsigned run_replay(HMODULE dll, const char *path);
 #include "replay.c"
 #endif
 static XLOPER12 *none_q[5];
+#ifndef __clang__ /* the _U check is textually part of the same translation unit */
+#include "uncertain.c"
+#endif
 unsigned run_docs(HMODULE dll, const char *path);
 #ifndef __clang__ /* the document check is textually part of the same translation unit */
 #include "docs.c"
@@ -208,6 +220,7 @@ unsigned run_docs(HMODULE dll, const char *path);
 #define TEST_rectable(name) { double e[16]; const double d[5] = {0}; XLOPER12 *q[5] = {NULL, make_range(1, NULL, 5), make_range(2, NULL, 5), NULL, NULL}; \
     check(rm_orthopoly_##name(0, 0, 0, e, e + 5, 5, NULL) == 0); check_result(call_udf(symbol, "BQQ", d, q), e, 10, 0); \
     q[2] = make_range(2, NULL, 4); check_error(call_udf(symbol, "BQQ", d, q), xlerrValue); }
+#define UDFU(name, id, shape, help)
 #define UDF(name, id, shape, help) static int test_##name(HMODULE dll) { FARPROC symbol = GetProcAddress(dll, "xll_" #name); if (symbol == NULL) { return 1; } TEST_##shape(name); return 0; }
 #include "udf_list.h"
 #undef UDF
@@ -251,6 +264,7 @@ int argc, char **argv) {
     for (size_t i = 0; i < sizeof udf_tests / sizeof udf_tests[0]; ++i) { if (udf_tests[i](dll) != 0) { return 1; } }
     check_exports();
     if (argc > 2) { failures += run_replay(dll, argv[2]); } else { check(0); }
+    failures += run_uncertain_reference(dll, "tests/data/uncertain_reference.tsv"); failures += run_uncertain_edges(dll);
     failures += run_docs(dll, "docs/excel-xll.md");
     reject_registration = 1; check(open_fn() == 0); check(close_fn() == 1);
     check(FreeLibrary(dll) != 0);
