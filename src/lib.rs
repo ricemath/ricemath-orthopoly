@@ -68,6 +68,7 @@ pub mod legendre;
 pub mod recurrence;
 pub mod series;
 pub mod uncertain;
+pub mod zernike;
 
 pub use error::{Error, MAX_ORDER};
 pub use family::Family;
