@@ -776,7 +776,8 @@ fn mean_square<T: Float>(
     Ok(sum)
 }
 
-/// The root-mean-square wavefront error over the unit disc, piston left out.
+/// The root-mean-square wavefront error over the unit disc, piston left out. Use it as the
+/// usual quality figure of a wavefront.
 ///
 /// # Usage
 ///
@@ -809,7 +810,8 @@ pub fn zernike_rms<T: Float>(
     Ok(mean_square(coeffs, order, norm, true)?.sqrt())
 }
 
-/// The root-mean-square value of the wavefront over the unit disc, piston included.
+/// The root-mean-square value of the wavefront over the unit disc, piston included. Use it
+/// when the mean level also counts.
 ///
 /// # Usage
 ///
