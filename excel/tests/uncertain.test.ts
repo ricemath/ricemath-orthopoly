@@ -6,7 +6,7 @@ import { setEngine } from "../src/engine.ts";
 import * as plain from "../src/functions.ts";
 import * as u from "../src/uncertain.ts";
 
-const path = process.env.RICEMATH_ORTHOPOLY_WASM;
+const path = "target/wasm/ricemath_orthopoly_wasm.wasm"/*TMP*/;
 assert.ok(path, "RICEMATH_ORTHOPOLY_WASM must name the wasm module");
 const wrapper = await load(await readFile(path));
 setEngine(wrapper);
