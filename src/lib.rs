@@ -51,6 +51,7 @@ mod recur;
 )]
 mod simd;
 
+pub mod assoc_legendre;
 pub mod batch;
 pub mod chebyshev;
 pub mod discrete;

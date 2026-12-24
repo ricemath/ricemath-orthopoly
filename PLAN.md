@@ -47,8 +47,7 @@ discrete-measure row read their input coefficients from the fixtures, so they ne
 Gauss-Lobatto and Gauss-Radau has no scipy routine: the closed-form moments are the second route.
 
 Later, not in 0.1: fast O(n) Gauss rules for large orders (Hale-Townsend, Glaser-Liu-Rokhlin), Kronrod
-extensions (they are in `ricemath-quad`), the modified Chebyshev algorithm, associated Legendre functions and
-spherical harmonics, the Chebyshev polynomials of the third and fourth kind, orthonormal scaled forms for
+extensions (they are in `ricemath-quad`), the modified Chebyshev algorithm, the Chebyshev polynomials of the third and fourth kind, orthonormal scaled forms for
 very high order, complex arguments, the platform matrix of the owner decision of 2026-11-28 (a row of its own after 0.1).
 
 ## Design points

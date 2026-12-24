@@ -2124,6 +2124,164 @@ Each function of this part takes numbers with an uncertainty: one `Measured` val
 
 **Method:** It differentiates the recurrence twice and combines the partial derivatives.
 
+## Associated Legendre functions and spherical harmonics
+
+These functions are in the Rust module `ricemath_orthopoly::assoc_legendre`. They work at **one point**. The library `sht` is the right choice for whole fields on a sphere. Every call below takes a `Phase`: `Phase::CondonShortley` keeps the factor (-1)^m in the function, and `Phase::Omitted` leaves it out. The plain call comes first in each group, and the options follow it. The angle `theta` is the colatitude in radians, from 0 (north pole) to pi (south pole); `x` is `cos(theta)`; `phi` is the azimuth in radians. For every function, `l` is the degree and `m` the order, with `m` not above `l`, and `l` at most `MAX_ORDER` (1,048,576). All values are `f32` or `f64`, the type of the angle or of `x`.
+
+#### assoc_legendre_p
+
+**In plain words:** Tells you the value of the associated Legendre function of degree `l` and order `m` at `x`, in the classical plain scale. Use it when you need one value and the textbook definition.
+
+**Inputs:** `l` and `m` (whole numbers, `m <= l`), `x` (from -1 to 1, no unit) and `phase`.
+
+**Result:** The value. For high degrees it can overflow to infinity; use the orthonormal call then.
+
+**It fails when:** `l` is above `MAX_ORDER`, `m` is above `l`, or `x` is NaN, infinite or outside -1 to 1.
+
+**Method:** The recurrence in the degree, run on a scaled copy with a power-of-two exponent so that nothing underflows.
+
+**Example:** `assoc_legendre_p(2, 0, 0.5_f64, Phase::CondonShortley)` gives `Ok(-0.125)`.
+
+#### assoc_legendre_p_orthonormal
+
+**In plain words:** Tells you the value of the orthonormal associated Legendre function, the factor of a spherical harmonic. Use it for high degrees, where the plain value overflows.
+
+**Inputs:** as for `assoc_legendre_p`.
+
+**Result:** The value of `sqrt((2l+1)/(4 pi) (l-m)!/(l+m)!)` times the plain function.
+
+**It fails when:** the same inputs fail as for `assoc_legendre_p`.
+
+**Method:** The same scaled recurrence on the orthonormal copy.
+
+**Example:** `assoc_legendre_p_orthonormal(0, 0, 0.3_f64, Phase::Omitted)` gives 1 divided by the square root of 4 pi.
+
+#### assoc_legendre_p_schmidt
+
+**In plain words:** Tells you the value of the Schmidt semi-normalised function used in geomagnetic models. For order 0 it equals the Legendre polynomial.
+
+**Inputs:** as for `assoc_legendre_p`.
+
+**Result:** The value of `sqrt((2 - delta_m0) (l-m)!/(l+m)!)` times the plain function.
+
+**It fails when:** the same inputs fail as for `assoc_legendre_p`.
+
+**Method:** The orthonormal scaled recurrence with the Schmidt factor.
+
+**Example:** `assoc_legendre_p_schmidt(2, 0, 0.5_f64, Phase::Omitted)` gives -0.125 within rounding.
+
+#### assoc_legendre_p_with_dtheta
+
+**In plain words:** Tells you the plain function and its slope with respect to the angle `theta`. Use it for slopes on the sphere; the slope is finite at the poles.
+
+**Inputs:** `l`, `m`, `theta` (radians, 0 to pi) and `phase`.
+
+**Result:** A pair: the value and the derivative with respect to `theta`.
+
+**It fails when:** `l` or `m` is out of range, or `theta` is NaN, infinite or outside 0 to pi.
+
+**Method:** The derivative of the same recurrence, so there is no division by `sin(theta)`.
+
+**Example:** `assoc_legendre_p_with_dtheta(1, 1, 0.0_f64, Phase::Omitted)` gives `Ok((0.0, 1.0))`.
+
+#### assoc_legendre_p_orthonormal_with_dtheta
+
+**In plain words:** Tells you the orthonormal function and its slope with respect to `theta`, also at the poles.
+
+**Inputs:** as for `assoc_legendre_p_with_dtheta`.
+
+**Result:** A pair: the value and the derivative with respect to `theta`.
+
+**It fails when:** the same inputs fail as for `assoc_legendre_p_with_dtheta`.
+
+**Method:** The derivative of the scaled recurrence.
+
+**Example:** `assoc_legendre_p_orthonormal_with_dtheta(0, 0, 1.0_f64, Phase::Omitted)` gives a positive value and the slope 0.
+
+#### assoc_legendre_p_schmidt_with_dtheta
+
+**In plain words:** Tells you the Schmidt semi-normalised function and its slope with respect to `theta`, also at the poles.
+
+**Inputs:** as for `assoc_legendre_p_with_dtheta`.
+
+**Result:** A pair: the value and the derivative with respect to `theta`.
+
+**It fails when:** the same inputs fail as for `assoc_legendre_p_with_dtheta`.
+
+**Method:** The derivative of the scaled recurrence with the Schmidt factor.
+
+**Example:** `assoc_legendre_p_schmidt_with_dtheta(0, 0, 1.0_f64, Phase::Omitted)` gives the value 1 and the slope 0.
+
+#### assoc_legendre_p_all
+
+**In plain words:** Fills a list with the plain functions for all degrees up to `lmax` and all orders up to each degree, at one `x`.
+
+**Inputs:** `lmax`, `x`, `phase` and the list `out`, which you provide. The entry for degree `l` and order `m` is at `out[l (l + 1) / 2 + m]`, so the length must be `(lmax + 1)(lmax + 2) / 2`.
+
+**Result:** Nothing but the filled list. The call allocates no memory.
+
+**It fails when:** `lmax` is above `MAX_ORDER`, `x` is invalid, or `out` has the wrong length.
+
+**Method:** One pass of the scaled recurrence for each order.
+
+**Example:** `assoc_legendre_p_all(1, 0.0, Phase::Omitted, &mut out)` with a list of 3 gives `[1.0, 0.0, 1.0]`.
+
+#### assoc_legendre_p_orthonormal_all
+
+**In plain words:** Fills a list with the orthonormal functions for all degrees up to `lmax` and all orders, at one `x`.
+
+**Inputs:** as for `assoc_legendre_p_all`.
+
+**Result:** Nothing but the filled list, in the same layout.
+
+**It fails when:** the same inputs fail as for `assoc_legendre_p_all`.
+
+**Method:** One pass of the scaled orthonormal recurrence for each order.
+
+**Example:** `assoc_legendre_p_orthonormal_all(1, 0.5, Phase::Omitted, &mut out)` fills a list of 3 with positive first entry.
+
+#### assoc_legendre_p_schmidt_all
+
+**In plain words:** Fills a list with the Schmidt semi-normalised functions for all degrees up to `lmax` and all orders, at one `x`.
+
+**Inputs:** as for `assoc_legendre_p_all`.
+
+**Result:** Nothing but the filled list, in the same layout.
+
+**It fails when:** the same inputs fail as for `assoc_legendre_p_all`.
+
+**Method:** One pass of the scaled recurrence with the Schmidt factor for each order.
+
+**Example:** `assoc_legendre_p_schmidt_all(1, 0.5, Phase::Omitted, &mut out)` puts 0.5 in `out[1]`.
+
+#### complex_spherical_harmonic
+
+**In plain words:** Tells you the complex spherical harmonic of degree `l` and signed order `m` at one point on the sphere, as a pair (real part, imaginary part).
+
+**Inputs:** `l`, `m` (signed, `|m| <= l`), `theta`, `phi` (radians) and `phase`.
+
+**Result:** The pair. With `Phase::CondonShortley` the order `-m` obeys `(-1)^m` times the conjugate of order `m`.
+
+**It fails when:** `l` or `m` is out of range, `theta` is invalid, or `phi` is NaN or infinite.
+
+**Method:** The orthonormal function times `cos(m phi)` and `sin(m phi)`.
+
+**Example:** `complex_spherical_harmonic(0, 0, 0.7_f64, 0.2, Phase::CondonShortley)` gives 1 divided by the square root of 4 pi, and 0.
+
+#### real_spherical_harmonic
+
+**In plain words:** Tells you the real spherical harmonic of degree `l` and signed order `m` at one point. Use it when your field is real.
+
+**Inputs:** as for `complex_spherical_harmonic`.
+
+**Result:** One number: the cosine form for `m > 0`, the sine form for `m < 0`, and the zonal form for `m = 0`, with the factor `sqrt(2)` for `m` not 0.
+
+**It fails when:** the same inputs fail as for `complex_spherical_harmonic`.
+
+**Method:** The orthonormal function times `cos(|m| phi)` or `sin(|m| phi)`.
+
+**Example:** `real_spherical_harmonic(0, 0, 0.7_f64, 0.2, Phase::CondonShortley)` gives 1 divided by the square root of 4 pi.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

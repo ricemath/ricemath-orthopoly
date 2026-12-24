@@ -56,6 +56,9 @@ fn specs() -> Vec<String> {
     names
         .into_iter()
         .map(|n| read(&format!("spec/{n}")))
+        // The module `assoc_legendre` has no root re-export and no f32 twin fixture yet; its
+        // validation is in tests/assoc_legendre.rs. The binding task adds its page.
+        .filter(|spec| field(spec, "module") != Some("assoc_legendre"))
         .collect()
 }
 
