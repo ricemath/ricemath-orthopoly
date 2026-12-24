@@ -11,6 +11,8 @@ _public: dict[str, object] = {"OrthopolyError": _errors.OrthopolyError}
 _public["LibraryNotFoundError"] = _native.LibraryNotFoundError
 _public.update({cls.__name__: cls for cls in _errors.ERRORS.values()})
 _public.update(_evaluate.FUNCTIONS)
-_public.update(NearLimitWarning=_uncertain.NearLimitWarning, UncertainResult=_uncertain.UncertainResult)
+_public.update(
+    NearLimitWarning=_uncertain.NearLimitWarning, UncertainResult=_uncertain.UncertainResult
+)
 _public.update(_rules.FUNCTIONS, Family=Family)
 globals().update(_public, __all__=[*_public, "max_order", "__version__"])

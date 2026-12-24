@@ -31,7 +31,11 @@ class Lin:
         return Lin(self.nominal - other, self.std_dev, dict(self.terms))
 
     def __rmul__(self, gain: float) -> "Lin":
-        return Lin(gain * self.nominal, abs(gain) * self.std_dev, {k: gain * v for k, v in self.terms.items()})
+        return Lin(
+            gain * self.nominal,
+            abs(gain) * self.std_dev,
+            {k: gain * v for k, v in self.terms.items()},
+        )
 
     def _add(self, other: object, sign: float) -> "Lin":
         terms = dict(self.terms)
@@ -59,7 +63,15 @@ def reference_rows() -> list[tuple[str, str, int, list[float], list[float]]]:
         if line.startswith("#") or not line:
             continue
         name, output, n, inputs, grad = line.split("\t")
-        rows.append((name, output, int(n), [float(v) for v in inputs.split(",")], [float(v) for v in grad.split(",")]))
+        rows.append(
+            (
+                name,
+                output,
+                int(n),
+                [float(v) for v in inputs.split(",")],
+                [float(v) for v in grad.split(",")],
+            )
+        )
     return rows
 
 
@@ -198,7 +210,12 @@ def test_partial_unavailable_result_prints() -> None:
     _uncertain.LIB = stub  # type: ignore[assignment]
     try:
         result = _uncertain.propagate(
-            "legendre_p_with_derivative", "_with_derivative", ct.c_double, 1, ("x",), [Lin(0.5, 0.1)]
+            "legendre_p_with_derivative",
+            "_with_derivative",
+            ct.c_double,
+            1,
+            ("x",),
+            [Lin(0.5, 0.1)],
         )
     finally:
         _uncertain.LIB = original
