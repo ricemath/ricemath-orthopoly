@@ -1,2 +1,3 @@
 - Plan: remove tracked cobol/tests/.grok-write tmp file if unread, add gitignore patterns, add tracked-file check to tools/gate.sh, run gate.
 - removed tracked .grok-write tmp (no reader in git grep); added tools/check_tracked_scratch.py; next: gitignore + gate step
+- gate step added; full gate cannot run here (missing tools), step run alone passes; committing
