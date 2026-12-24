@@ -2313,12 +2313,12 @@ pub fn recurrence_coefficients_propagate<T: Float>(
 
 /// The uncertain form of [`recurrence_coefficients`]: one [`Measured`] for each real family
 /// parameter, in the field order of [`Family`]. Returns the uncertain `alpha_k` and `beta_k`.
-/// The values have the bits of the plain call.
+/// The values have the bits of the plain call. Use it when the family parameters are measured.
 ///
 /// # Usage
 ///
-/// Use when the family parameters are measured. The index `k` stays a plain integer. An
-/// parameter within 2 standard deviations of its limit gives the `near_limit` warning.
+/// The index `k` stays a plain integer. A parameter within 2 standard deviations of its limit
+/// gives the `near_limit` warning.
 ///
 /// # Errors
 ///
