@@ -237,10 +237,11 @@ static mxArray *measured_result(const measured_binding *entry, const double *val
         mxGetPr(value)[row] = values[row];
         mxGetPr(dev)[row] = devs[row];
         for (mwSize col = 0; col < cols; ++col) {
-            mxGetPr(gradient)[row + col * rows] = grad[(size_t)row * cols + col];
+            mxGetPr(gradient)[(size_t)row + (size_t)col * (size_t)rows] =
+                grad[(size_t)row * (size_t)cols + (size_t)col];
         }
         mxGetPr(note)[row] = (double)(notes[row] & 255u);
-        mxGetPr(note)[row + rows] = (double)(notes[row] >> 8);
+        mxGetPr(note)[(size_t)row + (size_t)rows] = (double)(notes[row] >> 8);
     }
     mxSetFieldByNumber(result, 0, 0, value);
     mxSetFieldByNumber(result, 0, 1, dev);

@@ -98,7 +98,8 @@ end
 %! for n = 4:400
 %!     for x = [2, 6, 20, 60]
 %!         try
-%!             r = ricemath.orthopoly.hermite_h_with_derivative(n, struct('value', x, 'std_dev', 1e-3));
+%!             m = struct('value', x, 'std_dev', 1e-3);
+%!             r = ricemath.orthopoly.hermite_h_with_derivative(n, m);
 %!         catch
 %!             continue
 %!         end
