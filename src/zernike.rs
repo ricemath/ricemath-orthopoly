@@ -263,8 +263,8 @@ pub fn zernike<T: Float>(
     Ok(if m > 0 { r * arg.cos() } else { r * arg.sin() })
 }
 
-/// The Zernike polynomial at a point `(x, y)` of the unit disc, with `dZ/dx` and `dZ/dy`. Use
-/// it when you need the slopes of one term, also at the centre.
+/// The Zernike polynomial at a point `(x, y)` of the unit disc, with `dZ/dx` and `dZ/dy`.
+/// Use it when you need the slopes of one term, also at the centre.
 ///
 /// # Usage
 ///

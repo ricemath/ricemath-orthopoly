@@ -375,6 +375,10 @@ fn invalid_inputs_give_errors() {
         zernike_with_gradient(2, 0, 0.1_f64, f64::NAN, UNIT),
         Err(Error::InvalidInput { name: "y", .. })
     ));
+}
+
+#[test]
+fn invalid_index_inputs_give_errors() {
     assert!(matches!(
         noll_to_nm(0),
         Err(Error::InvalidInput { name: "j", .. })
