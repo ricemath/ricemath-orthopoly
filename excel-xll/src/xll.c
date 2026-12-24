@@ -6,6 +6,7 @@
 #include <libloaderapi.h>
 #include "xll_abi.h"
 #include "ricemath_orthopoly.h"
+#include "ricemath_orthopoly_measured.h"
 #include <math.h>
 #include <string.h>
 
@@ -150,11 +151,20 @@ static int family_ok(double f) { return f >= 0 && f <= 1000 && f == floor(f); }
 #define TYPES_series "QQB$"
 #define TYPES_reccoef "QBB$"
 #define TYPES_rectable "QBQQ$"
+#define TYPES_u1 "QBBQ$"
+#define TYPES_u2 "QBBBQQ$"
+#define TYPES_u3 "QBBBBQQQ$"
+#define TYPES_p1 "QBBQ$"
+#define TYPES_p2 "QBBBQQ$"
+#define TYPES_p3 "QBBBBQQQ$"
 #define UDF(name, id, shape, help) {"xll_" #name, TYPES_##shape, "ORTHOPOLY." #id, help},
+#define UDFU(name, id, shape, help) {"xll_" #name "_u", TYPES_##shape, "ORTHOPOLY." #id "_U", help},
 static const struct { const char *proc, *types, *name, *help; } rows[] = {
 #include "udf_list.h"
+#include "udf_u_list.h"
 };
 #undef UDF
+#undef UDFU
 static void string_operand(XLOPER12 *op, XCHAR *buffer, const char *text) {
     size_t len = strlen(text);
     if (len > 255) { len = 255; }
@@ -162,6 +172,71 @@ static void string_operand(XLOPER12 *op, XCHAR *buffer, const char *text) {
     for (size_t i = 0; i < len; ++i) { buffer[i + 1] = (unsigned char)text[i]; }
     op->xltype = xltypeStr; op->val.str = buffer;
 }
+/* Measured calls: n, the inputs, then one standard deviation for each input. The result has one
+ * row for each output: value, std_dev, note. An empty standard deviation cell is 0. */
+static int sd_read(const XLOPER12 *op, double *out) {
+    uint32_t type = op == NULL ? xltypeMissing : op->xltype & 0xFFFU;
+    *out = 0;
+    if (type == xltypeNum) { *out = op->val.num; return 1; }
+    return type == xltypeNil || type == xltypeMissing;
+}
+static _Thread_local XCHAR note_text[2][256];
+static XLOPER12 *u_result(int32_t status, const rm_measured_out *outs, size_t count) {
+    if (status != RM_ORTHOPOLY_OK) {
+        if (status == RM_ORTHOPOLY_UNAVAILABLE) { return error_result(xlerrNA); }
+        return error_result(status == RM_ORTHOPOLY_INVALID_INPUT || status == RM_ORTHOPOLY_ORDER_TOO_LARGE || status == RM_ORTHOPOLY_BAD_STD_DEV || status == RM_ORTHOPOLY_BAD_CORRELATION ? xlerrNum : xlerrValue);
+    }
+    for (size_t k = 0; k < count; ++k) {
+        XLOPER12 *row = cells + 3 * k;
+        int gone = (outs[k].note & 0xFFU) == RM_ORTHOPOLY_NOTE_UNAVAILABLE;
+        for (size_t j = 0; j < 2; ++j) {
+            row[j].xltype = gone ? xltypeErr : xltypeNum;
+            if (gone) { row[j].val.err = xlerrNA; } else { row[j].val.num = j == 0 ? outs[k].value : outs[k].std_dev; }
+        }
+        string_operand(&row[2], note_text[k], outs[k].note == 0 ? "" : rm_orthopoly_note_text(outs[k].note));
+    }
+    result.xltype = xltypeMulti;
+    result.val.array.lparray = cells; result.val.array.rows = (int32_t)count; result.val.array.columns = 3;
+    return &result;
+}
+#define SHAPE_u1(name) DECL(name##_u, double n, double x, XLOPER12 *sx) { \
+    double s0 = 0; rm_measured_out o; \
+    if (!degree_ok(n)) { return error_result(xlerrNum); } \
+    if (!sd_read(sx, &s0)) { return error_result(xlerrValue); } \
+    return u_result(rm_orthopoly_##name##_u((size_t)n, (rm_measured){x, s0}, &o, NULL), &o, 1); }
+#define SHAPE_u2(name) DECL(name##_u, double n, double a, double x, XLOPER12 *sa, XLOPER12 *sx) { \
+    double s0 = 0; double s1 = 0; rm_measured_out o; \
+    if (!degree_ok(n)) { return error_result(xlerrNum); } \
+    if (!sd_read(sa, &s0) || !sd_read(sx, &s1)) { return error_result(xlerrValue); } \
+    return u_result(rm_orthopoly_##name##_u((size_t)n, (rm_measured){a, s0}, (rm_measured){x, s1}, &o, NULL), &o, 1); }
+#define SHAPE_u3(name) DECL(name##_u, double n, double a, double b, double x, XLOPER12 *sa, XLOPER12 *sb, XLOPER12 *sx) { \
+    double s0 = 0; double s1 = 0; double s2 = 0; rm_measured_out o; \
+    if (!degree_ok(n)) { return error_result(xlerrNum); } \
+    if (!sd_read(sa, &s0) || !sd_read(sb, &s1) || !sd_read(sx, &s2)) { return error_result(xlerrValue); } \
+    return u_result(rm_orthopoly_##name##_u((size_t)n, (rm_measured){a, s0}, (rm_measured){b, s1}, (rm_measured){x, s2}, &o, NULL), &o, 1); }
+#define SHAPE_p1(name) DECL(name##_u, double n, double x, XLOPER12 *sx) { \
+    double s0 = 0; rm_measured_pair_out o; \
+    if (!degree_ok(n)) { return error_result(xlerrNum); } \
+    if (!sd_read(sx, &s0)) { return error_result(xlerrValue); } \
+    int32_t status = rm_orthopoly_##name##_u((size_t)n, (rm_measured){x, s0}, &o, NULL); \
+    return u_result(status, &o.value, 2); }
+#define SHAPE_p2(name) DECL(name##_u, double n, double a, double x, XLOPER12 *sa, XLOPER12 *sx) { \
+    double s0 = 0; double s1 = 0; rm_measured_pair_out o; \
+    if (!degree_ok(n)) { return error_result(xlerrNum); } \
+    if (!sd_read(sa, &s0) || !sd_read(sx, &s1)) { return error_result(xlerrValue); } \
+    int32_t status = rm_orthopoly_##name##_u((size_t)n, (rm_measured){a, s0}, (rm_measured){x, s1}, &o, NULL); \
+    return u_result(status, &o.value, 2); }
+#define SHAPE_p3(name) DECL(name##_u, double n, double a, double b, double x, XLOPER12 *sa, XLOPER12 *sb, XLOPER12 *sx) { \
+    double s0 = 0; double s1 = 0; double s2 = 0; rm_measured_pair_out o; \
+    if (!degree_ok(n)) { return error_result(xlerrNum); } \
+    if (!sd_read(sa, &s0) || !sd_read(sb, &s1) || !sd_read(sx, &s2)) { return error_result(xlerrValue); } \
+    int32_t status = rm_orthopoly_##name##_u((size_t)n, (rm_measured){a, s0}, (rm_measured){b, s1}, (rm_measured){x, s2}, &o, NULL); \
+    return u_result(status, &o.value, 2); }
+#define UDFU(name, id, shape, help) SHAPE_##shape(name)
+#define UDF(name, id, shape, help)
+#include "udf_u_list.h"
+#undef UDF
+#undef UDFU
 __declspec(dllexport) int WINAPI xlAutoOpen(void);
 int WINAPI xlAutoOpen(void) {
     FARPROC symbol = GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12");
