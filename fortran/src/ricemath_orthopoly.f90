@@ -29,8 +29,8 @@ module ricemath_orthopoly
     integer(c_int64_t) :: value
     integer(c_int64_t) :: limit
     integer(c_int32_t) :: status
-    character(kind=c_char, len=20) :: name
-    character(kind=c_char, len=64) :: reason
+    character(kind=c_char) :: name(20)
+    character(kind=c_char) :: reason(64)
   end type rm_orthopoly_error
 
   public :: rm_orthopoly_legendre_p
