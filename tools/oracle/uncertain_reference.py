@@ -8,7 +8,8 @@ differentiation at 50 digits. No Rust code is read or called. Run:
 """
 
 import pathlib
-from typing import Any, Callable
+from collections.abc import Callable
+from typing import Any
 
 import mpmath
 from mpmath import mp, mpf
