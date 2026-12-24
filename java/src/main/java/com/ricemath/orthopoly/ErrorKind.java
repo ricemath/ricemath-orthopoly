@@ -37,6 +37,9 @@ public enum ErrorKind {
             case 6 -> NULL_POINTER;
             case 7 -> PANIC;
             case 9 -> UNKNOWN_FAMILY;
+            case 10 -> BAD_STD_DEV;
+            case 11 -> BAD_CORRELATION;
+            case 12 -> UNAVAILABLE;
             default -> UNKNOWN_ERROR;
         };
     }
