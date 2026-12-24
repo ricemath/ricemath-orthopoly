@@ -40,14 +40,14 @@ type Cell = number | string | Error;
 type Grid = Cell[][];
 type Measure = (n: number, inputs: MeasuredInput[]) => MeasuredResult | MeasuredPair;
 
-/** An empty standard deviation cell counts as 0; anything else must be a finite number, not negative. */
+/** An empty standard deviation cell counts as 0; else it must be finite and not negative. */
 function deviation(value: unknown, name: string): number {
   if (value === undefined || value === null || value === "") return 0;
   if (typeof value !== "number") {
     throw new OrthopolyError(STATUS.LENGTH_MISMATCH, undefined, name, "must be a number");
   }
   if (!Number.isFinite(value) || value < 0) {
-    throw new OrthopolyError(STATUS.INVALID_INPUT, undefined, name, "must be finite and not negative");
+    throw new OrthopolyError(STATUS.INVALID_INPUT, undefined, name, "must be finite, not negative");
   }
   return value;
 }
@@ -95,7 +95,7 @@ for fn, cid, js, desc, ins in FAMILIES:
             f"/**\n * Evaluate the {desc} {what}with standard deviations: a row for each output.\n"
             f" * @customfunction {ident}\n"
             + "".join(f" * {d}\n" for d in docs)
-            + " * @returns Rows of value, std_dev, note; the note is empty or the near_limit text.\n */\n"
+            + " * @returns Rows of value, std_dev, note; note is empty or the near_limit text.\n */\n"
         )
         args = ", ".join(f"at(v, {k})" for k in range(len(ins)))
         names = ", ".join(f'"{i}"' for i in ins)

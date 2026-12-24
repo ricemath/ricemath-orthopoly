@@ -8,7 +8,7 @@ type Cell = number | string | Error;
 type Grid = Cell[][];
 type Measure = (n: number, inputs: MeasuredInput[]) => MeasuredResult | MeasuredPair;
 
-/** An empty standard deviation cell counts as 0; anything else must be a finite number, not negative. */
+/** An empty standard deviation cell counts as 0; else it must be finite and not negative. */
 function deviation(value: unknown, name: string): number {
   if (value === undefined || value === null || value === "") return 0;
   if (typeof value !== "number") {
@@ -57,7 +57,7 @@ function measured(
  * @param n Dimensionless integer degree, 0..MAX_ORDER; exact.
  * @param x Finite coordinate, as in the plain function.
  * @param x_sd Standard deviation of x; empty counts as 0.
- * @returns Rows of value, std_dev, note; the note is empty or the near_limit text.
+ * @returns Rows of value, std_dev, note; note is empty or the near_limit text.
  */
 export function chebyshev_t_u(n: number, x: number, x_sd: number): Grid {
   return measured(
@@ -74,7 +74,7 @@ export function chebyshev_t_u(n: number, x: number, x_sd: number): Grid {
  * @param n Dimensionless integer degree, 0..MAX_ORDER; exact.
  * @param x Finite coordinate, as in the plain function.
  * @param x_sd Standard deviation of x; empty counts as 0.
- * @returns Rows of value, std_dev, note; the note is empty or the near_limit text.
+ * @returns Rows of value, std_dev, note; note is empty or the near_limit text.
  */
 export function chebyshev_t_with_derivative_u(n: number, x: number, x_sd: number): Grid {
   return measured(
@@ -91,7 +91,7 @@ export function chebyshev_t_with_derivative_u(n: number, x: number, x_sd: number
  * @param n Dimensionless integer degree, 0..MAX_ORDER; exact.
  * @param x Finite coordinate, as in the plain function.
  * @param x_sd Standard deviation of x; empty counts as 0.
- * @returns Rows of value, std_dev, note; the note is empty or the near_limit text.
+ * @returns Rows of value, std_dev, note; note is empty or the near_limit text.
  */
 export function chebyshev_u_u(n: number, x: number, x_sd: number): Grid {
   return measured(
@@ -108,7 +108,7 @@ export function chebyshev_u_u(n: number, x: number, x_sd: number): Grid {
  * @param n Dimensionless integer degree, 0..MAX_ORDER; exact.
  * @param x Finite coordinate, as in the plain function.
  * @param x_sd Standard deviation of x; empty counts as 0.
- * @returns Rows of value, std_dev, note; the note is empty or the near_limit text.
+ * @returns Rows of value, std_dev, note; note is empty or the near_limit text.
  */
 export function chebyshev_u_with_derivative_u(n: number, x: number, x_sd: number): Grid {
   return measured(
@@ -127,7 +127,7 @@ export function chebyshev_u_with_derivative_u(n: number, x: number, x_sd: number
  * @param x Finite coordinate, as in the plain function.
  * @param lambda_sd Standard deviation of lambda; empty counts as 0.
  * @param x_sd Standard deviation of x; empty counts as 0.
- * @returns Rows of value, std_dev, note; the note is empty or the near_limit text.
+ * @returns Rows of value, std_dev, note; note is empty or the near_limit text.
  */
 export function gegenbauer_c_u(
   n: number,
@@ -152,7 +152,7 @@ export function gegenbauer_c_u(
  * @param x Finite coordinate, as in the plain function.
  * @param lambda_sd Standard deviation of lambda; empty counts as 0.
  * @param x_sd Standard deviation of x; empty counts as 0.
- * @returns Rows of value, std_dev, note; the note is empty or the near_limit text.
+ * @returns Rows of value, std_dev, note; note is empty or the near_limit text.
  */
 export function gegenbauer_c_with_derivative_u(
   n: number,
@@ -176,7 +176,7 @@ export function gegenbauer_c_with_derivative_u(
  * @param n Dimensionless integer degree, 0..MAX_ORDER; exact.
  * @param x Finite coordinate, as in the plain function.
  * @param x_sd Standard deviation of x; empty counts as 0.
- * @returns Rows of value, std_dev, note; the note is empty or the near_limit text.
+ * @returns Rows of value, std_dev, note; note is empty or the near_limit text.
  */
 export function hermite_h_u(n: number, x: number, x_sd: number): Grid {
   return measured(
@@ -193,7 +193,7 @@ export function hermite_h_u(n: number, x: number, x_sd: number): Grid {
  * @param n Dimensionless integer degree, 0..MAX_ORDER; exact.
  * @param x Finite coordinate, as in the plain function.
  * @param x_sd Standard deviation of x; empty counts as 0.
- * @returns Rows of value, std_dev, note; the note is empty or the near_limit text.
+ * @returns Rows of value, std_dev, note; note is empty or the near_limit text.
  */
 export function hermite_h_with_derivative_u(n: number, x: number, x_sd: number): Grid {
   return measured(
@@ -210,7 +210,7 @@ export function hermite_h_with_derivative_u(n: number, x: number, x_sd: number):
  * @param n Dimensionless integer degree, 0..MAX_ORDER; exact.
  * @param x Finite coordinate, as in the plain function.
  * @param x_sd Standard deviation of x; empty counts as 0.
- * @returns Rows of value, std_dev, note; the note is empty or the near_limit text.
+ * @returns Rows of value, std_dev, note; note is empty or the near_limit text.
  */
 export function hermite_he_u(n: number, x: number, x_sd: number): Grid {
   return measured(
@@ -227,7 +227,7 @@ export function hermite_he_u(n: number, x: number, x_sd: number): Grid {
  * @param n Dimensionless integer degree, 0..MAX_ORDER; exact.
  * @param x Finite coordinate, as in the plain function.
  * @param x_sd Standard deviation of x; empty counts as 0.
- * @returns Rows of value, std_dev, note; the note is empty or the near_limit text.
+ * @returns Rows of value, std_dev, note; note is empty or the near_limit text.
  */
 export function hermite_he_with_derivative_u(n: number, x: number, x_sd: number): Grid {
   return measured(
@@ -248,7 +248,7 @@ export function hermite_he_with_derivative_u(n: number, x: number, x_sd: number)
  * @param alpha_sd Standard deviation of alpha; empty counts as 0.
  * @param beta_sd Standard deviation of beta; empty counts as 0.
  * @param x_sd Standard deviation of x; empty counts as 0.
- * @returns Rows of value, std_dev, note; the note is empty or the near_limit text.
+ * @returns Rows of value, std_dev, note; note is empty or the near_limit text.
  */
 export function jacobi_p_u(
   n: number,
@@ -277,7 +277,7 @@ export function jacobi_p_u(
  * @param alpha_sd Standard deviation of alpha; empty counts as 0.
  * @param beta_sd Standard deviation of beta; empty counts as 0.
  * @param x_sd Standard deviation of x; empty counts as 0.
- * @returns Rows of value, std_dev, note; the note is empty or the near_limit text.
+ * @returns Rows of value, std_dev, note; note is empty or the near_limit text.
  */
 export function jacobi_p_with_derivative_u(
   n: number,
@@ -303,7 +303,7 @@ export function jacobi_p_with_derivative_u(
  * @param n Dimensionless integer degree, 0..MAX_ORDER; exact.
  * @param x Finite coordinate, as in the plain function.
  * @param x_sd Standard deviation of x; empty counts as 0.
- * @returns Rows of value, std_dev, note; the note is empty or the near_limit text.
+ * @returns Rows of value, std_dev, note; note is empty or the near_limit text.
  */
 export function laguerre_l_u(n: number, x: number, x_sd: number): Grid {
   return measured(
@@ -320,7 +320,7 @@ export function laguerre_l_u(n: number, x: number, x_sd: number): Grid {
  * @param n Dimensionless integer degree, 0..MAX_ORDER; exact.
  * @param x Finite coordinate, as in the plain function.
  * @param x_sd Standard deviation of x; empty counts as 0.
- * @returns Rows of value, std_dev, note; the note is empty or the near_limit text.
+ * @returns Rows of value, std_dev, note; note is empty or the near_limit text.
  */
 export function laguerre_l_with_derivative_u(n: number, x: number, x_sd: number): Grid {
   return measured(
@@ -339,7 +339,7 @@ export function laguerre_l_with_derivative_u(n: number, x: number, x_sd: number)
  * @param x Finite coordinate, as in the plain function.
  * @param alpha_sd Standard deviation of alpha; empty counts as 0.
  * @param x_sd Standard deviation of x; empty counts as 0.
- * @returns Rows of value, std_dev, note; the note is empty or the near_limit text.
+ * @returns Rows of value, std_dev, note; note is empty or the near_limit text.
  */
 export function gen_laguerre_l_u(
   n: number,
@@ -364,7 +364,7 @@ export function gen_laguerre_l_u(
  * @param x Finite coordinate, as in the plain function.
  * @param alpha_sd Standard deviation of alpha; empty counts as 0.
  * @param x_sd Standard deviation of x; empty counts as 0.
- * @returns Rows of value, std_dev, note; the note is empty or the near_limit text.
+ * @returns Rows of value, std_dev, note; note is empty or the near_limit text.
  */
 export function gen_laguerre_l_with_derivative_u(
   n: number,
@@ -388,7 +388,7 @@ export function gen_laguerre_l_with_derivative_u(
  * @param n Dimensionless integer degree, 0..MAX_ORDER; exact.
  * @param x Finite coordinate, as in the plain function.
  * @param x_sd Standard deviation of x; empty counts as 0.
- * @returns Rows of value, std_dev, note; the note is empty or the near_limit text.
+ * @returns Rows of value, std_dev, note; note is empty or the near_limit text.
  */
 export function legendre_p_u(n: number, x: number, x_sd: number): Grid {
   return measured(
@@ -405,7 +405,7 @@ export function legendre_p_u(n: number, x: number, x_sd: number): Grid {
  * @param n Dimensionless integer degree, 0..MAX_ORDER; exact.
  * @param x Finite coordinate, as in the plain function.
  * @param x_sd Standard deviation of x; empty counts as 0.
- * @returns Rows of value, std_dev, note; the note is empty or the near_limit text.
+ * @returns Rows of value, std_dev, note; note is empty or the near_limit text.
  */
 export function legendre_p_with_derivative_u(n: number, x: number, x_sd: number): Grid {
   return measured(

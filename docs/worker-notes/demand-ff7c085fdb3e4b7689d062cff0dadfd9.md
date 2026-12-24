@@ -1,0 +1,1 @@
+- start: fix ruff E501 in tools/oracle/gen_excel_uncertain.py (3 errors), run gate
