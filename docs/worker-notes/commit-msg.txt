@@ -1,0 +1,3 @@
+gate: use the Alire GNAT for the gnatprove step
+
+The system GNAT 14.3 is older than gnatprove 16.2, so gnatprove failed on the data representation JSON.
