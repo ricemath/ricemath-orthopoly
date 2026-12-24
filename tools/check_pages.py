@@ -24,7 +24,7 @@ LANGUAGES = "**Languages:** " + " | ".join(
         ("Java", "java/README.md"),
         ("Ada", "docs/ada.md"),
         ("Kotlin (under construction)", "kotlin"),
-        ("Fortran (under construction)", "fortran"),
+        ("Fortran", "fortran/README.md"),
         ("MATLAB and Octave", "docs/matlab.md"),
         ("C# and .NET", "csharp/README.md"),
         ("Excel", "docs/excel.md"),
@@ -42,7 +42,7 @@ FOOTER = (
 )
 BANNED = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture",
           "route O", "route X", "not yet published", "names no overlap"]
-PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md",
+PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "fortran/README.md",
          "r/README.md", "java/README.md", "csharp/README.md", "docs/*.md", "docs/pages/*.md"]
 NO_NOTES = ("functions.md", "under-construction.md")
 

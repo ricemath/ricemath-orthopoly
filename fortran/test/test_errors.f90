@@ -27,7 +27,7 @@ program test_errors
   call need(status == 0 .and. y64 == -0.4375_c_double, "after null")
 
   status = rm_orthopoly_legendre_p(3_c_size_t, ieee_value(y64, ieee_quiet_nan), c_loc(y64), c_loc(detail))
-  call need(status == 1 .and. detail%name(1:1) == "x", "nan")
+  call need(status == 1 .and. detail%name(1) == "x", "nan")
   status = rm_orthopoly_legendre_p(1048577_c_size_t, 0.5_c_double, c_loc(y64), c_loc(detail))
   call need(status == 2, "order")
   status = rm_orthopoly_legendre_p_all(0.5_c_double, c_null_ptr, 0_c_size_t, c_loc(detail))
