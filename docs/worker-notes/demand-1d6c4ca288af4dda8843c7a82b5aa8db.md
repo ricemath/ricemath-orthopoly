@@ -1,0 +1,1 @@
+Plan: add src/zernike.rs (radial, full, derivs, Noll/OSA index, wavefront, fit via normal eq + Cholesky w/ caller work memory, rms), spec, oracle generator w/ exact rationals, tests, docs. Mirror ASSOCIATED-LEGENDRE row files.
