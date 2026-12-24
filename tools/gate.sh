@@ -626,6 +626,7 @@ $JAVA_RUN com.ricemath.orthopoly.ReplayTest target/java/fixture_results.tsv
 $JAVA_RUN com.ricemath.orthopoly.CoverageTest capi/include/ricemath_orthopoly.h java/README.md
 $JAVA_RUN com.ricemath.orthopoly.ErrorThreadTest
 $JAVA_RUN com.ricemath.orthopoly.UncertainTest
+$JAVA_RUN com.ricemath.orthopoly.OverloadTest tests/data/uncertain_reference.tsv
 JAVADOC_OUT=$(javadoc -Xdoclint:all -quiet --release 22 -d target/java/doc java/src/main/java/com/ricemath/orthopoly/*.java 2>&1) || { printf '%s\n' "$JAVADOC_OUT"; fail "javadoc failed"; }
 if printf '%s' "$JAVADOC_OUT" | grep -qi 'warning'; then printf '%s\n' "$JAVADOC_OUT"; fail "javadoc gave a warning"; fi
 

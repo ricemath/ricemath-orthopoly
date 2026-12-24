@@ -2455,4 +2455,246 @@ public final class Orthopoly {
     public static PropagatedPair jacobiPWithDerivativePropagate(long n, float[] values, float[] stdDevs, float[][] corr) {
         return Uncertain.twoF32("jacobi_p_with_derivative_propagate", n, IN_JACOBI, values, stdDevs, corr);
     }
+
+    /**
+     * Propagates uncertainty through legendreP and gives the value. Each plain input is one measured number, in the
+     * order of the plain method; use {@link Measured#exact(double)} for an exact input.
+     *
+     * @param n the order, 0 or more
+     * @param x the measured input x
+     * @return the result, with its warnings
+     * @throws OrthopolyException when the library rejects the input or no output is available
+     */
+    public static Propagated legendreP(long n, Measured x) {
+        return Uncertain.oneMeasured("legendre_p_propagate", n, new String[] {"x"}, x);
+    }
+
+    /**
+     * Propagates uncertainty through legendreP and gives the value and the derivative. Each plain input is one measured number, in the
+     * order of the plain method; use {@link Measured#exact(double)} for an exact input.
+     *
+     * @param n the order, 0 or more
+     * @param x the measured input x
+     * @return the result, with its warnings
+     * @throws OrthopolyException when the library rejects the input or no output is available
+     */
+    public static PropagatedPair legendrePWithDerivative(long n, Measured x) {
+        return Uncertain.twoMeasured("legendre_p_with_derivative_propagate", n, new String[] {"x"}, x);
+    }
+
+    /**
+     * Propagates uncertainty through chebyshevT and gives the value. Each plain input is one measured number, in the
+     * order of the plain method; use {@link Measured#exact(double)} for an exact input.
+     *
+     * @param n the order, 0 or more
+     * @param x the measured input x
+     * @return the result, with its warnings
+     * @throws OrthopolyException when the library rejects the input or no output is available
+     */
+    public static Propagated chebyshevT(long n, Measured x) {
+        return Uncertain.oneMeasured("chebyshev_t_propagate", n, new String[] {"x"}, x);
+    }
+
+    /**
+     * Propagates uncertainty through chebyshevT and gives the value and the derivative. Each plain input is one measured number, in the
+     * order of the plain method; use {@link Measured#exact(double)} for an exact input.
+     *
+     * @param n the order, 0 or more
+     * @param x the measured input x
+     * @return the result, with its warnings
+     * @throws OrthopolyException when the library rejects the input or no output is available
+     */
+    public static PropagatedPair chebyshevTWithDerivative(long n, Measured x) {
+        return Uncertain.twoMeasured("chebyshev_t_with_derivative_propagate", n, new String[] {"x"}, x);
+    }
+
+    /**
+     * Propagates uncertainty through chebyshevU and gives the value. Each plain input is one measured number, in the
+     * order of the plain method; use {@link Measured#exact(double)} for an exact input.
+     *
+     * @param n the order, 0 or more
+     * @param x the measured input x
+     * @return the result, with its warnings
+     * @throws OrthopolyException when the library rejects the input or no output is available
+     */
+    public static Propagated chebyshevU(long n, Measured x) {
+        return Uncertain.oneMeasured("chebyshev_u_propagate", n, new String[] {"x"}, x);
+    }
+
+    /**
+     * Propagates uncertainty through chebyshevU and gives the value and the derivative. Each plain input is one measured number, in the
+     * order of the plain method; use {@link Measured#exact(double)} for an exact input.
+     *
+     * @param n the order, 0 or more
+     * @param x the measured input x
+     * @return the result, with its warnings
+     * @throws OrthopolyException when the library rejects the input or no output is available
+     */
+    public static PropagatedPair chebyshevUWithDerivative(long n, Measured x) {
+        return Uncertain.twoMeasured("chebyshev_u_with_derivative_propagate", n, new String[] {"x"}, x);
+    }
+
+    /**
+     * Propagates uncertainty through hermiteH and gives the value. Each plain input is one measured number, in the
+     * order of the plain method; use {@link Measured#exact(double)} for an exact input.
+     *
+     * @param n the order, 0 or more
+     * @param x the measured input x
+     * @return the result, with its warnings
+     * @throws OrthopolyException when the library rejects the input or no output is available
+     */
+    public static Propagated hermiteH(long n, Measured x) {
+        return Uncertain.oneMeasured("hermite_h_propagate", n, new String[] {"x"}, x);
+    }
+
+    /**
+     * Propagates uncertainty through hermiteH and gives the value and the derivative. Each plain input is one measured number, in the
+     * order of the plain method; use {@link Measured#exact(double)} for an exact input.
+     *
+     * @param n the order, 0 or more
+     * @param x the measured input x
+     * @return the result, with its warnings
+     * @throws OrthopolyException when the library rejects the input or no output is available
+     */
+    public static PropagatedPair hermiteHWithDerivative(long n, Measured x) {
+        return Uncertain.twoMeasured("hermite_h_with_derivative_propagate", n, new String[] {"x"}, x);
+    }
+
+    /**
+     * Propagates uncertainty through hermiteHe and gives the value. Each plain input is one measured number, in the
+     * order of the plain method; use {@link Measured#exact(double)} for an exact input.
+     *
+     * @param n the order, 0 or more
+     * @param x the measured input x
+     * @return the result, with its warnings
+     * @throws OrthopolyException when the library rejects the input or no output is available
+     */
+    public static Propagated hermiteHe(long n, Measured x) {
+        return Uncertain.oneMeasured("hermite_he_propagate", n, new String[] {"x"}, x);
+    }
+
+    /**
+     * Propagates uncertainty through hermiteHe and gives the value and the derivative. Each plain input is one measured number, in the
+     * order of the plain method; use {@link Measured#exact(double)} for an exact input.
+     *
+     * @param n the order, 0 or more
+     * @param x the measured input x
+     * @return the result, with its warnings
+     * @throws OrthopolyException when the library rejects the input or no output is available
+     */
+    public static PropagatedPair hermiteHeWithDerivative(long n, Measured x) {
+        return Uncertain.twoMeasured("hermite_he_with_derivative_propagate", n, new String[] {"x"}, x);
+    }
+
+    /**
+     * Propagates uncertainty through laguerreL and gives the value. Each plain input is one measured number, in the
+     * order of the plain method; use {@link Measured#exact(double)} for an exact input.
+     *
+     * @param n the order, 0 or more
+     * @param x the measured input x
+     * @return the result, with its warnings
+     * @throws OrthopolyException when the library rejects the input or no output is available
+     */
+    public static Propagated laguerreL(long n, Measured x) {
+        return Uncertain.oneMeasured("laguerre_l_propagate", n, new String[] {"x"}, x);
+    }
+
+    /**
+     * Propagates uncertainty through laguerreL and gives the value and the derivative. Each plain input is one measured number, in the
+     * order of the plain method; use {@link Measured#exact(double)} for an exact input.
+     *
+     * @param n the order, 0 or more
+     * @param x the measured input x
+     * @return the result, with its warnings
+     * @throws OrthopolyException when the library rejects the input or no output is available
+     */
+    public static PropagatedPair laguerreLWithDerivative(long n, Measured x) {
+        return Uncertain.twoMeasured("laguerre_l_with_derivative_propagate", n, new String[] {"x"}, x);
+    }
+
+    /**
+     * Propagates uncertainty through gegenbauerC and gives the value. Each plain input is one measured number, in the
+     * order of the plain method; use {@link Measured#exact(double)} for an exact input.
+     *
+     * @param n the order, 0 or more
+     * @param lambdaIn the measured input lambda
+     * @param x the measured input x
+     * @return the result, with its warnings
+     * @throws OrthopolyException when the library rejects the input or no output is available
+     */
+    public static Propagated gegenbauerC(long n, Measured lambdaIn, Measured x) {
+        return Uncertain.oneMeasured("gegenbauer_c_propagate", n, new String[] {"lambda", "x"}, lambdaIn, x);
+    }
+
+    /**
+     * Propagates uncertainty through gegenbauerC and gives the value and the derivative. Each plain input is one measured number, in the
+     * order of the plain method; use {@link Measured#exact(double)} for an exact input.
+     *
+     * @param n the order, 0 or more
+     * @param lambdaIn the measured input lambda
+     * @param x the measured input x
+     * @return the result, with its warnings
+     * @throws OrthopolyException when the library rejects the input or no output is available
+     */
+    public static PropagatedPair gegenbauerCWithDerivative(long n, Measured lambdaIn, Measured x) {
+        return Uncertain.twoMeasured("gegenbauer_c_with_derivative_propagate", n, new String[] {"lambda", "x"}, lambdaIn, x);
+    }
+
+    /**
+     * Propagates uncertainty through genLaguerreL and gives the value. Each plain input is one measured number, in the
+     * order of the plain method; use {@link Measured#exact(double)} for an exact input.
+     *
+     * @param n the order, 0 or more
+     * @param alpha the measured input alpha
+     * @param x the measured input x
+     * @return the result, with its warnings
+     * @throws OrthopolyException when the library rejects the input or no output is available
+     */
+    public static Propagated genLaguerreL(long n, Measured alpha, Measured x) {
+        return Uncertain.oneMeasured("gen_laguerre_l_propagate", n, new String[] {"alpha", "x"}, alpha, x);
+    }
+
+    /**
+     * Propagates uncertainty through genLaguerreL and gives the value and the derivative. Each plain input is one measured number, in the
+     * order of the plain method; use {@link Measured#exact(double)} for an exact input.
+     *
+     * @param n the order, 0 or more
+     * @param alpha the measured input alpha
+     * @param x the measured input x
+     * @return the result, with its warnings
+     * @throws OrthopolyException when the library rejects the input or no output is available
+     */
+    public static PropagatedPair genLaguerreLWithDerivative(long n, Measured alpha, Measured x) {
+        return Uncertain.twoMeasured("gen_laguerre_l_with_derivative_propagate", n, new String[] {"alpha", "x"}, alpha, x);
+    }
+
+    /**
+     * Propagates uncertainty through jacobiP and gives the value. Each plain input is one measured number, in the
+     * order of the plain method; use {@link Measured#exact(double)} for an exact input.
+     *
+     * @param n the order, 0 or more
+     * @param alpha the measured input alpha
+     * @param beta the measured input beta
+     * @param x the measured input x
+     * @return the result, with its warnings
+     * @throws OrthopolyException when the library rejects the input or no output is available
+     */
+    public static Propagated jacobiP(long n, Measured alpha, Measured beta, Measured x) {
+        return Uncertain.oneMeasured("jacobi_p_propagate", n, new String[] {"alpha", "beta", "x"}, alpha, beta, x);
+    }
+
+    /**
+     * Propagates uncertainty through jacobiP and gives the value and the derivative. Each plain input is one measured number, in the
+     * order of the plain method; use {@link Measured#exact(double)} for an exact input.
+     *
+     * @param n the order, 0 or more
+     * @param alpha the measured input alpha
+     * @param beta the measured input beta
+     * @param x the measured input x
+     * @return the result, with its warnings
+     * @throws OrthopolyException when the library rejects the input or no output is available
+     */
+    public static PropagatedPair jacobiPWithDerivative(long n, Measured alpha, Measured beta, Measured x) {
+        return Uncertain.twoMeasured("jacobi_p_with_derivative_propagate", n, new String[] {"alpha", "beta", "x"}, alpha, beta, x);
+    }
 }
