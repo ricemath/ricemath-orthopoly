@@ -2185,4 +2185,274 @@ public final class Orthopoly {
         double[][] corr) {
         return Uncertain.two("jacobi_p_with_derivative_propagate", n, IN_JACOBI, values, stdDevs, corr);
     }
+
+    /**
+     * Float form of {@link #legendrePPropagate(long, double[], double[], double[][])}. The results hold the
+     * float values of the library widened to double.
+     *
+     * @param n the order, 0 or more
+     * @param values the input values
+     * @param stdDevs the input standard deviations, finite and not negative
+     * @param corr the correlation matrix, or null for the identity
+     * @return the result of the library
+     * @throws OrthopolyException when the library rejects the input
+     */
+    public static Propagated legendrePPropagate(long n, float[] values, float[] stdDevs, float[][] corr) {
+        return Uncertain.oneF32("legendre_p_propagate", n, IN_X, values, stdDevs, corr);
+    }
+
+    /**
+     * Float form of {@link #legendrePWithDerivativePropagate(long, double[], double[], double[][])}. The results hold the
+     * float values of the library widened to double.
+     *
+     * @param n the order, 0 or more
+     * @param values the input values
+     * @param stdDevs the input standard deviations, finite and not negative
+     * @param corr the correlation matrix, or null for the identity
+     * @return the result of the library
+     * @throws OrthopolyException when the library rejects the input
+     */
+    public static PropagatedPair legendrePWithDerivativePropagate(long n, float[] values, float[] stdDevs, float[][] corr) {
+        return Uncertain.twoF32("legendre_p_with_derivative_propagate", n, IN_X, values, stdDevs, corr);
+    }
+
+    /**
+     * Float form of {@link #chebyshevTPropagate(long, double[], double[], double[][])}. The results hold the
+     * float values of the library widened to double.
+     *
+     * @param n the order, 0 or more
+     * @param values the input values
+     * @param stdDevs the input standard deviations, finite and not negative
+     * @param corr the correlation matrix, or null for the identity
+     * @return the result of the library
+     * @throws OrthopolyException when the library rejects the input
+     */
+    public static Propagated chebyshevTPropagate(long n, float[] values, float[] stdDevs, float[][] corr) {
+        return Uncertain.oneF32("chebyshev_t_propagate", n, IN_X, values, stdDevs, corr);
+    }
+
+    /**
+     * Float form of {@link #chebyshevTWithDerivativePropagate(long, double[], double[], double[][])}. The results hold the
+     * float values of the library widened to double.
+     *
+     * @param n the order, 0 or more
+     * @param values the input values
+     * @param stdDevs the input standard deviations, finite and not negative
+     * @param corr the correlation matrix, or null for the identity
+     * @return the result of the library
+     * @throws OrthopolyException when the library rejects the input
+     */
+    public static PropagatedPair chebyshevTWithDerivativePropagate(long n, float[] values, float[] stdDevs, float[][] corr) {
+        return Uncertain.twoF32("chebyshev_t_with_derivative_propagate", n, IN_X, values, stdDevs, corr);
+    }
+
+    /**
+     * Float form of {@link #chebyshevUPropagate(long, double[], double[], double[][])}. The results hold the
+     * float values of the library widened to double.
+     *
+     * @param n the order, 0 or more
+     * @param values the input values
+     * @param stdDevs the input standard deviations, finite and not negative
+     * @param corr the correlation matrix, or null for the identity
+     * @return the result of the library
+     * @throws OrthopolyException when the library rejects the input
+     */
+    public static Propagated chebyshevUPropagate(long n, float[] values, float[] stdDevs, float[][] corr) {
+        return Uncertain.oneF32("chebyshev_u_propagate", n, IN_X, values, stdDevs, corr);
+    }
+
+    /**
+     * Float form of {@link #chebyshevUWithDerivativePropagate(long, double[], double[], double[][])}. The results hold the
+     * float values of the library widened to double.
+     *
+     * @param n the order, 0 or more
+     * @param values the input values
+     * @param stdDevs the input standard deviations, finite and not negative
+     * @param corr the correlation matrix, or null for the identity
+     * @return the result of the library
+     * @throws OrthopolyException when the library rejects the input
+     */
+    public static PropagatedPair chebyshevUWithDerivativePropagate(long n, float[] values, float[] stdDevs, float[][] corr) {
+        return Uncertain.twoF32("chebyshev_u_with_derivative_propagate", n, IN_X, values, stdDevs, corr);
+    }
+
+    /**
+     * Float form of {@link #hermiteHPropagate(long, double[], double[], double[][])}. The results hold the
+     * float values of the library widened to double.
+     *
+     * @param n the order, 0 or more
+     * @param values the input values
+     * @param stdDevs the input standard deviations, finite and not negative
+     * @param corr the correlation matrix, or null for the identity
+     * @return the result of the library
+     * @throws OrthopolyException when the library rejects the input
+     */
+    public static Propagated hermiteHPropagate(long n, float[] values, float[] stdDevs, float[][] corr) {
+        return Uncertain.oneF32("hermite_h_propagate", n, IN_X, values, stdDevs, corr);
+    }
+
+    /**
+     * Float form of {@link #hermiteHWithDerivativePropagate(long, double[], double[], double[][])}. The results hold the
+     * float values of the library widened to double.
+     *
+     * @param n the order, 0 or more
+     * @param values the input values
+     * @param stdDevs the input standard deviations, finite and not negative
+     * @param corr the correlation matrix, or null for the identity
+     * @return the result of the library
+     * @throws OrthopolyException when the library rejects the input
+     */
+    public static PropagatedPair hermiteHWithDerivativePropagate(long n, float[] values, float[] stdDevs, float[][] corr) {
+        return Uncertain.twoF32("hermite_h_with_derivative_propagate", n, IN_X, values, stdDevs, corr);
+    }
+
+    /**
+     * Float form of {@link #hermiteHePropagate(long, double[], double[], double[][])}. The results hold the
+     * float values of the library widened to double.
+     *
+     * @param n the order, 0 or more
+     * @param values the input values
+     * @param stdDevs the input standard deviations, finite and not negative
+     * @param corr the correlation matrix, or null for the identity
+     * @return the result of the library
+     * @throws OrthopolyException when the library rejects the input
+     */
+    public static Propagated hermiteHePropagate(long n, float[] values, float[] stdDevs, float[][] corr) {
+        return Uncertain.oneF32("hermite_he_propagate", n, IN_X, values, stdDevs, corr);
+    }
+
+    /**
+     * Float form of {@link #hermiteHeWithDerivativePropagate(long, double[], double[], double[][])}. The results hold the
+     * float values of the library widened to double.
+     *
+     * @param n the order, 0 or more
+     * @param values the input values
+     * @param stdDevs the input standard deviations, finite and not negative
+     * @param corr the correlation matrix, or null for the identity
+     * @return the result of the library
+     * @throws OrthopolyException when the library rejects the input
+     */
+    public static PropagatedPair hermiteHeWithDerivativePropagate(long n, float[] values, float[] stdDevs, float[][] corr) {
+        return Uncertain.twoF32("hermite_he_with_derivative_propagate", n, IN_X, values, stdDevs, corr);
+    }
+
+    /**
+     * Float form of {@link #laguerreLPropagate(long, double[], double[], double[][])}. The results hold the
+     * float values of the library widened to double.
+     *
+     * @param n the order, 0 or more
+     * @param values the input values
+     * @param stdDevs the input standard deviations, finite and not negative
+     * @param corr the correlation matrix, or null for the identity
+     * @return the result of the library
+     * @throws OrthopolyException when the library rejects the input
+     */
+    public static Propagated laguerreLPropagate(long n, float[] values, float[] stdDevs, float[][] corr) {
+        return Uncertain.oneF32("laguerre_l_propagate", n, IN_X, values, stdDevs, corr);
+    }
+
+    /**
+     * Float form of {@link #laguerreLWithDerivativePropagate(long, double[], double[], double[][])}. The results hold the
+     * float values of the library widened to double.
+     *
+     * @param n the order, 0 or more
+     * @param values the input values
+     * @param stdDevs the input standard deviations, finite and not negative
+     * @param corr the correlation matrix, or null for the identity
+     * @return the result of the library
+     * @throws OrthopolyException when the library rejects the input
+     */
+    public static PropagatedPair laguerreLWithDerivativePropagate(long n, float[] values, float[] stdDevs, float[][] corr) {
+        return Uncertain.twoF32("laguerre_l_with_derivative_propagate", n, IN_X, values, stdDevs, corr);
+    }
+
+    /**
+     * Float form of {@link #gegenbauerCPropagate(long, double[], double[], double[][])}. The results hold the
+     * float values of the library widened to double.
+     *
+     * @param n the order, 0 or more
+     * @param values the input values
+     * @param stdDevs the input standard deviations, finite and not negative
+     * @param corr the correlation matrix, or null for the identity
+     * @return the result of the library
+     * @throws OrthopolyException when the library rejects the input
+     */
+    public static Propagated gegenbauerCPropagate(long n, float[] values, float[] stdDevs, float[][] corr) {
+        return Uncertain.oneF32("gegenbauer_c_propagate", n, IN_LAMBDA_X, values, stdDevs, corr);
+    }
+
+    /**
+     * Float form of {@link #gegenbauerCWithDerivativePropagate(long, double[], double[], double[][])}. The results hold the
+     * float values of the library widened to double.
+     *
+     * @param n the order, 0 or more
+     * @param values the input values
+     * @param stdDevs the input standard deviations, finite and not negative
+     * @param corr the correlation matrix, or null for the identity
+     * @return the result of the library
+     * @throws OrthopolyException when the library rejects the input
+     */
+    public static PropagatedPair gegenbauerCWithDerivativePropagate(long n, float[] values, float[] stdDevs, float[][] corr) {
+        return Uncertain.twoF32("gegenbauer_c_with_derivative_propagate", n, IN_LAMBDA_X, values, stdDevs, corr);
+    }
+
+    /**
+     * Float form of {@link #genLaguerreLPropagate(long, double[], double[], double[][])}. The results hold the
+     * float values of the library widened to double.
+     *
+     * @param n the order, 0 or more
+     * @param values the input values
+     * @param stdDevs the input standard deviations, finite and not negative
+     * @param corr the correlation matrix, or null for the identity
+     * @return the result of the library
+     * @throws OrthopolyException when the library rejects the input
+     */
+    public static Propagated genLaguerreLPropagate(long n, float[] values, float[] stdDevs, float[][] corr) {
+        return Uncertain.oneF32("gen_laguerre_l_propagate", n, IN_ALPHA_X, values, stdDevs, corr);
+    }
+
+    /**
+     * Float form of {@link #genLaguerreLWithDerivativePropagate(long, double[], double[], double[][])}. The results hold the
+     * float values of the library widened to double.
+     *
+     * @param n the order, 0 or more
+     * @param values the input values
+     * @param stdDevs the input standard deviations, finite and not negative
+     * @param corr the correlation matrix, or null for the identity
+     * @return the result of the library
+     * @throws OrthopolyException when the library rejects the input
+     */
+    public static PropagatedPair genLaguerreLWithDerivativePropagate(long n, float[] values, float[] stdDevs, float[][] corr) {
+        return Uncertain.twoF32("gen_laguerre_l_with_derivative_propagate", n, IN_ALPHA_X, values, stdDevs, corr);
+    }
+
+    /**
+     * Float form of {@link #jacobiPPropagate(long, double[], double[], double[][])}. The results hold the
+     * float values of the library widened to double.
+     *
+     * @param n the order, 0 or more
+     * @param values the input values
+     * @param stdDevs the input standard deviations, finite and not negative
+     * @param corr the correlation matrix, or null for the identity
+     * @return the result of the library
+     * @throws OrthopolyException when the library rejects the input
+     */
+    public static Propagated jacobiPPropagate(long n, float[] values, float[] stdDevs, float[][] corr) {
+        return Uncertain.oneF32("jacobi_p_propagate", n, IN_JACOBI, values, stdDevs, corr);
+    }
+
+    /**
+     * Float form of {@link #jacobiPWithDerivativePropagate(long, double[], double[], double[][])}. The results hold the
+     * float values of the library widened to double.
+     *
+     * @param n the order, 0 or more
+     * @param values the input values
+     * @param stdDevs the input standard deviations, finite and not negative
+     * @param corr the correlation matrix, or null for the identity
+     * @return the result of the library
+     * @throws OrthopolyException when the library rejects the input
+     */
+    public static PropagatedPair jacobiPWithDerivativePropagate(long n, float[] values, float[] stdDevs, float[][] corr) {
+        return Uncertain.twoF32("jacobi_p_with_derivative_propagate", n, IN_JACOBI, values, stdDevs, corr);
+    }
 }
