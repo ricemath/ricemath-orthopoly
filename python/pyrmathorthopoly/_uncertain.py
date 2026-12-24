@@ -110,7 +110,7 @@ def propagate(
         if note & 0xFF == 1:
             index = (note >> 8) - 1
             text = f"{name}: input {names[index]} is within 2 standard deviations of its limit"
-            warnings.warn(text, NearLimitWarning, stacklevel=4)
+            warnings.warn(text, NearLimitWarning, stacklevel=3)
         total: Any = out_v[k]
         for i, (_, _, obj) in enumerate(triples):
             if obj is not None:
