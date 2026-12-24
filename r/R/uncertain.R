@@ -136,3 +136,9 @@ print.ricemath_uncertain_result <- function(x, ...) {
   structure(list(value = fields$value, derivative = fields$derivative, unavailable = unavailable),
             class = "ricemath_uncertain_result")
 }
+
+# The order is never measured: reject an uncertain object given as n.
+.reject_order <- function(n, call = sys.call(-1L)) {
+  if (is.object(n) && .is_unc(n)) .type_error("the order n must be a plain number, not an uncertain object", call)
+  invisible(NULL)
+}

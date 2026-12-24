@@ -36,6 +36,7 @@
 
 #' Value of a polynomial of order n at x.
 op_eval <- function(fn, n, x, params = numeric(0)) {
+  .reject_order(n)
   if (is.object(x) || is.list(params)) {
     r <- .measured_args(params, x)
     if (!is.null(r)) return(.propagate(0L, fn, n, r))
