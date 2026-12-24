@@ -113,7 +113,19 @@ You can get prebuilt archives instead of building the library. They are on the [
 Each archive has the C99 header, the shared library, the static library and the license files.
 
 - **Name:** `ricemath-orthopoly-capi-<version>-<target>.tar.gz`. On Windows the name ends in `.zip`.
-- **Targets:** `x86_64-unknown-linux-gnu`, `aarch64-unknown-linux-gnu`, `x86_64-apple-darwin`, `aarch64-apple-darwin` and `x86_64-pc-windows-msvc`.
+- **Targets:** `x86_64-unknown-linux-gnu`, `aarch64-unknown-linux-gnu`, `x86_64-apple-darwin`, `aarch64-apple-darwin`, `x86_64-pc-windows-msvc` and `aarch64-pc-windows-msvc`.
+- **Levels:** Linux and Windows on x86-64 also have archives for a fixed processor level. They are named `ricemath-orthopoly-capi-<version>-<target>-<level>`.
+
+| Archive | Level | Use |
+| --- | --- | --- |
+| normal: `ricemath-orthopoly-capi-<version>-<target>` | baseline | Recommended. Runs on every processor of the target. |
+| `ricemath-orthopoly-capi-<version>-<target>-x86-64-v3` | x86-64-v3 | Processors with AVX2, BMI2, F16C, FMA, LZCNT and MOVBE. |
+| `ricemath-orthopoly-capi-<version>-<target>-x86-64-v4` | x86-64-v4 | Processors that also have AVX-512 F, BW, CD, DQ and VL. |
+
+The level builds do not use fused multiply-add, so the results are bit-equal to the normal archive. The release workflow replays the fixture results on each level archive. If the build runner has no AVX-512, the v4 archive is built and not run; the release text says so.
+
+- **Your level:** on Linux, run `/lib64/ld-linux-x86-64.so.2 --help` and read the line `x86-64-v3 (supported, searched)` or `x86-64-v4 (supported, searched)` under the list of subdirectories.
+- **Below the level:** a program that uses a level archive stops with an illegal instruction on a processor below that level. Use the normal archive there.
 - **Check:** download `SHA256SUMS.txt` from the same release. Then run this command in the folder with the archives.
 
 ```sh
