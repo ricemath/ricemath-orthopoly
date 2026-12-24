@@ -122,7 +122,7 @@ Each archive has the C99 header, the shared library, the static library and the 
 | `ricemath-orthopoly-capi-<version>-<target>-x86-64-v3` | x86-64-v3 | Processors with AVX2, BMI2, F16C, FMA, LZCNT and MOVBE. |
 | `ricemath-orthopoly-capi-<version>-<target>-x86-64-v4` | x86-64-v4 | Processors that also have AVX-512 F, BW, CD, DQ and VL. |
 
-The level builds do not use fused multiply-add, so the results are bit-equal to the normal archive. The release workflow replays the fixture results on each level archive. If the build runner has no AVX-512, the v4 archive is built and not run; the release text says so.
+The level builds do not use fused multiply-add, so the results are bit-equal to the normal archive. The release workflow replays the baseline results on each level archive. If the build runner has no AVX-512, the v4 archive is built and not run; the release text says so.
 
 - **Your level:** on Linux, run `/lib64/ld-linux-x86-64.so.2 --help` and read the line `x86-64-v3 (supported, searched)` or `x86-64-v4 (supported, searched)` under the list of subdirectories.
 - **Below the level:** a program that uses a level archive stops with an illegal instruction on a processor below that level. Use the normal archive there.
