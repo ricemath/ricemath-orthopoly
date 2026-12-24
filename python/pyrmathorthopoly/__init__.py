@@ -12,7 +12,9 @@ try:
 except ImportError:
     from . import _ctypes_api as _backend
 
+from ._family import Family  # noqa: E402  one true IntEnum for both forms
+
 BACKEND: str = "pyo3" if _backend.__name__.endswith("_native_pyo3") else "ctypes"
-_names = [name for name in dir(_backend) if not name.startswith("_") and name != "BACKEND"]
-_public = {name: getattr(_backend, name) for name in _names}
+_names = sorted({n for n in dir(_backend) if not n.startswith("_") and n != "BACKEND"} | {"Family"})
+_public = {name: getattr(_backend, name) for name in _names} | {"Family": Family}
 globals().update(_public, __version__=_backend.__version__, __all__=[*_names, "__version__"])
