@@ -169,6 +169,11 @@ Metadata and types have no f32 twins:
 | `EmptySliceError` | `EMPTY_SLICE` | Status 4 |
 | `NoConvergenceError` | `NO_CONVERGENCE` | Status 5 |
 | `UnknownFamilyError` | `UNKNOWN_FAMILY` | Status 9 |
+| `BadStdDevError` | `BAD_STD_DEV` | Status 10; `name` is `std_dev` |
+| `BadCorrelationError` | `BAD_CORRELATION` | Status 11 |
+| `UnavailableError` | `UNAVAILABLE` | Status 12; `name` is the unavailable output |
+| `NearLimitWarning` | `NOTE_NEAR_LIMIT` | `UserWarning` that names the input |
+| `UncertainResult` | None | Result of a measured `_with_derivative` call |
 
 `Family` or an integer code is accepted by the family helpers and recurrences:
 
@@ -307,3 +312,16 @@ Integral x^4 exp(-x^2) = 1.32934038817914
 Laguerre: alpha_2 = 5.5, beta_2 = 5
 Gegenbauer: status = 1 (invalid_input), name = lambda, reason = must be finite, greater than -1/2 and not 0
 ```
+
+## Measured inputs
+
+A scalar argument may be an object with numeric `nominal` and `std_dev` attributes, mixed with plain numbers.
+Only the in-scope functions (see `docs/uncertainty-scope.md`) accept it, not `_all`: a measured element in a
+batch call raises `TypeError`. Plain numbers take the unchanged path first. The binding calls the C
+`_propagate` function and returns `value + sum(g[i] * (x[i] - x[i].nominal))` built with the caller's
+operators, so correlations survive across calls. An object may offer `covariance(other)`; the binding then
+passes the correlation matrix to C, else it passes the identity. A bad `std_dev` raises `BadStdDevError`;
+a bad correlation raises `BadCorrelationError`. An interval that reaches a limit or a corner emits
+`NearLimitWarning`. For `_with_derivative` the result is an `UncertainResult` with `value`, `derivative`
+and `unavailable`; an unavailable field is `None` with its reason in `unavailable`. A sole or last
+unavailable output raises `UnavailableError` naming it. The compiled pyo3 module does not have this path yet.

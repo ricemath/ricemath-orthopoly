@@ -3,10 +3,14 @@
 """Independent Rust-core bit patterns and evaluation error contracts."""
 
 import struct
+from typing import TYPE_CHECKING
 from unittest import TestCase
 
 import pyrmathorthopoly as op
 import pytest
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 # Rust-core fixture_results output, one run; trailing zero nibbles omitted.
 CASES = """
@@ -61,11 +65,12 @@ def test_examples_and_errors() -> None:
         (caught.value.name, caught.value.value, caught.value.limit),
         ("n", op.max_order() + 1, op.max_order()),
     )
-    for call, args, error, name in (
+    cases: tuple[tuple[Callable[..., object], tuple[object, ...], type[Exception], str], ...] = (
         (op.legendre_p, (2, float("nan")), op.InvalidInputError, "x"),
         (op.legendre_p_all, (0.5, 0), op.EmptySliceError, "out"),
         (op.gen_laguerre_l, (2, -1.0, 0.5), op.InvalidInputError, "alpha"),
-    ):
+    )
+    for call, args, error, name in cases:
         with pytest.raises(error) as caught:
             call(*args)
         equal(caught.value.name, name)

@@ -1,4 +1,4 @@
-use pyo3::exceptions::{PyOSError, PyValueError};
+use pyo3::exceptions::{PyOSError, PyUserWarning, PyValueError};
 use pyo3::{exceptions::PyException, prelude::*};
 use ricemath_orthopoly::Error;
 pyo3::create_exception!(pyrmathorthopoly, OrthopolyError, PyException);
@@ -8,7 +8,42 @@ pyo3::create_exception!(pyrmathorthopoly, LengthMismatchError, OrthopolyError);
 pyo3::create_exception!(pyrmathorthopoly, EmptySliceError, OrthopolyError);
 pyo3::create_exception!(pyrmathorthopoly, NoConvergenceError, OrthopolyError);
 pyo3::create_exception!(pyrmathorthopoly, UnknownFamilyError, OrthopolyError);
+pyo3::create_exception!(pyrmathorthopoly, BadStdDevError, OrthopolyError);
+pyo3::create_exception!(pyrmathorthopoly, BadCorrelationError, OrthopolyError);
+pyo3::create_exception!(pyrmathorthopoly, UnavailableError, OrthopolyError);
+pyo3::create_exception!(pyrmathorthopoly, NearLimitWarning, PyUserWarning);
 pyo3::create_exception!(pyrmathorthopoly, BatchLengthError, PyValueError);
+
+/// Value and derivative of a measured call; an unavailable field is None with a reason.
+#[pyclass(module = "pyrmathorthopoly", get_all)]
+pub(super) struct UncertainResult {
+    value: Py<PyAny>,
+    derivative: Py<PyAny>,
+    unavailable: Py<PyAny>,
+}
+#[pymethods]
+impl UncertainResult {
+    #[new]
+    fn new(value: Py<PyAny>, derivative: Py<PyAny>, unavailable: Py<PyAny>) -> Self {
+        Self {
+            value,
+            derivative,
+            unavailable,
+        }
+    }
+    fn __iter__(&self, py: Python<'_>) -> PyResult<Py<PyAny>> {
+        let pair = pyo3::types::PyTuple::new(py, [&self.value, &self.derivative])?;
+        Ok(pair.try_iter()?.into_any().unbind())
+    }
+    fn __repr__(&self, py: Python<'_>) -> PyResult<String> {
+        Ok(format!(
+            "UncertainResult(value={}, derivative={}, unavailable={})",
+            self.value.bind(py).repr()?,
+            self.derivative.bind(py).repr()?,
+            self.unavailable.bind(py).repr()?
+        ))
+    }
+}
 pyo3::create_exception!(pyrmathorthopoly, LibraryNotFoundError, PyOSError);
 pub(super) fn map(error: Error) -> PyErr {
     detail(Some(error), 0)
@@ -85,5 +120,10 @@ pub(super) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add("EmptySliceError", py.get_type::<EmptySliceError>())?;
     m.add("NoConvergenceError", py.get_type::<NoConvergenceError>())?;
     m.add("UnknownFamilyError", py.get_type::<UnknownFamilyError>())?;
+    m.add("BadStdDevError", py.get_type::<BadStdDevError>())?;
+    m.add("BadCorrelationError", py.get_type::<BadCorrelationError>())?;
+    m.add("UnavailableError", py.get_type::<UnavailableError>())?;
+    m.add("NearLimitWarning", py.get_type::<NearLimitWarning>())?;
+    m.add_class::<UncertainResult>()?;
     Ok(())
 }
