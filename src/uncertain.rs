@@ -2108,8 +2108,8 @@ pub fn legendre_p_with_derivative_propagate<T: Float>(
 // integer order `k` stays plain. Each coefficient is a real number, so it has one std_dev and
 // a gradient over the two slots.
 
-use crate::recurrence::recurrence_coefficients;
 use crate::Family;
+use crate::recurrence::recurrence_coefficients;
 
 /// The `_propagate` result of [`recurrence_coefficients_propagate`]: the monic `alpha_k` and `beta_k`.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -2130,7 +2130,8 @@ fn digamma(x: f64) -> f64 {
         x += 1.0;
     }
     let f = 1.0 / (x * x);
-    let series = f * (1.0 / 12.0 - f * (1.0 / 120.0 - f * (1.0 / 252.0 - f * (1.0 / 240.0 - f / 132.0))));
+    let series =
+        f * (1.0 / 12.0 - f * (1.0 / 120.0 - f * (1.0 / 252.0 - f * (1.0 / 240.0 - f / 132.0))));
     shift + libm::log(x) - 0.5 / x - series
 }
 
@@ -2178,7 +2179,7 @@ fn coefficient_domain<T: Float>(f: &Family<T>) -> Domain<2> {
 
 /// Gradients of `alpha_k` and `beta_k` over the two real slots, from the same formulas as the plain call.
 /// `pa` and `pb` are the plain values, used for the weight integral.
-fn coefficient_jets(f: Family<f64>, k: usize, pa: f64, pb: f64) -> (Jet<2>, Jet<2>) {
+fn coefficient_jets(f: Family<f64>, k: usize, pb: f64) -> (Jet<2>, Jet<2>) {
     let kk = k as f64;
     let n = Jet::<2>::cst(kk);
     let one = Jet::<2>::cst(1.0);
@@ -2235,7 +2236,27 @@ fn coefficient_jets(f: Family<f64>, k: usize, pa: f64, pb: f64) -> (Jet<2>, Jet<
         }
         _ => (Jet::<2>::cst(0.0), Jet::<2>::cst(0.0)),
     }
-    .clone_with(pa)
+}
+
+/// The plain family with `f64` parameters, for the gradient.
+fn to_f64_family<T: Float>(f: Family<T>) -> Family<f64> {
+    match f {
+        Family::Legendre => Family::Legendre,
+        Family::ChebyshevT => Family::ChebyshevT,
+        Family::ChebyshevU => Family::ChebyshevU,
+        Family::HermiteH => Family::HermiteH,
+        Family::HermiteHe => Family::HermiteHe,
+        Family::Laguerre { alpha } => Family::Laguerre {
+            alpha: alpha.to_f64(),
+        },
+        Family::Gegenbauer { lambda } => Family::Gegenbauer {
+            lambda: lambda.to_f64(),
+        },
+        Family::Jacobi { alpha, beta } => Family::Jacobi {
+            alpha: alpha.to_f64(),
+            beta: beta.to_f64(),
+        },
+    }
 }
 
 /// The `_propagate` form of [`recurrence_coefficients`]: the family parameters are plain
@@ -2280,8 +2301,7 @@ pub fn recurrence_coefficients_propagate<T: Float>(
     let dom = coefficient_domain(&family);
     let values = real_parts(&family);
     let p = prepare(&values, &std_devs, corr, &dom)?;
-    let fk = Family::<f64>::from_real(family);
-    let (ja, jb) = coefficient_jets(fk, k, pa.to_f64(), pb.to_f64());
+    let (ja, jb) = coefficient_jets(to_f64_family(family), k, pb.to_f64());
     Ok(PropagatedCoefficients {
         alpha: finish(pa, &ja.g, &p, &dom),
         beta: finish(pb, &jb.g, &p, &dom),
@@ -2341,15 +2361,22 @@ fn split_measured<T: Float>(family: Family<Measured<T>>) -> (Family<T>, [T; 2]) 
         Family::HermiteH => (Family::HermiteH, [T::ZERO; 2]),
         Family::HermiteHe => (Family::HermiteHe, [T::ZERO; 2]),
         Family::Laguerre { alpha } => (
-            Family::Laguerre { alpha: alpha.value() },
+            Family::Laguerre {
+                alpha: alpha.value(),
+            },
             [alpha.std_dev(), T::ZERO],
         ),
         Family::Gegenbauer { lambda } => (
-            Family::Gegenbauer { lambda: lambda.value() },
+            Family::Gegenbauer {
+                lambda: lambda.value(),
+            },
             [lambda.std_dev(), T::ZERO],
         ),
         Family::Jacobi { alpha, beta } => (
-            Family::Jacobi { alpha: alpha.value(), beta: beta.value() },
+            Family::Jacobi {
+                alpha: alpha.value(),
+                beta: beta.value(),
+            },
             [alpha.std_dev(), beta.std_dev()],
         ),
     }

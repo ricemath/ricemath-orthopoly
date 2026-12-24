@@ -115,6 +115,9 @@ pub use uncertain::{
     laguerre_l_with_derivative_u, legendre_p_propagate, legendre_p_u,
     legendre_p_with_derivative_propagate, legendre_p_with_derivative_u,
 };
+pub use uncertain::{
+    PropagatedCoefficients, recurrence_coefficients_propagate, recurrence_coefficients_u,
+};
 
 /// The crate version, from `Cargo.toml`.
 ///
