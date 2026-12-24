@@ -8,6 +8,7 @@ differentiation at 50 digits. No Rust code is read or called. Run:
 """
 
 import pathlib
+from typing import Any, Callable
 
 import mpmath
 from mpmath import mp, mpf
@@ -44,18 +45,18 @@ XS = ["-0.7", "0.3", "1.2"]
 # weights (1-x)^a (1+x)^b (Jacobi), x^a e^-x (Laguerre) and (1-x^2)^(lambda-1/2) (Gegenbauer).
 # beta_0 (the mass) is not in the table. Each row is one value and one gradient over the real
 # parameters, in the field order of the family.
-def _rec_jacobi(k: int, a: mpf, b: mpf) -> tuple[mpf, mpf]:
+def _rec_jacobi(k: int, a: Any, b: Any) -> tuple[Any, Any]:
     s = a + b
     alpha = (b * b - a * a) / ((2 * k + s) * (2 * k + s + 2))
     beta = 4 * k * (k + a) * (k + b) * (k + s) / ((2 * k + s) ** 2 * (2 * k + s + 1) * (2 * k + s - 1))
     return alpha, beta
 
 
-def _rec_laguerre(k: int, a: mpf) -> tuple[mpf, mpf]:
+def _rec_laguerre(k: int, a: Any) -> tuple[Any, Any]:
     return 2 * k + a + 1, k * (k + a)
 
 
-def _rec_gegenbauer(k: int, lam: mpf) -> tuple[mpf, mpf]:
+def _rec_gegenbauer(k: int, lam: Any) -> tuple[Any, Any]:
     return mpf(0), k * (k + 2 * lam - 1) / (4 * (k + lam) * (k + lam - 1))
 
 
@@ -76,9 +77,9 @@ def rec_rows() -> list[str]:
             for k in orders:
                 for ps in plist:
                     args = tuple(mpf(v) for v in ps)
-                    inputs = ",".join(mp.nstr(a, 20) for a in args)
+                    inputs = ",".join(str(mp.nstr(a, 20)) for a in args)
 
-                    def fn(*a: mpf, k: int = k, idx: int = idx, f: object = f) -> mpf:
+                    def fn(*a: Any, k: int = k, idx: int = idx, f: Callable[..., Any] = f) -> Any:
                         return f(k, *a)[idx]
 
                     val = fn(*args)
@@ -86,8 +87,8 @@ def rec_rows() -> list[str]:
                         mpmath.diff(fn, args, tuple(1 if j == i else 0 for j in range(np_)))
                         for i in range(np_)
                     ]
-                    out.append("\t".join([f"{name}_{which}", "value", str(k), inputs, mp.nstr(val, 30)]))
-                    gs = ",".join(mp.nstr(g, 30) for g in grads)
+                    out.append("\t".join([f"{name}_{which}", "value", str(k), inputs, str(mp.nstr(val, 30))]))
+                    gs = ",".join(str(mp.nstr(g, 30)) for g in grads)
                     out.append("\t".join([f"{name}_{which}", "deriv", str(k), inputs, gs]))
     return out
 
