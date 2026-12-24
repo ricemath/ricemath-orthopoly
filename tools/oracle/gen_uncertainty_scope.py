@@ -36,16 +36,18 @@ def public_functions() -> list[tuple[str, str]]:
 def disposition(name: str, signature: str) -> tuple[str, str, str]:
     """Classify each declaration by its input/output shape and source domain."""
     short = name.rsplit("::", maxsplit=1)[-1]
-    if name.startswith("Float::"):
-        return "out: numeric trait helper", "primitive operation", "helper"
-    if name.startswith("family::"):
-        return "out: family metadata or validation helper", "Family parameters", "helper"
-    if name.startswith("assoc_legendre::"):
-        return (
+    fixed = {
+        "Float::": ("out: numeric trait helper", "primitive operation", "helper"),
+        "family::": ("out: family metadata or validation helper", "Family parameters", "helper"),
+        "assoc_legendre::": (
             "out: uncertainty form deferred; see docs/expansion/associated-legendre-rs.md",
             "l, m, x or theta, phi, phase",
             "deferred",
-        )
+        ),
+    }
+    for prefix, row in fixed.items():
+        if name.startswith(prefix):
+            return row
     if "batch" in name:
         return "out: batch/SIMD or kernel selection helper", "slices or metadata", "batch"
     if "[T]" in signature:
