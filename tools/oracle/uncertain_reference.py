@@ -40,6 +40,58 @@ PARAMS = {
 XS = ["-0.7", "0.3", "1.2"]
 
 
+# Monic recurrence coefficients (`recurrence_coefficients`): closed forms in mpmath for the
+# weights (1-x)^a (1+x)^b (Jacobi), x^a e^-x (Laguerre) and (1-x^2)^(lambda-1/2) (Gegenbauer).
+# beta_0 (the mass) is not in the table. Each row is one value and one gradient over the real
+# parameters, in the field order of the family.
+def _rec_jacobi(k: int, a: mpf, b: mpf) -> tuple[mpf, mpf]:
+    s = a + b
+    alpha = (b * b - a * a) / ((2 * k + s) * (2 * k + s + 2))
+    beta = 4 * k * (k + a) * (k + b) * (k + s) / ((2 * k + s) ** 2 * (2 * k + s + 1) * (2 * k + s - 1))
+    return alpha, beta
+
+
+def _rec_laguerre(k: int, a: mpf) -> tuple[mpf, mpf]:
+    return 2 * k + a + 1, k * (k + a)
+
+
+def _rec_gegenbauer(k: int, lam: mpf) -> tuple[mpf, mpf]:
+    return mpf(0), k * (k + 2 * lam - 1) / (4 * (k + lam) * (k + lam - 1))
+
+
+REC = {
+    "recurrence_laguerre": (1, _rec_laguerre, [["0.5"], ["-0.5"], ["1.25"]]),
+    "recurrence_gegenbauer": (1, _rec_gegenbauer, [["0.75"], ["1.5"], ["-0.25"]]),
+    "recurrence_jacobi": (2, _rec_jacobi, [["0.5", "0.25"], ["1.25", "-0.75"], ["-0.5", "2.0"]]),
+}
+REC_ORDERS_ALPHA = [0, 1, 2, 3, 5, 8]
+REC_ORDERS_BETA = [1, 2, 3, 5, 8]
+
+
+def rec_rows() -> list[str]:
+    """Rows for the recurrence coefficients: value and gradient of alpha_k and beta_k."""
+    out = []
+    for name, (np_, f, plist) in REC.items():
+        for which, idx, orders in (("alpha", 0, REC_ORDERS_ALPHA), ("beta", 1, REC_ORDERS_BETA)):
+            for k in orders:
+                for ps in plist:
+                    args = tuple(mpf(v) for v in ps)
+                    inputs = ",".join(mp.nstr(a, 20) for a in args)
+
+                    def fn(*a: mpf, k: int = k, idx: int = idx, f: object = f) -> mpf:
+                        return f(k, *a)[idx]
+
+                    val = fn(*args)
+                    grads = [
+                        mpmath.diff(fn, args, tuple(1 if j == i else 0 for j in range(np_)))
+                        for i in range(np_)
+                    ]
+                    out.append("\t".join([f"{name}_{which}", "value", str(k), inputs, mp.nstr(val, 30)]))
+                    gs = ",".join(mp.nstr(g, 30) for g in grads)
+                    out.append("\t".join([f"{name}_{which}", "deriv", str(k), inputs, gs]))
+    return out
+
+
 def points(params: list[str]) -> object:
     """Yield the parameter tuples to test."""
     if not params:
@@ -87,6 +139,7 @@ def main() -> None:
                         dx.append(mpmath.diff(partial_fn(f, n), args, tuple(orders)))
                     ds = ",".join(mp.nstr(v, 30) for v in dx)
                     rows.append("\t".join([name, "deriv", str(n), inputs, ds]))
+    rows.extend(rec_rows())
     root = pathlib.Path(__file__).resolve().parents[2]
     out = root / "tests" / "data" / "uncertain_reference.tsv"
     out.write_text("\n".join(rows) + "\n", encoding="utf-8")
