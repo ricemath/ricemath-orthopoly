@@ -2,9 +2,11 @@
 
 ## Unreleased
 
+- Rust: new module `assoc_legendre` with associated Legendre functions (plain, orthonormal, Schmidt), angle derivatives, full tables and real and complex spherical harmonics at one point; other languages follow.
 - C#: the NuGet package `RiceMath.Orthopoly` holds the C library for six platforms. The workflow `nuget.yml` builds, tests and publishes it on a `v*` tag.
 - C archive: the prebuilt archive has the optional header `ricemath_orthopoly_uncertain.h` next to the plain header; the release workflow checks its listing and compiles it in C99 and C++11.
 - C library: optional header `ricemath_orthopoly_measured.h` with measured calls `rm_orthopoly_<name>_u` and `rm_orthopoly_<name>_f32_u` for the polynomial functions and their `_with_derivative` forms. The plain header and the plain results do not change.
+- Ada: the generic package `Ricemath_Orthopoly_Uncertain` has same-name overloads of the polynomial functions that take `Measured` inputs (value and `Std_Dev`) and return the value, the standard deviation, the gradient and a note. Plain calls do not change.
 
 ## Rust 0.1.2 and Python 0.1.2 (2026-12-14)
 

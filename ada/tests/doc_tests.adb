@@ -204,6 +204,7 @@ package body Doc_Tests is
             Name : constant String := Simple_Name (Item);
          begin
             if Ada.Strings.Fixed.Index (Name, "_checks") = 0
+              and then Ada.Strings.Fixed.Index (Name, "_uncertain") = 0
               and then Ada.Strings.Fixed.Index (Name, "_errors") = 0
               and then Ada.Strings.Fixed.Index (Name, "_floats") = 0
               and then Ada.Strings.Fixed.Index (Name, "_recur.") = 0

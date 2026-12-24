@@ -3,11 +3,11 @@
 
 import ctypes as ct
 import dataclasses
-import enum
 from collections.abc import Callable, Sequence
 from inspect import Signature, signature
 
 from ._errors import ERRORS, OrthopolyError
+from ._family import Family
 from ._native import LIB, RULES, Detail
 
 Pair = tuple[float, float]
@@ -21,19 +21,6 @@ class Kit:
 
     real: type
     native: Callable
-
-
-class Family(enum.IntEnum):
-    """The RM_ORTHOPOLY_FAMILY_ codes."""
-
-    LEGENDRE = 0
-    CHEBYSHEV_T = 1
-    CHEBYSHEV_U = 2
-    HERMITE_H = 3
-    HERMITE_HE = 4
-    LAGUERRE = 5
-    GEGENBAUER = 6
-    JACOBI = 7
 
 
 def _fail(status: int, detail: Detail, family: int = 0) -> None:

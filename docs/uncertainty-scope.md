@@ -32,6 +32,17 @@ Root re-exports are aliases of the module functions below. C functions mirror th
 | `Float::sin` | out: numeric trait helper | primitive operation | helper |
 | `Float::sqrt` | out: numeric trait helper | primitive operation | helper |
 | `Float::to_f64` | out: numeric trait helper | primitive operation | helper |
+| `assoc_legendre::assoc_legendre_p` | out: uncertainty form deferred; see docs/expansion/associated-legendre-rs.md | l, m, x or theta, phi, phase | deferred |
+| `assoc_legendre::assoc_legendre_p_all` | out: uncertainty form deferred; see docs/expansion/associated-legendre-rs.md | l, m, x or theta, phi, phase | deferred |
+| `assoc_legendre::assoc_legendre_p_orthonormal` | out: uncertainty form deferred; see docs/expansion/associated-legendre-rs.md | l, m, x or theta, phi, phase | deferred |
+| `assoc_legendre::assoc_legendre_p_orthonormal_all` | out: uncertainty form deferred; see docs/expansion/associated-legendre-rs.md | l, m, x or theta, phi, phase | deferred |
+| `assoc_legendre::assoc_legendre_p_orthonormal_with_dtheta` | out: uncertainty form deferred; see docs/expansion/associated-legendre-rs.md | l, m, x or theta, phi, phase | deferred |
+| `assoc_legendre::assoc_legendre_p_schmidt` | out: uncertainty form deferred; see docs/expansion/associated-legendre-rs.md | l, m, x or theta, phi, phase | deferred |
+| `assoc_legendre::assoc_legendre_p_schmidt_all` | out: uncertainty form deferred; see docs/expansion/associated-legendre-rs.md | l, m, x or theta, phi, phase | deferred |
+| `assoc_legendre::assoc_legendre_p_schmidt_with_dtheta` | out: uncertainty form deferred; see docs/expansion/associated-legendre-rs.md | l, m, x or theta, phi, phase | deferred |
+| `assoc_legendre::assoc_legendre_p_with_dtheta` | out: uncertainty form deferred; see docs/expansion/associated-legendre-rs.md | l, m, x or theta, phi, phase | deferred |
+| `assoc_legendre::complex_spherical_harmonic` | out: uncertainty form deferred; see docs/expansion/associated-legendre-rs.md | l, m, x or theta, phi, phase | deferred |
+| `assoc_legendre::real_spherical_harmonic` | out: uncertainty form deferred; see docs/expansion/associated-legendre-rs.md | l, m, x or theta, phi, phase | deferred |
 | `batch::batch_kernel` | out: batch/SIMD or kernel selection helper | slices or metadata | batch |
 | `batch::chebyshev_series_batch` | out: batch/SIMD or kernel selection helper | slices or metadata | batch |
 | `batch::eval_batch` | out: batch/SIMD or kernel selection helper | slices or metadata | batch |
@@ -84,6 +95,44 @@ Root re-exports are aliases of the module functions below. C functions mirror th
 | `recurrence::recurrence_table` | out: array input or output | caller slices | array |
 | `series::chebyshev_series` | out: array input or output | caller slices | array |
 | `series::legendre_series` | out: array input or output | caller slices | array |
+| `uncertain::chebyshev_t_propagate` | in scope | n in 0..=MAX_ORDER; finite x | E: smooth finite recurrence; O: overflow |
+| `uncertain::chebyshev_t_u` | in scope | n in 0..=MAX_ORDER; finite x | E: smooth finite recurrence; O: overflow |
+| `uncertain::chebyshev_t_with_derivative_propagate` | in scope | n in 0..=MAX_ORDER; finite x | E: smooth finite recurrence; O: overflow |
+| `uncertain::chebyshev_t_with_derivative_u` | in scope | n in 0..=MAX_ORDER; finite x | E: smooth finite recurrence; O: overflow |
+| `uncertain::chebyshev_u_with_derivative_propagate` | in scope | n in 0..=MAX_ORDER; finite x | E: smooth finite recurrence; O: overflow |
+| `uncertain::chebyshev_u_with_derivative_u` | in scope | n in 0..=MAX_ORDER; finite x | E: smooth finite recurrence; O: overflow |
+| `uncertain::exact` | in scope | n in 0..=MAX_ORDER; finite x | E: smooth finite recurrence; O: overflow |
+| `uncertain::gegenbauer_c_propagate` | in scope | n in 0..=MAX_ORDER; finite x; finite lambda > -0.5 and != 0 | E: smooth finite recurrence; O: overflow; G: lambda=0; B: lambda=-0.5 |
+| `uncertain::gegenbauer_c_u` | in scope | n in 0..=MAX_ORDER; finite x; finite lambda > -0.5 and != 0 | E: smooth finite recurrence; O: overflow; G: lambda=0; B: lambda=-0.5 |
+| `uncertain::gegenbauer_c_with_derivative_propagate` | in scope | n in 0..=MAX_ORDER; finite x; finite lambda > -0.5 and != 0 | E: smooth finite recurrence; O: overflow; G: lambda=0; B: lambda=-0.5 |
+| `uncertain::gegenbauer_c_with_derivative_u` | in scope | n in 0..=MAX_ORDER; finite x; finite lambda > -0.5 and != 0 | E: smooth finite recurrence; O: overflow; G: lambda=0; B: lambda=-0.5 |
+| `uncertain::gen_laguerre_l_propagate` | in scope | n in 0..=MAX_ORDER; finite x; finite alpha > -1 | E: smooth finite recurrence; O: overflow; B: alpha=-1 |
+| `uncertain::gen_laguerre_l_u` | in scope | n in 0..=MAX_ORDER; finite x; finite alpha > -1 | E: smooth finite recurrence; O: overflow; B: alpha=-1 |
+| `uncertain::gen_laguerre_l_with_derivative_propagate` | in scope | n in 0..=MAX_ORDER; finite x; finite alpha > -1 | E: smooth finite recurrence; O: overflow; B: alpha=-1 |
+| `uncertain::gen_laguerre_l_with_derivative_u` | in scope | n in 0..=MAX_ORDER; finite x; finite alpha > -1 | E: smooth finite recurrence; O: overflow; B: alpha=-1 |
+| `uncertain::hermite_h_propagate` | in scope | n in 0..=MAX_ORDER; finite x | E: smooth finite recurrence; O: overflow |
+| `uncertain::hermite_h_u` | in scope | n in 0..=MAX_ORDER; finite x | E: smooth finite recurrence; O: overflow |
+| `uncertain::hermite_h_with_derivative_propagate` | in scope | n in 0..=MAX_ORDER; finite x | E: smooth finite recurrence; O: overflow |
+| `uncertain::hermite_h_with_derivative_u` | in scope | n in 0..=MAX_ORDER; finite x | E: smooth finite recurrence; O: overflow |
+| `uncertain::hermite_he_propagate` | in scope | n in 0..=MAX_ORDER; finite x | E: smooth finite recurrence; O: overflow |
+| `uncertain::hermite_he_u` | in scope | n in 0..=MAX_ORDER; finite x | E: smooth finite recurrence; O: overflow |
+| `uncertain::hermite_he_with_derivative_propagate` | in scope | n in 0..=MAX_ORDER; finite x | E: smooth finite recurrence; O: overflow |
+| `uncertain::hermite_he_with_derivative_u` | in scope | n in 0..=MAX_ORDER; finite x | E: smooth finite recurrence; O: overflow |
+| `uncertain::jacobi_p_propagate` | in scope | n in 0..=MAX_ORDER; finite x; finite alpha,beta > -1 | E: smooth finite recurrence; O: overflow; B: alpha=-1 or beta=-1 |
+| `uncertain::jacobi_p_u` | in scope | n in 0..=MAX_ORDER; finite x; finite alpha,beta > -1 | E: smooth finite recurrence; O: overflow; B: alpha=-1 or beta=-1 |
+| `uncertain::jacobi_p_with_derivative_propagate` | in scope | n in 0..=MAX_ORDER; finite x; finite alpha,beta > -1 | E: smooth finite recurrence; O: overflow; B: alpha=-1 or beta=-1 |
+| `uncertain::jacobi_p_with_derivative_u` | in scope | n in 0..=MAX_ORDER; finite x; finite alpha,beta > -1 | E: smooth finite recurrence; O: overflow; B: alpha=-1 or beta=-1 |
+| `uncertain::laguerre_l_propagate` | in scope | n in 0..=MAX_ORDER; finite x | E: smooth finite recurrence; O: overflow |
+| `uncertain::laguerre_l_u` | in scope | n in 0..=MAX_ORDER; finite x | E: smooth finite recurrence; O: overflow |
+| `uncertain::laguerre_l_with_derivative_propagate` | in scope | n in 0..=MAX_ORDER; finite x | E: smooth finite recurrence; O: overflow |
+| `uncertain::laguerre_l_with_derivative_u` | in scope | n in 0..=MAX_ORDER; finite x | E: smooth finite recurrence; O: overflow |
+| `uncertain::legendre_p_propagate` | in scope | n in 0..=MAX_ORDER; finite x | E: smooth finite recurrence; O: overflow |
+| `uncertain::legendre_p_u` | in scope | n in 0..=MAX_ORDER; finite x | E: smooth finite recurrence; O: overflow |
+| `uncertain::legendre_p_with_derivative_propagate` | in scope | n in 0..=MAX_ORDER; finite x | E: smooth finite recurrence; O: overflow |
+| `uncertain::legendre_p_with_derivative_u` | in scope | n in 0..=MAX_ORDER; finite x | E: smooth finite recurrence; O: overflow |
+| `uncertain::new` | in scope | n in 0..=MAX_ORDER; finite x | E: smooth finite recurrence; O: overflow |
+| `uncertain::std_dev` | in scope | n in 0..=MAX_ORDER; finite x | E: smooth finite recurrence; O: overflow |
+| `uncertain::value` | in scope | n in 0..=MAX_ORDER; finite x | E: smooth finite recurrence; O: overflow |
 
 ## Reading the seams
 

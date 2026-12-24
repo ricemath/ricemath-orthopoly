@@ -446,6 +446,7 @@ step "Python: pyo3 package (python/pyo3): fmt, clippy, build, wheel, tests"
   maturin build --offline --locked --release -m python/pyo3/Cargo.toml -i python3 -o target/pyo3/wheels
   python3 -I -m zipfile -e target/pyo3/wheels/*.whl target/pyo3/site
     PYTHONPATH="$PWD/target/pyo3/site:$PWD/python" PYTHONDONTWRITEBYTECODE=1 RICEMATH_ORTHOPOLY_LIB="$PWD/target/release/libricemath_orthopoly_capi.so" RICEMATH_ORTHOPOLY_TRANSCRIPT="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/pyo3/tests
+    PYTHONPATH="$PWD/target/pyo3/site:$PWD/python" PYTHONDONTWRITEBYTECODE=1 RICEMATH_ORTHOPOLY_LIB="$PWD/target/release/libricemath_orthopoly_capi.so" python3 -m pytest -q -p no:cacheprovider python/tests/test_readme.py::test_example_outputs
 )
 
 PATH="$HOME/perl5/bin:$PATH"; export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
@@ -626,6 +627,7 @@ $JAVA_RUN com.ricemath.orthopoly.ReplayTest target/java/fixture_results.tsv
 $JAVA_RUN com.ricemath.orthopoly.CoverageTest capi/include/ricemath_orthopoly.h java/README.md
 $JAVA_RUN com.ricemath.orthopoly.ErrorThreadTest
 $JAVA_RUN com.ricemath.orthopoly.UncertainTest
+$JAVA_RUN com.ricemath.orthopoly.OverloadTest tests/data/uncertain_reference.tsv
 JAVADOC_OUT=$(javadoc -Xdoclint:all -quiet --release 22 -d target/java/doc java/src/main/java/com/ricemath/orthopoly/*.java 2>&1) || { printf '%s\n' "$JAVADOC_OUT"; fail "javadoc failed"; }
 if printf '%s' "$JAVADOC_OUT" | grep -qi 'warning'; then printf '%s\n' "$JAVADOC_OUT"; fail "javadoc gave a warning"; fi
 
