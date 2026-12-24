@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Fail when a tracked file is scratch or build output (standard library only).
 
 Run from the repository root: python3 -I tools/check_tracked_scratch.py
@@ -11,6 +10,7 @@ import fnmatch
 import os
 import subprocess
 import sys
+from pathlib import Path
 
 # Matched against the base name of a file.
 NAME_GLOBS = ["*.orig", "*.tmp", ".grok-write-*"]
@@ -24,76 +24,113 @@ PATH_GLOBS = ["perl/pm_to_blib", "perl/MYMETA.*"]
 SUFFIXES = (".o", ".so", ".a", ".dll", ".exe", ".class", ".pyc")
 
 
-def offending(path):
-    """Return the rule that path breaks, or None."""
+def _dir_rule(path: str) -> str | None:
+    """Return the directory rule that path breaks, or None."""
     parts = path.split("/")
-    base = parts[-1]
-    dirs = parts[:-1]
-    for glob in NAME_GLOBS:
-        if fnmatch.fnmatchcase(base, glob):
-            return glob
-    if base.endswith(SUFFIXES):
-        return "suffix " + base[base.rindex(".") :]
-    for name in dirs:
+    for name in parts[:-1]:
         for glob in DIR_NAME_GLOBS:
             if fnmatch.fnmatchcase(name, glob):
                 return glob + "/"
     for prefix in DIR_PREFIXES:
         if path.startswith(prefix + "/"):
             return prefix + "/"
+    return None
+
+
+def offending(path: str) -> str | None:
+    """Return the rule that path breaks, or None."""
+    base = path.rsplit("/", 1)[-1]
+    for glob in NAME_GLOBS:
+        if fnmatch.fnmatchcase(base, glob):
+            return glob
+    if base.endswith(SUFFIXES):
+        return "suffix " + base[base.rindex(".") :]
+    rule = _dir_rule(path)
+    if rule is not None:
+        return rule
     for glob in PATH_GLOBS:
         if fnmatch.fnmatchcase(path, glob):
             return glob
     return None
 
 
-def tracked_files(root):
-    """Files that git tracks; without git, every file of the copy except target/ and .git/."""
+def _walk_files(root: Path) -> list[str]:
+    """Every file under root except target/ and .git/, as slash-separated paths."""
+    files: list[str] = []
+    for dirpath, dirnames, filenames in os.walk(root):
+        dirnames[:] = [d for d in dirnames if d not in (".git", "target")]
+        rel = Path(dirpath).relative_to(root).as_posix()
+        prefix = "" if rel == "." else rel + "/"
+        files.extend(prefix + name for name in filenames)
+    return files
+
+
+def tracked_files(root: Path) -> list[str]:
+    """Files that git tracks; without git, the files of the copy."""
     try:
-        out = subprocess.run(
-            ["git", "-C", root, "ls-files", "-z"],
-            check=True, capture_output=True,
+        # Fixed argument list, no shell, and the repository root is ours.
+        out = subprocess.run(  # noqa: S603 -- fixed argument list, no shell
+            ["git", "-C", str(root), "ls-files", "-z"],  # noqa: S607 -- git from PATH
+            check=True,
+            capture_output=True,
         ).stdout
-        return [p for p in out.decode("utf-8", "surrogateescape").split("\0") if p]
     except (OSError, subprocess.CalledProcessError):
-        files = []
-        for dirpath, dirnames, filenames in os.walk(root):
-            dirnames[:] = [d for d in dirnames if d not in (".git", "target")]
-            rel = os.path.relpath(dirpath, root)
-            for name in filenames:
-                files.append(name if rel == "." else rel.replace(os.sep, "/") + "/" + name)
-        return files
+        return _walk_files(root)
+    return [p for p in out.decode("utf-8", "surrogateescape").split("\0") if p]
 
 
-def self_test():
-    bad = ["cobol/tests/.grok-write-06fce.tmp", "a/b.orig", "x/.scratch-1/y.txt",
-           "perl/blib/lib/M.pm", "perl/pm_to_blib", "perl/MYMETA.json",
-           "python/build/lib.so", "src/obj/a.txt", "lib/foo.o", "bin/tool.exe", "pkg/x.pyc"]
-    good = ["src/lib.rs", "tools/gate.sh", "perl/lib/Math.pm", "python/pyproject.toml",
-            "docs/obj-notes.md", "tests/fixtures/MANIFEST"]
+def _fail(message: str) -> None:
+    """Print the message on stderr and exit with status 1."""
+    print(message, file=sys.stderr)
+    sys.exit(1)
+
+
+def self_test() -> None:
+    """Check the rules on fixed paths."""
+    bad = [
+        "cobol/tests/.grok-write-06fce.tmp",
+        "a/b.orig",
+        "x/.scratch-1/y.txt",
+        "perl/blib/lib/M.pm",
+        "perl/pm_to_blib",
+        "perl/MYMETA.json",
+        "python/build/lib.txt",
+        "src/obj/a.txt",
+        "lib/foo.o",
+        "bin/tool.exe",
+        "pkg/x.pyc",
+    ]
+    good = [
+        "src/lib.rs",
+        "tools/gate.sh",
+        "perl/lib/Math.pm",
+        "python/pyproject.toml",
+        "docs/obj-notes.md",
+        "tests/fixtures/MANIFEST",
+    ]
     for path in bad:
         if offending(path) is None:
-            raise SystemExit("self-test: %s should be refused" % path)
+            _fail(f"self-test: {path} should be refused")
     for path in good:
         if offending(path) is not None:
-            raise SystemExit("self-test: %s should be allowed" % path)
+            _fail(f"self-test: {path} should be allowed")
     print("check_tracked_scratch.py: self-test passed")
 
 
-def main():
+def main() -> None:
+    """Check the tracked files of the current directory."""
     if "--self-test" in sys.argv[1:]:
         self_test()
         return
-    root = os.getcwd()
     found = []
-    for path in tracked_files(root):
+    for path in tracked_files(Path.cwd()):
         rule = offending(path)
         if rule is not None:
             found.append((path, rule))
     for path, rule in found:
-        print("tracked scratch or build file: %s (rule %s)" % (path, rule), file=sys.stderr)
+        print(f"tracked scratch or build file: {path} (rule {rule})", file=sys.stderr)
     if found:
-        raise SystemExit("check_tracked_scratch.py: %d tracked file(s) must not be in git" % len(found))
+        _fail(f"check_tracked_scratch.py: {len(found)} tracked file(s) must not be in git")
     print("check_tracked_scratch.py: no tracked scratch or build file")
 
 
