@@ -9,12 +9,13 @@ Lin <- function(nominal, std, terms = NULL) {
     .seq <<- .seq + 1L
     terms <- stats::setNames(std, paste0("k", .seq))
   }
-  structure(list(nominal = nominal, terms = terms), class = c("lin", "uncertain"))
+  bad <- if (length(std) == 1L && !(is.finite(std) && std >= 0)) std else NULL
+  structure(list(nominal = nominal, terms = terms, bad = bad), class = c("lin", "uncertain"))
 }
 nominal <- function(x) UseMethod("nominal")
 nominal.lin <- function(x) x$nominal
 std_dev <- function(x) UseMethod("std_dev")
-std_dev.lin <- function(x) sqrt(sum(x$terms^2))
+std_dev.lin <- function(x) if (is.null(x$bad)) sqrt(sum(x$terms^2)) else x$bad
 covariance <- function(a, b) UseMethod("covariance")
 covariance.lin <- function(a, b) {
   keys <- intersect(names(a$terms), names(b$terms))
