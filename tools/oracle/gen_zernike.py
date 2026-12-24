@@ -155,7 +155,9 @@ def main() -> None:
     ap.add_argument("--date", required=True)
     args = ap.parse_args()
     body = ["kind\tn\tm\tx\ty\tv1\tv2\tv3\tv4\tv5\tv6"]
-    body.extend("\t".join(str(c) for c in r) for r in rows())
+    # every row has the width of the header (the Ada and Go readers need it); NA fills the rest
+    width = len(body[0].split("\t"))
+    body.extend("\t".join([*map(str, r), *["NA"] * (width - len(r))]) for r in rows())
     header = (
         "# generator: tools/oracle/gen_fixtures.py (extension tools/oracle/gen_zernike.py) "
         f"date {args.date}; python {sys.version.split()[0]}; mpmath {mpmath.__version__}; "
