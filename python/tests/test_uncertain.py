@@ -11,9 +11,8 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Any, cast
 
-import pytest
-
 import pyrmathorthopoly as op
+import pytest
 from pyrmathorthopoly import _uncertain
 
 ROOT = Path(__file__).resolve().parents[2]

@@ -8,7 +8,6 @@ from pathlib import Path
 from unittest import TestCase
 
 import pytest
-
 from pyrmathorthopoly import _ctypes_api as reference
 from pyrmathorthopoly import _native_pyo3 as op
 from pyrmathorthopoly import _rules
