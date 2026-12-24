@@ -2091,7 +2091,7 @@ Not in this language: chebyshev_t_u, chebyshev_t_propagate, chebyshev_t_with_der
 
 ## Release notes
 
-The Perl module is in this repository only. It has no package in CPAN. The newest entries come first.
+The Perl module is on CPAN as Math::RiceMath::Orthopoly, version 0.1.2: install it with `cpanm Math::RiceMath::Orthopoly`. The source is also in this repository. The newest entries come first.
 
 - Rust crate 0.1.1 (2026-12-08): the version number is 0.1.1, the same as in the Python and JavaScript packages. The functions do not change. The Perl module has the version 0.1.1.
 - Rust crate 0.1.0 (2026-12-08): the first release of the core. It has 45 functions for `f32` and `f64`: polynomial values, recurrence coefficients, Gauss rules, series sums, `stieltjes` and `lanczos`. The Perl module gives all of them, except the three methods of the `Family` type. The repository also holds the pages for Perl, Go, MATLAB and Octave, and Excel. These are not in a package registry.

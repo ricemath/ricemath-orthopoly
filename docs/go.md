@@ -139,6 +139,28 @@ n 1048577 1048576
 n = 1048577 is above the limit 1048576
 ```
 
+## Uncertainty
+
+Each scoped function has a `U` form and a `Propagate` form. A plain call does not change: same
+signature, same result bits. The `U` form takes `Measured` inputs and returns the value with its
+`StdDev`. The replay test `go/uncertain_reference_test.go` checks the gradients against
+`tests/data/uncertain_reference.tsv`; the module keeps an identical copy in `go/testdata/`.
+
+Plain call:
+
+```go
+v, err := orthopoly.ChebyshevT(3, 0.8)
+```
+
+Uncertain call:
+
+```go
+r, err := orthopoly.ChebyshevTU(3, orthopoly.Measured{Value: 0.8, StdDev: 0.01})
+```
+
+The code of both calls is in `go/uncertain_example_test.go`. The plain call gives
+`-0.35199999999999965`; the `U` call gives the same value and the standard deviation `0.0468`.
+
 ## cgo package
 
 Import `ricemath.com/orthopoly/cgo` as `orthopolycgo`. First build `cargo build --release -p ricemath-orthopoly-capi` from the repository root. Requires cgo and a C compiler; linker flags use the Linux static library, `dl`, `pthread` and `m`. With `CGO_ENABLED=0`, only the package comment builds; pure Go supports the five cross targets. Wrappers: `GaussLegendre`, `GaussChebyshevT`, `GaussChebyshevU`, `GaussLobattoLegendre`, `GaussRadauLegendre`, `GaussHermite`, `GaussHermiteE`, `GaussLaguerre`, `GaussGenLaguerre`, `GaussGegenbauer`, `GaussJacobi`, `GaussFromRecurrence`, `RecurrenceTable`, `ChebyshevSeries`, `LegendreSeries`, `Stieltjes`, `Lanczos`. These use `float64`; suffix `F32` selects `float32`. Arguments, length rules and typed errors match pure Go. Writable slices must not overlap other arguments; C retains no Go pointers. Results have the Rust bits. Scalar functions are omitted because call overhead can exceed their work; slice routines amortize it. Choose pure Go by default for simple builds and cross compilation; choose cgo for exact Rust bits or a measured speed benefit. Run from `go/`: `go test -race ./cgo/`; benchmark with `go test -run '^$' -bench . -benchtime 1x ./cgo/`. One run on an Intel(R) Xeon(R) CPU @ 2.80GHz (single iterations include noise):
