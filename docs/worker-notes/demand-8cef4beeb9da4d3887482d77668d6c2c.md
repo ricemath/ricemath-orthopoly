@@ -28,3 +28,4 @@
 - 2026-12-24T20:57:58Z launcher: no commit for 60 s; 1764 s elapsed. Files changed so far: .gitignore, cobol/tests/.grok-write-06fce832097848568ae83f3054d5de5c.tmp, docs/worker-notes/demand-8cef4beeb9da4d3887482d77668d6c2c.md, tools/check_tracked_scratch.py, tools/gate.sh.
 - 2026-12-24T20:59:18Z launcher: no commit for 77 s; 1844 s elapsed. Files changed so far: .gitignore, cobol/tests/.grok-write-06fce832097848568ae83f3054d5de5c.tmp, docs/worker-notes/demand-8cef4beeb9da4d3887482d77668d6c2c.md, tools/check_tracked_scratch.py, tools/gate.sh.
 - 2026-12-24T21:00:21Z launcher: no commit for 61 s; 1907 s elapsed. Files changed so far: .gitignore, cobol/tests/.grok-write-06fce832097848568ae83f3054d5de5c.tmp, docs/worker-notes/demand-8cef4beeb9da4d3887482d77668d6c2c.md, tools/check_tracked_scratch.py, tools/gate.sh.
+- last line: full gate killed at background limit during Ada/SPARK proof phase; new step (last in gate) run alone passes; no GATE GREEN seen here
