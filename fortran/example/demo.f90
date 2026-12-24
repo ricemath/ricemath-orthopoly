@@ -16,7 +16,7 @@ program demo
 
   status = rm_orthopoly_legendre_p(3_c_size_t, 0.5_c_double, c_loc(value), c_loc(detail))
   if (status /= 0) error stop "legendre_p failed"
-  print "(F0.4)", value
+  print "(F7.4)", value
 
   x = ieee_value(x, ieee_quiet_nan)
   status = rm_orthopoly_legendre_p(3_c_size_t, x, c_loc(value), c_loc(detail))
