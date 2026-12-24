@@ -50,7 +50,8 @@ program test_measured
   call need(status == RM_ORTHOPOLY_BAD_CORRELATION, "wrong shape correlation")
 
   ! range warning
-  status = rm_orthopoly_legendre_p(3_c_size_t, rm_measured(0.99_c_double, 0.01_c_double), r1)
+  status = rm_orthopoly_gen_laguerre_l(3_c_size_t, rm_measured(-0.995_c_double, 0.003_c_double), &
+    rm_measured(0.3_c_double, 0.001_c_double), r1)
   call need(status == 0 .and. rm_orthopoly_note_kind(r1%note) == RM_ORTHOPOLY_NOTE_NEAR_LIMIT, "near limit")
   call need(rm_orthopoly_note_input(r1%note) == 1, "note input")
   call need(index(rm_orthopoly_note_text(r1%note), "near_limit") > 0, "note text")
