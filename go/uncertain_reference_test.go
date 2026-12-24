@@ -112,7 +112,7 @@ func checkSingle(t *testing.T, line string, f []string, n int, in, sd []float64,
 
 // checkRow replays one reference row.
 func checkRow(t *testing.T, line string) {
-	f := strings.Split(line, "	")
+	f := strings.Split(line, "\t")
 	n, err := strconv.Atoi(f[2])
 	if err != nil {
 		t.Fatal(err)
@@ -163,8 +163,7 @@ func TestUncertainReferenceReplay(t *testing.T) {
 		t.Fatal(err)
 	}
 	rows := 0
-	for _, line := range strings.Split(string(data), "
-") {
+	for _, line := range strings.Split(string(data), "\n") {
 		if line == "" || strings.HasPrefix(line, "#") {
 			continue
 		}
