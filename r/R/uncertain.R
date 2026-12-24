@@ -46,8 +46,9 @@
       fn <- .accessor("nominal", a, env)
       fs <- .accessor("std_dev", a, env)
       if (is.null(fn) || is.null(fs)) .type_error("an uncertain object needs nominal() and std_dev() accessors")
-      nv <- as.numeric(fn(a))
-      sv <- as.numeric(fs(a))
+      bad <- function(e) .type_error("an uncertain object needs working nominal() and std_dev() accessors")
+      nv <- tryCatch(as.numeric(fn(a)), error = bad)
+      sv <- tryCatch(as.numeric(fs(a)), error = bad)
       if (length(nv) != 1L || length(sv) != 1L) {
         .type_error("an uncertain batch is not supported; use plain numbers")
       }
