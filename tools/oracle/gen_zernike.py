@@ -160,8 +160,9 @@ def main() -> None:
         "# generator: tools/oracle/gen_fixtures.py (extension tools/oracle/gen_zernike.py) "
         f"date {args.date}; python {sys.version.split()[0]}; mpmath {mpmath.__version__}; "
         "precision 60 digits; exact rational arithmetic for rad and ms; "
-        "rad: n a rho R dR (columns v1 v2 after rho in x; see generator); "
-        "xy: v1..v3 unit Z Zx Zy, v4..v6 orthonormal; ms: v1 mean square of the unit term"
+        "rad: columns 3..5 are rho, R, dR/drho (m column holds |m|); "
+        "xy: columns 3,4 are x, y, then unit Z Zx Zy and orthonormal Z Zx Zy; "
+        "ms: column 4 is the mean square of the unit term"
     )
     OUT.write_text(header + "\n" + "\n".join(body) + "\n", encoding="utf-8")
     update_manifest(len(body) - 1)
