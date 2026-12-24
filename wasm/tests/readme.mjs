@@ -16,7 +16,7 @@ const wasmPath = process.env.RICEMATH_ORTHOPOLY_WASM ?? join(jsDir, "orthopoly.w
 const text = await readFile(join(jsDir, "README.md"), "utf8");
 const lines = text.split("\n");
 
-const SECTIONS = ["## Install", "## Quick start", "## Functions", "## Errors", "## Number types", "## Accuracy",
+const SECTIONS = ["## Install", "## Quick start", "## Functions", "## Errors", "## Number types", "## Measured inputs (uncertainty)", "## Accuracy",
   "## Release notes", "## Help", "## Technical notes"];
 
 /** Each ```js block that a ```text block follows: the code and the output that the page shows. */
