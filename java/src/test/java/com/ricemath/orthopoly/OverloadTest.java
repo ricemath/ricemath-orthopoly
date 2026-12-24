@@ -126,12 +126,12 @@ public final class OverloadTest {
         };
         Logger logger = Logger.getLogger("com.ricemath.orthopoly");
         logger.addHandler(h);
-        Propagated p = Orthopoly.legendreP(3, new Measured(0.99, 0.01));
-        check(p.warnings().size() == 1 && p.warnings().get(0).name().equals("x"), "warning names the input");
-        check(p.toString().contains("near_limit") && p.toString().contains("x"), "toString " + p);
+        Propagated p = Orthopoly.jacobiP(3, new Measured(-0.99, 0.01), m(0.5), m(0.1));
+        check(p.warnings().size() == 1 && p.warnings().get(0).name().equals("alpha"), "warning names the input");
+        check(p.toString().contains("near_limit") && p.toString().contains("alpha"), "toString " + p);
         long warnings = seen.stream().filter(r -> r.getLevel() == Level.WARNING).count();
         check(warnings == 1, "one WARNING, got " + warnings);
-        Orthopoly.legendreP(3, m(0.1));
+        Orthopoly.jacobiP(3, m(0.5), m(0.5), m(0.1));
         check(seen.size() == 1, "no log without warning");
         logger.removeHandler(h);
     }
