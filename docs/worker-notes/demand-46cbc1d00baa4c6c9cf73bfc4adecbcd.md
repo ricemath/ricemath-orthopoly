@@ -1,0 +1,2 @@
+- Plan: check branch state (69440fda already merged), find recurrence_coefficients in src/recurrence.rs and uncertain.rs, add _u and _propagate forms, rows, test, docs.
+- Started 18:58.
