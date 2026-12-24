@@ -9,10 +9,22 @@ It needs no third-party package. The namespace is `RiceMath.Orthopoly` and the s
 
 ## Install
 
-Build the assembly from the [C# sources](https://github.com/ricemath/ricemath-orthopoly/tree/main/csharp)
-with the .NET 10 SDK, and add a project reference to `csharp/src/RiceMath.Orthopoly.csproj`.
+```text
+dotnet add package RiceMath.Orthopoly
+```
+
+The package `RiceMath.Orthopoly` holds the assembly and the C library for each platform
+(`runtimes/<rid>/native/`). It has no package dependency, and you install no C library.
+
+Platforms in the package: linux-x64, linux-arm64, osx-x64, osx-arm64, win-x64 and win-arm64.
+Every one of these platforms is built. A platform that is not in this list (for example linux-musl or x86 Windows)
+has no library in the package: build the C library with `cargo build --release -p ricemath-orthopoly-capi`
+and set `RICEMATH_ORTHOPOLY_LIB` (see below).
+
+To build from the [C# sources](https://github.com/ricemath/ricemath-orthopoly/tree/main/csharp) instead,
+use the .NET 10 SDK and add a project reference to `csharp/src/RiceMath.Orthopoly.csproj`.
 The C library is `libricemath_orthopoly_capi.so` on Linux, `libricemath_orthopoly_capi.dylib` on macOS
-and `ricemath_orthopoly_capi.dll` on Windows. Build it with `cargo build --release -p ricemath-orthopoly-capi`.
+and `ricemath_orthopoly_capi.dll` on Windows.
 
 The loader looks for the C library in this order:
 the file named by the environment variable `RICEMATH_ORTHOPOLY_LIB`,

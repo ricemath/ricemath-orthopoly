@@ -12,6 +12,11 @@ internal static class Loader
         : OperatingSystem.IsMacOS() ? "libricemath_orthopoly_capi.dylib"
         : "libricemath_orthopoly_capi.so";
 
+    // The portable runtime id of the package folders runtimes/<rid>/native.
+    internal static string Rid =>
+        (OperatingSystem.IsWindows() ? "win" : OperatingSystem.IsMacOS() ? "osx" : "linux") + "-" +
+        RuntimeInformation.OSArchitecture.ToString().ToLowerInvariant();
+
     internal static void Install()
     {
         NativeLibrary.SetDllImportResolver(typeof(Loader).Assembly, Resolve);
@@ -26,7 +31,7 @@ internal static class Loader
             if (NativeLibrary.TryLoad(chosen, out nint h)) { return h; }
             throw Missing($"the file {chosen} named by {Variable} cannot be loaded");
         }
-        string packaged = Path.Combine(AppContext.BaseDirectory, "runtimes", RuntimeInformation.RuntimeIdentifier, "native", FileName);
+        string packaged = Path.Combine(AppContext.BaseDirectory, "runtimes", Rid, "native", FileName);
         if (File.Exists(packaged) && NativeLibrary.TryLoad(packaged, out nint p)) { return p; }
         string beside = Path.Combine(AppContext.BaseDirectory, FileName);
         if (File.Exists(beside) && NativeLibrary.TryLoad(beside, out nint b)) { return b; }
