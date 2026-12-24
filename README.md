@@ -170,9 +170,6 @@ The index lists each free function that [the crate root](https://github.com/rice
 - [`Family::check`](#familycheck): returns nothing (`()`); inputs the family. Checks the shape parameters.
 - [`Family::support`](#familysupport): returns low and high end (dimensionless); inputs the family. Gives the range of the weight.
 - [`Family::is_symmetric`](#familyis_symmetric): returns `bool`; inputs the family. Tells if the family is symmetric about zero.
-- [`recurrence_coefficients_u`](#recurrence_coefficients_u): returns (alpha_k, beta_k) with standard deviations; inputs Measured family parameters, k (count). Module `ricemath_orthopoly::uncertain`.
-- [`recurrence_coefficients_propagate`](#recurrence_coefficients_propagate): returns (alpha_k, beta_k) with gradients; inputs family parameters with std_devs, k (count). Module `ricemath_orthopoly::uncertain`.
-
 ### `recurrence_coefficients_u`
 
 **In plain words:** Tells you the two monic recurrence coefficients `alpha_k` and `beta_k` of `recurrence_coefficients` for a family whose real parameters have an uncertainty, together with the uncertainty of each result. Use it when the family parameters are measured numbers.
