@@ -15,7 +15,12 @@ function deviation(value: unknown, name: string): number {
     throw new OrthopolyError(STATUS.LENGTH_MISMATCH, undefined, name, "must be a number");
   }
   if (!Number.isFinite(value) || value < 0) {
-    throw new OrthopolyError(STATUS.INVALID_INPUT, undefined, name, "must be finite and not negative");
+    throw new OrthopolyError(
+      STATUS.INVALID_INPUT,
+      undefined,
+      name,
+      "must be finite and not negative",
+    );
   }
   return value;
 }
@@ -72,7 +77,8 @@ export function chebyshev_t_u(n: number, x: number, x_sd: number): Grid {
  */
 export function chebyshev_t_with_derivative_u(n: number, x: number, x_sd: number): Grid {
   return measured(
-    (m, v): MeasuredResult | MeasuredPair => engine().f64.chebyshevTWithDerivative(m, v[0] as MeasuredInput),
+    (m, v): MeasuredResult | MeasuredPair =>
+      engine().f64.chebyshevTWithDerivative(m, v[0] as MeasuredInput),
     n,
     [x],
     [x_sd],
@@ -106,7 +112,8 @@ export function chebyshev_u_u(n: number, x: number, x_sd: number): Grid {
  */
 export function chebyshev_u_with_derivative_u(n: number, x: number, x_sd: number): Grid {
   return measured(
-    (m, v): MeasuredResult | MeasuredPair => engine().f64.chebyshevUWithDerivative(m, v[0] as MeasuredInput),
+    (m, v): MeasuredResult | MeasuredPair =>
+      engine().f64.chebyshevUWithDerivative(m, v[0] as MeasuredInput),
     n,
     [x],
     [x_sd],
@@ -123,9 +130,16 @@ export function chebyshev_u_with_derivative_u(n: number, x: number, x_sd: number
  * @param x_sd Standard deviation of x; empty counts as 0.
  * @returns Rows of value, std_dev, note; the note is empty or the near_limit text.
  */
-export function gegenbauer_c_u(n: number, lambda: number, x: number, lambda_sd: number, x_sd: number): Grid {
+export function gegenbauer_c_u(
+  n: number,
+  lambda: number,
+  x: number,
+  lambda_sd: number,
+  x_sd: number,
+): Grid {
   return measured(
-    (m, v): MeasuredResult | MeasuredPair => engine().f64.gegenbauerC(m, v[0] as MeasuredInput, v[1] as MeasuredInput),
+    (m, v): MeasuredResult | MeasuredPair =>
+      engine().f64.gegenbauerC(m, v[0] as MeasuredInput, v[1] as MeasuredInput),
     n,
     [lambda, x],
     [lambda_sd, x_sd],
@@ -142,9 +156,16 @@ export function gegenbauer_c_u(n: number, lambda: number, x: number, lambda_sd: 
  * @param x_sd Standard deviation of x; empty counts as 0.
  * @returns Rows of value, std_dev, note; the note is empty or the near_limit text.
  */
-export function gegenbauer_c_with_derivative_u(n: number, lambda: number, x: number, lambda_sd: number, x_sd: number): Grid {
+export function gegenbauer_c_with_derivative_u(
+  n: number,
+  lambda: number,
+  x: number,
+  lambda_sd: number,
+  x_sd: number,
+): Grid {
   return measured(
-    (m, v): MeasuredResult | MeasuredPair => engine().f64.gegenbauerCWithDerivative(m, v[0] as MeasuredInput, v[1] as MeasuredInput),
+    (m, v): MeasuredResult | MeasuredPair =>
+      engine().f64.gegenbauerCWithDerivative(m, v[0] as MeasuredInput, v[1] as MeasuredInput),
     n,
     [lambda, x],
     [lambda_sd, x_sd],
@@ -178,7 +199,8 @@ export function hermite_h_u(n: number, x: number, x_sd: number): Grid {
  */
 export function hermite_h_with_derivative_u(n: number, x: number, x_sd: number): Grid {
   return measured(
-    (m, v): MeasuredResult | MeasuredPair => engine().f64.hermiteHWithDerivative(m, v[0] as MeasuredInput),
+    (m, v): MeasuredResult | MeasuredPair =>
+      engine().f64.hermiteHWithDerivative(m, v[0] as MeasuredInput),
     n,
     [x],
     [x_sd],
@@ -212,7 +234,8 @@ export function hermite_he_u(n: number, x: number, x_sd: number): Grid {
  */
 export function hermite_he_with_derivative_u(n: number, x: number, x_sd: number): Grid {
   return measured(
-    (m, v): MeasuredResult | MeasuredPair => engine().f64.hermiteHeWithDerivative(m, v[0] as MeasuredInput),
+    (m, v): MeasuredResult | MeasuredPair =>
+      engine().f64.hermiteHeWithDerivative(m, v[0] as MeasuredInput),
     n,
     [x],
     [x_sd],
@@ -231,9 +254,18 @@ export function hermite_he_with_derivative_u(n: number, x: number, x_sd: number)
  * @param x_sd Standard deviation of x; empty counts as 0.
  * @returns Rows of value, std_dev, note; the note is empty or the near_limit text.
  */
-export function jacobi_p_u(n: number, alpha: number, beta: number, x: number, alpha_sd: number, beta_sd: number, x_sd: number): Grid {
+export function jacobi_p_u(
+  n: number,
+  alpha: number,
+  beta: number,
+  x: number,
+  alpha_sd: number,
+  beta_sd: number,
+  x_sd: number,
+): Grid {
   return measured(
-    (m, v): MeasuredResult | MeasuredPair => engine().f64.jacobiP(m, v[0] as MeasuredInput, v[1] as MeasuredInput, v[2] as MeasuredInput),
+    (m, v): MeasuredResult | MeasuredPair =>
+      engine().f64.jacobiP(m, v[0] as MeasuredInput, v[1] as MeasuredInput, v[2] as MeasuredInput),
     n,
     [alpha, beta, x],
     [alpha_sd, beta_sd, x_sd],
@@ -252,9 +284,23 @@ export function jacobi_p_u(n: number, alpha: number, beta: number, x: number, al
  * @param x_sd Standard deviation of x; empty counts as 0.
  * @returns Rows of value, std_dev, note; the note is empty or the near_limit text.
  */
-export function jacobi_p_with_derivative_u(n: number, alpha: number, beta: number, x: number, alpha_sd: number, beta_sd: number, x_sd: number): Grid {
+export function jacobi_p_with_derivative_u(
+  n: number,
+  alpha: number,
+  beta: number,
+  x: number,
+  alpha_sd: number,
+  beta_sd: number,
+  x_sd: number,
+): Grid {
   return measured(
-    (m, v): MeasuredResult | MeasuredPair => engine().f64.jacobiPWithDerivative(m, v[0] as MeasuredInput, v[1] as MeasuredInput, v[2] as MeasuredInput),
+    (m, v): MeasuredResult | MeasuredPair =>
+      engine().f64.jacobiPWithDerivative(
+        m,
+        v[0] as MeasuredInput,
+        v[1] as MeasuredInput,
+        v[2] as MeasuredInput,
+      ),
     n,
     [alpha, beta, x],
     [alpha_sd, beta_sd, x_sd],
@@ -288,7 +334,8 @@ export function laguerre_l_u(n: number, x: number, x_sd: number): Grid {
  */
 export function laguerre_l_with_derivative_u(n: number, x: number, x_sd: number): Grid {
   return measured(
-    (m, v): MeasuredResult | MeasuredPair => engine().f64.laguerreLWithDerivative(m, v[0] as MeasuredInput),
+    (m, v): MeasuredResult | MeasuredPair =>
+      engine().f64.laguerreLWithDerivative(m, v[0] as MeasuredInput),
     n,
     [x],
     [x_sd],
@@ -305,9 +352,16 @@ export function laguerre_l_with_derivative_u(n: number, x: number, x_sd: number)
  * @param x_sd Standard deviation of x; empty counts as 0.
  * @returns Rows of value, std_dev, note; the note is empty or the near_limit text.
  */
-export function gen_laguerre_l_u(n: number, alpha: number, x: number, alpha_sd: number, x_sd: number): Grid {
+export function gen_laguerre_l_u(
+  n: number,
+  alpha: number,
+  x: number,
+  alpha_sd: number,
+  x_sd: number,
+): Grid {
   return measured(
-    (m, v): MeasuredResult | MeasuredPair => engine().f64.genLaguerreL(m, v[0] as MeasuredInput, v[1] as MeasuredInput),
+    (m, v): MeasuredResult | MeasuredPair =>
+      engine().f64.genLaguerreL(m, v[0] as MeasuredInput, v[1] as MeasuredInput),
     n,
     [alpha, x],
     [alpha_sd, x_sd],
@@ -324,9 +378,16 @@ export function gen_laguerre_l_u(n: number, alpha: number, x: number, alpha_sd: 
  * @param x_sd Standard deviation of x; empty counts as 0.
  * @returns Rows of value, std_dev, note; the note is empty or the near_limit text.
  */
-export function gen_laguerre_l_with_derivative_u(n: number, alpha: number, x: number, alpha_sd: number, x_sd: number): Grid {
+export function gen_laguerre_l_with_derivative_u(
+  n: number,
+  alpha: number,
+  x: number,
+  alpha_sd: number,
+  x_sd: number,
+): Grid {
   return measured(
-    (m, v): MeasuredResult | MeasuredPair => engine().f64.genLaguerreLWithDerivative(m, v[0] as MeasuredInput, v[1] as MeasuredInput),
+    (m, v): MeasuredResult | MeasuredPair =>
+      engine().f64.genLaguerreLWithDerivative(m, v[0] as MeasuredInput, v[1] as MeasuredInput),
     n,
     [alpha, x],
     [alpha_sd, x_sd],
@@ -360,7 +421,8 @@ export function legendre_p_u(n: number, x: number, x_sd: number): Grid {
  */
 export function legendre_p_with_derivative_u(n: number, x: number, x_sd: number): Grid {
   return measured(
-    (m, v): MeasuredResult | MeasuredPair => engine().f64.legendrePWithDerivative(m, v[0] as MeasuredInput),
+    (m, v): MeasuredResult | MeasuredPair =>
+      engine().f64.legendrePWithDerivative(m, v[0] as MeasuredInput),
     n,
     [x],
     [x_sd],

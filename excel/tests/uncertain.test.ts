@@ -6,7 +6,7 @@ import { setEngine } from "../src/engine.ts";
 import * as plain from "../src/functions.ts";
 import * as u from "../src/uncertain.ts";
 
-const path = "target/wasm/ricemath_orthopoly_wasm.wasm"; // TEMP
+const path = process.env.RICEMATH_ORTHOPOLY_WASM;
 assert.ok(path, "RICEMATH_ORTHOPOLY_WASM must name the wasm module");
 const wrapper = await load(await readFile(path));
 setEngine(wrapper);
@@ -15,7 +15,10 @@ type Fn = (...args: number[]) => (number | string | Error)[][];
 const table = u as unknown as Record<string, Fn>;
 const plainTable = plain as unknown as Record<string, (...args: number[]) => unknown>;
 
-const text = await readFile(new URL("../../tests/data/uncertain_reference.tsv", import.meta.url), "utf8");
+const text = await readFile(
+  new URL("../../tests/data/uncertain_reference.tsv", import.meta.url),
+  "utf8",
+);
 const close = (got: number, want: number): boolean =>
   Math.abs(got - want) <= 1e-9 * Math.max(1, Math.abs(want));
 
@@ -66,7 +69,10 @@ await test("Given a refused std_dev, when called, then the error names std_dev",
   for (const bad of [-0.01, NaN, Infinity]) {
     assert.throws((): unknown => u.legendre_p_u(5, 0.3, bad), /#NUM!.*std_dev/);
   }
-  assert.throws((): unknown => u.legendre_p_u(5, 0.3, "a" as unknown as number), /#VALUE!.*std_dev/);
+  assert.throws(
+    (): unknown => u.legendre_p_u(5, 0.3, "a" as unknown as number),
+    /#VALUE!.*std_dev/,
+  );
   assert.throws((): unknown => u.legendre_p_u(-1, 0.3, 0.01), /#NUM!.*n/);
 });
 
