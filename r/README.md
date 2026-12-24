@@ -85,6 +85,10 @@ Each function takes plain R numbers and gives plain R numbers. No value has a un
 
 **Result:** A vector of `len` numbers.
 
+### Names of the `_all` and `_with_derivative` functions
+
+The C library has a function `<name>_all` and a function `<name>_with_derivative` for each of the nine polynomial functions. R does not have a separate function for each one. `op_eval_all(fn, len, x, params)` is the `<name>_all` function, and `op_eval_derivative(fn, n, x, params)` is the `<name>_with_derivative` function. Give the name in `fn`: `legendre_p`, `chebyshev_t`, `chebyshev_u`, `hermite_h`, `hermite_he`, `laguerre_l`, `gen_laguerre_l`, `gegenbauer_c` or `jacobi_p`. Both functions check their results against the reference transcript in `r/tests/testthat/test-replay.R`, and `test-errors.R` tests invalid input.
+
 ### `op_series`
 
 **In plain words:** Tells you the value at `x` of a sum of Chebyshev or Legendre polynomials, when you know the factor of each one. Use it when you fitted a curve with this family and now need its value at a point.
