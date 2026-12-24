@@ -1,3 +1,4 @@
 Plan: restructure java/README.md (plain first, later uncertainty section), add Rust test tests/java_release.rs checking docs/coverage, run gate.
 Edited java/README.md (uncertainty section, removed stale not-in-language line), added tests/java_release.rs; next: run tests, gate.
 - 2026-12-24T06:46:47Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-fbccd23a71c247bb99ad3ff61514684c.md, java/README.md, tests/java_release.rs.
+- 2026-12-24T06:47:48Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: docs/worker-notes/demand-fbccd23a71c247bb99ad3ff61514684c.md, java/README.md, tests/java_release.rs.
