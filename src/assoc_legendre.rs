@@ -122,10 +122,12 @@ fn coef<T: Float>(sc: Scheme, l: usize, m: usize) -> (T, T) {
         let d = lf - mf;
         return ((l2 - T::ONE) / d, (lf + mf - T::ONE) / d);
     }
-    let a = ((l2 + T::ONE) / (lf + mf)).sqrt() * ((l2 - T::ONE) / (lf - mf)).sqrt();
-    let b = ((l2 + T::ONE) / (l2 - T::from_usize(3))).sqrt()
-        * ((lf + mf - T::ONE) / (lf + mf)).sqrt()
-        * ((lf - mf - T::ONE) / (lf - mf)).sqrt();
+    // One square root per coefficient keeps the rounding error small (the products are exact
+    // for `f64` up to the order limit).
+    let a = ((l2 + T::ONE) * (l2 - T::ONE) / ((lf + mf) * (lf - mf))).sqrt();
+    let b = ((l2 + T::ONE) * (lf + mf - T::ONE) * (lf - mf - T::ONE)
+        / ((l2 - T::from_usize(3)) * (lf + mf) * (lf - mf)))
+        .sqrt();
     (a, b)
 }
 
