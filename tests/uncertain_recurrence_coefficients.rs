@@ -185,3 +185,52 @@ fn monte_carlo_matches_the_propagated_std_dev() {
         beta_u.std_dev
     );
 }
+
+#[test]
+fn reference_rows_for_recurrence_coefficients_replay() {
+    // Given each recurrence row of the mpmath reference table, when replayed, then the value and
+    // each gradient over the family parameters agree (relative 1e-9).
+    let text = std::fs::read_to_string(
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/uncertain_reference.tsv"),
+    )
+    .unwrap();
+    let mut rows = 0;
+    for line in text.lines().filter(|l| l.starts_with("recurrence_")) {
+        let f: Vec<&str> = line.split('\t').collect();
+        let k: usize = f[2].parse().unwrap();
+        let p: Vec<f64> = f[3].split(',').map(|v| v.parse().unwrap()).collect();
+        let want: Vec<f64> = f[4].split(',').map(|v| v.parse().unwrap()).collect();
+        let family = match f[0].split('_').nth(1).unwrap() {
+            "laguerre" => Family::Laguerre { alpha: p[0] },
+            "gegenbauer" => Family::Gegenbauer { lambda: p[0] },
+            "jacobi" => Family::Jacobi {
+                alpha: p[0],
+                beta: p[1],
+            },
+            other => panic!("unknown family {other}"),
+        };
+        let r = recurrence_coefficients_propagate(family, [1.0, 1.0], k, None).unwrap();
+        let which = if f[0].ends_with("_alpha") {
+            r.alpha.unwrap()
+        } else {
+            r.beta.unwrap()
+        };
+        if f[1] == "value" {
+            let got = which.output.value;
+            assert!(
+                (got - want[0]).abs() <= 1e-9 * want[0].abs().max(1.0),
+                "{line}: value {got}"
+            );
+        } else {
+            for (i, w) in want.iter().enumerate() {
+                let got = which.gradient[i];
+                assert!(
+                    (got - w).abs() <= 1e-9 * w.abs().max(1.0),
+                    "{line}: partial {i} got {got}"
+                );
+            }
+        }
+        rows += 1;
+    }
+    assert_eq!(rows, 198);
+}
