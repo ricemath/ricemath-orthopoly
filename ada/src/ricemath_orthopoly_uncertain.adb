@@ -5,6 +5,7 @@ with Ricemath_Orthopoly_Hermite;
 with Ricemath_Orthopoly_Jacobi;
 with Ricemath_Orthopoly_Laguerre;
 with Ricemath_Orthopoly_Legendre;
+with Ricemath_Orthopoly_Recurrence;
 
 package body Ricemath_Orthopoly_Uncertain is
    package Cheb is new Ricemath_Orthopoly_Chebyshev (Base);
@@ -13,6 +14,7 @@ package body Ricemath_Orthopoly_Uncertain is
    package Jac is new Ricemath_Orthopoly_Jacobi (Base);
    package Lag is new Ricemath_Orthopoly_Laguerre (Base);
    package Leg is new Ricemath_Orthopoly_Legendre (Base);
+   package Recu is new Ricemath_Orthopoly_Recurrence (Base);
 
    subtype LF is Long_Float;
    use type Real;
@@ -579,6 +581,153 @@ package body Ricemath_Orthopoly_Uncertain is
           Plain_Pair (Plain),
           Plain_Slope (Plain),
           True));
+
+   --  psi(x) for x > 0: shift above 10, then the asymptotic series.
+   function Digamma (Item : LF) return LF;
+   function Digamma (Item : LF) return LF is
+      X   : LF := Item;
+      Sum : LF := 0.0;
+   begin
+      while X < 10.0 loop
+         Sum := Sum - 1.0 / X;
+         X := X + 1.0;
+      end loop;
+      declare
+         R : constant LF := 1.0 / (X * X);
+      begin
+         return
+           Sum
+           + Ada.Numerics.Long_Elementary_Functions.Log (X)
+           - 0.5 / X
+           - R * (1.0 / 12.0 - R * (1.0 / 120.0 - R * (1.0 / 252.0)));
+      end;
+   end Digamma;
+
+   --  alpha(k) and beta(k) as jets in the parameters (variables 1 and 2),
+   --  the formulas of Ricemath_Orthopoly_Recurrence. At k = 0 the beta
+   --  derivative uses psi, the derivative of ln Gamma.
+   type Jet_Pair is record
+      A, B : Jet;
+   end record;
+
+   function Coef_Jets
+     (Kind : Base.Family_Kind; Step : Natural; P1, P2 : LF; Plain_Beta : LF)
+      return Jet_Pair;
+   function Coef_Jets
+     (Kind : Base.Family_Kind; Step : Natural; P1, P2 : LF; Plain_Beta : LF)
+      return Jet_Pair
+   is
+      N    : constant LF := LF (Step);
+      Zero : constant Jet := K (0.0);
+      One  : constant Jet := K (1.0);
+      Two  : constant Jet := K (2.0);
+      Pa   : constant Jet := Var (1, P1);
+      Pb   : constant Jet := Var (2, P2);
+      Ln2  : constant LF :=
+        Ada.Numerics.Long_Elementary_Functions.Log (2.0);
+      function Seed (G1, G2 : LF) return Jet
+      is (V => Plain_Beta, G => [G1 * Plain_Beta, G2 * Plain_Beta, 0.0],
+          H => [others => [others => 0.0]]);
+   begin
+      case Kind is
+         when Base.Laguerre   =>
+            return
+              (K (2.0 * N + 1.0) + Pa,
+               (if Step = 0
+                then Seed (Digamma (P1 + 1.0), 0.0)
+                else K (N) * (K (N) + Pa)));
+
+         when Base.Gegenbauer =>
+            return
+              (Zero,
+               (if Step = 0
+                then Seed (Digamma (P1 + 0.5) - Digamma (P1 + 1.0), 0.0)
+                elsif Step = 1
+                then One / (Two * (Pa + One))
+                else
+                  K (N) * (K (N) + Two * Pa - One)
+                  / (K (4.0) * (K (N) + Pa) * (K (N) + Pa - One))));
+
+         when Base.Jacobi     =>
+            declare
+               S : constant Jet := Pa + Pb;
+               T : constant Jet := K (2.0 * N) + S;
+            begin
+               return
+                 (A =>
+                    (if Step = 0
+                     then (Pb - Pa) / (S + Two)
+                     else (Pb - Pa) * S / (T * (T + Two))),
+                  B =>
+                    (if Step = 0
+                     then
+                       Seed
+                         (Ln2 + Digamma (P1 + 1.0) - Digamma (P1 + P2 + 2.0),
+                          Ln2 + Digamma (P2 + 1.0) - Digamma (P1 + P2 + 2.0))
+                     elsif Step = 1
+                     then
+                       K (4.0) * (One + Pa) * (One + Pb)
+                       / ((Two + S) * (Two + S) * (K (3.0) + S))
+                     else
+                       K (4.0) * K (N) * (K (N) + Pa) * (K (N) + Pb)
+                       * (K (N) + S)
+                       / (T * T * (T + One) * (T - One))));
+            end;
+
+         when others          =>
+            return (Zero, Zero);
+      end case;
+   end Coef_Jets;
+
+   function Recurrence_Coefficients
+     (Kind : Base.Family_Kind;
+      K    : Natural;
+      P1   : Measured := (0.0, 0.0);
+      P2   : Measured := (0.0, 0.0);
+      Corr : Correlation := Independent) return Coefficient_Pair
+   is
+      Item : constant Base.Family :=
+        (case Kind is
+           when Base.Laguerre   => (Base.Laguerre, P1.Value),
+           when Base.Gegenbauer => (Base.Gegenbauer, P1.Value),
+           when Base.Jacobi     => (Base.Jacobi, P1.Value, P2.Value),
+           when others          => (Kind => Base.Legendre));
+      Plain : constant Recu.Pair_Result := Recu.Recurrence_Coefficients (Item, K);
+      Nv    : constant Natural :=
+        (case Kind is
+           when Base.Laguerre | Base.Gegenbauer => 1,
+           when Base.Jacobi                     => 2,
+           when others                          => 0);
+      Names : constant Name_Array :=
+        (case Kind is
+           when Base.Laguerre   => [Alpha, No_Input, No_Input],
+           when Base.Gegenbauer => [Lambda, No_Input, No_Input],
+           when Base.Jacobi     => [Alpha, Beta, No_Input],
+           when others          => [others => No_Input]);
+      P     : constant Measured_Array := [P1, P2, P2];
+      Out_P : Coefficient_Pair;
+   begin
+      if not Plain.Success then
+         raise Input_Error with Base.Text (Plain.Failure);
+      end if;
+      if Nv = 0 then
+         Out_P.Alpha := (Ok => True, Val => Plain.Alpha, others => <>);
+         Out_P.Beta := (Ok => True, Val => Plain.Beta, others => <>);
+         return Out_P;
+      end if;
+      Check_Inputs (Nv, P, Names, Corr);
+      declare
+         J : constant Jet_Pair :=
+           Coef_Jets (Kind, K, LF (P1.Value), LF (P2.Value), LF (Plain.Beta));
+      begin
+         Out_P.Alpha := Finish (Plain.Alpha, J.A.G, Nv, P, Names, Corr);
+         Out_P.Beta := Finish (Plain.Beta, J.B.G, Nv, P, Names, Corr);
+      end;
+      if not Out_P.Alpha.Ok and then not Out_P.Beta.Ok then
+         raise All_Unavailable with Overflow_Reason;
+      end if;
+      return Out_P;
+   end Recurrence_Coefficients;
 
    function Legendre_P
      (N : Natural; X : Measured; Corr : Correlation := Independent)

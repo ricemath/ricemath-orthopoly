@@ -77,6 +77,22 @@ is
       Value, Derivative : Result;
    end record;
 
+   --  alpha(k) and beta(k) of the monic recurrence (plain function
+   --  Recurrence_Coefficients).
+   type Coefficient_Pair is record
+      Alpha, Beta : Result;
+   end record;
+
+   --  The measured parameters of the family, in argument order: Laguerre
+   --  Alpha in P1; Gegenbauer Lambda in P1; Jacobi Alpha in P1, Beta in P2.
+   --  Other families have no measured input, so both outputs are exact.
+   function Recurrence_Coefficients
+     (Kind : Base.Family_Kind;
+      K    : Natural;
+      P1   : Measured := (0.0, 0.0);
+      P2   : Measured := (0.0, 0.0);
+      Corr : Correlation := Independent) return Coefficient_Pair;
+
    function Legendre_P
      (N : Natural; X : Measured; Corr : Correlation := Independent)
       return Result;
