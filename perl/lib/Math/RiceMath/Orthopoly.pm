@@ -7,7 +7,8 @@ use Exporter 'import';
 
 our $VERSION = 'v0.1.2';
 our @EXPORT_OK;
-use Math::RiceMath::Orthopoly::FFI ();
+use Math::RiceMath::Orthopoly::FFI      ();
+use Math::RiceMath::Orthopoly::Measured ();
 my $error_class = 'Math::RiceMath::Orthopoly::Error';
 my $ffi         = Math::RiceMath::Orthopoly::FFI::load();
 my @table;
@@ -196,6 +197,19 @@ sub _install {
             push @EXPORT_OK, "$name$suffix";
             ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install only names from the fixed public function table.
             no strict 'refs';
+            if ( $mode eq 'scalar' || $mode eq 'pair' ) {
+                my $propagate = "rm_orthopoly_${name}_propagate$suffix";
+                *{"$name$suffix"} = sub {
+                    ## Look for measured records only when an argument is not a plain value.
+                    for my $arg (@_) {
+                        return Math::RiceMath::Orthopoly::Measured::call(
+                            [ $ffi, $propagate, $names, $mode, $real ], @_ )
+                            if ref $arg;
+                    }
+                    return _call( $function, $names, $mode, @_ );
+                };
+                next;
+            }
             *{"$name$suffix"} = sub { return _call( $function, $names, $mode, @_ ) };
         }
     }
