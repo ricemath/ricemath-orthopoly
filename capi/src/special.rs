@@ -46,7 +46,7 @@ unsafe fn input_slice<'a, T>(p: *const T, len: usize) -> &'a [T] {
 }
 
 macro_rules! export {
-    ($name:ident($($arg:ident: $ty:ty),*), $null:expr, $body:expr) => {
+    ($name:ident($($arg:ident: $ty:ty),* $(,)?), $null:expr, $body:expr) => {
         /// C export; see `ricemath_orthopoly.h` for the arguments and statuses.
         /// # Safety
         /// Non-null pointers must be aligned, valid for their items and must not overlap.
@@ -83,21 +83,29 @@ macro_rules! legendre_fns {
 }
 macro_rules! legendre_one {
     ($t:ty; $p:ident, $d:ident, $a:ident, $fp:path, $fd:path, $fa:path) => {
-        export!($p(l: usize, m: usize, x: $t, ph: i32, out: *mut $t), out.is_null(), {
-            out.write($fp(l, m, x, phase(ph)?)?);
-            Ok(())
-        });
-        export!($d(l: usize, m: usize, theta: $t, ph: i32, value: *mut $t, dtheta: *mut $t),
-            value.is_null() || dtheta.is_null(), {
-            let (v, t) = $fd(l, m, theta, phase(ph)?)?;
-            value.write(v);
-            dtheta.write(t);
-            Ok(())
-        });
-        export!($a(lmax: usize, x: $t, ph: i32, out: *mut $t, len: usize),
-            len > 0 && out.is_null(), {
-            $fa(lmax, x, phase(ph)?, output_slice(out, len))
-        });
+        export!(
+            $p(l: usize, m: usize, x: $t, ph: i32, out: *mut $t),
+            out.is_null(),
+            {
+                out.write($fp(l, m, x, phase(ph)?)?);
+                Ok(())
+            }
+        );
+        export!(
+            $d(l: usize, m: usize, theta: $t, ph: i32, value: *mut $t, dtheta: *mut $t),
+            value.is_null() || dtheta.is_null(),
+            {
+                let (v, t) = $fd(l, m, theta, phase(ph)?)?;
+                value.write(v);
+                dtheta.write(t);
+                Ok(())
+            }
+        );
+        export!(
+            $a(lmax: usize, x: $t, ph: i32, out: *mut $t, len: usize),
+            len > 0 && out.is_null(),
+            { $fa(lmax, x, phase(ph)?, output_slice(out, len)) }
+        );
     };
 }
 legendre_fns!(f64;
@@ -119,60 +127,153 @@ legendre_fns!(f32;
 
 macro_rules! zernike_fns {
     ($t:ty; $rad:ident $radd:ident $z:ident $zg:ident $w:ident $wg:ident $fit:ident $rms:ident $rmst:ident) => {
-        export!($rad(n: usize, m: isize, rho: $t, out: *mut $t), out.is_null(), {
-            out.write(zk::zernike_radial(n, m, rho)?);
-            Ok(())
-        });
-        export!($radd(n: usize, m: isize, rho: $t, value: *mut $t, derivative: *mut $t),
-            value.is_null() || derivative.is_null(), {
-            let (v, d) = zk::zernike_radial_with_derivative(n, m, rho)?;
-            value.write(v);
-            derivative.write(d);
-            Ok(())
-        });
-        export!($z(n: usize, m: isize, rho: $t, theta: $t, nm: i32, out: *mut $t), out.is_null(), {
-            out.write(zk::zernike(n, m, rho, theta, norm(nm)?)?);
-            Ok(())
-        });
-        export!($zg(n: usize, m: isize, x: $t, y: $t, nm: i32, value: *mut $t, dx: *mut $t, dy: *mut $t),
-            value.is_null() || dx.is_null() || dy.is_null(), {
-            let (v, a, b) = zk::zernike_with_gradient(n, m, x, y, norm(nm)?)?;
-            value.write(v);
-            dx.write(a);
-            dy.write(b);
-            Ok(())
-        });
-        export!($w(coeffs: *const $t, ncoeffs: usize, ord: i32, nm: i32, rho: $t, theta: $t, out: *mut $t),
-            out.is_null() || (ncoeffs > 0 && coeffs.is_null()), {
-            out.write(zk::zernike_wavefront(input_slice(coeffs, ncoeffs), order(ord)?, norm(nm)?, rho, theta)?);
-            Ok(())
-        });
-        export!($wg(coeffs: *const $t, ncoeffs: usize, ord: i32, nm: i32, x: $t, y: $t, value: *mut $t, dx: *mut $t, dy: *mut $t),
-            value.is_null() || dx.is_null() || dy.is_null() || (ncoeffs > 0 && coeffs.is_null()), {
-            let (v, a, b) = zk::zernike_wavefront_with_gradient(input_slice(coeffs, ncoeffs), order(ord)?, norm(nm)?, x, y)?;
-            value.write(v);
-            dx.write(a);
-            dy.write(b);
-            Ok(())
-        });
-        export!($fit(ord: i32, nm: i32, xs: *const $t, ys: *const $t, values: *const $t, npoints: usize,
-                coeffs: *mut $t, ncoeffs: usize, work: *mut $t, nwork: usize),
+        export!(
+            $rad(n: usize, m: isize, rho: $t, out: *mut $t),
+            out.is_null(),
+            {
+                out.write(zk::zernike_radial(n, m, rho)?);
+                Ok(())
+            }
+        );
+        export!(
+            $radd(n: usize, m: isize, rho: $t, value: *mut $t, derivative: *mut $t),
+            value.is_null() || derivative.is_null(),
+            {
+                let (v, d) = zk::zernike_radial_with_derivative(n, m, rho)?;
+                value.write(v);
+                derivative.write(d);
+                Ok(())
+            }
+        );
+        export!(
+            $z(n: usize, m: isize, rho: $t, theta: $t, nm: i32, out: *mut $t),
+            out.is_null(),
+            {
+                out.write(zk::zernike(n, m, rho, theta, norm(nm)?)?);
+                Ok(())
+            }
+        );
+        export!(
+            $zg(
+                n: usize,
+                m: isize,
+                x: $t,
+                y: $t,
+                nm: i32,
+                value: *mut $t,
+                dx: *mut $t,
+                dy: *mut $t,
+            ),
+            value.is_null() || dx.is_null() || dy.is_null(),
+            {
+                let (v, a, b) = zk::zernike_with_gradient(n, m, x, y, norm(nm)?)?;
+                value.write(v);
+                dx.write(a);
+                dy.write(b);
+                Ok(())
+            }
+        );
+        export!(
+            $w(
+                coeffs: *const $t,
+                ncoeffs: usize,
+                ord: i32,
+                nm: i32,
+                rho: $t,
+                theta: $t,
+                out: *mut $t,
+            ),
+            out.is_null() || (ncoeffs > 0 && coeffs.is_null()),
+            {
+                out.write(zk::zernike_wavefront(
+                    input_slice(coeffs, ncoeffs),
+                    order(ord)?,
+                    norm(nm)?,
+                    rho,
+                    theta,
+                )?);
+                Ok(())
+            }
+        );
+        export!(
+            $wg(
+                coeffs: *const $t,
+                ncoeffs: usize,
+                ord: i32,
+                nm: i32,
+                x: $t,
+                y: $t,
+                value: *mut $t,
+                dx: *mut $t,
+                dy: *mut $t,
+            ),
+            value.is_null() || dx.is_null() || dy.is_null() || (ncoeffs > 0 && coeffs.is_null()),
+            {
+                let (v, a, b) = zk::zernike_wavefront_with_gradient(
+                    input_slice(coeffs, ncoeffs),
+                    order(ord)?,
+                    norm(nm)?,
+                    x,
+                    y,
+                )?;
+                value.write(v);
+                dx.write(a);
+                dy.write(b);
+                Ok(())
+            }
+        );
+        export!(
+            $fit(
+                ord: i32,
+                nm: i32,
+                xs: *const $t,
+                ys: *const $t,
+                values: *const $t,
+                npoints: usize,
+                coeffs: *mut $t,
+                ncoeffs: usize,
+                work: *mut $t,
+                nwork: usize,
+            ),
             (npoints > 0 && (xs.is_null() || ys.is_null() || values.is_null()))
                 || (ncoeffs > 0 && coeffs.is_null())
-                || (nwork > 0 && work.is_null()), {
-            zk::zernike_fit(order(ord)?, norm(nm)?, input_slice(xs, npoints), input_slice(ys, npoints),
-                input_slice(values, npoints), output_slice(coeffs, ncoeffs), output_slice(work, nwork))
-        });
-        export!($rms(coeffs: *const $t, ncoeffs: usize, ord: i32, nm: i32, out: *mut $t),
-            out.is_null() || (ncoeffs > 0 && coeffs.is_null()), {
-            out.write(zk::zernike_rms(input_slice(coeffs, ncoeffs), order(ord)?, norm(nm)?)?);
-            Ok(())
-        });
-        export!($rmst(coeffs: *const $t, ncoeffs: usize, ord: i32, nm: i32, out: *mut $t),
-            out.is_null() || (ncoeffs > 0 && coeffs.is_null()), {
-            out.write(zk::zernike_rms_total(input_slice(coeffs, ncoeffs), order(ord)?, norm(nm)?)?);
-            Ok(())
-        });
+                || (nwork > 0 && work.is_null()),
+            {
+                zk::zernike_fit(
+                    order(ord)?,
+                    norm(nm)?,
+                    input_slice(xs, npoints),
+                    input_slice(ys, npoints),
+                    input_slice(values, npoints),
+                    output_slice(coeffs, ncoeffs),
+                    output_slice(work, nwork),
+                )
+            }
+        );
+        export!(
+            $rms(coeffs: *const $t, ncoeffs: usize, ord: i32, nm: i32, out: *mut $t),
+            out.is_null() || (ncoeffs > 0 && coeffs.is_null()),
+            {
+                out.write(zk::zernike_rms(
+                    input_slice(coeffs, ncoeffs),
+                    order(ord)?,
+                    norm(nm)?,
+                )?);
+                Ok(())
+            }
+        );
+        export!(
+            $rmst(coeffs: *const $t, ncoeffs: usize, ord: i32, nm: i32, out: *mut $t),
+            out.is_null() || (ncoeffs > 0 && coeffs.is_null()),
+            {
+                out.write(zk::zernike_rms_total(
+                    input_slice(coeffs, ncoeffs),
+                    order(ord)?,
+                    norm(nm)?,
+                )?);
+                Ok(())
+            }
+        );
     };
 }
 zernike_fns!(f64; rm_orthopoly_zernike_radial rm_orthopoly_zernike_radial_with_derivative rm_orthopoly_zernike
@@ -187,25 +288,39 @@ zernike_fns!(f32; rm_orthopoly_zernike_radial_f32 rm_orthopoly_zernike_radial_wi
 pub extern "C" fn rm_orthopoly_zernike_fit_work_len(ncoeffs: usize) -> usize {
     zk::zernike_fit_work_len(ncoeffs)
 }
-export!(rm_orthopoly_zernike_osa_to_nm(j: usize, n: *mut usize, m: *mut isize),
-    n.is_null() || m.is_null(), {
-    let (a, b) = zk::osa_to_nm(j)?;
-    n.write(a);
-    m.write(b);
-    Ok(())
-});
-export!(rm_orthopoly_zernike_noll_to_nm(j: usize, n: *mut usize, m: *mut isize),
-    n.is_null() || m.is_null(), {
-    let (a, b) = zk::noll_to_nm(j)?;
-    n.write(a);
-    m.write(b);
-    Ok(())
-});
-export!(rm_orthopoly_zernike_nm_to_osa(n: usize, m: isize, j: *mut usize), j.is_null(), {
-    j.write(zk::nm_to_osa(n, m)?);
-    Ok(())
-});
-export!(rm_orthopoly_zernike_nm_to_noll(n: usize, m: isize, j: *mut usize), j.is_null(), {
-    j.write(zk::nm_to_noll(n, m)?);
-    Ok(())
-});
+export!(
+    rm_orthopoly_zernike_osa_to_nm(j: usize, n: *mut usize, m: *mut isize),
+    n.is_null() || m.is_null(),
+    {
+        let (a, b) = zk::osa_to_nm(j)?;
+        n.write(a);
+        m.write(b);
+        Ok(())
+    }
+);
+export!(
+    rm_orthopoly_zernike_noll_to_nm(j: usize, n: *mut usize, m: *mut isize),
+    n.is_null() || m.is_null(),
+    {
+        let (a, b) = zk::noll_to_nm(j)?;
+        n.write(a);
+        m.write(b);
+        Ok(())
+    }
+);
+export!(
+    rm_orthopoly_zernike_nm_to_osa(n: usize, m: isize, j: *mut usize),
+    j.is_null(),
+    {
+        j.write(zk::nm_to_osa(n, m)?);
+        Ok(())
+    }
+);
+export!(
+    rm_orthopoly_zernike_nm_to_noll(n: usize, m: isize, j: *mut usize),
+    j.is_null(),
+    {
+        j.write(zk::nm_to_noll(n, m)?);
+        Ok(())
+    }
+);

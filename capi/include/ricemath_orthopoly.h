@@ -270,7 +270,7 @@ int32_t rm_orthopoly_zernike_rms_f32(const float *coeffs, size_t ncoeffs, int32_
 /* Rms wavefront error, piston kept; statuses 0,1,2,4,6. */
 int32_t rm_orthopoly_zernike_rms_total(const double *coeffs, size_t ncoeffs, int32_t order, int32_t norm, double *out, rm_orthopoly_error *detail);
 int32_t rm_orthopoly_zernike_rms_total_f32(const float *coeffs, size_t ncoeffs, int32_t order, int32_t norm, float *out, rm_orthopoly_error *detail);
-/* Work length for rm_orthopoly_zernike_fit: (ncoeffs + 1)^2; no status return. */
+/* Work length for the zernike fit calls, (ncoeffs + 1)^2; no status return. */
 size_t rm_orthopoly_zernike_fit_work_len(size_t ncoeffs);
 /* Index j to (n, m); statuses 0,1,2,6. */
 int32_t rm_orthopoly_zernike_osa_to_nm(size_t j, size_t *n, ptrdiff_t *m, rm_orthopoly_error *detail);
