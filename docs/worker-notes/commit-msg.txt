@@ -1,5 +1,6 @@
-Fix PLR0911 in gen_uncertainty_scope.disposition
+Add go/testdata copy of assoc_legendre.tsv
 
-Replace three early returns with a prefix table; output unchanged.
+The Ada fixture reader and the Go copy check need every fixture in tests/fixtures
+to have a byte-equal copy in go/testdata/fixtures.
 
 Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
