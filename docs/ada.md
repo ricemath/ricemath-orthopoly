@@ -99,6 +99,8 @@ Fancy : constant Measure.Result :=
 
 To read a note, call `Measure.Note_Of (Fancy)`. A `Near_Limit` note names the input (`Measure.Alpha`, `Measure.Beta`, `Measure.Lambda` or `Measure.X`) whose range, nominal +/- 2 `Std_Dev`, reaches the edge of its domain, or the lambda = 0 corner of the Gegenbauer family. `Measure.Image (Fancy)` shows the value, the standard deviation and the note, for example `near_limit: alpha`.
 
+`Measure.Recurrence_Coefficients (Kind, K, P1, P2)` is the overload of `Recurrence_Coefficients`. `P1` and `P2` are the measured family parameters (Laguerre `alpha`; Gegenbauer `lambda`; Jacobi `alpha` and `beta`). It returns a `Coefficient_Pair` with an `Alpha` and a `Beta` result. Families with no parameter give exact results. Plain calls do not change.
+
 Errors: `Bad_Std_Dev` for a `Std_Dev` that is negative, infinite or NaN (the message names the input). `Input_Error` for an invalid nominal input or another core error (the message is the text of the core error). `Bad_Correlation` for a matrix that is not a correlation matrix. When a recurrence overflows, the output is unavailable: `Measure.Available` is false, `Measure.Reason` gives the reason, and reading its value raises `Unavailable_Output`. When every output of a call is unavailable, `All_Unavailable` is raised.
 
 Plain calls do not change.
