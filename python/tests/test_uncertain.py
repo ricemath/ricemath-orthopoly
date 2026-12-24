@@ -1,4 +1,5 @@
 # Copyright 2026 Kevin J. Rice
+# ruff: noqa: D102, D103, D105, D107, PLR0913, PLR0917, ANN001, ANN202, ARG001, ARG005
 """Measured scalar inputs in the Python binding (offline, no third-party uncertainty package)."""
 
 import ast
@@ -48,7 +49,7 @@ class Lin:
             nominal += sign * other  # type: ignore[operator]
         return Lin(nominal, math.sqrt(sum(c * c for c in terms.values())), terms)
 
-    __add__ = __radd__ = lambda self, other: self._add(other, 1.0)  # noqa: E731
+    __add__ = __radd__ = lambda self, other: self._add(other, 1.0)
 
     def sub_result(self, other: "Lin") -> "Lin":
         return self._add(other, -1.0)
@@ -196,7 +197,7 @@ def test_unavailable_outputs() -> None:
 def test_partial_unavailable_result_prints() -> None:
     """Given one unavailable field from C, when built, then it is None with a printable reason."""
 
-    def fake(count, value, std, corr, out_v, out_s, out_note, out_g, detail):  # noqa: ANN001, ARG001
+    def fake(count, value, std, corr, out_v, out_s, out_note, out_g, detail):
         out_v[0], out_v[1] = 2.0, 3.0
         out_note[0], out_note[1] = 0, 2 | (1 << 8)
         out_g[0] = 1.0
@@ -226,7 +227,7 @@ def test_partial_unavailable_result_prints() -> None:
 
 
 def test_stub_lists_plain_overload_first() -> None:
-    """Given the stub, when overloads are read, then the plain one is first and no import is added."""
+    """Given the stub, when overloads are read, then the plain one comes first."""
     tree = ast.parse((PACKAGE / "__init__.pyi").read_text())
     seen: dict[str, list[str]] = {}
     for node in tree.body:

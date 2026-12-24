@@ -3,7 +3,6 @@
 
 from ._native import LIB, Detail
 
-
 _UNCERTAIN_NAMES = {10: "bad_std_dev", 11: "bad_correlation", 12: "unavailable"}
 
 

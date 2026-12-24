@@ -8,8 +8,8 @@ No third-party package is imported.
 
 import ctypes as ct
 import warnings
+from collections.abc import Iterator
 from numbers import Real
-from typing import Any
 
 from ._errors import check
 from ._native import LIB, Detail
@@ -22,11 +22,11 @@ class NearLimitWarning(UserWarning):
 class UncertainResult:
     """Value and derivative of a measured call; an unavailable field is None with a reason."""
 
-    def __init__(self, value: Any, derivative: Any, unavailable: dict[str, str]) -> None:
+    def __init__(self, value: object, derivative: object, unavailable: dict[str, str]) -> None:
         """Keep the fields; ``unavailable`` maps a field name to a printable reason."""
         self.value, self.derivative, self.unavailable = value, derivative, unavailable
 
-    def __iter__(self) -> Any:
+    def __iter__(self) -> Iterator[object]:
         """Unpack like the plain ``(value, derivative)`` pair."""
         return iter((self.value, self.derivative))
 
@@ -68,15 +68,15 @@ def _correlation(objs: list[object | None], stds: list[float]) -> list[float] | 
                 value = 1.0
             else:
                 cov = getattr(a, "covariance", None)
-                cov = cov(b) if callable(cov) else getattr(b, "covariance")(a)
+                cov = cov(b) if callable(cov) else b.covariance(a)  # type: ignore[attr-defined]
                 value = float(cov) / (stds[i] * stds[j])
             matrix[i * size + j] = matrix[j * size + i] = value
     return matrix
 
 
-def propagate(
+def propagate(  # noqa: PLR0913, PLR0917
     name: str, kind: str, real: type, count: int, names: tuple[str, ...], args: list[object]
-) -> Any:
+) -> object:
     """Call the C ``_propagate`` function and build the measured result."""
     suffix = "_f32" if real is ct.c_float else ""
     base = name.removesuffix(suffix)
@@ -100,7 +100,7 @@ def propagate(
         detail.name = b"derivative" if outs == 2 else b"value"
     check(detail)
     fields = ("value", "derivative")[:outs]
-    results: list[Any] = []
+    results: list[object] = []
     unavailable: dict[str, str] = {}
     for k, field in enumerate(fields):
         note = out_note[k]
@@ -112,7 +112,7 @@ def propagate(
             index = (note >> 8) - 1
             text = f"{name}: input {names[index]} is within 2 standard deviations of its limit"
             warnings.warn(text, NearLimitWarning, stacklevel=3)
-        total: Any = out_v[k]
+        total: object = out_v[k]
         for i, (_, _, obj) in enumerate(triples):
             if obj is not None:
                 total = total + out_g[k * size + i] * (obj - obj.nominal)  # type: ignore[attr-defined]
