@@ -15,7 +15,8 @@ END = "  ! END GENERATED MEASURED REGION"
 KINDS = [("", "c_double"), ("_f32", "c_float")]
 
 
-def spec():
+def spec() -> list:
+    """Return the declaration lines."""
     o = []
     for suf, kind in KINDS:
         o += [
@@ -45,7 +46,7 @@ def spec():
     ]
     for fam, _ in FAMILIES:
         for d in ("", "_with_derivative"):
-            for suf, kind in KINDS:
+            for suf, _kind in KINDS:
                 c = f"rm_orthopoly_{fam}{d}_propagate{suf}"
                 o += [
                     f"    function c_{fam}{d}{suf}(n, v, u, r, ov, ou, on, og, detail) &",
@@ -59,7 +60,7 @@ def spec():
     o.append("  end interface")
     for fam, _ in FAMILIES:
         for d in ("", "_with_derivative"):
-            for suf, kind in KINDS:
+            for suf, _kind in KINDS:
                 g = f"rm_orthopoly_{fam}{d}{suf}"
                 o += [
                     f"  interface {g}",
@@ -70,7 +71,8 @@ def spec():
     return o
 
 
-def procs():
+def procs() -> list:
+    """Return the procedure lines."""
     o = [
         "  function rm_orthopoly_note_kind(note) result(kind)",
         "    integer(c_int32_t), intent(in) :: note",
@@ -117,11 +119,13 @@ def procs():
                     f"  function {f}(n, {', '.join(names)}, res, detail, corr) result(status)",
                     "    integer(c_size_t), intent(in) :: n",
                     f"    type(rm_measured{suf}), intent(in) :: {', '.join(names)}",
-                    f"    type(rm_measured_result{suf}), intent(inout) :: res" + ("(2)" if d else ""),
+                    f"    type(rm_measured_result{suf}), intent(inout) :: res"
+                    + ("(2)" if d else ""),
                     "    type(rm_orthopoly_error), intent(inout), target, optional :: detail",
                     f"    real({kind}), intent(in), optional :: corr(:,:)",
                     "    integer(c_int32_t) :: status",
-                    f"    real({kind}), target :: v({nin}), u({nin}), r({nin * nin}), ov({nout}), ou({nout}), og({nout * nin})",
+                    f"    real({kind}), target :: v({nin}), u({nin}), r({nin * nin})",
+                    f"    real({kind}), target :: ov({nout}), ou({nout}), og({nout * nin})",
                     f"    integer(c_int32_t), target :: on({nout})",
                     "    type(c_ptr) :: pr, pd",
                     "    integer :: i, j, k",
@@ -144,7 +148,8 @@ def procs():
                     "      pr = c_loc(r)",
                     "    end if",
                     "    if (present(detail)) pd = c_loc(detail)",
-                    f"    status = c_{fam}{d}{suf}(n, c_loc(v), c_loc(u), pr, c_loc(ov), c_loc(ou), c_loc(on), c_loc(og), pd)",
+                    f"    status = c_{fam}{d}{suf}(n, c_loc(v), c_loc(u), pr, c_loc(ov), "
+                    "c_loc(ou), c_loc(on), c_loc(og), pd)",
                     "    if (status /= 0_c_int32_t) return",
                     f"    do k = 1, {nout}",
                     f"      res{ix}%value = ov(k)",
@@ -158,7 +163,8 @@ def procs():
     return o
 
 
-def main():
+def main() -> None:
+    """Rewrite the generated block of the Fortran module."""
     path = pathlib.Path(__file__).resolve().parent.parent / "fortran/src/ricemath_orthopoly.f90"
     lines = path.read_text().split("\n")
     if BEGIN in lines:
@@ -167,7 +173,7 @@ def main():
     else:
         k = lines.index("end module ricemath_orthopoly")
         head, tail = lines[:k], lines[k:]
-    out = head + [BEGIN] + spec() + ["contains"] + procs() + [END] + tail
+    out = [*head, BEGIN, *spec(), "contains", *procs(), END, *tail]
     path.write_text("\n".join(out))
 
 
