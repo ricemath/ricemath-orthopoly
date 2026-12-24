@@ -270,6 +270,13 @@ static void evaluate_measured(mxArray **result, int nrhs, const mxArray **prhs) 
         const int32_t status = (mxGetScalar(prhs[5]) != 0 ? entry->f32 : entry->f64)(
             (size_t)order, mxGetPr(prhs[3]), mxGetPr(prhs[4]), out_value, out_dev, grad, notes,
             &detail);
+        if (status == RM_ORTHOPOLY_BAD_STD_DEV) {
+            mexErrMsgIdAndTxt("ricemath:orthopoly:bad_std_dev", "%s: %s", detail.name, detail.reason);
+        }
+        if (status == RM_ORTHOPOLY_UNAVAILABLE || status == RM_ORTHOPOLY_BAD_CORRELATION) {
+            mexErrMsgIdAndTxt("ricemath:orthopoly:unavailable",
+                              "%s: %s", detail.name, detail.reason);
+        }
         slice_status(status, &detail);
         *result = measured_result(entry, out_value, out_dev, grad, notes);
         return;
