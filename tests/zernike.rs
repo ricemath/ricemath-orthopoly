@@ -7,10 +7,9 @@
 
 use ricemath_orthopoly::gauss_legendre::gauss_legendre;
 use ricemath_orthopoly::zernike::{
-    IndexOrder, Normalisation, nm_to_noll, nm_to_osa, noll_to_nm, osa_to_nm, zernike,
-    zernike_fit, zernike_fit_work_len, zernike_radial, zernike_radial_with_derivative,
-    zernike_rms, zernike_rms_total, zernike_wavefront, zernike_wavefront_with_gradient,
-    zernike_with_gradient,
+    IndexOrder, Normalisation, nm_to_noll, nm_to_osa, noll_to_nm, osa_to_nm, zernike, zernike_fit,
+    zernike_fit_work_len, zernike_radial, zernike_radial_with_derivative, zernike_rms,
+    zernike_rms_total, zernike_wavefront, zernike_wavefront_with_gradient, zernike_with_gradient,
 };
 use ricemath_orthopoly::{Error, MAX_ORDER};
 
@@ -48,7 +47,9 @@ fn radial_matches_exact_rational_reference() {
         let (rho, r, d) = (num(&f[3]), num(&f[4]), num(&f[5]));
         let (gr, gd) = zernike_radial_with_derivative(n, a, rho).unwrap();
         assert_eq!(gr, zernike_radial(n, a, rho).unwrap());
-        worst = worst.max(miss(gr, r, 1e-10, 1e-12)).max(miss(gd, d, 1e-10, 1e-12));
+        worst = worst
+            .max(miss(gr, r, 1e-10, 1e-12))
+            .max(miss(gd, d, 1e-10, 1e-12));
         // a negative m has the same radial part
         assert_eq!(zernike_radial(n, -a, rho).unwrap(), gr);
     }
@@ -78,7 +79,10 @@ fn full_polynomial_and_gradient_match_reference() {
 
 #[test]
 fn f32_agrees_with_reference_for_low_orders() {
-    for f in rows("xy").into_iter().filter(|f| f[1].parse::<usize>().unwrap() <= 10) {
+    for f in rows("xy")
+        .into_iter()
+        .filter(|f| f[1].parse::<usize>().unwrap() <= 10)
+    {
         let (n, m): (usize, isize) = (f[1].parse().unwrap(), f[2].parse().unwrap());
         let (x, y) = (num(&f[3]) as f32, num(&f[4]) as f32);
         let (z, zx, zy) = zernike_with_gradient(n, m, x, y, ORTHO).unwrap();
@@ -97,7 +101,9 @@ fn mean_square_equals_exact_integral_and_rms_rule() {
         let osa = nm_to_osa(n, m).unwrap();
         let mut c = vec![0.0_f64; osa + 1];
         c[osa] = 1.0;
-        let got = zernike_rms_total(&c, IndexOrder::Osa, UNIT).unwrap().powi(2);
+        let got = zernike_rms_total(&c, IndexOrder::Osa, UNIT)
+            .unwrap()
+            .powi(2);
         assert!(miss(got, want, 1e-12, 0.0) < 1.0, "{n} {m} {got} {want}");
         // orthonormal terms have mean square 1
         let o = zernike_rms_total(&c, IndexOrder::Osa, ORTHO).unwrap();
@@ -180,7 +186,18 @@ fn first_terms_of_both_orders() {
     let noll: Vec<(usize, isize)> = (1..=10).map(|j| noll_to_nm(j).unwrap()).collect();
     assert_eq!(
         noll,
-        [(0, 0), (1, 1), (1, -1), (2, 0), (2, -2), (2, 2), (3, -1), (3, 1), (3, -3), (3, 3)]
+        [
+            (0, 0),
+            (1, 1),
+            (1, -1),
+            (2, 0),
+            (2, -2),
+            (2, 2),
+            (3, -1),
+            (3, 1),
+            (3, -3),
+            (3, 3)
+        ]
     );
 }
 
@@ -188,7 +205,10 @@ fn grid(count: i32) -> (Vec<f64>, Vec<f64>) {
     let (mut xs, mut ys) = (Vec::new(), Vec::new());
     for i in -count..=count {
         for j in -count..=count {
-            let (x, y) = (f64::from(i) / f64::from(count), f64::from(j) / f64::from(count));
+            let (x, y) = (
+                f64::from(i) / f64::from(count),
+                f64::from(j) / f64::from(count),
+            );
             if x.hypot(y) <= 1.0 {
                 xs.push(x);
                 ys.push(y);
@@ -203,11 +223,17 @@ fn fit_returns_known_coefficients() {
     let (xs, ys) = grid(12);
     for order in [IndexOrder::Osa, IndexOrder::Noll] {
         for norm in [UNIT, ORTHO] {
-            let known: Vec<f64> = (0..28).map(|i| ((i * 7 % 11) as f64 - 5.0) * 0.125).collect();
+            let known: Vec<f64> = (0..28)
+                .map(|i| ((i * 7 % 11) as f64 - 5.0) * 0.125)
+                .collect();
             let values: Vec<f64> = xs
                 .iter()
                 .zip(&ys)
-                .map(|(&x, &y)| zernike_wavefront_with_gradient(&known, order, norm, x, y).unwrap().0)
+                .map(|(&x, &y)| {
+                    zernike_wavefront_with_gradient(&known, order, norm, x, y)
+                        .unwrap()
+                        .0
+                })
                 .collect();
             let mut got = vec![0.0; 28];
             let mut work = vec![0.0; zernike_fit_work_len(28)];
@@ -274,7 +300,11 @@ fn wavefront_gradient_matches_finite_difference_and_sum() {
         let polar = zernike_wavefront(&coeffs, order, ORTHO, x.hypot(y), y.atan2(x)).unwrap();
         assert!((w - polar).abs() < 1e-13);
         let h = 1e-6;
-        let at = |x: f64, y: f64| zernike_wavefront_with_gradient(&coeffs, order, ORTHO, x, y).unwrap().0;
+        let at = |x: f64, y: f64| {
+            zernike_wavefront_with_gradient(&coeffs, order, ORTHO, x, y)
+                .unwrap()
+                .0
+        };
         assert!((wx - (at(x + h, y) - at(x - h, y)) / (2.0 * h)).abs() < 1e-7);
         assert!((wy - (at(x, y + h) - at(x, y - h)) / (2.0 * h)).abs() < 1e-7);
     }
@@ -314,22 +344,61 @@ fn rms_agrees_with_quadrature() {
 
 #[test]
 fn invalid_inputs_give_errors() {
-    assert!(matches!(zernike_radial(MAX_ORDER + 1, 0, 0.5_f64), Err(Error::OrderTooLarge { name: "n", .. })));
-    assert!(matches!(zernike_radial(2, 4, 0.5_f64), Err(Error::InvalidInput { name: "m", .. })));
-    assert!(matches!(zernike_radial(3, 0, 0.5_f64), Err(Error::InvalidInput { name: "m", .. })));
+    assert!(matches!(
+        zernike_radial(MAX_ORDER + 1, 0, 0.5_f64),
+        Err(Error::OrderTooLarge { name: "n", .. })
+    ));
+    assert!(matches!(
+        zernike_radial(2, 4, 0.5_f64),
+        Err(Error::InvalidInput { name: "m", .. })
+    ));
+    assert!(matches!(
+        zernike_radial(3, 0, 0.5_f64),
+        Err(Error::InvalidInput { name: "m", .. })
+    ));
     for rho in [-0.1, 1.1, f64::NAN, f64::INFINITY] {
-        assert!(matches!(zernike_radial(2, 0, rho), Err(Error::InvalidInput { name: "rho", .. })));
+        assert!(matches!(
+            zernike_radial(2, 0, rho),
+            Err(Error::InvalidInput { name: "rho", .. })
+        ));
         assert!(zernike_radial_with_derivative(2, 0, rho).is_err());
     }
-    assert!(matches!(zernike(2, 0, 0.5_f64, f64::NAN, UNIT), Err(Error::InvalidInput { name: "theta", .. })));
-    assert!(matches!(zernike_with_gradient(2, 0, 0.8_f64, 0.8, UNIT), Err(Error::InvalidInput { name: "x", .. })));
-    assert!(matches!(zernike_with_gradient(2, 0, 0.1_f64, f64::NAN, UNIT), Err(Error::InvalidInput { name: "y", .. })));
-    assert!(matches!(noll_to_nm(0), Err(Error::InvalidInput { name: "j", .. })));
-    assert!(matches!(osa_to_nm(usize::MAX / 4), Err(Error::OrderTooLarge { name: "j", .. })));
-    assert!(matches!(noll_to_nm(usize::MAX / 4), Err(Error::OrderTooLarge { name: "j", .. })));
-    assert!(matches!(nm_to_osa(2, 1), Err(Error::InvalidInput { name: "m", .. })));
-    assert!(matches!(nm_to_noll(2, 4), Err(Error::InvalidInput { name: "m", .. })));
-    assert!(matches!(nm_to_noll(MAX_ORDER + 1, 0), Err(Error::OrderTooLarge { name: "n", .. })));
+    assert!(matches!(
+        zernike(2, 0, 0.5_f64, f64::NAN, UNIT),
+        Err(Error::InvalidInput { name: "theta", .. })
+    ));
+    assert!(matches!(
+        zernike_with_gradient(2, 0, 0.8_f64, 0.8, UNIT),
+        Err(Error::InvalidInput { name: "x", .. })
+    ));
+    assert!(matches!(
+        zernike_with_gradient(2, 0, 0.1_f64, f64::NAN, UNIT),
+        Err(Error::InvalidInput { name: "y", .. })
+    ));
+    assert!(matches!(
+        noll_to_nm(0),
+        Err(Error::InvalidInput { name: "j", .. })
+    ));
+    assert!(matches!(
+        osa_to_nm(usize::MAX / 4),
+        Err(Error::OrderTooLarge { name: "j", .. })
+    ));
+    assert!(matches!(
+        noll_to_nm(usize::MAX / 4),
+        Err(Error::OrderTooLarge { name: "j", .. })
+    ));
+    assert!(matches!(
+        nm_to_osa(2, 1),
+        Err(Error::InvalidInput { name: "m", .. })
+    ));
+    assert!(matches!(
+        nm_to_noll(2, 4),
+        Err(Error::InvalidInput { name: "m", .. })
+    ));
+    assert!(matches!(
+        nm_to_noll(MAX_ORDER + 1, 0),
+        Err(Error::OrderTooLarge { name: "n", .. })
+    ));
     let empty: [f64; 0] = [];
     assert!(matches!(
         zernike_wavefront(&empty, IndexOrder::Osa, UNIT, 0.5, 0.0),

@@ -306,7 +306,8 @@ fn term_xy<T: Float>(n: usize, m: isize, a: usize, x: T, y: T, norm: Normalisati
     let s = x * x + y * y;
     let u = T::ONE - T::TWO * s;
     // The recurrence accepts every validated argument, so the pair is always present.
-    let (p, dp) = jacobi_p_with_derivative(k, T::from_usize(a), T::ZERO, u).unwrap_or((T::ZERO, T::ZERO));
+    let (p, dp) =
+        jacobi_p_with_derivative(k, T::from_usize(a), T::ZERO, u).unwrap_or((T::ZERO, T::ZERO));
     let sg = sign_pow::<T>(k);
     let big_s = sg * p;
     let ds = -T::TWO * sg * dp;
@@ -485,7 +486,11 @@ pub fn nm_to_noll(n: usize, m: isize) -> Result<usize, Error> {
     // two terms share |m|, at the positions a - 1 and a of the block (counted from 0)
     let first = base + a;
     let want_even = m > 0;
-    Ok(if (first % 2 == 0) == want_even { first } else { first + 1 })
+    Ok(if (first % 2 == 0) == want_even {
+        first
+    } else {
+        first + 1
+    })
 }
 
 fn term_nm(order: IndexOrder, i: usize) -> Result<(usize, isize), Error> {
@@ -820,4 +825,3 @@ pub fn zernike_rms_total<T: Float>(
 ) -> Result<T, Error> {
     Ok(mean_square(coeffs, order, norm, false)?.sqrt())
 }
-
