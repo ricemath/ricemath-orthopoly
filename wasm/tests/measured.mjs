@@ -58,7 +58,7 @@ const w = o.f64.gegenbauerC(4, { value: 0.001, stdDev: 0.01 }, 0.25);
 ok(w.warnings.some(x => x.kind === 'near_limit' && x.input === 'lambda') && Number.isFinite(w.stdDev) && w.gradient.length === 2, 'warning');
 ok(warned.some(m => m.startsWith('near_limit')), 'console.warn');
 // Given a pair result, then each output is a record or null with its reason in unavailable.
-const p = o.f64.gegenbauerCWithDerivative(4, { value: 0.0, stdDev: 0.01 }, 0.25);
+const p = o.f64.gegenbauerCWithDerivative(4, { value: 0.001, stdDev: 0.01 }, 0.25);
 ok(p.length === 2 && p.every((v, i) => v === null ? p.unavailable.some(u => u.output === ['value', 'derivative'][i]) : v.warnings.length > 0), 'pair');
 console.warn = realWarn;
 console.log(`measured.mjs: ${checks} checks passed`);

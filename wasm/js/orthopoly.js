@@ -173,9 +173,24 @@ export async function load(source) {
       const n = integer(/** @type {number} */ (args[0]), "n");
       const vals = [], devs = [];
       names.forEach((nm, i) => { const [v, d] = measuredInput(args[i + 1], nm); vals.push(v); devs.push(d); });
-      return buffers([count, count, outs, outs, outs * count], [[0, vals], [1, devs]], ([pv, ps, ov, os, og], copy) => {
-        check(e[`rm_orthopoly_wasm_propagate${suffix}`](code, pair ? 1 : 0, n, pv, ps, 0, ov, os, os, og));
-        return [copy(2), copy(3), copy(4)];
+      return buffers([count, count, outs, outs, outs, outs * count], [[0, vals], [1, devs]], ([pv, ps, ov, os, on, og], copy) => {
+        check(e[`rm_orthopoly_wasm_propagate${suffix}`](code, pair ? 1 : 0, n, pv, ps, 0, ov, os, on, og));
+        const values = copy(2), devsOut = copy(3), grads = copy(5), notes = new Uint32Array(copy(4).buffer);
+        /** @type {{kind: string, input: string, message: string}[]} */
+        const warnings = [];
+        /** @type {{output: string, reason: string}[]} */
+        const unavailable = [];
+        const results = (pair ? ["value", "derivative"] : ["value"]).map((label, k) => {
+          const kind = notes[k] & 0xff, input = names[(notes[k] >>> 8) - 1] ?? "";
+          if (kind === 2) { unavailable.push({ output: label, reason: unavailableReason }); return null; }
+          /** @type {{kind: string, input: string, message: string}[]} */
+          const own = [];
+          if (kind === 1) own.push({ kind: "near_limit", input, message: `near_limit: input ${input} is within 2 standard deviations of its limit or a corner` });
+          warnings.push(...own);
+          return { value: values[k], stdDev: devsOut[k], gradient: Array.from(grads.subarray(k * count, (k + 1) * count)), warnings: own };
+        });
+        for (const w of warnings) console.warn(w.message);
+        return pair ? Object.assign(results, { warnings, unavailable }) : results[0];
       });
     };
     const evaluation = ["legendreP", "chebyshevT", "chebyshevU", "hermiteH", "hermiteHe", "laguerreL", "genLaguerreL", "gegenbauerC", "jacobiP"];
@@ -198,7 +213,7 @@ export async function load(source) {
           call(operation, code, n, a, b, x);
           return ending ? Array.from(result()) : result()[0];
         };
-        if (all) continue;
+        if (ending === "All") continue;
         const plain = r[name + ending];
         /** @param {...unknown} args */
         r[name + ending] = (...args) => {
