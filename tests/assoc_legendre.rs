@@ -147,7 +147,8 @@ fn angle_derivatives_match_the_oracle_including_the_poles() {
 #[test]
 fn f32_agrees_with_the_oracle_at_low_degree() {
     for r in rows().iter().filter(|r| r.kind == "val" && r.l <= 20) {
-        let got = assoc_legendre_p_orthonormal(r.l, r.m, r.arg as f32, CS).unwrap();
+        let got = assoc_legendre_p_orthonormal(r.l, r.m, <f32 as Float>::from_f64(r.arg), CS)
+            .unwrap();
         let want = r.vals[1].unwrap();
         assert!(
             (f64::from(got) - want).abs() <= want.abs() * 2e-4 + 1e-5,

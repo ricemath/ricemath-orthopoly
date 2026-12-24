@@ -47,8 +47,8 @@ enum Scheme {
     Schmidt,
 }
 
-const BIG: f64 = 18_446_744_073_709_551_616.0; // 2^64
-const SMALL: f64 = 1.0 / 18_446_744_073_709_551_616.0; // 2^-64
+const BIG: f64 = 4_294_967_296.0 * 4_294_967_296.0; // 2^64
+const SMALL: f64 = 1.0 / BIG; // 2^-64
 const HI: f64 = 1_099_511_627_776.0; // 2^40
 const LO: f64 = 1.0 / 1_099_511_627_776.0; // 2^-40
 
@@ -270,7 +270,10 @@ fn fill_all<T: Float>(
             diag.next(sc, m, s);
         }
         column(sc, phase, (m, lmax), (x, s), &diag, |l, q, _| {
-            out[l * (l + 1) / 2 + m] = q;
+            // The length was checked above, so the slot always exists.
+            if let Some(slot) = out.get_mut(l * (l + 1) / 2 + m) {
+                *slot = q;
+            }
         });
     }
     Ok(())
