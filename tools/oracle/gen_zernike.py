@@ -24,7 +24,7 @@ from math import factorial
 from typing import Any
 
 import mpmath
-from mpmath import mp, mpf
+from mpmath import mpf
 
 MP = Any  # an mpmath number
 
@@ -57,9 +57,13 @@ def radial_coeffs(n: int, a: int) -> dict[int, int]:
 
 def eval_exact(c: dict[int, int], r: Fraction) -> tuple[Fraction, Fraction]:
     """Return R(r) and R'(r) in exact arithmetic."""
-    v = sum(Fraction(k) * r**p for p, k in c.items())
-    d = sum(Fraction(k * p) * r ** (p - 1) for p, k in c.items() if p > 0)
-    return v, Fraction(d)
+    v = Fraction(0)
+    d = Fraction(0)
+    for p, k in c.items():
+        v += k * r**p
+        if p > 0:
+            d += k * p * r ** (p - 1)
+    return v, d
 
 
 def eval_mp(c: dict[int, int], r: MP) -> tuple[MP, MP]:
@@ -124,28 +128,28 @@ def xy_row(n: int, m: int, xs: str, ys: str) -> list:
 
 def rows() -> list[list]:
     """Return the fixture rows."""
-    mp.dps = 60
     out: list[list] = []
-    for n, m in terms():
-        a = abs(m)
-        c = radial_coeffs(n, a)
-        if m >= 0:
-            for r in RHOS:
-                v, d = eval_exact(c, r)
-                out.append(["rad", n, a, str(float(r)), frac_str(v), frac_str(d)])
-        for xs, ys in POINTS:
-            out.append(xy_row(n, m, xs, ys))
-        out.append(["ms", n, m, "0", frac_str(mean_square(c, a)), "0"])
+    with mpmath.workdps(60):
+        for n, m in terms():
+            a = abs(m)
+            c = radial_coeffs(n, a)
+            if m >= 0:
+                for r in RHOS:
+                    v, d = eval_exact(c, r)
+                    out.append(["rad", n, a, str(float(r)), frac_str(v), frac_str(d)])
+            for xs, ys in POINTS:
+                out.append(xy_row(n, m, xs, ys))
+            out.append(["ms", n, m, "0", frac_str(mean_square(c, a)), "0"])
     return out
 
 
 def update_manifest(rows_count: int) -> None:
-    """Replace the lines of this generator and of its fixture in the MANIFEST."""
-    lines = MANIFEST.read_text(encoding="utf-8").splitlines()
-    keep = [ln for ln in lines if not ln.endswith(("zernike.tsv", "gen_zernike.py"))]
+    """Write the MANIFEST lines (hash, row count, path) of this fixture and generator."""
+    drop = ("zernike.tsv", "gen_zernike.py")
+    keep = [ln for ln in MANIFEST.read_text(encoding="utf-8").splitlines() if not ln.endswith(drop)]
     for path, count in ((OUT, rows_count), (pathlib.Path(__file__).resolve(), 0)):
-        digest = hashlib.sha256(path.read_bytes()).hexdigest()
-        keep.append(f"{digest}  {count}  {path.relative_to(ROOT).as_posix()}")
+        rel = path.relative_to(ROOT).as_posix()
+        keep.append(f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {count}  {rel}")
     MANIFEST.write_text("\n".join(keep) + "\n", encoding="utf-8")
 
 
