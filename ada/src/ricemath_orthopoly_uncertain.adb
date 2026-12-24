@@ -623,10 +623,10 @@ package body Ricemath_Orthopoly_Uncertain is
       Two  : constant Jet := K (2.0);
       Pa   : constant Jet := Var (1, P1);
       Pb   : constant Jet := Var (2, P2);
-      Ln2  : constant LF :=
-        Ada.Numerics.Long_Elementary_Functions.Log (2.0);
+      Ln2  : constant LF := Ada.Numerics.Long_Elementary_Functions.Log (2.0);
       function Seed (G1, G2 : LF) return Jet
-      is (V => Plain_Beta, G => [G1 * Plain_Beta, G2 * Plain_Beta, 0.0],
+      is (V => Plain_Beta,
+          G => [G1 * Plain_Beta, G2 * Plain_Beta, 0.0],
           H => [others => [others => 0.0]]);
    begin
       case Kind is
@@ -645,7 +645,8 @@ package body Ricemath_Orthopoly_Uncertain is
                 elsif Step = 1
                 then One / (Two * (Pa + One))
                 else
-                  K (N) * (K (N) + Two * Pa - One)
+                  K (N)
+                  * (K (N) + Two * Pa - One)
                   / (K (4.0) * (K (N) + Pa) * (K (N) + Pa - One))));
 
          when Base.Jacobi     =>
@@ -666,10 +667,15 @@ package body Ricemath_Orthopoly_Uncertain is
                           Ln2 + Digamma (P2 + 1.0) - Digamma (P1 + P2 + 2.0))
                      elsif Step = 1
                      then
-                       K (4.0) * (One + Pa) * (One + Pb)
+                       K (4.0)
+                       * (One + Pa)
+                       * (One + Pb)
                        / ((Two + S) * (Two + S) * (K (3.0) + S))
                      else
-                       K (4.0) * K (N) * (K (N) + Pa) * (K (N) + Pb)
+                       K (4.0)
+                       * K (N)
+                       * (K (N) + Pa)
+                       * (K (N) + Pb)
                        * (K (N) + S)
                        / (T * T * (T + One) * (T - One))));
             end;
@@ -686,7 +692,7 @@ package body Ricemath_Orthopoly_Uncertain is
       P2   : Measured := (0.0, 0.0);
       Corr : Correlation := Independent) return Coefficient_Pair
    is
-      Item : constant Base.Family :=
+      Item  : constant Base.Family :=
         (case Kind is
            when Base.Laguerre   => (Base.Laguerre, P1.Value),
            when Base.Gegenbauer => (Base.Gegenbauer, P1.Value),

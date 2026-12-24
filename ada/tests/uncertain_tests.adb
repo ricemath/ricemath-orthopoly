@@ -288,7 +288,7 @@ package body Uncertain_Tests is
    end Unavailable;
    procedure Recurrence_Gradient (T : in out Test) is
       pragma Unreferenced (T);
-      H : constant Long_Float := 1.0E-6;
+      H    : constant Long_Float := 1.0E-6;
       type Case_Row is record
          Kind : Base.Family_Kind;
          K    : Natural;
@@ -308,32 +308,36 @@ package body Uncertain_Tests is
       --  central differences.
       for R of Rows loop
          declare
-            P1 : constant U.Measured := (R.A, 0.01);
-            P2 : constant U.Measured := (R.B, 0.02);
-            Got : constant U.Coefficient_Pair :=
+            P1     : constant U.Measured := (R.A, 0.01);
+            P2     : constant U.Measured := (R.B, 0.02);
+            Got    : constant U.Coefficient_Pair :=
               U.Recurrence_Coefficients (R.Kind, R.K, P1, P2);
             function Item (A, B : Long_Float) return Base.Family
             is (case R.Kind is
                   when Base.Laguerre   => (Base.Laguerre, A),
                   when Base.Gegenbauer => (Base.Gegenbauer, A),
                   when others          => (Base.Jacobi, A, B));
-            Plain : constant Rec.Pair_Result :=
+            Plain  : constant Rec.Pair_Result :=
               Rec.Recurrence_Coefficients (Item (R.A, R.B), R.K);
             Up, Dn : Rec.Pair_Result;
-            GA : constant U.Gradient := U.Gradient_Of (Got.Alpha);
-            GB : constant U.Gradient := U.Gradient_Of (Got.Beta);
+            GA     : constant U.Gradient := U.Gradient_Of (Got.Alpha);
+            GB     : constant U.Gradient := U.Gradient_Of (Got.Beta);
          begin
             Assert (U.Value (Got.Alpha) = Plain.Alpha, "alpha value");
             Assert (U.Value (Got.Beta) = Plain.Beta, "beta value");
             for I in GA'Range loop
                Up :=
                  Rec.Recurrence_Coefficients
-                   (Item (R.A + (if I = 1 then H else 0.0),
-                          R.B + (if I = 2 then H else 0.0)), R.K);
+                   (Item
+                      (R.A + (if I = 1 then H else 0.0),
+                       R.B + (if I = 2 then H else 0.0)),
+                    R.K);
                Dn :=
                  Rec.Recurrence_Coefficients
-                   (Item (R.A - (if I = 1 then H else 0.0),
-                          R.B - (if I = 2 then H else 0.0)), R.K);
+                   (Item
+                      (R.A - (if I = 1 then H else 0.0),
+                       R.B - (if I = 2 then H else 0.0)),
+                    R.K);
                Assert
                  (abs (GA (I) - (Up.Alpha - Dn.Alpha) / (2.0 * H))
                   <= 1.0E-5 * (1.0 + abs GA (I)),
