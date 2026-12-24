@@ -207,7 +207,22 @@ public final class UncertainTest {
      *
      * @param argv not used
      */
+    /** Given float inputs, when the f32 Propagate methods run, then they match the double form closely. */
+    private static void f32() {
+        Propagated d = Orthopoly.legendrePPropagate(3, new double[] {0.5}, new double[] {0.25}, null);
+        Propagated f = Orthopoly.legendrePPropagate(3, new float[] {0.5f}, new float[] {0.25f}, null);
+        check(Math.abs(f.value() - d.value()) < 1e-6, "f32 legendre value");
+        check(Math.abs(f.stdDev() - d.stdDev()) < 1e-6, "f32 legendre std_dev");
+        check(f.gradient().length == 1, "f32 gradient length");
+        PropagatedPair p = Orthopoly.jacobiPWithDerivativePropagate(2, new float[] {0.5f, 0.5f, 0.1f},
+            new float[] {0f, 0f, 0.1f}, new float[][] {{1, 0, 0}, {0, 1, 0}, {0, 0, 1}});
+        check(p.derivative().gradient().length == 3, "f32 jacobi pair");
+        check(kindOf(() -> Orthopoly.legendrePPropagate(3, new float[] {0.5f, 1f}, new float[] {0f}, null))
+            == ErrorKind.LENGTH_MISMATCH, "f32 length mismatch");
+    }
+
     public static void main(String[] argv) {
+        f32();
         measured();
         coverage();
         correlated();
