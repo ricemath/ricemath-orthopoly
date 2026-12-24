@@ -149,7 +149,7 @@ def procs() -> list:
                     "    end if",
                     "    if (present(detail)) pd = c_loc(detail)",
                     f"    status = c_{fam}{d}{suf}(n, c_loc(v), c_loc(u), pr, c_loc(ov), "
-                    "c_loc(ou), c_loc(on), c_loc(og), pd)",
+                    + "c_loc(ou), c_loc(on), c_loc(og), pd)",
                     "    if (status /= 0_c_int32_t) return",
                     f"    do k = 1, {nout}",
                     f"      res{ix}%value = ov(k)",

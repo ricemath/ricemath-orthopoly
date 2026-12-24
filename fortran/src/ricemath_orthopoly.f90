@@ -1584,7 +1584,8 @@ contains
     type(rm_orthopoly_error), intent(inout), target, optional :: detail
     real(c_double), intent(in), optional :: corr(:,:)
     integer(c_int32_t) :: status
-    real(c_double), target :: v(1), u(1), r(1), ov(1), ou(1), og(1)
+    real(c_double), target :: v(1), u(1), r(1)
+    real(c_double), target :: ov(1), ou(1), og(1)
     integer(c_int32_t), target :: on(1)
     type(c_ptr) :: pr, pd
     integer :: i, j, k
@@ -1622,7 +1623,8 @@ contains
     type(rm_orthopoly_error), intent(inout), target, optional :: detail
     real(c_float), intent(in), optional :: corr(:,:)
     integer(c_int32_t) :: status
-    real(c_float), target :: v(1), u(1), r(1), ov(1), ou(1), og(1)
+    real(c_float), target :: v(1), u(1), r(1)
+    real(c_float), target :: ov(1), ou(1), og(1)
     integer(c_int32_t), target :: on(1)
     type(c_ptr) :: pr, pd
     integer :: i, j, k
@@ -1660,7 +1662,8 @@ contains
     type(rm_orthopoly_error), intent(inout), target, optional :: detail
     real(c_double), intent(in), optional :: corr(:,:)
     integer(c_int32_t) :: status
-    real(c_double), target :: v(1), u(1), r(1), ov(2), ou(2), og(2)
+    real(c_double), target :: v(1), u(1), r(1)
+    real(c_double), target :: ov(2), ou(2), og(2)
     integer(c_int32_t), target :: on(2)
     type(c_ptr) :: pr, pd
     integer :: i, j, k
@@ -1698,7 +1701,8 @@ contains
     type(rm_orthopoly_error), intent(inout), target, optional :: detail
     real(c_float), intent(in), optional :: corr(:,:)
     integer(c_int32_t) :: status
-    real(c_float), target :: v(1), u(1), r(1), ov(2), ou(2), og(2)
+    real(c_float), target :: v(1), u(1), r(1)
+    real(c_float), target :: ov(2), ou(2), og(2)
     integer(c_int32_t), target :: on(2)
     type(c_ptr) :: pr, pd
     integer :: i, j, k
@@ -1736,7 +1740,8 @@ contains
     type(rm_orthopoly_error), intent(inout), target, optional :: detail
     real(c_double), intent(in), optional :: corr(:,:)
     integer(c_int32_t) :: status
-    real(c_double), target :: v(1), u(1), r(1), ov(1), ou(1), og(1)
+    real(c_double), target :: v(1), u(1), r(1)
+    real(c_double), target :: ov(1), ou(1), og(1)
     integer(c_int32_t), target :: on(1)
     type(c_ptr) :: pr, pd
     integer :: i, j, k
@@ -1774,7 +1779,8 @@ contains
     type(rm_orthopoly_error), intent(inout), target, optional :: detail
     real(c_float), intent(in), optional :: corr(:,:)
     integer(c_int32_t) :: status
-    real(c_float), target :: v(1), u(1), r(1), ov(1), ou(1), og(1)
+    real(c_float), target :: v(1), u(1), r(1)
+    real(c_float), target :: ov(1), ou(1), og(1)
     integer(c_int32_t), target :: on(1)
     type(c_ptr) :: pr, pd
     integer :: i, j, k
@@ -1812,7 +1818,8 @@ contains
     type(rm_orthopoly_error), intent(inout), target, optional :: detail
     real(c_double), intent(in), optional :: corr(:,:)
     integer(c_int32_t) :: status
-    real(c_double), target :: v(1), u(1), r(1), ov(2), ou(2), og(2)
+    real(c_double), target :: v(1), u(1), r(1)
+    real(c_double), target :: ov(2), ou(2), og(2)
     integer(c_int32_t), target :: on(2)
     type(c_ptr) :: pr, pd
     integer :: i, j, k
@@ -1850,7 +1857,8 @@ contains
     type(rm_orthopoly_error), intent(inout), target, optional :: detail
     real(c_float), intent(in), optional :: corr(:,:)
     integer(c_int32_t) :: status
-    real(c_float), target :: v(1), u(1), r(1), ov(2), ou(2), og(2)
+    real(c_float), target :: v(1), u(1), r(1)
+    real(c_float), target :: ov(2), ou(2), og(2)
     integer(c_int32_t), target :: on(2)
     type(c_ptr) :: pr, pd
     integer :: i, j, k
@@ -1888,7 +1896,8 @@ contains
     type(rm_orthopoly_error), intent(inout), target, optional :: detail
     real(c_double), intent(in), optional :: corr(:,:)
     integer(c_int32_t) :: status
-    real(c_double), target :: v(1), u(1), r(1), ov(1), ou(1), og(1)
+    real(c_double), target :: v(1), u(1), r(1)
+    real(c_double), target :: ov(1), ou(1), og(1)
     integer(c_int32_t), target :: on(1)
     type(c_ptr) :: pr, pd
     integer :: i, j, k
@@ -1926,7 +1935,8 @@ contains
     type(rm_orthopoly_error), intent(inout), target, optional :: detail
     real(c_float), intent(in), optional :: corr(:,:)
     integer(c_int32_t) :: status
-    real(c_float), target :: v(1), u(1), r(1), ov(1), ou(1), og(1)
+    real(c_float), target :: v(1), u(1), r(1)
+    real(c_float), target :: ov(1), ou(1), og(1)
     integer(c_int32_t), target :: on(1)
     type(c_ptr) :: pr, pd
     integer :: i, j, k
@@ -1964,7 +1974,8 @@ contains
     type(rm_orthopoly_error), intent(inout), target, optional :: detail
     real(c_double), intent(in), optional :: corr(:,:)
     integer(c_int32_t) :: status
-    real(c_double), target :: v(1), u(1), r(1), ov(2), ou(2), og(2)
+    real(c_double), target :: v(1), u(1), r(1)
+    real(c_double), target :: ov(2), ou(2), og(2)
     integer(c_int32_t), target :: on(2)
     type(c_ptr) :: pr, pd
     integer :: i, j, k
@@ -2002,7 +2013,8 @@ contains
     type(rm_orthopoly_error), intent(inout), target, optional :: detail
     real(c_float), intent(in), optional :: corr(:,:)
     integer(c_int32_t) :: status
-    real(c_float), target :: v(1), u(1), r(1), ov(2), ou(2), og(2)
+    real(c_float), target :: v(1), u(1), r(1)
+    real(c_float), target :: ov(2), ou(2), og(2)
     integer(c_int32_t), target :: on(2)
     type(c_ptr) :: pr, pd
     integer :: i, j, k
@@ -2040,7 +2052,8 @@ contains
     type(rm_orthopoly_error), intent(inout), target, optional :: detail
     real(c_double), intent(in), optional :: corr(:,:)
     integer(c_int32_t) :: status
-    real(c_double), target :: v(1), u(1), r(1), ov(1), ou(1), og(1)
+    real(c_double), target :: v(1), u(1), r(1)
+    real(c_double), target :: ov(1), ou(1), og(1)
     integer(c_int32_t), target :: on(1)
     type(c_ptr) :: pr, pd
     integer :: i, j, k
@@ -2078,7 +2091,8 @@ contains
     type(rm_orthopoly_error), intent(inout), target, optional :: detail
     real(c_float), intent(in), optional :: corr(:,:)
     integer(c_int32_t) :: status
-    real(c_float), target :: v(1), u(1), r(1), ov(1), ou(1), og(1)
+    real(c_float), target :: v(1), u(1), r(1)
+    real(c_float), target :: ov(1), ou(1), og(1)
     integer(c_int32_t), target :: on(1)
     type(c_ptr) :: pr, pd
     integer :: i, j, k
@@ -2116,7 +2130,8 @@ contains
     type(rm_orthopoly_error), intent(inout), target, optional :: detail
     real(c_double), intent(in), optional :: corr(:,:)
     integer(c_int32_t) :: status
-    real(c_double), target :: v(1), u(1), r(1), ov(2), ou(2), og(2)
+    real(c_double), target :: v(1), u(1), r(1)
+    real(c_double), target :: ov(2), ou(2), og(2)
     integer(c_int32_t), target :: on(2)
     type(c_ptr) :: pr, pd
     integer :: i, j, k
@@ -2154,7 +2169,8 @@ contains
     type(rm_orthopoly_error), intent(inout), target, optional :: detail
     real(c_float), intent(in), optional :: corr(:,:)
     integer(c_int32_t) :: status
-    real(c_float), target :: v(1), u(1), r(1), ov(2), ou(2), og(2)
+    real(c_float), target :: v(1), u(1), r(1)
+    real(c_float), target :: ov(2), ou(2), og(2)
     integer(c_int32_t), target :: on(2)
     type(c_ptr) :: pr, pd
     integer :: i, j, k
@@ -2192,7 +2208,8 @@ contains
     type(rm_orthopoly_error), intent(inout), target, optional :: detail
     real(c_double), intent(in), optional :: corr(:,:)
     integer(c_int32_t) :: status
-    real(c_double), target :: v(1), u(1), r(1), ov(1), ou(1), og(1)
+    real(c_double), target :: v(1), u(1), r(1)
+    real(c_double), target :: ov(1), ou(1), og(1)
     integer(c_int32_t), target :: on(1)
     type(c_ptr) :: pr, pd
     integer :: i, j, k
@@ -2230,7 +2247,8 @@ contains
     type(rm_orthopoly_error), intent(inout), target, optional :: detail
     real(c_float), intent(in), optional :: corr(:,:)
     integer(c_int32_t) :: status
-    real(c_float), target :: v(1), u(1), r(1), ov(1), ou(1), og(1)
+    real(c_float), target :: v(1), u(1), r(1)
+    real(c_float), target :: ov(1), ou(1), og(1)
     integer(c_int32_t), target :: on(1)
     type(c_ptr) :: pr, pd
     integer :: i, j, k
@@ -2268,7 +2286,8 @@ contains
     type(rm_orthopoly_error), intent(inout), target, optional :: detail
     real(c_double), intent(in), optional :: corr(:,:)
     integer(c_int32_t) :: status
-    real(c_double), target :: v(1), u(1), r(1), ov(2), ou(2), og(2)
+    real(c_double), target :: v(1), u(1), r(1)
+    real(c_double), target :: ov(2), ou(2), og(2)
     integer(c_int32_t), target :: on(2)
     type(c_ptr) :: pr, pd
     integer :: i, j, k
@@ -2306,7 +2325,8 @@ contains
     type(rm_orthopoly_error), intent(inout), target, optional :: detail
     real(c_float), intent(in), optional :: corr(:,:)
     integer(c_int32_t) :: status
-    real(c_float), target :: v(1), u(1), r(1), ov(2), ou(2), og(2)
+    real(c_float), target :: v(1), u(1), r(1)
+    real(c_float), target :: ov(2), ou(2), og(2)
     integer(c_int32_t), target :: on(2)
     type(c_ptr) :: pr, pd
     integer :: i, j, k
@@ -2344,7 +2364,8 @@ contains
     type(rm_orthopoly_error), intent(inout), target, optional :: detail
     real(c_double), intent(in), optional :: corr(:,:)
     integer(c_int32_t) :: status
-    real(c_double), target :: v(1), u(1), r(1), ov(1), ou(1), og(1)
+    real(c_double), target :: v(1), u(1), r(1)
+    real(c_double), target :: ov(1), ou(1), og(1)
     integer(c_int32_t), target :: on(1)
     type(c_ptr) :: pr, pd
     integer :: i, j, k
@@ -2382,7 +2403,8 @@ contains
     type(rm_orthopoly_error), intent(inout), target, optional :: detail
     real(c_float), intent(in), optional :: corr(:,:)
     integer(c_int32_t) :: status
-    real(c_float), target :: v(1), u(1), r(1), ov(1), ou(1), og(1)
+    real(c_float), target :: v(1), u(1), r(1)
+    real(c_float), target :: ov(1), ou(1), og(1)
     integer(c_int32_t), target :: on(1)
     type(c_ptr) :: pr, pd
     integer :: i, j, k
@@ -2420,7 +2442,8 @@ contains
     type(rm_orthopoly_error), intent(inout), target, optional :: detail
     real(c_double), intent(in), optional :: corr(:,:)
     integer(c_int32_t) :: status
-    real(c_double), target :: v(1), u(1), r(1), ov(2), ou(2), og(2)
+    real(c_double), target :: v(1), u(1), r(1)
+    real(c_double), target :: ov(2), ou(2), og(2)
     integer(c_int32_t), target :: on(2)
     type(c_ptr) :: pr, pd
     integer :: i, j, k
@@ -2458,7 +2481,8 @@ contains
     type(rm_orthopoly_error), intent(inout), target, optional :: detail
     real(c_float), intent(in), optional :: corr(:,:)
     integer(c_int32_t) :: status
-    real(c_float), target :: v(1), u(1), r(1), ov(2), ou(2), og(2)
+    real(c_float), target :: v(1), u(1), r(1)
+    real(c_float), target :: ov(2), ou(2), og(2)
     integer(c_int32_t), target :: on(2)
     type(c_ptr) :: pr, pd
     integer :: i, j, k
@@ -2496,7 +2520,8 @@ contains
     type(rm_orthopoly_error), intent(inout), target, optional :: detail
     real(c_double), intent(in), optional :: corr(:,:)
     integer(c_int32_t) :: status
-    real(c_double), target :: v(2), u(2), r(4), ov(1), ou(1), og(2)
+    real(c_double), target :: v(2), u(2), r(4)
+    real(c_double), target :: ov(1), ou(1), og(2)
     integer(c_int32_t), target :: on(1)
     type(c_ptr) :: pr, pd
     integer :: i, j, k
@@ -2536,7 +2561,8 @@ contains
     type(rm_orthopoly_error), intent(inout), target, optional :: detail
     real(c_float), intent(in), optional :: corr(:,:)
     integer(c_int32_t) :: status
-    real(c_float), target :: v(2), u(2), r(4), ov(1), ou(1), og(2)
+    real(c_float), target :: v(2), u(2), r(4)
+    real(c_float), target :: ov(1), ou(1), og(2)
     integer(c_int32_t), target :: on(1)
     type(c_ptr) :: pr, pd
     integer :: i, j, k
@@ -2576,7 +2602,8 @@ contains
     type(rm_orthopoly_error), intent(inout), target, optional :: detail
     real(c_double), intent(in), optional :: corr(:,:)
     integer(c_int32_t) :: status
-    real(c_double), target :: v(2), u(2), r(4), ov(2), ou(2), og(4)
+    real(c_double), target :: v(2), u(2), r(4)
+    real(c_double), target :: ov(2), ou(2), og(4)
     integer(c_int32_t), target :: on(2)
     type(c_ptr) :: pr, pd
     integer :: i, j, k
@@ -2616,7 +2643,8 @@ contains
     type(rm_orthopoly_error), intent(inout), target, optional :: detail
     real(c_float), intent(in), optional :: corr(:,:)
     integer(c_int32_t) :: status
-    real(c_float), target :: v(2), u(2), r(4), ov(2), ou(2), og(4)
+    real(c_float), target :: v(2), u(2), r(4)
+    real(c_float), target :: ov(2), ou(2), og(4)
     integer(c_int32_t), target :: on(2)
     type(c_ptr) :: pr, pd
     integer :: i, j, k
@@ -2656,7 +2684,8 @@ contains
     type(rm_orthopoly_error), intent(inout), target, optional :: detail
     real(c_double), intent(in), optional :: corr(:,:)
     integer(c_int32_t) :: status
-    real(c_double), target :: v(2), u(2), r(4), ov(1), ou(1), og(2)
+    real(c_double), target :: v(2), u(2), r(4)
+    real(c_double), target :: ov(1), ou(1), og(2)
     integer(c_int32_t), target :: on(1)
     type(c_ptr) :: pr, pd
     integer :: i, j, k
@@ -2696,7 +2725,8 @@ contains
     type(rm_orthopoly_error), intent(inout), target, optional :: detail
     real(c_float), intent(in), optional :: corr(:,:)
     integer(c_int32_t) :: status
-    real(c_float), target :: v(2), u(2), r(4), ov(1), ou(1), og(2)
+    real(c_float), target :: v(2), u(2), r(4)
+    real(c_float), target :: ov(1), ou(1), og(2)
     integer(c_int32_t), target :: on(1)
     type(c_ptr) :: pr, pd
     integer :: i, j, k
@@ -2736,7 +2766,8 @@ contains
     type(rm_orthopoly_error), intent(inout), target, optional :: detail
     real(c_double), intent(in), optional :: corr(:,:)
     integer(c_int32_t) :: status
-    real(c_double), target :: v(2), u(2), r(4), ov(2), ou(2), og(4)
+    real(c_double), target :: v(2), u(2), r(4)
+    real(c_double), target :: ov(2), ou(2), og(4)
     integer(c_int32_t), target :: on(2)
     type(c_ptr) :: pr, pd
     integer :: i, j, k
@@ -2776,7 +2807,8 @@ contains
     type(rm_orthopoly_error), intent(inout), target, optional :: detail
     real(c_float), intent(in), optional :: corr(:,:)
     integer(c_int32_t) :: status
-    real(c_float), target :: v(2), u(2), r(4), ov(2), ou(2), og(4)
+    real(c_float), target :: v(2), u(2), r(4)
+    real(c_float), target :: ov(2), ou(2), og(4)
     integer(c_int32_t), target :: on(2)
     type(c_ptr) :: pr, pd
     integer :: i, j, k
@@ -2816,7 +2848,8 @@ contains
     type(rm_orthopoly_error), intent(inout), target, optional :: detail
     real(c_double), intent(in), optional :: corr(:,:)
     integer(c_int32_t) :: status
-    real(c_double), target :: v(3), u(3), r(9), ov(1), ou(1), og(3)
+    real(c_double), target :: v(3), u(3), r(9)
+    real(c_double), target :: ov(1), ou(1), og(3)
     integer(c_int32_t), target :: on(1)
     type(c_ptr) :: pr, pd
     integer :: i, j, k
@@ -2858,7 +2891,8 @@ contains
     type(rm_orthopoly_error), intent(inout), target, optional :: detail
     real(c_float), intent(in), optional :: corr(:,:)
     integer(c_int32_t) :: status
-    real(c_float), target :: v(3), u(3), r(9), ov(1), ou(1), og(3)
+    real(c_float), target :: v(3), u(3), r(9)
+    real(c_float), target :: ov(1), ou(1), og(3)
     integer(c_int32_t), target :: on(1)
     type(c_ptr) :: pr, pd
     integer :: i, j, k
@@ -2900,7 +2934,8 @@ contains
     type(rm_orthopoly_error), intent(inout), target, optional :: detail
     real(c_double), intent(in), optional :: corr(:,:)
     integer(c_int32_t) :: status
-    real(c_double), target :: v(3), u(3), r(9), ov(2), ou(2), og(6)
+    real(c_double), target :: v(3), u(3), r(9)
+    real(c_double), target :: ov(2), ou(2), og(6)
     integer(c_int32_t), target :: on(2)
     type(c_ptr) :: pr, pd
     integer :: i, j, k
@@ -2942,7 +2977,8 @@ contains
     type(rm_orthopoly_error), intent(inout), target, optional :: detail
     real(c_float), intent(in), optional :: corr(:,:)
     integer(c_int32_t) :: status
-    real(c_float), target :: v(3), u(3), r(9), ov(2), ou(2), og(6)
+    real(c_float), target :: v(3), u(3), r(9)
+    real(c_float), target :: ov(2), ou(2), og(6)
     integer(c_int32_t), target :: on(2)
     type(c_ptr) :: pr, pd
     integer :: i, j, k
