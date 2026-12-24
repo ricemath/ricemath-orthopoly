@@ -315,7 +315,7 @@ LD_LIBRARY_PATH=target/release target/capi/example-shared > target/capi/example-
 diff -u target/capi/example.expected target/capi/example-shared.actual
 
 step "Fortran: module builds over the C library; tests replay the fixtures; example output as in fortran/README.md"
-for tool in gfortran fpm; do type -P "$tool" >/dev/null || fail "required tool $tool is not installed"; done
+for ftool in gfortran fpm; do type -P "$ftool" >/dev/null || fail "required tool $ftool is not installed"; done
 FORTRAN_LIB="$PWD/target/release"
 (
   cd fortran
