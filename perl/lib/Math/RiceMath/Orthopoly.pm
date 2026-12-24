@@ -202,8 +202,8 @@ sub _install {
                 *{"$name$suffix"} = sub {
                     ## Look for measured records only when an argument is not a plain value.
                     for my $arg (@_) {
-                        return Math::RiceMath::Orthopoly::Measured::call( $ffi, $propagate,
-                            $names, $mode, $real, @_ )
+                        return Math::RiceMath::Orthopoly::Measured::call(
+                            [ $ffi, $propagate, $names, $mode, $real ], @_ )
                             if ref $arg;
                     }
                     return _call( $function, $names, $mode, @_ );

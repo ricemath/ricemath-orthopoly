@@ -38,79 +38,89 @@ sub _function {
     );
 }
 
-# Same-name measured call. $names is the plain argument list; 'n' stays exact.
-sub call {
-    my ( $ffi, $cname, $names, $mode, $real, @args ) = @_;
-    if ( @args != @{$names} ) {
+# Split the plain argument list into exact order, values, deviations and input names.
+sub _gather {
+    my ( $names, $args ) = @_;
+    if ( @{$args} != @{$names} ) {
         $error_class->throw(
             status => 3,
             field  => 'arguments',
-            value  => scalar @args,
+            value  => scalar @{$args},
             limit  => scalar @{$names}
         );
     }
     my ( $n, @value, @sd, @input );
-    for my $i ( 0 .. $#args ) {
+    for my $i ( 0 .. $#{$args} ) {
         my $name = $names->[$i];
         if ( $name eq 'n' ) {
-            if ( ref $args[$i] ) { _fail( 'n', 'the order must be an exact number' ) }
-            $n = $args[$i];
+            if ( ref $args->[$i] ) { _fail( 'n', 'the order must be an exact number' ) }
+            $n = $args->[$i];
             next;
         }
-        my ( $v, $s ) = _split( $name, $args[$i] );
+        my ( $v, $s ) = _split( $name, $args->[$i] );
         push @value, $v;
         push @sd,    $s;
         push @input, $name;
     }
-    my $count = @value;
+    return ( $n, \@value, \@sd, \@input );
+}
+
+# Turn a nonzero status into the matching error.
+sub _throw_status {
+    my ( $status, $detail ) = @_;
+    my $field = ( split /\0/xms, $detail->name )[0];
+    my $why   = ( split /\0/xms, $detail->reason )[0];
+    if ( $status == 10 ) { _fail( 'std_dev', 'std_dev must be finite and not negative' ) }
+    if ( $status == 11 ) { _fail( 'correlation', 'the correlation matrix is not valid' ) }
+    if ( $status == 12 ) { _fail( 'unavailable', 'no output has a valid std_dev near a seam' ) }
+    my %data = ( status => $status );
+    $data{field}  = $field if $status >= 1 && $status <= 4;
+    $data{reason} = $why   if $status == 1 || $status == 5;
+    @data{qw(value limit)} = ( $detail->value, $detail->limit )
+        if $status == 2 || $status == 3;
+    return $error_class->throw(%data);
+}
+
+# Build one output record from the native arrays.
+sub _item {
+    my ( $o, $out, $input ) = @_;
+    my $count = @{$input};
+    my $kind  = $out->{note}[$o] & 0xff;
+    my $at    = $input->[ ( $out->{note}[$o] >> 8 ) - 1 ] // 'input';
+    if ( $kind == 2 ) {
+        return {
+            value       => undef,
+            std_dev     => undef,
+            gradient    => undef,
+            unavailable => "seam near $at within two standard deviations"
+        };
+    }
+    carp "near_limit: $at" if $kind == 1;
+    return {
+        value    => $out->{value}[$o],
+        std_dev  => $out->{sd}[$o],
+        gradient => [ @{ $out->{grad} }[ $o * $count .. $o * $count + $count - 1 ] ]
+    };
+}
+
+# Same-name measured call. $spec is [ffi, cname, names, mode, real]; 'n' stays exact.
+sub call {
+    my ( $spec, @args ) = @_;
+    my ( $ffi, $cname, $names, $mode, $real ) = @{$spec};
+    my ( $n, $value, $sd, $input ) = _gather( $names, \@args );
+    my $count = @{$value};
     my $k     = $mode eq 'pair' ? 2 : 1;
-    my @out_value = (0) x $k;
-    my @out_sd    = (0) x $k;
-    my @note      = (0) x $k;
-    my @grad      = (0) x ( $k * $count );
+    my %out   = (
+        value => [ (0) x $k ],
+        sd    => [ (0) x $k ],
+        note  => [ (0) x $k ],
+        grad  => [ (0) x ( $k * $count ) ],
+    );
     my $function = _function( $ffi, $cname, $real );
     my $detail   = Math::RiceMath::Orthopoly::FFI::Detail->new();
-    my $status   = $function->call( $n, \@value, \@sd, undef, \@out_value, \@out_sd, \@note,
-        \@grad, $detail );
-
-    if ($status) {
-        my $field = ( split /\0/xms, $detail->name )[0];
-        my $why   = ( split /\0/xms, $detail->reason )[0];
-        if ( $status == 10 ) {
-            _fail( 'std_dev', 'std_dev must be finite and not negative' );
-        }
-        if ( $status == 11 ) { _fail( 'correlation', 'the correlation matrix is not valid' ) }
-        if ( $status == 12 ) { _fail( 'unavailable', 'no output has a valid std_dev near a seam' ) }
-        my %data = ( status => $status );
-        $data{field}  = $field if $status >= 1 && $status <= 4;
-        $data{reason} = $why   if $status == 1 || $status == 5;
-        @data{qw(value limit)} = ( $detail->value, $detail->limit )
-            if $status == 2 || $status == 3;
-        $error_class->throw(%data);
-    }
-    my @result;
-    for my $o ( 0 .. $k - 1 ) {
-        my %item;
-        my $kind = $note[$o] & 0xff;
-        my $at   = $input[ ( $note[$o] >> 8 ) - 1 ] // 'input';
-        if ( $kind == 2 ) {
-            %item = (
-                value       => undef,
-                std_dev     => undef,
-                gradient    => undef,
-                unavailable => "seam near $at within two standard deviations"
-            );
-        }
-        else {
-            carp "near_limit: $at" if $kind == 1;
-            %item = (
-                value    => $out_value[$o],
-                std_dev  => $out_sd[$o],
-                gradient => [ @grad[ $o * $count .. $o * $count + $count - 1 ] ]
-            );
-        }
-        push @result, \%item;
-    }
+    my $status   = $function->call( $n, $value, $sd, undef, @out{qw(value sd note grad)}, $detail );
+    _throw_status( $status, $detail ) if $status;
+    my @result = map { _item( $_, \%out, $input ) } 0 .. $k - 1;
     return $mode eq 'pair' ? { value => $result[0], derivative => $result[1] } : $result[0];
 }
 1;
