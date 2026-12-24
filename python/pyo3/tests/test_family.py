@@ -2,6 +2,7 @@
 """Family of the package is one true IntEnum in the compiled form and in the ctypes form."""
 
 import enum
+import io
 import pickle
 from unittest import TestCase
 
@@ -28,7 +29,7 @@ def test_both_forms_agree() -> None:
         truth(isinstance(member, int))
         equal(member, member.value)
         equal(hash(member), hash(member.value))
-        copy = pickle.loads(pickle.dumps(member))
+        copy = pickle.Unpickler(io.BytesIO(pickle.dumps(member))).load()
         equal(copy, member)
         truth(copy is member)
     equal(op.Family.JACOBI, 7)
