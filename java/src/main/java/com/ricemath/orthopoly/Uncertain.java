@@ -133,4 +133,33 @@ final class Uncertain {
         Propagated[] r = callF32(name, n, inputs, new String[] {"value", "derivative"}, values, stdDevs, corr);
         return new PropagatedPair(r[0], r[1]);
     }
+
+    private static final System.Logger LOG = System.getLogger("com.ricemath.orthopoly");
+
+    private static void warn(String name, Propagated... results) {
+        for (Propagated r : results) {
+            if (!r.warnings().isEmpty()) {
+                LOG.log(System.Logger.Level.WARNING, "{0}: {1}", name, r);
+                return;
+            }
+        }
+    }
+
+    /** Runs a function with one output from measured inputs; logs one warning when a warning is set. */
+    static Propagated oneMeasured(String name, long n, String[] inputs, Measured... in) {
+        Propagated r = one(name, n, inputs, Measured.values(in), Measured.stdDevs(in), null);
+        r.value();
+        warn(name, r);
+        return r;
+    }
+
+    /** Runs a function with value and derivative from measured inputs; logs one warning when a warning is set. */
+    static PropagatedPair twoMeasured(String name, long n, String[] inputs, Measured... in) {
+        PropagatedPair r = two(name, n, inputs, Measured.values(in), Measured.stdDevs(in), null);
+        if (!r.value().isAvailable() && !r.derivative().isAvailable()) {
+            r.value().value();
+        }
+        warn(name, r.value(), r.derivative());
+        return r;
+    }
 }
