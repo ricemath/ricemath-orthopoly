@@ -1,6 +1,6 @@
-Regenerate assoc_legendre MANIFEST line from the generator
+Fix ruff findings in gen_assoc_legendre.py and refresh MANIFEST
 
-The generator sha256 in tests/fixtures/MANIFEST was stale; reran
-tools/oracle/gen_assoc_legendre.py (fixture bytes unchanged).
+Added annotations and docstrings, renamed the ambiguous variable l,
+reran the generator (fixture bytes unchanged).
 
 Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
