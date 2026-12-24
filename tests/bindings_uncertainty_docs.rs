@@ -22,7 +22,13 @@ fn pages_introduce_plain_calls_first() {
         let after = &text[at..];
         assert!(after.contains("Side by side"), "{path}");
         assert!(after.contains("Plain calls do not change"), "{path}");
-        assert!(after.contains("plain <-") || after.contains("plain = "), "{path}");
-        assert!(after.contains("measured <-") || after.contains("measured = "), "{path}");
+        assert!(
+            after.contains("plain <-") || after.contains("plain = "),
+            "{path}"
+        );
+        assert!(
+            after.contains("measured <-") || after.contains("measured = "),
+            "{path}"
+        );
     }
 }
