@@ -26,14 +26,14 @@ STD = 1e-4
 class Lin:
     """Linear measured number: terms maps a noise key to its coefficient (an offline stand-in)."""
 
-    def __init__(self, nominal: float, std_dev: float, terms: dict | None = None) -> None:  # noqa: D107
+    def __init__(self, nominal: float, std_dev: float, terms: dict | None = None) -> None:
         self.nominal, self.std_dev = nominal, std_dev
         self.terms = {id(self): std_dev} if terms is None else terms
 
-    def __sub__(self, other: float) -> "Lin":  # noqa: D105
+    def __sub__(self, other: float) -> "Lin":
         return Lin(self.nominal - other, self.std_dev, dict(self.terms))
 
-    def __rmul__(self, gain: float) -> "Lin":  # noqa: D105
+    def __rmul__(self, gain: float) -> "Lin":
         return Lin(
             gain * self.nominal,
             abs(gain) * self.std_dev,
@@ -53,14 +53,14 @@ class Lin:
 
     __add__ = __radd__ = lambda self, other: self._add(other, 1.0)
 
-    def sub_result(self, other: "Lin") -> "Lin":  # noqa: D102
+    def sub_result(self, other: "Lin") -> "Lin":
         return self._add(other, -1.0)
 
-    def covariance(self, other: "Lin") -> float:  # noqa: D102
+    def covariance(self, other: "Lin") -> float:
         return sum(v * other.terms.get(k, 0.0) for k, v in self.terms.items())
 
 
-def reference_rows() -> list[tuple[str, str, int, list[float], list[float]]]:  # noqa: D103
+def reference_rows() -> list[tuple[str, str, int, list[float], list[float]]]:
     rows = []
     for line in REFERENCE.read_text().splitlines():
         if line.startswith("#") or not line:

@@ -78,10 +78,10 @@ def _correlation(objs: list[object | None], stds: list[float]) -> list[float] | 
 def propagate(
     name: str,
     kind: str,
-    real: Any,  # noqa: ANN401
+    real: Any,
     call: tuple[int, tuple[str, ...]],
     args: list[object],
-) -> Any:  # noqa: ANN401
+) -> Any:
     """Call the C ``_propagate`` function; ``call`` is the order and the input names."""
     count, names = call
     suffix = "_f32" if real == ct.c_float else ""
