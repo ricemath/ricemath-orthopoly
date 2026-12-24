@@ -640,6 +640,29 @@ Float form: `gaussLaguerreF32(int n)` returns `RuleF32`.
 
 **Result:** the largest order.
 
+## Measured inputs (uncertainty)
+
+This section is separate from the plain calls above. You do not need it to use the package.
+
+Each polynomial method and each `WithDerivative` method also has an overload with the same name that takes `Measured` inputs.
+A `Measured` has `value()` and `stdDev()`. The inputs keep the order of the plain method; the order `n` stays a plain `long`.
+The call returns a `Propagated` with `value()`, `stdDev()`, `gradient()` and `warnings()`.
+For a method with a derivative, the result is a `PropagatedPair`.
+A method that ends in `Propagate` takes the values, the standard deviations and a correlation matrix as arrays.
+
+Side by side:
+
+```java
+double plain = Orthopoly.legendreP(3, 0.3);
+Propagated measured = Orthopoly.legendreP(3, new Measured(0.3, 0.01));
+// measured.value() has the same bits as plain.
+System.out.println(plain + " " + measured.value() + " " + measured.stdDev());
+```
+
+- Plain calls do not change: the signatures, the types, the errors and the result bits are the same. Double and float arguments compile without a cast.
+- A rejected measured call throws `OrthopolyException`. Near a corner or an input limit, the result comes with a `near_limit` warning.
+- Use `Measured.exact(x)` for an input with no uncertainty.
+
 ## C functions represented differently
 
 `rm_orthopoly_status_name` has no Java method. `OrthopolyException.kind()` gives the error name as an enum.
@@ -647,7 +670,6 @@ All other C header functions have Java methods. Scratch arrays and scalar output
 Methods ending in `All` take a length and return an array of that length.
 The eight integer-only quadrature float functions use the method suffix `F32` described above.
 
-Not in this language: chebyshev_t_u, chebyshev_t_propagate, chebyshev_t_with_derivative_u, chebyshev_t_with_derivative_propagate, chebyshev_u_with_derivative_u, chebyshev_u_with_derivative_propagate, gegenbauer_c_u, gegenbauer_c_propagate, gegenbauer_c_with_derivative_u, gegenbauer_c_with_derivative_propagate, hermite_h_u, hermite_h_propagate, hermite_h_with_derivative_u, hermite_h_with_derivative_propagate, hermite_he_u, hermite_he_propagate, hermite_he_with_derivative_u, hermite_he_with_derivative_propagate, jacobi_p_u, jacobi_p_propagate, jacobi_p_with_derivative_u, jacobi_p_with_derivative_propagate, laguerre_l_u, laguerre_l_propagate, laguerre_l_with_derivative_u, laguerre_l_with_derivative_propagate, gen_laguerre_l_u, gen_laguerre_l_propagate, gen_laguerre_l_with_derivative_u, gen_laguerre_l_with_derivative_propagate, legendre_p_u, legendre_p_propagate, legendre_p_with_derivative_u, legendre_p_with_derivative_propagate
 
 ## Release notes
 
