@@ -75,11 +75,11 @@ def _correlation(objs: list[object | None], stds: list[float]) -> list[float] | 
 
 
 def propagate(
-    name: str, kind: str, real: type, call: tuple[int, tuple[str, ...]], args: list[object]
-) -> object:
+    name: str, kind: str, real: Any, call: tuple[int, tuple[str, ...]], args: list[object]
+) -> Any:
     """Call the C ``_propagate`` function; ``call`` is the order and the input names."""
     count, names = call
-    suffix = "_f32" if real is ct.c_float else ""
+    suffix = "_f32" if real == ct.c_float else ""
     base = name.removesuffix(suffix)
     native = getattr(LIB, f"rm_orthopoly_{base}_propagate{suffix}")
     triples = [_measured(a) for a in args]
@@ -91,11 +91,11 @@ def propagate(
     out_v, out_s = (real * outs)(), (real * outs)()
     out_note, out_g = (ct.c_uint32 * outs)(), (real * (outs * size))()
     detail = Detail()
-    native.argtypes = [
+    native.argtypes = [  # noqa
         ct.c_size_t, *[ct.POINTER(real)] * 3, *[ct.POINTER(real)] * 2, ct.POINTER(ct.c_uint32),
         ct.POINTER(real), ct.POINTER(Detail),
     ]  # fmt: skip
-    native.restype = ct.c_int32
+    native.restype = ct.c_int32  # noqa
     native(count, value, std, corr_c, out_v, out_s, out_note, out_g, ct.byref(detail))
     if detail.status == 12:
         detail.name = b"derivative" if outs == 2 else b"value"
