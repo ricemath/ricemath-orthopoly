@@ -5,6 +5,7 @@ import ctypes as ct
 from collections.abc import Callable
 from inspect import Parameter, Signature
 
+from . import _uncertain
 from ._errors import check
 from ._native import FAMILIES, LIB, Detail
 
@@ -33,7 +34,13 @@ def _make(name: str, parameters: tuple[str, ...], kind: str, suffix: str) -> Cal
             raise ValueError(message)
         if kind == "_all" and count > max_order() + 1:
             check(Detail(value=count - 1, limit=max_order(), status=2, name=b"n"))
-        inputs = [real(bound[p]) for p in (*parameters, "x")]
+        try:
+            inputs = [real(bound[p]) for p in (*parameters, "x")]
+        except TypeError:
+            if kind == "_all":
+                _uncertain.reject_batch(name)
+            raw = [bound[p] for p in (*parameters, "x")]
+            return _uncertain.propagate(name, kind, real, count, (*parameters, "x"), raw)
         detail = Detail()
         if kind == "_all":
             out = (real * count)()

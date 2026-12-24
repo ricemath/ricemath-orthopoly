@@ -18,9 +18,10 @@ class OrthopolyError(Exception):
 
 
 _names = "InvalidInput OrderTooLarge LengthMismatch EmptySlice NoConvergence UnknownFamily"
+_names += " BadStdDev BadCorrelation Unavailable"
 ERRORS = {
     status: type(f"{name}Error", (OrthopolyError,), {"__doc__": name})
-    for status, name in zip((1, 2, 3, 4, 5, 9), _names.split(), strict=True)
+    for status, name in zip((1, 2, 3, 4, 5, 9, 10, 11, 12), _names.split(), strict=True)
 }
 globals().update({cls.__name__: cls for cls in ERRORS.values()})
 
