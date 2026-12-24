@@ -1,1 +1,2 @@
 - start: reading AGENTS.md, gate output shows perl Makefile.PL/dist steps; find which fails
+- found: standalone tarball make test fails: t/30-measured.t line 29 opens 'reference' file absent outside repo; fixing by skip like t/02-part2.t
