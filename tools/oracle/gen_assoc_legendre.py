@@ -82,25 +82,25 @@ def fmt(v):
 
 def set_precision(l, m):
     digits = len(str(max(abs(c) for c in poly_derivative(l, m)[0].values() or [1])))
-    mp.dps = 80 + int(0.7 * l) + digits
+    return 80 + int(0.7 * l) + digits
 
 
 def rows():
     cases = [(l, m, X_LOW, THETA_LOW) for l in SMALL_L for m in range(l + 1)]
-    cases += [(l, m, X_HIGH, THETA_HIGH) for l, ms in {**MID, **HIGH}.items() for m in ms]
+    cases += [(l, m, X_HIGH, THETA_HIGH) for l, ms in (MID | HIGH).items() for m in ms]
     for l, m, xs, thetas in cases:
-        set_precision(l, m)
-        f = make_plain(l, m)
-        norms = factors(l, m)
-        for xs_ in xs:
-            x = mpf(xs_)
-            t = mpmath.acos(x)
-            v = f(t)
-            yield ["val", l, m, xs_] + [fmt(v * n) for n in norms]
-        for ts in thetas:
-            t = parse_theta(ts)
-            d = mpmath.diff(f, t)
-            yield ["dth", l, m, ts] + [fmt(d * n) for n in norms]
+        with mpmath.workdps(set_precision(l, m)):
+            f = make_plain(l, m)
+            norms = factors(l, m)
+            for xs_ in xs:
+                x = mpf(xs_)
+                t = mpmath.acos(x)
+                v = f(t)
+                yield ["val", l, m, xs_] + [fmt(v * n) for n in norms]
+            for ts in thetas:
+                t = parse_theta(ts)
+                d = mpmath.diff(f, t)
+                yield ["dth", l, m, ts] + [fmt(d * n) for n in norms]
 
 
 def update_manifest(rows_count):
@@ -116,7 +116,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--date", required=True)
     args = ap.parse_args()
-    body = ["\t".join(["kind", "l", "m", "arg", "plain", "orthonormal", "schmidt"])]
+    body = ["kind\tl\tm\targ\tplain\torthonormal\tschmidt"]
     for r in rows():
         body.append("\t".join(str(c) for c in r))
     header = (
