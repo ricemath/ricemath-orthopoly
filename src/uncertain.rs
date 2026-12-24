@@ -2261,8 +2261,8 @@ fn to_f64_family<T: Float>(f: Family<T>) -> Family<f64> {
 
 /// The `_propagate` form of [`recurrence_coefficients`]: the family parameters are plain
 /// values, `std_devs` gives one standard deviation for each real slot, in the field order of
-/// [`Family`] (the second slot is unused for the one-parameter families). An optional
-/// correlation matrix of the two slots applies.
+/// [`Family`] (the second slot is unused for the one-parameter families). Use it for correlated
+/// family parameters or for the gradient. An optional correlation matrix of the two slots applies.
 ///
 /// # Usage
 ///
