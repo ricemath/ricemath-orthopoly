@@ -181,6 +181,8 @@ GAP: utility functions: they are outside numerical replay; contract tests prove 
 
 Excel column: one column for both add-ins, `excel/` (`excel/tests/replay.test.ts`) and `excel-xll/` (`excel-xll/tests/replay.c`). Both replay f64 only, so R does not cover the `_f32` declarations. N = neither add-in has the function. Limits: the XLL replay runs only where the gate has the Windows cross compiler, target and wine; it has no per-function inventory guard; its recurrence functions take parameter-free families only.
 
+GAP: associated Legendre, spherical harmonic and Zernike functions: only the C library has them so far; the C test `capi/tests/special.rs` covers them, and the other bindings follow in later rows (N in each column).
+
 | C declaration (also `_f32` where exported) | C | WASM | Go | Go cgo | ctypes | PyO3 | Perl | MATLAB | Excel |
 |---|---|---|---|---|---|---|---|---|---|
 | `rm_orthopoly_legendre_p`, `rm_orthopoly_legendre_p_with_derivative`, `rm_orthopoly_legendre_p_all`, `rm_orthopoly_chebyshev_t` | R | R | R | N | R | R | R | R | R |
@@ -197,6 +199,13 @@ Excel column: one column for both add-ins, `excel/` (`excel/tests/replay.test.ts
 | `rm_orthopoly_gauss_hermite`, `rm_orthopoly_gauss_hermite_e`, `rm_orthopoly_gauss_laguerre`, `rm_orthopoly_gauss_gen_laguerre` | R | R | R | R | R | R | R | R | R |
 | `rm_orthopoly_gauss_gegenbauer`, `rm_orthopoly_gauss_jacobi`, `rm_orthopoly_gauss_from_recurrence`, `rm_orthopoly_stieltjes` | R | R | R | R | R | R | R | R | R |
 | `rm_orthopoly_lanczos` | R | R | R | R | R | R | R | R | R |
+| `rm_orthopoly_assoc_legendre_p`, `rm_orthopoly_assoc_legendre_p_with_dtheta`, `rm_orthopoly_assoc_legendre_p_all`, `rm_orthopoly_assoc_legendre_p_orthonormal` | N | N | N | N | N | N | N | N | N |
+| `rm_orthopoly_assoc_legendre_p_orthonormal_with_dtheta`, `rm_orthopoly_assoc_legendre_p_orthonormal_all`, `rm_orthopoly_assoc_legendre_p_schmidt`, `rm_orthopoly_assoc_legendre_p_schmidt_with_dtheta` | N | N | N | N | N | N | N | N | N |
+| `rm_orthopoly_assoc_legendre_p_schmidt_all`, `rm_orthopoly_complex_spherical_harmonic`, `rm_orthopoly_real_spherical_harmonic`, `rm_orthopoly_zernike_radial` | N | N | N | N | N | N | N | N | N |
+| `rm_orthopoly_zernike_radial_with_derivative`, `rm_orthopoly_zernike`, `rm_orthopoly_zernike_with_gradient`, `rm_orthopoly_zernike_wavefront` | N | N | N | N | N | N | N | N | N |
+| `rm_orthopoly_zernike_wavefront_with_gradient`, `rm_orthopoly_zernike_fit`, `rm_orthopoly_zernike_rms`, `rm_orthopoly_zernike_rms_total` | N | N | N | N | N | N | N | N | N |
+| `rm_orthopoly_zernike_fit_work_len`, `rm_orthopoly_zernike_osa_to_nm`, `rm_orthopoly_zernike_noll_to_nm`, `rm_orthopoly_zernike_nm_to_osa` | N | N | N | N | N | N | N | N | N |
+| `rm_orthopoly_zernike_nm_to_noll` | N | N | N | N | N | N | N | N | N |
 | `rm_orthopoly_status_name` | R | N | N | N | N | N | N | R | N |
 | `rm_orthopoly_version` | R | R | R | N | R | R | R | R | N |
 | `rm_orthopoly_max_order` | R | R | R | N | R | R | N | R | N |
