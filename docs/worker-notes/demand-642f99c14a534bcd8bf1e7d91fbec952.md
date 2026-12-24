@@ -1,0 +1,3 @@
+- Plan: add _u and _propagate forms for grouped-input functions (recurrence_coefficients first), following src/uncertain.rs; add reference rows, Monte Carlo test, docs.
+- Why: docs/uncertainty-scope.md lists these as in scope but Rust rows closed without them.
+- Step 1: read AGENTS.md, PLAN.md, uncertainty-scope.md, src/uncertain.rs, src/recurrence.rs.
