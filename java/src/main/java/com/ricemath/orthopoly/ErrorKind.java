@@ -19,7 +19,13 @@ public enum ErrorKind {
     /** The core gave an error that this version does not know. */
     UNKNOWN_ERROR,
     /** The family is not known. */
-    UNKNOWN_FAMILY;
+    UNKNOWN_FAMILY,
+    /** A standard deviation is negative, infinite or NaN. */
+    BAD_STD_DEV,
+    /** A correlation matrix is not a valid correlation matrix. */
+    BAD_CORRELATION,
+    /** No output has a valid standard deviation, or an output is not available. */
+    UNAVAILABLE;
 
     static ErrorKind fromStatus(int status) {
         return switch (status) {
@@ -31,6 +37,9 @@ public enum ErrorKind {
             case 6 -> NULL_POINTER;
             case 7 -> PANIC;
             case 9 -> UNKNOWN_FAMILY;
+            case 10 -> BAD_STD_DEV;
+            case 11 -> BAD_CORRELATION;
+            case 12 -> UNAVAILABLE;
             default -> UNKNOWN_ERROR;
         };
     }
