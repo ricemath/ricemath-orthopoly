@@ -2121,7 +2121,6 @@ Write a lint exception only in this form:
 ## no critic (Policy::Name) -- reason
 ```
 
----
 ## Measured inputs
 
 A real input can be a measured value: a hash reference `{ value => ..., std_dev => ... }`. You can mix measured inputs with plain numbers in the original argument order. The order `n` stays a plain number. The call with the same name then returns `value`, `std_dev` and `gradient`. A pair function returns `value` and `derivative`, each with these keys.
@@ -2168,6 +2167,7 @@ independent 0.7071
 correlated 0.0000
 ```
 
+---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-orthopoly/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-orthopoly/blob/main/LICENSE-APACHE), at your option.
