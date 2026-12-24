@@ -1401,111 +1401,147 @@ module ricemath_orthopoly
     end function c_jacobi_p_with_derivative_f32
   end interface
   interface rm_orthopoly_legendre_p
+    procedure :: rm_orthopoly_legendre_p
     module procedure rm_orthopoly_legendre_p_measured
   end interface
   interface rm_orthopoly_legendre_p_f32
+    procedure :: rm_orthopoly_legendre_p_f32
     module procedure rm_orthopoly_legendre_p_f32_measured
   end interface
   interface rm_orthopoly_legendre_p_with_derivative
+    procedure :: rm_orthopoly_legendre_p_with_derivative
     module procedure rm_orthopoly_legendre_p_with_derivative_measured
   end interface
   interface rm_orthopoly_legendre_p_with_derivative_f32
+    procedure :: rm_orthopoly_legendre_p_with_derivative_f32
     module procedure rm_orthopoly_legendre_p_with_derivative_f32_measured
   end interface
   interface rm_orthopoly_chebyshev_t
+    procedure :: rm_orthopoly_chebyshev_t
     module procedure rm_orthopoly_chebyshev_t_measured
   end interface
   interface rm_orthopoly_chebyshev_t_f32
+    procedure :: rm_orthopoly_chebyshev_t_f32
     module procedure rm_orthopoly_chebyshev_t_f32_measured
   end interface
   interface rm_orthopoly_chebyshev_t_with_derivative
+    procedure :: rm_orthopoly_chebyshev_t_with_derivative
     module procedure rm_orthopoly_chebyshev_t_with_derivative_measured
   end interface
   interface rm_orthopoly_chebyshev_t_with_derivative_f32
+    procedure :: rm_orthopoly_chebyshev_t_with_derivative_f32
     module procedure rm_orthopoly_chebyshev_t_with_derivative_f32_measured
   end interface
   interface rm_orthopoly_chebyshev_u
+    procedure :: rm_orthopoly_chebyshev_u
     module procedure rm_orthopoly_chebyshev_u_measured
   end interface
   interface rm_orthopoly_chebyshev_u_f32
+    procedure :: rm_orthopoly_chebyshev_u_f32
     module procedure rm_orthopoly_chebyshev_u_f32_measured
   end interface
   interface rm_orthopoly_chebyshev_u_with_derivative
+    procedure :: rm_orthopoly_chebyshev_u_with_derivative
     module procedure rm_orthopoly_chebyshev_u_with_derivative_measured
   end interface
   interface rm_orthopoly_chebyshev_u_with_derivative_f32
+    procedure :: rm_orthopoly_chebyshev_u_with_derivative_f32
     module procedure rm_orthopoly_chebyshev_u_with_derivative_f32_measured
   end interface
   interface rm_orthopoly_hermite_h
+    procedure :: rm_orthopoly_hermite_h
     module procedure rm_orthopoly_hermite_h_measured
   end interface
   interface rm_orthopoly_hermite_h_f32
+    procedure :: rm_orthopoly_hermite_h_f32
     module procedure rm_orthopoly_hermite_h_f32_measured
   end interface
   interface rm_orthopoly_hermite_h_with_derivative
+    procedure :: rm_orthopoly_hermite_h_with_derivative
     module procedure rm_orthopoly_hermite_h_with_derivative_measured
   end interface
   interface rm_orthopoly_hermite_h_with_derivative_f32
+    procedure :: rm_orthopoly_hermite_h_with_derivative_f32
     module procedure rm_orthopoly_hermite_h_with_derivative_f32_measured
   end interface
   interface rm_orthopoly_hermite_he
+    procedure :: rm_orthopoly_hermite_he
     module procedure rm_orthopoly_hermite_he_measured
   end interface
   interface rm_orthopoly_hermite_he_f32
+    procedure :: rm_orthopoly_hermite_he_f32
     module procedure rm_orthopoly_hermite_he_f32_measured
   end interface
   interface rm_orthopoly_hermite_he_with_derivative
+    procedure :: rm_orthopoly_hermite_he_with_derivative
     module procedure rm_orthopoly_hermite_he_with_derivative_measured
   end interface
   interface rm_orthopoly_hermite_he_with_derivative_f32
+    procedure :: rm_orthopoly_hermite_he_with_derivative_f32
     module procedure rm_orthopoly_hermite_he_with_derivative_f32_measured
   end interface
   interface rm_orthopoly_laguerre_l
+    procedure :: rm_orthopoly_laguerre_l
     module procedure rm_orthopoly_laguerre_l_measured
   end interface
   interface rm_orthopoly_laguerre_l_f32
+    procedure :: rm_orthopoly_laguerre_l_f32
     module procedure rm_orthopoly_laguerre_l_f32_measured
   end interface
   interface rm_orthopoly_laguerre_l_with_derivative
+    procedure :: rm_orthopoly_laguerre_l_with_derivative
     module procedure rm_orthopoly_laguerre_l_with_derivative_measured
   end interface
   interface rm_orthopoly_laguerre_l_with_derivative_f32
+    procedure :: rm_orthopoly_laguerre_l_with_derivative_f32
     module procedure rm_orthopoly_laguerre_l_with_derivative_f32_measured
   end interface
   interface rm_orthopoly_gen_laguerre_l
+    procedure :: rm_orthopoly_gen_laguerre_l
     module procedure rm_orthopoly_gen_laguerre_l_measured
   end interface
   interface rm_orthopoly_gen_laguerre_l_f32
+    procedure :: rm_orthopoly_gen_laguerre_l_f32
     module procedure rm_orthopoly_gen_laguerre_l_f32_measured
   end interface
   interface rm_orthopoly_gen_laguerre_l_with_derivative
+    procedure :: rm_orthopoly_gen_laguerre_l_with_derivative
     module procedure rm_orthopoly_gen_laguerre_l_with_derivative_measured
   end interface
   interface rm_orthopoly_gen_laguerre_l_with_derivative_f32
+    procedure :: rm_orthopoly_gen_laguerre_l_with_derivative_f32
     module procedure rm_orthopoly_gen_laguerre_l_with_derivative_f32_measured
   end interface
   interface rm_orthopoly_gegenbauer_c
+    procedure :: rm_orthopoly_gegenbauer_c
     module procedure rm_orthopoly_gegenbauer_c_measured
   end interface
   interface rm_orthopoly_gegenbauer_c_f32
+    procedure :: rm_orthopoly_gegenbauer_c_f32
     module procedure rm_orthopoly_gegenbauer_c_f32_measured
   end interface
   interface rm_orthopoly_gegenbauer_c_with_derivative
+    procedure :: rm_orthopoly_gegenbauer_c_with_derivative
     module procedure rm_orthopoly_gegenbauer_c_with_derivative_measured
   end interface
   interface rm_orthopoly_gegenbauer_c_with_derivative_f32
+    procedure :: rm_orthopoly_gegenbauer_c_with_derivative_f32
     module procedure rm_orthopoly_gegenbauer_c_with_derivative_f32_measured
   end interface
   interface rm_orthopoly_jacobi_p
+    procedure :: rm_orthopoly_jacobi_p
     module procedure rm_orthopoly_jacobi_p_measured
   end interface
   interface rm_orthopoly_jacobi_p_f32
+    procedure :: rm_orthopoly_jacobi_p_f32
     module procedure rm_orthopoly_jacobi_p_f32_measured
   end interface
   interface rm_orthopoly_jacobi_p_with_derivative
+    procedure :: rm_orthopoly_jacobi_p_with_derivative
     module procedure rm_orthopoly_jacobi_p_with_derivative_measured
   end interface
   interface rm_orthopoly_jacobi_p_with_derivative_f32
+    procedure :: rm_orthopoly_jacobi_p_with_derivative_f32
     module procedure rm_orthopoly_jacobi_p_with_derivative_f32_measured
   end interface
 contains

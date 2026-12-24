@@ -64,6 +64,7 @@ def spec():
                 g = f"rm_orthopoly_{fam}{d}{suf}"
                 o += [
                     f"  interface {g}",
+                    f"    procedure :: {g}",
                     f"    module procedure {g}_measured",
                     "  end interface",
                 ]
