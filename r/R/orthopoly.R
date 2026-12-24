@@ -17,8 +17,10 @@
     msg <- sprintf("%s (status %d)", .Call(C_status_name, res[[1L]]), res[[1L]])
     if (nzchar(d$name)) msg <- paste0(msg, ": ", d$name)
     if (nzchar(d$reason)) msg <- paste0(msg, ": ", d$reason)
+    sub <- switch(as.character(res[[1L]]), "10" = "ricemath_orthopoly_bad_std_dev",
+                  "11" = "ricemath_orthopoly_bad_correlation", "12" = "ricemath_orthopoly_unavailable", NULL)
     stop(structure(list(message = msg, call = call, status = res[[1L]], detail = d),
-                   class = c("ricemath_orthopoly_error", "error", "condition")))
+                   class = c(sub, "ricemath_orthopoly_error", "error", "condition")))
   }
   res[[2L]]
 }
@@ -34,23 +36,35 @@
 
 #' Value of a polynomial of order n at x.
 op_eval <- function(fn, n, x, params = numeric(0)) {
+  if (is.object(x) || is.list(params)) {
+    r <- .measured_args(params, x)
+    if (!is.null(r)) return(.propagate(0L, fn, n, r))
+    params <- as.numeric(unlist(params))
+  }
   .check(.Call(C_eval, 0L, .fn_index(fn), as.numeric(n), .params(params), as.numeric(x)))
 }
 
 #' Value and derivative of order n at x, as c(value, derivative).
 op_eval_derivative <- function(fn, n, x, params = numeric(0)) {
+  if (is.object(x) || is.list(params)) {
+    r <- .measured_args(params, x)
+    if (!is.null(r)) return(.propagate(1L, fn, n, r))
+    params <- as.numeric(unlist(params))
+  }
   v <- .check(.Call(C_eval, 1L, .fn_index(fn), as.numeric(n), .params(params), as.numeric(x)))
   c(value = v[[1L]], derivative = v[[2L]])
 }
 
 #' Values of orders 0 to len - 1 at x.
 op_eval_all <- function(fn, len, x, params = numeric(0)) {
+  .reject_batch("op_eval_all", len, x, params)
   .check(.Call(C_eval, 2L, .fn_index(fn), as.numeric(len), .params(params), as.numeric(x)))
 }
 
 #' Sum of a Chebyshev T or Legendre P series.
 op_series <- function(kind = c("chebyshev", "legendre"), coeffs, x) {
   kind <- match.arg(kind)
+  .reject_batch("op_series", coeffs, x)
   .check(.Call(C_series, if (kind == "chebyshev") 0L else 1L, as.numeric(coeffs), as.numeric(x)))
 }
 
