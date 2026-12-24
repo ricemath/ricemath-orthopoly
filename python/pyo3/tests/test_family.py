@@ -6,7 +6,7 @@ import pickle
 from unittest import TestCase
 
 import pyrmathorthopoly as op
-from pyrmathorthopoly import _ctypes_api, _native_pyo3
+from pyrmathorthopoly import _ctypes_api
 
 equal = TestCase().assertEqual
 truth = TestCase().assertTrue
@@ -28,10 +28,10 @@ def test_both_forms_agree() -> None:
         truth(isinstance(member, int))
         equal(member, member.value)
         equal(hash(member), hash(member.value))
-        copy = pickle.loads(pickle.dumps(member))  # noqa: S301
+        copy = pickle.loads(pickle.dumps(member))
         equal(copy, member)
         truth(copy is member)
-    equal(_native_pyo3.Family.JACOBI, 7)
+    equal(op.Family.JACOBI, 7)
 
 
 def test_functions_take_member_or_int() -> None:
@@ -40,3 +40,19 @@ def test_functions_take_member_or_int() -> None:
         op.recurrence_coefficients(op.Family.LAGUERRE, 2, 0.5),
         op.recurrence_coefficients(5, 2, 0.5),
     )
+
+
+def test_member_names_and_codes() -> None:
+    """Given every named member, when the codes are read, then they are 0 to 7 in order."""
+    members = [
+        op.Family.LEGENDRE,
+        op.Family.CHEBYSHEV_T,
+        op.Family.CHEBYSHEV_U,
+        op.Family.HERMITE_H,
+        op.Family.HERMITE_HE,
+        op.Family.LAGUERRE,
+        op.Family.GEGENBAUER,
+        op.Family.JACOBI,
+    ]
+    equal(members, list(op.Family))
+    equal([int(m) for m in members], list(range(8)))
