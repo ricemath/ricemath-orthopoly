@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Write the measured generics region of fortran/src/ricemath_orthopoly.f90.
 
 Run: python3 -I tools/gen_fortran_measured.py
