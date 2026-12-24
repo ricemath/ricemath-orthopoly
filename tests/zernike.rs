@@ -11,7 +11,7 @@ use ricemath_orthopoly::zernike::{
     zernike_fit_work_len, zernike_radial, zernike_radial_with_derivative, zernike_rms,
     zernike_rms_total, zernike_wavefront, zernike_wavefront_with_gradient, zernike_with_gradient,
 };
-use ricemath_orthopoly::{Error, MAX_ORDER};
+use ricemath_orthopoly::{Error, Float, MAX_ORDER};
 
 const FIXTURE: &str = include_str!("fixtures/zernike.tsv");
 const UNIT: Normalisation = Normalisation::Unit;
@@ -84,7 +84,7 @@ fn f32_agrees_with_reference_for_low_orders() {
         .filter(|f| f[1].parse::<usize>().unwrap() <= 10)
     {
         let (n, m): (usize, isize) = (f[1].parse().unwrap(), f[2].parse().unwrap());
-        let (x, y) = (num(&f[3]) as f32, num(&f[4]) as f32);
+        let (x, y) = (f32::from_f64(num(&f[3])), f32::from_f64(num(&f[4])));
         let (z, zx, zy) = zernike_with_gradient(n, m, x, y, ORTHO).unwrap();
         for (g, w) in [z, zx, zy].into_iter().zip(&f[8..11]) {
             assert!(miss(f64::from(g), num(w), 1e-3, 1e-4) < 1.0, "{n} {m}");
@@ -223,8 +223,8 @@ fn fit_returns_known_coefficients() {
     let (xs, ys) = grid(12);
     for order in [IndexOrder::Osa, IndexOrder::Noll] {
         for norm in [UNIT, ORTHO] {
-            let known: Vec<f64> = (0..28)
-                .map(|i| ((i * 7 % 11) as f64 - 5.0) * 0.125)
+            let known: Vec<f64> = (0..28_i32)
+                .map(|i| (f64::from(i * 7 % 11) - 5.0) * 0.125)
                 .collect();
             let values: Vec<f64> = xs
                 .iter()
@@ -399,6 +399,10 @@ fn invalid_inputs_give_errors() {
         nm_to_noll(MAX_ORDER + 1, 0),
         Err(Error::OrderTooLarge { name: "n", .. })
     ));
+}
+
+#[test]
+fn invalid_coefficients_give_errors() {
     let empty: [f64; 0] = [];
     assert!(matches!(
         zernike_wavefront(&empty, IndexOrder::Osa, UNIT, 0.5, 0.0),
