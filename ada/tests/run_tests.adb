@@ -287,10 +287,12 @@ with Gegenbauer_Golub_Tests;
 with Hermite_Jacobi_Tests;
 with Laguerre_Legendre_Tests;
 with Recurrence_Series_Tests;
+with Uncertain_Tests;
 
 procedure Run_Tests is
    use type AUnit.Status;
    package Caller is new AUnit.Test_Caller (Crate_Tests.Test);
+   package Uncertain_Caller is new AUnit.Test_Caller (Uncertain_Tests.Test);
    package Gauss_Caller is new AUnit.Test_Caller (Gauss_Chebyshev_Tests.Test);
    package Legendre_Caller is new
      AUnit.Test_Caller (Gauss_Legendre_Tests.Test);
@@ -348,6 +350,23 @@ procedure Run_Tests is
         (Doc_Caller.Create ("alire fields", Doc_Tests.Alire'Access));
       Result.Add_Test
         (Doc_Caller.Create ("document functions", Doc_Tests.Functions'Access));
+      Result.Add_Test
+        (Uncertain_Caller.Create
+           ("uncertain reference", Uncertain_Tests.Reference'Access));
+      Result.Add_Test
+        (Uncertain_Caller.Create
+           ("uncertain correlation",
+            Uncertain_Tests.Correlated_And_Exact'Access));
+      Result.Add_Test
+        (Uncertain_Caller.Create
+           ("uncertain invalid inputs",
+            Uncertain_Tests.Invalid_Inputs'Access));
+      Result.Add_Test
+        (Uncertain_Caller.Create
+           ("uncertain range warning", Uncertain_Tests.Range_Warning'Access));
+      Result.Add_Test
+        (Uncertain_Caller.Create
+           ("uncertain unavailable", Uncertain_Tests.Unavailable'Access));
       return Result;
    end Suite;
    function Run is new AUnit.Run.Test_Runner_With_Status (Suite);

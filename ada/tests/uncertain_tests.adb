@@ -112,14 +112,13 @@ package body Uncertain_Tests is
             Stop (Tabs) := I;
          end if;
       end loop;
-      Stop (4) := Line'Last + 1 - (if Tabs < 4 then 0 else 0);
       declare
-         Name : constant String := Line (Line'First .. Stop (1) - 1);
-         Kind : constant String := Line (Stop (1) + 1 .. Stop (2) - 1);
-         N    : constant Natural :=
+         Name  : constant String := Line (Line'First .. Stop (1) - 1);
+         Kind  : constant String := Line (Stop (1) + 1 .. Stop (2) - 1);
+         N     : constant Natural :=
            Natural'Value (Line (Stop (2) + 1 .. Stop (3) - 1));
-         Ins  : constant String := Line (Stop (3) + 1 .. Stop (4) - 1);
-         Grad : constant String := Line (Stop (4) + 1 .. Line'Last);
+         Ins   : constant String := Line (Stop (3) + 1 .. Stop (4) - 1);
+         Grad  : constant String := Line (Stop (4) + 1 .. Line'Last);
          Count : constant Positive :=
            (if Name = "jacobi_p"
             then 3
@@ -180,7 +179,7 @@ package body Uncertain_Tests is
       Plain : constant U.Result := U.Gen_Laguerre_L (3, A, X);
       Tied  : constant U.Result := U.Gen_Laguerre_L (3, A, X, Corr);
       G     : constant U.Gradient := U.Gradient_Of (Tied);
-      Free  : constant Long_Float := G (1) ** 2 * 0.01 + G (2) ** 2 * 0.04;
+      Free  : constant Long_Float := G (1)**2 * 0.01 + G (2)**2 * 0.04;
       Var   : constant Long_Float := Free + 2.0 * G (1) * G (2) * 0.02 * 0.5;
       Sure  : constant U.Result :=
         U.Gen_Laguerre_L (3, U.Exact (0.5), U.Exact (0.3));
@@ -189,8 +188,8 @@ package body Uncertain_Tests is
       --  Given correlated, partly exact and wholly exact inputs, when
       --  propagated, then the double sum is used and omitted correlation is
       --  the identity.
-      Assert (Near (U.Std_Dev (Tied) ** 2, Var), "correlated variance");
-      Assert (Near (U.Std_Dev (Plain) ** 2, Free), "identity variance");
+      Assert (Near (U.Std_Dev (Tied)**2, Var), "correlated variance");
+      Assert (Near (U.Std_Dev (Plain)**2, Free), "identity variance");
       Assert (U.Std_Dev (Sure) = 0.0, "wholly exact");
       Assert (Near (U.Std_Dev (Half), abs G (2) * 0.2), "partly exact");
    end Correlated_And_Exact;
@@ -205,13 +204,13 @@ package body Uncertain_Tests is
          R : U.Result;
       begin
          case Which is
-            when 1 =>
+            when 1      =>
                R := U.Legendre_P (2, (0.5, -1.0));
 
-            when 2 =>
+            when 2      =>
                R := U.Legendre_P (2, (0.5, 1.0 / Zero));
 
-            when 3 =>
+            when 3      =>
                R := U.Legendre_P (2, (1.0 / Zero, 0.1));
 
             when others =>

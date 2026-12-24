@@ -77,7 +77,8 @@ package body Ricemath_Orthopoly_Uncertain is
          R.G (I) := A.G (I) * B.V + A.V * B.G (I);
          for J in 1 .. 3 loop
             R.H (I, J) :=
-              A.H (I, J) * B.V
+              A.H (I, J)
+              * B.V
               + A.G (I) * B.G (J)
               + A.G (J) * B.G (I)
               + A.V * B.H (I, J);
@@ -96,7 +97,7 @@ package body Ricemath_Orthopoly_Uncertain is
          Inv.G (I) := -B.G (I) * R1 * R1;
          for J in 1 .. 3 loop
             Inv.H (I, J) :=
-              -B.H (I, J) * R1 * R1 + 2.0 * B.G (I) * B.G (J) * R1 ** 3;
+              -B.H (I, J) * R1 * R1 + 2.0 * B.G (I) * B.G (J) * R1**3;
          end loop;
       end loop;
       return A * Inv;
@@ -123,11 +124,9 @@ package body Ricemath_Orthopoly_Uncertain is
    --  formulas of the plain families, on jets. Variables 1 and 2 are the
    --  parameters (alpha, beta or lambda); x is the last variable.
    function Coef
-     (F : Family_Id; Step : Natural; P : Measured_Array)
-      return Coefficients;
+     (F : Family_Id; Step : Natural; P : Measured_Array) return Coefficients;
    function Coef
-     (F : Family_Id; Step : Natural; P : Measured_Array)
-      return Coefficients
+     (F : Family_Id; Step : Natural; P : Measured_Array) return Coefficients
    is
       Kf   : constant LF := LF (Step);
       K1   : constant LF := LF (Step + 1);
@@ -138,22 +137,22 @@ package body Ricemath_Orthopoly_Uncertain is
       Pb   : constant Jet := Var (2, LF (P (2).Value));
    begin
       case F is
-         when Is_Legendre =>
+         when Is_Legendre     =>
             return (K ((2.0 * Kf + 1.0) / K1), Zero, K (Kf / K1));
 
-         when Is_Chebyshev_T =>
+         when Is_Chebyshev_T  =>
             return ((if Step = 0 then One else Two), Zero, One);
 
-         when Is_Chebyshev_U =>
+         when Is_Chebyshev_U  =>
             return (Two, Zero, One);
 
-         when Is_Hermite_H =>
+         when Is_Hermite_H    =>
             return (Two, Zero, K (2.0 * Kf));
 
-         when Is_Hermite_He =>
+         when Is_Hermite_He   =>
             return (One, Zero, K (Kf));
 
-         when Is_Laguerre =>
+         when Is_Laguerre     =>
             return (K (-1.0 / K1), K ((2.0 * Kf + 1.0) / K1), K (Kf / K1));
 
          when Is_Gen_Laguerre =>
@@ -162,13 +161,13 @@ package body Ricemath_Orthopoly_Uncertain is
                (K (2.0 * Kf + 1.0) + Pa) / K (K1),
                (K (Kf) + Pa) / K (K1));
 
-         when Is_Gegenbauer =>
+         when Is_Gegenbauer   =>
             return
               (Two * (K (Kf) + Pa) / K (K1),
                Zero,
                (K (Kf) + Two * Pa - One) / K (K1));
 
-         when Is_Jacobi =>
+         when Is_Jacobi       =>
             declare
                Sum : constant Jet := Pa + Pb;
             begin
@@ -182,7 +181,10 @@ package body Ricemath_Orthopoly_Uncertain is
                   return
                     ((S + One) * (S + Two) / Den,
                      (S + One) * (Pa * Pa - Pb * Pb) / (Den * S),
-                     Two * (K (Kf) + Pa) * (K (Kf) + Pb) * (S + Two)
+                     Two
+                     * (K (Kf) + Pa)
+                     * (K (Kf) + Pb)
+                     * (S + Two)
                      / (Den * S));
                end;
             end;
@@ -194,8 +196,7 @@ package body Ricemath_Orthopoly_Uncertain is
      (F : Family_Id; N : Natural; P : Measured_Array; Nv : Positive)
       return Jet;
    function Poly
-     (F : Family_Id; N : Natural; P : Measured_Array; Nv : Positive)
-      return Jet
+     (F : Family_Id; N : Natural; P : Measured_Array; Nv : Positive) return Jet
    is
       X    : constant Jet := Var (Nv, LF (P (Nv).Value));
       Prev : Jet := K (0.0);
@@ -227,14 +228,14 @@ package body Ricemath_Orthopoly_Uncertain is
    function Name_Text (Item : Input_Name) return String
    is (case Item is
          when No_Input => "",
-         when Lambda => "lambda",
-         when Alpha => "alpha",
-         when Beta => "beta",
-         when X => "x");
+         when Lambda   => "lambda",
+         when Alpha    => "alpha",
+         when Beta     => "beta",
+         when X        => "x");
 
    function Image (Item : Note) return String
    is (case Item.Kind is
-         when No_Note => "",
+         when No_Note    => "",
          when Near_Limit => "near_limit: " & Name_Text (Item.Input));
 
    function Available (Item : Result) return Boolean
@@ -305,8 +306,7 @@ package body Ricemath_Orthopoly_Uncertain is
       A   : array (1 .. 3, 1 .. 3) of LF;
    begin
       for I in 1 .. Nv loop
-         if not (P (I).Std_Dev >= 0.0 and then P (I).Std_Dev <= Real'Last)
-         then
+         if not (P (I).Std_Dev >= 0.0 and then P (I).Std_Dev <= Real'Last) then
             raise Bad_Std_Dev
               with "Std_Dev of " & Name_Text (Names (I)) & " is not valid";
          end if;
@@ -366,12 +366,12 @@ package body Ricemath_Orthopoly_Uncertain is
                         return (Near_Limit, Names (I));
                      end if;
 
-                  when Lambda =>
+                  when Lambda       =>
                      if V - W <= -0.5 or else abs V <= W then
                         return (Near_Limit, Lambda);
                      end if;
 
-                  when others =>
+                  when others       =>
                      null;
                end case;
             end if;
@@ -515,7 +515,14 @@ package body Ricemath_Orthopoly_Uncertain is
       Corr  : Correlation;
       Plain : Base.Value_Result) return Result
    is (Propagate
-         (F, N, 1, [Xm, Xm, Xm], Names_X, Corr, Plain_Value (Plain), 0.0,
+         (F,
+          N,
+          1,
+          [Xm, Xm, Xm],
+          Names_X,
+          Corr,
+          Plain_Value (Plain),
+          0.0,
           False)
          .Value);
 
@@ -526,8 +533,15 @@ package body Ricemath_Orthopoly_Uncertain is
       Corr  : Correlation;
       Plain : Base.Derivative_Result) return Pair_Result
    is (Propagate
-         (F, N, 1, [Xm, Xm, Xm], Names_X, Corr, Plain_Pair (Plain),
-          Plain_Slope (Plain), True));
+         (F,
+          N,
+          1,
+          [Xm, Xm, Xm],
+          Names_X,
+          Corr,
+          Plain_Pair (Plain),
+          Plain_Slope (Plain),
+          True));
 
    function Two_Value
      (F     : Family_Id;
@@ -537,9 +551,15 @@ package body Ricemath_Orthopoly_Uncertain is
       Corr  : Correlation;
       Plain : Base.Value_Result) return Result
    is (Propagate
-         (F, N, 2, [Ps, Xm, Xm],
-          (if F = Is_Gegenbauer then Names_Lx else Names_Ax), Corr,
-          Plain_Value (Plain), 0.0, False)
+         (F,
+          N,
+          2,
+          [Ps, Xm, Xm],
+          (if F = Is_Gegenbauer then Names_Lx else Names_Ax),
+          Corr,
+          Plain_Value (Plain),
+          0.0,
+          False)
          .Value);
 
    function Two_Pair
@@ -550,9 +570,15 @@ package body Ricemath_Orthopoly_Uncertain is
       Corr  : Correlation;
       Plain : Base.Derivative_Result) return Pair_Result
    is (Propagate
-         (F, N, 2, [Ps, Xm, Xm],
-          (if F = Is_Gegenbauer then Names_Lx else Names_Ax), Corr,
-          Plain_Pair (Plain), Plain_Slope (Plain), True));
+         (F,
+          N,
+          2,
+          [Ps, Xm, Xm],
+          (if F = Is_Gegenbauer then Names_Lx else Names_Ax),
+          Corr,
+          Plain_Pair (Plain),
+          Plain_Slope (Plain),
+          True));
 
    function Legendre_P
      (N : Natural; X : Measured; Corr : Correlation := Independent)
@@ -563,7 +589,10 @@ package body Ricemath_Orthopoly_Uncertain is
      (N : Natural; X : Measured; Corr : Correlation := Independent)
       return Pair_Result
    is (One_Pair
-         (Is_Legendre, N, X, Corr,
+         (Is_Legendre,
+          N,
+          X,
+          Corr,
           Leg.Legendre_P_With_Derivative (N, X.Value)));
 
    function Chebyshev_T
@@ -575,7 +604,10 @@ package body Ricemath_Orthopoly_Uncertain is
      (N : Natural; X : Measured; Corr : Correlation := Independent)
       return Pair_Result
    is (One_Pair
-         (Is_Chebyshev_T, N, X, Corr,
+         (Is_Chebyshev_T,
+          N,
+          X,
+          Corr,
           Cheb.Chebyshev_T_With_Derivative (N, X.Value)));
 
    function Chebyshev_U
@@ -587,7 +619,10 @@ package body Ricemath_Orthopoly_Uncertain is
      (N : Natural; X : Measured; Corr : Correlation := Independent)
       return Pair_Result
    is (One_Pair
-         (Is_Chebyshev_U, N, X, Corr,
+         (Is_Chebyshev_U,
+          N,
+          X,
+          Corr,
           Cheb.Chebyshev_U_With_Derivative (N, X.Value)));
 
    function Hermite_H
@@ -599,7 +634,10 @@ package body Ricemath_Orthopoly_Uncertain is
      (N : Natural; X : Measured; Corr : Correlation := Independent)
       return Pair_Result
    is (One_Pair
-         (Is_Hermite_H, N, X, Corr,
+         (Is_Hermite_H,
+          N,
+          X,
+          Corr,
           Herm.Hermite_H_With_Derivative (N, X.Value)));
 
    function Hermite_He
@@ -611,7 +649,10 @@ package body Ricemath_Orthopoly_Uncertain is
      (N : Natural; X : Measured; Corr : Correlation := Independent)
       return Pair_Result
    is (One_Pair
-         (Is_Hermite_He, N, X, Corr,
+         (Is_Hermite_He,
+          N,
+          X,
+          Corr,
           Herm.Hermite_He_With_Derivative (N, X.Value)));
 
    function Laguerre_L
@@ -623,7 +664,10 @@ package body Ricemath_Orthopoly_Uncertain is
      (N : Natural; X : Measured; Corr : Correlation := Independent)
       return Pair_Result
    is (One_Pair
-         (Is_Laguerre, N, X, Corr,
+         (Is_Laguerre,
+          N,
+          X,
+          Corr,
           Lag.Laguerre_L_With_Derivative (N, X.Value)));
 
    function Gen_Laguerre_L
@@ -632,7 +676,11 @@ package body Ricemath_Orthopoly_Uncertain is
       X     : Measured;
       Corr  : Correlation := Independent) return Result
    is (Two_Value
-         (Is_Gen_Laguerre, N, Alpha, X, Corr,
+         (Is_Gen_Laguerre,
+          N,
+          Alpha,
+          X,
+          Corr,
           Lag.Gen_Laguerre_L (N, Alpha.Value, X.Value)));
 
    function Gen_Laguerre_L_With_Derivative
@@ -641,7 +689,11 @@ package body Ricemath_Orthopoly_Uncertain is
       X     : Measured;
       Corr  : Correlation := Independent) return Pair_Result
    is (Two_Pair
-         (Is_Gen_Laguerre, N, Alpha, X, Corr,
+         (Is_Gen_Laguerre,
+          N,
+          Alpha,
+          X,
+          Corr,
           Lag.Gen_Laguerre_L_With_Derivative (N, Alpha.Value, X.Value)));
 
    function Gegenbauer_C
@@ -650,7 +702,11 @@ package body Ricemath_Orthopoly_Uncertain is
       X      : Measured;
       Corr   : Correlation := Independent) return Result
    is (Two_Value
-         (Is_Gegenbauer, N, Lambda, X, Corr,
+         (Is_Gegenbauer,
+          N,
+          Lambda,
+          X,
+          Corr,
           Gegen.Gegenbauer_C (N, Lambda.Value, X.Value)));
 
    function Gegenbauer_C_With_Derivative
@@ -659,7 +715,11 @@ package body Ricemath_Orthopoly_Uncertain is
       X      : Measured;
       Corr   : Correlation := Independent) return Pair_Result
    is (Two_Pair
-         (Is_Gegenbauer, N, Lambda, X, Corr,
+         (Is_Gegenbauer,
+          N,
+          Lambda,
+          X,
+          Corr,
           Gegen.Gegenbauer_C_With_Derivative (N, Lambda.Value, X.Value)));
 
    function Jacobi_P
@@ -668,9 +728,15 @@ package body Ricemath_Orthopoly_Uncertain is
       X           : Measured;
       Corr        : Correlation := Independent) return Result
    is (Propagate
-         (Is_Jacobi, N, 3, [Alpha, Beta, X], Names_Abx, Corr,
+         (Is_Jacobi,
+          N,
+          3,
+          [Alpha, Beta, X],
+          Names_Abx,
+          Corr,
           Plain_Value (Jac.Jacobi_P (N, Alpha.Value, Beta.Value, X.Value)),
-          0.0, False)
+          0.0,
+          False)
          .Value);
 
    function Jacobi_P_With_Derivative
@@ -684,7 +750,14 @@ package body Ricemath_Orthopoly_Uncertain is
    begin
       return
         Propagate
-          (Is_Jacobi, N, 3, [Alpha, Beta, X], Names_Abx, Corr,
-           Plain_Pair (Plain), Plain_Slope (Plain), True);
+          (Is_Jacobi,
+           N,
+           3,
+           [Alpha, Beta, X],
+           Names_Abx,
+           Corr,
+           Plain_Pair (Plain),
+           Plain_Slope (Plain),
+           True);
    end Jacobi_P_With_Derivative;
 end Ricemath_Orthopoly_Uncertain;

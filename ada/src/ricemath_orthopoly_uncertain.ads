@@ -23,16 +23,16 @@ is
 
    --  Raised for a Std_Dev that is negative, infinite or NaN. The message
    --  names the input ("Std_Dev of x").
-   Bad_Std_Dev : exception;
+   Bad_Std_Dev        : exception;
    --  Raised for an invalid nominal input or another core error. The message
    --  is the text of the core error.
-   Input_Error : exception;
+   Input_Error        : exception;
    --  Raised for a correlation that is not a correlation matrix.
-   Bad_Correlation : exception;
+   Bad_Correlation    : exception;
    --  Raised when an unavailable output is read.
    Unavailable_Output : exception;
    --  Raised when every output of a call is unavailable.
-   All_Unavailable : exception;
+   All_Unavailable    : exception;
 
    --  Makes a Measured; raises Bad_Std_Dev for a bad Std_Dev.
    function Make (Value, Std_Dev : Real) return Measured;
