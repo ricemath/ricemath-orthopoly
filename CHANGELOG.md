@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Rust: new module `zernike` with radial and full Zernike polynomials, derivatives in x and y, Noll and OSA/ANSI index maps, wavefront evaluation, a least-squares fit and the rms wavefront error; other languages follow.
 - Rust: new module `assoc_legendre` with associated Legendre functions (plain, orthonormal, Schmidt), angle derivatives, full tables and real and complex spherical harmonics at one point; other languages follow.
 - C#: the NuGet package `RiceMath.Orthopoly` holds the C library for six platforms. The workflow `nuget.yml` builds, tests and publishes it on a `v*` tag.
 - C archive: the prebuilt archive has the optional header `ricemath_orthopoly_uncertain.h` next to the plain header; the release workflow checks its listing and compiles it in C99 and C++11.
