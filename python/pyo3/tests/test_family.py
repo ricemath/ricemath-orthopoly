@@ -20,7 +20,7 @@ def test_compiled_family_has_name_and_value() -> None:
 
 
 def test_both_forms_agree() -> None:
-    """Given both forms, when iteration, name, value, Family(1), int equality and pickle are compared, then they are equal."""
+    """Given both forms, when members, Family(1), ints and pickle are compared, then equal."""
     other = _ctypes_api.Family
     equal([(m.name, m.value) for m in op.Family], [(m.name, m.value) for m in other])
     equal(op.Family(1).name, other(1).name)
@@ -28,7 +28,9 @@ def test_both_forms_agree() -> None:
         truth(isinstance(member, int))
         equal(member, member.value)
         equal(hash(member), hash(member.value))
-        equal(pickle.loads(pickle.dumps(member)), member)
+        copy = pickle.loads(pickle.dumps(member))  # noqa: S301
+        equal(copy, member)
+        truth(copy is member)
     equal(_native_pyo3.Family.JACOBI, 7)
 
 

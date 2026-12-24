@@ -12,7 +12,7 @@ try:
 except ImportError:
     from . import _ctypes_api as _backend
 
-from ._family import Family  # noqa: E402  one true IntEnum for both forms
+from ._family import Family
 
 BACKEND: str = "pyo3" if _backend.__name__.endswith("_native_pyo3") else "ctypes"
 _names = sorted({n for n in dir(_backend) if not n.startswith("_") and n != "BACKEND"} | {"Family"})
