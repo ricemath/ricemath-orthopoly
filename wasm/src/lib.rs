@@ -240,6 +240,51 @@ aliases! {
 exports!(f64, wide, c_f64; rm_orthopoly_wasm_value, rm_orthopoly_wasm_value_with_derivative, rm_orthopoly_wasm_value_all, rm_orthopoly_wasm_family_check, rm_orthopoly_wasm_family_support, rm_orthopoly_wasm_family_is_symmetric, rm_orthopoly_wasm_recurrence_coefficients, rm_orthopoly_wasm_recurrence_table, rm_orthopoly_wasm_series, rm_orthopoly_wasm_gauss, rm_orthopoly_wasm_gauss_from_recurrence, rm_orthopoly_wasm_discrete);
 exports!(f32, narrow, c_f32; rm_orthopoly_wasm_value_f32, rm_orthopoly_wasm_value_with_derivative_f32, rm_orthopoly_wasm_value_all_f32, rm_orthopoly_wasm_family_check_f32, rm_orthopoly_wasm_family_support_f32, rm_orthopoly_wasm_family_is_symmetric_f32, rm_orthopoly_wasm_recurrence_coefficients_f32, rm_orthopoly_wasm_recurrence_table_f32, rm_orthopoly_wasm_series_f32, rm_orthopoly_wasm_gauss_f32, rm_orthopoly_wasm_gauss_from_recurrence_f32, rm_orthopoly_wasm_discrete_f32);
 
+/// Propagates measured inputs (parameters, then x) through routine 0 to 8; `deriv` nonzero adds the derivative output.
+/// # Safety
+/// Serialize calls. Pointers must be valid for the item counts of the C uncertainty ABI; `corr` and `og` may be null.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_orthopoly_wasm_propagate(routine: u32, deriv: u32, n: usize, value: *const f64, std_dev: *const f64, corr: *const f64, ov: *mut f64, os: *mut f64, on: *mut u32, og: *mut f64) -> i32 {
+    // SAFETY: the caller guarantees valid arrays and serialization; the error record is a static.
+    unsafe {
+        let detail = BUFFERS.error.get();
+        match routine {
+                0 => if deriv == 0 { capi::uncertain::rm_orthopoly_legendre_p_propagate(n, value, std_dev, corr, ov, os, on, og, detail) } else { capi::uncertain::rm_orthopoly_legendre_p_with_derivative_propagate(n, value, std_dev, corr, ov, os, on, og, detail) },
+                1 => if deriv == 0 { capi::uncertain::rm_orthopoly_chebyshev_t_propagate(n, value, std_dev, corr, ov, os, on, og, detail) } else { capi::uncertain::rm_orthopoly_chebyshev_t_with_derivative_propagate(n, value, std_dev, corr, ov, os, on, og, detail) },
+                2 => if deriv == 0 { capi::uncertain::rm_orthopoly_chebyshev_u_propagate(n, value, std_dev, corr, ov, os, on, og, detail) } else { capi::uncertain::rm_orthopoly_chebyshev_u_with_derivative_propagate(n, value, std_dev, corr, ov, os, on, og, detail) },
+                3 => if deriv == 0 { capi::uncertain::rm_orthopoly_hermite_h_propagate(n, value, std_dev, corr, ov, os, on, og, detail) } else { capi::uncertain::rm_orthopoly_hermite_h_with_derivative_propagate(n, value, std_dev, corr, ov, os, on, og, detail) },
+                4 => if deriv == 0 { capi::uncertain::rm_orthopoly_hermite_he_propagate(n, value, std_dev, corr, ov, os, on, og, detail) } else { capi::uncertain::rm_orthopoly_hermite_he_with_derivative_propagate(n, value, std_dev, corr, ov, os, on, og, detail) },
+                5 => if deriv == 0 { capi::uncertain::rm_orthopoly_laguerre_l_propagate(n, value, std_dev, corr, ov, os, on, og, detail) } else { capi::uncertain::rm_orthopoly_laguerre_l_with_derivative_propagate(n, value, std_dev, corr, ov, os, on, og, detail) },
+                6 => if deriv == 0 { capi::uncertain::rm_orthopoly_gen_laguerre_l_propagate(n, value, std_dev, corr, ov, os, on, og, detail) } else { capi::uncertain::rm_orthopoly_gen_laguerre_l_with_derivative_propagate(n, value, std_dev, corr, ov, os, on, og, detail) },
+                7 => if deriv == 0 { capi::uncertain::rm_orthopoly_gegenbauer_c_propagate(n, value, std_dev, corr, ov, os, on, og, detail) } else { capi::uncertain::rm_orthopoly_gegenbauer_c_with_derivative_propagate(n, value, std_dev, corr, ov, os, on, og, detail) },
+                8 => if deriv == 0 { capi::uncertain::rm_orthopoly_jacobi_p_propagate(n, value, std_dev, corr, ov, os, on, og, detail) } else { capi::uncertain::rm_orthopoly_jacobi_p_with_derivative_propagate(n, value, std_dev, corr, ov, os, on, og, detail) },
+            _ => { detail.write(blank(RM_ORTHOPOLY_WASM_UNKNOWN_ROUTINE)); RM_ORTHOPOLY_WASM_UNKNOWN_ROUTINE }
+        }
+    }
+}
+/// Propagates measured inputs (parameters, then x) through routine 0 to 8; `deriv` nonzero adds the derivative output.
+/// # Safety
+/// Serialize calls. Pointers must be valid for the item counts of the C uncertainty ABI; `corr` and `og` may be null.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_orthopoly_wasm_propagate_f32(routine: u32, deriv: u32, n: usize, value: *const f32, std_dev: *const f32, corr: *const f32, ov: *mut f32, os: *mut f32, on: *mut u32, og: *mut f32) -> i32 {
+    // SAFETY: the caller guarantees valid arrays and serialization; the error record is a static.
+    unsafe {
+        let detail = BUFFERS.error.get();
+        match routine {
+                0 => if deriv == 0 { capi::uncertain::rm_orthopoly_legendre_p_propagate_f32(n, value, std_dev, corr, ov, os, on, og, detail) } else { capi::uncertain::rm_orthopoly_legendre_p_with_derivative_propagate_f32(n, value, std_dev, corr, ov, os, on, og, detail) },
+                1 => if deriv == 0 { capi::uncertain::rm_orthopoly_chebyshev_t_propagate_f32(n, value, std_dev, corr, ov, os, on, og, detail) } else { capi::uncertain::rm_orthopoly_chebyshev_t_with_derivative_propagate_f32(n, value, std_dev, corr, ov, os, on, og, detail) },
+                2 => if deriv == 0 { capi::uncertain::rm_orthopoly_chebyshev_u_propagate_f32(n, value, std_dev, corr, ov, os, on, og, detail) } else { capi::uncertain::rm_orthopoly_chebyshev_u_with_derivative_propagate_f32(n, value, std_dev, corr, ov, os, on, og, detail) },
+                3 => if deriv == 0 { capi::uncertain::rm_orthopoly_hermite_h_propagate_f32(n, value, std_dev, corr, ov, os, on, og, detail) } else { capi::uncertain::rm_orthopoly_hermite_h_with_derivative_propagate_f32(n, value, std_dev, corr, ov, os, on, og, detail) },
+                4 => if deriv == 0 { capi::uncertain::rm_orthopoly_hermite_he_propagate_f32(n, value, std_dev, corr, ov, os, on, og, detail) } else { capi::uncertain::rm_orthopoly_hermite_he_with_derivative_propagate_f32(n, value, std_dev, corr, ov, os, on, og, detail) },
+                5 => if deriv == 0 { capi::uncertain::rm_orthopoly_laguerre_l_propagate_f32(n, value, std_dev, corr, ov, os, on, og, detail) } else { capi::uncertain::rm_orthopoly_laguerre_l_with_derivative_propagate_f32(n, value, std_dev, corr, ov, os, on, og, detail) },
+                6 => if deriv == 0 { capi::uncertain::rm_orthopoly_gen_laguerre_l_propagate_f32(n, value, std_dev, corr, ov, os, on, og, detail) } else { capi::uncertain::rm_orthopoly_gen_laguerre_l_with_derivative_propagate_f32(n, value, std_dev, corr, ov, os, on, og, detail) },
+                7 => if deriv == 0 { capi::uncertain::rm_orthopoly_gegenbauer_c_propagate_f32(n, value, std_dev, corr, ov, os, on, og, detail) } else { capi::uncertain::rm_orthopoly_gegenbauer_c_with_derivative_propagate_f32(n, value, std_dev, corr, ov, os, on, og, detail) },
+                8 => if deriv == 0 { capi::uncertain::rm_orthopoly_jacobi_p_propagate_f32(n, value, std_dev, corr, ov, os, on, og, detail) } else { capi::uncertain::rm_orthopoly_jacobi_p_with_derivative_propagate_f32(n, value, std_dev, corr, ov, os, on, og, detail) },
+            _ => { detail.write(blank(RM_ORTHOPOLY_WASM_UNKNOWN_ROUTINE)); RM_ORTHOPOLY_WASM_UNKNOWN_ROUTINE }
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
