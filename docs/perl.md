@@ -2122,6 +2122,52 @@ Write a lint exception only in this form:
 ```
 
 ---
+## Measured inputs
+
+A real input can be a measured value: a hash reference `{ value => ..., std_dev => ... }`. You can mix measured inputs with plain numbers in the original argument order. The order `n` stays a plain number. The call with the same name then returns `value`, `std_dev` and `gradient`. A pair function returns `value` and `derivative`, each with these keys.
+
+The plain call does not change: it has the same arguments, return type, result bits and errors as before, and it needs no new dependency.
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Orthopoly qw(legendre_p);
+
+my $plain = legendre_p( 2, 0.5 );
+my $r     = legendre_p( 2, { value => 0.5, std_dev => 0.1 } );
+printf "plain %.4f\n", $plain;
+printf "value %.4f std_dev %.4f gradient %.4f\n", $r->{value}, $r->{std_dev}, $r->{gradient}[0];
+```
+
+```text
+plain -0.1250
+value -0.1250 std_dev 0.1500 gradient 1.5000
+```
+
+The inputs are independent: the call assumes that the errors of different inputs are not related. A `std_dev` of 0 means an exact input. A negative, infinite or NaN `std_dev` throws an error. A RiceMath `Uncertain` object throws an error because it would lose the correlation.
+
+If the interval of two standard deviations around an input leaves its valid range, the call still returns the full result and warns with `near_limit` and the input name. Near a seam of the function the result for an output can be `undef`, with the reason in `unavailable`.
+
+For related inputs, use the `gradient`. The variance is the sum over all pairs of `gradient[i] * gradient[j] * covariance[i][j]`. The gradient order is the parameters, then `x`.
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Orthopoly qw(gen_laguerre_l);
+
+my $r = gen_laguerre_l( 1, { value => 1, std_dev => 0.5 }, { value => 0.5, std_dev => 0.5 } );
+my ( $g1, $g2 ) = @{ $r->{gradient} };
+my $var = 0.25 * $g1**2 + 0.25 * $g2**2 + 2 * $g1 * $g2 * 1 * 0.5 * 0.5;
+$var = 0 if $var < 0;
+printf "independent %.4f\n", $r->{std_dev};
+printf "correlated %.4f\n", sqrt $var;
+```
+
+```text
+independent 0.7071
+correlated 0.0000
+```
+
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-orthopoly/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-orthopoly/blob/main/LICENSE-APACHE), at your option.
