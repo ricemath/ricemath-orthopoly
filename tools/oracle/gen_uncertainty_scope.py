@@ -40,6 +40,12 @@ def disposition(name: str, signature: str) -> tuple[str, str, str]:
         return "out: numeric trait helper", "primitive operation", "helper"
     if name.startswith("family::"):
         return "out: family metadata or validation helper", "Family parameters", "helper"
+    if name.startswith("assoc_legendre::"):
+        return (
+            "out: uncertainty form deferred; see docs/expansion/associated-legendre-rs.md",
+            "l, m, x or theta, phi, phase",
+            "deferred",
+        )
     if "batch" in name:
         return "out: batch/SIMD or kernel selection helper", "slices or metadata", "batch"
     if "[T]" in signature:
