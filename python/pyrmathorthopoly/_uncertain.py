@@ -9,8 +9,8 @@ No third-party package is imported.
 import ctypes as ct
 import warnings
 from collections.abc import Iterator
-from typing import Any
 from numbers import Real
+from typing import Any
 
 from ._errors import check
 from ._native import LIB, Detail
