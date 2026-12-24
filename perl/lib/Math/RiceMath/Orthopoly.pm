@@ -7,7 +7,7 @@ use Exporter 'import';
 
 our $VERSION = 'v0.1.2';
 our @EXPORT_OK;
-use Math::RiceMath::Orthopoly::FFI ();
+use Math::RiceMath::Orthopoly::FFI      ();
 use Math::RiceMath::Orthopoly::Measured ();
 my $error_class = 'Math::RiceMath::Orthopoly::Error';
 my $ffi         = Math::RiceMath::Orthopoly::FFI::load();

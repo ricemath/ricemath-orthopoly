@@ -44,6 +44,7 @@ for my $line (@rows) {
     my $r    = $code->( $n, @args );
     $r = $r->{derivative} if $out eq 'deriv';
     next if !defined $r->{value};
+
     for my $i ( 0 .. $#want ) {
         my $got = $r->{gradient}[$i];
         ok( abs( $got - $want[$i] ) <= 1e-8 * ( 1 + abs $want[$i] ), "$fn gradient $i" ) or last;
@@ -57,11 +58,8 @@ for my $bad ( -1, $inf, $inf - $inf ) {
     my $e = dies { Math::RiceMath::Orthopoly::legendre_p( 2, { value => 0.5, std_dev => $bad } ) };
     ok( $e, "std_dev $bad is rejected" );
 }
-like(
-    dies { Math::RiceMath::Orthopoly::legendre_p( 2, $obj ) },
-    qr/correlation/xms,
-    'Uncertain object is rejected'
-);
+like( dies { Math::RiceMath::Orthopoly::legendre_p( 2, $obj ) },
+    qr/correlation/xms, 'Uncertain object is rejected' );
 ok( dies { Math::RiceMath::Orthopoly::jacobi_p( 2, -1, 0, { value => 0.5, std_dev => 0.1 } ) },
     'invalid nominal input keeps the core error' );
 
@@ -78,8 +76,10 @@ like( "@warn", qr/near_limit.*alpha/xms, 'carp names near_limit and the input' )
 {
     local $SIG{__WARN__} = sub { push @warn, @_ };
     my $r
-        = Math::RiceMath::Orthopoly::gegenbauer_c( 4, { value => 0.0001, std_dev => 0.00005 }, 0.25 );
-    ok( defined $r->{value} || defined $r->{unavailable}, 'seam output is a result or unavailable' );
+        = Math::RiceMath::Orthopoly::gegenbauer_c( 4, { value => 0.0001, std_dev => 0.00005 },
+        0.25 );
+    ok( defined $r->{value} || defined $r->{unavailable},
+        'seam output is a result or unavailable' );
 }
 done_testing;
 
