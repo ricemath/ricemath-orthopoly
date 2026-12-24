@@ -46,6 +46,7 @@ op_eval <- function(fn, n, x, params = numeric(0)) {
 
 #' Value and derivative of order n at x, as c(value, derivative).
 op_eval_derivative <- function(fn, n, x, params = numeric(0)) {
+  .reject_order(n)
   if (is.object(x) || is.list(params)) {
     r <- .measured_args(params, x)
     if (!is.null(r)) return(.propagate(1L, fn, n, r))
