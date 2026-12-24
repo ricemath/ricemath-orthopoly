@@ -2348,9 +2348,11 @@ Side by side:
 ```python
 import pyrmathorthopoly as op
 
+
 class Measured:
     def __init__(self, nominal, std_dev):
         self.nominal, self.std_dev = nominal, std_dev
+
 
 plain = op.legendre_p(3, 0.3)
 measured = op.legendre_p(3, Measured(0.3, 0.01))
