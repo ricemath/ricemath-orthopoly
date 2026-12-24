@@ -13,7 +13,7 @@ static XLOPER12 *u_call(FARPROC raw, int k, const double *v) {
     if (k == 2) { return e.f2(v[0], v[1], v[2], &u_sd[0], &u_sd[1]); }
     return e.f3(v[0], v[1], v[2], v[3], &u_sd[0], &u_sd[1], &u_sd[2]);
 }
-static int close_rel(double got, double want) { return fabs(got - want) <= 1e-9 * fmax(fabs(want), 1.0); }
+static int close_rel(double got, double expect) { return fabs(got - expect) <= 1e-9 * fmax(fabs(expect), 1.0); }
 static int is_empty_text(const XLOPER12 *op) { return op->xltype == xltypeStr && op->val.str[0] == 0; }
 /* Split "a,b,c" into numbers; returns the count. */
 static int u_split(char *text, double *out) {
