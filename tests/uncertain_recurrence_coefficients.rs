@@ -154,7 +154,7 @@ fn monte_carlo_matches_the_propagated_std_dev() {
         state = state
             .wrapping_mul(6_364_136_223_846_793_005)
             .wrapping_add(1_442_695_040_888_963_407);
-        ((state >> 11) as f64 + 0.5) / (1u64 << 53) as f64
+        (f64::from((state >> 32) as u32) + 0.5) / 4_294_967_296.0
     };
     let (a0, b0, sd) = (0.5_f64, 0.25_f64, 0.01_f64);
     let (_, beta_u) = recurrence_coefficients_u(
@@ -165,7 +165,7 @@ fn monte_carlo_matches_the_propagated_std_dev() {
         1,
     )
     .unwrap();
-    let n = 20_000;
+    let n: u32 = 20_000;
     let (mut sum, mut sum2) = (0.0, 0.0);
     for _ in 0..n {
         let r = (-2.0 * uniform().ln()).sqrt();
@@ -176,8 +176,8 @@ fn monte_carlo_matches_the_propagated_std_dev() {
         sum += v;
         sum2 += v * v;
     }
-    let mean = sum / n as f64;
-    let mc_sd = (sum2 / n as f64 - mean * mean).sqrt();
+    let mean = sum / f64::from(n);
+    let mc_sd = (sum2 / f64::from(n) - mean * mean).sqrt();
     let rel = (mc_sd - beta_u.std_dev).abs() / beta_u.std_dev;
     assert!(
         rel < 0.03,
