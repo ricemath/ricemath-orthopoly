@@ -62,7 +62,7 @@ def _correlation(objs: list[object | None], stds: list[float]) -> list[float] | 
         matrix[i * size + i] = 1.0
         for j in range(i):
             a, b = objs[i], objs[j]
-            if a is None or b is None or stds[i] == 0.0 or stds[j] == 0.0:
+            if a is None or b is None or 0.0 in (stds[i], stds[j]):
                 continue
             if a is b:
                 value = 1.0

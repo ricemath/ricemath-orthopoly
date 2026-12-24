@@ -1,5 +1,4 @@
 # Copyright 2026 Kevin J. Rice
-# ruff: noqa: D102, D103, D105, D107, PLR0913, PLR0917, ANN001, ANN202, ARG001, ARG005
 """Measured scalar inputs in the Python binding (offline, no third-party uncertainty package)."""
 
 import ast
@@ -10,6 +9,7 @@ import sys
 import warnings
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Any, cast
 
 import pyrmathorthopoly as op
 import pytest
@@ -18,9 +18,8 @@ from pyrmathorthopoly import _uncertain
 ROOT = Path(__file__).resolve().parents[2]
 REFERENCE = ROOT / "tests" / "data" / "uncertain_reference.tsv"
 PACKAGE = Path(op.__file__).parent
-pytestmark = pytest.mark.skipif(
-    op.BACKEND != "ctypes", reason="measured inputs are in the ctypes layer only"
-)
+if op.BACKEND != "ctypes":
+    pytest.skip("measured inputs are in the ctypes layer only", allow_module_level=True)
 STD = 1e-4
 
 
@@ -134,7 +133,7 @@ def test_mixed_plain_and_exact_inputs() -> None:
 def test_correlations_across_calls() -> None:
     """Given a shared input in two calls, when subtracted, then the std_dev follows the slopes."""
     x = Lin(0.3, 0.01)
-    a, b = op.legendre_p(3, x), op.chebyshev_t(3, x)
+    a, b = cast(Any, op.legendre_p(3, x)), cast(Any, op.chebyshev_t(3, x))
     assert a.sub_result(a).std_dev == 0.0
     slope = (7.5 * 0.09 - 1.5) - (12 * 0.09 - 3)
     assert a.sub_result(b).std_dev == pytest.approx(abs(slope) * 0.01, rel=1e-9)
@@ -169,9 +168,9 @@ def test_invalid_inputs_and_batch() -> None:
         op.gen_laguerre_l(2, Lin(-2.0, 0.1), 0.3)
     assert caught.value.name == "alpha"
     with pytest.raises(TypeError, match="batch"):
-        op.legendre_p_all(Lin(0.3, 0.1), 3)
+        op.legendre_p_all(cast(Any, Lin(0.3, 0.1)), 3)
     with pytest.raises(TypeError, match="nominal"):
-        op.legendre_p(2, SimpleNamespace(nominal="a", std_dev=1.0))
+        op.legendre_p(2, cast(Any, SimpleNamespace(nominal="a", std_dev=1.0)))
     with pytest.raises(ValueError, match="nonnegative integers"):
         op.legendre_p(Lin(2.0, 0.1), 0.3)  # type: ignore[arg-type]
 
@@ -213,7 +212,7 @@ def test_partial_unavailable_result_prints() -> None:
     original = _uncertain.LIB
     _uncertain.LIB = stub  # type: ignore[assignment]
     try:
-        result = _uncertain.propagate(
+        result: Any = _uncertain.propagate(
             "legendre_p_with_derivative",
             "_with_derivative",
             ct.c_double,
