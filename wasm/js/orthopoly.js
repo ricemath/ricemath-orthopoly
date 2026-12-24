@@ -171,7 +171,8 @@ export async function load(source) {
       const names = inputNames[code], count = names.length, outs = pair ? 2 : 1;
       if (args.length !== count + 1) fail(1, "args", `expected ${count + 1} arguments`);
       const n = integer(/** @type {number} */ (args[0]), "n");
-      const vals = [], devs = [];
+      /** @type {number[]} */ const vals = [];
+      /** @type {number[]} */ const devs = [];
       names.forEach((nm, i) => { const [v, d] = measuredInput(args[i + 1], nm); vals.push(v); devs.push(d); });
       return buffers([count, count, outs, outs, outs, outs * count], [[0, vals], [1, devs]], ([pv, ps, ov, os, on, og], copy) => {
         check(e[`rm_orthopoly_wasm_propagate${suffix}`](code, pair ? 1 : 0, n, pv, ps, 0, ov, os, on, og));
