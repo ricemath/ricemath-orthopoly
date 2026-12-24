@@ -40,7 +40,7 @@ for (const m of fdoc.matchAll(/^### (.+?)\n(.*?)(?=^#{1,3} |(?![\s\S]))/gms)) {
 // Parse the type declarations.
 const dts = read("wasm/js/orthopoly.d.ts");
 const routines = dts.match(/interface Routines<[^{]*\{(.*?)\n\}/s)[1];
-const fns = [...routines.matchAll(/^\s*(\w+)\((.*?)\): (.*?);$/gm)].map((m) => ({
+const fns = [...routines.replace(/^.*Measured(?:Input|Result|Pair).*\n/gm, "").matchAll(/^\s*(\w+)\((.*?)\): (.*?);$/gm)].map((m) => ({
   name: m[1],
   ret: m[3],
   params: m[2] ? m[2].split(/,\s*(?=\w+:)/).map((p) => { const [n, t] = p.split(/:\s*/); return { n, t }; }) : [],
@@ -293,6 +293,28 @@ A failed call throws \`OrthopolyError\`, a subclass of \`Error\`. Its fields are
 - Evaluation accepts a finite \`x\`.
 - Use one module instance for one thread.
 
+## Measured inputs (uncertainty)
+
+This section is separate from the plain calls above. You do not need it to use the package.
+
+The nine value functions and the nine \`WithDerivative\` functions also accept a measured input. A measured input is a record \`{ value, stdDev }\`. You can mix records and plain numbers in the original argument order. The order \`n\` stays a plain number. The call returns \`value\`, \`stdDev\` and \`gradient\` (one partial derivative for each input, in argument order).
+
+Side by side, with the same name:
+
+\`\`\`js
+const plain = o.f64.legendreP(3, 0.3);                             // number
+const measured = o.f64.legendreP(3, { value: 0.3, stdDev: 0.01 }); // { value, stdDev, gradient, warnings }
+// measured.value is bit for bit equal to plain.
+\`\`\`
+
+- A plain call is unchanged: the signatures, the types, the errors and the result bits are the same. The wrapper looks for records only when an argument is not a number.
+- The inputs are independent. The call assumes that the errors of the inputs have no correlation.
+- A \`stdDev\` of zero is exact. A call with only exact inputs returns \`stdDev\` 0.
+- For correlated inputs, use the gradient with your own covariance matrix C: the variance of the result is gᵀ C g, where g is \`gradient\`.
+- A \`WithDerivative\` call returns an array of two results (the value and the derivative). Its \`unavailable\` field lists each output that is \`null\`, with the reason. The other output is kept. A call with no output left throws.
+- If the interval of two standard deviations leaves the valid range of an input, or is near a corner of the function, the result is complete and \`warnings\` has an entry with the kind \`near_limit\` and the name of the input. The wrapper also calls \`console.warn\`.
+- A negative, infinite or NaN \`stdDev\` throws \`OrthopolyError\` with \`input\` equal to \`std_dev\`. An object that has a \`gradient\` field (a result of another uncertainty library) throws, because its correlations would be lost. An invalid nominal value throws the plain error.
+
 ## Accuracy
 
 The repository has a report of measured errors for each function. It compares each result with a value from a high-precision calculation. The error is in units of \`eps\` times the size of the value: \`eps\` is the spacing of numbers of the type, and the size is the magnitude of the terms that make the value.
@@ -300,6 +322,10 @@ The repository has a report of measured errors for each function. It compares ea
 - Largest error for the value, type \`f32\`: ${sci(worst("f32", "max_o_err"))}. For the slope: ${sci(worst("f32", "max_d_err"))}.
 
 The report covers all 45 functions for both types. The measured cases are not a promise for each accepted input. The JavaScript results are bit for bit equal to the results of the Rust core on the inputs that were replayed.
+
+Measured inputs use the same function names, as described above, so the separate C names have no JavaScript function.
+
+Not in this language: chebyshev_t_u, chebyshev_t_propagate, chebyshev_t_with_derivative_u, chebyshev_t_with_derivative_propagate, chebyshev_u_with_derivative_u, chebyshev_u_with_derivative_propagate, gegenbauer_c_u, gegenbauer_c_propagate, gegenbauer_c_with_derivative_u, gegenbauer_c_with_derivative_propagate, hermite_h_u, hermite_h_propagate, hermite_h_with_derivative_u, hermite_h_with_derivative_propagate, hermite_he_u, hermite_he_propagate, hermite_he_with_derivative_u, hermite_he_with_derivative_propagate, jacobi_p_u, jacobi_p_propagate, jacobi_p_with_derivative_u, jacobi_p_with_derivative_propagate, laguerre_l_u, laguerre_l_propagate, laguerre_l_with_derivative_u, laguerre_l_with_derivative_propagate, gen_laguerre_l_u, gen_laguerre_l_propagate, gen_laguerre_l_with_derivative_u, gen_laguerre_l_with_derivative_propagate, legendre_p_u, legendre_p_propagate, legendre_p_with_derivative_u, legendre_p_with_derivative_propagate
 
 ## Release notes
 

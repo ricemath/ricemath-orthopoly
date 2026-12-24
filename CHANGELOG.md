@@ -3,6 +3,7 @@
 ## Unreleased
 
 - C#: the NuGet package `RiceMath.Orthopoly` holds the C library for six platforms. The workflow `nuget.yml` builds, tests and publishes it on a `v*` tag.
+- C archive: the prebuilt archive has the optional header `ricemath_orthopoly_uncertain.h` next to the plain header; the release workflow checks its listing and compiles it in C99 and C++11.
 - C library: optional header `ricemath_orthopoly_measured.h` with measured calls `rm_orthopoly_<name>_u` and `rm_orthopoly_<name>_f32_u` for the polynomial functions and their `_with_derivative` forms. The plain header and the plain results do not change.
 
 ## Rust 0.1.2 and Python 0.1.2 (2026-12-14)

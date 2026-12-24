@@ -47,7 +47,8 @@ try {
   const declaredValues = declarations.filter(m => ['function', 'const', 'let', 'class'].includes(m[1])).map(m => m[2]);
   sameNames(declaredValues, values, 'value declarations');
   const o = await wrapper.load(await readFile(process.argv[2]));
-  const routines = members(dts, 'Routines');
+  // Measured overloads repeat a name: the unique names are the routines.
+  const routines = [...new Set(members(dts, 'Routines'))];
   for (const precision of ['f64', 'f32']) {
     sameNames(routines, Object.keys(o[precision]), `${precision} Routines`);
     assert.equal(routines.length, 48, `${precision}: expected 48 routines`);
