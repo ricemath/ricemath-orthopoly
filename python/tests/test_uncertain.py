@@ -200,7 +200,7 @@ def test_unavailable_outputs() -> None:
 def test_partial_unavailable_result_prints() -> None:
     """Given one unavailable field from C, when built, then it is None with a printable reason."""
 
-    def fake(*args: Any) -> int:
+    def fake(*args: list[float]) -> int:
         out_v, out_note, out_g = args[4], args[6], args[7]
         out_v[0], out_v[1] = 2.0, 3.0
         out_note[0], out_note[1] = 0, 2 | (1 << 8)

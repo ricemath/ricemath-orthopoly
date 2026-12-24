@@ -78,7 +78,9 @@ def _correlation(objs: list[object | None], stds: list[float]) -> list[float] | 
 def propagate(
     name: str,
     kind: str,
-    real: Any,  # noqa: ANN401 call: tuple[int, tuple[str, ...]], args: list[object]
+    real: Any,  # noqa: ANN401
+    call: tuple[int, tuple[str, ...]],
+    args: list[object],
 ) -> Any:  # noqa: ANN401
     """Call the C ``_propagate`` function; ``call`` is the order and the input names."""
     count, names = call

@@ -178,7 +178,7 @@ def gen_laguerre_l_with_derivative(n: int, alpha: float, x: float) -> _Pair: ...
 @overload
 def gen_laguerre_l_with_derivative(
     n: int, alpha: float | _Measured, x: float | _Measured
-) -> UncertainResult: ...  # noqa: E501
+) -> UncertainResult: ...
 @overload
 def gen_laguerre_l_with_derivative_f32(n: int, alpha: float, x: float) -> _Pair: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
@@ -200,13 +200,13 @@ def gegenbauer_c_with_derivative(n: int, lam: float, x: float) -> _Pair: ...  # 
 @overload
 def gegenbauer_c_with_derivative(
     n: int, lam: float | _Measured, x: float | _Measured
-) -> UncertainResult: ...  # noqa: E501
+) -> UncertainResult: ...
 @overload
 def gegenbauer_c_with_derivative_f32(n: int, lam: float, x: float) -> _Pair: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def gegenbauer_c_with_derivative_f32(
     n: int, lam: float | _Measured, x: float | _Measured
-) -> UncertainResult: ...  # noqa: E501
+) -> UncertainResult: ...
 def gegenbauer_c_all(lam: float, x: float, length: int) -> list[float]: ...
 def gegenbauer_c_all_f32(lam: float, x: float, length: int) -> list[float]: ...
 @overload
@@ -214,13 +214,13 @@ def jacobi_p(n: int, alpha: float, beta: float, x: float) -> float: ...  # pyrig
 @overload
 def jacobi_p(
     n: int, alpha: float | _Measured, beta: float | _Measured, x: float | _Measured
-) -> _Measured: ...  # noqa: E501
+) -> _Measured: ...
 @overload
 def jacobi_p_f32(n: int, alpha: float, beta: float, x: float) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def jacobi_p_f32(
     n: int, alpha: float | _Measured, beta: float | _Measured, x: float | _Measured
-) -> _Measured: ...  # noqa: E501
+) -> _Measured: ...
 @overload
 def jacobi_p_with_derivative(n: int, alpha: float, beta: float, x: float) -> _Pair: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
