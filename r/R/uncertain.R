@@ -96,10 +96,14 @@ print.ricemath_uncertain_result <- function(x, ...) {
 
 .propagate <- function(kind, fn, n, r) {
   i <- .fn_index(fn)
+  if (.is_unc(n) || !is.numeric(n) || length(n) != 1L) .type_error("n must be one plain whole number")
+  .build(kind, fn, .Call(C_propagate, kind, i, as.numeric(n), r$nominal, r$std, .correlation(r)), r)
+}
+
+# Turn the C result list(status, values, detail) into the R value; split out so a test can feed a result.
+.build <- function(kind, fn, res, r) {
   outs <- if (kind == 1L) c("value", "derivative") else "value"
   nm <- c(.names[[fn]], "x")
-  if (.is_unc(n) || !is.numeric(n) || length(n) != 1L) .type_error("n must be one plain whole number")
-  res <- .Call(C_propagate, kind, i, as.numeric(n), r$nominal, r$std, .correlation(r))
   if (res[[1L]] == 12L) res[[3L]]$name <- outs[length(outs)]
   v <- .check(res, call = sys.call(-1L))
   m <- length(nm)
