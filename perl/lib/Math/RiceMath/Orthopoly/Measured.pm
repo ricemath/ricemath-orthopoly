@@ -17,14 +17,14 @@ sub _fail {
 sub _split {
     my ( $name, $arg ) = @_;
     return ( $arg, 0 ) if !ref $arg;
-    if ( blessed $arg) {
+    if ( blessed $arg ) {
         return _fail( $name,
             'a RiceMath Uncertain object loses correlation; pass { value, std_dev } and use the gradient'
         );
     }
     if ( ref $arg ne 'HASH' ) { return _fail( $name, 'must be a number or { value, std_dev }' ) }
     my @unknown = grep { $_ ne 'value' && $_ ne 'std_dev' } keys %{$arg};
-    if (@unknown) { return _fail( $name, "unknown key $unknown[0]" ) }
+    if (@unknown)                 { return _fail( $name, "unknown key $unknown[0]" ) }
     if ( !defined $arg->{value} ) { return _fail( $name, 'value is required' ) }
     return ( $arg->{value}, $arg->{std_dev} // 0 );
 }
@@ -33,8 +33,10 @@ sub _function {
     my ( $ffi, $cname, $real ) = @_;
     my $key = "$cname/$real";
     return $cache{$key} //= $ffi->function(
-        $cname => [ 'size_t', "$real\[]", "$real\[]", 'opaque', "$real\[]", "$real\[]",
-            'uint32[]', "$real\[]", 'detail*' ] => 'sint32'
+        $cname => [
+            'size_t',   "$real\[]", "$real\[]", 'opaque', "$real\[]", "$real\[]",
+            'uint32[]', "$real\[]", 'detail*'
+        ] => 'sint32'
     );
 }
 
