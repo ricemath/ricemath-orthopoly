@@ -1,2 +1,3 @@
 - Plan: check branch state (69440fda already merged), find recurrence_coefficients in src/recurrence.rs and uncertain.rs, add _u and _propagate forms, rows, test, docs.
 - Started 18:58.
+- 2026-12-24T18:59:58Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-46cbc1d00baa4c6c9cf73bfc4adecbcd.md.
