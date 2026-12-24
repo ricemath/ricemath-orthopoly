@@ -110,6 +110,7 @@ def procs() -> list:
     for fam, np in FAMILIES:
         nin = np + 1
         names = [f"p{i}" for i in range(1, np + 1)] + ["x"]
+        args = "n, c_loc(v), c_loc(u), pr, c_loc(ov), c_loc(ou), c_loc(on), c_loc(og), pd"
         for d in ("", "_with_derivative"):
             nout = 2 if d else 1
             for suf, kind in KINDS:
@@ -148,8 +149,7 @@ def procs() -> list:
                     "      pr = c_loc(r)",
                     "    end if",
                     "    if (present(detail)) pd = c_loc(detail)",
-                    f"    status = c_{fam}{d}{suf}(n, c_loc(v), c_loc(u), pr, c_loc(ov), "
-                    + "c_loc(ou), c_loc(on), c_loc(og), pd)",
+                    f"    status = c_{fam}{d}{suf}({args})",
                     "    if (status /= 0_c_int32_t) return",
                     f"    do k = 1, {nout}",
                     f"      res{ix}%value = ov(k)",
