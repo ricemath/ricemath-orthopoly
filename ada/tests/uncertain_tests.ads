@@ -11,4 +11,5 @@ is
    procedure Invalid_Inputs (T : in out Test);
    procedure Range_Warning (T : in out Test);
    procedure Unavailable (T : in out Test);
+   procedure Recurrence_Gradient (T : in out Test);
 end Uncertain_Tests;

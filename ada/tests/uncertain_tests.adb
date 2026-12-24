@@ -9,6 +9,7 @@ with Ricemath_Orthopoly_Hermite;
 with Ricemath_Orthopoly_Jacobi;
 with Ricemath_Orthopoly_Laguerre;
 with Ricemath_Orthopoly_Legendre;
+with Ricemath_Orthopoly_Recurrence;
 with Ricemath_Orthopoly_Uncertain;
 
 package body Uncertain_Tests is
@@ -20,6 +21,7 @@ package body Uncertain_Tests is
    package Jac is new Ricemath_Orthopoly_Jacobi (Base);
    package Lag is new Ricemath_Orthopoly_Laguerre (Base);
    package Leg is new Ricemath_Orthopoly_Legendre (Base);
+   package Rec is new Ricemath_Orthopoly_Recurrence (Base);
    use type U.Note_Kind;
    use type U.Input_Name;
 
@@ -284,4 +286,64 @@ package body Uncertain_Tests is
       end;
       Assert (Lost, "overflow reported");
    end Unavailable;
+   procedure Recurrence_Gradient (T : in out Test) is
+      pragma Unreferenced (T);
+      H : constant Long_Float := 1.0E-6;
+      type Case_Row is record
+         Kind : Base.Family_Kind;
+         K    : Natural;
+         A, B : Long_Float;
+      end record;
+      Rows : constant array (1 .. 7) of Case_Row :=
+        [(Base.Laguerre, 0, 0.7, 0.0),
+         (Base.Laguerre, 3, 0.7, 0.0),
+         (Base.Gegenbauer, 0, 1.3, 0.0),
+         (Base.Gegenbauer, 1, 1.3, 0.0),
+         (Base.Gegenbauer, 4, 1.3, 0.0),
+         (Base.Jacobi, 0, 0.4, 1.1),
+         (Base.Jacobi, 5, 0.4, 1.1)];
+   begin
+      --  Given family parameters with a Std_Dev, when the coefficients are
+      --  measured, then values equal the plain call and gradients match
+      --  central differences.
+      for R of Rows loop
+         declare
+            P1 : constant U.Measured := (R.A, 0.01);
+            P2 : constant U.Measured := (R.B, 0.02);
+            Got : constant U.Coefficient_Pair :=
+              U.Recurrence_Coefficients (R.Kind, R.K, P1, P2);
+            function Item (A, B : Long_Float) return Base.Family
+            is (case R.Kind is
+                  when Base.Laguerre   => (Base.Laguerre, A),
+                  when Base.Gegenbauer => (Base.Gegenbauer, A),
+                  when others          => (Base.Jacobi, A, B));
+            Plain : constant Rec.Pair_Result :=
+              Rec.Recurrence_Coefficients (Item (R.A, R.B), R.K);
+            Up, Dn : Rec.Pair_Result;
+            GA : constant U.Gradient := U.Gradient_Of (Got.Alpha);
+            GB : constant U.Gradient := U.Gradient_Of (Got.Beta);
+         begin
+            Assert (U.Value (Got.Alpha) = Plain.Alpha, "alpha value");
+            Assert (U.Value (Got.Beta) = Plain.Beta, "beta value");
+            for I in GA'Range loop
+               Up :=
+                 Rec.Recurrence_Coefficients
+                   (Item (R.A + (if I = 1 then H else 0.0),
+                          R.B + (if I = 2 then H else 0.0)), R.K);
+               Dn :=
+                 Rec.Recurrence_Coefficients
+                   (Item (R.A - (if I = 1 then H else 0.0),
+                          R.B - (if I = 2 then H else 0.0)), R.K);
+               Assert
+                 (abs (GA (I) - (Up.Alpha - Dn.Alpha) / (2.0 * H))
+                  <= 1.0E-5 * (1.0 + abs GA (I)),
+                  "alpha gradient");
+               Assert
+                 (abs (GB (I) - (Up.Beta - Dn.Beta) / (2.0 * H))
+                  <= 1.0E-5 * (1.0 + abs GB (I)),
+                  "beta gradient");
+            end loop;
+         end;
+      end loop;
+   end Recurrence_Gradient;
 end Uncertain_Tests;

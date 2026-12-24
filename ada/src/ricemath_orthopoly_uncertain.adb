@@ -692,7 +692,8 @@ package body Ricemath_Orthopoly_Uncertain is
            when Base.Gegenbauer => (Base.Gegenbauer, P1.Value),
            when Base.Jacobi     => (Base.Jacobi, P1.Value, P2.Value),
            when others          => (Kind => Base.Legendre));
-      Plain : constant Recu.Pair_Result := Recu.Recurrence_Coefficients (Item, K);
+      Plain : constant Recu.Pair_Result :=
+        Recu.Recurrence_Coefficients (Item, K);
       Nv    : constant Natural :=
         (case Kind is
            when Base.Laguerre | Base.Gegenbauer => 1,
