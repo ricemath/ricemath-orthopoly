@@ -1915,7 +1915,7 @@ Not in this language: chebyshev_t_u, chebyshev_t_propagate, chebyshev_t_with_der
 
 ### Go 0.1.2 (no release date yet)
 
-- First Go release. `go get` does not work yet.
+- First Go release. Install it with `go get ricemath.com/orthopoly@v0.1.2`.
 - Legendre, Chebyshev, Hermite, Laguerre, Gegenbauer and Jacobi polynomials, with slopes and fill forms.
 - Chebyshev and Legendre series.
 - Recurrence coefficients and recurrence tables.

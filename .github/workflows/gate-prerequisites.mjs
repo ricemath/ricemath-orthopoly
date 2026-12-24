@@ -393,7 +393,7 @@ if (process.argv[2] === '--check-workflows') {
   function checkReleaseWorkflow(text) {
     assert.match(text, /^name: release$/m);
     assert.match(text, /^on:\n  push:\n    tags: \["v\*"\]\n  workflow_dispatch:\n\npermissions:\n  contents: read\n/m);
-    assert.equal((text.match(/^ {2}[\w-]+:$/gm) ?? []).length, 2, 'only check and publish-crate jobs');
+    assert.equal((text.slice(text.indexOf('\njobs:\n')).match(/^ {2}[\w-]+:$/gm) ?? []).length, 2, 'only check and publish-crate jobs');
     assert.doesNotMatch(text, /secrets\./);
     assert.equal((text.match(/CARGO_REGISTRY_TOKEN/g) ?? []).length, 1, 'the token is set in one step only');
     assert.match(text, /CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}/);
@@ -409,7 +409,8 @@ if (process.argv[2] === '--check-workflows') {
     assert.match(publish, /^ {4}if: startsWith\(github\.ref, 'refs\/tags\/v'\)$/m);
     assert.match(publish, /^ {4}environment: crates-io$/m);
     assert.match(publish, /^ {4}permissions:\n {6}contents: read\n {6}id-token: write$/m);
-    assert.match(publish, /id: exists[\s\S]*index\.crates\.io\/ri\/ce\/ricemath-orthopoly/);
+    assert.match(publish, /id: exists[\s\S]*index\.crates\.io\/\$\{LIB_CRATE_INDEX_PATH\}/);
+    assert.match(text, /^  LIB_CRATE_INDEX_PATH: ri\/ce\/ricemath-orthopoly$/m);
     assert.match(publish, /^ {6}- run: cargo publish --locked\n {8}if: steps\.exists\.outputs\.found == 'false'\n {8}env:\n {10}CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}\n?$/m);
     for (const line of text.split('\n').filter((row) => /^\s*(?:-\s*)?uses:/.test(row))) {
       assert.match(line, /^\s*(?:-\s*)?uses: [\w.-]+\/[\w.-]+(?:\/[\w./-]+)?@[0-9a-f]{40} # \S.*$/);
