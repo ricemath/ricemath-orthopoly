@@ -35,7 +35,7 @@ require_target() {
   esac
 }
 
-for tool in aarch64-linux-gnu-gcc c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint gnat gprbuild gprls gnatformat gnatcheck gnatprove AUnit maturin node dotnet javac java javadoc python3 qemu-aarch64 R Rscript ruff rustup staticcheck tsc; do
+for tool in aarch64-linux-gnu-gcc c++ cargo cc clang-tidy cppcheck fpm g++ gcc gfortran go gofumpt goimports golangci-lint gnat gprbuild gprls gnatformat gnatcheck gnatprove AUnit maturin node dotnet javac java javadoc python3 qemu-aarch64 R Rscript ruff rustup staticcheck tsc; do
   require_tool "$tool"
 done
 for target in aarch64-unknown-linux-gnu thumbv7em-none-eabihf wasm32-unknown-unknown; do
@@ -313,6 +313,23 @@ target/capi/example > target/capi/example.actual
 diff -u target/capi/example.expected target/capi/example.actual
 LD_LIBRARY_PATH=target/release target/capi/example-shared > target/capi/example-shared.actual
 diff -u target/capi/example.expected target/capi/example-shared.actual
+
+step "Fortran: module builds over the C library; tests replay the fixtures; example output as in fortran/README.md"
+FORTRAN_LIB="$PWD/target/release"
+(
+  cd fortran
+  export LD_LIBRARY_PATH="$FORTRAN_LIB${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+  fpm test --link-flag "-L$FORTRAN_LIB" -- ../tests/fixtures
+  fpm run --example demo --link-flag "-L$FORTRAN_LIB" > ../target/capi/fortran-demo.actual
+)
+awk '
+  $0 == "<!-- expected output of fortran/example/demo.f90 -->" { marked = 1; next }
+  marked && $0 == "```text" { output = 1; next }
+  output && $0 == "```" { exit }
+  output { print }
+' fortran/README.md > target/capi/fortran-demo.expected
+test -s target/capi/fortran-demo.expected
+diff -u target/capi/fortran-demo.expected target/capi/fortran-demo.actual
 
 step "WebAssembly: module builds; wrapper smoke test and types check under Node"
 cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-orthopoly-wasm
