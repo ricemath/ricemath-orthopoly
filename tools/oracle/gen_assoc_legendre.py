@@ -19,9 +19,12 @@ import pathlib
 import sys
 from collections.abc import Callable, Iterator
 from math import comb
+from typing import Any
 
 import mpmath
 from mpmath import mp, mpf
+
+MP = Any  # an mpmath number (mpf is a factory, not a type, for the type checker)
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 OUT = ROOT / "tests" / "fixtures" / "assoc_legendre.tsv"
@@ -51,11 +54,11 @@ def poly_derivative(deg: int, m: int) -> tuple[dict[int, int], int]:
     return coeffs, deg
 
 
-def make_plain(deg: int, m: int) -> Callable[[mpf], mpf]:
+def make_plain(deg: int, m: int) -> Callable[[MP], MP]:
     """Return a function t -> P_deg^m(cos t) with the Condon-Shortley phase, in mpmath."""
     coeffs, shift = poly_derivative(deg, m)
 
-    def f(t: mpf) -> mpf:
+    def f(t: MP) -> MP:
         """Evaluate the plain function at the angle t."""
         x = mpmath.cos(t)
         total = mpf(0)
@@ -66,7 +69,7 @@ def make_plain(deg: int, m: int) -> Callable[[mpf], mpf]:
     return f
 
 
-def factors(deg: int, m: int) -> tuple[mpf, mpf, mpf]:
+def factors(deg: int, m: int) -> tuple[MP, MP, MP]:
     """Return the factors of the plain, orthonormal and Schmidt normalisations."""
     ratio = mpmath.factorial(deg - m) / mpmath.factorial(deg + m)
     ortho = mpmath.sqrt((2 * deg + 1) / (4 * mp.pi) * ratio)
@@ -74,16 +77,16 @@ def factors(deg: int, m: int) -> tuple[mpf, mpf, mpf]:
     return mpf(1), ortho, schmidt
 
 
-def parse_theta(s: str) -> mpf:
+def parse_theta(s: str) -> MP:
     """Read a theta token: the word pi or a decimal number."""
     return mp.pi if s == "pi" else mpf(s)
 
 
-def fmt(v: mpf) -> str:
+def fmt(v: MP) -> str:
     """Format a value with 30 digits, or NA when it is beyond the f64 range."""
     if abs(v) > mpf(10) ** 290:
         return NA
-    return mpmath.nstr(v, 30, min_fixed=1, max_fixed=0) if v != 0 else "0"
+    return str(mpmath.nstr(v, 30, min_fixed=1, max_fixed=0)) if v != 0 else "0"
 
 
 def set_precision(deg: int, m: int) -> int:
