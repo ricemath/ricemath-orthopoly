@@ -62,9 +62,9 @@ def measured_adapters(name: str, reals: int, outputs: int) -> list[str]:
         "double *g, uint32_t *note, rm_orthopoly_error *detail)"
     )
     return [
-        f"static int32_t measured_{name}{head} {{\n"
-        f"    return rm_orthopoly_{name}_propagate(n, v, s, NULL, ov, os, note, g, detail);\n}}",
-        f"static int32_t measured_{name}_f32{head} {{\n"
+        (f"static int32_t measured_{name}{head} {{\n"
+        f"    return rm_orthopoly_{name}_propagate(n, v, s, NULL, ov, os, note, g, detail);\n}}"),
+        (f"static int32_t measured_{name}_f32{head} {{\n"
         f"    float fv[{reals}], fs[{reals}], fov[{outputs}], fos[{outputs}], fg[{grad}];\n"
         f"    for (int i = 0; i < {reals}; ++i) {{ fv[i] = (float)v[i]; fs[i] = (float)s[i]; }}\n"
         f"    const int32_t status = rm_orthopoly_{name}_propagate_f32(n, fv, fs, NULL, fov, fos, "
@@ -72,7 +72,7 @@ def measured_adapters(name: str, reals: int, outputs: int) -> list[str]:
         f"    for (int i = 0; i < {outputs}; ++i) {{ ov[i] = (double)fov[i]; "
         "os[i] = (double)fos[i]; }\n"
         f"    for (int i = 0; i < {grad}; ++i) {{ g[i] = (double)fg[i]; }}\n"
-        "    return status;\n}",
+        "    return status;\n}"),
     ]
 
 
