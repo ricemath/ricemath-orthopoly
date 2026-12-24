@@ -394,7 +394,12 @@ step "Ada: gnatcheck"
 nice -n 10 gnatcheck -P ada/ricemath_orthopoly.gpr -U -j2 -rules -from=gnatcheck.rules
 nice -n 10 gnatcheck -P ada/tests/tests.gpr -U -j2 -rules -from=../gnatcheck.rules
 step "Ada: gnatprove level 2, silver"
-nice -n 10 gnatprove -P ada/ricemath_orthopoly.gpr -j2 --level=2 --mode=silver --warnings=error --checks-as-errors=on --timeout=5 --counterexamples=off
+prove_path="$PATH"
+for alire_gnat in "${HOME:-/nonexistent}"/.local/share/alire/toolchains/gnat_native_*/bin; do
+  # gnatprove needs a GNAT of its own version; a older system GNAT makes it fail.
+  if [ -x "$alire_gnat/gnat" ]; then prove_path="$alire_gnat:$PATH"; fi
+done
+PATH="$prove_path" nice -n 10 gnatprove -P ada/ricemath_orthopoly.gpr -j2 --level=2 --mode=silver --warnings=error --checks-as-errors=on --timeout=5 --counterexamples=off
 step "Ada: AUnit tests for Float and Long_Float"
 nice -n 10 gprbuild -p -j2 -eI3 -P ada/tests/tests.gpr run_tests.adb
 target/ada/bin/run_tests
