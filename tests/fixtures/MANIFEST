@@ -13,3 +13,5 @@ ec5b1b24c3aa5e77553a9c8ec908a54846d78c1c1d83fe23a126740f02d6561a  1533  tests/fi
 92c12ad3bd1b56a6c8a7bdcc9c072963f12b6dbf7f404794be728672d9fc28cc  280  tests/fixtures/series_f32.tsv
 10b17b119da7042b8762e4aa6cd1999023df6aaf8dcdc0fff058d15552c34ba1  0  tools/oracle/families.py
 8f425afd12a8ada721bf2f6364a78e57114986b41d074d1266647a8ca3e6662f  0  tools/oracle/gen_fixtures.py
+75e4d7ed8fa8377a3397550cb179912fb7ba6401e6490e46c92ffbba38b86e80  848  tests/fixtures/assoc_legendre.tsv
+9acab7d1b316b14e61f5c0480031a263abe3cb8397313248c130eb29651bb475  0  tools/oracle/gen_assoc_legendre.py
