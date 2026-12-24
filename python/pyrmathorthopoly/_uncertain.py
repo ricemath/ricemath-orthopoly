@@ -74,10 +74,11 @@ def _correlation(objs: list[object | None], stds: list[float]) -> list[float] | 
     return matrix
 
 
-def propagate(  # noqa: PLR0913, PLR0917
-    name: str, kind: str, real: type, count: int, names: tuple[str, ...], args: list[object]
+def propagate(
+    name: str, kind: str, real: type, call: tuple[int, tuple[str, ...]], args: list[object]
 ) -> object:
-    """Call the C ``_propagate`` function and build the measured result."""
+    """Call the C ``_propagate`` function; ``call`` is the order and the input names."""
+    count, names = call
     suffix = "_f32" if real is ct.c_float else ""
     base = name.removesuffix(suffix)
     native = getattr(LIB, f"rm_orthopoly_{base}_propagate{suffix}")

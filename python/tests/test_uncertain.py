@@ -214,8 +214,7 @@ def test_partial_unavailable_result_prints() -> None:
             "legendre_p_with_derivative",
             "_with_derivative",
             ct.c_double,
-            1,
-            ("x",),
+            (1, ("x",)),
             [Lin(0.5, 0.1)],
         )
     finally:

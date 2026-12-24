@@ -40,7 +40,7 @@ def _make(name: str, parameters: tuple[str, ...], kind: str, suffix: str) -> Cal
             if kind == "_all":
                 _uncertain.reject_batch(name)
             raw = [bound[p] for p in (*parameters, "x")]
-            return _uncertain.propagate(name, kind, real, count, (*parameters, "x"), raw)
+            return _uncertain.propagate(name, kind, real, (count, (*parameters, "x")), raw)
         detail = Detail()
         if kind == "_all":
             out = (real * count)()
