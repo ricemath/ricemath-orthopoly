@@ -2509,7 +2509,7 @@ If you find a fault or have a question, open an issue: [the issues page](https:/
 
 ## Numbers with an uncertainty
 
-Some inputs come from a measurement and have a standard deviation. The optional headers `ricemath_orthopoly_uncertain.h` and `ricemath_orthopoly_measured.h` give each function a second call that takes the standard deviation and returns one with the result. The plain header and the plain calls do not change. Both optional headers are in the `include/` folder of the prebuilt archive, next to `ricemath_orthopoly.h`.
+Some inputs come from a measurement and have a standard deviation. The optional headers `ricemath_orthopoly_uncertain.h` and `ricemath_orthopoly_measured.h` give each function a second call that takes the standard deviation and returns one with the result. The plain header and the plain calls do not change. Both optional headers are in the `include/` folder of the prebuilt archive, next to `ricemath_orthopoly.h`; for plain calls without an uncertainty, include only `ricemath_orthopoly.h`.
 
 ### Plain and measured calls side by side
 
