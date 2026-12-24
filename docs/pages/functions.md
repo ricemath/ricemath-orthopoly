@@ -2235,6 +2235,206 @@ These functions are in the Rust module `ricemath_orthopoly::assoc_legendre`. The
 
 **Example:** `real_spherical_harmonic(0, 0, 0.7_f64, 0.2, Phase::CondonShortley)` gives 1 divided by the square root of 4 pi.
 
+## Zernike polynomials
+
+These functions are in the Rust module `ricemath_orthopoly::zernike`. They describe wavefronts on the unit disc, as in optics. The plain call comes first in each group, and the options follow it. `n` is the radial order and `m` the azimuthal order (a whole number, with `|m|` not above `n` and `n - |m|` even); `m >= 0` is the cosine term and `m < 0` the sine term. `rho` is the radius in units of the disc radius (0 to 1), `theta` is the angle in radians, and `(x, y)` is a point with `hypot(x, y) <= 1`. `Normalisation::Unit` gives a radial part that is 1 at the rim; `Normalisation::Orthonormal` gives mean square 1 over the disc (the Noll convention). `IndexOrder::Osa` lists coefficients with the OSA/ANSI index from 0, and `IndexOrder::Noll` with the Noll index from 1; in both, the first coefficient is piston. A coefficient and a wavefront have the same unit, and so has the root-mean-square error. The first 15 terms of both orders are in `docs/expansion/zernike-polynomials-rs.md`. The versions with an uncertainty are not added; the reason is in that note.
+
+#### zernike_radial
+
+**In plain words:** Tells you the radial part of a Zernike term at the radius `rho`. Use it when you need the profile along the radius only.
+
+**Inputs:** `n`, `m` and `rho` (0 to 1, no unit).
+
+**Result:** The value of `R_n^|m|(rho)`, from -1 to 1, equal to 1 at `rho = 1`.
+
+**It fails when:** `n` is above `MAX_ORDER`, `|m|` is above `n`, `n - |m|` is odd, or `rho` is NaN, infinite or outside 0 to 1.
+
+**Method:** The Jacobi polynomial form of the radial polynomial, run by its three-term recurrence.
+
+**Example:** `zernike_radial(2, 0, 0.5_f64)` gives `Ok(-0.5)`.
+
+#### zernike_radial_with_derivative
+
+**In plain words:** Tells you the radial part and its slope along the radius. Use it when you need the slope too.
+
+**Inputs:** as for `zernike_radial`.
+
+**Result:** A pair: the value and the derivative with respect to `rho`.
+
+**It fails when:** the same inputs fail as for `zernike_radial`.
+
+**Method:** The derivative of the same recurrence.
+
+**Example:** `zernike_radial_with_derivative(2, 0, 0.5_f64)` gives `Ok((-0.5, 2.0))`.
+
+#### zernike
+
+**In plain words:** Tells you the value of one Zernike term at a point given by radius and angle. Use it for one term at one point.
+
+**Inputs:** `n`, `m`, `rho`, `theta` (radians) and `norm`.
+
+**Result:** The value: the radial part times the normal factor times `cos(m theta)` or `sin(|m| theta)`.
+
+**It fails when:** the order is not valid, `rho` is outside 0 to 1, or `theta` is NaN or infinite.
+
+**Method:** The radial polynomial times the angle factor.
+
+**Example:** `zernike(2, 0, 1.0_f64, 0.3, Normalisation::Unit)` gives `Ok(1.0)`.
+
+#### zernike_with_gradient
+
+**In plain words:** Tells you the value of one term at a point `(x, y)` and its slopes in `x` and `y`. Use it for ray slopes. The slopes are finite at the centre.
+
+**Inputs:** `n`, `m`, `x`, `y` and `norm`.
+
+**Result:** A triple: the value, `dZ/dx` and `dZ/dy`, per unit of the disc radius.
+
+**It fails when:** the order is not valid, or the point is not finite or is outside the unit disc.
+
+**Method:** The term is a polynomial in `x` and `y` (the real or imaginary part of `(x + i y)^|m|` times a polynomial in `x^2 + y^2`), so there is no division by `rho`.
+
+**Example:** `zernike_with_gradient(1, 1, 0.5_f64, 0.25, Normalisation::Unit)` gives `Ok((0.5, 1.0, 0.0))`.
+
+#### osa_to_nm
+
+**In plain words:** Tells you the orders `(n, m)` of the OSA/ANSI term with index `j`. Use it to read a coefficient list in the OSA/ANSI order.
+
+**Inputs:** `j` (from 0).
+
+**Result:** The pair `(n, m)`, with `j = (n (n + 2) + m) / 2`.
+
+**It fails when:** the order `n` of the index is above `MAX_ORDER`.
+
+**Method:** Whole-number arithmetic on the block of `n + 1` indices of each `n`.
+
+**Example:** `osa_to_nm(4)` gives `Ok((2, 0))`.
+
+#### nm_to_osa
+
+**In plain words:** Tells you the OSA/ANSI index of the term `(n, m)`. It is the inverse of `osa_to_nm`.
+
+**Inputs:** `n` and `m`.
+
+**Result:** The index `j`, from 0.
+
+**It fails when:** `n` is above `MAX_ORDER`, `|m|` is above `n`, or `n - |m|` is odd.
+
+**Method:** The formula `j = (n (n + 2) + m) / 2`.
+
+**Example:** `nm_to_osa(2, -2)` gives `Ok(3)`.
+
+#### noll_to_nm
+
+**In plain words:** Tells you the orders `(n, m)` of the Noll term with index `j`. Use it to read a coefficient list in the Noll order.
+
+**Inputs:** `j` (from 1).
+
+**Result:** The pair `(n, m)`. For `m` not 0, an even `j` is a cosine term and an odd `j` a sine term.
+
+**It fails when:** `j` is 0, or the order `n` of the index is above `MAX_ORDER`.
+
+**Method:** Whole-number arithmetic: the block of `n`, then the place of `|m|` in the block, then the sign from the parity of `j`.
+
+**Example:** `noll_to_nm(5)` gives `Ok((2, -2))`.
+
+#### nm_to_noll
+
+**In plain words:** Tells you the Noll index of the term `(n, m)`. It is the inverse of `noll_to_nm`.
+
+**Inputs:** `n` and `m`.
+
+**Result:** The index `j`, from 1.
+
+**It fails when:** `n` is above `MAX_ORDER`, `|m|` is above `n`, or `n - |m|` is odd.
+
+**Method:** The same rules as `noll_to_nm`, solved for `j`.
+
+**Example:** `nm_to_noll(2, 0)` gives `Ok(4)`.
+
+#### zernike_wavefront
+
+**In plain words:** Tells you the value of a wavefront that is a sum of Zernike terms with your coefficients. Use it to evaluate a measured or designed wavefront at a point.
+
+**Inputs:** `coeffs` (a list, with the first element for piston), `order`, `norm`, `rho` and `theta`.
+
+**Result:** The sum of each coefficient times its term, in the unit of the coefficients.
+
+**It fails when:** `coeffs` is empty or has a value that is NaN or infinite, or `rho` or `theta` is not valid.
+
+**Method:** The sum of the terms of `zernike`; no memory is allocated.
+
+**Example:** `zernike_wavefront(&[0.5_f64, 0.0, 0.0], IndexOrder::Osa, Normalisation::Unit, 0.3, 1.0)` gives `Ok(0.5)`.
+
+#### zernike_wavefront_with_gradient
+
+**In plain words:** Tells you the wavefront at a point `(x, y)` and its slopes in `x` and `y`. Use it for the tilt of the rays.
+
+**Inputs:** `coeffs`, `order`, `norm`, `x` and `y`.
+
+**Result:** A triple: the value, `dW/dx` and `dW/dy`.
+
+**It fails when:** the same inputs fail as for `zernike_wavefront`, or the point is outside the unit disc.
+
+**Method:** The sum of the terms of `zernike_with_gradient`.
+
+**Example:** `zernike_wavefront_with_gradient(&[0.0_f64, 0.0, 2.0], IndexOrder::Osa, Normalisation::Unit, 0.5, 0.0)` gives `Ok((1.0, 2.0, 0.0))`.
+
+#### zernike_fit_work_len
+
+**In plain words:** Tells you how long the work slice for `zernike_fit` must be. Use it to size the memory before the fit.
+
+**Inputs:** `ncoeffs`, the number of coefficients.
+
+**Result:** `(ncoeffs + 1)^2`.
+
+**It fails when:** it does not fail.
+
+**Method:** A square factor, a vector for the right side, a row and one spare place.
+
+**Example:** `zernike_fit_work_len(3)` gives 16.
+
+#### zernike_fit
+
+**In plain words:** Finds the coefficients that fit a wavefront to values at points in the unit disc, in the least-squares sense. Use it to turn measured samples into Zernike coefficients.
+
+**Inputs:** `order`, `norm`, `xs`, `ys` (the points), `values` (the wavefront at the points), `coeffs` (written; its length is the number of terms) and `work` (at least `zernike_fit_work_len` places).
+
+**Result:** Nothing; `coeffs` holds the fitted coefficients, in the unit of `values`.
+
+**It fails when:** the lists differ in length or are empty, `work` is too short, there are fewer points than coefficients, a point is outside the disc, a value is NaN or infinite, or the points do not fix the coefficients (for example all points at one place).
+
+**Method:** A QR factorisation, built by one Givens rotation for each point, then a back substitution. It does not form the normal equations.
+
+**Example:** the nine points of a 3 by 3 grid with the wavefront `0.5 + 2 x` fit to `[0.5, 0.0, 2.0]` in the OSA order, within `1e-12`.
+
+#### zernike_rms
+
+**In plain words:** Tells you the root-mean-square wavefront error over the disc, with the mean (piston) taken out. Use it as the usual quality figure.
+
+**Inputs:** `coeffs`, `order` and `norm`.
+
+**Result:** The root of the sum of the squares of the coefficients without piston (for `Orthonormal`; `Unit` terms are weighted by their mean square), in the unit of the coefficients.
+
+**It fails when:** `coeffs` is empty or has a value that is NaN or infinite.
+
+**Method:** The terms are orthogonal on the disc, so no sample points are needed.
+
+**Example:** `zernike_rms(&[7.0_f64, 3.0, 4.0], IndexOrder::Osa, Normalisation::Orthonormal)` gives `Ok(5.0)`.
+
+#### zernike_rms_total
+
+**In plain words:** Tells you the root-mean-square value of the wavefront with the piston included. Use it when the mean level counts too.
+
+**Inputs:** as for `zernike_rms`.
+
+**Result:** The root of the sum of all squares, weighted as in `zernike_rms`.
+
+**It fails when:** the same inputs fail as for `zernike_rms`.
+
+**Method:** The same rule with the piston term kept.
+
+**Example:** `zernike_rms_total(&[3.0_f64, 4.0], IndexOrder::Noll, Normalisation::Orthonormal)` gives `Ok(5.0)`.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
