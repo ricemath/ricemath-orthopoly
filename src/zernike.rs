@@ -93,8 +93,8 @@ fn norm_factor<T: Float>(n: usize, a: usize, norm: Normalisation) -> T {
     match norm {
         Normalisation::Unit => T::ONE,
         Normalisation::Orthonormal => {
-            let k = if a == 0 { 1.0 } else { 2.0 };
-            T::from_f64(k * (n as f64 + 1.0)).sqrt()
+            let k = if a == 0 { T::ONE } else { T::TWO };
+            (k * (T::from_usize(n) + T::ONE)).sqrt()
         }
     }
 }
@@ -344,20 +344,26 @@ fn term_xy<T: Float>(n: usize, m: isize, a: usize, x: T, y: T, norm: Normalisati
     )
 }
 
+fn wide(n: usize) -> u64 {
+    u64::try_from(n).unwrap_or(u64::MAX)
+}
+
+fn narrow(v: u64) -> Result<usize, Error> {
+    usize::try_from(v).map_err(|_| Error::OrderTooLarge {
+        name: "j",
+        value: usize::MAX,
+        max: MAX_ORDER,
+    })
+}
+
+/// The largest `n` with `n (n + 1) / 2 <= j`, by the exact integer square root.
 fn block_of(j: u64) -> u64 {
-    // the largest n with n (n + 1) / 2 <= j
-    let mut n = ((((8.0 * j as f64 + 1.0).sqrt()) - 1.0) / 2.0) as u64;
-    while n * (n + 1) / 2 > j {
-        n -= 1;
-    }
-    while (n + 1) * (n + 2) / 2 <= j {
-        n += 1;
-    }
-    n
+    let root = (u128::from(j) * 8 + 1).isqrt();
+    u64::try_from((root - 1) / 2).unwrap_or(u64::MAX)
 }
 
 fn limit_n(n: u64) -> Result<usize, Error> {
-    let n = usize::try_from(n).unwrap_or(usize::MAX);
+    let n = narrow(n)?;
     check_order("j", n)?;
     Ok(n)
 }
@@ -385,11 +391,11 @@ fn limit_n(n: u64) -> Result<usize, Error> {
 /// - [`nm_to_osa`] for the inverse.
 /// - [`noll_to_nm`] for the Noll order.
 pub fn osa_to_nm(j: usize) -> Result<(usize, isize), Error> {
-    let j = j as u64;
+    let j = wide(j);
     let n = limit_n(block_of(j))?;
-    let nn = n as i64;
-    let m = 2 * j as i64 - nn * (nn + 2);
-    Ok((n, m as isize))
+    let nn = i128::from(wide(n));
+    let m = i128::from(j) * 2 - nn * (nn + 2);
+    Ok((n, isize::try_from(m).map_err(|_| bad("j", "does not fit"))?))
 }
 
 /// The OSA/ANSI index `j` (from 0) of the term `(n, m)`. Use it to place a term in a
@@ -417,8 +423,9 @@ pub fn osa_to_nm(j: usize) -> Result<(usize, isize), Error> {
 /// - [`nm_to_noll`] for the Noll order.
 pub fn nm_to_osa(n: usize, m: isize) -> Result<usize, Error> {
     check_nm(n, m)?;
-    let t = (n * (n + 2)) as i64 + m as i64;
-    Ok((t / 2) as usize)
+    let nn = i128::from(wide(n));
+    let t = nn * (nn + 2) + i128::try_from(m).unwrap_or(0);
+    narrow(u64::try_from(t / 2).unwrap_or(u64::MAX))
 }
 
 /// The order `(n, m)` of the Noll term with index `j` (counted from 1). Use it to read a
@@ -450,14 +457,15 @@ pub fn noll_to_nm(j: usize) -> Result<(usize, isize), Error> {
     if j == 0 {
         return Err(bad("j", "the Noll index starts at 1"));
     }
-    let p0 = (j - 1) as u64;
+    let p0 = wide(j - 1);
     let n = limit_n(block_of(p0))?;
-    let p = p0 - (n as u64) * (n as u64 + 1) / 2;
+    let p = p0 - wide(n) * (wide(n) + 1) / 2;
     let a = if n % 2 == 0 {
         2 * p.div_ceil(2)
     } else {
         2 * (p / 2) + 1
-    } as isize;
+    };
+    let a = isize::try_from(a).map_err(|_| bad("j", "does not fit"))?;
     let m = if a == 0 || j % 2 == 0 { a } else { -a };
     Ok((n, m))
 }
@@ -487,14 +495,14 @@ pub fn noll_to_nm(j: usize) -> Result<(usize, isize), Error> {
 /// - [`nm_to_osa`] for the OSA/ANSI order.
 pub fn nm_to_noll(n: usize, m: isize) -> Result<usize, Error> {
     let a = check_nm(n, m)?;
-    let base = n * (n + 1) / 2;
+    let base = wide(n) * (wide(n) + 1) / 2;
     if a == 0 {
-        return Ok(base + 1);
+        return narrow(base + 1);
     }
     // two terms share |m|, at the positions a - 1 and a of the block (counted from 0)
-    let first = base + a;
+    let first = base + wide(a);
     let want_even = m > 0;
-    Ok(if (first % 2 == 0) == want_even {
+    narrow(if (first % 2 == 0) == want_even {
         first
     } else {
         first + 1
