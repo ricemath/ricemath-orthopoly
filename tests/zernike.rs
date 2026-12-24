@@ -236,7 +236,7 @@ fn fit_errors() {
     ));
     // a point outside the disc
     let mut bx = xs.clone();
-    bx[3] = 1.0;
+    bx[3] = 2.0;
     assert!(matches!(
         fit(&bx, &ys, &values, &mut c, &mut work),
         Err(Error::InvalidInput { name: "x", .. })
@@ -303,7 +303,8 @@ fn rms_agrees_with_quadrature() {
             s2 += a * w * w;
         }
     }
-    let (mean, mean_sq) = (2.0 * s1, 2.0 * s2);
+    // mean over the disc = 2 * int rho d rho * average over theta; the nodes give 0.5 * sum
+    let (mean, mean_sq) = (s1, s2);
     let rms = zernike_rms(&coeffs, IndexOrder::Noll, UNIT).unwrap();
     let total = zernike_rms_total(&coeffs, IndexOrder::Noll, UNIT).unwrap();
     assert!((total * total - mean_sq).abs() < 1e-12);
