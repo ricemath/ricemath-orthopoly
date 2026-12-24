@@ -110,6 +110,26 @@ Family codes: `RM_ORTHOPOLY_FAMILY_LEGENDRE` 0, `CHEBYSHEV_T` 1, `CHEBYSHEV_U` 2
 `LAGUERRE` 5 (a is alpha), `GEGENBAUER` 6 (a is lambda), `JACOBI` 7 (a and b are alpha and beta).
 Calls on separate data may run at the same time.
 
+## Measured inputs and uncertainty
+
+Plain calls do not change. Each plain function name is also a generic name. A plain call selects the
+original procedure. A call with `rm_measured` arguments selects the measured one.
+
+```fortran
+status = rm_orthopoly_legendre_p(3_c_size_t, 0.5_c_double, c_loc(y), c_loc(detail))             ! plain
+status = rm_orthopoly_legendre_p(3_c_size_t, rm_measured(0.5_c_double, 0.01_c_double), res)     ! measured
+```
+
+- Measured arguments follow the plain input order: parameters, then `x`. `n` stays an integer.
+- `res` is `rm_measured_result` (`rm_measured_result_f32` for the `_f32` generics). For a `_with_derivative`
+  call it is an array of 2. It holds `value`, `std_dev`, `note` and `grad(1:k)`, the gradient with respect to the inputs.
+- Optional `detail` receives the error detail. Optional `corr` is a square correlation matrix; omit it for the identity.
+- The call returns the plain status codes plus `RM_ORTHOPOLY_BAD_STD_DEV` (10), `RM_ORTHOPOLY_BAD_CORRELATION` (11)
+  and `RM_ORTHOPOLY_UNAVAILABLE` (12). `res` stays unchanged on a non-zero status.
+- Notes: `rm_orthopoly_note_kind(res%note)` gives `RM_ORTHOPOLY_NOTE_NONE`, `RM_ORTHOPOLY_NOTE_NEAR_LIMIT` or
+  `RM_ORTHOPOLY_NOTE_UNAVAILABLE`. `rm_orthopoly_note_input(res%note)` gives the 1-based input.
+  `rm_orthopoly_note_text(res%note)` gives the text.
+
 ## Functions
 
 The `###` titles use the names of the function page. Each Fortran name has the prefix `rm_orthopoly_`.
