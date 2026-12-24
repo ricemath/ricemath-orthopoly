@@ -1,6 +1,0 @@
-- Plan: add _u and _propagate forms for grouped-input functions (recurrence_coefficients first), following src/uncertain.rs; add reference rows, Monte Carlo test, docs.
-- Why: docs/uncertainty-scope.md lists these as in scope but Rust rows closed without them.
-- Step 1: read AGENTS.md, PLAN.md, uncertainty-scope.md, src/uncertain.rs, src/recurrence.rs.
-- Step 2 (turn ~6): appended recurrence_coefficients_u/_propagate + jets + digamma to src/uncertain.rs. Next: export in lib.rs, build, Rust test in tests/.
-- Step 3 (turn ~11): tests/uncertain_recurrence_coefficients.rs 6 pass. Committing; next run gate and fix fmt/clippy.
-- Step 4 (turn ~20): gate fails only on README.md (Rust page needs ### for new crate-root fns; README not in scope). Wrote NEEDS_OWNER.json. Committing WIP; stopping.
