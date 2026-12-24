@@ -12,7 +12,7 @@ use ricemath_orthopoly::assoc_legendre::{
     assoc_legendre_p_with_dtheta, complex_spherical_harmonic, real_spherical_harmonic,
 };
 use ricemath_orthopoly::gauss_legendre::gauss_legendre;
-use ricemath_orthopoly::{Error, MAX_ORDER, legendre_p};
+use ricemath_orthopoly::{Error, Float, MAX_ORDER, legendre_p};
 
 const FIXTURE: &str = include_str!("fixtures/assoc_legendre.tsv");
 const CS: Phase = Phase::CondonShortley;
@@ -55,6 +55,14 @@ fn rows() -> Vec<Row> {
             }
         })
         .collect()
+}
+
+fn isz(l: usize) -> isize {
+    isize::try_from(l).unwrap()
+}
+
+fn fl(n: usize) -> f64 {
+    f64::from(u32::try_from(n).unwrap())
 }
 
 fn close(got: f64, want: f64) -> f64 {
@@ -147,8 +155,8 @@ fn angle_derivatives_match_the_oracle_including_the_poles() {
 #[test]
 fn f32_agrees_with_the_oracle_at_low_degree() {
     for r in rows().iter().filter(|r| r.kind == "val" && r.l <= 20) {
-        let got = assoc_legendre_p_orthonormal(r.l, r.m, <f32 as Float>::from_f64(r.arg), CS)
-            .unwrap();
+        let got =
+            assoc_legendre_p_orthonormal(r.l, r.m, <f32 as Float>::from_f64(r.arg), CS).unwrap();
         let want = r.vals[1].unwrap();
         assert!(
             (f64::from(got) - want).abs() <= want.abs() * 2e-4 + 1e-5,
@@ -187,12 +195,12 @@ fn addition_theorem_holds() {
     let cg = t1.cos() * t2.cos() + t1.sin() * t2.sin() * (p1 - p2).cos();
     for l in [1_usize, 2, 5, 12, 40] {
         let mut sum = 0.0;
-        for m in -(l as isize)..=(l as isize) {
+        for m in -isz(l)..=isz(l) {
             let (ar, ai) = complex_spherical_harmonic(l, m, t1, p1, CS).unwrap();
             let (br, bi) = complex_spherical_harmonic(l, m, t2, p2, CS).unwrap();
             sum += ar * br + ai * bi;
         }
-        let want = (2 * l + 1) as f64 / (4.0 * PI) * legendre_p(l, cg).unwrap();
+        let want = fl(2 * l + 1) / (4.0 * PI) * legendre_p(l, cg).unwrap();
         assert!((sum - want).abs() < 1e-13, "l={l} sum={sum} want={want}");
     }
 }
@@ -201,7 +209,7 @@ fn addition_theorem_holds() {
 fn harmonic_relations_between_complex_real_and_negative_order() {
     let (t, p) = (1.1_f64, 0.9);
     for l in 0..=6_usize {
-        for m in 1..=(l as isize) {
+        for m in 1..=isz(l) {
             let (re, im) = complex_spherical_harmonic(l, m, t, p, CS).unwrap();
             let (nr, ni) = complex_spherical_harmonic(l, -m, t, p, CS).unwrap();
             let s = if m % 2 == 0 { 1.0 } else { -1.0 };
@@ -247,7 +255,7 @@ fn orthonormality_by_a_gauss_legendre_rule() {
 fn degree_2000_near_a_pole_keeps_the_sum_rule_without_underflow() {
     // P0^2 + 2 sum_{m>0} Pm^2 = (2l + 1) / (4 pi) for the orthonormal functions.
     let l = 2000;
-    let want = (2 * l + 1) as f64 / (4.0 * PI);
+    let want = fl(2 * l + 1) / (4.0 * PI);
     for x in [1.0 - 2.0_f64.powi(-20), 0.3, 0.0, -1.0] {
         let mut sum = assoc_legendre_p_orthonormal(l, 0, x, CS).unwrap().powi(2);
         for m in 1..=l {
@@ -289,7 +297,7 @@ fn each_limited_argument_gives_an_error() {
         assoc_legendre_p_orthonormal(MAX_ORDER + 1, 0, 0.5_f64, CS),
         Err(Error::OrderTooLarge { name: "l", .. })
     ));
-    for x in [f64::NAN, f64::INFINITY, 1.0000001, -2.0] {
+    for x in [f64::NAN, f64::INFINITY, 1.000_000_1, -2.0] {
         assert!(matches!(
             assoc_legendre_p_schmidt(2, 1, x, CS),
             Err(Error::InvalidInput { name: "x", .. })
