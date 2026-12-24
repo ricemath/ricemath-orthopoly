@@ -10,7 +10,6 @@ import ctypes as ct
 import warnings
 from collections.abc import Iterator
 from numbers import Real
-from typing import Any
 
 from ._errors import check
 from ._native import LIB, Detail
@@ -78,10 +77,10 @@ def _correlation(objs: list[object | None], stds: list[float]) -> list[float] | 
 def propagate(
     name: str,
     kind: str,
-    real: Any,
+    real: type,
     call: tuple[int, tuple[str, ...]],
     args: list[object],
-) -> Any:
+) -> object:
     """Call the C ``_propagate`` function; ``call`` is the order and the input names."""
     count, names = call
     suffix = "_f32" if real == ct.c_float else ""
