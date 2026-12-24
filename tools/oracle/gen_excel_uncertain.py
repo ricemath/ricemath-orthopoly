@@ -45,6 +45,7 @@ function deviation(value: unknown, name: string): number {
   }
   return value;
 }
+const at = (inputs: MeasuredInput[], k: number): MeasuredInput => inputs[k] ?? 0;
 const note = (result: MeasuredResult): string =>
   result.warnings.map((w): string => w.message).join("; ");
 const row = (result: MeasuredResult): Cell[] => [result.value, result.stdDev, note(result)];
@@ -90,7 +91,7 @@ for fn, cid, js, desc, ins in FAMILIES:
             + "".join(f" * {d}\n" for d in docs)
             + " * @returns Rows of value, std_dev, note; the note is empty or the near_limit text.\n */\n"
         )
-        args = ", ".join(f"v[{k}] as MeasuredInput" for k in range(len(ins)))
+        args = ", ".join(f"at(v, {k})" for k in range(len(ins)))
         names = ", ".join(f'"{i}"' for i in ins)
         out.append(
             f"export function {name}({', '.join(params)}): Grid {{\n"

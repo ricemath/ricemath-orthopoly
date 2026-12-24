@@ -24,6 +24,7 @@ function deviation(value: unknown, name: string): number {
   }
   return value;
 }
+const at = (inputs: MeasuredInput[], k: number): MeasuredInput => inputs[k] ?? 0;
 const note = (result: MeasuredResult): string =>
   result.warnings.map((w): string => w.message).join("; ");
 const row = (result: MeasuredResult): Cell[] => [result.value, result.stdDev, note(result)];
@@ -60,7 +61,7 @@ function measured(
  */
 export function chebyshev_t_u(n: number, x: number, x_sd: number): Grid {
   return measured(
-    (m, v): MeasuredResult | MeasuredPair => engine().f64.chebyshevT(m, v[0] as MeasuredInput),
+    (m, v): MeasuredResult | MeasuredPair => engine().f64.chebyshevT(m, at(v, 0)),
     n,
     [x],
     [x_sd],
@@ -77,8 +78,7 @@ export function chebyshev_t_u(n: number, x: number, x_sd: number): Grid {
  */
 export function chebyshev_t_with_derivative_u(n: number, x: number, x_sd: number): Grid {
   return measured(
-    (m, v): MeasuredResult | MeasuredPair =>
-      engine().f64.chebyshevTWithDerivative(m, v[0] as MeasuredInput),
+    (m, v): MeasuredResult | MeasuredPair => engine().f64.chebyshevTWithDerivative(m, at(v, 0)),
     n,
     [x],
     [x_sd],
@@ -95,7 +95,7 @@ export function chebyshev_t_with_derivative_u(n: number, x: number, x_sd: number
  */
 export function chebyshev_u_u(n: number, x: number, x_sd: number): Grid {
   return measured(
-    (m, v): MeasuredResult | MeasuredPair => engine().f64.chebyshevU(m, v[0] as MeasuredInput),
+    (m, v): MeasuredResult | MeasuredPair => engine().f64.chebyshevU(m, at(v, 0)),
     n,
     [x],
     [x_sd],
@@ -112,8 +112,7 @@ export function chebyshev_u_u(n: number, x: number, x_sd: number): Grid {
  */
 export function chebyshev_u_with_derivative_u(n: number, x: number, x_sd: number): Grid {
   return measured(
-    (m, v): MeasuredResult | MeasuredPair =>
-      engine().f64.chebyshevUWithDerivative(m, v[0] as MeasuredInput),
+    (m, v): MeasuredResult | MeasuredPair => engine().f64.chebyshevUWithDerivative(m, at(v, 0)),
     n,
     [x],
     [x_sd],
@@ -138,8 +137,7 @@ export function gegenbauer_c_u(
   x_sd: number,
 ): Grid {
   return measured(
-    (m, v): MeasuredResult | MeasuredPair =>
-      engine().f64.gegenbauerC(m, v[0] as MeasuredInput, v[1] as MeasuredInput),
+    (m, v): MeasuredResult | MeasuredPair => engine().f64.gegenbauerC(m, at(v, 0), at(v, 1)),
     n,
     [lambda, x],
     [lambda_sd, x_sd],
@@ -165,7 +163,7 @@ export function gegenbauer_c_with_derivative_u(
 ): Grid {
   return measured(
     (m, v): MeasuredResult | MeasuredPair =>
-      engine().f64.gegenbauerCWithDerivative(m, v[0] as MeasuredInput, v[1] as MeasuredInput),
+      engine().f64.gegenbauerCWithDerivative(m, at(v, 0), at(v, 1)),
     n,
     [lambda, x],
     [lambda_sd, x_sd],
@@ -182,7 +180,7 @@ export function gegenbauer_c_with_derivative_u(
  */
 export function hermite_h_u(n: number, x: number, x_sd: number): Grid {
   return measured(
-    (m, v): MeasuredResult | MeasuredPair => engine().f64.hermiteH(m, v[0] as MeasuredInput),
+    (m, v): MeasuredResult | MeasuredPair => engine().f64.hermiteH(m, at(v, 0)),
     n,
     [x],
     [x_sd],
@@ -199,8 +197,7 @@ export function hermite_h_u(n: number, x: number, x_sd: number): Grid {
  */
 export function hermite_h_with_derivative_u(n: number, x: number, x_sd: number): Grid {
   return measured(
-    (m, v): MeasuredResult | MeasuredPair =>
-      engine().f64.hermiteHWithDerivative(m, v[0] as MeasuredInput),
+    (m, v): MeasuredResult | MeasuredPair => engine().f64.hermiteHWithDerivative(m, at(v, 0)),
     n,
     [x],
     [x_sd],
@@ -217,7 +214,7 @@ export function hermite_h_with_derivative_u(n: number, x: number, x_sd: number):
  */
 export function hermite_he_u(n: number, x: number, x_sd: number): Grid {
   return measured(
-    (m, v): MeasuredResult | MeasuredPair => engine().f64.hermiteHe(m, v[0] as MeasuredInput),
+    (m, v): MeasuredResult | MeasuredPair => engine().f64.hermiteHe(m, at(v, 0)),
     n,
     [x],
     [x_sd],
@@ -234,8 +231,7 @@ export function hermite_he_u(n: number, x: number, x_sd: number): Grid {
  */
 export function hermite_he_with_derivative_u(n: number, x: number, x_sd: number): Grid {
   return measured(
-    (m, v): MeasuredResult | MeasuredPair =>
-      engine().f64.hermiteHeWithDerivative(m, v[0] as MeasuredInput),
+    (m, v): MeasuredResult | MeasuredPair => engine().f64.hermiteHeWithDerivative(m, at(v, 0)),
     n,
     [x],
     [x_sd],
@@ -264,8 +260,7 @@ export function jacobi_p_u(
   x_sd: number,
 ): Grid {
   return measured(
-    (m, v): MeasuredResult | MeasuredPair =>
-      engine().f64.jacobiP(m, v[0] as MeasuredInput, v[1] as MeasuredInput, v[2] as MeasuredInput),
+    (m, v): MeasuredResult | MeasuredPair => engine().f64.jacobiP(m, at(v, 0), at(v, 1), at(v, 2)),
     n,
     [alpha, beta, x],
     [alpha_sd, beta_sd, x_sd],
@@ -295,12 +290,7 @@ export function jacobi_p_with_derivative_u(
 ): Grid {
   return measured(
     (m, v): MeasuredResult | MeasuredPair =>
-      engine().f64.jacobiPWithDerivative(
-        m,
-        v[0] as MeasuredInput,
-        v[1] as MeasuredInput,
-        v[2] as MeasuredInput,
-      ),
+      engine().f64.jacobiPWithDerivative(m, at(v, 0), at(v, 1), at(v, 2)),
     n,
     [alpha, beta, x],
     [alpha_sd, beta_sd, x_sd],
@@ -317,7 +307,7 @@ export function jacobi_p_with_derivative_u(
  */
 export function laguerre_l_u(n: number, x: number, x_sd: number): Grid {
   return measured(
-    (m, v): MeasuredResult | MeasuredPair => engine().f64.laguerreL(m, v[0] as MeasuredInput),
+    (m, v): MeasuredResult | MeasuredPair => engine().f64.laguerreL(m, at(v, 0)),
     n,
     [x],
     [x_sd],
@@ -334,8 +324,7 @@ export function laguerre_l_u(n: number, x: number, x_sd: number): Grid {
  */
 export function laguerre_l_with_derivative_u(n: number, x: number, x_sd: number): Grid {
   return measured(
-    (m, v): MeasuredResult | MeasuredPair =>
-      engine().f64.laguerreLWithDerivative(m, v[0] as MeasuredInput),
+    (m, v): MeasuredResult | MeasuredPair => engine().f64.laguerreLWithDerivative(m, at(v, 0)),
     n,
     [x],
     [x_sd],
@@ -360,8 +349,7 @@ export function gen_laguerre_l_u(
   x_sd: number,
 ): Grid {
   return measured(
-    (m, v): MeasuredResult | MeasuredPair =>
-      engine().f64.genLaguerreL(m, v[0] as MeasuredInput, v[1] as MeasuredInput),
+    (m, v): MeasuredResult | MeasuredPair => engine().f64.genLaguerreL(m, at(v, 0), at(v, 1)),
     n,
     [alpha, x],
     [alpha_sd, x_sd],
@@ -387,7 +375,7 @@ export function gen_laguerre_l_with_derivative_u(
 ): Grid {
   return measured(
     (m, v): MeasuredResult | MeasuredPair =>
-      engine().f64.genLaguerreLWithDerivative(m, v[0] as MeasuredInput, v[1] as MeasuredInput),
+      engine().f64.genLaguerreLWithDerivative(m, at(v, 0), at(v, 1)),
     n,
     [alpha, x],
     [alpha_sd, x_sd],
@@ -404,7 +392,7 @@ export function gen_laguerre_l_with_derivative_u(
  */
 export function legendre_p_u(n: number, x: number, x_sd: number): Grid {
   return measured(
-    (m, v): MeasuredResult | MeasuredPair => engine().f64.legendreP(m, v[0] as MeasuredInput),
+    (m, v): MeasuredResult | MeasuredPair => engine().f64.legendreP(m, at(v, 0)),
     n,
     [x],
     [x_sd],
@@ -421,8 +409,7 @@ export function legendre_p_u(n: number, x: number, x_sd: number): Grid {
  */
 export function legendre_p_with_derivative_u(n: number, x: number, x_sd: number): Grid {
   return measured(
-    (m, v): MeasuredResult | MeasuredPair =>
-      engine().f64.legendrePWithDerivative(m, v[0] as MeasuredInput),
+    (m, v): MeasuredResult | MeasuredPair => engine().f64.legendrePWithDerivative(m, at(v, 0)),
     n,
     [x],
     [x_sd],

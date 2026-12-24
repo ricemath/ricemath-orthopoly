@@ -56,7 +56,7 @@ await test("Given the reference table, when the _U functions run, then std_dev a
     }
     checked++;
   }
-  assert.ok(checked > 100, `checked ${checked}`);
+  assert.ok(checked > 100, `checked ${String(checked)}`);
 });
 
 await test("Given an empty or exact std_dev, when called, then std_dev is 0 and the note is empty", (): void => {
