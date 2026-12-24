@@ -44,7 +44,7 @@ is
    --  the number of measured inputs of the call). The default is identity.
    type Correlation is array (1 .. 3, 1 .. 3) of Real;
    Independent : constant Correlation :=
-     ((1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0));
+     [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]];
 
    type Note_Kind is (No_Note, Near_Limit);
    type Input_Name is (No_Input, Lambda, Alpha, Beta, X);
@@ -149,7 +149,7 @@ private
       Ok       : Boolean := False;
       Val, Dev : Real := 0.0;
       Count    : Natural := 0;
-      Grad     : Gradient (1 .. 3) := (others => 0.0);
+      Grad     : Gradient (1 .. 3) := [others => 0.0];
       Warn     : Note;
    end record;
 end Ricemath_Orthopoly_Uncertain;
