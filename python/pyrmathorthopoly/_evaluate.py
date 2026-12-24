@@ -27,7 +27,7 @@ def _make(name: str, parameters: tuple[str, ...], kind: str, suffix: str) -> Cal
     )
     native = getattr(LIB, f"rm_orthopoly_{name}")
 
-    def evaluate(*args: float, **kwargs: float) -> Any:
+    def evaluate(*args: float, **kwargs: float) -> Any:  # noqa: ANN401
         bound = signature.bind(*args, **kwargs).arguments
         count = bound["length" if kind == "_all" else "n"]
         if not isinstance(count, int) or count < 0 or count > ct.c_size_t(-1).value:

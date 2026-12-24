@@ -6,8 +6,9 @@
 import struct
 from unittest import TestCase
 
-import pyrmathorthopoly as reference
 import pytest
+
+import pyrmathorthopoly as reference
 from pyrmathorthopoly import _native_pyo3 as op
 from pyrmathorthopoly._evaluate import FUNCTIONS
 

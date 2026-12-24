@@ -8,8 +8,9 @@ import struct
 from pathlib import Path
 from unittest import TestCase
 
-import pyrmathorthopoly as op
 import pytest
+
+import pyrmathorthopoly as op
 
 equal = TestCase().assertEqual
 F = op.Family

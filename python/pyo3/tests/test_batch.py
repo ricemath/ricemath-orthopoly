@@ -8,6 +8,7 @@ from typing import Literal
 from unittest import TestCase
 
 import pytest
+
 from pyrmathorthopoly import _native_pyo3 as op
 
 equal = TestCase().assertEqual

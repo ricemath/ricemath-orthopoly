@@ -11,8 +11,9 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Any, cast
 
-import pyrmathorthopoly as op
 import pytest
+
+import pyrmathorthopoly as op
 from pyrmathorthopoly import _uncertain
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -26,14 +27,14 @@ STD = 1e-4
 class Lin:
     """Linear measured number: terms maps a noise key to its coefficient (an offline stand-in)."""
 
-    def __init__(self, nominal: float, std_dev: float, terms: dict | None = None) -> None:
+    def __init__(self, nominal: float, std_dev: float, terms: dict | None = None) -> None:  # noqa: D107
         self.nominal, self.std_dev = nominal, std_dev
         self.terms = {id(self): std_dev} if terms is None else terms
 
-    def __sub__(self, other: float) -> "Lin":
+    def __sub__(self, other: float) -> "Lin":  # noqa: D105
         return Lin(self.nominal - other, self.std_dev, dict(self.terms))
 
-    def __rmul__(self, gain: float) -> "Lin":
+    def __rmul__(self, gain: float) -> "Lin":  # noqa: D105
         return Lin(
             gain * self.nominal,
             abs(gain) * self.std_dev,
@@ -53,14 +54,14 @@ class Lin:
 
     __add__ = __radd__ = lambda self, other: self._add(other, 1.0)
 
-    def sub_result(self, other: "Lin") -> "Lin":
+    def sub_result(self, other: "Lin") -> "Lin":  # noqa: D102
         return self._add(other, -1.0)
 
-    def covariance(self, other: "Lin") -> float:
+    def covariance(self, other: "Lin") -> float:  # noqa: D102
         return sum(v * other.terms.get(k, 0.0) for k, v in self.terms.items())
 
 
-def reference_rows() -> list[tuple[str, str, int, list[float], list[float]]]:
+def reference_rows() -> list[tuple[str, str, int, list[float], list[float]]]:  # noqa: D103
     rows = []
     for line in REFERENCE.read_text().splitlines():
         if line.startswith("#") or not line:
@@ -133,7 +134,7 @@ def test_mixed_plain_and_exact_inputs() -> None:
 def test_correlations_across_calls() -> None:
     """Given a shared input in two calls, when subtracted, then the std_dev follows the slopes."""
     x = Lin(0.3, 0.01)
-    a, b = cast(Any, op.legendre_p(3, x)), cast(Any, op.chebyshev_t(3, x))
+    a, b = cast("Any", op.legendre_p(3, x)), cast("Any", op.chebyshev_t(3, x))
     assert a.sub_result(a).std_dev == 0.0
     slope = (7.5 * 0.09 - 1.5) - (12 * 0.09 - 3)
     assert a.sub_result(b).std_dev == pytest.approx(abs(slope) * 0.01, rel=1e-9)
@@ -168,9 +169,9 @@ def test_invalid_inputs_and_batch() -> None:
         op.gen_laguerre_l(2, Lin(-2.0, 0.1), 0.3)
     assert caught.value.name == "alpha"
     with pytest.raises(TypeError, match="batch"):
-        op.legendre_p_all(cast(Any, Lin(0.3, 0.1)), 3)
+        op.legendre_p_all(cast("Any", Lin(0.3, 0.1)), 3)
     with pytest.raises(TypeError, match="nominal"):
-        op.legendre_p(2, cast(Any, SimpleNamespace(nominal="a", std_dev=1.0)))
+        op.legendre_p(2, cast("Any", SimpleNamespace(nominal="a", std_dev=1.0)))
     with pytest.raises(ValueError, match="nonnegative integers"):
         op.legendre_p(Lin(2.0, 0.1), 0.3)  # type: ignore[arg-type]
 
@@ -199,7 +200,8 @@ def test_unavailable_outputs() -> None:
 def test_partial_unavailable_result_prints() -> None:
     """Given one unavailable field from C, when built, then it is None with a printable reason."""
 
-    def fake(count, value, std, corr, out_v, out_s, out_note, out_g, detail):
+    def fake(*args: Any) -> int:
+        out_v, out_note, out_g = args[4], args[6], args[7]
         out_v[0], out_v[1] = 2.0, 3.0
         out_note[0], out_note[1] = 0, 2 | (1 << 8)
         out_g[0] = 1.0
@@ -207,7 +209,7 @@ def test_partial_unavailable_result_prints() -> None:
 
     stub = SimpleNamespace(
         rm_orthopoly_legendre_p_with_derivative_propagate=fake,
-        rm_orthopoly_note_text=lambda note: b"unavailable: no valid std_dev",
+        rm_orthopoly_note_text=lambda _note: b"unavailable: no valid std_dev",
     )
     original = _uncertain.LIB
     _uncertain.LIB = stub  # type: ignore[assignment]

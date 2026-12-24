@@ -12,6 +12,7 @@ from pathlib import Path
 from unittest import TestCase
 
 import pytest
+
 from pyrmathorthopoly import _native_pyo3 as op
 
 HELPER = Path(__file__).resolve().parents[2] / "tests" / "_transcript.py"
