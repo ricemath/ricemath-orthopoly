@@ -79,7 +79,8 @@ def propagate(
 ) -> Any:
     """Call the C ``_propagate`` function and build the measured result."""
     suffix = "_f32" if real is ct.c_float else ""
-    native = getattr(LIB, f"rm_orthopoly_{name}_propagate{suffix}")
+    base = name.removesuffix(suffix)
+    native = getattr(LIB, f"rm_orthopoly_{base}_propagate{suffix}")
     triples = [_measured(a) for a in args]
     size, outs = len(triples), 2 if kind else 1
     value = (real * size)(*[t[0] for t in triples])

@@ -156,7 +156,7 @@ def test_invalid_inputs_and_batch() -> None:
         op.legendre_p_all(Lin(0.3, 0.1), 3)
     with pytest.raises(TypeError, match="nominal"):
         op.legendre_p(2, SimpleNamespace(nominal="a", std_dev=1.0))
-    with pytest.raises(TypeError):
+    with pytest.raises(ValueError, match="nonnegative integers"):
         op.legendre_p(Lin(2.0, 0.1), 0.3)  # type: ignore[arg-type]
 
 
