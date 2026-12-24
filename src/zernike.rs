@@ -150,7 +150,8 @@ fn check_disc<T: Float>(x: T, y: T) -> Result<(), Error> {
     Ok(())
 }
 
-/// The radial Zernike polynomial `R_n^|m|(rho)` with `R_n^m(1) = 1`.
+/// The radial Zernike polynomial `R_n^|m|(rho)` with `R_n^m(1) = 1`. Use it for the radial
+/// profile of one term.
 ///
 /// # Usage
 ///
@@ -183,7 +184,8 @@ pub fn zernike_radial<T: Float>(n: usize, m: isize, rho: T) -> Result<T, Error> 
     Ok(sign_pow::<T>(k) * powu(rho, a) * p)
 }
 
-/// The radial Zernike polynomial and its derivative in `rho`.
+/// The radial Zernike polynomial and its derivative in `rho`. Use it when you need the slope
+/// along the radius too.
 ///
 /// # Usage
 ///
@@ -215,7 +217,8 @@ pub fn zernike_radial_with_derivative<T: Float>(
     radial_pair(n, a, rho)
 }
 
-/// The Zernike polynomial `Z_n^m(rho, theta)` in polar form.
+/// The Zernike polynomial `Z_n^m(rho, theta)` in polar form. Use it to evaluate one term at a
+/// point given by radius and angle.
 ///
 /// # Usage
 ///
@@ -260,7 +263,8 @@ pub fn zernike<T: Float>(
     Ok(if m > 0 { r * arg.cos() } else { r * arg.sin() })
 }
 
-/// The Zernike polynomial at a point `(x, y)` of the unit disc, with `dZ/dx` and `dZ/dy`.
+/// The Zernike polynomial at a point `(x, y)` of the unit disc, with `dZ/dx` and `dZ/dy`. Use
+/// it when you need the slopes of one term, also at the centre.
 ///
 /// # Usage
 ///
@@ -358,7 +362,8 @@ fn limit_n(n: u64) -> Result<usize, Error> {
     Ok(n)
 }
 
-/// The order `(n, m)` of the OSA/ANSI term with index `j` (counted from 0).
+/// The order `(n, m)` of the OSA/ANSI term with index `j` (counted from 0). Use it to read a
+/// coefficient list that is in the OSA/ANSI order.
 ///
 /// # Usage
 ///
@@ -387,7 +392,8 @@ pub fn osa_to_nm(j: usize) -> Result<(usize, isize), Error> {
     Ok((n, m as isize))
 }
 
-/// The OSA/ANSI index `j` (from 0) of the term `(n, m)`.
+/// The OSA/ANSI index `j` (from 0) of the term `(n, m)`. Use it to place a term in a
+/// coefficient list in the OSA/ANSI order.
 ///
 /// # Usage
 ///
@@ -415,7 +421,8 @@ pub fn nm_to_osa(n: usize, m: isize) -> Result<usize, Error> {
     Ok((t / 2) as usize)
 }
 
-/// The order `(n, m)` of the Noll term with index `j` (counted from 1).
+/// The order `(n, m)` of the Noll term with index `j` (counted from 1). Use it to read a
+/// coefficient list that is in the Noll order.
 ///
 /// # Usage
 ///
@@ -455,7 +462,8 @@ pub fn noll_to_nm(j: usize) -> Result<(usize, isize), Error> {
     Ok((n, m))
 }
 
-/// The Noll index `j` (from 1) of the term `(n, m)`.
+/// The Noll index `j` (from 1) of the term `(n, m)`. Use it to place a term in a coefficient
+/// list in the Noll order.
 ///
 /// # Usage
 ///
@@ -510,7 +518,8 @@ fn check_coeffs<T: Float>(coeffs: &[T]) -> Result<(), Error> {
     Ok(())
 }
 
-/// The wavefront `W(rho, theta) = sum c_i Z_i(rho, theta)` from its coefficients.
+/// The wavefront `W(rho, theta) = sum c_i Z_i(rho, theta)` from its coefficients. Use it to
+/// evaluate a measured or designed wavefront at a point.
 ///
 /// # Usage
 ///
@@ -554,7 +563,8 @@ pub fn zernike_wavefront<T: Float>(
     Ok(w)
 }
 
-/// The wavefront at `(x, y)` with `dW/dx` and `dW/dy`.
+/// The wavefront at `(x, y)` with `dW/dx` and `dW/dy`. Use it when you need the wavefront
+/// slopes (the ray tilt) at a point.
 ///
 /// # Usage
 ///
@@ -598,7 +608,8 @@ pub fn zernike_wavefront_with_gradient<T: Float>(
     Ok((w, wx, wy))
 }
 
-/// The length of the work slice that [`zernike_fit`] needs for `ncoeffs` coefficients.
+/// The length of the work slice that [`zernike_fit`] needs for `ncoeffs` coefficients. Use it
+/// to size the work memory before a fit.
 ///
 /// # Usage
 ///
@@ -620,6 +631,7 @@ pub fn zernike_fit_work_len(ncoeffs: usize) -> usize {
 }
 
 /// Fits the coefficients of a wavefront to values at points in the unit disc (least squares).
+/// Use it to turn measured wavefront samples into Zernike coefficients.
 ///
 /// # Usage
 ///
