@@ -2276,6 +2276,9 @@ fn to_f64_family<T: Float>(f: Family<T>) -> Family<f64> {
 ///
 /// # How it fits
 ///
+/// Choose [`recurrence_coefficients`] when the inputs are exact. Use
+/// [`recurrence_coefficients_u`] for the call without a matrix.
+///
 /// The gradient is exact for `k >= 1` and for the weight integral `beta_0`, where it uses the digamma
 /// function to double precision. A Jacobi `alpha_k` at `alpha = beta` is smooth through that
 /// point: its gradient is nonzero, so it is not set to zero.
