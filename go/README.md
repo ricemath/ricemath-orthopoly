@@ -12,7 +12,7 @@ This Go module is a port of the Rust crate `ricemath-orthopoly`. It uses the Go 
 
 - **Versions:** Go 1.24 or newer. The module has no other module to fetch and needs no C compiler.
 - **Platforms:** each platform that Go supports. The module is pure Go. The tests build it for Linux (arm64 and s390x), macOS (arm64), Windows (amd64) and WebAssembly (js/wasm).
-- **Release:** the Go module is not released today, so `go get` does not work yet. Build it from a checkout.
+- **Release:** install with `go get ricemath.com/orthopoly@v0.1.2`. To build from a checkout instead, see below.
 
 Get the code and run its tests:
 
