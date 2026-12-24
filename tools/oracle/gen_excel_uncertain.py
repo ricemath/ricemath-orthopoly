@@ -95,7 +95,7 @@ for fn, cid, js, desc, ins in FAMILIES:
             f"/**\n * Evaluate the {desc} {what}with standard deviations: a row for each output.\n"
             f" * @customfunction {ident}\n"
             + "".join(f" * {d}\n" for d in docs)
-            + " * @returns Rows of value, std_dev, note; note is empty or the near_limit text.\n */\n"
+            + " * @returns Rows of value, std_dev, note; note is empty or near_limit text.\n */\n"
         )
         args = ", ".join(f"at(v, {k})" for k in range(len(ins)))
         names = ", ".join(f'"{i}"' for i in ins)
