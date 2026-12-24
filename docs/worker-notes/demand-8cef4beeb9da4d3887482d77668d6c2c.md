@@ -3,3 +3,4 @@
 - gate step added; full gate cannot run here (missing tools), step run alone passes; committing
 - 2026-12-24T20:33:00Z launcher: no commit for 61 s; 266 s elapsed. Files changed so far: .gitignore, cobol/tests/.grok-write-06fce832097848568ae83f3054d5de5c.tmp, docs/worker-notes/demand-8cef4beeb9da4d3887482d77668d6c2c.md, tools/check_tracked_scratch.py, tools/gate.sh.
 - 2026-12-24T20:34:05Z launcher: no commit for 60 s; 331 s elapsed. Files changed so far: .gitignore, cobol/tests/.grok-write-06fce832097848568ae83f3054d5de5c.tmp, docs/worker-notes/demand-8cef4beeb9da4d3887482d77668d6c2c.md, tools/check_tracked_scratch.py, tools/gate.sh.
+- 2026-12-24T20:35:08Z launcher: no commit for 61 s; 394 s elapsed. Files changed so far: .gitignore, cobol/tests/.grok-write-06fce832097848568ae83f3054d5de5c.tmp, docs/worker-notes/demand-8cef4beeb9da4d3887482d77668d6c2c.md, tools/check_tracked_scratch.py, tools/gate.sh.
