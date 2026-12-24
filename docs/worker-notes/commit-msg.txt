@@ -1,0 +1,6 @@
+Regenerate assoc_legendre MANIFEST line from the generator
+
+The generator sha256 in tests/fixtures/MANIFEST was stale; reran
+tools/oracle/gen_assoc_legendre.py (fixture bytes unchanged).
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
