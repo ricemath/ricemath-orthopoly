@@ -106,7 +106,7 @@ static void replay_value_only(int i, const char *ord, const double *in, const do
     }
     CHECK(T[i].val(order_of(ord), in, u, NULL, &o1, &s1, &n1, g1, &d) == 0);
     CHECK(bits(o1) == bits(ov[0]));
-    for (k = 0; k < T[i].nin && k < 3; k++) {
+    for (k = 0; k < T[i].nin; k++) {
         CHECK(close_to(g1[k], want[k]));
     }
 }
