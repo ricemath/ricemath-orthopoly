@@ -35,7 +35,7 @@
 //! waves or micrometres), and the root-mean-square error has that unit too. The first-order
 //! uncertainty forms (`_u`) are not added; the reason is in `docs/expansion/zernike-polynomials-rs.md`.
 
-use crate::error::{Error, check_finite, check_len, check_order, check_slice};
+use crate::error::{Error, MAX_ORDER, check_finite, check_len, check_order, check_slice};
 use crate::float::Float;
 use crate::jacobi::{jacobi_p, jacobi_p_with_derivative};
 
@@ -704,57 +704,65 @@ pub fn zernike_fit<T: Float>(
     if xs.len() < nc {
         return Err(bad("points", "fewer points than coefficients"));
     }
-    for i in 0..xs.len() {
-        check_disc(xs[i], ys[i])?;
-        if !values[i].is_finite() {
+    for ((&x, &y), &v) in xs.iter().zip(ys).zip(values) {
+        check_disc(x, y)?;
+        if !v.is_finite() {
             return Err(bad("values", "must be finite"));
         }
     }
-    let work = &mut work[..zernike_fit_work_len(nc)];
+    let len = zernike_fit_work_len(nc);
+    let work = work.get_mut(..len).ok_or(bad("work", "too short"))?;
     work.fill(T::ZERO);
     let (r, rest) = work.split_at_mut(nc * nc);
     let (d, rest) = rest.split_at_mut(nc);
-    let row = &mut rest[..nc];
-    for p in 0..xs.len() {
+    let (row, _) = rest.split_at_mut(nc);
+    for ((&x, &y), &value) in xs.iter().zip(ys).zip(values) {
         for (i, slot) in row.iter_mut().enumerate() {
             let (n, m) = term_nm(order, i)?;
-            *slot = term_xy(n, m, m.unsigned_abs(), xs[p], ys[p], norm).0;
+            *slot = term_xy(n, m, m.unsigned_abs(), x, y, norm).0;
         }
-        let mut b = values[p];
-        for i in 0..nc {
-            let ai = row[i];
+        let mut b = value;
+        for (i, (r_row, di)) in r.chunks_exact_mut(nc).zip(d.iter_mut()).enumerate() {
+            let ai = row.get(i).copied().unwrap_or(T::ZERO);
             if ai == T::ZERO {
                 continue;
             }
-            let rii = r[i * nc + i];
+            let rii = r_row.get(i).copied().unwrap_or(T::ZERO);
             let h = rii.hypot(ai);
             let (c, s) = (rii / h, ai / h);
-            r[i * nc + i] = h;
-            for j in i + 1..nc {
-                let (rij, aj) = (r[i * nc + j], row[j]);
-                r[i * nc + j] = c * rij + s * aj;
-                row[j] = c * aj - s * rij;
+            if let Some(slot) = r_row.get_mut(i) {
+                *slot = h;
             }
-            let di = d[i];
-            d[i] = c * di + s * b;
-            b = c * b - s * di;
+            for (rij, aj) in r_row.iter_mut().zip(row.iter_mut()).skip(i + 1) {
+                let (p, q) = (*rij, *aj);
+                *rij = c * p + s * q;
+                *aj = c * q - s * p;
+            }
+            let old = *di;
+            *di = c * old + s * b;
+            b = c * b - s * old;
         }
     }
-    let mut scale = T::ZERO;
-    for i in 0..nc {
-        scale = scale.max(r[i * nc + i].abs());
-    }
+    let scale = r
+        .chunks_exact(nc)
+        .enumerate()
+        .fold(T::ZERO, |acc, (i, r_row)| {
+            acc.max(r_row.get(i).copied().unwrap_or(T::ZERO).abs())
+        });
     let tol = scale * T::EPSILON * T::from_usize(nc);
-    for i in (0..nc).rev() {
-        let mut sum = d[i];
-        for j in i + 1..nc {
-            sum = sum - r[i * nc + j] * coeffs[j];
+    for (i, (r_row, &di)) in r.chunks_exact(nc).zip(d.iter()).enumerate().rev() {
+        let (head, tail) = coeffs.split_at_mut(i + 1);
+        let mut sum = di;
+        for (rij, cj) in r_row.iter().skip(i + 1).zip(tail.iter()) {
+            sum = sum - *rij * *cj;
         }
-        let rii = r[i * nc + i];
+        let rii = r_row.get(i).copied().unwrap_or(T::ZERO);
         if rii.abs() <= tol {
             return Err(bad("points", "the points do not fix the coefficients"));
         }
-        coeffs[i] = sum / rii;
+        if let Some(out) = head.last_mut() {
+            *out = sum / rii;
+        }
     }
     Ok(())
 }
@@ -775,8 +783,8 @@ fn mean_square<T: Float>(
         let w = match norm {
             Normalisation::Orthonormal => T::ONE,
             Normalisation::Unit => {
-                let k = if m == 0 { 1.0 } else { 2.0 };
-                T::ONE / T::from_f64(k * (n as f64 + 1.0))
+                let k = if m == 0 { T::ONE } else { T::TWO };
+                T::ONE / (k * (T::from_usize(n) + T::ONE))
             }
         };
         sum = sum + c * c * w;
