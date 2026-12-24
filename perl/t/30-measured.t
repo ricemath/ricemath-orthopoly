@@ -27,8 +27,10 @@ my $two = Math::RiceMath::Orthopoly::gen_laguerre_l( 1, 1, { value => 0.5, std_d
 is( $two->{value}, 1.5, 'plain number mixed with a record keeps argument order' );
 
 open my $fh, '<', $ref or croak "reference: $!";
+my @rows = <$fh>;
+close $fh or croak "reference: $!";
 my $checked = 0;
-while ( my $line = <$fh> ) {
+for my $line (@rows) {
     chomp $line;
     next if $line =~ /\A\#/xms;
     my ( $name, $out, $n, $in, $grad ) = split /\t/xms, $line;
@@ -48,7 +50,6 @@ while ( my $line = <$fh> ) {
     }
     $checked++;
 }
-close $fh or croak "reference: $!";
 ok( $checked > 100, 'reference rows were compared' );
 
 # Scenario: Perl input errors
@@ -81,3 +82,5 @@ like( "@warn", qr/near_limit.*alpha/xms, 'carp names near_limit and the input' )
     ok( defined $r->{value} || defined $r->{unavailable}, 'seam output is a result or unavailable' );
 }
 done_testing;
+
+1;
