@@ -179,7 +179,7 @@ def gen_laguerre_l_with_derivative(n: int, alpha: float, x: float) -> _Pair: ...
 @overload
 def gen_laguerre_l_with_derivative(n: int, alpha: float | _Measured, x: float | _Measured) -> UncertainResult: ...
 @overload
-def gen_laguerre_l_with_derivative_f32(n: int, alpha: float, x: float) -> _Pair: ...
+def gen_laguerre_l_with_derivative_f32(n: int, alpha: float, x: float) -> _Pair: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def gen_laguerre_l_with_derivative_f32(
     n: int, alpha: float | _Measured, x: float | _Measured
@@ -213,13 +213,13 @@ def jacobi_p_f32(n: int, alpha: float, beta: float, x: float) -> float: ...  # p
 @overload
 def jacobi_p_f32(n: int, alpha: float | _Measured, beta: float | _Measured, x: float | _Measured) -> _Measured: ...
 @overload
-def jacobi_p_with_derivative(n: int, alpha: float, beta: float, x: float) -> _Pair: ...
+def jacobi_p_with_derivative(n: int, alpha: float, beta: float, x: float) -> _Pair: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def jacobi_p_with_derivative(
     n: int, alpha: float | _Measured, beta: float | _Measured, x: float | _Measured
 ) -> UncertainResult: ...
 @overload
-def jacobi_p_with_derivative_f32(n: int, alpha: float, beta: float, x: float) -> _Pair: ...
+def jacobi_p_with_derivative_f32(n: int, alpha: float, beta: float, x: float) -> _Pair: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def jacobi_p_with_derivative_f32(
     n: int, alpha: float | _Measured, beta: float | _Measured, x: float | _Measured
