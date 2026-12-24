@@ -69,7 +69,7 @@ contains
     integer :: i
     ok = .true.
     do i = 1, len_trim(name)
-      if (detail%name(i) /= name(i:i)) ok = .false.
+      if (detail%name(i:i) /= name(i:i)) ok = .false.
     end do
   end function same_name
 
