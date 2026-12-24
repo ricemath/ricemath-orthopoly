@@ -29,32 +29,37 @@ is( $exact->{std_dev}, 0, 'zero uncertainty is exact' );
 my $two = Math::RiceMath::Orthopoly::gen_laguerre_l( 1, 1, { value => 0.5, std_dev => 0.5 } );
 is( $two->{value}, 1.5, 'plain number mixed with a record keeps argument order' );
 
-open my $fh, '<', $ref or croak "reference: $!";
-my @rows = <$fh>;
-close $fh or croak "reference: $!";
-my $checked = 0;
-for my $line (@rows) {
-    chomp $line;
-    next if $line =~ /\A\#/xms;
-    my ( $name, $out, $n, $in, $grad ) = split /\t/xms, $line;
-    my @in   = split /,/xms, $in;
-    my @want = split /,/xms, $grad;
-    my $fn   = $out eq 'deriv' ? "${name}_with_derivative" : $name;
-    my $code = Math::RiceMath::Orthopoly->can($fn) or next;
-    my @warn;
-    local $SIG{__WARN__} = sub { push @warn, @_ };
-    my @args = map { +{ value => $_, std_dev => 1e-9 } } @in;
-    my $r    = $code->( $n, @args );
-    $r = $r->{derivative} if $out eq 'deriv';
-    next if !defined $r->{value};
+# The reference table is in the repository checkout only, not in the tarball.
+SKIP: {
+    skip( 'repository checkout required', 1 ) if !-e $ref;
+    open my $fh, '<', $ref or croak "reference: $!";
+    my @rows = <$fh>;
+    close $fh or croak "reference: $!";
+    my $checked = 0;
+    for my $line (@rows) {
+        chomp $line;
+        next if $line =~ /\A\#/xms;
+        my ( $name, $out, $n, $in, $grad ) = split /\t/xms, $line;
+        my @in   = split /,/xms, $in;
+        my @want = split /,/xms, $grad;
+        my $fn   = $out eq 'deriv' ? "${name}_with_derivative" : $name;
+        my $code = Math::RiceMath::Orthopoly->can($fn) or next;
+        my @warn;
+        local $SIG{__WARN__} = sub { push @warn, @_ };
+        my @args = map { +{ value => $_, std_dev => 1e-9 } } @in;
+        my $r    = $code->( $n, @args );
+        $r = $r->{derivative} if $out eq 'deriv';
+        next if !defined $r->{value};
 
-    for my $i ( 0 .. $#want ) {
-        my $got = $r->{gradient}[$i];
-        ok( abs( $got - $want[$i] ) <= 1e-8 * ( 1 + abs $want[$i] ), "$fn gradient $i" ) or last;
+        for my $i ( 0 .. $#want ) {
+            my $got = $r->{gradient}[$i];
+            ok( abs( $got - $want[$i] ) <= 1e-8 * ( 1 + abs $want[$i] ), "$fn gradient $i" )
+                or last;
+        }
+        $checked++;
     }
-    $checked++;
+    ok( $checked > 100, 'reference rows were compared' );
 }
-ok( $checked > 100, 'reference rows were compared' );
 
 # Scenario: Perl input errors
 for my $bad ( -1, $inf, $inf - $inf ) {
