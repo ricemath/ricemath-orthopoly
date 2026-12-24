@@ -27,6 +27,7 @@ MODULES = [
     "gauss_classical",
     "series",
     "discrete",
+    "assoc_legendre",
 ]
 KEYS = [
     "name",

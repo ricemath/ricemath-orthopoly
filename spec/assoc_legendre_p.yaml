@@ -1,0 +1,40 @@
+# Spec of public routines; checked by tools/check_specs.py.
+name: assoc_legendre_p
+module: assoc_legendre
+status: implemented
+row: ORTHOPOLY-ASSOCIATED-LEGENDRE-RS
+functions: [assoc_legendre_p, assoc_legendre_p_orthonormal, assoc_legendre_p_schmidt, assoc_legendre_p_with_dtheta, assoc_legendre_p_orthonormal_with_dtheta, assoc_legendre_p_schmidt_with_dtheta, assoc_legendre_p_all, assoc_legendre_p_orthonormal_all, assoc_legendre_p_schmidt_all, complex_spherical_harmonic, real_spherical_harmonic]
+signatures: |
+  pub fn assoc_legendre_p<T: Float>(l: usize, m: usize, x: T, phase: Phase) -> Result<T, Error>
+  pub fn assoc_legendre_p_orthonormal<T: Float>(l: usize, m: usize, x: T, phase: Phase) -> Result<T, Error>
+  pub fn assoc_legendre_p_schmidt<T: Float>(l: usize, m: usize, x: T, phase: Phase) -> Result<T, Error>
+  pub fn assoc_legendre_p_with_dtheta<T: Float>(l: usize, m: usize, theta: T, phase: Phase) -> Result<(T, T), Error>
+  pub fn assoc_legendre_p_orthonormal_with_dtheta<T: Float>(l: usize, m: usize, theta: T, phase: Phase) -> Result<(T, T), Error>
+  pub fn assoc_legendre_p_schmidt_with_dtheta<T: Float>(l: usize, m: usize, theta: T, phase: Phase) -> Result<(T, T), Error>
+  pub fn assoc_legendre_p_all<T: Float>(lmax: usize, x: T, phase: Phase, out: &mut [T]) -> Result<(), Error>
+  pub fn assoc_legendre_p_orthonormal_all<T: Float>(lmax: usize, x: T, phase: Phase, out: &mut [T]) -> Result<(), Error>
+  pub fn assoc_legendre_p_schmidt_all<T: Float>(lmax: usize, x: T, phase: Phase, out: &mut [T]) -> Result<(), Error>
+  pub fn complex_spherical_harmonic<T: Float>(l: usize, m: isize, theta: T, phi: T, phase: Phase) -> Result<(T, T), Error>
+  pub fn real_spherical_harmonic<T: Float>(l: usize, m: isize, theta: T, phi: T, phase: Phase) -> Result<T, Error>
+summary: "associated Legendre functions (plain, orthonormal, Schmidt), angle derivatives, full tables, spherical harmonics at one point"
+fixture: assoc_legendre.tsv val
+formula: "(l - m) p_l = (2l - 1) x p_{l-1} - (l + m - 1) p_{l-2}; p_m = (2m - 1)!! (1 - x^2)^(m/2); p_{m+1} = (2m + 1) x p_m"
+range_note: "0 <= m <= l <= MAX_ORDER, x in [-1, 1], theta in [0, pi], phi finite; fixtures: l in {0..3, 5, 8, 13, 20, 50, 200, 2000}; the plain value is NA in the fixture beyond f64 range and overflows to infinity in the crate"
+citations:
+  - source: "Associated Legendre functions, derived here from the definition P_l^m = (1 - x^2)^(m/2) d^m P_l / dx^m (the three-term recurrence in the degree and the sectorial start value)"
+    locator: missing
+    read: none
+  - source: "Condon-Shortley phase and the Schmidt semi-normalisation (named by method only)"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 80+ digits over exact integer coefficients of the derivative of P_l (tools/oracle/gen_assoc_legendre.py); values and angle derivatives, three normalisations, Condon-Shortley phase"
+    test: tests/assoc_legendre.rs
+  - route: X
+    what: "no scipy route (its sign and scale conventions differ); an independent second route by Gauss-Legendre orthonormality and the addition theorem, with the crate's own quadrature and polynomial routines"
+    test: tests/assoc_legendre.rs
+  - route: P
+    what: "properties: addition theorem, orthonormality, the sum rule at degree 2000, complex and real harmonic relations, fill call equals single calls, one invalid input per limited argument"
+    test: tests/assoc_legendre.rs
+types: [f32, f64]
