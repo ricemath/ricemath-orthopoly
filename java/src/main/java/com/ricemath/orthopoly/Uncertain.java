@@ -45,7 +45,7 @@ final class Uncertain {
             MemorySegment outNote = a.allocate(4L * k, 4);
             MemorySegment outGrad = a.allocate(8L * k * count, 8);
             MemorySegment err = Native.err(a);
-            Native.check((int) Native.fn(name, "i", "lppppppppp".substring(0, 9))
+            Native.check((int) Native.fn(name, "i", "lpppppppp")
                 .invokeExact(n, v, s, c, outValue, outStd, outNote, outGrad, err), err);
             Propagated[] result = new Propagated[k];
             for (int j = 0; j < k; j++) {
