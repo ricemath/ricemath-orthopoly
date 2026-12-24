@@ -2327,7 +2327,8 @@ pub fn recurrence_coefficients_propagate<T: Float>(
 ///
 /// # How it fits
 ///
-/// The `_propagate` form takes plain values and standard deviations, and gives the gradient.
+/// The [`recurrence_coefficients_propagate`] form takes plain values and standard deviations,
+/// and gives the gradient.
 ///
 /// # Examples
 ///
