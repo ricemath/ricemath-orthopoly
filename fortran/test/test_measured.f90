@@ -21,7 +21,7 @@ program test_measured
   status = rm_orthopoly_legendre_p(3_c_size_t, rm_measured(0.5_c_double, 0.01_c_double), r1)
   call need(status == 0, "measured status")
   call need(r1%value == y, "nominal bits")
-  call need(abs(r1%grad(1) - (-0.375_c_double)) < 1.0e-14_c_double, "gradient")
+  call need(abs(r1%grad(1) - 0.375_c_double) < 1.0e-14_c_double, "gradient")
   call need(abs(r1%std_dev - 0.00375_c_double) < 1.0e-14_c_double, "std_dev")
   call need(r1%note == 0, "no note")
 
