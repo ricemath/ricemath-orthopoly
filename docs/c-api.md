@@ -2507,6 +2507,156 @@ Newest first. Only changes that a C user can see are here. The [full change log]
 
 If you find a fault or have a question, open an issue: [the issues page](https://github.com/ricemath/ricemath-orthopoly/issues).
 
+## Numbers with an uncertainty
+
+Some inputs come from a measurement and have a standard deviation. The optional headers `ricemath_orthopoly_uncertain.h` and `ricemath_orthopoly_measured.h` give each function a second call that takes the standard deviation and returns one with the result. The plain header and the plain calls do not change. Both optional headers are in the `include/` folder of the prebuilt archive, next to `ricemath_orthopoly.h`.
+
+### Plain and measured calls side by side
+
+| | Plain call | Measured call |
+|---|---|---|
+| Header | `ricemath_orthopoly.h` | `ricemath_orthopoly_measured.h` |
+| Name | `rm_orthopoly_gen_laguerre_l(n, alpha, x, &out, &detail)` | `rm_orthopoly_gen_laguerre_l_u(n, alpha, x, &out, &detail)` |
+| `float` name | `rm_orthopoly_gen_laguerre_l_f32` | `rm_orthopoly_gen_laguerre_l_f32_u` |
+| Real inputs | `double alpha, double x` | `rm_measured alpha, rm_measured x`, each `{value, std_dev}` |
+| Output | `double *out` | `rm_measured_out *out`: `value`, `std_dev`, `note` and `reserved` (zero) |
+| With derivative | two `double` outputs | one `rm_measured_pair_out` with `value` and `derivative` |
+
+- **Input order and units:** the order of the parameters is the plain order. Each real input is replaced by one `rm_measured` that you pass by value. The `std_dev` is in the same unit as its `value`. It must be finite and not negative.
+- **Exact inputs:** a standard deviation of `0` means the input is exact. The order `n` is always exact. `recurrence_coefficients` has no measured call, because its inputs are exact.
+- **Independent inputs:** the measured calls treat the inputs as independent. For a full correlation matrix use the lower-level form at the end of this section.
+
+### Errors and notes
+
+A call returns a status. Look at the status first. A status other than `RM_ORTHOPOLY_OK` is an error. The output is not changed, and `detail` names the reason. These errors are new:
+
+- `10` (`RM_ORTHOPOLY_BAD_STD_DEV`): a standard deviation is not finite or is negative. `detail.name` is `std_dev`.
+- `11` (`RM_ORTHOPOLY_BAD_CORRELATION`): the correlation matrix of the lower-level form is not valid.
+- `12` (`RM_ORTHOPOLY_UNAVAILABLE`): no output has a valid standard deviation.
+
+The plain status codes also apply. For example, an `x` outside the range of the function gives status `1` and an output that is not changed.
+
+Then read the `note` of each output, **also when the status is `0`**. The low 8 bits of the note are the kind. The other bits are the one-based position of the input that caused it.
+
+- `RM_ORTHOPOLY_NOTE_NONE` (0): the standard deviation is valid.
+- `RM_ORTHOPOLY_NOTE_NEAR_LIMIT` (1, `near_limit`): the status is `0` and the standard deviation is valid, but an input is within 2 standard deviations of the limit of its range (for example `alpha` near -1 for the generalized Laguerre polynomial) or of a corner. The estimate from a straight line may be too small there. Treat the result with care.
+- `RM_ORTHOPOLY_NOTE_UNAVAILABLE` (2, `unavailable`): the status is `0`, but this output has no valid standard deviation. Its `value`, `std_dev` and gradient are NaN. Do not use them. This happens when the calculation of one of several outputs, for example the derivative of a Hermite polynomial of high order, overflows. The other outputs keep their own notes and valid values.
+
+`rm_orthopoly_note_text(note)` returns a static text for the kind. You must not free it or change it. You can keep it as long as the program runs. The text starts with the name of the kind, for example `near_limit: input 1 is within 2 standard deviations of its limit or a corner`. For no note the text is `no note`.
+
+### Example
+
+This program calls the plain and the measured function, checks the status, and reads the note of each output.
+
+```c
+/* Build and run as described in "Numbers with an uncertainty" of docs/c-api.md. */
+#include "ricemath_orthopoly_measured.h"
+#include <math.h>
+#include <stdio.h>
+
+/* Print one measured output. The note is read even when the status is 0. */
+static void show(const char *label, const rm_measured_out *o) {
+    if ((o->note & 255u) == RM_ORTHOPOLY_NOTE_UNAVAILABLE) {
+        printf("%s: unavailable (%s)\n", label, rm_orthopoly_note_text(o->note));
+        return;
+    }
+    printf("%s: %.6g +- %.3g", label, o->value, o->std_dev);
+    if (o->note != RM_ORTHOPOLY_NOTE_NONE) {
+        printf(" [warning: %s]", rm_orthopoly_note_text(o->note));
+    }
+    printf("\n");
+}
+
+/* Call the measured generalized Laguerre value and report the status before any output. */
+static void run_value(const char *label, double alpha, double alpha_sd, double x, double x_sd) {
+    rm_measured_out out;
+    rm_orthopoly_error detail;
+    int32_t status = rm_orthopoly_gen_laguerre_l_u(
+        3, (rm_measured){alpha, alpha_sd}, (rm_measured){x, x_sd}, &out, &detail);
+    if (status != RM_ORTHOPOLY_OK) {
+        printf("%s: error %d, name = %s\n", label, (int)status, detail.name);
+        return;
+    }
+    show(label, &out);
+}
+
+/* Print a value and derivative pair of the Hermite polynomial; return 1 when only one is unavailable. */
+static int run_pair(const char *label, size_t n, double x, double sd, int quiet) {
+    rm_measured_pair_out out;
+    rm_orthopoly_error detail;
+    int32_t status = rm_orthopoly_hermite_h_with_derivative_u(n, (rm_measured){x, sd}, &out, &detail);
+    int value_gone = (out.value.note & 255u) == RM_ORTHOPOLY_NOTE_UNAVAILABLE;
+    int derivative_gone = (out.derivative.note & 255u) == RM_ORTHOPOLY_NOTE_UNAVAILABLE;
+    if (status != RM_ORTHOPOLY_OK) {
+        if (!quiet) {
+            printf("%s\n  error %d\n", label, (int)status);
+        }
+        return 0;
+    }
+    if (quiet && value_gone == derivative_gone) {
+        return 0;
+    }
+    printf("%s\n", label);
+    show("  value", &out.value);
+    show("  derivative", &out.derivative);
+    return 1;
+}
+
+int main(void) {
+    double plain;
+    rm_orthopoly_error detail;
+    static const double points[4] = {2.0, 6.0, 20.0, 60.0};
+    size_t n;
+    int32_t status = rm_orthopoly_gen_laguerre_l(3, 0.5, 1.2, &plain, &detail);
+    if (status != RM_ORTHOPOLY_OK) {
+        return 1;
+    }
+    printf("plain L_3(0.5; 1.2) = %.6g\n", plain);
+    run_value("ordinary", 0.5, 0.01, 1.2, 0.05);
+    run_value("near the limit", -0.95, 0.05, 1.2, 0.05);
+    run_value("bad std_dev", 0.5, -1.0, 1.2, 0.05);
+    run_value("outside the range", -2.0, 0.01, 1.2, 0.05);
+    run_pair("pair, ordinary", 3, 0.5, 0.01, 0);
+    run_pair("pair, too large", 100, 1e30, 1.0, 0);
+    /* Look for an order where only one output of the pair is unavailable. */
+    for (n = 4; n < 2000; ++n) {
+        double x = points[n % 4];
+        if (run_pair("pair, one output unavailable", n, x, 0.001, 1)) {
+            break;
+        }
+    }
+    return 0;
+}
+```
+
+Output:
+
+```text
+plain L_3(0.5; 1.2) = -0.8305
+ordinary: -0.8305 +- 0.0448
+near the limit: -0.0855625 +- 0.0503 [warning: near_limit: input 1 is within 2 standard deviations of its limit or a corner]
+bad std_dev: error 10, name = std_dev
+outside the range: error 1, name = alpha
+pair, ordinary
+  value: -5 +- 0.06
+  derivative: -6 +- 0.24
+pair, too large
+  error 12
+pair, one output unavailable
+  value: -5.64938e+151 +- 2.77e+149
+  derivative: unavailable (unavailable: this output has no valid standard deviation)
+```
+
+### The lower-level form with linked inputs
+
+The `_propagate` functions in `ricemath_orthopoly_uncertain.h` take arrays for all inputs together. Use them when the inputs are not independent, or when you want the gradient of each output. The inputs are `value[n]`, `std_dev[n]` and an optional row-major `corr[n*n]` in the order of the plain function (the parameters, then `x`). `NULL` for `corr` means independent inputs. The outputs are `out_value[k]`, `out_std_dev[k]`, `out_note[k]` and an optional row-major `out_grad[k*n]` (`NULL` skips it). Here `k` is 1 for a value function and 2 (value, then derivative) for a `_with_derivative_propagate` function. The status codes and the notes are the same as above, and the output is not changed when the status is not `0`.
+
+```h
+int32_t rm_orthopoly_legendre_p_propagate(size_t n, const double *value, const double *std_dev,
+    const double *corr, double *out_value, double *out_std_dev, uint32_t *out_note,
+    double *out_grad, rm_orthopoly_error *detail);
+```
+
 ## Technical notes
 
 This part is for people who maintain the library.
