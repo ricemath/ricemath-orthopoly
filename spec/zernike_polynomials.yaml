@@ -1,0 +1,43 @@
+# Spec of public routines; checked by tools/check_specs.py.
+name: zernike_polynomials
+module: zernike
+status: implemented
+row: ORTHOPOLY-ZERNIKE-POLYNOMIALS-RS
+functions: [zernike_radial, zernike_radial_with_derivative, zernike, zernike_with_gradient, osa_to_nm, nm_to_osa, noll_to_nm, nm_to_noll, zernike_wavefront, zernike_wavefront_with_gradient, zernike_fit_work_len, zernike_fit, zernike_rms, zernike_rms_total]
+signatures: |
+  pub fn zernike_radial<T: Float>(n: usize, m: isize, rho: T) -> Result<T, Error>
+  pub fn zernike_radial_with_derivative<T: Float>(n: usize, m: isize, rho: T) -> Result<(T, T), Error>
+  pub fn zernike<T: Float>(n: usize, m: isize, rho: T, theta: T, norm: Normalisation) -> Result<T, Error>
+  pub fn zernike_with_gradient<T: Float>(n: usize, m: isize, x: T, y: T, norm: Normalisation) -> Result<(T, T, T), Error>
+  pub fn osa_to_nm(j: usize) -> Result<(usize, isize), Error>
+  pub fn nm_to_osa(n: usize, m: isize) -> Result<usize, Error>
+  pub fn noll_to_nm(j: usize) -> Result<(usize, isize), Error>
+  pub fn nm_to_noll(n: usize, m: isize) -> Result<usize, Error>
+  pub fn zernike_wavefront<T: Float>(coeffs: &[T], order: IndexOrder, norm: Normalisation, rho: T, theta: T) -> Result<T, Error>
+  pub fn zernike_wavefront_with_gradient<T: Float>(coeffs: &[T], order: IndexOrder, norm: Normalisation, x: T, y: T) -> Result<(T, T, T), Error>
+  pub fn zernike_fit_work_len(ncoeffs: usize) -> usize
+  pub fn zernike_fit<T: Float>(order: IndexOrder, norm: Normalisation, xs: &[T], ys: &[T], values: &[T], coeffs: &mut [T], work: &mut [T]) -> Result<(), Error>
+  pub fn zernike_rms<T: Float>(coeffs: &[T], order: IndexOrder, norm: Normalisation) -> Result<T, Error>
+  pub fn zernike_rms_total<T: Float>(coeffs: &[T], order: IndexOrder, norm: Normalisation) -> Result<T, Error>
+summary: "Zernike polynomials on the unit disc: radial and full terms, derivatives in x and y, Noll and OSA/ANSI index maps, wavefront from coefficients, QR least-squares fit, rms wavefront error"
+fixture: zernike.tsv xy
+formula: "R_n^m(rho) = (-1)^k rho^m P_k^(m,0)(1 - 2 rho^2), k = (n - m) / 2; Z = N R cos(m theta) or N R sin(|m| theta); OSA j = (n (n + 2) + m) / 2"
+range_note: "0 <= |m| <= n <= MAX_ORDER, n - |m| even, rho in [0, 1], hypot(x, y) <= 1; fixtures: n in 0..=10, 20, 31; f64 tolerance 1e-10 relative plus 1e-12 absolute"
+citations:
+  - source: "Zernike polynomials, derived here from the definition (radial polynomials orthogonal on [0, 1] with weight rho and R(1) = 1; the Jacobi form follows from the orthogonality)"
+    locator: missing
+    read: none
+  - source: "Noll and OSA/ANSI single-index orders (named by method only; the rules are derived in the module doc)"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "exact rational arithmetic (fractions) for the radial polynomials, their slopes and the mean squares, mpmath at 60 digits for the full polynomials and Cartesian derivatives (tools/oracle/gen_zernike.py, explicit factorial sum, no crate code)"
+    test: tests/zernike.rs
+  - route: X
+    what: "no scipy route (scipy has no Zernike polynomials); an independent second route by Gauss-Legendre in rho and a uniform sum in theta for orthogonality and for the rms, and a central finite difference for the gradient"
+    test: tests/zernike.rs
+  - route: P
+    what: "properties: both index maps one-to-one for 1000 terms and equal to a sort by the definition, fit returns known coefficients, too few points and points outside the disc give errors, one invalid input per limited argument"
+    test: tests/zernike.rs
+types: [f32, f64]
