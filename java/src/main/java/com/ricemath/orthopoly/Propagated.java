@@ -108,4 +108,23 @@ public final class Propagated {
     public List<Warning> warnings() {
         return warnings;
     }
+
+    /**
+     * Describes the output: value, standard deviation, gradient and warnings, or the reason it is
+     * not available.
+     *
+     * @return the text
+     */
+    @Override
+    public String toString() {
+        if (failure != null) {
+            return "Propagated[unavailable: " + failure.reason() + "]";
+        }
+        StringBuilder sb = new StringBuilder("Propagated[value=").append(value).append(", stdDev=")
+            .append(stdDev).append(", gradient=").append(java.util.Arrays.toString(gradient));
+        for (Warning w : warnings) {
+            sb.append(", warning=").append(w.text()).append(" (input ").append(w.name()).append(')');
+        }
+        return sb.append(']').toString();
+    }
 }
