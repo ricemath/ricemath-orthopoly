@@ -1,6 +1,0 @@
-Add go/testdata copy of assoc_legendre.tsv
-
-The Ada fixture reader and the Go copy check need every fixture in tests/fixtures
-to have a byte-equal copy in go/testdata/fixtures.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
