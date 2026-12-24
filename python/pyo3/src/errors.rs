@@ -1,4 +1,4 @@
-use pyo3::exceptions::{PyOSError, PyValueError};
+use pyo3::exceptions::{PyOSError, PyUserWarning, PyValueError};
 use pyo3::{exceptions::PyException, prelude::*};
 use ricemath_orthopoly::Error;
 pyo3::create_exception!(pyrmathorthopoly, OrthopolyError, PyException);
@@ -120,5 +120,10 @@ pub(super) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add("EmptySliceError", py.get_type::<EmptySliceError>())?;
     m.add("NoConvergenceError", py.get_type::<NoConvergenceError>())?;
     m.add("UnknownFamilyError", py.get_type::<UnknownFamilyError>())?;
+    m.add("BadStdDevError", py.get_type::<BadStdDevError>())?;
+    m.add("BadCorrelationError", py.get_type::<BadCorrelationError>())?;
+    m.add("UnavailableError", py.get_type::<UnavailableError>())?;
+    m.add("NearLimitWarning", py.get_type::<NearLimitWarning>())?;
+    m.add_class::<UncertainResult>()?;
     Ok(())
 }
