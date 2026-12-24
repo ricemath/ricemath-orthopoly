@@ -320,6 +320,7 @@ mkdir -p target/wasm
 cp target/wasm32-unknown-unknown/release/ricemath_orthopoly_wasm.wasm target/wasm/ricemath_orthopoly_wasm.wasm
 node wasm/tests/check-types.mjs target/wasm/ricemath_orthopoly_wasm.wasm
 node wasm/tests/smoke.mjs target/wasm/ricemath_orthopoly_wasm.wasm
+node wasm/tests/measured.mjs target/wasm/ricemath_orthopoly_wasm.wasm
 RICEMATH_ORTHOPOLY_WASM="$PWD/target/wasm/ricemath_orthopoly_wasm.wasm" node --test wasm/tests/readme.mjs
 
 step "WebAssembly: fixture replay under Node, same bits as the Rust core (f64 and f32)"

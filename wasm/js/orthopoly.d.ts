@@ -22,33 +22,60 @@ export type Family =
 export interface Rule<A extends Float64Array | Float32Array> { nodes: A; weights: A; }
 export interface Coefficients { alpha: number; beta: number; }
 export interface CoefficientTable<A extends Float64Array | Float32Array> { alpha: A; beta: A; }
+export interface Measured { value: number; stdDev: number; }
+export type MeasuredInput = number | Measured;
+export interface MeasuredWarning { kind: "near_limit"; input: string; message: string; }
+export interface MeasuredResult { value: number; stdDev: number; gradient: number[]; warnings: MeasuredWarning[]; }
+export interface MeasuredPair extends Array<MeasuredResult | null> {
+  0: MeasuredResult | null; 1: MeasuredResult | null;
+  warnings: MeasuredWarning[];
+  unavailable: { output: "value" | "derivative"; reason: string }[];
+}
 export interface Routines<A extends Float64Array | Float32Array> {
   legendreP(n: number, x: number): number;
+  legendreP(n: number, x: MeasuredInput): MeasuredResult;
   legendrePWithDerivative(n: number, x: number): [number, number];
+  legendrePWithDerivative(n: number, x: MeasuredInput): MeasuredPair;
   legendrePAll(x: number, count: number): A;
   chebyshevT(n: number, x: number): number;
+  chebyshevT(n: number, x: MeasuredInput): MeasuredResult;
   chebyshevTWithDerivative(n: number, x: number): [number, number];
+  chebyshevTWithDerivative(n: number, x: MeasuredInput): MeasuredPair;
   chebyshevTAll(x: number, count: number): A;
   chebyshevU(n: number, x: number): number;
+  chebyshevU(n: number, x: MeasuredInput): MeasuredResult;
   chebyshevUWithDerivative(n: number, x: number): [number, number];
+  chebyshevUWithDerivative(n: number, x: MeasuredInput): MeasuredPair;
   chebyshevUAll(x: number, count: number): A;
   hermiteH(n: number, x: number): number;
+  hermiteH(n: number, x: MeasuredInput): MeasuredResult;
   hermiteHWithDerivative(n: number, x: number): [number, number];
+  hermiteHWithDerivative(n: number, x: MeasuredInput): MeasuredPair;
   hermiteHAll(x: number, count: number): A;
   hermiteHe(n: number, x: number): number;
+  hermiteHe(n: number, x: MeasuredInput): MeasuredResult;
   hermiteHeWithDerivative(n: number, x: number): [number, number];
+  hermiteHeWithDerivative(n: number, x: MeasuredInput): MeasuredPair;
   hermiteHeAll(x: number, count: number): A;
   laguerreL(n: number, x: number): number;
+  laguerreL(n: number, x: MeasuredInput): MeasuredResult;
   laguerreLWithDerivative(n: number, x: number): [number, number];
+  laguerreLWithDerivative(n: number, x: MeasuredInput): MeasuredPair;
   laguerreLAll(x: number, count: number): A;
   genLaguerreL(n: number, alpha: number, x: number): number;
+  genLaguerreL(n: number, alpha: MeasuredInput, x: MeasuredInput): MeasuredResult;
   genLaguerreLWithDerivative(n: number, alpha: number, x: number): [number, number];
+  genLaguerreLWithDerivative(n: number, alpha: MeasuredInput, x: MeasuredInput): MeasuredPair;
   genLaguerreLAll(alpha: number, x: number, count: number): A;
   gegenbauerC(n: number, lambda: number, x: number): number;
+  gegenbauerC(n: number, lambda: MeasuredInput, x: MeasuredInput): MeasuredResult;
   gegenbauerCWithDerivative(n: number, lambda: number, x: number): [number, number];
+  gegenbauerCWithDerivative(n: number, lambda: MeasuredInput, x: MeasuredInput): MeasuredPair;
   gegenbauerCAll(lambda: number, x: number, count: number): A;
   jacobiP(n: number, alpha: number, beta: number, x: number): number;
+  jacobiP(n: number, alpha: MeasuredInput, beta: MeasuredInput, x: MeasuredInput): MeasuredResult;
   jacobiPWithDerivative(n: number, alpha: number, beta: number, x: number): [number, number];
+  jacobiPWithDerivative(n: number, alpha: MeasuredInput, beta: MeasuredInput, x: MeasuredInput): MeasuredPair;
   jacobiPAll(alpha: number, beta: number, x: number, count: number): A;
   familyCheck(family: Family): void;
   familySupport(family: Family): [number, number];
