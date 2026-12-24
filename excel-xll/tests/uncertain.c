@@ -67,15 +67,16 @@ static unsigned run_uncertain_reference(HMODULE dll, const char *path) {
 /* Edge cases of the _U shape: empty standard deviation, refused standard deviation, near_limit note. */
 static unsigned run_uncertain_edges(HMODULE dll) {
     unsigned before = failures; u_entry e;
-    e.raw = GetProcAddress(dll, "xll_chebyshev_t_u"); check(e.raw != NULL); (void)fprintf(stderr,"edge 1 f=%u\n",failures); if (e.raw == NULL) { return 1; }
+    e.raw = GetProcAddress(dll, "xll_chebyshev_t_u"); check(e.raw != NULL); if (e.raw == NULL) { return 1; }
     XLOPER12 sd = {.val.num = 0.01, .xltype = xltypeNum}; XLOPER12 nil = {.xltype = xltypeNil}; XLOPER12 text = {.xltype = xltypeStr};
     const XLOPER12 *r = e.f1(5, 0.3, &nil);
-    check(r != NULL && r->xltype == xltypeMulti && r->val.array.lparray[1].val.num == 0 && is_empty_text(&r->val.array.lparray[2])); (void)fprintf(stderr,"edge 2 f=%u\n",failures);
-    sd.val.num = -0.01; check_error(e.f1(5, 0.3, &sd), xlerrNum); (void)fprintf(stderr,"edge 3 f=%u\n",failures);
-    sd.val.num = NAN; check_error(e.f1(5, 0.3, &sd), xlerrNum); (void)fprintf(stderr,"edge 4 f=%u\n",failures);
-    sd.val.num = INFINITY; check_error(e.f1(5, 0.3, &sd), xlerrNum); (void)fprintf(stderr,"edge 5 f=%u\n",failures);
-    check_error(e.f1(5, 0.3, &text), xlerrValue); (void)fprintf(stderr,"edge 6 f=%u\n",failures); check_error(e.f1(-1, 0.3, &nil), xlerrNum); (void)fprintf(stderr,"edge 7 f=%u\n",failures);
-    sd.val.num = 0.01; r = e.f1(5, 0.995, &sd);
-    check(r != NULL && r->xltype == xltypeMulti && r->val.array.lparray[2].xltype == xltypeStr && r->val.array.lparray[2].val.str[0] > 8 && r->val.array.lparray[2].val.str[1] == 'n'); (void)fprintf(stderr,"edge 8 f=%u\n",failures);
+    check(r != NULL && r->xltype == xltypeMulti && r->val.array.lparray[1].val.num == 0 && is_empty_text(&r->val.array.lparray[2]));
+    sd.val.num = -0.01; check_error(e.f1(5, 0.3, &sd), xlerrNum);
+    sd.val.num = NAN; check_error(e.f1(5, 0.3, &sd), xlerrNum);
+    sd.val.num = INFINITY; check_error(e.f1(5, 0.3, &sd), xlerrNum);
+    check_error(e.f1(5, 0.3, &text), xlerrValue); check_error(e.f1(-1, 0.3, &nil), xlerrNum);
+    e.raw = GetProcAddress(dll, "xll_gegenbauer_c_u"); check(e.raw != NULL); if (e.raw == NULL) { return 1; }
+    sd.val.num = 0.01; r = e.f2(3, -0.49, 0.3, &sd, &nil); /* lambda is within 2 standard deviations of its limit -0.5 */
+    check(r != NULL && r->xltype == xltypeMulti && r->val.array.lparray[2].xltype == xltypeStr && r->val.array.lparray[2].val.str[0] > 8 && r->val.array.lparray[2].val.str[1] == 'n');
     return failures - before;
 }
