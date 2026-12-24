@@ -796,6 +796,53 @@ A recurrence coefficient pair links one order of a family to the next. You need 
 
 **Method:** It uses closed formulas for each family.
 
+### recurrence_coefficients_u
+
+**In plain words:** Tells you the two monic recurrence coefficients `alpha_k` and `beta_k` of `recurrence_coefficients` for a family whose real parameters have an uncertainty, together with the uncertainty of each result. Use it when the family parameters are measured numbers.
+
+**More detail:** Each real parameter of the family is one `Measured` pair, in the field order of `Family`: the Laguerre `alpha`, the Gegenbauer `lambda`, or the Jacobi `alpha` and `beta`. The integer index `k` stays plain. The values have the same bits as the plain call. The standard deviations come from exact derivatives of the closed formulas; the weight integral `beta_0` uses the digamma function to double precision. The Jacobi `alpha_k` keeps its nonzero slope at `alpha = beta`. A parameter within two standard deviations of its limit gives the `near_limit` warning.
+
+**How it fits:** Choose [`recurrence_coefficients`](#recurrence_coefficients) when the parameters are exact. Use [`recurrence_coefficients_propagate`](#recurrence_coefficients_propagate) for the gradient and correlations.
+
+**Inputs:**
+
+- **`family`**: the family, with each real parameter as a `Measured` pair.
+- **`k`**: the index, a whole number from 0 to `MAX_ORDER`. It stays exact.
+
+**Result:** Two results, one for `alpha_k` and one for `beta_k`, each with its standard deviation and an optional warning.
+
+**It fails when:**
+
+- The plain call refuses its input, for example when `lambda` is 0.
+- A standard deviation is negative, infinite or NaN.
+- A coefficient is unavailable because its derivative is not finite.
+
+**Method:** It differentiates the closed formulas exactly and combines the partial derivatives.
+
+### recurrence_coefficients_propagate
+
+**In plain words:** Tells you the coefficients `alpha_k` and `beta_k` with their uncertainty and the full gradient over the family parameters. Use it when the parameters are correlated or when you need the partial derivatives.
+
+**More detail:** The family parameters are plain values, and `std_devs` gives one standard deviation for each real slot in field order. For a family with one parameter the second slot is unused and its gradient entry is 0. The optional correlation matrix is two by two. The values have the same bits as the plain call.
+
+**How it fits:** Choose [`recurrence_coefficients`](#recurrence_coefficients) when the inputs are exact. Use [`recurrence_coefficients_u`](#recurrence_coefficients_u) for the call without a matrix.
+
+**Inputs:**
+
+- **`family`**: the family, with plain real parameters.
+- **`std_devs`**: the standard deviation of each real slot, at least 0.
+- **`k`**: the index, a whole number from 0 to `MAX_ORDER`.
+- **`corr`**: the correlation matrix, or none for independent parameters.
+
+**Result:** The result holds `alpha` and `beta`, each with its standard deviation, an optional warning and the gradient over the two slots.
+
+**It fails when:**
+
+- The plain call refuses its input, for example when `lambda` is 0.
+- A standard deviation is negative, infinite or NaN, or the correlation matrix is not valid.
+
+**Method:** It differentiates the closed formulas exactly and combines the partial derivatives.
+
 ## Gauss rules
 
 A Gauss rule is a list of points (nodes) and factors (weights). To integrate, you compute your function at each node, multiply by its weight and add. The number of nodes is the length of the slice that you give.
