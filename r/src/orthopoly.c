@@ -7,6 +7,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "ricemath_orthopoly.h"
+#include "ricemath_orthopoly_uncertain.h"
 
 typedef rm_orthopoly_error err_t;
 typedef int32_t (*ev0)(size_t, double, double *, err_t *);
@@ -349,6 +350,55 @@ SEXP C_discrete(SEXP which, SEXP nodes, SEXP weights, SEXP mm) {
     return r;
 }
 
+typedef int32_t (*pr_t)(size_t, const double *, const double *, const double *, double *, double *, uint32_t *,
+                        double *, err_t *);
+#define PR(name) {rm_orthopoly_##name##_propagate, rm_orthopoly_##name##_with_derivative_propagate}
+static const pr_t PRS[9][2] = {PR(legendre_p), PR(chebyshev_t), PR(chebyshev_u), PR(hermite_h), PR(hermite_he),
+                               PR(laguerre_l), PR(gen_laguerre_l), PR(gegenbauer_c), PR(jacobi_p)};
+
+/* Measured call. kind 0 value, 1 value and derivative; vals and sds hold the inputs (parameters, then x);
+ * corr is a row-major matrix or NULL (identity). Result values: list(value, std_dev, note, grad, note_text). */
+SEXP C_propagate(SEXP kind, SEXP fam, SEXP nn, SEXP vals, SEXP sds, SEXP corr) {
+    int k = asInteger(kind), f = asInteger(fam);
+    size_t n;
+    err_t e;
+    clear(&e);
+    if (f < 0 || f > 8 || k < 0 || k > 1) return bad("family", "unknown function");
+    if (!to_size(nn, &n)) return bad("n", "must be a whole number >= 0");
+    if (TYPEOF(vals) != REALSXP || TYPEOF(sds) != REALSXP || XLENGTH(vals) != XLENGTH(sds) ||
+        XLENGTH(vals) != FAMS[f].np + 1)
+        return bad("parameters", "wrong number of inputs");
+    size_t m = (size_t)XLENGTH(vals), outs = k ? 2 : 1;
+    const double *c = NULL;
+    if (corr != R_NilValue) {
+        if (TYPEOF(corr) != REALSXP || (size_t)XLENGTH(corr) != m * m) return bad("corr", "wrong size");
+        c = REAL(corr);
+    }
+    double ov[2] = {0, 0}, os[2] = {0, 0}, og[6] = {0, 0, 0, 0, 0, 0};
+    uint32_t on[2] = {0, 0};
+    int32_t s = PRS[f][k](n, REAL(vals), REAL(sds), c, ov, os, on, og, &e);
+    if (s != 0) return result(s, R_NilValue, &e);
+    SEXP r = PROTECT(allocVector(VECSXP, 5));
+    SEXP a = PROTECT(allocVector(REALSXP, outs)), b = PROTECT(allocVector(REALSXP, outs));
+    SEXP nt = PROTECT(allocVector(INTSXP, outs)), g = PROTECT(allocVector(REALSXP, outs * m));
+    SEXP tx = PROTECT(allocVector(STRSXP, outs));
+    for (size_t i = 0; i < outs; i++) {
+        REAL(a)[i] = ov[i];
+        REAL(b)[i] = os[i];
+        INTEGER(nt)[i] = (int)on[i];
+        SET_STRING_ELT(tx, i, mkChar(rm_orthopoly_note_text(on[i])));
+    }
+    for (size_t i = 0; i < outs * m; i++) REAL(g)[i] = og[i];
+    SET_VECTOR_ELT(r, 0, a);
+    SET_VECTOR_ELT(r, 1, b);
+    SET_VECTOR_ELT(r, 2, nt);
+    SET_VECTOR_ELT(r, 3, g);
+    SET_VECTOR_ELT(r, 4, tx);
+    SEXP res = result(0, r, &e);
+    UNPROTECT(6);
+    return res;
+}
+
 SEXP C_version(void) { return mkString(rm_orthopoly_version()); }
 SEXP C_max_order(void) { return ScalarReal((double)rm_orthopoly_max_order()); }
 SEXP C_status_name(SEXP s) { return mkString(rm_orthopoly_status_name(asInteger(s))); }
@@ -364,6 +414,7 @@ static const R_CallMethodDef calls[] = {
     {"C_family_is_symmetric", (DL_FUNC)&C_family_is_symmetric, 3},
     {"C_recurrence_table", (DL_FUNC)&C_recurrence_table, 4},
     {"C_discrete", (DL_FUNC)&C_discrete, 4},
+    {"C_propagate", (DL_FUNC)&C_propagate, 6},
     {"C_version", (DL_FUNC)&C_version, 0},
     {"C_max_order", (DL_FUNC)&C_max_order, 0},
     {"C_status_name", (DL_FUNC)&C_status_name, 1},
