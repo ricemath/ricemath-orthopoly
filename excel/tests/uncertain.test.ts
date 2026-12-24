@@ -6,7 +6,7 @@ import { setEngine } from "../src/engine.ts";
 import * as plain from "../src/functions.ts";
 import * as u from "../src/uncertain.ts";
 
-const path = process.env.RICEMATH_ORTHOPOLY_WASM;
+const path = "target/wasm/ricemath_orthopoly_wasm.wasm"; // TEMP
 assert.ok(path, "RICEMATH_ORTHOPOLY_WASM must name the wasm module");
 const wrapper = await load(await readFile(path));
 setEngine(wrapper);
@@ -21,32 +21,37 @@ const close = (got: number, want: number): boolean =>
 
 await test("Given the reference table, when the _U functions run, then std_dev and value agree", (): void => {
   let checked = 0;
-  let value: { name: string; n: number; ins: number[]; grad: number[] } | undefined;
+  let valueGradient: number[] = [];
+  const sdOf = (g: number[]): number =>
+    Math.sqrt(g.reduce((s, gi, i): number => s + (gi * 0.001 * (i + 1)) ** 2, 0));
   for (const line of text.split("\n")) {
     if (line === "" || line.startsWith("#")) continue;
     const [name = "", output = "", n = "", ins = "", grad = ""] = line.split("\t");
     const inputs = ins.split(",").map(Number);
     const gradient = grad.split(",").map(Number);
-    if (output === "value") value = { name, n: Number(n), ins: inputs, grad: gradient };
-    // Independent inputs: variance = sum of (g[i] u[i])^2, with u[i] = 0.01 for each input.
-    const sd = inputs.map((): number => 0.01);
-    const fn = table[`${name}_u`];
-    const withDerivative = table[`${name}_with_derivative_u`];
-    assert.ok(fn && withDerivative, name);
+    if (output === "value") valueGradient = gradient;
+    // Independent inputs: variance = sum of (g[i] u[i])^2, with u[i] = 0.001 (i + 1).
+    const sd = inputs.map((_, i): number => 0.001 * (i + 1));
+    const rows = (table[`${name}_with_derivative_u`] ?? ((): never[] => []))(
+      Number(n),
+      ...inputs,
+      ...sd,
+    );
+    const single = (table[`${name}_u`] ?? ((): never[] => []))(Number(n), ...inputs, ...sd);
+    assert.equal(rows.length, 2, line);
+    const plainPair = plainTable[`${name}_with_derivative`]?.(Number(n), ...inputs) as number[][];
     if (output === "value") {
-      const row = fn(Number(n), ...inputs, ...sd)[0] ?? [];
-      const want = Math.sqrt(gradient.reduce((s, g): number => s + (g * 0.01) ** 2, 0));
+      const row = single[0] ?? [];
+      if (row[2] !== "") continue; // a near_limit case: its std_dev has a corner term
       assert.equal(row[0], plainTable[name]?.(Number(n), ...inputs), `${line}: value bits`);
-      assert.ok(typeof row[1] === "number" && close(row[1], want), `${line}: std_dev`);
-      checked++;
-    } else if (value) {
-      const rows = withDerivative(Number(n), ...inputs, ...sd);
+      assert.ok(close(Number(row[1]), sdOf(valueGradient)), `${line}: std_dev`);
+    } else {
       const row = rows[1] ?? [];
-      const want = Math.sqrt(gradient.reduce((s, g): number => s + (g * 0.01) ** 2, 0));
-      // The row may be a jump (#N/A); the reference gradient is then not a std_dev check.
-      if (typeof row[1] === "number") assert.ok(close(row[1], want), `${line}: derivative std_dev`);
-      checked++;
+      if (row[2] !== "") continue;
+      assert.equal(row[0], plainPair[0]?.[1], `${line}: derivative bits`);
+      assert.ok(close(Number(row[1]), sdOf(gradient)), `${line}: derivative std_dev`);
     }
+    checked++;
   }
   assert.ok(checked > 100, `checked ${checked}`);
 });
@@ -66,8 +71,8 @@ await test("Given a refused std_dev, when called, then the error names std_dev",
 });
 
 await test("Given x near its limit, when called, then the note holds the near_limit text", (): void => {
-  const row = u.legendre_p_u(5, 0.999, 0.01)[0] ?? [];
-  assert.equal(row[0], plain.legendre_p(5, 0.999));
+  const row = u.gegenbauer_c_u(3, -0.49, 0.3, 0.01, 0)[0] ?? [];
+  assert.equal(row[0], plain.gegenbauer_c(3, -0.49, 0.3));
   assert.match(String(row[2]), /near_limit/);
 });
 
