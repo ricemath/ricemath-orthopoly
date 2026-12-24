@@ -5,7 +5,6 @@ Rerun with
 then run `node excel/tools/addin.mjs functions-json` and prettier.
 """
 
-# ruff: noqa: E501
 from pathlib import Path
 
 FAMILIES = [
