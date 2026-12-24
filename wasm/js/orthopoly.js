@@ -148,6 +148,36 @@ export async function load(source) {
         ptrs.forEach((ptr, i) => { if (ptr) e.rm_orthopoly_wasm_free(ptr, sizes[i] * bytes); });
       }
     };
+    const inputNames = [["x"], ["x"], ["x"], ["x"], ["x"], ["x"], ["alpha", "x"], ["lambda", "x"], ["alpha", "beta", "x"]];
+    const unavailableReason = "no valid standard deviation for this output";
+    /** Normalize one argument to a value and a standard deviation. @param {unknown} arg @param {string} input */
+    const measuredInput = (arg, input) => {
+      if (typeof arg === "number") return [arg, 0];
+      const rec = /** @type {Record<string | symbol, unknown>} */ (arg);
+      if (typeof arg === "object" && arg !== null &&
+          (rec[Symbol.for("ricemath.uncertain")] !== undefined || rec.constructor?.name === "Uncertain" || "gradient" in rec)) {
+        fail(1, input, "is a RiceMath Uncertain object: passing it would lose correlation; pass { value, stdDev } and use the gradient");
+      }
+      if (typeof arg !== "object" || arg === null || typeof rec.value !== "number" || typeof rec.stdDev !== "number") {
+        return fail(1, input, "must be a number or { value, stdDev } with numbers");
+      }
+      return [rec.value, rec.stdDev];
+    };
+    /**
+     * Propagate measured inputs through the C uncertainty ABI (independent inputs).
+     * @param {number} code @param {boolean} pair @param {unknown[]} args
+     */
+    const measured = (code, pair, args) => {
+      const names = inputNames[code], count = names.length, outs = pair ? 2 : 1;
+      if (args.length !== count + 1) fail(1, "args", `expected ${count + 1} arguments`);
+      const n = integer(/** @type {number} */ (args[0]), "n");
+      const vals = [], devs = [];
+      names.forEach((nm, i) => { const [v, d] = measuredInput(args[i + 1], nm); vals.push(v); devs.push(d); });
+      return buffers([count, count, outs, outs, outs * count], [[0, vals], [1, devs]], ([pv, ps, ov, os, og], copy) => {
+        check(e[`rm_orthopoly_wasm_propagate${suffix}`](code, pair ? 1 : 0, n, pv, ps, 0, ov, os, os, og));
+        return [copy(2), copy(3), copy(4)];
+      });
+    };
     const evaluation = ["legendreP", "chebyshevT", "chebyshevU", "hermiteH", "hermiteHe", "laguerreL", "genLaguerreL", "gegenbauerC", "jacobiP"];
     evaluation.forEach((name, code) => {
       const params = code === 8 ? 2 : code >= 6 ? 1 : 0;
@@ -167,6 +197,16 @@ export async function load(source) {
           const n = integer(args[0], "n");
           call(operation, code, n, a, b, x);
           return ending ? Array.from(result()) : result()[0];
+        };
+        if (all) continue;
+        const plain = r[name + ending];
+        /** @param {...unknown} args */
+        r[name + ending] = (...args) => {
+          // Plain path first; only a nonnumeric argument sends the call to the record check.
+          for (let i = 1; i < args.length; i++) {
+            if (typeof args[i] !== "number" && typeof args[i] === "object" && args[i] !== null) return measured(code, ending !== "", args);
+          }
+          return /** @type {(...a: unknown[]) => unknown} */ (plain)(...args);
         };
       }
     });
