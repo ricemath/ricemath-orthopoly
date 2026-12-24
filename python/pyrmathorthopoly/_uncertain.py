@@ -96,11 +96,11 @@ def propagate(
     out_v, out_s = (real * outs)(), (real * outs)()
     out_note, out_g = (ct.c_uint32 * outs)(), (real * (outs * size))()
     detail = Detail()
-    setattr(native, "argtypes", [  # noqa: B010
+    native.argtypes = [
         ct.c_size_t, *[ct.POINTER(real)] * 3, *[ct.POINTER(real)] * 2, ct.POINTER(ct.c_uint32),
         ct.POINTER(real), ct.POINTER(Detail),
-    ])  # fmt: skip
-    setattr(native, "restype", ct.c_int32)  # noqa: B010
+    ]  # fmt: skip
+    native.restype = ct.c_int32
     native(count, value, std, corr_c, out_v, out_s, out_note, out_g, ct.byref(detail))
     if detail.status == 12:
         detail.name = b"derivative" if outs == 2 else b"value"
