@@ -5,3 +5,4 @@ Edited java/README.md (uncertainty section, removed stale not-in-language line),
 - 2026-12-24T06:48:48Z launcher: no commit for 60 s; 272 s elapsed. Files changed so far: docs/worker-notes/demand-fbccd23a71c247bb99ad3ff61514684c.md, java/README.md, tests/java_release.rs.
 - 2026-12-24T06:49:49Z launcher: no commit for 60 s; 332 s elapsed. Files changed so far: docs/worker-notes/demand-fbccd23a71c247bb99ad3ff61514684c.md, java/README.md, tests/java_release.rs.
 - 2026-12-24T06:50:50Z launcher: no commit for 60 s; 393 s elapsed. Files changed so far: docs/worker-notes/demand-fbccd23a71c247bb99ad3ff61514684c.md, java/README.md, tests/java_release.rs.
+gate hit lld bus error (env); retrying
