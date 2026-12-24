@@ -2,3 +2,4 @@
 - Started 18:58.
 - 2026-12-24T18:59:58Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-46cbc1d00baa4c6c9cf73bfc4adecbcd.md.
 - Found recurrence_coefficients_u/_propagate already in src/uncertain.rs; gate failed only on docs_functions link check; added Closed-form link in functions.md.
+- 2026-12-24T19:03:33Z launcher: no commit for 60 s; 305 s elapsed. Files changed so far: docs/pages/functions.md, docs/worker-notes/demand-46cbc1d00baa4c6c9cf73bfc4adecbcd.md, src/uncertain.rs.
