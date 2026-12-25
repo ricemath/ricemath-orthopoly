@@ -340,7 +340,7 @@ for cobsrc in cobol/tests/*.cob; do
   cobc -x -free -static -Wall -I cobol/copy -o "target/cobol/$cobname" "$cobsrc" target/release/libricemath_orthopoly_capi.a -lm -lpthread -ldl
   "target/cobol/$cobname" tests/fixtures
 done
-for cobex in example uncertain; do
+for cobex in example uncertain error; do
   cobc -x -free -static -I cobol/copy -o "target/cobol/ex-$cobex" "cobol/examples/$cobex.cob" target/release/libricemath_orthopoly_capi.a -lm -lpthread -ldl
   "target/cobol/ex-$cobex" > "target/cobol/ex-$cobex.actual"
   diff -u "cobol/examples/$cobex.out" "target/cobol/ex-$cobex.actual"
