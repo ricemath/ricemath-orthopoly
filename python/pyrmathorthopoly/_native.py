@@ -2,6 +2,7 @@
 """C ABI declarations and shared-library discovery."""
 
 import ctypes as ct
+import importlib.util
 import os
 import sys
 from pathlib import Path
@@ -24,7 +25,9 @@ class Detail(ct.Structure):
 
 
 def load() -> ct.CDLL:
-    """Load the explicit override, else the wheel's bundled library, else the repository one.
+    """Load the explicit override, else the bundled library, the repository one, the module file.
+
+    The last step is the compiled pyo3 module, found without importing it: it keeps the C exports.
 
     A set ``RICEMATH_ORTHOPOLY_LIB`` is the only candidate, so a bad override is never hidden.
     """
@@ -34,7 +37,11 @@ def load() -> ct.CDLL:
     bundled = here / "_lib" / filename
     default = here.parents[1] / "target" / "release" / filename
     override = os.environ.get("RICEMATH_ORTHOPOLY_LIB")
+    spec = importlib.util.find_spec(f"{__package__}._native_pyo3")
+    module_file = spec.origin if spec is not None and spec.origin else None
     candidates = [override] if override is not None else [str(bundled), str(default)]
+    if override is None and module_file is not None:
+        candidates.append(module_file)
     errors = []
     for candidate in candidates:
         try:
@@ -43,7 +50,7 @@ def load() -> ct.CDLL:
             errors.append(f"{candidate}: {exc}")
     message = (
         f"Cannot load RICEMATH_ORTHOPOLY_LIB={override!r}; installed library: {bundled}; "
-        f"repository library: {default} ({'; '.join(errors)})"
+        f"repository library: {default}; module file: {module_file} ({'; '.join(errors)})"
     )
     raise LibraryNotFoundError(message)
 
