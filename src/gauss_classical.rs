@@ -61,6 +61,14 @@ use crate::{Error, Family, Float};
 ///
 /// [`crate::gauss_hermite_e`] uses the other Gaussian scale;
 /// [`crate::hermite_h`] evaluates the polynomial instead of making a rule.
+///
+/// # References
+///
+/// - Method: docs/methods/gauss_classical.md#gauss_hermite
+/// - NIST Digital Library of Mathematical Functions, chapters 3 (section 3.5) and 18, eqs. 3.5.18, 3.5.20_1, 3.5.30, 3.5.31; read 2026-11-29 (formula; read directly)
+/// - NIST Digital Library of Mathematical Functions, chapters 3 (section 3.5) and 18, eq. 3.5.28; read 2026-11-29 (formula; read directly)
+/// - Calculation of Gauss quadrature rules, missing (algorithm; not read)
+/// - Status: complete
 pub fn gauss_hermite<T: Float>(
     nodes: &mut [T],
     weights: &mut [T],
@@ -116,6 +124,14 @@ pub fn gauss_hermite<T: Float>(
 ///
 /// [`crate::gauss_hermite`] uses `exp(-x^2)`;
 /// [`crate::hermite_he`] evaluates the polynomial instead of making a rule.
+///
+/// # References
+///
+/// - Method: docs/methods/gauss_classical.md#gauss_hermite_e
+/// - NIST Digital Library of Mathematical Functions, chapters 3 (section 3.5) and 18, eqs. 3.5.18, 3.5.20_1, 3.5.30, 3.5.31; read 2026-11-29 (formula; read directly)
+/// - NIST Digital Library of Mathematical Functions, chapters 3 (section 3.5) and 18, eq. 3.5.28; read 2026-11-29 (formula; read directly)
+/// - Calculation of Gauss quadrature rules, missing (algorithm; not read)
+/// - Status: complete
 pub fn gauss_hermite_e<T: Float>(
     nodes: &mut [T],
     weights: &mut [T],
@@ -171,6 +187,14 @@ pub fn gauss_hermite_e<T: Float>(
 ///
 /// [`crate::gauss_gen_laguerre`] adds a power at the origin;
 /// [`crate::laguerre_l`] evaluates the polynomial instead of making a rule.
+///
+/// # References
+///
+/// - Method: docs/methods/gauss_classical.md#gauss_laguerre
+/// - NIST Digital Library of Mathematical Functions, chapters 3 (section 3.5) and 18, eqs. 3.5.18, 3.5.20_1, 3.5.30, 3.5.31; read 2026-11-29 (formula; read directly)
+/// - NIST Digital Library of Mathematical Functions, chapters 3 (section 3.5) and 18, eq. 3.5.27; read 2026-11-29 (formula; read directly)
+/// - Calculation of Gauss quadrature rules, missing (algorithm; not read)
+/// - Status: complete
 pub fn gauss_laguerre<T: Float>(
     nodes: &mut [T],
     weights: &mut [T],
@@ -229,6 +253,14 @@ pub fn gauss_laguerre<T: Float>(
 ///
 /// [`crate::gauss_laguerre`] fixes `alpha = 0`;
 /// [`crate::gen_laguerre_l`] evaluates the polynomial instead of making a rule.
+///
+/// # References
+///
+/// - Method: docs/methods/gauss_classical.md#gauss_gen_laguerre
+/// - NIST Digital Library of Mathematical Functions, chapters 3 (section 3.5) and 18, eqs. 3.5.18, 3.5.20_1, 3.5.30, 3.5.31; read 2026-11-29 (formula; read directly)
+/// - NIST Digital Library of Mathematical Functions, chapters 3 (section 3.5) and 18, eq. 3.5.27; read 2026-11-29 (formula; read directly)
+/// - Calculation of Gauss quadrature rules, missing (algorithm; not read)
+/// - Status: complete
 pub fn gauss_gen_laguerre<T: Float>(
     alpha: T,
     nodes: &mut [T],
@@ -292,6 +324,13 @@ pub fn gauss_gen_laguerre<T: Float>(
 /// [`crate::gauss_jacobi`] allows unequal endpoint powers;
 /// [`crate::gauss_legendre()`] uses unit weight;
 /// [`crate::gegenbauer_c`] evaluates the polynomial instead of making a rule.
+///
+/// # References
+///
+/// - Method: docs/methods/gauss_classical.md#gauss_gegenbauer
+/// - NIST Digital Library of Mathematical Functions, chapters 3 (section 3.5) and 18, eqs. 3.5.18, 3.5.20_1, 3.5.30, 3.5.31; read 2026-11-29 (formula; read directly)
+/// - Calculation of Gauss quadrature rules, missing (algorithm; not read)
+/// - Status: complete
 pub fn gauss_gegenbauer<T: Float>(
     lambda: T,
     nodes: &mut [T],
@@ -353,6 +392,14 @@ pub fn gauss_gegenbauer<T: Float>(
 /// [`crate::gauss_legendre()`] fixes both powers to zero;
 /// [`crate::gauss_gegenbauer`] uses equal endpoint powers;
 /// [`crate::jacobi_p`] evaluates the polynomial instead of making a rule.
+///
+/// # References
+///
+/// - Method: docs/methods/gauss_classical.md#gauss_jacobi
+/// - NIST Digital Library of Mathematical Functions, chapters 3 (section 3.5) and 18, eqs. 3.5.18, 3.5.20_1, 3.5.30, 3.5.31; read 2026-11-29 (formula; read directly)
+/// - NIST Digital Library of Mathematical Functions, chapters 3 (section 3.5) and 18, eq. 3.5.26; read 2026-11-29 (formula; read directly)
+/// - Calculation of Gauss quadrature rules, missing (algorithm; not read)
+/// - Status: complete
 pub fn gauss_jacobi<T: Float>(
     alpha: T,
     beta: T,

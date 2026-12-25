@@ -310,6 +310,12 @@ fn fill_all<T: Float>(
 ///
 /// - [`assoc_legendre_p_all`] for all degrees and orders.
 /// - [`assoc_legendre_p_with_dtheta`] for the derivative in the angle.
+///
+/// # References
+///
+/// - Method: docs/methods/assoc_legendre.md#assoc_legendre_p
+/// - No published source is cited; see the method section.
+/// - Status: gap: only the definition by name, none read; no full derivation yet
 pub fn assoc_legendre_p<T: Float>(l: usize, m: usize, x: T, phase: Phase) -> Result<T, Error> {
     value(Scheme::Plain, phase, l, m, x)
 }
@@ -342,6 +348,12 @@ pub fn assoc_legendre_p<T: Float>(l: usize, m: usize, x: T, phase: Phase) -> Res
 ///
 /// - [`assoc_legendre_p`] for the plain normalisation.
 /// - [`assoc_legendre_p_orthonormal_all`] for all degrees and orders.
+///
+/// # References
+///
+/// - Method: docs/methods/assoc_legendre.md#assoc_legendre_p_orthonormal
+/// - No published source is cited; see the method section.
+/// - Status: gap: only the definition by name, none read; no full derivation yet
 pub fn assoc_legendre_p_orthonormal<T: Float>(
     l: usize,
     m: usize,
@@ -379,6 +391,12 @@ pub fn assoc_legendre_p_orthonormal<T: Float>(
 ///
 /// - [`assoc_legendre_p`] for the plain normalisation.
 /// - [`assoc_legendre_p_schmidt_all`] for all degrees and orders.
+///
+/// # References
+///
+/// - Method: docs/methods/assoc_legendre.md#assoc_legendre_p_schmidt
+/// - No published source is cited; see the method section.
+/// - Status: gap: only the definition by name, none read; no full derivation yet
 pub fn assoc_legendre_p_schmidt<T: Float>(
     l: usize,
     m: usize,
@@ -416,6 +434,12 @@ pub fn assoc_legendre_p_schmidt<T: Float>(
 ///
 /// - [`assoc_legendre_p`] for the value only.
 /// - [`assoc_legendre_p_orthonormal_with_dtheta`] for the orthonormal form.
+///
+/// # References
+///
+/// - Method: docs/methods/assoc_legendre.md#assoc_legendre_p_with_dtheta
+/// - No published source is cited; see the method section.
+/// - Status: gap: only the definition by name, none read; no full derivation yet
 pub fn assoc_legendre_p_with_dtheta<T: Float>(
     l: usize,
     m: usize,
@@ -453,6 +477,12 @@ pub fn assoc_legendre_p_with_dtheta<T: Float>(
 ///
 /// - [`assoc_legendre_p_orthonormal`] for the value only.
 /// - [`assoc_legendre_p_schmidt_with_dtheta`] for the Schmidt form.
+///
+/// # References
+///
+/// - Method: docs/methods/assoc_legendre.md#assoc_legendre_p_orthonormal_with_dtheta
+/// - No published source is cited; see the method section.
+/// - Status: gap: only the definition by name, none read; no full derivation yet
 pub fn assoc_legendre_p_orthonormal_with_dtheta<T: Float>(
     l: usize,
     m: usize,
@@ -489,6 +519,12 @@ pub fn assoc_legendre_p_orthonormal_with_dtheta<T: Float>(
 ///
 /// - [`assoc_legendre_p_schmidt`] for the value only.
 /// - [`assoc_legendre_p_with_dtheta`] for the plain form.
+///
+/// # References
+///
+/// - Method: docs/methods/assoc_legendre.md#assoc_legendre_p_schmidt_with_dtheta
+/// - No published source is cited; see the method section.
+/// - Status: gap: only the definition by name, none read; no full derivation yet
 pub fn assoc_legendre_p_schmidt_with_dtheta<T: Float>(
     l: usize,
     m: usize,
@@ -527,6 +563,11 @@ pub fn assoc_legendre_p_schmidt_with_dtheta<T: Float>(
 ///
 /// - [`assoc_legendre_p`] for one value.
 /// - [`assoc_legendre_p_orthonormal_all`] for the orthonormal form.
+///
+/// # References
+///
+/// - Same method as assoc_legendre_p; see its sources.
+/// - Status: gap: same as assoc_legendre_p, which is in the gap list
 pub fn assoc_legendre_p_all<T: Float>(
     lmax: usize,
     x: T,
@@ -564,6 +605,11 @@ pub fn assoc_legendre_p_all<T: Float>(
 ///
 /// - [`assoc_legendre_p_orthonormal`] for one value.
 /// - [`assoc_legendre_p_schmidt_all`] for the Schmidt form.
+///
+/// # References
+///
+/// - Same method as assoc_legendre_p_orthonormal; see its sources.
+/// - Status: gap: same as assoc_legendre_p_orthonormal, which is in the gap list
 pub fn assoc_legendre_p_orthonormal_all<T: Float>(
     lmax: usize,
     x: T,
@@ -601,6 +647,11 @@ pub fn assoc_legendre_p_orthonormal_all<T: Float>(
 ///
 /// - [`assoc_legendre_p_schmidt`] for one value.
 /// - [`assoc_legendre_p_all`] for the plain form.
+///
+/// # References
+///
+/// - Same method as assoc_legendre_p_schmidt; see its sources.
+/// - Status: gap: same as assoc_legendre_p_schmidt, which is in the gap list
 pub fn assoc_legendre_p_schmidt_all<T: Float>(
     lmax: usize,
     x: T,
@@ -656,6 +707,12 @@ fn harmonic_parts<T: Float>(
 ///
 /// - [`real_spherical_harmonic`] for the real form.
 /// - [`assoc_legendre_p_orthonormal`] for the Legendre factor.
+///
+/// # References
+///
+/// - Method: docs/methods/assoc_legendre.md#complex_spherical_harmonic
+/// - No published source is cited; see the method section.
+/// - Status: gap: only the definition by name, none read; no full derivation yet
 pub fn complex_spherical_harmonic<T: Float>(
     l: usize,
     m: isize,
@@ -701,6 +758,12 @@ pub fn complex_spherical_harmonic<T: Float>(
 ///
 /// - [`complex_spherical_harmonic`] for the complex form.
 /// - [`assoc_legendre_p_orthonormal_all`] for a table of the Legendre factors.
+///
+/// # References
+///
+/// - Method: docs/methods/assoc_legendre.md#real_spherical_harmonic
+/// - No published source is cited; see the method section.
+/// - Status: gap: only the definition by name, none read; no full derivation yet
 pub fn real_spherical_harmonic<T: Float>(
     l: usize,
     m: isize,

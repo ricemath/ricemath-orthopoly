@@ -89,6 +89,12 @@ fn interior_newton<T: Float>(
 ///
 /// [`crate::gauss_radau_legendre`] fixes only the left endpoint;
 /// [`crate::gauss_legendre()`] uses only interior nodes.
+///
+/// # References
+///
+/// - Method: docs/methods/gauss_lobatto.md#gauss_lobatto_legendre
+/// - No published source is cited; see the method section.
+/// - Status: gap: no source read for the Lobatto and Radau formulas, and no full derivation yet
 pub fn gauss_lobatto_legendre<T: Float>(nodes: &mut [T], weights: &mut [T]) -> Result<(), Error> {
     let n = nodes.len();
     check_slice("nodes", n, 0)?;
@@ -175,6 +181,12 @@ pub fn gauss_lobatto_legendre<T: Float>(nodes: &mut [T], weights: &mut [T]) -> R
 ///
 /// [`crate::gauss_lobatto_legendre`] includes both endpoints;
 /// [`crate::gauss_legendre()`] uses only interior nodes.
+///
+/// # References
+///
+/// - Method: docs/methods/gauss_lobatto.md#gauss_radau_legendre
+/// - No published source is cited; see the method section.
+/// - Status: gap: no source read for the Lobatto and Radau formulas, and no full derivation yet
 pub fn gauss_radau_legendre<T: Float>(nodes: &mut [T], weights: &mut [T]) -> Result<(), Error> {
     let n = nodes.len();
     check_slice("nodes", n, 0)?;

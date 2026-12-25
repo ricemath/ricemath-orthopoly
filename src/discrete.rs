@@ -105,6 +105,13 @@ fn entry_mut<T>(values: &mut [T], index: usize) -> Result<&mut T, Error> {
 /// [`lanczos`] reconstructs the same coefficients by another method.
 /// [`crate::recurrence_table`] handles classical families analytically;
 /// [`crate::gauss_from_recurrence`] builds a Gauss rule from the coefficients.
+///
+/// # References
+///
+/// - Method: docs/methods/discrete.md#stieltjes
+/// - Orthogonal Polynomials: Computation and Approximation, missing (algorithm; not read)
+/// - NIST Digital Library of Mathematical Functions, chapters 3 (section 3.5) and 18, eqs. 3.5.18, 3.5.20_1, 3.5.30, 3.5.31; read 2026-11-29 (see-also; read directly)
+/// - Status: gap: only books that were not read (read none) and no full derivation
 pub fn stieltjes<T: Float>(
     nodes: &[T],
     weights: &[T],
@@ -207,6 +214,14 @@ pub fn stieltjes<T: Float>(
 /// [`stieltjes`] reconstructs the same coefficients by another method.
 /// [`crate::recurrence_table`] handles classical families analytically;
 /// [`crate::gauss_from_recurrence`] builds a Gauss rule from the coefficients.
+///
+/// # References
+///
+/// - Method: docs/methods/discrete.md#lanczos
+/// - The numerically stable reconstruction of Jacobi matrices from spectral data, missing (algorithm; not read)
+/// - Orthogonal Polynomials: Computation and Approximation, missing (algorithm; not read)
+/// - NIST Digital Library of Mathematical Functions, chapters 3 (section 3.5) and 18, eqs. 3.5.18, 3.5.20_1, 3.5.30, 3.5.31; read 2026-11-29 (see-also; read directly)
+/// - Status: gap: only books that were not read (read none) and no full derivation
 pub fn lanczos<T: Float>(
     nodes: &[T],
     weights: &[T],

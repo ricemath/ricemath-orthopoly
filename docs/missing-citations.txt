@@ -1,0 +1,75 @@
+Measured::exact	next part
+Measured::new	next part
+Measured::std_dev	next part
+Measured::value	next part
+assoc_legendre_p	only the definition by name, none read; no full derivation yet
+assoc_legendre_p_all	same as assoc_legendre_p, which is in the gap list
+assoc_legendre_p_orthonormal	only the definition by name, none read; no full derivation yet
+assoc_legendre_p_orthonormal_all	same as assoc_legendre_p_orthonormal, which is in the gap list
+assoc_legendre_p_orthonormal_with_dtheta	only the definition by name, none read; no full derivation yet
+assoc_legendre_p_schmidt	only the definition by name, none read; no full derivation yet
+assoc_legendre_p_schmidt_all	same as assoc_legendre_p_schmidt, which is in the gap list
+assoc_legendre_p_schmidt_with_dtheta	only the definition by name, none read; no full derivation yet
+assoc_legendre_p_with_dtheta	only the definition by name, none read; no full derivation yet
+chebyshev_series	next part
+chebyshev_series_batch	same as chebyshev_series, which is in the gap list (next part)
+chebyshev_t_propagate	next part
+chebyshev_t_u	next part
+chebyshev_t_with_derivative_propagate	next part
+chebyshev_t_with_derivative_u	next part
+chebyshev_u_with_derivative_propagate	next part
+chebyshev_u_with_derivative_u	next part
+complex_spherical_harmonic	only the definition by name, none read; no full derivation yet
+gauss_lobatto_legendre	no source read for the Lobatto and Radau formulas, and no full derivation yet
+gauss_radau_legendre	no source read for the Lobatto and Radau formulas, and no full derivation yet
+gegenbauer_c_propagate	next part
+gegenbauer_c_u	next part
+gegenbauer_c_with_derivative_propagate	next part
+gegenbauer_c_with_derivative_u	next part
+gen_laguerre_l_propagate	next part
+gen_laguerre_l_u	next part
+gen_laguerre_l_with_derivative_propagate	next part
+gen_laguerre_l_with_derivative_u	next part
+hermite_h_propagate	next part
+hermite_h_u	next part
+hermite_h_with_derivative_propagate	next part
+hermite_h_with_derivative_u	next part
+hermite_he_propagate	next part
+hermite_he_u	next part
+hermite_he_with_derivative_propagate	next part
+hermite_he_with_derivative_u	next part
+jacobi_p_propagate	next part
+jacobi_p_u	next part
+jacobi_p_with_derivative_propagate	next part
+jacobi_p_with_derivative_u	next part
+laguerre_l_propagate	next part
+laguerre_l_u	next part
+laguerre_l_with_derivative_propagate	next part
+laguerre_l_with_derivative_u	next part
+lanczos	only books that were not read (read none) and no full derivation
+legendre_p_propagate	next part
+legendre_p_u	next part
+legendre_p_with_derivative_propagate	next part
+legendre_p_with_derivative_u	next part
+legendre_series	next part
+legendre_series_batch	same as legendre_series, which is in the gap list (next part)
+nm_to_noll	next part
+nm_to_osa	next part
+noll_to_nm	next part
+osa_to_nm	next part
+real_spherical_harmonic	only the definition by name, none read; no full derivation yet
+recurrence_coefficients	next part
+recurrence_coefficients_propagate	next part
+recurrence_coefficients_u	next part
+recurrence_table	next part
+stieltjes	only books that were not read (read none) and no full derivation
+zernike	next part
+zernike_fit	next part
+zernike_fit_work_len	next part
+zernike_radial	next part
+zernike_radial_with_derivative	next part
+zernike_rms	next part
+zernike_rms_total	next part
+zernike_wavefront	next part
+zernike_wavefront_with_gradient	next part
+zernike_with_gradient	next part

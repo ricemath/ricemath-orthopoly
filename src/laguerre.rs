@@ -59,6 +59,13 @@ pub(crate) fn coef<T: Float>(k: usize, alpha: T) -> (T, T, T) {
 /// - [`laguerre_l_with_derivative`] for value and first derivative.
 /// - [`laguerre_l_all`] for all orders in a caller slice.
 /// - [`gen_laguerre_l`] for nonzero `alpha`.
+///
+/// # References
+///
+/// - Method: docs/methods/laguerre.md#laguerre_l
+/// - NIST Digital Library of Mathematical Functions, chapters 3 (section 3.5) and 18, eq. 18.9.1, Table 18.9.1; read 2026-11-29 (formula; read directly)
+/// - NIST Digital Library of Mathematical Functions, chapters 3 (section 3.5) and 18, Table 18.3.1; read 2026-11-29 (range; read directly)
+/// - Status: complete
 pub fn laguerre_l<T: Float>(n: usize, x: T) -> Result<T, Error> {
     check_order("n", n)?;
     check_finite("x", x)?;
@@ -107,6 +114,12 @@ pub fn laguerre_l<T: Float>(n: usize, x: T) -> Result<T, Error> {
 /// - [`laguerre_l`] for one polynomial value.
 /// - [`laguerre_l_all`] for all orders in a caller slice.
 /// - [`gen_laguerre_l`] for nonzero `alpha`.
+///
+/// # References
+///
+/// - Method: docs/methods/laguerre.md#laguerre_l_with_derivative
+/// - NIST Digital Library of Mathematical Functions, chapters 3 (section 3.5) and 18, eq. 18.9.23; read 2026-11-29 (see-also; read directly)
+/// - Status: complete
 pub fn laguerre_l_with_derivative<T: Float>(n: usize, x: T) -> Result<(T, T), Error> {
     check_order("n", n)?;
     check_finite("x", x)?;
@@ -160,6 +173,11 @@ pub fn laguerre_l_with_derivative<T: Float>(n: usize, x: T) -> Result<(T, T), Er
 /// - [`laguerre_l`] for one polynomial value.
 /// - [`laguerre_l_with_derivative`] for value and first derivative.
 /// - [`gen_laguerre_l`] for nonzero `alpha`.
+///
+/// # References
+///
+/// - Same method as laguerre_l; see its sources.
+/// - Status: complete
 pub fn laguerre_l_all<T: Float>(x: T, out: &mut [T]) -> Result<(), Error> {
     check_slice("out", out.len(), 1)?;
     check_finite("x", x)?;
@@ -209,6 +227,13 @@ pub fn laguerre_l_all<T: Float>(x: T, out: &mut [T]) -> Result<(), Error> {
 /// - [`gen_laguerre_l_with_derivative`] for value and first derivative.
 /// - [`gen_laguerre_l_all`] for all orders in a caller slice.
 /// - [`laguerre_l`] for `alpha = 0` specialization.
+///
+/// # References
+///
+/// - Method: docs/methods/laguerre.md#gen_laguerre_l
+/// - NIST Digital Library of Mathematical Functions, chapters 3 (section 3.5) and 18, eq. 18.9.1, Table 18.9.1; read 2026-11-29 (formula; read directly)
+/// - NIST Digital Library of Mathematical Functions, chapters 3 (section 3.5) and 18, Table 18.3.1; read 2026-11-29 (range; read directly)
+/// - Status: complete
 pub fn gen_laguerre_l<T: Float>(n: usize, alpha: T, x: T) -> Result<T, Error> {
     check_order("n", n)?;
     Family::Laguerre { alpha }.check()?;
@@ -259,6 +284,12 @@ pub fn gen_laguerre_l<T: Float>(n: usize, alpha: T, x: T) -> Result<T, Error> {
 /// - [`gen_laguerre_l`] for one polynomial value.
 /// - [`gen_laguerre_l_all`] for all orders in a caller slice.
 /// - [`laguerre_l`] for `alpha = 0` specialization.
+///
+/// # References
+///
+/// - Method: docs/methods/laguerre.md#gen_laguerre_l_with_derivative
+/// - NIST Digital Library of Mathematical Functions, chapters 3 (section 3.5) and 18, eq. 18.9.23; read 2026-11-29 (see-also; read directly)
+/// - Status: complete
 pub fn gen_laguerre_l_with_derivative<T: Float>(n: usize, alpha: T, x: T) -> Result<(T, T), Error> {
     check_order("n", n)?;
     Family::Laguerre { alpha }.check()?;
@@ -314,6 +345,11 @@ pub fn gen_laguerre_l_with_derivative<T: Float>(n: usize, alpha: T, x: T) -> Res
 /// - [`gen_laguerre_l`] for one polynomial value.
 /// - [`gen_laguerre_l_with_derivative`] for value and first derivative.
 /// - [`laguerre_l`] for `alpha = 0` specialization.
+///
+/// # References
+///
+/// - Same method as gen_laguerre_l; see its sources.
+/// - Status: complete
 pub fn gen_laguerre_l_all<T: Float>(alpha: T, x: T, out: &mut [T]) -> Result<(), Error> {
     check_slice("out", out.len(), 1)?;
     Family::Laguerre { alpha }.check()?;

@@ -121,6 +121,12 @@ fn coef_of<T: Float>(family: &Family<T>, k: usize) -> (T, T, T) {
 ///
 /// [`chebyshev_series_batch`] and [`legendre_series_batch`] sum several degrees.
 /// [`batch_kernel`] reports the active implementation.
+///
+/// # References
+///
+/// - Method: docs/methods/batch.md#eval_batch
+/// - NIST Digital Library of Mathematical Functions, chapters 3 (section 3.5) and 18, eq. 18.9.1, Table 18.9.1; read 2026-11-29 (formula; read directly)
+/// - Status: complete
 pub fn eval_batch<T: Float>(
     family: Family<T>,
     n: usize,
@@ -185,6 +191,11 @@ pub fn eval_batch<T: Float>(
 ///
 /// [`crate::chebyshev_series`] sums at one point; [`legendre_series_batch`]
 /// uses the other basis; [`eval_batch`] evaluates a single degree.
+///
+/// # References
+///
+/// - Same method as chebyshev_series; see its sources.
+/// - Status: gap: same as chebyshev_series, which is in the gap list (next part)
 pub fn chebyshev_series_batch<T: Float>(
     coeffs: &[T],
     xs: &[T],
@@ -230,6 +241,11 @@ pub fn chebyshev_series_batch<T: Float>(
 ///
 /// [`crate::legendre_series`] sums at one point; [`chebyshev_series_batch`]
 /// uses the other basis; [`eval_batch`] evaluates a single degree.
+///
+/// # References
+///
+/// - Same method as legendre_series; see its sources.
+/// - Status: gap: same as legendre_series, which is in the gap list (next part)
 pub fn legendre_series_batch<T: Float>(
     coeffs: &[T],
     xs: &[T],
@@ -296,6 +312,12 @@ fn series<T: Float>(coeffs: &[T], xs: &[T], out: &mut [T], cheb: bool) -> Result
 ///
 /// [`eval_batch`] evaluates a family; [`chebyshev_series_batch`] and
 /// [`legendre_series_batch`] sum series with this kernel.
+///
+/// # References
+///
+/// - Method: docs/methods/batch.md#batch_kernel
+/// - No published source is cited; see the method section.
+/// - Status: complete
 #[must_use]
 pub fn batch_kernel() -> &'static str {
     #[cfg(feature = "simd")]

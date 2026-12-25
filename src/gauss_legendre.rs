@@ -59,6 +59,12 @@ use crate::legendre::legendre_p_with_derivative;
 /// [`crate::gauss_lobatto_legendre`] includes both endpoints;
 /// [`crate::gauss_radau_legendre`] fixes the left endpoint;
 /// [`crate::gauss_from_recurrence`] accepts a general monic recurrence.
+///
+/// # References
+///
+/// - Method: docs/methods/gauss_legendre.md#gauss_legendre
+/// - NIST Digital Library of Mathematical Functions, chapters 3 (section 3.5) and 18, eq. 3.5.21; read 2026-11-29 (formula; read directly)
+/// - Status: complete
 pub fn gauss_legendre<T: Float>(nodes: &mut [T], weights: &mut [T]) -> Result<(), Error> {
     check_slice("nodes", nodes.len(), 0)?;
     check_len("weights", weights.len(), nodes.len())?;

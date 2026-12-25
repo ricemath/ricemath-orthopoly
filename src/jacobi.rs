@@ -68,6 +68,14 @@ pub(crate) fn coef<T: Float>(k: usize, alpha: T, beta: T) -> (T, T, T) {
 /// - [`jacobi_p_with_derivative`] for value and first derivative.
 /// - [`jacobi_p_all`] for all orders in a caller slice.
 /// - [`legendre_p`](crate::legendre_p) for `alpha = beta = 0` specialization.
+///
+/// # References
+///
+/// - Method: docs/methods/jacobi.md#jacobi_p
+/// - NIST Digital Library of Mathematical Functions, chapters 3 (section 3.5) and 18, eq. 18.9.1, Table 18.9.1; read 2026-11-29 (formula; read directly)
+/// - NIST Digital Library of Mathematical Functions, chapters 3 (section 3.5) and 18, eq. 18.9.2; read 2026-11-29 (formula; read directly)
+/// - NIST Digital Library of Mathematical Functions, chapters 3 (section 3.5) and 18, Table 18.3.1; read 2026-11-29 (range; read directly)
+/// - Status: complete
 pub fn jacobi_p<T: Float>(n: usize, alpha: T, beta: T, x: T) -> Result<T, Error> {
     check_order("n", n)?;
     Family::Jacobi { alpha, beta }.check()?;
@@ -123,6 +131,12 @@ pub fn jacobi_p<T: Float>(n: usize, alpha: T, beta: T, x: T) -> Result<T, Error>
 /// - [`jacobi_p`] for one polynomial value.
 /// - [`jacobi_p_all`] for all orders in a caller slice.
 /// - [`legendre_p`](crate::legendre_p) for `alpha = beta = 0` specialization.
+///
+/// # References
+///
+/// - Method: docs/methods/jacobi.md#jacobi_p_with_derivative
+/// - NIST Digital Library of Mathematical Functions, chapters 3 (section 3.5) and 18, eq. 18.9.15; read 2026-11-29 (see-also; read directly)
+/// - Status: complete
 pub fn jacobi_p_with_derivative<T: Float>(
     n: usize,
     alpha: T,
@@ -188,6 +202,11 @@ pub fn jacobi_p_with_derivative<T: Float>(
 /// - [`jacobi_p`] for one polynomial value.
 /// - [`jacobi_p_with_derivative`] for value and first derivative.
 /// - [`legendre_p`](crate::legendre_p) for `alpha = beta = 0` specialization.
+///
+/// # References
+///
+/// - Same method as jacobi_p; see its sources.
+/// - Status: complete
 pub fn jacobi_p_all<T: Float>(alpha: T, beta: T, x: T, out: &mut [T]) -> Result<(), Error> {
     check_slice("out", out.len(), 1)?;
     Family::Jacobi { alpha, beta }.check()?;

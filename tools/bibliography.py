@@ -195,8 +195,8 @@ def check(root):
             errors.append(f"{name}: kind `{kind}` is not one of {sorted(KINDS)}")
             continue
         if kind == "same-as":
-            if entry.get("of") not in funcs:
-                errors.append(f"{name}: same-as needs `of` = the name of a registered function")
+            if entry.get("of") not in public:
+                errors.append(f"{name}: same-as needs `of` = the name of a public function")
             if entry.get("refs"):
                 errors.append(f"{name}: a same-as entry has no refs; remove them")
         else:
