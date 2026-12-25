@@ -181,20 +181,24 @@ static int sd_read(const XLOPER12 *op, double *out) {
     return type == xltypeNil || type == xltypeMissing;
 }
 static _Thread_local XCHAR note_text[2][256];
+static void u_row(XLOPER12 *row, const rm_measured_out *out, XCHAR *text) {
+    int gone = (out->note & 0xFFU) == RM_ORTHOPOLY_NOTE_UNAVAILABLE;
+    for (size_t j = 0; j < 2; ++j) {
+        row[j].xltype = gone ? xltypeErr : xltypeNum;
+        row[j].val.err = gone ? xlerrNA : 0;
+        if (!gone) { row[j].val.num = j == 0 ? out->value : out->std_dev; }
+    }
+    string_operand(&row[2], text, out->note == 0 ? "" : rm_orthopoly_note_text(out->note));
+}
+static int u_status_error(int32_t status) {
+    if (status == RM_ORTHOPOLY_UNAVAILABLE) { return xlerrNA; }
+    int bad = status == RM_ORTHOPOLY_INVALID_INPUT || status == RM_ORTHOPOLY_ORDER_TOO_LARGE;
+    bad = bad || status == RM_ORTHOPOLY_BAD_STD_DEV || status == RM_ORTHOPOLY_BAD_CORRELATION;
+    return bad ? xlerrNum : xlerrValue;
+}
 static XLOPER12 *u_result(int32_t status, const rm_measured_out *outs, size_t count) {
-    if (status != RM_ORTHOPOLY_OK) {
-        if (status == RM_ORTHOPOLY_UNAVAILABLE) { return error_result(xlerrNA); }
-        return error_result(status == RM_ORTHOPOLY_INVALID_INPUT || status == RM_ORTHOPOLY_ORDER_TOO_LARGE || status == RM_ORTHOPOLY_BAD_STD_DEV || status == RM_ORTHOPOLY_BAD_CORRELATION ? xlerrNum : xlerrValue);
-    }
-    for (size_t k = 0; k < count; ++k) {
-        XLOPER12 *row = cells + 3 * k;
-        int gone = (outs[k].note & 0xFFU) == RM_ORTHOPOLY_NOTE_UNAVAILABLE;
-        for (size_t j = 0; j < 2; ++j) {
-            row[j].xltype = gone ? xltypeErr : xltypeNum;
-            if (gone) { row[j].val.err = xlerrNA; } else { row[j].val.num = j == 0 ? outs[k].value : outs[k].std_dev; }
-        }
-        string_operand(&row[2], note_text[k], outs[k].note == 0 ? "" : rm_orthopoly_note_text(outs[k].note));
-    }
+    if (status != RM_ORTHOPOLY_OK) { return error_result(u_status_error(status)); }
+    for (size_t k = 0; k < count; ++k) { u_row(cells + 3 * k, &outs[k], note_text[k]); }
     result.xltype = xltypeMulti;
     result.val.array.lparray = cells; result.val.array.rows = (int32_t)count; result.val.array.columns = 3;
     return &result;

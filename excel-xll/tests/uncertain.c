@@ -43,7 +43,7 @@ static void u_case(HMODULE dll, const char *name, int k, const double *v, const 
     if (is_empty_text(&r->val.array.lparray[5])) { check(close_rel(r->val.array.lparray[4].val.num, wantd)); }
     ++*checked;
 }
-static unsigned run_uncertain_reference(HMODULE dll, const char *path) {
+unsigned run_uncertain_reference(HMODULE dll, const char *path) {
     FILE *file = fopen(path, "rb"); char line[512]; unsigned checked = 0; unsigned before = failures;
     char pname[64] = ""; char pn[32] = ""; char pin[128] = ""; double pgv[4] = {0};
     if (file == NULL) { (void)fprintf(stderr, "cannot open %s\n", path); return 1; }
@@ -65,7 +65,7 @@ static unsigned run_uncertain_reference(HMODULE dll, const char *path) {
     return failures - before;
 }
 /* Edge cases of the _U shape: empty standard deviation, refused standard deviation, near_limit note. */
-static unsigned run_uncertain_edges(HMODULE dll) {
+unsigned run_uncertain_edges(HMODULE dll) {
     unsigned before = failures; u_entry e;
     e.raw = GetProcAddress(dll, "xll_chebyshev_t_u"); check(e.raw != NULL); if (e.raw == NULL) { return 1; }
     XLOPER12 sd = {.val.num = 0.01, .xltype = xltypeNum}; XLOPER12 nil = {.xltype = xltypeNil}; XLOPER12 text = {.xltype = xltypeStr};

@@ -147,6 +147,8 @@ unsigned run_replay(HMODULE dll, const char *path);
 #include "replay.c"
 #endif
 static XLOPER12 *none_q[5];
+unsigned run_uncertain_reference(HMODULE dll, const char *path);
+unsigned run_uncertain_edges(HMODULE dll);
 #ifndef __clang__ /* the _U check is textually part of the same translation unit */
 #include "uncertain.c"
 #endif
