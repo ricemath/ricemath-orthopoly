@@ -1,8 +1,9 @@
 //! Fast checks of oracle sampling and output guards, without oracle dependencies.
-#![cfg_attr(not(unix), allow(dead_code, unused_imports))]
 use std::process::Command;
 
+#[cfg(unix)]
 mod tool_present;
+#[cfg(unix)]
 use tool_present::tool_present;
 
 #[cfg(unix)]

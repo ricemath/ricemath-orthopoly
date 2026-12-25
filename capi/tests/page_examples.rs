@@ -1,11 +1,8 @@
 //! The C blocks of docs/c-api.md run and print what the page shows.
-#![cfg_attr(
-    not(all(unix, not(target_env = "musl"))),
-    allow(dead_code, unused_imports)
-)]
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+#[cfg(all(unix, not(target_env = "musl")))]
 mod tool_present;
 #[cfg(all(unix, not(target_env = "musl")))]
 use tool_present::tool_present;

@@ -1,12 +1,13 @@
 //! The coverage check compares COBOL, Fortran and R with the C header function list.
 //! It reads only source files of the repository, no logfile.
-#![cfg_attr(not(unix), allow(dead_code, unused_imports))]
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::time::Instant;
 
+#[cfg(unix)]
 mod tool_present;
+#[cfg(unix)]
 use tool_present::tool_present;
 
 fn root() -> PathBuf {
