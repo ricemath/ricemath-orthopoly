@@ -22,7 +22,7 @@ cobc -x -free -static -I cobol/copy example.cob target/release/libricemath_ortho
 ```
 
 The copybooks are `cobol/copy/rm-status.cpy` (status and family codes), `cobol/copy/rm-error.cpy` (the error group)
-and `cobol/copy/rm-uncertain.cpy` (names for the measured calls).
+and `cobol/copy/rm-uncertain.cpy` (extra call names, see the last section).
 
 ## Example
 
