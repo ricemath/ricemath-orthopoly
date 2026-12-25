@@ -20,7 +20,7 @@ fn copybook_lists_every_propagate_export() {
             seen += 1;
         }
     }
-    assert_eq!(seen, 36);
+    assert_eq!(seen, 38);
 }
 
 #[test]

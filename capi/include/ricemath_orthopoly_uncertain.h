@@ -70,6 +70,11 @@ int32_t rm_orthopoly_jacobi_p_propagate(size_t n, const double *value, const dou
 int32_t rm_orthopoly_jacobi_p_propagate_f32(size_t n, const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, uint32_t *out_note, float *out_grad, rm_orthopoly_error *detail);
 int32_t rm_orthopoly_jacobi_p_with_derivative_propagate(size_t n, const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, uint32_t *out_note, double *out_grad, rm_orthopoly_error *detail);
 int32_t rm_orthopoly_jacobi_p_with_derivative_propagate_f32(size_t n, const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, uint32_t *out_note, float *out_grad, rm_orthopoly_error *detail);
+/* recurrence_coefficients: inputs are the two family parameters a, b (a parameter the family does not
+ * use is exact); outputs are alpha_k then beta_k (K=2); out_grad is 2 x 2 row-major (alpha row, beta row).
+ * Status 9 for an unknown family. */
+int32_t rm_orthopoly_recurrence_coefficients_propagate(int32_t family, size_t k, const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, uint32_t *out_note, double *out_grad, rm_orthopoly_error *detail);
+int32_t rm_orthopoly_recurrence_coefficients_propagate_f32(int32_t family, size_t k, const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, uint32_t *out_note, float *out_grad, rm_orthopoly_error *detail);
 #ifdef __cplusplus
 }
 #endif

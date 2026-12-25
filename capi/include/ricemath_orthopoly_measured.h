@@ -67,6 +67,9 @@ int32_t rm_orthopoly_jacobi_p_u(size_t n, rm_measured alpha, rm_measured beta, r
 int32_t rm_orthopoly_jacobi_p_f32_u(size_t n, rm_measured_f32 alpha, rm_measured_f32 beta, rm_measured_f32 x, rm_measured_out_f32 *out, rm_orthopoly_error *detail);
 int32_t rm_orthopoly_jacobi_p_with_derivative_u(size_t n, rm_measured alpha, rm_measured beta, rm_measured x, rm_measured_pair_out *out, rm_orthopoly_error *detail);
 int32_t rm_orthopoly_jacobi_p_with_derivative_f32_u(size_t n, rm_measured_f32 alpha, rm_measured_f32 beta, rm_measured_f32 x, rm_measured_pair_out_f32 *out, rm_orthopoly_error *detail);
+/* recurrence_coefficients: out->value is alpha_k and out->derivative is beta_k; a and b are the family parameters. */
+int32_t rm_orthopoly_recurrence_coefficients_u(int32_t family, size_t k, rm_measured a, rm_measured b, rm_measured_pair_out *out, rm_orthopoly_error *detail);
+int32_t rm_orthopoly_recurrence_coefficients_f32_u(int32_t family, size_t k, rm_measured_f32 a, rm_measured_f32 b, rm_measured_pair_out_f32 *out, rm_orthopoly_error *detail);
 #ifdef __cplusplus
 }
 #endif

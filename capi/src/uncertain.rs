@@ -9,6 +9,7 @@
 //!
 //! Note encoding: `kind | (input_index + 1) << 8`. Kind 0 is no note, 1 is `near_limit`, 2 is
 //! unavailable. `rm_orthopoly_note_text` gives static text.
+use super::RM_ORTHOPOLY_UNKNOWN_FAMILY;
 use super::{
     RM_ORTHOPOLY_NULL_POINTER, RM_ORTHOPOLY_OK, RM_ORTHOPOLY_PANIC, RM_ORTHOPOLY_UNKNOWN_ERROR,
     RmOrthopolyError, blank, error_detail, finish, text_bytes,
@@ -23,7 +24,7 @@ use ricemath_orthopoly::{
     hermite_h_with_derivative_propagate, hermite_he_propagate,
     hermite_he_with_derivative_propagate, jacobi_p_propagate, jacobi_p_with_derivative_propagate,
     laguerre_l_propagate, laguerre_l_with_derivative_propagate, legendre_p_propagate,
-    legendre_p_with_derivative_propagate,
+    legendre_p_with_derivative_propagate, recurrence_coefficients_propagate,
 };
 use std::panic::catch_unwind;
 
@@ -375,6 +376,61 @@ double!(
     1,
     ["x"]
 );
+
+macro_rules! recurrence_export {
+    ($t:ty, $name:ident) => {
+        /// Propagates uncertainty of `recurrence_coefficients`. Inputs: the two family parameters `a`, `b`
+        /// (a parameter the family does not use is exact); outputs: `alpha_k` then `beta_k`, and an optional
+        /// 2 x 2 row-major gradient (one row per output). Status 9 for an unknown family.
+        /// # Safety
+        /// Non-null pointers must be aligned and valid for the documented item counts; outputs must not overlap inputs.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name(
+            family_code: i32,
+            k: usize,
+            value: *const $t,
+            std_dev: *const $t,
+            corr: *const $t,
+            out_value: *mut $t,
+            out_std_dev: *mut $t,
+            out_note: *mut u32,
+            out_grad: *mut $t,
+            detail: *mut RmOrthopolyError,
+        ) -> i32 {
+            if super::family::<$t>(family_code, <$t>::default(), <$t>::default()).is_none() {
+                // SAFETY: detail satisfies the caller's C boundary contract.
+                return unsafe { finish(detail, blank(RM_ORTHOPOLY_UNKNOWN_FAMILY)) };
+            }
+            let io = Io {
+                value,
+                std_dev,
+                corr,
+                out_value,
+                out_std_dev,
+                out_note,
+                out_grad,
+            };
+            // SAFETY: pointers satisfy the documented C boundary contract.
+            unsafe {
+                run::<$t, 2, 2>(detail, &io, &|v, s, c| {
+                    let names = ["alpha", "beta"];
+                    match super::family(family_code, v[0], v[1]) {
+                        Some(f) => recurrence_coefficients_propagate(f, k, s, c)
+                            .map(|p| [to_out(p.alpha, &names), to_out(p.beta, &names)]),
+                        None => Err(UncertainError::Plain(
+                            ricemath_orthopoly::Error::InvalidInput {
+                                name: "family",
+                                reason: "unknown family",
+                            },
+                        )),
+                    }
+                })
+            }
+        }
+    };
+}
+recurrence_export!(f64, rm_orthopoly_recurrence_coefficients_propagate);
+recurrence_export!(f32, rm_orthopoly_recurrence_coefficients_propagate_f32);
 
 const TEXTS: [&str; 7] = [
     "no note\0",

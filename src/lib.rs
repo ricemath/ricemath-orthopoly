@@ -103,9 +103,9 @@ pub use laguerre::{
 pub use recurrence::{recurrence_coefficients, recurrence_table};
 pub use series::{chebyshev_series, legendre_series};
 pub use uncertain::{
-    Field, Measured, Propagated, PropagatedPair, Unavailable, Uncertain, UncertainError,
-    ValueDerivative, Warning, WarningKind, chebyshev_t_propagate, chebyshev_t_u,
-    chebyshev_t_with_derivative_propagate, chebyshev_t_with_derivative_u,
+    Coefficients, Field, Measured, Propagated, PropagatedCoefficients, PropagatedPair, Unavailable,
+    Uncertain, UncertainError, ValueDerivative, Warning, WarningKind, chebyshev_t_propagate,
+    chebyshev_t_u, chebyshev_t_with_derivative_propagate, chebyshev_t_with_derivative_u,
     chebyshev_u_with_derivative_propagate, chebyshev_u_with_derivative_u, gegenbauer_c_propagate,
     gegenbauer_c_u, gegenbauer_c_with_derivative_propagate, gegenbauer_c_with_derivative_u,
     gen_laguerre_l_propagate, gen_laguerre_l_u, gen_laguerre_l_with_derivative_propagate,
@@ -116,6 +116,7 @@ pub use uncertain::{
     laguerre_l_propagate, laguerre_l_u, laguerre_l_with_derivative_propagate,
     laguerre_l_with_derivative_u, legendre_p_propagate, legendre_p_u,
     legendre_p_with_derivative_propagate, legendre_p_with_derivative_u,
+    recurrence_coefficients_propagate, recurrence_coefficients_u,
 };
 
 /// The crate version, from `Cargo.toml`.
