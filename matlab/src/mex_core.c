@@ -10,7 +10,7 @@ typedef struct {
     const char *name;
     const char *kinds;
     int fields;
-    const char *labels[2];
+    const char *labels[3];
     invoke f64;
     invoke f32;
 } binding;
@@ -78,29 +78,29 @@ static void store(const mxArray *output, size_t index, double value) {
     else { ((double *)mxGetData(output))[index] = value; }
 }
 static void evaluate(const binding *entry, mxArray **result, int nrhs, const mxArray **prhs) {
-    if ((size_t)(nrhs - 1) != strlen(entry->kinds) || nrhs < 2 || nrhs > 5 ||
-        entry->fields < 1 || entry->fields > 2) { invalid(); return; }
+    if ((size_t)(nrhs - 1) != strlen(entry->kinds) || nrhs < 2 || nrhs > 6 ||
+        entry->fields < 1 || entry->fields > 3) { invalid(); return; }
     const int single = validate_shapes(nrhs, prhs);
     const mxArray *shape = prhs[1];
     const size_t count = mxGetNumberOfElements(shape);
     const mxClassID precision = single ? mxSINGLE_CLASS : mxDOUBLE_CLASS;
     const invoke call = single ? entry->f32 : entry->f64;
-    mxArray *outputs[2] = {NULL, NULL};
-    for (int field = 0; field < entry->fields && field < 2; ++field) {
+    mxArray *outputs[3] = {NULL, NULL, NULL};
+    for (int field = 0; field < entry->fields && field < 3; ++field) {
         outputs[field] = mxCreateNumericArray(mxGetNumberOfDimensions(shape), mxGetDimensions(shape),
                                              precision, mxREAL);
     }
     *result = outputs[0];
     if (entry->fields > 1) {
-        const char *labels[2] = {entry->labels[0], entry->labels[1]};
+        const char *labels[3] = {entry->labels[0], entry->labels[1], entry->labels[2]};
         *result = mxCreateStructMatrix(1, 1, entry->fields, labels);
-        for (int field = 0; field < entry->fields && field < 2; ++field) {
+        for (int field = 0; field < entry->fields && field < 3; ++field) {
             mxSetFieldByNumber(*result, 0, field, outputs[field]);
         }
     }
     for (size_t index = 0; index < count; ++index) {
-        double inputs[4] = {0};
-        double values[2] = {0};
+        double inputs[5] = {0};
+        double values[3] = {0};
         for (int arg = 1; arg < nrhs; ++arg) {
             inputs[arg - 1] = number(prhs[arg], index);
             check_integer(inputs[arg - 1], entry->kinds[arg - 1]);
@@ -115,7 +115,7 @@ static void evaluate(const binding *entry, mxArray **result, int nrhs, const mxA
                                detail.reason, (unsigned long long)detail.value,
                                (unsigned long long)detail.limit);
         }
-        for (int field = 0; field < entry->fields && field < 2; ++field) {
+        for (int field = 0; field < entry->fields && field < 3; ++field) {
             store(outputs[field], index, values[field]);
         }
     }
