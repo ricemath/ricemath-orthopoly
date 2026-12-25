@@ -169,7 +169,7 @@ import tempfile
 
 BASE = ("Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
         "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff")
-FOLDERS = ("src/", "tests/", "examples/")
+FOLDERS = ("src/", "tests/", "examples/", "benches/")
 # Extra paths of the Cargo.toml include list; a path that ends in / is a folder.
 EXTRA = ()
 REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
@@ -485,6 +485,31 @@ step "Python: pyo3 package (python/pyo3): fmt, clippy, build, wheel, tests"
     PYTHONPATH="$PWD/target/pyo3/site:$PWD/python" PYTHONDONTWRITEBYTECODE=1 RICEMATH_ORTHOPOLY_LIB="$PWD/target/release/libricemath_orthopoly_capi.so" RICEMATH_ORTHOPOLY_TRANSCRIPT="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/pyo3/tests
     PYTHONPATH="$PWD/target/pyo3/site:$PWD/python" PYTHONDONTWRITEBYTECODE=1 RICEMATH_ORTHOPOLY_LIB="$PWD/target/release/libricemath_orthopoly_capi.so" python3 -m pytest -q -p no:cacheprovider python/tests/test_readme.py::test_example_outputs
 )
+
+step "Python: keep.rs lists every exported C function (tools/gen_keep.py --check)"
+python3 -I tools/gen_keep.py --check || fail "python/pyo3/src/keep.rs is out of date: run tools/gen_keep.py"
+
+step "Python: free-threaded feature checks with the normal Python"
+CARGO_TARGET_DIR="$PWD/target/pyo3" cargo check --offline --locked --no-default-features --features free-threaded --manifest-path python/pyo3/Cargo.toml
+
+step "Python: source package holds the sources and no built library, and installs with no C library"
+python3 -c 'import shutil; shutil.rmtree("target/sdist-out", ignore_errors=True)'
+bash tools/python/build_sdist.sh target/sdist-out
+python3 -I - <<'PY' || fail "source package check failed"
+import glob
+import tarfile
+
+names = tarfile.open(glob.glob("target/sdist-out/*.tar.gz")[0]).getnames()
+base = names[0].split("/")[0]
+need = ("src/lib.rs", "capi/src/lib.rs", "python/pyo3/src/lib.rs", "python/pyo3/src/keep.rs",
+        "python/pyo3/Cargo.lock", "LICENSE-MIT", "LICENSE-APACHE")
+missing = [n for n in need if f"{base}/{n}" not in names]
+built = [n for n in names if n.lower().endswith((".so", ".dylib", ".dll", ".a", ".lib", ".pyd"))]
+if missing or built:
+    raise SystemExit(f"source package: missing {missing}, built files {built}")
+print("source package:", len(names), "files, no built library")
+PY
+bash tools/python/sdist_install_check.sh target/sdist-out target/python/fixture_results.tsv
 
 PATH="$HOME/perl5/bin:$PATH"; export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 PERL_FILES=$(find perl \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) 2>/dev/null | sort)
