@@ -403,7 +403,10 @@ SEXP C_version(void) { return mkString(rm_orthopoly_version()); }
 SEXP C_max_order(void) { return ScalarReal((double)rm_orthopoly_max_order()); }
 SEXP C_status_name(SEXP s) { return mkString(rm_orthopoly_status_name(asInteger(s))); }
 
+SEXP C_special(SEXP id, SEXP a, SEXP v1, SEXP v2, SEXP v3);
+
 static const R_CallMethodDef calls[] = {
+    {"C_special", (DL_FUNC)&C_special, 5},
     {"C_eval", (DL_FUNC)&C_eval, 5},
     {"C_series", (DL_FUNC)&C_series, 3},
     {"C_gauss", (DL_FUNC)&C_gauss, 3},

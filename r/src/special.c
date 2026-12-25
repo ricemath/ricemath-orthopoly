@@ -80,8 +80,6 @@ SEXP C_special(SEXP id, SEXP a, SEXP v1, SEXP v2, SEXP v3) {
         return sp_bad("arguments", "must be numeric");
     const double *A = REAL(a);
     R_xlen_t na = XLENGTH(a);
-    for (R_xlen_t i = 0; i < na; i++)
-        if (!ISNAN(A[i]) && 0) return sp_bad("arguments", "unreachable");
     int32_t s = 0;
     double o[4] = {0, 0, 0, 0};
     switch (asInteger(id)) {
