@@ -27,7 +27,9 @@ fn c_names() -> Vec<String> {
                 continue;
             }
             let open = line.find('(').unwrap();
-            let name = line[..open].rsplit(|c: char| !(c.is_alphanumeric() || c == '_')).next();
+            let name = line[..open]
+                .rsplit(|c: char| !(c.is_alphanumeric() || c == '_'))
+                .next();
             names.push(name.unwrap().to_string());
         }
     }
@@ -80,7 +82,12 @@ fn r_functions_complete() {
 fn user_pages_list_functions() {
     // Given the user pages, when read, then each lists the measured functions and the R `op_` names.
     let r = read("r/README.md");
-    for s in ["op_version", "op_max_order", "op_status_name", "op_eval_all"] {
+    for s in [
+        "op_version",
+        "op_max_order",
+        "op_status_name",
+        "op_eval_all",
+    ] {
         assert!(r.contains(s), "{s}");
     }
     let f = read("fortran/README.md");
@@ -98,6 +105,10 @@ fn gate_runs_fortran_tests() {
 #[test]
 fn edge_inputs_in_fortran_tests() {
     // Given the Fortran tests, when read, then they replay fixtures and cover error inputs.
-    assert!(read("fortran/test/test_fixtures.f90").to_lowercase().contains("fixtures"));
+    assert!(
+        read("fortran/test/test_fixtures.f90")
+            .to_lowercase()
+            .contains("fixtures")
+    );
     assert!(!read("fortran/test/test_errors.f90").is_empty());
 }
