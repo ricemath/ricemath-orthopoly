@@ -2745,4 +2745,1002 @@ public final class Orthopoly {
     public static PropagatedPair recurrenceCoefficients(Family family, Measured a, Measured b, long k) {
         return Uncertain.recurrenceMeasured(family, k, a, b);
     }
+
+    /** Sign convention of the associated Legendre functions and spherical harmonics. */
+    public enum Phase {
+        /** With the Condon-Shortley phase (-1)^m. */
+        CONDON_SHORTLEY(0),
+        /** Without the Condon-Shortley phase. */
+        OMITTED(1);
+
+        private final int code;
+
+        Phase(int code) {
+            this.code = code;
+        }
+
+        int code() {
+            return code;
+        }
+    }
+
+    /** Normalisation of the Zernike polynomials. */
+    public enum ZernikeNorm {
+        /** Unit: the value is 1 at rho = 1, theta = 0 for m of 0 or more. */
+        UNIT(0),
+        /** Orthonormal over the unit disc. */
+        ORTHONORMAL(1);
+
+        private final int code;
+
+        ZernikeNorm(int code) {
+            this.code = code;
+        }
+
+        int code() {
+            return code;
+        }
+    }
+
+    /** Order of the single index of the Zernike terms. */
+    public enum ZernikeOrder {
+        /** OSA / ANSI index. */
+        OSA(0),
+        /** Noll index. */
+        NOLL(1);
+
+        private final int code;
+
+        ZernikeOrder(int code) {
+            this.code = code;
+        }
+
+        int code() {
+            return code;
+        }
+    }
+
+    /**
+     * A complex value.
+     *
+     * @param re the real part
+     * @param im the imaginary part
+     */
+    public record Spherical(double re, double im) {
+    }
+
+    /**
+     * A complex value, single precision.
+     *
+     * @param re the real part
+     * @param im the imaginary part
+     */
+    public record SphericalF32(float re, float im) {
+    }
+
+    /**
+     * A value and its Cartesian gradient.
+     *
+     * @param value the value
+     * @param dx the derivative in x
+     * @param dy the derivative in y
+     */
+    public record Gradient(double value, double dx, double dy) {
+    }
+
+    /**
+     * A value and its Cartesian gradient, single precision.
+     *
+     * @param value the value
+     * @param dx the derivative in x
+     * @param dy the derivative in y
+     */
+    public record GradientF32(float value, float dx, float dy) {
+    }
+
+    /**
+     * The radial degree and the azimuthal order of a Zernike term.
+     *
+     * @param n the radial degree
+     * @param m the azimuthal order
+     */
+    public record ZernikeIndex(long n, long m) {
+    }
+
+    /**
+     * Value of the associated Legendre function of degree l and order m.
+     *
+     * @param l the degree, 0 or more
+     * @param m the order, 0 to l
+     * @param x the point x = cos(theta), -1 to 1
+     * @param phase the sign convention
+     * @return the value
+     * @throws OrthopolyException when the library rejects the input
+     */
+    public static double assocLegendreP(long l, long m, double x, Phase phase) {
+        return Native.run(a -> {
+            MemorySegment out = a.allocate(8, 8);
+            MemorySegment err = Native.err(a);
+            Native.check((int) Native.fn("assoc_legendre_p", "i", "lldipp").invokeExact(l, m, x, phase.code(), out, err), err);
+            return out.get(ValueLayout.JAVA_DOUBLE, 0);
+        });
+    }
+
+    /**
+     * Value of the associated Legendre function and its derivative in theta.
+     *
+     * @param l the degree, 0 or more
+     * @param m the order, 0 to l
+     * @param theta the polar angle in radians
+     * @param phase the sign convention
+     * @return the value and the derivative
+     * @throws OrthopolyException when the library rejects the input
+     */
+    public static Derivative assocLegendrePWithDtheta(long l, long m, double theta, Phase phase) {
+        return Native.run(a -> {
+            MemorySegment v = a.allocate(8, 8);
+            MemorySegment d = a.allocate(8, 8);
+            MemorySegment err = Native.err(a);
+            Native.check((int) Native.fn("assoc_legendre_p_with_dtheta", "i", "lldippp").invokeExact(l, m, theta, phase.code(), v, d, err), err);
+            return new Derivative(v.get(ValueLayout.JAVA_DOUBLE, 0), d.get(ValueLayout.JAVA_DOUBLE, 0));
+        });
+    }
+
+    /**
+     * Table of the associated Legendre function for degrees 0 to lmax. The item (l, m) is at index l*(l+1)/2+m.
+     *
+     * @param lmax the largest degree, 0 or more
+     * @param x the point x = cos(theta), -1 to 1
+     * @param phase the sign convention
+     * @return an array of (lmax+1)(lmax+2)/2 values
+     * @throws OrthopolyException when the library rejects the input
+     */
+    public static double[] assocLegendrePAll(int lmax, double x, Phase phase) {
+        return Native.run(a -> {
+            long lm = Native.size(lmax, "lmax");
+            long len = (lm + 1) * (lm + 2) / 2;
+            MemorySegment out = a.allocate(8L * Math.max(len, 1), 8);
+            MemorySegment err = Native.err(a);
+            Native.check((int) Native.fn("assoc_legendre_p_all", "i", "ldiplp").invokeExact(lm, x, phase.code(), out, len, err), err);
+            return out.toArray(ValueLayout.JAVA_DOUBLE);
+        });
+    }
+
+    /**
+     * Value of the orthonormal associated Legendre function of degree l and order m.
+     *
+     * @param l the degree, 0 or more
+     * @param m the order, 0 to l
+     * @param x the point x = cos(theta), -1 to 1
+     * @param phase the sign convention
+     * @return the value
+     * @throws OrthopolyException when the library rejects the input
+     */
+    public static double assocLegendrePOrthonormal(long l, long m, double x, Phase phase) {
+        return Native.run(a -> {
+            MemorySegment out = a.allocate(8, 8);
+            MemorySegment err = Native.err(a);
+            Native.check((int) Native.fn("assoc_legendre_p_orthonormal", "i", "lldipp").invokeExact(l, m, x, phase.code(), out, err), err);
+            return out.get(ValueLayout.JAVA_DOUBLE, 0);
+        });
+    }
+
+    /**
+     * Value of the orthonormal associated Legendre function and its derivative in theta.
+     *
+     * @param l the degree, 0 or more
+     * @param m the order, 0 to l
+     * @param theta the polar angle in radians
+     * @param phase the sign convention
+     * @return the value and the derivative
+     * @throws OrthopolyException when the library rejects the input
+     */
+    public static Derivative assocLegendrePOrthonormalWithDtheta(long l, long m, double theta, Phase phase) {
+        return Native.run(a -> {
+            MemorySegment v = a.allocate(8, 8);
+            MemorySegment d = a.allocate(8, 8);
+            MemorySegment err = Native.err(a);
+            Native.check((int) Native.fn("assoc_legendre_p_orthonormal_with_dtheta", "i", "lldippp").invokeExact(l, m, theta, phase.code(), v, d, err), err);
+            return new Derivative(v.get(ValueLayout.JAVA_DOUBLE, 0), d.get(ValueLayout.JAVA_DOUBLE, 0));
+        });
+    }
+
+    /**
+     * Table of the orthonormal associated Legendre function for degrees 0 to lmax. The item (l, m) is at index l*(l+1)/2+m.
+     *
+     * @param lmax the largest degree, 0 or more
+     * @param x the point x = cos(theta), -1 to 1
+     * @param phase the sign convention
+     * @return an array of (lmax+1)(lmax+2)/2 values
+     * @throws OrthopolyException when the library rejects the input
+     */
+    public static double[] assocLegendrePOrthonormalAll(int lmax, double x, Phase phase) {
+        return Native.run(a -> {
+            long lm = Native.size(lmax, "lmax");
+            long len = (lm + 1) * (lm + 2) / 2;
+            MemorySegment out = a.allocate(8L * Math.max(len, 1), 8);
+            MemorySegment err = Native.err(a);
+            Native.check((int) Native.fn("assoc_legendre_p_orthonormal_all", "i", "ldiplp").invokeExact(lm, x, phase.code(), out, len, err), err);
+            return out.toArray(ValueLayout.JAVA_DOUBLE);
+        });
+    }
+
+    /**
+     * Value of the Schmidt semi-normalised associated Legendre function of degree l and order m.
+     *
+     * @param l the degree, 0 or more
+     * @param m the order, 0 to l
+     * @param x the point x = cos(theta), -1 to 1
+     * @param phase the sign convention
+     * @return the value
+     * @throws OrthopolyException when the library rejects the input
+     */
+    public static double assocLegendrePSchmidt(long l, long m, double x, Phase phase) {
+        return Native.run(a -> {
+            MemorySegment out = a.allocate(8, 8);
+            MemorySegment err = Native.err(a);
+            Native.check((int) Native.fn("assoc_legendre_p_schmidt", "i", "lldipp").invokeExact(l, m, x, phase.code(), out, err), err);
+            return out.get(ValueLayout.JAVA_DOUBLE, 0);
+        });
+    }
+
+    /**
+     * Value of the Schmidt semi-normalised associated Legendre function and its derivative in theta.
+     *
+     * @param l the degree, 0 or more
+     * @param m the order, 0 to l
+     * @param theta the polar angle in radians
+     * @param phase the sign convention
+     * @return the value and the derivative
+     * @throws OrthopolyException when the library rejects the input
+     */
+    public static Derivative assocLegendrePSchmidtWithDtheta(long l, long m, double theta, Phase phase) {
+        return Native.run(a -> {
+            MemorySegment v = a.allocate(8, 8);
+            MemorySegment d = a.allocate(8, 8);
+            MemorySegment err = Native.err(a);
+            Native.check((int) Native.fn("assoc_legendre_p_schmidt_with_dtheta", "i", "lldippp").invokeExact(l, m, theta, phase.code(), v, d, err), err);
+            return new Derivative(v.get(ValueLayout.JAVA_DOUBLE, 0), d.get(ValueLayout.JAVA_DOUBLE, 0));
+        });
+    }
+
+    /**
+     * Table of the Schmidt semi-normalised associated Legendre function for degrees 0 to lmax. The item (l, m) is at index l*(l+1)/2+m.
+     *
+     * @param lmax the largest degree, 0 or more
+     * @param x the point x = cos(theta), -1 to 1
+     * @param phase the sign convention
+     * @return an array of (lmax+1)(lmax+2)/2 values
+     * @throws OrthopolyException when the library rejects the input
+     */
+    public static double[] assocLegendrePSchmidtAll(int lmax, double x, Phase phase) {
+        return Native.run(a -> {
+            long lm = Native.size(lmax, "lmax");
+            long len = (lm + 1) * (lm + 2) / 2;
+            MemorySegment out = a.allocate(8L * Math.max(len, 1), 8);
+            MemorySegment err = Native.err(a);
+            Native.check((int) Native.fn("assoc_legendre_p_schmidt_all", "i", "ldiplp").invokeExact(lm, x, phase.code(), out, len, err), err);
+            return out.toArray(ValueLayout.JAVA_DOUBLE);
+        });
+    }
+
+    /**
+     * Complex spherical harmonic of degree l and order m.
+     *
+     * @param l the degree, 0 or more
+     * @param m the order, -l to l
+     * @param theta the polar angle in radians
+     * @param phi the azimuth in radians
+     * @param phase the sign convention
+     * @return the real and imaginary parts
+     * @throws OrthopolyException when the library rejects the input
+     */
+    public static Spherical complexSphericalHarmonic(long l, long m, double theta, double phi, Phase phase) {
+        return Native.run(a -> {
+            MemorySegment re = a.allocate(8, 8);
+            MemorySegment im = a.allocate(8, 8);
+            MemorySegment err = Native.err(a);
+            Native.check((int) Native.fn("complex_spherical_harmonic", "i", "llddippp").invokeExact(l, m, theta, phi, phase.code(), re, im, err), err);
+            return new Spherical(re.get(ValueLayout.JAVA_DOUBLE, 0), im.get(ValueLayout.JAVA_DOUBLE, 0));
+        });
+    }
+
+    /**
+     * Real spherical harmonic of degree l and order m.
+     *
+     * @param l the degree, 0 or more
+     * @param m the order, -l to l
+     * @param theta the polar angle in radians
+     * @param phi the azimuth in radians
+     * @param phase the sign convention
+     * @return the value
+     * @throws OrthopolyException when the library rejects the input
+     */
+    public static double realSphericalHarmonic(long l, long m, double theta, double phi, Phase phase) {
+        return Native.run(a -> {
+            MemorySegment out = a.allocate(8, 8);
+            MemorySegment err = Native.err(a);
+            Native.check((int) Native.fn("real_spherical_harmonic", "i", "llddipp").invokeExact(l, m, theta, phi, phase.code(), out, err), err);
+            return out.get(ValueLayout.JAVA_DOUBLE, 0);
+        });
+    }
+
+    /**
+     * Radial Zernike polynomial R(n, m) at rho.
+     *
+     * @param n the radial degree, 0 or more
+     * @param m the azimuthal order, |m| at most n with n - |m| even
+     * @param rho the radius, 0 to 1
+     * @return the value
+     * @throws OrthopolyException when the library rejects the input
+     */
+    public static double zernikeRadial(long n, long m, double rho) {
+        return Native.run(a -> {
+            MemorySegment out = a.allocate(8, 8);
+            MemorySegment err = Native.err(a);
+            Native.check((int) Native.fn("zernike_radial", "i", "lldpp").invokeExact(n, m, rho, out, err), err);
+            return out.get(ValueLayout.JAVA_DOUBLE, 0);
+        });
+    }
+
+    /**
+     * Radial Zernike polynomial and its derivative in rho.
+     *
+     * @param n the radial degree, 0 or more
+     * @param m the azimuthal order, |m| at most n with n - |m| even
+     * @param rho the radius, 0 to 1
+     * @return the value and the derivative
+     * @throws OrthopolyException when the library rejects the input
+     */
+    public static Derivative zernikeRadialWithDerivative(long n, long m, double rho) {
+        return Native.run(a -> {
+            MemorySegment v = a.allocate(8, 8);
+            MemorySegment d = a.allocate(8, 8);
+            MemorySegment err = Native.err(a);
+            Native.check((int) Native.fn("zernike_radial_with_derivative", "i", "lldppp").invokeExact(n, m, rho, v, d, err), err);
+            return new Derivative(v.get(ValueLayout.JAVA_DOUBLE, 0), d.get(ValueLayout.JAVA_DOUBLE, 0));
+        });
+    }
+
+    /**
+     * Zernike polynomial at the polar point (rho, theta).
+     *
+     * @param n the radial degree, 0 or more
+     * @param m the azimuthal order, |m| at most n with n - |m| even
+     * @param rho the radius, 0 to 1
+     * @param theta the angle in radians
+     * @param norm the normalisation
+     * @return the value
+     * @throws OrthopolyException when the library rejects the input
+     */
+    public static double zernike(long n, long m, double rho, double theta, ZernikeNorm norm) {
+        return Native.run(a -> {
+            MemorySegment out = a.allocate(8, 8);
+            MemorySegment err = Native.err(a);
+            Native.check((int) Native.fn("zernike", "i", "llddipp").invokeExact(n, m, rho, theta, norm.code(), out, err), err);
+            return out.get(ValueLayout.JAVA_DOUBLE, 0);
+        });
+    }
+
+    /**
+     * Zernike polynomial and its Cartesian gradient at (x, y).
+     *
+     * @param n the radial degree, 0 or more
+     * @param m the azimuthal order, |m| at most n with n - |m| even
+     * @param x the x coordinate, inside the unit disc
+     * @param y the y coordinate, inside the unit disc
+     * @param norm the normalisation
+     * @return the value and the gradient
+     * @throws OrthopolyException when the library rejects the input
+     */
+    public static Gradient zernikeWithGradient(long n, long m, double x, double y, ZernikeNorm norm) {
+        return Native.run(a -> {
+            MemorySegment v = a.allocate(8, 8);
+            MemorySegment dx = a.allocate(8, 8);
+            MemorySegment dy = a.allocate(8, 8);
+            MemorySegment err = Native.err(a);
+            Native.check((int) Native.fn("zernike_with_gradient", "i", "llddipppp").invokeExact(n, m, x, y, norm.code(), v, dx, dy, err), err);
+            return new Gradient(v.get(ValueLayout.JAVA_DOUBLE, 0), dx.get(ValueLayout.JAVA_DOUBLE, 0), dy.get(ValueLayout.JAVA_DOUBLE, 0));
+        });
+    }
+
+    /**
+     * Wavefront sum of the Zernike terms at the polar point (rho, theta).
+     *
+     * @param coeffs the coefficients, from index 0
+     * @param order the index order
+     * @param norm the normalisation
+     * @param rho the radius, 0 to 1
+     * @param theta the angle in radians
+     * @return the value
+     * @throws OrthopolyException when the library rejects the input
+     */
+    public static double zernikeWavefront(double[] coeffs, ZernikeOrder order, ZernikeNorm norm, double rho, double theta) {
+        return Native.run(a -> {
+            MemorySegment cf = a.allocateFrom(ValueLayout.JAVA_DOUBLE, coeffs);
+            MemorySegment out = a.allocate(8, 8);
+            MemorySegment err = Native.err(a);
+            Native.check((int) Native.fn("zernike_wavefront", "i", "pliiddpp").invokeExact(cf, (long) coeffs.length, order.code(), norm.code(), rho, theta, out, err), err);
+            return out.get(ValueLayout.JAVA_DOUBLE, 0);
+        });
+    }
+
+    /**
+     * Wavefront sum and its Cartesian gradient at (x, y).
+     *
+     * @param coeffs the coefficients, from index 0
+     * @param order the index order
+     * @param norm the normalisation
+     * @param x the x coordinate
+     * @param y the y coordinate
+     * @return the value and the gradient
+     * @throws OrthopolyException when the library rejects the input
+     */
+    public static Gradient zernikeWavefrontWithGradient(double[] coeffs, ZernikeOrder order, ZernikeNorm norm, double x, double y) {
+        return Native.run(a -> {
+            MemorySegment cf = a.allocateFrom(ValueLayout.JAVA_DOUBLE, coeffs);
+            MemorySegment v = a.allocate(8, 8);
+            MemorySegment dx = a.allocate(8, 8);
+            MemorySegment dy = a.allocate(8, 8);
+            MemorySegment err = Native.err(a);
+            Native.check((int) Native.fn("zernike_wavefront_with_gradient", "i", "pliiddpppp").invokeExact(cf, (long) coeffs.length, order.code(), norm.code(), x, y, v, dx, dy, err), err);
+            return new Gradient(v.get(ValueLayout.JAVA_DOUBLE, 0), dx.get(ValueLayout.JAVA_DOUBLE, 0), dy.get(ValueLayout.JAVA_DOUBLE, 0));
+        });
+    }
+
+    /**
+     * Least-squares fit of ncoeffs Zernike coefficients to values at the points (xs, ys).
+     *
+     * @param order the index order
+     * @param norm the normalisation
+     * @param xs the x coordinates
+     * @param ys the y coordinates
+     * @param values the values at the points
+     * @param ncoeffs the number of coefficients, 1 or more
+     * @return an array of ncoeffs coefficients
+     * @throws OrthopolyException when the library rejects the input
+     */
+    public static double[] zernikeFit(ZernikeOrder order, ZernikeNorm norm, double[] xs, double[] ys, double[] values, int ncoeffs) {
+        return Native.run(a -> {
+            Native.same(ys.length, xs.length, "ys");
+            Native.same(values.length, xs.length, "values");
+            long nc = Native.size(ncoeffs, "ncoeffs");
+            long nw = (nc + 1) * (nc + 1);
+            MemorySegment px = a.allocateFrom(ValueLayout.JAVA_DOUBLE, xs);
+            MemorySegment py = a.allocateFrom(ValueLayout.JAVA_DOUBLE, ys);
+            MemorySegment pv = a.allocateFrom(ValueLayout.JAVA_DOUBLE, values);
+            MemorySegment pc = a.allocate(8L * Math.max(nc, 1), 8);
+            MemorySegment pw = a.allocate(8L * Math.max(nw, 1), 8);
+            MemorySegment err = Native.err(a);
+            Native.check((int) Native.fn("zernike_fit", "i", "iippplplplp").invokeExact(order.code(), norm.code(), px, py, pv, (long) values.length, pc, nc, pw, nw, err), err);
+            return pc.toArray(ValueLayout.JAVA_DOUBLE);
+        });
+    }
+
+    /**
+     * Rms wavefront error of the coefficients, piston left out.
+     *
+     * @param coeffs the coefficients, from index 0
+     * @param order the index order
+     * @param norm the normalisation
+     * @return the value
+     * @throws OrthopolyException when the library rejects the input
+     */
+    public static double zernikeRms(double[] coeffs, ZernikeOrder order, ZernikeNorm norm) {
+        return Native.run(a -> {
+            MemorySegment cf = a.allocateFrom(ValueLayout.JAVA_DOUBLE, coeffs);
+            MemorySegment out = a.allocate(8, 8);
+            MemorySegment err = Native.err(a);
+            Native.check((int) Native.fn("zernike_rms", "i", "pliipp").invokeExact(cf, (long) coeffs.length, order.code(), norm.code(), out, err), err);
+            return out.get(ValueLayout.JAVA_DOUBLE, 0);
+        });
+    }
+
+    /**
+     * Rms wavefront error of the coefficients, piston kept.
+     *
+     * @param coeffs the coefficients, from index 0
+     * @param order the index order
+     * @param norm the normalisation
+     * @return the value
+     * @throws OrthopolyException when the library rejects the input
+     */
+    public static double zernikeRmsTotal(double[] coeffs, ZernikeOrder order, ZernikeNorm norm) {
+        return Native.run(a -> {
+            MemorySegment cf = a.allocateFrom(ValueLayout.JAVA_DOUBLE, coeffs);
+            MemorySegment out = a.allocate(8, 8);
+            MemorySegment err = Native.err(a);
+            Native.check((int) Native.fn("zernike_rms_total", "i", "pliipp").invokeExact(cf, (long) coeffs.length, order.code(), norm.code(), out, err), err);
+            return out.get(ValueLayout.JAVA_DOUBLE, 0);
+        });
+    }
+
+    /**
+     * Value of the associated Legendre function of degree l and order m.
+     *
+     * @param l the degree, 0 or more
+     * @param m the order, 0 to l
+     * @param x the point x = cos(theta), -1 to 1
+     * @param phase the sign convention
+     * @return the value
+     * @throws OrthopolyException when the library rejects the input
+     */
+    public static float assocLegendreP(long l, long m, float x, Phase phase) {
+        return Native.run(a -> {
+            MemorySegment out = a.allocate(4, 4);
+            MemorySegment err = Native.err(a);
+            Native.check((int) Native.fn("assoc_legendre_p_f32", "i", "llfipp").invokeExact(l, m, x, phase.code(), out, err), err);
+            return out.get(ValueLayout.JAVA_FLOAT, 0);
+        });
+    }
+
+    /**
+     * Value of the associated Legendre function and its derivative in theta.
+     *
+     * @param l the degree, 0 or more
+     * @param m the order, 0 to l
+     * @param theta the polar angle in radians
+     * @param phase the sign convention
+     * @return the value and the derivative
+     * @throws OrthopolyException when the library rejects the input
+     */
+    public static DerivativeF32 assocLegendrePWithDtheta(long l, long m, float theta, Phase phase) {
+        return Native.run(a -> {
+            MemorySegment v = a.allocate(4, 4);
+            MemorySegment d = a.allocate(4, 4);
+            MemorySegment err = Native.err(a);
+            Native.check((int) Native.fn("assoc_legendre_p_with_dtheta_f32", "i", "llfippp").invokeExact(l, m, theta, phase.code(), v, d, err), err);
+            return new DerivativeF32(v.get(ValueLayout.JAVA_FLOAT, 0), d.get(ValueLayout.JAVA_FLOAT, 0));
+        });
+    }
+
+    /**
+     * Table of the associated Legendre function for degrees 0 to lmax. The item (l, m) is at index l*(l+1)/2+m.
+     *
+     * @param lmax the largest degree, 0 or more
+     * @param x the point x = cos(theta), -1 to 1
+     * @param phase the sign convention
+     * @return an array of (lmax+1)(lmax+2)/2 values
+     * @throws OrthopolyException when the library rejects the input
+     */
+    public static float[] assocLegendrePAll(int lmax, float x, Phase phase) {
+        return Native.run(a -> {
+            long lm = Native.size(lmax, "lmax");
+            long len = (lm + 1) * (lm + 2) / 2;
+            MemorySegment out = a.allocate(4L * Math.max(len, 1), 4);
+            MemorySegment err = Native.err(a);
+            Native.check((int) Native.fn("assoc_legendre_p_all_f32", "i", "lfiplp").invokeExact(lm, x, phase.code(), out, len, err), err);
+            return out.toArray(ValueLayout.JAVA_FLOAT);
+        });
+    }
+
+    /**
+     * Value of the orthonormal associated Legendre function of degree l and order m.
+     *
+     * @param l the degree, 0 or more
+     * @param m the order, 0 to l
+     * @param x the point x = cos(theta), -1 to 1
+     * @param phase the sign convention
+     * @return the value
+     * @throws OrthopolyException when the library rejects the input
+     */
+    public static float assocLegendrePOrthonormal(long l, long m, float x, Phase phase) {
+        return Native.run(a -> {
+            MemorySegment out = a.allocate(4, 4);
+            MemorySegment err = Native.err(a);
+            Native.check((int) Native.fn("assoc_legendre_p_orthonormal_f32", "i", "llfipp").invokeExact(l, m, x, phase.code(), out, err), err);
+            return out.get(ValueLayout.JAVA_FLOAT, 0);
+        });
+    }
+
+    /**
+     * Value of the orthonormal associated Legendre function and its derivative in theta.
+     *
+     * @param l the degree, 0 or more
+     * @param m the order, 0 to l
+     * @param theta the polar angle in radians
+     * @param phase the sign convention
+     * @return the value and the derivative
+     * @throws OrthopolyException when the library rejects the input
+     */
+    public static DerivativeF32 assocLegendrePOrthonormalWithDtheta(long l, long m, float theta, Phase phase) {
+        return Native.run(a -> {
+            MemorySegment v = a.allocate(4, 4);
+            MemorySegment d = a.allocate(4, 4);
+            MemorySegment err = Native.err(a);
+            Native.check((int) Native.fn("assoc_legendre_p_orthonormal_with_dtheta_f32", "i", "llfippp").invokeExact(l, m, theta, phase.code(), v, d, err), err);
+            return new DerivativeF32(v.get(ValueLayout.JAVA_FLOAT, 0), d.get(ValueLayout.JAVA_FLOAT, 0));
+        });
+    }
+
+    /**
+     * Table of the orthonormal associated Legendre function for degrees 0 to lmax. The item (l, m) is at index l*(l+1)/2+m.
+     *
+     * @param lmax the largest degree, 0 or more
+     * @param x the point x = cos(theta), -1 to 1
+     * @param phase the sign convention
+     * @return an array of (lmax+1)(lmax+2)/2 values
+     * @throws OrthopolyException when the library rejects the input
+     */
+    public static float[] assocLegendrePOrthonormalAll(int lmax, float x, Phase phase) {
+        return Native.run(a -> {
+            long lm = Native.size(lmax, "lmax");
+            long len = (lm + 1) * (lm + 2) / 2;
+            MemorySegment out = a.allocate(4L * Math.max(len, 1), 4);
+            MemorySegment err = Native.err(a);
+            Native.check((int) Native.fn("assoc_legendre_p_orthonormal_all_f32", "i", "lfiplp").invokeExact(lm, x, phase.code(), out, len, err), err);
+            return out.toArray(ValueLayout.JAVA_FLOAT);
+        });
+    }
+
+    /**
+     * Value of the Schmidt semi-normalised associated Legendre function of degree l and order m.
+     *
+     * @param l the degree, 0 or more
+     * @param m the order, 0 to l
+     * @param x the point x = cos(theta), -1 to 1
+     * @param phase the sign convention
+     * @return the value
+     * @throws OrthopolyException when the library rejects the input
+     */
+    public static float assocLegendrePSchmidt(long l, long m, float x, Phase phase) {
+        return Native.run(a -> {
+            MemorySegment out = a.allocate(4, 4);
+            MemorySegment err = Native.err(a);
+            Native.check((int) Native.fn("assoc_legendre_p_schmidt_f32", "i", "llfipp").invokeExact(l, m, x, phase.code(), out, err), err);
+            return out.get(ValueLayout.JAVA_FLOAT, 0);
+        });
+    }
+
+    /**
+     * Value of the Schmidt semi-normalised associated Legendre function and its derivative in theta.
+     *
+     * @param l the degree, 0 or more
+     * @param m the order, 0 to l
+     * @param theta the polar angle in radians
+     * @param phase the sign convention
+     * @return the value and the derivative
+     * @throws OrthopolyException when the library rejects the input
+     */
+    public static DerivativeF32 assocLegendrePSchmidtWithDtheta(long l, long m, float theta, Phase phase) {
+        return Native.run(a -> {
+            MemorySegment v = a.allocate(4, 4);
+            MemorySegment d = a.allocate(4, 4);
+            MemorySegment err = Native.err(a);
+            Native.check((int) Native.fn("assoc_legendre_p_schmidt_with_dtheta_f32", "i", "llfippp").invokeExact(l, m, theta, phase.code(), v, d, err), err);
+            return new DerivativeF32(v.get(ValueLayout.JAVA_FLOAT, 0), d.get(ValueLayout.JAVA_FLOAT, 0));
+        });
+    }
+
+    /**
+     * Table of the Schmidt semi-normalised associated Legendre function for degrees 0 to lmax. The item (l, m) is at index l*(l+1)/2+m.
+     *
+     * @param lmax the largest degree, 0 or more
+     * @param x the point x = cos(theta), -1 to 1
+     * @param phase the sign convention
+     * @return an array of (lmax+1)(lmax+2)/2 values
+     * @throws OrthopolyException when the library rejects the input
+     */
+    public static float[] assocLegendrePSchmidtAll(int lmax, float x, Phase phase) {
+        return Native.run(a -> {
+            long lm = Native.size(lmax, "lmax");
+            long len = (lm + 1) * (lm + 2) / 2;
+            MemorySegment out = a.allocate(4L * Math.max(len, 1), 4);
+            MemorySegment err = Native.err(a);
+            Native.check((int) Native.fn("assoc_legendre_p_schmidt_all_f32", "i", "lfiplp").invokeExact(lm, x, phase.code(), out, len, err), err);
+            return out.toArray(ValueLayout.JAVA_FLOAT);
+        });
+    }
+
+    /**
+     * Complex spherical harmonic of degree l and order m.
+     *
+     * @param l the degree, 0 or more
+     * @param m the order, -l to l
+     * @param theta the polar angle in radians
+     * @param phi the azimuth in radians
+     * @param phase the sign convention
+     * @return the real and imaginary parts
+     * @throws OrthopolyException when the library rejects the input
+     */
+    public static SphericalF32 complexSphericalHarmonic(long l, long m, float theta, float phi, Phase phase) {
+        return Native.run(a -> {
+            MemorySegment re = a.allocate(4, 4);
+            MemorySegment im = a.allocate(4, 4);
+            MemorySegment err = Native.err(a);
+            Native.check((int) Native.fn("complex_spherical_harmonic_f32", "i", "llffippp").invokeExact(l, m, theta, phi, phase.code(), re, im, err), err);
+            return new SphericalF32(re.get(ValueLayout.JAVA_FLOAT, 0), im.get(ValueLayout.JAVA_FLOAT, 0));
+        });
+    }
+
+    /**
+     * Real spherical harmonic of degree l and order m.
+     *
+     * @param l the degree, 0 or more
+     * @param m the order, -l to l
+     * @param theta the polar angle in radians
+     * @param phi the azimuth in radians
+     * @param phase the sign convention
+     * @return the value
+     * @throws OrthopolyException when the library rejects the input
+     */
+    public static float realSphericalHarmonic(long l, long m, float theta, float phi, Phase phase) {
+        return Native.run(a -> {
+            MemorySegment out = a.allocate(4, 4);
+            MemorySegment err = Native.err(a);
+            Native.check((int) Native.fn("real_spherical_harmonic_f32", "i", "llffipp").invokeExact(l, m, theta, phi, phase.code(), out, err), err);
+            return out.get(ValueLayout.JAVA_FLOAT, 0);
+        });
+    }
+
+    /**
+     * Radial Zernike polynomial R(n, m) at rho.
+     *
+     * @param n the radial degree, 0 or more
+     * @param m the azimuthal order, |m| at most n with n - |m| even
+     * @param rho the radius, 0 to 1
+     * @return the value
+     * @throws OrthopolyException when the library rejects the input
+     */
+    public static float zernikeRadial(long n, long m, float rho) {
+        return Native.run(a -> {
+            MemorySegment out = a.allocate(4, 4);
+            MemorySegment err = Native.err(a);
+            Native.check((int) Native.fn("zernike_radial_f32", "i", "llfpp").invokeExact(n, m, rho, out, err), err);
+            return out.get(ValueLayout.JAVA_FLOAT, 0);
+        });
+    }
+
+    /**
+     * Radial Zernike polynomial and its derivative in rho.
+     *
+     * @param n the radial degree, 0 or more
+     * @param m the azimuthal order, |m| at most n with n - |m| even
+     * @param rho the radius, 0 to 1
+     * @return the value and the derivative
+     * @throws OrthopolyException when the library rejects the input
+     */
+    public static DerivativeF32 zernikeRadialWithDerivative(long n, long m, float rho) {
+        return Native.run(a -> {
+            MemorySegment v = a.allocate(4, 4);
+            MemorySegment d = a.allocate(4, 4);
+            MemorySegment err = Native.err(a);
+            Native.check((int) Native.fn("zernike_radial_with_derivative_f32", "i", "llfppp").invokeExact(n, m, rho, v, d, err), err);
+            return new DerivativeF32(v.get(ValueLayout.JAVA_FLOAT, 0), d.get(ValueLayout.JAVA_FLOAT, 0));
+        });
+    }
+
+    /**
+     * Zernike polynomial at the polar point (rho, theta).
+     *
+     * @param n the radial degree, 0 or more
+     * @param m the azimuthal order, |m| at most n with n - |m| even
+     * @param rho the radius, 0 to 1
+     * @param theta the angle in radians
+     * @param norm the normalisation
+     * @return the value
+     * @throws OrthopolyException when the library rejects the input
+     */
+    public static float zernike(long n, long m, float rho, float theta, ZernikeNorm norm) {
+        return Native.run(a -> {
+            MemorySegment out = a.allocate(4, 4);
+            MemorySegment err = Native.err(a);
+            Native.check((int) Native.fn("zernike_f32", "i", "llffipp").invokeExact(n, m, rho, theta, norm.code(), out, err), err);
+            return out.get(ValueLayout.JAVA_FLOAT, 0);
+        });
+    }
+
+    /**
+     * Zernike polynomial and its Cartesian gradient at (x, y).
+     *
+     * @param n the radial degree, 0 or more
+     * @param m the azimuthal order, |m| at most n with n - |m| even
+     * @param x the x coordinate, inside the unit disc
+     * @param y the y coordinate, inside the unit disc
+     * @param norm the normalisation
+     * @return the value and the gradient
+     * @throws OrthopolyException when the library rejects the input
+     */
+    public static GradientF32 zernikeWithGradient(long n, long m, float x, float y, ZernikeNorm norm) {
+        return Native.run(a -> {
+            MemorySegment v = a.allocate(4, 4);
+            MemorySegment dx = a.allocate(4, 4);
+            MemorySegment dy = a.allocate(4, 4);
+            MemorySegment err = Native.err(a);
+            Native.check((int) Native.fn("zernike_with_gradient_f32", "i", "llffipppp").invokeExact(n, m, x, y, norm.code(), v, dx, dy, err), err);
+            return new GradientF32(v.get(ValueLayout.JAVA_FLOAT, 0), dx.get(ValueLayout.JAVA_FLOAT, 0), dy.get(ValueLayout.JAVA_FLOAT, 0));
+        });
+    }
+
+    /**
+     * Wavefront sum of the Zernike terms at the polar point (rho, theta).
+     *
+     * @param coeffs the coefficients, from index 0
+     * @param order the index order
+     * @param norm the normalisation
+     * @param rho the radius, 0 to 1
+     * @param theta the angle in radians
+     * @return the value
+     * @throws OrthopolyException when the library rejects the input
+     */
+    public static float zernikeWavefront(float[] coeffs, ZernikeOrder order, ZernikeNorm norm, float rho, float theta) {
+        return Native.run(a -> {
+            MemorySegment cf = a.allocateFrom(ValueLayout.JAVA_FLOAT, coeffs);
+            MemorySegment out = a.allocate(4, 4);
+            MemorySegment err = Native.err(a);
+            Native.check((int) Native.fn("zernike_wavefront_f32", "i", "pliiffpp").invokeExact(cf, (long) coeffs.length, order.code(), norm.code(), rho, theta, out, err), err);
+            return out.get(ValueLayout.JAVA_FLOAT, 0);
+        });
+    }
+
+    /**
+     * Wavefront sum and its Cartesian gradient at (x, y).
+     *
+     * @param coeffs the coefficients, from index 0
+     * @param order the index order
+     * @param norm the normalisation
+     * @param x the x coordinate
+     * @param y the y coordinate
+     * @return the value and the gradient
+     * @throws OrthopolyException when the library rejects the input
+     */
+    public static GradientF32 zernikeWavefrontWithGradient(float[] coeffs, ZernikeOrder order, ZernikeNorm norm, float x, float y) {
+        return Native.run(a -> {
+            MemorySegment cf = a.allocateFrom(ValueLayout.JAVA_FLOAT, coeffs);
+            MemorySegment v = a.allocate(4, 4);
+            MemorySegment dx = a.allocate(4, 4);
+            MemorySegment dy = a.allocate(4, 4);
+            MemorySegment err = Native.err(a);
+            Native.check((int) Native.fn("zernike_wavefront_with_gradient_f32", "i", "pliiffpppp").invokeExact(cf, (long) coeffs.length, order.code(), norm.code(), x, y, v, dx, dy, err), err);
+            return new GradientF32(v.get(ValueLayout.JAVA_FLOAT, 0), dx.get(ValueLayout.JAVA_FLOAT, 0), dy.get(ValueLayout.JAVA_FLOAT, 0));
+        });
+    }
+
+    /**
+     * Least-squares fit of ncoeffs Zernike coefficients to values at the points (xs, ys).
+     *
+     * @param order the index order
+     * @param norm the normalisation
+     * @param xs the x coordinates
+     * @param ys the y coordinates
+     * @param values the values at the points
+     * @param ncoeffs the number of coefficients, 1 or more
+     * @return an array of ncoeffs coefficients
+     * @throws OrthopolyException when the library rejects the input
+     */
+    public static float[] zernikeFit(ZernikeOrder order, ZernikeNorm norm, float[] xs, float[] ys, float[] values, int ncoeffs) {
+        return Native.run(a -> {
+            Native.same(ys.length, xs.length, "ys");
+            Native.same(values.length, xs.length, "values");
+            long nc = Native.size(ncoeffs, "ncoeffs");
+            long nw = (nc + 1) * (nc + 1);
+            MemorySegment px = a.allocateFrom(ValueLayout.JAVA_FLOAT, xs);
+            MemorySegment py = a.allocateFrom(ValueLayout.JAVA_FLOAT, ys);
+            MemorySegment pv = a.allocateFrom(ValueLayout.JAVA_FLOAT, values);
+            MemorySegment pc = a.allocate(4L * Math.max(nc, 1), 4);
+            MemorySegment pw = a.allocate(4L * Math.max(nw, 1), 4);
+            MemorySegment err = Native.err(a);
+            Native.check((int) Native.fn("zernike_fit_f32", "i", "iippplplplp").invokeExact(order.code(), norm.code(), px, py, pv, (long) values.length, pc, nc, pw, nw, err), err);
+            return pc.toArray(ValueLayout.JAVA_FLOAT);
+        });
+    }
+
+    /**
+     * Rms wavefront error of the coefficients, piston left out.
+     *
+     * @param coeffs the coefficients, from index 0
+     * @param order the index order
+     * @param norm the normalisation
+     * @return the value
+     * @throws OrthopolyException when the library rejects the input
+     */
+    public static float zernikeRms(float[] coeffs, ZernikeOrder order, ZernikeNorm norm) {
+        return Native.run(a -> {
+            MemorySegment cf = a.allocateFrom(ValueLayout.JAVA_FLOAT, coeffs);
+            MemorySegment out = a.allocate(4, 4);
+            MemorySegment err = Native.err(a);
+            Native.check((int) Native.fn("zernike_rms_f32", "i", "pliipp").invokeExact(cf, (long) coeffs.length, order.code(), norm.code(), out, err), err);
+            return out.get(ValueLayout.JAVA_FLOAT, 0);
+        });
+    }
+
+    /**
+     * Rms wavefront error of the coefficients, piston kept.
+     *
+     * @param coeffs the coefficients, from index 0
+     * @param order the index order
+     * @param norm the normalisation
+     * @return the value
+     * @throws OrthopolyException when the library rejects the input
+     */
+    public static float zernikeRmsTotal(float[] coeffs, ZernikeOrder order, ZernikeNorm norm) {
+        return Native.run(a -> {
+            MemorySegment cf = a.allocateFrom(ValueLayout.JAVA_FLOAT, coeffs);
+            MemorySegment out = a.allocate(4, 4);
+            MemorySegment err = Native.err(a);
+            Native.check((int) Native.fn("zernike_rms_total_f32", "i", "pliipp").invokeExact(cf, (long) coeffs.length, order.code(), norm.code(), out, err), err);
+            return out.get(ValueLayout.JAVA_FLOAT, 0);
+        });
+    }
+
+    /**
+     * Length of the work buffer of the fit, (ncoeffs + 1)^2.
+     *
+     * @param ncoeffs the number of coefficients
+     * @return the length
+     * @throws OrthopolyException when the library rejects the input
+     */
+    public static long zernikeFitWorkLen(long ncoeffs) {
+        return Native.run(a -> {
+            return (long) Native.fn("zernike_fit_work_len", "l", "l").invokeExact(ncoeffs);
+        });
+    }
+
+    /**
+     * Converts the Osa index j to (n, m).
+     *
+     * @param j the index, 0 or more for Osa, 1 or more for Noll
+     * @return n and m
+     * @throws OrthopolyException when the library rejects the input
+     */
+    public static ZernikeIndex zernikeOsaToNm(long j) {
+        return Native.run(a -> {
+            MemorySegment n = a.allocate(8, 8);
+            MemorySegment m = a.allocate(8, 8);
+            MemorySegment err = Native.err(a);
+            Native.check((int) Native.fn("zernike_osa_to_nm", "i", "lppp").invokeExact(j, n, m, err), err);
+            return new ZernikeIndex(n.get(ValueLayout.JAVA_LONG, 0), m.get(ValueLayout.JAVA_LONG, 0));
+        });
+    }
+
+    /**
+     * Converts the Noll index j to (n, m).
+     *
+     * @param j the index, 0 or more for Osa, 1 or more for Noll
+     * @return n and m
+     * @throws OrthopolyException when the library rejects the input
+     */
+    public static ZernikeIndex zernikeNollToNm(long j) {
+        return Native.run(a -> {
+            MemorySegment n = a.allocate(8, 8);
+            MemorySegment m = a.allocate(8, 8);
+            MemorySegment err = Native.err(a);
+            Native.check((int) Native.fn("zernike_noll_to_nm", "i", "lppp").invokeExact(j, n, m, err), err);
+            return new ZernikeIndex(n.get(ValueLayout.JAVA_LONG, 0), m.get(ValueLayout.JAVA_LONG, 0));
+        });
+    }
+
+    /**
+     * Converts (n, m) to the Osa index j.
+     *
+     * @param n the radial degree, 0 or more
+     * @param m the azimuthal order
+     * @return the index j
+     * @throws OrthopolyException when the library rejects the input
+     */
+    public static long zernikeNmToOsa(long n, long m) {
+        return Native.run(a -> {
+            MemorySegment j = a.allocate(8, 8);
+            MemorySegment err = Native.err(a);
+            Native.check((int) Native.fn("zernike_nm_to_osa", "i", "llpp").invokeExact(n, m, j, err), err);
+            return j.get(ValueLayout.JAVA_LONG, 0);
+        });
+    }
+
+    /**
+     * Converts (n, m) to the Noll index j.
+     *
+     * @param n the radial degree, 0 or more
+     * @param m the azimuthal order
+     * @return the index j
+     * @throws OrthopolyException when the library rejects the input
+     */
+    public static long zernikeNmToNoll(long n, long m) {
+        return Native.run(a -> {
+            MemorySegment j = a.allocate(8, 8);
+            MemorySegment err = Native.err(a);
+            Native.check((int) Native.fn("zernike_nm_to_noll", "i", "llpp").invokeExact(n, m, j, err), err);
+            return j.get(ValueLayout.JAVA_LONG, 0);
+        });
+    }
 }
