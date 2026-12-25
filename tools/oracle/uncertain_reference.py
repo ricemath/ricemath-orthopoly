@@ -9,12 +9,17 @@ differentiation at 50 digits. No Rust code is read or called. Run:
 
 import pathlib
 from typing import Any
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 
 import mpmath
 from mpmath import mp, mpf
 
 mp.dps = 50
+
+
+def _nstr(v: Any, digits: int) -> str:
+    """Format an mpf with the given digits (mpmath stubs type nstr as str | None)."""
+    return str(mp.nstr(v, digits))
 
 
 # name -> (parameter names, mpmath function of (n, params..., x))
@@ -80,7 +85,7 @@ def rec_rows() -> list[str]:
             for k in orders:
                 for ps in plist:
                     args = tuple(mpf(v) for v in ps)
-                    inputs = ",".join(str(mp.nstr(a, 20)) for a in args)
+                    inputs = ",".join(str(_nstr(a, 20)) for a in args)
 
                     def fn(
                         *a: Any,
@@ -95,14 +100,14 @@ def rec_rows() -> list[str]:
                         mpmath.diff(fn, args, tuple(1 if j == i else 0 for j in range(np_)))
                         for i in range(np_)
                     ]
-                    vtxt = str(mp.nstr(val, 30))
+                    vtxt = str(_nstr(val, 30))
                     out.append("\t".join([f"{name}_{which}", "value", str(k), inputs, vtxt]))
-                    gs = ",".join(str(mp.nstr(g, 30)) for g in grads)
+                    gs = ",".join(str(_nstr(g, 30)) for g in grads)
                     out.append("\t".join([f"{name}_{which}", "deriv", str(k), inputs, gs]))
     return out
 
 
-def points(params: list[str]) -> object:
+def points(params: list[str]) -> Iterator[tuple[Any, ...]]:
     """Yield the parameter tuples to test."""
     if not params:
         yield ()
@@ -111,7 +116,7 @@ def points(params: list[str]) -> object:
         yield tuple(mpf(PARAMS[p][i]) for p in params)
 
 
-def partial_fn(f: object, n: int) -> object:
+def partial_fn(f: Callable[..., Any], n: int) -> Callable[..., Any]:
     """Bind the order."""
 
     def g(*a: Any) -> Any:
@@ -120,7 +125,7 @@ def partial_fn(f: object, n: int) -> object:
     return g
 
 
-def partial(f: object, n: int, args: tuple, i: int, order: int) -> Any:
+def partial(f: Callable[..., Any], n: int, args: tuple, i: int, order: int) -> Any:
     """Partial derivative of f(n, *args) with respect to argument i."""
     orders = [0] * len(args)
     orders[i] = order
@@ -137,9 +142,9 @@ def main() -> None:
                 for xs in XS:
                     args = (*ps, mpf(xs))
                     k = len(args) - 1
-                    inputs = ",".join(mp.nstr(a, 20) for a in args)
+                    inputs = ",".join(_nstr(a, 20) for a in args)
                     g = [partial(f, n, args, i, 1) for i in range(len(args))]
-                    gs = ",".join(mp.nstr(v, 30) for v in g)
+                    gs = ",".join(_nstr(v, 30) for v in g)
                     rows.append("\t".join([name, "value", str(n), inputs, gs]))
                     dx = []
                     for i in range(len(args)):
@@ -147,7 +152,7 @@ def main() -> None:
                         orders[i] += 1
                         orders[k] += 1
                         dx.append(mpmath.diff(partial_fn(f, n), args, tuple(orders)))
-                    ds = ",".join(mp.nstr(v, 30) for v in dx)
+                    ds = ",".join(_nstr(v, 30) for v in dx)
                     rows.append("\t".join([name, "deriv", str(n), inputs, ds]))
     rows.extend(rec_rows())
     root = pathlib.Path(__file__).resolve().parents[2]
