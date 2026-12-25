@@ -23,7 +23,7 @@ def test_four_threads_replay_with_the_bits_of_one_thread() -> None:
     serial = run_rows(path)
     with ThreadPoolExecutor(max_workers=THREADS) as pool:
         results = list(pool.map(run_rows, [path] * THREADS))
-    assert serial == []
+    assert not serial
     assert results == [serial] * THREADS
 
 
