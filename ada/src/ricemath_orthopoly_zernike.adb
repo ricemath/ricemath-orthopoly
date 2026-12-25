@@ -478,6 +478,14 @@ package body Ricemath_Orthopoly_Zernike is
       Values      : Base.Real_Array;
       Nc          : Natural;
       Work_Length : Natural;
+      Result      : out Base.Error);
+   procedure Fit_Check
+     (Order       : Index_Order;
+      Xs          : Base.Real_Array;
+      Ys          : Base.Real_Array;
+      Values      : Base.Real_Array;
+      Nc          : Natural;
+      Work_Length : Natural;
       Result      : out Base.Error)
    is
       Np : constant Natural := Xs'Length;
