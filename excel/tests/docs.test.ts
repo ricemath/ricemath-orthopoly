@@ -43,7 +43,7 @@ function compare(block: Block, actual: string[]): string | undefined {
 }
 
 function exampleOutput(): string[] {
-  const wasm = "target/wasm/ricemath_orthopoly_wasm.wasm"/*TMP*/;
+  const wasm = "target/wasm/ricemath_orthopoly_wasm.wasm"; /*TMP*/
   assert.ok(wasm, "RICEMATH_ORTHOPOLY_WASM must name the wasm module");
   const r = spawnSync(
     process.execPath,
@@ -107,7 +107,7 @@ await test("Given the document, when read, then it has every section and no TODO
 });
 
 await test("Given each excel block of the page, when replayed, then its output equals the next text block", async (): Promise<void> => {
-  const wasm = "target/wasm/ricemath_orthopoly_wasm.wasm"/*TMP*/;
+  const wasm = "target/wasm/ricemath_orthopoly_wasm.wasm"; /*TMP*/
   assert.ok(wasm, "RICEMATH_ORTHOPOLY_WASM must name the wasm module");
   await setup(wasm);
   const lines = doc().split("\n");
