@@ -279,6 +279,7 @@ with AUnit.Run;
 with AUnit.Test_Caller;
 with AUnit.Test_Suites; use AUnit.Test_Suites;
 with Assoc_Legendre_Tests;
+with Zernike_Tests;
 with Chebyshev_Discrete_Tests;
 with Crate_Tests;
 with Doc_Tests;
@@ -306,6 +307,7 @@ procedure Run_Tests is
    package Series_Caller is new
      AUnit.Test_Caller (Recurrence_Series_Tests.Test);
    package Assoc_Caller is new AUnit.Test_Caller (Assoc_Legendre_Tests.Test);
+   package Zernike_Caller is new AUnit.Test_Caller (Zernike_Tests.Test);
    package Doc_Caller is new AUnit.Test_Caller (Doc_Tests.Test);
    function Suite return Access_Test_Suite;
    function Suite return Access_Test_Suite is
@@ -349,6 +351,9 @@ procedure Run_Tests is
       Result.Add_Test
         (Assoc_Caller.Create
            ("associated legendre replay", Assoc_Legendre_Tests.Replay'Access));
+      Result.Add_Test
+        (Zernike_Caller.Create
+           ("zernike replay", Zernike_Tests.Replay'Access));
       Result.Add_Test
         (Doc_Caller.Create ("document example", Doc_Tests.Example'Access));
       Result.Add_Test

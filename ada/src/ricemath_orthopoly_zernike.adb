@@ -79,7 +79,8 @@ package body Ricemath_Orthopoly_Zernike is
          return Item;
       end if;
       if F.Hypot (X, Y) > 1.0 then
-         return Checks.Invalid ("x", "the point (x, y) must be in the unit disc");
+         return
+           Checks.Invalid ("x", "the point (x, y) must be in the unit disc");
       end if;
       return Checks.No_Error;
    end Check_Disc;
@@ -150,7 +151,9 @@ package body Ricemath_Orthopoly_Zernike is
          declare
             Sg   : constant Real := Sign_Pow (K);
             Lead : constant Real :=
-              (if A /= 0 then Real (A) * Powu (Rho, A - 1) * PD.Value else 0.0);
+              (if A /= 0
+               then Real (A) * Powu (Rho, A - 1) * PD.Value
+               else 0.0);
             D    : constant Real :=
               Sg * (Lead - 4.0 * Powu (Rho, A + 1) * PD.Derivative);
          begin
@@ -281,8 +284,7 @@ package body Ricemath_Orthopoly_Zernike is
    function Isqrt (V : Long_Long_Integer) return Long_Long_Integer;
    function Isqrt (V : Long_Long_Integer) return Long_Long_Integer is
       R : Long_Long_Integer :=
-        Long_Long_Integer (Long_Float'Truncation (Long_Float'Floor
-          (Long_Float (V) ** 0.5)));
+        Long_Long_Integer (Real'Floor (F.Sqrt (Real (V))));
    begin
       while R * R > V loop
          R := R - 1;
