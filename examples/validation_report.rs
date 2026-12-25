@@ -6,6 +6,16 @@
 mod common;
 
 use common::{Table, eps, eval, gauss, num, opt, tables};
+use ricemath_orthopoly::assoc_legendre::{
+    Phase, assoc_legendre_p, assoc_legendre_p_all, assoc_legendre_p_orthonormal,
+    assoc_legendre_p_orthonormal_all, assoc_legendre_p_orthonormal_with_dtheta,
+    assoc_legendre_p_schmidt, assoc_legendre_p_schmidt_all, assoc_legendre_p_schmidt_with_dtheta,
+    assoc_legendre_p_with_dtheta,
+};
+use ricemath_orthopoly::zernike::{
+    IndexOrder, Normalisation, nm_to_osa, zernike, zernike_radial, zernike_radial_with_derivative,
+    zernike_rms_total, zernike_with_gradient,
+};
 use ricemath_orthopoly::{
     Error, Float, MAX_ORDER, chebyshev_series, chebyshev_t, chebyshev_t_all,
     chebyshev_t_with_derivative, chebyshev_u, chebyshev_u_all, chebyshev_u_with_derivative,
@@ -18,16 +28,6 @@ use ricemath_orthopoly::{
     jacobi_p_with_derivative, laguerre_l, laguerre_l_all, laguerre_l_with_derivative, lanczos,
     legendre_p, legendre_p_all, legendre_p_with_derivative, legendre_series,
     recurrence_coefficients, recurrence_table, stieltjes,
-};
-use ricemath_orthopoly::assoc_legendre::{
-    Phase, assoc_legendre_p, assoc_legendre_p_all, assoc_legendre_p_orthonormal,
-    assoc_legendre_p_orthonormal_all, assoc_legendre_p_orthonormal_with_dtheta,
-    assoc_legendre_p_schmidt, assoc_legendre_p_schmidt_all, assoc_legendre_p_schmidt_with_dtheta,
-    assoc_legendre_p_with_dtheta,
-};
-use ricemath_orthopoly::zernike::{
-    IndexOrder, Normalisation, nm_to_osa, zernike, zernike_radial, zernike_radial_with_derivative,
-    zernike_rms_total, zernike_with_gradient,
 };
 use std::io;
 const EXPECTED_ENTRIES: usize = 90 + 2 * 13 + 1;
@@ -324,7 +324,10 @@ struct Acc {
 
 fn special_entry<T: Float>(out: &mut Vec<String>, name: &str, a: &Acc, deriv: bool, value: bool) {
     assert!(a.rows > 0 && a.max_o.is_finite() && a.max_d.is_finite());
-    assert!(a.max_o <= 1.0 && a.max_d <= 1.0, "{name}: error outside the tolerance");
+    assert!(
+        a.max_o <= 1.0 && a.max_d <= 1.0,
+        "{name}: error outside the tolerance"
+    );
     let mut metrics = format!("\"rows\":{},\"error_rows\":{}", a.rows, a.error_rows);
     if value {
         metrics.push_str(&format!(",\"max_o_err\":{:.3e}", a.max_o));
@@ -348,12 +351,20 @@ fn fixture_rows(text: &'static str, kinds: &[&str]) -> Vec<Vec<&'static str>> {
         .filter(|l| !l.starts_with('#'))
         .skip(1)
         .map(|l| l.split('\t').collect::<Vec<_>>())
-        .filter(|f| kinds.contains(&f[0]))
+        .filter(|f| f.first().is_some_and(|k| kinds.contains(k)))
         .collect()
 }
 
+fn col<'a>(r: &[&'a str], i: usize) -> ReportResult<&'a str> {
+    Ok(r.get(i).ok_or("missing column")?)
+}
+
 fn assoc_arg(s: &str) -> f64 {
-    if s == "pi" { core::f64::consts::PI } else { num(s) }
+    if s == "pi" {
+        core::f64::consts::PI
+    } else {
+        num(s)
+    }
 }
 
 /// Tolerance of tests/assoc_legendre.rs: (relative, absolute, slack divisor) or `None` to skip.
@@ -372,18 +383,30 @@ fn assoc_tol<T: Float>(l: usize, arg: f64, deriv: bool, cap: usize) -> Option<(f
 }
 
 fn assoc_sign(phase: Phase, m: usize) -> f64 {
-    if phase == Phase::Omitted && m % 2 == 1 { -1.0 } else { 1.0 }
+    if phase == Phase::Omitted && m % 2 == 1 {
+        -1.0
+    } else {
+        1.0
+    }
 }
 
 fn report_assoc<T: Float>(out: &mut Vec<String>) -> ReportResult<()> {
     let phases = [Phase::CondonShortley, Phase::Omitted];
     let values: [(&str, usize, Assoc<T>); 3] = [
         ("assoc_legendre_p", 4, assoc_legendre_p::<T>),
-        ("assoc_legendre_p_orthonormal", 5, assoc_legendre_p_orthonormal::<T>),
+        (
+            "assoc_legendre_p_orthonormal",
+            5,
+            assoc_legendre_p_orthonormal::<T>,
+        ),
         ("assoc_legendre_p_schmidt", 6, assoc_legendre_p_schmidt::<T>),
     ];
     let thetas: [(&str, usize, AssocTheta<T>); 3] = [
-        ("assoc_legendre_p_with_dtheta", 4, assoc_legendre_p_with_dtheta::<T>),
+        (
+            "assoc_legendre_p_with_dtheta",
+            4,
+            assoc_legendre_p_with_dtheta::<T>,
+        ),
         (
             "assoc_legendre_p_orthonormal_with_dtheta",
             5,
@@ -402,23 +425,27 @@ fn report_assoc<T: Float>(out: &mut Vec<String>) -> ReportResult<()> {
             5,
             assoc_legendre_p_orthonormal_all::<T>,
         ),
-        ("assoc_legendre_p_schmidt_all", 6, assoc_legendre_p_schmidt_all::<T>),
+        (
+            "assoc_legendre_p_schmidt_all",
+            6,
+            assoc_legendre_p_schmidt_all::<T>,
+        ),
     ];
     let val_rows = fixture_rows(ASSOC_FIXTURE, &["val"]);
     let dth_rows = fixture_rows(ASSOC_FIXTURE, &["dth"]);
     for (name, col, f) in values {
         let mut a = Acc::default();
         for r in &val_rows {
-            let (l, m): (usize, usize) = (r[1].parse()?, r[2].parse()?);
-            let arg = assoc_arg(r[3]);
+            let (l, m): (usize, usize) = (col(&r, 1)?.parse()?, col(&r, 2)?.parse()?);
+            let arg = assoc_arg(col(&r, 3)?);
             let Some((rel, abs, slack)) = assoc_tol::<T>(l, arg, false, 20) else {
                 continue;
             };
-            if r[col] == "NA" {
+            if col(&r, col)? == "NA" {
                 continue;
             }
             for phase in phases {
-                let want = num(r[col]) * assoc_sign(phase, m);
+                let want = num(col(&r, col)?) * assoc_sign(phase, m);
                 match f(l, m, T::from_f64(arg), phase) {
                     Ok(g) => {
                         a.rows += 1;
@@ -433,20 +460,22 @@ fn report_assoc<T: Float>(out: &mut Vec<String>) -> ReportResult<()> {
     for (name, col, f) in alls {
         let mut a = Acc::default();
         for r in &val_rows {
-            let (l, m): (usize, usize) = (r[1].parse()?, r[2].parse()?);
-            let arg = assoc_arg(r[3]);
+            let (l, m): (usize, usize) = (col(&r, 1)?.parse()?, col(&r, 2)?.parse()?);
+            let arg = assoc_arg(col(&r, 3)?);
             let Some((rel, abs, slack)) = assoc_tol::<T>(l, arg, false, 20) else {
                 continue;
             };
-            if r[col] == "NA" || l > 60 {
+            if col(&r, col)? == "NA" || l > 60 {
                 continue;
             }
             for phase in phases {
-                let want = num(r[col]) * assoc_sign(phase, m);
+                let want = num(col(&r, col)?) * assoc_sign(phase, m);
                 let mut buf = vec![T::ZERO; (l + 1) * (l + 2) / 2];
                 match f(l, T::from_f64(arg), phase, &mut buf) {
                     Ok(()) => {
-                        let g = buf.get(l * (l + 1) / 2 + m).ok_or("fill index out of bounds")?;
+                        let g = buf
+                            .get(l * (l + 1) / 2 + m)
+                            .ok_or("fill index out of bounds")?;
                         a.rows += 1;
                         a.max_o = a.max_o.max(ratio(g.to_f64(), want, rel, abs) / slack);
                     }
@@ -459,16 +488,16 @@ fn report_assoc<T: Float>(out: &mut Vec<String>) -> ReportResult<()> {
     for (name, col, f) in thetas {
         let mut a = Acc::default();
         for r in &dth_rows {
-            let (l, m): (usize, usize) = (r[1].parse()?, r[2].parse()?);
-            let arg = assoc_arg(r[3]);
+            let (l, m): (usize, usize) = (col(&r, 1)?.parse()?, col(&r, 2)?.parse()?);
+            let arg = assoc_arg(col(&r, 3)?);
             let Some((rel, abs, slack)) = assoc_tol::<T>(l, arg, true, 20) else {
                 continue;
             };
-            if r[col] == "NA" {
+            if col(&r, col)? == "NA" {
                 continue;
             }
             for phase in phases {
-                let want = num(r[col]) * assoc_sign(phase, m);
+                let want = num(col(&r, col)?) * assoc_sign(phase, m);
                 match f(l, m, T::from_f64(arg), phase) {
                     Ok((_, d)) => {
                         a.rows += 1;
@@ -495,12 +524,12 @@ fn zernike_tol<T: Float>(n: usize) -> Option<(f64, f64)> {
 fn report_zernike<T: Float>(out: &mut Vec<String>) -> ReportResult<()> {
     let (mut radial, mut radial_d) = (Acc::default(), Acc::default());
     for r in fixture_rows(ZERNIKE_FIXTURE, &["rad"]) {
-        let (n, m): (usize, isize) = (r[1].parse()?, r[2].parse()?);
+        let (n, m): (usize, isize) = (col(&r, 1)?.parse()?, col(&r, 2)?.parse()?);
         let Some((rel, abs)) = zernike_tol::<T>(n) else {
             continue;
         };
-        let rho = T::from_f64(num(r[3]));
-        let (want, want_d) = (num(r[4]), num(r[5]));
+        let rho = T::from_f64(num(col(&r, 3)?));
+        let (want, want_d) = (num(col(&r, 4)?), num(col(&r, 5)?));
         match zernike_radial(n, m, rho) {
             Ok(g) => {
                 radial.rows += 1;
@@ -522,29 +551,54 @@ fn report_zernike<T: Float>(out: &mut Vec<String>) -> ReportResult<()> {
     let (mut polar, mut grad) = (Acc::default(), Acc::default());
     let norms = [Normalisation::Unit, Normalisation::Orthonormal];
     for r in fixture_rows(ZERNIKE_FIXTURE, &["xy"]) {
-        let (n, m): (usize, isize) = (r[1].parse()?, r[2].parse()?);
+        let (n, m): (usize, isize) = (col(&r, 1)?.parse()?, col(&r, 2)?.parse()?);
         let Some((rel, abs)) = zernike_tol::<T>(n) else {
             continue;
         };
-        let (x, y) = (num(r[3]), num(r[4]));
+        let (x, y) = (num(col(&r, 3)?), num(col(&r, 4)?));
         for (k, norm) in norms.into_iter().enumerate() {
             if is_f32::<T>() && k == 0 {
                 continue;
             }
-            let want: Vec<f64> = r[5 + 3 * k..8 + 3 * k].iter().map(|s| num(s)).collect();
+            let want: Vec<f64> = r
+                .get(5 + 3 * k..8 + 3 * k)
+                .ok_or("missing columns")?
+                .iter()
+                .map(|s| num(s))
+                .collect();
             match zernike_with_gradient(n, m, T::from_f64(x), T::from_f64(y), norm) {
                 Ok((z, zx, zy)) => {
                     grad.rows += 1;
-                    grad.max_o = grad.max_o.max(ratio(z.to_f64(), want[0], rel, abs));
-                    grad.max_d = grad.max_d.max(ratio(zx.to_f64(), want[1], rel, abs));
-                    grad.max_d = grad.max_d.max(ratio(zy.to_f64(), want[2], rel, abs));
+                    grad.max_o = grad.max_o.max(ratio(
+                        z.to_f64(),
+                        *want.get(0).ok_or("missing value")?,
+                        rel,
+                        abs,
+                    ));
+                    grad.max_d = grad.max_d.max(ratio(
+                        zx.to_f64(),
+                        *want.get(1).ok_or("missing value")?,
+                        rel,
+                        abs,
+                    ));
+                    grad.max_d = grad.max_d.max(ratio(
+                        zy.to_f64(),
+                        *want.get(2).ok_or("missing value")?,
+                        rel,
+                        abs,
+                    ));
                 }
                 Err(_) => grad.error_rows += 1,
             }
             match zernike(n, m, T::from_f64(x.hypot(y)), T::from_f64(y.atan2(x)), norm) {
                 Ok(z) => {
                     polar.rows += 1;
-                    polar.max_o = polar.max_o.max(ratio(z.to_f64(), want[0], rel, abs));
+                    polar.max_o = polar.max_o.max(ratio(
+                        z.to_f64(),
+                        *want.get(0).ok_or("missing value")?,
+                        rel,
+                        abs,
+                    ));
                 }
                 Err(_) => polar.error_rows += 1,
             }
@@ -555,16 +609,17 @@ fn report_zernike<T: Float>(out: &mut Vec<String>) -> ReportResult<()> {
     if !is_f32::<T>() {
         let mut total = Acc::default();
         for r in fixture_rows(ZERNIKE_FIXTURE, &["ms"]) {
-            let (n, m): (usize, isize) = (r[1].parse()?, r[2].parse()?);
+            let (n, m): (usize, isize) = (col(&r, 1)?.parse()?, col(&r, 2)?.parse()?);
             let osa = nm_to_osa(n, m)?;
             let mut c = vec![T::ZERO; osa + 1];
             *c.get_mut(osa).ok_or("coefficient index out of bounds")? = T::ONE;
             match zernike_rms_total(&c, IndexOrder::Osa, Normalisation::Unit) {
                 Ok(g) => {
                     total.rows += 1;
-                    total.max_o = total
-                        .max_o
-                        .max(ratio(g.to_f64().powi(2), num(r[4]), 1e-12, 0.0));
+                    total.max_o =
+                        total
+                            .max_o
+                            .max(ratio(g.to_f64().powi(2), num(col(&r, 4)?), 1e-12, 0.0));
                 }
                 Err(_) => total.error_rows += 1,
             }
