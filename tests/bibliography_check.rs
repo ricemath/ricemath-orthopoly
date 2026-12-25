@@ -2,10 +2,10 @@
 //! `tests/bibliography/sample/`. Each test copies the tree to a scratch folder under `target/`,
 //! makes the tree right with `--write`, changes one thing and reads the answer of the check.
 
+use core::sync::atomic::{AtomicUsize, Ordering};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
-use core::sync::atomic::{AtomicUsize, Ordering};
 
 static COUNTER: AtomicUsize = AtomicUsize::new(0);
 
