@@ -1,5 +1,6 @@
 //! The guide page for numbers with an uncertainty: the Rust example runs and its output is the output on the page.
 
+use core::fmt::Write;
 use ricemath_orthopoly::{Measured, legendre_p, legendre_p_u};
 
 const PAGE: &str = include_str!("../docs/guide/numbers-with-an-uncertainty.md");
@@ -25,11 +26,12 @@ fn guide_example_runs_and_prints_the_page_output() -> Result<(), Box<dyn core::e
         // Copy of the block on the page: keep it line for line.
         let plain = legendre_p(2, 0.5_f64)?;
         let measured = legendre_p_u(2, Measured::new(0.5_f64, 0.1)?)?;
-        printed.push_str(&format!("plain {plain:.4}\n"));
-        printed.push_str(&format!(
-            "value {:.4} std_dev {:.4}\n",
+        writeln!(printed, "plain {plain:.4}")?;
+        writeln!(
+            printed,
+            "value {:.4} std_dev {:.4}",
             measured.value, measured.std_dev
-        ));
+        )?;
         assert_eq!(measured.value.to_bits(), plain.to_bits());
         assert!(measured.warning.is_none());
     }
@@ -43,7 +45,7 @@ fn guide_example_runs_and_prints_the_page_output() -> Result<(), Box<dyn core::e
 fn guide_rust_block_is_the_tested_copy() {
     // Given the Rust block on the page, when compared with this file, then every line of it is in the test copy.
     let page = block(PAGE, "rust");
-    assert!(!page.is_empty());
+    assert_ne!(page.len(), 0);
     let own: Vec<&str> = SELF.lines().map(str::trim).collect();
     for line in page.iter().filter(|l| l.starts_with("let ")) {
         assert!(own.contains(line), "not in the tested copy: {line}");
