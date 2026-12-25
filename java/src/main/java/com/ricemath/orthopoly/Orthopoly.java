@@ -2697,4 +2697,52 @@ public final class Orthopoly {
     public static PropagatedPair jacobiPWithDerivative(long n, Measured alpha, Measured beta, Measured x) {
         return Uncertain.twoMeasured("jacobi_p_with_derivative_propagate", n, new String[] {"alpha", "beta", "x"}, alpha, beta, x);
     }
+
+    /**
+     * Gives the recurrence pair of one index with its uncertainty and its gradient. The first result
+     * is alpha and the second is beta; each gradient has the partial derivatives for a and b.
+     *
+     * @param family the family
+     * @param k the index, 0 or more
+     * @param values the values of the two parameters a and b
+     * @param stdDevs the standard deviations of a and b, finite and not negative
+     * @param corr the 2 by 2 correlation matrix, or null for the identity
+     * @return the results alpha (first) and beta (second)
+     * @throws OrthopolyException when the library rejects the input
+     */
+    public static PropagatedPair recurrenceCoefficientsPropagate(Family family, long k, double[] values,
+        double[] stdDevs, double[][] corr) {
+        return Uncertain.recurrence(family, k, values, stdDevs, corr);
+    }
+
+    /**
+     * Float form of {@link #recurrenceCoefficientsPropagate(Family, long, double[], double[], double[][])}.
+     *
+     * @param family the family
+     * @param k the index, 0 or more
+     * @param values the values of the two parameters a and b
+     * @param stdDevs the standard deviations of a and b, finite and not negative
+     * @param corr the 2 by 2 correlation matrix, or null for the identity
+     * @return the results alpha (first) and beta (second)
+     * @throws OrthopolyException when the library rejects the input
+     */
+    public static PropagatedPair recurrenceCoefficientsPropagate(Family family, long k, float[] values,
+        float[] stdDevs, float[][] corr) {
+        return Uncertain.recurrenceF32(family, k, values, stdDevs, corr);
+    }
+
+    /**
+     * Measured form of {@link #recurrenceCoefficients(Family, double, double, long)}. The first result
+     * is alpha and the second is beta.
+     *
+     * @param family the family
+     * @param a the first parameter of the family
+     * @param b the second parameter of the family
+     * @param k the index, 0 or more
+     * @return the results alpha (first) and beta (second), with their warnings
+     * @throws OrthopolyException when the library rejects the input or no output is available
+     */
+    public static PropagatedPair recurrenceCoefficients(Family family, Measured a, Measured b, long k) {
+        return Uncertain.recurrenceMeasured(family, k, a, b);
+    }
 }

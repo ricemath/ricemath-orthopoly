@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Build the pyrmathorthopoly source package into the folder given as $1.
+# python/ keeps copies of the licence files for the wheel. The source package gets the same files
+# from the root crate, and maturin refuses the second copy, so the copies move aside for the build.
+# MATURIN names the maturin command (default: maturin).
+set -euo pipefail
+out=${1:?usage: build_sdist.sh <output folder>}
+root=$(cd "$(dirname "$0")/../.." && pwd)
+mkdir -p "$out"
+out=$(cd "$out" && pwd)
+aside=$(mktemp -d)
+restore() {
+  for f in LICENSE-MIT LICENSE-APACHE; do
+    if [ -f "$aside/$f" ]; then mv "$aside/$f" "$root/python/$f"; fi
+  done
+}
+trap restore EXIT
+for f in LICENSE-MIT LICENSE-APACHE; do
+  if [ -f "$root/python/$f" ]; then mv "$root/python/$f" "$aside/$f"; fi
+done
+cd "$root/python"
+${MATURIN:-maturin} sdist --out "$out"

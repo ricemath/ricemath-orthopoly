@@ -54,6 +54,28 @@ def adapters(
     return code
 
 
+def measured_adapters(name: str, reals: int, outputs: int) -> list[str]:
+    """Emit the value and std_dev propagation adapters over the C uncertainty ABI."""
+    grad = reals * outputs
+    head = (
+        "(size_t n, const double *v, const double *s, double *ov, double *os, "
+        "double *g, uint32_t *note, rm_orthopoly_error *detail)"
+    )
+    return [
+        (f"static int32_t measured_{name}{head} {{\n"
+        f"    return rm_orthopoly_{name}_propagate(n, v, s, NULL, ov, os, note, g, detail);\n}}"),
+        (f"static int32_t measured_{name}_f32{head} {{\n"
+        f"    float fv[{reals}], fs[{reals}], fov[{outputs}], fos[{outputs}], fg[{grad}];\n"
+        f"    for (int i = 0; i < {reals}; ++i) {{ fv[i] = (float)v[i]; fs[i] = (float)s[i]; }}\n"
+        f"    const int32_t status = rm_orthopoly_{name}_propagate_f32(n, fv, fs, NULL, fov, fos, "
+        "note, fg, detail);\n"
+        f"    for (int i = 0; i < {outputs}; ++i) {{ ov[i] = (double)fov[i]; "
+        "os[i] = (double)fos[i]; }\n"
+        f"    for (int i = 0; i < {grad}; ++i) {{ g[i] = (double)fg[i]; }}\n"
+        "    return status;\n}"),
+    ]
+
+
 def slice_adapter(
     name: str,
     args: list[tuple[str, str]],
@@ -108,6 +130,9 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
     header = (ROOT / "capi/include/ricemath_orthopoly.h").read_text()
     files = {"miss_hit.cfg": "enable: false\n"}
     code, entries, skipped = [], [], []
+    uncertain = (ROOT / "capi/include/ricemath_orthopoly_uncertain.h").read_text()
+    propagated = set(re.findall(r"int32_t rm_orthopoly_(\w+)_propagate\(size_t n,", uncertain))
+    measured = []
     slice_entries = []
     names = ["version", "max_order", "status_name"]
     for name, signature in re.findall(r"int32_t rm_orthopoly_(\w+)\(([^;]+)\);", header):
@@ -138,6 +163,14 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
                 f"{{{field_text}}}, call_{name}, call_{name}_f32}}"
             )
         names.append(name)
+        if name in propagated:
+            reals = [n for t, n in inputs if t == "double"]
+            code.extend(measured_adapters(name, len(reals), len(fields)))
+            labels = ",".join(reals)
+            measured.append(
+                f'    {{"{name}", {len(reals)}, {len(fields)}, "{labels}", '
+                f"measured_{name}, measured_{name}_f32}}"
+            )
         usage = ", ".join(n for _, n in inputs)
         help_inputs = "".join(
             f"%   {n}: real "
@@ -171,6 +204,9 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
         (
             "static const slice_binding slice_bindings[] = {\n"
             + ",\n".join(slice_entries)
+            + "\n};",
+            "static const measured_binding measured_bindings[] = {\n"
+            + ",\n".join(measured)
             + "\n};",
             "static const binding bindings[] = {\n" + ",\n".join(entries) + "\n};",
             "static const char *const names[] = {" + ", ".join(f'"{n}"' for n in names) + "};",

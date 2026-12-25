@@ -1,6 +1,6 @@
 # ricemath-orthopoly
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-orthopoly/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-orthopoly/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-orthopoly/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-orthopoly/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-orthopoly/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-orthopoly/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-orthopoly/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-orthopoly/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-orthopoly/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-orthopoly/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-orthopoly/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-orthopoly/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-orthopoly/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-orthopoly/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-orthopoly/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#vb)
 
 ## In plain words
 
@@ -1746,6 +1746,52 @@ Each function of this part takes numbers with an uncertainty: one `Measured` val
 - Every output is unavailable because the recurrence overflowed.
 
 **Method:** It differentiates the recurrence twice and combines the partial derivatives.
+### recurrence_coefficients_u
+
+**In plain words:** Tells you the two recurrence numbers `alpha_k` and `beta_k` of `recurrence_coefficients` for family parameters with an uncertainty, together with the uncertainty of each result. Use it when a parameter of the family is a measured number.
+
+**More detail:** Give the family with each parameter as one `Measured` pair; the index `k` and the kind of family stay exact. Each value has the same bits as the plain result. The standard deviation comes from the exact first derivatives of the [closed formulas](https://en.wikipedia.org/wiki/Closed-form_expression), including the weight integral at `beta_0`. For the Jacobi family with `alpha` equal to `beta`, the plain call gives exactly 0 for `alpha_k`; the uncertainty keeps the slope of the smooth formula on both sides. A parameter within two standard deviations of its limit gives the `near_limit` warning.
+
+**How it fits:** Choose [`recurrence_coefficients`](#recurrence_coefficients) when the parameters are exact. Use [`recurrence_coefficients_propagate`](#recurrence_coefficients_propagate) for the gradient and correlations.
+
+**Inputs:**
+
+- **`family`**: the family, with a `Measured` value for each parameter it has.
+- **`k`**: the index of the step, a whole number from 0 to `MAX_ORDER`. It stays exact.
+
+**Result:** The result holds `alpha` and `beta`, each with its value, its standard deviation and an optional warning.
+
+**It fails when:**
+
+- The plain call refuses its input, for example when `lambda` is 0.
+- A standard deviation is negative, infinite or NaN.
+- Both outputs are unavailable because the result is not finite.
+
+**Method:** It differentiates the closed formulas once and combines the partial derivatives.
+### recurrence_coefficients_propagate
+
+**In plain words:** Tells you `alpha_k` and `beta_k` with their uncertainty and the full gradient. Use it when the two family parameters are correlated or when you need the partial derivatives.
+
+**More detail:** It takes the two parameters of the family, `a` and `b`, as plain family values, one standard deviation for each, and an optional correlation matrix; the matrix must be symmetric, have a unit diagonal and be positive semidefinite. A parameter that the family does not use has gradient 0 and adds nothing. The value has the same bits as the plain result. The gradient comes from the exact derivatives of the [closed formulas](https://en.wikipedia.org/wiki/Closed-form_expression).
+
+**How it fits:** Choose [`recurrence_coefficients`](#recurrence_coefficients) when the parameters are exact. Use [`recurrence_coefficients_u`](#recurrence_coefficients_u) for the call without a matrix.
+
+**Inputs:**
+
+- **`family`**: the family with the values of its parameters.
+- **`k`**: the index of the step, a whole number from 0 to `MAX_ORDER`. It stays exact.
+- **`std_devs`**: the standard deviation of each of the two parameters, at least 0.
+- **`corr`**: the correlation matrix, or none for independent inputs.
+
+**Result:** The result holds `alpha` and `beta`, each with its value, its standard deviation, an optional warning and a gradient with one partial derivative for each of the two parameters.
+
+**It fails when:**
+
+- The plain call refuses its input, for example when `lambda` is 0.
+- A standard deviation is negative, infinite or NaN, or the correlation matrix is not valid.
+- Both outputs are unavailable because the result is not finite.
+
+**Method:** It differentiates the closed formulas once and combines the partial derivatives.
 ### jacobi_p_with_derivative_u
 
 **In plain words:** Tells you the value and the slope of `jacobi_p_with_derivative` for inputs with an uncertainty, together with the uncertainty of the result. Use it when each input is a measured number; the plain call stays the right choice when it is not.

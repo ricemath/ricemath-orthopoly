@@ -1,6 +1,6 @@
 # ricemath-orthopoly, for MATLAB and Octave
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-orthopoly/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-orthopoly/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-orthopoly/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-orthopoly/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-orthopoly/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-orthopoly/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-orthopoly/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-orthopoly/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-orthopoly/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-orthopoly/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-orthopoly/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-orthopoly/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-orthopoly/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-orthopoly/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-orthopoly/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#vb)
 
 This library does two jobs with special families of curves called orthogonal polynomials. First, it gives you the values of those curves at any point. Second, it gives you short lists of points and factors, called Gauss rules, to find the area under a curve. Engineers, scientists and data analysts use it when they must integrate or fit a smooth curve and do not want to compute it at thousands of points. For example, suppose each computation of your curve takes a long time. A Gauss rule with 5 points lets you compute the curve only 5 times, multiply each result by its factor and add them. For a smooth curve, the sum is very close to the true area. The library works on small devices, makes no memory requests and gives the same result on every platform.
 
@@ -2178,7 +2178,49 @@ To get no error, call the gateway with two outputs: `[result, err] = ricemath_or
 
 The double results have the same bits as the results of the Rust core. The test `matlab/tests/test_replay.m` replays every row of the test table through the MEX file and compares the bits, the status codes and the detail fields with the Rust results. The largest error of the Rust core against a 60-digit reference is in the [accuracy report](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/validation-report.json). Single results are the single-precision exports of the same code.
 
-Not in this language: chebyshev_t_u, chebyshev_t_propagate, chebyshev_t_with_derivative_u, chebyshev_t_with_derivative_propagate, chebyshev_u_with_derivative_u, chebyshev_u_with_derivative_propagate, gegenbauer_c_u, gegenbauer_c_propagate, gegenbauer_c_with_derivative_u, gegenbauer_c_with_derivative_propagate, hermite_h_u, hermite_h_propagate, hermite_h_with_derivative_u, hermite_h_with_derivative_propagate, hermite_he_u, hermite_he_propagate, hermite_he_with_derivative_u, hermite_he_with_derivative_propagate, jacobi_p_u, jacobi_p_propagate, jacobi_p_with_derivative_u, jacobi_p_with_derivative_propagate, laguerre_l_u, laguerre_l_propagate, laguerre_l_with_derivative_u, laguerre_l_with_derivative_propagate, gen_laguerre_l_u, gen_laguerre_l_propagate, gen_laguerre_l_with_derivative_u, gen_laguerre_l_with_derivative_propagate, legendre_p_u, legendre_p_propagate, legendre_p_with_derivative_u, legendre_p_with_derivative_propagate
+Not in this language: chebyshev_t_u, chebyshev_t_propagate, chebyshev_t_with_derivative_u, chebyshev_t_with_derivative_propagate, chebyshev_u_with_derivative_u, chebyshev_u_with_derivative_propagate, gegenbauer_c_u, gegenbauer_c_propagate, gegenbauer_c_with_derivative_u, gegenbauer_c_with_derivative_propagate, hermite_h_u, hermite_h_propagate, hermite_h_with_derivative_u, hermite_h_with_derivative_propagate, hermite_he_u, hermite_he_propagate, hermite_he_with_derivative_u, hermite_he_with_derivative_propagate, jacobi_p_u, jacobi_p_propagate, jacobi_p_with_derivative_u, jacobi_p_with_derivative_propagate, laguerre_l_u, laguerre_l_propagate, laguerre_l_with_derivative_u, laguerre_l_with_derivative_propagate, gen_laguerre_l_u, gen_laguerre_l_propagate, gen_laguerre_l_with_derivative_u, gen_laguerre_l_with_derivative_propagate, legendre_p_u, legendre_p_propagate, legendre_p_with_derivative_u, legendre_p_with_derivative_propagate, recurrence_coefficients_u, recurrence_coefficients_propagate
+
+## Measured inputs and uncertainty
+
+Each function that takes an order `n` and real inputs, for example `legendre_p`, `hermite_h`, `gegenbauer_c`, `jacobi_p` and their `_with_derivative` forms, also takes a measured input. A measured input is a scalar `struct` with the fields `value` and `std_dev` (the standard deviation of the measurement, in the unit of the input). You can mix measured inputs with plain numbers, in the plain order of the arguments. The order `n` stays a plain number. The plain call is unchanged: with only numbers, you get the same type, the same bits and the same errors as before.
+
+Plain call and measured call side by side:
+
+```matlab
+p = ricemath.orthopoly.legendre_p(3, 0.5);
+m = ricemath.orthopoly.legendre_p(3, struct('value', 0.5, 'std_dev', 0.1));
+printf('%g %g %g %g\n', p, m.value, m.std_dev, m.gradient);
+```
+
+Printed result:
+
+```text
+-0.4375 -0.4375 0.0375 0.375
+```
+
+The measured call returns a `struct` with these fields: `value` (the plain result, with the same bits), `std_dev` (the standard deviation of the result), `gradient` (the partial derivative of the result with respect to each real input, in argument order, `n` excluded) and `unavailable` (empty text, or the reason an output has no standard deviation). A `_with_derivative` function returns a `struct` with the fields `value` and `derivative`, each one of these result structs.
+
+Independence: the library assumes that the inputs are independent. The `std_dev` above is `abs(gradient) * 0.1` for one input; for several inputs it is the square root of the sum of the squares of `gradient(k) * std_dev(k)`. A `std_dev` of 0 means an exact input. When all inputs are exact, `std_dev` is 0.
+
+Correlated inputs: when your inputs are correlated, use the gradient with your own covariance matrix `C` (the variance of the result is `g * C * g'`):
+
+```matlab
+a = struct('value', 0.5, 'std_dev', 0.1);
+b = struct('value', 0.25, 'std_dev', 0.05);
+r = ricemath.orthopoly.gen_laguerre_l(3, b, a);
+C = [0.0025, 0.0002; 0.0002, 0.01];
+printf('%d\n', sqrt(r.gradient * C * r.gradient') > 0);
+```
+
+Printed result:
+
+```text
+1
+```
+
+Limits and seams: when a value is within two standard deviations of the edge of its allowed range, the function returns the full result and gives the warning `ricemath:orthopoly:near_limit` with the name of the input. When the result jumps in that range, the output has `NaN` and the reason in `unavailable`; if no output is left, the call throws `ricemath:orthopoly:unavailable`. A negative, infinite or NaN `std_dev` throws `ricemath:orthopoly:bad_std_dev`. A struct array throws `ricemath:orthopoly:invalid_input` with the text "scalar struct".
+
+Limitation: a `RiceMath Uncertain` handle that you store as a `double` cannot be recognized. Pass a `struct` with `value` and `std_dev`.
 
 ## Release notes
 

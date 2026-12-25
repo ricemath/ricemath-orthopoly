@@ -169,7 +169,7 @@ import tempfile
 
 BASE = ("Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
         "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff")
-FOLDERS = ("src/", "tests/", "examples/")
+FOLDERS = ("src/", "tests/", "examples/", "benches/")
 # Extra paths of the Cargo.toml include list; a path that ends in / is a folder.
 EXTRA = ()
 REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
@@ -214,6 +214,10 @@ python3 -I tools/check_fixtures.py
 
 step "each public routine is in a spec, each spec names a routine module (standard-library check)"
 python3 -I tools/check_specs.py
+
+step "each function the uncertainty scope page puts in scope has a _u and _propagate form in the C headers"
+python3 -I tools/check_uncertainty_scope.py --self-test
+python3 -I tools/check_uncertainty_scope.py
 
 step "user pages: function sections, plain words, footer and banned text (standard-library check)"
 python3 -I tools/check_pages.py --self-test
@@ -313,6 +317,38 @@ target/capi/example > target/capi/example.actual
 diff -u target/capi/example.expected target/capi/example.actual
 LD_LIBRARY_PATH=target/release target/capi/example-shared > target/capi/example-shared.actual
 diff -u target/capi/example.expected target/capi/example-shared.actual
+
+step "Fortran: module builds over the C library; tests replay the fixtures; example output as in fortran/README.md"
+for ftool in gfortran fpm; do type -P "$ftool" >/dev/null || fail "required tool $ftool is not installed"; done
+FORTRAN_LIB="$PWD/target/release"
+(
+  cd fortran
+  export LD_LIBRARY_PATH="$FORTRAN_LIB${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+  fpm test --link-flag "-L$FORTRAN_LIB" -- ../tests/fixtures
+  fpm run --example demo --link-flag "-L$FORTRAN_LIB" > ../target/capi/fortran-demo.actual
+)
+awk '
+  $0 == "<!-- expected output of fortran/example/demo.f90 -->" { marked = 1; next }
+  marked && $0 == "```text" { output = 1; next }
+  output && $0 == "```" { exit }
+  output { print }
+' fortran/README.md > target/capi/fortran-demo.expected
+test -s target/capi/fortran-demo.expected
+diff -u target/capi/fortran-demo.expected target/capi/fortran-demo.actual
+
+step "COBOL: tests of cobol/tests build over the C library and replay the fixtures; examples print their recorded output"
+type -P cobc >/dev/null || fail "required tool cobc is not installed"
+mkdir -p target/cobol
+for cobsrc in cobol/tests/*.cob; do
+  cobname=$(basename "$cobsrc" .cob)
+  cobc -x -free -static -Wall -I cobol/copy -o "target/cobol/$cobname" "$cobsrc" target/release/libricemath_orthopoly_capi.a -lm -lpthread -ldl
+  "target/cobol/$cobname" tests/fixtures
+done
+for cobex in example uncertain error; do
+  cobc -x -free -static -I cobol/copy -o "target/cobol/ex-$cobex" "cobol/examples/$cobex.cob" target/release/libricemath_orthopoly_capi.a -lm -lpthread -ldl
+  "target/cobol/ex-$cobex" > "target/cobol/ex-$cobex.actual"
+  diff -u "cobol/examples/$cobex.out" "target/cobol/ex-$cobex.actual"
+done
 
 step "WebAssembly: module builds; wrapper smoke test and types check under Node"
 cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-orthopoly-wasm
@@ -453,6 +489,31 @@ step "Python: pyo3 package (python/pyo3): fmt, clippy, build, wheel, tests"
     PYTHONPATH="$PWD/target/pyo3/site:$PWD/python" PYTHONDONTWRITEBYTECODE=1 RICEMATH_ORTHOPOLY_LIB="$PWD/target/release/libricemath_orthopoly_capi.so" RICEMATH_ORTHOPOLY_TRANSCRIPT="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/pyo3/tests
     PYTHONPATH="$PWD/target/pyo3/site:$PWD/python" PYTHONDONTWRITEBYTECODE=1 RICEMATH_ORTHOPOLY_LIB="$PWD/target/release/libricemath_orthopoly_capi.so" python3 -m pytest -q -p no:cacheprovider python/tests/test_readme.py::test_example_outputs
 )
+
+step "Python: keep.rs lists every exported C function (tools/gen_keep.py --check)"
+python3 -I tools/gen_keep.py --check || fail "python/pyo3/src/keep.rs is out of date: run tools/gen_keep.py"
+
+step "Python: free-threaded feature checks with the normal Python"
+CARGO_TARGET_DIR="$PWD/target/pyo3" cargo check --offline --locked --no-default-features --features free-threaded --manifest-path python/pyo3/Cargo.toml
+
+step "Python: source package holds the sources and no built library, and installs with no C library"
+python3 -c 'import shutil; shutil.rmtree("target/sdist-out", ignore_errors=True)'
+bash tools/python/build_sdist.sh target/sdist-out
+python3 -I - <<'PY' || fail "source package check failed"
+import glob
+import tarfile
+
+names = tarfile.open(glob.glob("target/sdist-out/*.tar.gz")[0]).getnames()
+base = names[0].split("/")[0]
+need = ("src/lib.rs", "capi/src/lib.rs", "python/pyo3/src/lib.rs", "python/pyo3/src/keep.rs",
+        "python/pyo3/Cargo.lock", "LICENSE-MIT", "LICENSE-APACHE")
+missing = [n for n in need if f"{base}/{n}" not in names]
+built = [n for n in names if n.lower().endswith((".so", ".dylib", ".dll", ".a", ".lib", ".pyd"))]
+if missing or built:
+    raise SystemExit(f"source package: missing {missing}, built files {built}")
+print("source package:", len(names), "files, no built library")
+PY
+bash tools/python/sdist_install_check.sh target/sdist-out target/python/fixture_results.tsv
 
 PATH="$HOME/perl5/bin:$PATH"; export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 PERL_FILES=$(find perl \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) 2>/dev/null | sort)
@@ -771,5 +832,13 @@ require("startsWith(github.ref_name, 'v')" in publish and "github.ref_type == 't
 require("startsWith(github.ref_name, 'v')" not in text[: text.index("\n  publish:")], "only the publish job may test the tag")
 print("nuget.yml: tag rule, environment, pins and publish rule are in place")
 PY
+
+step "no tracked scratch or build file (git ls-files; the copy's files without git)"
+python3 -I tools/check_tracked_scratch.py --self-test
+if git rev-parse --git-dir >/dev/null 2>&1; then
+  git ls-files -z | python3 -I tools/check_tracked_scratch.py --null
+else
+  python3 -I tools/check_tracked_scratch.py
+fi
 
 printf '\nGATE GREEN\n'
