@@ -15,6 +15,9 @@ package body Zernike_Tests is
    function Near (Got, Want, Rel, Abs_Tol : Long_Float) return Boolean
    is (abs (Got - Want) <= abs Want * Rel + Abs_Tol);
 
+   function Col (K : Natural) return String
+   is ("v" & Character'Val (48 + K));
+
    --  Given the oracle rows, when radial, polar, gradient and mean-square
    --  calls run, then they agree with the Rust test tolerance (1e-10
    --  relative, 1e-12 absolute; 1e-12 for the mean square).
@@ -59,13 +62,13 @@ package body Zernike_Tests is
                         G   : constant Z.Gradient_Result :=
                           Z.Zernike_With_Gradient (N, M, X, Y, Norm);
                         V1  : constant Long_Float :=
-                          Numeric_Field (Item, Row, "v" & Off'Image (2 .. 2));
+                          Numeric_Field (Item, Row, Col (Off));
                         V2  : constant Long_Float :=
                           Numeric_Field
-                            (Item, Row, "v" & (Off + 1)'Image (2 .. 2));
+                            (Item, Row, Col (Off + 1));
                         V3  : constant Long_Float :=
                           Numeric_Field
-                            (Item, Row, "v" & (Off + 2)'Image (2 .. 2));
+                            (Item, Row, Col (Off + 2));
                      begin
                         Assert (G.Success, "xy ok");
                         Assert
@@ -186,7 +189,7 @@ package body Zernike_Tests is
       Replay_Rows;
       Index_Maps;
       Fit_And_Invalid;
-      --  The example of docs/ada.md: Z_2^0 (0.5, 0) = 1.5 * 0.25 * ... see page.
+      --  The example of docs/ada.md: R_2^0 (0.5) = -0.5.
       Assert
         (abs (Z.Zernike_Radial (2, 0, 0.5).Value + 0.5) < 1.0e-15,
          "documented example");
