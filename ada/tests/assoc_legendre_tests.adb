@@ -15,9 +15,6 @@ package body Assoc_Legendre_Tests is
 
    Pi : constant Long_Float := 3.141592653589793;
 
-   function Close (Got, Want : Long_Float) return Boolean
-   is (abs (Got - Want) <= abs Want * 2.0e-11 + 1.0e-14);
-
    function Column (K : A.Scheme) return String
    is (case K is
          when A.Plain       => "plain",
@@ -83,7 +80,6 @@ package body Assoc_Legendre_Tests is
    end Replay_Rows;
 
    procedure Invalid_Input is
-      use type Ricemath_Orthopoly_Errors.Count;
       Out5   : Base.Real_Array (0 .. 4) := [others => 7.0];
       Failed : Base.Error;
    begin
