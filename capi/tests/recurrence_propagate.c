@@ -73,8 +73,8 @@ static int parse_row(char *line, struct row *r) {
 }
 
 static void replay_pair(const struct row *ra, const struct row *rb) {
-    double v[2] = {ra->a, ra->b};
-    double u[2] = {0.01, 0.01};
+    const double v[2] = {ra->a, ra->b};
+    const double u[2] = {0.01, 0.01};
     double ov[2] = {0.0, 0.0};
     double os[2] = {0.0, 0.0};
     double g[4] = {0.0, 0.0, 0.0, 0.0};
