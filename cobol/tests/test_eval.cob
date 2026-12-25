@@ -35,6 +35,7 @@ WORKING-STORAGE SECTION.
 01 Y COMP-2.
 01 DY COMP-2.
 01 YALL COMP-2.
+01 YP COMP-2.
 01 TOL COMP-2.
 01 W COMP-2.
 01 S COMP-2.
@@ -87,7 +88,7 @@ READ-ROW.
 FAIL.
     ADD 1 TO FAILED
     DISPLAY "FAIL " FUNCTION TRIM(FLD(1)) " row n=" FUNCTION TRIM(FLD(2)) " x=" FUNCTION TRIM(FLD(5))
-        " y=" Y " yall=" YALL " o=" O " dy=" DY " d=" D " rc=" RC " x=" X.
+        " y=" Y " yall=" YALL " o=" O " dy=" DY " d=" D " rc=" RC " tol=" TOL " k=" K " mag=" MAG " dmag=" DMAG.
 
 *> a column is usable when it is a finite number
 NUMERIC-COLS.
@@ -122,7 +123,7 @@ EVAL-ROW.
     MOVE FUNCTION NUMVAL-F(FLD(9)) TO MAG
     MOVE FUNCTION NUMVAL-F(FLD(10)) TO DMAG
     MOVE FUNCTION NUMVAL(FLD(11)) TO K
-    COMPUTE TOL = K * EPS * MAG
+    COMPUTE TOL = K * EPS * MAG + 1.0E-300
     COMPUTE LEN = N + 1
     EVALUATE FLD(1)
         WHEN "legendre_p"
@@ -194,8 +195,8 @@ EVAL-ROW.
                 MOVE AO(LEN) TO YALL
             END-IF
             CALL "rm_orthopoly_jacobi_p" USING BY VALUE N BY VALUE A BY VALUE B
-                BY VALUE X BY REFERENCE DY BY REFERENCE ERR-AREA RETURNING RC
-            IF FUNCTION ABS(DY - O) > TOL
+                BY VALUE X BY REFERENCE YP BY REFERENCE ERR-AREA RETURNING RC
+            IF YP - O > TOL OR O - YP > TOL
                 PERFORM FAIL
             END-IF
         WHEN OTHER
@@ -203,10 +204,11 @@ EVAL-ROW.
     END-EVALUATE
     ADD 1 TO CHECKED
     IF FLD(1) NOT = "legendre_p" AND FLD(1) NOT = "jacobi_p" AND N < 2000
-        IF YALL - O > TOL OR O - YALL > TOL PERFORM FAIL END-IF
+        IF YALL - O > TOL OR O - YALL > TOL DISPLAY "yall" PERFORM FAIL END-IF
     END-IF
-    IF Y - O > TOL OR O - Y > TOL PERFORM FAIL END-IF
-    IF DY - D > K * EPS * DMAG OR D - DY > K * EPS * DMAG AND FLD(1) NOT = "jacobi_p" PERFORM FAIL END-IF.
+    IF Y - O > TOL OR O - Y > TOL DISPLAY "y" PERFORM FAIL END-IF
+    COMPUTE TOL = K * EPS * DMAG + 1.0E-300
+    IF DY - D > TOL OR D - DY > TOL DISPLAY "dy" PERFORM FAIL END-IF.
 
 CHECK-ALL-LEGENDRE.
     CONTINUE.
@@ -278,6 +280,7 @@ GAUSS-ROW.
         IF RC NOT = 0
             PERFORM FAIL
         ELSE
+            DISPLAY "G " FUNCTION TRIM(FLD(1)) " " NN " " IDX " " ND(IDX) " " X " " WT(IDX) " " W " " KX " " KW
             IF ND(IDX) - X > KX * EPS * S OR X - ND(IDX) > KX * EPS * S PERFORM FAIL END-IF
             IF WT(IDX) - W > KW * EPS * W OR W - WT(IDX) > KW * EPS * W PERFORM FAIL END-IF
         END-IF
