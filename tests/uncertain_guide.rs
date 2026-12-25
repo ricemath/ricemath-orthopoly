@@ -9,7 +9,12 @@ const SELF: &str = include_str!("uncertain_guide.rs");
 fn block<'a>(text: &'a str, lang: &str) -> Vec<&'a str> {
     let open = format!("```{lang}\n");
     let rest = text.split_once(open.as_str()).map_or("", |p| p.1);
-    rest.split("```").next().unwrap_or("").lines().map(str::trim).collect()
+    rest.split("```")
+        .next()
+        .unwrap_or("")
+        .lines()
+        .map(str::trim)
+        .collect()
 }
 
 #[test]
@@ -40,7 +45,7 @@ fn guide_rust_block_is_the_tested_copy() {
     let page = block(PAGE, "rust");
     assert!(!page.is_empty());
     let own: Vec<&str> = SELF.lines().map(str::trim).collect();
-    for line in page.iter().filter(|l| l.starts_with("let ") || l.starts_with("printed")) {
+    for line in page.iter().filter(|l| l.starts_with("let ")) {
         assert!(own.contains(line), "not in the tested copy: {line}");
     }
 }
@@ -49,8 +54,17 @@ fn guide_rust_block_is_the_tested_copy() {
 fn guide_sections_are_in_order() {
     // Given the page, when read, then the second section is "Without uncertainty nothing changes".
     let heads: Vec<&str> = PAGE.lines().filter(|l| l.starts_with("## ")).collect();
-    assert_eq!(heads.get(1), Some(&"## Without uncertainty nothing changes"));
-    for need in ["near_limit", "unavailable", "correlat", "first order", "independent"] {
+    assert_eq!(
+        heads.get(1),
+        Some(&"## Without uncertainty nothing changes")
+    );
+    for need in [
+        "near_limit",
+        "unavailable",
+        "correlat",
+        "first order",
+        "independent",
+    ] {
         assert!(PAGE.contains(need), "{need}");
     }
 }

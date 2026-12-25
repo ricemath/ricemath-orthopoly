@@ -22,6 +22,8 @@ Find the page for your task. Each page has a runnable example, input units and r
 | Chebyshev series, Legendre series, Clenshaw recurrence, sum of c_k T_k(x) | [Chebyshev and Legendre series](sum-chebyshev-and-legendre-series.md) |
 | Orthogonal polynomials for data points and weights; discrete Stieltjes; Lanczos; Gauss rule for a custom measure | [Discrete measure recurrence](compute-discrete-measure-recurrence.md) |
 
+- [Numbers with an uncertainty](numbers-with-an-uncertainty.md): measured inputs with a standard deviation; plain calls do not change.
+
 Every function is also listed in the [README function index](../../README.md#find-a-public-function).
 
 ## Pages still to write
