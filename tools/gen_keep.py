@@ -39,6 +39,7 @@ def render() -> str:
         "",
         "/// One pointer for each exported C function.",
         "#[used]",
+        "#[rustfmt::skip]",
         f"pub(crate) static KEEP: [AtomicPtr<()>; {len(paths)}] = [",
     ]
     lines += [f"    AtomicPtr::new(ricemath_orthopoly_capi::{p} as *mut ())," for p in paths]

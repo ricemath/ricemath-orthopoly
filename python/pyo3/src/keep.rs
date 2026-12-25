@@ -4,6 +4,7 @@ use core::sync::atomic::AtomicPtr;
 
 /// One pointer for each exported C function.
 #[used]
+#[rustfmt::skip]
 pub(crate) static KEEP: [AtomicPtr<()>; 172] = [
     AtomicPtr::new(ricemath_orthopoly_capi::measured::rm_orthopoly_chebyshev_t_f32_u as *mut ()),
     AtomicPtr::new(ricemath_orthopoly_capi::measured::rm_orthopoly_chebyshev_t_u as *mut ()),
