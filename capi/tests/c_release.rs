@@ -4,6 +4,10 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+mod tool_present;
+#[cfg(all(unix, not(target_env = "musl")))]
+use tool_present::tool_present;
+
 fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("..")
 }
@@ -64,6 +68,7 @@ fn page_block(page: &str, needle: &str) -> Option<(String, String)> {
     }
 }
 
+#[cfg(all(unix, not(target_env = "musl")))]
 #[test]
 fn workflow_packs_both_headers_and_both_consumers_compile() {
     // Given the staging step, when the headers are copied as it copies them, then C99 and C++ compile.
@@ -86,6 +91,9 @@ fn workflow_packs_both_headers_and_both_consumers_compile() {
         "ricemath_orthopoly_measured.h",
     ] {
         fs::copy(root().join("capi/include").join(h), pkg.join(h)).expect("copy");
+    }
+    if !tool_present("cc", "--version") || !tool_present("c++", "--version") {
+        return;
     }
     let src = root().join("capi/tests/packaged_headers.c");
     let c = Command::new("cc")
@@ -171,12 +179,16 @@ fn page_has_the_plain_part_first_and_the_uncertainty_section_after_it() {
     );
 }
 
+#[cfg(all(unix, not(target_env = "musl")))]
 #[test]
 fn page_example_is_the_example_file_and_prints_the_page_output() {
     // Given the page example, when it is compiled and run, then it prints the text block after it.
     let page = read("docs/c-api.md");
     let (code, expected) = page_block(&page, "run_pair").expect("example block");
     assert_eq!(code, read("capi/examples/uncertain_example.c"));
+    if !tool_present("cc", "--version") {
+        return;
+    }
     let dir = scratch("example");
     let exe = dir.join("example");
     let cc = Command::new("cc")
@@ -203,9 +215,13 @@ fn page_example_is_the_example_file_and_prints_the_page_output() {
     assert!(!got.contains("nan"));
 }
 
+#[cfg(unix)]
 #[test]
 fn page_check_script_passes() {
     // Given the repository page standard, when tools/check_pages.py runs, then it exits 0.
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let out = Command::new("python3")
         .args(["-I", "tools/check_pages.py"])
         .current_dir(root())

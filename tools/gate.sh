@@ -261,6 +261,8 @@ ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py
 step "shell lint v1"
 for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 
+# The gate needs every program: a missing one fails the tests, it does not skip them.
+export RICEMATH_REPO_TESTS=1
 step "cargo test"
 cargo test --offline --locked $J --workspace
 
@@ -382,7 +384,6 @@ step "WebAssembly: example of docs/wasm.md, output as in the document"
   diff -u target/wasm/example.expected target/wasm/example.actual
 
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
-export RICEMATH_REPO_TESTS=1
 # Keep validation caches writable when the home directory is read-only.
 export XDG_CACHE_HOME="$PWD/target/cache"
 export GOCACHE="$XDG_CACHE_HOME/go-build"
