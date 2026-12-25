@@ -33,13 +33,15 @@ def test_import_keeps_the_gil_state() -> None:
         [
             sys.executable,
             "-c",
-            "import sys\n"
-            "check = getattr(sys, '_is_gil_enabled', None)\n"
-            "before = check() if check else None\n"
-            "import pyrmathorthopoly\n"
-            "after = sys._is_gil_enabled() if check else None\n"
-            "ok = before is not False or after is False\n"
-            "raise SystemExit(0 if ok else 'the import turned the GIL on')\n",
+            (
+                "import sys\n"
+                "check = getattr(sys, '_is_gil_enabled', None)\n"
+                "before = check() if check else None\n"
+                "import pyrmathorthopoly\n"
+                "after = sys._is_gil_enabled() if check else None\n"
+                "ok = before is not False or after is False\n"
+                "raise SystemExit(0 if ok else 'the import turned the GIL on')\n"
+            ),
         ],
         stderr=subprocess.STDOUT,
         timeout=60,
