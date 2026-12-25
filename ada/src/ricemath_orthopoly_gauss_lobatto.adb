@@ -117,7 +117,8 @@ package body Ricemath_Orthopoly_Gauss_Lobatto is
          return;
       end if;
       if N = 1 then
-         Result := Checks.Invalid ("nodes", "Lobatto needs at least two nodes");
+         Result :=
+           Checks.Invalid ("nodes", "Lobatto needs at least two nodes");
          return;
       end if;
       Scale := Real (N) * Real (N - 1);
