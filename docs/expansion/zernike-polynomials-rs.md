@@ -105,4 +105,4 @@ Citation: method by name, `read: none`, `locator: missing`. No constant is fitte
 
 ## Languages
 
-C (`capi/`), C# (`csharp/`) and Python ctypes (`python/`) have these functions. Java, Python pyo3, Perl, MATLAB, R, Fortran, COBOL and Excel do not have them yet.
+C (`capi/`), C# (`csharp/`), Java (`java/`) and Python ctypes (`python/`) have these functions. Python pyo3, Perl, MATLAB, R, Fortran, COBOL and Excel do not have them yet.

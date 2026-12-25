@@ -74,4 +74,4 @@ normalised copy, with a power-of-two exponent beside the values (steps of `2^64`
 
 ## Languages
 
-C (`capi/`), C# (`csharp/`) and Python ctypes (`python/`) have these functions. Java, Python pyo3, Perl, MATLAB, R, Fortran, COBOL and Excel do not have them yet.
+C (`capi/`), C# (`csharp/`), Java (`java/`) and Python ctypes (`python/`) have these functions. Python pyo3, Perl, MATLAB, R, Fortran, COBOL and Excel do not have them yet.
