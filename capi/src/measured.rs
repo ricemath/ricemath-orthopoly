@@ -4,6 +4,8 @@
 //! Status 0 writes the whole result struct; any other status leaves it untouched. Callers must
 //! inspect `note` even when the status is zero.
 use super::uncertain::{
+    rm_orthopoly_recurrence_coefficients_propagate,
+    rm_orthopoly_recurrence_coefficients_propagate_f32,
     rm_orthopoly_chebyshev_t_propagate, rm_orthopoly_chebyshev_t_propagate_f32,
     rm_orthopoly_chebyshev_t_with_derivative_propagate,
     rm_orthopoly_chebyshev_t_with_derivative_propagate_f32, rm_orthopoly_chebyshev_u_propagate,
@@ -752,4 +754,73 @@ measured!(
         }
     },
     [p_alpha, p_beta, p_x]
+);
+
+macro_rules! measured_recurrence {
+    ($t:ty, $name:ident, $prop:ident) => {
+        /// Measured `recurrence_coefficients`: `out.value` is `alpha_k` and `out.derivative` is `beta_k`.
+        /// Status 9 for an unknown family; output memory is untouched on a non-zero status.
+        /// # Safety
+        /// Non-null pointers must be aligned and valid; `out` must hold one result struct.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name(
+            family: i32,
+            k: usize,
+            a: Measured<$t>,
+            b: Measured<$t>,
+            out: *mut MeasuredPairOut<$t>,
+            detail: *mut RmOrthopolyError,
+        ) -> i32 {
+            if out.is_null() {
+                // SAFETY: detail satisfies the caller's C boundary contract.
+                return unsafe { finish(detail, blank(RM_ORTHOPOLY_NULL_POINTER)) };
+            }
+            let v = [a.value, b.value];
+            let s = [a.std_dev, b.std_dev];
+            let mut ov = [<$t>::default(); 2];
+            let mut os = [<$t>::default(); 2];
+            let mut on = [0_u32; 2];
+            // SAFETY: all pointers refer to live local arrays of the documented sizes.
+            let st = unsafe {
+                $prop(
+                    family,
+                    k,
+                    v.as_ptr(),
+                    s.as_ptr(),
+                    core::ptr::null(),
+                    ov.as_mut_ptr(),
+                    os.as_mut_ptr(),
+                    on.as_mut_ptr(),
+                    core::ptr::null_mut(),
+                    detail,
+                )
+            };
+            if st == RM_ORTHOPOLY_OK {
+                let one = |i: usize| MeasuredOut {
+                    value: ov[i],
+                    std_dev: os[i],
+                    note: on[i],
+                    reserved: 0,
+                };
+                // SAFETY: the caller guarantees `out` is valid for one result struct.
+                unsafe {
+                    out.write(MeasuredPairOut {
+                        value: one(0),
+                        derivative: one(1),
+                    })
+                };
+            }
+            st
+        }
+    };
+}
+measured_recurrence!(
+    f64,
+    rm_orthopoly_recurrence_coefficients_u,
+    rm_orthopoly_recurrence_coefficients_propagate
+);
+measured_recurrence!(
+    f32,
+    rm_orthopoly_recurrence_coefficients_f32_u,
+    rm_orthopoly_recurrence_coefficients_propagate_f32
 );
