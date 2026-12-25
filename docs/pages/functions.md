@@ -140,6 +140,8 @@ Each family has three functions: one for a single value, one for the value and t
 
 **Method:** Each order comes from the two orders before it by the three-term recurrence.
 
+**Uncertain form:** [`legendre_p_u`](#legendre_p_u) takes one `Measured` number for each real input, with `n` as a plain whole number. It has no input limit, so it gives no `near_limit` warning. It has no jump: an output is unavailable only on overflow, with the reason.
+
 ### legendre_p_with_derivative
 
 **In plain words:** Tells you the value of the Legendre polynomial and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
@@ -161,6 +163,8 @@ Each family has three functions: one for a single value, one for the value and t
 - `x` is NaN or infinite.
 
 **Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+**Uncertain form:** [`legendre_p_with_derivative_u`](#legendre_p_with_derivative_u) takes one `Measured` number for each real input, with `n` as a plain whole number. It has no input limit, so it gives no `near_limit` warning. It has no jump: an output is unavailable only on overflow, with the reason.
 
 ### legendre_p_all
 
@@ -185,6 +189,8 @@ Each family has three functions: one for a single value, one for the value and t
 
 **Method:** Each order comes from the two orders before it by the three-term recurrence.
 
+**Uncertain form:** `legendre_p_all` takes plain numbers only. It has no uncertain form.
+
 ### chebyshev_t
 
 **In plain words:** Tells you the value of the Chebyshev polynomial of the first kind of order `n` at the point `x`. Use it when you need one value, because it stays between -1 and 1 on the range -1 to 1, so it is good for curve fitting.
@@ -207,6 +213,8 @@ Each family has three functions: one for a single value, one for the value and t
 
 **Method:** Each order comes from the two orders before it by the three-term recurrence.
 
+**Uncertain form:** [`chebyshev_t_u`](#chebyshev_t_u) takes one `Measured` number for each real input, with `n` as a plain whole number. It has no input limit, so it gives no `near_limit` warning. It has no jump: an output is unavailable only on overflow, with the reason.
+
 ### chebyshev_t_with_derivative
 
 **In plain words:** Tells you the value of the Chebyshev polynomial of the first kind and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
@@ -228,6 +236,8 @@ Each family has three functions: one for a single value, one for the value and t
 - `x` is NaN or infinite.
 
 **Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+**Uncertain form:** [`chebyshev_t_with_derivative_u`](#chebyshev_t_with_derivative_u) takes one `Measured` number for each real input, with `n` as a plain whole number. It has no input limit, so it gives no `near_limit` warning. It has no jump: an output is unavailable only on overflow, with the reason.
 
 ### chebyshev_t_all
 
@@ -252,6 +262,8 @@ Each family has three functions: one for a single value, one for the value and t
 
 **Method:** Each order comes from the two orders before it by the three-term recurrence.
 
+**Uncertain form:** `chebyshev_t_all` takes plain numbers only. It has no uncertain form.
+
 ### chebyshev_u
 
 **In plain words:** Tells you the value of the Chebyshev polynomial of the second kind of order `n` at the point `x`. Use it when you need one value, because it is the partner of the first kind and is used in some integrals.
@@ -274,6 +286,8 @@ Each family has three functions: one for a single value, one for the value and t
 
 **Method:** Each order comes from the two orders before it by the three-term recurrence.
 
+**Uncertain form:** There is no `chebyshev_u_u`. Use [`chebyshev_u_with_derivative_u`](#chebyshev_u_with_derivative_u); its value is the same as this call. See that entry for the limits and warnings.
+
 ### chebyshev_u_with_derivative
 
 **In plain words:** Tells you the value of the Chebyshev polynomial of the second kind and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
@@ -295,6 +309,8 @@ Each family has three functions: one for a single value, one for the value and t
 - `x` is NaN or infinite.
 
 **Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+**Uncertain form:** [`chebyshev_u_with_derivative_u`](#chebyshev_u_with_derivative_u) takes one `Measured` number for each real input, with `n` as a plain whole number. It has no input limit, so it gives no `near_limit` warning. It has no jump: an output is unavailable only on overflow, with the reason.
 
 ### chebyshev_u_all
 
@@ -319,6 +335,8 @@ Each family has three functions: one for a single value, one for the value and t
 
 **Method:** Each order comes from the two orders before it by the three-term recurrence.
 
+**Uncertain form:** `chebyshev_u_all` takes plain numbers only. It has no uncertain form.
+
 ### hermite_h
 
 **In plain words:** Tells you the value of the Hermite polynomial in the physicists' form of order `n` at the point `x`. Use it when you need one value, because it fits problems on the whole number line, such as the quantum oscillator.
@@ -341,6 +359,8 @@ Each family has three functions: one for a single value, one for the value and t
 
 **Method:** Each order comes from the two orders before it by the three-term recurrence.
 
+**Uncertain form:** [`hermite_h_u`](#hermite_h_u) takes one `Measured` number for each real input, with `n` as a plain whole number. It has no input limit, so it gives no `near_limit` warning. It has no jump: an output is unavailable only on overflow, with the reason.
+
 ### hermite_h_with_derivative
 
 **In plain words:** Tells you the value of the Hermite polynomial in the physicists' form and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
@@ -362,6 +382,8 @@ Each family has three functions: one for a single value, one for the value and t
 - `x` is NaN or infinite.
 
 **Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+**Uncertain form:** [`hermite_h_with_derivative_u`](#hermite_h_with_derivative_u) takes one `Measured` number for each real input, with `n` as a plain whole number. It has no input limit, so it gives no `near_limit` warning. It has no jump: an output is unavailable only on overflow, with the reason.
 
 ### hermite_h_all
 
@@ -386,6 +408,8 @@ Each family has three functions: one for a single value, one for the value and t
 
 **Method:** Each order comes from the two orders before it by the three-term recurrence.
 
+**Uncertain form:** `hermite_h_all` takes plain numbers only. It has no uncertain form.
+
 ### hermite_he
 
 **In plain words:** Tells you the value of the Hermite polynomial in the probabilists' form of order `n` at the point `x`. Use it when you need one value, because it fits problems with the bell curve of statistics.
@@ -408,6 +432,8 @@ Each family has three functions: one for a single value, one for the value and t
 
 **Method:** Each order comes from the two orders before it by the three-term recurrence.
 
+**Uncertain form:** [`hermite_he_u`](#hermite_he_u) takes one `Measured` number for each real input, with `n` as a plain whole number. It has no input limit, so it gives no `near_limit` warning. It has no jump: an output is unavailable only on overflow, with the reason.
+
 ### hermite_he_with_derivative
 
 **In plain words:** Tells you the value of the Hermite polynomial in the probabilists' form and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
@@ -429,6 +455,8 @@ Each family has three functions: one for a single value, one for the value and t
 - `x` is NaN or infinite.
 
 **Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+**Uncertain form:** [`hermite_he_with_derivative_u`](#hermite_he_with_derivative_u) takes one `Measured` number for each real input, with `n` as a plain whole number. It has no input limit, so it gives no `near_limit` warning. It has no jump: an output is unavailable only on overflow, with the reason.
 
 ### hermite_he_all
 
@@ -453,6 +481,8 @@ Each family has three functions: one for a single value, one for the value and t
 
 **Method:** Each order comes from the two orders before it by the three-term recurrence.
 
+**Uncertain form:** `hermite_he_all` takes plain numbers only. It has no uncertain form.
+
 ### laguerre_l
 
 **In plain words:** Tells you the value of the Laguerre polynomial of order `n` at the point `x`. Use it when you need one value, because it fits problems on the range from 0 to infinity, with a weight that falls fast.
@@ -474,6 +504,8 @@ Each family has three functions: one for a single value, one for the value and t
 - `x` is NaN or infinite.
 
 **Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+**Uncertain form:** [`laguerre_l_u`](#laguerre_l_u) takes one `Measured` number for each real input, with `n` as a plain whole number. It has no input limit, so it gives no `near_limit` warning. It has no jump: an output is unavailable only on overflow, with the reason.
 
 ### laguerre_l_with_derivative
 
@@ -497,6 +529,8 @@ Each family has three functions: one for a single value, one for the value and t
 
 **Method:** Each order comes from the two orders before it by the three-term recurrence.
 
+**Uncertain form:** [`laguerre_l_with_derivative_u`](#laguerre_l_with_derivative_u) takes one `Measured` number for each real input, with `n` as a plain whole number. It has no input limit, so it gives no `near_limit` warning. It has no jump: an output is unavailable only on overflow, with the reason.
+
 ### laguerre_l_all
 
 **In plain words:** Fills a list with the values of the Laguerre polynomial for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
@@ -519,6 +553,8 @@ Each family has three functions: one for a single value, one for the value and t
 - `x` is NaN or infinite.
 
 **Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+**Uncertain form:** `laguerre_l_all` takes plain numbers only. It has no uncertain form.
 
 ### gen_laguerre_l
 
@@ -544,6 +580,8 @@ Each family has three functions: one for a single value, one for the value and t
 
 **Method:** Each order comes from the two orders before it by the three-term recurrence.
 
+**Uncertain form:** [`gen_laguerre_l_u`](#gen_laguerre_l_u) takes one `Measured` number for each real input, with `n` as a plain whole number. `alpha` must stay above -1. It gives a `near_limit` warning that names the input when the value plus or minus 2 standard deviations of `lambda`, `alpha` or `beta` leaves that range. It has no jump: an output is unavailable only on overflow, with the reason.
+
 ### gen_laguerre_l_with_derivative
 
 **In plain words:** Tells you the value of the generalized Laguerre polynomial and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
@@ -567,6 +605,8 @@ Each family has three functions: one for a single value, one for the value and t
 - `x` is NaN or infinite.
 
 **Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+**Uncertain form:** [`gen_laguerre_l_with_derivative_u`](#gen_laguerre_l_with_derivative_u) takes one `Measured` number for each real input, with `n` as a plain whole number. `alpha` must stay above -1. It gives a `near_limit` warning that names the input when the value plus or minus 2 standard deviations of `lambda`, `alpha` or `beta` leaves that range. It has no jump: an output is unavailable only on overflow, with the reason.
 
 ### gen_laguerre_l_all
 
@@ -593,6 +633,8 @@ Each family has three functions: one for a single value, one for the value and t
 
 **Method:** Each order comes from the two orders before it by the three-term recurrence.
 
+**Uncertain form:** `gen_laguerre_l_all` takes plain numbers only. It has no uncertain form.
+
 ### gegenbauer_c
 
 **In plain words:** Tells you the value of the Gegenbauer polynomial of order `n` at the point `x`. Use it when you need one value, because it fits problems on the range -1 to 1 with a weight that you tune with `lambda`.
@@ -616,6 +658,8 @@ Each family has three functions: one for a single value, one for the value and t
 - `x` is NaN or infinite.
 
 **Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+**Uncertain form:** [`gegenbauer_c_u`](#gegenbauer_c_u) takes one `Measured` number for each real input, with `n` as a plain whole number. `lambda` must stay above -0.5 and not be 0. It gives a `near_limit` warning that names the input when the value plus or minus 2 standard deviations of `lambda`, `alpha` or `beta` leaves that range. It has no jump: an output is unavailable only on overflow, with the reason.
 
 ### gegenbauer_c_with_derivative
 
@@ -641,6 +685,8 @@ Each family has three functions: one for a single value, one for the value and t
 
 **Method:** Each order comes from the two orders before it by the three-term recurrence.
 
+**Uncertain form:** [`gegenbauer_c_with_derivative_u`](#gegenbauer_c_with_derivative_u) takes one `Measured` number for each real input, with `n` as a plain whole number. `lambda` must stay above -0.5 and not be 0. It gives a `near_limit` warning that names the input when the value plus or minus 2 standard deviations of `lambda`, `alpha` or `beta` leaves that range. It has no jump: an output is unavailable only on overflow, with the reason.
+
 ### gegenbauer_c_all
 
 **In plain words:** Fills a list with the values of the Gegenbauer polynomial for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
@@ -665,6 +711,8 @@ Each family has three functions: one for a single value, one for the value and t
 - `x` is NaN or infinite.
 
 **Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+**Uncertain form:** `gegenbauer_c_all` takes plain numbers only. It has no uncertain form.
 
 ### jacobi_p
 
@@ -692,6 +740,8 @@ Each family has three functions: one for a single value, one for the value and t
 
 **Method:** Each order comes from the two orders before it by the three-term recurrence.
 
+**Uncertain form:** [`jacobi_p_u`](#jacobi_p_u) takes one `Measured` number for each real input, with `n` as a plain whole number. `alpha` and `beta` must stay above -1. It gives a `near_limit` warning that names the input when the value plus or minus 2 standard deviations of `lambda`, `alpha` or `beta` leaves that range. It has no jump: an output is unavailable only on overflow, with the reason.
+
 ### jacobi_p_with_derivative
 
 **In plain words:** Tells you the value of the Jacobi polynomial and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
@@ -717,6 +767,8 @@ Each family has three functions: one for a single value, one for the value and t
 - `x` is NaN or infinite.
 
 **Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+**Uncertain form:** [`jacobi_p_with_derivative_u`](#jacobi_p_with_derivative_u) takes one `Measured` number for each real input, with `n` as a plain whole number. `alpha` and `beta` must stay above -1. It gives a `near_limit` warning that names the input when the value plus or minus 2 standard deviations of `lambda`, `alpha` or `beta` leaves that range. It has no jump: an output is unavailable only on overflow, with the reason.
 
 ### jacobi_p_all
 
@@ -745,6 +797,8 @@ Each family has three functions: one for a single value, one for the value and t
 
 **Method:** Each order comes from the two orders before it by the three-term recurrence.
 
+**Uncertain form:** `jacobi_p_all` takes plain numbers only. It has no uncertain form.
+
 ## Recurrence coefficients
 
 A recurrence coefficient pair links one order of a family to the next. You need these pairs to build your own Gauss rule.
@@ -771,6 +825,8 @@ A recurrence coefficient pair links one order of a family to the next. You need 
 
 **Method:** It uses closed formulas for each family.
 
+**Uncertain form:** [`recurrence_coefficients_u`](#recurrence_coefficients_u) takes one `Measured` number for each real input. `alpha`, `beta` and `lambda` keep their limits, and a `near_limit` warning names the input when the value plus or minus 2 standard deviations leaves its range. No jump: an output is unavailable only on overflow.
+
 ### recurrence_table
 
 **In plain words:** Fills two lists with the recurrence coefficients of a family for many steps at once. Use it when you need the whole table, for example to feed `gauss_from_recurrence`.
@@ -795,6 +851,8 @@ A recurrence coefficient pair links one order of a family to the next. You need 
 - A shape parameter of `family` is NaN, infinite or outside its allowed range.
 
 **Method:** It uses closed formulas for each family.
+
+**Uncertain form:** `recurrence_table` takes plain numbers only. It has no uncertain form.
 
 ## Gauss rules
 
@@ -824,6 +882,8 @@ A Gauss rule is a list of points (nodes) and factors (weights). To integrate, yo
 
 **Method:** It refines each node with Newton steps on the Legendre polynomial.
 
+**Uncertain form:** `gauss_legendre` takes plain numbers only. It has no uncertain form.
+
 ### gauss_chebyshev_t
 
 **In plain words:** Gives you the points and factors for a Gauss rule on the range -1 to 1, with the weight that is large near both ends. Use it when your integral has this kind of weight in it.
@@ -847,6 +907,8 @@ A Gauss rule is a list of points (nodes) and factors (weights). To integrate, yo
 
 **Method:** It writes the nodes and weights from closed formulas with the cosine and sine functions.
 
+**Uncertain form:** `gauss_chebyshev_t` takes plain numbers only. It has no uncertain form.
+
 ### gauss_chebyshev_u
 
 **In plain words:** Gives you the points and factors for a Gauss rule on the range -1 to 1, with the weight that is small near both ends. Use it when your integral has this kind of weight in it.
@@ -869,6 +931,8 @@ A Gauss rule is a list of points (nodes) and factors (weights). To integrate, yo
 - `weights` has a different length than `nodes`.
 
 **Method:** It writes the nodes and weights from closed formulas with the cosine and sine functions.
+
+**Uncertain form:** `gauss_chebyshev_u` takes plain numbers only. It has no uncertain form.
 
 ### gauss_lobatto_legendre
 
@@ -895,6 +959,8 @@ A Gauss rule is a list of points (nodes) and factors (weights). To integrate, yo
 
 **Method:** It finds the inner nodes with Newton steps on the slope of a Legendre polynomial.
 
+**Uncertain form:** `gauss_lobatto_legendre` takes plain numbers only. It has no uncertain form.
+
 ### gauss_radau_legendre
 
 **In plain words:** Gives you a Gauss rule on the range -1 to 1 that uses the left end, -1, as a node. Use it when your method needs the value at that end but not at the other.
@@ -918,6 +984,8 @@ A Gauss rule is a list of points (nodes) and factors (weights). To integrate, yo
 - The Newton steps do not converge in 64 steps. Then the outputs may be partly written.
 
 **Method:** It finds the other nodes with Newton steps on a mix of two Legendre polynomials.
+
+**Uncertain form:** `gauss_radau_legendre` takes plain numbers only. It has no uncertain form.
 
 ### gauss_hermite
 
@@ -944,6 +1012,8 @@ A Gauss rule is a list of points (nodes) and factors (weights). To integrate, yo
 
 **Method:** It builds the recurrence coefficients of the family and then finds the nodes with the Golub–Welsch method.
 
+**Uncertain form:** `gauss_hermite` takes plain numbers only. It has no uncertain form.
+
 ### gauss_hermite_e
 
 **In plain words:** Gives you the points and factors for a Gauss rule on the whole number line, with the bell curve of statistics as the weight (probabilists' form). Use it when your integral has this kind of weight in it.
@@ -969,6 +1039,8 @@ A Gauss rule is a list of points (nodes) and factors (weights). To integrate, yo
 
 **Method:** It builds the recurrence coefficients of the family and then finds the nodes with the Golub–Welsch method.
 
+**Uncertain form:** `gauss_hermite_e` takes plain numbers only. It has no uncertain form.
+
 ### gauss_laguerre
 
 **In plain words:** Gives you the points and factors for a Gauss rule on the range from 0 to infinity, with a weight that falls fast. Use it when your integral has this kind of weight in it.
@@ -993,6 +1065,8 @@ A Gauss rule is a list of points (nodes) and factors (weights). To integrate, yo
 - The method does not converge, or a node or weight cannot be stored as a number of the chosen type.
 
 **Method:** It builds the recurrence coefficients of the family and then finds the nodes with the Golub–Welsch method.
+
+**Uncertain form:** `gauss_laguerre` takes plain numbers only. It has no uncertain form.
 
 ### gauss_gen_laguerre
 
@@ -1021,6 +1095,8 @@ A Gauss rule is a list of points (nodes) and factors (weights). To integrate, yo
 
 **Method:** It builds the recurrence coefficients of the family and then finds the nodes with the Golub–Welsch method.
 
+**Uncertain form:** `gauss_gen_laguerre` takes plain numbers only. It has no uncertain form.
+
 ### gauss_gegenbauer
 
 **In plain words:** Gives you the points and factors for a Gauss rule on the range -1 to 1, with a weight that you tune with `lambda`. Use it when your integral has this kind of weight in it.
@@ -1047,6 +1123,8 @@ A Gauss rule is a list of points (nodes) and factors (weights). To integrate, yo
 - The method does not converge, or a node or weight cannot be stored as a number of the chosen type.
 
 **Method:** It builds the recurrence coefficients of the family and then finds the nodes with the Golub–Welsch method.
+
+**Uncertain form:** `gauss_gegenbauer` takes plain numbers only. It has no uncertain form.
 
 ### gauss_jacobi
 
@@ -1076,6 +1154,8 @@ A Gauss rule is a list of points (nodes) and factors (weights). To integrate, yo
 
 **Method:** It builds the recurrence coefficients of the family and then finds the nodes with the Golub–Welsch method.
 
+**Uncertain form:** `gauss_jacobi` takes plain numbers only. It has no uncertain form.
+
 ### gauss_from_recurrence
 
 **In plain words:** Gives you a Gauss rule for your own weight, when you know its recurrence coefficients. Use it when no ready function fits your weight.
@@ -1101,6 +1181,8 @@ A Gauss rule is a list of points (nodes) and factors (weights). To integrate, yo
 - The method uses more than 30 times the length of QL sweeps, a value overflows, or a node or weight cannot be stored.
 
 **Method:** It finds the nodes as the eigenvalues of a small matrix that the coefficients make (Golub–Welsch method).
+
+**Uncertain form:** `gauss_from_recurrence` takes plain numbers only. It has no uncertain form.
 
 ## Series sums
 
@@ -1130,6 +1212,8 @@ A series sum adds many polynomials of one family, each times its own factor. It 
 
 **Method:** It uses Clenshaw summation, which adds the terms from the last one back to the first, with no list in memory.
 
+**Uncertain form:** `chebyshev_series` takes plain numbers only. It has no uncertain form.
+
 ### legendre_series
 
 **In plain words:** Tells you the value at `x` of a sum of Legendre polynomials, when you know the factor of each one. Use it when you fitted a curve with this family and now need its value at a point.
@@ -1153,6 +1237,8 @@ A series sum adds many polynomials of one family, each times its own factor. It 
 - `x` is NaN or infinite.
 
 **Method:** It uses Clenshaw summation, which adds the terms from the last one back to the first, with no list in memory.
+
+**Uncertain form:** `legendre_series` takes plain numbers only. It has no uncertain form.
 
 ## Discrete measures
 
@@ -1185,6 +1271,8 @@ A discrete measure is a finite list of points, each with a mass. These two funct
 
 **Method:** It builds each polynomial from the two before it and measures its size with the weights (the discrete Stieltjes procedure).
 
+**Uncertain form:** `stieltjes` takes plain numbers only. It has no uncertain form.
+
 ### lanczos
 
 **In plain words:** Finds the recurrence coefficients of a list of weighted points, with a method that stays accurate when `stieltjes` loses digits. Use it for larger lists.
@@ -1211,6 +1299,8 @@ A discrete measure is a finite list of points, each with a mass. These two funct
 
 **Method:** It turns the problem into a matrix and reduces it with plane rotations (the Lanczos method).
 
+**Uncertain form:** `lanczos` takes plain numbers only. It has no uncertain form.
+
 ## The `Family` type
 
 `Family` names one of the families. Its methods help you check a family before you use it.
@@ -1235,6 +1325,8 @@ A discrete measure is a finite list of points, each with a mass. These two funct
 
 **Method:** It compares each parameter with its bound.
 
+**Uncertain form:** `Family::check` takes plain numbers only. It has no uncertain form.
+
 ### Family::support
 
 **In plain words:** Tells you the range where the weight of the family lives. Use it to know where the nodes of a rule will fall.
@@ -1254,6 +1346,8 @@ A discrete measure is a finite list of points, each with a mass. These two funct
 - It does not fail. It does not check the parameters.
 
 **Method:** It reads the range from a table of families.
+
+**Uncertain form:** `Family::support` takes plain numbers only. It has no uncertain form.
 
 ### Family::is_symmetric
 
@@ -1275,9 +1369,11 @@ A discrete measure is a finite list of points, each with a mass. These two funct
 
 **Method:** It reads the answer from a table of families.
 
+**Uncertain form:** `Family::is_symmetric` takes plain numbers only. It has no uncertain form.
+
 ## Uncertain numbers
 
-Each function of this part takes numbers with an uncertainty: one `Measured` value (a number and its standard deviation) for each real input, in the order of the plain call. The plain call is not changed. The standard deviation of the result follows from the exact partial derivatives; a standard deviation of 0 marks an exact input. A `near_limit` warning never stops the result, and an output that cannot be given is marked unavailable with a reason. No polynomial here has a jump: each one is smooth in every input, so the only unavailable output is an overflow of the recurrence.
+See the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/guide/numbers-with-an-uncertainty.md) for a plain and an uncertain call side by side. Each function of this part takes numbers with an uncertainty: one `Measured` value (a number and its standard deviation) for each real input, in the order of the plain call. The plain call is not changed. The standard deviation of the result follows from the exact partial derivatives; a standard deviation of 0 marks an exact input. A `near_limit` warning never stops the result, and an output that cannot be given is marked unavailable with a reason. No polynomial here has a jump: each one is smooth in every input, so the only unavailable output is an overflow of the recurrence.
 ### chebyshev_t_u
 
 **In plain words:** Tells you the value of `chebyshev_t` for inputs with an uncertainty, together with the uncertainty of the result. Use it when each input is a measured number; the plain call stays the right choice when it is not.

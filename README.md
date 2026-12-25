@@ -2335,7 +2335,7 @@ The index lists each free function that [the crate root](https://github.com/rice
 
 ## Uncertain numbers
 
-Each function of this part takes numbers with an uncertainty: one `Measured` value (a number and its standard deviation) for each real input, in the order of the plain call. The plain call is not changed. The standard deviation of the result follows from the exact partial derivatives; a standard deviation of 0 marks an exact input. A `near_limit` warning never stops the result, and an output that cannot be given is marked unavailable with a reason. No polynomial here has a jump: each one is smooth in every input, so the only unavailable output is an overflow of the recurrence.
+See the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/guide/numbers-with-an-uncertainty.md) for a plain and an uncertain call side by side. Each function of this part takes numbers with an uncertainty: one `Measured` value (a number and its standard deviation) for each real input, in the order of the plain call. The plain call is not changed. The standard deviation of the result follows from the exact partial derivatives; a standard deviation of 0 marks an exact input. A `near_limit` warning never stops the result, and an output that cannot be given is marked unavailable with a reason. No polynomial here has a jump: each one is smooth in every input, so the only unavailable output is an overflow of the recurrence.
 ### chebyshev_t_u
 
 **In plain words:** Tells you the value of `chebyshev_t` for inputs with an uncertainty, together with the uncertainty of the result. Use it when each input is a measured number; the plain call stays the right choice when it is not.
@@ -3180,6 +3180,17 @@ Each function of this part takes numbers with an uncertainty: one `Measured` val
 - Every output is unavailable because the recurrence overflowed.
 
 **Method:** It differentiates the recurrence twice and combines the partial derivatives.
+
+## Numbers with an uncertainty
+
+Use this section when your inputs are measured and each has a standard deviation. The plain call above does not change. For an uncertain call, give one `Measured` number (value and standard deviation) for each real input, in the order of the plain call:
+
+```rust
+let plain = legendre_p(2, 0.5_f64)?;
+let measured = legendre_p_u(2, Measured::new(0.5_f64, 0.1)?)?;
+```
+
+The value of `measured` has the same bits as `plain`. It also has a `std_dev`. See the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/guide/numbers-with-an-uncertainty.md).
 
 ## Errors
 
