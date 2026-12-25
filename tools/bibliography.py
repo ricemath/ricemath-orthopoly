@@ -61,8 +61,7 @@ def public_functions(root):
 
 
 def slug(heading):
-    text = re.sub(r"[^a-z0-9 _-]", "", heading.strip().lower())
-    return text.replace(" ", "-")
+    return re.sub(r"[^a-z0-9 _-]", "", heading.strip().lower()).replace(" ", "-")
 
 
 def headings(path):
@@ -319,10 +318,11 @@ def describe(work):
     if "year" in work:
         parts.append(f"({work['year']})")
     parts.append(work["title"] + ".")
-    where = []
-    for field in ("container", "volume", "issue", "pages", "publisher", "edition"):
-        if field in work:
-            where.append(str(work[field]))
+    where = [
+        str(work[field])
+        for field in ("container", "volume", "issue", "pages", "publisher", "edition")
+        if field in work
+    ]
     if where:
         parts.append(", ".join(where) + ".")
     if "doi" in work:
@@ -356,9 +356,9 @@ def bibliography_page(works, funcs):
 def ref_line(ref, works):
     work = works.get(ref["work"], {})
     label = work.get("title", ref["work"])
-    note = READ_WORDS.get(ref.get("read"), "")
-    if ref.get("read") == "via":
-        note += f" ({ref.get('via')})"
+    note = READ_WORDS.get(ref.get("read"), "") + (
+        f" ({ref.get('via')})" if ref.get("read") == "via" else ""
+    )
     loc = ref.get("locator", "missing")
     return f"{label}, `{loc}` ({ref.get('role')}; {note})"
 
@@ -393,7 +393,7 @@ def rustdoc_block(lines, indent):
 
 def splice_references(lines, index, block_lines):
     """Replace the `# References` part of the doc block above the fn at `index`."""
-    indent = re.match(r" *", lines[index]).group(0)
+    indent = lines[index][: len(lines[index]) - len(lines[index].lstrip(" "))]
     end = index
     while end > 0 and lines[end - 1].lstrip().startswith("#["):
         end -= 1
@@ -515,7 +515,7 @@ def write(root):
 
 
 def main(argv):
-    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser = argparse.ArgumentParser(description=(__doc__ or "").split("\n")[0])
     parser.add_argument("--check", action="store_true")
     parser.add_argument("--write", action="store_true")
     parser.add_argument("--root", type=pathlib.Path, default=DEFAULT_ROOT)
