@@ -131,7 +131,7 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
     files = {"miss_hit.cfg": "enable: false\n"}
     code, entries, skipped = [], [], []
     uncertain = (ROOT / "capi/include/ricemath_orthopoly_uncertain.h").read_text()
-    propagated = set(re.findall(r"int32_t rm_orthopoly_(\w+)_propagate\(", uncertain))
+    propagated = set(re.findall(r"int32_t rm_orthopoly_(\w+)_propagate\(size_t n,", uncertain))
     measured = []
     slice_entries = []
     names = ["version", "max_order", "status_name"]

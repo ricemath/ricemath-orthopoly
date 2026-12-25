@@ -46,3 +46,5 @@
 78 RM-U-JACOBI-P-PROPAGATE-F32 VALUE "rm_orthopoly_jacobi_p_propagate_f32".
 78 RM-U-JACOBI-P-WITH-DERIVATIVE-PROPAGATE VALUE "rm_orthopoly_jacobi_p_with_derivative_propagate".
 78 RM-U-JACOBI-P-WITH-DERIVATIVE-PROPAGATE-F32 VALUE "rm_orthopoly_jacobi_p_with_derivative_propagate_f32".
+78 RM-U-RECURRENCE-COEFFICIENTS-PROPAGATE VALUE "rm_orthopoly_recurrence_coefficients_propagate".
+78 RM-U-RECURRENCE-COEFFICIENTS-PROPAGATE-F32 VALUE "rm_orthopoly_recurrence_coefficients_propagate_f32".
