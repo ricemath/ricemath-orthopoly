@@ -2,9 +2,15 @@
 
 ## Unreleased
 
+- COBOL: new test `tests/cobol_uncertain_coverage.rs` computes, on each run, the functions with a `_u` or `_propagate` form in `capi/include/` and names those with no -U entry in `cobol/`. It finds none missing today. It is not yet in `tools/gate.sh`.
+
+- Python: the workflow `wheels.yml` builds a source package that needs no built C library and wheels for free-threaded Python 3.14t (feature `free-threaded`); the artifacts are named `extra-...` and are not published.
+- COBOL: a user page `cobol/README.md` for every C call (series, recurrence, Gauss-from-recurrence, family and the all-orders and derivative calls are called directly with `CALL`, so no wrapper is needed); new test `cobol/tests/test_series.cob` and example `error.cob`; the gate runs the tests of `fortran/` and `cobol/`. The `_u` calls pass a structure by value and are named on the page as not available in COBOL (use `_propagate`).
+- COBOL: the user page now has sections for `chebyshev_u_propagate`, `version` and `max_order` and names `chebyshev_u_u` in the list of calls that need a structure by value; new test `cobol/tests/test_info.cob` and `tests/cobol_functions.rs` check that each C function is on the page or has a reason.
 - COBOL: copybook `rm-uncertain.cpy`, the example `uncertain.cob` and a user page for the measured `_propagate` calls; plain calls do not change.
 - C archive: the release has an archive for Windows on ARM64 (`aarch64-pc-windows-msvc`) and extra archives for Linux and Windows x86-64 at levels `x86-64-v3` and `x86-64-v4` (built without fused multiply-add and replayed against the baseline results); the normal archives do not change.
 - R: the README names which of `op_eval_all` and `op_eval_derivative` stands for each C function `<name>_all` and `<name>_with_derivative`; no new function is needed.
+- Rust: new module `zernike` with radial and full Zernike polynomials, derivatives in x and y, Noll and OSA/ANSI index maps, wavefront evaluation, a least-squares fit and the rms wavefront error; other languages follow.
 - Rust: new module `assoc_legendre` with associated Legendre functions (plain, orthonormal, Schmidt), angle derivatives, full tables and real and complex spherical harmonics at one point; other languages follow.
 - C#: the NuGet package `RiceMath.Orthopoly` holds the C library for six platforms. The workflow `nuget.yml` builds, tests and publishes it on a `v*` tag.
 - C archive: the prebuilt archive has the optional header `ricemath_orthopoly_uncertain.h` next to the plain header; the release workflow checks its listing and compiles it in C99 and C++11.

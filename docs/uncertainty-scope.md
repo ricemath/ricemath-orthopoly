@@ -133,6 +133,20 @@ Root re-exports are aliases of the module functions below. C functions mirror th
 | `uncertain::new` | in scope | n in 0..=MAX_ORDER; finite x | E: smooth finite recurrence; O: overflow |
 | `uncertain::std_dev` | in scope | n in 0..=MAX_ORDER; finite x | E: smooth finite recurrence; O: overflow |
 | `uncertain::value` | in scope | n in 0..=MAX_ORDER; finite x | E: smooth finite recurrence; O: overflow |
+| `zernike::nm_to_noll` | out: uncertainty form deferred; see docs/expansion/zernike-polynomials-rs.md | n, m, rho, theta or x, y, coefficients | deferred |
+| `zernike::nm_to_osa` | out: uncertainty form deferred; see docs/expansion/zernike-polynomials-rs.md | n, m, rho, theta or x, y, coefficients | deferred |
+| `zernike::noll_to_nm` | out: uncertainty form deferred; see docs/expansion/zernike-polynomials-rs.md | n, m, rho, theta or x, y, coefficients | deferred |
+| `zernike::osa_to_nm` | out: uncertainty form deferred; see docs/expansion/zernike-polynomials-rs.md | n, m, rho, theta or x, y, coefficients | deferred |
+| `zernike::zernike` | out: uncertainty form deferred; see docs/expansion/zernike-polynomials-rs.md | n, m, rho, theta or x, y, coefficients | deferred |
+| `zernike::zernike_fit` | out: uncertainty form deferred; see docs/expansion/zernike-polynomials-rs.md | n, m, rho, theta or x, y, coefficients | deferred |
+| `zernike::zernike_fit_work_len` | out: uncertainty form deferred; see docs/expansion/zernike-polynomials-rs.md | n, m, rho, theta or x, y, coefficients | deferred |
+| `zernike::zernike_radial` | out: uncertainty form deferred; see docs/expansion/zernike-polynomials-rs.md | n, m, rho, theta or x, y, coefficients | deferred |
+| `zernike::zernike_radial_with_derivative` | out: uncertainty form deferred; see docs/expansion/zernike-polynomials-rs.md | n, m, rho, theta or x, y, coefficients | deferred |
+| `zernike::zernike_rms` | out: uncertainty form deferred; see docs/expansion/zernike-polynomials-rs.md | n, m, rho, theta or x, y, coefficients | deferred |
+| `zernike::zernike_rms_total` | out: uncertainty form deferred; see docs/expansion/zernike-polynomials-rs.md | n, m, rho, theta or x, y, coefficients | deferred |
+| `zernike::zernike_wavefront` | out: uncertainty form deferred; see docs/expansion/zernike-polynomials-rs.md | n, m, rho, theta or x, y, coefficients | deferred |
+| `zernike::zernike_wavefront_with_gradient` | out: uncertainty form deferred; see docs/expansion/zernike-polynomials-rs.md | n, m, rho, theta or x, y, coefficients | deferred |
+| `zernike::zernike_with_gradient` | out: uncertainty form deferred; see docs/expansion/zernike-polynomials-rs.md | n, m, rho, theta or x, y, coefficients | deferred |
 
 ## Reading the seams
 

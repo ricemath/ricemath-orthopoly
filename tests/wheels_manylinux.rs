@@ -64,7 +64,8 @@ fn platform_templates_have_library_values_and_keep_publish() {
 #[test]
 fn wheel_images_and_native_runners_replay_local_fixtures() {
     // Given image and native builds, when wheels are installed, then both replay local fixtures.
-    let wheels = workflow("wheels");
+    let all = workflow("wheels");
+    let wheels = all.split_once("\n  sdist:\n").unwrap().0.to_string();
     assert_eq!(wheels.matches("python/tests/test_replay.py").count(), 2);
     assert_eq!(wheels.matches("RICEMATH_ORTHOPOLY_TRANSCRIPT=").count(), 2);
     assert_eq!(
@@ -85,4 +86,26 @@ fn wheel_images_and_native_runners_replay_local_fixtures() {
     }
     assert!(wheels.contains("export RUSTUP_TOOLCHAIN=stable"));
     assert!(wheels.contains("python -m maturin build --release --locked"));
+}
+
+#[test]
+fn source_package_and_free_threaded_jobs_publish_only_extra_artifacts() {
+    // Given the wheels workflow, when read, then sdist and freethreaded upload extra-* only.
+    let all = workflow("wheels");
+    let (_, rest) = all.split_once("\n  sdist:\n").unwrap();
+    let (sdist, rest) = rest.split_once("\n  freethreaded:\n").unwrap();
+    let (free, publish) = rest.split_once("\n  publish:\n").unwrap();
+    assert!(sdist.contains("name: extra-sdist"));
+    assert!(sdist.contains("tools/python/sdist_install_check.sh"));
+    assert!(!sdist.contains("capi\"") && !sdist.contains("cargo build"));
+    assert!(free.contains("name: extra-freethreaded-${{ matrix.python }}-${{ matrix.os }}"));
+    assert!(free.contains("python: [\"3.14t\"]"));
+    assert!(free.contains("--no-default-features --features free-threaded"));
+    assert!(free.contains("fail-fast: false"));
+    assert!(free.contains("endsWith(github.ref, '.0.0')"));
+    for job in [sdist, free] {
+        assert!(!job.contains("name: wheels-"));
+    }
+    assert!(publish.contains("pattern: wheels-*"));
+    assert!(publish.contains("needs: wheels\n"));
 }
