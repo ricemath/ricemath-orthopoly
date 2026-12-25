@@ -2101,190 +2101,6 @@ pub fn legendre_p_with_derivative_propagate<T: Float>(
 }
 
 // ---------------------------------------------------------------------------------------------
-<<<<<<< HEAD
-// Recurrence coefficients with real family parameters (`recurrence_coefficients`).
-//
-// The real parameters of the family are the measured inputs, in the order of the fields of
-// `Family`: Laguerre alpha; Gegenbauer lambda; Jacobi alpha, beta. The second slot of the
-// two-slot arrays is unused (standard deviation 0) for the one-parameter families, and the
-// integer order `k` stays plain. Each coefficient is a real number, so it has one std_dev and
-// a gradient over the two slots.
-
-use crate::Family;
-use crate::recurrence::recurrence_coefficients;
-
-/// The `_propagate` result of [`recurrence_coefficients_propagate`]: the monic `alpha_k` and `beta_k`.
-#[derive(Debug, Clone, Copy, PartialEq)]
-#[must_use]
-pub struct PropagatedCoefficients<T> {
-    /// The coefficient `alpha_k`, with its gradient over the family parameters.
-    pub alpha: Result<Propagated<T, 2>, Unavailable>,
-    /// The coefficient `beta_k`, with its gradient over the family parameters.
-    pub beta: Result<Propagated<T, 2>, Unavailable>,
-}
-
-/// Digamma `psi(x)` for `x > 0`, to double precision: a shift to `x >= 8`, then the asymptotic series.
-fn digamma(x: f64) -> f64 {
-    let mut x = x;
-    let mut shift = 0.0;
-    while x < 8.0 {
-        shift -= 1.0 / x;
-        x += 1.0;
-    }
-    let f = 1.0 / (x * x);
-    let series =
-        f * (1.0 / 12.0 - f * (1.0 / 120.0 - f * (1.0 / 252.0 - f * (1.0 / 240.0 - f / 132.0))));
-    shift + libm::log(x) - 0.5 / x - series
-}
-
-/// A jet with the given value and gradient, for the weight integral (`k = 0`), whose gradient is
-/// its value times the logarithmic derivative.
-fn scaled_jet(v: f64, dlog: [f64; 2]) -> Jet<2> {
-    let mut j = Jet::<2>::cst(v);
-    j.g = [v * dlog[0], v * dlog[1]];
-    j
-}
-
-/// The real parameters of a family as values, unused slots zero.
-fn real_parts<T: Float>(f: &Family<T>) -> [T; 2] {
-    match *f {
-        Family::Laguerre { alpha: a } | Family::Gegenbauer { lambda: a } => [a, T::ZERO],
-        Family::Jacobi { alpha, beta } => [alpha, beta],
-        _ => [T::ZERO; 2],
-    }
-}
-
-fn coefficient_domain<T: Float>(f: &Family<T>) -> Domain<2> {
-    match *f {
-        Family::Laguerre { .. } => Domain {
-            names: ["alpha", "unused"],
-            lower: [Some(-1.0), None],
-            hole: [false, false],
-        },
-        Family::Gegenbauer { .. } => Domain {
-            names: ["lambda", "unused"],
-            lower: [Some(-0.5), None],
-            hole: [true, false],
-        },
-        Family::Jacobi { .. } => Domain {
-            names: ["alpha", "beta"],
-            lower: [Some(-1.0), Some(-1.0)],
-            hole: [false, false],
-        },
-        _ => Domain {
-            names: ["unused", "unused"],
-            lower: [None, None],
-            hole: [false, false],
-        },
-    }
-}
-
-/// Gradients of `alpha_k` and `beta_k` over the two real slots, from the same formulas as the plain call.
-/// `pa` and `pb` are the plain values, used for the weight integral.
-fn coefficient_jets(f: Family<f64>, k: usize, pb: f64) -> (Jet<2>, Jet<2>) {
-    let kk = k as f64;
-    let n = Jet::<2>::cst(kk);
-    let one = Jet::<2>::cst(1.0);
-    let two = Jet::<2>::cst(2.0);
-    match f {
-        Family::Laguerre { alpha: a } => {
-            let a_j = Jet::<2>::var(0, a);
-            let alpha = Jet::<2>::cst(2.0 * kk + 1.0) + a_j;
-            let beta = if k == 0 {
-                scaled_jet(pb, [digamma(a + 1.0), 0.0])
-            } else {
-                n * (n + a_j)
-            };
-            (alpha, beta)
-        }
-        Family::Gegenbauer { lambda: l } => {
-            let l_j = Jet::<2>::var(0, l);
-            let beta = if k == 0 {
-                let d = digamma(l + 0.5) - digamma(l + 1.0);
-                scaled_jet(pb, [d, 0.0])
-            } else if k == 1 {
-                one / (two * (l_j + one))
-            } else {
-                n * (n + two * l_j - one) / (Jet::<2>::cst(4.0) * (n + l_j) * (n + l_j - one))
-            };
-            (Jet::<2>::cst(0.0), beta)
-        }
-        Family::Jacobi { alpha: a, beta: b } => {
-            let a_j = Jet::<2>::var(0, a);
-            let b_j = Jet::<2>::var(1, b);
-            let s = a_j + b_j;
-            let ln2 = libm::log(2.0);
-            let alpha = if k == 0 {
-                (b_j - a_j) / (s + two)
-            } else {
-                let t = Jet::<2>::cst(2.0 * kk) + s;
-                (b_j - a_j) * s / (t * (t + two))
-            };
-            let beta = if k == 0 {
-                let ds = digamma(a + b + 2.0);
-                scaled_jet(
-                    pb,
-                    [ln2 + digamma(a + 1.0) - ds, ln2 + digamma(b + 1.0) - ds],
-                )
-            } else if k == 1 {
-                Jet::<2>::cst(4.0) * (one + a_j) * (one + b_j)
-                    / ((two + s) * (two + s) * (Jet::<2>::cst(3.0) + s))
-            } else {
-                let t = Jet::<2>::cst(2.0 * kk) + s;
-                Jet::<2>::cst(4.0 * kk) * (n + a_j) * (n + b_j) * (n + s)
-                    / (t * t * (t + one) * (t - one))
-            };
-            (alpha, beta)
-        }
-        _ => (Jet::<2>::cst(0.0), Jet::<2>::cst(0.0)),
-    }
-}
-
-/// The plain family with `f64` parameters, for the gradient.
-fn to_f64_family<T: Float>(f: Family<T>) -> Family<f64> {
-    match f {
-        Family::Legendre => Family::Legendre,
-        Family::ChebyshevT => Family::ChebyshevT,
-        Family::ChebyshevU => Family::ChebyshevU,
-        Family::HermiteH => Family::HermiteH,
-        Family::HermiteHe => Family::HermiteHe,
-        Family::Laguerre { alpha } => Family::Laguerre {
-            alpha: alpha.to_f64(),
-        },
-        Family::Gegenbauer { lambda } => Family::Gegenbauer {
-            lambda: lambda.to_f64(),
-        },
-        Family::Jacobi { alpha, beta } => Family::Jacobi {
-            alpha: alpha.to_f64(),
-            beta: beta.to_f64(),
-        },
-    }
-}
-
-/// The `_propagate` form of [`recurrence_coefficients`]: the family parameters are plain
-/// values, `std_devs` gives one standard deviation for each real slot, in the field order of
-/// [`Family`] (the second slot is unused for the one-parameter families). Use it for correlated
-/// family parameters or for the gradient. An optional correlation matrix of the two slots applies.
-///
-/// # Usage
-///
-/// Use for correlated family parameters, or for the gradient. Pass `[0.0, 0.0]` for an exact
-/// parameter. `k` is a plain index.
-///
-/// # Errors
-///
-/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`] and [`UncertainError::Plain`]
-/// (the plain call refuses its input, for example `lambda = 0`).
-///
-/// # How it fits
-///
-/// Choose [`recurrence_coefficients`] when the inputs are exact. Use
-/// [`recurrence_coefficients_u`] for the call without a matrix.
-///
-/// The gradient is exact for `k >= 1` and for the weight integral `beta_0`, where it uses the digamma
-/// function to double precision. A Jacobi `alpha_k` at `alpha = beta` is smooth through that
-/// point: its gradient is nonzero, so it is not set to zero.
-=======
 // Recurrence coefficients: two outputs (alpha_k, beta_k) of the family parameters.
 
 /// The result of [`recurrence_coefficients_u`]: both monic coefficients, each available or not.
@@ -2488,63 +2304,18 @@ fn family_inputs<T: Float>(family: &Family<T>) -> ([T; 2], [bool; 2], Domain<2>)
 /// # Errors
 ///
 /// [`UncertainError::Plain`] when the plain call refuses its input; [`UncertainError::Unavailable`] when no coefficient has a finite result.
->>>>>>> ae2e14e6f6e09fb9d27905c9f5baeee6ab1ef8d3
 ///
 /// # Examples
 ///
 /// ```
-<<<<<<< HEAD
-/// use ricemath_orthopoly::{recurrence_coefficients_propagate, Family};
-/// let r = recurrence_coefficients_propagate(Family::Laguerre { alpha: 0.5_f64 }, [0.01, 0.0], 2, None).unwrap();
-/// assert!(r.beta.unwrap().output.std_dev > 0.0);
-=======
 /// use ricemath_orthopoly::{Family, recurrence_coefficients_propagate};
 /// let f = Family::Laguerre { alpha: 0.5_f64 };
 /// let r = recurrence_coefficients_propagate(f, 2, &[0.01, 0.0], None).unwrap();
 /// assert_eq!(r.alpha.unwrap().gradient[0], 1.0);
->>>>>>> ae2e14e6f6e09fb9d27905c9f5baeee6ab1ef8d3
 /// ```
 ///
 /// # See also
 ///
-<<<<<<< HEAD
-/// - [`recurrence_coefficients_u`] for the call with one [`Measured`] per parameter.
-pub fn recurrence_coefficients_propagate<T: Float>(
-    family: Family<T>,
-    std_devs: [T; 2],
-    k: usize,
-    corr: Option<&[[T; 2]; 2]>,
-) -> Result<PropagatedCoefficients<T>, UncertainError> {
-    let (pa, pb) = recurrence_coefficients(family, k)?;
-    let dom = coefficient_domain(&family);
-    let values = real_parts(&family);
-    let p = prepare(&values, &std_devs, corr, &dom)?;
-    let (ja, jb) = coefficient_jets(to_f64_family(family), k, pb.to_f64());
-    Ok(PropagatedCoefficients {
-        alpha: finish(pa, &ja.g, &p, &dom),
-        beta: finish(pb, &jb.g, &p, &dom),
-    })
-}
-
-/// The uncertain form of [`recurrence_coefficients`]: one [`Measured`] for each real family
-/// parameter, in the field order of [`Family`]. Returns the uncertain `alpha_k` and `beta_k`.
-/// The values have the bits of the plain call. Use it when the family parameters are measured.
-///
-/// # Usage
-///
-/// The index `k` stays a plain integer. A parameter within 2 standard deviations of its limit
-/// gives the `near_limit` warning.
-///
-/// # Errors
-///
-/// [`UncertainError::Plain`] when the plain call refuses its input; [`UncertainError::Unavailable`]
-/// when a derivative is not finite.
-///
-/// # How it fits
-///
-/// The [`recurrence_coefficients_propagate`] form takes plain values and standard deviations,
-/// and gives the gradient.
-=======
 /// - [`recurrence_coefficients_u`] for the call without a matrix.
 pub fn recurrence_coefficients_propagate<T: Float>(
     family: Family<T>,
@@ -2588,71 +2359,18 @@ pub fn recurrence_coefficients_propagate<T: Float>(
 /// # Errors
 ///
 /// [`UncertainError::Plain`] when the plain call refuses its input; [`UncertainError::Unavailable`] when no coefficient has a finite result.
->>>>>>> ae2e14e6f6e09fb9d27905c9f5baeee6ab1ef8d3
 ///
 /// # Examples
 ///
 /// ```
-<<<<<<< HEAD
-/// use ricemath_orthopoly::{recurrence_coefficients_u, Family, Measured};
-/// let (a, b) = recurrence_coefficients_u(Family::Jacobi {
-///     alpha: Measured::new(0.5_f64, 0.01).unwrap(),
-///     beta: Measured::new(0.25_f64, 0.01).unwrap(),
-/// }, 1).unwrap();
-/// assert!(a.std_dev > 0.0 && b.std_dev > 0.0);
-=======
 /// use ricemath_orthopoly::{Family, Measured, recurrence_coefficients_u};
 /// let f = Family::Laguerre { alpha: Measured::new(0.5_f64, 0.01).unwrap() };
 /// let r = recurrence_coefficients_u(f, 2).unwrap();
 /// assert_eq!(r.alpha.unwrap().value, 5.5);
->>>>>>> ae2e14e6f6e09fb9d27905c9f5baeee6ab1ef8d3
 /// ```
 ///
 /// # See also
 ///
-<<<<<<< HEAD
-/// - [`recurrence_coefficients`] for the plain call.
-/// - [`recurrence_coefficients_propagate`] for the gradient and correlations.
-pub fn recurrence_coefficients_u<T: Float>(
-    family: Family<Measured<T>>,
-    k: usize,
-) -> Result<(Uncertain<T>, Uncertain<T>), UncertainError> {
-    let (f, s) = split_measured(family);
-    let r = recurrence_coefficients_propagate(f, s, k, None)?;
-    let alpha = r.alpha.map_err(UncertainError::Unavailable)?.output;
-    let beta = r.beta.map_err(UncertainError::Unavailable)?.output;
-    Ok((alpha, beta))
-}
-
-/// Splits measured family parameters into plain values and standard deviations.
-fn split_measured<T: Float>(family: Family<Measured<T>>) -> (Family<T>, [T; 2]) {
-    match family {
-        Family::Legendre => (Family::Legendre, [T::ZERO; 2]),
-        Family::ChebyshevT => (Family::ChebyshevT, [T::ZERO; 2]),
-        Family::ChebyshevU => (Family::ChebyshevU, [T::ZERO; 2]),
-        Family::HermiteH => (Family::HermiteH, [T::ZERO; 2]),
-        Family::HermiteHe => (Family::HermiteHe, [T::ZERO; 2]),
-        Family::Laguerre { alpha } => (
-            Family::Laguerre {
-                alpha: alpha.value(),
-            },
-            [alpha.std_dev(), T::ZERO],
-        ),
-        Family::Gegenbauer { lambda } => (
-            Family::Gegenbauer {
-                lambda: lambda.value(),
-            },
-            [lambda.std_dev(), T::ZERO],
-        ),
-        Family::Jacobi { alpha, beta } => (
-            Family::Jacobi {
-                alpha: alpha.value(),
-                beta: beta.value(),
-            },
-            [alpha.std_dev(), beta.std_dev()],
-        ),
-    }
-=======
 /// - [`recurrence_coefficients_propagate`] for the gradient and a correlation matrix.
 pub fn recurrence_coefficients_u<T: Float>(
     family: Family<Measured<T>>,
@@ -2685,5 +2403,4 @@ pub fn recurrence_coefficients_u<T: Float>(
         alpha: to_field(r.alpha),
         beta: to_field(r.beta),
     })
->>>>>>> ae2e14e6f6e09fb9d27905c9f5baeee6ab1ef8d3
 }
