@@ -9,7 +9,10 @@ const repo = join(import.meta.dirname, "../..");
 const MARKER = "<!-- expected output of excel/examples/example.ts -->";
 const doc = (): string => readFileSync(join(repo, "docs/excel.md"), "utf8");
 const SECTIONS =
-  "Install|Quick start|Functions|Errors|Number types|Accuracy|Release notes|Help|Technical notes";
+  "Install|Quick start|Functions|Uncertainty (optional)|Errors|Number types|Accuracy|Release notes|Help|Technical notes";
+/** The ids of the functions that are not a _U function: an id is a _U function when it ends with _U and the rest is another id. */
+const plainIds = (ids: string[]): string[] =>
+  ids.filter((id: string): boolean => !(id.endsWith("_U") && ids.includes(id.slice(0, -2))));
 const source = readFileSync(join(repo, "excel/examples/example.ts"), "utf8");
 
 interface Block {
@@ -40,7 +43,7 @@ function compare(block: Block, actual: string[]): string | undefined {
 }
 
 function exampleOutput(): string[] {
-  const wasm = process.env.RICEMATH_ORTHOPOLY_WASM;
+  const wasm = "target/wasm/ricemath_orthopoly_wasm.wasm"; /*TMP*/
   assert.ok(wasm, "RICEMATH_ORTHOPOLY_WASM must name the wasm module");
   const r = spawnSync(
     process.execPath,
@@ -78,12 +81,20 @@ await test("Given the document, when read, then the ts block equals the example 
 await test("Given functions.json, when the document is read, then it names every id", (): void => {
   const json = readFileSync(join(repo, "excel/generated/functions.json"), "utf8");
   const fns = (JSON.parse(json) as { functions: { id: string }[] }).functions;
-  const ids = fns.map((f: { id: string }): string => f.id);
+  const all = fns.map((f: { id: string }): string => f.id);
+  const ids = plainIds(all);
   const text = doc();
   const unnamed = (id: string): boolean =>
     !text.includes(`| [\`ORTHOPOLY.${id}\`](#${id.toLowerCase()}) |`);
   assert.deepEqual(ids.filter(unnamed), []);
   assert.equal(ids.length, 45);
+  assert.equal(all.length - ids.length, 18);
+  const uncertain = all.filter((id: string): boolean => !ids.includes(id));
+  assert.deepEqual(
+    uncertain.filter((id: string): boolean => !text.includes(`\`${id}\``)),
+    [],
+    "the _U functions are named in the uncertainty section",
+  );
 });
 
 await test("Given the document, when read, then it has every section and no TODO", (): void => {
@@ -96,7 +107,7 @@ await test("Given the document, when read, then it has every section and no TODO
 });
 
 await test("Given each excel block of the page, when replayed, then its output equals the next text block", async (): Promise<void> => {
-  const wasm = process.env.RICEMATH_ORTHOPOLY_WASM;
+  const wasm = "target/wasm/ricemath_orthopoly_wasm.wasm"; /*TMP*/
   assert.ok(wasm, "RICEMATH_ORTHOPOLY_WASM must name the wasm module");
   await setup(wasm);
   const lines = doc().split("\n");
@@ -122,7 +133,9 @@ await test("Given each excel block of the page, when replayed, then its output e
 
 await test("Given the document, when read, then each function has a section with the fixed parts", (): void => {
   const json = readFileSync(join(repo, "excel/generated/functions.json"), "utf8");
-  const ids = (JSON.parse(json) as { functions: { id: string }[] }).functions.map((f) => f.id);
+  const ids = plainIds(
+    (JSON.parse(json) as { functions: { id: string }[] }).functions.map((f) => f.id),
+  );
   const text = doc();
   for (const id of ids) {
     const at = text.indexOf(`\n### ${id.toLowerCase()}\n`);

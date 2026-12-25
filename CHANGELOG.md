@@ -3,7 +3,7 @@
 ## Unreleased
 
 - Gate: new check `tools/check_function_coverage.py` compares the C header function list with `cobol/`, `fortran/` and `r/`. A missing function needs a one-line reason in the tool; a stale or unknown reason fails. See `docs/contributing.md`.
-- COBOL: new test `tests/cobol_uncertain_coverage.rs` computes, on each run, the functions with a `_u` or `_propagate` form in `capi/include/` and names those with no -U entry in `cobol/`. It finds none missing today. It is not yet in `tools/gate.sh`.
+- COBOL: new test `tests/cobol_uncertain_coverage.rs` computes, on each run, the functions with a `_u` or `_propagate` form in `capi/include/` and names those with no -U entry in `cobol/`. It finds none missing today. The gate runs it as its own step, and a test on a temporary copy of `cobol/` with one entry removed shows that the check names the removed function.
 
 - Python: the workflow `wheels.yml` builds a source package that needs no built C library and wheels for free-threaded Python 3.14t (feature `free-threaded`); the artifacts are named `extra-...` and are not published.
 - COBOL: a user page `cobol/README.md` for every C call (series, recurrence, Gauss-from-recurrence, family and the all-orders and derivative calls are called directly with `CALL`, so no wrapper is needed); new test `cobol/tests/test_series.cob` and example `error.cob`; the gate runs the tests of `fortran/` and `cobol/`. The `_u` calls pass a structure by value and are named on the page as not available in COBOL (use `_propagate`).

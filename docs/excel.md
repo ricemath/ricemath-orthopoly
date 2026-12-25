@@ -1511,6 +1511,71 @@ spills 3 rows:
 - **Method:** It uses Clenshaw summation, which adds the terms from the last one back to the first, with no list in memory.
 
 
+## Uncertainty (optional)
+
+Existing formulas do not change: every function above keeps its name, its arguments and its result. This section is for a user who has measured inputs with a standard deviation.
+
+The same name cannot work with a standard deviation, because a cell holds one number. Each function with a real input has a second function with `_U` at the end. The arguments are the degree `n`, the real inputs in the order of the plain function, then one standard deviation for each real input in the same order. The degree is exact and has no standard deviation.
+
+The plain formula, then the formula with a standard deviation of 0.01 for `x`:
+
+```excel
+=ORTHOPOLY.LEGENDRE_P(5, 0.3)
+```
+
+```text
+0.34538625
+```
+
+```excel
+=ORTHOPOLY.LEGENDRE_P_U(5, 0.3, 0.01)
+```
+
+```text
+spills 1 rows:
+0.34538625  0.001685625
+```
+
+The result has one row for each output, with three cells: value, std_dev, note. The value has the same bits as the plain result. The std_dev has the unit of its input. The note cell is empty, or it holds the near_limit text when the nominal value plus or minus 2 standard deviations of an input leaves its range. For example, `lambda` of `GEGENBAUER_C` must be greater than -0.5:
+
+```excel
+=ORTHOPOLY.GEGENBAUER_C_U(3, -0.49, 0.3, 0.01, 0)
+```
+
+```text
+spills 1 rows:
+0.136355436  0.000199092  near_limit: input lambda is within 2 standard deviations of its limit or a corner
+```
+
+An output that is not available has `#N/A` in the first two cells and the reason in the note cell. A `_WITH_DERIVATIVE_U` function gives two rows: the value, then the derivative.
+
+An empty standard deviation cell counts as 0 (an exact input). A standard deviation that is negative, infinite or not a number gives `#NUM!`, and the hover message names the standard deviation. Text gives `#VALUE!`. The inputs are independent.
+
+These functions have a `_U` form, in the add-in and in the XLL:
+
+| Function | Arguments | Rows |
+|---|---|---|
+| `CHEBYSHEV_T_U` | degree, 1 input, 1 standard deviation | 1 row |
+| `CHEBYSHEV_T_WITH_DERIVATIVE_U` | degree, 1 input, 1 standard deviation | 2 rows |
+| `CHEBYSHEV_U_U` | degree, 1 input, 1 standard deviation | 1 row |
+| `CHEBYSHEV_U_WITH_DERIVATIVE_U` | degree, 1 input, 1 standard deviation | 2 rows |
+| `GEGENBAUER_C_U` | degree, 2 inputs, 2 standard deviations | 1 row |
+| `GEGENBAUER_C_WITH_DERIVATIVE_U` | degree, 2 inputs, 2 standard deviations | 2 rows |
+| `HERMITE_H_U` | degree, 1 input, 1 standard deviation | 1 row |
+| `HERMITE_H_WITH_DERIVATIVE_U` | degree, 1 input, 1 standard deviation | 2 rows |
+| `HERMITE_HE_U` | degree, 1 input, 1 standard deviation | 1 row |
+| `HERMITE_HE_WITH_DERIVATIVE_U` | degree, 1 input, 1 standard deviation | 2 rows |
+| `JACOBI_P_U` | degree, 3 inputs, 3 standard deviations | 1 row |
+| `JACOBI_P_WITH_DERIVATIVE_U` | degree, 3 inputs, 3 standard deviations | 2 rows |
+| `LAGUERRE_L_U` | degree, 1 input, 1 standard deviation | 1 row |
+| `LAGUERRE_L_WITH_DERIVATIVE_U` | degree, 1 input, 1 standard deviation | 2 rows |
+| `GEN_LAGUERRE_L_U` | degree, 2 inputs, 2 standard deviations | 1 row |
+| `GEN_LAGUERRE_L_WITH_DERIVATIVE_U` | degree, 2 inputs, 2 standard deviations | 2 rows |
+| `LEGENDRE_P_U` | degree, 1 input, 1 standard deviation | 1 row |
+| `LEGENDRE_P_WITH_DERIVATIVE_U` | degree, 1 input, 1 standard deviation | 2 rows |
+
+For the range functions (`_ALL`, the Gauss rules, the series) and for `RECURRENCE_COEFFICIENTS` there is no `_U` function. Functions that Excel does not have today (`Family::check`, `Family::support`, `Family::is_symmetric`) are not in scope.
+
 ## Errors
 
 The wrapper raises a structured error with an ABI status, an argument name and a

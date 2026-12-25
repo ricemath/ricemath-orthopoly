@@ -132,3 +132,40 @@ fn real_tree_has_no_missing_form() {
     let list = missing(&stems, &cobol, EXCEPTIONS);
     assert!(list.is_empty(), "missing from cobol/: {list:?}");
 }
+
+#[test]
+fn a_removed_form_in_a_temporary_copy_fails_the_check() {
+    // Given a temporary copy of cobol/ with one -U entry removed, then the check names that function.
+    let inc = root().join("capi/include");
+    let read = |n: &str| fs::read_to_string(inc.join(n)).unwrap();
+    let plain = read("ricemath_orthopoly.h");
+    let stems = uncertain_stems(
+        &[
+            &read("ricemath_orthopoly_uncertain.h"),
+            &read("ricemath_orthopoly_measured.h"),
+        ],
+        &plain,
+    );
+    let tmp = std::env::temp_dir().join(format!("rm-cobol-copy-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&tmp);
+    fs::create_dir_all(tmp.join("copy")).unwrap();
+    let src = root().join("cobol/copy/rm-uncertain.cpy");
+    let dst = tmp.join("copy/rm-uncertain.cpy");
+    fs::copy(&src, &dst).unwrap();
+    let removed = "chebyshev_t";
+    assert!(stems.contains(removed));
+    let text = fs::read_to_string(&dst).unwrap().replace(
+        &format!("\"rm_orthopoly_{removed}_propagate\""),
+        "\"removed\"",
+    );
+    fs::write(&dst, &text).unwrap();
+    let list = missing(&stems, &fs::read_to_string(&dst).unwrap(), EXCEPTIONS);
+    let _ = fs::remove_dir_all(&tmp);
+    assert_eq!(list, vec![removed.to_string()]);
+    // The real directory is unchanged.
+    let untouched = fs::read_to_string(&src).unwrap();
+    assert_eq!(
+        missing(&stems, &untouched, EXCEPTIONS),
+        Vec::<String>::new()
+    );
+}
