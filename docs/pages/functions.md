@@ -2129,6 +2129,8 @@ These functions are in the Rust module `ricemath_orthopoly::assoc_legendre`. The
 
 **Go:** all calls of this group are in the Go module as `AssocLegendreP`, `AssocLegendrePOrthonormal`, `AssocLegendrePSchmidt`, their `WithDtheta` and `All` forms, `ComplexSphericalHarmonic` and `RealSphericalHarmonic`. Example: `orthopoly.AssocLegendreP(2, 0, 0.5, orthopoly.CondonShortley)` gives `-0.125` and a nil error.
 
+**Ada:** all calls of this group are in the package `Ricemath_Orthopoly_Assoc_Legendre`: `Assoc_Legendre_P`, `Assoc_Legendre_P_With_Dtheta`, `Assoc_Legendre_P_All`, `Complex_Spherical_Harmonic` and `Real_Spherical_Harmonic`; the scale (`Plain`, `Orthonormal` or `Schmidt`) is the first argument. Example: `Pkg.Assoc_Legendre_P (Pkg.Plain, 2, 0, 0.5, Pkg.Condon_Shortley)` gives `-0.125`.
+
 #### assoc_legendre_p
 
 **In plain words:** Tells you the value of the associated Legendre function of degree `l` and order `m` at `x`, in the classical plain scale. Use it when you need one value and the textbook definition.
