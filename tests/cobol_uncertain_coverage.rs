@@ -163,6 +163,9 @@ fn a_removed_form_in_a_temporary_copy_fails_the_check() {
     let _ = fs::remove_dir_all(&tmp);
     assert_eq!(list, vec![removed.to_string()]);
     // The real directory is unchanged.
-    let real = fs::read_to_string(&src).unwrap();
-    assert!(missing(&stems, &real, EXCEPTIONS).is_empty());
+    let untouched = fs::read_to_string(&src).unwrap();
+    assert_eq!(
+        missing(&stems, &untouched, EXCEPTIONS),
+        Vec::<String>::new()
+    );
 }
