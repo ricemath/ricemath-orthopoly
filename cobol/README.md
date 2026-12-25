@@ -21,8 +21,7 @@ Then compile your program with `cobc`. Give it the copybook folder and the stati
 cobc -x -free -static -I cobol/copy example.cob target/release/libricemath_orthopoly_capi.a -lm -lpthread -ldl
 ```
 
-The copybooks are `cobol/copy/rm-status.cpy` (status and family codes), `cobol/copy/rm-error.cpy` (the error group)
-and `cobol/copy/rm-uncertain.cpy` (extra call names, see the last section).
+The copybooks are `cobol/copy/rm-status.cpy` (status and family codes), `cobol/copy/rm-error.cpy` (the error group). Extra call names are in a third copybook, named in the last section.
 
 ## Example
 
