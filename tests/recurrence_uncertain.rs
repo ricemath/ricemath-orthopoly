@@ -2,11 +2,6 @@
 //! `tests/data/recurrence_uncertain_reference.tsv`, written by
 //! `tools/oracle/recurrence_uncertain_reference.py` (mpmath, 50 digits). No value is typed here.
 
-#![allow(
-    clippy::float_cmp,
-    reason = "the seam and exact-input checks compare exact zeros and parsed reference literals"
-)]
-
 use ricemath_orthopoly::{
     Family, Measured, UncertainError, WarningKind, recurrence_coefficients,
     recurrence_coefficients_propagate, recurrence_coefficients_u,
@@ -124,7 +119,7 @@ fn correlated_case_uses_the_full_covariance() {
     // Given Jacobi with correlation r between alpha and beta, when propagated, then var = g^T D R D g.
     let row = rows()
         .into_iter()
-        .find(|r| r.fam == "jacobi" && r.k == 2 && r.out == "beta" && r.a == 0.5)
+        .find(|r| r.fam == "jacobi" && r.k == 2 && r.out == "beta" && (r.a - 0.5).abs() < 1e-12)
         .unwrap();
     let (ua, ub) = (0.02, 0.03);
     for rho in [-0.8_f64, 0.0, 0.6, 1.0] {
@@ -151,7 +146,9 @@ fn seam_alpha_equals_beta_keeps_the_limit_slope() {
     // Given Jacobi alpha = beta, when propagated, then alpha_k is 0 with the nonzero limit slope of the reference.
     let seam: Vec<Row> = rows()
         .into_iter()
-        .filter(|r| r.fam == "jacobi" && r.a == r.b && r.out == "alpha" && r.k > 0)
+        .filter(|r| {
+            r.fam == "jacobi" && r.a.to_bits() == r.b.to_bits() && r.out == "alpha" && r.k > 0
+        })
         .collect();
     assert!(!seam.is_empty());
     for r in &seam {

@@ -2147,12 +2147,46 @@ fn jet2(v: f64, g: [f64; 2]) -> Jet<2> {
     j
 }
 
+/// The jets of the Jacobi coefficients.
+fn jacobi_jets(k: usize, a: Jet<2>, b: Jet<2>) -> (Jet<2>, Jet<2>) {
+    let c = Jet::<2>::cst;
+    let n = k_(k);
+    let four = 4.0;
+    let s = a + b;
+    let t = c(2.0 * n) + s;
+    let alpha = if k == 0 {
+        (b - a) / (s + c(2.0))
+    } else {
+        (b - a) * s / (t * (t + c(2.0)))
+    };
+    let beta = if k == 0 {
+        let sv = s.v;
+        let w = libm::exp(
+            (sv + 1.0) * core::f64::consts::LN_2
+                + libm::lgamma(a.v + 1.0)
+                + libm::lgamma(b.v + 1.0)
+                - libm::lgamma(sv + 2.0),
+        );
+        let ds = digamma(sv + 2.0);
+        let ln2 = core::f64::consts::LN_2;
+        jet2(
+            w,
+            [
+                w * (ln2 + digamma(a.v + 1.0) - ds),
+                w * (ln2 + digamma(b.v + 1.0) - ds),
+            ],
+        )
+    } else if k == 1 {
+        c(four) * (c(1.0) + a) * (c(1.0) + b) / ((c(2.0) + s) * (c(2.0) + s) * (c(3.0) + s))
+    } else {
+        c(four) * c(n) * (c(n) + a) * (c(n) + b) * (c(n) + s)
+            / (t * t * (t + c(1.0)) * (t - c(1.0)))
+    };
+    (alpha, beta)
+}
+
 /// The jets of `(alpha_k, beta_k)` in the two parameters `a`, `b`; the formulas of `recurrence.rs`
 /// with the removable seam (Jacobi `alpha = beta`) kept as the smooth rational expression.
-#[expect(
-    clippy::too_many_lines,
-    reason = "one arm for each family, as in recurrence.rs"
-)]
 fn recurrence_jets<T>(family: &Family<T>, k: usize, a: Jet<2>, b: Jet<2>) -> (Jet<2>, Jet<2>) {
     let c = Jet::<2>::cst;
     let n = k_(k);
@@ -2223,39 +2257,7 @@ fn recurrence_jets<T>(family: &Family<T>, k: usize, a: Jet<2>, b: Jet<2>) -> (Je
             };
             (zero, beta)
         }
-        Family::Jacobi { .. } => {
-            let s = a + b;
-            let t = c(2.0 * n) + s;
-            let alpha = if k == 0 {
-                (b - a) / (s + c(2.0))
-            } else {
-                (b - a) * s / (t * (t + c(2.0)))
-            };
-            let beta = if k == 0 {
-                let sv = s.v;
-                let w = libm::exp(
-                    (sv + 1.0) * core::f64::consts::LN_2
-                        + libm::lgamma(a.v + 1.0)
-                        + libm::lgamma(b.v + 1.0)
-                        - libm::lgamma(sv + 2.0),
-                );
-                let ds = digamma(sv + 2.0);
-                let ln2 = core::f64::consts::LN_2;
-                jet2(
-                    w,
-                    [
-                        w * (ln2 + digamma(a.v + 1.0) - ds),
-                        w * (ln2 + digamma(b.v + 1.0) - ds),
-                    ],
-                )
-            } else if k == 1 {
-                c(four) * (c(1.0) + a) * (c(1.0) + b) / ((c(2.0) + s) * (c(2.0) + s) * (c(3.0) + s))
-            } else {
-                c(four) * c(n) * (c(n) + a) * (c(n) + b) * (c(n) + s)
-                    / (t * t * (t + c(1.0)) * (t - c(1.0)))
-            };
-            (alpha, beta)
-        }
+        Family::Jacobi { .. } => jacobi_jets(k, a, b),
     }
 }
 
