@@ -21,7 +21,7 @@ internal static class Program
         Run("errors", Errors.Run, failures);
         Run("loader message", Errors.LoaderMessage, failures);
         Run("replay", () => Replay.Run(argv[0]), failures);
-        Run("legendre and zernike fixtures", () => SpecialFixtures.Run(argv[2]), failures);
+        Run("legendre and zernike fixtures", () => SpecialFixtures.Run(argv[1]), failures);
         Run("threads", () => Threads.Run(argv[0]), failures);
         foreach (string f in failures) { Console.WriteLine("FAIL " + f); }
         Console.WriteLine(failures.Count == 0 ? "all tests passed" : failures.Count + " tests failed");
@@ -300,7 +300,7 @@ internal static class SpecialFixtures
         foreach (string[] f in Rows(Path.Combine(dir, "assoc_legendre.tsv")))
         {
             nuint l = nuint.Parse(f[1], CultureInfo.InvariantCulture); nuint m = nuint.Parse(f[2], CultureInfo.InvariantCulture);
-            double a = double.Parse(f[3], CultureInfo.InvariantCulture);
+            double a = f[3] == "pi" ? Math.PI : double.Parse(f[3], CultureInfo.InvariantCulture);
             double?[] want = { P(f[4]), P(f[5]), P(f[6]) };
             double[] got;
             if (f[0] == "val")
