@@ -21,6 +21,7 @@ internal static class Program
         Run("errors", Errors.Run, failures);
         Run("loader message", Errors.LoaderMessage, failures);
         Run("replay", () => Replay.Run(argv[0]), failures);
+        Run("legendre and zernike fixtures", () => SpecialFixtures.Run(argv[2]), failures);
         Run("threads", () => Threads.Run(argv[0]), failures);
         foreach (string f in failures) { Console.WriteLine("FAIL " + f); }
         Console.WriteLine(failures.Count == 0 ? "all tests passed" : failures.Count + " tests failed");
@@ -279,5 +280,92 @@ internal static class Threads
         threads.ForEach(t => t.Join());
         Console.WriteLine($"threads: 4 threads, {rows.Count} rows each");
         return results.FirstOrDefault(r => r != null);
+    }
+}
+
+// Given the reference files of tests/fixtures, each associated Legendre and Zernike method matches them within the tolerance of the Rust tests.
+internal static class SpecialFixtures
+{
+    private static double? P(string s) => s == "NA" ? null : double.Parse(s, CultureInfo.InvariantCulture);
+
+    private static bool Near(double got, double? want, double rel, double abs) => want == null || Math.Abs(got - want.Value) <= rel * Math.Abs(want.Value) + abs;
+
+    private static IEnumerable<string[]> Rows(string path) =>
+        File.ReadLines(path).Where(l => l.Length > 0 && l[0] != '#' && !l.StartsWith("kind", StringComparison.Ordinal)).Select(l => l.Split('\t'));
+
+    internal static string? Run(string headerPath)
+    {
+        string dir = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(headerPath))!, "..", "..", "tests", "fixtures");
+        int count = 0;
+        foreach (string[] f in Rows(Path.Combine(dir, "assoc_legendre.tsv")))
+        {
+            nuint l = nuint.Parse(f[1], CultureInfo.InvariantCulture); nuint m = nuint.Parse(f[2], CultureInfo.InvariantCulture);
+            double a = double.Parse(f[3], CultureInfo.InvariantCulture);
+            double?[] want = { P(f[4]), P(f[5]), P(f[6]) };
+            double[] got;
+            if (f[0] == "val")
+            {
+                got = new[] { Orthopoly.AssocLegendreP(l, m, a, Phase.CondonShortley), Orthopoly.AssocLegendrePOrthonormal(l, m, a, Phase.CondonShortley), Orthopoly.AssocLegendrePSchmidt(l, m, a, Phase.CondonShortley) };
+            }
+            else
+            {
+                got = new[] { Orthopoly.AssocLegendrePWithDtheta(l, m, a, Phase.CondonShortley).Slope, Orthopoly.AssocLegendrePOrthonormalWithDtheta(l, m, a, Phase.CondonShortley).Slope, Orthopoly.AssocLegendrePSchmidtWithDtheta(l, m, a, Phase.CondonShortley).Slope };
+            }
+            for (int i = 0; i < 3; i++)
+            {
+                count++;
+                if (!Near(got[i], want[i], 2e-11, 1e-14)) { return $"assoc_legendre {string.Join(' ', f)} column {i}: got {got[i]:R}"; }
+            }
+        }
+        foreach (string[] f in Rows(Path.Combine(dir, "zernike.tsv")))
+        {
+            nuint n = nuint.Parse(f[1], CultureInfo.InvariantCulture); nint m = nint.Parse(f[2], CultureInfo.InvariantCulture);
+            double x = double.Parse(f[3], CultureInfo.InvariantCulture); double y = double.Parse(f[4], CultureInfo.InvariantCulture);
+            if (f[0] == "rad")
+            {
+                var d = Orthopoly.ZernikeRadialWithDerivative(n, m, x);
+                count += 2;
+                if (!Near(Orthopoly.ZernikeRadial(n, m, x), P(f[4]), 1e-10, 1e-12) || !Near(d.Value, P(f[4]), 1e-10, 1e-12) || !Near(d.Slope, P(f[5]), 1e-10, 1e-12)) { return "zernike radial " + string.Join(' ', f); }
+            }
+            else if (f[0] == "xy")
+            {
+                for (int k = 0; k < 2; k++)
+                {
+                    var norm = k == 0 ? ZernikeNorm.Unit : ZernikeNorm.Orthonormal;
+                    var g = Orthopoly.ZernikeWithGradient(n, m, x, y, norm);
+                    var w = new[] { P(f[5 + 3 * k]), P(f[6 + 3 * k]), P(f[7 + 3 * k]) };
+                    count += 3;
+                    if (!Near(g.Value, w[0], 1e-10, 1e-12) || !Near(g.Dx, w[1], 1e-10, 1e-12) || !Near(g.Dy, w[2], 1e-10, 1e-12)) { return "zernike gradient " + string.Join(' ', f); }
+                    double r = Math.Sqrt((x * x) + (y * y));
+                    if (r > 0 && r <= 1 && !Near(Orthopoly.Zernike(n, m, r, Math.Atan2(y, x), norm), w[0], 1e-9, 1e-11)) { return "zernike polar " + string.Join(' ', f); }
+                }
+            }
+        }
+        Console.WriteLine($"special fixtures: {count} values compared");
+        return count == 0 ? "no rows" : Invalid();
+    }
+
+    // Given input that the library rejects, each new method throws an exception with the kind InvalidInput.
+    private static string? Invalid()
+    {
+        var calls = new Action[]
+        {
+            () => Orthopoly.AssocLegendreP(2, 3, 0.5, Phase.CondonShortley),
+            () => Orthopoly.AssocLegendreP(2, 1, 2.0, Phase.CondonShortley),
+            () => Orthopoly.AssocLegendrePAll(2, double.NaN, Phase.Omitted),
+            () => Orthopoly.RealSphericalHarmonic(2, 3, 0.5, 0.5, Phase.CondonShortley),
+            () => Orthopoly.ZernikeRadial(3, 0, 0.5),
+            () => Orthopoly.ZernikeRadial(2, 0, 1.5),
+            () => Orthopoly.Zernike(2, 1, 0.5, 0.5, ZernikeNorm.Unit),
+            () => Orthopoly.ZernikeOsaToNm(nuint.MaxValue),
+        };
+        for (int i = 0; i < calls.Length; i++)
+        {
+            try { calls[i](); return "no exception for invalid call " + i; }
+            catch (OrthopolyException e) when (e.Kind == ErrorKind.InvalidInput || e.Kind == ErrorKind.OrderTooLarge) { }
+        }
+        try { Orthopoly.ZernikeRms(ReadOnlySpan<double>.Empty, ZernikeOrder.Osa, ZernikeNorm.Unit); return "no exception for empty coefficients"; }
+        catch (OrthopolyException e) when (e.Kind == ErrorKind.EmptySlice) { }
+        return null;
     }
 }
