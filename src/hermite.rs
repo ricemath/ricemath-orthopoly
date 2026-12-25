@@ -64,8 +64,8 @@ pub(crate) fn coef_he<T: Float>(k: usize) -> (T, T, T) {
 /// # References
 ///
 /// - Method: docs/methods/hermite.md#hermite_h
-/// - NIST Digital Library of Mathematical Functions, chapters 3 (section 3.5) and 18, eq. 18.9.1, Table 18.9.1; read 2026-11-29 (formula; read directly)
-/// - NIST Digital Library of Mathematical Functions, chapters 3 (section 3.5) and 18, Table 18.3.1; read 2026-11-29 (range; read directly)
+/// - NIST Digital Library of Mathematical Functions (DLMF), eq. 18.9.1, Table 18.9.1; read 2026-11-29 (formula; read directly)
+/// - NIST Digital Library of Mathematical Functions (DLMF), Table 18.3.1; read 2026-11-29 (range; read directly)
 /// - Status: complete
 pub fn hermite_h<T: Float>(n: usize, x: T) -> Result<T, Error> {
     check_order("n", n)?;
@@ -124,7 +124,7 @@ pub fn hermite_h<T: Float>(n: usize, x: T) -> Result<T, Error> {
 /// # References
 ///
 /// - Method: docs/methods/hermite.md#hermite_h_with_derivative
-/// - NIST Digital Library of Mathematical Functions, chapters 3 (section 3.5) and 18, eq. 18.9.25; read 2026-11-29 (see-also; read directly)
+/// - NIST Digital Library of Mathematical Functions (DLMF), eq. 18.9.25; read 2026-11-29 (see-also; read directly)
 /// - Status: complete
 pub fn hermite_h_with_derivative<T: Float>(n: usize, x: T) -> Result<(T, T), Error> {
     check_order("n", n)?;
@@ -244,8 +244,8 @@ pub fn hermite_h_all<T: Float>(x: T, out: &mut [T]) -> Result<(), Error> {
 /// # References
 ///
 /// - Method: docs/methods/hermite.md#hermite_he
-/// - NIST Digital Library of Mathematical Functions, chapters 3 (section 3.5) and 18, eq. 18.9.1, Table 18.9.1; read 2026-11-29 (formula; read directly)
-/// - NIST Digital Library of Mathematical Functions, chapters 3 (section 3.5) and 18, Table 18.3.1; read 2026-11-29 (range; read directly)
+/// - NIST Digital Library of Mathematical Functions (DLMF), eq. 18.9.1, Table 18.9.1; read 2026-11-29 (formula; read directly)
+/// - NIST Digital Library of Mathematical Functions (DLMF), Table 18.3.1; read 2026-11-29 (range; read directly)
 /// - Status: complete
 pub fn hermite_he<T: Float>(n: usize, x: T) -> Result<T, Error> {
     check_order("n", n)?;
@@ -304,7 +304,7 @@ pub fn hermite_he<T: Float>(n: usize, x: T) -> Result<T, Error> {
 /// # References
 ///
 /// - Method: docs/methods/hermite.md#hermite_he_with_derivative
-/// - NIST Digital Library of Mathematical Functions, chapters 3 (section 3.5) and 18, eq. 18.9.27; read 2026-11-29 (see-also; read directly)
+/// - NIST Digital Library of Mathematical Functions (DLMF), eq. 18.9.27; read 2026-11-29 (see-also; read directly)
 /// - Status: complete
 pub fn hermite_he_with_derivative<T: Float>(n: usize, x: T) -> Result<(T, T), Error> {
     check_order("n", n)?;

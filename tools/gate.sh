@@ -218,6 +218,8 @@ python3 -I tools/check_fixtures.py
 
 step "each public routine is in a spec, each spec names a routine module (standard-library check)"
 python3 -I tools/check_specs.py
+step "each public function shows its sources and its method (or is in the gap list)"
+python3 -I tools/bibliography.py --check
 
 step "each function the uncertainty scope page puts in scope has a _u and _propagate form in the C headers"
 python3 -I tools/check_uncertainty_scope.py --self-test

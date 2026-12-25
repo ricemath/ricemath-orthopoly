@@ -1,0 +1,13 @@
+[read1999]
+kind = "paper"
+authors = ["Reader, A."]
+title = "A work that was read"
+year = 1999
+checked = "no"
+
+[unread2000]
+kind = "book"
+authors = ["Shelf, B."]
+title = "A work that nobody read"
+year = 2000
+checked = "no"

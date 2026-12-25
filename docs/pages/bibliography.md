@@ -12,7 +12,7 @@ Clenshaw, C. W. (1955) A note on the summation of Chebyshev series. Math. Tables
 
 ## dlmf
 
-NIST Digital Library of Mathematical Functions NIST Digital Library of Mathematical Functions, chapters 3 (section 3.5) and 18. https://dlmf.nist.gov/
+NIST Digital Library of Mathematical Functions NIST Digital Library of Mathematical Functions (DLMF). https://dlmf.nist.gov/
 
 - Publication data checked: no
 - Read state in this library: read directly

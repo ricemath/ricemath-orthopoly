@@ -12,12 +12,15 @@ formula: "add the nodes one by one to a symmetric tridiagonal matrix with plane 
 range_note: "as stieltjes"
 citations:
   - source: "Gragg, W. B. and Harrod, W. J. (1984), The numerically stable reconstruction of Jacobi matrices from spectral data, Numer. Math. 44"
+    work: gragg1984
     locator: "missing"
     read: none
   - source: "Gautschi, W. (2004), Orthogonal Polynomials: Computation and Approximation, Oxford University Press (discrete Stieltjes procedure, Lanczos method)"
+    work: gautschi2004
     locator: "missing"
     read: none
   - source: "DLMF 3.5(v) and 3.5(vi) (Gauss quadrature, monic recurrence, Jacobi matrix), https://dlmf.nist.gov/3.5"
+    work: dlmf
     locator: "eqs. 3.5.18, 3.5.20_1, 3.5.30, 3.5.31; read 2026-11-29"
     read: direct
 validation:

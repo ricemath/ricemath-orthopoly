@@ -125,7 +125,7 @@ fn coef_of<T: Float>(family: &Family<T>, k: usize) -> (T, T, T) {
 /// # References
 ///
 /// - Method: docs/methods/batch.md#eval_batch
-/// - NIST Digital Library of Mathematical Functions, chapters 3 (section 3.5) and 18, eq. 18.9.1, Table 18.9.1; read 2026-11-29 (formula; read directly)
+/// - NIST Digital Library of Mathematical Functions (DLMF), eq. 18.9.1, Table 18.9.1; read 2026-11-29 (formula; read directly)
 /// - Status: complete
 pub fn eval_batch<T: Float>(
     family: Family<T>,

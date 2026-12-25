@@ -103,7 +103,7 @@ impl<T: Float> Family<T> {
     /// # References
     ///
     /// - Method: docs/methods/family.md#familycheck
-    /// - NIST Digital Library of Mathematical Functions, chapters 3 (section 3.5) and 18, Table 18.3.1; read 2026-11-29 (range; read directly)
+    /// - NIST Digital Library of Mathematical Functions (DLMF), Table 18.3.1; read 2026-11-29 (range; read directly)
     /// - Status: complete
     pub fn check(&self) -> Result<(), Error> {
         let minus_one = -T::ONE;
@@ -169,7 +169,7 @@ impl<T: Float> Family<T> {
     /// # References
     ///
     /// - Method: docs/methods/family.md#familysupport
-    /// - NIST Digital Library of Mathematical Functions, chapters 3 (section 3.5) and 18, Table 18.3.1; read 2026-11-29 (range; read directly)
+    /// - NIST Digital Library of Mathematical Functions (DLMF), Table 18.3.1; read 2026-11-29 (range; read directly)
     /// - Status: complete
     pub fn support(&self) -> (T, T) {
         match self {
@@ -216,7 +216,7 @@ impl<T: Float> Family<T> {
     /// # References
     ///
     /// - Method: docs/methods/family.md#familyis_symmetric
-    /// - NIST Digital Library of Mathematical Functions, chapters 3 (section 3.5) and 18, Table 18.3.1; read 2026-11-29 (range; read directly)
+    /// - NIST Digital Library of Mathematical Functions (DLMF), Table 18.3.1; read 2026-11-29 (range; read directly)
     /// - Status: complete
     pub fn is_symmetric(&self) -> bool {
         match *self {
