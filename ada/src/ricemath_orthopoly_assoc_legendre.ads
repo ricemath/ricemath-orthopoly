@@ -31,17 +31,13 @@ is
 
    --  P_l^m(x) in the scale of Kind. Units: none. Errors: "l", "m", "x".
    function Assoc_Legendre_P
-     (Kind  : Scheme;
-      L, M  : Natural;
-      X     : Base.Real;
-      Order : Phase) return Base.Value_Result;
+     (Kind : Scheme; L, M : Natural; X : Base.Real; Order : Phase)
+      return Base.Value_Result;
 
    --  P_l^m(cos theta) and its derivative in theta; finite at both poles.
    function Assoc_Legendre_P_With_Dtheta
-     (Kind  : Scheme;
-      L, M  : Natural;
-      Theta : Base.Real;
-      Order : Phase) return Base.Derivative_Result;
+     (Kind : Scheme; L, M : Natural; Theta : Base.Real; Order : Phase)
+      return Base.Derivative_Result;
 
    --  P_l^m(x) for all m <= l <= Lmax into Values (see the layout above).
    procedure Assoc_Legendre_P_All

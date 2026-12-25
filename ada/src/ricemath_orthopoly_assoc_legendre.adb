@@ -123,11 +123,11 @@ package body Ricemath_Orthopoly_Assoc_Legendre is
       Q, Dq    : in out Real;
       Table    : in out Base.Real_Array)
    is
-      Sign : constant Real :=
+      Sign                 : constant Real :=
         (if Order = Condon_Shortley and then M mod 2 = 1 then -1.0 else 1.0);
-      E    : Integer := Diag.E;
-      Q0   : Real := Diag.V;
-      D0   : Real := 0.0;
+      E                    : Integer := Diag.E;
+      Q0                   : Real := Diag.V;
+      D0                   : Real := 0.0;
       Q1, D1, Q2, D2, A, B : Real;
 
       procedure Emit (L : Natural; Qv, Dv : Real);
@@ -136,12 +136,10 @@ package body Ricemath_Orthopoly_Assoc_Legendre is
       begin
          if Kind = Schmidt then
             Fac :=
-              Sign
-              * F.Sqrt ((if M = 0 then 2.0 else 4.0) / Real (2 * L + 1));
+              Sign * F.Sqrt ((if M = 0 then 2.0 else 4.0) / Real (2 * L + 1));
          end if;
          if Only_L < 0 then
-            Table (Table'First + L * (L + 1) / 2 + M) :=
-              Unscale (Qv, E) * Fac;
+            Table (Table'First + L * (L + 1) / 2 + M) := Unscale (Qv, E) * Fac;
          elsif L = Only_L then
             Q := Unscale (Qv, E) * Fac;
             Dq := Unscale (Dv, E) * Fac;
@@ -256,12 +254,10 @@ package body Ricemath_Orthopoly_Assoc_Legendre is
    end Check_Theta;
 
    function Assoc_Legendre_P
-     (Kind  : Scheme;
-      L, M  : Natural;
-      X     : Base.Real;
-      Order : Phase) return Base.Value_Result
+     (Kind : Scheme; L, M : Natural; X : Base.Real; Order : Phase)
+      return Base.Value_Result
    is
-      Failed : Base.Error := Check_LM (L, M);
+      Failed  : Base.Error := Check_LM (L, M);
       S, Q, D : Real;
    begin
       if not Checks.Is_Ok (Failed) then
@@ -276,12 +272,10 @@ package body Ricemath_Orthopoly_Assoc_Legendre is
    end Assoc_Legendre_P;
 
    function Assoc_Legendre_P_With_Dtheta
-     (Kind  : Scheme;
-      L, M  : Natural;
-      Theta : Base.Real;
-      Order : Phase) return Base.Derivative_Result
+     (Kind : Scheme; L, M : Natural; Theta : Base.Real; Order : Phase)
+      return Base.Derivative_Result
    is
-      Failed  : Base.Error := Check_LM (L, M);
+      Failed     : Base.Error := Check_LM (L, M);
       X, S, Q, D : Real;
    begin
       if not Checks.Is_Ok (Failed) then
@@ -316,8 +310,7 @@ package body Ricemath_Orthopoly_Assoc_Legendre is
          return;
       end if;
       Result :=
-        Checks.Check_Len
-          ("out", Values'Length, (Lmax + 1) * (Lmax + 2) / 2);
+        Checks.Check_Len ("out", Values'Length, (Lmax + 1) * (Lmax + 2) / 2);
       if not Checks.Is_Ok (Result) then
          return;
       end if;
@@ -346,7 +339,7 @@ package body Ricemath_Orthopoly_Assoc_Legendre is
       P, C, S : out Real;
       Result  : out Base.Error)
    is
-      Ma     : constant Natural := abs M;
+      Ma            : constant Natural := abs M;
       X, Sn, D, Arg : Real;
    begin
       P := 0.0;
