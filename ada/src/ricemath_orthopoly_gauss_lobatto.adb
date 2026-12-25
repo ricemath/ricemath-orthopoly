@@ -55,7 +55,7 @@ package body Ricemath_Orthopoly_Gauss_Lobatto is
               / ((Base.Two * X * Dp - Real (N) * Real (N - 1) * P)
                  / (Base.One - X * X));
 
-         when Radau =>
+         when Radau   =>
             Leg.Legendre_P_With_Derivative (N, X, Pn, Dpn, Result);
             if not Checks.Is_Ok (Result) then
                return;

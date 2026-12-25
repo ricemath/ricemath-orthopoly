@@ -62,28 +62,28 @@ package body Gauss_Classical_Tests is
             B := Real (Numeric_Field (Item, Row, "b"));
          end if;
          case Kind is
-            when 1 =>
+            when 1      =>
                C.Gauss_Hermite
                  (Nodes (0 .. N - 1),
                   Wts (0 .. N - 1),
                   Work (0 .. N - 1),
                   Failed);
 
-            when 2 =>
+            when 2      =>
                C.Gauss_Hermite_E
                  (Nodes (0 .. N - 1),
                   Wts (0 .. N - 1),
                   Work (0 .. N - 1),
                   Failed);
 
-            when 3 =>
+            when 3      =>
                C.Gauss_Laguerre
                  (Nodes (0 .. N - 1),
                   Wts (0 .. N - 1),
                   Work (0 .. N - 1),
                   Failed);
 
-            when 4 =>
+            when 4      =>
                C.Gauss_Gen_Laguerre
                  (A,
                   Nodes (0 .. N - 1),
@@ -91,7 +91,7 @@ package body Gauss_Classical_Tests is
                   Work (0 .. N - 1),
                   Failed);
 
-            when 5 =>
+            when 5      =>
                C.Gauss_Gegenbauer
                  (A,
                   Nodes (0 .. N - 1),
@@ -99,7 +99,7 @@ package body Gauss_Classical_Tests is
                   Work (0 .. N - 1),
                   Failed);
 
-            when 6 =>
+            when 6      =>
                C.Gauss_Jacobi
                  (A,
                   B,
@@ -108,7 +108,7 @@ package body Gauss_Classical_Tests is
                   Work (0 .. N - 1),
                   Failed);
 
-            when 7 =>
+            when 7      =>
                L.Gauss_Lobatto_Legendre
                  (Nodes (0 .. N - 1), Wts (0 .. N - 1), Failed);
 
@@ -226,8 +226,7 @@ package body Gauss_Classical_Tests is
          "lobatto length");
       L.Gauss_Radau_Legendre (Nodes (0 .. -1), Wts (0 .. 0), Failed);
       Assert
-        (Failed.Kind = Ricemath_Orthopoly_Errors.Empty_Slice,
-         "radau empty");
+        (Failed.Kind = Ricemath_Orthopoly_Errors.Empty_Slice, "radau empty");
    end Check_Rules;
 
    procedure Rules_F64 is new Check_Rules (Long_Float, "");

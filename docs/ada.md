@@ -1401,7 +1401,7 @@ end;
 
 ### Gauss_Hermite
 
-**In plain words:** Gives you the points and factors for a Gauss rule on the whole number line, with the weight exp(-x^2). Use it when your integral has this kind of weight in it.
+**In plain words:** Gives you the points and factors for a Gauss rule on the whole number line, with a bell-shaped weight (physicists' form). Use it when your integral has this kind of weight in it.
 
 **Ada call:** in the package `Ricemath_Orthopoly_Gauss_Classical`.
 
@@ -1444,7 +1444,7 @@ end;
 
 ### Gauss_Hermite_E
 
-**In plain words:** Gives you the points and factors for a Gauss rule on the whole number line, with the weight exp(-x^2 / 2). Use it when your integral has this kind of weight in it.
+**In plain words:** Gives you the points and factors for a Gauss rule on the whole number line, with the bell curve of statistics as the weight (probabilists' form). Use it when your integral has this kind of weight in it.
 
 **Ada call:** in the package `Ricemath_Orthopoly_Gauss_Classical`.
 
@@ -1487,7 +1487,7 @@ end;
 
 ### Gauss_Laguerre
 
-**In plain words:** Gives you the points and factors for a Gauss rule on the range from 0 to infinity, with the weight exp(-x). Use it when your integral has this kind of weight in it.
+**In plain words:** Gives you the points and factors for a Gauss rule on the range from 0 to infinity, with a weight that falls fast. Use it when your integral has this kind of weight in it.
 
 **Ada call:** in the package `Ricemath_Orthopoly_Gauss_Classical`.
 
@@ -1530,7 +1530,7 @@ end;
 
 ### Gauss_Gen_Laguerre
 
-**In plain words:** Gives you the points and factors for a Gauss rule on the range from 0 to infinity, with the weight x^Alpha exp(-x). Use it when your integral has this kind of weight in it.
+**In plain words:** Gives you the points and factors for a Gauss rule on the range from 0 to infinity, with a weight that you tune with `alpha`. Use it when your integral has this kind of weight in it.
 
 **Ada call:** in the package `Ricemath_Orthopoly_Gauss_Classical`.
 
@@ -1575,7 +1575,7 @@ end;
 
 ### Gauss_Gegenbauer
 
-**In plain words:** Gives you the points and factors for a Gauss rule on the range -1 to 1, with the weight (1 - x^2)^(Lambda - 1/2). Use it when your integral has this kind of weight in it.
+**In plain words:** Gives you the points and factors for a Gauss rule on the range -1 to 1, with a weight that you tune with `lambda`. Use it when your integral has this kind of weight in it.
 
 **Ada call:** in the package `Ricemath_Orthopoly_Gauss_Classical`.
 
@@ -1620,7 +1620,7 @@ end;
 
 ### Gauss_Jacobi
 
-**In plain words:** Gives you the points and factors for a Gauss rule on the range -1 to 1, with the weight (1 - x)^Alpha (1 + x)^Beta. Use it when your integral has this kind of weight in it.
+**In plain words:** Gives you the points and factors for a Gauss rule on the range -1 to 1, with a weight that you tune with `alpha` and `beta`. Use it when your integral has this kind of weight in it.
 
 **Ada call:** in the package `Ricemath_Orthopoly_Gauss_Classical`.
 
@@ -1666,7 +1666,7 @@ end;
 
 ### Gauss_Lobatto_Legendre
 
-**In plain words:** Gives you a Gauss rule on the range -1 to 1 that uses both ends of the range as nodes. Use it when your method needs the values at the ends.
+**In plain words:** Gives you a Gauss rule on the range -1 to 1 that uses both ends of the range as nodes. Use it when your method needs the values at the ends, as in some solvers of differential equations.
 
 **Ada call:** in the package `Ricemath_Orthopoly_Gauss_Lobatto`.
 
@@ -1973,6 +1973,8 @@ end;
 The Gauss rules of all classical weights are in this library, with `Gauss_Lobatto_Legendre` and `Gauss_Radau_Legendre`.
 
 Three items of the Rust crate are not in this language: `Family::check`, `Family::support` and `Family::is_symmetric`. They are methods of the Rust type `Family`. The Ada functions check the family and its parameters inside each call, and the library has no call for the support or the symmetry of a family.
+
+Not in this language: `Family::check`, `Family::support`, `Family::is_symmetric`
 
 Not in this language: chebyshev_t_u, chebyshev_t_propagate, chebyshev_t_with_derivative_u, chebyshev_t_with_derivative_propagate, chebyshev_u_with_derivative_u, chebyshev_u_with_derivative_propagate, gegenbauer_c_u, gegenbauer_c_propagate, gegenbauer_c_with_derivative_u, gegenbauer_c_with_derivative_propagate, hermite_h_u, hermite_h_propagate, hermite_h_with_derivative_u, hermite_h_with_derivative_propagate, hermite_he_u, hermite_he_propagate, hermite_he_with_derivative_u, hermite_he_with_derivative_propagate, jacobi_p_u, jacobi_p_propagate, jacobi_p_with_derivative_u, jacobi_p_with_derivative_propagate, laguerre_l_u, laguerre_l_propagate, laguerre_l_with_derivative_u, laguerre_l_with_derivative_propagate, gen_laguerre_l_u, gen_laguerre_l_propagate, gen_laguerre_l_with_derivative_u, gen_laguerre_l_with_derivative_propagate, legendre_p_u, legendre_p_propagate, legendre_p_with_derivative_u, legendre_p_with_derivative_propagate, recurrence_coefficients_u, recurrence_coefficients_propagate
 

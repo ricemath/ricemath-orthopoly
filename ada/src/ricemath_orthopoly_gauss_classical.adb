@@ -43,22 +43,22 @@ package body Ricemath_Orthopoly_Gauss_Classical is
    end Rule;
 
    procedure Gauss_Hermite
-     (Nodes, Weights, Work : in out Base.Real_Array;
-      Result               : out Base.Error) is
+     (Nodes, Weights, Work : in out Base.Real_Array; Result : out Base.Error)
+   is
    begin
       Rule ((Kind => Base.Hermite_H), Nodes, Weights, Work, Result);
    end Gauss_Hermite;
 
    procedure Gauss_Hermite_E
-     (Nodes, Weights, Work : in out Base.Real_Array;
-      Result               : out Base.Error) is
+     (Nodes, Weights, Work : in out Base.Real_Array; Result : out Base.Error)
+   is
    begin
       Rule ((Kind => Base.Hermite_He), Nodes, Weights, Work, Result);
    end Gauss_Hermite_E;
 
    procedure Gauss_Laguerre
-     (Nodes, Weights, Work : in out Base.Real_Array;
-      Result               : out Base.Error) is
+     (Nodes, Weights, Work : in out Base.Real_Array; Result : out Base.Error)
+   is
    begin
       Rule
         ((Kind => Base.Laguerre, Alpha => Base.Zero),

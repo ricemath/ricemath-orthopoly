@@ -20,46 +20,37 @@ is
 
    --  Weight exp (-x^2) on the real line.
    procedure Gauss_Hermite
-     (Nodes, Weights, Work : in out Base.Real_Array;
-      Result               : out Base.Error)
-   with
-     Pre => Nodes'First = 0 and Weights'First = 0 and Work'First = 0;
+     (Nodes, Weights, Work : in out Base.Real_Array; Result : out Base.Error)
+   with Pre => Nodes'First = 0 and Weights'First = 0 and Work'First = 0;
 
    --  Weight exp (-x^2 / 2) on the real line.
    procedure Gauss_Hermite_E
-     (Nodes, Weights, Work : in out Base.Real_Array;
-      Result               : out Base.Error)
-   with
-     Pre => Nodes'First = 0 and Weights'First = 0 and Work'First = 0;
+     (Nodes, Weights, Work : in out Base.Real_Array; Result : out Base.Error)
+   with Pre => Nodes'First = 0 and Weights'First = 0 and Work'First = 0;
 
    --  Weight exp (-x) on [0, infinity).
    procedure Gauss_Laguerre
-     (Nodes, Weights, Work : in out Base.Real_Array;
-      Result               : out Base.Error)
-   with
-     Pre => Nodes'First = 0 and Weights'First = 0 and Work'First = 0;
+     (Nodes, Weights, Work : in out Base.Real_Array; Result : out Base.Error)
+   with Pre => Nodes'First = 0 and Weights'First = 0 and Work'First = 0;
 
    --  Weight x^Alpha exp (-x), Alpha > -1.
    procedure Gauss_Gen_Laguerre
      (Alpha                : Base.Real;
       Nodes, Weights, Work : in out Base.Real_Array;
       Result               : out Base.Error)
-   with
-     Pre => Nodes'First = 0 and Weights'First = 0 and Work'First = 0;
+   with Pre => Nodes'First = 0 and Weights'First = 0 and Work'First = 0;
 
    --  Weight (1 - x^2)^(Lambda - 1/2), Lambda > -1/2 and not zero.
    procedure Gauss_Gegenbauer
      (Lambda               : Base.Real;
       Nodes, Weights, Work : in out Base.Real_Array;
       Result               : out Base.Error)
-   with
-     Pre => Nodes'First = 0 and Weights'First = 0 and Work'First = 0;
+   with Pre => Nodes'First = 0 and Weights'First = 0 and Work'First = 0;
 
    --  Weight (1 - x)^Alpha (1 + x)^Beta, both above -1.
    procedure Gauss_Jacobi
      (Alpha, Beta          : Base.Real;
       Nodes, Weights, Work : in out Base.Real_Array;
       Result               : out Base.Error)
-   with
-     Pre => Nodes'First = 0 and Weights'First = 0 and Work'First = 0;
+   with Pre => Nodes'First = 0 and Weights'First = 0 and Work'First = 0;
 end Ricemath_Orthopoly_Gauss_Classical;
