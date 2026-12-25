@@ -1,0 +1,6 @@
+name: m
+citations:
+  - source: "Reader, A. (1999), A work that was read"
+    work: read1999
+    locator: "eq. 1"
+    read: direct

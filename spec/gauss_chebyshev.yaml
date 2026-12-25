@@ -13,6 +13,7 @@ formula: "closed form (crate::Float::cos and sin, libm); make each node from the
 range_note: "1 <= n <= MAX_ORDER; fixtures as gauss_legendre"
 citations:
   - source: "DLMF 3.5.22 to 3.5.24 (Gauss-Chebyshev nodes and weights in closed form), https://dlmf.nist.gov/3.5"
+    work: dlmf
     locator: "eqs. 3.5.22, 3.5.23, 3.5.24; read 2026-11-29"
     read: direct
   - source: "scipy.special.roots_chebyt and roots_chebyu (BSD-3-Clause), scipy 1.16.3"

@@ -9,8 +9,12 @@
    first.
 2. **Source denylist. Do not read, download, run or copy:** ORTHPOL (ACM TOMS algorithm 726) and any other
    ACM TOMS code (its licence does not permit a derived work here), Numerical Recipes (any edition, book code
-   or text, for example `tqli` and `gauleg`), GSL and any other GPL or LGPL code, the source of Boost. Papers
-   and books may be read.
+   or text, for example `tqli` and `gauleg`), GSL and any other GPL or LGPL code, the source of Boost.
+   **Owner decision of 2026-12-25.** Use only public academic papers, government publications, and open source
+   works whose licence fits MIT OR Apache-2.0. Do not read or use a paid standard (ISO, IEC, ASTM and others), a
+   draft or a copy of one, or code with a licence that conflicts with MIT or Apache-2.0. Trace each formula and
+   number to a source that was read; a number from memory is not a source. A free paper gives us the formula,
+   not the right to copy its text, tables or figures.
 3. No upstream code is ported. Write the Rust code new from the mathematical definition in the spec. mpmath
    and scipy are reference value sources only.
 4. Dependencies of the library: `libm` only (owner decision 2026-11-28). No other dependency, no
@@ -85,6 +89,8 @@
 13. The R package `r/` (`ricemath.orthopoly`) calls the C library through `.Call`. R rows edit only `r/` (the document row also `r/README.md`, `tools/gate.sh`, `tools/check_pages.py` and the user-page Languages lines). Tests use testthat. Keep build output in `target/r`. No GPL code.
 
 14. Java rows edit `java/` and the gate and user-page files named by their task. Use Java 22 FFM, no JNI or third-party package. Tests are plain Java main programs. Compile with `javac -Xlint:all -Werror --release 22`; run with `--enable-native-access=ALL-UNNAMED`; keep `javadoc -Xdoclint:all` free of warnings.
+
+15. A new public function comes with its entry in `docs/bibliography/functions.toml` and its section in `docs/methods/<module>.md` (or a same-as entry). A gap stays in `docs/missing-citations.txt` with a reason until it is closed. `tools/bibliography.py --check` is in the gate; `--write` makes the generated files (do not edit them by hand). The form is in `docs/bibliography/README.md`.
 
 ## 6. Where things are
 
