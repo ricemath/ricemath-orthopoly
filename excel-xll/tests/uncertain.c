@@ -18,7 +18,7 @@ static int is_empty_text(const XLOPER12 *op) { return op->xltype == xltypeStr &&
 /* Split "a,b,c" into numbers; returns the count. */
 static int u_split(char *text, double *out) {
     int count = 0;
-    for (char *tok = strtok(text, ","); tok != NULL && count < 4; tok = strtok(NULL, ",")) { out[count++] = strtod(tok, NULL); }
+    for (const char *tok = strtok(text, ","); tok != NULL && count < 4; tok = strtok(NULL, ",")) { out[count++] = strtod(tok, NULL); }
     return count;
 }
 static void u_case(HMODULE dll, const char *name, int k, const double *v, const double *gv, const double *gd, unsigned *checked) {
@@ -34,7 +34,7 @@ static void u_case(HMODULE dll, const char *name, int k, const double *v, const 
     if (p == NULL || p->xltype != xltypeNum) { check(0); return; }
     double plain_value = p->val.num;
     const XLOPER12 *r = u_call(fv, k, v);
-    if (r == NULL || r->xltype == xltypeErr || r->xltype != xltypeMulti || r->val.array.rows != 1 || r->val.array.columns != 3) { check(0); return; }
+    if (r == NULL || r->xltype != xltypeMulti || r->val.array.rows != 1 || r->val.array.columns != 3) { check(0); return; }
     if (!is_empty_text(&r->val.array.lparray[2])) { return; } /* a near_limit case: its std_dev has a corner term */
     check(same_bits(r->val.array.lparray[0].val.num, plain_value)); check(close_rel(r->val.array.lparray[1].val.num, wantv));
     r = u_call(fp, k, v);
@@ -50,7 +50,7 @@ unsigned run_uncertain_reference(HMODULE dll, const char *path) {
     while (fgets(line, sizeof line, file) != NULL) {
         char *f[5]; size_t nf = 0;
         if (line[0] == '#') { continue; }
-        for (char *tok = strtok(line, "\t\r\n"); tok != NULL && nf < 5; tok = strtok(NULL, "\t\r\n")) { f[nf++] = tok; }
+        for (const char *tok = strtok(line, "\t\r\n"); tok != NULL && nf < 5; tok = strtok(NULL, "\t\r\n")) { f[nf++] = tok; }
         if (nf != 5) { continue; }
         if (strcmp(f[1], "value") == 0) { (void)snprintf(pname, sizeof pname, "%s", f[0]); (void)snprintf(pn, sizeof pn, "%s", f[2]); (void)snprintf(pin, sizeof pin, "%s", f[3]); (void)u_split(f[4], pgv); continue; }
         if (strcmp(f[0], pname) != 0 || strcmp(f[2], pn) != 0 || strcmp(f[3], pin) != 0) { check(0); continue; }

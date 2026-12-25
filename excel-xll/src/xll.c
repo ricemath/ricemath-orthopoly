@@ -203,34 +203,34 @@ static XLOPER12 *u_result(int32_t status, const rm_measured_out *outs, size_t co
     result.val.array.lparray = cells; result.val.array.rows = (int32_t)count; result.val.array.columns = 3;
     return &result;
 }
-#define SHAPE_u1(name) DECL(name##_u, double n, double x, XLOPER12 *sx) { \
+#define SHAPE_u1(name) DECL(name##_u, double n, double x, const XLOPER12 *sx) { \
     double s0 = 0; rm_measured_out o; \
     if (!degree_ok(n)) { return error_result(xlerrNum); } \
     if (!sd_read(sx, &s0)) { return error_result(xlerrValue); } \
     return u_result(rm_orthopoly_##name##_u((size_t)n, (rm_measured){x, s0}, &o, NULL), &o, 1); }
-#define SHAPE_u2(name) DECL(name##_u, double n, double a, double x, XLOPER12 *sa, XLOPER12 *sx) { \
+#define SHAPE_u2(name) DECL(name##_u, double n, double a, double x, const XLOPER12 *sa, const XLOPER12 *sx) { \
     double s0 = 0; double s1 = 0; rm_measured_out o; \
     if (!degree_ok(n)) { return error_result(xlerrNum); } \
     if (!sd_read(sa, &s0) || !sd_read(sx, &s1)) { return error_result(xlerrValue); } \
     return u_result(rm_orthopoly_##name##_u((size_t)n, (rm_measured){a, s0}, (rm_measured){x, s1}, &o, NULL), &o, 1); }
-#define SHAPE_u3(name) DECL(name##_u, double n, double a, double b, double x, XLOPER12 *sa, XLOPER12 *sb, XLOPER12 *sx) { \
+#define SHAPE_u3(name) DECL(name##_u, double n, double a, double b, double x, const XLOPER12 *sa, const XLOPER12 *sb, const XLOPER12 *sx) { \
     double s0 = 0; double s1 = 0; double s2 = 0; rm_measured_out o; \
     if (!degree_ok(n)) { return error_result(xlerrNum); } \
     if (!sd_read(sa, &s0) || !sd_read(sb, &s1) || !sd_read(sx, &s2)) { return error_result(xlerrValue); } \
     return u_result(rm_orthopoly_##name##_u((size_t)n, (rm_measured){a, s0}, (rm_measured){b, s1}, (rm_measured){x, s2}, &o, NULL), &o, 1); }
-#define SHAPE_p1(name) DECL(name##_u, double n, double x, XLOPER12 *sx) { \
+#define SHAPE_p1(name) DECL(name##_u, double n, double x, const XLOPER12 *sx) { \
     double s0 = 0; rm_measured_pair_out o; \
     if (!degree_ok(n)) { return error_result(xlerrNum); } \
     if (!sd_read(sx, &s0)) { return error_result(xlerrValue); } \
     int32_t status = rm_orthopoly_##name##_u((size_t)n, (rm_measured){x, s0}, &o, NULL); \
     return u_result(status, &o.value, 2); }
-#define SHAPE_p2(name) DECL(name##_u, double n, double a, double x, XLOPER12 *sa, XLOPER12 *sx) { \
+#define SHAPE_p2(name) DECL(name##_u, double n, double a, double x, const XLOPER12 *sa, const XLOPER12 *sx) { \
     double s0 = 0; double s1 = 0; rm_measured_pair_out o; \
     if (!degree_ok(n)) { return error_result(xlerrNum); } \
     if (!sd_read(sa, &s0) || !sd_read(sx, &s1)) { return error_result(xlerrValue); } \
     int32_t status = rm_orthopoly_##name##_u((size_t)n, (rm_measured){a, s0}, (rm_measured){x, s1}, &o, NULL); \
     return u_result(status, &o.value, 2); }
-#define SHAPE_p3(name) DECL(name##_u, double n, double a, double b, double x, XLOPER12 *sa, XLOPER12 *sb, XLOPER12 *sx) { \
+#define SHAPE_p3(name) DECL(name##_u, double n, double a, double b, double x, const XLOPER12 *sa, const XLOPER12 *sb, const XLOPER12 *sx) { \
     double s0 = 0; double s1 = 0; double s2 = 0; rm_measured_pair_out o; \
     if (!degree_ok(n)) { return error_result(xlerrNum); } \
     if (!sd_read(sa, &s0) || !sd_read(sb, &s1) || !sd_read(sx, &s2)) { return error_result(xlerrValue); } \
