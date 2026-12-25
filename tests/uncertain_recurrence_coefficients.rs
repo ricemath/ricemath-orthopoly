@@ -14,7 +14,7 @@ fn plain_pair(f: Family<f64>, k: usize, a: f64, b: f64) -> (f64, f64) {
 
 fn grads_match_difference(make: impl Fn(&[f64; 2]) -> Family<f64>, p: [f64; 2], k: usize) {
     let h = 1e-6;
-    let r = recurrence_coefficients_propagate(make(&p), [1.0, 1.0], k, None).unwrap();
+    let r = recurrence_coefficients_propagate(make(&p), k, &[1.0, 1.0], None).unwrap();
     let ga = r.alpha.unwrap().gradient;
     let gb = r.beta.unwrap().gradient;
     for i in 0..2 {
@@ -68,7 +68,8 @@ fn values_have_the_bits_of_the_plain_call() {
     for (plain, measured) in cases {
         for k in [0_usize, 1, 2, 5] {
             let (pa, pb) = recurrence_coefficients(plain, k).unwrap();
-            let (a, b) = recurrence_coefficients_u(measured, k).unwrap();
+            let c = recurrence_coefficients_u(measured, k).unwrap();
+            let (a, b) = (c.alpha.unwrap(), c.beta.unwrap());
             assert_eq!(a.value.to_bits(), pa.to_bits(), "alpha k={k}");
             assert_eq!(b.value.to_bits(), pb.to_bits(), "beta k={k}");
             assert!(a.std_dev.is_finite() && b.std_dev.is_finite());
@@ -96,7 +97,7 @@ fn gradients_match_central_differences_for_each_regime() {
 fn gegenbauer_seam_at_lambda_zero_is_refused_and_smooth_on_both_sides() {
     // lambda = 0 is refused by the plain call; both sides are smooth and match the differences.
     let plain =
-        recurrence_coefficients_propagate(Family::Gegenbauer { lambda: 0.0 }, [0.0, 0.0], 3, None);
+        recurrence_coefficients_propagate(Family::Gegenbauer { lambda: 0.0 }, 3, &[0.0, 0.0], None);
     assert!(matches!(plain, Err(UncertainError::Plain(_))));
     grads_match_difference(|p| Family::Gegenbauer { lambda: p[0] }, [-0.1, 0.0], 3);
     grads_match_difference(|p| Family::Gegenbauer { lambda: p[0] }, [0.1, 0.0], 3);
@@ -111,8 +112,8 @@ fn jacobi_alpha_seam_at_equal_parameters_keeps_its_nonzero_slope() {
                 alpha: p[0],
                 beta: p[1],
             },
-            [1.0, 1.0],
             1,
+            &[1.0, 1.0],
             None,
         )
         .unwrap();
@@ -134,14 +135,16 @@ fn jacobi_alpha_seam_at_equal_parameters_keeps_its_nonzero_slope() {
 
 #[test]
 fn near_limit_warning_and_bad_std_dev() {
-    let (a, _b) = recurrence_coefficients_u(
+    let a = recurrence_coefficients_u(
         Family::Jacobi {
             alpha: Measured::new(-0.99, 0.01).unwrap(),
             beta: Measured::new(0.25, 0.0).unwrap(),
         },
         1,
     )
-    .unwrap_or_else(|_| panic!("valid input must not be refused"));
+    .unwrap_or_else(|_| panic!("valid input must not be refused"))
+    .alpha
+    .unwrap();
     assert!(a.warning.is_some_and(|w| w.kind == WarningKind::NearLimit));
     assert!(plain_pair(Family::Legendre, 1, 0.0, 0.0).1 > 0.0);
 }
@@ -157,13 +160,15 @@ fn monte_carlo_matches_the_propagated_std_dev() {
         (f64::from((state >> 32) as u32) + 0.5) / 4_294_967_296.0
     };
     let (a0, b0, sd) = (0.5_f64, 0.25_f64, 0.01_f64);
-    let (_, beta_u) = recurrence_coefficients_u(
+    let beta_u = recurrence_coefficients_u(
         Family::Jacobi {
             alpha: Measured::new(a0, sd).unwrap(),
             beta: Measured::new(b0, sd).unwrap(),
         },
         1,
     )
+    .unwrap()
+    .beta
     .unwrap();
     let n: u32 = 20_000;
     let (mut sum, mut sum2) = (0.0, 0.0);
@@ -209,7 +214,7 @@ fn reference_rows_for_recurrence_coefficients_replay() {
             },
             other => panic!("unknown family {other}"),
         };
-        let r = recurrence_coefficients_propagate(family, [1.0, 1.0], k, None).unwrap();
+        let r = recurrence_coefficients_propagate(family, k, &[1.0, 1.0], None).unwrap();
         let which = if f[0].ends_with("_alpha") {
             r.alpha.unwrap()
         } else {
