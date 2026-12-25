@@ -5,7 +5,6 @@ import ctypes as ct
 import enum
 import inspect
 from collections.abc import Callable, Sequence
-from typing import Any
 
 from ._errors import check
 from ._native import LIB, Detail
@@ -84,30 +83,30 @@ def _sign(function: Callable, names: list[str]) -> Callable:
     return function
 
 
-def _prepare(real: Any, shape: tuple[str, str], name: str) -> Callable:
+def _prepare(real: type, shape: tuple[str, str], name: str) -> Callable:
     native = getattr(LIB, f"rm_orthopoly_{name}")
     ins, outs = shape[0].replace(" ", ""), shape[1]
     kinds = {"n": ct.c_size_t, "z": ct.c_ssize_t, "i": ct.c_int32, "r": real}
     argtypes: list = []
-    for token in ins:
-        argtypes += [ct.POINTER(real), ct.c_size_t] if token == "c" else [kinds[token]]
-    argtypes += [ct.POINTER(kinds[token]) for token in outs] + [ct.POINTER(Detail)]
+    for code in ins:
+        argtypes += [ct.POINTER(real), ct.c_size_t] if code == "c" else [kinds[code]]
+    argtypes += [ct.POINTER(kinds[code]) for code in outs] + [ct.POINTER(Detail)]
     native.argtypes = argtypes
 
-    def call(*args: Any) -> Any:
+    def call(*args: float | Sequence[float]) -> float | tuple[float, ...]:
         if len(args) != len(ins):
             message = f"{name} takes {len(ins)} arguments"
             raise TypeError(message)
         values: list = []
-        for token, arg in zip(ins, args, strict=True):
-            if token == "c":
+        for code, arg in zip(ins, args, strict=True):
+            if code == "c":
                 array = (real * len(arg))(*arg)
                 values += [array, len(arg)]
-            elif token == "r":
+            elif code == "r":
                 values.append(real(arg))
             else:
-                values.append(kinds[token](int(arg)))
-        outputs = [kinds[token]() for token in outs]
+                values.append(kinds[code](int(arg)))
+        outputs = [kinds[code]() for code in outs]
         detail = Detail()
         native(*values, *(ct.byref(o) for o in outputs), ct.byref(detail))
         check(detail)
@@ -117,7 +116,7 @@ def _prepare(real: Any, shape: tuple[str, str], name: str) -> Callable:
     return _sign(call, _params(name))
 
 
-def _tables(real: Any, norm: str, suffix: str) -> Callable:
+def _tables(real: type, norm: str, suffix: str) -> Callable:
     name = f"assoc_legendre_p{norm}_all{suffix}"
     native = getattr(LIB, f"rm_orthopoly_{name}")
     native.argtypes = [
@@ -139,7 +138,7 @@ def _tables(real: Any, norm: str, suffix: str) -> Callable:
     return _sign(table, ["lmax", "x", "phase"])
 
 
-def _fit(real: Any, suffix: str) -> Callable:
+def _fit(real: type, suffix: str) -> Callable:
     native = getattr(LIB, f"rm_orthopoly_zernike_fit{suffix}")
     pointer = ct.POINTER(real)
     native.argtypes = [
@@ -147,8 +146,11 @@ def _fit(real: Any, suffix: str) -> Callable:
         pointer, ct.c_size_t, pointer, ct.c_size_t, ct.POINTER(Detail),
     ]  # fmt: skip
 
-    def fit(order: int, norm: int, xs: Sequence[float], ys: Sequence[float],
-            values: Sequence[float], ncoeffs: int) -> list[float]:  # fmt: skip
+    def fit(*args: float | Sequence[float]) -> list[float]:
+        order, norm, xs, ys, values, ncoeffs = args
+        if not isinstance(ncoeffs, int):
+            message = "ncoeffs must be an int"
+            raise TypeError(message)
         points, work_len = len(values), (ncoeffs + 1) ** 2
         arrays = [(real * len(s))(*s) for s in (xs, ys, values)]
         coeffs, work, detail = (real * ncoeffs)(), (real * work_len)(), Detail()
