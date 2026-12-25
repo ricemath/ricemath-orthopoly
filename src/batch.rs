@@ -195,7 +195,7 @@ pub fn eval_batch<T: Float>(
 /// # References
 ///
 /// - Same method as `chebyshev_series`; see its sources.
-/// - Status: gap: same as `chebyshev_series`, which is in the gap list (next part)
+/// - Status: complete
 pub fn chebyshev_series_batch<T: Float>(
     coeffs: &[T],
     xs: &[T],
@@ -245,7 +245,7 @@ pub fn chebyshev_series_batch<T: Float>(
 /// # References
 ///
 /// - Same method as `legendre_series`; see its sources.
-/// - Status: gap: same as `legendre_series`, which is in the gap list (next part)
+/// - Status: complete
 pub fn legendre_series_batch<T: Float>(
     coeffs: &[T],
     xs: &[T],
