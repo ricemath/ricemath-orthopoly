@@ -336,7 +336,7 @@ fn special_entry<T: Float>(out: &mut Vec<String>, name: &str, a: &Acc, deriv: bo
 }
 
 fn is_f32<T: Float>() -> bool {
-    core::mem::size_of::<T>() == 4
+    size_of::<T>() == 4
 }
 
 fn ratio(got: f64, want: f64, rel: f64, abs: f64) -> f64 {
