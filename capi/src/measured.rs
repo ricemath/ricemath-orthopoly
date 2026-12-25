@@ -796,17 +796,20 @@ macro_rules! measured_recurrence {
                 )
             };
             if st == RM_ORTHOPOLY_OK {
-                let one = |i: usize| MeasuredOut {
-                    value: ov[i],
-                    std_dev: os[i],
-                    note: on[i],
+                let [v0, v1] = ov;
+                let [s0, s1] = os;
+                let [n0, n1] = on;
+                let one = |value: $t, std_dev: $t, note: u32| MeasuredOut {
+                    value,
+                    std_dev,
+                    note,
                     reserved: 0,
                 };
                 // SAFETY: the caller guarantees `out` is valid for one result struct.
                 unsafe {
                     out.write(MeasuredPairOut {
-                        value: one(0),
-                        derivative: one(1),
+                        value: one(v0, s0, n0),
+                        derivative: one(v1, s1, n1),
                     })
                 };
             }
