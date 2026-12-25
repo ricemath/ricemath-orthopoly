@@ -470,24 +470,17 @@ package body Ricemath_Orthopoly_Zernike is
       return (True, W, Wx, Wy);
    end Zernike_Wavefront_With_Gradient;
 
-   procedure Zernike_Fit
-     (Order  : Index_Order;
-      Norm   : Normalisation;
-      Xs     : Base.Real_Array;
-      Ys     : Base.Real_Array;
-      Values : Base.Real_Array;
-      Coeffs : in out Base.Real_Array;
-      Work   : in out Base.Real_Array;
-      Result : out Base.Error)
+   --  Zernike_Fit_Check validates the inputs of Zernike_Fit.
+   procedure Fit_Check
+     (Order       : Index_Order;
+      Xs          : Base.Real_Array;
+      Ys          : Base.Real_Array;
+      Values      : Base.Real_Array;
+      Nc          : Natural;
+      Work_Length : Natural;
+      Result      : out Base.Error)
    is
-      Nc : constant Natural := Coeffs'Length;
       Np : constant Natural := Xs'Length;
-      W0 : constant Natural := Work'First;
-      D0 : constant Natural := W0 + Nc * Nc;
-      R0 : constant Natural := D0 + Nc;
-
-      function Rm (I, K : Natural) return Natural
-      is (W0 + I * Nc + K);
    begin
       Result := Checks.Check_Slice ("coeffs", Nc, 0);
       if Checks.Is_Ok (Result) then
@@ -499,7 +492,7 @@ package body Ricemath_Orthopoly_Zernike is
       if Checks.Is_Ok (Result) then
          Result := Checks.Check_Len ("values", Values'Length, Np);
       end if;
-      if Checks.Is_Ok (Result) and then Work'Length < Zernike_Fit_Work_Len (Nc)
+      if Checks.Is_Ok (Result) and then Work_Length < Zernike_Fit_Work_Len (Nc)
       then
          Result :=
            (Ricemath_Orthopoly_Errors.Length_Mismatch,
@@ -508,7 +501,7 @@ package body Ricemath_Orthopoly_Zernike is
             "work",
             "",
             Checks.Count (Zernike_Fit_Work_Len (Nc)),
-            Checks.Count (Work'Length));
+            Checks.Count (Work_Length));
       end if;
       if Checks.Is_Ok (Result) and then Np < Nc then
          Result := Checks.Invalid ("points", "fewer points than coefficients");
@@ -539,6 +532,31 @@ package body Ricemath_Orthopoly_Zernike is
             end if;
          end;
       end loop;
+   end Fit_Check;
+
+   procedure Zernike_Fit
+     (Order  : Index_Order;
+      Norm   : Normalisation;
+      Xs     : Base.Real_Array;
+      Ys     : Base.Real_Array;
+      Values : Base.Real_Array;
+      Coeffs : in out Base.Real_Array;
+      Work   : in out Base.Real_Array;
+      Result : out Base.Error)
+   is
+      Nc : constant Natural := Coeffs'Length;
+      Np : constant Natural := Xs'Length;
+      W0 : constant Natural := Work'First;
+      D0 : constant Natural := W0 + Nc * Nc;
+      R0 : constant Natural := D0 + Nc;
+
+      function Rm (I, K : Natural) return Natural
+      is (W0 + I * Nc + K);
+   begin
+      Fit_Check (Order, Xs, Ys, Values, Coeffs'Length, Work'Length, Result);
+      if not Checks.Is_Ok (Result) then
+         return;
+      end if;
       Work (W0 .. W0 + Zernike_Fit_Work_Len (Nc) - 1) := [others => 0.0];
       for K in 0 .. Np - 1 loop
          for I in 0 .. Nc - 1 loop
