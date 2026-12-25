@@ -25,9 +25,15 @@ fn uncertain_stems(headers: &[&str], plain: &str) -> BTreeSet<String> {
     for h in headers {
         for w in words(h) {
             let w = &w["rm_orthopoly_".len()..];
-            if let Some(s) = w.strip_suffix("_propagate_f32").or(w.strip_suffix("_propagate")) {
+            if let Some(s) = w
+                .strip_suffix("_propagate_f32")
+                .or(w.strip_suffix("_propagate"))
+            {
                 out.insert(s.to_string());
-            } else if let Some(s) = w.strip_suffix("_u").map(|s| s.strip_suffix("_f32").unwrap_or(s)) {
+            } else if let Some(s) = w
+                .strip_suffix("_u")
+                .map(|s| s.strip_suffix("_f32").unwrap_or(s))
+            {
                 if plain_names.contains(format!("rm_orthopoly_{s}").as_str()) {
                     out.insert(s.to_string());
                 }
@@ -96,7 +102,11 @@ fn plain_names_ending_in_u_are_not_uncertain_forms() {
 #[test]
 fn an_exception_needs_a_real_reason() {
     // Given an exception with an empty reason or "Not written yet", then it is named.
-    let bad = bad_exceptions(&[("a", ""), ("b", "Not written yet"), ("c", "returns an array")]);
+    let bad = bad_exceptions(&[
+        ("a", ""),
+        ("b", "Not written yet"),
+        ("c", "returns an array"),
+    ]);
     assert_eq!(bad, vec!["a".to_string(), "b".to_string()]);
     assert!(bad_exceptions(EXCEPTIONS).is_empty());
 }
