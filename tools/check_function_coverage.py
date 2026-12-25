@@ -21,7 +21,10 @@ NAME = r"rm_[a-z0-9_]+"
 R_COBOL_U = "listed under 'Not in this language' in cobol/README.md"
 R_R_F32 = "R has no 32-bit float type; the double call serves the same use (r/README.md)"
 R_R_U = "listed under 'Not in this language' in r/README.md: see r/R/uncertain.R"
-R_FORTRAN_U = "recurrence_coefficients has no measured or propagate call in Fortran (docs/uncertainty-scope.md)"
+R_FORTRAN_U = (
+    "recurrence_coefficients has no measured or propagate call in Fortran "
+    "(docs/uncertainty-scope.md)"
+)
 
 # Static reasons: language -> C function -> one-line reason.
 REASONS = {
