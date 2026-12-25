@@ -1544,7 +1544,7 @@ The result has one row for each output, with three cells: value, std_dev, note. 
 
 ```text
 spills 1 rows:
-0.0  0.0
+0.136355436  0.000199092  near_limit: input lambda is within 2 standard deviations of its limit or a corner
 ```
 
 An output that is not available has `#N/A` in the first two cells and the reason in the note cell. A `_WITH_DERIVATIVE_U` function gives two rows: the value, then the derivative.
