@@ -2802,7 +2802,6 @@ public final class Orthopoly {
 
     /**
      * A complex value.
-     *
      * @param re the real part
      * @param im the imaginary part
      */
@@ -2811,7 +2810,6 @@ public final class Orthopoly {
 
     /**
      * A complex value, single precision.
-     *
      * @param re the real part
      * @param im the imaginary part
      */
@@ -2820,7 +2818,6 @@ public final class Orthopoly {
 
     /**
      * A value and its Cartesian gradient.
-     *
      * @param value the value
      * @param dx the derivative in x
      * @param dy the derivative in y
@@ -2830,7 +2827,6 @@ public final class Orthopoly {
 
     /**
      * A value and its Cartesian gradient, single precision.
-     *
      * @param value the value
      * @param dx the derivative in x
      * @param dy the derivative in y
@@ -2840,7 +2836,6 @@ public final class Orthopoly {
 
     /**
      * The radial degree and the azimuthal order of a Zernike term.
-     *
      * @param n the radial degree
      * @param m the azimuthal order
      */
@@ -2849,13 +2844,11 @@ public final class Orthopoly {
 
     /**
      * Value of the associated Legendre function of degree l and order m.
-     *
      * @param l the degree, 0 or more
      * @param m the order, 0 to l
      * @param x the point x = cos(theta), -1 to 1
      * @param phase the sign convention
      * @return the value
-     * @throws OrthopolyException when the library rejects the input
      */
     public static double assocLegendreP(long l, long m, double x, Phase phase) {
         return Native.run(a -> {
@@ -2868,13 +2861,11 @@ public final class Orthopoly {
 
     /**
      * Value of the associated Legendre function and its derivative in theta.
-     *
      * @param l the degree, 0 or more
      * @param m the order, 0 to l
      * @param theta the polar angle in radians
      * @param phase the sign convention
      * @return the value and the derivative
-     * @throws OrthopolyException when the library rejects the input
      */
     public static Derivative assocLegendrePWithDtheta(long l, long m, double theta, Phase phase) {
         return Native.run(a -> {
@@ -2888,12 +2879,10 @@ public final class Orthopoly {
 
     /**
      * Table of the associated Legendre function for degrees 0 to lmax. The item (l, m) is at index l*(l+1)/2+m.
-     *
      * @param lmax the largest degree, 0 or more
      * @param x the point x = cos(theta), -1 to 1
      * @param phase the sign convention
      * @return an array of (lmax+1)(lmax+2)/2 values
-     * @throws OrthopolyException when the library rejects the input
      */
     public static double[] assocLegendrePAll(int lmax, double x, Phase phase) {
         return Native.run(a -> {
@@ -2908,13 +2897,11 @@ public final class Orthopoly {
 
     /**
      * Value of the orthonormal associated Legendre function of degree l and order m.
-     *
      * @param l the degree, 0 or more
      * @param m the order, 0 to l
      * @param x the point x = cos(theta), -1 to 1
      * @param phase the sign convention
      * @return the value
-     * @throws OrthopolyException when the library rejects the input
      */
     public static double assocLegendrePOrthonormal(long l, long m, double x, Phase phase) {
         return Native.run(a -> {
@@ -2927,13 +2914,11 @@ public final class Orthopoly {
 
     /**
      * Value of the orthonormal associated Legendre function and its derivative in theta.
-     *
      * @param l the degree, 0 or more
      * @param m the order, 0 to l
      * @param theta the polar angle in radians
      * @param phase the sign convention
      * @return the value and the derivative
-     * @throws OrthopolyException when the library rejects the input
      */
     public static Derivative assocLegendrePOrthonormalWithDtheta(long l, long m, double theta, Phase phase) {
         return Native.run(a -> {
@@ -2947,12 +2932,10 @@ public final class Orthopoly {
 
     /**
      * Table of the orthonormal associated Legendre function for degrees 0 to lmax. The item (l, m) is at index l*(l+1)/2+m.
-     *
      * @param lmax the largest degree, 0 or more
      * @param x the point x = cos(theta), -1 to 1
      * @param phase the sign convention
      * @return an array of (lmax+1)(lmax+2)/2 values
-     * @throws OrthopolyException when the library rejects the input
      */
     public static double[] assocLegendrePOrthonormalAll(int lmax, double x, Phase phase) {
         return Native.run(a -> {
@@ -2967,13 +2950,11 @@ public final class Orthopoly {
 
     /**
      * Value of the Schmidt semi-normalised associated Legendre function of degree l and order m.
-     *
      * @param l the degree, 0 or more
      * @param m the order, 0 to l
      * @param x the point x = cos(theta), -1 to 1
      * @param phase the sign convention
      * @return the value
-     * @throws OrthopolyException when the library rejects the input
      */
     public static double assocLegendrePSchmidt(long l, long m, double x, Phase phase) {
         return Native.run(a -> {
@@ -2986,13 +2967,11 @@ public final class Orthopoly {
 
     /**
      * Value of the Schmidt semi-normalised associated Legendre function and its derivative in theta.
-     *
      * @param l the degree, 0 or more
      * @param m the order, 0 to l
      * @param theta the polar angle in radians
      * @param phase the sign convention
      * @return the value and the derivative
-     * @throws OrthopolyException when the library rejects the input
      */
     public static Derivative assocLegendrePSchmidtWithDtheta(long l, long m, double theta, Phase phase) {
         return Native.run(a -> {
@@ -3006,12 +2985,10 @@ public final class Orthopoly {
 
     /**
      * Table of the Schmidt semi-normalised associated Legendre function for degrees 0 to lmax. The item (l, m) is at index l*(l+1)/2+m.
-     *
      * @param lmax the largest degree, 0 or more
      * @param x the point x = cos(theta), -1 to 1
      * @param phase the sign convention
      * @return an array of (lmax+1)(lmax+2)/2 values
-     * @throws OrthopolyException when the library rejects the input
      */
     public static double[] assocLegendrePSchmidtAll(int lmax, double x, Phase phase) {
         return Native.run(a -> {
@@ -3026,14 +3003,12 @@ public final class Orthopoly {
 
     /**
      * Complex spherical harmonic of degree l and order m.
-     *
      * @param l the degree, 0 or more
      * @param m the order, -l to l
      * @param theta the polar angle in radians
      * @param phi the azimuth in radians
      * @param phase the sign convention
      * @return the real and imaginary parts
-     * @throws OrthopolyException when the library rejects the input
      */
     public static Spherical complexSphericalHarmonic(long l, long m, double theta, double phi, Phase phase) {
         return Native.run(a -> {
@@ -3047,14 +3022,12 @@ public final class Orthopoly {
 
     /**
      * Real spherical harmonic of degree l and order m.
-     *
      * @param l the degree, 0 or more
      * @param m the order, -l to l
      * @param theta the polar angle in radians
      * @param phi the azimuth in radians
      * @param phase the sign convention
      * @return the value
-     * @throws OrthopolyException when the library rejects the input
      */
     public static double realSphericalHarmonic(long l, long m, double theta, double phi, Phase phase) {
         return Native.run(a -> {
@@ -3067,12 +3040,10 @@ public final class Orthopoly {
 
     /**
      * Radial Zernike polynomial R(n, m) at rho.
-     *
      * @param n the radial degree, 0 or more
      * @param m the azimuthal order, |m| at most n with n - |m| even
      * @param rho the radius, 0 to 1
      * @return the value
-     * @throws OrthopolyException when the library rejects the input
      */
     public static double zernikeRadial(long n, long m, double rho) {
         return Native.run(a -> {
@@ -3085,12 +3056,10 @@ public final class Orthopoly {
 
     /**
      * Radial Zernike polynomial and its derivative in rho.
-     *
      * @param n the radial degree, 0 or more
      * @param m the azimuthal order, |m| at most n with n - |m| even
      * @param rho the radius, 0 to 1
      * @return the value and the derivative
-     * @throws OrthopolyException when the library rejects the input
      */
     public static Derivative zernikeRadialWithDerivative(long n, long m, double rho) {
         return Native.run(a -> {
@@ -3104,14 +3073,12 @@ public final class Orthopoly {
 
     /**
      * Zernike polynomial at the polar point (rho, theta).
-     *
      * @param n the radial degree, 0 or more
      * @param m the azimuthal order, |m| at most n with n - |m| even
      * @param rho the radius, 0 to 1
      * @param theta the angle in radians
      * @param norm the normalisation
      * @return the value
-     * @throws OrthopolyException when the library rejects the input
      */
     public static double zernike(long n, long m, double rho, double theta, ZernikeNorm norm) {
         return Native.run(a -> {
@@ -3124,14 +3091,12 @@ public final class Orthopoly {
 
     /**
      * Zernike polynomial and its Cartesian gradient at (x, y).
-     *
      * @param n the radial degree, 0 or more
      * @param m the azimuthal order, |m| at most n with n - |m| even
      * @param x the x coordinate, inside the unit disc
      * @param y the y coordinate, inside the unit disc
      * @param norm the normalisation
      * @return the value and the gradient
-     * @throws OrthopolyException when the library rejects the input
      */
     public static Gradient zernikeWithGradient(long n, long m, double x, double y, ZernikeNorm norm) {
         return Native.run(a -> {
@@ -3146,14 +3111,12 @@ public final class Orthopoly {
 
     /**
      * Wavefront sum of the Zernike terms at the polar point (rho, theta).
-     *
      * @param coeffs the coefficients, from index 0
      * @param order the index order
      * @param norm the normalisation
      * @param rho the radius, 0 to 1
      * @param theta the angle in radians
      * @return the value
-     * @throws OrthopolyException when the library rejects the input
      */
     public static double zernikeWavefront(double[] coeffs, ZernikeOrder order, ZernikeNorm norm, double rho, double theta) {
         return Native.run(a -> {
@@ -3167,14 +3130,12 @@ public final class Orthopoly {
 
     /**
      * Wavefront sum and its Cartesian gradient at (x, y).
-     *
      * @param coeffs the coefficients, from index 0
      * @param order the index order
      * @param norm the normalisation
      * @param x the x coordinate
      * @param y the y coordinate
      * @return the value and the gradient
-     * @throws OrthopolyException when the library rejects the input
      */
     public static Gradient zernikeWavefrontWithGradient(double[] coeffs, ZernikeOrder order, ZernikeNorm norm, double x, double y) {
         return Native.run(a -> {
@@ -3190,7 +3151,6 @@ public final class Orthopoly {
 
     /**
      * Least-squares fit of ncoeffs Zernike coefficients to values at the points (xs, ys).
-     *
      * @param order the index order
      * @param norm the normalisation
      * @param xs the x coordinates
@@ -3198,7 +3158,6 @@ public final class Orthopoly {
      * @param values the values at the points
      * @param ncoeffs the number of coefficients, 1 or more
      * @return an array of ncoeffs coefficients
-     * @throws OrthopolyException when the library rejects the input
      */
     public static double[] zernikeFit(ZernikeOrder order, ZernikeNorm norm, double[] xs, double[] ys, double[] values, int ncoeffs) {
         return Native.run(a -> {
@@ -3219,12 +3178,10 @@ public final class Orthopoly {
 
     /**
      * Rms wavefront error of the coefficients, piston left out.
-     *
      * @param coeffs the coefficients, from index 0
      * @param order the index order
      * @param norm the normalisation
      * @return the value
-     * @throws OrthopolyException when the library rejects the input
      */
     public static double zernikeRms(double[] coeffs, ZernikeOrder order, ZernikeNorm norm) {
         return Native.run(a -> {
@@ -3238,12 +3195,10 @@ public final class Orthopoly {
 
     /**
      * Rms wavefront error of the coefficients, piston kept.
-     *
      * @param coeffs the coefficients, from index 0
      * @param order the index order
      * @param norm the normalisation
      * @return the value
-     * @throws OrthopolyException when the library rejects the input
      */
     public static double zernikeRmsTotal(double[] coeffs, ZernikeOrder order, ZernikeNorm norm) {
         return Native.run(a -> {
@@ -3257,13 +3212,11 @@ public final class Orthopoly {
 
     /**
      * Value of the associated Legendre function of degree l and order m.
-     *
      * @param l the degree, 0 or more
      * @param m the order, 0 to l
      * @param x the point x = cos(theta), -1 to 1
      * @param phase the sign convention
      * @return the value
-     * @throws OrthopolyException when the library rejects the input
      */
     public static float assocLegendreP(long l, long m, float x, Phase phase) {
         return Native.run(a -> {
@@ -3276,13 +3229,11 @@ public final class Orthopoly {
 
     /**
      * Value of the associated Legendre function and its derivative in theta.
-     *
      * @param l the degree, 0 or more
      * @param m the order, 0 to l
      * @param theta the polar angle in radians
      * @param phase the sign convention
      * @return the value and the derivative
-     * @throws OrthopolyException when the library rejects the input
      */
     public static DerivativeF32 assocLegendrePWithDtheta(long l, long m, float theta, Phase phase) {
         return Native.run(a -> {
@@ -3296,12 +3247,10 @@ public final class Orthopoly {
 
     /**
      * Table of the associated Legendre function for degrees 0 to lmax. The item (l, m) is at index l*(l+1)/2+m.
-     *
      * @param lmax the largest degree, 0 or more
      * @param x the point x = cos(theta), -1 to 1
      * @param phase the sign convention
      * @return an array of (lmax+1)(lmax+2)/2 values
-     * @throws OrthopolyException when the library rejects the input
      */
     public static float[] assocLegendrePAll(int lmax, float x, Phase phase) {
         return Native.run(a -> {
@@ -3316,13 +3265,11 @@ public final class Orthopoly {
 
     /**
      * Value of the orthonormal associated Legendre function of degree l and order m.
-     *
      * @param l the degree, 0 or more
      * @param m the order, 0 to l
      * @param x the point x = cos(theta), -1 to 1
      * @param phase the sign convention
      * @return the value
-     * @throws OrthopolyException when the library rejects the input
      */
     public static float assocLegendrePOrthonormal(long l, long m, float x, Phase phase) {
         return Native.run(a -> {
@@ -3335,13 +3282,11 @@ public final class Orthopoly {
 
     /**
      * Value of the orthonormal associated Legendre function and its derivative in theta.
-     *
      * @param l the degree, 0 or more
      * @param m the order, 0 to l
      * @param theta the polar angle in radians
      * @param phase the sign convention
      * @return the value and the derivative
-     * @throws OrthopolyException when the library rejects the input
      */
     public static DerivativeF32 assocLegendrePOrthonormalWithDtheta(long l, long m, float theta, Phase phase) {
         return Native.run(a -> {
@@ -3355,12 +3300,10 @@ public final class Orthopoly {
 
     /**
      * Table of the orthonormal associated Legendre function for degrees 0 to lmax. The item (l, m) is at index l*(l+1)/2+m.
-     *
      * @param lmax the largest degree, 0 or more
      * @param x the point x = cos(theta), -1 to 1
      * @param phase the sign convention
      * @return an array of (lmax+1)(lmax+2)/2 values
-     * @throws OrthopolyException when the library rejects the input
      */
     public static float[] assocLegendrePOrthonormalAll(int lmax, float x, Phase phase) {
         return Native.run(a -> {
@@ -3375,13 +3318,11 @@ public final class Orthopoly {
 
     /**
      * Value of the Schmidt semi-normalised associated Legendre function of degree l and order m.
-     *
      * @param l the degree, 0 or more
      * @param m the order, 0 to l
      * @param x the point x = cos(theta), -1 to 1
      * @param phase the sign convention
      * @return the value
-     * @throws OrthopolyException when the library rejects the input
      */
     public static float assocLegendrePSchmidt(long l, long m, float x, Phase phase) {
         return Native.run(a -> {
@@ -3394,13 +3335,11 @@ public final class Orthopoly {
 
     /**
      * Value of the Schmidt semi-normalised associated Legendre function and its derivative in theta.
-     *
      * @param l the degree, 0 or more
      * @param m the order, 0 to l
      * @param theta the polar angle in radians
      * @param phase the sign convention
      * @return the value and the derivative
-     * @throws OrthopolyException when the library rejects the input
      */
     public static DerivativeF32 assocLegendrePSchmidtWithDtheta(long l, long m, float theta, Phase phase) {
         return Native.run(a -> {
@@ -3414,12 +3353,10 @@ public final class Orthopoly {
 
     /**
      * Table of the Schmidt semi-normalised associated Legendre function for degrees 0 to lmax. The item (l, m) is at index l*(l+1)/2+m.
-     *
      * @param lmax the largest degree, 0 or more
      * @param x the point x = cos(theta), -1 to 1
      * @param phase the sign convention
      * @return an array of (lmax+1)(lmax+2)/2 values
-     * @throws OrthopolyException when the library rejects the input
      */
     public static float[] assocLegendrePSchmidtAll(int lmax, float x, Phase phase) {
         return Native.run(a -> {
@@ -3434,14 +3371,12 @@ public final class Orthopoly {
 
     /**
      * Complex spherical harmonic of degree l and order m.
-     *
      * @param l the degree, 0 or more
      * @param m the order, -l to l
      * @param theta the polar angle in radians
      * @param phi the azimuth in radians
      * @param phase the sign convention
      * @return the real and imaginary parts
-     * @throws OrthopolyException when the library rejects the input
      */
     public static SphericalF32 complexSphericalHarmonic(long l, long m, float theta, float phi, Phase phase) {
         return Native.run(a -> {
@@ -3455,14 +3390,12 @@ public final class Orthopoly {
 
     /**
      * Real spherical harmonic of degree l and order m.
-     *
      * @param l the degree, 0 or more
      * @param m the order, -l to l
      * @param theta the polar angle in radians
      * @param phi the azimuth in radians
      * @param phase the sign convention
      * @return the value
-     * @throws OrthopolyException when the library rejects the input
      */
     public static float realSphericalHarmonic(long l, long m, float theta, float phi, Phase phase) {
         return Native.run(a -> {
@@ -3475,12 +3408,10 @@ public final class Orthopoly {
 
     /**
      * Radial Zernike polynomial R(n, m) at rho.
-     *
      * @param n the radial degree, 0 or more
      * @param m the azimuthal order, |m| at most n with n - |m| even
      * @param rho the radius, 0 to 1
      * @return the value
-     * @throws OrthopolyException when the library rejects the input
      */
     public static float zernikeRadial(long n, long m, float rho) {
         return Native.run(a -> {
@@ -3493,12 +3424,10 @@ public final class Orthopoly {
 
     /**
      * Radial Zernike polynomial and its derivative in rho.
-     *
      * @param n the radial degree, 0 or more
      * @param m the azimuthal order, |m| at most n with n - |m| even
      * @param rho the radius, 0 to 1
      * @return the value and the derivative
-     * @throws OrthopolyException when the library rejects the input
      */
     public static DerivativeF32 zernikeRadialWithDerivative(long n, long m, float rho) {
         return Native.run(a -> {
@@ -3512,14 +3441,12 @@ public final class Orthopoly {
 
     /**
      * Zernike polynomial at the polar point (rho, theta).
-     *
      * @param n the radial degree, 0 or more
      * @param m the azimuthal order, |m| at most n with n - |m| even
      * @param rho the radius, 0 to 1
      * @param theta the angle in radians
      * @param norm the normalisation
      * @return the value
-     * @throws OrthopolyException when the library rejects the input
      */
     public static float zernike(long n, long m, float rho, float theta, ZernikeNorm norm) {
         return Native.run(a -> {
@@ -3532,14 +3459,12 @@ public final class Orthopoly {
 
     /**
      * Zernike polynomial and its Cartesian gradient at (x, y).
-     *
      * @param n the radial degree, 0 or more
      * @param m the azimuthal order, |m| at most n with n - |m| even
      * @param x the x coordinate, inside the unit disc
      * @param y the y coordinate, inside the unit disc
      * @param norm the normalisation
      * @return the value and the gradient
-     * @throws OrthopolyException when the library rejects the input
      */
     public static GradientF32 zernikeWithGradient(long n, long m, float x, float y, ZernikeNorm norm) {
         return Native.run(a -> {
@@ -3554,14 +3479,12 @@ public final class Orthopoly {
 
     /**
      * Wavefront sum of the Zernike terms at the polar point (rho, theta).
-     *
      * @param coeffs the coefficients, from index 0
      * @param order the index order
      * @param norm the normalisation
      * @param rho the radius, 0 to 1
      * @param theta the angle in radians
      * @return the value
-     * @throws OrthopolyException when the library rejects the input
      */
     public static float zernikeWavefront(float[] coeffs, ZernikeOrder order, ZernikeNorm norm, float rho, float theta) {
         return Native.run(a -> {
@@ -3575,14 +3498,12 @@ public final class Orthopoly {
 
     /**
      * Wavefront sum and its Cartesian gradient at (x, y).
-     *
      * @param coeffs the coefficients, from index 0
      * @param order the index order
      * @param norm the normalisation
      * @param x the x coordinate
      * @param y the y coordinate
      * @return the value and the gradient
-     * @throws OrthopolyException when the library rejects the input
      */
     public static GradientF32 zernikeWavefrontWithGradient(float[] coeffs, ZernikeOrder order, ZernikeNorm norm, float x, float y) {
         return Native.run(a -> {
@@ -3598,7 +3519,6 @@ public final class Orthopoly {
 
     /**
      * Least-squares fit of ncoeffs Zernike coefficients to values at the points (xs, ys).
-     *
      * @param order the index order
      * @param norm the normalisation
      * @param xs the x coordinates
@@ -3606,7 +3526,6 @@ public final class Orthopoly {
      * @param values the values at the points
      * @param ncoeffs the number of coefficients, 1 or more
      * @return an array of ncoeffs coefficients
-     * @throws OrthopolyException when the library rejects the input
      */
     public static float[] zernikeFit(ZernikeOrder order, ZernikeNorm norm, float[] xs, float[] ys, float[] values, int ncoeffs) {
         return Native.run(a -> {
@@ -3627,12 +3546,10 @@ public final class Orthopoly {
 
     /**
      * Rms wavefront error of the coefficients, piston left out.
-     *
      * @param coeffs the coefficients, from index 0
      * @param order the index order
      * @param norm the normalisation
      * @return the value
-     * @throws OrthopolyException when the library rejects the input
      */
     public static float zernikeRms(float[] coeffs, ZernikeOrder order, ZernikeNorm norm) {
         return Native.run(a -> {
@@ -3646,12 +3563,10 @@ public final class Orthopoly {
 
     /**
      * Rms wavefront error of the coefficients, piston kept.
-     *
      * @param coeffs the coefficients, from index 0
      * @param order the index order
      * @param norm the normalisation
      * @return the value
-     * @throws OrthopolyException when the library rejects the input
      */
     public static float zernikeRmsTotal(float[] coeffs, ZernikeOrder order, ZernikeNorm norm) {
         return Native.run(a -> {
@@ -3665,10 +3580,8 @@ public final class Orthopoly {
 
     /**
      * Length of the work buffer of the fit, (ncoeffs + 1)^2.
-     *
      * @param ncoeffs the number of coefficients
      * @return the length
-     * @throws OrthopolyException when the library rejects the input
      */
     public static long zernikeFitWorkLen(long ncoeffs) {
         return Native.run(a -> {
@@ -3678,10 +3591,8 @@ public final class Orthopoly {
 
     /**
      * Converts the Osa index j to (n, m).
-     *
      * @param j the index, 0 or more for Osa, 1 or more for Noll
      * @return n and m
-     * @throws OrthopolyException when the library rejects the input
      */
     public static ZernikeIndex zernikeOsaToNm(long j) {
         return Native.run(a -> {
@@ -3695,10 +3606,8 @@ public final class Orthopoly {
 
     /**
      * Converts the Noll index j to (n, m).
-     *
      * @param j the index, 0 or more for Osa, 1 or more for Noll
      * @return n and m
-     * @throws OrthopolyException when the library rejects the input
      */
     public static ZernikeIndex zernikeNollToNm(long j) {
         return Native.run(a -> {
@@ -3712,11 +3621,9 @@ public final class Orthopoly {
 
     /**
      * Converts (n, m) to the Osa index j.
-     *
      * @param n the radial degree, 0 or more
      * @param m the azimuthal order
      * @return the index j
-     * @throws OrthopolyException when the library rejects the input
      */
     public static long zernikeNmToOsa(long n, long m) {
         return Native.run(a -> {
@@ -3729,11 +3636,9 @@ public final class Orthopoly {
 
     /**
      * Converts (n, m) to the Noll index j.
-     *
      * @param n the radial degree, 0 or more
      * @param m the azimuthal order
      * @return the index j
-     * @throws OrthopolyException when the library rejects the input
      */
     public static long zernikeNmToNoll(long n, long m) {
         return Native.run(a -> {

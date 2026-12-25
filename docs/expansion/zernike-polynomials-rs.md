@@ -105,4 +105,4 @@ Citation: method by name, `read: none`, `locator: missing`. No constant is fitte
 
 ## Languages
 
-C (`capi/`), C# (`csharp/`), Java (`java/`) and Python ctypes (`python/`) and Perl (`perl/`, module `Math::RiceMath::Orthopoly::Special`) and R (`r/`, functions `op_*`) have these functions. Python pyo3, Fortran, MATLAB and Excel do not have them yet; COBOL calls them directly (`cobol/README.md`).
+C (`capi/`), C# (`csharp/`), Java (`java/`) and Python ctypes (`python/`) have these functions. Python pyo3, Perl, R, Fortran, MATLAB and Excel do not have them yet; COBOL calls them directly (`cobol/README.md`).
