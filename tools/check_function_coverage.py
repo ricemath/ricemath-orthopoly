@@ -2,10 +2,11 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 """Function coverage check: COBOL, Fortran and R against the C headers.
 
-Reads only source files of the repository (no logfile, no state file). A C function that a language
-lacks needs an entry in REASONS (one line of reason). The check fails for a missing function without a
-reason, for a stale reason (the function now exists), and for a reason that names a function
-that is not in the C headers. Standard library only. Run: python3 -I tools/check_function_coverage.py
+Reads only source files of the repository (no logfile, no state file). A C function that a
+language lacks needs an entry in REASONS (one line of reason). The check fails for a missing
+function without a reason, for a stale reason (the function now exists), and for a reason that
+names a function that is not in the C headers. Standard library only.
+Run: python3 -I tools/check_function_coverage.py
 Self-test: python3 -I tools/check_function_coverage.py --self-test
 """
 
