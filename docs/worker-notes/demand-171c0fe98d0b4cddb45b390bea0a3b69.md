@@ -1,2 +1,0 @@
-- Plan: coverage already complete (18/18). Add temp-copy removal test in tests/cobol_uncertain_coverage.rs, gate step, page test, docs, changelog.
-- Done: removal test, gate step, docs, changelog. Tests pass.
