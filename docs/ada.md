@@ -1869,3 +1869,541 @@ For the other languages, see the links in the first line. All functions are desc
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-orthopoly/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-orthopoly/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+### Zernike_Radial
+
+**In plain words:** Tells you the radial polynomial `R(n, |m|)` of a Zernike term at the radius `Rho`. Use it when you need only the radial part.
+
+**Ada call:** in the package `Ricemath_Orthopoly_Zernike`.
+
+```ada
+function Zernike_Radial (N : Natural; M : Integer; Rho : Base.Real)
+   return Base.Value_Result;
+```
+
+**Inputs:**
+
+- **`N`**: the radial order, from 0 to `Max_Order`.
+- **`M`**: the azimuthal order; `abs M` is at most `N` and `N - abs M` is even.
+- **`Rho`**: the radius in units of the disc radius, from 0 to 1.
+
+**Units:** No unit. `Rho` is a fraction of the disc radius.
+
+**Result:** The value, with `R = 1` at the rim (`Rho = 1`).
+
+**Errors:** the kind and the text come from `Base.Error`.
+
+- `N` is above `Max_Order` (error `Order_Too_Large`, name `n`).
+- `M` does not fit `N` (name `m`).
+- `Rho` is NaN or outside 0 to 1 (name `rho`).
+
+**Example:**
+
+```ada
+package Pkg is new Ricemath_Orthopoly_Zernike (Base);
+declare
+R : constant Base.Value_Result := Pkg.Zernike_Radial (2, 0, 0.5);
+--  R.Value is -0.5
+begin
+   null;
+end;
+```
+
+### Zernike_Radial_With_Derivative
+
+**In plain words:** Tells you the radial polynomial and its slope in `Rho`.
+
+**Ada call:** in the package `Ricemath_Orthopoly_Zernike`.
+
+```ada
+function Zernike_Radial_With_Derivative (N : Natural; M : Integer;
+   Rho : Base.Real) return Base.Derivative_Result;
+```
+
+**Inputs:**
+
+- **`N`**: the radial order.
+- **`M`**: the azimuthal order.
+- **`Rho`**: the radius, from 0 to 1.
+
+**Units:** No unit.
+
+**Result:** The value and the derivative `d value / d Rho` (fields `Value` and `Derivative`).
+
+**Errors:** the kind and the text come from `Base.Error`.
+
+- `N` is above `Max_Order` (error `Order_Too_Large`, name `n`).
+- `M` does not fit `N` (name `m`).
+- `Rho` is outside 0 to 1 (name `rho`).
+
+**Example:**
+
+```ada
+package Pkg is new Ricemath_Orthopoly_Zernike (Base);
+declare
+R : constant Base.Derivative_Result :=
+  Pkg.Zernike_Radial_With_Derivative (2, 0, 0.5);
+--  R.Value is -0.5, R.Derivative is 2.0
+begin
+   null;
+end;
+```
+
+### Zernike
+
+**In plain words:** Tells you the value of one Zernike term at the polar point (`Rho`, `Theta`). A positive `M` is the cosine term, a negative `M` the sine term.
+
+**Ada call:** in the package `Ricemath_Orthopoly_Zernike`.
+
+```ada
+function Zernike (N : Natural; M : Integer; Rho, Theta : Base.Real;
+   Norm : Normalisation) return Base.Value_Result;
+```
+
+**Inputs:**
+
+- **`N`, `M`**: the orders.
+- **`Rho`**: the radius, from 0 to 1.
+- **`Theta`**: the angle in radians.
+- **`Norm`**: `Unit` (value 1 at the rim) or `Orthonormal` (mean square 1 on the disc).
+
+**Units:** `Theta` is in radians. `Rho` is a fraction of the disc radius.
+
+**Result:** The value of the term.
+
+**Errors:** the kind and the text come from `Base.Error`.
+
+- `N` is above `Max_Order` (error `Order_Too_Large`, name `n`).
+- `M` does not fit `N` (name `m`).
+- `Rho` is outside 0 to 1 (name `rho`).
+- `Theta` is NaN or infinite (name `theta`).
+
+**Example:**
+
+```ada
+package Pkg is new Ricemath_Orthopoly_Zernike (Base);
+declare
+R : constant Base.Value_Result := Pkg.Zernike (2, 0, 0.5, 0.0, Pkg.Unit);
+--  R.Value is -0.5
+begin
+   null;
+end;
+```
+
+### Zernike_With_Gradient
+
+**In plain words:** Tells you the value of one Zernike term at the point (`X`, `Y`) and its slopes in `X` and `Y`. The slopes stay finite at the centre.
+
+**Ada call:** in the package `Ricemath_Orthopoly_Zernike`.
+
+```ada
+function Zernike_With_Gradient (N : Natural; M : Integer; X, Y : Base.Real;
+   Norm : Normalisation) return Gradient_Result;
+```
+
+**Inputs:**
+
+- **`N`, `M`**: the orders.
+- **`X`, `Y`**: the point; the distance to the centre is at most 1.
+- **`Norm`**: `Unit` or `Orthonormal`.
+
+**Units:** `X` and `Y` are fractions of the disc radius.
+
+**Result:** The value and the derivatives (fields `Value`, `Dx` and `Dy`).
+
+**Errors:** the kind and the text come from `Base.Error`.
+
+- `N` is above `Max_Order` (error `Order_Too_Large`, name `n`).
+- `M` does not fit `N` (name `m`).
+- `X` or `Y` is NaN, infinite or outside the unit disc (name `x` or `y`).
+
+**Example:**
+
+```ada
+package Pkg is new Ricemath_Orthopoly_Zernike (Base);
+declare
+R : constant Pkg.Gradient_Result :=
+  Pkg.Zernike_With_Gradient (1, 1, 0.5, 0.0, Pkg.Unit);
+--  R.Value is 0.5, R.Dx is 1.0, R.Dy is 0.0
+begin
+   null;
+end;
+```
+
+### Osa_To_Nm
+
+**In plain words:** Tells you the orders (`N`, `M`) of the OSA/ANSI index `J`, counted from 0.
+
+**Ada call:** in the package `Ricemath_Orthopoly_Zernike`.
+
+```ada
+function Osa_To_Nm (J : Natural) return Order_Result;
+```
+
+**Inputs:**
+
+- **`J`**: the OSA index, from 0.
+
+**Units:** No unit.
+
+**Result:** The orders (fields `N` and `M`).
+
+**Errors:** the kind and the text come from `Base.Error`.
+
+- `J` gives an order above `Max_Order` (error `Order_Too_Large`, name `j`).
+
+**Example:**
+
+```ada
+package Pkg is new Ricemath_Orthopoly_Zernike (Base);
+declare
+R : constant Pkg.Order_Result := Pkg.Osa_To_Nm (1);
+--  R.N is 1, R.M is -1
+begin
+   null;
+end;
+```
+
+### Nm_To_Osa
+
+**In plain words:** Tells you the OSA/ANSI index of the term (`N`, `M`).
+
+**Ada call:** in the package `Ricemath_Orthopoly_Zernike`.
+
+```ada
+function Nm_To_Osa (N : Natural; M : Integer) return Index_Result;
+```
+
+**Inputs:**
+
+- **`N`, `M`**: the orders.
+
+**Units:** No unit.
+
+**Result:** The index (field `J`).
+
+**Errors:** the kind and the text come from `Base.Error`.
+
+- `N` is above `Max_Order` (error `Order_Too_Large`, name `n`).
+- `M` does not fit `N` (name `m`).
+
+**Example:**
+
+```ada
+package Pkg is new Ricemath_Orthopoly_Zernike (Base);
+declare
+R : constant Pkg.Index_Result := Pkg.Nm_To_Osa (1, -1);
+--  R.J is 1
+begin
+   null;
+end;
+```
+
+### Noll_To_Nm
+
+**In plain words:** Tells you the orders (`N`, `M`) of the Noll index `J`, counted from 1.
+
+**Ada call:** in the package `Ricemath_Orthopoly_Zernike`.
+
+```ada
+function Noll_To_Nm (J : Natural) return Order_Result;
+```
+
+**Inputs:**
+
+- **`J`**: the Noll index, from 1.
+
+**Units:** No unit.
+
+**Result:** The orders (fields `N` and `M`).
+
+**Errors:** the kind and the text come from `Base.Error`.
+
+- `J` is 0 (name `j`).
+- `J` gives an order above `Max_Order` (error `Order_Too_Large`, name `j`).
+
+**Example:**
+
+```ada
+package Pkg is new Ricemath_Orthopoly_Zernike (Base);
+declare
+R : constant Pkg.Order_Result := Pkg.Noll_To_Nm (5);
+--  R.N is 2, R.M is -2
+begin
+   null;
+end;
+```
+
+### Nm_To_Noll
+
+**In plain words:** Tells you the Noll index of the term (`N`, `M`).
+
+**Ada call:** in the package `Ricemath_Orthopoly_Zernike`.
+
+```ada
+function Nm_To_Noll (N : Natural; M : Integer) return Index_Result;
+```
+
+**Inputs:**
+
+- **`N`, `M`**: the orders.
+
+**Units:** No unit.
+
+**Result:** The index (field `J`).
+
+**Errors:** the kind and the text come from `Base.Error`.
+
+- `N` is above `Max_Order` (error `Order_Too_Large`, name `n`).
+- `M` does not fit `N` (name `m`).
+
+**Example:**
+
+```ada
+package Pkg is new Ricemath_Orthopoly_Zernike (Base);
+declare
+R : constant Pkg.Index_Result := Pkg.Nm_To_Noll (2, -2);
+--  R.J is 5
+begin
+   null;
+end;
+```
+
+### Zernike_Wavefront
+
+**In plain words:** Tells you the sum of the terms, each times its coefficient, at the polar point (`Rho`, `Theta`).
+
+**Ada call:** in the package `Ricemath_Orthopoly_Zernike`.
+
+```ada
+function Zernike_Wavefront (Coeffs : Base.Real_Array; Order : Index_Order;
+   Norm : Normalisation; Rho, Theta : Base.Real) return Base.Value_Result;
+```
+
+**Inputs:**
+
+- **`Coeffs`**: the coefficients, in the unit of the wavefront.
+- **`Order`**: `Osa` (from 0) or `Noll` (from 1).
+- **`Norm`**: `Unit` or `Orthonormal`.
+- **`Rho`, `Theta`**: the point; `Theta` in radians.
+
+**Units:** The wavefront has the unit of the coefficients.
+
+**Result:** The wavefront value.
+
+**Errors:** the kind and the text come from `Base.Error`.
+
+- `Coeffs` is empty (error `Empty_Slice`, name `coeffs`).
+- A coefficient is NaN or infinite (name `coeffs`).
+- `Rho` is outside 0 to 1 (name `rho`).
+
+**Example:**
+
+```ada
+package Pkg is new Ricemath_Orthopoly_Zernike (Base);
+declare
+R : constant Base.Value_Result :=
+  Pkg.Zernike_Wavefront ([0.0, 0.0, 0.0, 0.0, 1.0], Pkg.Osa, Pkg.Unit,
+    0.5, 0.0);
+--  R.Value is -0.5
+begin
+   null;
+end;
+```
+
+### Zernike_Wavefront_With_Gradient
+
+**In plain words:** Tells you the wavefront at (`X`, `Y`) and its slopes in `X` and `Y`.
+
+**Ada call:** in the package `Ricemath_Orthopoly_Zernike`.
+
+```ada
+function Zernike_Wavefront_With_Gradient (Coeffs : Base.Real_Array;
+   Order : Index_Order; Norm : Normalisation; X, Y : Base.Real)
+   return Gradient_Result;
+```
+
+**Inputs:**
+
+- **`Coeffs`**: the coefficients.
+- **`Order`**: `Osa` or `Noll`.
+- **`Norm`**: `Unit` or `Orthonormal`.
+- **`X`, `Y`**: the point in the unit disc.
+
+**Units:** The wavefront has the unit of the coefficients.
+
+**Result:** The value and the derivatives (fields `Value`, `Dx` and `Dy`).
+
+**Errors:** the kind and the text come from `Base.Error`.
+
+- `Coeffs` is empty (error `Empty_Slice`, name `coeffs`).
+- `X` or `Y` is outside the unit disc (name `x`).
+
+**Example:**
+
+```ada
+package Pkg is new Ricemath_Orthopoly_Zernike (Base);
+declare
+R : constant Pkg.Gradient_Result :=
+  Pkg.Zernike_Wavefront_With_Gradient ([0.0, 1.0], Pkg.Osa, Pkg.Unit,
+    0.5, 0.0);
+--  R.Dy is 1.0
+begin
+   null;
+end;
+```
+
+### Zernike_Fit_Work_Len
+
+**In plain words:** Tells you how many work cells `Zernike_Fit` needs for `Ncoeffs` coefficients: `(Ncoeffs + 1)^2`.
+
+**Ada call:** in the package `Ricemath_Orthopoly_Zernike`.
+
+```ada
+function Zernike_Fit_Work_Len (Ncoeffs : Natural) return Natural;
+```
+
+**Inputs:**
+
+- **`Ncoeffs`**: the number of coefficients.
+
+**Units:** No unit.
+
+**Result:** A whole number.
+
+**Errors:** the kind and the text come from `Base.Error`.
+
+- None.
+
+**Example:**
+
+```ada
+package Pkg is new Ricemath_Orthopoly_Zernike (Base);
+declare
+Ada.Text_IO.Put_Line (Natural'Image (Pkg.Zernike_Fit_Work_Len (6)));  --  49
+begin
+   null;
+end;
+```
+
+### Zernike_Fit
+
+**In plain words:** Finds the coefficients that fit samples of a wavefront by least squares (Givens rotations). Use it to describe measured data with Zernike terms.
+
+**Ada call:** in the package `Ricemath_Orthopoly_Zernike`.
+
+```ada
+procedure Zernike_Fit (Order : Index_Order; Norm : Normalisation;
+   Xs, Ys, Values : Base.Real_Array; Coeffs : in out Base.Real_Array;
+   Work : in out Base.Real_Array; Result : out Base.Error);
+```
+
+**Inputs:**
+
+- **`Order`, `Norm`**: the numbering and the scale.
+- **`Xs`, `Ys`**: the sample points in the unit disc.
+- **`Values`**: the measured values, one for each point.
+- **`Coeffs`**: receives one coefficient for each term; its length sets the number of terms.
+- **`Work`**: work memory of `Zernike_Fit_Work_Len (Coeffs'Length)` cells.
+
+**Units:** The coefficients have the unit of `Values`.
+
+**Result:** `Coeffs` holds the fit. `Result` has kind `Okay`.
+
+**Errors:** the kind and the text come from `Base.Error`.
+
+- `Coeffs` or `Xs` is empty (error `Empty_Slice`).
+- `Ys`, `Values` or `Work` has the wrong length (error `Length_Mismatch`).
+- Fewer points than coefficients, or points that do not fix the coefficients (name `points`).
+- A point outside the disc (name `x`).
+
+**Example:**
+
+```ada
+package Pkg is new Ricemath_Orthopoly_Zernike (Base);
+declare
+Pkg.Zernike_Fit (Pkg.Osa, Pkg.Orthonormal, Xs, Ys, Values, Coeffs, Work,
+  Failed);
+--  Failed.Kind is Okay
+begin
+   null;
+end;
+```
+
+### Zernike_Rms
+
+**In plain words:** Tells you the root mean square of the wavefront, with the piston term left out.
+
+**Ada call:** in the package `Ricemath_Orthopoly_Zernike`.
+
+```ada
+function Zernike_Rms (Coeffs : Base.Real_Array; Order : Index_Order;
+   Norm : Normalisation) return Base.Value_Result;
+```
+
+**Inputs:**
+
+- **`Coeffs`**: the coefficients.
+- **`Order`**: `Osa` or `Noll`.
+- **`Norm`**: `Unit` or `Orthonormal`.
+
+**Units:** The result has the unit of the coefficients.
+
+**Result:** The rms value.
+
+**Errors:** the kind and the text come from `Base.Error`.
+
+- `Coeffs` is empty (error `Empty_Slice`, name `coeffs`).
+- A coefficient is NaN or infinite (name `coeffs`).
+
+**Example:**
+
+```ada
+package Pkg is new Ricemath_Orthopoly_Zernike (Base);
+declare
+R : constant Base.Value_Result :=
+  Pkg.Zernike_Rms ([3.0, 3.0, 4.0], Pkg.Osa, Pkg.Orthonormal);
+--  R.Value is 5.0
+begin
+   null;
+end;
+```
+
+### Zernike_Rms_Total
+
+**In plain words:** Tells you the root mean square of the wavefront, with the piston term kept.
+
+**Ada call:** in the package `Ricemath_Orthopoly_Zernike`.
+
+```ada
+function Zernike_Rms_Total (Coeffs : Base.Real_Array; Order : Index_Order;
+   Norm : Normalisation) return Base.Value_Result;
+```
+
+**Inputs:**
+
+- **`Coeffs`**: the coefficients.
+- **`Order`**: `Osa` or `Noll`.
+- **`Norm`**: `Unit` or `Orthonormal`.
+
+**Units:** The result has the unit of the coefficients.
+
+**Result:** The rms value.
+
+**Errors:** the kind and the text come from `Base.Error`.
+
+- `Coeffs` is empty (error `Empty_Slice`, name `coeffs`).
+- A coefficient is NaN or infinite (name `coeffs`).
+
+**Example:**
+
+```ada
+package Pkg is new Ricemath_Orthopoly_Zernike (Base);
+declare
+R : constant Base.Value_Result :=
+  Pkg.Zernike_Rms_Total ([3.0, 4.0], Pkg.Osa, Pkg.Orthonormal);
+--  R.Value is 5.0
+begin
+   null;
+end;
+```
