@@ -3,7 +3,7 @@
 ## Unreleased
 
 - C#, Java, Python (ctypes): the associated Legendre functions, spherical harmonics and Zernike polynomials of the C library now have methods in C# and Java (`double` and `float`) and functions in Python; tests compare them with `tests/fixtures/assoc_legendre.tsv` and `zernike.tsv`.
-- COBOL: new test `tests/cobol_uncertain_coverage.rs` computes, on each run, the functions with a `_u` or `_propagate` form in `capi/include/` and names those with no -U entry in `cobol/`. It finds none missing today. It is not yet in `tools/gate.sh`.
+- COBOL: new test `tests/cobol_uncertain_coverage.rs` computes, on each run, the functions with a `_u` or `_propagate` form in `capi/include/` and names those with no -U entry in `cobol/`. It finds none missing today. The gate runs it as its own step, and a test on a temporary copy of `cobol/` with one entry removed shows that the check names the removed function.
 
 - Python: the workflow `wheels.yml` builds a source package that needs no built C library and wheels for free-threaded Python 3.14t (feature `free-threaded`); the artifacts are named `extra-...` and are not published.
 - COBOL: a user page `cobol/README.md` for every C call (series, recurrence, Gauss-from-recurrence, family and the all-orders and derivative calls are called directly with `CALL`, so no wrapper is needed); new test `cobol/tests/test_series.cob` and example `error.cob`; the gate runs the tests of `fortran/` and `cobol/`. The `_u` calls pass a structure by value and are named on the page as not available in COBOL (use `_propagate`).
