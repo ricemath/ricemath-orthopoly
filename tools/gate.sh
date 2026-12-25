@@ -117,7 +117,7 @@ step "python/pyproject.toml has the version of the root Cargo.toml (standard-lib
 python3 -I tools/check_versions.py --self-test
 python3 -I tools/check_versions.py
 
-step "COBOL, Fortran and R have each C function or a reason (function coverage)"
+step "function coverage: each C function in COBOL, Fortran and R or listed with a reason"
 python3 -I tools/check_function_coverage.py --self-test
 python3 -I tools/check_function_coverage.py
 
