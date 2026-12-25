@@ -282,6 +282,7 @@ with Chebyshev_Discrete_Tests;
 with Crate_Tests;
 with Doc_Tests;
 with Gauss_Chebyshev_Tests;
+with Gauss_Classical_Tests;
 with Gauss_Legendre_Tests;
 with Gegenbauer_Golub_Tests;
 with Hermite_Jacobi_Tests;
@@ -294,6 +295,8 @@ procedure Run_Tests is
    package Caller is new AUnit.Test_Caller (Crate_Tests.Test);
    package Uncertain_Caller is new AUnit.Test_Caller (Uncertain_Tests.Test);
    package Gauss_Caller is new AUnit.Test_Caller (Gauss_Chebyshev_Tests.Test);
+   package Classical_Caller is new
+     AUnit.Test_Caller (Gauss_Classical_Tests.Test);
    package Legendre_Caller is new
      AUnit.Test_Caller (Gauss_Legendre_Tests.Test);
    package Chebyshev_Caller is new
@@ -327,6 +330,9 @@ procedure Run_Tests is
       Result.Add_Test
         (Gauss_Caller.Create
            ("gauss chebyshev replay", Gauss_Chebyshev_Tests.Replay'Access));
+      Result.Add_Test
+        (Classical_Caller.Create
+           ("gauss classical replay", Gauss_Classical_Tests.Replay'Access));
       Result.Add_Test
         (Legendre_Caller.Create
            ("gauss legendre replay", Gauss_Legendre_Tests.Replay'Access));
