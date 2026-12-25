@@ -8,8 +8,8 @@ differentiation at 50 digits. No Rust code is read or called. Run:
 """
 
 import pathlib
-from typing import Any
 from collections.abc import Callable, Iterator
+from typing import Any
 
 import mpmath
 from mpmath import mp, mpf
@@ -85,7 +85,7 @@ def rec_rows() -> list[str]:
             for k in orders:
                 for ps in plist:
                     args = tuple(mpf(v) for v in ps)
-                    inputs = ",".join(str(_nstr(a, 20)) for a in args)
+                    inputs = ",".join(_nstr(a, 20) for a in args)
 
                     def fn(
                         *a: Any,
@@ -100,9 +100,9 @@ def rec_rows() -> list[str]:
                         mpmath.diff(fn, args, tuple(1 if j == i else 0 for j in range(np_)))
                         for i in range(np_)
                     ]
-                    vtxt = str(_nstr(val, 30))
+                    vtxt = _nstr(val, 30)
                     out.append("\t".join([f"{name}_{which}", "value", str(k), inputs, vtxt]))
-                    gs = ",".join(str(_nstr(g, 30)) for g in grads)
+                    gs = ",".join(_nstr(g, 30) for g in grads)
                     out.append("\t".join([f"{name}_{which}", "deriv", str(k), inputs, gs]))
     return out
 
