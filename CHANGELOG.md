@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- COBOL: copybook `rm-uncertain.cpy`, the example `uncertain.cob` and a user page for the measured `_propagate` calls; plain calls do not change.
 - C archive: the release has an archive for Windows on ARM64 (`aarch64-pc-windows-msvc`) and extra archives for Linux and Windows x86-64 at levels `x86-64-v3` and `x86-64-v4` (built without fused multiply-add and replayed against the baseline results); the normal archives do not change.
 - R: the README names which of `op_eval_all` and `op_eval_derivative` stands for each C function `<name>_all` and `<name>_with_derivative`; no new function is needed.
 - Rust: new module `assoc_legendre` with associated Legendre functions (plain, orthonormal, Schmidt), angle derivatives, full tables and real and complex spherical harmonics at one point; other languages follow.
