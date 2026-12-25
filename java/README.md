@@ -9,8 +9,30 @@ It needs Java 22 or later and no third-party Java package.
 
 ## Install
 
-Add one dependency. The jar from Maven Central holds the C library for each platform,
-so there is no C library to install.
+The package is not on Maven Central yet. Until then, build it from the source.
+You need Java 22 or later and a Rust toolchain. Run these steps in a copy of this repository.
+
+1. Build the C library:
+
+```sh
+cargo build --release -p ricemath-orthopoly-capi
+```
+
+2. Compile the sources and put the classes in a jar:
+
+```sh
+mkdir -p classes
+javac --release 22 -d classes java/src/main/java/com/ricemath/orthopoly/*.java
+jar --create --file orthopoly.jar -C classes .
+```
+
+3. Run your program with the system property `ricemath.orthopoly.lib` set to the full path of the C library
+(in `target/release/` of the copy).
+
+When the package is on Maven Central, this command installs it:
+
+The jar from Maven Central will hold the C library for each platform,
+so there will be no C library to install.
 
 Maven:
 
@@ -34,15 +56,6 @@ The loader writes the file of your platform to a private temporary folder of the
 loads it and removes it when the process ends.
 A platform that the jar does not hold gives an error that names the platform and the
 property `ricemath.orthopoly.lib`.
-
-To build from the [Java sources](https://github.com/ricemath/ricemath-orthopoly/tree/main/java)
-with your own C library, compile the sources and put the classes in a jar:
-
-```sh
-mkdir -p classes
-javac --release 22 -d classes java/src/main/java/com/ricemath/orthopoly/*.java
-jar --create --file orthopoly.jar -C classes .
-```
 
 Use `-Dricemath.orthopoly.lib=/absolute/path/libricemath_orthopoly_capi.so`
 to select the C library. On macOS the file is `libricemath_orthopoly_capi.dylib`;

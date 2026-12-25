@@ -9,7 +9,7 @@ You can use it with `Float` or `Long_Float`.
 
 ## Install
 
-- With Alire: `alr with ricemath_orthopoly`.
+- With Alire, from a copy of this repository: run `alr with ricemath_orthopoly --use=<path of the copy>/ada`. The crate `ricemath_orthopoly` is not in the Alire index yet, so `alr with ricemath_orthopoly` alone does not work today. In the future, all Ada libraries of this project will go into one crate with the name `ricemath`.
 - From a clone: build `ada/ricemath_orthopoly.gpr` with `gprbuild -P ada/ricemath_orthopoly.gpr`, then add `with "ricemath_orthopoly.gpr";` to your project file.
 - Use GNAT with Ada 2022 support (`-gnat2022`).
 

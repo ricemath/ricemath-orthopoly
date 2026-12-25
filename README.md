@@ -13,7 +13,7 @@ It uses three-term recurrences, Golub–Welsch, Clenshaw summation, Stieltjes an
 - It supports `f32` and `f64`.
 - All transcendental math uses `libm`. See [platform checks and limitations](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/platforms.md).
 
-There is also a native Ada port. Install it with `alr with ricemath_orthopoly` and read the [Ada page](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/ada.md).
+There is also a native Ada port. The package is not on the Alire index yet. To use it today, build it from the source with the steps on the [Ada page](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/ada.md).
 
 ## Install
 
