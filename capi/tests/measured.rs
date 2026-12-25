@@ -134,7 +134,11 @@ fn complete_measured_api() {
         }
     }
     // Parameter order is the plain order: x is always last.
-    for line in hdr.lines().filter(|l| l.starts_with("int32_t ")) {
+    // recurrence_coefficients has no x: its inputs are the parameters a and b.
+    for line in hdr
+        .lines()
+        .filter(|l| l.starts_with("int32_t ") && !l.contains("_recurrence_coefficients"))
+    {
         let last_input = line.rfind(" x,").or_else(|| line.rfind(" x "));
         assert!(last_input.is_some() || line.contains(" x, "), "{line}");
     }
