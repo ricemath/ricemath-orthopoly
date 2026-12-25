@@ -200,6 +200,8 @@ Excel column: one column for both add-ins, `excel/` (`excel/tests/replay.test.ts
 | `rm_orthopoly_status_name` | R | N | N | N | N | N | N | R | N |
 | `rm_orthopoly_version` | R | R | R | N | R | R | R | R | N |
 | `rm_orthopoly_max_order` | R | R | R | N | R | R | N | R | N |
+| `rm_orthopoly_complex_spherical_harmonic` | R | N | N | N | R | N | R | N | N |
+| `rm_orthopoly_real_spherical_harmonic` | R | N | N | N | R | N | R | N | N |
 | `rm_orthopoly_assoc_legendre_p` | R | N | N | N | R | N | R | N | N |
 | `rm_orthopoly_assoc_legendre_p_with_dtheta` | R | N | N | N | R | N | R | N | N |
 | `rm_orthopoly_assoc_legendre_p_all` | R | N | N | N | R | N | R | N | N |
