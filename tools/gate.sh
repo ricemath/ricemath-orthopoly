@@ -332,6 +332,20 @@ awk '
 test -s target/capi/fortran-demo.expected
 diff -u target/capi/fortran-demo.expected target/capi/fortran-demo.actual
 
+step "COBOL: tests of cobol/tests build over the C library and replay the fixtures; examples print their recorded output"
+type -P cobc >/dev/null || fail "required tool cobc is not installed"
+mkdir -p target/cobol
+for cobsrc in cobol/tests/*.cob; do
+  cobname=$(basename "$cobsrc" .cob)
+  cobc -x -free -static -Wall -I cobol/copy -o "target/cobol/$cobname" "$cobsrc" target/release/libricemath_orthopoly_capi.a -lm -lpthread -ldl
+  "target/cobol/$cobname" tests/fixtures
+done
+for cobex in example uncertain; do
+  cobc -x -free -static -I cobol/copy -o "target/cobol/ex-$cobex" "cobol/examples/$cobex.cob" target/release/libricemath_orthopoly_capi.a -lm -lpthread -ldl
+  "target/cobol/ex-$cobex" > "target/cobol/ex-$cobex.actual"
+  diff -u "cobol/examples/$cobex.out" "target/cobol/ex-$cobex.actual"
+done
+
 step "WebAssembly: module builds; wrapper smoke test and types check under Node"
 cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-orthopoly-wasm
 mkdir -p target/wasm

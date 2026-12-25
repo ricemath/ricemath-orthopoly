@@ -196,19 +196,20 @@ EVAL-ROW.
             END-IF
             CALL "rm_orthopoly_jacobi_p" USING BY VALUE N BY VALUE A BY VALUE B
                 BY VALUE X BY REFERENCE YP BY REFERENCE ERR-AREA RETURNING RC
-            IF YP - O > TOL OR O - YP > TOL
+            IF YP NOT = O AND (YP - O > TOL OR O - YP > TOL)
                 PERFORM FAIL
             END-IF
         WHEN OTHER
             CONTINUE
     END-EVALUATE
     ADD 1 TO CHECKED
+    *> GnuCOBOL subtracts IEEE -0 badly, so equal values are accepted before the tolerance test.
     IF FLD(1) NOT = "legendre_p" AND FLD(1) NOT = "jacobi_p" AND N < 2000
-        IF YALL - O > TOL OR O - YALL > TOL DISPLAY "yall" PERFORM FAIL END-IF
+        IF YALL NOT = O AND (YALL - O > TOL OR O - YALL > TOL) PERFORM FAIL END-IF
     END-IF
-    IF Y - O > TOL OR O - Y > TOL DISPLAY "y" PERFORM FAIL END-IF
+    IF Y NOT = O AND (Y - O > TOL OR O - Y > TOL) PERFORM FAIL END-IF
     COMPUTE TOL = K * EPS * DMAG + 1.0E-300
-    IF DY - D > TOL OR D - DY > TOL DISPLAY "dy" PERFORM FAIL END-IF.
+    IF DY NOT = D AND (DY - D > TOL OR D - DY > TOL) PERFORM FAIL END-IF.
 
 CHECK-ALL-LEGENDRE.
     CONTINUE.
@@ -280,9 +281,8 @@ GAUSS-ROW.
         IF RC NOT = 0
             PERFORM FAIL
         ELSE
-            DISPLAY "G " FUNCTION TRIM(FLD(1)) " " NN " " IDX " " ND(IDX) " " X " " WT(IDX) " " W " " KX " " KW
-            IF ND(IDX) - X > KX * EPS * S OR X - ND(IDX) > KX * EPS * S PERFORM FAIL END-IF
-            IF WT(IDX) - W > KW * EPS * W OR W - WT(IDX) > KW * EPS * W PERFORM FAIL END-IF
+            IF ND(IDX) NOT = X AND (ND(IDX) - X > KX * EPS * S OR X - ND(IDX) > KX * EPS * S) PERFORM FAIL END-IF
+            IF WT(IDX) NOT = W AND (WT(IDX) - W > KW * EPS * W OR W - WT(IDX) > KW * EPS * W) PERFORM FAIL END-IF
         END-IF
     END-IF.
 
