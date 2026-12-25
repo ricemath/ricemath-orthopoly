@@ -193,14 +193,14 @@ def expand_macros(text: str) -> set[str]:
             if len(args) != len(params):
                 continue
             table = dict(zip(params, args, strict=False))
-            for pat in patterns:
-                found.add(
-                    re.sub(
-                        r"##(\w+?)(?=##|$|[^\w])",
-                        lambda k, table=table: table.get(k.group(1), k.group(1)),
-                        pat,
-                    ).replace("##", "")
-                )
+            found.update(
+                re.sub(
+                    r"##(\w+?)(?=##|$|[^\w])",
+                    lambda k, table=table: table.get(k.group(1), k.group(1)),
+                    pat,
+                ).replace("##", "")
+                for pat in patterns
+            )
     return found
 
 
@@ -269,11 +269,11 @@ def self_test() -> None:
         (root / "r" / "src").mkdir(parents=True)
         (root / "r" / "src" / "o.c").write_text("#define F(n) rm_orthopoly_##n\nF(a)\nF(b)\n")
         none = {}
-        assert check(root, none) == [], "complete coverage passes"
+        assert not check(root, none), "complete coverage passes"
         (root / "r" / "src" / "o.c").write_text("#define F(n) rm_orthopoly_##n\nF(a)\n")
         errs = check(root, none)
         assert errs == ["r: missing function rm_orthopoly_b has no reason entry"], errs
-        assert check(root, {"r": {"rm_orthopoly_b": "why"}}) == [], "reason accepted"
+        assert not check(root, {"r": {"rm_orthopoly_b": "why"}}), "reason accepted"
         errs = check(root, {"r": {"rm_orthopoly_b": "why", "rm_orthopoly_a": "why"}})
         assert errs == ["r: stale reason for rm_orthopoly_a: the function now exists"], errs
         errs = check(root, {"r": {"rm_orthopoly_b": "why", "rm_orthopoly_zz": "why"}})
