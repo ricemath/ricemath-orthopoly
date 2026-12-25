@@ -59,6 +59,8 @@ fn specs() -> Vec<String> {
         // The module `assoc_legendre` has no root re-export and no f32 twin fixture yet; its
         // validation is in tests/assoc_legendre.rs. The binding task adds its page.
         .filter(|spec| field(spec, "module") != Some("assoc_legendre"))
+        // Same for `zernike`: its validation is in tests/zernike.rs; the binding task adds a page.
+        .filter(|spec| field(spec, "module") != Some("zernike"))
         .collect()
 }
 

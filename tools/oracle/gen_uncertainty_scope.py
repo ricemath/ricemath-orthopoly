@@ -44,6 +44,11 @@ def disposition(name: str, signature: str) -> tuple[str, str, str]:
             "l, m, x or theta, phi, phase",
             "deferred",
         ),
+        "zernike::": (
+            "out: uncertainty form deferred; see docs/expansion/zernike-polynomials-rs.md",
+            "n, m, rho, theta or x, y, coefficients",
+            "deferred",
+        ),
     }
     for prefix, row in fixed.items():
         if name.startswith(prefix):
