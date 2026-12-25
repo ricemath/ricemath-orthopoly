@@ -2446,7 +2446,7 @@ Shape parameter limits:
 
 ## Accuracy
 
-The Rust core is compared with reference values that were calculated with mpmath at 60 digits, and with scipy or a second formula. The [validation report](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/validation-report.json) records 45 routines for each of f64 and f32.
+The Rust core is compared with reference values that were calculated with mpmath at 60 digits, and with scipy or a second formula. The [validation report](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/validation-report.json) lists each routine that has reference rows, for f64 and f32.
 
 Each error in the report is a scaled error: the difference from the reference, divided by a size that the report defines. The largest scaled error is 9831.0 for f64 (routine `gauss_radau_legendre`) and 883.0 for f32 (routine `gauss_radau_legendre`). Do not read these as absolute errors. Measured coverage is not a promise of accuracy for each accepted input.
 

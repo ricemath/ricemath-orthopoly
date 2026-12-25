@@ -2497,7 +2497,7 @@ Three more functions have no `float` form. `const char *rm_orthopoly_status_name
 
 ## Accuracy
 
-The library was compared with values from a 60-digit reference computation and with a second source (a numeric package). The comparison covers all 45 routines, each for `f64` and for `f32`. The [validation report](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/validation-report.json) lists each routine.
+The library was compared with values from a 60-digit reference computation and with a second source (a numeric package). The comparison covers each routine that has reference rows, for `f64` and for `f32`. The [validation report](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/validation-report.json) lists each routine.
 
 - The errors are scaled errors: the error divided by the size that the test allows. For values this size is a machine epsilon times a magnitude. For Gauss rules it is a node scale or a weight. So you cannot read them as absolute errors.
 - The largest scaled error for `f64` is 5.317 (routine `gen_laguerre_l_with_derivative`).

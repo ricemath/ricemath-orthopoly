@@ -1900,7 +1900,7 @@ A negative order is an `InvalidInputError`. An order above `MaxOrder` is an `Ord
 
 ## Accuracy
 
-The Rust core was compared with reference values. These were calculated with mpmath at 60 digits, and with scipy or a second formula. The [validation report](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/validation-report.json) records 45 routines for each of `float64` and `float32`.
+The Rust core was compared with reference values. These were calculated with mpmath at 60 digits, and with scipy or a second formula. The [validation report](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/validation-report.json) lists each routine that has reference rows, for `float64` and `float32`.
 
 Each error in the report is a scaled error: the difference from the reference, divided by a size that the report defines. The largest scaled error is 9831.0 for `float64` (routine `gauss_radau_legendre`) and 883.0 for `float32` (routine `gauss_radau_legendre`). Do not read these as absolute errors. Measured coverage is not a promise of accuracy for each accepted input.
 

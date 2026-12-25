@@ -3235,7 +3235,7 @@ Input rules:
 
 ## Accuracy
 
-The [validation report](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/validation-report.json) records 45 routines for each of `f64` and `f32`.
+The [validation report](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/validation-report.json) lists each routine that has reference rows, for `f64` and for `f32`.
 The counts include repeated test replays across routines.
 
 What was compared:
