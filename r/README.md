@@ -193,6 +193,18 @@ In R, the functions with the prefix `op_` above cover these.
 
 Not in this language: chebyshev_t_u, chebyshev_u_u, chebyshev_u_propagate, chebyshev_t_propagate, chebyshev_t_with_derivative_u, chebyshev_t_with_derivative_propagate, chebyshev_u_with_derivative_u, chebyshev_u_with_derivative_propagate, gegenbauer_c_u, gegenbauer_c_propagate, gegenbauer_c_with_derivative_u, gegenbauer_c_with_derivative_propagate, hermite_h_u, hermite_h_propagate, hermite_h_with_derivative_u, hermite_h_with_derivative_propagate, hermite_he_u, hermite_he_propagate, hermite_he_with_derivative_u, hermite_he_with_derivative_propagate, jacobi_p_u, jacobi_p_propagate, jacobi_p_with_derivative_u, jacobi_p_with_derivative_propagate, laguerre_l_u, laguerre_l_propagate, laguerre_l_with_derivative_u, laguerre_l_with_derivative_propagate, gen_laguerre_l_u, gen_laguerre_l_propagate, gen_laguerre_l_with_derivative_u, gen_laguerre_l_with_derivative_propagate, legendre_p_u, legendre_p_propagate, legendre_p_with_derivative_u, legendre_p_with_derivative_propagate, recurrence_coefficients_u, recurrence_coefficients_propagate
 
+## Associated Legendre functions, spherical harmonics and Zernike polynomials
+
+Each of these has one R function with the prefix `op_` and the name of the C call: `op_assoc_legendre_p`, `op_assoc_legendre_p_all`, `op_assoc_legendre_p_orthonormal`, `op_assoc_legendre_p_orthonormal_all`, `op_assoc_legendre_p_orthonormal_with_dtheta`, `op_assoc_legendre_p_schmidt`, `op_assoc_legendre_p_schmidt_all`, `op_assoc_legendre_p_schmidt_with_dtheta`, `op_assoc_legendre_p_with_dtheta`, `op_complex_spherical_harmonic`, `op_real_spherical_harmonic`, `op_zernike`, `op_zernike_fit`, `op_zernike_fit_work_len`, `op_zernike_nm_to_noll`, `op_zernike_nm_to_osa`, `op_zernike_noll_to_nm`, `op_zernike_osa_to_nm`, `op_zernike_radial`, `op_zernike_radial_with_derivative`, `op_zernike_rms`, `op_zernike_rms_total`, `op_zernike_wavefront`, `op_zernike_wavefront_with_gradient`, `op_zernike_with_gradient`.
+
+The plain call comes first:
+
+```r
+op_zernike_radial(4, 0, 0.5)
+```
+
+The arguments are the inputs of the C call in the order of `capi/include/ricemath_orthopoly.h`, with no output pointer and no length: for example `op_assoc_legendre_p(l, m, x, phase)` with `phase` 0 for the Condon-Shortley sign and 1 to leave it out, `op_zernike(n, m, rho, theta, norm)` with `norm` 0 for unit and 1 for orthonormal, `op_zernike_wavefront(coeffs, order, norm, rho, theta)` with `order` 0 for OSA and 1 for Noll, and `op_zernike_fit(order, norm, xs, ys, values, ncoeffs)`. Angles are in radians and `rho` is from 0 to 1. A call gives a number, or a vector when there is more than one result (value and derivative, real and imaginary part, value and gradient). A bad input, such as `m` above `l`, gives an R error with class `ricemath_orthopoly_error`. R has no single precision number, so the `_f32` calls have no R function: use the `double` call. The `_all` table calls and the fit take at most 4096 as `lmax` or `ncoeffs`.
+
 ## Measured inputs (uncertainty)
 
 This section is separate from the plain calls above. You do not need it to use the package.
