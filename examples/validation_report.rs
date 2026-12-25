@@ -330,10 +330,10 @@ fn special_entry<T: Float>(out: &mut Vec<String>, name: &str, a: &Acc, deriv: bo
     );
     let mut metrics = format!("\"rows\":{},\"error_rows\":{}", a.rows, a.error_rows);
     if value {
-        metrics.push_str(&format!(",\"max_o_err\":{:.3e}", a.max_o));
+        metrics = format!("{metrics},\"max_o_err\":{:.3e}", a.max_o);
     }
     if deriv {
-        metrics.push_str(&format!(",\"max_d_err\":{:.3e}", a.max_d));
+        metrics = format!("{metrics},\"max_d_err\":{:.3e}", a.max_d);
     }
     entry::<T>(out, name, &metrics);
 }
@@ -355,7 +355,7 @@ fn fixture_rows(text: &'static str, kinds: &[&str]) -> Vec<Vec<&'static str>> {
         .collect()
 }
 
-fn col<'a>(r: &[&'a str], i: usize) -> ReportResult<&'a str> {
+fn cell<'a>(r: &[&'a str], i: usize) -> ReportResult<&'a str> {
     Ok(r.get(i).ok_or("missing column")?)
 }
 
@@ -367,7 +367,7 @@ fn assoc_arg(s: &str) -> f64 {
     }
 }
 
-/// Tolerance of tests/assoc_legendre.rs: (relative, absolute, slack divisor) or `None` to skip.
+/// Tolerance of `tests/assoc_legendre.rs`: (relative, absolute, slack divisor) or `None` to skip.
 fn assoc_tol<T: Float>(l: usize, arg: f64, deriv: bool, cap: usize) -> Option<(f64, f64, f64)> {
     if is_f32::<T>() {
         return (l <= cap).then_some((2e-4, 1e-5, 1.0));
@@ -391,7 +391,6 @@ fn assoc_sign(phase: Phase, m: usize) -> f64 {
 }
 
 fn report_assoc<T: Float>(out: &mut Vec<String>) -> ReportResult<()> {
-    let phases = [Phase::CondonShortley, Phase::Omitted];
     let values: [(&str, usize, Assoc<T>); 3] = [
         ("assoc_legendre_p", 4, assoc_legendre_p::<T>),
         (
@@ -431,21 +430,31 @@ fn report_assoc<T: Float>(out: &mut Vec<String>) -> ReportResult<()> {
             assoc_legendre_p_schmidt_all::<T>,
         ),
     ];
+    assoc_values::<T>(out, values)?;
+    assoc_fills::<T>(out, alls)?;
+    assoc_thetas::<T>(out, thetas)
+}
+
+const PHASES: [Phase; 2] = [Phase::CondonShortley, Phase::Omitted];
+
+fn assoc_values<T: Float>(
+    out: &mut Vec<String>,
+    values: [(&str, usize, Assoc<T>); 3],
+) -> ReportResult<()> {
     let val_rows = fixture_rows(ASSOC_FIXTURE, &["val"]);
-    let dth_rows = fixture_rows(ASSOC_FIXTURE, &["dth"]);
     for (name, col, f) in values {
         let mut a = Acc::default();
         for r in &val_rows {
-            let (l, m): (usize, usize) = (col(&r, 1)?.parse()?, col(&r, 2)?.parse()?);
-            let arg = assoc_arg(col(&r, 3)?);
+            let (l, m): (usize, usize) = (cell(&r, 1)?.parse()?, cell(&r, 2)?.parse()?);
+            let arg = assoc_arg(cell(&r, 3)?);
             let Some((rel, abs, slack)) = assoc_tol::<T>(l, arg, false, 20) else {
                 continue;
             };
-            if col(&r, col)? == "NA" {
+            if cell(&r, col)? == "NA" {
                 continue;
             }
-            for phase in phases {
-                let want = num(col(&r, col)?) * assoc_sign(phase, m);
+            for phase in PHASES {
+                let want = num(cell(&r, col)?) * assoc_sign(phase, m);
                 match f(l, m, T::from_f64(arg), phase) {
                     Ok(g) => {
                         a.rows += 1;
@@ -457,19 +466,27 @@ fn report_assoc<T: Float>(out: &mut Vec<String>) -> ReportResult<()> {
         }
         special_entry::<T>(out, name, &a, false, true);
     }
+    Ok(())
+}
+
+fn assoc_fills<T: Float>(
+    out: &mut Vec<String>,
+    alls: [(&str, usize, AssocAll<T>); 3],
+) -> ReportResult<()> {
+    let val_rows = fixture_rows(ASSOC_FIXTURE, &["val"]);
     for (name, col, f) in alls {
         let mut a = Acc::default();
         for r in &val_rows {
-            let (l, m): (usize, usize) = (col(&r, 1)?.parse()?, col(&r, 2)?.parse()?);
-            let arg = assoc_arg(col(&r, 3)?);
+            let (l, m): (usize, usize) = (cell(&r, 1)?.parse()?, cell(&r, 2)?.parse()?);
+            let arg = assoc_arg(cell(&r, 3)?);
             let Some((rel, abs, slack)) = assoc_tol::<T>(l, arg, false, 20) else {
                 continue;
             };
-            if col(&r, col)? == "NA" || l > 60 {
+            if cell(&r, col)? == "NA" || l > 60 {
                 continue;
             }
-            for phase in phases {
-                let want = num(col(&r, col)?) * assoc_sign(phase, m);
+            for phase in PHASES {
+                let want = num(cell(&r, col)?) * assoc_sign(phase, m);
                 let mut buf = vec![T::ZERO; (l + 1) * (l + 2) / 2];
                 match f(l, T::from_f64(arg), phase, &mut buf) {
                     Ok(()) => {
@@ -485,19 +502,27 @@ fn report_assoc<T: Float>(out: &mut Vec<String>) -> ReportResult<()> {
         }
         special_entry::<T>(out, name, &a, false, true);
     }
+    Ok(())
+}
+
+fn assoc_thetas<T: Float>(
+    out: &mut Vec<String>,
+    thetas: [(&str, usize, AssocTheta<T>); 3],
+) -> ReportResult<()> {
+    let dth_rows = fixture_rows(ASSOC_FIXTURE, &["dth"]);
     for (name, col, f) in thetas {
         let mut a = Acc::default();
         for r in &dth_rows {
-            let (l, m): (usize, usize) = (col(&r, 1)?.parse()?, col(&r, 2)?.parse()?);
-            let arg = assoc_arg(col(&r, 3)?);
+            let (l, m): (usize, usize) = (cell(&r, 1)?.parse()?, cell(&r, 2)?.parse()?);
+            let arg = assoc_arg(cell(&r, 3)?);
             let Some((rel, abs, slack)) = assoc_tol::<T>(l, arg, true, 20) else {
                 continue;
             };
-            if col(&r, col)? == "NA" {
+            if cell(&r, col)? == "NA" {
                 continue;
             }
-            for phase in phases {
-                let want = num(col(&r, col)?) * assoc_sign(phase, m);
+            for phase in PHASES {
+                let want = num(cell(&r, col)?) * assoc_sign(phase, m);
                 match f(l, m, T::from_f64(arg), phase) {
                     Ok((_, d)) => {
                         a.rows += 1;
@@ -523,13 +548,13 @@ fn zernike_tol<T: Float>(n: usize) -> Option<(f64, f64)> {
 
 fn report_zernike<T: Float>(out: &mut Vec<String>) -> ReportResult<()> {
     let (mut radial, mut radial_d) = (Acc::default(), Acc::default());
-    for r in fixture_rows(ZERNIKE_FIXTURE, &["rad"]) {
-        let (n, m): (usize, isize) = (col(&r, 1)?.parse()?, col(&r, 2)?.parse()?);
+    for r in &fixture_rows(ZERNIKE_FIXTURE, &["rad"]) {
+        let (n, m): (usize, isize) = (cell(&r, 1)?.parse()?, cell(&r, 2)?.parse()?);
         let Some((rel, abs)) = zernike_tol::<T>(n) else {
             continue;
         };
-        let rho = T::from_f64(num(col(&r, 3)?));
-        let (want, want_d) = (num(col(&r, 4)?), num(col(&r, 5)?));
+        let rho = T::from_f64(num(cell(&r, 3)?));
+        let (want, want_d) = (num(cell(&r, 4)?), num(cell(&r, 5)?));
         match zernike_radial(n, m, rho) {
             Ok(g) => {
                 radial.rows += 1;
@@ -548,14 +573,19 @@ fn report_zernike<T: Float>(out: &mut Vec<String>) -> ReportResult<()> {
     }
     special_entry::<T>(out, "zernike_radial", &radial, false, true);
     special_entry::<T>(out, "zernike_radial_with_derivative", &radial_d, true, true);
+    zernike_xy::<T>(out)?;
+    zernike_ms::<T>(out)
+}
+
+fn zernike_xy<T: Float>(out: &mut Vec<String>) -> ReportResult<()> {
     let (mut polar, mut grad) = (Acc::default(), Acc::default());
     let norms = [Normalisation::Unit, Normalisation::Orthonormal];
-    for r in fixture_rows(ZERNIKE_FIXTURE, &["xy"]) {
-        let (n, m): (usize, isize) = (col(&r, 1)?.parse()?, col(&r, 2)?.parse()?);
+    for r in &fixture_rows(ZERNIKE_FIXTURE, &["xy"]) {
+        let (n, m): (usize, isize) = (cell(&r, 1)?.parse()?, cell(&r, 2)?.parse()?);
         let Some((rel, abs)) = zernike_tol::<T>(n) else {
             continue;
         };
-        let (x, y) = (num(col(&r, 3)?), num(col(&r, 4)?));
+        let (x, y) = (num(cell(&r, 3)?), num(cell(&r, 4)?));
         for (k, norm) in norms.into_iter().enumerate() {
             if is_f32::<T>() && k == 0 {
                 continue;
@@ -571,7 +601,7 @@ fn report_zernike<T: Float>(out: &mut Vec<String>) -> ReportResult<()> {
                     grad.rows += 1;
                     grad.max_o = grad.max_o.max(ratio(
                         z.to_f64(),
-                        *want.get(0).ok_or("missing value")?,
+                        *want.first().ok_or("missing value")?,
                         rel,
                         abs,
                     ));
@@ -595,7 +625,7 @@ fn report_zernike<T: Float>(out: &mut Vec<String>) -> ReportResult<()> {
                     polar.rows += 1;
                     polar.max_o = polar.max_o.max(ratio(
                         z.to_f64(),
-                        *want.get(0).ok_or("missing value")?,
+                        *want.first().ok_or("missing value")?,
                         rel,
                         abs,
                     ));
@@ -606,10 +636,14 @@ fn report_zernike<T: Float>(out: &mut Vec<String>) -> ReportResult<()> {
     }
     special_entry::<T>(out, "zernike", &polar, false, true);
     special_entry::<T>(out, "zernike_with_gradient", &grad, true, true);
+    Ok(())
+}
+
+fn zernike_ms<T: Float>(out: &mut Vec<String>) -> ReportResult<()> {
     if !is_f32::<T>() {
         let mut total = Acc::default();
-        for r in fixture_rows(ZERNIKE_FIXTURE, &["ms"]) {
-            let (n, m): (usize, isize) = (col(&r, 1)?.parse()?, col(&r, 2)?.parse()?);
+        for r in &fixture_rows(ZERNIKE_FIXTURE, &["ms"]) {
+            let (n, m): (usize, isize) = (cell(&r, 1)?.parse()?, cell(&r, 2)?.parse()?);
             let osa = nm_to_osa(n, m)?;
             let mut c = vec![T::ZERO; osa + 1];
             *c.get_mut(osa).ok_or("coefficient index out of bounds")? = T::ONE;
@@ -619,7 +653,7 @@ fn report_zernike<T: Float>(out: &mut Vec<String>) -> ReportResult<()> {
                     total.max_o =
                         total
                             .max_o
-                            .max(ratio(g.to_f64().powi(2), num(col(&r, 4)?), 1e-12, 0.0));
+                            .max(ratio(g.to_f64().powi(2), num(cell(&r, 4)?), 1e-12, 0.0));
                 }
                 Err(_) => total.error_rows += 1,
             }
