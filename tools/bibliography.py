@@ -125,7 +125,7 @@ def spec_citations(root: pathlib.Path) -> Iterator[tuple[str, str, str, str]]:
     """Yield (file, source, work, read) for each spec citation that has a `work:` key."""
     for path in sorted((root / "spec").glob("*.yaml")):
         block = {}
-        for line in [*path.read_text(encoding="utf-8").split("\n"), "- end"]:
+        for line in (*path.read_text(encoding="utf-8").split("\n"), "- end"):
             item = re.match(r"\s*- (?:source|end)", line)
             if item and block:
                 if "work" in block:
@@ -369,8 +369,12 @@ def bib(works: Funcs) -> str:
     }
     for key in sorted(works):
         work = works[key]
-        out.append(f"@{kinds[work['kind']]}{{{key},")
-        out.append("  author = {" + " and ".join(work["authors"]) + "},")
+        out.extend(
+            (
+                f"@{kinds[work['kind']]}{{{key},",
+                "  author = {" + " and ".join(work["authors"]) + "},",
+            )
+        )
         out.append("  title = {" + work["title"] + "},")
         for field, bibkey in (
             ("year", "year"),
@@ -385,8 +389,7 @@ def bib(works: Funcs) -> str:
         ):
             if field in work:
                 out.append(f"  {bibkey} = {{{work[field]}}},")
-        out.append("}")
-        out.append("")
+        out.extend(("}", ""))
     return "\n".join(out)
 
 
@@ -427,10 +430,7 @@ def bibliography_page(works: Funcs, funcs: Funcs) -> str:
         users = sorted(
             n for n, e in funcs.items() for r in e.get("refs", []) if r.get("work") == key
         )
-        out.append(f"## {key}")
-        out.append("")
-        out.append(describe(work))
-        out.append("")
+        out.extend((f"## {key}", "", describe(work), ""))
         out.append(f"- Publication data checked: {work['checked']}")
         out.append(f"- Read state in this library: {READ_WORDS[read_state(key, funcs)]}")
         out.append("- Used by: " + (", ".join(f"`{u}`" for u in sorted(set(users))) or "none yet"))
@@ -459,7 +459,7 @@ def status_words(
     return "gap: " + re.sub(r"\b[a-z]+(?:_[a-z0-9]+)+\b", lambda m: f"`{m.group(0)}`", reason)
 
 
-def source_lines(  # noqa: PLR0913, PLR0917
+def source_lines(
     name: str,
     entry: Entry,
     works: Funcs,
@@ -507,7 +507,7 @@ def splice_references(lines: list[str], index: int, block_lines: list[str]) -> N
         lines[begin:end] = block + rustdoc_block(block_lines, indent)
 
 
-def rewrite_rust(  # noqa: PLR0913, PLR0917
+def rewrite_rust(
     root: pathlib.Path,
     public: dict[str, str],
     funcs: Funcs,
@@ -578,7 +578,7 @@ def rewrite_functions_page(
     return {"docs/pages/functions.md": "".join(out)}
 
 
-def sources_sentence(  # noqa: PLR0913, PLR0917
+def sources_sentence(
     name: str,
     entry: Entry,
     works: Funcs,
