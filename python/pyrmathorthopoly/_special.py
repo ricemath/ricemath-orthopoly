@@ -4,6 +4,7 @@
 import ctypes as ct
 import enum
 from collections.abc import Callable, Sequence
+from typing import Any
 
 from ._errors import check
 from ._native import LIB, Detail
@@ -51,7 +52,7 @@ _SHAPES = {
 }
 
 
-def _prepare(real: type, shape: tuple[str, str], name: str) -> Callable:
+def _prepare(real: Any, shape: tuple[str, str], name: str) -> Callable:
     native = getattr(LIB, f"rm_orthopoly_{name}")
     ins, outs = shape[0].replace(" ", ""), shape[1]
     kinds = {"n": ct.c_size_t, "z": ct.c_ssize_t, "i": ct.c_int32, "r": real}
@@ -61,7 +62,7 @@ def _prepare(real: type, shape: tuple[str, str], name: str) -> Callable:
     argtypes += [ct.POINTER(kinds[token]) for token in outs] + [ct.POINTER(Detail)]
     native.argtypes, native.restype = argtypes, ct.c_int32
 
-    def call(*args: object) -> object:
+    def call(*args: Any) -> Any:
         if len(args) != len(ins):
             message = f"{name} takes {len(ins)} arguments"
             raise TypeError(message)
@@ -84,7 +85,7 @@ def _prepare(real: type, shape: tuple[str, str], name: str) -> Callable:
     return call
 
 
-def _tables(real: type, norm: str, suffix: str) -> Callable:
+def _tables(real: Any, norm: str, suffix: str) -> Callable:
     name = f"assoc_legendre_p{norm}_all{suffix}"
     native = getattr(LIB, f"rm_orthopoly_{name}")
     native.argtypes = [ct.c_size_t, real, ct.c_int32, ct.POINTER(real), ct.c_size_t, ct.POINTER(Detail)]
@@ -93,14 +94,14 @@ def _tables(real: type, norm: str, suffix: str) -> Callable:
     def table(lmax: int, x: float, phase: int) -> list[float]:
         size = (lmax + 1) * (lmax + 2) // 2
         out, detail = (real * size)(), Detail()
-        native(lmax, real(x), int(phase), out, size, ct.byref(detail))
+        native(lmax, real(x), phase, out, size, ct.byref(detail))
         check(detail)
         return list(out)
 
     return table
 
 
-def _fit(real: type, suffix: str) -> Callable:
+def _fit(real: Any, suffix: str) -> Callable:
     native = getattr(LIB, f"rm_orthopoly_zernike_fit{suffix}")
     pointer = ct.POINTER(real)
     native.argtypes = [
@@ -114,7 +115,7 @@ def _fit(real: type, suffix: str) -> Callable:
         points, work_len = len(values), (ncoeffs + 1) ** 2
         arrays = [(real * len(s))(*s) for s in (xs, ys, values)]
         coeffs, work, detail = (real * ncoeffs)(), (real * work_len)(), Detail()
-        native(int(order), int(norm), *arrays, points, coeffs, ncoeffs, work, work_len, ct.byref(detail))
+        native(order, norm,*arrays, points, coeffs, ncoeffs, work, work_len, ct.byref(detail))
         check(detail)
         return list(coeffs)
 
@@ -146,5 +147,6 @@ def zernike_fit_work_len(ncoeffs: int) -> int:
 
 FUNCTIONS["zernike_fit_work_len"] = zernike_fit_work_len
 for _function_name, _function in FUNCTIONS.items():
-    _function.__name__ = _function.__qualname__ = _function_name
-    _function.__doc__ = f"Call {_function_name} of the C library."
+    vars(_function).update(
+        __name__=_function_name, __qualname__=_function_name, __doc__=f"Call {_function_name} of the C library."
+    )

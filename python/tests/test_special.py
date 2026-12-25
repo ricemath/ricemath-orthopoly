@@ -1,5 +1,5 @@
-#!/usr/bin/env python3
 # Copyright 2026 Kevin J. Rice
+# pyright: reportAttributeAccessIssue=false
 """Associated Legendre and Zernike functions against the reference files of tests/fixtures."""
 
 import math
