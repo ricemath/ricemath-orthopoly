@@ -311,10 +311,12 @@ internal static class SpecialFixtures
             {
                 got = new[] { Orthopoly.AssocLegendrePWithDtheta(l, m, a, Phase.CondonShortley).Slope, Orthopoly.AssocLegendrePOrthonormalWithDtheta(l, m, a, Phase.CondonShortley).Slope, Orthopoly.AssocLegendrePSchmidtWithDtheta(l, m, a, Phase.CondonShortley).Slope };
             }
+            // The Rust test allows 50 times the tolerance near x = 1 at degree 200 or more (values) and at degree 200 or more (derivatives).
+            double slack = l >= 200 && (f[0] == "dth" || Math.Abs(a) > 0.99) ? 50 : 1;
             for (int i = 0; i < 3; i++)
             {
                 count++;
-                if (!Near(got[i], want[i], 2e-11, 1e-14)) { return $"assoc_legendre {string.Join(' ', f)} column {i}: got {got[i]:R}"; }
+                if (!Near(got[i], want[i], 2e-11 * slack, 1e-14 * slack)) { return $"assoc_legendre {string.Join(' ', f)} column {i}: got {got[i]:R}"; }
             }
         }
         foreach (string[] f in Rows(Path.Combine(dir, "zernike.tsv")))

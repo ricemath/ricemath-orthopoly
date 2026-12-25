@@ -703,6 +703,53 @@ Float form: `gaussLaguerreF32(int n)` returns `RuleF32`.
 
 **Result:** the largest order.
 
+## Associated Legendre functions, spherical harmonics and Zernike polynomials
+
+Each method has a `double` and a `float` form. `Phase` is `CondonShortley` or `Omitted`. `ZernikeNorm` is `Unit` or `Orthonormal`. `ZernikeOrder` is `Osa` or `Noll`.
+Angles are in radians. `rho` is in [0, 1]. A bad input throws `OrthopolyException` with the kind `InvalidInput` (for example m larger than l, or n - |m| odd).
+
+### AssocLegendreP, AssocLegendrePOrthonormal, AssocLegendrePSchmidt
+
+`double AssocLegendreP(nuint l, nuint m, double x, Phase phase)`
+
+**Inputs:** degree l, order m <= l, x = cos(theta) in [-1, 1], the phase.
+
+**Result:** the function value. `...WithDtheta(l, m, theta, phase)` takes theta and gives the value and the derivative in theta as `Derivative`. `...All(lmax, x, phase)` gives a table; the item (l, m) is at l*(l+1)/2+m.
+
+```csharp
+double v = Orthopoly.AssocLegendreP(2, 1, 0.5, Phase.CondonShortley); // -1.299038105676658
+```
+
+### ComplexSphericalHarmonic, RealSphericalHarmonic
+
+`SphericalValue ComplexSphericalHarmonic(nuint l, nint m, double theta, double phi, Phase phase)`
+
+**Inputs:** degree l, order -l <= m <= l, polar angle theta, azimuth phi.
+
+**Result:** real and imaginary part (`SphericalValue`), or one number for `RealSphericalHarmonic`.
+
+### ZernikeRadial, ZernikeRadialWithDerivative, Zernike, ZernikeWithGradient
+
+`double Zernike(nuint n, nint m, double rho, double theta, ZernikeNorm norm)`
+
+**Inputs:** radial degree n, order m with |m| <= n and n - |m| even, polar position.
+
+**Result:** the value. `ZernikeWithGradient(n, m, x, y, norm)` gives the value and the Cartesian gradient as `Gradient`. `ZernikeRadial(n, m, rho)` gives the radial part.
+
+### ZernikeWavefront, ZernikeWavefrontWithGradient, ZernikeFit, ZernikeRms, ZernikeRmsTotal
+
+`double ZernikeWavefront(ReadOnlySpan<double> coeffs, ZernikeOrder order, ZernikeNorm norm, double rho, double theta)`
+
+**Inputs:** coefficients in index order.
+
+**Result:** the wavefront sum. `ZernikeFit(order, norm, xs, ys, values, ncoeffs)` gives the least-squares coefficients. `ZernikeRms` leaves out piston; `ZernikeRmsTotal` keeps it.
+
+### ZernikeOsaToNm, ZernikeNollToNm, ZernikeNmToOsa, ZernikeNmToNoll, ZernikeFitWorkLen
+
+`ZernikeIndex ZernikeOsaToNm(nuint j)`
+
+**Result:** the pair (n, m) of an index, or the index of a pair (n, m). `ZernikeFitWorkLen(ncoeffs)` gives (ncoeffs + 1)^2; `ZernikeFit` allocates its own work buffer.
+
 ## C functions represented differently
 
 `rm_orthopoly_status_name` has no C# method. `OrthopolyException.Kind` gives the error name as an enum.
