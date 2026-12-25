@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- COBOL: copybook `rm-uncertain.cpy`, the example `uncertain.cob` and a user page for the measured `_propagate` calls; plain calls do not change.
+
 - R: the README names which of `op_eval_all` and `op_eval_derivative` stands for each C function `<name>_all` and `<name>_with_derivative`; no new function is needed.
 - Rust: new module `assoc_legendre` with associated Legendre functions (plain, orthonormal, Schmidt), angle derivatives, full tables and real and complex spherical harmonics at one point; other languages follow.
 - C#: the NuGet package `RiceMath.Orthopoly` holds the C library for six platforms. The workflow `nuget.yml` builds, tests and publishes it on a `v*` tag.
