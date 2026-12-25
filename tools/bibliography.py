@@ -21,6 +21,7 @@ from typing import Any
 Entry = dict[str, Any]
 Funcs = dict[str, Entry]
 DEFAULT_ROOT = pathlib.Path(__file__).resolve().parent.parent
+Ctx = tuple[Funcs, Funcs, dict[str, str], pathlib.Path, dict[str, bool]]
 KINDS = {"published", "textbook", "derived", "definition", "algorithm", "constants", "same-as"}
 READS = {"direct", "via", "none"}
 ROLES = {"formula", "algorithm", "constants", "range", "see-also"}
@@ -431,10 +432,15 @@ def bibliography_page(works: Funcs, funcs: Funcs) -> str:
             n for n, e in funcs.items() for r in e.get("refs", []) if r.get("work") == key
         )
         out.extend((f"## {key}", "", describe(work), ""))
-        out.append(f"- Publication data checked: {work['checked']}")
-        out.append(f"- Read state in this library: {READ_WORDS[read_state(key, funcs)]}")
-        out.append("- Used by: " + (", ".join(f"`{u}`" for u in sorted(set(users))) or "none yet"))
-        out.append("")
+        used = ", ".join(f"`{u}`" for u in sorted(set(users))) or "none yet"
+        out.extend(
+            (
+                f"- Publication data checked: {work['checked']}",
+                f"- Read state in this library: {READ_WORDS[read_state(key, funcs)]}",
+                f"- Used by: {used}",
+                "",
+            )
+        )
     return "\n".join(out)
 
 
@@ -462,13 +468,10 @@ def status_words(
 def source_lines(
     name: str,
     entry: Entry,
-    works: Funcs,
-    funcs: Funcs,
-    gaps: dict[str, str],
-    root: pathlib.Path,
-    memo: dict[str, bool],
+    ctx: Ctx,
 ) -> list[str]:
     """Plain-text lines (no markup that rustdoc could read as a link)."""
+    works, funcs, gaps, root, memo = ctx
     lines = []
     if entry["kind"] == "same-as":
         lines.append(f"Same method as `{entry['of']}`; see its sources.")
@@ -508,14 +511,11 @@ def splice_references(lines: list[str], index: int, block_lines: list[str]) -> N
 
 
 def rewrite_rust(
-    root: pathlib.Path,
     public: dict[str, str],
-    funcs: Funcs,
-    works: Funcs,
-    gaps: dict[str, str],
-    memo: dict[str, bool],
+    ctx: Ctx,
 ) -> dict[str, str]:
     """Return {path: text} for src files with their `# References` parts."""
+    _works, funcs, _gaps, root, _memo = ctx
     by_module = {}
     for name, module in public.items():
         if name in funcs and not name.endswith("::*"):
@@ -527,9 +527,7 @@ def rewrite_rust(
             owner = name.split("::")[0] if "::" in name else None
             index = locate(lines, name.split("::")[-1], owner)
             if index is not None:
-                splice_references(
-                    lines, index, source_lines(name, funcs[name], works, funcs, gaps, root, memo)
-                )
+                splice_references(lines, index, source_lines(name, funcs[name], ctx))
         result[f"src/{module}.rs"] = "\n".join(lines)
     return result
 
@@ -558,6 +556,7 @@ def rewrite_functions_page(
     path = root / "docs/pages/functions.md"
     if not path.is_file():
         return {}
+    ctx = (works, funcs, gaps, root, memo)
     text = path.read_text(encoding="utf-8")
     parts = re.split(r"(?m)^(### .+)$", text)
     out = [parts[0]]
@@ -566,7 +565,7 @@ def rewrite_functions_page(
         entry = funcs.get(name)
         body = re.sub(r"\*\*Sources:\*\*[^\n]*\n\n?", "", raw)
         if entry is not None and re.search(r"(?m)^\*\*Method:\*\*", body):
-            line = "**Sources:** " + sources_sentence(name, entry, works, funcs, gaps, root, memo)
+            line = "**Sources:** " + sources_sentence(name, entry, ctx)
             body = re.sub(
                 r"(?m)^(\*\*Method:\*\*[^\n]*\n)",
                 lambda m, text=line: m.group(1) + "\n" + text + "\n",
@@ -581,13 +580,10 @@ def rewrite_functions_page(
 def sources_sentence(
     name: str,
     entry: Entry,
-    works: Funcs,
-    funcs: Funcs,
-    gaps: dict[str, str],
-    root: pathlib.Path,
-    memo: dict[str, bool],
+    ctx: Ctx,
 ) -> str:
     """Write the Sources sentence of the functions page."""
+    works, funcs, gaps, root, memo = ctx
     if entry["kind"] == "same-as":
         return (
             f"the same method as [`{entry['of']}`](#{entry['of']}). Status: "
@@ -640,7 +636,7 @@ def generate(
         "docs/pages/bibliography.md": bibliography_page(works, funcs),
         "README.md": readme_text(root, funcs, public, memo),
     }
-    files.update(rewrite_rust(root, public, funcs, works, gaps, memo))
+    files.update(rewrite_rust(public, (works, funcs, gaps, root, memo)))
     files.update(rewrite_functions_page(root, funcs, works, gaps, memo))
     return files
 
