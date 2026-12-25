@@ -1,5 +1,4 @@
 # Copyright 2026 Kevin J. Rice
-# ruff: noqa: ANN401, S105, PLR0913, PLR0917
 """Associated Legendre functions, spherical harmonics and Zernike polynomials."""
 
 import ctypes as ct
@@ -81,7 +80,7 @@ def _params(name: str) -> list[str]:
 def _sign(function: Callable, names: list[str]) -> Callable:
     """Give the function the named arguments of the C header."""
     kind = inspect.Parameter.POSITIONAL_OR_KEYWORD
-    function.__signature__ = inspect.Signature([inspect.Parameter(n, kind) for n in names])  # type: ignore[attr-defined]
+    vars(function)["__signature__"] = inspect.Signature([inspect.Parameter(n, kind) for n in names])
     return function
 
 
