@@ -219,6 +219,10 @@ python3 -I tools/check_fixtures.py
 step "each public routine is in a spec, each spec names a routine module (standard-library check)"
 python3 -I tools/check_specs.py
 
+step "each function the uncertainty scope page puts in scope has a _u and _propagate form in the C headers"
+python3 -I tools/check_uncertainty_scope.py --self-test
+python3 -I tools/check_uncertainty_scope.py
+
 step "user pages: function sections, plain words, footer and banned text (standard-library check)"
 python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py

@@ -5,7 +5,7 @@ use core::sync::atomic::AtomicPtr;
 /// One pointer for each exported C function.
 #[used]
 #[rustfmt::skip]
-pub(crate) static KEEP: [AtomicPtr<()>; 172] = [
+pub(crate) static KEEP: [AtomicPtr<()>; 176] = [
     AtomicPtr::new(ricemath_orthopoly_capi::measured::rm_orthopoly_chebyshev_t_f32_u as *mut ()),
     AtomicPtr::new(ricemath_orthopoly_capi::measured::rm_orthopoly_chebyshev_t_u as *mut ()),
     AtomicPtr::new(ricemath_orthopoly_capi::measured::rm_orthopoly_chebyshev_t_with_derivative_f32_u as *mut ()),
@@ -42,6 +42,8 @@ pub(crate) static KEEP: [AtomicPtr<()>; 172] = [
     AtomicPtr::new(ricemath_orthopoly_capi::measured::rm_orthopoly_legendre_p_u as *mut ()),
     AtomicPtr::new(ricemath_orthopoly_capi::measured::rm_orthopoly_legendre_p_with_derivative_f32_u as *mut ()),
     AtomicPtr::new(ricemath_orthopoly_capi::measured::rm_orthopoly_legendre_p_with_derivative_u as *mut ()),
+    AtomicPtr::new(ricemath_orthopoly_capi::measured::rm_orthopoly_recurrence_coefficients_f32_u as *mut ()),
+    AtomicPtr::new(ricemath_orthopoly_capi::measured::rm_orthopoly_recurrence_coefficients_u as *mut ()),
     AtomicPtr::new(ricemath_orthopoly_capi::rm_orthopoly_chebyshev_series as *mut ()),
     AtomicPtr::new(ricemath_orthopoly_capi::rm_orthopoly_chebyshev_series_f32 as *mut ()),
     AtomicPtr::new(ricemath_orthopoly_capi::rm_orthopoly_chebyshev_t as *mut ()),
@@ -178,4 +180,6 @@ pub(crate) static KEEP: [AtomicPtr<()>; 172] = [
     AtomicPtr::new(ricemath_orthopoly_capi::uncertain::rm_orthopoly_legendre_p_with_derivative_propagate as *mut ()),
     AtomicPtr::new(ricemath_orthopoly_capi::uncertain::rm_orthopoly_legendre_p_with_derivative_propagate_f32 as *mut ()),
     AtomicPtr::new(ricemath_orthopoly_capi::uncertain::rm_orthopoly_note_text as *mut ()),
+    AtomicPtr::new(ricemath_orthopoly_capi::uncertain::rm_orthopoly_recurrence_coefficients_propagate as *mut ()),
+    AtomicPtr::new(ricemath_orthopoly_capi::uncertain::rm_orthopoly_recurrence_coefficients_propagate_f32 as *mut ()),
 ];

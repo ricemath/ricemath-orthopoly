@@ -53,8 +53,13 @@ fn fortran_functions_complete() {
     for n in names {
         let short = n.strip_prefix("rm_orthopoly_").unwrap();
         let bound = src.contains(&format!("name='{n}'")) || src.contains(&format!("name=\"{n}\""));
-        let base = short.replace("_f32_u", "_u");
-        let reasoned = short.ends_with("_u") && readme.contains(&base);
+        let base = short
+            .replace("_f32_u", "_u")
+            .replace("_propagate_f32", "_propagate");
+        let reasoned = (short.ends_with("_u")
+            || short.ends_with("_propagate")
+            || short.ends_with("_propagate_f32"))
+            && readme.contains(&base);
         assert!(bound || reasoned, "{n}");
     }
 }
