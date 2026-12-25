@@ -110,5 +110,5 @@ fn edge_inputs_in_fortran_tests() {
             .to_lowercase()
             .contains("fixtures")
     );
-    assert!(!read("fortran/test/test_errors.f90").is_empty());
+    assert_ne!(read("fortran/test/test_errors.f90"), "");
 }
