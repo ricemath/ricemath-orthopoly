@@ -1,6 +1,9 @@
 //! Builds and runs the C99 harness for the `_propagate` exports and checks the header layout and
 //! guards with C99 and C++ programs that include both headers in either order.
-#![cfg_attr(not(all(unix, not(target_env = "musl"))), allow(dead_code, unused_imports))]
+#![cfg_attr(
+    not(all(unix, not(target_env = "musl"))),
+    allow(dead_code, unused_imports)
+)]
 use std::path::{Path, PathBuf};
 use std::process::Command;
 

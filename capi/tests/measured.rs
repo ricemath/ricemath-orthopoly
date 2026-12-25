@@ -1,6 +1,9 @@
 //! Measured C calls: header completeness against the plain header, the C99 harness (reference
 //! replay, warnings, failure atomicity, four threads) and plain-consumer compatibility.
-#![cfg_attr(not(all(unix, not(target_env = "musl"))), allow(dead_code, unused_imports))]
+#![cfg_attr(
+    not(all(unix, not(target_env = "musl"))),
+    allow(dead_code, unused_imports)
+)]
 use std::path::{Path, PathBuf};
 use std::process::Command;
 

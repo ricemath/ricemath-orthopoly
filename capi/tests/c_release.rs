@@ -1,6 +1,9 @@
 //! Release checks of the optional uncertainty headers, the page section and the C example.
 //! Each test is a Given / When / Then of the row ORTHOPOLY-UNCERTAIN-03-C-ABI-3.
-#![cfg_attr(not(all(unix, not(target_env = "musl"))), allow(dead_code, unused_imports))]
+#![cfg_attr(
+    not(all(unix, not(target_env = "musl"))),
+    allow(dead_code, unused_imports)
+)]
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
