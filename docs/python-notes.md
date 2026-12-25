@@ -171,3 +171,9 @@ For the steps, see [python-install.md](python-install.md).
 - A Rust function that returns a pair returns a `tuple` of two floats in Python.
 - The Rust `Family<T>` enum holds its parameters. The Python `Family` is an `IntEnum`, and the parameters are the arguments `a` and `b`.
 - A Rust `Error` is an exception class of the table above.
+
+## Source package and free-threaded Python
+
+- The source package is built by `maturin sdist` and holds the Rust sources, so `pip` can build it on a platform that has Rust and no wheel; it holds no built C library, because the compiled module keeps the C functions and the ctypes layer loads them from the module file.
+- The list of C functions in `python/pyo3/src/keep.rs` is made by `tools/gen_keep.py` from the C headers, and the gate checks it.
+- The free-threaded wheel is built with `--no-default-features --features free-threaded`, which declares the module with `gil_used = false`; the workflow job `freethreaded` builds it for Python 3.14t, and both new jobs upload artifacts named `extra-...` that the `publish` job does not take.
