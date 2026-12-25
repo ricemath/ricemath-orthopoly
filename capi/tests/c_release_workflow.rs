@@ -85,3 +85,62 @@ fn docs_have_prebuilt_section() {
     assert!(d.contains("ricemath-orthopoly-capi-<version>-<target>"));
     assert!(d.contains("sha256sum -c SHA256SUMS.txt"));
 }
+
+fn matrix_entries(w: &str) -> Vec<(String, String)> {
+    let start = w.split("        include:\n").nth(1).unwrap_or("");
+    let block = start.split("    runs-on:").next().unwrap_or("");
+    let mut out = Vec::new();
+    let mut target = String::new();
+    for line in block.lines() {
+        let t = line.trim_start().trim_start_matches("- ");
+        if let Some(v) = t.strip_prefix("target: ") {
+            target = v.to_string();
+        } else if let Some(v) = t.strip_prefix("level: ") {
+            out.push((target.clone(), v.to_string()));
+        }
+    }
+    out
+}
+
+#[test]
+fn matrix_has_ten_entries_with_levels() {
+    let e = matrix_entries(&read(".github/workflows/c-release.yml"));
+    assert_eq!(e.len(), 10);
+    let baseline = e.iter().filter(|(_, l)| l == "baseline").count();
+    assert_eq!(baseline, 6);
+    assert!(e.contains(&("aarch64-pc-windows-msvc".into(), "baseline".into())));
+    for t in ["x86_64-unknown-linux-gnu", "x86_64-pc-windows-msvc"] {
+        for l in ["x86-64-v3", "x86-64-v4"] {
+            assert!(e.contains(&(t.into(), l.into())), "{t} {l}");
+        }
+    }
+}
+
+#[test]
+fn level_builds_disable_fma_replay_and_count_ten() {
+    let w = read(".github/workflows/c-release.yml");
+    assert!(w.contains("RUSTFLAGS=-C target-cpu=$LEVEL -C target-feature=-fma"));
+    assert!(!w.contains("target-cpu=native"));
+    assert!(w.contains("python/tests/test_replay.py"));
+    assert!(w.contains("RICEMATH_ORTHOPOLY_LIB"));
+    assert!(w.contains("RICEMATH_ORTHOPOLY_TRANSCRIPT"));
+    assert!(w.contains("built and not run"));
+    assert!(w.contains("-arch=$arch -host_arch=$arch"));
+    assert!(w.contains("Microsoft.VisualStudio.Component.VC.Tools.ARM64"));
+    assert!(w.contains("-eq 10"));
+    assert!(!w.contains("-eq 5"));
+}
+
+#[test]
+fn docs_have_archive_table_normal_first() {
+    let d = read("docs/c-api.md");
+    let sec = d.split("## Prebuilt archives").nth(1).unwrap_or("");
+    let sec = sec.split("\n## Functions").next().unwrap_or("");
+    let normal = sec.find("| normal").expect("normal row");
+    let v3 = sec.find("x86-64-v3").expect("v3 row");
+    assert!(normal < v3);
+    assert!(sec.contains("x86-64-v4"));
+    assert!(sec.contains("aarch64-pc-windows-msvc"));
+    assert!(sec.contains("/lib64/ld-linux-x86-64.so.2 --help"));
+    assert!(read("CHANGELOG.md").contains("x86-64-v3"));
+}
