@@ -4,8 +4,6 @@
 //! Status 0 writes the whole result struct; any other status leaves it untouched. Callers must
 //! inspect `note` even when the status is zero.
 use super::uncertain::{
-    rm_orthopoly_recurrence_coefficients_propagate,
-    rm_orthopoly_recurrence_coefficients_propagate_f32,
     rm_orthopoly_chebyshev_t_propagate, rm_orthopoly_chebyshev_t_propagate_f32,
     rm_orthopoly_chebyshev_t_with_derivative_propagate,
     rm_orthopoly_chebyshev_t_with_derivative_propagate_f32, rm_orthopoly_chebyshev_u_propagate,
@@ -26,6 +24,8 @@ use super::uncertain::{
     rm_orthopoly_laguerre_l_with_derivative_propagate_f32, rm_orthopoly_legendre_p_propagate,
     rm_orthopoly_legendre_p_propagate_f32, rm_orthopoly_legendre_p_with_derivative_propagate,
     rm_orthopoly_legendre_p_with_derivative_propagate_f32,
+    rm_orthopoly_recurrence_coefficients_propagate,
+    rm_orthopoly_recurrence_coefficients_propagate_f32,
 };
 use super::{RM_ORTHOPOLY_NULL_POINTER, RM_ORTHOPOLY_OK, RmOrthopolyError, blank, finish};
 

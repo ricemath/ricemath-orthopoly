@@ -2157,14 +2157,43 @@ fn recurrence_jets<T>(family: &Family<T>, k: usize, a: Jet<2>, b: Jet<2>) -> (Je
     match family {
         Family::Legendre => (
             zero,
-            c(if k == 0 { 2.0 } else { n * n / (four * n * n - 1.0) }),
+            c(if k == 0 {
+                2.0
+            } else {
+                n * n / (four * n * n - 1.0)
+            }),
         ),
-        Family::ChebyshevT => (zero, c(match k { 0 => core::f64::consts::PI, 1 => 0.5, _ => 0.25 })),
-        Family::ChebyshevU => (zero, c(if k == 0 { core::f64::consts::FRAC_PI_2 } else { 0.25 })),
-        Family::HermiteH => (zero, c(if k == 0 { libm::sqrt(core::f64::consts::PI) } else { n * 0.5 })),
+        Family::ChebyshevT => (
+            zero,
+            c(match k {
+                0 => core::f64::consts::PI,
+                1 => 0.5,
+                _ => 0.25,
+            }),
+        ),
+        Family::ChebyshevU => (
+            zero,
+            c(if k == 0 {
+                core::f64::consts::FRAC_PI_2
+            } else {
+                0.25
+            }),
+        ),
+        Family::HermiteH => (
+            zero,
+            c(if k == 0 {
+                libm::sqrt(core::f64::consts::PI)
+            } else {
+                n * 0.5
+            }),
+        ),
         Family::HermiteHe => (
             zero,
-            c(if k == 0 { libm::sqrt(2.0 * core::f64::consts::PI) } else { n }),
+            c(if k == 0 {
+                libm::sqrt(2.0 * core::f64::consts::PI)
+            } else {
+                n
+            }),
         ),
         Family::Laguerre { .. } => {
             let alpha = a + c(2.0 * n + 1.0);
@@ -2216,8 +2245,7 @@ fn recurrence_jets<T>(family: &Family<T>, k: usize, a: Jet<2>, b: Jet<2>) -> (Je
                     ],
                 )
             } else if k == 1 {
-                c(four) * (c(1.0) + a) * (c(1.0) + b)
-                    / ((c(2.0) + s) * (c(2.0) + s) * (c(3.0) + s))
+                c(four) * (c(1.0) + a) * (c(1.0) + b) / ((c(2.0) + s) * (c(2.0) + s) * (c(3.0) + s))
             } else {
                 c(four) * c(n) * (c(n) + a) * (c(n) + b) * (c(n) + s)
                     / (t * t * (t + c(1.0)) * (t - c(1.0)))
@@ -2349,9 +2377,12 @@ pub fn recurrence_coefficients_u<T: Float>(
         Family::HermiteH => (Family::HermiteH, [z; 2]),
         Family::HermiteHe => (Family::HermiteHe, [z; 2]),
         Family::Laguerre { alpha } => (Family::Laguerre { alpha: alpha.value }, [alpha, z]),
-        Family::Gegenbauer { lambda } => {
-            (Family::Gegenbauer { lambda: lambda.value }, [lambda, z])
-        }
+        Family::Gegenbauer { lambda } => (
+            Family::Gegenbauer {
+                lambda: lambda.value,
+            },
+            [lambda, z],
+        ),
         Family::Jacobi { alpha, beta } => (
             Family::Jacobi {
                 alpha: alpha.value,

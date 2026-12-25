@@ -77,7 +77,9 @@ fn propagation_reference_replay_and_scenarios() {
 fn recurrence_coefficients_uncertainty_forms_in_c() {
     // Given the mpmath rows, when the C forms run, then value, gradient, seam, note and status agree.
     let lib = static_lib().expect("build the capi static library first");
-    let exe = out_dir("recurrence").expect("temp dir").join("recurrence_propagate");
+    let exe = out_dir("recurrence")
+        .expect("temp dir")
+        .join("recurrence_propagate");
     run(Command::new("cc")
         .args(["-std=c99", "-Wall", "-Wextra", "-Werror", "-pedantic", "-I"])
         .arg(root().join("include"))

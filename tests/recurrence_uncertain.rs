@@ -47,7 +47,10 @@ fn family(r: &Row) -> Family<f64> {
         "hermite_h" => Family::HermiteH,
         "laguerre" => Family::Laguerre { alpha: r.a },
         "gegenbauer" => Family::Gegenbauer { lambda: r.a },
-        "jacobi" => Family::Jacobi { alpha: r.a, beta: r.b },
+        "jacobi" => Family::Jacobi {
+            alpha: r.a,
+            beta: r.b,
+        },
         other => panic!("family {other}"),
     }
 }
@@ -64,12 +67,24 @@ fn reference_rows_agree_with_mpmath() {
     for r in &all {
         let p = recurrence_coefficients_propagate(family(r), r.k, &[0.01, 0.01], None).unwrap();
         let one = if r.out == "alpha" { p.alpha } else { p.beta }.unwrap();
-        assert!(close(one.output.value, r.value), "{} k={} {}", r.fam, r.k, r.out);
+        assert!(
+            close(one.output.value, r.value),
+            "{} k={} {}",
+            r.fam,
+            r.k,
+            r.out
+        );
         for i in 0..2 {
             assert!(
                 close(one.gradient[i], r.grad[i]),
                 "{} k={} a={} b={} {} partial {i}: got {}, want {}",
-                r.fam, r.k, r.a, r.b, r.out, one.gradient[i], r.grad[i]
+                r.fam,
+                r.k,
+                r.a,
+                r.b,
+                r.out,
+                one.gradient[i],
+                r.grad[i]
             );
         }
     }
@@ -84,7 +99,10 @@ fn value_bits_equal_plain_and_exact_gives_zero() {
         let fm = match r.fam.as_str() {
             "laguerre" => Family::Laguerre { alpha: m(r.a) },
             "gegenbauer" => Family::Gegenbauer { lambda: m(r.a) },
-            "jacobi" => Family::Jacobi { alpha: m(r.a), beta: m(r.b) },
+            "jacobi" => Family::Jacobi {
+                alpha: m(r.a),
+                beta: m(r.b),
+            },
             "legendre" => Family::Legendre,
             _ => Family::HermiteH,
         };
@@ -106,11 +124,15 @@ fn correlated_case_uses_the_full_covariance() {
     let (ua, ub) = (0.02, 0.03);
     for rho in [-0.8_f64, 0.0, 0.6, 1.0] {
         let c = [[1.0, rho], [rho, 1.0]];
-        let p = recurrence_coefficients_propagate(family(&row), row.k, &[ua, ub], Some(&c)).unwrap();
+        let p =
+            recurrence_coefficients_propagate(family(&row), row.k, &[ua, ub], Some(&c)).unwrap();
         let g = row.grad;
         let var = (g[0] * ua).powi(2) + (g[1] * ub).powi(2) + 2.0 * rho * g[0] * g[1] * ua * ub;
         let sd = p.beta.unwrap().output.std_dev;
-        assert!((sd - var.sqrt()).abs() <= 1e-12 * sd.max(1e-300), "rho {rho}");
+        assert!(
+            (sd - var.sqrt()).abs() <= 1e-12 * sd.max(1e-300),
+            "rho {rho}"
+        );
     }
     let bad = [[1.0, 2.0], [2.0, 1.0]];
     assert!(matches!(

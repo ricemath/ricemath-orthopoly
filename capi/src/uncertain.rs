@@ -9,11 +9,11 @@
 //!
 //! Note encoding: `kind | (input_index + 1) << 8`. Kind 0 is no note, 1 is `near_limit`, 2 is
 //! unavailable. `rm_orthopoly_note_text` gives static text.
+use super::RM_ORTHOPOLY_UNKNOWN_FAMILY;
 use super::{
     RM_ORTHOPOLY_NULL_POINTER, RM_ORTHOPOLY_OK, RM_ORTHOPOLY_PANIC, RM_ORTHOPOLY_UNKNOWN_ERROR,
     RmOrthopolyError, blank, error_detail, finish, text_bytes,
 };
-use super::RM_ORTHOPOLY_UNKNOWN_FAMILY;
 use core::ffi::c_char;
 use core::panic::AssertUnwindSafe;
 use ricemath_orthopoly::{
