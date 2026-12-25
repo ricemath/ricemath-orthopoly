@@ -74,4 +74,4 @@ normalised copy, with a power-of-two exponent beside the values (steps of `2^64`
 
 ## Languages
 
-C (`capi/`), C# (`csharp/`), Java (`java/`) and Python ctypes (`python/`) and Perl (`perl/`, module `Math::RiceMath::Orthopoly::Special`) have these functions. Python pyo3, MATLAB, R, Fortran and Excel do not have them yet; COBOL calls them directly (`cobol/README.md`).
+C (`capi/`), C# (`csharp/`), Java (`java/`) and Python ctypes (`python/`) and Perl (`perl/`, module `Math::RiceMath::Orthopoly::Special`), Fortran (`fortran/`) and R (`r/`, functions `op_*`) have these functions. Python pyo3, MATLAB and Excel do not have them yet; COBOL calls them directly (`cobol/README.md`).
