@@ -44,7 +44,7 @@ fn uncertain_stems(headers: &[&str], plain: &str) -> BTreeSet<String> {
 }
 
 /// Stems with no `"rm_orthopoly_<stem>_propagate"` entry in the COBOL text, in alphabetical order
-/// (BTreeSet order), minus the listed exceptions.
+/// (`BTreeSet` order), minus the listed exceptions.
 fn missing(stems: &BTreeSet<String>, cobol: &str, exceptions: &[(&str, &str)]) -> Vec<String> {
     stems
         .iter()
@@ -80,7 +80,7 @@ fn a_missing_form_is_named() {
     let cobol = "78 X VALUE \"rm_orthopoly_foo_a_propagate\".";
     assert_eq!(missing(&stems, cobol, &[]), vec!["foo_b".to_string()]);
     let full = format!("{cobol} \"rm_orthopoly_foo_b_propagate\"");
-    assert!(missing(&stems, &full, &[]).is_empty());
+    assert_eq!(missing(&stems, &full, &[]), Vec::<String>::new());
 }
 
 #[test]
@@ -108,7 +108,7 @@ fn an_exception_needs_a_real_reason() {
         ("c", "returns an array"),
     ]);
     assert_eq!(bad, vec!["a".to_string(), "b".to_string()]);
-    assert!(bad_exceptions(EXCEPTIONS).is_empty());
+    assert_eq!(bad_exceptions(EXCEPTIONS), Vec::<String>::new());
 }
 
 #[test]
