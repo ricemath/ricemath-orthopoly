@@ -2,6 +2,11 @@
 //! `tests/data/recurrence_uncertain_reference.tsv`, written by
 //! `tools/oracle/recurrence_uncertain_reference.py` (mpmath, 50 digits). No value is typed here.
 
+#![allow(
+    clippy::float_cmp,
+    reason = "the seam and exact-input checks compare exact zeros and parsed reference literals"
+)]
+
 use ricemath_orthopoly::{
     Family, Measured, UncertainError, WarningKind, recurrence_coefficients,
     recurrence_coefficients_propagate, recurrence_coefficients_u,

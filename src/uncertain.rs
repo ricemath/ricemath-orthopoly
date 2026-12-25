@@ -2149,6 +2149,10 @@ fn jet2(v: f64, g: [f64; 2]) -> Jet<2> {
 
 /// The jets of `(alpha_k, beta_k)` in the two parameters `a`, `b`; the formulas of `recurrence.rs`
 /// with the removable seam (Jacobi `alpha = beta`) kept as the smooth rational expression.
+#[expect(
+    clippy::too_many_lines,
+    reason = "one arm for each family, as in recurrence.rs"
+)]
 fn recurrence_jets<T>(family: &Family<T>, k: usize, a: Jet<2>, b: Jet<2>) -> (Jet<2>, Jet<2>) {
     let c = Jet::<2>::cst;
     let n = k_(k);
