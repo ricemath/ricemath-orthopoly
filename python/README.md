@@ -82,6 +82,8 @@ Each function has a form with the suffix `_f32`, which calculates in single prec
 
 - Polynomial values: [`legendre_p`](#legendre_p), [`legendre_p_with_derivative`](#legendre_p_with_derivative), [`legendre_p_all`](#legendre_p_all), [`chebyshev_t`](#chebyshev_t), [`chebyshev_t_with_derivative`](#chebyshev_t_with_derivative), [`chebyshev_t_all`](#chebyshev_t_all), [`chebyshev_u`](#chebyshev_u), [`chebyshev_u_with_derivative`](#chebyshev_u_with_derivative), [`chebyshev_u_all`](#chebyshev_u_all), [`hermite_h`](#hermite_h), [`hermite_h_with_derivative`](#hermite_h_with_derivative), [`hermite_h_all`](#hermite_h_all), [`hermite_he`](#hermite_he), [`hermite_he_with_derivative`](#hermite_he_with_derivative), [`hermite_he_all`](#hermite_he_all), [`laguerre_l`](#laguerre_l), [`laguerre_l_with_derivative`](#laguerre_l_with_derivative), [`laguerre_l_all`](#laguerre_l_all), [`gen_laguerre_l`](#gen_laguerre_l), [`gen_laguerre_l_with_derivative`](#gen_laguerre_l_with_derivative), [`gen_laguerre_l_all`](#gen_laguerre_l_all), [`gegenbauer_c`](#gegenbauer_c), [`gegenbauer_c_with_derivative`](#gegenbauer_c_with_derivative), [`gegenbauer_c_all`](#gegenbauer_c_all), [`jacobi_p`](#jacobi_p), [`jacobi_p_with_derivative`](#jacobi_p_with_derivative), [`jacobi_p_all`](#jacobi_p_all)
 
+- Associated Legendre functions, spherical harmonics and Zernike polynomials: [`assoc_legendre_p`](#assoc_legendre_p), [`assoc_legendre_p_with_dtheta`](#assoc_legendre_p_with_dtheta), [`assoc_legendre_p_orthonormal`](#assoc_legendre_p_orthonormal), [`assoc_legendre_p_orthonormal_with_dtheta`](#assoc_legendre_p_orthonormal_with_dtheta), [`assoc_legendre_p_schmidt`](#assoc_legendre_p_schmidt), [`assoc_legendre_p_schmidt_with_dtheta`](#assoc_legendre_p_schmidt_with_dtheta), [`complex_spherical_harmonic`](#complex_spherical_harmonic), [`real_spherical_harmonic`](#real_spherical_harmonic), [`zernike_radial`](#zernike_radial), [`zernike_radial_with_derivative`](#zernike_radial_with_derivative), [`zernike`](#zernike), [`zernike_with_gradient`](#zernike_with_gradient), [`zernike_wavefront`](#zernike_wavefront), [`zernike_wavefront_with_gradient`](#zernike_wavefront_with_gradient), [`zernike_rms`](#zernike_rms), [`zernike_rms_total`](#zernike_rms_total), [`assoc_legendre_p_all`](#assoc_legendre_p_all), [`assoc_legendre_p_orthonormal_all`](#assoc_legendre_p_orthonormal_all), [`assoc_legendre_p_schmidt_all`](#assoc_legendre_p_schmidt_all), [`zernike_fit`](#zernike_fit), [`zernike_osa_to_nm`](#zernike_osa_to_nm), [`zernike_noll_to_nm`](#zernike_noll_to_nm), [`zernike_nm_to_osa`](#zernike_nm_to_osa), [`zernike_nm_to_noll`](#zernike_nm_to_noll), [`zernike_fit_work_len`](#zernike_fit_work_len)
+
 - Recurrence coefficients: [`recurrence_coefficients`](#recurrence_coefficients), [`recurrence_table`](#recurrence_table)
 
 - Gauss rules: [`gauss_legendre`](#gauss_legendre), [`gauss_chebyshev_t`](#gauss_chebyshev_t), [`gauss_chebyshev_u`](#gauss_chebyshev_u), [`gauss_lobatto_legendre`](#gauss_lobatto_legendre), [`gauss_radau_legendre`](#gauss_radau_legendre), [`gauss_hermite`](#gauss_hermite), [`gauss_hermite_e`](#gauss_hermite_e), [`gauss_laguerre`](#gauss_laguerre), [`gauss_gen_laguerre`](#gauss_gen_laguerre), [`gauss_gegenbauer`](#gauss_gegenbauer), [`gauss_jacobi`](#gauss_jacobi), [`gauss_from_recurrence`](#gauss_from_recurrence)
@@ -2366,6 +2368,1001 @@ measured = op.legendre_p(3, Measured(0.3, 0.01))
 
 - Plain calls do not change: the types, the errors and the result bits are the same, and no uncertainty code is loaded.
 - A rejected measured call raises the error class of the binding with the input name. A bad `std_dev` raises `BadStdDevError`. Near a corner or an input limit, the result comes with `NearLimitWarning`.
+
+### `assoc_legendre_p`
+
+**In plain words:** Gives the associated Legendre function of degree `l` and order `m` at `x` in [-1, 1].
+
+**Call:** `assoc_legendre_p(l: int, m: int, x: float, phase: int)`
+
+`assoc_legendre_p_f32` takes the same arguments and returns the same kinds of result. It rounds the inputs and the result to f32.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `l` | int | none | The argument `l` of the C function. | See the C API page for the limits. |
+| `m` | int | none | The argument `m` of the C function. | See the C API page for the limits. |
+| `x` | float | none | The argument `x` of the C function. | See the C API page for the limits. |
+| `phase` | int | none | The argument `phase` of the C function. | See the C API page for the limits. |
+
+**Result:** A `float`: the associated Legendre function of degree `l` and order `m` at `x` in [-1, 1].
+
+**Errors:**
+
+- `InvalidInputError` (base `OrthopolyError`, then `Exception`): An input is outside its limits, for example `x` outside [-1, 1] or `m` above `l`. Pass inputs in range.
+- `TypeError` (built in): An argument has the wrong type. Pass numbers.
+
+**Example:**
+
+```python
+import pyrmathorthopoly as op
+
+print(round(op.assoc_legendre_p(3, 1, 0.5, 0), 6))
+```
+
+Output:
+
+```text
+-0.32476
+```
+
+**Method:** The function calls the C library of this package.
+
+### `assoc_legendre_p_with_dtheta`
+
+**In plain words:** Gives the associated Legendre function of degree `l` and order `m` and its derivative with respect to `theta` at the angle `theta` in radians.
+
+**Call:** `assoc_legendre_p_with_dtheta(l: int, m: int, theta: float, phase: int)`
+
+`assoc_legendre_p_with_dtheta_f32` takes the same arguments and returns the same kinds of result. It rounds the inputs and the result to f32.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `l` | int | none | The argument `l` of the C function. | See the C API page for the limits. |
+| `m` | int | none | The argument `m` of the C function. | See the C API page for the limits. |
+| `theta` | float | radians | The argument `theta` of the C function. | See the C API page for the limits. |
+| `phase` | int | none | The argument `phase` of the C function. | See the C API page for the limits. |
+
+**Result:** A `tuple`: the associated Legendre function of degree `l` and order `m` and its derivative with respect to `theta` at the angle `theta` in radians.
+
+**Errors:**
+
+- `InvalidInputError` (base `OrthopolyError`, then `Exception`): An input is outside its limits, for example `x` outside [-1, 1] or `m` above `l`. Pass inputs in range.
+- `TypeError` (built in): An argument has the wrong type. Pass numbers.
+
+**Example:**
+
+```python
+import pyrmathorthopoly as op
+
+print(tuple(round(v, 6) for v in op.assoc_legendre_p_with_dtheta(3, 1, 0.8, 0)))
+```
+
+Output:
+
+```text
+(-1.535502, 3.886575)
+```
+
+**Method:** The function calls the C library of this package.
+
+### `assoc_legendre_p_orthonormal`
+
+**In plain words:** Gives the orthonormal associated Legendre function of degree `l` and order `m` at `x` in [-1, 1].
+
+**Call:** `assoc_legendre_p_orthonormal(l: int, m: int, x: float, phase: int)`
+
+`assoc_legendre_p_orthonormal_f32` takes the same arguments and returns the same kinds of result. It rounds the inputs and the result to f32.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `l` | int | none | The argument `l` of the C function. | See the C API page for the limits. |
+| `m` | int | none | The argument `m` of the C function. | See the C API page for the limits. |
+| `x` | float | none | The argument `x` of the C function. | See the C API page for the limits. |
+| `phase` | int | none | The argument `phase` of the C function. | See the C API page for the limits. |
+
+**Result:** A `float`: the orthonormal associated Legendre function of degree `l` and order `m` at `x` in [-1, 1].
+
+**Errors:**
+
+- `InvalidInputError` (base `OrthopolyError`, then `Exception`): An input is outside its limits, for example `x` outside [-1, 1] or `m` above `l`. Pass inputs in range.
+- `TypeError` (built in): An argument has the wrong type. Pass numbers.
+
+**Example:**
+
+```python
+import pyrmathorthopoly as op
+
+print(round(op.assoc_legendre_p_orthonormal(3, 1, 0.5, 0), 6))
+```
+
+Output:
+
+```text
+-0.069971
+```
+
+**Method:** The function calls the C library of this package.
+
+### `assoc_legendre_p_orthonormal_with_dtheta`
+
+**In plain words:** Gives the orthonormal associated Legendre function of degree `l` and order `m` and its derivative with respect to `theta` at the angle `theta` in radians.
+
+**Call:** `assoc_legendre_p_orthonormal_with_dtheta(l: int, m: int, theta: float, phase: int)`
+
+`assoc_legendre_p_orthonormal_with_dtheta_f32` takes the same arguments and returns the same kinds of result. It rounds the inputs and the result to f32.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `l` | int | none | The argument `l` of the C function. | See the C API page for the limits. |
+| `m` | int | none | The argument `m` of the C function. | See the C API page for the limits. |
+| `theta` | float | radians | The argument `theta` of the C function. | See the C API page for the limits. |
+| `phase` | int | none | The argument `phase` of the C function. | See the C API page for the limits. |
+
+**Result:** A `tuple`: the orthonormal associated Legendre function of degree `l` and order `m` and its derivative with respect to `theta` at the angle `theta` in radians.
+
+**Errors:**
+
+- `InvalidInputError` (base `OrthopolyError`, then `Exception`): An input is outside its limits, for example `x` outside [-1, 1] or `m` above `l`. Pass inputs in range.
+- `TypeError` (built in): An argument has the wrong type. Pass numbers.
+
+**Example:**
+
+```python
+import pyrmathorthopoly as op
+
+print(tuple(round(v, 6) for v in op.assoc_legendre_p_orthonormal_with_dtheta(3, 1, 0.8, 0)))
+```
+
+Output:
+
+```text
+(-0.330829, 0.837376)
+```
+
+**Method:** The function calls the C library of this package.
+
+### `assoc_legendre_p_schmidt`
+
+**In plain words:** Gives the Schmidt semi-normalised associated Legendre function of degree `l` and order `m` at `x` in [-1, 1].
+
+**Call:** `assoc_legendre_p_schmidt(l: int, m: int, x: float, phase: int)`
+
+`assoc_legendre_p_schmidt_f32` takes the same arguments and returns the same kinds of result. It rounds the inputs and the result to f32.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `l` | int | none | The argument `l` of the C function. | See the C API page for the limits. |
+| `m` | int | none | The argument `m` of the C function. | See the C API page for the limits. |
+| `x` | float | none | The argument `x` of the C function. | See the C API page for the limits. |
+| `phase` | int | none | The argument `phase` of the C function. | See the C API page for the limits. |
+
+**Result:** A `float`: the Schmidt semi-normalised associated Legendre function of degree `l` and order `m` at `x` in [-1, 1].
+
+**Errors:**
+
+- `InvalidInputError` (base `OrthopolyError`, then `Exception`): An input is outside its limits, for example `x` outside [-1, 1] or `m` above `l`. Pass inputs in range.
+- `TypeError` (built in): An argument has the wrong type. Pass numbers.
+
+**Example:**
+
+```python
+import pyrmathorthopoly as op
+
+print(round(op.assoc_legendre_p_schmidt(3, 1, 0.5, 0), 6))
+```
+
+Output:
+
+```text
+-0.132583
+```
+
+**Method:** The function calls the C library of this package.
+
+### `assoc_legendre_p_schmidt_with_dtheta`
+
+**In plain words:** Gives the Schmidt semi-normalised associated Legendre function of degree `l` and order `m` and its derivative with respect to `theta` at the angle `theta` in radians.
+
+**Call:** `assoc_legendre_p_schmidt_with_dtheta(l: int, m: int, theta: float, phase: int)`
+
+`assoc_legendre_p_schmidt_with_dtheta_f32` takes the same arguments and returns the same kinds of result. It rounds the inputs and the result to f32.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `l` | int | none | The argument `l` of the C function. | See the C API page for the limits. |
+| `m` | int | none | The argument `m` of the C function. | See the C API page for the limits. |
+| `theta` | float | radians | The argument `theta` of the C function. | See the C API page for the limits. |
+| `phase` | int | none | The argument `phase` of the C function. | See the C API page for the limits. |
+
+**Result:** A `tuple`: the Schmidt semi-normalised associated Legendre function of degree `l` and order `m` and its derivative with respect to `theta` at the angle `theta` in radians.
+
+**Errors:**
+
+- `InvalidInputError` (base `OrthopolyError`, then `Exception`): An input is outside its limits, for example `x` outside [-1, 1] or `m` above `l`. Pass inputs in range.
+- `TypeError` (built in): An argument has the wrong type. Pass numbers.
+
+**Example:**
+
+```python
+import pyrmathorthopoly as op
+
+print(tuple(round(v, 6) for v in op.assoc_legendre_p_schmidt_with_dtheta(3, 1, 0.8, 0)))
+```
+
+Output:
+
+```text
+(-0.626866, 1.586687)
+```
+
+**Method:** The function calls the C library of this package.
+
+### `complex_spherical_harmonic`
+
+**In plain words:** Gives the complex spherical harmonic of degree `l` and order `m` at the polar angle `theta` and the azimuth `phi`, both in radians.
+
+**Call:** `complex_spherical_harmonic(l: int, m: int, theta: float, phi: float, phase: int)`
+
+`complex_spherical_harmonic_f32` takes the same arguments and returns the same kinds of result. It rounds the inputs and the result to f32.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `l` | int | none | The argument `l` of the C function. | See the C API page for the limits. |
+| `m` | int | none | The argument `m` of the C function. | See the C API page for the limits. |
+| `theta` | float | radians | The argument `theta` of the C function. | See the C API page for the limits. |
+| `phi` | float | radians | The argument `phi` of the C function. | See the C API page for the limits. |
+| `phase` | int | none | The argument `phase` of the C function. | See the C API page for the limits. |
+
+**Result:** A `tuple`: the complex spherical harmonic of degree `l` and order `m` at the polar angle `theta` and the azimuth `phi`, both in radians.
+
+**Errors:**
+
+- `InvalidInputError` (base `OrthopolyError`, then `Exception`): An input is outside its limits, for example `x` outside [-1, 1] or `m` above `l`. Pass inputs in range.
+- `TypeError` (built in): An argument has the wrong type. Pass numbers.
+
+**Example:**
+
+```python
+import pyrmathorthopoly as op
+
+print(tuple(round(v, 6) for v in op.complex_spherical_harmonic(2, 1, 0.8, 0.3, 0)))
+```
+
+Output:
+
+```text
+(-0.368864, -0.114103)
+```
+
+**Method:** The function calls the C library of this package.
+
+### `real_spherical_harmonic`
+
+**In plain words:** Gives the real spherical harmonic of degree `l` and order `m` at the polar angle `theta` and the azimuth `phi`, both in radians.
+
+**Call:** `real_spherical_harmonic(l: int, m: int, theta: float, phi: float, phase: int)`
+
+`real_spherical_harmonic_f32` takes the same arguments and returns the same kinds of result. It rounds the inputs and the result to f32.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `l` | int | none | The argument `l` of the C function. | See the C API page for the limits. |
+| `m` | int | none | The argument `m` of the C function. | See the C API page for the limits. |
+| `theta` | float | radians | The argument `theta` of the C function. | See the C API page for the limits. |
+| `phi` | float | radians | The argument `phi` of the C function. | See the C API page for the limits. |
+| `phase` | int | none | The argument `phase` of the C function. | See the C API page for the limits. |
+
+**Result:** A `float`: the real spherical harmonic of degree `l` and order `m` at the polar angle `theta` and the azimuth `phi`, both in radians.
+
+**Errors:**
+
+- `InvalidInputError` (base `OrthopolyError`, then `Exception`): An input is outside its limits, for example `x` outside [-1, 1] or `m` above `l`. Pass inputs in range.
+- `TypeError` (built in): An argument has the wrong type. Pass numbers.
+
+**Example:**
+
+```python
+import pyrmathorthopoly as op
+
+print(round(op.real_spherical_harmonic(2, 1, 0.8, 0.3, 0), 6))
+```
+
+Output:
+
+```text
+-0.521653
+```
+
+**Method:** The function calls the C library of this package.
+
+### `zernike_radial`
+
+**In plain words:** Gives the radial part of the Zernike polynomial of radial order `n` and azimuthal order `m` at `rho` in [0, 1].
+
+**Call:** `zernike_radial(n: int, m: int, rho: float)`
+
+`zernike_radial_f32` takes the same arguments and returns the same kinds of result. It rounds the inputs and the result to f32.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | int | none | The argument `n` of the C function. | See the C API page for the limits. |
+| `m` | int | none | The argument `m` of the C function. | See the C API page for the limits. |
+| `rho` | float | none | The argument `rho` of the C function. | See the C API page for the limits. |
+
+**Result:** A `float`: the radial part of the Zernike polynomial of radial order `n` and azimuthal order `m` at `rho` in [0, 1].
+
+**Errors:**
+
+- `InvalidInputError` (base `OrthopolyError`, then `Exception`): An input is outside its limits, for example `x` outside [-1, 1] or `m` above `l`. Pass inputs in range.
+- `TypeError` (built in): An argument has the wrong type. Pass numbers.
+
+**Example:**
+
+```python
+import pyrmathorthopoly as op
+
+print(round(op.zernike_radial(4, 2, 0.5), 6))
+```
+
+Output:
+
+```text
+-0.5
+```
+
+**Method:** The function calls the C library of this package.
+
+### `zernike_radial_with_derivative`
+
+**In plain words:** Gives the radial part of the Zernike polynomial and its derivative with respect to `rho`.
+
+**Call:** `zernike_radial_with_derivative(n: int, m: int, rho: float)`
+
+`zernike_radial_with_derivative_f32` takes the same arguments and returns the same kinds of result. It rounds the inputs and the result to f32.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | int | none | The argument `n` of the C function. | See the C API page for the limits. |
+| `m` | int | none | The argument `m` of the C function. | See the C API page for the limits. |
+| `rho` | float | none | The argument `rho` of the C function. | See the C API page for the limits. |
+
+**Result:** A `tuple`: the radial part of the Zernike polynomial and its derivative with respect to `rho`.
+
+**Errors:**
+
+- `InvalidInputError` (base `OrthopolyError`, then `Exception`): An input is outside its limits, for example `x` outside [-1, 1] or `m` above `l`. Pass inputs in range.
+- `TypeError` (built in): An argument has the wrong type. Pass numbers.
+
+**Example:**
+
+```python
+import pyrmathorthopoly as op
+
+print(tuple(round(v, 6) for v in op.zernike_radial_with_derivative(4, 2, 0.5)))
+```
+
+Output:
+
+```text
+(-0.5, -1.0)
+```
+
+**Method:** The function calls the C library of this package.
+
+### `zernike`
+
+**In plain words:** Gives the Zernike polynomial of radial order `n` and azimuthal order `m` at the point (`rho`, `theta`) of the unit disc.
+
+**Call:** `zernike(n: int, m: int, rho: float, theta: float, norm: int)`
+
+`zernike_f32` takes the same arguments and returns the same kinds of result. It rounds the inputs and the result to f32.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | int | none | The argument `n` of the C function. | See the C API page for the limits. |
+| `m` | int | none | The argument `m` of the C function. | See the C API page for the limits. |
+| `rho` | float | none | The argument `rho` of the C function. | See the C API page for the limits. |
+| `theta` | float | radians | The argument `theta` of the C function. | See the C API page for the limits. |
+| `norm` | int | none | The argument `norm` of the C function. | See the C API page for the limits. |
+
+**Result:** A `float`: the Zernike polynomial of radial order `n` and azimuthal order `m` at the point (`rho`, `theta`) of the unit disc.
+
+**Errors:**
+
+- `InvalidInputError` (base `OrthopolyError`, then `Exception`): An input is outside its limits, for example `x` outside [-1, 1] or `m` above `l`. Pass inputs in range.
+- `TypeError` (built in): An argument has the wrong type. Pass numbers.
+
+**Example:**
+
+```python
+import pyrmathorthopoly as op
+
+print(round(op.zernike(4, 2, 0.5, 0.3, 0), 6))
+```
+
+Output:
+
+```text
+-0.412668
+```
+
+**Method:** The function calls the C library of this package.
+
+### `zernike_with_gradient`
+
+**In plain words:** Gives the Zernike polynomial and its derivatives with respect to `x` and `y` at a point of the unit disc.
+
+**Call:** `zernike_with_gradient(n: int, m: int, x: float, y: float, norm: int)`
+
+`zernike_with_gradient_f32` takes the same arguments and returns the same kinds of result. It rounds the inputs and the result to f32.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | int | none | The argument `n` of the C function. | See the C API page for the limits. |
+| `m` | int | none | The argument `m` of the C function. | See the C API page for the limits. |
+| `x` | float | none | The argument `x` of the C function. | See the C API page for the limits. |
+| `y` | float | none | The argument `y` of the C function. | See the C API page for the limits. |
+| `norm` | int | none | The argument `norm` of the C function. | See the C API page for the limits. |
+
+**Result:** A `tuple`: the Zernike polynomial and its derivatives with respect to `x` and `y` at a point of the unit disc.
+
+**Errors:**
+
+- `InvalidInputError` (base `OrthopolyError`, then `Exception`): An input is outside its limits, for example `x` outside [-1, 1] or `m` above `l`. Pass inputs in range.
+- `TypeError` (built in): An argument has the wrong type. Pass numbers.
+
+**Example:**
+
+```python
+import pyrmathorthopoly as op
+
+print(tuple(round(v, 6) for v in op.zernike_with_gradient(4, 2, 0.3, 0.2, 0)))
+```
+
+Output:
+
+```text
+(-0.124, -1.368, 1.072)
+```
+
+**Method:** The function calls the C library of this package.
+
+### `zernike_wavefront`
+
+**In plain words:** Gives the wavefront of a list of Zernike coefficients at the point (`rho`, `theta`) of the unit disc.
+
+**Call:** `zernike_wavefront(coeffs: Sequence[float], order: int, norm: int, rho: float, theta: float)`
+
+`zernike_wavefront_f32` takes the same arguments and returns the same kinds of result. It rounds the inputs and the result to f32.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `coeffs` | sequence of floats | none | The argument `coeffs` of the C function. | See the C API page for the limits. |
+| `order` | int | none | The argument `order` of the C function. | See the C API page for the limits. |
+| `norm` | int | none | The argument `norm` of the C function. | See the C API page for the limits. |
+| `rho` | float | none | The argument `rho` of the C function. | See the C API page for the limits. |
+| `theta` | float | radians | The argument `theta` of the C function. | See the C API page for the limits. |
+
+**Result:** A `float`: the wavefront of a list of Zernike coefficients at the point (`rho`, `theta`) of the unit disc.
+
+**Errors:**
+
+- `InvalidInputError` (base `OrthopolyError`, then `Exception`): An input is outside its limits, for example `x` outside [-1, 1] or `m` above `l`. Pass inputs in range.
+- `TypeError` (built in): An argument has the wrong type. Pass numbers.
+
+**Example:**
+
+```python
+import pyrmathorthopoly as op
+
+print(round(op.zernike_wavefront([0.1, 0.2, 0.3, 0.4], 0, 0, 0.5, 0.3), 6))
+```
+
+Output:
+
+```text
+0.329317
+```
+
+**Method:** The function calls the C library of this package.
+
+### `zernike_wavefront_with_gradient`
+
+**In plain words:** Gives the wavefront of a list of Zernike coefficients and its derivatives with respect to `x` and `y`.
+
+**Call:** `zernike_wavefront_with_gradient(coeffs: Sequence[float], order: int, norm: int, x: float, y: float)`
+
+`zernike_wavefront_with_gradient_f32` takes the same arguments and returns the same kinds of result. It rounds the inputs and the result to f32.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `coeffs` | sequence of floats | none | The argument `coeffs` of the C function. | See the C API page for the limits. |
+| `order` | int | none | The argument `order` of the C function. | See the C API page for the limits. |
+| `norm` | int | none | The argument `norm` of the C function. | See the C API page for the limits. |
+| `x` | float | none | The argument `x` of the C function. | See the C API page for the limits. |
+| `y` | float | none | The argument `y` of the C function. | See the C API page for the limits. |
+
+**Result:** A `tuple`: the wavefront of a list of Zernike coefficients and its derivatives with respect to `x` and `y`.
+
+**Errors:**
+
+- `InvalidInputError` (base `OrthopolyError`, then `Exception`): An input is outside its limits, for example `x` outside [-1, 1] or `m` above `l`. Pass inputs in range.
+- `TypeError` (built in): An argument has the wrong type. Pass numbers.
+
+**Example:**
+
+```python
+import pyrmathorthopoly as op
+
+print(
+    tuple(
+        round(v, 6)
+        for v in op.zernike_wavefront_with_gradient([0.1, 0.2, 0.3, 0.4], 0, 0, 0.3, 0.2)
+    )
+)
+```
+
+Output:
+
+```text
+(0.278, 0.46, 0.44)
+```
+
+**Method:** The function calls the C library of this package.
+
+### `zernike_rms`
+
+**In plain words:** Gives the root mean square of the wavefront without the piston term.
+
+**Call:** `zernike_rms(coeffs: Sequence[float], order: int, norm: int)`
+
+`zernike_rms_f32` takes the same arguments and returns the same kinds of result. It rounds the inputs and the result to f32.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `coeffs` | sequence of floats | none | The argument `coeffs` of the C function. | See the C API page for the limits. |
+| `order` | int | none | The argument `order` of the C function. | See the C API page for the limits. |
+| `norm` | int | none | The argument `norm` of the C function. | See the C API page for the limits. |
+
+**Result:** A `float`: the root mean square of the wavefront without the piston term.
+
+**Errors:**
+
+- `InvalidInputError` (base `OrthopolyError`, then `Exception`): An input is outside its limits, for example `x` outside [-1, 1] or `m` above `l`. Pass inputs in range.
+- `TypeError` (built in): An argument has the wrong type. Pass numbers.
+
+**Example:**
+
+```python
+import pyrmathorthopoly as op
+
+print(round(op.zernike_rms([0.1, 0.2, 0.3, 0.4], 0, 0), 6))
+```
+
+Output:
+
+```text
+0.243242
+```
+
+**Method:** The function calls the C library of this package.
+
+### `zernike_rms_total`
+
+**In plain words:** Gives the root mean square of the wavefront with the piston term.
+
+**Call:** `zernike_rms_total(coeffs: Sequence[float], order: int, norm: int)`
+
+`zernike_rms_total_f32` takes the same arguments and returns the same kinds of result. It rounds the inputs and the result to f32.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `coeffs` | sequence of floats | none | The argument `coeffs` of the C function. | See the C API page for the limits. |
+| `order` | int | none | The argument `order` of the C function. | See the C API page for the limits. |
+| `norm` | int | none | The argument `norm` of the C function. | See the C API page for the limits. |
+
+**Result:** A `float`: the root mean square of the wavefront with the piston term.
+
+**Errors:**
+
+- `InvalidInputError` (base `OrthopolyError`, then `Exception`): An input is outside its limits, for example `x` outside [-1, 1] or `m` above `l`. Pass inputs in range.
+- `TypeError` (built in): An argument has the wrong type. Pass numbers.
+
+**Example:**
+
+```python
+import pyrmathorthopoly as op
+
+print(round(op.zernike_rms_total([0.1, 0.2, 0.3, 0.4], 0, 0), 6))
+```
+
+Output:
+
+```text
+0.262996
+```
+
+**Method:** The function calls the C library of this package.
+
+### `assoc_legendre_p_all`
+
+**In plain words:** Gives all associated Legendre functions of degree 0 to `lmax` and order 0 up to the degree, at `x` in [-1, 1].
+
+**Call:** `assoc_legendre_p_all(lmax: int, x: float, phase: int)`
+
+`assoc_legendre_p_all_f32` takes the same arguments and returns the same kinds of result. It rounds the inputs and the result to f32.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `lmax` | int | none | The argument `lmax` of the C function. | See the C API page for the limits. |
+| `x` | float | none | The argument `x` of the C function. | See the C API page for the limits. |
+| `phase` | int | none | The argument `phase` of the C function. | See the C API page for the limits. |
+
+**Result:** A `list` of `float`: all associated Legendre functions of degree 0 to `lmax` and order 0 up to the degree, at `x` in [-1, 1].
+
+**Errors:**
+
+- `InvalidInputError` (base `OrthopolyError`, then `Exception`): An input is outside its limits, for example `x` outside [-1, 1] or `m` above `l`. Pass inputs in range.
+- `TypeError` (built in): An argument has the wrong type. Pass numbers.
+
+**Example:**
+
+```python
+import pyrmathorthopoly as op
+
+print([round(v, 6) for v in op.assoc_legendre_p_all(2, 0.5, 0)])
+```
+
+Output:
+
+```text
+[1.0, 0.5, -0.866025, -0.125, -1.299038, 2.25]
+```
+
+**Method:** The function calls the C library of this package.
+
+### `assoc_legendre_p_orthonormal_all`
+
+**In plain words:** Gives all orthonormal associated Legendre functions of degree 0 to `lmax` and order 0 up to the degree, at `x` in [-1, 1].
+
+**Call:** `assoc_legendre_p_orthonormal_all(lmax: int, x: float, phase: int)`
+
+`assoc_legendre_p_orthonormal_all_f32` takes the same arguments and returns the same kinds of result. It rounds the inputs and the result to f32.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `lmax` | int | none | The argument `lmax` of the C function. | See the C API page for the limits. |
+| `x` | float | none | The argument `x` of the C function. | See the C API page for the limits. |
+| `phase` | int | none | The argument `phase` of the C function. | See the C API page for the limits. |
+
+**Result:** A `list` of `float`: all orthonormal associated Legendre functions of degree 0 to `lmax` and order 0 up to the degree, at `x` in [-1, 1].
+
+**Errors:**
+
+- `InvalidInputError` (base `OrthopolyError`, then `Exception`): An input is outside its limits, for example `x` outside [-1, 1] or `m` above `l`. Pass inputs in range.
+- `TypeError` (built in): An argument has the wrong type. Pass numbers.
+
+**Example:**
+
+```python
+import pyrmathorthopoly as op
+
+print([round(v, 6) for v in op.assoc_legendre_p_orthonormal_all(2, 0.5, 0)])
+```
+
+Output:
+
+```text
+[0.282095, 0.244301, -0.299207, -0.078848, -0.334523, 0.289706]
+```
+
+**Method:** The function calls the C library of this package.
+
+### `assoc_legendre_p_schmidt_all`
+
+**In plain words:** Gives all Schmidt semi-normalised associated Legendre functions of degree 0 to `lmax` and order 0 up to the degree, at `x` in [-1, 1].
+
+**Call:** `assoc_legendre_p_schmidt_all(lmax: int, x: float, phase: int)`
+
+`assoc_legendre_p_schmidt_all_f32` takes the same arguments and returns the same kinds of result. It rounds the inputs and the result to f32.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `lmax` | int | none | The argument `lmax` of the C function. | See the C API page for the limits. |
+| `x` | float | none | The argument `x` of the C function. | See the C API page for the limits. |
+| `phase` | int | none | The argument `phase` of the C function. | See the C API page for the limits. |
+
+**Result:** A `list` of `float`: all Schmidt semi-normalised associated Legendre functions of degree 0 to `lmax` and order 0 up to the degree, at `x` in [-1, 1].
+
+**Errors:**
+
+- `InvalidInputError` (base `OrthopolyError`, then `Exception`): An input is outside its limits, for example `x` outside [-1, 1] or `m` above `l`. Pass inputs in range.
+- `TypeError` (built in): An argument has the wrong type. Pass numbers.
+
+**Example:**
+
+```python
+import pyrmathorthopoly as op
+
+print([round(v, 6) for v in op.assoc_legendre_p_schmidt_all(2, 0.5, 0)])
+```
+
+Output:
+
+```text
+[1.0, 0.5, -0.866025, -0.125, -0.75, 0.649519]
+```
+
+**Method:** The function calls the C library of this package.
+
+### `zernike_fit`
+
+**In plain words:** Gives the Zernike coefficients that fit the values at the points (`xs`, `ys`) by least squares.
+
+**Call:** `zernike_fit(order: int, norm: int, xs: Sequence[float], ys: Sequence[float], values: Sequence[float], ncoeffs: int)`
+
+`zernike_fit_f32` takes the same arguments and returns the same kinds of result. It rounds the inputs and the result to f32.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `order` | int | none | The argument `order` of the C function. | See the C API page for the limits. |
+| `norm` | int | none | The argument `norm` of the C function. | See the C API page for the limits. |
+| `xs` | sequence of floats | none | The argument `xs` of the C function. | See the C API page for the limits. |
+| `ys` | sequence of floats | none | The argument `ys` of the C function. | See the C API page for the limits. |
+| `values` | sequence of floats | none | The argument `values` of the C function. | See the C API page for the limits. |
+| `ncoeffs` | int | none | The argument `ncoeffs` of the C function. | See the C API page for the limits. |
+
+**Result:** A `list` of `float`: the Zernike coefficients that fit the values at the points (`xs`, `ys`) by least squares.
+
+**Errors:**
+
+- `InvalidInputError` (base `OrthopolyError`, then `Exception`): An input is outside its limits, for example `x` outside [-1, 1] or `m` above `l`. Pass inputs in range.
+- `TypeError` (built in): An argument has the wrong type. Pass numbers.
+
+**Example:**
+
+```python
+import pyrmathorthopoly as op
+
+print(
+    [
+        round(v, 6)
+        for v in op.zernike_fit(
+            0,
+            0,
+            [0.0, 0.5, -0.5, 0.0, 0.3, -0.3],
+            [0.0, 0.0, 0.0, 0.5, 0.3, -0.3],
+            [0.1, 0.3, -0.2, 0.2, 0.4, -0.1],
+            3,
+        )
+    ]
+)
+```
+
+Output:
+
+```text
+[0.095683, 0.251799, 0.521583]
+```
+
+**Method:** The function calls the C library of this package.
+
+### `zernike_osa_to_nm`
+
+**In plain words:** Gives the radial order and the azimuthal order of the OSA/ANSI index `j`.
+
+**Call:** `zernike_osa_to_nm(j: int)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `j` | int | none | The argument `j` of the C function. | See the C API page for the limits. |
+
+**Result:** A `tuple`: the radial order and the azimuthal order of the OSA/ANSI index `j`.
+
+**Errors:**
+
+- `InvalidInputError` (base `OrthopolyError`, then `Exception`): An input is outside its limits, for example `x` outside [-1, 1] or `m` above `l`. Pass inputs in range.
+- `TypeError` (built in): An argument has the wrong type. Pass numbers.
+
+**Example:**
+
+```python
+import pyrmathorthopoly as op
+
+print(tuple(round(v, 6) for v in op.zernike_osa_to_nm(5)))
+```
+
+Output:
+
+```text
+(2, 2)
+```
+
+**Method:** The function calls the C library of this package.
+
+### `zernike_noll_to_nm`
+
+**In plain words:** Gives the radial order and the azimuthal order of the Noll index `j`.
+
+**Call:** `zernike_noll_to_nm(j: int)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `j` | int | none | The argument `j` of the C function. | See the C API page for the limits. |
+
+**Result:** A `tuple`: the radial order and the azimuthal order of the Noll index `j`.
+
+**Errors:**
+
+- `InvalidInputError` (base `OrthopolyError`, then `Exception`): An input is outside its limits, for example `x` outside [-1, 1] or `m` above `l`. Pass inputs in range.
+- `TypeError` (built in): An argument has the wrong type. Pass numbers.
+
+**Example:**
+
+```python
+import pyrmathorthopoly as op
+
+print(tuple(round(v, 6) for v in op.zernike_noll_to_nm(5)))
+```
+
+Output:
+
+```text
+(2, -2)
+```
+
+**Method:** The function calls the C library of this package.
+
+### `zernike_nm_to_osa`
+
+**In plain words:** Gives the OSA/ANSI index of the radial order `n` and the azimuthal order `m`.
+
+**Call:** `zernike_nm_to_osa(n: int, m: int)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | int | none | The argument `n` of the C function. | See the C API page for the limits. |
+| `m` | int | none | The argument `m` of the C function. | See the C API page for the limits. |
+
+**Result:** An `int`: the OSA/ANSI index of the radial order `n` and the azimuthal order `m`.
+
+**Errors:**
+
+- `InvalidInputError` (base `OrthopolyError`, then `Exception`): An input is outside its limits, for example `x` outside [-1, 1] or `m` above `l`. Pass inputs in range.
+- `TypeError` (built in): An argument has the wrong type. Pass numbers.
+
+**Example:**
+
+```python
+import pyrmathorthopoly as op
+
+print(op.zernike_nm_to_osa(2, 0))
+```
+
+Output:
+
+```text
+4
+```
+
+**Method:** The function calls the C library of this package.
+
+### `zernike_nm_to_noll`
+
+**In plain words:** Gives the Noll index of the radial order `n` and the azimuthal order `m`.
+
+**Call:** `zernike_nm_to_noll(n: int, m: int)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | int | none | The argument `n` of the C function. | See the C API page for the limits. |
+| `m` | int | none | The argument `m` of the C function. | See the C API page for the limits. |
+
+**Result:** An `int`: the Noll index of the radial order `n` and the azimuthal order `m`.
+
+**Errors:**
+
+- `InvalidInputError` (base `OrthopolyError`, then `Exception`): An input is outside its limits, for example `x` outside [-1, 1] or `m` above `l`. Pass inputs in range.
+- `TypeError` (built in): An argument has the wrong type. Pass numbers.
+
+**Example:**
+
+```python
+import pyrmathorthopoly as op
+
+print(op.zernike_nm_to_noll(2, 0))
+```
+
+Output:
+
+```text
+4
+```
+
+**Method:** The function calls the C library of this package.
+
+### `zernike_fit_work_len`
+
+**In plain words:** Gives the length of the work space that the fit needs for `ncoeffs` coefficients.
+
+**Call:** `zernike_fit_work_len(ncoeffs: int)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `ncoeffs` | int | none | The argument `ncoeffs` of the C function. | See the C API page for the limits. |
+
+**Result:** An `int`: the length of the work space that the fit needs for `ncoeffs` coefficients.
+
+**Errors:**
+
+- `InvalidInputError` (base `OrthopolyError`, then `Exception`): An input is outside its limits, for example `x` outside [-1, 1] or `m` above `l`. Pass inputs in range.
+- `TypeError` (built in): An argument has the wrong type. Pass numbers.
+
+**Example:**
+
+```python
+import pyrmathorthopoly as op
+
+print(op.zernike_fit_work_len(6))
+```
+
+Output:
+
+```text
+49
+```
+
+**Method:** The function calls the C library of this package.
 
 ## Errors
 
