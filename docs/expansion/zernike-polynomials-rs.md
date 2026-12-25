@@ -105,4 +105,4 @@ Citation: method by name, `read: none`, `locator: missing`. No constant is fitte
 
 ## Languages
 
-Go has every function of this note (`go/`). Ada, WebAssembly and the Excel add-in do not have them yet: Ada and the two others follow in a later task.
+Go and Ada have every function of this note (`go/`, `ada/`). WebAssembly and the Excel add-in do not have them yet: they need the C API (`capi/`) first.

@@ -354,3 +354,7 @@ Integral x^4 exp(-x^2) = 1.32934038817914
 Laguerre: alpha_2 = 5.50000000000000, beta_2 = 5.00000000000000
 Gegenbauer: status = 1, code = invalid_input, input = lambda, reason = must be finite, greater than -1/2 and not 0
 ```
+
+## Functions that this page does not offer
+
+The associated Legendre functions, the spherical harmonics and the Zernike polynomials are not in the WebAssembly module yet. It calls the C interface of the library, and that interface has no entry for these functions. Use the Rust, Go or Ada library for them.

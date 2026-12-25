@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Ada: the associated Legendre functions and the spherical harmonics, as the package `Ricemath_Orthopoly_Assoc_Legendre`.
+- Ada: the associated Legendre functions and the spherical harmonics (package `Ricemath_Orthopoly_Assoc_Legendre`) and the Zernike polynomials (package `Ricemath_Orthopoly_Zernike`).
 - Go: the associated Legendre functions, the spherical harmonics and the Zernike polynomials, as native ports with the same names in CamelCase (`AssocLegendreP`, `Zernike`, `ZernikeFit` and the rest); the other languages follow.
 - COBOL: new test `tests/cobol_uncertain_coverage.rs` computes, on each run, the functions with a `_u` or `_propagate` form in `capi/include/` and names those with no -U entry in `cobol/`. It finds none missing today. It is not yet in `tools/gate.sh`.
 

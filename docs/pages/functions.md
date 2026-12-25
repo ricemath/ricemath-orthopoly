@@ -2131,6 +2131,8 @@ These functions are in the Rust module `ricemath_orthopoly::assoc_legendre`. The
 
 **Ada:** all calls of this group are in the package `Ricemath_Orthopoly_Assoc_Legendre`: `Assoc_Legendre_P`, `Assoc_Legendre_P_With_Dtheta`, `Assoc_Legendre_P_All`, `Complex_Spherical_Harmonic` and `Real_Spherical_Harmonic`; the scale (`Plain`, `Orthonormal` or `Schmidt`) is the first argument. Example: `Pkg.Assoc_Legendre_P (Pkg.Plain, 2, 0, 0.5, Pkg.Condon_Shortley)` gives `-0.125`.
 
+**WebAssembly and Excel:** these two do not offer the functions of this group yet. They sit on the C interface of the library, and that interface has no entry for these functions.
+
 #### assoc_legendre_p
 
 **In plain words:** Tells you the value of the associated Legendre function of degree `l` and order `m` at `x`, in the classical plain scale. Use it when you need one value and the textbook definition.
@@ -2290,6 +2292,10 @@ These functions are in the Rust module `ricemath_orthopoly::assoc_legendre`. The
 These functions are in the Rust module `ricemath_orthopoly::zernike`. They describe wavefronts on the unit disc, as in optics. The plain call comes first in each group, and the options follow it. `n` is the radial order and `m` the azimuthal order (a whole number, with `|m|` not above `n` and `n - |m|` even); `m >= 0` is the cosine term and `m < 0` the sine term. `rho` is the radius in units of the disc radius (0 to 1), `theta` is the angle in radians, and `(x, y)` is a point with `hypot(x, y) <= 1`. `Normalisation::Unit` gives a radial part that is 1 at the rim; `Normalisation::Orthonormal` gives mean square 1 over the disc (the Noll convention). `IndexOrder::Osa` lists coefficients with the OSA/ANSI index from 0, and `IndexOrder::Noll` with the Noll index from 1; in both, the first coefficient is piston. A coefficient and a wavefront have the same unit, and so has the root-mean-square error. The first 15 terms of both orders are in `docs/expansion/zernike-polynomials-rs.md`. The versions with an uncertainty are not added; the reason is in that note.
 
 **Go:** all calls of this group are in the Go module: `ZernikeRadial`, `ZernikeRadialWithDerivative`, `Zernike`, `ZernikeWithGradient`, `OsaToNM`, `NMToOsa`, `NollToNM`, `NMToNoll`, `ZernikeWavefront`, `ZernikeWavefrontWithGradient`, `ZernikeFitWorkLen`, `ZernikeFit`, `ZernikeRMS` and `ZernikeRMSTotal`. Example: `orthopoly.ZernikeRadial(2, 0, 0.5)` gives `-0.5` and a nil error.
+
+**Ada:** all calls of this group are in the package `Ricemath_Orthopoly_Zernike`: `Zernike_Radial`, `Zernike_Radial_With_Derivative`, `Zernike`, `Zernike_With_Gradient`, `Osa_To_Nm`, `Nm_To_Osa`, `Noll_To_Nm`, `Nm_To_Noll`, `Zernike_Wavefront`, `Zernike_Wavefront_With_Gradient`, `Zernike_Fit_Work_Len`, `Zernike_Fit`, `Zernike_Rms` and `Zernike_Rms_Total`. Example: `Pkg.Zernike_Radial (2, 0, 0.5).Value` gives `-0.5`.
+
+**WebAssembly and Excel:** these two do not offer the functions of this group yet. They sit on the C interface of the library, and that interface has no entry for these functions.
 
 #### zernike_radial
 

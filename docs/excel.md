@@ -1699,3 +1699,7 @@ for (const [cell, formula, run] of rows) {
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-orthopoly/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-orthopoly/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Functions that this page does not offer
+
+The associated Legendre functions, the spherical harmonics and the Zernike polynomials are not in the Excel add-in yet. It calls the C interface of the library, and that interface has no entry for these functions. Use the Rust, Go or Ada library for them.
