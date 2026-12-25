@@ -50,7 +50,7 @@ unsigned run_uncertain_reference(HMODULE dll, const char *path) {
     while (fgets(line, sizeof line, file) != NULL) {
         char *f[5]; size_t nf = 0;
         if (line[0] == '#') { continue; }
-        for (const char *tok = strtok(line, "\t\r\n"); tok != NULL && nf < 5; tok = strtok(NULL, "\t\r\n")) { f[nf++] = tok; }
+        for (char *tok = strtok(line, "\t\r\n"); tok != NULL && nf < 5; tok = strtok(NULL, "\t\r\n")) { f[nf++] = tok; }
         if (nf != 5) { continue; }
         if (strcmp(f[1], "value") == 0) { (void)snprintf(pname, sizeof pname, "%s", f[0]); (void)snprintf(pn, sizeof pn, "%s", f[2]); (void)snprintf(pin, sizeof pin, "%s", f[3]); (void)u_split(f[4], pgv); continue; }
         if (strcmp(f[0], pname) != 0 || strcmp(f[2], pn) != 0 || strcmp(f[3], pin) != 0) { check(0); continue; }
