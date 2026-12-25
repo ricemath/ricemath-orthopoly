@@ -102,3 +102,7 @@ Citation: method by name, `read: none`, `locator: missing`. No constant is fitte
 - `PLAN.md`: Zernike polynomials were not in its "later" list, so there was no item to remove.
 - Reference values come from `tools/oracle/gen_zernike.py` (exact rationals and mpmath). It does not use scipy
   (it has no Zernike polynomials); the second route is the quadrature and property tests.
+
+## Languages
+
+C (`capi/`), C# (`csharp/`) and Python ctypes (`python/`) have these functions. Java, Python pyo3, Perl, MATLAB, R, Fortran, COBOL and Excel do not have them yet.
