@@ -164,7 +164,7 @@ package body Uncertain_Tests is
          declare
             Line : constant String := Ada.Text_IO.Get_Line (File);
          begin
-            --  recurrence_* rows are replayed by the Rust tests (no Ada recurrence export).
+            --  recurrence_* rows: replayed by the Rust tests instead.
             if Line'Length > 0
               and then Line (Line'First) /= '#'
               and then (Line'Length < 11
