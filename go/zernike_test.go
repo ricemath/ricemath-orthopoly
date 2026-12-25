@@ -39,7 +39,8 @@ func TestZernikeReplaysFixture(t *testing.T) {
 			equal(t, err, error(nil))
 			single, _ := ZernikeRadial(n, m, rho)
 			neg, _ := ZernikeRadial(n, -m, rho)
-			equal(t, gr == single && gr == neg, true)
+			equal(t, gr == single, true)
+			equal(t, gr == neg, true)
 			if zMiss(gr, r, 1e-10, 1e-12) > 1 || zMiss(gd, d, 1e-10, 1e-12) > 1 {
 				t.Fatalf("rad n=%d m=%d rho=%v got %v %v want %v %v", n, m, rho, gr, gd, r, d)
 			}

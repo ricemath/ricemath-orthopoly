@@ -33,7 +33,7 @@ func alUnscale[T Float](v T, e int) T {
 		k, n = T(alSmall), e
 	}
 	for i := 0; i < min(n, 40); i++ {
-		v = v * k
+		v *= k
 	}
 	return v
 }
@@ -49,6 +49,8 @@ func newAlDiag[T Float](sc scheme) alDiag[T] {
 		return alDiag[T]{v: 1 / sqrt(4*T(math.Pi))}
 	case schemeSchmidt:
 		return alDiag[T]{v: sqrt(T(0.5))}
+	case schemePlain:
+		return alDiag[T]{v: 1}
 	}
 	return alDiag[T]{v: 1}
 }
@@ -58,11 +60,11 @@ func (d *alDiag[T]) renorm() {
 		return
 	}
 	for fabs(d.v) < T(alLo) {
-		d.v = d.v * T(alBig)
+		d.v *= T(alBig)
 		d.e++
 	}
 	for fabs(d.v) > T(alHi) {
-		d.v = d.v * T(alSmall)
+		d.v *= T(alSmall)
 		d.e--
 	}
 }
@@ -74,14 +76,14 @@ func (d *alDiag[T]) next(sc scheme, m int, s T) {
 	} else {
 		r = sqrt(T(2*m+1) / T(2*m))
 	}
-	d.v = d.v * r
+	d.v *= r
 	d.renorm()
 	if m >= 2 {
 		if s < T(alLo) && d.v != 0 {
-			d.v = d.v * T(alBig)
+			d.v *= T(alBig)
 			d.e++
 		}
-		d.v = d.v * s
+		d.v *= s
 		d.renorm()
 	}
 }

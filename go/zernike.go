@@ -58,9 +58,9 @@ func powu[T Float](base T, e int) T {
 	b, r := base, T(1)
 	for ; e > 0; e >>= 1 {
 		if e&1 == 1 {
-			r = r * b
+			r *= b
 		}
-		b = b * b
+		b *= b
 	}
 	return r
 }
@@ -156,7 +156,7 @@ func Zernike[T Float](n, m int, rho, theta T, norm Normalisation) (T, error) {
 	if err != nil {
 		return 0, err
 	}
-	r = r * normFactor[T](n, a, norm)
+	r *= normFactor[T](n, a, norm)
 	if m == 0 {
 		return r, nil
 	}
@@ -331,7 +331,7 @@ func ZernikeWavefront[T Float](coeffs []T, order IndexOrder, norm Normalisation,
 		if err != nil {
 			return 0, err
 		}
-		w = w + c*z
+		w += c*z
 	}
 	return w, nil
 }
@@ -361,8 +361,8 @@ func ZernikeWavefrontWithGradient[T Float](coeffs []T, order IndexOrder, norm No
 // ZernikeFitWorkLen returns the work length that ZernikeFit needs for ncoeffs coefficients.
 func ZernikeFitWorkLen(ncoeffs int) int { return (ncoeffs + 1) * (ncoeffs + 1) }
 
-// ZernikeFit finds the coefficients by least squares (Givens rotations) from the samples values at (xs, ys).
-func ZernikeFit[T Float](order IndexOrder, norm Normalisation, xs, ys, values, coeffs, work []T) error {
+// zernikeFitCheck validates the inputs of ZernikeFit.
+func zernikeFitCheck[T Float](xs, ys, values, coeffs, work []T) error {
 	nc := len(coeffs)
 	if err := checkSlice("coeffs", nc, 0); err != nil {
 		return err
@@ -389,6 +389,15 @@ func ZernikeFit[T Float](order IndexOrder, norm Normalisation, xs, ys, values, c
 		if checkFinite("values", values[k]) != nil {
 			return &InvalidInputError{"values", "must be finite"}
 		}
+	}
+	return nil
+}
+
+// ZernikeFit finds the coefficients by least squares (Givens rotations) from the samples values at (xs, ys).
+func ZernikeFit[T Float](order IndexOrder, norm Normalisation, xs, ys, values, coeffs, work []T) error {
+	nc := len(coeffs)
+	if err := zernikeFitCheck(xs, ys, values, coeffs, work); err != nil {
+		return err
 	}
 	work = work[:ZernikeFitWorkLen(nc)]
 	clear(work)
@@ -429,7 +438,7 @@ func ZernikeFit[T Float](order IndexOrder, norm Normalisation, xs, ys, values, c
 	for i := nc - 1; i >= 0; i-- {
 		sum := d[i]
 		for j := i + 1; j < nc; j++ {
-			sum = sum - r[i*nc+j]*coeffs[j]
+			sum -= r[i*nc+j]*coeffs[j]
 		}
 		rii := r[i*nc+i]
 		if fabs(rii) <= tol {
@@ -461,7 +470,7 @@ func meanSquare[T Float](coeffs []T, order IndexOrder, norm Normalisation, skipP
 			}
 			w = 1 / (k * (T(n) + 1))
 		}
-		sum = sum + c*c*w
+		sum += c*c*w
 	}
 	return sum, nil
 }
