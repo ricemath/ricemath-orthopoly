@@ -17,6 +17,11 @@ class InvalidParameterError(ValueError):
         super().__init__(f"Invalid C parameter: {argument!r}")
 
 
+# Associated Legendre, spherical harmonic and Zernike calls: only the scalar ones are bound here;
+# the table, wavefront, fit and index calls are listed as skipped (docs/matlab.md names them).
+NEW_FAMILIES = ("assoc_legendre", "complex_spherical", "real_spherical", "zernike")
+KIND = {"size_t": "n", "ptrdiff_t": "i", "int32_t": "i", "double": "d"}
+
 COPYRIGHT = "% Copyright (c) 2026 Kevin J. Rice\n"
 
 
@@ -138,6 +143,12 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
     for name, signature in re.findall(r"int32_t rm_orthopoly_(\w+)\(([^;]+)\);", header):
         if name.endswith("_f32"):
             continue
+        if name.startswith(NEW_FAMILIES) and (
+            f"rm_orthopoly_{name}_f32(" not in header or name.endswith(("_all", "_fit"))
+            or any(word in name for word in ("wavefront", "rms"))
+        ):
+            skipped.append(name)
+            continue
         args: list[tuple[str, str]] = []
         for argument in signature.split(","):
             match = re.fullmatch(r"(.+?)\s*\b(\w+)", argument.strip())
@@ -156,7 +167,7 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
             outputs = [(t, n) for t, n in args if "*" in t and n != "detail"]
             fields = [n for _, n in outputs] or ["status"]
             code.extend(adapters(name, args, outputs, fields))
-            kinds = "".join({"size_t": "n", "int32_t": "i", "double": "d"}[t] for t, _ in inputs)
+            kinds = "".join(KIND[t] for t, _ in inputs)
             field_text = ", ".join(f'"{f}"' for f in fields)
             entries.append(
                 f'    {{"{name}", "{kinds}", {len(fields)}, '
