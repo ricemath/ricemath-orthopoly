@@ -53,6 +53,17 @@ the Rust. Rust names in snake_case become Go names in CamelCase; the table lists
 | `Family` variants | `Family[T]` with `Legendre`, `ChebyshevFirst`, `ChebyshevSecond`, `HermitePhysicists`, `HermiteProbabilists`, `Laguerre`, `Gegenbauer`, `Jacobi` |
 | `Error` variants | `InvalidInputError`, `OrderTooLargeError`, `LengthMismatchError`, `EmptySliceError`, `NoConvergenceError` |
 | `MAX_ORDER` | `MaxOrder` |
+| `assoc_legendre_p`, `_orthonormal`, `_schmidt` | `AssocLegendreP`, `AssocLegendrePOrthonormal`, `AssocLegendrePSchmidt` |
+| `assoc_legendre_p_with_dtheta` (and `_orthonormal`, `_schmidt`) | `AssocLegendrePWithDtheta`, `AssocLegendrePOrthonormalWithDtheta`, `AssocLegendrePSchmidtWithDtheta` |
+| `assoc_legendre_p_all` (and `_orthonormal`, `_schmidt`) | `AssocLegendrePAll`, `AssocLegendrePOrthonormalAll`, `AssocLegendrePSchmidtAll` |
+| `complex_spherical_harmonic`, `real_spherical_harmonic` | `ComplexSphericalHarmonic`, `RealSphericalHarmonic` |
+| `zernike_radial`, `zernike_radial_with_derivative` | `ZernikeRadial`, `ZernikeRadialWithDerivative` |
+| `zernike`, `zernike_with_gradient` | `Zernike`, `ZernikeWithGradient` |
+| `osa_to_nm`, `nm_to_osa`, `noll_to_nm`, `nm_to_noll` | `OsaToNM`, `NMToOsa`, `NollToNM`, `NMToNoll` |
+| `zernike_wavefront`, `zernike_wavefront_with_gradient` | `ZernikeWavefront`, `ZernikeWavefrontWithGradient` |
+| `zernike_fit_work_len`, `zernike_fit` | `ZernikeFitWorkLen`, `ZernikeFit` |
+| `zernike_rms`, `zernike_rms_total` | `ZernikeRMS`, `ZernikeRMSTotal` |
+| `Phase`, `Normalisation`, `IndexOrder` | `Phase` (`CondonShortley`, `Omitted`), `Normalisation` (`Unit`, `Orthonormal`), `IndexOrder` (`Osa`, `Noll`) |
 
 ## Errors
 
@@ -138,6 +149,24 @@ true true
 n 1048577 1048576
 n = 1048577 is above the limit 1048576
 ```
+
+## Associated Legendre functions and Zernike polynomials
+
+These calls work at one point and return the same values as the Rust module. A call that gives several
+values returns them in order, then the error: `val, deriv, err` for the `WithDtheta` calls, `re, im, err` for
+`ComplexSphericalHarmonic` and `z, zx, zy, err` for the gradient calls. `l` and `m` are `int`; `x = cos(theta)`
+is in [-1, 1]; angles are in radians. The Zernike `m >= 0` is the cosine term and `m < 0` the sine term. All
+functions of the two Rust notes exist in Go.
+
+The plain call comes first, the options after it (the example output is checked by `go/example_orthopoly_test.go`):
+
+```go
+v, err := orthopoly.AssocLegendreP(2, 0, 0.5, orthopoly.CondonShortley) // -0.125 <nil>
+r, err := orthopoly.ZernikeRadial(2, 0, 0.5)                            // -0.5 <nil>
+```
+
+Errors are the usual ones: `OrderTooLargeError` for `l`, `n`, `lmax` and `j`; `InvalidInputError` for `m`, `x`,
+`theta`, `phi`, `rho`, `y`, `coeffs`, `values` and `points`; `LengthMismatchError` and `EmptySliceError` for slices.
 
 ## Uncertainty
 

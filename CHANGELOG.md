@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Go: the associated Legendre functions, the spherical harmonics and the Zernike polynomials, as native ports with the same names in CamelCase (`AssocLegendreP`, `Zernike`, `ZernikeFit` and the rest); the other languages follow.
 - COBOL: new test `tests/cobol_uncertain_coverage.rs` computes, on each run, the functions with a `_u` or `_propagate` form in `capi/include/` and names those with no -U entry in `cobol/`. It finds none missing today. It is not yet in `tools/gate.sh`.
 
 - Python: the workflow `wheels.yml` builds a source package that needs no built C library and wheels for free-threaded Python 3.14t (feature `free-threaded`); the artifacts are named `extra-...` and are not published.

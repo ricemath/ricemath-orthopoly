@@ -2127,6 +2127,8 @@ Each function of this part takes numbers with an uncertainty: one `Measured` val
 
 These functions are in the Rust module `ricemath_orthopoly::assoc_legendre`. They work at **one point**. The library `sht` is the right choice for whole fields on a sphere. Every call below takes a `Phase`: `Phase::CondonShortley` keeps the factor (-1)^m in the function, and `Phase::Omitted` leaves it out. The plain call comes first in each group, and the options follow it. The angle `theta` is the colatitude in radians, from 0 (north pole) to pi (south pole); `x` is `cos(theta)`; `phi` is the azimuth in radians. For every function, `l` is the degree and `m` the order, with `m` not above `l`, and `l` at most `MAX_ORDER` (1,048,576). All values are `f32` or `f64`, the type of the angle or of `x`.
 
+**Go:** all calls of this group are in the Go module as `AssocLegendreP`, `AssocLegendrePOrthonormal`, `AssocLegendrePSchmidt`, their `WithDtheta` and `All` forms, `ComplexSphericalHarmonic` and `RealSphericalHarmonic`. Example: `orthopoly.AssocLegendreP(2, 0, 0.5, orthopoly.CondonShortley)` gives `-0.125` and a nil error.
+
 #### assoc_legendre_p
 
 **In plain words:** Tells you the value of the associated Legendre function of degree `l` and order `m` at `x`, in the classical plain scale. Use it when you need one value and the textbook definition.
@@ -2284,6 +2286,8 @@ These functions are in the Rust module `ricemath_orthopoly::assoc_legendre`. The
 ## Zernike polynomials
 
 These functions are in the Rust module `ricemath_orthopoly::zernike`. They describe wavefronts on the unit disc, as in optics. The plain call comes first in each group, and the options follow it. `n` is the radial order and `m` the azimuthal order (a whole number, with `|m|` not above `n` and `n - |m|` even); `m >= 0` is the cosine term and `m < 0` the sine term. `rho` is the radius in units of the disc radius (0 to 1), `theta` is the angle in radians, and `(x, y)` is a point with `hypot(x, y) <= 1`. `Normalisation::Unit` gives a radial part that is 1 at the rim; `Normalisation::Orthonormal` gives mean square 1 over the disc (the Noll convention). `IndexOrder::Osa` lists coefficients with the OSA/ANSI index from 0, and `IndexOrder::Noll` with the Noll index from 1; in both, the first coefficient is piston. A coefficient and a wavefront have the same unit, and so has the root-mean-square error. The first 15 terms of both orders are in `docs/expansion/zernike-polynomials-rs.md`. The versions with an uncertainty are not added; the reason is in that note.
+
+**Go:** all calls of this group are in the Go module: `ZernikeRadial`, `ZernikeRadialWithDerivative`, `Zernike`, `ZernikeWithGradient`, `OsaToNM`, `NMToOsa`, `NollToNM`, `NMToNoll`, `ZernikeWavefront`, `ZernikeWavefrontWithGradient`, `ZernikeFitWorkLen`, `ZernikeFit`, `ZernikeRMS` and `ZernikeRMSTotal`. Example: `orthopoly.ZernikeRadial(2, 0, 0.5)` gives `-0.5` and a nil error.
 
 #### zernike_radial
 

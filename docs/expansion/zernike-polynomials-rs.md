@@ -102,3 +102,7 @@ Citation: method by name, `read: none`, `locator: missing`. No constant is fitte
 - `PLAN.md`: Zernike polynomials were not in its "later" list, so there was no item to remove.
 - Reference values come from `tools/oracle/gen_zernike.py` (exact rationals and mpmath). It does not use scipy
   (it has no Zernike polynomials); the second route is the quadrature and property tests.
+
+## Languages
+
+Go has every function of this note (`go/`). Ada, WebAssembly and the Excel add-in do not have them yet.

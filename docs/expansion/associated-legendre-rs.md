@@ -71,3 +71,7 @@ normalised copy, with a power-of-two exponent beside the values (steps of `2^64`
 - A derivative in the `phi` direction and the harmonic gradient: not added (a product of the existing calls).
 - Reference values come from `tools/oracle/gen_assoc_legendre.py` (exact integers and mpmath, 80+ digits). It does
   not use scipy: its sign and scale conventions differ, so the second route is the property tests.
+
+## Languages
+
+Go has every function of this note (`go/`). Ada, WebAssembly and the Excel add-in do not have them yet.
