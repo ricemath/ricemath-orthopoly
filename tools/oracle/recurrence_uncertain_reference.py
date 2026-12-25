@@ -8,7 +8,6 @@ mpmath numerical differentiation at 50 digits. No Rust code is read or called. R
 """
 
 import pathlib
-
 from typing import Any
 
 from mpmath import diff, gamma, mp, mpf, pi, sqrt, workdps
