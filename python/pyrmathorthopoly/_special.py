@@ -4,6 +4,7 @@
 
 import ctypes as ct
 import enum
+import inspect
 from collections.abc import Callable, Sequence
 from typing import Any
 
@@ -53,6 +54,37 @@ _SHAPES = {
 }
 
 
+def _params(name: str) -> list[str]:
+    """Return the argument names of a function, as in the C header."""
+    base = name.removesuffix("_f32")
+    if base.startswith("assoc_legendre_p"):
+        return ["l", "m", "theta" if "dtheta" in base else "x", "phase"]
+    table = {
+        "complex_spherical_harmonic": ["l", "m", "theta", "phi", "phase"],
+        "real_spherical_harmonic": ["l", "m", "theta", "phi", "phase"],
+        "zernike_radial": ["n", "m", "rho"],
+        "zernike_radial_with_derivative": ["n", "m", "rho"],
+        "zernike": ["n", "m", "rho", "theta", "norm"],
+        "zernike_with_gradient": ["n", "m", "x", "y", "norm"],
+        "zernike_wavefront": ["coeffs", "order", "norm", "rho", "theta"],
+        "zernike_wavefront_with_gradient": ["coeffs", "order", "norm", "x", "y"],
+        "zernike_rms": ["coeffs", "order", "norm"],
+        "zernike_rms_total": ["coeffs", "order", "norm"],
+        "zernike_osa_to_nm": ["j"],
+        "zernike_noll_to_nm": ["j"],
+        "zernike_nm_to_osa": ["n", "m"],
+        "zernike_nm_to_noll": ["n", "m"],
+    }
+    return table[base]
+
+
+def _sign(function: Callable, names: list[str]) -> Callable:
+    """Give the function the named arguments of the C header."""
+    kind = inspect.Parameter.POSITIONAL_OR_KEYWORD
+    function.__signature__ = inspect.Signature([inspect.Parameter(n, kind) for n in names])  # type: ignore[attr-defined]
+    return function
+
+
 def _prepare(real: Any, shape: tuple[str, str], name: str) -> Callable:
     native = getattr(LIB, f"rm_orthopoly_{name}")
     ins, outs = shape[0].replace(" ", ""), shape[1]
@@ -83,7 +115,7 @@ def _prepare(real: Any, shape: tuple[str, str], name: str) -> Callable:
         result = tuple(o.value for o in outputs)
         return result[0] if len(result) == 1 else result
 
-    return call
+    return _sign(call, _params(name))
 
 
 def _tables(real: Any, norm: str, suffix: str) -> Callable:
@@ -105,7 +137,7 @@ def _tables(real: Any, norm: str, suffix: str) -> Callable:
         check(detail)
         return list(out)
 
-    return table
+    return _sign(table, ["lmax", "x", "phase"])
 
 
 def _fit(real: Any, suffix: str) -> Callable:
@@ -125,7 +157,7 @@ def _fit(real: Any, suffix: str) -> Callable:
         check(detail)
         return list(coeffs)
 
-    return fit
+    return _sign(fit, ["order", "norm", "xs", "ys", "values", "ncoeffs"])
 
 
 FUNCTIONS: dict[str, Callable] = {}
