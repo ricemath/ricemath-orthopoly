@@ -8,6 +8,7 @@
 //! `catch_unwind(AssertUnwindSafe(..))`; a caught panic returns 7.
 pub mod measured;
 pub mod special;
+pub use special::*;
 pub mod uncertain;
 use core::ffi::c_char;
 use core::panic::AssertUnwindSafe;
