@@ -164,13 +164,7 @@ package body Uncertain_Tests is
          declare
             Line : constant String := Ada.Text_IO.Get_Line (File);
          begin
-            --  recurrence_* rows: replayed by the Rust tests instead.
-            if Line'Length > 0
-              and then Line (Line'First) /= '#'
-              and then (Line'Length < 11
-                        or else Line (Line'First .. Line'First + 10)
-                                /= "recurrence_")
-            then
+            if Line'Length > 0 and then Line (Line'First) /= '#' then
                Check_Row (Line);
                Rows := Rows + 1;
             end if;
