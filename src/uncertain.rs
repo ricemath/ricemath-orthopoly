@@ -2348,7 +2348,7 @@ pub fn recurrence_coefficients_propagate<T: Float>(
     Ok(PropagatedCoefficients { alpha, beta })
 }
 
-/// The uncertain form of [`recurrence_coefficients`]: the family parameters are [`Measured`]. Each
+/// The uncertain form of [`crate::recurrence_coefficients`]: the family parameters are [`Measured`]. Each
 /// coefficient has the bits of the plain result and a standard deviation propagated with the exact
 /// gradient. Use it when a parameter of the family is a measured number.
 ///
