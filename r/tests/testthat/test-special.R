@@ -40,7 +40,7 @@ test_that("Zernike radial values and gradients match the reference file", {
     } else if (r[1] == "xy") {
       for (k in 0:1) {
         got <- op_zernike_gradient(n, m, as.numeric(r[4]), as.numeric(r[5]), c("unit", "orthonormal")[k + 1L])
-        for (j in 1:3) if (!near(got[j], r[6 + 3 * k + j], 1e-10, 1e-12)) bad <- bad + 1L
+        for (j in 1:3) if (!near(got[j], r[5 + 3 * k + j], 1e-10, 1e-12)) bad <- bad + 1L
       }
     }
   }
