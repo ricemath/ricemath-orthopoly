@@ -103,7 +103,7 @@ pub use laguerre::{
 pub use recurrence::{recurrence_coefficients, recurrence_table};
 pub use series::{chebyshev_series, legendre_series};
 pub use uncertain::{
-    Field, Measured, Propagated, PropagatedPair, Unavailable, Uncertain, UncertainError,
+    Coefficients, Field, Measured, Propagated, PropagatedCoefficients, PropagatedPair, recurrence_coefficients_propagate, recurrence_coefficients_u, Unavailable, Uncertain, UncertainError,
     ValueDerivative, Warning, WarningKind, chebyshev_t_propagate, chebyshev_t_u,
     chebyshev_t_with_derivative_propagate, chebyshev_t_with_derivative_u,
     chebyshev_u_with_derivative_propagate, chebyshev_u_with_derivative_u, gegenbauer_c_propagate,
