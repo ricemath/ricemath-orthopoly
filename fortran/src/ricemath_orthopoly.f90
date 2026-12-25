@@ -1117,4 +1117,1901 @@ module ricemath_orthopoly
       integer(c_size_t) :: rm_orthopoly_max_order
     end function rm_orthopoly_max_order
   end interface
+  ! BEGIN GENERATED MEASURED REGION (tools/gen_fortran_measured.py)
+  type, public :: rm_measured
+    real(c_double) :: value = 0, std_dev = 0
+  end type rm_measured
+  type, public :: rm_measured_result
+    real(c_double) :: value = 0, std_dev = 0
+    integer(c_int32_t) :: note = 0
+    real(c_double) :: grad(3) = 0
+  end type rm_measured_result
+  type, public :: rm_measured_f32
+    real(c_float) :: value = 0, std_dev = 0
+  end type rm_measured_f32
+  type, public :: rm_measured_result_f32
+    real(c_float) :: value = 0, std_dev = 0
+    integer(c_int32_t) :: note = 0
+    real(c_float) :: grad(3) = 0
+  end type rm_measured_result_f32
+  integer(c_int32_t), parameter, public :: RM_ORTHOPOLY_BAD_STD_DEV = 10_c_int32_t
+  integer(c_int32_t), parameter, public :: RM_ORTHOPOLY_BAD_CORRELATION = 11_c_int32_t
+  integer(c_int32_t), parameter, public :: RM_ORTHOPOLY_UNAVAILABLE = 12_c_int32_t
+  integer(c_int32_t), parameter, public :: RM_ORTHOPOLY_NOTE_NONE = 0_c_int32_t
+  integer(c_int32_t), parameter, public :: RM_ORTHOPOLY_NOTE_NEAR_LIMIT = 1_c_int32_t
+  integer(c_int32_t), parameter, public :: RM_ORTHOPOLY_NOTE_UNAVAILABLE = 2_c_int32_t
+  public :: rm_orthopoly_note_text, rm_orthopoly_note_kind, rm_orthopoly_note_input
+  interface
+    function c_note_text(note) bind(C, name='rm_orthopoly_note_text')
+      import
+      integer(c_int32_t), value :: note
+      type(c_ptr) :: c_note_text
+    end function c_note_text
+    function c_legendre_p(n, v, u, r, ov, ou, on, og, detail) &
+      bind(C, name='rm_orthopoly_legendre_p_propagate')
+      import
+      integer(c_size_t), value :: n
+      type(c_ptr), value :: v, u, r, ov, ou, on, og, detail
+      integer(c_int32_t) :: c_legendre_p
+    end function c_legendre_p
+    function c_legendre_p_f32(n, v, u, r, ov, ou, on, og, detail) &
+      bind(C, name='rm_orthopoly_legendre_p_propagate_f32')
+      import
+      integer(c_size_t), value :: n
+      type(c_ptr), value :: v, u, r, ov, ou, on, og, detail
+      integer(c_int32_t) :: c_legendre_p_f32
+    end function c_legendre_p_f32
+    function c_legendre_p_with_derivative(n, v, u, r, ov, ou, on, og, detail) &
+      bind(C, name='rm_orthopoly_legendre_p_with_derivative_propagate')
+      import
+      integer(c_size_t), value :: n
+      type(c_ptr), value :: v, u, r, ov, ou, on, og, detail
+      integer(c_int32_t) :: c_legendre_p_with_derivative
+    end function c_legendre_p_with_derivative
+    function c_legendre_p_with_derivative_f32(n, v, u, r, ov, ou, on, og, detail) &
+      bind(C, name='rm_orthopoly_legendre_p_with_derivative_propagate_f32')
+      import
+      integer(c_size_t), value :: n
+      type(c_ptr), value :: v, u, r, ov, ou, on, og, detail
+      integer(c_int32_t) :: c_legendre_p_with_derivative_f32
+    end function c_legendre_p_with_derivative_f32
+    function c_chebyshev_t(n, v, u, r, ov, ou, on, og, detail) &
+      bind(C, name='rm_orthopoly_chebyshev_t_propagate')
+      import
+      integer(c_size_t), value :: n
+      type(c_ptr), value :: v, u, r, ov, ou, on, og, detail
+      integer(c_int32_t) :: c_chebyshev_t
+    end function c_chebyshev_t
+    function c_chebyshev_t_f32(n, v, u, r, ov, ou, on, og, detail) &
+      bind(C, name='rm_orthopoly_chebyshev_t_propagate_f32')
+      import
+      integer(c_size_t), value :: n
+      type(c_ptr), value :: v, u, r, ov, ou, on, og, detail
+      integer(c_int32_t) :: c_chebyshev_t_f32
+    end function c_chebyshev_t_f32
+    function c_chebyshev_t_with_derivative(n, v, u, r, ov, ou, on, og, detail) &
+      bind(C, name='rm_orthopoly_chebyshev_t_with_derivative_propagate')
+      import
+      integer(c_size_t), value :: n
+      type(c_ptr), value :: v, u, r, ov, ou, on, og, detail
+      integer(c_int32_t) :: c_chebyshev_t_with_derivative
+    end function c_chebyshev_t_with_derivative
+    function c_chebyshev_t_with_derivative_f32(n, v, u, r, ov, ou, on, og, detail) &
+      bind(C, name='rm_orthopoly_chebyshev_t_with_derivative_propagate_f32')
+      import
+      integer(c_size_t), value :: n
+      type(c_ptr), value :: v, u, r, ov, ou, on, og, detail
+      integer(c_int32_t) :: c_chebyshev_t_with_derivative_f32
+    end function c_chebyshev_t_with_derivative_f32
+    function c_chebyshev_u(n, v, u, r, ov, ou, on, og, detail) &
+      bind(C, name='rm_orthopoly_chebyshev_u_propagate')
+      import
+      integer(c_size_t), value :: n
+      type(c_ptr), value :: v, u, r, ov, ou, on, og, detail
+      integer(c_int32_t) :: c_chebyshev_u
+    end function c_chebyshev_u
+    function c_chebyshev_u_f32(n, v, u, r, ov, ou, on, og, detail) &
+      bind(C, name='rm_orthopoly_chebyshev_u_propagate_f32')
+      import
+      integer(c_size_t), value :: n
+      type(c_ptr), value :: v, u, r, ov, ou, on, og, detail
+      integer(c_int32_t) :: c_chebyshev_u_f32
+    end function c_chebyshev_u_f32
+    function c_chebyshev_u_with_derivative(n, v, u, r, ov, ou, on, og, detail) &
+      bind(C, name='rm_orthopoly_chebyshev_u_with_derivative_propagate')
+      import
+      integer(c_size_t), value :: n
+      type(c_ptr), value :: v, u, r, ov, ou, on, og, detail
+      integer(c_int32_t) :: c_chebyshev_u_with_derivative
+    end function c_chebyshev_u_with_derivative
+    function c_chebyshev_u_with_derivative_f32(n, v, u, r, ov, ou, on, og, detail) &
+      bind(C, name='rm_orthopoly_chebyshev_u_with_derivative_propagate_f32')
+      import
+      integer(c_size_t), value :: n
+      type(c_ptr), value :: v, u, r, ov, ou, on, og, detail
+      integer(c_int32_t) :: c_chebyshev_u_with_derivative_f32
+    end function c_chebyshev_u_with_derivative_f32
+    function c_hermite_h(n, v, u, r, ov, ou, on, og, detail) &
+      bind(C, name='rm_orthopoly_hermite_h_propagate')
+      import
+      integer(c_size_t), value :: n
+      type(c_ptr), value :: v, u, r, ov, ou, on, og, detail
+      integer(c_int32_t) :: c_hermite_h
+    end function c_hermite_h
+    function c_hermite_h_f32(n, v, u, r, ov, ou, on, og, detail) &
+      bind(C, name='rm_orthopoly_hermite_h_propagate_f32')
+      import
+      integer(c_size_t), value :: n
+      type(c_ptr), value :: v, u, r, ov, ou, on, og, detail
+      integer(c_int32_t) :: c_hermite_h_f32
+    end function c_hermite_h_f32
+    function c_hermite_h_with_derivative(n, v, u, r, ov, ou, on, og, detail) &
+      bind(C, name='rm_orthopoly_hermite_h_with_derivative_propagate')
+      import
+      integer(c_size_t), value :: n
+      type(c_ptr), value :: v, u, r, ov, ou, on, og, detail
+      integer(c_int32_t) :: c_hermite_h_with_derivative
+    end function c_hermite_h_with_derivative
+    function c_hermite_h_with_derivative_f32(n, v, u, r, ov, ou, on, og, detail) &
+      bind(C, name='rm_orthopoly_hermite_h_with_derivative_propagate_f32')
+      import
+      integer(c_size_t), value :: n
+      type(c_ptr), value :: v, u, r, ov, ou, on, og, detail
+      integer(c_int32_t) :: c_hermite_h_with_derivative_f32
+    end function c_hermite_h_with_derivative_f32
+    function c_hermite_he(n, v, u, r, ov, ou, on, og, detail) &
+      bind(C, name='rm_orthopoly_hermite_he_propagate')
+      import
+      integer(c_size_t), value :: n
+      type(c_ptr), value :: v, u, r, ov, ou, on, og, detail
+      integer(c_int32_t) :: c_hermite_he
+    end function c_hermite_he
+    function c_hermite_he_f32(n, v, u, r, ov, ou, on, og, detail) &
+      bind(C, name='rm_orthopoly_hermite_he_propagate_f32')
+      import
+      integer(c_size_t), value :: n
+      type(c_ptr), value :: v, u, r, ov, ou, on, og, detail
+      integer(c_int32_t) :: c_hermite_he_f32
+    end function c_hermite_he_f32
+    function c_hermite_he_with_derivative(n, v, u, r, ov, ou, on, og, detail) &
+      bind(C, name='rm_orthopoly_hermite_he_with_derivative_propagate')
+      import
+      integer(c_size_t), value :: n
+      type(c_ptr), value :: v, u, r, ov, ou, on, og, detail
+      integer(c_int32_t) :: c_hermite_he_with_derivative
+    end function c_hermite_he_with_derivative
+    function c_hermite_he_with_derivative_f32(n, v, u, r, ov, ou, on, og, detail) &
+      bind(C, name='rm_orthopoly_hermite_he_with_derivative_propagate_f32')
+      import
+      integer(c_size_t), value :: n
+      type(c_ptr), value :: v, u, r, ov, ou, on, og, detail
+      integer(c_int32_t) :: c_hermite_he_with_derivative_f32
+    end function c_hermite_he_with_derivative_f32
+    function c_laguerre_l(n, v, u, r, ov, ou, on, og, detail) &
+      bind(C, name='rm_orthopoly_laguerre_l_propagate')
+      import
+      integer(c_size_t), value :: n
+      type(c_ptr), value :: v, u, r, ov, ou, on, og, detail
+      integer(c_int32_t) :: c_laguerre_l
+    end function c_laguerre_l
+    function c_laguerre_l_f32(n, v, u, r, ov, ou, on, og, detail) &
+      bind(C, name='rm_orthopoly_laguerre_l_propagate_f32')
+      import
+      integer(c_size_t), value :: n
+      type(c_ptr), value :: v, u, r, ov, ou, on, og, detail
+      integer(c_int32_t) :: c_laguerre_l_f32
+    end function c_laguerre_l_f32
+    function c_laguerre_l_with_derivative(n, v, u, r, ov, ou, on, og, detail) &
+      bind(C, name='rm_orthopoly_laguerre_l_with_derivative_propagate')
+      import
+      integer(c_size_t), value :: n
+      type(c_ptr), value :: v, u, r, ov, ou, on, og, detail
+      integer(c_int32_t) :: c_laguerre_l_with_derivative
+    end function c_laguerre_l_with_derivative
+    function c_laguerre_l_with_derivative_f32(n, v, u, r, ov, ou, on, og, detail) &
+      bind(C, name='rm_orthopoly_laguerre_l_with_derivative_propagate_f32')
+      import
+      integer(c_size_t), value :: n
+      type(c_ptr), value :: v, u, r, ov, ou, on, og, detail
+      integer(c_int32_t) :: c_laguerre_l_with_derivative_f32
+    end function c_laguerre_l_with_derivative_f32
+    function c_gen_laguerre_l(n, v, u, r, ov, ou, on, og, detail) &
+      bind(C, name='rm_orthopoly_gen_laguerre_l_propagate')
+      import
+      integer(c_size_t), value :: n
+      type(c_ptr), value :: v, u, r, ov, ou, on, og, detail
+      integer(c_int32_t) :: c_gen_laguerre_l
+    end function c_gen_laguerre_l
+    function c_gen_laguerre_l_f32(n, v, u, r, ov, ou, on, og, detail) &
+      bind(C, name='rm_orthopoly_gen_laguerre_l_propagate_f32')
+      import
+      integer(c_size_t), value :: n
+      type(c_ptr), value :: v, u, r, ov, ou, on, og, detail
+      integer(c_int32_t) :: c_gen_laguerre_l_f32
+    end function c_gen_laguerre_l_f32
+    function c_gen_laguerre_l_with_derivative(n, v, u, r, ov, ou, on, og, detail) &
+      bind(C, name='rm_orthopoly_gen_laguerre_l_with_derivative_propagate')
+      import
+      integer(c_size_t), value :: n
+      type(c_ptr), value :: v, u, r, ov, ou, on, og, detail
+      integer(c_int32_t) :: c_gen_laguerre_l_with_derivative
+    end function c_gen_laguerre_l_with_derivative
+    function c_gen_laguerre_l_with_derivative_f32(n, v, u, r, ov, ou, on, og, detail) &
+      bind(C, name='rm_orthopoly_gen_laguerre_l_with_derivative_propagate_f32')
+      import
+      integer(c_size_t), value :: n
+      type(c_ptr), value :: v, u, r, ov, ou, on, og, detail
+      integer(c_int32_t) :: c_gen_laguerre_l_with_derivative_f32
+    end function c_gen_laguerre_l_with_derivative_f32
+    function c_gegenbauer_c(n, v, u, r, ov, ou, on, og, detail) &
+      bind(C, name='rm_orthopoly_gegenbauer_c_propagate')
+      import
+      integer(c_size_t), value :: n
+      type(c_ptr), value :: v, u, r, ov, ou, on, og, detail
+      integer(c_int32_t) :: c_gegenbauer_c
+    end function c_gegenbauer_c
+    function c_gegenbauer_c_f32(n, v, u, r, ov, ou, on, og, detail) &
+      bind(C, name='rm_orthopoly_gegenbauer_c_propagate_f32')
+      import
+      integer(c_size_t), value :: n
+      type(c_ptr), value :: v, u, r, ov, ou, on, og, detail
+      integer(c_int32_t) :: c_gegenbauer_c_f32
+    end function c_gegenbauer_c_f32
+    function c_gegenbauer_c_with_derivative(n, v, u, r, ov, ou, on, og, detail) &
+      bind(C, name='rm_orthopoly_gegenbauer_c_with_derivative_propagate')
+      import
+      integer(c_size_t), value :: n
+      type(c_ptr), value :: v, u, r, ov, ou, on, og, detail
+      integer(c_int32_t) :: c_gegenbauer_c_with_derivative
+    end function c_gegenbauer_c_with_derivative
+    function c_gegenbauer_c_with_derivative_f32(n, v, u, r, ov, ou, on, og, detail) &
+      bind(C, name='rm_orthopoly_gegenbauer_c_with_derivative_propagate_f32')
+      import
+      integer(c_size_t), value :: n
+      type(c_ptr), value :: v, u, r, ov, ou, on, og, detail
+      integer(c_int32_t) :: c_gegenbauer_c_with_derivative_f32
+    end function c_gegenbauer_c_with_derivative_f32
+    function c_jacobi_p(n, v, u, r, ov, ou, on, og, detail) &
+      bind(C, name='rm_orthopoly_jacobi_p_propagate')
+      import
+      integer(c_size_t), value :: n
+      type(c_ptr), value :: v, u, r, ov, ou, on, og, detail
+      integer(c_int32_t) :: c_jacobi_p
+    end function c_jacobi_p
+    function c_jacobi_p_f32(n, v, u, r, ov, ou, on, og, detail) &
+      bind(C, name='rm_orthopoly_jacobi_p_propagate_f32')
+      import
+      integer(c_size_t), value :: n
+      type(c_ptr), value :: v, u, r, ov, ou, on, og, detail
+      integer(c_int32_t) :: c_jacobi_p_f32
+    end function c_jacobi_p_f32
+    function c_jacobi_p_with_derivative(n, v, u, r, ov, ou, on, og, detail) &
+      bind(C, name='rm_orthopoly_jacobi_p_with_derivative_propagate')
+      import
+      integer(c_size_t), value :: n
+      type(c_ptr), value :: v, u, r, ov, ou, on, og, detail
+      integer(c_int32_t) :: c_jacobi_p_with_derivative
+    end function c_jacobi_p_with_derivative
+    function c_jacobi_p_with_derivative_f32(n, v, u, r, ov, ou, on, og, detail) &
+      bind(C, name='rm_orthopoly_jacobi_p_with_derivative_propagate_f32')
+      import
+      integer(c_size_t), value :: n
+      type(c_ptr), value :: v, u, r, ov, ou, on, og, detail
+      integer(c_int32_t) :: c_jacobi_p_with_derivative_f32
+    end function c_jacobi_p_with_derivative_f32
+  end interface
+  interface rm_orthopoly_legendre_p
+    procedure :: rm_orthopoly_legendre_p
+    module procedure rm_orthopoly_legendre_p_measured
+  end interface
+  interface rm_orthopoly_legendre_p_f32
+    procedure :: rm_orthopoly_legendre_p_f32
+    module procedure rm_orthopoly_legendre_p_f32_measured
+  end interface
+  interface rm_orthopoly_legendre_p_with_derivative
+    procedure :: rm_orthopoly_legendre_p_with_derivative
+    module procedure rm_orthopoly_legendre_p_with_derivative_measured
+  end interface
+  interface rm_orthopoly_legendre_p_with_derivative_f32
+    procedure :: rm_orthopoly_legendre_p_with_derivative_f32
+    module procedure rm_orthopoly_legendre_p_with_derivative_f32_measured
+  end interface
+  interface rm_orthopoly_chebyshev_t
+    procedure :: rm_orthopoly_chebyshev_t
+    module procedure rm_orthopoly_chebyshev_t_measured
+  end interface
+  interface rm_orthopoly_chebyshev_t_f32
+    procedure :: rm_orthopoly_chebyshev_t_f32
+    module procedure rm_orthopoly_chebyshev_t_f32_measured
+  end interface
+  interface rm_orthopoly_chebyshev_t_with_derivative
+    procedure :: rm_orthopoly_chebyshev_t_with_derivative
+    module procedure rm_orthopoly_chebyshev_t_with_derivative_measured
+  end interface
+  interface rm_orthopoly_chebyshev_t_with_derivative_f32
+    procedure :: rm_orthopoly_chebyshev_t_with_derivative_f32
+    module procedure rm_orthopoly_chebyshev_t_with_derivative_f32_measured
+  end interface
+  interface rm_orthopoly_chebyshev_u
+    procedure :: rm_orthopoly_chebyshev_u
+    module procedure rm_orthopoly_chebyshev_u_measured
+  end interface
+  interface rm_orthopoly_chebyshev_u_f32
+    procedure :: rm_orthopoly_chebyshev_u_f32
+    module procedure rm_orthopoly_chebyshev_u_f32_measured
+  end interface
+  interface rm_orthopoly_chebyshev_u_with_derivative
+    procedure :: rm_orthopoly_chebyshev_u_with_derivative
+    module procedure rm_orthopoly_chebyshev_u_with_derivative_measured
+  end interface
+  interface rm_orthopoly_chebyshev_u_with_derivative_f32
+    procedure :: rm_orthopoly_chebyshev_u_with_derivative_f32
+    module procedure rm_orthopoly_chebyshev_u_with_derivative_f32_measured
+  end interface
+  interface rm_orthopoly_hermite_h
+    procedure :: rm_orthopoly_hermite_h
+    module procedure rm_orthopoly_hermite_h_measured
+  end interface
+  interface rm_orthopoly_hermite_h_f32
+    procedure :: rm_orthopoly_hermite_h_f32
+    module procedure rm_orthopoly_hermite_h_f32_measured
+  end interface
+  interface rm_orthopoly_hermite_h_with_derivative
+    procedure :: rm_orthopoly_hermite_h_with_derivative
+    module procedure rm_orthopoly_hermite_h_with_derivative_measured
+  end interface
+  interface rm_orthopoly_hermite_h_with_derivative_f32
+    procedure :: rm_orthopoly_hermite_h_with_derivative_f32
+    module procedure rm_orthopoly_hermite_h_with_derivative_f32_measured
+  end interface
+  interface rm_orthopoly_hermite_he
+    procedure :: rm_orthopoly_hermite_he
+    module procedure rm_orthopoly_hermite_he_measured
+  end interface
+  interface rm_orthopoly_hermite_he_f32
+    procedure :: rm_orthopoly_hermite_he_f32
+    module procedure rm_orthopoly_hermite_he_f32_measured
+  end interface
+  interface rm_orthopoly_hermite_he_with_derivative
+    procedure :: rm_orthopoly_hermite_he_with_derivative
+    module procedure rm_orthopoly_hermite_he_with_derivative_measured
+  end interface
+  interface rm_orthopoly_hermite_he_with_derivative_f32
+    procedure :: rm_orthopoly_hermite_he_with_derivative_f32
+    module procedure rm_orthopoly_hermite_he_with_derivative_f32_measured
+  end interface
+  interface rm_orthopoly_laguerre_l
+    procedure :: rm_orthopoly_laguerre_l
+    module procedure rm_orthopoly_laguerre_l_measured
+  end interface
+  interface rm_orthopoly_laguerre_l_f32
+    procedure :: rm_orthopoly_laguerre_l_f32
+    module procedure rm_orthopoly_laguerre_l_f32_measured
+  end interface
+  interface rm_orthopoly_laguerre_l_with_derivative
+    procedure :: rm_orthopoly_laguerre_l_with_derivative
+    module procedure rm_orthopoly_laguerre_l_with_derivative_measured
+  end interface
+  interface rm_orthopoly_laguerre_l_with_derivative_f32
+    procedure :: rm_orthopoly_laguerre_l_with_derivative_f32
+    module procedure rm_orthopoly_laguerre_l_with_derivative_f32_measured
+  end interface
+  interface rm_orthopoly_gen_laguerre_l
+    procedure :: rm_orthopoly_gen_laguerre_l
+    module procedure rm_orthopoly_gen_laguerre_l_measured
+  end interface
+  interface rm_orthopoly_gen_laguerre_l_f32
+    procedure :: rm_orthopoly_gen_laguerre_l_f32
+    module procedure rm_orthopoly_gen_laguerre_l_f32_measured
+  end interface
+  interface rm_orthopoly_gen_laguerre_l_with_derivative
+    procedure :: rm_orthopoly_gen_laguerre_l_with_derivative
+    module procedure rm_orthopoly_gen_laguerre_l_with_derivative_measured
+  end interface
+  interface rm_orthopoly_gen_laguerre_l_with_derivative_f32
+    procedure :: rm_orthopoly_gen_laguerre_l_with_derivative_f32
+    module procedure rm_orthopoly_gen_laguerre_l_with_derivative_f32_measured
+  end interface
+  interface rm_orthopoly_gegenbauer_c
+    procedure :: rm_orthopoly_gegenbauer_c
+    module procedure rm_orthopoly_gegenbauer_c_measured
+  end interface
+  interface rm_orthopoly_gegenbauer_c_f32
+    procedure :: rm_orthopoly_gegenbauer_c_f32
+    module procedure rm_orthopoly_gegenbauer_c_f32_measured
+  end interface
+  interface rm_orthopoly_gegenbauer_c_with_derivative
+    procedure :: rm_orthopoly_gegenbauer_c_with_derivative
+    module procedure rm_orthopoly_gegenbauer_c_with_derivative_measured
+  end interface
+  interface rm_orthopoly_gegenbauer_c_with_derivative_f32
+    procedure :: rm_orthopoly_gegenbauer_c_with_derivative_f32
+    module procedure rm_orthopoly_gegenbauer_c_with_derivative_f32_measured
+  end interface
+  interface rm_orthopoly_jacobi_p
+    procedure :: rm_orthopoly_jacobi_p
+    module procedure rm_orthopoly_jacobi_p_measured
+  end interface
+  interface rm_orthopoly_jacobi_p_f32
+    procedure :: rm_orthopoly_jacobi_p_f32
+    module procedure rm_orthopoly_jacobi_p_f32_measured
+  end interface
+  interface rm_orthopoly_jacobi_p_with_derivative
+    procedure :: rm_orthopoly_jacobi_p_with_derivative
+    module procedure rm_orthopoly_jacobi_p_with_derivative_measured
+  end interface
+  interface rm_orthopoly_jacobi_p_with_derivative_f32
+    procedure :: rm_orthopoly_jacobi_p_with_derivative_f32
+    module procedure rm_orthopoly_jacobi_p_with_derivative_f32_measured
+  end interface
+contains
+  function rm_orthopoly_note_kind(note) result(kind)
+    integer(c_int32_t), intent(in) :: note
+    integer(c_int32_t) :: kind
+    kind = iand(note, 255_c_int32_t)
+  end function rm_orthopoly_note_kind
+  function rm_orthopoly_note_input(note) result(index)
+    integer(c_int32_t), intent(in) :: note
+    integer(c_int32_t) :: index
+    index = ishft(note, -8)
+  end function rm_orthopoly_note_input
+  function rm_orthopoly_note_text(note) result(text)
+    integer(c_int32_t), intent(in) :: note
+    character(len=:), allocatable :: text
+    character(kind=c_char), pointer :: s(:)
+    type(c_ptr) :: p
+    integer :: i, k
+    p = c_note_text(note)
+    if (.not. c_associated(p)) then
+      text = ''
+      return
+    end if
+    call c_f_pointer(p, s, [256])
+    k = 0
+    do while (k < 256)
+      if (s(k + 1) == c_null_char) exit
+      k = k + 1
+    end do
+    allocate (character(len=k) :: text)
+    do i = 1, k
+      text(i:i) = s(i)
+    end do
+  end function rm_orthopoly_note_text
+  function rm_orthopoly_legendre_p_measured(n, x, res, detail, corr) result(status)
+    integer(c_size_t), intent(in) :: n
+    type(rm_measured), intent(in) :: x
+    type(rm_measured_result), intent(inout) :: res
+    type(rm_orthopoly_error), intent(inout), target, optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    integer(c_int32_t) :: status
+    real(c_double), target :: v(1), u(1), r(1)
+    real(c_double), target :: ov(1), ou(1), og(1)
+    integer(c_int32_t), target :: on(1)
+    type(c_ptr) :: pr, pd
+    integer :: i, j, k
+    v(1) = x%value
+    u(1) = x%std_dev
+    pr = c_null_ptr
+    pd = c_null_ptr
+    if (present(corr)) then
+      if (size(corr, 1) /= 1 .or. size(corr, 2) /= 1) then
+        status = RM_ORTHOPOLY_BAD_CORRELATION
+        return
+      end if
+      do i = 1, 1
+        do j = 1, 1
+          r((i - 1) * 1 + j) = corr(i, j)
+        end do
+      end do
+      pr = c_loc(r)
+    end if
+    if (present(detail)) pd = c_loc(detail)
+    status = c_legendre_p(n, c_loc(v), c_loc(u), pr, c_loc(ov), c_loc(ou), c_loc(on), c_loc(og), pd)
+    if (status /= 0_c_int32_t) return
+    do k = 1, 1
+      res%value = ov(k)
+      res%std_dev = ou(k)
+      res%note = on(k)
+      res%grad = 0
+      res%grad(1:1) = og((k - 1) * 1 + 1:k * 1)
+    end do
+  end function rm_orthopoly_legendre_p_measured
+  function rm_orthopoly_legendre_p_f32_measured(n, x, res, detail, corr) result(status)
+    integer(c_size_t), intent(in) :: n
+    type(rm_measured_f32), intent(in) :: x
+    type(rm_measured_result_f32), intent(inout) :: res
+    type(rm_orthopoly_error), intent(inout), target, optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    integer(c_int32_t) :: status
+    real(c_float), target :: v(1), u(1), r(1)
+    real(c_float), target :: ov(1), ou(1), og(1)
+    integer(c_int32_t), target :: on(1)
+    type(c_ptr) :: pr, pd
+    integer :: i, j, k
+    v(1) = x%value
+    u(1) = x%std_dev
+    pr = c_null_ptr
+    pd = c_null_ptr
+    if (present(corr)) then
+      if (size(corr, 1) /= 1 .or. size(corr, 2) /= 1) then
+        status = RM_ORTHOPOLY_BAD_CORRELATION
+        return
+      end if
+      do i = 1, 1
+        do j = 1, 1
+          r((i - 1) * 1 + j) = corr(i, j)
+        end do
+      end do
+      pr = c_loc(r)
+    end if
+    if (present(detail)) pd = c_loc(detail)
+    status = c_legendre_p_f32(n, c_loc(v), c_loc(u), pr, c_loc(ov), c_loc(ou), c_loc(on), c_loc(og), pd)
+    if (status /= 0_c_int32_t) return
+    do k = 1, 1
+      res%value = ov(k)
+      res%std_dev = ou(k)
+      res%note = on(k)
+      res%grad = 0
+      res%grad(1:1) = og((k - 1) * 1 + 1:k * 1)
+    end do
+  end function rm_orthopoly_legendre_p_f32_measured
+  function rm_orthopoly_legendre_p_with_derivative_measured(n, x, res, detail, corr) result(status)
+    integer(c_size_t), intent(in) :: n
+    type(rm_measured), intent(in) :: x
+    type(rm_measured_result), intent(inout) :: res(2)
+    type(rm_orthopoly_error), intent(inout), target, optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    integer(c_int32_t) :: status
+    real(c_double), target :: v(1), u(1), r(1)
+    real(c_double), target :: ov(2), ou(2), og(2)
+    integer(c_int32_t), target :: on(2)
+    type(c_ptr) :: pr, pd
+    integer :: i, j, k
+    v(1) = x%value
+    u(1) = x%std_dev
+    pr = c_null_ptr
+    pd = c_null_ptr
+    if (present(corr)) then
+      if (size(corr, 1) /= 1 .or. size(corr, 2) /= 1) then
+        status = RM_ORTHOPOLY_BAD_CORRELATION
+        return
+      end if
+      do i = 1, 1
+        do j = 1, 1
+          r((i - 1) * 1 + j) = corr(i, j)
+        end do
+      end do
+      pr = c_loc(r)
+    end if
+    if (present(detail)) pd = c_loc(detail)
+    status = c_legendre_p_with_derivative(n, c_loc(v), c_loc(u), pr, c_loc(ov), c_loc(ou), c_loc(on), c_loc(og), pd)
+    if (status /= 0_c_int32_t) return
+    do k = 1, 2
+      res(k)%value = ov(k)
+      res(k)%std_dev = ou(k)
+      res(k)%note = on(k)
+      res(k)%grad = 0
+      res(k)%grad(1:1) = og((k - 1) * 1 + 1:k * 1)
+    end do
+  end function rm_orthopoly_legendre_p_with_derivative_measured
+  function rm_orthopoly_legendre_p_with_derivative_f32_measured(n, x, res, detail, corr) result(status)
+    integer(c_size_t), intent(in) :: n
+    type(rm_measured_f32), intent(in) :: x
+    type(rm_measured_result_f32), intent(inout) :: res(2)
+    type(rm_orthopoly_error), intent(inout), target, optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    integer(c_int32_t) :: status
+    real(c_float), target :: v(1), u(1), r(1)
+    real(c_float), target :: ov(2), ou(2), og(2)
+    integer(c_int32_t), target :: on(2)
+    type(c_ptr) :: pr, pd
+    integer :: i, j, k
+    v(1) = x%value
+    u(1) = x%std_dev
+    pr = c_null_ptr
+    pd = c_null_ptr
+    if (present(corr)) then
+      if (size(corr, 1) /= 1 .or. size(corr, 2) /= 1) then
+        status = RM_ORTHOPOLY_BAD_CORRELATION
+        return
+      end if
+      do i = 1, 1
+        do j = 1, 1
+          r((i - 1) * 1 + j) = corr(i, j)
+        end do
+      end do
+      pr = c_loc(r)
+    end if
+    if (present(detail)) pd = c_loc(detail)
+    status = c_legendre_p_with_derivative_f32(n, c_loc(v), c_loc(u), pr, c_loc(ov), c_loc(ou), c_loc(on), c_loc(og), pd)
+    if (status /= 0_c_int32_t) return
+    do k = 1, 2
+      res(k)%value = ov(k)
+      res(k)%std_dev = ou(k)
+      res(k)%note = on(k)
+      res(k)%grad = 0
+      res(k)%grad(1:1) = og((k - 1) * 1 + 1:k * 1)
+    end do
+  end function rm_orthopoly_legendre_p_with_derivative_f32_measured
+  function rm_orthopoly_chebyshev_t_measured(n, x, res, detail, corr) result(status)
+    integer(c_size_t), intent(in) :: n
+    type(rm_measured), intent(in) :: x
+    type(rm_measured_result), intent(inout) :: res
+    type(rm_orthopoly_error), intent(inout), target, optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    integer(c_int32_t) :: status
+    real(c_double), target :: v(1), u(1), r(1)
+    real(c_double), target :: ov(1), ou(1), og(1)
+    integer(c_int32_t), target :: on(1)
+    type(c_ptr) :: pr, pd
+    integer :: i, j, k
+    v(1) = x%value
+    u(1) = x%std_dev
+    pr = c_null_ptr
+    pd = c_null_ptr
+    if (present(corr)) then
+      if (size(corr, 1) /= 1 .or. size(corr, 2) /= 1) then
+        status = RM_ORTHOPOLY_BAD_CORRELATION
+        return
+      end if
+      do i = 1, 1
+        do j = 1, 1
+          r((i - 1) * 1 + j) = corr(i, j)
+        end do
+      end do
+      pr = c_loc(r)
+    end if
+    if (present(detail)) pd = c_loc(detail)
+    status = c_chebyshev_t(n, c_loc(v), c_loc(u), pr, c_loc(ov), c_loc(ou), c_loc(on), c_loc(og), pd)
+    if (status /= 0_c_int32_t) return
+    do k = 1, 1
+      res%value = ov(k)
+      res%std_dev = ou(k)
+      res%note = on(k)
+      res%grad = 0
+      res%grad(1:1) = og((k - 1) * 1 + 1:k * 1)
+    end do
+  end function rm_orthopoly_chebyshev_t_measured
+  function rm_orthopoly_chebyshev_t_f32_measured(n, x, res, detail, corr) result(status)
+    integer(c_size_t), intent(in) :: n
+    type(rm_measured_f32), intent(in) :: x
+    type(rm_measured_result_f32), intent(inout) :: res
+    type(rm_orthopoly_error), intent(inout), target, optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    integer(c_int32_t) :: status
+    real(c_float), target :: v(1), u(1), r(1)
+    real(c_float), target :: ov(1), ou(1), og(1)
+    integer(c_int32_t), target :: on(1)
+    type(c_ptr) :: pr, pd
+    integer :: i, j, k
+    v(1) = x%value
+    u(1) = x%std_dev
+    pr = c_null_ptr
+    pd = c_null_ptr
+    if (present(corr)) then
+      if (size(corr, 1) /= 1 .or. size(corr, 2) /= 1) then
+        status = RM_ORTHOPOLY_BAD_CORRELATION
+        return
+      end if
+      do i = 1, 1
+        do j = 1, 1
+          r((i - 1) * 1 + j) = corr(i, j)
+        end do
+      end do
+      pr = c_loc(r)
+    end if
+    if (present(detail)) pd = c_loc(detail)
+    status = c_chebyshev_t_f32(n, c_loc(v), c_loc(u), pr, c_loc(ov), c_loc(ou), c_loc(on), c_loc(og), pd)
+    if (status /= 0_c_int32_t) return
+    do k = 1, 1
+      res%value = ov(k)
+      res%std_dev = ou(k)
+      res%note = on(k)
+      res%grad = 0
+      res%grad(1:1) = og((k - 1) * 1 + 1:k * 1)
+    end do
+  end function rm_orthopoly_chebyshev_t_f32_measured
+  function rm_orthopoly_chebyshev_t_with_derivative_measured(n, x, res, detail, corr) result(status)
+    integer(c_size_t), intent(in) :: n
+    type(rm_measured), intent(in) :: x
+    type(rm_measured_result), intent(inout) :: res(2)
+    type(rm_orthopoly_error), intent(inout), target, optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    integer(c_int32_t) :: status
+    real(c_double), target :: v(1), u(1), r(1)
+    real(c_double), target :: ov(2), ou(2), og(2)
+    integer(c_int32_t), target :: on(2)
+    type(c_ptr) :: pr, pd
+    integer :: i, j, k
+    v(1) = x%value
+    u(1) = x%std_dev
+    pr = c_null_ptr
+    pd = c_null_ptr
+    if (present(corr)) then
+      if (size(corr, 1) /= 1 .or. size(corr, 2) /= 1) then
+        status = RM_ORTHOPOLY_BAD_CORRELATION
+        return
+      end if
+      do i = 1, 1
+        do j = 1, 1
+          r((i - 1) * 1 + j) = corr(i, j)
+        end do
+      end do
+      pr = c_loc(r)
+    end if
+    if (present(detail)) pd = c_loc(detail)
+    status = c_chebyshev_t_with_derivative(n, c_loc(v), c_loc(u), pr, c_loc(ov), c_loc(ou), c_loc(on), c_loc(og), pd)
+    if (status /= 0_c_int32_t) return
+    do k = 1, 2
+      res(k)%value = ov(k)
+      res(k)%std_dev = ou(k)
+      res(k)%note = on(k)
+      res(k)%grad = 0
+      res(k)%grad(1:1) = og((k - 1) * 1 + 1:k * 1)
+    end do
+  end function rm_orthopoly_chebyshev_t_with_derivative_measured
+  function rm_orthopoly_chebyshev_t_with_derivative_f32_measured(n, x, res, detail, corr) result(status)
+    integer(c_size_t), intent(in) :: n
+    type(rm_measured_f32), intent(in) :: x
+    type(rm_measured_result_f32), intent(inout) :: res(2)
+    type(rm_orthopoly_error), intent(inout), target, optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    integer(c_int32_t) :: status
+    real(c_float), target :: v(1), u(1), r(1)
+    real(c_float), target :: ov(2), ou(2), og(2)
+    integer(c_int32_t), target :: on(2)
+    type(c_ptr) :: pr, pd
+    integer :: i, j, k
+    v(1) = x%value
+    u(1) = x%std_dev
+    pr = c_null_ptr
+    pd = c_null_ptr
+    if (present(corr)) then
+      if (size(corr, 1) /= 1 .or. size(corr, 2) /= 1) then
+        status = RM_ORTHOPOLY_BAD_CORRELATION
+        return
+      end if
+      do i = 1, 1
+        do j = 1, 1
+          r((i - 1) * 1 + j) = corr(i, j)
+        end do
+      end do
+      pr = c_loc(r)
+    end if
+    if (present(detail)) pd = c_loc(detail)
+    status = c_chebyshev_t_with_derivative_f32(n, c_loc(v), c_loc(u), pr, c_loc(ov), c_loc(ou), c_loc(on), c_loc(og), pd)
+    if (status /= 0_c_int32_t) return
+    do k = 1, 2
+      res(k)%value = ov(k)
+      res(k)%std_dev = ou(k)
+      res(k)%note = on(k)
+      res(k)%grad = 0
+      res(k)%grad(1:1) = og((k - 1) * 1 + 1:k * 1)
+    end do
+  end function rm_orthopoly_chebyshev_t_with_derivative_f32_measured
+  function rm_orthopoly_chebyshev_u_measured(n, x, res, detail, corr) result(status)
+    integer(c_size_t), intent(in) :: n
+    type(rm_measured), intent(in) :: x
+    type(rm_measured_result), intent(inout) :: res
+    type(rm_orthopoly_error), intent(inout), target, optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    integer(c_int32_t) :: status
+    real(c_double), target :: v(1), u(1), r(1)
+    real(c_double), target :: ov(1), ou(1), og(1)
+    integer(c_int32_t), target :: on(1)
+    type(c_ptr) :: pr, pd
+    integer :: i, j, k
+    v(1) = x%value
+    u(1) = x%std_dev
+    pr = c_null_ptr
+    pd = c_null_ptr
+    if (present(corr)) then
+      if (size(corr, 1) /= 1 .or. size(corr, 2) /= 1) then
+        status = RM_ORTHOPOLY_BAD_CORRELATION
+        return
+      end if
+      do i = 1, 1
+        do j = 1, 1
+          r((i - 1) * 1 + j) = corr(i, j)
+        end do
+      end do
+      pr = c_loc(r)
+    end if
+    if (present(detail)) pd = c_loc(detail)
+    status = c_chebyshev_u(n, c_loc(v), c_loc(u), pr, c_loc(ov), c_loc(ou), c_loc(on), c_loc(og), pd)
+    if (status /= 0_c_int32_t) return
+    do k = 1, 1
+      res%value = ov(k)
+      res%std_dev = ou(k)
+      res%note = on(k)
+      res%grad = 0
+      res%grad(1:1) = og((k - 1) * 1 + 1:k * 1)
+    end do
+  end function rm_orthopoly_chebyshev_u_measured
+  function rm_orthopoly_chebyshev_u_f32_measured(n, x, res, detail, corr) result(status)
+    integer(c_size_t), intent(in) :: n
+    type(rm_measured_f32), intent(in) :: x
+    type(rm_measured_result_f32), intent(inout) :: res
+    type(rm_orthopoly_error), intent(inout), target, optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    integer(c_int32_t) :: status
+    real(c_float), target :: v(1), u(1), r(1)
+    real(c_float), target :: ov(1), ou(1), og(1)
+    integer(c_int32_t), target :: on(1)
+    type(c_ptr) :: pr, pd
+    integer :: i, j, k
+    v(1) = x%value
+    u(1) = x%std_dev
+    pr = c_null_ptr
+    pd = c_null_ptr
+    if (present(corr)) then
+      if (size(corr, 1) /= 1 .or. size(corr, 2) /= 1) then
+        status = RM_ORTHOPOLY_BAD_CORRELATION
+        return
+      end if
+      do i = 1, 1
+        do j = 1, 1
+          r((i - 1) * 1 + j) = corr(i, j)
+        end do
+      end do
+      pr = c_loc(r)
+    end if
+    if (present(detail)) pd = c_loc(detail)
+    status = c_chebyshev_u_f32(n, c_loc(v), c_loc(u), pr, c_loc(ov), c_loc(ou), c_loc(on), c_loc(og), pd)
+    if (status /= 0_c_int32_t) return
+    do k = 1, 1
+      res%value = ov(k)
+      res%std_dev = ou(k)
+      res%note = on(k)
+      res%grad = 0
+      res%grad(1:1) = og((k - 1) * 1 + 1:k * 1)
+    end do
+  end function rm_orthopoly_chebyshev_u_f32_measured
+  function rm_orthopoly_chebyshev_u_with_derivative_measured(n, x, res, detail, corr) result(status)
+    integer(c_size_t), intent(in) :: n
+    type(rm_measured), intent(in) :: x
+    type(rm_measured_result), intent(inout) :: res(2)
+    type(rm_orthopoly_error), intent(inout), target, optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    integer(c_int32_t) :: status
+    real(c_double), target :: v(1), u(1), r(1)
+    real(c_double), target :: ov(2), ou(2), og(2)
+    integer(c_int32_t), target :: on(2)
+    type(c_ptr) :: pr, pd
+    integer :: i, j, k
+    v(1) = x%value
+    u(1) = x%std_dev
+    pr = c_null_ptr
+    pd = c_null_ptr
+    if (present(corr)) then
+      if (size(corr, 1) /= 1 .or. size(corr, 2) /= 1) then
+        status = RM_ORTHOPOLY_BAD_CORRELATION
+        return
+      end if
+      do i = 1, 1
+        do j = 1, 1
+          r((i - 1) * 1 + j) = corr(i, j)
+        end do
+      end do
+      pr = c_loc(r)
+    end if
+    if (present(detail)) pd = c_loc(detail)
+    status = c_chebyshev_u_with_derivative(n, c_loc(v), c_loc(u), pr, c_loc(ov), c_loc(ou), c_loc(on), c_loc(og), pd)
+    if (status /= 0_c_int32_t) return
+    do k = 1, 2
+      res(k)%value = ov(k)
+      res(k)%std_dev = ou(k)
+      res(k)%note = on(k)
+      res(k)%grad = 0
+      res(k)%grad(1:1) = og((k - 1) * 1 + 1:k * 1)
+    end do
+  end function rm_orthopoly_chebyshev_u_with_derivative_measured
+  function rm_orthopoly_chebyshev_u_with_derivative_f32_measured(n, x, res, detail, corr) result(status)
+    integer(c_size_t), intent(in) :: n
+    type(rm_measured_f32), intent(in) :: x
+    type(rm_measured_result_f32), intent(inout) :: res(2)
+    type(rm_orthopoly_error), intent(inout), target, optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    integer(c_int32_t) :: status
+    real(c_float), target :: v(1), u(1), r(1)
+    real(c_float), target :: ov(2), ou(2), og(2)
+    integer(c_int32_t), target :: on(2)
+    type(c_ptr) :: pr, pd
+    integer :: i, j, k
+    v(1) = x%value
+    u(1) = x%std_dev
+    pr = c_null_ptr
+    pd = c_null_ptr
+    if (present(corr)) then
+      if (size(corr, 1) /= 1 .or. size(corr, 2) /= 1) then
+        status = RM_ORTHOPOLY_BAD_CORRELATION
+        return
+      end if
+      do i = 1, 1
+        do j = 1, 1
+          r((i - 1) * 1 + j) = corr(i, j)
+        end do
+      end do
+      pr = c_loc(r)
+    end if
+    if (present(detail)) pd = c_loc(detail)
+    status = c_chebyshev_u_with_derivative_f32(n, c_loc(v), c_loc(u), pr, c_loc(ov), c_loc(ou), c_loc(on), c_loc(og), pd)
+    if (status /= 0_c_int32_t) return
+    do k = 1, 2
+      res(k)%value = ov(k)
+      res(k)%std_dev = ou(k)
+      res(k)%note = on(k)
+      res(k)%grad = 0
+      res(k)%grad(1:1) = og((k - 1) * 1 + 1:k * 1)
+    end do
+  end function rm_orthopoly_chebyshev_u_with_derivative_f32_measured
+  function rm_orthopoly_hermite_h_measured(n, x, res, detail, corr) result(status)
+    integer(c_size_t), intent(in) :: n
+    type(rm_measured), intent(in) :: x
+    type(rm_measured_result), intent(inout) :: res
+    type(rm_orthopoly_error), intent(inout), target, optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    integer(c_int32_t) :: status
+    real(c_double), target :: v(1), u(1), r(1)
+    real(c_double), target :: ov(1), ou(1), og(1)
+    integer(c_int32_t), target :: on(1)
+    type(c_ptr) :: pr, pd
+    integer :: i, j, k
+    v(1) = x%value
+    u(1) = x%std_dev
+    pr = c_null_ptr
+    pd = c_null_ptr
+    if (present(corr)) then
+      if (size(corr, 1) /= 1 .or. size(corr, 2) /= 1) then
+        status = RM_ORTHOPOLY_BAD_CORRELATION
+        return
+      end if
+      do i = 1, 1
+        do j = 1, 1
+          r((i - 1) * 1 + j) = corr(i, j)
+        end do
+      end do
+      pr = c_loc(r)
+    end if
+    if (present(detail)) pd = c_loc(detail)
+    status = c_hermite_h(n, c_loc(v), c_loc(u), pr, c_loc(ov), c_loc(ou), c_loc(on), c_loc(og), pd)
+    if (status /= 0_c_int32_t) return
+    do k = 1, 1
+      res%value = ov(k)
+      res%std_dev = ou(k)
+      res%note = on(k)
+      res%grad = 0
+      res%grad(1:1) = og((k - 1) * 1 + 1:k * 1)
+    end do
+  end function rm_orthopoly_hermite_h_measured
+  function rm_orthopoly_hermite_h_f32_measured(n, x, res, detail, corr) result(status)
+    integer(c_size_t), intent(in) :: n
+    type(rm_measured_f32), intent(in) :: x
+    type(rm_measured_result_f32), intent(inout) :: res
+    type(rm_orthopoly_error), intent(inout), target, optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    integer(c_int32_t) :: status
+    real(c_float), target :: v(1), u(1), r(1)
+    real(c_float), target :: ov(1), ou(1), og(1)
+    integer(c_int32_t), target :: on(1)
+    type(c_ptr) :: pr, pd
+    integer :: i, j, k
+    v(1) = x%value
+    u(1) = x%std_dev
+    pr = c_null_ptr
+    pd = c_null_ptr
+    if (present(corr)) then
+      if (size(corr, 1) /= 1 .or. size(corr, 2) /= 1) then
+        status = RM_ORTHOPOLY_BAD_CORRELATION
+        return
+      end if
+      do i = 1, 1
+        do j = 1, 1
+          r((i - 1) * 1 + j) = corr(i, j)
+        end do
+      end do
+      pr = c_loc(r)
+    end if
+    if (present(detail)) pd = c_loc(detail)
+    status = c_hermite_h_f32(n, c_loc(v), c_loc(u), pr, c_loc(ov), c_loc(ou), c_loc(on), c_loc(og), pd)
+    if (status /= 0_c_int32_t) return
+    do k = 1, 1
+      res%value = ov(k)
+      res%std_dev = ou(k)
+      res%note = on(k)
+      res%grad = 0
+      res%grad(1:1) = og((k - 1) * 1 + 1:k * 1)
+    end do
+  end function rm_orthopoly_hermite_h_f32_measured
+  function rm_orthopoly_hermite_h_with_derivative_measured(n, x, res, detail, corr) result(status)
+    integer(c_size_t), intent(in) :: n
+    type(rm_measured), intent(in) :: x
+    type(rm_measured_result), intent(inout) :: res(2)
+    type(rm_orthopoly_error), intent(inout), target, optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    integer(c_int32_t) :: status
+    real(c_double), target :: v(1), u(1), r(1)
+    real(c_double), target :: ov(2), ou(2), og(2)
+    integer(c_int32_t), target :: on(2)
+    type(c_ptr) :: pr, pd
+    integer :: i, j, k
+    v(1) = x%value
+    u(1) = x%std_dev
+    pr = c_null_ptr
+    pd = c_null_ptr
+    if (present(corr)) then
+      if (size(corr, 1) /= 1 .or. size(corr, 2) /= 1) then
+        status = RM_ORTHOPOLY_BAD_CORRELATION
+        return
+      end if
+      do i = 1, 1
+        do j = 1, 1
+          r((i - 1) * 1 + j) = corr(i, j)
+        end do
+      end do
+      pr = c_loc(r)
+    end if
+    if (present(detail)) pd = c_loc(detail)
+    status = c_hermite_h_with_derivative(n, c_loc(v), c_loc(u), pr, c_loc(ov), c_loc(ou), c_loc(on), c_loc(og), pd)
+    if (status /= 0_c_int32_t) return
+    do k = 1, 2
+      res(k)%value = ov(k)
+      res(k)%std_dev = ou(k)
+      res(k)%note = on(k)
+      res(k)%grad = 0
+      res(k)%grad(1:1) = og((k - 1) * 1 + 1:k * 1)
+    end do
+  end function rm_orthopoly_hermite_h_with_derivative_measured
+  function rm_orthopoly_hermite_h_with_derivative_f32_measured(n, x, res, detail, corr) result(status)
+    integer(c_size_t), intent(in) :: n
+    type(rm_measured_f32), intent(in) :: x
+    type(rm_measured_result_f32), intent(inout) :: res(2)
+    type(rm_orthopoly_error), intent(inout), target, optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    integer(c_int32_t) :: status
+    real(c_float), target :: v(1), u(1), r(1)
+    real(c_float), target :: ov(2), ou(2), og(2)
+    integer(c_int32_t), target :: on(2)
+    type(c_ptr) :: pr, pd
+    integer :: i, j, k
+    v(1) = x%value
+    u(1) = x%std_dev
+    pr = c_null_ptr
+    pd = c_null_ptr
+    if (present(corr)) then
+      if (size(corr, 1) /= 1 .or. size(corr, 2) /= 1) then
+        status = RM_ORTHOPOLY_BAD_CORRELATION
+        return
+      end if
+      do i = 1, 1
+        do j = 1, 1
+          r((i - 1) * 1 + j) = corr(i, j)
+        end do
+      end do
+      pr = c_loc(r)
+    end if
+    if (present(detail)) pd = c_loc(detail)
+    status = c_hermite_h_with_derivative_f32(n, c_loc(v), c_loc(u), pr, c_loc(ov), c_loc(ou), c_loc(on), c_loc(og), pd)
+    if (status /= 0_c_int32_t) return
+    do k = 1, 2
+      res(k)%value = ov(k)
+      res(k)%std_dev = ou(k)
+      res(k)%note = on(k)
+      res(k)%grad = 0
+      res(k)%grad(1:1) = og((k - 1) * 1 + 1:k * 1)
+    end do
+  end function rm_orthopoly_hermite_h_with_derivative_f32_measured
+  function rm_orthopoly_hermite_he_measured(n, x, res, detail, corr) result(status)
+    integer(c_size_t), intent(in) :: n
+    type(rm_measured), intent(in) :: x
+    type(rm_measured_result), intent(inout) :: res
+    type(rm_orthopoly_error), intent(inout), target, optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    integer(c_int32_t) :: status
+    real(c_double), target :: v(1), u(1), r(1)
+    real(c_double), target :: ov(1), ou(1), og(1)
+    integer(c_int32_t), target :: on(1)
+    type(c_ptr) :: pr, pd
+    integer :: i, j, k
+    v(1) = x%value
+    u(1) = x%std_dev
+    pr = c_null_ptr
+    pd = c_null_ptr
+    if (present(corr)) then
+      if (size(corr, 1) /= 1 .or. size(corr, 2) /= 1) then
+        status = RM_ORTHOPOLY_BAD_CORRELATION
+        return
+      end if
+      do i = 1, 1
+        do j = 1, 1
+          r((i - 1) * 1 + j) = corr(i, j)
+        end do
+      end do
+      pr = c_loc(r)
+    end if
+    if (present(detail)) pd = c_loc(detail)
+    status = c_hermite_he(n, c_loc(v), c_loc(u), pr, c_loc(ov), c_loc(ou), c_loc(on), c_loc(og), pd)
+    if (status /= 0_c_int32_t) return
+    do k = 1, 1
+      res%value = ov(k)
+      res%std_dev = ou(k)
+      res%note = on(k)
+      res%grad = 0
+      res%grad(1:1) = og((k - 1) * 1 + 1:k * 1)
+    end do
+  end function rm_orthopoly_hermite_he_measured
+  function rm_orthopoly_hermite_he_f32_measured(n, x, res, detail, corr) result(status)
+    integer(c_size_t), intent(in) :: n
+    type(rm_measured_f32), intent(in) :: x
+    type(rm_measured_result_f32), intent(inout) :: res
+    type(rm_orthopoly_error), intent(inout), target, optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    integer(c_int32_t) :: status
+    real(c_float), target :: v(1), u(1), r(1)
+    real(c_float), target :: ov(1), ou(1), og(1)
+    integer(c_int32_t), target :: on(1)
+    type(c_ptr) :: pr, pd
+    integer :: i, j, k
+    v(1) = x%value
+    u(1) = x%std_dev
+    pr = c_null_ptr
+    pd = c_null_ptr
+    if (present(corr)) then
+      if (size(corr, 1) /= 1 .or. size(corr, 2) /= 1) then
+        status = RM_ORTHOPOLY_BAD_CORRELATION
+        return
+      end if
+      do i = 1, 1
+        do j = 1, 1
+          r((i - 1) * 1 + j) = corr(i, j)
+        end do
+      end do
+      pr = c_loc(r)
+    end if
+    if (present(detail)) pd = c_loc(detail)
+    status = c_hermite_he_f32(n, c_loc(v), c_loc(u), pr, c_loc(ov), c_loc(ou), c_loc(on), c_loc(og), pd)
+    if (status /= 0_c_int32_t) return
+    do k = 1, 1
+      res%value = ov(k)
+      res%std_dev = ou(k)
+      res%note = on(k)
+      res%grad = 0
+      res%grad(1:1) = og((k - 1) * 1 + 1:k * 1)
+    end do
+  end function rm_orthopoly_hermite_he_f32_measured
+  function rm_orthopoly_hermite_he_with_derivative_measured(n, x, res, detail, corr) result(status)
+    integer(c_size_t), intent(in) :: n
+    type(rm_measured), intent(in) :: x
+    type(rm_measured_result), intent(inout) :: res(2)
+    type(rm_orthopoly_error), intent(inout), target, optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    integer(c_int32_t) :: status
+    real(c_double), target :: v(1), u(1), r(1)
+    real(c_double), target :: ov(2), ou(2), og(2)
+    integer(c_int32_t), target :: on(2)
+    type(c_ptr) :: pr, pd
+    integer :: i, j, k
+    v(1) = x%value
+    u(1) = x%std_dev
+    pr = c_null_ptr
+    pd = c_null_ptr
+    if (present(corr)) then
+      if (size(corr, 1) /= 1 .or. size(corr, 2) /= 1) then
+        status = RM_ORTHOPOLY_BAD_CORRELATION
+        return
+      end if
+      do i = 1, 1
+        do j = 1, 1
+          r((i - 1) * 1 + j) = corr(i, j)
+        end do
+      end do
+      pr = c_loc(r)
+    end if
+    if (present(detail)) pd = c_loc(detail)
+    status = c_hermite_he_with_derivative(n, c_loc(v), c_loc(u), pr, c_loc(ov), c_loc(ou), c_loc(on), c_loc(og), pd)
+    if (status /= 0_c_int32_t) return
+    do k = 1, 2
+      res(k)%value = ov(k)
+      res(k)%std_dev = ou(k)
+      res(k)%note = on(k)
+      res(k)%grad = 0
+      res(k)%grad(1:1) = og((k - 1) * 1 + 1:k * 1)
+    end do
+  end function rm_orthopoly_hermite_he_with_derivative_measured
+  function rm_orthopoly_hermite_he_with_derivative_f32_measured(n, x, res, detail, corr) result(status)
+    integer(c_size_t), intent(in) :: n
+    type(rm_measured_f32), intent(in) :: x
+    type(rm_measured_result_f32), intent(inout) :: res(2)
+    type(rm_orthopoly_error), intent(inout), target, optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    integer(c_int32_t) :: status
+    real(c_float), target :: v(1), u(1), r(1)
+    real(c_float), target :: ov(2), ou(2), og(2)
+    integer(c_int32_t), target :: on(2)
+    type(c_ptr) :: pr, pd
+    integer :: i, j, k
+    v(1) = x%value
+    u(1) = x%std_dev
+    pr = c_null_ptr
+    pd = c_null_ptr
+    if (present(corr)) then
+      if (size(corr, 1) /= 1 .or. size(corr, 2) /= 1) then
+        status = RM_ORTHOPOLY_BAD_CORRELATION
+        return
+      end if
+      do i = 1, 1
+        do j = 1, 1
+          r((i - 1) * 1 + j) = corr(i, j)
+        end do
+      end do
+      pr = c_loc(r)
+    end if
+    if (present(detail)) pd = c_loc(detail)
+    status = c_hermite_he_with_derivative_f32(n, c_loc(v), c_loc(u), pr, c_loc(ov), c_loc(ou), c_loc(on), c_loc(og), pd)
+    if (status /= 0_c_int32_t) return
+    do k = 1, 2
+      res(k)%value = ov(k)
+      res(k)%std_dev = ou(k)
+      res(k)%note = on(k)
+      res(k)%grad = 0
+      res(k)%grad(1:1) = og((k - 1) * 1 + 1:k * 1)
+    end do
+  end function rm_orthopoly_hermite_he_with_derivative_f32_measured
+  function rm_orthopoly_laguerre_l_measured(n, x, res, detail, corr) result(status)
+    integer(c_size_t), intent(in) :: n
+    type(rm_measured), intent(in) :: x
+    type(rm_measured_result), intent(inout) :: res
+    type(rm_orthopoly_error), intent(inout), target, optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    integer(c_int32_t) :: status
+    real(c_double), target :: v(1), u(1), r(1)
+    real(c_double), target :: ov(1), ou(1), og(1)
+    integer(c_int32_t), target :: on(1)
+    type(c_ptr) :: pr, pd
+    integer :: i, j, k
+    v(1) = x%value
+    u(1) = x%std_dev
+    pr = c_null_ptr
+    pd = c_null_ptr
+    if (present(corr)) then
+      if (size(corr, 1) /= 1 .or. size(corr, 2) /= 1) then
+        status = RM_ORTHOPOLY_BAD_CORRELATION
+        return
+      end if
+      do i = 1, 1
+        do j = 1, 1
+          r((i - 1) * 1 + j) = corr(i, j)
+        end do
+      end do
+      pr = c_loc(r)
+    end if
+    if (present(detail)) pd = c_loc(detail)
+    status = c_laguerre_l(n, c_loc(v), c_loc(u), pr, c_loc(ov), c_loc(ou), c_loc(on), c_loc(og), pd)
+    if (status /= 0_c_int32_t) return
+    do k = 1, 1
+      res%value = ov(k)
+      res%std_dev = ou(k)
+      res%note = on(k)
+      res%grad = 0
+      res%grad(1:1) = og((k - 1) * 1 + 1:k * 1)
+    end do
+  end function rm_orthopoly_laguerre_l_measured
+  function rm_orthopoly_laguerre_l_f32_measured(n, x, res, detail, corr) result(status)
+    integer(c_size_t), intent(in) :: n
+    type(rm_measured_f32), intent(in) :: x
+    type(rm_measured_result_f32), intent(inout) :: res
+    type(rm_orthopoly_error), intent(inout), target, optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    integer(c_int32_t) :: status
+    real(c_float), target :: v(1), u(1), r(1)
+    real(c_float), target :: ov(1), ou(1), og(1)
+    integer(c_int32_t), target :: on(1)
+    type(c_ptr) :: pr, pd
+    integer :: i, j, k
+    v(1) = x%value
+    u(1) = x%std_dev
+    pr = c_null_ptr
+    pd = c_null_ptr
+    if (present(corr)) then
+      if (size(corr, 1) /= 1 .or. size(corr, 2) /= 1) then
+        status = RM_ORTHOPOLY_BAD_CORRELATION
+        return
+      end if
+      do i = 1, 1
+        do j = 1, 1
+          r((i - 1) * 1 + j) = corr(i, j)
+        end do
+      end do
+      pr = c_loc(r)
+    end if
+    if (present(detail)) pd = c_loc(detail)
+    status = c_laguerre_l_f32(n, c_loc(v), c_loc(u), pr, c_loc(ov), c_loc(ou), c_loc(on), c_loc(og), pd)
+    if (status /= 0_c_int32_t) return
+    do k = 1, 1
+      res%value = ov(k)
+      res%std_dev = ou(k)
+      res%note = on(k)
+      res%grad = 0
+      res%grad(1:1) = og((k - 1) * 1 + 1:k * 1)
+    end do
+  end function rm_orthopoly_laguerre_l_f32_measured
+  function rm_orthopoly_laguerre_l_with_derivative_measured(n, x, res, detail, corr) result(status)
+    integer(c_size_t), intent(in) :: n
+    type(rm_measured), intent(in) :: x
+    type(rm_measured_result), intent(inout) :: res(2)
+    type(rm_orthopoly_error), intent(inout), target, optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    integer(c_int32_t) :: status
+    real(c_double), target :: v(1), u(1), r(1)
+    real(c_double), target :: ov(2), ou(2), og(2)
+    integer(c_int32_t), target :: on(2)
+    type(c_ptr) :: pr, pd
+    integer :: i, j, k
+    v(1) = x%value
+    u(1) = x%std_dev
+    pr = c_null_ptr
+    pd = c_null_ptr
+    if (present(corr)) then
+      if (size(corr, 1) /= 1 .or. size(corr, 2) /= 1) then
+        status = RM_ORTHOPOLY_BAD_CORRELATION
+        return
+      end if
+      do i = 1, 1
+        do j = 1, 1
+          r((i - 1) * 1 + j) = corr(i, j)
+        end do
+      end do
+      pr = c_loc(r)
+    end if
+    if (present(detail)) pd = c_loc(detail)
+    status = c_laguerre_l_with_derivative(n, c_loc(v), c_loc(u), pr, c_loc(ov), c_loc(ou), c_loc(on), c_loc(og), pd)
+    if (status /= 0_c_int32_t) return
+    do k = 1, 2
+      res(k)%value = ov(k)
+      res(k)%std_dev = ou(k)
+      res(k)%note = on(k)
+      res(k)%grad = 0
+      res(k)%grad(1:1) = og((k - 1) * 1 + 1:k * 1)
+    end do
+  end function rm_orthopoly_laguerre_l_with_derivative_measured
+  function rm_orthopoly_laguerre_l_with_derivative_f32_measured(n, x, res, detail, corr) result(status)
+    integer(c_size_t), intent(in) :: n
+    type(rm_measured_f32), intent(in) :: x
+    type(rm_measured_result_f32), intent(inout) :: res(2)
+    type(rm_orthopoly_error), intent(inout), target, optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    integer(c_int32_t) :: status
+    real(c_float), target :: v(1), u(1), r(1)
+    real(c_float), target :: ov(2), ou(2), og(2)
+    integer(c_int32_t), target :: on(2)
+    type(c_ptr) :: pr, pd
+    integer :: i, j, k
+    v(1) = x%value
+    u(1) = x%std_dev
+    pr = c_null_ptr
+    pd = c_null_ptr
+    if (present(corr)) then
+      if (size(corr, 1) /= 1 .or. size(corr, 2) /= 1) then
+        status = RM_ORTHOPOLY_BAD_CORRELATION
+        return
+      end if
+      do i = 1, 1
+        do j = 1, 1
+          r((i - 1) * 1 + j) = corr(i, j)
+        end do
+      end do
+      pr = c_loc(r)
+    end if
+    if (present(detail)) pd = c_loc(detail)
+    status = c_laguerre_l_with_derivative_f32(n, c_loc(v), c_loc(u), pr, c_loc(ov), c_loc(ou), c_loc(on), c_loc(og), pd)
+    if (status /= 0_c_int32_t) return
+    do k = 1, 2
+      res(k)%value = ov(k)
+      res(k)%std_dev = ou(k)
+      res(k)%note = on(k)
+      res(k)%grad = 0
+      res(k)%grad(1:1) = og((k - 1) * 1 + 1:k * 1)
+    end do
+  end function rm_orthopoly_laguerre_l_with_derivative_f32_measured
+  function rm_orthopoly_gen_laguerre_l_measured(n, p1, x, res, detail, corr) result(status)
+    integer(c_size_t), intent(in) :: n
+    type(rm_measured), intent(in) :: p1, x
+    type(rm_measured_result), intent(inout) :: res
+    type(rm_orthopoly_error), intent(inout), target, optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    integer(c_int32_t) :: status
+    real(c_double), target :: v(2), u(2), r(4)
+    real(c_double), target :: ov(1), ou(1), og(2)
+    integer(c_int32_t), target :: on(1)
+    type(c_ptr) :: pr, pd
+    integer :: i, j, k
+    v(1) = p1%value
+    u(1) = p1%std_dev
+    v(2) = x%value
+    u(2) = x%std_dev
+    pr = c_null_ptr
+    pd = c_null_ptr
+    if (present(corr)) then
+      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
+        status = RM_ORTHOPOLY_BAD_CORRELATION
+        return
+      end if
+      do i = 1, 2
+        do j = 1, 2
+          r((i - 1) * 2 + j) = corr(i, j)
+        end do
+      end do
+      pr = c_loc(r)
+    end if
+    if (present(detail)) pd = c_loc(detail)
+    status = c_gen_laguerre_l(n, c_loc(v), c_loc(u), pr, c_loc(ov), c_loc(ou), c_loc(on), c_loc(og), pd)
+    if (status /= 0_c_int32_t) return
+    do k = 1, 1
+      res%value = ov(k)
+      res%std_dev = ou(k)
+      res%note = on(k)
+      res%grad = 0
+      res%grad(1:2) = og((k - 1) * 2 + 1:k * 2)
+    end do
+  end function rm_orthopoly_gen_laguerre_l_measured
+  function rm_orthopoly_gen_laguerre_l_f32_measured(n, p1, x, res, detail, corr) result(status)
+    integer(c_size_t), intent(in) :: n
+    type(rm_measured_f32), intent(in) :: p1, x
+    type(rm_measured_result_f32), intent(inout) :: res
+    type(rm_orthopoly_error), intent(inout), target, optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    integer(c_int32_t) :: status
+    real(c_float), target :: v(2), u(2), r(4)
+    real(c_float), target :: ov(1), ou(1), og(2)
+    integer(c_int32_t), target :: on(1)
+    type(c_ptr) :: pr, pd
+    integer :: i, j, k
+    v(1) = p1%value
+    u(1) = p1%std_dev
+    v(2) = x%value
+    u(2) = x%std_dev
+    pr = c_null_ptr
+    pd = c_null_ptr
+    if (present(corr)) then
+      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
+        status = RM_ORTHOPOLY_BAD_CORRELATION
+        return
+      end if
+      do i = 1, 2
+        do j = 1, 2
+          r((i - 1) * 2 + j) = corr(i, j)
+        end do
+      end do
+      pr = c_loc(r)
+    end if
+    if (present(detail)) pd = c_loc(detail)
+    status = c_gen_laguerre_l_f32(n, c_loc(v), c_loc(u), pr, c_loc(ov), c_loc(ou), c_loc(on), c_loc(og), pd)
+    if (status /= 0_c_int32_t) return
+    do k = 1, 1
+      res%value = ov(k)
+      res%std_dev = ou(k)
+      res%note = on(k)
+      res%grad = 0
+      res%grad(1:2) = og((k - 1) * 2 + 1:k * 2)
+    end do
+  end function rm_orthopoly_gen_laguerre_l_f32_measured
+  function rm_orthopoly_gen_laguerre_l_with_derivative_measured(n, p1, x, res, detail, corr) result(status)
+    integer(c_size_t), intent(in) :: n
+    type(rm_measured), intent(in) :: p1, x
+    type(rm_measured_result), intent(inout) :: res(2)
+    type(rm_orthopoly_error), intent(inout), target, optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    integer(c_int32_t) :: status
+    real(c_double), target :: v(2), u(2), r(4)
+    real(c_double), target :: ov(2), ou(2), og(4)
+    integer(c_int32_t), target :: on(2)
+    type(c_ptr) :: pr, pd
+    integer :: i, j, k
+    v(1) = p1%value
+    u(1) = p1%std_dev
+    v(2) = x%value
+    u(2) = x%std_dev
+    pr = c_null_ptr
+    pd = c_null_ptr
+    if (present(corr)) then
+      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
+        status = RM_ORTHOPOLY_BAD_CORRELATION
+        return
+      end if
+      do i = 1, 2
+        do j = 1, 2
+          r((i - 1) * 2 + j) = corr(i, j)
+        end do
+      end do
+      pr = c_loc(r)
+    end if
+    if (present(detail)) pd = c_loc(detail)
+    status = c_gen_laguerre_l_with_derivative(n, c_loc(v), c_loc(u), pr, c_loc(ov), c_loc(ou), c_loc(on), c_loc(og), pd)
+    if (status /= 0_c_int32_t) return
+    do k = 1, 2
+      res(k)%value = ov(k)
+      res(k)%std_dev = ou(k)
+      res(k)%note = on(k)
+      res(k)%grad = 0
+      res(k)%grad(1:2) = og((k - 1) * 2 + 1:k * 2)
+    end do
+  end function rm_orthopoly_gen_laguerre_l_with_derivative_measured
+  function rm_orthopoly_gen_laguerre_l_with_derivative_f32_measured(n, p1, x, res, detail, corr) result(status)
+    integer(c_size_t), intent(in) :: n
+    type(rm_measured_f32), intent(in) :: p1, x
+    type(rm_measured_result_f32), intent(inout) :: res(2)
+    type(rm_orthopoly_error), intent(inout), target, optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    integer(c_int32_t) :: status
+    real(c_float), target :: v(2), u(2), r(4)
+    real(c_float), target :: ov(2), ou(2), og(4)
+    integer(c_int32_t), target :: on(2)
+    type(c_ptr) :: pr, pd
+    integer :: i, j, k
+    v(1) = p1%value
+    u(1) = p1%std_dev
+    v(2) = x%value
+    u(2) = x%std_dev
+    pr = c_null_ptr
+    pd = c_null_ptr
+    if (present(corr)) then
+      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
+        status = RM_ORTHOPOLY_BAD_CORRELATION
+        return
+      end if
+      do i = 1, 2
+        do j = 1, 2
+          r((i - 1) * 2 + j) = corr(i, j)
+        end do
+      end do
+      pr = c_loc(r)
+    end if
+    if (present(detail)) pd = c_loc(detail)
+    status = c_gen_laguerre_l_with_derivative_f32(n, c_loc(v), c_loc(u), pr, c_loc(ov), c_loc(ou), c_loc(on), c_loc(og), pd)
+    if (status /= 0_c_int32_t) return
+    do k = 1, 2
+      res(k)%value = ov(k)
+      res(k)%std_dev = ou(k)
+      res(k)%note = on(k)
+      res(k)%grad = 0
+      res(k)%grad(1:2) = og((k - 1) * 2 + 1:k * 2)
+    end do
+  end function rm_orthopoly_gen_laguerre_l_with_derivative_f32_measured
+  function rm_orthopoly_gegenbauer_c_measured(n, p1, x, res, detail, corr) result(status)
+    integer(c_size_t), intent(in) :: n
+    type(rm_measured), intent(in) :: p1, x
+    type(rm_measured_result), intent(inout) :: res
+    type(rm_orthopoly_error), intent(inout), target, optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    integer(c_int32_t) :: status
+    real(c_double), target :: v(2), u(2), r(4)
+    real(c_double), target :: ov(1), ou(1), og(2)
+    integer(c_int32_t), target :: on(1)
+    type(c_ptr) :: pr, pd
+    integer :: i, j, k
+    v(1) = p1%value
+    u(1) = p1%std_dev
+    v(2) = x%value
+    u(2) = x%std_dev
+    pr = c_null_ptr
+    pd = c_null_ptr
+    if (present(corr)) then
+      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
+        status = RM_ORTHOPOLY_BAD_CORRELATION
+        return
+      end if
+      do i = 1, 2
+        do j = 1, 2
+          r((i - 1) * 2 + j) = corr(i, j)
+        end do
+      end do
+      pr = c_loc(r)
+    end if
+    if (present(detail)) pd = c_loc(detail)
+    status = c_gegenbauer_c(n, c_loc(v), c_loc(u), pr, c_loc(ov), c_loc(ou), c_loc(on), c_loc(og), pd)
+    if (status /= 0_c_int32_t) return
+    do k = 1, 1
+      res%value = ov(k)
+      res%std_dev = ou(k)
+      res%note = on(k)
+      res%grad = 0
+      res%grad(1:2) = og((k - 1) * 2 + 1:k * 2)
+    end do
+  end function rm_orthopoly_gegenbauer_c_measured
+  function rm_orthopoly_gegenbauer_c_f32_measured(n, p1, x, res, detail, corr) result(status)
+    integer(c_size_t), intent(in) :: n
+    type(rm_measured_f32), intent(in) :: p1, x
+    type(rm_measured_result_f32), intent(inout) :: res
+    type(rm_orthopoly_error), intent(inout), target, optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    integer(c_int32_t) :: status
+    real(c_float), target :: v(2), u(2), r(4)
+    real(c_float), target :: ov(1), ou(1), og(2)
+    integer(c_int32_t), target :: on(1)
+    type(c_ptr) :: pr, pd
+    integer :: i, j, k
+    v(1) = p1%value
+    u(1) = p1%std_dev
+    v(2) = x%value
+    u(2) = x%std_dev
+    pr = c_null_ptr
+    pd = c_null_ptr
+    if (present(corr)) then
+      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
+        status = RM_ORTHOPOLY_BAD_CORRELATION
+        return
+      end if
+      do i = 1, 2
+        do j = 1, 2
+          r((i - 1) * 2 + j) = corr(i, j)
+        end do
+      end do
+      pr = c_loc(r)
+    end if
+    if (present(detail)) pd = c_loc(detail)
+    status = c_gegenbauer_c_f32(n, c_loc(v), c_loc(u), pr, c_loc(ov), c_loc(ou), c_loc(on), c_loc(og), pd)
+    if (status /= 0_c_int32_t) return
+    do k = 1, 1
+      res%value = ov(k)
+      res%std_dev = ou(k)
+      res%note = on(k)
+      res%grad = 0
+      res%grad(1:2) = og((k - 1) * 2 + 1:k * 2)
+    end do
+  end function rm_orthopoly_gegenbauer_c_f32_measured
+  function rm_orthopoly_gegenbauer_c_with_derivative_measured(n, p1, x, res, detail, corr) result(status)
+    integer(c_size_t), intent(in) :: n
+    type(rm_measured), intent(in) :: p1, x
+    type(rm_measured_result), intent(inout) :: res(2)
+    type(rm_orthopoly_error), intent(inout), target, optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    integer(c_int32_t) :: status
+    real(c_double), target :: v(2), u(2), r(4)
+    real(c_double), target :: ov(2), ou(2), og(4)
+    integer(c_int32_t), target :: on(2)
+    type(c_ptr) :: pr, pd
+    integer :: i, j, k
+    v(1) = p1%value
+    u(1) = p1%std_dev
+    v(2) = x%value
+    u(2) = x%std_dev
+    pr = c_null_ptr
+    pd = c_null_ptr
+    if (present(corr)) then
+      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
+        status = RM_ORTHOPOLY_BAD_CORRELATION
+        return
+      end if
+      do i = 1, 2
+        do j = 1, 2
+          r((i - 1) * 2 + j) = corr(i, j)
+        end do
+      end do
+      pr = c_loc(r)
+    end if
+    if (present(detail)) pd = c_loc(detail)
+    status = c_gegenbauer_c_with_derivative(n, c_loc(v), c_loc(u), pr, c_loc(ov), c_loc(ou), c_loc(on), c_loc(og), pd)
+    if (status /= 0_c_int32_t) return
+    do k = 1, 2
+      res(k)%value = ov(k)
+      res(k)%std_dev = ou(k)
+      res(k)%note = on(k)
+      res(k)%grad = 0
+      res(k)%grad(1:2) = og((k - 1) * 2 + 1:k * 2)
+    end do
+  end function rm_orthopoly_gegenbauer_c_with_derivative_measured
+  function rm_orthopoly_gegenbauer_c_with_derivative_f32_measured(n, p1, x, res, detail, corr) result(status)
+    integer(c_size_t), intent(in) :: n
+    type(rm_measured_f32), intent(in) :: p1, x
+    type(rm_measured_result_f32), intent(inout) :: res(2)
+    type(rm_orthopoly_error), intent(inout), target, optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    integer(c_int32_t) :: status
+    real(c_float), target :: v(2), u(2), r(4)
+    real(c_float), target :: ov(2), ou(2), og(4)
+    integer(c_int32_t), target :: on(2)
+    type(c_ptr) :: pr, pd
+    integer :: i, j, k
+    v(1) = p1%value
+    u(1) = p1%std_dev
+    v(2) = x%value
+    u(2) = x%std_dev
+    pr = c_null_ptr
+    pd = c_null_ptr
+    if (present(corr)) then
+      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
+        status = RM_ORTHOPOLY_BAD_CORRELATION
+        return
+      end if
+      do i = 1, 2
+        do j = 1, 2
+          r((i - 1) * 2 + j) = corr(i, j)
+        end do
+      end do
+      pr = c_loc(r)
+    end if
+    if (present(detail)) pd = c_loc(detail)
+    status = c_gegenbauer_c_with_derivative_f32(n, c_loc(v), c_loc(u), pr, c_loc(ov), c_loc(ou), c_loc(on), c_loc(og), pd)
+    if (status /= 0_c_int32_t) return
+    do k = 1, 2
+      res(k)%value = ov(k)
+      res(k)%std_dev = ou(k)
+      res(k)%note = on(k)
+      res(k)%grad = 0
+      res(k)%grad(1:2) = og((k - 1) * 2 + 1:k * 2)
+    end do
+  end function rm_orthopoly_gegenbauer_c_with_derivative_f32_measured
+  function rm_orthopoly_jacobi_p_measured(n, p1, p2, x, res, detail, corr) result(status)
+    integer(c_size_t), intent(in) :: n
+    type(rm_measured), intent(in) :: p1, p2, x
+    type(rm_measured_result), intent(inout) :: res
+    type(rm_orthopoly_error), intent(inout), target, optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    integer(c_int32_t) :: status
+    real(c_double), target :: v(3), u(3), r(9)
+    real(c_double), target :: ov(1), ou(1), og(3)
+    integer(c_int32_t), target :: on(1)
+    type(c_ptr) :: pr, pd
+    integer :: i, j, k
+    v(1) = p1%value
+    u(1) = p1%std_dev
+    v(2) = p2%value
+    u(2) = p2%std_dev
+    v(3) = x%value
+    u(3) = x%std_dev
+    pr = c_null_ptr
+    pd = c_null_ptr
+    if (present(corr)) then
+      if (size(corr, 1) /= 3 .or. size(corr, 2) /= 3) then
+        status = RM_ORTHOPOLY_BAD_CORRELATION
+        return
+      end if
+      do i = 1, 3
+        do j = 1, 3
+          r((i - 1) * 3 + j) = corr(i, j)
+        end do
+      end do
+      pr = c_loc(r)
+    end if
+    if (present(detail)) pd = c_loc(detail)
+    status = c_jacobi_p(n, c_loc(v), c_loc(u), pr, c_loc(ov), c_loc(ou), c_loc(on), c_loc(og), pd)
+    if (status /= 0_c_int32_t) return
+    do k = 1, 1
+      res%value = ov(k)
+      res%std_dev = ou(k)
+      res%note = on(k)
+      res%grad = 0
+      res%grad(1:3) = og((k - 1) * 3 + 1:k * 3)
+    end do
+  end function rm_orthopoly_jacobi_p_measured
+  function rm_orthopoly_jacobi_p_f32_measured(n, p1, p2, x, res, detail, corr) result(status)
+    integer(c_size_t), intent(in) :: n
+    type(rm_measured_f32), intent(in) :: p1, p2, x
+    type(rm_measured_result_f32), intent(inout) :: res
+    type(rm_orthopoly_error), intent(inout), target, optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    integer(c_int32_t) :: status
+    real(c_float), target :: v(3), u(3), r(9)
+    real(c_float), target :: ov(1), ou(1), og(3)
+    integer(c_int32_t), target :: on(1)
+    type(c_ptr) :: pr, pd
+    integer :: i, j, k
+    v(1) = p1%value
+    u(1) = p1%std_dev
+    v(2) = p2%value
+    u(2) = p2%std_dev
+    v(3) = x%value
+    u(3) = x%std_dev
+    pr = c_null_ptr
+    pd = c_null_ptr
+    if (present(corr)) then
+      if (size(corr, 1) /= 3 .or. size(corr, 2) /= 3) then
+        status = RM_ORTHOPOLY_BAD_CORRELATION
+        return
+      end if
+      do i = 1, 3
+        do j = 1, 3
+          r((i - 1) * 3 + j) = corr(i, j)
+        end do
+      end do
+      pr = c_loc(r)
+    end if
+    if (present(detail)) pd = c_loc(detail)
+    status = c_jacobi_p_f32(n, c_loc(v), c_loc(u), pr, c_loc(ov), c_loc(ou), c_loc(on), c_loc(og), pd)
+    if (status /= 0_c_int32_t) return
+    do k = 1, 1
+      res%value = ov(k)
+      res%std_dev = ou(k)
+      res%note = on(k)
+      res%grad = 0
+      res%grad(1:3) = og((k - 1) * 3 + 1:k * 3)
+    end do
+  end function rm_orthopoly_jacobi_p_f32_measured
+  function rm_orthopoly_jacobi_p_with_derivative_measured(n, p1, p2, x, res, detail, corr) result(status)
+    integer(c_size_t), intent(in) :: n
+    type(rm_measured), intent(in) :: p1, p2, x
+    type(rm_measured_result), intent(inout) :: res(2)
+    type(rm_orthopoly_error), intent(inout), target, optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    integer(c_int32_t) :: status
+    real(c_double), target :: v(3), u(3), r(9)
+    real(c_double), target :: ov(2), ou(2), og(6)
+    integer(c_int32_t), target :: on(2)
+    type(c_ptr) :: pr, pd
+    integer :: i, j, k
+    v(1) = p1%value
+    u(1) = p1%std_dev
+    v(2) = p2%value
+    u(2) = p2%std_dev
+    v(3) = x%value
+    u(3) = x%std_dev
+    pr = c_null_ptr
+    pd = c_null_ptr
+    if (present(corr)) then
+      if (size(corr, 1) /= 3 .or. size(corr, 2) /= 3) then
+        status = RM_ORTHOPOLY_BAD_CORRELATION
+        return
+      end if
+      do i = 1, 3
+        do j = 1, 3
+          r((i - 1) * 3 + j) = corr(i, j)
+        end do
+      end do
+      pr = c_loc(r)
+    end if
+    if (present(detail)) pd = c_loc(detail)
+    status = c_jacobi_p_with_derivative(n, c_loc(v), c_loc(u), pr, c_loc(ov), c_loc(ou), c_loc(on), c_loc(og), pd)
+    if (status /= 0_c_int32_t) return
+    do k = 1, 2
+      res(k)%value = ov(k)
+      res(k)%std_dev = ou(k)
+      res(k)%note = on(k)
+      res(k)%grad = 0
+      res(k)%grad(1:3) = og((k - 1) * 3 + 1:k * 3)
+    end do
+  end function rm_orthopoly_jacobi_p_with_derivative_measured
+  function rm_orthopoly_jacobi_p_with_derivative_f32_measured(n, p1, p2, x, res, detail, corr) result(status)
+    integer(c_size_t), intent(in) :: n
+    type(rm_measured_f32), intent(in) :: p1, p2, x
+    type(rm_measured_result_f32), intent(inout) :: res(2)
+    type(rm_orthopoly_error), intent(inout), target, optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    integer(c_int32_t) :: status
+    real(c_float), target :: v(3), u(3), r(9)
+    real(c_float), target :: ov(2), ou(2), og(6)
+    integer(c_int32_t), target :: on(2)
+    type(c_ptr) :: pr, pd
+    integer :: i, j, k
+    v(1) = p1%value
+    u(1) = p1%std_dev
+    v(2) = p2%value
+    u(2) = p2%std_dev
+    v(3) = x%value
+    u(3) = x%std_dev
+    pr = c_null_ptr
+    pd = c_null_ptr
+    if (present(corr)) then
+      if (size(corr, 1) /= 3 .or. size(corr, 2) /= 3) then
+        status = RM_ORTHOPOLY_BAD_CORRELATION
+        return
+      end if
+      do i = 1, 3
+        do j = 1, 3
+          r((i - 1) * 3 + j) = corr(i, j)
+        end do
+      end do
+      pr = c_loc(r)
+    end if
+    if (present(detail)) pd = c_loc(detail)
+    status = c_jacobi_p_with_derivative_f32(n, c_loc(v), c_loc(u), pr, c_loc(ov), c_loc(ou), c_loc(on), c_loc(og), pd)
+    if (status /= 0_c_int32_t) return
+    do k = 1, 2
+      res(k)%value = ov(k)
+      res(k)%std_dev = ou(k)
+      res(k)%note = on(k)
+      res(k)%grad = 0
+      res(k)%grad(1:3) = og((k - 1) * 3 + 1:k * 3)
+    end do
+  end function rm_orthopoly_jacobi_p_with_derivative_f32_measured
+  ! END GENERATED MEASURED REGION
 end module ricemath_orthopoly
