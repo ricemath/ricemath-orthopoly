@@ -1399,6 +1399,354 @@ begin
 end;
 ```
 
+### Gauss_Hermite
+
+**In plain words:** Gives you the points and factors for a Gauss rule on the whole number line, with the weight exp(-x^2). Use it when your integral has this kind of weight in it.
+
+**Ada call:** in the package `Ricemath_Orthopoly_Gauss_Classical`.
+
+```ada
+procedure Gauss_Hermite (Nodes, Weights, Work : in out Base.Real_Array; Result : out Base.Error);
+```
+
+**Inputs:**
+
+- **`Nodes`**: the list that receives the nodes. The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576.
+- **`Weights`**: the list that receives the weights. It must have the same length as `Nodes`.
+- **`Work`**: scratch space. It must have the same length as `Nodes`. Its values after the call have no meaning.
+
+**Units:** Nodes and weights have no unit. The weights include the weight exp(-x^2); do not multiply it in again. They sum to the square root of pi.
+
+**Result:** Nothing. On success, `Nodes` (rising) and `Weights` hold the rule.
+
+**Errors:** the kind and the text come from `Base.Error`.
+
+- `Nodes` is empty.
+- `Nodes` has more than 1,048,576 entries.
+- `Weights` has a different length than `Nodes`.
+- `Work` has a different length than `Nodes`.
+- The method does not converge, or a node or weight cannot be shown in the number type.
+
+**Example:**
+
+```ada
+package Pkg is new Ricemath_Orthopoly_Gauss_Classical (Base);
+declare
+   Nodes, Weights, Work : Base.Real_Array (0 .. 4);
+   Failure        : Base.Error;
+begin
+   Pkg.Gauss_Hermite (Nodes, Weights, Work, Failure);
+   if Failure.Kind /= Base.Status_Kind'(Base.Okay) then
+      Ada.Text_IO.Put_Line (Base.Text (Failure));
+   end if;
+end;
+```
+
+### Gauss_Hermite_E
+
+**In plain words:** Gives you the points and factors for a Gauss rule on the whole number line, with the weight exp(-x^2 / 2). Use it when your integral has this kind of weight in it.
+
+**Ada call:** in the package `Ricemath_Orthopoly_Gauss_Classical`.
+
+```ada
+procedure Gauss_Hermite_E (Nodes, Weights, Work : in out Base.Real_Array; Result : out Base.Error);
+```
+
+**Inputs:**
+
+- **`Nodes`**: the list that receives the nodes. The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576.
+- **`Weights`**: the list that receives the weights. It must have the same length as `Nodes`.
+- **`Work`**: scratch space. It must have the same length as `Nodes`. Its values after the call have no meaning.
+
+**Units:** Nodes and weights have no unit. The weights include the weight exp(-x^2 / 2); do not multiply it in again. They sum to the square root of 2 pi.
+
+**Result:** Nothing. On success, `Nodes` (rising) and `Weights` hold the rule.
+
+**Errors:** the kind and the text come from `Base.Error`.
+
+- `Nodes` is empty.
+- `Nodes` has more than 1,048,576 entries.
+- `Weights` has a different length than `Nodes`.
+- `Work` has a different length than `Nodes`.
+- The method does not converge, or a node or weight cannot be shown in the number type.
+
+**Example:**
+
+```ada
+package Pkg is new Ricemath_Orthopoly_Gauss_Classical (Base);
+declare
+   Nodes, Weights, Work : Base.Real_Array (0 .. 4);
+   Failure        : Base.Error;
+begin
+   Pkg.Gauss_Hermite_E (Nodes, Weights, Work, Failure);
+   if Failure.Kind /= Base.Status_Kind'(Base.Okay) then
+      Ada.Text_IO.Put_Line (Base.Text (Failure));
+   end if;
+end;
+```
+
+### Gauss_Laguerre
+
+**In plain words:** Gives you the points and factors for a Gauss rule on the range from 0 to infinity, with the weight exp(-x). Use it when your integral has this kind of weight in it.
+
+**Ada call:** in the package `Ricemath_Orthopoly_Gauss_Classical`.
+
+```ada
+procedure Gauss_Laguerre (Nodes, Weights, Work : in out Base.Real_Array; Result : out Base.Error);
+```
+
+**Inputs:**
+
+- **`Nodes`**: the list that receives the nodes. The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576.
+- **`Weights`**: the list that receives the weights. It must have the same length as `Nodes`.
+- **`Work`**: scratch space. It must have the same length as `Nodes`. Its values after the call have no meaning.
+
+**Units:** Nodes and weights have no unit. The weights include the weight exp(-x); do not multiply it in again. They sum to 1.
+
+**Result:** Nothing. On success, `Nodes` (rising) and `Weights` hold the rule.
+
+**Errors:** the kind and the text come from `Base.Error`.
+
+- `Nodes` is empty.
+- `Nodes` has more than 1,048,576 entries.
+- `Weights` has a different length than `Nodes`.
+- `Work` has a different length than `Nodes`.
+- The method does not converge, or a node or weight cannot be shown in the number type.
+
+**Example:**
+
+```ada
+package Pkg is new Ricemath_Orthopoly_Gauss_Classical (Base);
+declare
+   Nodes, Weights, Work : Base.Real_Array (0 .. 4);
+   Failure        : Base.Error;
+begin
+   Pkg.Gauss_Laguerre (Nodes, Weights, Work, Failure);
+   if Failure.Kind /= Base.Status_Kind'(Base.Okay) then
+      Ada.Text_IO.Put_Line (Base.Text (Failure));
+   end if;
+end;
+```
+
+### Gauss_Gen_Laguerre
+
+**In plain words:** Gives you the points and factors for a Gauss rule on the range from 0 to infinity, with the weight x^Alpha exp(-x). Use it when your integral has this kind of weight in it.
+
+**Ada call:** in the package `Ricemath_Orthopoly_Gauss_Classical`.
+
+```ada
+procedure Gauss_Gen_Laguerre (Alpha : Base.Real; Nodes, Weights, Work : in out Base.Real_Array; Result : out Base.Error);
+```
+
+**Inputs:**
+
+- **`Alpha`**: the power of x. It must be finite and more than -1.
+- **`Nodes`**: the list that receives the nodes. The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576.
+- **`Weights`**: the list that receives the weights. It must have the same length as `Nodes`.
+- **`Work`**: scratch space. It must have the same length as `Nodes`. Its values after the call have no meaning.
+
+**Units:** Nodes and weights have no unit. The weights include the weight; do not multiply it in again.
+
+**Result:** Nothing. On success, `Nodes` (rising) and `Weights` hold the rule.
+
+**Errors:** the kind and the text come from `Base.Error`.
+
+- `Nodes` is empty.
+- `Nodes` has more than 1,048,576 entries.
+- `Weights` has a different length than `Nodes`.
+- `Work` has a different length than `Nodes`.
+- A parameter is not finite or is not in the range that is given above.
+- The method does not converge, or a node or weight cannot be shown in the number type.
+
+**Example:**
+
+```ada
+package Pkg is new Ricemath_Orthopoly_Gauss_Classical (Base);
+declare
+   Nodes, Weights, Work : Base.Real_Array (0 .. 4);
+   Failure        : Base.Error;
+begin
+   Pkg.Gauss_Gen_Laguerre (1.0, Nodes, Weights, Work, Failure);
+   if Failure.Kind /= Base.Status_Kind'(Base.Okay) then
+      Ada.Text_IO.Put_Line (Base.Text (Failure));
+   end if;
+end;
+```
+
+### Gauss_Gegenbauer
+
+**In plain words:** Gives you the points and factors for a Gauss rule on the range -1 to 1, with the weight (1 - x^2)^(Lambda - 1/2). Use it when your integral has this kind of weight in it.
+
+**Ada call:** in the package `Ricemath_Orthopoly_Gauss_Classical`.
+
+```ada
+procedure Gauss_Gegenbauer (Lambda : Base.Real; Nodes, Weights, Work : in out Base.Real_Array; Result : out Base.Error);
+```
+
+**Inputs:**
+
+- **`Lambda`**: the shape of the weight. It must be finite, more than -1/2 and not zero.
+- **`Nodes`**: the list that receives the nodes. The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576.
+- **`Weights`**: the list that receives the weights. It must have the same length as `Nodes`.
+- **`Work`**: scratch space. It must have the same length as `Nodes`. Its values after the call have no meaning.
+
+**Units:** Nodes and weights have no unit. The weights include the weight; do not multiply it in again.
+
+**Result:** Nothing. On success, `Nodes` (rising) and `Weights` hold the rule.
+
+**Errors:** the kind and the text come from `Base.Error`.
+
+- `Nodes` is empty.
+- `Nodes` has more than 1,048,576 entries.
+- `Weights` has a different length than `Nodes`.
+- `Work` has a different length than `Nodes`.
+- A parameter is not finite or is not in the range that is given above.
+- The method does not converge, or a node or weight cannot be shown in the number type.
+
+**Example:**
+
+```ada
+package Pkg is new Ricemath_Orthopoly_Gauss_Classical (Base);
+declare
+   Nodes, Weights, Work : Base.Real_Array (0 .. 4);
+   Failure        : Base.Error;
+begin
+   Pkg.Gauss_Gegenbauer (1.0, Nodes, Weights, Work, Failure);
+   if Failure.Kind /= Base.Status_Kind'(Base.Okay) then
+      Ada.Text_IO.Put_Line (Base.Text (Failure));
+   end if;
+end;
+```
+
+### Gauss_Jacobi
+
+**In plain words:** Gives you the points and factors for a Gauss rule on the range -1 to 1, with the weight (1 - x)^Alpha (1 + x)^Beta. Use it when your integral has this kind of weight in it.
+
+**Ada call:** in the package `Ricemath_Orthopoly_Gauss_Classical`.
+
+```ada
+procedure Gauss_Jacobi (Alpha, Beta : Base.Real; Nodes, Weights, Work : in out Base.Real_Array; Result : out Base.Error);
+```
+
+**Inputs:**
+
+- **`Alpha`**: the power of (1 - x). It must be finite and more than -1.
+- **`Beta`**: the power of (1 + x). It must be finite and more than -1.
+- **`Nodes`**: the list that receives the nodes. The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576.
+- **`Weights`**: the list that receives the weights. It must have the same length as `Nodes`.
+- **`Work`**: scratch space. It must have the same length as `Nodes`. Its values after the call have no meaning.
+
+**Units:** Nodes and weights have no unit. The weights include the weight; do not multiply it in again. `Alpha` belongs to the factor (1 - x).
+
+**Result:** Nothing. On success, `Nodes` (rising) and `Weights` hold the rule.
+
+**Errors:** the kind and the text come from `Base.Error`.
+
+- `Nodes` is empty.
+- `Nodes` has more than 1,048,576 entries.
+- `Weights` has a different length than `Nodes`.
+- `Work` has a different length than `Nodes`.
+- A parameter is not finite or is not in the range that is given above.
+- The method does not converge, or a node or weight cannot be shown in the number type.
+
+**Example:**
+
+```ada
+package Pkg is new Ricemath_Orthopoly_Gauss_Classical (Base);
+declare
+   Nodes, Weights, Work : Base.Real_Array (0 .. 4);
+   Failure        : Base.Error;
+begin
+   Pkg.Gauss_Jacobi (0.5, 0.5, Nodes, Weights, Work, Failure);
+   if Failure.Kind /= Base.Status_Kind'(Base.Okay) then
+      Ada.Text_IO.Put_Line (Base.Text (Failure));
+   end if;
+end;
+```
+
+### Gauss_Lobatto_Legendre
+
+**In plain words:** Gives you a Gauss rule on the range -1 to 1 that uses both ends of the range as nodes. Use it when your method needs the values at the ends.
+
+**Ada call:** in the package `Ricemath_Orthopoly_Gauss_Lobatto`.
+
+```ada
+procedure Gauss_Lobatto_Legendre (Nodes, Weights : in out Base.Real_Array; Result : out Base.Error);
+```
+
+**Inputs:**
+
+- **`Nodes`**: the list that receives the nodes. The caller makes it. Its length is the number of nodes. It must have 2 or more entries, and at most 1,048,576.
+- **`Weights`**: the list that receives the weights. It must have the same length as `Nodes`.
+
+**Units:** Nodes have no unit (the range -1 to 1). The weights sum to 2.
+
+**Result:** Nothing. On success, `Nodes` (rising) and `Weights` hold the rule.
+
+**Errors:** the kind and the text come from `Base.Error`.
+
+- `Nodes` is empty.
+- `Nodes` has more than 1,048,576 entries.
+- `Weights` has a different length than `Nodes`.
+- `Nodes` has one entry. The rule needs two nodes.
+- The Newton iteration does not converge. The lists can then hold part of the rule.
+
+**Example:**
+
+```ada
+package Pkg is new Ricemath_Orthopoly_Gauss_Lobatto (Base);
+declare
+   Nodes, Weights : Base.Real_Array (0 .. 4);
+   Failure        : Base.Error;
+begin
+   Pkg.Gauss_Lobatto_Legendre (Nodes, Weights, Failure);
+   if Failure.Kind /= Base.Status_Kind'(Base.Okay) then
+      Ada.Text_IO.Put_Line (Base.Text (Failure));
+   end if;
+end;
+```
+
+### Gauss_Radau_Legendre
+
+**In plain words:** Gives you a Gauss rule on the range -1 to 1 that uses the left end, -1, as a node. Use it when your method needs the value at that end but not at the other.
+
+**Ada call:** in the package `Ricemath_Orthopoly_Gauss_Lobatto`.
+
+```ada
+procedure Gauss_Radau_Legendre (Nodes, Weights : in out Base.Real_Array; Result : out Base.Error);
+```
+
+**Inputs:**
+
+- **`Nodes`**: the list that receives the nodes. The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576.
+- **`Weights`**: the list that receives the weights. It must have the same length as `Nodes`.
+
+**Units:** Nodes have no unit (the range -1 to 1). The weights sum to 2.
+
+**Result:** Nothing. On success, `Nodes` (rising) and `Weights` hold the rule.
+
+**Errors:** the kind and the text come from `Base.Error`.
+
+- `Nodes` is empty.
+- `Nodes` has more than 1,048,576 entries.
+- `Weights` has a different length than `Nodes`.
+- The Newton iteration does not converge. The lists can then hold part of the rule.
+
+**Example:**
+
+```ada
+package Pkg is new Ricemath_Orthopoly_Gauss_Lobatto (Base);
+declare
+   Nodes, Weights : Base.Real_Array (0 .. 4);
+   Failure        : Base.Error;
+begin
+   Pkg.Gauss_Radau_Legendre (Nodes, Weights, Failure);
+   if Failure.Kind /= Base.Status_Kind'(Base.Okay) then
+      Ada.Text_IO.Put_Line (Base.Text (Failure));
+   end if;
+end;
+```
+
 ### Gauss_From_Recurrence
 
 **In plain words:** Gives you a Gauss rule for your own weight, when you know its recurrence coefficients. Use it when no ready function fits your weight.
