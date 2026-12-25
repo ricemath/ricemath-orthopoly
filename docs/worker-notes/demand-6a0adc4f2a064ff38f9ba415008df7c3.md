@@ -1,2 +1,3 @@
 Plan: add tests/tool_present/mod.rs helper, guard tests that spawn programs, cfg(unix). Verify with restricted PATH.
 Edited 8 files + helper + gate.sh export moved; cobol_uncertain left (already skips). Next: restricted-PATH run.
+- 2026-12-25T16:45:54Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: capi/tests/c_release.rs, capi/tests/measured.rs, capi/tests/page_examples.rs, capi/tests/propagate.rs, capi/tests/tool_present/mod.rs, docs/worker-notes/demand-6a0adc4f2a064ff38f9ba415008df7c3.md, tests/cobol_uncertain.rs, tests/docs_functions.rs, tests/function_coverage.rs, tests/oracle_density.rs, tests/tool_present/mod.rs, tools/gate.sh.
