@@ -2423,13 +2423,9 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 <!-- user-page -->
 
 ### `assoc_legendre_p`
-
 - **In plain words:** Gives the associated Legendre function (plain) of degree `l` and order `m` at `x`, the cosine of the colatitude.
-
 - **Call:** `int32_t rm_orthopoly_assoc_legendre_p(size_t l, size_t m, double x, int32_t phase, double *out, rm_orthopoly_error *detail);` The `float` form is `rm_orthopoly_assoc_legendre_p_f32`. It has the same arguments with `float` in place of `double`.
-
 - **Inputs:**
-
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `l` | `size_t` | none | the degree. | At most `MAX_ORDER` (1,048,576). |
@@ -2438,34 +2434,24 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 | `phase` | `int32_t` | none | 0 keeps the Condon-Shortley factor (-1)^m, 1 leaves it out. | 0 or 1. |
 | `out` | `double *` | none | the output value. | Not null. |
 | `detail` | `rm_orthopoly_error *` | none | the error detail. | May be `NULL`. |
-
 - **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success, and then writes the value. On any other status the scalar outputs do not change.
-
 - **Errors:** Status 2: `l` is above `MAX_ORDER`. Status 1: `m` is above `l`, `x` is outside [-1, 1], or `phase` is not 0 or 1. Status 6 (`RM_ORTHOPOLY_NULL_POINTER`): a required pointer is null. Read `detail` for the cause.
-
 - **Example:** This code goes in `main`, after `#include "ricemath_orthopoly.h"` and `#include <stdio.h>`.
-
 ```c
 rm_orthopoly_error detail;
 double out = 0;
 if (rm_orthopoly_assoc_legendre_p(2, 0, 0.5, 0, &out, &detail) != RM_ORTHOPOLY_OK) { return 1; }
 printf("%.15g\n", out);
 ```
-
 Printed result:
-
 ```text
 -0.125
 ```
 
 ### `assoc_legendre_p_with_dtheta`
-
 - **In plain words:** Gives the same value and its derivative with respect to the colatitude `theta`. It is finite at both poles.
-
 - **Call:** `int32_t rm_orthopoly_assoc_legendre_p_with_dtheta(size_t l, size_t m, double theta, int32_t phase, double *value, double *dtheta, rm_orthopoly_error *detail);` The `float` form is `rm_orthopoly_assoc_legendre_p_with_dtheta_f32`. It has the same arguments with `float` in place of `double`.
-
 - **Inputs:**
-
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `l` | `size_t` | none | the degree. | At most `MAX_ORDER` (1,048,576). |
@@ -2475,13 +2461,9 @@ Printed result:
 | `value` | `double *` | none | the output value. | Not null. |
 | `dtheta` | `double *` | none | the derivative in theta. | Not null. |
 | `detail` | `rm_orthopoly_error *` | none | the error detail. | May be `NULL`. |
-
 - **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success, and then writes the value and the derivative. On any other status the scalar outputs do not change.
-
 - **Errors:** Status 2: `l` is above `MAX_ORDER`. Status 1: `m` is above `l`, `theta` is outside [0, pi], or `phase` is invalid. Status 6 (`RM_ORTHOPOLY_NULL_POINTER`): a required pointer is null. Read `detail` for the cause.
-
 - **Example:** This code goes in `main`, after `#include "ricemath_orthopoly.h"` and `#include <stdio.h>`.
-
 ```c
 rm_orthopoly_error detail;
 double out = 0, out2 = 0;
@@ -2489,22 +2471,16 @@ if (rm_orthopoly_assoc_legendre_p_with_dtheta(1, 0, 1.0, 0, &out, &out2, &detail
 printf("%.15g\n", out);
 printf("%.15g\n", out2);
 ```
-
 Printed result:
-
 ```text
 0.54030230586814
 -0.841470984807897
 ```
 
 ### `assoc_legendre_p_all`
-
 - **In plain words:** Fills a table with every degree up to `lmax` and every order up to the degree. The item for (`l`, `m`) is `out[l*(l+1)/2+m]`.
-
 - **Call:** `int32_t rm_orthopoly_assoc_legendre_p_all(size_t lmax, double x, int32_t phase, double *out, size_t len, rm_orthopoly_error *detail);` The `float` form is `rm_orthopoly_assoc_legendre_p_all_f32`. It has the same arguments with `float` in place of `double`.
-
 - **Inputs:**
-
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `lmax` | `size_t` | none | the highest degree. | At most `MAX_ORDER`. |
@@ -2513,34 +2489,24 @@ Printed result:
 | `out` | `double *` | none | the table. | Not null. |
 | `len` | `size_t` | none | the length of `out`. | Exactly (lmax+1)(lmax+2)/2. |
 | `detail` | `rm_orthopoly_error *` | none | the error detail. | May be `NULL`. |
-
 - **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success, and then writes the table. On any other status the scalar outputs do not change.
-
 - **Errors:** Status 3: `len` has the wrong value. Status 2: `lmax` is too large. Status 1: `x` or `phase` is invalid. Status 6 (`RM_ORTHOPOLY_NULL_POINTER`): a required pointer is null. Read `detail` for the cause.
-
 - **Example:** This code goes in `main`, after `#include "ricemath_orthopoly.h"` and `#include <stdio.h>`.
-
 ```c
 rm_orthopoly_error detail;
 double tab[6];
 if (rm_orthopoly_assoc_legendre_p_all(2, 0.5, 0, tab, 6, &detail) != RM_ORTHOPOLY_OK) { return 1; }
 printf("%.15g\n", tab[5]);
 ```
-
 Printed result:
-
 ```text
 2.25
 ```
 
 ### `assoc_legendre_p_orthonormal`
-
 - **In plain words:** Gives the associated Legendre function (orthonormal, so the squared integral over the sphere is 1) of degree `l` and order `m` at `x`, the cosine of the colatitude.
-
 - **Call:** `int32_t rm_orthopoly_assoc_legendre_p_orthonormal(size_t l, size_t m, double x, int32_t phase, double *out, rm_orthopoly_error *detail);` The `float` form is `rm_orthopoly_assoc_legendre_p_orthonormal_f32`. It has the same arguments with `float` in place of `double`.
-
 - **Inputs:**
-
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `l` | `size_t` | none | the degree. | At most `MAX_ORDER` (1,048,576). |
@@ -2549,34 +2515,24 @@ Printed result:
 | `phase` | `int32_t` | none | 0 keeps the Condon-Shortley factor (-1)^m, 1 leaves it out. | 0 or 1. |
 | `out` | `double *` | none | the output value. | Not null. |
 | `detail` | `rm_orthopoly_error *` | none | the error detail. | May be `NULL`. |
-
 - **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success, and then writes the value. On any other status the scalar outputs do not change.
-
 - **Errors:** Status 2: `l` is above `MAX_ORDER`. Status 1: `m` is above `l`, `x` is outside [-1, 1], or `phase` is not 0 or 1. Status 6 (`RM_ORTHOPOLY_NULL_POINTER`): a required pointer is null. Read `detail` for the cause.
-
 - **Example:** This code goes in `main`, after `#include "ricemath_orthopoly.h"` and `#include <stdio.h>`.
-
 ```c
 rm_orthopoly_error detail;
 double out = 0;
 if (rm_orthopoly_assoc_legendre_p_orthonormal(2, 0, 0.5, 0, &out, &detail) != RM_ORTHOPOLY_OK) { return 1; }
 printf("%.15g\n", out);
 ```
-
 Printed result:
-
 ```text
 -0.07884789131313
 ```
 
 ### `assoc_legendre_p_orthonormal_with_dtheta`
-
 - **In plain words:** Gives the same value and its derivative with respect to the colatitude `theta`. It is finite at both poles.
-
 - **Call:** `int32_t rm_orthopoly_assoc_legendre_p_orthonormal_with_dtheta(size_t l, size_t m, double theta, int32_t phase, double *value, double *dtheta, rm_orthopoly_error *detail);` The `float` form is `rm_orthopoly_assoc_legendre_p_orthonormal_with_dtheta_f32`. It has the same arguments with `float` in place of `double`.
-
 - **Inputs:**
-
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `l` | `size_t` | none | the degree. | At most `MAX_ORDER` (1,048,576). |
@@ -2586,13 +2542,9 @@ Printed result:
 | `value` | `double *` | none | the output value. | Not null. |
 | `dtheta` | `double *` | none | the derivative in theta. | Not null. |
 | `detail` | `rm_orthopoly_error *` | none | the error detail. | May be `NULL`. |
-
 - **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success, and then writes the value and the derivative. On any other status the scalar outputs do not change.
-
 - **Errors:** Status 2: `l` is above `MAX_ORDER`. Status 1: `m` is above `l`, `theta` is outside [0, pi], or `phase` is invalid. Status 6 (`RM_ORTHOPOLY_NULL_POINTER`): a required pointer is null. Read `detail` for the cause.
-
 - **Example:** This code goes in `main`, after `#include "ricemath_orthopoly.h"` and `#include <stdio.h>`.
-
 ```c
 rm_orthopoly_error detail;
 double out = 0, out2 = 0;
@@ -2600,22 +2552,16 @@ if (rm_orthopoly_assoc_legendre_p_orthonormal_with_dtheta(1, 0, 1.0, 0, &out, &o
 printf("%.15g\n", out);
 printf("%.15g\n", out2);
 ```
-
 Printed result:
-
 ```text
 0.263993063834113
 -0.411144836870562
 ```
 
 ### `assoc_legendre_p_orthonormal_all`
-
 - **In plain words:** Fills a table with every degree up to `lmax` and every order up to the degree. The item for (`l`, `m`) is `out[l*(l+1)/2+m]`.
-
 - **Call:** `int32_t rm_orthopoly_assoc_legendre_p_orthonormal_all(size_t lmax, double x, int32_t phase, double *out, size_t len, rm_orthopoly_error *detail);` The `float` form is `rm_orthopoly_assoc_legendre_p_orthonormal_all_f32`. It has the same arguments with `float` in place of `double`.
-
 - **Inputs:**
-
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `lmax` | `size_t` | none | the highest degree. | At most `MAX_ORDER`. |
@@ -2624,34 +2570,24 @@ Printed result:
 | `out` | `double *` | none | the table. | Not null. |
 | `len` | `size_t` | none | the length of `out`. | Exactly (lmax+1)(lmax+2)/2. |
 | `detail` | `rm_orthopoly_error *` | none | the error detail. | May be `NULL`. |
-
 - **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success, and then writes the table. On any other status the scalar outputs do not change.
-
 - **Errors:** Status 3: `len` has the wrong value. Status 2: `lmax` is too large. Status 1: `x` or `phase` is invalid. Status 6 (`RM_ORTHOPOLY_NULL_POINTER`): a required pointer is null. Read `detail` for the cause.
-
 - **Example:** This code goes in `main`, after `#include "ricemath_orthopoly.h"` and `#include <stdio.h>`.
-
 ```c
 rm_orthopoly_error detail;
 double tab[6];
 if (rm_orthopoly_assoc_legendre_p_orthonormal_all(2, 0.5, 0, tab, 6, &detail) != RM_ORTHOPOLY_OK) { return 1; }
 printf("%.15g\n", tab[5]);
 ```
-
 Printed result:
-
 ```text
 0.289705651517392
 ```
 
 ### `assoc_legendre_p_schmidt`
-
 - **In plain words:** Gives the associated Legendre function (Schmidt semi-normalised) of degree `l` and order `m` at `x`, the cosine of the colatitude.
-
 - **Call:** `int32_t rm_orthopoly_assoc_legendre_p_schmidt(size_t l, size_t m, double x, int32_t phase, double *out, rm_orthopoly_error *detail);` The `float` form is `rm_orthopoly_assoc_legendre_p_schmidt_f32`. It has the same arguments with `float` in place of `double`.
-
 - **Inputs:**
-
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `l` | `size_t` | none | the degree. | At most `MAX_ORDER` (1,048,576). |
@@ -2660,34 +2596,24 @@ Printed result:
 | `phase` | `int32_t` | none | 0 keeps the Condon-Shortley factor (-1)^m, 1 leaves it out. | 0 or 1. |
 | `out` | `double *` | none | the output value. | Not null. |
 | `detail` | `rm_orthopoly_error *` | none | the error detail. | May be `NULL`. |
-
 - **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success, and then writes the value. On any other status the scalar outputs do not change.
-
 - **Errors:** Status 2: `l` is above `MAX_ORDER`. Status 1: `m` is above `l`, `x` is outside [-1, 1], or `phase` is not 0 or 1. Status 6 (`RM_ORTHOPOLY_NULL_POINTER`): a required pointer is null. Read `detail` for the cause.
-
 - **Example:** This code goes in `main`, after `#include "ricemath_orthopoly.h"` and `#include <stdio.h>`.
-
 ```c
 rm_orthopoly_error detail;
 double out = 0;
 if (rm_orthopoly_assoc_legendre_p_schmidt(2, 0, 0.5, 0, &out, &detail) != RM_ORTHOPOLY_OK) { return 1; }
 printf("%.15g\n", out);
 ```
-
 Printed result:
-
 ```text
 -0.125
 ```
 
 ### `assoc_legendre_p_schmidt_with_dtheta`
-
 - **In plain words:** Gives the same value and its derivative with respect to the colatitude `theta`. It is finite at both poles.
-
 - **Call:** `int32_t rm_orthopoly_assoc_legendre_p_schmidt_with_dtheta(size_t l, size_t m, double theta, int32_t phase, double *value, double *dtheta, rm_orthopoly_error *detail);` The `float` form is `rm_orthopoly_assoc_legendre_p_schmidt_with_dtheta_f32`. It has the same arguments with `float` in place of `double`.
-
 - **Inputs:**
-
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `l` | `size_t` | none | the degree. | At most `MAX_ORDER` (1,048,576). |
@@ -2697,13 +2623,9 @@ Printed result:
 | `value` | `double *` | none | the output value. | Not null. |
 | `dtheta` | `double *` | none | the derivative in theta. | Not null. |
 | `detail` | `rm_orthopoly_error *` | none | the error detail. | May be `NULL`. |
-
 - **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success, and then writes the value and the derivative. On any other status the scalar outputs do not change.
-
 - **Errors:** Status 2: `l` is above `MAX_ORDER`. Status 1: `m` is above `l`, `theta` is outside [0, pi], or `phase` is invalid. Status 6 (`RM_ORTHOPOLY_NULL_POINTER`): a required pointer is null. Read `detail` for the cause.
-
 - **Example:** This code goes in `main`, after `#include "ricemath_orthopoly.h"` and `#include <stdio.h>`.
-
 ```c
 rm_orthopoly_error detail;
 double out = 0, out2 = 0;
@@ -2711,22 +2633,16 @@ if (rm_orthopoly_assoc_legendre_p_schmidt_with_dtheta(1, 0, 1.0, 0, &out, &out2,
 printf("%.15g\n", out);
 printf("%.15g\n", out2);
 ```
-
 Printed result:
-
 ```text
 0.54030230586814
 -0.841470984807897
 ```
 
 ### `assoc_legendre_p_schmidt_all`
-
 - **In plain words:** Fills a table with every degree up to `lmax` and every order up to the degree. The item for (`l`, `m`) is `out[l*(l+1)/2+m]`.
-
 - **Call:** `int32_t rm_orthopoly_assoc_legendre_p_schmidt_all(size_t lmax, double x, int32_t phase, double *out, size_t len, rm_orthopoly_error *detail);` The `float` form is `rm_orthopoly_assoc_legendre_p_schmidt_all_f32`. It has the same arguments with `float` in place of `double`.
-
 - **Inputs:**
-
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `lmax` | `size_t` | none | the highest degree. | At most `MAX_ORDER`. |
@@ -2735,34 +2651,24 @@ Printed result:
 | `out` | `double *` | none | the table. | Not null. |
 | `len` | `size_t` | none | the length of `out`. | Exactly (lmax+1)(lmax+2)/2. |
 | `detail` | `rm_orthopoly_error *` | none | the error detail. | May be `NULL`. |
-
 - **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success, and then writes the table. On any other status the scalar outputs do not change.
-
 - **Errors:** Status 3: `len` has the wrong value. Status 2: `lmax` is too large. Status 1: `x` or `phase` is invalid. Status 6 (`RM_ORTHOPOLY_NULL_POINTER`): a required pointer is null. Read `detail` for the cause.
-
 - **Example:** This code goes in `main`, after `#include "ricemath_orthopoly.h"` and `#include <stdio.h>`.
-
 ```c
 rm_orthopoly_error detail;
 double tab[6];
 if (rm_orthopoly_assoc_legendre_p_schmidt_all(2, 0.5, 0, tab, 6, &detail) != RM_ORTHOPOLY_OK) { return 1; }
 printf("%.15g\n", tab[5]);
 ```
-
 Printed result:
-
 ```text
 0.649519052838329
 ```
 
 ### `complex_spherical_harmonic`
-
 - **In plain words:** Gives the complex spherical harmonic of degree `l` and order `m` at the colatitude `theta` and the azimuth `phi`, as a real part and an imaginary part.
-
 - **Call:** `int32_t rm_orthopoly_complex_spherical_harmonic(size_t l, ptrdiff_t m, double theta, double phi, int32_t phase, double *re, double *im, rm_orthopoly_error *detail);` The `float` form is `rm_orthopoly_complex_spherical_harmonic_f32`. It has the same arguments with `float` in place of `double`.
-
 - **Inputs:**
-
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `l` | `size_t` | none | the degree. | At most `MAX_ORDER` (1,048,576). |
@@ -2773,13 +2679,9 @@ Printed result:
 | `re` | `double *` | none | the real part. | Not null. |
 | `im` | `double *` | none | the imaginary part. | Not null. |
 | `detail` | `rm_orthopoly_error *` | none | the error detail. | May be `NULL`. |
-
 - **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success, and then writes the two parts. On any other status the scalar outputs do not change.
-
 - **Errors:** Status 2: `l` is too large. Status 1: `|m|` is above `l`, an angle is not finite, or `phase` is invalid. Status 6 (`RM_ORTHOPOLY_NULL_POINTER`): a required pointer is null. Read `detail` for the cause.
-
 - **Example:** This code goes in `main`, after `#include "ricemath_orthopoly.h"` and `#include <stdio.h>`.
-
 ```c
 rm_orthopoly_error detail;
 double out = 0, out2 = 0;
@@ -2787,22 +2689,16 @@ if (rm_orthopoly_complex_spherical_harmonic(0, 0, 0.5, 0.5, 0, &out, &out2, &det
 printf("%.15g\n", out);
 printf("%.15g\n", out2);
 ```
-
 Printed result:
-
 ```text
 0.282094791773878
 0
 ```
 
 ### `real_spherical_harmonic`
-
 - **In plain words:** Gives the real spherical harmonic of degree `l` and order `m` (cosine terms for positive `m`, sine terms for negative `m`).
-
 - **Call:** `int32_t rm_orthopoly_real_spherical_harmonic(size_t l, ptrdiff_t m, double theta, double phi, int32_t phase, double *out, rm_orthopoly_error *detail);` The `float` form is `rm_orthopoly_real_spherical_harmonic_f32`. It has the same arguments with `float` in place of `double`.
-
 - **Inputs:**
-
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `l` | `size_t` | none | the degree. | At most `MAX_ORDER` (1,048,576). |
@@ -2812,34 +2708,24 @@ Printed result:
 | `phase` | `int32_t` | none | 0 keeps the Condon-Shortley factor (-1)^m, 1 leaves it out. | 0 or 1. |
 | `out` | `double *` | none | the output value. | Not null. |
 | `detail` | `rm_orthopoly_error *` | none | the error detail. | May be `NULL`. |
-
 - **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success, and then writes the value. On any other status the scalar outputs do not change.
-
 - **Errors:** Status 2: `l` is too large. Status 1: `|m|` is above `l`, an angle is not finite, or `phase` is invalid. Status 6 (`RM_ORTHOPOLY_NULL_POINTER`): a required pointer is null. Read `detail` for the cause.
-
 - **Example:** This code goes in `main`, after `#include "ricemath_orthopoly.h"` and `#include <stdio.h>`.
-
 ```c
 rm_orthopoly_error detail;
 double out = 0;
 if (rm_orthopoly_real_spherical_harmonic(0, 0, 0.5, 0.5, 0, &out, &detail) != RM_ORTHOPOLY_OK) { return 1; }
 printf("%.15g\n", out);
 ```
-
 Printed result:
-
 ```text
 0.282094791773878
 ```
 
 ### `zernike_radial`
-
 - **In plain words:** Gives the radial part of the Zernike polynomial of orders `n` and `m` at the radius `rho`.
-
 - **Call:** `int32_t rm_orthopoly_zernike_radial(size_t n, ptrdiff_t m, double rho, double *out, rm_orthopoly_error *detail);` The `float` form is `rm_orthopoly_zernike_radial_f32`. It has the same arguments with `float` in place of `double`.
-
 - **Inputs:**
-
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `n` | `size_t` | none | the radial order. | At most `MAX_ORDER`. |
@@ -2847,34 +2733,24 @@ Printed result:
 | `rho` | `double` | disc radius | the radius. | From 0 to 1. |
 | `out` | `double *` | none | the output value. | Not null. |
 | `detail` | `rm_orthopoly_error *` | none | the error detail. | May be `NULL`. |
-
 - **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success, and then writes the value. On any other status the scalar outputs do not change.
-
 - **Errors:** Status 2: `n` is too large. Status 1: `m` does not fit `n`, a coordinate is not finite or is outside the disc, or an enum code is invalid. Status 6 (`RM_ORTHOPOLY_NULL_POINTER`): a required pointer is null. Read `detail` for the cause.
-
 - **Example:** This code goes in `main`, after `#include "ricemath_orthopoly.h"` and `#include <stdio.h>`.
-
 ```c
 rm_orthopoly_error detail;
 double out = 0;
 if (rm_orthopoly_zernike_radial(2, 0, 0.5, &out, &detail) != RM_ORTHOPOLY_OK) { return 1; }
 printf("%.15g\n", out);
 ```
-
 Printed result:
-
 ```text
 -0.5
 ```
 
 ### `zernike_radial_with_derivative`
-
 - **In plain words:** Gives the radial part and its derivative in `rho`.
-
 - **Call:** `int32_t rm_orthopoly_zernike_radial_with_derivative(size_t n, ptrdiff_t m, double rho, double *value, double *derivative, rm_orthopoly_error *detail);` The `float` form is `rm_orthopoly_zernike_radial_with_derivative_f32`. It has the same arguments with `float` in place of `double`.
-
 - **Inputs:**
-
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `n` | `size_t` | none | the radial order. | At most `MAX_ORDER`. |
@@ -2883,13 +2759,9 @@ Printed result:
 | `value` | `double *` | none | the output value. | Not null. |
 | `derivative` | `double *` | none | the derivative in rho. | Not null. |
 | `detail` | `rm_orthopoly_error *` | none | the error detail. | May be `NULL`. |
-
 - **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success, and then writes the value and the derivative. On any other status the scalar outputs do not change.
-
 - **Errors:** Status 2: `n` is too large. Status 1: `m` does not fit `n`, a coordinate is not finite or is outside the disc, or an enum code is invalid. Status 6 (`RM_ORTHOPOLY_NULL_POINTER`): a required pointer is null. Read `detail` for the cause.
-
 - **Example:** This code goes in `main`, after `#include "ricemath_orthopoly.h"` and `#include <stdio.h>`.
-
 ```c
 rm_orthopoly_error detail;
 double out = 0, out2 = 0;
@@ -2897,22 +2769,16 @@ if (rm_orthopoly_zernike_radial_with_derivative(2, 0, 0.5, &out, &out2, &detail)
 printf("%.15g\n", out);
 printf("%.15g\n", out2);
 ```
-
 Printed result:
-
 ```text
 -0.5
 2
 ```
 
 ### `zernike`
-
 - **In plain words:** Gives the full Zernike polynomial at the polar point (`rho`, `theta`). A negative `m` is the sine term.
-
 - **Call:** `int32_t rm_orthopoly_zernike(size_t n, ptrdiff_t m, double rho, double theta, int32_t norm, double *out, rm_orthopoly_error *detail);` The `float` form is `rm_orthopoly_zernike_f32`. It has the same arguments with `float` in place of `double`.
-
 - **Inputs:**
-
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `n` | `size_t` | none | the radial order. | At most `MAX_ORDER`. |
@@ -2922,34 +2788,24 @@ Printed result:
 | `norm` | `int32_t` | none | 0 = value 1 at the rim, 1 = mean square 1 on the disc. | 0 or 1. |
 | `out` | `double *` | none | the output value. | Not null. |
 | `detail` | `rm_orthopoly_error *` | none | the error detail. | May be `NULL`. |
-
 - **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success, and then writes the value. On any other status the scalar outputs do not change.
-
 - **Errors:** Status 2: `n` is too large. Status 1: `m` does not fit `n`, a coordinate is not finite or is outside the disc, or an enum code is invalid. Status 6 (`RM_ORTHOPOLY_NULL_POINTER`): a required pointer is null. Read `detail` for the cause.
-
 - **Example:** This code goes in `main`, after `#include "ricemath_orthopoly.h"` and `#include <stdio.h>`.
-
 ```c
 rm_orthopoly_error detail;
 double out = 0;
 if (rm_orthopoly_zernike(2, 0, 0.5, 0.0, 0, &out, &detail) != RM_ORTHOPOLY_OK) { return 1; }
 printf("%.15g\n", out);
 ```
-
 Printed result:
-
 ```text
 -0.5
 ```
 
 ### `zernike_with_gradient`
-
 - **In plain words:** Gives the polynomial and its gradient at the point (`x`, `y`) in the unit disc.
-
 - **Call:** `int32_t rm_orthopoly_zernike_with_gradient(size_t n, ptrdiff_t m, double x, double y, int32_t norm, double *value, double *dx, double *dy, rm_orthopoly_error *detail);` The `float` form is `rm_orthopoly_zernike_with_gradient_f32`. It has the same arguments with `float` in place of `double`.
-
 - **Inputs:**
-
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `n` | `size_t` | none | the radial order. | At most `MAX_ORDER`. |
@@ -2961,13 +2817,9 @@ Printed result:
 | `dx` | `double *` | none | the x derivative. | Not null. |
 | `dy` | `double *` | none | the y derivative. | Not null. |
 | `detail` | `rm_orthopoly_error *` | none | the error detail. | May be `NULL`. |
-
 - **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success, and then writes the value and the gradient. On any other status the scalar outputs do not change.
-
 - **Errors:** Status 2: `n` is too large. Status 1: `m` does not fit `n`, a coordinate is not finite or is outside the disc, or an enum code is invalid. Status 6 (`RM_ORTHOPOLY_NULL_POINTER`): a required pointer is null. Read `detail` for the cause.
-
 - **Example:** This code goes in `main`, after `#include "ricemath_orthopoly.h"` and `#include <stdio.h>`.
-
 ```c
 rm_orthopoly_error detail;
 double out = 0, out2 = 0, out3 = 0;
@@ -2976,9 +2828,7 @@ printf("%.15g\n", out);
 printf("%.15g\n", out2);
 printf("%.15g\n", out3);
 ```
-
 Printed result:
-
 ```text
 -0.5
 2
@@ -2986,13 +2836,9 @@ Printed result:
 ```
 
 ### `zernike_wavefront`
-
 - **In plain words:** Adds up the coefficients times their Zernike terms at the polar point (`rho`, `theta`).
-
 - **Call:** `int32_t rm_orthopoly_zernike_wavefront(const double *coeffs, size_t ncoeffs, int32_t order, int32_t norm, double rho, double theta, double *out, rm_orthopoly_error *detail);` The `float` form is `rm_orthopoly_zernike_wavefront_f32`. It has the same arguments with `float` in place of `double`.
-
 - **Inputs:**
-
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `coeffs` | `const double *` | as the wavefront | the coefficients. | `ncoeffs` items; not null unless `ncoeffs` is 0. |
@@ -3003,13 +2849,9 @@ Printed result:
 | `theta` | `double` | radians | the angle. | Finite. |
 | `out` | `double *` | none | the output value. | Not null. |
 | `detail` | `rm_orthopoly_error *` | none | the error detail. | May be `NULL`. |
-
 - **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success, and then writes the wavefront. On any other status the scalar outputs do not change.
-
 - **Errors:** Status 4: no coefficients. Status 2: an index is too large. Status 1: a coordinate or an enum code is invalid. Status 6 (`RM_ORTHOPOLY_NULL_POINTER`): a required pointer is null. Read `detail` for the cause.
-
 - **Example:** This code goes in `main`, after `#include "ricemath_orthopoly.h"` and `#include <stdio.h>`.
-
 ```c
 rm_orthopoly_error detail;
 double c[3] = {1.0, 0.5, 0.25};
@@ -3017,21 +2859,15 @@ double out = 0;
 if (rm_orthopoly_zernike_wavefront(c, 3, 0, 0, 0.5, 0.0, &out, &detail) != RM_ORTHOPOLY_OK) { return 1; }
 printf("%.15g\n", out);
 ```
-
 Printed result:
-
 ```text
 1.125
 ```
 
 ### `zernike_wavefront_with_gradient`
-
 - **In plain words:** Gives the wavefront and its gradient at the point (`x`, `y`).
-
 - **Call:** `int32_t rm_orthopoly_zernike_wavefront_with_gradient(const double *coeffs, size_t ncoeffs, int32_t order, int32_t norm, double x, double y, double *value, double *dx, double *dy, rm_orthopoly_error *detail);` The `float` form is `rm_orthopoly_zernike_wavefront_with_gradient_f32`. It has the same arguments with `float` in place of `double`.
-
 - **Inputs:**
-
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `coeffs` | `const double *` | as the wavefront | the coefficients. | `ncoeffs` items; not null unless `ncoeffs` is 0. |
@@ -3044,13 +2880,9 @@ Printed result:
 | `dx` | `double *` | none | the output value. | Not null. |
 | `dy` | `double *` | none | the output value. | Not null. |
 | `detail` | `rm_orthopoly_error *` | none | the error detail. | May be `NULL`. |
-
 - **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success, and then writes the wavefront and the gradient. On any other status the scalar outputs do not change.
-
 - **Errors:** Status 4: no coefficients. Status 2: an index is too large. Status 1: a coordinate or an enum code is invalid. Status 6 (`RM_ORTHOPOLY_NULL_POINTER`): a required pointer is null. Read `detail` for the cause.
-
 - **Example:** This code goes in `main`, after `#include "ricemath_orthopoly.h"` and `#include <stdio.h>`.
-
 ```c
 rm_orthopoly_error detail;
 double c[3] = {1.0, 0.5, 0.25};
@@ -3060,9 +2892,7 @@ printf("%.15g\n", out);
 printf("%.15g\n", out2);
 printf("%.15g\n", out3);
 ```
-
 Printed result:
-
 ```text
 1.125
 0.25
@@ -3070,13 +2900,9 @@ Printed result:
 ```
 
 ### `zernike_fit`
-
 - **In plain words:** Fits `ncoeffs` coefficients to values measured at points in the unit disc, by least squares. Give a work array of `rm_orthopoly_zernike_fit_work_len(ncoeffs)` items.
-
 - **Call:** `int32_t rm_orthopoly_zernike_fit(int32_t order, int32_t norm, const double *xs, const double *ys, const double *values, size_t npoints, double *coeffs, size_t ncoeffs, double *work, size_t nwork, rm_orthopoly_error *detail);` The `float` form is `rm_orthopoly_zernike_fit_f32`. It has the same arguments with `float` in place of `double`.
-
 - **Inputs:**
-
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `order` | `int32_t` | none | 0 = OSA index, 1 = Noll index. | 0 or 1. |
@@ -3088,13 +2914,9 @@ Printed result:
 | `work` | `double *` | none | work memory. | Not null. |
 | `nwork` | `size_t` | none | the length of `work`. | Exactly (ncoeffs+1)^2. |
 | `detail` | `rm_orthopoly_error *` | none | the error detail. | May be `NULL`. |
-
 - **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success, and then writes the coefficients. On any other status the scalar outputs do not change.
-
 - **Errors:** Status 3: a length is wrong. Status 4: an empty list. Status 1: too few points, points that do not fix the coefficients, or a point outside the disc. Status 6 (`RM_ORTHOPOLY_NULL_POINTER`): a required pointer is null. Read `detail` for the cause.
-
 - **Example:** This code goes in `main`, after `#include "ricemath_orthopoly.h"` and `#include <stdio.h>`.
-
 ```c
 rm_orthopoly_error detail;
 double xs[4] = {0.0, 0.5, -0.5, 0.0}, ys[4] = {0.0, 0.0, 0.0, 0.5}, vs[4] = {1.0, 2.0, 0.0, 2.5};
@@ -3102,21 +2924,15 @@ double fit[3], work[16];
 if (rm_orthopoly_zernike_fit(0, 0, xs, ys, vs, 4, fit, 3, work, 16, &detail) != RM_ORTHOPOLY_OK) { return 1; }
 printf("%.6f %.6f %.6f\n", fit[0], fit[1], fit[2]);
 ```
-
 Printed result:
-
 ```text
 1.000000 3.000000 2.000000
 ```
 
 ### `zernike_rms`
-
 - **In plain words:** Gives the root-mean-square size of the wavefront without the piston term.
-
 - **Call:** `int32_t rm_orthopoly_zernike_rms(const double *coeffs, size_t ncoeffs, int32_t order, int32_t norm, double *out, rm_orthopoly_error *detail);` The `float` form is `rm_orthopoly_zernike_rms_f32`. It has the same arguments with `float` in place of `double`.
-
 - **Inputs:**
-
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `coeffs` | `const double *` | as the wavefront | the coefficients. | `ncoeffs` items; not null unless `ncoeffs` is 0. |
@@ -3125,13 +2941,9 @@ Printed result:
 | `norm` | `int32_t` | none | 0 = value 1 at the rim, 1 = mean square 1 on the disc. | 0 or 1. |
 | `out` | `double *` | none | the output value. | Not null. |
 | `detail` | `rm_orthopoly_error *` | none | the error detail. | May be `NULL`. |
-
 - **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success, and then writes the rms value. On any other status the scalar outputs do not change.
-
 - **Errors:** Status 4: no coefficients. Status 2: an index is too large. Status 1: a coordinate or an enum code is invalid. Status 6 (`RM_ORTHOPOLY_NULL_POINTER`): a required pointer is null. Read `detail` for the cause.
-
 - **Example:** This code goes in `main`, after `#include "ricemath_orthopoly.h"` and `#include <stdio.h>`.
-
 ```c
 rm_orthopoly_error detail;
 double c[3] = {1.0, 0.5, 0.25};
@@ -3139,21 +2951,15 @@ double out = 0;
 if (rm_orthopoly_zernike_rms(c, 3, 0, 1, &out, &detail) != RM_ORTHOPOLY_OK) { return 1; }
 printf("%.15g\n", out);
 ```
-
 Printed result:
-
 ```text
 0.559016994374947
 ```
 
 ### `zernike_rms_total`
-
 - **In plain words:** Gives the root-mean-square size of the wavefront with the piston term.
-
 - **Call:** `int32_t rm_orthopoly_zernike_rms_total(const double *coeffs, size_t ncoeffs, int32_t order, int32_t norm, double *out, rm_orthopoly_error *detail);` The `float` form is `rm_orthopoly_zernike_rms_total_f32`. It has the same arguments with `float` in place of `double`.
-
 - **Inputs:**
-
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `coeffs` | `const double *` | as the wavefront | the coefficients. | `ncoeffs` items; not null unless `ncoeffs` is 0. |
@@ -3162,13 +2968,9 @@ Printed result:
 | `norm` | `int32_t` | none | 0 = value 1 at the rim, 1 = mean square 1 on the disc. | 0 or 1. |
 | `out` | `double *` | none | the output value. | Not null. |
 | `detail` | `rm_orthopoly_error *` | none | the error detail. | May be `NULL`. |
-
 - **Result:** The function returns an `int32_t` status: 0 (`RM_ORTHOPOLY_OK`) on success, and then writes the rms value. On any other status the scalar outputs do not change.
-
 - **Errors:** Status 4: no coefficients. Status 2: an index is too large. Status 1: a coordinate or an enum code is invalid. Status 6 (`RM_ORTHOPOLY_NULL_POINTER`): a required pointer is null. Read `detail` for the cause.
-
 - **Example:** This code goes in `main`, after `#include "ricemath_orthopoly.h"` and `#include <stdio.h>`.
-
 ```c
 rm_orthopoly_error detail;
 double c[3] = {1.0, 0.5, 0.25};
@@ -3176,57 +2978,38 @@ double out = 0;
 if (rm_orthopoly_zernike_rms_total(c, 3, 0, 1, &out, &detail) != RM_ORTHOPOLY_OK) { return 1; }
 printf("%.15g\n", out);
 ```
-
 Printed result:
-
 ```text
 1.14564392373896
 ```
 
 ### `zernike_fit_work_len`
-
 - **In plain words:** Gives the length of the work array that the fit calls need: (`ncoeffs` + 1) squared. It has no status.
-
 - **Call:** `size_t rm_orthopoly_zernike_fit_work_len(size_t ncoeffs);`
-
 - **Inputs:** `ncoeffs`, the number of coefficients, a whole number with no unit.
-
 - **Result:** The work length.
-
 - **Errors:** None.
-
 - **Example:** This code goes in `main`, after `#include "ricemath_orthopoly.h"` and `#include <stdio.h>`.
-
 ```c
 printf("%zu\n", rm_orthopoly_zernike_fit_work_len(6));
 ```
-
 Printed result:
-
 ```text
 49
 ```
 
 ### `zernike_osa_to_nm`
-
 - **In plain words:** Turns an OSA/ANSI index `j` (from 0) into the orders `n` and `m`.
-
 - **Call:** `int32_t rm_orthopoly_zernike_osa_to_nm(size_t j, size_t *n, ptrdiff_t *m, rm_orthopoly_error *detail);`
-
 - **Inputs:**
-
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `j` | `size_t` | none | the index. | Noll from 1, OSA from 0. |
 | output | pointer | none | the result. | Not null. |
 | `detail` | `rm_orthopoly_error *` | none | the error detail. | May be `NULL`. |
-
 - **Result:** Status 0, and the result is written.
-
 - **Errors:** Status 2: the index or `n` is too large. Status 1: `m` does not fit `n`, or `j` is 0 for Noll. Status 6: a pointer is null.
-
 - **Example:** This code goes in `main`, after `#include "ricemath_orthopoly.h"` and `#include <stdio.h>`.
-
 ```c
 rm_orthopoly_error detail;
 size_t n = 0;
@@ -3234,33 +3017,23 @@ ptrdiff_t m = 0;
 if (rm_orthopoly_zernike_osa_to_nm(4, &n, &m, &detail) != RM_ORTHOPOLY_OK) { return 1; }
 printf("%zu %td\n", n, m);
 ```
-
 Printed result:
-
 ```text
 2 0
 ```
 
 ### `zernike_noll_to_nm`
-
 - **In plain words:** Turns a Noll index `j` (from 1) into the orders `n` and `m`.
-
 - **Call:** `int32_t rm_orthopoly_zernike_noll_to_nm(size_t j, size_t *n, ptrdiff_t *m, rm_orthopoly_error *detail);`
-
 - **Inputs:**
-
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `j` | `size_t` | none | the index. | Noll from 1, OSA from 0. |
 | output | pointer | none | the result. | Not null. |
 | `detail` | `rm_orthopoly_error *` | none | the error detail. | May be `NULL`. |
-
 - **Result:** Status 0, and the result is written.
-
 - **Errors:** Status 2: the index or `n` is too large. Status 1: `m` does not fit `n`, or `j` is 0 for Noll. Status 6: a pointer is null.
-
 - **Example:** This code goes in `main`, after `#include "ricemath_orthopoly.h"` and `#include <stdio.h>`.
-
 ```c
 rm_orthopoly_error detail;
 size_t n = 0;
@@ -3268,79 +3041,56 @@ ptrdiff_t m = 0;
 if (rm_orthopoly_zernike_noll_to_nm(4, &n, &m, &detail) != RM_ORTHOPOLY_OK) { return 1; }
 printf("%zu %td\n", n, m);
 ```
-
 Printed result:
-
 ```text
 2 0
 ```
 
 ### `zernike_nm_to_osa`
-
 - **In plain words:** Turns the orders `n` and `m` into an OSA/ANSI index (from 0).
-
 - **Call:** `int32_t rm_orthopoly_zernike_nm_to_osa(size_t n, ptrdiff_t m, size_t *j, rm_orthopoly_error *detail);`
-
 - **Inputs:**
-
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `n`, `m` | `size_t`, `ptrdiff_t` | none | the orders. | `|m|` at most `n`, and `n - |m|` even. |
 | output | pointer | none | the result. | Not null. |
 | `detail` | `rm_orthopoly_error *` | none | the error detail. | May be `NULL`. |
-
 - **Result:** Status 0, and the result is written.
-
 - **Errors:** Status 2: the index or `n` is too large. Status 1: `m` does not fit `n`, or `j` is 0 for Noll. Status 6: a pointer is null.
-
 - **Example:** This code goes in `main`, after `#include "ricemath_orthopoly.h"` and `#include <stdio.h>`.
-
 ```c
 rm_orthopoly_error detail;
 size_t j = 0;
 if (rm_orthopoly_zernike_nm_to_osa(2, 0, &j, &detail) != RM_ORTHOPOLY_OK) { return 1; }
 printf("%zu\n", j);
 ```
-
 Printed result:
-
 ```text
 4
 ```
 
 ### `zernike_nm_to_noll`
-
 - **In plain words:** Turns the orders `n` and `m` into a Noll index (from 1).
-
 - **Call:** `int32_t rm_orthopoly_zernike_nm_to_noll(size_t n, ptrdiff_t m, size_t *j, rm_orthopoly_error *detail);`
-
 - **Inputs:**
-
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `n`, `m` | `size_t`, `ptrdiff_t` | none | the orders. | `|m|` at most `n`, and `n - |m|` even. |
 | output | pointer | none | the result. | Not null. |
 | `detail` | `rm_orthopoly_error *` | none | the error detail. | May be `NULL`. |
-
 - **Result:** Status 0, and the result is written.
-
 - **Errors:** Status 2: the index or `n` is too large. Status 1: `m` does not fit `n`, or `j` is 0 for Noll. Status 6: a pointer is null.
-
 - **Example:** This code goes in `main`, after `#include "ricemath_orthopoly.h"` and `#include <stdio.h>`.
-
 ```c
 rm_orthopoly_error detail;
 size_t j = 0;
 if (rm_orthopoly_zernike_nm_to_noll(2, 0, &j, &detail) != RM_ORTHOPOLY_OK) { return 1; }
 printf("%zu\n", j);
 ```
-
 Printed result:
-
 ```text
 4
 ```
-
 ## Errors
 
 Every routine returns a status code. Check it before you use the outputs. The constants have the prefix `RM_ORTHOPOLY_`. The function `rm_orthopoly_status_name(status)` returns the name of a code.
