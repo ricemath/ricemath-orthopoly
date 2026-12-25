@@ -43,7 +43,7 @@ function parseBlocks() {
 
 const kind = (type) => ({
   type: "number",
-  dimensionality: /\[\]\[\]|Rows/.test(type) ? "matrix" : "scalar",
+  dimensionality: /\[\]\[\]|Rows|Grid/.test(type) ? "matrix" : "scalar",
 });
 
 function buildFunctions() {

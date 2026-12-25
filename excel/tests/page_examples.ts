@@ -6,6 +6,7 @@ import { load } from "../../wasm/js/orthopoly.js";
 import { setEngine, setErrorFactory } from "../src/engine.ts";
 import type { ExcelErrorCode } from "../src/engine.ts";
 import * as f from "../src/functions.ts";
+import * as u from "../src/uncertain.ts";
 
 /** An Excel error cell: the code in the cell and the hover message. */
 class CellError extends Error {
@@ -25,6 +26,10 @@ export async function setup(wasmPath: string): Promise<void> {
 /** Show a number as the General format shows it, with 12 significant digits. */
 const show = (value: number): string => String(Number(value.toPrecision(12)));
 
+/** Show one cell of a result: a number, a note text, or an error code. */
+const showCell = (cell: Cell): string =>
+  cell instanceof CellError ? cell.code : typeof cell === "number" ? show(cell) : String(cell);
+
 /** Count the cells of a range such as `B2:D4`. */
 function rangeRows(text: string): number[][] {
   const m = /^([A-Z]+)(\d+):([A-Z]+)(\d+)$/.exec(text);
@@ -39,7 +44,8 @@ function rangeRows(text: string): number[][] {
   return Array.from({ length: rows }, (): number[] => new Array<number>(cols).fill(0));
 }
 
-type Arg = number | number[][];
+type Cell = number | string | Error;
+type Arg = number | number[][] | Cell[][];
 
 /** Parse one argument. */
 function parseArg(text: string): Arg {
@@ -75,14 +81,15 @@ function splitArgs(text: string): string[] {
 export function evaluate(formula: string): string[] {
   const m = /^=ORTHOPOLY\.([A-Z_]+)\((.*)\)$/.exec(formula.trim());
   if (!m) throw new Error(`not an ORTHOPOLY formula: ${formula}`);
-  const fn = (f as unknown as Record<string, (...a: Arg[]) => Arg>)[(m[1] ?? "").toLowerCase()];
+  const all = { ...f, ...u } as unknown as Record<string, (...a: Arg[]) => Arg>;
+  const fn = all[(m[1] ?? "").toLowerCase()];
   if (!fn) throw new Error(`unknown function: ${m[1] ?? ""}`);
   try {
     const value = fn(...splitArgs(m[2] ?? "").map(parseArg));
     if (typeof value === "number") return [show(value)];
     return [
       `spills ${String(value.length)} rows:`,
-      ...value.map((r: number[]) => r.map(show).join("  ")),
+      ...value.map((r: Cell[]): string => r.map(showCell).join("  ").trimEnd()),
     ];
   } catch (error) {
     if (!(error instanceof CellError)) throw error;

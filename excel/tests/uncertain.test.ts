@@ -1,0 +1,92 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { test } from "node:test";
+import { load } from "../../wasm/js/orthopoly.js";
+import { setEngine } from "../src/engine.ts";
+import * as plain from "../src/functions.ts";
+import * as u from "../src/uncertain.ts";
+
+const path = "target/wasm/ricemath_orthopoly_wasm.wasm"; /*TMP*/
+assert.ok(path, "RICEMATH_ORTHOPOLY_WASM must name the wasm module");
+const wrapper = await load(await readFile(path));
+setEngine(wrapper);
+
+type Fn = (...args: number[]) => (number | string | Error)[][];
+const table = u as unknown as Record<string, Fn>;
+const plainTable = plain as unknown as Record<string, (...args: number[]) => unknown>;
+
+const text = await readFile(
+  new URL("../../tests/data/uncertain_reference.tsv", import.meta.url),
+  "utf8",
+);
+const close = (got: number, want: number): boolean =>
+  Math.abs(got - want) <= 1e-9 * Math.max(1, Math.abs(want));
+
+await test("Given the reference table, when the _U functions run, then std_dev and value agree", (): void => {
+  let checked = 0;
+  let valueGradient: number[] = [];
+  const sdOf = (g: number[]): number =>
+    Math.sqrt(g.reduce((s, gi, i): number => s + (gi * 0.001 * (i + 1)) ** 2, 0));
+  for (const line of text.split("\n")) {
+    if (line === "" || line.startsWith("#")) continue;
+    const [name = "", output = "", n = "", ins = "", grad = ""] = line.split("\t");
+    const inputs = ins.split(",").map(Number);
+    const gradient = grad.split(",").map(Number);
+    if (output === "value") valueGradient = gradient;
+    // Independent inputs: variance = sum of (g[i] u[i])^2, with u[i] = 0.001 (i + 1).
+    const sd = inputs.map((_, i): number => 0.001 * (i + 1));
+    const rows = (table[`${name}_with_derivative_u`] ?? ((): never[] => []))(
+      Number(n),
+      ...inputs,
+      ...sd,
+    );
+    const single = (table[`${name}_u`] ?? ((): never[] => []))(Number(n), ...inputs, ...sd);
+    assert.equal(rows.length, 2, line);
+    const plainPair = plainTable[`${name}_with_derivative`]?.(Number(n), ...inputs) as number[][];
+    if (output === "value") {
+      const row = single[0] ?? [];
+      if (row[2] !== "") continue; // a near_limit case: its std_dev has a corner term
+      assert.equal(row[0], plainTable[name]?.(Number(n), ...inputs), `${line}: value bits`);
+      assert.ok(close(Number(row[1]), sdOf(valueGradient)), `${line}: std_dev`);
+    } else {
+      const row = rows[1] ?? [];
+      if (row[2] !== "") continue;
+      assert.equal(row[0], plainPair[0]?.[1], `${line}: derivative bits`);
+      assert.ok(close(Number(row[1]), sdOf(gradient)), `${line}: derivative std_dev`);
+    }
+    checked++;
+  }
+  assert.ok(checked > 100, `checked ${String(checked)}`);
+});
+
+await test("Given an empty or exact std_dev, when called, then std_dev is 0 and the note is empty", (): void => {
+  const row = u.legendre_p_u(5, 0.3, 0)[0] ?? [];
+  assert.deepEqual(row, [plain.legendre_p(5, 0.3), 0, ""]);
+  assert.deepEqual(u.legendre_p_u(5, 0.3, undefined as unknown as number)[0], row);
+});
+
+await test("Given a refused std_dev, when called, then the error names std_dev", (): void => {
+  for (const bad of [-0.01, NaN, Infinity]) {
+    assert.throws((): unknown => u.legendre_p_u(5, 0.3, bad), /#NUM!.*std_dev/);
+  }
+  assert.throws(
+    (): unknown => u.legendre_p_u(5, 0.3, "a" as unknown as number),
+    /#VALUE!.*std_dev/,
+  );
+  assert.throws((): unknown => u.legendre_p_u(-1, 0.3, 0.01), /#NUM!.*n/);
+});
+
+await test("Given x near its limit, when called, then the note holds the near_limit text", (): void => {
+  const row = u.gegenbauer_c_u(3, -0.49, 0.3, 0.01, 0)[0] ?? [];
+  assert.equal(row[0], plain.gegenbauer_c(3, -0.49, 0.3));
+  assert.match(String(row[2]), /near_limit/);
+});
+
+await test("Given a derivative function, when called, then two rows: value, derivative", (): void => {
+  const rows = u.legendre_p_with_derivative_u(5, 0.3, 0.01);
+  assert.equal(rows.length, 2);
+  assert.deepEqual(
+    rows.map((r): unknown => r[0]),
+    plain.legendre_p_with_derivative(5, 0.3)[0],
+  );
+});

@@ -170,3 +170,51 @@ a line differs.
 =ORTHOPOLY.JACOBI_P(3, 0.5, 0.25, 0.3) -> -0.548221679687
 =ORTHOPOLY.LEGENDRE_P(-1, 0.3) -> #NUM!
 ```
+
+## Uncertainty (optional)
+
+Existing formulas do not change: every function above keeps its name, its arguments and its result. This
+section is for a user who has measured inputs with a standard deviation.
+
+The same name cannot work with a standard deviation, because a cell holds one number. Each function that
+takes a real input has a second function with `_U` at the end. The arguments are the degree `n`, the real
+inputs in the order of the plain function, then one standard deviation for each real input in the same
+order. The degree is exact and has no standard deviation.
+
+| Plain formula | Formula with standard deviations |
+|---|---|
+| `=ORTHOPOLY.LEGENDRE_P(5, 0.3)` | `=ORTHOPOLY.LEGENDRE_P_U(5, 0.3, 0.01)` |
+| `=ORTHOPOLY.JACOBI_P(3, 0.5, 0.25, 0.3)` | `=ORTHOPOLY.JACOBI_P_U(3, 0.5, 0.25, 0.3, 0.01, 0.01, 0.01)` |
+
+The result is a row for each output with three cells: value, std_dev, note. The value has the same bits as the
+plain result. The std_dev has the unit of its input. The note cell is empty, or it holds the text of the
+near_limit warning when the nominal value plus or minus 2 standard deviations of an input leaves its range.
+An output that is not available has `#N/A` in the first two cells and the reason in the note cell. A
+`_WITH_DERIVATIVE_U` function gives two rows: the value, then the derivative.
+
+An empty standard deviation cell counts as 0 (an exact input). A standard deviation that is negative,
+infinite or NaN gives `#NUM!`; text gives `#VALUE!`. An XLL cannot attach text to an error cell, so the
+reason of a refused call is not shown. The inputs are independent.
+
+| Id | Arguments | Result |
+|---|---|---|
+| `ORTHOPOLY.CHEBYSHEV_T_U` | 1 degree, 1 input, 1 standard deviation | 1 row |
+| `ORTHOPOLY.CHEBYSHEV_T_WITH_DERIVATIVE_U` | 1 degree, 1 input, 1 standard deviation | 2 rows |
+| `ORTHOPOLY.CHEBYSHEV_U_U` | 1 degree, 1 input, 1 standard deviation | 1 row |
+| `ORTHOPOLY.CHEBYSHEV_U_WITH_DERIVATIVE_U` | 1 degree, 1 input, 1 standard deviation | 2 rows |
+| `ORTHOPOLY.LEGENDRE_P_U` | 1 degree, 1 input, 1 standard deviation | 1 row |
+| `ORTHOPOLY.LEGENDRE_P_WITH_DERIVATIVE_U` | 1 degree, 1 input, 1 standard deviation | 2 rows |
+| `ORTHOPOLY.HERMITE_H_U` | 1 degree, 1 input, 1 standard deviation | 1 row |
+| `ORTHOPOLY.HERMITE_H_WITH_DERIVATIVE_U` | 1 degree, 1 input, 1 standard deviation | 2 rows |
+| `ORTHOPOLY.HERMITE_HE_U` | 1 degree, 1 input, 1 standard deviation | 1 row |
+| `ORTHOPOLY.HERMITE_HE_WITH_DERIVATIVE_U` | 1 degree, 1 input, 1 standard deviation | 2 rows |
+| `ORTHOPOLY.LAGUERRE_L_U` | 1 degree, 1 input, 1 standard deviation | 1 row |
+| `ORTHOPOLY.LAGUERRE_L_WITH_DERIVATIVE_U` | 1 degree, 1 input, 1 standard deviation | 2 rows |
+| `ORTHOPOLY.GEGENBAUER_C_U` | 1 degree, 2 inputs, 2 standard deviations | 1 row |
+| `ORTHOPOLY.GEGENBAUER_C_WITH_DERIVATIVE_U` | 1 degree, 2 inputs, 2 standard deviations | 2 rows |
+| `ORTHOPOLY.GEN_LAGUERRE_L_U` | 1 degree, 2 inputs, 2 standard deviations | 1 row |
+| `ORTHOPOLY.GEN_LAGUERRE_L_WITH_DERIVATIVE_U` | 1 degree, 2 inputs, 2 standard deviations | 2 rows |
+| `ORTHOPOLY.JACOBI_P_U` | 1 degree, 3 inputs, 3 standard deviations | 1 row |
+| `ORTHOPOLY.JACOBI_P_WITH_DERIVATIVE_U` | 1 degree, 3 inputs, 3 standard deviations | 2 rows |
+
+The harness checks every `_U` function against `tests/data/uncertain_reference.tsv`.
