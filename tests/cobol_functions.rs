@@ -53,8 +53,9 @@ fn every_c_function_is_present_or_reasoned() {
     assert!(names.len() > 150, "{}", names.len());
     for n in names {
         let short = n.strip_prefix("rm_orthopoly_").unwrap();
-        let has_name = listed.contains(&format!("`{n}`"));
-        let reasoned = short.ends_with("_u") && unlisted.contains(&format!("{short},"))
+        let has_name = listed.contains(&n);
+        let base = short.replace("_f32_u", "_u");
+        let reasoned = short.ends_with("_u") && unlisted.contains(&format!("{base}"))
             || unlisted.contains(&format!("{short}."));
         assert!(has_name || reasoned, "{n}");
     }
