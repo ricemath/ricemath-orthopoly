@@ -1725,6 +1725,42 @@ END-CALL
 - A standard deviation is negative, infinite or NaN, or the correlation matrix is not valid.
 - Every output is unavailable because the recurrence overflowed.
 
+### chebyshev_u_propagate
+
+**In plain words:** Tells you the value of `chebyshev_u` with the uncertainty of the result and the full gradient. Use it when your inputs are correlated or when you need the partial derivatives.
+
+COBOL name: `rm_orthopoly_chebyshev_u_propagate`. Float version: `rm_orthopoly_chebyshev_u_propagate_f32`.
+
+```cobol
+CALL "rm_orthopoly_chebyshev_u_propagate"
+    USING BY VALUE N
+          BY REFERENCE VALUE
+          BY REFERENCE STD-DEV
+          BY REFERENCE CORR
+          BY REFERENCE OUT-VALUE
+          BY REFERENCE OUT-STD-DEV
+          BY REFERENCE OUT-NOTE
+          BY REFERENCE OUT-GRAD
+          BY REFERENCE ERR-AREA
+    RETURNING RC
+END-CALL
+```
+
+**Inputs:**
+
+- **`n`**: the order of the polynomial, a whole number from 0 to `MAX_ORDER`. It stays exact.
+- **`x`**: the point where you want the value. It is a number with no unit; give its standard deviation in the same unit.
+- **`std_devs`**: the standard deviation of each real input, at least 0.
+- **`corr`**: the correlation matrix, or none for independent inputs.
+
+**Result:** The result holds the value with its standard deviation and an optional warning, and the gradient with one partial derivative for every input.
+
+**It fails when:**
+
+- The plain call refuses its input, for example when `n` is above `MAX_ORDER`.
+- A standard deviation is negative, infinite or NaN, or the correlation matrix is not valid.
+- Every output is unavailable because the recurrence overflowed.
+
 ### chebyshev_u_with_derivative_propagate
 
 **In plain words:** Tells you the value and the slope of `chebyshev_u_with_derivative` with the uncertainty of the result and the full gradient. Use it when your inputs are correlated or when you need the partial derivatives.
@@ -2272,6 +2308,38 @@ END-CALL
 - The plain call refuses its input, for example when `n` is above `MAX_ORDER`.
 - A standard deviation is negative, infinite or NaN, or the correlation matrix is not valid.
 - Every output is unavailable because the recurrence overflowed.
+
+### version
+
+**In plain words:** Tells you the version text of the library. Use it to log which build you call.
+
+COBOL name: `rm_orthopoly_version`. It has no float version and no status return.
+
+```cobol
+CALL "rm_orthopoly_version" RETURNING VERSION-PTR END-CALL
+```
+
+**Inputs:** none.
+
+**Result:** A pointer to a static C string that ends with a zero byte. Do not free it.
+
+**It fails when:** never.
+
+### max_order
+
+**In plain words:** Tells you the largest order that the library accepts (1,048,576). Use it to check an order before a call.
+
+COBOL name: `rm_orthopoly_max_order`. It has no float version and no status return.
+
+```cobol
+CALL "rm_orthopoly_max_order" RETURNING MAX-N END-CALL
+```
+
+**Inputs:** none.
+
+**Result:** The limit as `BINARY-DOUBLE UNSIGNED`.
+
+**It fails when:** never.
 
 ## Functions of the C library that this page does not list
 
