@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright 2026 Kevin J. Rice
 """Write python/pyo3/src/keep.rs from the C headers, or check it with --check.
 
@@ -17,7 +16,7 @@ HEADERS = (
     ("ricemath_orthopoly_uncertain.h", "uncertain::"),
 )
 OUT = ROOT / "python" / "pyo3" / "src" / "keep.rs"
-DECL = re.compile(r"^[A-Za-z_][\w \*]*?\b(rm_orthopoly_\w+)\(", re.M)
+DECL = re.compile(r"^[A-Za-z_][\w \*]*?\b(rm_orthopoly_\w+)\(", re.MULTILINE)
 
 
 def names() -> list[str]:

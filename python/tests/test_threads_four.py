@@ -10,14 +10,6 @@ import pyrmathorthopoly as op
 from _transcript import replay, transcript_path
 
 THREADS = 4
-GIL_CODE = """
-import sys
-check = getattr(sys, "_is_gil_enabled", None)
-before = check() if check else None
-import pyrmathorthopoly
-after = sys._is_gil_enabled() if check else None
-raise SystemExit(0 if (before is not False or after is False) else "the import turned the GIL on")
-"""
 
 
 def run_rows(path: Path) -> list[str]:
@@ -37,4 +29,18 @@ def test_four_threads_replay_with_the_bits_of_one_thread() -> None:
 
 def test_import_keeps_the_gil_state() -> None:
     """Given a GIL state before the import, when the package loads, then the state is unchanged."""
-    subprocess.check_output([sys.executable, "-c", GIL_CODE], stderr=subprocess.STDOUT, timeout=60)
+    subprocess.check_output(
+        [
+            sys.executable,
+            "-c",
+            "import sys\n"
+            "check = getattr(sys, '_is_gil_enabled', None)\n"
+            "before = check() if check else None\n"
+            "import pyrmathorthopoly\n"
+            "after = sys._is_gil_enabled() if check else None\n"
+            "ok = before is not False or after is False\n"
+            "raise SystemExit(0 if ok else 'the import turned the GIL on')\n",
+        ],
+        stderr=subprocess.STDOUT,
+        timeout=60,
+    )
