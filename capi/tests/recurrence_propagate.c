@@ -99,12 +99,15 @@ static void replay(const char *path) {
         return;
     }
     while (fgets(l1, (int)sizeof l1, f) != NULL) {
-        struct row ra;
-        struct row rb;
+        struct row ra = {0, 0, 0.0, 0.0, {0.0, 0.0}};
+        struct row rb = {0, 0, 0.0, 0.0, {0.0, 0.0}};
         if (l1[0] == '#' || l1[0] == '\n') {
             continue;
         }
-        CHECK(fgets(l2, (int)sizeof l2, f) != NULL);
+        if (fgets(l2, (int)sizeof l2, f) == NULL) {
+            CHECK(0);
+            break;
+        }
         CHECK(parse_row(l1, &ra) == 1 && parse_row(l2, &rb) == 1);
         replay_pair(&ra, &rb);
         rows++;
