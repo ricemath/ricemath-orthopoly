@@ -140,7 +140,7 @@ Each family has three functions: one for a single value, one for the value and t
 
 **Method:** Each order comes from the two orders before it by the three-term recurrence.
 
-**Sources:** NIST Digital Library of Mathematical Functions (DLMF), eq. 18.9.1, Table 18.9.1; read 2026-11-29 (formula; read directly); NIST Digital Library of Mathematical Functions (DLMF), Table 18.3.1; read 2026-11-29 (range; read directly). Method notes: [docs/methods/legendre.md](../methods/legendre.md#legendre_p). Status: complete.
+**Sources:** NIST Digital Library of Mathematical Functions (DLMF), `eq. 18.9.1, Table 18.9.1; read 2026-11-29` (formula; read directly); NIST Digital Library of Mathematical Functions (DLMF), `Table 18.3.1; read 2026-11-29` (range; read directly). Method notes: [docs/methods/legendre.md](../methods/legendre.md#legendre_p). Status: complete.
 
 **Uncertain form:** [`legendre_p_u`](#legendre_p_u) takes one `Measured` number for each real input, with `n` as a plain whole number. It has no input limit, so it gives no `near_limit` warning. It has no jump: an output is unavailable only on overflow, with the reason.
 
@@ -166,7 +166,7 @@ Each family has three functions: one for a single value, one for the value and t
 
 **Method:** Each order comes from the two orders before it by the three-term recurrence.
 
-**Sources:** NIST Digital Library of Mathematical Functions (DLMF), eq. 18.9.15 (with alpha = beta = 0 through 18.9.19); read 2026-11-29 (see-also; read directly). Method notes: [docs/methods/legendre.md](../methods/legendre.md#legendre_p_with_derivative). Status: complete.
+**Sources:** NIST Digital Library of Mathematical Functions (DLMF), `eq. 18.9.15 (with alpha = beta = 0 through 18.9.19); read 2026-11-29` (see-also; read directly). Method notes: [docs/methods/legendre.md](../methods/legendre.md#legendre_p_with_derivative). Status: complete.
 
 **Uncertain form:** [`legendre_p_with_derivative_u`](#legendre_p_with_derivative_u) takes one `Measured` number for each real input, with `n` as a plain whole number. It has no input limit, so it gives no `near_limit` warning. It has no jump: an output is unavailable only on overflow, with the reason.
 
@@ -219,7 +219,7 @@ Each family has three functions: one for a single value, one for the value and t
 
 **Method:** Each order comes from the two orders before it by the three-term recurrence.
 
-**Sources:** NIST Digital Library of Mathematical Functions (DLMF), eq. 18.9.1, Table 18.9.1; read 2026-11-29 (formula; read directly); NIST Digital Library of Mathematical Functions (DLMF), Table 18.3.1; read 2026-11-29 (range; read directly). Method notes: [docs/methods/chebyshev.md](../methods/chebyshev.md#chebyshev_t). Status: complete.
+**Sources:** NIST Digital Library of Mathematical Functions (DLMF), `eq. 18.9.1, Table 18.9.1; read 2026-11-29` (formula; read directly); NIST Digital Library of Mathematical Functions (DLMF), `Table 18.3.1; read 2026-11-29` (range; read directly). Method notes: [docs/methods/chebyshev.md](../methods/chebyshev.md#chebyshev_t). Status: complete.
 
 **Uncertain form:** [`chebyshev_t_u`](#chebyshev_t_u) takes one `Measured` number for each real input, with `n` as a plain whole number. It has no input limit, so it gives no `near_limit` warning. It has no jump: an output is unavailable only on overflow, with the reason.
 
@@ -245,7 +245,7 @@ Each family has three functions: one for a single value, one for the value and t
 
 **Method:** Each order comes from the two orders before it by the three-term recurrence.
 
-**Sources:** NIST Digital Library of Mathematical Functions (DLMF), eq. 18.9.21; read 2026-11-29 (see-also; read directly). Method notes: [docs/methods/chebyshev.md](../methods/chebyshev.md#chebyshev_t_with_derivative). Status: complete.
+**Sources:** NIST Digital Library of Mathematical Functions (DLMF), `eq. 18.9.21; read 2026-11-29` (see-also; read directly). Method notes: [docs/methods/chebyshev.md](../methods/chebyshev.md#chebyshev_t_with_derivative). Status: complete.
 
 **Uncertain form:** [`chebyshev_t_with_derivative_u`](#chebyshev_t_with_derivative_u) takes one `Measured` number for each real input, with `n` as a plain whole number. It has no input limit, so it gives no `near_limit` warning. It has no jump: an output is unavailable only on overflow, with the reason.
 
@@ -298,7 +298,7 @@ Each family has three functions: one for a single value, one for the value and t
 
 **Method:** Each order comes from the two orders before it by the three-term recurrence.
 
-**Sources:** NIST Digital Library of Mathematical Functions (DLMF), eq. 18.9.1, Table 18.9.1; read 2026-11-29 (formula; read directly); NIST Digital Library of Mathematical Functions (DLMF), Table 18.3.1; read 2026-11-29 (range; read directly). Method notes: [docs/methods/chebyshev.md](../methods/chebyshev.md#chebyshev_u). Status: complete.
+**Sources:** NIST Digital Library of Mathematical Functions (DLMF), `eq. 18.9.1, Table 18.9.1; read 2026-11-29` (formula; read directly); NIST Digital Library of Mathematical Functions (DLMF), `Table 18.3.1; read 2026-11-29` (range; read directly). Method notes: [docs/methods/chebyshev.md](../methods/chebyshev.md#chebyshev_u). Status: complete.
 
 **Uncertain form:** There is no `chebyshev_u_u`. Use [`chebyshev_u_with_derivative_u`](#chebyshev_u_with_derivative_u); its value is the same as this call. See that entry for the limits and warnings.
 
@@ -324,7 +324,7 @@ Each family has three functions: one for a single value, one for the value and t
 
 **Method:** Each order comes from the two orders before it by the three-term recurrence.
 
-**Sources:** NIST Digital Library of Mathematical Functions (DLMF), eq. 18.9.19 with lambda = 1; read 2026-11-29 (see-also; read directly). Method notes: [docs/methods/chebyshev.md](../methods/chebyshev.md#chebyshev_u_with_derivative). Status: complete.
+**Sources:** NIST Digital Library of Mathematical Functions (DLMF), `eq. 18.9.19 with lambda = 1; read 2026-11-29` (see-also; read directly). Method notes: [docs/methods/chebyshev.md](../methods/chebyshev.md#chebyshev_u_with_derivative). Status: complete.
 
 **Uncertain form:** [`chebyshev_u_with_derivative_u`](#chebyshev_u_with_derivative_u) takes one `Measured` number for each real input, with `n` as a plain whole number. It has no input limit, so it gives no `near_limit` warning. It has no jump: an output is unavailable only on overflow, with the reason.
 
@@ -377,7 +377,7 @@ Each family has three functions: one for a single value, one for the value and t
 
 **Method:** Each order comes from the two orders before it by the three-term recurrence.
 
-**Sources:** NIST Digital Library of Mathematical Functions (DLMF), eq. 18.9.1, Table 18.9.1; read 2026-11-29 (formula; read directly); NIST Digital Library of Mathematical Functions (DLMF), Table 18.3.1; read 2026-11-29 (range; read directly). Method notes: [docs/methods/hermite.md](../methods/hermite.md#hermite_h). Status: complete.
+**Sources:** NIST Digital Library of Mathematical Functions (DLMF), `eq. 18.9.1, Table 18.9.1; read 2026-11-29` (formula; read directly); NIST Digital Library of Mathematical Functions (DLMF), `Table 18.3.1; read 2026-11-29` (range; read directly). Method notes: [docs/methods/hermite.md](../methods/hermite.md#hermite_h). Status: complete.
 
 **Uncertain form:** [`hermite_h_u`](#hermite_h_u) takes one `Measured` number for each real input, with `n` as a plain whole number. It has no input limit, so it gives no `near_limit` warning. It has no jump: an output is unavailable only on overflow, with the reason.
 
@@ -403,7 +403,7 @@ Each family has three functions: one for a single value, one for the value and t
 
 **Method:** Each order comes from the two orders before it by the three-term recurrence.
 
-**Sources:** NIST Digital Library of Mathematical Functions (DLMF), eq. 18.9.25; read 2026-11-29 (see-also; read directly). Method notes: [docs/methods/hermite.md](../methods/hermite.md#hermite_h_with_derivative). Status: complete.
+**Sources:** NIST Digital Library of Mathematical Functions (DLMF), `eq. 18.9.25; read 2026-11-29` (see-also; read directly). Method notes: [docs/methods/hermite.md](../methods/hermite.md#hermite_h_with_derivative). Status: complete.
 
 **Uncertain form:** [`hermite_h_with_derivative_u`](#hermite_h_with_derivative_u) takes one `Measured` number for each real input, with `n` as a plain whole number. It has no input limit, so it gives no `near_limit` warning. It has no jump: an output is unavailable only on overflow, with the reason.
 
@@ -456,7 +456,7 @@ Each family has three functions: one for a single value, one for the value and t
 
 **Method:** Each order comes from the two orders before it by the three-term recurrence.
 
-**Sources:** NIST Digital Library of Mathematical Functions (DLMF), eq. 18.9.1, Table 18.9.1; read 2026-11-29 (formula; read directly); NIST Digital Library of Mathematical Functions (DLMF), Table 18.3.1; read 2026-11-29 (range; read directly). Method notes: [docs/methods/hermite.md](../methods/hermite.md#hermite_he). Status: complete.
+**Sources:** NIST Digital Library of Mathematical Functions (DLMF), `eq. 18.9.1, Table 18.9.1; read 2026-11-29` (formula; read directly); NIST Digital Library of Mathematical Functions (DLMF), `Table 18.3.1; read 2026-11-29` (range; read directly). Method notes: [docs/methods/hermite.md](../methods/hermite.md#hermite_he). Status: complete.
 
 **Uncertain form:** [`hermite_he_u`](#hermite_he_u) takes one `Measured` number for each real input, with `n` as a plain whole number. It has no input limit, so it gives no `near_limit` warning. It has no jump: an output is unavailable only on overflow, with the reason.
 
@@ -482,7 +482,7 @@ Each family has three functions: one for a single value, one for the value and t
 
 **Method:** Each order comes from the two orders before it by the three-term recurrence.
 
-**Sources:** NIST Digital Library of Mathematical Functions (DLMF), eq. 18.9.27; read 2026-11-29 (see-also; read directly). Method notes: [docs/methods/hermite.md](../methods/hermite.md#hermite_he_with_derivative). Status: complete.
+**Sources:** NIST Digital Library of Mathematical Functions (DLMF), `eq. 18.9.27; read 2026-11-29` (see-also; read directly). Method notes: [docs/methods/hermite.md](../methods/hermite.md#hermite_he_with_derivative). Status: complete.
 
 **Uncertain form:** [`hermite_he_with_derivative_u`](#hermite_he_with_derivative_u) takes one `Measured` number for each real input, with `n` as a plain whole number. It has no input limit, so it gives no `near_limit` warning. It has no jump: an output is unavailable only on overflow, with the reason.
 
@@ -535,7 +535,7 @@ Each family has three functions: one for a single value, one for the value and t
 
 **Method:** Each order comes from the two orders before it by the three-term recurrence.
 
-**Sources:** NIST Digital Library of Mathematical Functions (DLMF), eq. 18.9.1, Table 18.9.1; read 2026-11-29 (formula; read directly); NIST Digital Library of Mathematical Functions (DLMF), Table 18.3.1; read 2026-11-29 (range; read directly). Method notes: [docs/methods/laguerre.md](../methods/laguerre.md#laguerre_l). Status: complete.
+**Sources:** NIST Digital Library of Mathematical Functions (DLMF), `eq. 18.9.1, Table 18.9.1; read 2026-11-29` (formula; read directly); NIST Digital Library of Mathematical Functions (DLMF), `Table 18.3.1; read 2026-11-29` (range; read directly). Method notes: [docs/methods/laguerre.md](../methods/laguerre.md#laguerre_l). Status: complete.
 
 **Uncertain form:** [`laguerre_l_u`](#laguerre_l_u) takes one `Measured` number for each real input, with `n` as a plain whole number. It has no input limit, so it gives no `near_limit` warning. It has no jump: an output is unavailable only on overflow, with the reason.
 
@@ -561,7 +561,7 @@ Each family has three functions: one for a single value, one for the value and t
 
 **Method:** Each order comes from the two orders before it by the three-term recurrence.
 
-**Sources:** NIST Digital Library of Mathematical Functions (DLMF), eq. 18.9.23; read 2026-11-29 (see-also; read directly). Method notes: [docs/methods/laguerre.md](../methods/laguerre.md#laguerre_l_with_derivative). Status: complete.
+**Sources:** NIST Digital Library of Mathematical Functions (DLMF), `eq. 18.9.23; read 2026-11-29` (see-also; read directly). Method notes: [docs/methods/laguerre.md](../methods/laguerre.md#laguerre_l_with_derivative). Status: complete.
 
 **Uncertain form:** [`laguerre_l_with_derivative_u`](#laguerre_l_with_derivative_u) takes one `Measured` number for each real input, with `n` as a plain whole number. It has no input limit, so it gives no `near_limit` warning. It has no jump: an output is unavailable only on overflow, with the reason.
 
@@ -616,7 +616,7 @@ Each family has three functions: one for a single value, one for the value and t
 
 **Method:** Each order comes from the two orders before it by the three-term recurrence.
 
-**Sources:** NIST Digital Library of Mathematical Functions (DLMF), eq. 18.9.1, Table 18.9.1; read 2026-11-29 (formula; read directly); NIST Digital Library of Mathematical Functions (DLMF), Table 18.3.1; read 2026-11-29 (range; read directly). Method notes: [docs/methods/laguerre.md](../methods/laguerre.md#gen_laguerre_l). Status: complete.
+**Sources:** NIST Digital Library of Mathematical Functions (DLMF), `eq. 18.9.1, Table 18.9.1; read 2026-11-29` (formula; read directly); NIST Digital Library of Mathematical Functions (DLMF), `Table 18.3.1; read 2026-11-29` (range; read directly). Method notes: [docs/methods/laguerre.md](../methods/laguerre.md#gen_laguerre_l). Status: complete.
 
 **Uncertain form:** [`gen_laguerre_l_u`](#gen_laguerre_l_u) takes one `Measured` number for each real input, with `n` as a plain whole number. `alpha` must stay above -1. It gives a `near_limit` warning that names the input when the value plus or minus 2 standard deviations of `lambda`, `alpha` or `beta` leaves that range. It has no jump: an output is unavailable only on overflow, with the reason.
 
@@ -644,7 +644,7 @@ Each family has three functions: one for a single value, one for the value and t
 
 **Method:** Each order comes from the two orders before it by the three-term recurrence.
 
-**Sources:** NIST Digital Library of Mathematical Functions (DLMF), eq. 18.9.23; read 2026-11-29 (see-also; read directly). Method notes: [docs/methods/laguerre.md](../methods/laguerre.md#gen_laguerre_l_with_derivative). Status: complete.
+**Sources:** NIST Digital Library of Mathematical Functions (DLMF), `eq. 18.9.23; read 2026-11-29` (see-also; read directly). Method notes: [docs/methods/laguerre.md](../methods/laguerre.md#gen_laguerre_l_with_derivative). Status: complete.
 
 **Uncertain form:** [`gen_laguerre_l_with_derivative_u`](#gen_laguerre_l_with_derivative_u) takes one `Measured` number for each real input, with `n` as a plain whole number. `alpha` must stay above -1. It gives a `near_limit` warning that names the input when the value plus or minus 2 standard deviations of `lambda`, `alpha` or `beta` leaves that range. It has no jump: an output is unavailable only on overflow, with the reason.
 
@@ -701,7 +701,7 @@ Each family has three functions: one for a single value, one for the value and t
 
 **Method:** Each order comes from the two orders before it by the three-term recurrence.
 
-**Sources:** NIST Digital Library of Mathematical Functions (DLMF), eq. 18.9.1, Table 18.9.1; read 2026-11-29 (formula; read directly); NIST Digital Library of Mathematical Functions (DLMF), Table 18.3.1; read 2026-11-29 (range; read directly). Method notes: [docs/methods/gegenbauer.md](../methods/gegenbauer.md#gegenbauer_c). Status: complete.
+**Sources:** NIST Digital Library of Mathematical Functions (DLMF), `eq. 18.9.1, Table 18.9.1; read 2026-11-29` (formula; read directly); NIST Digital Library of Mathematical Functions (DLMF), `Table 18.3.1; read 2026-11-29` (range; read directly). Method notes: [docs/methods/gegenbauer.md](../methods/gegenbauer.md#gegenbauer_c). Status: complete.
 
 **Uncertain form:** [`gegenbauer_c_u`](#gegenbauer_c_u) takes one `Measured` number for each real input, with `n` as a plain whole number. `lambda` must stay above -0.5 and not be 0. It gives a `near_limit` warning that names the input when the value plus or minus 2 standard deviations of `lambda`, `alpha` or `beta` leaves that range. It has no jump: an output is unavailable only on overflow, with the reason.
 
@@ -729,7 +729,7 @@ Each family has three functions: one for a single value, one for the value and t
 
 **Method:** Each order comes from the two orders before it by the three-term recurrence.
 
-**Sources:** NIST Digital Library of Mathematical Functions (DLMF), eq. 18.9.19; read 2026-11-29 (see-also; read directly). Method notes: [docs/methods/gegenbauer.md](../methods/gegenbauer.md#gegenbauer_c_with_derivative). Status: complete.
+**Sources:** NIST Digital Library of Mathematical Functions (DLMF), `eq. 18.9.19; read 2026-11-29` (see-also; read directly). Method notes: [docs/methods/gegenbauer.md](../methods/gegenbauer.md#gegenbauer_c_with_derivative). Status: complete.
 
 **Uncertain form:** [`gegenbauer_c_with_derivative_u`](#gegenbauer_c_with_derivative_u) takes one `Measured` number for each real input, with `n` as a plain whole number. `lambda` must stay above -0.5 and not be 0. It gives a `near_limit` warning that names the input when the value plus or minus 2 standard deviations of `lambda`, `alpha` or `beta` leaves that range. It has no jump: an output is unavailable only on overflow, with the reason.
 
@@ -788,7 +788,7 @@ Each family has three functions: one for a single value, one for the value and t
 
 **Method:** Each order comes from the two orders before it by the three-term recurrence.
 
-**Sources:** NIST Digital Library of Mathematical Functions (DLMF), eq. 18.9.1, Table 18.9.1; read 2026-11-29 (formula; read directly); NIST Digital Library of Mathematical Functions (DLMF), eq. 18.9.2; read 2026-11-29 (formula; read directly); NIST Digital Library of Mathematical Functions (DLMF), Table 18.3.1; read 2026-11-29 (range; read directly). Method notes: [docs/methods/jacobi.md](../methods/jacobi.md#jacobi_p). Status: complete.
+**Sources:** NIST Digital Library of Mathematical Functions (DLMF), `eq. 18.9.1, Table 18.9.1; read 2026-11-29` (formula; read directly); NIST Digital Library of Mathematical Functions (DLMF), `eq. 18.9.2; read 2026-11-29` (formula; read directly); NIST Digital Library of Mathematical Functions (DLMF), `Table 18.3.1; read 2026-11-29` (range; read directly). Method notes: [docs/methods/jacobi.md](../methods/jacobi.md#jacobi_p). Status: complete.
 
 **Uncertain form:** [`jacobi_p_u`](#jacobi_p_u) takes one `Measured` number for each real input, with `n` as a plain whole number. `alpha` and `beta` must stay above -1. It gives a `near_limit` warning that names the input when the value plus or minus 2 standard deviations of `lambda`, `alpha` or `beta` leaves that range. It has no jump: an output is unavailable only on overflow, with the reason.
 
@@ -818,7 +818,7 @@ Each family has three functions: one for a single value, one for the value and t
 
 **Method:** Each order comes from the two orders before it by the three-term recurrence.
 
-**Sources:** NIST Digital Library of Mathematical Functions (DLMF), eq. 18.9.15; read 2026-11-29 (see-also; read directly). Method notes: [docs/methods/jacobi.md](../methods/jacobi.md#jacobi_p_with_derivative). Status: complete.
+**Sources:** NIST Digital Library of Mathematical Functions (DLMF), `eq. 18.9.15; read 2026-11-29` (see-also; read directly). Method notes: [docs/methods/jacobi.md](../methods/jacobi.md#jacobi_p_with_derivative). Status: complete.
 
 **Uncertain form:** [`jacobi_p_with_derivative_u`](#jacobi_p_with_derivative_u) takes one `Measured` number for each real input, with `n` as a plain whole number. `alpha` and `beta` must stay above -1. It gives a `near_limit` warning that names the input when the value plus or minus 2 standard deviations of `lambda`, `alpha` or `beta` leaves that range. It has no jump: an output is unavailable only on overflow, with the reason.
 
@@ -936,7 +936,7 @@ A Gauss rule is a list of points (nodes) and factors (weights). To integrate, yo
 
 **Method:** It refines each node with Newton steps on the Legendre polynomial.
 
-**Sources:** NIST Digital Library of Mathematical Functions (DLMF), eq. 3.5.21; read 2026-11-29 (formula; read directly). Method notes: [docs/methods/gauss_legendre.md](../methods/gauss_legendre.md#gauss_legendre). Status: complete.
+**Sources:** NIST Digital Library of Mathematical Functions (DLMF), `eq. 3.5.21; read 2026-11-29` (formula; read directly). Method notes: [docs/methods/gauss_legendre.md](../methods/gauss_legendre.md#gauss_legendre). Status: complete.
 
 **Uncertain form:** `gauss_legendre` takes plain numbers only. It has no uncertain form.
 
@@ -963,7 +963,7 @@ A Gauss rule is a list of points (nodes) and factors (weights). To integrate, yo
 
 **Method:** It writes the nodes and weights from closed formulas with the cosine and sine functions.
 
-**Sources:** NIST Digital Library of Mathematical Functions (DLMF), eqs. 3.5.22, 3.5.23, 3.5.24; read 2026-11-29 (formula; read directly). Method notes: [docs/methods/gauss_chebyshev.md](../methods/gauss_chebyshev.md#gauss_chebyshev_t). Status: complete.
+**Sources:** NIST Digital Library of Mathematical Functions (DLMF), `eqs. 3.5.22, 3.5.23, 3.5.24; read 2026-11-29` (formula; read directly). Method notes: [docs/methods/gauss_chebyshev.md](../methods/gauss_chebyshev.md#gauss_chebyshev_t). Status: complete.
 
 **Uncertain form:** `gauss_chebyshev_t` takes plain numbers only. It has no uncertain form.
 
@@ -990,7 +990,7 @@ A Gauss rule is a list of points (nodes) and factors (weights). To integrate, yo
 
 **Method:** It writes the nodes and weights from closed formulas with the cosine and sine functions.
 
-**Sources:** NIST Digital Library of Mathematical Functions (DLMF), eqs. 3.5.22, 3.5.23, 3.5.24; read 2026-11-29 (formula; read directly). Method notes: [docs/methods/gauss_chebyshev.md](../methods/gauss_chebyshev.md#gauss_chebyshev_u). Status: complete.
+**Sources:** NIST Digital Library of Mathematical Functions (DLMF), `eqs. 3.5.22, 3.5.23, 3.5.24; read 2026-11-29` (formula; read directly). Method notes: [docs/methods/gauss_chebyshev.md](../methods/gauss_chebyshev.md#gauss_chebyshev_u). Status: complete.
 
 **Uncertain form:** `gauss_chebyshev_u` takes plain numbers only. It has no uncertain form.
 
@@ -1076,7 +1076,7 @@ A Gauss rule is a list of points (nodes) and factors (weights). To integrate, yo
 
 **Method:** It builds the recurrence coefficients of the family and then finds the nodes with the Golub–Welsch method.
 
-**Sources:** NIST Digital Library of Mathematical Functions (DLMF), eqs. 3.5.18, 3.5.20_1, 3.5.30, 3.5.31; read 2026-11-29 (formula; read directly); NIST Digital Library of Mathematical Functions (DLMF), eq. 3.5.28; read 2026-11-29 (formula; read directly); Calculation of Gauss quadrature rules, missing (algorithm; not read). Method notes: [docs/methods/gauss_classical.md](../methods/gauss_classical.md#gauss_hermite). Status: complete.
+**Sources:** NIST Digital Library of Mathematical Functions (DLMF), `eqs. 3.5.18, 3.5.20_1, 3.5.30, 3.5.31; read 2026-11-29` (formula; read directly); NIST Digital Library of Mathematical Functions (DLMF), `eq. 3.5.28; read 2026-11-29` (formula; read directly); Calculation of Gauss quadrature rules, `missing` (algorithm; not read). Method notes: [docs/methods/gauss_classical.md](../methods/gauss_classical.md#gauss_hermite). Status: complete.
 
 **Uncertain form:** `gauss_hermite` takes plain numbers only. It has no uncertain form.
 
@@ -1105,7 +1105,7 @@ A Gauss rule is a list of points (nodes) and factors (weights). To integrate, yo
 
 **Method:** It builds the recurrence coefficients of the family and then finds the nodes with the Golub–Welsch method.
 
-**Sources:** NIST Digital Library of Mathematical Functions (DLMF), eqs. 3.5.18, 3.5.20_1, 3.5.30, 3.5.31; read 2026-11-29 (formula; read directly); NIST Digital Library of Mathematical Functions (DLMF), eq. 3.5.28; read 2026-11-29 (formula; read directly); Calculation of Gauss quadrature rules, missing (algorithm; not read). Method notes: [docs/methods/gauss_classical.md](../methods/gauss_classical.md#gauss_hermite_e). Status: complete.
+**Sources:** NIST Digital Library of Mathematical Functions (DLMF), `eqs. 3.5.18, 3.5.20_1, 3.5.30, 3.5.31; read 2026-11-29` (formula; read directly); NIST Digital Library of Mathematical Functions (DLMF), `eq. 3.5.28; read 2026-11-29` (formula; read directly); Calculation of Gauss quadrature rules, `missing` (algorithm; not read). Method notes: [docs/methods/gauss_classical.md](../methods/gauss_classical.md#gauss_hermite_e). Status: complete.
 
 **Uncertain form:** `gauss_hermite_e` takes plain numbers only. It has no uncertain form.
 
@@ -1134,7 +1134,7 @@ A Gauss rule is a list of points (nodes) and factors (weights). To integrate, yo
 
 **Method:** It builds the recurrence coefficients of the family and then finds the nodes with the Golub–Welsch method.
 
-**Sources:** NIST Digital Library of Mathematical Functions (DLMF), eqs. 3.5.18, 3.5.20_1, 3.5.30, 3.5.31; read 2026-11-29 (formula; read directly); NIST Digital Library of Mathematical Functions (DLMF), eq. 3.5.27; read 2026-11-29 (formula; read directly); Calculation of Gauss quadrature rules, missing (algorithm; not read). Method notes: [docs/methods/gauss_classical.md](../methods/gauss_classical.md#gauss_laguerre). Status: complete.
+**Sources:** NIST Digital Library of Mathematical Functions (DLMF), `eqs. 3.5.18, 3.5.20_1, 3.5.30, 3.5.31; read 2026-11-29` (formula; read directly); NIST Digital Library of Mathematical Functions (DLMF), `eq. 3.5.27; read 2026-11-29` (formula; read directly); Calculation of Gauss quadrature rules, `missing` (algorithm; not read). Method notes: [docs/methods/gauss_classical.md](../methods/gauss_classical.md#gauss_laguerre). Status: complete.
 
 **Uncertain form:** `gauss_laguerre` takes plain numbers only. It has no uncertain form.
 
@@ -1165,7 +1165,7 @@ A Gauss rule is a list of points (nodes) and factors (weights). To integrate, yo
 
 **Method:** It builds the recurrence coefficients of the family and then finds the nodes with the Golub–Welsch method.
 
-**Sources:** NIST Digital Library of Mathematical Functions (DLMF), eqs. 3.5.18, 3.5.20_1, 3.5.30, 3.5.31; read 2026-11-29 (formula; read directly); NIST Digital Library of Mathematical Functions (DLMF), eq. 3.5.27; read 2026-11-29 (formula; read directly); Calculation of Gauss quadrature rules, missing (algorithm; not read). Method notes: [docs/methods/gauss_classical.md](../methods/gauss_classical.md#gauss_gen_laguerre). Status: complete.
+**Sources:** NIST Digital Library of Mathematical Functions (DLMF), `eqs. 3.5.18, 3.5.20_1, 3.5.30, 3.5.31; read 2026-11-29` (formula; read directly); NIST Digital Library of Mathematical Functions (DLMF), `eq. 3.5.27; read 2026-11-29` (formula; read directly); Calculation of Gauss quadrature rules, `missing` (algorithm; not read). Method notes: [docs/methods/gauss_classical.md](../methods/gauss_classical.md#gauss_gen_laguerre). Status: complete.
 
 **Uncertain form:** `gauss_gen_laguerre` takes plain numbers only. It has no uncertain form.
 
@@ -1196,7 +1196,7 @@ A Gauss rule is a list of points (nodes) and factors (weights). To integrate, yo
 
 **Method:** It builds the recurrence coefficients of the family and then finds the nodes with the Golub–Welsch method.
 
-**Sources:** NIST Digital Library of Mathematical Functions (DLMF), eqs. 3.5.18, 3.5.20_1, 3.5.30, 3.5.31; read 2026-11-29 (formula; read directly); Calculation of Gauss quadrature rules, missing (algorithm; not read). Method notes: [docs/methods/gauss_classical.md](../methods/gauss_classical.md#gauss_gegenbauer). Status: complete.
+**Sources:** NIST Digital Library of Mathematical Functions (DLMF), `eqs. 3.5.18, 3.5.20_1, 3.5.30, 3.5.31; read 2026-11-29` (formula; read directly); Calculation of Gauss quadrature rules, `missing` (algorithm; not read). Method notes: [docs/methods/gauss_classical.md](../methods/gauss_classical.md#gauss_gegenbauer). Status: complete.
 
 **Uncertain form:** `gauss_gegenbauer` takes plain numbers only. It has no uncertain form.
 
@@ -1228,7 +1228,7 @@ A Gauss rule is a list of points (nodes) and factors (weights). To integrate, yo
 
 **Method:** It builds the recurrence coefficients of the family and then finds the nodes with the Golub–Welsch method.
 
-**Sources:** NIST Digital Library of Mathematical Functions (DLMF), eqs. 3.5.18, 3.5.20_1, 3.5.30, 3.5.31; read 2026-11-29 (formula; read directly); NIST Digital Library of Mathematical Functions (DLMF), eq. 3.5.26; read 2026-11-29 (formula; read directly); Calculation of Gauss quadrature rules, missing (algorithm; not read). Method notes: [docs/methods/gauss_classical.md](../methods/gauss_classical.md#gauss_jacobi). Status: complete.
+**Sources:** NIST Digital Library of Mathematical Functions (DLMF), `eqs. 3.5.18, 3.5.20_1, 3.5.30, 3.5.31; read 2026-11-29` (formula; read directly); NIST Digital Library of Mathematical Functions (DLMF), `eq. 3.5.26; read 2026-11-29` (formula; read directly); Calculation of Gauss quadrature rules, `missing` (algorithm; not read). Method notes: [docs/methods/gauss_classical.md](../methods/gauss_classical.md#gauss_jacobi). Status: complete.
 
 **Uncertain form:** `gauss_jacobi` takes plain numbers only. It has no uncertain form.
 
@@ -1258,7 +1258,7 @@ A Gauss rule is a list of points (nodes) and factors (weights). To integrate, yo
 
 **Method:** It finds the nodes as the eigenvalues of a small matrix that the coefficients make (Golub–Welsch method).
 
-**Sources:** NIST Digital Library of Mathematical Functions (DLMF), eqs. 3.5.18, 3.5.20_1, 3.5.30, 3.5.31; read 2026-11-29 (formula; read directly); Calculation of Gauss quadrature rules, missing (algorithm; not read). Method notes: [docs/methods/golub_welsch.md](../methods/golub_welsch.md#gauss_from_recurrence). Status: complete.
+**Sources:** NIST Digital Library of Mathematical Functions (DLMF), `eqs. 3.5.18, 3.5.20_1, 3.5.30, 3.5.31; read 2026-11-29` (formula; read directly); Calculation of Gauss quadrature rules, `missing` (algorithm; not read). Method notes: [docs/methods/golub_welsch.md](../methods/golub_welsch.md#gauss_from_recurrence). Status: complete.
 
 **Uncertain form:** `gauss_from_recurrence` takes plain numbers only. It has no uncertain form.
 
@@ -1349,7 +1349,7 @@ A discrete measure is a finite list of points, each with a mass. These two funct
 
 **Method:** It builds each polynomial from the two before it and measures its size with the weights (the discrete Stieltjes procedure).
 
-**Sources:** Orthogonal Polynomials: Computation and Approximation, missing (algorithm; not read); NIST Digital Library of Mathematical Functions (DLMF), eqs. 3.5.18, 3.5.20_1, 3.5.30, 3.5.31; read 2026-11-29 (see-also; read directly). Method notes: [docs/methods/discrete.md](../methods/discrete.md#stieltjes). Status: gap: only books that were not read (read none) and no full derivation.
+**Sources:** Orthogonal Polynomials: Computation and Approximation, `missing` (algorithm; not read); NIST Digital Library of Mathematical Functions (DLMF), `eqs. 3.5.18, 3.5.20_1, 3.5.30, 3.5.31; read 2026-11-29` (see-also; read directly). Method notes: [docs/methods/discrete.md](../methods/discrete.md#stieltjes). Status: gap: only books that were not read (read none) and no full derivation.
 
 **Uncertain form:** `stieltjes` takes plain numbers only. It has no uncertain form.
 
@@ -1379,7 +1379,7 @@ A discrete measure is a finite list of points, each with a mass. These two funct
 
 **Method:** It turns the problem into a matrix and reduces it with plane rotations (the Lanczos method).
 
-**Sources:** The numerically stable reconstruction of Jacobi matrices from spectral data, missing (algorithm; not read); Orthogonal Polynomials: Computation and Approximation, missing (algorithm; not read); NIST Digital Library of Mathematical Functions (DLMF), eqs. 3.5.18, 3.5.20_1, 3.5.30, 3.5.31; read 2026-11-29 (see-also; read directly). Method notes: [docs/methods/discrete.md](../methods/discrete.md#lanczos). Status: gap: only books that were not read (read none) and no full derivation.
+**Sources:** The numerically stable reconstruction of Jacobi matrices from spectral data, `missing` (algorithm; not read); Orthogonal Polynomials: Computation and Approximation, `missing` (algorithm; not read); NIST Digital Library of Mathematical Functions (DLMF), `eqs. 3.5.18, 3.5.20_1, 3.5.30, 3.5.31; read 2026-11-29` (see-also; read directly). Method notes: [docs/methods/discrete.md](../methods/discrete.md#lanczos). Status: gap: only books that were not read (read none) and no full derivation.
 
 **Uncertain form:** `lanczos` takes plain numbers only. It has no uncertain form.
 
@@ -1407,7 +1407,7 @@ A discrete measure is a finite list of points, each with a mass. These two funct
 
 **Method:** It compares each parameter with its bound.
 
-**Sources:** NIST Digital Library of Mathematical Functions (DLMF), Table 18.3.1; read 2026-11-29 (range; read directly). Method notes: [docs/methods/family.md](../methods/family.md#familycheck). Status: complete.
+**Sources:** NIST Digital Library of Mathematical Functions (DLMF), `Table 18.3.1; read 2026-11-29` (range; read directly). Method notes: [docs/methods/family.md](../methods/family.md#familycheck). Status: complete.
 
 **Uncertain form:** `Family::check` takes plain numbers only. It has no uncertain form.
 
@@ -1431,7 +1431,7 @@ A discrete measure is a finite list of points, each with a mass. These two funct
 
 **Method:** It reads the range from a table of families.
 
-**Sources:** NIST Digital Library of Mathematical Functions (DLMF), Table 18.3.1; read 2026-11-29 (range; read directly). Method notes: [docs/methods/family.md](../methods/family.md#familysupport). Status: complete.
+**Sources:** NIST Digital Library of Mathematical Functions (DLMF), `Table 18.3.1; read 2026-11-29` (range; read directly). Method notes: [docs/methods/family.md](../methods/family.md#familysupport). Status: complete.
 
 **Uncertain form:** `Family::support` takes plain numbers only. It has no uncertain form.
 
@@ -1455,7 +1455,7 @@ A discrete measure is a finite list of points, each with a mass. These two funct
 
 **Method:** It reads the answer from a table of families.
 
-**Sources:** NIST Digital Library of Mathematical Functions (DLMF), Table 18.3.1; read 2026-11-29 (range; read directly). Method notes: [docs/methods/family.md](../methods/family.md#familyis_symmetric). Status: complete.
+**Sources:** NIST Digital Library of Mathematical Functions (DLMF), `Table 18.3.1; read 2026-11-29` (range; read directly). Method notes: [docs/methods/family.md](../methods/family.md#familyis_symmetric). Status: complete.
 
 **Uncertain form:** `Family::is_symmetric` takes plain numbers only. It has no uncertain form.
 

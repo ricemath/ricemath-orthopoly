@@ -124,8 +124,8 @@ fn coef_of<T: Float>(family: &Family<T>, k: usize) -> (T, T, T) {
 ///
 /// # References
 ///
-/// - Method: docs/methods/batch.md#eval_batch
-/// - NIST Digital Library of Mathematical Functions (DLMF), eq. 18.9.1, Table 18.9.1; read 2026-11-29 (formula; read directly)
+/// - Method: `docs/methods/batch.md#eval_batch`
+/// - NIST Digital Library of Mathematical Functions (DLMF), `eq. 18.9.1, Table 18.9.1; read 2026-11-29` (formula; read directly)
 /// - Status: complete
 pub fn eval_batch<T: Float>(
     family: Family<T>,
@@ -194,8 +194,8 @@ pub fn eval_batch<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as chebyshev_series; see its sources.
-/// - Status: gap: same as chebyshev_series, which is in the gap list (next part)
+/// - Same method as `chebyshev_series`; see its sources.
+/// - Status: gap: same as `chebyshev_series`, which is in the gap list (next part)
 pub fn chebyshev_series_batch<T: Float>(
     coeffs: &[T],
     xs: &[T],
@@ -244,8 +244,8 @@ pub fn chebyshev_series_batch<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as legendre_series; see its sources.
-/// - Status: gap: same as legendre_series, which is in the gap list (next part)
+/// - Same method as `legendre_series`; see its sources.
+/// - Status: gap: same as `legendre_series`, which is in the gap list (next part)
 pub fn legendre_series_batch<T: Float>(
     coeffs: &[T],
     xs: &[T],
@@ -315,7 +315,7 @@ fn series<T: Float>(coeffs: &[T], xs: &[T], out: &mut [T], cheb: bool) -> Result
 ///
 /// # References
 ///
-/// - Method: docs/methods/batch.md#batch_kernel
+/// - Method: `docs/methods/batch.md#batch_kernel`
 /// - No published source is cited; see the method section.
 /// - Status: complete
 #[must_use]

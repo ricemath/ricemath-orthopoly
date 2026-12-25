@@ -92,7 +92,7 @@ fn interior_newton<T: Float>(
 ///
 /// # References
 ///
-/// - Method: docs/methods/gauss_lobatto.md#gauss_lobatto_legendre
+/// - Method: `docs/methods/gauss_lobatto.md#gauss_lobatto_legendre`
 /// - No published source is cited; see the method section.
 /// - Status: gap: no source read for the Lobatto and Radau formulas, and no full derivation yet
 pub fn gauss_lobatto_legendre<T: Float>(nodes: &mut [T], weights: &mut [T]) -> Result<(), Error> {
@@ -184,7 +184,7 @@ pub fn gauss_lobatto_legendre<T: Float>(nodes: &mut [T], weights: &mut [T]) -> R
 ///
 /// # References
 ///
-/// - Method: docs/methods/gauss_lobatto.md#gauss_radau_legendre
+/// - Method: `docs/methods/gauss_lobatto.md#gauss_radau_legendre`
 /// - No published source is cited; see the method section.
 /// - Status: gap: no source read for the Lobatto and Radau formulas, and no full derivation yet
 pub fn gauss_radau_legendre<T: Float>(nodes: &mut [T], weights: &mut [T]) -> Result<(), Error> {

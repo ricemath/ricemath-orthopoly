@@ -59,8 +59,8 @@ use crate::float::Float;
 ///
 /// # References
 ///
-/// - Method: docs/methods/gauss_chebyshev.md#gauss_chebyshev_t
-/// - NIST Digital Library of Mathematical Functions (DLMF), eqs. 3.5.22, 3.5.23, 3.5.24; read 2026-11-29 (formula; read directly)
+/// - Method: `docs/methods/gauss_chebyshev.md#gauss_chebyshev_t`
+/// - NIST Digital Library of Mathematical Functions (DLMF), `eqs. 3.5.22, 3.5.23, 3.5.24; read 2026-11-29` (formula; read directly)
 /// - Status: complete
 pub fn gauss_chebyshev_t<T: Float>(nodes: &mut [T], weights: &mut [T]) -> Result<(), Error> {
     check_slice("nodes", nodes.len(), 0)?;
@@ -134,8 +134,8 @@ pub fn gauss_chebyshev_t<T: Float>(nodes: &mut [T], weights: &mut [T]) -> Result
 ///
 /// # References
 ///
-/// - Method: docs/methods/gauss_chebyshev.md#gauss_chebyshev_u
-/// - NIST Digital Library of Mathematical Functions (DLMF), eqs. 3.5.22, 3.5.23, 3.5.24; read 2026-11-29 (formula; read directly)
+/// - Method: `docs/methods/gauss_chebyshev.md#gauss_chebyshev_u`
+/// - NIST Digital Library of Mathematical Functions (DLMF), `eqs. 3.5.22, 3.5.23, 3.5.24; read 2026-11-29` (formula; read directly)
 /// - Status: complete
 pub fn gauss_chebyshev_u<T: Float>(nodes: &mut [T], weights: &mut [T]) -> Result<(), Error> {
     check_slice("nodes", nodes.len(), 0)?;

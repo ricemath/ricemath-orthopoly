@@ -64,10 +64,10 @@ use crate::{Error, Family, Float};
 ///
 /// # References
 ///
-/// - Method: docs/methods/gauss_classical.md#gauss_hermite
-/// - NIST Digital Library of Mathematical Functions (DLMF), eqs. 3.5.18, 3.5.20_1, 3.5.30, 3.5.31; read 2026-11-29 (formula; read directly)
-/// - NIST Digital Library of Mathematical Functions (DLMF), eq. 3.5.28; read 2026-11-29 (formula; read directly)
-/// - Calculation of Gauss quadrature rules, missing (algorithm; not read)
+/// - Method: `docs/methods/gauss_classical.md#gauss_hermite`
+/// - NIST Digital Library of Mathematical Functions (DLMF), `eqs. 3.5.18, 3.5.20_1, 3.5.30, 3.5.31; read 2026-11-29` (formula; read directly)
+/// - NIST Digital Library of Mathematical Functions (DLMF), `eq. 3.5.28; read 2026-11-29` (formula; read directly)
+/// - Calculation of Gauss quadrature rules, `missing` (algorithm; not read)
 /// - Status: complete
 pub fn gauss_hermite<T: Float>(
     nodes: &mut [T],
@@ -127,10 +127,10 @@ pub fn gauss_hermite<T: Float>(
 ///
 /// # References
 ///
-/// - Method: docs/methods/gauss_classical.md#gauss_hermite_e
-/// - NIST Digital Library of Mathematical Functions (DLMF), eqs. 3.5.18, 3.5.20_1, 3.5.30, 3.5.31; read 2026-11-29 (formula; read directly)
-/// - NIST Digital Library of Mathematical Functions (DLMF), eq. 3.5.28; read 2026-11-29 (formula; read directly)
-/// - Calculation of Gauss quadrature rules, missing (algorithm; not read)
+/// - Method: `docs/methods/gauss_classical.md#gauss_hermite_e`
+/// - NIST Digital Library of Mathematical Functions (DLMF), `eqs. 3.5.18, 3.5.20_1, 3.5.30, 3.5.31; read 2026-11-29` (formula; read directly)
+/// - NIST Digital Library of Mathematical Functions (DLMF), `eq. 3.5.28; read 2026-11-29` (formula; read directly)
+/// - Calculation of Gauss quadrature rules, `missing` (algorithm; not read)
 /// - Status: complete
 pub fn gauss_hermite_e<T: Float>(
     nodes: &mut [T],
@@ -190,10 +190,10 @@ pub fn gauss_hermite_e<T: Float>(
 ///
 /// # References
 ///
-/// - Method: docs/methods/gauss_classical.md#gauss_laguerre
-/// - NIST Digital Library of Mathematical Functions (DLMF), eqs. 3.5.18, 3.5.20_1, 3.5.30, 3.5.31; read 2026-11-29 (formula; read directly)
-/// - NIST Digital Library of Mathematical Functions (DLMF), eq. 3.5.27; read 2026-11-29 (formula; read directly)
-/// - Calculation of Gauss quadrature rules, missing (algorithm; not read)
+/// - Method: `docs/methods/gauss_classical.md#gauss_laguerre`
+/// - NIST Digital Library of Mathematical Functions (DLMF), `eqs. 3.5.18, 3.5.20_1, 3.5.30, 3.5.31; read 2026-11-29` (formula; read directly)
+/// - NIST Digital Library of Mathematical Functions (DLMF), `eq. 3.5.27; read 2026-11-29` (formula; read directly)
+/// - Calculation of Gauss quadrature rules, `missing` (algorithm; not read)
 /// - Status: complete
 pub fn gauss_laguerre<T: Float>(
     nodes: &mut [T],
@@ -256,10 +256,10 @@ pub fn gauss_laguerre<T: Float>(
 ///
 /// # References
 ///
-/// - Method: docs/methods/gauss_classical.md#gauss_gen_laguerre
-/// - NIST Digital Library of Mathematical Functions (DLMF), eqs. 3.5.18, 3.5.20_1, 3.5.30, 3.5.31; read 2026-11-29 (formula; read directly)
-/// - NIST Digital Library of Mathematical Functions (DLMF), eq. 3.5.27; read 2026-11-29 (formula; read directly)
-/// - Calculation of Gauss quadrature rules, missing (algorithm; not read)
+/// - Method: `docs/methods/gauss_classical.md#gauss_gen_laguerre`
+/// - NIST Digital Library of Mathematical Functions (DLMF), `eqs. 3.5.18, 3.5.20_1, 3.5.30, 3.5.31; read 2026-11-29` (formula; read directly)
+/// - NIST Digital Library of Mathematical Functions (DLMF), `eq. 3.5.27; read 2026-11-29` (formula; read directly)
+/// - Calculation of Gauss quadrature rules, `missing` (algorithm; not read)
 /// - Status: complete
 pub fn gauss_gen_laguerre<T: Float>(
     alpha: T,
@@ -327,9 +327,9 @@ pub fn gauss_gen_laguerre<T: Float>(
 ///
 /// # References
 ///
-/// - Method: docs/methods/gauss_classical.md#gauss_gegenbauer
-/// - NIST Digital Library of Mathematical Functions (DLMF), eqs. 3.5.18, 3.5.20_1, 3.5.30, 3.5.31; read 2026-11-29 (formula; read directly)
-/// - Calculation of Gauss quadrature rules, missing (algorithm; not read)
+/// - Method: `docs/methods/gauss_classical.md#gauss_gegenbauer`
+/// - NIST Digital Library of Mathematical Functions (DLMF), `eqs. 3.5.18, 3.5.20_1, 3.5.30, 3.5.31; read 2026-11-29` (formula; read directly)
+/// - Calculation of Gauss quadrature rules, `missing` (algorithm; not read)
 /// - Status: complete
 pub fn gauss_gegenbauer<T: Float>(
     lambda: T,
@@ -395,10 +395,10 @@ pub fn gauss_gegenbauer<T: Float>(
 ///
 /// # References
 ///
-/// - Method: docs/methods/gauss_classical.md#gauss_jacobi
-/// - NIST Digital Library of Mathematical Functions (DLMF), eqs. 3.5.18, 3.5.20_1, 3.5.30, 3.5.31; read 2026-11-29 (formula; read directly)
-/// - NIST Digital Library of Mathematical Functions (DLMF), eq. 3.5.26; read 2026-11-29 (formula; read directly)
-/// - Calculation of Gauss quadrature rules, missing (algorithm; not read)
+/// - Method: `docs/methods/gauss_classical.md#gauss_jacobi`
+/// - NIST Digital Library of Mathematical Functions (DLMF), `eqs. 3.5.18, 3.5.20_1, 3.5.30, 3.5.31; read 2026-11-29` (formula; read directly)
+/// - NIST Digital Library of Mathematical Functions (DLMF), `eq. 3.5.26; read 2026-11-29` (formula; read directly)
+/// - Calculation of Gauss quadrature rules, `missing` (algorithm; not read)
 /// - Status: complete
 pub fn gauss_jacobi<T: Float>(
     alpha: T,

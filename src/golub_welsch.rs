@@ -92,9 +92,9 @@ fn entry_mut<T>(values: &mut [T], index: usize) -> Result<&mut T, Error> {
 ///
 /// # References
 ///
-/// - Method: docs/methods/golub_welsch.md#gauss_from_recurrence
-/// - NIST Digital Library of Mathematical Functions (DLMF), eqs. 3.5.18, 3.5.20_1, 3.5.30, 3.5.31; read 2026-11-29 (formula; read directly)
-/// - Calculation of Gauss quadrature rules, missing (algorithm; not read)
+/// - Method: `docs/methods/golub_welsch.md#gauss_from_recurrence`
+/// - NIST Digital Library of Mathematical Functions (DLMF), `eqs. 3.5.18, 3.5.20_1, 3.5.30, 3.5.31; read 2026-11-29` (formula; read directly)
+/// - Calculation of Gauss quadrature rules, `missing` (algorithm; not read)
 /// - Status: complete
 pub fn gauss_from_recurrence<T: Float>(
     alpha: &[T],
