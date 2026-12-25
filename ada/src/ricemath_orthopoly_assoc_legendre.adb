@@ -81,8 +81,8 @@ package body Ricemath_Orthopoly_Assoc_Legendre is
       end if;
    end Next;
 
-   procedure Coef (Kind : Scheme; L, M : Positive; A, B : out Real);
-   procedure Coef (Kind : Scheme; L, M : Positive; A, B : out Real) is
+   procedure Coef (Kind : Scheme; L, M : Natural; A, B : out Real);
+   procedure Coef (Kind : Scheme; L, M : Natural; A, B : out Real) is
       Lf : constant Real := Real (L);
       Mf : constant Real := Real (M);
       L2 : constant Real := Real (2 * L);
