@@ -403,4 +403,183 @@ internal static unsafe partial class Native
     [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial nuint max_order();
 
+    [LibraryImport(Library, EntryPoint = "rm_orthopoly_assoc_legendre_p")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int assoc_legendre_p(nuint l, nuint m, double x, int phase, double* out_, NativeError* detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_orthopoly_assoc_legendre_p_f32")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int assoc_legendre_p_f32(nuint l, nuint m, float x, int phase, float* out_, NativeError* detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_orthopoly_assoc_legendre_p_with_dtheta")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int assoc_legendre_p_with_dtheta(nuint l, nuint m, double theta, int phase, double* value, double* dtheta, NativeError* detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_orthopoly_assoc_legendre_p_with_dtheta_f32")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int assoc_legendre_p_with_dtheta_f32(nuint l, nuint m, float theta, int phase, float* value, float* dtheta, NativeError* detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_orthopoly_assoc_legendre_p_all")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int assoc_legendre_p_all(nuint lmax, double x, int phase, double* out_, nuint len, NativeError* detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_orthopoly_assoc_legendre_p_all_f32")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int assoc_legendre_p_all_f32(nuint lmax, float x, int phase, float* out_, nuint len, NativeError* detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_orthopoly_assoc_legendre_p_orthonormal")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int assoc_legendre_p_orthonormal(nuint l, nuint m, double x, int phase, double* out_, NativeError* detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_orthopoly_assoc_legendre_p_orthonormal_f32")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int assoc_legendre_p_orthonormal_f32(nuint l, nuint m, float x, int phase, float* out_, NativeError* detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_orthopoly_assoc_legendre_p_orthonormal_with_dtheta")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int assoc_legendre_p_orthonormal_with_dtheta(nuint l, nuint m, double theta, int phase, double* value, double* dtheta, NativeError* detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_orthopoly_assoc_legendre_p_orthonormal_with_dtheta_f32")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int assoc_legendre_p_orthonormal_with_dtheta_f32(nuint l, nuint m, float theta, int phase, float* value, float* dtheta, NativeError* detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_orthopoly_assoc_legendre_p_orthonormal_all")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int assoc_legendre_p_orthonormal_all(nuint lmax, double x, int phase, double* out_, nuint len, NativeError* detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_orthopoly_assoc_legendre_p_orthonormal_all_f32")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int assoc_legendre_p_orthonormal_all_f32(nuint lmax, float x, int phase, float* out_, nuint len, NativeError* detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_orthopoly_assoc_legendre_p_schmidt")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int assoc_legendre_p_schmidt(nuint l, nuint m, double x, int phase, double* out_, NativeError* detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_orthopoly_assoc_legendre_p_schmidt_f32")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int assoc_legendre_p_schmidt_f32(nuint l, nuint m, float x, int phase, float* out_, NativeError* detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_orthopoly_assoc_legendre_p_schmidt_with_dtheta")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int assoc_legendre_p_schmidt_with_dtheta(nuint l, nuint m, double theta, int phase, double* value, double* dtheta, NativeError* detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_orthopoly_assoc_legendre_p_schmidt_with_dtheta_f32")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int assoc_legendre_p_schmidt_with_dtheta_f32(nuint l, nuint m, float theta, int phase, float* value, float* dtheta, NativeError* detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_orthopoly_assoc_legendre_p_schmidt_all")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int assoc_legendre_p_schmidt_all(nuint lmax, double x, int phase, double* out_, nuint len, NativeError* detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_orthopoly_assoc_legendre_p_schmidt_all_f32")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int assoc_legendre_p_schmidt_all_f32(nuint lmax, float x, int phase, float* out_, nuint len, NativeError* detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_orthopoly_complex_spherical_harmonic")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int complex_spherical_harmonic(nuint l, nint m, double theta, double phi, int phase, double* re, double* im, NativeError* detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_orthopoly_complex_spherical_harmonic_f32")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int complex_spherical_harmonic_f32(nuint l, nint m, float theta, float phi, int phase, float* re, float* im, NativeError* detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_orthopoly_real_spherical_harmonic")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int real_spherical_harmonic(nuint l, nint m, double theta, double phi, int phase, double* out_, NativeError* detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_orthopoly_real_spherical_harmonic_f32")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int real_spherical_harmonic_f32(nuint l, nint m, float theta, float phi, int phase, float* out_, NativeError* detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_orthopoly_zernike_radial")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int zernike_radial(nuint n, nint m, double rho, double* out_, NativeError* detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_orthopoly_zernike_radial_f32")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int zernike_radial_f32(nuint n, nint m, float rho, float* out_, NativeError* detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_orthopoly_zernike_radial_with_derivative")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int zernike_radial_with_derivative(nuint n, nint m, double rho, double* value, double* derivative, NativeError* detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_orthopoly_zernike_radial_with_derivative_f32")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int zernike_radial_with_derivative_f32(nuint n, nint m, float rho, float* value, float* derivative, NativeError* detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_orthopoly_zernike")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int zernike(nuint n, nint m, double rho, double theta, int norm, double* out_, NativeError* detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_orthopoly_zernike_f32")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int zernike_f32(nuint n, nint m, float rho, float theta, int norm, float* out_, NativeError* detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_orthopoly_zernike_with_gradient")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int zernike_with_gradient(nuint n, nint m, double x, double y, int norm, double* value, double* dx, double* dy, NativeError* detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_orthopoly_zernike_with_gradient_f32")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int zernike_with_gradient_f32(nuint n, nint m, float x, float y, int norm, float* value, float* dx, float* dy, NativeError* detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_orthopoly_zernike_wavefront")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int zernike_wavefront(double* coeffs, nuint ncoeffs, int order, int norm, double rho, double theta, double* out_, NativeError* detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_orthopoly_zernike_wavefront_f32")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int zernike_wavefront_f32(float* coeffs, nuint ncoeffs, int order, int norm, float rho, float theta, float* out_, NativeError* detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_orthopoly_zernike_wavefront_with_gradient")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int zernike_wavefront_with_gradient(double* coeffs, nuint ncoeffs, int order, int norm, double x, double y, double* value, double* dx, double* dy, NativeError* detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_orthopoly_zernike_wavefront_with_gradient_f32")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int zernike_wavefront_with_gradient_f32(float* coeffs, nuint ncoeffs, int order, int norm, float x, float y, float* value, float* dx, float* dy, NativeError* detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_orthopoly_zernike_fit")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int zernike_fit(int order, int norm, double* xs, double* ys, double* values, nuint npoints, double* coeffs, nuint ncoeffs, double* work, nuint nwork, NativeError* detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_orthopoly_zernike_fit_f32")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int zernike_fit_f32(int order, int norm, float* xs, float* ys, float* values, nuint npoints, float* coeffs, nuint ncoeffs, float* work, nuint nwork, NativeError* detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_orthopoly_zernike_rms")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int zernike_rms(double* coeffs, nuint ncoeffs, int order, int norm, double* out_, NativeError* detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_orthopoly_zernike_rms_f32")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int zernike_rms_f32(float* coeffs, nuint ncoeffs, int order, int norm, float* out_, NativeError* detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_orthopoly_zernike_rms_total")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int zernike_rms_total(double* coeffs, nuint ncoeffs, int order, int norm, double* out_, NativeError* detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_orthopoly_zernike_rms_total_f32")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int zernike_rms_total_f32(float* coeffs, nuint ncoeffs, int order, int norm, float* out_, NativeError* detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_orthopoly_zernike_fit_work_len")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial nuint zernike_fit_work_len(nuint ncoeffs);
+
+    [LibraryImport(Library, EntryPoint = "rm_orthopoly_zernike_osa_to_nm")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int zernike_osa_to_nm(nuint j, nuint* n, nint* m, NativeError* detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_orthopoly_zernike_noll_to_nm")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int zernike_noll_to_nm(nuint j, nuint* n, nint* m, NativeError* detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_orthopoly_zernike_nm_to_osa")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int zernike_nm_to_osa(nuint n, nint m, nuint* j, NativeError* detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_orthopoly_zernike_nm_to_noll")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int zernike_nm_to_noll(nuint n, nint m, nuint* j, NativeError* detail);
 }
