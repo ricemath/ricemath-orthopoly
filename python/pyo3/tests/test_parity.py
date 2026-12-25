@@ -11,7 +11,8 @@ import pyrmathorthopoly
 from pyrmathorthopoly import _ctypes_api, _native_pyo3, _special
 
 equal = TestCase().assertEqual
-# The Legendre and Zernike functions are in the ctypes layer only. The pyo3 module has no binding for them yet.
+# The Legendre and Zernike functions are in the ctypes layer only.
+# The pyo3 module has no binding for them yet.
 _CTYPES_ONLY = {*_special.FUNCTIONS, "Phase", "Norm", "Order"}
 _SHARED = [name for name in _ctypes_api.__all__ if name not in _CTYPES_ONLY]
 
