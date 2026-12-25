@@ -3181,6 +3181,17 @@ See the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath
 
 **Method:** It differentiates the recurrence twice and combines the partial derivatives.
 
+## Numbers with an uncertainty
+
+Use this section when your inputs are measured and each has a standard deviation. The plain call above does not change. For an uncertain call, give one `Measured` number (value and standard deviation) for each real input, in the order of the plain call:
+
+```rust
+let plain = legendre_p(2, 0.5_f64)?;
+let measured = legendre_p_u(2, Measured::new(0.5_f64, 0.1)?)?;
+```
+
+The value of `measured` has the same bits as `plain`. It also has a `std_dev`. See the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 ## Errors
 
 `Error` is a non-exhaustive enum. It implements `Display` and `core::error::Error`.

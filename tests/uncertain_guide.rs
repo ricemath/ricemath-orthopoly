@@ -80,3 +80,38 @@ fn readme_and_index_link_the_guide() {
     let funcs = include_str!("../docs/pages/functions.md");
     assert!(funcs.contains("numbers-with-an-uncertainty.md"));
 }
+
+#[test]
+fn readme_section_comes_late_and_its_block_is_the_tested_copy() {
+    // Given README.md, when read, then the plain call comes first and the uncertain section is later and has the tested lines.
+    let readme = include_str!("../README.md");
+    let quick = readme.find("## Quick start").unwrap_or(usize::MAX);
+    let later = readme.find("## Numbers with an uncertainty").unwrap_or(0);
+    assert!(quick < later);
+    let tail = readme
+        .split_once("## Numbers with an uncertainty")
+        .map_or("", |p| p.1);
+    let own: Vec<&str> = SELF.lines().map(str::trim).collect();
+    for line in block(tail, "rust").iter().filter(|l| l.starts_with("let ")) {
+        assert!(own.contains(line), "not in the tested copy: {line}");
+    }
+}
+
+#[test]
+fn functions_page_names_the_uncertain_form_of_each_plain_function() {
+    // Given functions.md, when read, then each in-scope plain function has an uncertain-form line.
+    let funcs = include_str!("../docs/pages/functions.md");
+    for name in [
+        "legendre_p",
+        "chebyshev_t",
+        "hermite_he",
+        "jacobi_p",
+        "gegenbauer_c",
+    ] {
+        assert!(
+            funcs.contains(&format!("[`{name}_u`](#{name}_u)")),
+            "{name}"
+        );
+    }
+    assert!(funcs.contains("takes plain numbers only"));
+}
