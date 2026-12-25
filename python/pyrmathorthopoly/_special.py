@@ -1,4 +1,5 @@
 # Copyright 2026 Kevin J. Rice
+# ruff: noqa: ANN401, S105, PLR0913, PLR0917
 """Associated Legendre functions, spherical harmonics and Zernike polynomials."""
 
 import ctypes as ct
@@ -88,7 +89,14 @@ def _prepare(real: Any, shape: tuple[str, str], name: str) -> Callable:
 def _tables(real: Any, norm: str, suffix: str) -> Callable:
     name = f"assoc_legendre_p{norm}_all{suffix}"
     native = getattr(LIB, f"rm_orthopoly_{name}")
-    native.argtypes = [ct.c_size_t, real, ct.c_int32, ct.POINTER(real), ct.c_size_t, ct.POINTER(Detail)]
+    native.argtypes = [
+        ct.c_size_t,
+        real,
+        ct.c_int32,
+        ct.POINTER(real),
+        ct.c_size_t,
+        ct.POINTER(Detail),
+    ]
 
     def table(lmax: int, x: float, phase: int) -> list[float]:
         size = (lmax + 1) * (lmax + 2) // 2
@@ -113,7 +121,7 @@ def _fit(real: Any, suffix: str) -> Callable:
         points, work_len = len(values), (ncoeffs + 1) ** 2
         arrays = [(real * len(s))(*s) for s in (xs, ys, values)]
         coeffs, work, detail = (real * ncoeffs)(), (real * work_len)(), Detail()
-        native(order, norm,*arrays, points, coeffs, ncoeffs, work, work_len, ct.byref(detail))
+        native(order, norm, *arrays, points, coeffs, ncoeffs, work, work_len, ct.byref(detail))
         check(detail)
         return list(coeffs)
 
@@ -145,5 +153,7 @@ def zernike_fit_work_len(ncoeffs: int) -> int:
 FUNCTIONS["zernike_fit_work_len"] = zernike_fit_work_len
 for _function_name, _function in FUNCTIONS.items():
     vars(_function).update(
-        __name__=_function_name, __qualname__=_function_name, __doc__=f"Call {_function_name} of the C library."
+        __name__=_function_name,
+        __qualname__=_function_name,
+        __doc__=f"Call {_function_name} of the C library.",
     )
