@@ -86,7 +86,8 @@ READ-ROW.
 
 FAIL.
     ADD 1 TO FAILED
-    DISPLAY "FAIL " FUNCTION TRIM(FLD(1)) " n=" FLD(2) " x=" FLD(5).
+    DISPLAY "FAIL " FUNCTION TRIM(FLD(1)) " row n=" FUNCTION TRIM(FLD(2)) " x=" FUNCTION TRIM(FLD(5))
+        " y=" Y " yall=" YALL " o=" O " dy=" DY " d=" D " rc=" RC " x=" X.
 
 *> a column is usable when it is a finite number
 NUMERIC-COLS.
@@ -202,10 +203,10 @@ EVAL-ROW.
     END-EVALUATE
     ADD 1 TO CHECKED
     IF FLD(1) NOT = "legendre_p" AND FLD(1) NOT = "jacobi_p" AND N < 2000
-        IF FUNCTION ABS(YALL - O) > TOL PERFORM FAIL END-IF
+        IF YALL - O > TOL OR O - YALL > TOL PERFORM FAIL END-IF
     END-IF
-    IF FUNCTION ABS(Y - O) > TOL PERFORM FAIL END-IF
-    IF FUNCTION ABS(DY - D) > K * EPS * DMAG AND FLD(1) NOT = "jacobi_p" PERFORM FAIL END-IF.
+    IF Y - O > TOL OR O - Y > TOL PERFORM FAIL END-IF
+    IF DY - D > K * EPS * DMAG OR D - DY > K * EPS * DMAG AND FLD(1) NOT = "jacobi_p" PERFORM FAIL END-IF.
 
 CHECK-ALL-LEGENDRE.
     CONTINUE.
@@ -277,8 +278,8 @@ GAUSS-ROW.
         IF RC NOT = 0
             PERFORM FAIL
         ELSE
-            IF FUNCTION ABS(ND(IDX) - X) > KX * EPS * S PERFORM FAIL END-IF
-            IF FUNCTION ABS(WT(IDX) - W) > KW * EPS * W PERFORM FAIL END-IF
+            IF ND(IDX) - X > KX * EPS * S OR X - ND(IDX) > KX * EPS * S PERFORM FAIL END-IF
+            IF WT(IDX) - W > KW * EPS * W OR W - WT(IDX) > KW * EPS * W PERFORM FAIL END-IF
         END-IF
     END-IF.
 
