@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Gate: new check `tools/check_function_coverage.py` compares the C header function list with `cobol/`, `fortran/` and `r/`. A missing function needs a one-line reason in the tool; a stale or unknown reason fails. See `docs/contributing.md`.
 - COBOL: new test `tests/cobol_uncertain_coverage.rs` computes, on each run, the functions with a `_u` or `_propagate` form in `capi/include/` and names those with no -U entry in `cobol/`. It finds none missing today. It is not yet in `tools/gate.sh`.
 
 - Python: the workflow `wheels.yml` builds a source package that needs no built C library and wheels for free-threaded Python 3.14t (feature `free-threaded`); the artifacts are named `extra-...` and are not published.
