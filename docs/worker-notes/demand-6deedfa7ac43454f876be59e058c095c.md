@@ -18,3 +18,4 @@ Start: check state of docs vs base; run gate to see what is missing.
 - 2026-12-25T12:59:21Z launcher: no commit for 60 s; 1059 s elapsed. Files changed so far: CHANGELOG.md, docs/uncertainty-scope.md, docs/worker-notes/demand-6deedfa7ac43454f876be59e058c095c.md, tests/cobol_uncertain_coverage.rs, tools/gate.sh.
 - 2026-12-25T13:00:21Z launcher: no commit for 60 s; 1120 s elapsed. Files changed so far: CHANGELOG.md, docs/uncertainty-scope.md, docs/worker-notes/demand-6deedfa7ac43454f876be59e058c095c.md, tests/cobol_uncertain_coverage.rs, tools/gate.sh.
 - 2026-12-25T13:01:22Z launcher: no commit for 60 s; 1181 s elapsed. Files changed so far: CHANGELOG.md, docs/uncertainty-scope.md, docs/worker-notes/demand-6deedfa7ac43454f876be59e058c095c.md, tests/cobol_uncertain_coverage.rs, tools/gate.sh.
+- focused: check_pages ok, uncertain_guide 4/4 pass; full gate still running in background.
