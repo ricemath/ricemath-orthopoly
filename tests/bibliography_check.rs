@@ -32,7 +32,10 @@ fn tool(root: &Path, flag: &str) -> (bool, String) {
         .arg(root)
         .output()
         .expect("python3 runs");
-    (out.status.success(), String::from_utf8_lossy(&out.stderr).into_owned())
+    (
+        out.status.success(),
+        String::from_utf8_lossy(&out.stderr).into_owned(),
+    )
 }
 
 /// A right sample tree in its own folder.
@@ -42,7 +45,10 @@ fn sample() -> PathBuf {
         .join("target")
         .join(format!("bibliography-sample-{}-{id}", std::process::id()));
     let _ = fs::remove_dir_all(&root);
-    copy(&Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/bibliography/sample"), &root);
+    copy(
+        &Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/bibliography/sample"),
+        &root,
+    );
     let (ok, err) = tool(&root, "--write");
     assert!(ok, "write failed: {err}");
     let (ok, err) = tool(&root, "--check");
@@ -73,7 +79,9 @@ fn right_sample_passes() {
 #[test]
 fn new_public_function_without_entry_fails_and_is_named() {
     let root = sample();
-    edit(&root, "src/m.rs", |t| format!("{t}\n/// Three.\npub fn brand_new() {{}}\n"));
+    edit(&root, "src/m.rs", |t| {
+        format!("{t}\n/// Three.\npub fn brand_new() {{}}\n")
+    });
     fails_with(&root, "brand_new");
 }
 
@@ -94,8 +102,12 @@ fn gap_name_not_in_first_gaps_fails() {
 #[test]
 fn complete_function_in_gap_list_fails() {
     let root = sample();
-    edit(&root, "docs/missing-citations.txt", |t| format!("f\twrong\n{t}"));
-    edit(&root, "docs/bibliography/first-gaps.txt", |t| format!("f\twrong\n{t}"));
+    edit(&root, "docs/missing-citations.txt", |t| {
+        format!("f\twrong\n{t}")
+    });
+    edit(&root, "docs/bibliography/first-gaps.txt", |t| {
+        format!("f\twrong\n{t}")
+    });
     fails_with(&root, "f: complete");
 }
 
@@ -111,7 +123,9 @@ fn entry_for_a_name_not_in_src_fails() {
 #[test]
 fn ref_to_unknown_work_fails() {
     let root = sample();
-    edit(&root, "docs/bibliography/functions.toml", |t| t.replace("read1999", "nobody1"));
+    edit(&root, "docs/bibliography/functions.toml", |t| {
+        t.replace("read1999", "nobody1")
+    });
     fails_with(&root, "nobody1");
 }
 
@@ -127,27 +141,35 @@ fn via_without_via_key_fails() {
 #[test]
 fn direct_ref_without_locator_fails() {
     let root = sample();
-    edit(&root, "docs/bibliography/functions.toml", |t| t.replace("eq. 1", "missing"));
+    edit(&root, "docs/bibliography/functions.toml", |t| {
+        t.replace("eq. 1", "missing")
+    });
     fails_with(&root, "no locator");
 }
 
 #[test]
 fn missing_method_heading_fails() {
     let root = sample();
-    edit(&root, "docs/methods/m.md", |t| t.replace("## f", "## other"));
+    edit(&root, "docs/methods/m.md", |t| {
+        t.replace("## f", "## other")
+    });
     fails_with(&root, "f: `method`");
 }
 
 #[test]
 fn written_file_that_differs_fails() {
     let root = sample();
-    edit(&root, "docs/bibliography/works.bib", |t| format!("{t}% hand edit\n"));
+    edit(&root, "docs/bibliography/works.bib", |t| {
+        format!("{t}% hand edit\n")
+    });
     fails_with(&root, "docs/bibliography/works.bib: differs");
 }
 
 #[test]
 fn spec_read_state_may_not_say_more_than_the_register() {
     let root = sample();
-    edit(&root, "spec/m.yaml", |t| t.replace("read1999", "unread2000"));
+    edit(&root, "spec/m.yaml", |t| {
+        t.replace("read1999", "unread2000")
+    });
     fails_with(&root, "says at most none");
 }
