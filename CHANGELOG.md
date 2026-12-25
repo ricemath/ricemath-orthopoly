@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Ada: the generic packages `Ricemath_Orthopoly_Gauss_Classical` (`Gauss_Hermite`, `Gauss_Hermite_E`, `Gauss_Laguerre`, `Gauss_Gen_Laguerre`, `Gauss_Gegenbauer`, `Gauss_Jacobi`) and `Ricemath_Orthopoly_Gauss_Lobatto` (`Gauss_Lobatto_Legendre`, `Gauss_Radau_Legendre`) with replay tests; the Ada user page no longer lists them as missing.
+- Tests: a test that starts another program (`cc`, `c++`, `python3`, `nm`) prints `SKIP: <program> is not installed` and passes when the program is missing, so `cargo test` runs with Rust only. With `RICEMATH_REPO_TESTS=1` a missing program fails the test; `tools/gate.sh` now exports it before the first `cargo test`. Tests that run a C compiler or a tool of this repository are for Unix only.
 - Gate: new check `tools/check_function_coverage.py` compares the C header function list with `cobol/`, `fortran/` and `r/`. A missing function needs a one-line reason in the tool; a stale or unknown reason fails. See `docs/contributing.md`.
 - COBOL: new test `tests/cobol_uncertain_coverage.rs` computes, on each run, the functions with a `_u` or `_propagate` form in `capi/include/` and names those with no -U entry in `cobol/`. It finds none missing today. The gate runs it as its own step, and a test on a temporary copy of `cobol/` with one entry removed shows that the check names the removed function.
 

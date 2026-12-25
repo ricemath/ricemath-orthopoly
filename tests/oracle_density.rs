@@ -1,10 +1,19 @@
 //! Fast checks of oracle sampling and output guards, without oracle dependencies.
 use std::process::Command;
 
+#[cfg(unix)]
+mod tool_present;
+#[cfg(unix)]
+use tool_present::tool_present;
+
+#[cfg(unix)]
 #[test]
 fn density_grids_and_output_guards() {
     // Given the generator helpers, when density increases, then old samples remain,
     // integer domains saturate, and dense output cannot touch committed fixtures.
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let script = r"
 import argparse, ast, heapq, itertools, os, tempfile
 from pathlib import Path

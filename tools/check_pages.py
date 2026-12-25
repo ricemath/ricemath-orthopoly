@@ -31,6 +31,7 @@ LANGUAGES = "**Languages:** " + " | ".join(
         ("PHP (under construction)", "php"),
         ("Swift (under construction)", "swift"),
         ("Visual Basic (under construction)", "vb"),
+        ("COBOL", "cobol/README.md"),
     ]
 )
 MARK = "<!-- user-page -->"
