@@ -1,0 +1,150 @@
+# Copyright 2026 Kevin J. Rice
+"""Associated Legendre functions, spherical harmonics and Zernike polynomials."""
+
+import ctypes as ct
+import enum
+from collections.abc import Callable, Sequence
+
+from ._errors import check
+from ._native import LIB, Detail
+
+
+class Phase(enum.IntEnum):
+    """Sign convention of the associated Legendre functions."""
+
+    CONDON_SHORTLEY = 0
+    OMITTED = 1
+
+
+class Norm(enum.IntEnum):
+    """Normalisation of the Zernike polynomials."""
+
+    UNIT = 0
+    ORTHONORMAL = 1
+
+
+class Order(enum.IntEnum):
+    """Order of the single index of the Zernike terms."""
+
+    OSA = 0
+    NOLL = 1
+
+
+# Input tokens: n size_t, z ptrdiff_t, i int32, r real, c sequence of reals (pointer and length).
+# Output tokens: r real, n size_t, z ptrdiff_t.
+_SHAPES = {
+    **{
+        f"assoc_legendre_p{norm}{kind}": ("nnri", "r" if kind == "" else "rr")
+        for norm in ("", "_orthonormal", "_schmidt")
+        for kind in ("", "_with_dtheta")
+    },
+    "complex_spherical_harmonic": ("nzrri", "rr"),
+    "real_spherical_harmonic": ("nzrri", "r"),
+    "zernike_radial": ("nzr", "r"),
+    "zernike_radial_with_derivative": ("nzr", "rr"),
+    "zernike": ("nzrri", "r"),
+    "zernike_with_gradient": ("nzrri", "rrr"),
+    "zernike_wavefront": ("ciirr", "r"),
+    "zernike_wavefront_with_gradient": ("ciirr", "rrr"),
+    "zernike_rms": ("cii", "r"),
+    "zernike_rms_total": ("cii", "r"),
+}
+
+
+def _prepare(real: type, shape: tuple[str, str], name: str) -> Callable:
+    native = getattr(LIB, f"rm_orthopoly_{name}")
+    ins, outs = shape[0].replace(" ", ""), shape[1]
+    kinds = {"n": ct.c_size_t, "z": ct.c_ssize_t, "i": ct.c_int32, "r": real}
+    argtypes: list = []
+    for token in ins:
+        argtypes += [ct.POINTER(real), ct.c_size_t] if token == "c" else [kinds[token]]
+    argtypes += [ct.POINTER(kinds[token]) for token in outs] + [ct.POINTER(Detail)]
+    native.argtypes, native.restype = argtypes, ct.c_int32
+
+    def call(*args: object) -> object:
+        if len(args) != len(ins):
+            message = f"{name} takes {len(ins)} arguments"
+            raise TypeError(message)
+        values: list = []
+        for token, arg in zip(ins, args, strict=True):
+            if token == "c":
+                array = (real * len(arg))(*arg)
+                values += [array, len(arg)]
+            elif token == "r":
+                values.append(real(arg))
+            else:
+                values.append(kinds[token](int(arg)))
+        outputs = [kinds[token]() for token in outs]
+        detail = Detail()
+        native(*values, *(ct.byref(o) for o in outputs), ct.byref(detail))
+        check(detail)
+        result = tuple(o.value for o in outputs)
+        return result[0] if len(result) == 1 else result
+
+    return call
+
+
+def _tables(real: type, norm: str, suffix: str) -> Callable:
+    name = f"assoc_legendre_p{norm}_all{suffix}"
+    native = getattr(LIB, f"rm_orthopoly_{name}")
+    native.argtypes = [ct.c_size_t, real, ct.c_int32, ct.POINTER(real), ct.c_size_t, ct.POINTER(Detail)]
+    native.restype = ct.c_int32
+
+    def table(lmax: int, x: float, phase: int) -> list[float]:
+        size = (lmax + 1) * (lmax + 2) // 2
+        out, detail = (real * size)(), Detail()
+        native(lmax, real(x), int(phase), out, size, ct.byref(detail))
+        check(detail)
+        return list(out)
+
+    return table
+
+
+def _fit(real: type, suffix: str) -> Callable:
+    native = getattr(LIB, f"rm_orthopoly_zernike_fit{suffix}")
+    pointer = ct.POINTER(real)
+    native.argtypes = [
+        ct.c_int32, ct.c_int32, pointer, pointer, pointer, ct.c_size_t,
+        pointer, ct.c_size_t, pointer, ct.c_size_t, ct.POINTER(Detail),
+    ]  # fmt: skip
+    native.restype = ct.c_int32
+
+    def fit(order: int, norm: int, xs: Sequence[float], ys: Sequence[float],
+            values: Sequence[float], ncoeffs: int) -> list[float]:  # fmt: skip
+        points, work_len = len(values), (ncoeffs + 1) ** 2
+        arrays = [(real * len(s))(*s) for s in (xs, ys, values)]
+        coeffs, work, detail = (real * ncoeffs)(), (real * work_len)(), Detail()
+        native(int(order), int(norm), *arrays, points, coeffs, ncoeffs, work, work_len, ct.byref(detail))
+        check(detail)
+        return list(coeffs)
+
+    return fit
+
+
+FUNCTIONS: dict[str, Callable] = {}
+for _suffix, _real in (("", ct.c_double), ("_f32", ct.c_float)):
+    for _name, _shape in _SHAPES.items():
+        FUNCTIONS[f"{_name}{_suffix}"] = _prepare(_real, _shape, f"{_name}{_suffix}")
+    for _norm in ("", "_orthonormal", "_schmidt"):
+        FUNCTIONS[f"assoc_legendre_p{_norm}_all{_suffix}"] = _tables(_real, _norm, _suffix)
+    FUNCTIONS[f"zernike_fit{_suffix}"] = _fit(_real, _suffix)
+for _name, _shape in {
+    "zernike_osa_to_nm": ("n", "nz"),
+    "zernike_noll_to_nm": ("n", "nz"),
+    "zernike_nm_to_osa": ("nz", "n"),
+    "zernike_nm_to_noll": ("nz", "n"),
+}.items():
+    FUNCTIONS[_name] = _prepare(ct.c_double, _shape, _name)
+
+
+def zernike_fit_work_len(ncoeffs: int) -> int:
+    """Return the length of the work buffer of the fit, (ncoeffs + 1) ** 2."""
+    LIB.rm_orthopoly_zernike_fit_work_len.argtypes = [ct.c_size_t]
+    LIB.rm_orthopoly_zernike_fit_work_len.restype = ct.c_size_t
+    return LIB.rm_orthopoly_zernike_fit_work_len(ncoeffs)
+
+
+FUNCTIONS["zernike_fit_work_len"] = zernike_fit_work_len
+for _function_name, _function in FUNCTIONS.items():
+    _function.__name__ = _function.__qualname__ = _function_name
+    _function.__doc__ = f"Call {_function_name} of the C library."
