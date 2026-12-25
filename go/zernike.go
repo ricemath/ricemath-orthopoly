@@ -331,7 +331,7 @@ func ZernikeWavefront[T Float](coeffs []T, order IndexOrder, norm Normalisation,
 		if err != nil {
 			return 0, err
 		}
-		w += c*z
+		w += c * z
 	}
 	return w, nil
 }
@@ -393,6 +393,28 @@ func zernikeFitCheck[T Float](xs, ys, values, coeffs, work []T) error {
 	return nil
 }
 
+// zernikeBackSubstitute solves the triangular system of ZernikeFit.
+func zernikeBackSubstitute[T Float](r, d, coeffs []T) error {
+	nc := len(coeffs)
+	var scale T
+	for i := 0; i < nc; i++ {
+		scale = fmax(scale, fabs(r[i*nc+i]))
+	}
+	tol := scale * epsilon[T]() * T(nc)
+	for i := nc - 1; i >= 0; i-- {
+		sum := d[i]
+		for j := i + 1; j < nc; j++ {
+			sum -= r[i*nc+j] * coeffs[j]
+		}
+		rii := r[i*nc+i]
+		if fabs(rii) <= tol {
+			return &InvalidInputError{"points", "the points do not fix the coefficients"}
+		}
+		coeffs[i] = sum / rii
+	}
+	return nil
+}
+
 // ZernikeFit finds the coefficients by least squares (Givens rotations) from the samples values at (xs, ys).
 func ZernikeFit[T Float](order IndexOrder, norm Normalisation, xs, ys, values, coeffs, work []T) error {
 	nc := len(coeffs)
@@ -430,23 +452,7 @@ func ZernikeFit[T Float](order IndexOrder, norm Normalisation, xs, ys, values, c
 			b = c*b - s*old
 		}
 	}
-	var scale T
-	for i := 0; i < nc; i++ {
-		scale = fmax(scale, fabs(r[i*nc+i]))
-	}
-	tol := scale * epsilon[T]() * T(nc)
-	for i := nc - 1; i >= 0; i-- {
-		sum := d[i]
-		for j := i + 1; j < nc; j++ {
-			sum -= r[i*nc+j]*coeffs[j]
-		}
-		rii := r[i*nc+i]
-		if fabs(rii) <= tol {
-			return &InvalidInputError{"points", "the points do not fix the coefficients"}
-		}
-		coeffs[i] = sum / rii
-	}
-	return nil
+	return zernikeBackSubstitute(r, d, coeffs)
 }
 
 func meanSquare[T Float](coeffs []T, order IndexOrder, norm Normalisation, skipPiston bool) (T, error) {
@@ -470,7 +476,7 @@ func meanSquare[T Float](coeffs []T, order IndexOrder, norm Normalisation, skipP
 			}
 			w = 1 / (k * (T(n) + 1))
 		}
-		sum += c*c*w
+		sum += c * c * w
 	}
 	return sum, nil
 }
