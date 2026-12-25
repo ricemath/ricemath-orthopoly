@@ -85,10 +85,8 @@ package body Ricemath_Orthopoly_Zernike is
       return Checks.No_Error;
    end Check_Disc;
 
-   function Norm_Factor
-     (N, A : Natural; Norm : Normalisation) return Real;
-   function Norm_Factor
-     (N, A : Natural; Norm : Normalisation) return Real is
+   function Norm_Factor (N, A : Natural; Norm : Normalisation) return Real;
+   function Norm_Factor (N, A : Natural; Norm : Normalisation) return Real is
    begin
       if Norm = Unit then
          return 1.0;
@@ -163,11 +161,8 @@ package body Ricemath_Orthopoly_Zernike is
    end Zernike_Radial_With_Derivative;
 
    function Zernike
-     (N     : Natural;
-      M     : Integer;
-      Rho   : Real;
-      Theta : Real;
-      Norm  : Normalisation) return Base.Value_Result
+     (N : Natural; M : Integer; Rho : Real; Theta : Real; Norm : Normalisation)
+      return Base.Value_Result
    is
       A      : Natural;
       Failed : Base.Error;
@@ -211,21 +206,21 @@ package body Ricemath_Orthopoly_Zernike is
      (N, A : Natural; M : Integer; X, Y : Real; Norm : Normalisation)
       return Triple
    is
-      K    : constant Natural := (N - A) / 2;
-      PD   : constant Base.Derivative_Result :=
+      K         : constant Natural := (N - A) / 2;
+      PD        : constant Base.Derivative_Result :=
         J.Jacobi_P_With_Derivative
           (K, Real (A), 0.0, 1.0 - 2.0 * (X * X + Y * Y));
-      Sg   : constant Real := Sign_Pow (K);
-      Big  : constant Real := Sg * PD.Value;
-      Ds   : constant Real := -2.0 * Sg * PD.Derivative;
-      Cr   : Real := 1.0;
-      Ci   : Real := 0.0;
-      T    : Real;
-      Dr   : Real := 1.0;
-      Di   : Real := 0.0;
-      Fa   : constant Real := Real (A);
+      Sg        : constant Real := Sign_Pow (K);
+      Big       : constant Real := Sg * PD.Value;
+      Ds        : constant Real := -2.0 * Sg * PD.Derivative;
+      Cr        : Real := 1.0;
+      Ci        : Real := 0.0;
+      T         : Real;
+      Dr        : Real := 1.0;
+      Di        : Real := 0.0;
+      Fa        : constant Real := Real (A);
       C, Cx, Cy : Real := 0.0;
-      Nf   : constant Real := Norm_Factor (N, A, Norm);
+      Nf        : constant Real := Norm_Factor (N, A, Norm);
    begin
       for I in 2 .. A loop
          T := Cr * X - Ci * Y;
@@ -254,11 +249,8 @@ package body Ricemath_Orthopoly_Zernike is
    end Term_Xy;
 
    function Zernike_With_Gradient
-     (N    : Natural;
-      M    : Integer;
-      X    : Real;
-      Y    : Real;
-      Norm : Normalisation) return Gradient_Result
+     (N : Natural; M : Integer; X : Real; Y : Real; Norm : Normalisation)
+      return Gradient_Result
    is
       A      : Natural;
       Failed : Base.Error;
@@ -446,7 +438,7 @@ package body Ricemath_Orthopoly_Zernike is
       X      : Real;
       Y      : Real) return Gradient_Result
    is
-      Failed : Base.Error := Check_Coeffs (Coeffs);
+      Failed    : Base.Error := Check_Coeffs (Coeffs);
       W, Wx, Wy : Real := 0.0;
    begin
       if Checks.Is_Ok (Failed) then
@@ -555,8 +547,13 @@ package body Ricemath_Orthopoly_Zernike is
             begin
                Work (R0 + I) :=
                  Term_Xy
-                   (T.N, abs T.M, T.M,
-                    Xs (Xs'First + K), Ys (Ys'First + K), Norm).Z;
+                   (T.N,
+                    abs T.M,
+                    T.M,
+                    Xs (Xs'First + K),
+                    Ys (Ys'First + K),
+                    Norm)
+                   .Z;
             end;
          end loop;
          declare
@@ -568,9 +565,9 @@ package body Ricemath_Orthopoly_Zernike is
                begin
                   if Ai /= 0.0 then
                      declare
-                        H : constant Real := F.Hypot (Work (Rm (I, I)), Ai);
-                        C : constant Real := Work (Rm (I, I)) / H;
-                        S : constant Real := Ai / H;
+                        H   : constant Real := F.Hypot (Work (Rm (I, I)), Ai);
+                        C   : constant Real := Work (Rm (I, I)) / H;
+                        S   : constant Real := Ai / H;
                         Old : constant Real := Work (D0 + I);
                      begin
                         Work (Rm (I, I)) := H;
@@ -654,8 +651,7 @@ package body Ricemath_Orthopoly_Zernike is
                     (if Norm = Unit
                      then
                        1.0
-                       / ((if T.M = 0 then 1.0 else 2.0)
-                          * (Real (T.N) + 1.0))
+                       / ((if T.M = 0 then 1.0 else 2.0) * (Real (T.N) + 1.0))
                      else 1.0);
                begin
                   Sum := Sum + C * C * W;

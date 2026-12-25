@@ -36,8 +36,7 @@ package body Zernike_Tests is
                declare
                   Rho : constant Long_Float := Numeric_Field (Item, Row, "x");
                   R   : constant Long_Float := Numeric_Field (Item, Row, "y");
-                  D   : constant Long_Float :=
-                    Numeric_Field (Item, Row, "v1");
+                  D   : constant Long_Float := Numeric_Field (Item, Row, "v1");
                   G   : constant Base.Derivative_Result :=
                     Z.Zernike_Radial_With_Derivative (N, M, Rho);
                   S   : constant Base.Value_Result :=
@@ -64,11 +63,9 @@ package body Zernike_Tests is
                         V1  : constant Long_Float :=
                           Numeric_Field (Item, Row, Col (Off));
                         V2  : constant Long_Float :=
-                          Numeric_Field
-                            (Item, Row, Col (Off + 1));
+                          Numeric_Field (Item, Row, Col (Off + 1));
                         V3  : constant Long_Float :=
-                          Numeric_Field
-                            (Item, Row, Col (Off + 2));
+                          Numeric_Field (Item, Row, Col (Off + 2));
                      begin
                         Assert (G.Success, "xy ok");
                         Assert
@@ -144,27 +141,32 @@ package body Zernike_Tests is
                   Ys (Count) := Y;
                   Vals (Count) :=
                     Z.Zernike_Wavefront_With_Gradient
-                      (Known, Z.Osa, Z.Orthonormal, X, Y).Value;
+                      (Known, Z.Osa, Z.Orthonormal, X, Y)
+                      .Value;
                   Count := Count + 1;
                end if;
             end;
          end loop;
       end loop;
       Z.Zernike_Fit
-        (Z.Osa, Z.Orthonormal, Xs (0 .. Count - 1), Ys (0 .. Count - 1),
-         Vals (0 .. Count - 1), Got, Work, Fail);
+        (Z.Osa,
+         Z.Orthonormal,
+         Xs (0 .. Count - 1),
+         Ys (0 .. Count - 1),
+         Vals (0 .. Count - 1),
+         Got,
+         Work,
+         Fail);
       Assert (Fail.Kind = Ricemath_Orthopoly_Errors.Okay, "fit ok");
       for I in Known'Range loop
          Assert (abs (Got (I) - Known (I)) < 1.0e-10, "fit coefficient");
       end loop;
       Assert
-        (abs
-           (Z.Zernike_Rms ([3.0, 3.0, 4.0], Z.Osa, Z.Orthonormal).Value
-            - 5.0)
+        (abs (Z.Zernike_Rms ([3.0, 3.0, 4.0], Z.Osa, Z.Orthonormal).Value
+              - 5.0)
          < 1.0e-14,
          "rms");
-      Assert
-        (Z.Zernike_Radial (3, 2, 0.5).Failure.Name = "m", "m parity");
+      Assert (Z.Zernike_Radial (3, 2, 0.5).Failure.Name = "m", "m parity");
       Assert (Z.Zernike (2, 0, 1.5, 0.0, Z.Unit).Failure.Name = "rho", "rho");
       Assert
         (Z.Zernike_With_Gradient (2, 0, 0.9, 0.9, Z.Unit).Failure.Name = "x",
@@ -177,10 +179,15 @@ package body Zernike_Tests is
          = Ricemath_Orthopoly_Errors.Empty_Slice,
          "empty");
       Z.Zernike_Fit
-        (Z.Osa, Z.Unit, Xs (0 .. Count - 1), Ys (0 .. 2),
-         Vals (0 .. Count - 1), Got, Work, Fail);
-      Assert
-        (Fail.Kind = Ricemath_Orthopoly_Errors.Length_Mismatch, "length");
+        (Z.Osa,
+         Z.Unit,
+         Xs (0 .. Count - 1),
+         Ys (0 .. 2),
+         Vals (0 .. Count - 1),
+         Got,
+         Work,
+         Fail);
+      Assert (Fail.Kind = Ricemath_Orthopoly_Errors.Length_Mismatch, "length");
    end Fit_And_Invalid;
 
    procedure Replay (T : in out Test) is

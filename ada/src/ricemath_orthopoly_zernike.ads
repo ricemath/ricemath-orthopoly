@@ -62,8 +62,7 @@ is
 
    --  R_n^|m| (rho) and its derivative in rho.
    function Zernike_Radial_With_Derivative
-     (N : Natural; M : Integer; Rho : Base.Real)
-      return Base.Derivative_Result;
+     (N : Natural; M : Integer; Rho : Base.Real) return Base.Derivative_Result;
 
    --  Z_n^m (rho, theta).
    function Zernike
