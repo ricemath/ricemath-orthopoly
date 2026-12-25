@@ -260,6 +260,9 @@ for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 step "cargo test"
 cargo test --offline --locked $J --workspace
 
+step "COBOL: each function with an uncertainty form has a -U entry in cobol/"
+cargo test --offline --locked $J --test cobol_uncertain_coverage
+
 step "validation report matches committed output"
 cargo run --offline --locked $J --example validation_report -- target/validation-report.json
 cmp docs/validation-report.json target/validation-report.json
