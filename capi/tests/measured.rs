@@ -1,7 +1,12 @@
 //! Measured C calls: header completeness against the plain header, the C99 harness (reference
 //! replay, warnings, failure atomicity, four threads) and plain-consumer compatibility.
+#![cfg_attr(not(all(unix, not(target_env = "musl"))), allow(dead_code, unused_imports))]
 use std::path::{Path, PathBuf};
 use std::process::Command;
+
+mod tool_present;
+#[cfg(all(unix, not(target_env = "musl")))]
+use tool_present::tool_present;
 
 fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).to_path_buf()
@@ -153,7 +158,11 @@ fn complete_measured_api() {
 }
 
 #[test]
+#[cfg(all(unix, not(target_env = "musl")))]
 fn measured_c99_harness() {
+    if !tool_present("cc", "--version") {
+        return;
+    }
     let lib = static_lib().expect("build the capi static library first");
     let exe = out_dir("harness").expect("temp dir").join("measured");
     run(Command::new("cc")
@@ -177,7 +186,11 @@ fn measured_c99_harness() {
 }
 
 #[test]
+#[cfg(all(unix, not(target_env = "musl")))]
 fn plain_consumer_unchanged_and_symbols_exported() {
+    if !tool_present("cc", "--version") || !tool_present("nm", "--version") {
+        return;
+    }
     let lib = static_lib().expect("build the capi static library first");
     let dir = out_dir("plain").expect("temp dir");
     let exe = dir.join("smoke");

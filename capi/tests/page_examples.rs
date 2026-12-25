@@ -1,6 +1,11 @@
 //! The C blocks of docs/c-api.md run and print what the page shows.
+#![cfg_attr(not(all(unix, not(target_env = "musl"))), allow(dead_code, unused_imports))]
 use std::path::{Path, PathBuf};
 use std::process::Command;
+
+mod tool_present;
+#[cfg(all(unix, not(target_env = "musl")))]
+use tool_present::tool_present;
 
 fn root() -> Option<PathBuf> {
     Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -88,7 +93,11 @@ fn program(code: &str) -> String {
 }
 
 #[test]
+#[cfg(all(unix, not(target_env = "musl")))]
 fn each_c_block_prints_the_text_block_after_it() {
+    if !tool_present("cc", "--version") {
+        return;
+    }
     // Given the C blocks of docs/c-api.md, when each is compiled and run, then its output is the next text block.
     let root = root().expect("root");
     let page = std::fs::read_to_string(root.join("docs/c-api.md")).expect("page");
