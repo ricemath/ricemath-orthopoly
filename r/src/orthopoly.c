@@ -5,7 +5,9 @@
 #include <math.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <stddef.h>
 #include <stdlib.h>
+#include <string.h>
 #include "ricemath_orthopoly.h"
 #include "ricemath_orthopoly_uncertain.h"
 
@@ -477,7 +479,7 @@ SEXP C_special(SEXP name, SEXP a) {
     for (size_t i = 0; i < sizeof SPECIALS / sizeof SPECIALS[0]; i++)
         if (strcmp(SPECIALS[i].name, CHAR(STRING_ELT(name, 0))) == 0) f = &SPECIALS[i];
     if (!f) return bad("name", "unknown function");
-    static const int want[] = {4, 4, 3, 5, 5, 3, 3, 5, 5, 6, 6, 4, 6, 1, 2, 1};
+    static const int want[] = {4, 4, 3, 5, 5, 3, 3, 5, 5, 5, 5, 3, 6, 1, 2, 1};
     if (XLENGTH(a) != want[f->shape]) return bad("arguments", "wrong number of arguments");
     err_t e;
     clear(&e);
@@ -541,19 +543,19 @@ SEXP C_special(SEXP name, SEXP a) {
         if (ok) return reals(o, 3, &e, s);
         break;
     case 9:
-        ok = arg_vec(a, 0, &c, &cl) && arg_int(a, 2, &i1) && arg_int(a, 3, &i2) && arg_real(a, 4, &x1) && arg_real(a, 5, &x2);
+        ok = arg_vec(a, 0, &c, &cl) && arg_int(a, 1, &i1) && arg_int(a, 2, &i2) && arg_real(a, 3, &x1) && arg_real(a, 4, &x2);
         if (ok)
             s = ((int32_t(*)(const double *, size_t, int32_t, int32_t, double, double, double *, err_t *))f->fn)(c, cl, i1, i2, x1, x2, o, &e);
         if (ok) return reals(o, 1, &e, s);
         break;
     case 10:
-        ok = arg_vec(a, 0, &c, &cl) && arg_int(a, 2, &i1) && arg_int(a, 3, &i2) && arg_real(a, 4, &x1) && arg_real(a, 5, &x2);
+        ok = arg_vec(a, 0, &c, &cl) && arg_int(a, 1, &i1) && arg_int(a, 2, &i2) && arg_real(a, 3, &x1) && arg_real(a, 4, &x2);
         if (ok)
             s = ((int32_t(*)(const double *, size_t, int32_t, int32_t, double, double, double *, double *, double *, err_t *))f->fn)(c, cl, i1, i2, x1, x2, o, o + 1, o + 2, &e);
         if (ok) return reals(o, 3, &e, s);
         break;
     case 11:
-        ok = arg_vec(a, 0, &c, &cl) && arg_int(a, 2, &i1) && arg_int(a, 3, &i2);
+        ok = arg_vec(a, 0, &c, &cl) && arg_int(a, 1, &i1) && arg_int(a, 2, &i2);
         if (ok) s = ((int32_t(*)(const double *, size_t, int32_t, int32_t, double *, err_t *))f->fn)(c, cl, i1, i2, o, &e);
         if (ok) return reals(o, 1, &e, s);
         break;

@@ -139,3 +139,39 @@ op_max_order <- function() .Call(C_max_order)
 
 #' Name of a status code.
 op_status_name <- function(status) .Call(C_status_name, as.integer(status))
+
+# Associated Legendre functions, spherical harmonics and Zernike polynomials.
+# Each op_<name> takes the arguments of the C call in the order of capi/include/ricemath_orthopoly.h
+# (without the output pointers and the length arguments) and returns the result as a number or a vector.
+.special <- function(name) {
+  force(name)
+  function(...) {
+    args <- lapply(list(...), function(v) if (is.numeric(v)) as.numeric(v) else v)
+    .check(.Call(C_special, name, args))
+  }
+}
+op_assoc_legendre_p <- .special("assoc_legendre_p")
+op_assoc_legendre_p_all <- .special("assoc_legendre_p_all")
+op_assoc_legendre_p_orthonormal <- .special("assoc_legendre_p_orthonormal")
+op_assoc_legendre_p_orthonormal_all <- .special("assoc_legendre_p_orthonormal_all")
+op_assoc_legendre_p_orthonormal_with_dtheta <- .special("assoc_legendre_p_orthonormal_with_dtheta")
+op_assoc_legendre_p_schmidt <- .special("assoc_legendre_p_schmidt")
+op_assoc_legendre_p_schmidt_all <- .special("assoc_legendre_p_schmidt_all")
+op_assoc_legendre_p_schmidt_with_dtheta <- .special("assoc_legendre_p_schmidt_with_dtheta")
+op_assoc_legendre_p_with_dtheta <- .special("assoc_legendre_p_with_dtheta")
+op_complex_spherical_harmonic <- .special("complex_spherical_harmonic")
+op_real_spherical_harmonic <- .special("real_spherical_harmonic")
+op_zernike <- .special("zernike")
+op_zernike_fit <- .special("zernike_fit")
+op_zernike_fit_work_len <- .special("zernike_fit_work_len")
+op_zernike_nm_to_noll <- .special("zernike_nm_to_noll")
+op_zernike_nm_to_osa <- .special("zernike_nm_to_osa")
+op_zernike_noll_to_nm <- .special("zernike_noll_to_nm")
+op_zernike_osa_to_nm <- .special("zernike_osa_to_nm")
+op_zernike_radial <- .special("zernike_radial")
+op_zernike_radial_with_derivative <- .special("zernike_radial_with_derivative")
+op_zernike_rms <- .special("zernike_rms")
+op_zernike_rms_total <- .special("zernike_rms_total")
+op_zernike_wavefront <- .special("zernike_wavefront")
+op_zernike_wavefront_with_gradient <- .special("zernike_wavefront_with_gradient")
+op_zernike_with_gradient <- .special("zernike_with_gradient")
