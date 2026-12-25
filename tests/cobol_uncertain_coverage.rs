@@ -154,9 +154,10 @@ fn a_removed_form_in_a_temporary_copy_fails_the_check() {
     fs::copy(&src, &dst).unwrap();
     let removed = "chebyshev_t";
     assert!(stems.contains(removed));
-    let text = fs::read_to_string(&dst)
-        .unwrap()
-        .replace(&format!("\"rm_orthopoly_{removed}_propagate\""), "\"removed\"");
+    let text = fs::read_to_string(&dst).unwrap().replace(
+        &format!("\"rm_orthopoly_{removed}_propagate\""),
+        "\"removed\"",
+    );
     fs::write(&dst, &text).unwrap();
     let list = missing(&stems, &fs::read_to_string(&dst).unwrap(), EXCEPTIONS);
     let _ = fs::remove_dir_all(&tmp);
