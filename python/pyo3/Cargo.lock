@@ -115,11 +115,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "ricemath-orthopoly-capi"
+version = "0.1.2"
+dependencies = [
+ "ricemath-orthopoly",
+]
+
+[[package]]
 name = "ricemath-orthopoly-pyo3"
 version = "0.1.2"
 dependencies = [
  "pyo3",
  "ricemath-orthopoly",
+ "ricemath-orthopoly-capi",
 ]
 
 [[package]]
