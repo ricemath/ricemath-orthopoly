@@ -150,6 +150,12 @@ Root re-exports are aliases of the module functions below. C functions mirror th
 | `zernike::zernike_wavefront_with_gradient` | out: uncertainty form deferred; see docs/expansion/zernike-polynomials-rs.md | n, m, rho, theta or x, y, coefficients | deferred |
 | `zernike::zernike_with_gradient` | out: uncertainty form deferred; see docs/expansion/zernike-polynomials-rs.md | n, m, rho, theta or x, y, coefficients | deferred |
 
+## COBOL forms
+
+All 18 functions with a `_propagate` form in the C header have a -U entry in `cobol/copy/rm-uncertain.cpy`
+and a section on the user page `cobol/README.md`. The test `tests/cobol_uncertain_coverage.rs` checks this
+on each run, and the gate runs it. No function is on the exception list.
+
 ## Reading the seams
 
 Source inspection: src/legendre.rs, chebyshev.rs, hermite.rs, laguerre.rs, gegenbauer.rs and jacobi.rs call the same forward recurrence in src/recur.rs.
