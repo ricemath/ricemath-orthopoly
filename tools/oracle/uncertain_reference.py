@@ -16,14 +16,17 @@ from mpmath import mp, mpf
 
 mp.dps = 50
 
+# A real or mpmath number (the values of the reference table).
+Num = mpmath.mpf | float | int
 
-def _nstr(v: Any, digits: int) -> str:
+
+def _nstr(v: Num, digits: int) -> str:
     """Format an mpf with the given digits (mpmath stubs type nstr as str | None)."""
     return str(mp.nstr(v, digits))
 
 
 # name -> (parameter names, mpmath function of (n, params..., x))
-def _he(n: int, x: Any) -> Any:
+def _he(n: int, x: Num) -> Num:
     return mpmath.hermite(n, x / mp.sqrt(2)) * mp.sqrt(2) ** (-n)
 
 
@@ -51,7 +54,7 @@ XS = ["-0.7", "0.3", "1.2"]
 # weights (1-x)^a (1+x)^b (Jacobi), x^a e^-x (Laguerre) and (1-x^2)^(lambda-1/2) (Gegenbauer).
 # beta_0 (the mass) is not in the table. Each row is one value and one gradient over the real
 # parameters, in the field order of the family.
-def _rec_jacobi(k: int, a: Any, b: Any) -> tuple[Any, Any]:
+def _rec_jacobi(k: int, a: Num, b: Num) -> tuple[Any, Any]:
     s = a + b
     alpha = (b * b - a * a) / ((2 * k + s) * (2 * k + s + 2))
     beta = (
@@ -60,11 +63,11 @@ def _rec_jacobi(k: int, a: Any, b: Any) -> tuple[Any, Any]:
     return alpha, beta
 
 
-def _rec_laguerre(k: int, a: Any) -> tuple[Any, Any]:
+def _rec_laguerre(k: int, a: Num) -> tuple[Any, Any]:
     return 2 * k + a + 1, k * (k + a)
 
 
-def _rec_gegenbauer(k: int, lam: Any) -> tuple[Any, Any]:
+def _rec_gegenbauer(k: int, lam: Num) -> tuple[Any, Any]:
     return mpf(0), k * (k + 2 * lam - 1) / (4 * (k + lam) * (k + lam - 1))
 
 
@@ -88,11 +91,11 @@ def rec_rows() -> list[str]:
                     inputs = ",".join(_nstr(a, 20) for a in args)
 
                     def fn(
-                        *a: Any,
+                        *a: Num,
                         k: int = k,
                         idx: int = idx,
                         f: Callable[..., tuple[Any, Any]] = f,
-                    ) -> Any:
+                    ) -> Num:
                         return f(k, *a)[idx]
 
                     val = fn(*args)
@@ -119,13 +122,13 @@ def points(params: list[str]) -> Iterator[tuple[Any, ...]]:
 def partial_fn(f: Callable[..., Any], n: int) -> Callable[..., Any]:
     """Bind the order."""
 
-    def g(*a: Any) -> Any:
+    def g(*a: Num) -> Num:
         return f(n, *a)
 
     return g
 
 
-def partial(f: Callable[..., Any], n: int, args: tuple, i: int, order: int) -> Any:
+def partial(f: Callable[..., Any], n: int, args: tuple, i: int, order: int) -> Num:
     """Partial derivative of f(n, *args) with respect to argument i."""
     orders = [0] * len(args)
     orders[i] = order
