@@ -25,7 +25,7 @@ _Static_assert(sizeof(XCHAR) == 2, "Excel UTF-16 character");
 _Static_assert(sizeof(XLOPER12) == 32, "Excel Win64 operand size");
 _Static_assert(offsetof(XLOPER12, xltype) == 24, "Excel Win64 type offset");
 enum { xltypeNum = 1, xltypeStr = 2, xltypeErr = 16, xltypeMulti = 64,
-       xltypeInt = 2048, xlerrValue = 15, xlerrNum = 36, xlretSuccess = 0,
+       xltypeInt = 2048, xltypeNil = 256, xltypeMissing = 128, xlerrValue = 15, xlerrNum = 36, xlerrNA = 42, xlretSuccess = 0,
        xlSpecial = 0x4000, xlFree = xlSpecial, xlCoerce = xlSpecial | 2,
        xlGetName = xlSpecial | 9, xlfRegister = 149 };
 typedef int (WINAPI *xll_callback)(int, int, XLOPER12 **, XLOPER12 *);

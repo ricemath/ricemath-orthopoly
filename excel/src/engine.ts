@@ -19,6 +19,11 @@ export function setErrorFactory(factory: ErrorFactory): void {
   errorFactory = factory;
 }
 
+/** An Excel #N/A cell value with the reason (for an output that is unavailable). */
+export function notAvailable(reason: string): Error {
+  return errorFactory("#N/A", reason);
+}
+
 export function call<T>(fn: () => T): T {
   try {
     return fn();
