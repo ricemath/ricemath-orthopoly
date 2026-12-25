@@ -8,6 +8,7 @@ differentiation at 50 digits. No Rust code is read or called. Run:
 """
 
 import pathlib
+from typing import Any
 from collections.abc import Callable
 
 import mpmath
@@ -17,7 +18,7 @@ mp.dps = 50
 
 
 # name -> (parameter names, mpmath function of (n, params..., x))
-def _he(n: int, x: mpf) -> mpf:
+def _he(n: int, x: Any) -> Any:
     return mpmath.hermite(n, x / mp.sqrt(2)) * mp.sqrt(2) ** (-n)
 
 
@@ -45,7 +46,7 @@ XS = ["-0.7", "0.3", "1.2"]
 # weights (1-x)^a (1+x)^b (Jacobi), x^a e^-x (Laguerre) and (1-x^2)^(lambda-1/2) (Gegenbauer).
 # beta_0 (the mass) is not in the table. Each row is one value and one gradient over the real
 # parameters, in the field order of the family.
-def _rec_jacobi(k: int, a: mpf, b: mpf) -> tuple[mpf, mpf]:
+def _rec_jacobi(k: int, a: Any, b: Any) -> tuple[Any, Any]:
     s = a + b
     alpha = (b * b - a * a) / ((2 * k + s) * (2 * k + s + 2))
     beta = (
@@ -54,11 +55,11 @@ def _rec_jacobi(k: int, a: mpf, b: mpf) -> tuple[mpf, mpf]:
     return alpha, beta
 
 
-def _rec_laguerre(k: int, a: mpf) -> tuple[mpf, mpf]:
+def _rec_laguerre(k: int, a: Any) -> tuple[Any, Any]:
     return 2 * k + a + 1, k * (k + a)
 
 
-def _rec_gegenbauer(k: int, lam: mpf) -> tuple[mpf, mpf]:
+def _rec_gegenbauer(k: int, lam: Any) -> tuple[Any, Any]:
     return mpf(0), k * (k + 2 * lam - 1) / (4 * (k + lam) * (k + lam - 1))
 
 
@@ -82,11 +83,11 @@ def rec_rows() -> list[str]:
                     inputs = ",".join(str(mp.nstr(a, 20)) for a in args)
 
                     def fn(
-                        *a: mpf,
+                        *a: Any,
                         k: int = k,
                         idx: int = idx,
-                        f: Callable[..., tuple[mpf, mpf]] = f,
-                    ) -> mpf:
+                        f: Callable[..., tuple[Any, Any]] = f,
+                    ) -> Any:
                         return f(k, *a)[idx]
 
                     val = fn(*args)
@@ -113,13 +114,13 @@ def points(params: list[str]) -> object:
 def partial_fn(f: object, n: int) -> object:
     """Bind the order."""
 
-    def g(*a: mpf) -> mpf:
+    def g(*a: Any) -> Any:
         return f(n, *a)
 
     return g
 
 
-def partial(f: object, n: int, args: tuple, i: int, order: int) -> mpf:
+def partial(f: object, n: int, args: tuple, i: int, order: int) -> Any:
     """Partial derivative of f(n, *args) with respect to argument i."""
     orders = [0] * len(args)
     orders[i] = order
