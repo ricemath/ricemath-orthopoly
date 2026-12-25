@@ -80,3 +80,8 @@ def test_invalid_input_raises() -> None:
         op.assoc_legendre_p(2, 3, 0.5, op.Phase.OMITTED)
     with pytest.raises(op.InvalidInputError):
         op.zernike_radial(3, 0, 0.5)
+
+
+def test_order_values() -> None:
+    """Given the Order enum, OSA is 0 and NOLL is 1 as in the C header."""
+    assert (op.Order.OSA, op.Order.NOLL) == (0, 1)

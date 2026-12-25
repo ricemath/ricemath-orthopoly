@@ -60,7 +60,7 @@ def _prepare(real: Any, shape: tuple[str, str], name: str) -> Callable:
     for token in ins:
         argtypes += [ct.POINTER(real), ct.c_size_t] if token == "c" else [kinds[token]]
     argtypes += [ct.POINTER(kinds[token]) for token in outs] + [ct.POINTER(Detail)]
-    native.argtypes, native.restype = argtypes, ct.c_int32
+    native.argtypes = argtypes
 
     def call(*args: Any) -> Any:
         if len(args) != len(ins):
@@ -89,7 +89,6 @@ def _tables(real: Any, norm: str, suffix: str) -> Callable:
     name = f"assoc_legendre_p{norm}_all{suffix}"
     native = getattr(LIB, f"rm_orthopoly_{name}")
     native.argtypes = [ct.c_size_t, real, ct.c_int32, ct.POINTER(real), ct.c_size_t, ct.POINTER(Detail)]
-    native.restype = ct.c_int32
 
     def table(lmax: int, x: float, phase: int) -> list[float]:
         size = (lmax + 1) * (lmax + 2) // 2
@@ -108,7 +107,6 @@ def _fit(real: Any, suffix: str) -> Callable:
         ct.c_int32, ct.c_int32, pointer, pointer, pointer, ct.c_size_t,
         pointer, ct.c_size_t, pointer, ct.c_size_t, ct.POINTER(Detail),
     ]  # fmt: skip
-    native.restype = ct.c_int32
 
     def fit(order: int, norm: int, xs: Sequence[float], ys: Sequence[float],
             values: Sequence[float], ncoeffs: int) -> list[float]:  # fmt: skip
@@ -140,9 +138,8 @@ for _name, _shape in {
 
 def zernike_fit_work_len(ncoeffs: int) -> int:
     """Return the length of the work buffer of the fit, (ncoeffs + 1) ** 2."""
-    LIB.rm_orthopoly_zernike_fit_work_len.argtypes = [ct.c_size_t]
-    LIB.rm_orthopoly_zernike_fit_work_len.restype = ct.c_size_t
-    return LIB.rm_orthopoly_zernike_fit_work_len(ncoeffs)
+    native = ct.CFUNCTYPE(ct.c_size_t, ct.c_size_t)(("rm_orthopoly_zernike_fit_work_len", LIB))
+    return native(ncoeffs)
 
 
 FUNCTIONS["zernike_fit_work_len"] = zernike_fit_work_len
