@@ -1,0 +1,7 @@
+orthopoly: COBOL uncertainty coverage check (no -U entry missing today)
+
+New tests/cobol_uncertain_coverage.rs computes on each run the functions with a
+_u or _propagate form in capi/include/ and names those with no entry in cobol/.
+The real tree has none missing, so the first half is empty and no entry was added.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
