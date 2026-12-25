@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- COBOL: new test `tests/cobol_uncertain_coverage.rs` computes, on each run, the functions with a `_u` or `_propagate` form in `capi/include/` and names those with no -U entry in `cobol/`. It finds none missing today. It is not yet in `tools/gate.sh`.
+
 - Python: the workflow `wheels.yml` builds a source package that needs no built C library and wheels for free-threaded Python 3.14t (feature `free-threaded`); the artifacts are named `extra-...` and are not published.
 - COBOL: a user page `cobol/README.md` for every C call (series, recurrence, Gauss-from-recurrence, family and the all-orders and derivative calls are called directly with `CALL`, so no wrapper is needed); new test `cobol/tests/test_series.cob` and example `error.cob`; the gate runs the tests of `fortran/` and `cobol/`. The `_u` calls pass a structure by value and are named on the page as not available in COBOL (use `_propagate`).
 - COBOL: copybook `rm-uncertain.cpy`, the example `uncertain.cob` and a user page for the measured `_propagate` calls; plain calls do not change.
