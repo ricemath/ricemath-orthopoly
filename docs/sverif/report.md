@@ -200,6 +200,29 @@ Excel column: one column for both add-ins, `excel/` (`excel/tests/replay.test.ts
 | `rm_orthopoly_status_name` | R | N | N | N | N | N | N | R | N |
 | `rm_orthopoly_version` | R | R | R | N | R | R | R | R | N |
 | `rm_orthopoly_max_order` | R | R | R | N | R | R | N | R | N |
+| `rm_orthopoly_assoc_legendre_p` | R | N | N | N | R | N | R | N | N |
+| `rm_orthopoly_assoc_legendre_p_with_dtheta` | R | N | N | N | R | N | R | N | N |
+| `rm_orthopoly_assoc_legendre_p_all` | R | N | N | N | R | N | R | N | N |
+| `rm_orthopoly_assoc_legendre_p_orthonormal` | R | N | N | N | R | N | R | N | N |
+| `rm_orthopoly_assoc_legendre_p_orthonormal_with_dtheta` | R | N | N | N | R | N | R | N | N |
+| `rm_orthopoly_assoc_legendre_p_orthonormal_all` | R | N | N | N | R | N | R | N | N |
+| `rm_orthopoly_assoc_legendre_p_schmidt` | R | N | N | N | R | N | R | N | N |
+| `rm_orthopoly_assoc_legendre_p_schmidt_with_dtheta` | R | N | N | N | R | N | R | N | N |
+| `rm_orthopoly_assoc_legendre_p_schmidt_all` | R | N | N | N | R | N | R | N | N |
+| `rm_orthopoly_zernike_radial` | R | N | N | N | R | N | R | N | N |
+| `rm_orthopoly_zernike_radial_with_derivative` | R | N | N | N | R | N | R | N | N |
+| `rm_orthopoly_zernike` | R | N | N | N | R | N | R | N | N |
+| `rm_orthopoly_zernike_with_gradient` | R | N | N | N | R | N | R | N | N |
+| `rm_orthopoly_zernike_wavefront` | R | N | N | N | R | N | R | N | N |
+| `rm_orthopoly_zernike_wavefront_with_gradient` | R | N | N | N | R | N | R | N | N |
+| `rm_orthopoly_zernike_fit` | R | N | N | N | R | N | R | N | N |
+| `rm_orthopoly_zernike_rms` | R | N | N | N | R | N | R | N | N |
+| `rm_orthopoly_zernike_rms_total` | R | N | N | N | R | N | R | N | N |
+| `rm_orthopoly_zernike_fit_work_len` | R | N | N | N | R | N | R | N | N |
+| `rm_orthopoly_zernike_osa_to_nm` | R | N | N | N | R | N | R | N | N |
+| `rm_orthopoly_zernike_noll_to_nm` | R | N | N | N | R | N | R | N | N |
+| `rm_orthopoly_zernike_nm_to_osa` | R | N | N | N | R | N | R | N | N |
+| `rm_orthopoly_zernike_nm_to_noll` | R | N | N | N | R | N | R | N | N |
 Binding adapters compare numeric statuses, not exception names/Display. For every present binding the following dispositions apply; separate error unit tests do not establish replay coverage:
 
 | Status | Replay coverage or named gap |
