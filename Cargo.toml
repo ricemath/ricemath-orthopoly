@@ -10,7 +10,7 @@ keywords = ["polynomials", "quadrature", "legendre", "chebyshev", "no-std"]
 categories = ["science", "mathematics", "no-std"]
 repository = "https://github.com/ricemath/ricemath-orthopoly"
 include = [
-    "/src/**", "/tests/**", "/examples/**", "/benches/**", "/benches/**", "/README.md", "/LICENSE-MIT",
+    "/src/**", "/tests/**", "/examples/**", "/benches/**", "/README.md", "/LICENSE-MIT",
     "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
     "/CITATION.cff", "/Cargo.toml",
     # Left out: tests of the repository (documents, tools, other language folders).
