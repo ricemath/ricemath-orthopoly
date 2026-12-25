@@ -37,7 +37,4 @@ def test_four_threads_replay_with_the_bits_of_one_thread() -> None:
 
 def test_import_keeps_the_gil_state() -> None:
     """Given a GIL state before the import, when the package loads, then the state is unchanged."""
-    done = subprocess.run(  # noqa: S603
-        [sys.executable, "-c", GIL_CODE], capture_output=True, text=True, check=False
-    )
-    assert done.returncode == 0, done.stderr
+    subprocess.check_output([sys.executable, "-c", GIL_CODE], stderr=subprocess.STDOUT, timeout=60)
