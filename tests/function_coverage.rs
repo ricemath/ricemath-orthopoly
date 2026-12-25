@@ -11,7 +11,8 @@ fn root() -> PathBuf {
 
 fn run_tool(arg: Option<&str>) -> std::process::Output {
     let mut c = Command::new("python3");
-    c.current_dir(root()).args(["-I", "tools/check_function_coverage.py"]);
+    c.current_dir(root())
+        .args(["-I", "tools/check_function_coverage.py"]);
     if let Some(a) = arg {
         c.arg(a);
     }
@@ -23,7 +24,11 @@ fn complete_coverage_passes_and_is_fast() {
     // Given each language has each C function or a reason, when the check runs, then it passes in under 1 minute.
     let t = Instant::now();
     let out = run_tool(None);
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
     assert!(t.elapsed().as_secs() < 60);
 }
 
@@ -31,9 +36,17 @@ fn complete_coverage_passes_and_is_fast() {
 fn missing_stale_and_unknown_reason_rules_hold() {
     // Given a made-up tree, when the self-test runs, then missing, stale and unknown-name cases are asserted.
     let out = run_tool(Some("--self-test"));
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
     let src = fs::read_to_string(root().join("tools/check_function_coverage.py")).unwrap();
-    for msg in ["has no reason entry", "stale reason for", "is not in the C header"] {
+    for msg in [
+        "has no reason entry",
+        "stale reason for",
+        "is not in the C header",
+    ] {
         assert!(src.contains(msg), "{msg}");
     }
 }
