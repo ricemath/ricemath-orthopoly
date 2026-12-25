@@ -21,6 +21,12 @@ You need Python 3.11 or newer. Wheels are built for these platforms:
 - macOS x86_64 and arm64.
 - Windows x64.
 
+| Platform | Package | State |
+| --- | --- | --- |
+| Linux, macOS, Windows (listed above) | Wheel | On PyPI |
+| Any other platform with Rust (for example FreeBSD, riscv64, ppc64le) | Source package | Not on PyPI yet |
+| Free-threaded Python 3.14t | Wheel built with the feature `free-threaded` | Built by the workflow, not on PyPI yet |
+
 A wheel has no runtime dependency, and you do not need a Rust toolchain. Then add this line to your program:
 
 ```python
