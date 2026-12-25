@@ -4,7 +4,7 @@ with Ricemath_Orthopoly;
 --  src/assoc_legendre.rs). x = cos (theta) is in [-1, 1]; theta is the
 --  colatitude in radians in [0, pi]; phi is the azimuth in radians. Phase
 --  Condon_Shortley keeps the factor (-1)^m, Omitted leaves it out. The
---  table layout of the _All calls is Values (Values'First + l (l + 1) / 2 + m);
+--  table layout of the _All calls is Values (First + l (l + 1) / 2 + m);
 --  its length is (Lmax + 1)(Lmax + 2) / 2. Errors, in the order of the checks:
 --  Order_Too_Large (l, lmax), Invalid_Input (m, x, theta, phi),
 --  Length_Mismatch (out). Nothing is written on error.

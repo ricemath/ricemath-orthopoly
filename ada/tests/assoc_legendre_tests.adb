@@ -10,7 +10,7 @@ package body Assoc_Legendre_Tests is
    pragma Style_Checks ("-s");  --  Test helpers have no separate spec.
    package Base is new Ricemath_Orthopoly (Long_Float);
    package A is new Ricemath_Orthopoly_Assoc_Legendre (Base);
-   use type A.Scheme;
+   use type A.Phase;
    use type Base.Real_Array;
 
    Pi : constant Long_Float := 3.141592653589793;
@@ -18,14 +18,16 @@ package body Assoc_Legendre_Tests is
    function Close (Got, Want : Long_Float) return Boolean
    is (abs (Got - Want) <= abs Want * 2.0e-11 + 1.0e-14);
 
+   function Column (K : A.Scheme) return String
+   is (case K is
+         when A.Plain       => "plain",
+         when A.Orthonormal => "orthonormal",
+         when A.Schmidt     => "schmidt");
+
    --  Given the oracle rows, when each function runs for both phases, then
    --  values and theta derivatives agree with the Rust test tolerance.
    procedure Replay_Rows is
       Item : constant Table := Read ("tests/fixtures/assoc_legendre.tsv");
-      Cols : constant array (A.Scheme) of access constant String :=
-        [A.Plain       => new String'("plain"),
-         A.Orthonormal => new String'("orthonormal"),
-         A.Schmidt     => new String'("schmidt")];
    begin
       for Row in 1 .. Row_Count (Item) loop
          declare
@@ -46,7 +48,7 @@ package body Assoc_Legendre_Tests is
             for Order in A.Phase loop
                for K in A.Scheme loop
                   declare
-                     Text : constant String := Field (Item, Row, Cols (K).all);
+                     Text : constant String := Field (Item, Row, Column (K));
                      Sgn  : constant Long_Float :=
                        (if Order = A.Omitted and then M mod 2 = 1
                         then -1.0
@@ -65,7 +67,7 @@ package body Assoc_Legendre_Tests is
                         end if;
                         declare
                            Want : constant Long_Float :=
-                             Numeric_Field (Item, Row, Cols (K).all) * Sgn;
+                             Numeric_Field (Item, Row, Column (K)) * Sgn;
                         begin
                            Assert
                              (abs (Got - Want)
@@ -146,7 +148,7 @@ package body Assoc_Legendre_Tests is
          Assert
            (abs (Yn.Re - Y.Re) < 1.0e-14 and abs (Yn.Im + Y.Im) < 1.0e-14,
             "conjugate");
-         Assert (abs (R.Value - 2.0**0.5 * Y.Re) < 1.0e-14, "real");
+         Assert (abs (R.Value - 1.4142135623730951 * Y.Re) < 1.0e-14, "real");
       end;
    end Table_And_Harmonics;
 
