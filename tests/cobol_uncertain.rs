@@ -3,9 +3,6 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-mod tool_present;
-use tool_present::tool_present;
-
 fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).to_path_buf()
 }
@@ -40,7 +37,7 @@ fn page_has_plain_first_then_side_by_side() {
 #[test]
 fn example_checks_notes() {
     // Given cobc and the C library, when the example is built and run, then it prints the expected notes.
-    if !tool_present("cobc", "--version") {
+    if Command::new("cobc").arg("--version").output().is_err() {
         return;
     }
     let top = root();
