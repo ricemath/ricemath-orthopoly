@@ -37,7 +37,7 @@ const metadata = (): Metadata =>
 await test("Given the sources, when --check runs, then functions.json is current", (): void => {
   const r = run(real, "functions-json", "--check");
   assert.equal(r.status, 0, r.text);
-  assert.equal(metadata().functions.length, 45);
+  assert.equal(metadata().functions.length, 63);
 });
 
 await test("Given one changed @param, when --check runs, then it names the function", (): void => {
