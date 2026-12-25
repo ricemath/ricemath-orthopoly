@@ -2344,7 +2344,7 @@ CALL "rm_orthopoly_max_order" RETURNING MAX-N END-CALL
 ## Functions of the C library that this page does not list
 
 Not in this language: chebyshev_t_u, chebyshev_t_with_derivative_u, chebyshev_u_u, chebyshev_u_with_derivative_u, gegenbauer_c_u, gegenbauer_c_with_derivative_u, gen_laguerre_l_u, gen_laguerre_l_with_derivative_u, hermite_h_u, hermite_h_with_derivative_u, hermite_he_u, hermite_he_with_derivative_u, jacobi_p_u, jacobi_p_with_derivative_u, laguerre_l_u, laguerre_l_with_derivative_u, legendre_p_u, legendre_p_with_derivative_u, recurrence_coefficients_u, recurrence_coefficients_propagate.
-Each has a float twin with `_f32` before `_u`. These calls pass a structure by value, which `CALL` cannot do. Use the `_propagate` call of the same function. For recurrence_coefficients_propagate there is no COBOL call yet: use the C library.
+Each has a float twin with `_f32` before `_u`. These calls pass a structure by value, which `CALL` cannot do. Use the `_propagate` call of the same function. For recurrence_coefficients_propagate. and recurrence_coefficients_propagate_f32. there is no COBOL call yet: use the C library.
 
 ## Release notes
 
