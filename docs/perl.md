@@ -2039,6 +2039,19 @@ beta = 4.000000 1.250000
 
 - **Method:** It turns the problem into a matrix and reduces it with plane rotations (the Lanczos method).
 
+## Associated Legendre functions and Zernike polynomials
+
+The module `Math::RiceMath::Orthopoly::Special` has the associated Legendre functions, the spherical harmonics and the Zernike polynomials. Each function has a `_f32` form for single precision. A function with more than one result returns an array reference. A bad input throws a `Math::RiceMath::Orthopoly::Error` object.
+
+The plain call comes first:
+
+```perl
+use Math::RiceMath::Orthopoly::Special qw(zernike_radial);
+my $r = zernike_radial( 4, 0, 0.5 );
+```
+
+Options come after it. `assoc_legendre_p($l, $m, $x, $phase)` takes `$phase` 0 for the Condon-Shortley sign and 1 to leave it out. The `_orthonormal` and `_schmidt` forms, the `_with_dtheta` forms (value and derivative in `theta`) and the `_all` forms (a table of `lmax` rows) take the same arguments. `zernike($n, $m, $rho, $theta, $norm)` takes `$norm` 0 for unit and 1 for orthonormal. The wavefront, fit, rms and index calls (`zernike_osa_to_nm`, `zernike_noll_to_nm`, `zernike_nm_to_osa`, `zernike_nm_to_noll`, `zernike_fit_work_len`) have the arguments of the C header `capi/include/ricemath_orthopoly.h`.
+
 ## Errors
 
 A failure throws an object. Its class is a subclass of `Math::RiceMath::Orthopoly::Error`. The object turns into its message text when you print it.

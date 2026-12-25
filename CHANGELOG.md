@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Perl: the module `Math::RiceMath::Orthopoly::Special` has the associated Legendre functions, spherical harmonics and Zernike polynomials of the C library (`double` and `_f32`); the test `perl/t/04-special.t` compares them with `tests/fixtures/assoc_legendre.tsv` and `zernike.tsv`.
 - C#, Python (ctypes): the associated Legendre functions, spherical harmonics and Zernike polynomials of the C library now have methods in C# (`double` and `float`) and functions in Python; tests compare them with `tests/fixtures/assoc_legendre.tsv` and `zernike.tsv`.
 - COBOL: new test `tests/cobol_uncertain_coverage.rs` computes, on each run, the functions with a `_u` or `_propagate` form in `capi/include/` and names those with no -U entry in `cobol/`. It finds none missing today. It is not yet in `tools/gate.sh`.
 
