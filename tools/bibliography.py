@@ -442,7 +442,7 @@ def ref_line(ref: Entry, works: Funcs) -> str:
     """Write one ref as plain text."""
     work = works.get(ref["work"], {})
     label = work.get("title", ref["work"])
-    note = READ_WORDS.get(ref.get("read"), "") + (
+    note = READ_WORDS.get(str(ref.get("read")), "") + (
         f" ({ref.get('via')})" if ref.get("read") == "via" else ""
     )
     loc = ref.get("locator", "missing")
@@ -638,7 +638,7 @@ def generate(
     files = {
         "docs/bibliography/works.bib": bib(works),
         "docs/pages/bibliography.md": bibliography_page(works, funcs),
-        "README.md": readme_text(root, funcs, gaps, public, memo),
+        "README.md": readme_text(root, funcs, public, memo),
     }
     files.update(rewrite_rust(root, public, funcs, works, gaps, memo))
     files.update(rewrite_functions_page(root, funcs, works, gaps, memo))
