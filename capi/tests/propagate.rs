@@ -74,6 +74,23 @@ fn propagation_reference_replay_and_scenarios() {
 }
 
 #[test]
+fn recurrence_coefficients_uncertainty_forms_in_c() {
+    // Given the mpmath rows, when the C forms run, then value, gradient, seam, note and status agree.
+    let lib = static_lib().expect("build the capi static library first");
+    let exe = out_dir("recurrence").expect("temp dir").join("recurrence_propagate");
+    run(Command::new("cc")
+        .args(["-std=c99", "-Wall", "-Wextra", "-Werror", "-pedantic", "-I"])
+        .arg(root().join("include"))
+        .arg(root().join("tests/recurrence_propagate.c"))
+        .arg(&lib)
+        .args(["-ldl", "-lpthread", "-lm", "-o"])
+        .arg(&exe))
+    .expect("cc runs");
+    run(Command::new(&exe).arg(root().join("../tests/data/recurrence_uncertain_reference.tsv")))
+        .expect("harness runs");
+}
+
+#[test]
 fn guarded_measured_abi_in_both_orders_c99_and_cxx() {
     let dir = out_dir("guard").expect("temp dir");
     let inc = root().join("include");
