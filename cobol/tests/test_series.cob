@@ -173,6 +173,10 @@ RECURRENCE-ROW.
         FLD(9) FLD(10) FLD(11)
     END-UNSTRING
     PERFORM SET-FAMILY
+    IF FLD(2) = "nan" OR FLD(3) = "nan" OR FLD(2) = "inf" OR FLD(3) = "inf" OR FLD(2) = "-inf" OR FLD(3) = "-inf"
+        *> COBOL has no literal for NaN or infinity; those rows are not replayed here.
+        EXIT PARAGRAPH
+    END-IF
     MOVE 0 TO A
     MOVE 0 TO B
     IF FLD(2) NOT = "-" MOVE FUNCTION NUMVAL-F(FLD(2)) TO A END-IF
