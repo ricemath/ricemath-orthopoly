@@ -561,6 +561,17 @@ static int32_t call_recurrence_coefficients_f32(const double *in, double *result
     results[1] = (double)beta;
     return status;
 }
+static int32_t measured_recurrence_coefficients(size_t n, const double *v, const double *s, double *ov, double *os, double *g, uint32_t *note, rm_orthopoly_error *detail) {
+    return rm_orthopoly_recurrence_coefficients_propagate(n, v, s, NULL, ov, os, note, g, detail);
+}
+static int32_t measured_recurrence_coefficients_f32(size_t n, const double *v, const double *s, double *ov, double *os, double *g, uint32_t *note, rm_orthopoly_error *detail) {
+    float fv[2], fs[2], fov[2], fos[2], fg[4];
+    for (int i = 0; i < 2; ++i) { fv[i] = (float)v[i]; fs[i] = (float)s[i]; }
+    const int32_t status = rm_orthopoly_recurrence_coefficients_propagate_f32(n, fv, fs, NULL, fov, fos, note, fg, detail);
+    for (int i = 0; i < 2; ++i) { ov[i] = (double)fov[i]; os[i] = (double)fos[i]; }
+    for (int i = 0; i < 4; ++i) { g[i] = (double)fg[i]; }
+    return status;
+}
 static int32_t slice_recurrence_table(const slice_data *s, rm_orthopoly_error *detail) {
     return rm_orthopoly_recurrence_table((int32_t)s->scalars[0], (double)s->scalars[1], (double)s->scalars[2], (double *)s->outputs[0], (double *)s->outputs[1], (size_t)s->scalars[3], detail);
 }
@@ -709,7 +720,8 @@ static const measured_binding measured_bindings[] = {
     {"gegenbauer_c", 2, 1, "lambda,x", measured_gegenbauer_c, measured_gegenbauer_c_f32},
     {"gegenbauer_c_with_derivative", 2, 2, "lambda,x", measured_gegenbauer_c_with_derivative, measured_gegenbauer_c_with_derivative_f32},
     {"jacobi_p", 3, 1, "alpha,beta,x", measured_jacobi_p, measured_jacobi_p_f32},
-    {"jacobi_p_with_derivative", 3, 2, "alpha,beta,x", measured_jacobi_p_with_derivative, measured_jacobi_p_with_derivative_f32}
+    {"jacobi_p_with_derivative", 3, 2, "alpha,beta,x", measured_jacobi_p_with_derivative, measured_jacobi_p_with_derivative_f32},
+    {"recurrence_coefficients", 2, 2, "a,b", measured_recurrence_coefficients, measured_recurrence_coefficients_f32}
 };
 static const binding bindings[] = {
     {"legendre_p", "nd", 1, {"out"}, call_legendre_p, call_legendre_p_f32},
