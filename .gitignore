@@ -17,3 +17,14 @@ __pycache__/
 # run logs and scratch output; never committed
 /.scratch/
 /docs/logs/
+
+# scratch and build output; never committed (tools/check_tracked_scratch.py checks the tracked files)
+*.orig
+*.tmp
+.grok-write-*
+.scratch*/
+perl/blib/
+perl/pm_to_blib
+perl/MYMETA.*
+python/build/
+obj/

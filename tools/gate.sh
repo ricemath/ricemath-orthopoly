@@ -314,6 +314,24 @@ diff -u target/capi/example.expected target/capi/example.actual
 LD_LIBRARY_PATH=target/release target/capi/example-shared > target/capi/example-shared.actual
 diff -u target/capi/example.expected target/capi/example-shared.actual
 
+step "Fortran: module builds over the C library; tests replay the fixtures; example output as in fortran/README.md"
+for ftool in gfortran fpm; do type -P "$ftool" >/dev/null || fail "required tool $ftool is not installed"; done
+FORTRAN_LIB="$PWD/target/release"
+(
+  cd fortran
+  export LD_LIBRARY_PATH="$FORTRAN_LIB${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+  fpm test --link-flag "-L$FORTRAN_LIB" -- ../tests/fixtures
+  fpm run --example demo --link-flag "-L$FORTRAN_LIB" > ../target/capi/fortran-demo.actual
+)
+awk '
+  $0 == "<!-- expected output of fortran/example/demo.f90 -->" { marked = 1; next }
+  marked && $0 == "```text" { output = 1; next }
+  output && $0 == "```" { exit }
+  output { print }
+' fortran/README.md > target/capi/fortran-demo.expected
+test -s target/capi/fortran-demo.expected
+diff -u target/capi/fortran-demo.expected target/capi/fortran-demo.actual
+
 step "WebAssembly: module builds; wrapper smoke test and types check under Node"
 cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-orthopoly-wasm
 mkdir -p target/wasm
@@ -771,5 +789,13 @@ require("startsWith(github.ref_name, 'v')" in publish and "github.ref_type == 't
 require("startsWith(github.ref_name, 'v')" not in text[: text.index("\n  publish:")], "only the publish job may test the tag")
 print("nuget.yml: tag rule, environment, pins and publish rule are in place")
 PY
+
+step "no tracked scratch or build file (git ls-files; the copy's files without git)"
+python3 -I tools/check_tracked_scratch.py --self-test
+if git rev-parse --git-dir >/dev/null 2>&1; then
+  git ls-files -z | python3 -I tools/check_tracked_scratch.py --null
+else
+  python3 -I tools/check_tracked_scratch.py
+fi
 
 printf '\nGATE GREEN\n'
