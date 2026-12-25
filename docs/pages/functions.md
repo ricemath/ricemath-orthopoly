@@ -1750,7 +1750,7 @@ Each function of this part takes numbers with an uncertainty: one `Measured` val
 
 **In plain words:** Tells you the two recurrence numbers `alpha_k` and `beta_k` of `recurrence_coefficients` for family parameters with an uncertainty, together with the uncertainty of each result. Use it when a parameter of the family is a measured number.
 
-**More detail:** Give the family with each parameter as one `Measured` pair; the index `k` and the kind of family stay exact. Each value has the same bits as the plain result. The standard deviation comes from the exact first derivatives of the closed formulas, including the weight integral at `beta_0`. For the Jacobi family with `alpha` equal to `beta`, the plain call gives exactly 0 for `alpha_k`; the uncertainty keeps the slope of the smooth formula on both sides. A parameter within two standard deviations of its limit gives the `near_limit` warning.
+**More detail:** Give the family with each parameter as one `Measured` pair; the index `k` and the kind of family stay exact. Each value has the same bits as the plain result. The standard deviation comes from the exact first derivatives of the [closed formulas](https://en.wikipedia.org/wiki/Closed-form_expression), including the weight integral at `beta_0`. For the Jacobi family with `alpha` equal to `beta`, the plain call gives exactly 0 for `alpha_k`; the uncertainty keeps the slope of the smooth formula on both sides. A parameter within two standard deviations of its limit gives the `near_limit` warning.
 
 **How it fits:** Choose [`recurrence_coefficients`](#recurrence_coefficients) when the parameters are exact. Use [`recurrence_coefficients_propagate`](#recurrence_coefficients_propagate) for the gradient and correlations.
 
@@ -1772,7 +1772,7 @@ Each function of this part takes numbers with an uncertainty: one `Measured` val
 
 **In plain words:** Tells you `alpha_k` and `beta_k` with their uncertainty and the full gradient. Use it when the two family parameters are correlated or when you need the partial derivatives.
 
-**More detail:** It takes the two parameters of the family, `a` and `b`, as plain family values, one standard deviation for each, and an optional correlation matrix; the matrix must be symmetric, have a unit diagonal and be positive semidefinite. A parameter that the family does not use has gradient 0 and adds nothing. The value has the same bits as the plain result.
+**More detail:** It takes the two parameters of the family, `a` and `b`, as plain family values, one standard deviation for each, and an optional correlation matrix; the matrix must be symmetric, have a unit diagonal and be positive semidefinite. A parameter that the family does not use has gradient 0 and adds nothing. The value has the same bits as the plain result. The gradient comes from the exact derivatives of the [closed formulas](https://en.wikipedia.org/wiki/Closed-form_expression).
 
 **How it fits:** Choose [`recurrence_coefficients`](#recurrence_coefficients) when the parameters are exact. Use [`recurrence_coefficients_u`](#recurrence_coefficients_u) for the call without a matrix.
 
