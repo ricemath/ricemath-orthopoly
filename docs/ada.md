@@ -1620,7 +1620,232 @@ begin
 end;
 ```
 
+### Assoc_Legendre_P
+
+**In plain words:** Tells you the value of the associated Legendre function of degree `L` and order `M` at `X`. Use it when you need one value in the plain, orthonormal or Schmidt scale.
+
+**Ada call:** in the package `Ricemath_Orthopoly_Assoc_Legendre`.
+
+```ada
+function Assoc_Legendre_P (Kind : Scheme; L, M : Natural; X : Base.Real;
+   Order : Phase) return Base.Value_Result;
+```
+
+**Inputs:**
+
+- **`Kind`**: the scale: `Plain`, `Orthonormal` or `Schmidt`.
+- **`L`**: the degree, a whole number from 0 to `Max_Order` (1,048,576).
+- **`M`**: the order, a whole number from 0 to `L`.
+- **`X`**: the cosine of the colatitude, from -1 to 1.
+- **`Order`**: `Condon_Shortley` keeps the factor (-1)^m; `Omitted` leaves it out.
+
+**Units:** No unit for the degree `L`, the order `M` and `X`. `Theta` and `Phi` are in radians.
+
+**Result:** The value, as a number of the same type as `X` (`Float` or `Long_Float`).
+
+**Errors:** the kind and the text come from `Base.Error`.
+
+- `L` is above `Max_Order` (error `Order_Too_Large`, name `l`).
+- `M` is larger than `L` (name `m`).
+- `X` is NaN, infinite or outside -1 to 1 (name `x`).
+
+**Example:**
+
+```ada
+package Pkg is new Ricemath_Orthopoly_Assoc_Legendre (Base);
+declare
+   R : constant Base.Value_Result :=
+     Pkg.Assoc_Legendre_P (Pkg.Plain, 2, 0, 0.5, Pkg.Condon_Shortley);
+begin
+   if R.Success then
+      Ada.Text_IO.Put_Line (Long_Float'Image (R.Value));  --  -0.125
+   else
+      Ada.Text_IO.Put_Line (Base.Text (R.Failure));
+   end if;
+end;
+```
+
+### Assoc_Legendre_P_With_Dtheta
+
+**In plain words:** Tells you the value and the slope in the angle `Theta` of the associated Legendre function. Use it when you need the derivative; it stays finite at both poles.
+
+**Ada call:** in the package `Ricemath_Orthopoly_Assoc_Legendre`.
+
+```ada
+function Assoc_Legendre_P_With_Dtheta (Kind : Scheme; L, M : Natural;
+   Theta : Base.Real; Order : Phase) return Base.Derivative_Result;
+```
+
+**Inputs:**
+
+- **`Kind`**: the scale: `Plain`, `Orthonormal` or `Schmidt`.
+- **`L`**: the degree, a whole number from 0 to `Max_Order` (1,048,576).
+- **`M`**: the order, a whole number from 0 to `L`.
+- **`Theta`**: the colatitude in radians, from 0 to pi.
+- **`Order`**: `Condon_Shortley` keeps the factor (-1)^m; `Omitted` leaves it out.
+
+**Units:** No unit for the degree `L`, the order `M` and `X`. `Theta` and `Phi` are in radians.
+
+**Result:** The value and the derivative `d value / d Theta` (fields `Value` and `Derivative`).
+
+**Errors:** the kind and the text come from `Base.Error`.
+
+- `L` is above `Max_Order` (error `Order_Too_Large`, name `l`).
+- `M` is larger than `L` (name `m`).
+- `Theta` is NaN, infinite or outside 0 to pi (name `theta`).
+
+**Example:**
+
+```ada
+package Pkg is new Ricemath_Orthopoly_Assoc_Legendre (Base);
+declare
+   R : constant Base.Derivative_Result :=
+     Pkg.Assoc_Legendre_P_With_Dtheta
+       (Pkg.Plain, 2, 1, 1.0, Pkg.Condon_Shortley);
+begin
+   if R.Success then
+      Ada.Text_IO.Put_Line (Long_Float'Image (R.Derivative));
+   else
+      Ada.Text_IO.Put_Line (Base.Text (R.Failure));
+   end if;
+end;
+```
+
+### Assoc_Legendre_P_All
+
+**In plain words:** Fills a table with every `P_l^m(X)` for `L` up to `Lmax`. Use it when you need many degrees at one point. The value of degree `l` and order `m` is at `Values (Values'First + l * (l + 1) / 2 + m)`.
+
+**Ada call:** in the package `Ricemath_Orthopoly_Assoc_Legendre`.
+
+```ada
+procedure Assoc_Legendre_P_All (Kind : Scheme; Lmax : Natural;
+   X : Base.Real; Order : Phase; Values : in out Base.Real_Array;
+   Result : out Base.Error);
+```
+
+**Inputs:**
+
+- **`Kind`**, **`X`**, **`Order`**: as for `Assoc_Legendre_P`.
+- **`Lmax`**: the highest degree, from 0 to `Max_Order`.
+- **`Values`**: the table. Its length must be `(Lmax + 1) * (Lmax + 2) / 2`.
+
+**Units:** No unit for the degree `L`, the order `M` and `X`. `Theta` and `Phi` are in radians.
+
+**Result:** `Values` holds the table; it is not changed on error.
+
+**Errors:** the kind and the text come from `Base.Error`.
+
+- `Lmax` is above `Max_Order` (name `lmax`).
+- `X` is NaN, infinite or outside -1 to 1 (name `x`).
+- The length of `Values` is wrong (error `Length_Mismatch`, name `out`).
+
+**Example:**
+
+```ada
+package Pkg is new Ricemath_Orthopoly_Assoc_Legendre (Base);
+declare
+   Table  : Base.Real_Array (0 .. 5);
+   Failed : Base.Error;
+begin
+   Pkg.Assoc_Legendre_P_All
+     (Pkg.Plain, 2, 0.5, Pkg.Condon_Shortley, Table, Failed);
+   Ada.Text_IO.Put_Line (Long_Float'Image (Table (3)));  --  -0.125
+end;
+```
+
+### Complex_Spherical_Harmonic
+
+**In plain words:** Tells you the complex spherical harmonic `Y` of degree `L` and order `M` at the angles `Theta` and `Phi`. Use it for fields on a sphere.
+
+**Ada call:** in the package `Ricemath_Orthopoly_Assoc_Legendre`.
+
+```ada
+function Complex_Spherical_Harmonic (L : Natural; M : Integer;
+   Theta, Phi : Base.Real; Order : Phase) return Complex_Result;
+```
+
+**Inputs:**
+
+- **`L`**: the degree, a whole number from 0 to `Max_Order`.
+- **`M`**: the order, a whole number from -`L` to `L`.
+- **`Theta`**: the colatitude in radians, from 0 to pi.
+- **`Phi`**: the azimuth in radians, finite.
+- **`Order`**: `Condon_Shortley` or `Omitted`.
+
+**Units:** No unit for the degree `L`, the order `M` and `X`. `Theta` and `Phi` are in radians.
+
+**Result:** The real part `Re` and the imaginary part `Im`.
+
+**Errors:** the kind and the text come from `Base.Error`.
+
+- `L` is above `Max_Order` (error `Order_Too_Large`, name `l`).
+- The size of `M` is larger than `L` (name `m`).
+- `Theta` is outside 0 to pi or not finite (name `theta`); `Phi` is not finite (name `phi`).
+
+**Example:**
+
+```ada
+package Pkg is new Ricemath_Orthopoly_Assoc_Legendre (Base);
+declare
+   R : constant Pkg.Complex_Result :=
+     Pkg.Complex_Spherical_Harmonic (1, 0, 0.0, 0.0, Pkg.Omitted);
+begin
+   if R.Success then
+      Ada.Text_IO.Put_Line (Long_Float'Image (R.Re));  --  0.4886025
+   else
+      Ada.Text_IO.Put_Line (Base.Text (R.Failure));
+   end if;
+end;
+```
+
+### Real_Spherical_Harmonic
+
+**In plain words:** Tells you the real spherical harmonic of degree `L` and order `M`. Use it when you want real basis functions on a sphere.
+
+**Ada call:** in the package `Ricemath_Orthopoly_Assoc_Legendre`.
+
+```ada
+function Real_Spherical_Harmonic (L : Natural; M : Integer;
+   Theta, Phi : Base.Real; Order : Phase) return Base.Value_Result;
+```
+
+**Inputs:**
+
+- **`L`**: the degree, a whole number from 0 to `Max_Order`.
+- **`M`**: the order, a whole number from -`L` to `L`.
+- **`Theta`**: the colatitude in radians, from 0 to pi.
+- **`Phi`**: the azimuth in radians, finite.
+- **`Order`**: `Condon_Shortley` or `Omitted`.
+
+**Units:** No unit for the degree `L`, the order `M` and `X`. `Theta` and `Phi` are in radians.
+
+**Result:** The value, as a number of the same type as `Theta`.
+
+**Errors:** the kind and the text come from `Base.Error`.
+
+- `L` is above `Max_Order` (error `Order_Too_Large`, name `l`).
+- The size of `M` is larger than `L` (name `m`).
+- `Theta` is outside 0 to pi or not finite (name `theta`); `Phi` is not finite (name `phi`).
+
+**Example:**
+
+```ada
+package Pkg is new Ricemath_Orthopoly_Assoc_Legendre (Base);
+declare
+   R : constant Base.Value_Result :=
+     Pkg.Real_Spherical_Harmonic (1, 0, 0.0, 0.0, Pkg.Omitted);
+begin
+   if R.Success then
+      Ada.Text_IO.Put_Line (Long_Float'Image (R.Value));  --  0.4886025
+   else
+      Ada.Text_IO.Put_Line (Base.Text (R.Failure));
+   end if;
+end;
+```
+
 ## Not in the Ada library
+
+The Zernike polynomials are not in the Ada library in this release; they follow in a later release.
 
 The Gauss rules of the classical weights are not in this release. Make them with `Recurrence_Table` and `Gauss_From_Recurrence`, as the example of `Gauss_From_Recurrence` shows.
 

@@ -152,6 +152,11 @@ package body Assoc_Legendre_Tests is
       pragma Unreferenced (T);
    begin
       Replay_Rows;
+      --  The example of docs/ada.md: P_2^0 (0.5) = -0.125.
+      Assert
+        (A.Assoc_Legendre_P (A.Plain, 2, 0, 0.5, A.Condon_Shortley).Value
+         = -0.125,
+         "documented example");
       Invalid_Input;
       Table_And_Harmonics;
    end Replay;

@@ -74,4 +74,4 @@ normalised copy, with a power-of-two exponent beside the values (steps of `2^64`
 
 ## Languages
 
-Go has every function of this note (`go/`). Ada, WebAssembly and the Excel add-in do not have them yet.
+Go and Ada have every function of this note (`go/`, `ada/`). WebAssembly and the Excel add-in do not have them yet: they need the C API (`capi/`) first.
