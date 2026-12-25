@@ -130,6 +130,51 @@ module ricemath_orthopoly
   public :: rm_orthopoly_lanczos
   public :: rm_orthopoly_lanczos_f32
   public :: rm_orthopoly_status_name
+  public :: rm_orthopoly_assoc_legendre_p
+  public :: rm_orthopoly_assoc_legendre_p_f32
+  public :: rm_orthopoly_assoc_legendre_p_with_dtheta
+  public :: rm_orthopoly_assoc_legendre_p_with_dtheta_f32
+  public :: rm_orthopoly_assoc_legendre_p_all
+  public :: rm_orthopoly_assoc_legendre_p_all_f32
+  public :: rm_orthopoly_assoc_legendre_p_orthonormal
+  public :: rm_orthopoly_assoc_legendre_p_orthonormal_f32
+  public :: rm_orthopoly_assoc_legendre_p_orthonormal_with_dtheta
+  public :: rm_orthopoly_assoc_legendre_p_orthonormal_with_dtheta_f32
+  public :: rm_orthopoly_assoc_legendre_p_orthonormal_all
+  public :: rm_orthopoly_assoc_legendre_p_orthonormal_all_f32
+  public :: rm_orthopoly_assoc_legendre_p_schmidt
+  public :: rm_orthopoly_assoc_legendre_p_schmidt_f32
+  public :: rm_orthopoly_assoc_legendre_p_schmidt_with_dtheta
+  public :: rm_orthopoly_assoc_legendre_p_schmidt_with_dtheta_f32
+  public :: rm_orthopoly_assoc_legendre_p_schmidt_all
+  public :: rm_orthopoly_assoc_legendre_p_schmidt_all_f32
+  public :: rm_orthopoly_complex_spherical_harmonic
+  public :: rm_orthopoly_complex_spherical_harmonic_f32
+  public :: rm_orthopoly_real_spherical_harmonic
+  public :: rm_orthopoly_real_spherical_harmonic_f32
+  public :: rm_orthopoly_zernike_radial
+  public :: rm_orthopoly_zernike_radial_f32
+  public :: rm_orthopoly_zernike_radial_with_derivative
+  public :: rm_orthopoly_zernike_radial_with_derivative_f32
+  public :: rm_orthopoly_zernike
+  public :: rm_orthopoly_zernike_f32
+  public :: rm_orthopoly_zernike_with_gradient
+  public :: rm_orthopoly_zernike_with_gradient_f32
+  public :: rm_orthopoly_zernike_wavefront
+  public :: rm_orthopoly_zernike_wavefront_f32
+  public :: rm_orthopoly_zernike_wavefront_with_gradient
+  public :: rm_orthopoly_zernike_wavefront_with_gradient_f32
+  public :: rm_orthopoly_zernike_fit
+  public :: rm_orthopoly_zernike_fit_f32
+  public :: rm_orthopoly_zernike_rms
+  public :: rm_orthopoly_zernike_rms_f32
+  public :: rm_orthopoly_zernike_rms_total
+  public :: rm_orthopoly_zernike_rms_total_f32
+  public :: rm_orthopoly_zernike_fit_work_len
+  public :: rm_orthopoly_zernike_osa_to_nm
+  public :: rm_orthopoly_zernike_noll_to_nm
+  public :: rm_orthopoly_zernike_nm_to_osa
+  public :: rm_orthopoly_zernike_nm_to_noll
   public :: rm_orthopoly_version
   public :: rm_orthopoly_max_order
 
@@ -1116,6 +1161,528 @@ module ricemath_orthopoly
       import
       integer(c_size_t) :: rm_orthopoly_max_order
     end function rm_orthopoly_max_order
+    function rm_orthopoly_assoc_legendre_p(l, m, x, phase, out, detail) &
+      bind(C, name='rm_orthopoly_assoc_legendre_p')
+      import
+      integer(c_size_t), value :: l
+      integer(c_size_t), value :: m
+      real(c_double), value :: x
+      integer(c_int32_t), value :: phase
+      type(c_ptr), value :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: rm_orthopoly_assoc_legendre_p
+    end function rm_orthopoly_assoc_legendre_p
+    function rm_orthopoly_assoc_legendre_p_f32(l, m, x, phase, out, detail) &
+      bind(C, name='rm_orthopoly_assoc_legendre_p_f32')
+      import
+      integer(c_size_t), value :: l
+      integer(c_size_t), value :: m
+      real(c_float), value :: x
+      integer(c_int32_t), value :: phase
+      type(c_ptr), value :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: rm_orthopoly_assoc_legendre_p_f32
+    end function rm_orthopoly_assoc_legendre_p_f32
+    function rm_orthopoly_assoc_legendre_p_with_dtheta(l, m, theta, phase, value, dtheta, detail) &
+      bind(C, name='rm_orthopoly_assoc_legendre_p_with_dtheta')
+      import
+      integer(c_size_t), value :: l
+      integer(c_size_t), value :: m
+      real(c_double), value :: theta
+      integer(c_int32_t), value :: phase
+      type(c_ptr), value :: value
+      type(c_ptr), value :: dtheta
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: rm_orthopoly_assoc_legendre_p_with_dtheta
+    end function rm_orthopoly_assoc_legendre_p_with_dtheta
+    function rm_orthopoly_assoc_legendre_p_with_dtheta_f32(l, m, theta, phase, value, dtheta, detail) &
+      bind(C, name='rm_orthopoly_assoc_legendre_p_with_dtheta_f32')
+      import
+      integer(c_size_t), value :: l
+      integer(c_size_t), value :: m
+      real(c_float), value :: theta
+      integer(c_int32_t), value :: phase
+      type(c_ptr), value :: value
+      type(c_ptr), value :: dtheta
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: rm_orthopoly_assoc_legendre_p_with_dtheta_f32
+    end function rm_orthopoly_assoc_legendre_p_with_dtheta_f32
+    function rm_orthopoly_assoc_legendre_p_all(lmax, x, phase, out, len, detail) &
+      bind(C, name='rm_orthopoly_assoc_legendre_p_all')
+      import
+      integer(c_size_t), value :: lmax
+      real(c_double), value :: x
+      integer(c_int32_t), value :: phase
+      type(c_ptr), value :: out
+      integer(c_size_t), value :: len
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: rm_orthopoly_assoc_legendre_p_all
+    end function rm_orthopoly_assoc_legendre_p_all
+    function rm_orthopoly_assoc_legendre_p_all_f32(lmax, x, phase, out, len, detail) &
+      bind(C, name='rm_orthopoly_assoc_legendre_p_all_f32')
+      import
+      integer(c_size_t), value :: lmax
+      real(c_float), value :: x
+      integer(c_int32_t), value :: phase
+      type(c_ptr), value :: out
+      integer(c_size_t), value :: len
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: rm_orthopoly_assoc_legendre_p_all_f32
+    end function rm_orthopoly_assoc_legendre_p_all_f32
+    function rm_orthopoly_assoc_legendre_p_orthonormal(l, m, x, phase, out, detail) &
+      bind(C, name='rm_orthopoly_assoc_legendre_p_orthonormal')
+      import
+      integer(c_size_t), value :: l
+      integer(c_size_t), value :: m
+      real(c_double), value :: x
+      integer(c_int32_t), value :: phase
+      type(c_ptr), value :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: rm_orthopoly_assoc_legendre_p_orthonormal
+    end function rm_orthopoly_assoc_legendre_p_orthonormal
+    function rm_orthopoly_assoc_legendre_p_orthonormal_f32(l, m, x, phase, out, detail) &
+      bind(C, name='rm_orthopoly_assoc_legendre_p_orthonormal_f32')
+      import
+      integer(c_size_t), value :: l
+      integer(c_size_t), value :: m
+      real(c_float), value :: x
+      integer(c_int32_t), value :: phase
+      type(c_ptr), value :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: rm_orthopoly_assoc_legendre_p_orthonormal_f32
+    end function rm_orthopoly_assoc_legendre_p_orthonormal_f32
+    function rm_orthopoly_assoc_legendre_p_orthonormal_with_dtheta(l, m, theta, phase, value, dtheta, detail) &
+      bind(C, name='rm_orthopoly_assoc_legendre_p_orthonormal_with_dtheta')
+      import
+      integer(c_size_t), value :: l
+      integer(c_size_t), value :: m
+      real(c_double), value :: theta
+      integer(c_int32_t), value :: phase
+      type(c_ptr), value :: value
+      type(c_ptr), value :: dtheta
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: rm_orthopoly_assoc_legendre_p_orthonormal_with_dtheta
+    end function rm_orthopoly_assoc_legendre_p_orthonormal_with_dtheta
+    function rm_orthopoly_assoc_legendre_p_orthonormal_with_dtheta_f32(l, m, theta, phase, value, dtheta, detail) &
+      bind(C, name='rm_orthopoly_assoc_legendre_p_orthonormal_with_dtheta_f32')
+      import
+      integer(c_size_t), value :: l
+      integer(c_size_t), value :: m
+      real(c_float), value :: theta
+      integer(c_int32_t), value :: phase
+      type(c_ptr), value :: value
+      type(c_ptr), value :: dtheta
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: rm_orthopoly_assoc_legendre_p_orthonormal_with_dtheta_f32
+    end function rm_orthopoly_assoc_legendre_p_orthonormal_with_dtheta_f32
+    function rm_orthopoly_assoc_legendre_p_orthonormal_all(lmax, x, phase, out, len, detail) &
+      bind(C, name='rm_orthopoly_assoc_legendre_p_orthonormal_all')
+      import
+      integer(c_size_t), value :: lmax
+      real(c_double), value :: x
+      integer(c_int32_t), value :: phase
+      type(c_ptr), value :: out
+      integer(c_size_t), value :: len
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: rm_orthopoly_assoc_legendre_p_orthonormal_all
+    end function rm_orthopoly_assoc_legendre_p_orthonormal_all
+    function rm_orthopoly_assoc_legendre_p_orthonormal_all_f32(lmax, x, phase, out, len, detail) &
+      bind(C, name='rm_orthopoly_assoc_legendre_p_orthonormal_all_f32')
+      import
+      integer(c_size_t), value :: lmax
+      real(c_float), value :: x
+      integer(c_int32_t), value :: phase
+      type(c_ptr), value :: out
+      integer(c_size_t), value :: len
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: rm_orthopoly_assoc_legendre_p_orthonormal_all_f32
+    end function rm_orthopoly_assoc_legendre_p_orthonormal_all_f32
+    function rm_orthopoly_assoc_legendre_p_schmidt(l, m, x, phase, out, detail) &
+      bind(C, name='rm_orthopoly_assoc_legendre_p_schmidt')
+      import
+      integer(c_size_t), value :: l
+      integer(c_size_t), value :: m
+      real(c_double), value :: x
+      integer(c_int32_t), value :: phase
+      type(c_ptr), value :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: rm_orthopoly_assoc_legendre_p_schmidt
+    end function rm_orthopoly_assoc_legendre_p_schmidt
+    function rm_orthopoly_assoc_legendre_p_schmidt_f32(l, m, x, phase, out, detail) &
+      bind(C, name='rm_orthopoly_assoc_legendre_p_schmidt_f32')
+      import
+      integer(c_size_t), value :: l
+      integer(c_size_t), value :: m
+      real(c_float), value :: x
+      integer(c_int32_t), value :: phase
+      type(c_ptr), value :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: rm_orthopoly_assoc_legendre_p_schmidt_f32
+    end function rm_orthopoly_assoc_legendre_p_schmidt_f32
+    function rm_orthopoly_assoc_legendre_p_schmidt_with_dtheta(l, m, theta, phase, value, dtheta, detail) &
+      bind(C, name='rm_orthopoly_assoc_legendre_p_schmidt_with_dtheta')
+      import
+      integer(c_size_t), value :: l
+      integer(c_size_t), value :: m
+      real(c_double), value :: theta
+      integer(c_int32_t), value :: phase
+      type(c_ptr), value :: value
+      type(c_ptr), value :: dtheta
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: rm_orthopoly_assoc_legendre_p_schmidt_with_dtheta
+    end function rm_orthopoly_assoc_legendre_p_schmidt_with_dtheta
+    function rm_orthopoly_assoc_legendre_p_schmidt_with_dtheta_f32(l, m, theta, phase, value, dtheta, detail) &
+      bind(C, name='rm_orthopoly_assoc_legendre_p_schmidt_with_dtheta_f32')
+      import
+      integer(c_size_t), value :: l
+      integer(c_size_t), value :: m
+      real(c_float), value :: theta
+      integer(c_int32_t), value :: phase
+      type(c_ptr), value :: value
+      type(c_ptr), value :: dtheta
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: rm_orthopoly_assoc_legendre_p_schmidt_with_dtheta_f32
+    end function rm_orthopoly_assoc_legendre_p_schmidt_with_dtheta_f32
+    function rm_orthopoly_assoc_legendre_p_schmidt_all(lmax, x, phase, out, len, detail) &
+      bind(C, name='rm_orthopoly_assoc_legendre_p_schmidt_all')
+      import
+      integer(c_size_t), value :: lmax
+      real(c_double), value :: x
+      integer(c_int32_t), value :: phase
+      type(c_ptr), value :: out
+      integer(c_size_t), value :: len
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: rm_orthopoly_assoc_legendre_p_schmidt_all
+    end function rm_orthopoly_assoc_legendre_p_schmidt_all
+    function rm_orthopoly_assoc_legendre_p_schmidt_all_f32(lmax, x, phase, out, len, detail) &
+      bind(C, name='rm_orthopoly_assoc_legendre_p_schmidt_all_f32')
+      import
+      integer(c_size_t), value :: lmax
+      real(c_float), value :: x
+      integer(c_int32_t), value :: phase
+      type(c_ptr), value :: out
+      integer(c_size_t), value :: len
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: rm_orthopoly_assoc_legendre_p_schmidt_all_f32
+    end function rm_orthopoly_assoc_legendre_p_schmidt_all_f32
+    function rm_orthopoly_complex_spherical_harmonic(l, m, theta, phi, phase, re, im, detail) &
+      bind(C, name='rm_orthopoly_complex_spherical_harmonic')
+      import
+      integer(c_size_t), value :: l
+      integer(c_ptrdiff_t), value :: m
+      real(c_double), value :: theta
+      real(c_double), value :: phi
+      integer(c_int32_t), value :: phase
+      type(c_ptr), value :: re
+      type(c_ptr), value :: im
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: rm_orthopoly_complex_spherical_harmonic
+    end function rm_orthopoly_complex_spherical_harmonic
+    function rm_orthopoly_complex_spherical_harmonic_f32(l, m, theta, phi, phase, re, im, detail) &
+      bind(C, name='rm_orthopoly_complex_spherical_harmonic_f32')
+      import
+      integer(c_size_t), value :: l
+      integer(c_ptrdiff_t), value :: m
+      real(c_float), value :: theta
+      real(c_float), value :: phi
+      integer(c_int32_t), value :: phase
+      type(c_ptr), value :: re
+      type(c_ptr), value :: im
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: rm_orthopoly_complex_spherical_harmonic_f32
+    end function rm_orthopoly_complex_spherical_harmonic_f32
+    function rm_orthopoly_real_spherical_harmonic(l, m, theta, phi, phase, out, detail) &
+      bind(C, name='rm_orthopoly_real_spherical_harmonic')
+      import
+      integer(c_size_t), value :: l
+      integer(c_ptrdiff_t), value :: m
+      real(c_double), value :: theta
+      real(c_double), value :: phi
+      integer(c_int32_t), value :: phase
+      type(c_ptr), value :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: rm_orthopoly_real_spherical_harmonic
+    end function rm_orthopoly_real_spherical_harmonic
+    function rm_orthopoly_real_spherical_harmonic_f32(l, m, theta, phi, phase, out, detail) &
+      bind(C, name='rm_orthopoly_real_spherical_harmonic_f32')
+      import
+      integer(c_size_t), value :: l
+      integer(c_ptrdiff_t), value :: m
+      real(c_float), value :: theta
+      real(c_float), value :: phi
+      integer(c_int32_t), value :: phase
+      type(c_ptr), value :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: rm_orthopoly_real_spherical_harmonic_f32
+    end function rm_orthopoly_real_spherical_harmonic_f32
+    function rm_orthopoly_zernike_radial(n, m, rho, out, detail) &
+      bind(C, name='rm_orthopoly_zernike_radial')
+      import
+      integer(c_size_t), value :: n
+      integer(c_ptrdiff_t), value :: m
+      real(c_double), value :: rho
+      type(c_ptr), value :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: rm_orthopoly_zernike_radial
+    end function rm_orthopoly_zernike_radial
+    function rm_orthopoly_zernike_radial_f32(n, m, rho, out, detail) &
+      bind(C, name='rm_orthopoly_zernike_radial_f32')
+      import
+      integer(c_size_t), value :: n
+      integer(c_ptrdiff_t), value :: m
+      real(c_float), value :: rho
+      type(c_ptr), value :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: rm_orthopoly_zernike_radial_f32
+    end function rm_orthopoly_zernike_radial_f32
+    function rm_orthopoly_zernike_radial_with_derivative(n, m, rho, value, derivative, detail) &
+      bind(C, name='rm_orthopoly_zernike_radial_with_derivative')
+      import
+      integer(c_size_t), value :: n
+      integer(c_ptrdiff_t), value :: m
+      real(c_double), value :: rho
+      type(c_ptr), value :: value
+      type(c_ptr), value :: derivative
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: rm_orthopoly_zernike_radial_with_derivative
+    end function rm_orthopoly_zernike_radial_with_derivative
+    function rm_orthopoly_zernike_radial_with_derivative_f32(n, m, rho, value, derivative, detail) &
+      bind(C, name='rm_orthopoly_zernike_radial_with_derivative_f32')
+      import
+      integer(c_size_t), value :: n
+      integer(c_ptrdiff_t), value :: m
+      real(c_float), value :: rho
+      type(c_ptr), value :: value
+      type(c_ptr), value :: derivative
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: rm_orthopoly_zernike_radial_with_derivative_f32
+    end function rm_orthopoly_zernike_radial_with_derivative_f32
+    function rm_orthopoly_zernike(n, m, rho, theta, norm, out, detail) &
+      bind(C, name='rm_orthopoly_zernike')
+      import
+      integer(c_size_t), value :: n
+      integer(c_ptrdiff_t), value :: m
+      real(c_double), value :: rho
+      real(c_double), value :: theta
+      integer(c_int32_t), value :: norm
+      type(c_ptr), value :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: rm_orthopoly_zernike
+    end function rm_orthopoly_zernike
+    function rm_orthopoly_zernike_f32(n, m, rho, theta, norm, out, detail) &
+      bind(C, name='rm_orthopoly_zernike_f32')
+      import
+      integer(c_size_t), value :: n
+      integer(c_ptrdiff_t), value :: m
+      real(c_float), value :: rho
+      real(c_float), value :: theta
+      integer(c_int32_t), value :: norm
+      type(c_ptr), value :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: rm_orthopoly_zernike_f32
+    end function rm_orthopoly_zernike_f32
+    function rm_orthopoly_zernike_with_gradient(n, m, x, y, norm, value, dx, dy, detail) &
+      bind(C, name='rm_orthopoly_zernike_with_gradient')
+      import
+      integer(c_size_t), value :: n
+      integer(c_ptrdiff_t), value :: m
+      real(c_double), value :: x
+      real(c_double), value :: y
+      integer(c_int32_t), value :: norm
+      type(c_ptr), value :: value
+      type(c_ptr), value :: dx
+      type(c_ptr), value :: dy
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: rm_orthopoly_zernike_with_gradient
+    end function rm_orthopoly_zernike_with_gradient
+    function rm_orthopoly_zernike_with_gradient_f32(n, m, x, y, norm, value, dx, dy, detail) &
+      bind(C, name='rm_orthopoly_zernike_with_gradient_f32')
+      import
+      integer(c_size_t), value :: n
+      integer(c_ptrdiff_t), value :: m
+      real(c_float), value :: x
+      real(c_float), value :: y
+      integer(c_int32_t), value :: norm
+      type(c_ptr), value :: value
+      type(c_ptr), value :: dx
+      type(c_ptr), value :: dy
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: rm_orthopoly_zernike_with_gradient_f32
+    end function rm_orthopoly_zernike_with_gradient_f32
+    function rm_orthopoly_zernike_wavefront(coeffs, ncoeffs, order, norm, rho, theta, out, detail) &
+      bind(C, name='rm_orthopoly_zernike_wavefront')
+      import
+      type(c_ptr), value :: coeffs
+      integer(c_size_t), value :: ncoeffs
+      integer(c_int32_t), value :: order
+      integer(c_int32_t), value :: norm
+      real(c_double), value :: rho
+      real(c_double), value :: theta
+      type(c_ptr), value :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: rm_orthopoly_zernike_wavefront
+    end function rm_orthopoly_zernike_wavefront
+    function rm_orthopoly_zernike_wavefront_f32(coeffs, ncoeffs, order, norm, rho, theta, out, detail) &
+      bind(C, name='rm_orthopoly_zernike_wavefront_f32')
+      import
+      type(c_ptr), value :: coeffs
+      integer(c_size_t), value :: ncoeffs
+      integer(c_int32_t), value :: order
+      integer(c_int32_t), value :: norm
+      real(c_float), value :: rho
+      real(c_float), value :: theta
+      type(c_ptr), value :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: rm_orthopoly_zernike_wavefront_f32
+    end function rm_orthopoly_zernike_wavefront_f32
+    function rm_orthopoly_zernike_wavefront_with_gradient(coeffs, ncoeffs, order, norm, x, y, value, dx, dy, detail) &
+      bind(C, name='rm_orthopoly_zernike_wavefront_with_gradient')
+      import
+      type(c_ptr), value :: coeffs
+      integer(c_size_t), value :: ncoeffs
+      integer(c_int32_t), value :: order
+      integer(c_int32_t), value :: norm
+      real(c_double), value :: x
+      real(c_double), value :: y
+      type(c_ptr), value :: value
+      type(c_ptr), value :: dx
+      type(c_ptr), value :: dy
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: rm_orthopoly_zernike_wavefront_with_gradient
+    end function rm_orthopoly_zernike_wavefront_with_gradient
+    function rm_orthopoly_zernike_wavefront_with_gradient_f32(coeffs, ncoeffs, order, norm, x, y, value, dx, dy, detail) &
+      bind(C, name='rm_orthopoly_zernike_wavefront_with_gradient_f32')
+      import
+      type(c_ptr), value :: coeffs
+      integer(c_size_t), value :: ncoeffs
+      integer(c_int32_t), value :: order
+      integer(c_int32_t), value :: norm
+      real(c_float), value :: x
+      real(c_float), value :: y
+      type(c_ptr), value :: value
+      type(c_ptr), value :: dx
+      type(c_ptr), value :: dy
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: rm_orthopoly_zernike_wavefront_with_gradient_f32
+    end function rm_orthopoly_zernike_wavefront_with_gradient_f32
+    function rm_orthopoly_zernike_fit(order, norm, xs, ys, values, npoints, coeffs, ncoeffs, work, nwork, detail) &
+      bind(C, name='rm_orthopoly_zernike_fit')
+      import
+      integer(c_int32_t), value :: order
+      integer(c_int32_t), value :: norm
+      type(c_ptr), value :: xs
+      type(c_ptr), value :: ys
+      type(c_ptr), value :: values
+      integer(c_size_t), value :: npoints
+      type(c_ptr), value :: coeffs
+      integer(c_size_t), value :: ncoeffs
+      type(c_ptr), value :: work
+      integer(c_size_t), value :: nwork
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: rm_orthopoly_zernike_fit
+    end function rm_orthopoly_zernike_fit
+    function rm_orthopoly_zernike_fit_f32(order, norm, xs, ys, values, npoints, coeffs, ncoeffs, work, nwork, detail) &
+      bind(C, name='rm_orthopoly_zernike_fit_f32')
+      import
+      integer(c_int32_t), value :: order
+      integer(c_int32_t), value :: norm
+      type(c_ptr), value :: xs
+      type(c_ptr), value :: ys
+      type(c_ptr), value :: values
+      integer(c_size_t), value :: npoints
+      type(c_ptr), value :: coeffs
+      integer(c_size_t), value :: ncoeffs
+      type(c_ptr), value :: work
+      integer(c_size_t), value :: nwork
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: rm_orthopoly_zernike_fit_f32
+    end function rm_orthopoly_zernike_fit_f32
+    function rm_orthopoly_zernike_rms(coeffs, ncoeffs, order, norm, out, detail) &
+      bind(C, name='rm_orthopoly_zernike_rms')
+      import
+      type(c_ptr), value :: coeffs
+      integer(c_size_t), value :: ncoeffs
+      integer(c_int32_t), value :: order
+      integer(c_int32_t), value :: norm
+      type(c_ptr), value :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: rm_orthopoly_zernike_rms
+    end function rm_orthopoly_zernike_rms
+    function rm_orthopoly_zernike_rms_f32(coeffs, ncoeffs, order, norm, out, detail) &
+      bind(C, name='rm_orthopoly_zernike_rms_f32')
+      import
+      type(c_ptr), value :: coeffs
+      integer(c_size_t), value :: ncoeffs
+      integer(c_int32_t), value :: order
+      integer(c_int32_t), value :: norm
+      type(c_ptr), value :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: rm_orthopoly_zernike_rms_f32
+    end function rm_orthopoly_zernike_rms_f32
+    function rm_orthopoly_zernike_rms_total(coeffs, ncoeffs, order, norm, out, detail) &
+      bind(C, name='rm_orthopoly_zernike_rms_total')
+      import
+      type(c_ptr), value :: coeffs
+      integer(c_size_t), value :: ncoeffs
+      integer(c_int32_t), value :: order
+      integer(c_int32_t), value :: norm
+      type(c_ptr), value :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: rm_orthopoly_zernike_rms_total
+    end function rm_orthopoly_zernike_rms_total
+    function rm_orthopoly_zernike_rms_total_f32(coeffs, ncoeffs, order, norm, out, detail) &
+      bind(C, name='rm_orthopoly_zernike_rms_total_f32')
+      import
+      type(c_ptr), value :: coeffs
+      integer(c_size_t), value :: ncoeffs
+      integer(c_int32_t), value :: order
+      integer(c_int32_t), value :: norm
+      type(c_ptr), value :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: rm_orthopoly_zernike_rms_total_f32
+    end function rm_orthopoly_zernike_rms_total_f32
+    function rm_orthopoly_zernike_fit_work_len(ncoeffs) &
+      bind(C, name='rm_orthopoly_zernike_fit_work_len')
+      import
+      integer(c_size_t), value :: ncoeffs
+      integer(c_size_t) :: rm_orthopoly_zernike_fit_work_len
+    end function rm_orthopoly_zernike_fit_work_len
+    function rm_orthopoly_zernike_osa_to_nm(j, n, m, detail) &
+      bind(C, name='rm_orthopoly_zernike_osa_to_nm')
+      import
+      integer(c_size_t), value :: j
+      type(c_ptr), value :: n
+      type(c_ptr), value :: m
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: rm_orthopoly_zernike_osa_to_nm
+    end function rm_orthopoly_zernike_osa_to_nm
+    function rm_orthopoly_zernike_noll_to_nm(j, n, m, detail) &
+      bind(C, name='rm_orthopoly_zernike_noll_to_nm')
+      import
+      integer(c_size_t), value :: j
+      type(c_ptr), value :: n
+      type(c_ptr), value :: m
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: rm_orthopoly_zernike_noll_to_nm
+    end function rm_orthopoly_zernike_noll_to_nm
+    function rm_orthopoly_zernike_nm_to_osa(n, m, j, detail) &
+      bind(C, name='rm_orthopoly_zernike_nm_to_osa')
+      import
+      integer(c_size_t), value :: n
+      integer(c_ptrdiff_t), value :: m
+      type(c_ptr), value :: j
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: rm_orthopoly_zernike_nm_to_osa
+    end function rm_orthopoly_zernike_nm_to_osa
+    function rm_orthopoly_zernike_nm_to_noll(n, m, j, detail) &
+      bind(C, name='rm_orthopoly_zernike_nm_to_noll')
+      import
+      integer(c_size_t), value :: n
+      integer(c_ptrdiff_t), value :: m
+      type(c_ptr), value :: j
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: rm_orthopoly_zernike_nm_to_noll
+    end function rm_orthopoly_zernike_nm_to_noll
   end interface
   ! BEGIN GENERATED MEASURED REGION (tools/gen_fortran_measured.py)
   type, public :: rm_measured

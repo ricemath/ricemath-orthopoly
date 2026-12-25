@@ -193,6 +193,10 @@ In R, the functions with the prefix `op_` above cover these.
 
 Not in this language: chebyshev_t_u, chebyshev_u_u, chebyshev_u_propagate, chebyshev_t_propagate, chebyshev_t_with_derivative_u, chebyshev_t_with_derivative_propagate, chebyshev_u_with_derivative_u, chebyshev_u_with_derivative_propagate, gegenbauer_c_u, gegenbauer_c_propagate, gegenbauer_c_with_derivative_u, gegenbauer_c_with_derivative_propagate, hermite_h_u, hermite_h_propagate, hermite_h_with_derivative_u, hermite_h_with_derivative_propagate, hermite_he_u, hermite_he_propagate, hermite_he_with_derivative_u, hermite_he_with_derivative_propagate, jacobi_p_u, jacobi_p_propagate, jacobi_p_with_derivative_u, jacobi_p_with_derivative_propagate, laguerre_l_u, laguerre_l_propagate, laguerre_l_with_derivative_u, laguerre_l_with_derivative_propagate, gen_laguerre_l_u, gen_laguerre_l_propagate, gen_laguerre_l_with_derivative_u, gen_laguerre_l_with_derivative_propagate, legendre_p_u, legendre_p_propagate, legendre_p_with_derivative_u, legendre_p_with_derivative_propagate, recurrence_coefficients_u, recurrence_coefficients_propagate
 
+Associated Legendre functions, spherical harmonics and Zernike polynomials: the R package does not have them yet. The C library, C#, Java, Python and Fortran have them. The R wrappers need new C glue code and tests, and these are planned as a follow-up.
+
+Not in this language: assoc_legendre_p, assoc_legendre_p_with_dtheta, assoc_legendre_p_all, assoc_legendre_p_orthonormal, assoc_legendre_p_orthonormal_with_dtheta, assoc_legendre_p_orthonormal_all, assoc_legendre_p_schmidt, assoc_legendre_p_schmidt_with_dtheta, assoc_legendre_p_schmidt_all, complex_spherical_harmonic, real_spherical_harmonic, zernike_radial, zernike_radial_with_derivative, zernike, zernike_with_gradient, zernike_wavefront, zernike_wavefront_with_gradient, zernike_fit, zernike_rms, zernike_rms_total, zernike_fit_work_len, zernike_osa_to_nm, zernike_noll_to_nm, zernike_nm_to_osa, zernike_nm_to_noll
+
 ## Measured inputs (uncertainty)
 
 This section is separate from the plain calls above. You do not need it to use the package.
