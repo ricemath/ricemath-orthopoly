@@ -225,23 +225,25 @@ sub _recurrence_u {
     my ( $name,  @param ) = ref $family eq 'ARRAY' ? @{$family} : ($family);
     my ( @value, @sd );
     for my $i ( 0, 1 ) {
+        ## no critic (Subroutines::ProtectPrivateSubs) -- Same distribution; the helper stays private.
         my ( $v, $s )
             = Math::RiceMath::Orthopoly::Measured::_split( $i ? 'b' : 'a', $param[$i] // 0 );
         push @value, $v;
         push @sd,    $s;
     }
     my ($code) = _family($name);
-    return Math::RiceMath::Orthopoly::Measured::recurrence( $ffi, $real, $code, $k, \@value, \@sd,
-        undef );
+    return Math::RiceMath::Orthopoly::Measured::recurrence( $ffi, $real,
+        { code => $code, k => $k, values => \@value, sds => \@sd } );
 }
 
 sub _recurrence_propagate {
-    my ( $real, $name, $k, $values, $sds, $corr ) = @_;
+    my ( $real, $args ) = @_;
+    my ( $name, $k, $values, $sds, $corr ) = @{$args};
     _length( 'value',   $values, 2 );
     _length( 'std_dev', $sds,    2 );
     my ($code) = _family($name);
-    return Math::RiceMath::Orthopoly::Measured::recurrence( $ffi, $real, $code, $k, $values, $sds,
-        $corr );
+    return Math::RiceMath::Orthopoly::Measured::recurrence( $ffi, $real,
+        { code => $code, k => $k, values => $values, sds => $sds, corr => $corr } );
 }
 
 for my $suffix ( q{}, '_f32' ) {
@@ -251,7 +253,7 @@ for my $suffix ( q{}, '_f32' ) {
     no strict 'refs';
     *{"recurrence_coefficients_u$suffix"} = sub { return _recurrence_u( $real, @_ ) };
     *{"recurrence_coefficients_propagate$suffix"}
-        = sub { return _recurrence_propagate( $real, @_ ) };
+        = sub { return _recurrence_propagate( $real, [@_] ) };
 }
 1;
 

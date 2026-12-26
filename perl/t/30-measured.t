@@ -58,42 +58,7 @@ SKIP: {
     ok( $checked > 100, 'reference rows were compared' );
 }
 
-# Scenario: recurrence rows of the reference table
-SKIP: {
-    skip( 'repository checkout required', 1 ) if !-e $ref;
-    open my $fh, '<', $ref or croak "reference: $!";
-    my @rows = <$fh>;
-    close $fh or croak "reference: $!";
-    my $checked = 0;
-    for my $line (@rows) {
-        chomp $line;
-        next if $line !~ /\Arecurrence_/xms;
-        my ( $name, $out, $k, $in, $grad ) = split /\t/xms, $line;
-        my @p    = split /,/xms, $in;
-        my @want = split /,/xms, $grad;
-        my ( undef, $fam, $which ) = split /_/xms, $name;
-        my $r = Math::RiceMath::Orthopoly::recurrence_coefficients_propagate(
-            $fam, $k,
-            [ $p[0], $p[1] // 0 ],
-            [ 1,     1 ]
-        );
-        $r = $r->{$which};
-
-        if ( $out eq 'value' ) {
-            ok( abs( $r->{value} - $want[0] ) <= 1e-9 * ( 1 + abs $want[0] ), "$line value" )
-                or last;
-        }
-        else {
-            for my $i ( 0 .. $#want ) {
-                ok( abs( $r->{gradient}[$i] - $want[$i] ) <= 1e-9 * ( 1 + abs $want[$i] ),
-                    "$line gradient $i" )
-                    or last;
-            }
-        }
-        $checked++;
-    }
-    is( $checked, 198, 'all recurrence rows were compared' );
-}
+recurrence_rows();
 my $ru = Math::RiceMath::Orthopoly::recurrence_coefficients_u(
     [ 'jacobi', { value => 0.5, std_dev => 0.01 }, 0.25 ], 3 );
 my $rp = Math::RiceMath::Orthopoly::recurrence_coefficients( [ 'jacobi', 0.5, 0.25 ], 3 );
@@ -135,6 +100,47 @@ like( "@warn", qr/near_limit.*alpha/xms, 'carp names near_limit and the input' )
         0.25 );
     ok( defined $r->{value} || defined $r->{unavailable},
         'seam output is a result or unavailable' );
+}
+
+sub recurrence_rows {
+
+    # Scenario: recurrence rows of the reference table
+SKIP: {
+        skip( 'repository checkout required', 1 ) if !-e $ref;
+        open my $fh, '<', $ref or croak "reference: $!";
+        my @rows = <$fh>;
+        close $fh or croak "reference: $!";
+        my $checked = 0;
+        for my $line (@rows) {
+            chomp $line;
+            next if $line !~ /\Arecurrence_/xms;
+            my ( $name, $out, $k, $in, $grad ) = split /\t/xms, $line;
+            my @p    = split /,/xms, $in;
+            my @want = split /,/xms, $grad;
+            my ( undef, $fam, $which ) = split /_/xms, $name;
+            my $r = Math::RiceMath::Orthopoly::recurrence_coefficients_propagate(
+                $fam, $k,
+                [ $p[0], $p[1] // 0 ],
+                [ 1,     1 ]
+            );
+            $r = $r->{$which};
+
+            if ( $out eq 'value' ) {
+                ok( abs( $r->{value} - $want[0] ) <= 1e-9 * ( 1 + abs $want[0] ), "$line value" )
+                    or last;
+            }
+            else {
+                for my $i ( 0 .. $#want ) {
+                    ok( abs( $r->{gradient}[$i] - $want[$i] ) <= 1e-9 * ( 1 + abs $want[$i] ),
+                        "$line gradient $i" )
+                        or last;
+                }
+            }
+            $checked++;
+        }
+        is( $checked, 198, 'all recurrence rows were compared' );
+    }
+    return;
 }
 done_testing;
 

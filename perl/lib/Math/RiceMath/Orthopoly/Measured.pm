@@ -129,7 +129,8 @@ sub call {
 # Recurrence coefficients with measured family parameters. $values and $sds hold a and b; $corr is
 # undef or a 2 by 2 array reference. The result has alpha and beta, each like a measured record.
 sub recurrence {
-    my ( $ffi, $real, $code, $k, $values, $sds, $corr ) = @_;
+    my ( $ffi, $real, $spec ) = @_;
+    my ( $code, $k, $values, $sds, $corr ) = @{$spec}{qw(code k values sds corr)};
     my $flat;
     if ( defined $corr ) {
         if (   ref $corr ne 'ARRAY'
