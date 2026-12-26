@@ -4,9 +4,10 @@ import { test } from "node:test";
 import { load } from "../../wasm/js/orthopoly.js";
 import { setEngine, setErrorFactory } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
+import * as special from "../src/legendre_zernike.ts";
 import { fromBits, readResults, toBits } from "./lib/fixtures.ts";
 type Bound = (...args: unknown[]) => unknown;
-const bound: Record<string, unknown> = { ...functions };
+const bound: Record<string, unknown> = { ...functions, ...special };
 const resultsPath = process.env.RICEMATH_ORTHOPOLY_RESULTS;
 const wasmPath = process.env.RICEMATH_ORTHOPOLY_WASM;
 await test("Given no results file, when the replay starts, then it fails", (): void => {
@@ -113,9 +114,11 @@ await test("Given each f64 member of the wrapper, when replayed, then it has a f
   for (const member of Object.keys(wrapper.f64)) {
     const name = member.replace(/[A-Z]/g, (c: string): string => "_" + c.toLowerCase());
     if (skip.includes(name)) continue;
-    // The Excel row of the legendre and zernike work binds these members later.
-    if (/^(assoc_legendre|complex_spherical|real_spherical|zernike)/.test(name)) continue;
+    // The work length is a buffer size for the C ABI; a sheet needs no buffer, so no custom function.
+    if (name === "zernike_fit_work_len") continue;
     assert.equal(typeof bound[name], "function", `no custom function for ${member}`);
+    // The reference files of tests/ replay these members in legendre_zernike.test.ts.
+    if (/^(assoc_legendre|complex_spherical|real_spherical|zernike)/.test(name)) continue;
     assert.ok((replayed.get(name) ?? 0) > 0, `no replayed line for ${name}`);
   }
 });

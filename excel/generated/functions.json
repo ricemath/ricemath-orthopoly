@@ -1256,6 +1256,815 @@
       }
     },
     {
+      "id": "ASSOC_LEGENDRE_P",
+      "name": "ASSOC_LEGENDRE_P",
+      "description": "Evaluate the Associated Legendre function at one point.",
+      "parameters": [
+        {
+          "name": "l",
+          "description": "Dimensionless integer degree l, 0..MAX_ORDER.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Dimensionless integer order m, 0..l.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Dimensionless x = cos(theta), in [-1, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phase",
+          "description": "Optional dimensionless code: 0 keeps the Condon-Shortley sign (default), 1 leaves it out.",
+          "type": "number",
+          "dimensionality": "scalar",
+          "optional": true
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ASSOC_LEGENDRE_P_WITH_DTHETA",
+      "name": "ASSOC_LEGENDRE_P_WITH_DTHETA",
+      "description": "Evaluate the Associated Legendre function and its derivative with respect to theta.",
+      "parameters": [
+        {
+          "name": "l",
+          "description": "Dimensionless integer degree l, 0..MAX_ORDER.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Dimensionless integer order m, 0..l.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "theta",
+          "description": "Colatitude theta in radians, in [0, pi].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phase",
+          "description": "Optional dimensionless code: 0 keeps the Condon-Shortley sign (default), 1 leaves it out.",
+          "type": "number",
+          "dimensionality": "scalar",
+          "optional": true
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ASSOC_LEGENDRE_P_ALL",
+      "name": "ASSOC_LEGENDRE_P_ALL",
+      "description": "Evaluate the Associated Legendre function for every degree and order up to lmax.",
+      "parameters": [
+        {
+          "name": "lmax",
+          "description": "Dimensionless integer top degree, 0..MAX_ORDER.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Dimensionless x = cos(theta), in [-1, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phase",
+          "description": "Optional dimensionless code: 0 keeps the Condon-Shortley sign (default), 1 leaves it out.",
+          "type": "number",
+          "dimensionality": "scalar",
+          "optional": true
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ASSOC_LEGENDRE_P_ORTHONORMAL",
+      "name": "ASSOC_LEGENDRE_P_ORTHONORMAL",
+      "description": "Evaluate the orthonormal associated Legendre function at one point.",
+      "parameters": [
+        {
+          "name": "l",
+          "description": "Dimensionless integer degree l, 0..MAX_ORDER.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Dimensionless integer order m, 0..l.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Dimensionless x = cos(theta), in [-1, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phase",
+          "description": "Optional dimensionless code: 0 keeps the Condon-Shortley sign (default), 1 leaves it out.",
+          "type": "number",
+          "dimensionality": "scalar",
+          "optional": true
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ASSOC_LEGENDRE_P_ORTHONORMAL_WITH_DTHETA",
+      "name": "ASSOC_LEGENDRE_P_ORTHONORMAL_WITH_DTHETA",
+      "description": "Evaluate the orthonormal associated Legendre function and its derivative with respect to theta.",
+      "parameters": [
+        {
+          "name": "l",
+          "description": "Dimensionless integer degree l, 0..MAX_ORDER.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Dimensionless integer order m, 0..l.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "theta",
+          "description": "Colatitude theta in radians, in [0, pi].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phase",
+          "description": "Optional dimensionless code: 0 keeps the Condon-Shortley sign (default), 1 leaves it out.",
+          "type": "number",
+          "dimensionality": "scalar",
+          "optional": true
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ASSOC_LEGENDRE_P_ORTHONORMAL_ALL",
+      "name": "ASSOC_LEGENDRE_P_ORTHONORMAL_ALL",
+      "description": "Evaluate the orthonormal associated Legendre function for every degree and order up to lmax.",
+      "parameters": [
+        {
+          "name": "lmax",
+          "description": "Dimensionless integer top degree, 0..MAX_ORDER.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Dimensionless x = cos(theta), in [-1, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phase",
+          "description": "Optional dimensionless code: 0 keeps the Condon-Shortley sign (default), 1 leaves it out.",
+          "type": "number",
+          "dimensionality": "scalar",
+          "optional": true
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ASSOC_LEGENDRE_P_SCHMIDT",
+      "name": "ASSOC_LEGENDRE_P_SCHMIDT",
+      "description": "Evaluate the Schmidt semi-normalised associated Legendre function at one point.",
+      "parameters": [
+        {
+          "name": "l",
+          "description": "Dimensionless integer degree l, 0..MAX_ORDER.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Dimensionless integer order m, 0..l.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Dimensionless x = cos(theta), in [-1, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phase",
+          "description": "Optional dimensionless code: 0 keeps the Condon-Shortley sign (default), 1 leaves it out.",
+          "type": "number",
+          "dimensionality": "scalar",
+          "optional": true
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ASSOC_LEGENDRE_P_SCHMIDT_WITH_DTHETA",
+      "name": "ASSOC_LEGENDRE_P_SCHMIDT_WITH_DTHETA",
+      "description": "Evaluate the Schmidt semi-normalised associated Legendre function and its derivative with respect to theta.",
+      "parameters": [
+        {
+          "name": "l",
+          "description": "Dimensionless integer degree l, 0..MAX_ORDER.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Dimensionless integer order m, 0..l.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "theta",
+          "description": "Colatitude theta in radians, in [0, pi].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phase",
+          "description": "Optional dimensionless code: 0 keeps the Condon-Shortley sign (default), 1 leaves it out.",
+          "type": "number",
+          "dimensionality": "scalar",
+          "optional": true
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ASSOC_LEGENDRE_P_SCHMIDT_ALL",
+      "name": "ASSOC_LEGENDRE_P_SCHMIDT_ALL",
+      "description": "Evaluate the Schmidt semi-normalised associated Legendre function for every degree and order up to lmax.",
+      "parameters": [
+        {
+          "name": "lmax",
+          "description": "Dimensionless integer top degree, 0..MAX_ORDER.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Dimensionless x = cos(theta), in [-1, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phase",
+          "description": "Optional dimensionless code: 0 keeps the Condon-Shortley sign (default), 1 leaves it out.",
+          "type": "number",
+          "dimensionality": "scalar",
+          "optional": true
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "COMPLEX_SPHERICAL_HARMONIC",
+      "name": "COMPLEX_SPHERICAL_HARMONIC",
+      "description": "Evaluate the complex spherical harmonic at colatitude theta and azimuth phi.",
+      "parameters": [
+        {
+          "name": "l",
+          "description": "Dimensionless integer degree l, 0..MAX_ORDER.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Dimensionless integer order m, -l..l.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "theta",
+          "description": "Colatitude theta in radians, in [0, pi].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phi",
+          "description": "Azimuth phi in radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phase",
+          "description": "Optional dimensionless code: 0 keeps the Condon-Shortley sign (default), 1 leaves it out.",
+          "type": "number",
+          "dimensionality": "scalar",
+          "optional": true
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "REAL_SPHERICAL_HARMONIC",
+      "name": "REAL_SPHERICAL_HARMONIC",
+      "description": "Evaluate the real spherical harmonic at colatitude theta and azimuth phi.",
+      "parameters": [
+        {
+          "name": "l",
+          "description": "Dimensionless integer degree l, 0..MAX_ORDER.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Dimensionless integer order m, -l..l.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "theta",
+          "description": "Colatitude theta in radians, in [0, pi].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phi",
+          "description": "Azimuth phi in radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phase",
+          "description": "Optional dimensionless code: 0 keeps the Condon-Shortley sign (default), 1 leaves it out.",
+          "type": "number",
+          "dimensionality": "scalar",
+          "optional": true
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ZERNIKE_RADIAL",
+      "name": "ZERNIKE_RADIAL",
+      "description": "Evaluate the Zernike radial polynomial.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Dimensionless integer radial order n, 0..MAX_ORDER.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Dimensionless integer azimuthal order m with |m| <= n and n - |m| even.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho",
+          "description": "Dimensionless radius rho, in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ZERNIKE_RADIAL_WITH_DERIVATIVE",
+      "name": "ZERNIKE_RADIAL_WITH_DERIVATIVE",
+      "description": "Evaluate the Zernike radial polynomial and its derivative with respect to rho.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Dimensionless integer radial order n, 0..MAX_ORDER.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Dimensionless integer azimuthal order m with |m| <= n and n - |m| even.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho",
+          "description": "Dimensionless radius rho, in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ZERNIKE",
+      "name": "ZERNIKE",
+      "description": "Evaluate one Zernike polynomial in polar coordinates.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Dimensionless integer radial order n, 0..MAX_ORDER.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Dimensionless integer azimuthal order m with |m| <= n and n - |m| even.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho",
+          "description": "Dimensionless radius rho, in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "theta",
+          "description": "Angle theta in radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "norm",
+          "description": "Optional dimensionless code: 0 unit term, 1 orthonormal term (default).",
+          "type": "number",
+          "dimensionality": "scalar",
+          "optional": true
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ZERNIKE_WITH_GRADIENT",
+      "name": "ZERNIKE_WITH_GRADIENT",
+      "description": "Evaluate one Zernike polynomial and its gradient at a point of the unit disc.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Dimensionless integer radial order n, 0..MAX_ORDER.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Dimensionless integer azimuthal order m with |m| <= n and n - |m| even.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Dimensionless coordinate x, with x^2 + y^2 <= 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "y",
+          "description": "Dimensionless coordinate y, with x^2 + y^2 <= 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "norm",
+          "description": "Optional dimensionless code: 0 unit term, 1 orthonormal term (default).",
+          "type": "number",
+          "dimensionality": "scalar",
+          "optional": true
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ZERNIKE_WAVEFRONT",
+      "name": "ZERNIKE_WAVEFRONT",
+      "description": "Sum a Zernike wavefront in polar coordinates.",
+      "parameters": [
+        {
+          "name": "coeffs",
+          "description": "Range of Zernike coefficients, counted row by row, at least one cell.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "rho",
+          "description": "Dimensionless radius rho, in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "theta",
+          "description": "Angle theta in radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "order",
+          "description": "Optional dimensionless code: 0 OSA/ANSI order (default), 1 Noll order.",
+          "type": "number",
+          "dimensionality": "scalar",
+          "optional": true
+        },
+        {
+          "name": "norm",
+          "description": "Optional dimensionless code: 0 unit term, 1 orthonormal term (default).",
+          "type": "number",
+          "dimensionality": "scalar",
+          "optional": true
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ZERNIKE_WAVEFRONT_WITH_GRADIENT",
+      "name": "ZERNIKE_WAVEFRONT_WITH_GRADIENT",
+      "description": "Sum a Zernike wavefront and its gradient at a point of the unit disc.",
+      "parameters": [
+        {
+          "name": "coeffs",
+          "description": "Range of Zernike coefficients, counted row by row, at least one cell.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "x",
+          "description": "Dimensionless coordinate x, with x^2 + y^2 <= 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "y",
+          "description": "Dimensionless coordinate y, with x^2 + y^2 <= 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "order",
+          "description": "Optional dimensionless code: 0 OSA/ANSI order (default), 1 Noll order.",
+          "type": "number",
+          "dimensionality": "scalar",
+          "optional": true
+        },
+        {
+          "name": "norm",
+          "description": "Optional dimensionless code: 0 unit term, 1 orthonormal term (default).",
+          "type": "number",
+          "dimensionality": "scalar",
+          "optional": true
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ZERNIKE_FIT",
+      "name": "ZERNIKE_FIT",
+      "description": "Fit Zernike coefficients to wavefront samples by least squares.",
+      "parameters": [
+        {
+          "name": "xs",
+          "description": "Dimensionless range of sample coordinates x, counted row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "ys",
+          "description": "Dimensionless range of sample coordinates y; same cell count as xs.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "values",
+          "description": "Range of sampled wavefront values; same cell count as xs.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "ncoeffs",
+          "description": "Dimensionless integer number of coefficients to fit, at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "order",
+          "description": "Optional dimensionless code: 0 OSA/ANSI order (default), 1 Noll order.",
+          "type": "number",
+          "dimensionality": "scalar",
+          "optional": true
+        },
+        {
+          "name": "norm",
+          "description": "Optional dimensionless code: 0 unit term, 1 orthonormal term (default).",
+          "type": "number",
+          "dimensionality": "scalar",
+          "optional": true
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ZERNIKE_RMS",
+      "name": "ZERNIKE_RMS",
+      "description": "Give the root mean square of the wavefront without the piston term from the coefficients.",
+      "parameters": [
+        {
+          "name": "coeffs",
+          "description": "Range of Zernike coefficients, counted row by row, at least one cell.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "order",
+          "description": "Optional dimensionless code: 0 OSA/ANSI order (default), 1 Noll order.",
+          "type": "number",
+          "dimensionality": "scalar",
+          "optional": true
+        },
+        {
+          "name": "norm",
+          "description": "Optional dimensionless code: 0 unit term, 1 orthonormal term (default).",
+          "type": "number",
+          "dimensionality": "scalar",
+          "optional": true
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ZERNIKE_RMS_TOTAL",
+      "name": "ZERNIKE_RMS_TOTAL",
+      "description": "Give the root mean square of the whole wavefront from the coefficients.",
+      "parameters": [
+        {
+          "name": "coeffs",
+          "description": "Range of Zernike coefficients, counted row by row, at least one cell.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "order",
+          "description": "Optional dimensionless code: 0 OSA/ANSI order (default), 1 Noll order.",
+          "type": "number",
+          "dimensionality": "scalar",
+          "optional": true
+        },
+        {
+          "name": "norm",
+          "description": "Optional dimensionless code: 0 unit term, 1 orthonormal term (default).",
+          "type": "number",
+          "dimensionality": "scalar",
+          "optional": true
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ZERNIKE_OSA_TO_NM",
+      "name": "ZERNIKE_OSA_TO_NM",
+      "description": "Convert an OSA/ANSI index to the radial and azimuthal orders.",
+      "parameters": [
+        {
+          "name": "j",
+          "description": "Dimensionless integer index j, 0 or more.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ZERNIKE_NOLL_TO_NM",
+      "name": "ZERNIKE_NOLL_TO_NM",
+      "description": "Convert a Noll index to the radial and azimuthal orders.",
+      "parameters": [
+        {
+          "name": "j",
+          "description": "Dimensionless integer Noll index j, 1 or more.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ZERNIKE_NM_TO_OSA",
+      "name": "ZERNIKE_NM_TO_OSA",
+      "description": "Convert the orders n and m to the OSA/ANSI index.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Dimensionless integer radial order n, 0..MAX_ORDER.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Dimensionless integer azimuthal order m with |m| <= n and n - |m| even.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ZERNIKE_NM_TO_NOLL",
+      "name": "ZERNIKE_NM_TO_NOLL",
+      "description": "Convert the orders n and m to the Noll index.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Dimensionless integer radial order n, 0..MAX_ORDER.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Dimensionless integer azimuthal order m with |m| <= n and n - |m| even.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
       "id": "CHEBYSHEV_T_U",
       "name": "CHEBYSHEV_T_U",
       "description": "Evaluate the Chebyshev polynomial of the first kind with standard deviations: a row for each output.",
