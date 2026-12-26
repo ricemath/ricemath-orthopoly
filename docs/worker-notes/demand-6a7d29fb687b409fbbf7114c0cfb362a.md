@@ -4,3 +4,4 @@
 - Excel test restored to base, exact-name skip via filter; checking tsc
 - XLL: added exact-name skip helper xll_skipped_recurrence; Excel tsc passes; Ada gnatformat passes
 - Python 13 pass; Excel tsc ok; XLL harness syntax ok; committing
+- Rust recurrence_uncertain tests pass; wrapping up (time ~18 min)
