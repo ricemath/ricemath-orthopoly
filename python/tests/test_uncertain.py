@@ -116,10 +116,25 @@ def test_plain_calls_unchanged() -> None:
     assert "pyrmathuncertain" not in sys.modules
 
 
+# The Python package does not have these recurrence functions yet; the Rust tests replay them.
+PY_SKIPPED_RECURRENCE = frozenset(
+    {
+        "recurrence_gegenbauer_alpha",
+        "recurrence_gegenbauer_beta",
+        "recurrence_jacobi_alpha",
+        "recurrence_jacobi_beta",
+        "recurrence_laguerre_alpha",
+        "recurrence_laguerre_beta",
+    }
+)
+
+
 def test_reference_gradients_and_bits() -> None:
     """Given the mpmath reference, when each input is measured, then bits and slopes agree."""
     checked = 0
     for name, output, n, inputs, grad in reference_rows():
+        if name in PY_SKIPPED_RECURRENCE:
+            continue
         measured = [Lin(v, STD) for v in inputs]
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
