@@ -107,7 +107,8 @@ macro_rules! special {
 special!(f64, c64; rm_orthopoly_wasm_assoc, rm_orthopoly_wasm_assoc_dtheta, rm_orthopoly_wasm_assoc_all, rm_orthopoly_wasm_harmonic, rm_orthopoly_wasm_zernike_radial, rm_orthopoly_wasm_zernike, rm_orthopoly_wasm_zernike_gradient, rm_orthopoly_wasm_zernike_wavefront, rm_orthopoly_wasm_zernike_fit, rm_orthopoly_wasm_zernike_rms);
 special!(f32, c32; rm_orthopoly_wasm_assoc_f32, rm_orthopoly_wasm_assoc_dtheta_f32, rm_orthopoly_wasm_assoc_all_f32, rm_orthopoly_wasm_harmonic_f32, rm_orthopoly_wasm_zernike_radial_f32, rm_orthopoly_wasm_zernike_f32, rm_orthopoly_wasm_zernike_gradient_f32, rm_orthopoly_wasm_zernike_wavefront_f32, rm_orthopoly_wasm_zernike_fit_f32, rm_orthopoly_wasm_zernike_rms_f32);
 
-/// Index maps; kind 0 OSA to (n, m), 1 Noll to (n, m), 2 (n, m) to OSA, 3 (n, m) to Noll. Writes out[0..2] (index maps write out[0] for kinds 2 and 3).
+/// Index maps; kind 0 OSA to (n, m), 1 Noll to (n, m), 2 (n, m) to OSA, 3 (n, m) to Noll.
+/// Kinds 0 and 1 write `out[0..2]`; kinds 2 and 3 write `out[0]`; other kinds return 100.
 /// # Safety
 /// Serialize calls; `out` must hold two f64 items.
 #[unsafe(no_mangle)]
@@ -117,27 +118,40 @@ pub unsafe extern "C" fn rm_orthopoly_wasm_zernike_index(
     b: isize,
     out: *mut f64,
 ) -> i32 {
-    // SAFETY: the caller supplies `out`; the error record is the module buffer.
-    unsafe {
-        let detail = BUFFERS.error.get();
-        let (mut n, mut m, mut j) = (0_usize, 0_isize, 0_usize);
-        let status = match kind {
-            0 => capi::rm_orthopoly_zernike_osa_to_nm(a, &mut n, &mut m, detail),
-            1 => capi::rm_orthopoly_zernike_noll_to_nm(a, &mut n, &mut m, detail),
-            2 => capi::rm_orthopoly_zernike_nm_to_osa(a, b, &mut j, detail),
-            3 => capi::rm_orthopoly_zernike_nm_to_noll(a, b, &mut j, detail),
-            _ => unknown!(detail),
-        };
-        if status == 0 && !out.is_null() {
-            if kind < 2 {
-                out.write(n as f64);
-                out.add(1).write(m as f64);
-            } else {
-                out.write(j as f64);
-            }
-        }
-        status
+    let detail = BUFFERS.error.get();
+    if kind > 3 {
+        // SAFETY: the error record is the module buffer.
+        unsafe { detail.write(blank(RM_ORTHOPOLY_WASM_UNKNOWN_ROUTINE)) };
+        return RM_ORTHOPOLY_WASM_UNKNOWN_ROUTINE;
     }
+    let (mut n, mut m, mut j) = (0_usize, 0_isize, 0_usize);
+    let (pn, pm, pj) = (&raw mut n, &raw mut m, &raw mut j);
+    let status = match kind {
+        // SAFETY: the outputs are local and exclusive; the error record is the module buffer.
+        0 => unsafe { capi::rm_orthopoly_zernike_osa_to_nm(a, pn, pm, detail) },
+        // SAFETY: as above.
+        1 => unsafe { capi::rm_orthopoly_zernike_noll_to_nm(a, pn, pm, detail) },
+        // SAFETY: as above.
+        2 => unsafe { capi::rm_orthopoly_zernike_nm_to_osa(a, b, pj, detail) },
+        // SAFETY: as above.
+        _ => unsafe { capi::rm_orthopoly_zernike_nm_to_noll(a, b, pj, detail) },
+    };
+    if status == 0 && !out.is_null() {
+        let small = |v: usize| f64::from(u32::try_from(v).unwrap_or(u32::MAX));
+        if kind < 2 {
+            // SAFETY: the caller supplies two writable items.
+            unsafe { out.write(small(n)) };
+            // SAFETY: as above.
+            unsafe {
+                out.wrapping_add(1)
+                    .write(f64::from(i32::try_from(m).unwrap_or(0)))
+            };
+        } else {
+            // SAFETY: the caller supplies two writable items.
+            unsafe { out.write(small(j)) };
+        }
+    }
+    status
 }
 /// Work length of the Zernike fit for `ncoeffs` coefficients.
 #[unsafe(no_mangle)]
