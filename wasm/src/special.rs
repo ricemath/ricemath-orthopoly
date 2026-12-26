@@ -48,7 +48,7 @@ macro_rules! special {
                 _ => unknown!(detail),
             }
         });
-        boundary!($dt(kind: u32, l: usize, m: usize, theta: $t, phase: i32, out: *mut $t); "Associated Legendre value and derivative in theta into out[0..2]."; detail; {
+        boundary!($dt(kind: u32, l: usize, m: usize, theta: $t, phase: i32, out: *mut $t); "Associated Legendre value and derivative in theta into `out[0..2]`."; detail; {
             let d = out.wrapping_add(1);
             match kind {
                 0 => $c::dt(l, m, theta, phase, out, d, detail),
@@ -65,14 +65,14 @@ macro_rules! special {
                 _ => unknown!(detail),
             }
         });
-        boundary!($harm(kind: u32, l: usize, m: isize, theta: $t, phi: $t, phase: i32, out: *mut $t); "Spherical harmonic; kind 0 complex (re, im in out[0..2]), 1 real (out[0])."; detail; {
+        boundary!($harm(kind: u32, l: usize, m: isize, theta: $t, phi: $t, phase: i32, out: *mut $t); "Spherical harmonic; kind 0 complex (re, im in `out[0..2]`), 1 real (`out[0]`)."; detail; {
             match kind {
                 0 => $c::complex(l, m, theta, phi, phase, out, out.wrapping_add(1), detail),
                 1 => $c::real(l, m, theta, phi, phase, out, detail),
                 _ => unknown!(detail),
             }
         });
-        boundary!($rad(deriv: u32, n: usize, m: isize, rho: $t, out: *mut $t); "Radial Zernike polynomial; deriv 1 adds the slope in out[1]."; detail; {
+        boundary!($rad(deriv: u32, n: usize, m: isize, rho: $t, out: *mut $t); "Radial Zernike polynomial; deriv 1 adds the slope in `out[1]`."; detail; {
             match deriv {
                 0 => $c::radial(n, m, rho, out, detail),
                 1 => $c::radial_d(n, m, rho, out, out.wrapping_add(1), detail),
@@ -82,10 +82,10 @@ macro_rules! special {
         boundary!($zern(n: usize, m: isize, rho: $t, theta: $t, norm: i32, out: *mut $t); "Zernike polynomial at polar coordinates."; detail; {
             $c::zern(n, m, rho, theta, norm, out, detail)
         });
-        boundary!($grad(n: usize, m: isize, x: $t, y: $t, norm: i32, out: *mut $t); "Zernike value and Cartesian gradient into out[0..3]."; detail; {
+        boundary!($grad(n: usize, m: isize, x: $t, y: $t, norm: i32, out: *mut $t); "Zernike value and Cartesian gradient into `out[0..3]`."; detail; {
             $c::grad(n, m, x, y, norm, out, out.wrapping_add(1), out.wrapping_add(2), detail)
         });
-        boundary!($wave(coeffs: *const $t, len: usize, order: i32, norm: i32, rho: $t, theta: $t, out: *mut $t, gradient: u32); "Wavefront sum; gradient 1 reads (rho, theta) as (x, y) and writes value, dx, dy to out[0..3]."; detail; {
+        boundary!($wave(coeffs: *const $t, len: usize, order: i32, norm: i32, rho: $t, theta: $t, out: *mut $t, gradient: u32); "Wavefront sum; gradient 1 reads (rho, theta) as (x, y) and writes value, dx, dy to `out[0..3]`."; detail; {
             match gradient {
                 0 => $c::wave(coeffs, len, order, norm, rho, theta, out, detail),
                 1 => $c::wave_g(coeffs, len, order, norm, rho, theta, out, out.wrapping_add(1), out.wrapping_add(2), detail),
