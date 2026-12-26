@@ -349,7 +349,7 @@ fn replay_assoc_legendre<T: Float>(count: &mut usize) -> ReplayResult<()> {
     for (rows, slope) in [("val", false), ("dth", true)] {
         for f in fixture_rows("assoc_legendre", rows)? {
             let (l, m) = (f[1].parse::<usize>()?, f[2].parse::<usize>()?);
-            let x = T::from_f64(common::num(&f[3]));
+            let x = T::from_f64(if f[3] == "pi" { core::f64::consts::PI } else { common::num(&f[3]) });
             for (name, plain, with_slope, _) in kinds {
                 let args = format!("i{l} i{m} {}", scalar(x));
                 if slope {
