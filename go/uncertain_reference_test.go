@@ -2,6 +2,7 @@ package orthopoly
 
 import (
 	"bytes"
+	"errors"
 	"math"
 	"os"
 	"strconv"
@@ -164,7 +165,6 @@ func TestUncertainReferenceReplay(t *testing.T) {
 	}
 	rows := 0
 	for _, line := range strings.Split(string(data), "\n") {
-		// recurrence_* rows are replayed in Rust only: Go has no recurrence function yet.
 		if line == "" || strings.HasPrefix(line, "#") || strings.HasPrefix(line, "recurrence_") {
 			continue
 		}
@@ -173,5 +173,84 @@ func TestUncertainReferenceReplay(t *testing.T) {
 	}
 	if rows < 500 {
 		t.Fatalf("rows = %d", rows)
+	}
+}
+
+// Given each recurrence row of the reference, when the family parameters are measured, then the value
+// bits equal the plain call and each gradient agrees (relative 1e-9).
+func TestUncertainReferenceReplayRecurrence(t *testing.T) {
+	data, err := os.ReadFile(refFile)
+	if err != nil {
+		t.Fatal(err)
+	}
+	kinds := map[string]FamilyKind{"laguerre": KindLaguerre, "gegenbauer": KindGegenbauer, "jacobi": KindJacobi}
+	rows := 0
+	for _, line := range strings.Split(string(data), "\n") {
+		if !strings.HasPrefix(line, "recurrence_") {
+			continue
+		}
+		f := strings.Split(line, "\t")
+		k, _ := strconv.Atoi(f[2])
+		vals := []float64{0, 0}
+		for i, v := range strings.Split(f[3], ",") {
+			vals[i], _ = strconv.ParseFloat(v, 64)
+		}
+		var want []float64
+		for _, v := range strings.Split(f[4], ",") {
+			w, _ := strconv.ParseFloat(v, 64)
+			want = append(want, w)
+		}
+		kind := kinds[strings.Split(f[0], "_")[1]]
+		r, err := RecurrenceCoefficientsPropagate(kind, k, vals, []float64{0.1, 0.1}, nil)
+		if err != nil {
+			t.Fatalf("%s: %v", line, err)
+		}
+		got := r.Beta
+		if strings.HasSuffix(f[0], "_alpha") {
+			got = r.Alpha
+		}
+		if f[1] == "value" {
+			if !refClose(got.Output.Value, want[0]) {
+				t.Errorf("%s: value %v", line, got.Output.Value)
+			}
+		} else {
+			for i, w := range want {
+				if !refClose(got.Gradient[i], w) {
+					t.Errorf("%s: partial %d: got %v", line, i, got.Gradient[i])
+				}
+			}
+		}
+		rows++
+	}
+	if rows != 198 {
+		t.Fatalf("rows = %d", rows)
+	}
+}
+
+// Given measured parameters, when RecurrenceCoefficientsU runs, then the nominals have the plain bits.
+func TestRecurrenceCoefficientsUBits(t *testing.T) {
+	pa, pb, _ := RecurrenceCoefficients(Laguerre(0.5), 3)
+	r, err := RecurrenceCoefficientsU(KindLaguerre, 3, Measured{0.5, 0.01}, Measured{})
+	if err != nil || math.Float64bits(r.Alpha.Value) != math.Float64bits(pa) || math.Float64bits(r.Beta.Value) != math.Float64bits(pb) {
+		t.Fatalf("got %v %v", r, err)
+	}
+	if r.Alpha.StdDev != 0.01 {
+		t.Errorf("alpha std_dev %v", r.Alpha.StdDev)
+	}
+}
+
+// Given invalid input, when called, then the plain error comes back as for the other uncertain functions.
+func TestRecurrenceCoefficientsUInvalid(t *testing.T) {
+	_, err := RecurrenceCoefficientsU(KindJacobi, 2, Measured{-2, 0.1}, Measured{0.5, 0})
+	var ie *InvalidInputError
+	if !errors.As(err, &ie) || ie.Name != "alpha" {
+		t.Errorf("jacobi: %v", err)
+	}
+	_, err = RecurrenceCoefficientsPropagate(KindGegenbauer, 2, []float64{0, 0}, []float64{0, 0}, nil)
+	if !errors.As(err, &ie) || ie.Name != "lambda" {
+		t.Errorf("gegenbauer: %v", err)
+	}
+	if _, err = RecurrenceCoefficientsU(KindLaguerre, 2, Measured{0.5, -1}, Measured{}); err == nil {
+		t.Error("bad std_dev accepted")
 	}
 }
