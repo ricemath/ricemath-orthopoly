@@ -1,12 +1,12 @@
 //! The C uncertainty calls make no heap request, good or failed.
 //! A counting global allocator counts the allocations made by the calling thread.
+use core::alloc::{GlobalAlloc, Layout};
 use core::cell::Cell;
 use ricemath_orthopoly_capi::RM_ORTHOPOLY_NULL_POINTER;
 use ricemath_orthopoly_capi::RmOrthopolyError;
 use ricemath_orthopoly_capi::uncertain::{
     RM_ORTHOPOLY_BAD_CORRELATION, RM_ORTHOPOLY_BAD_STD_DEV, rm_orthopoly_legendre_p_propagate,
 };
-use core::alloc::{GlobalAlloc, Layout};
 use std::alloc::System;
 
 struct Counting;
