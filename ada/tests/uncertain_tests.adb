@@ -155,7 +155,7 @@ package body Uncertain_Tests is
    --  names are skipped, and the number skipped is printed.
    function Is_Skipped (Line : String) return Boolean is
       Tab  : constant Natural :=
-        Ada.Strings.Fixed.Index (Line, (1 => ASCII.HT));
+        Ada.Strings.Fixed.Index (Line, [1 => ASCII.HT]);
    begin
       if Tab = 0 then
          return False;
