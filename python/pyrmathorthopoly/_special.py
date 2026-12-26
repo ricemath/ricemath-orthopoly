@@ -5,6 +5,7 @@ import ctypes as ct
 import enum
 import inspect
 from collections.abc import Callable, Sequence
+from typing import cast
 
 from ._errors import check
 from ._native import LIB, Detail
@@ -82,7 +83,9 @@ def _params(name: str) -> list[str]:
 def _sign(function: Callable, names: list[str]) -> Callable:
     """Give the function the named arguments of the C header."""
     kind = inspect.Parameter.POSITIONAL_OR_KEYWORD
-    vars(function)["__signature__"] = inspect.Signature([inspect.Parameter(n, kind) for n in names])
+    vars(function)["__signature__"] = inspect.Signature(
+        [inspect.Parameter(n, kind) for n in names]
+    )
     return function
 
 
@@ -103,12 +106,12 @@ def _prepare(real: Real, shape: tuple[str, str], name: str) -> Callable:
         values: list = []
         for code, arg in zip(ins, args, strict=True):
             if code == "c":
-                array = (real * len(arg))(*arg)
-                values += [array, len(arg)]
+                seq = cast("Sequence[float]", arg)
+                values += [(real * len(seq))(*seq), len(seq)]
             elif code == "r":
-                values.append(real(arg))
+                values.append(real(cast("float", arg)))
             else:
-                values.append(kinds[code](int(arg)))
+                values.append(kinds[code](int(cast("float", arg))))
         outputs = [kinds[code]() for code in outs]
         detail = Detail()
         native(*values, *(ct.byref(o) for o in outputs), ct.byref(detail))
@@ -154,10 +157,21 @@ def _fit(real: Real, suffix: str) -> Callable:
         if not isinstance(ncoeffs, int):
             message = "ncoeffs must be an int"
             raise TypeError(message)
-        points, work_len = len(values), (ncoeffs + 1) ** 2
-        arrays = [(real * len(s))(*s) for s in (xs, ys, values)]
+        seqs = [cast("Sequence[float]", a) for a in (xs, ys, values)]
+        points, work_len = len(seqs[2]), (ncoeffs + 1) ** 2
+        arrays = [(real * len(s))(*s) for s in seqs]
         coeffs, work, detail = (real * ncoeffs)(), (real * work_len)(), Detail()
-        native(order, norm, *arrays, points, coeffs, ncoeffs, work, work_len, ct.byref(detail))
+        native(
+            cast("int", order),
+            cast("int", norm),
+            *arrays,
+            points,
+            coeffs,
+            ncoeffs,
+            work,
+            work_len,
+            ct.byref(detail),
+        )
         check(detail)
         return list(coeffs)
 
@@ -169,7 +183,9 @@ for _suffix, _real in (("", ct.c_double), ("_f32", ct.c_float)):
     for _name, _shape in _SHAPES.items():
         FUNCTIONS[f"{_name}{_suffix}"] = _prepare(_real, _shape, f"{_name}{_suffix}")
     for _norm in ("", "_orthonormal", "_schmidt"):
-        FUNCTIONS[f"assoc_legendre_p{_norm}_all{_suffix}"] = _tables(_real, _norm, _suffix)
+        FUNCTIONS[f"assoc_legendre_p{_norm}_all{_suffix}"] = _tables(
+            _real, _norm, _suffix
+        )
     FUNCTIONS[f"zernike_fit{_suffix}"] = _fit(_real, _suffix)
 for _name, _shape in {
     "zernike_osa_to_nm": ("n", "nz"),
@@ -182,7 +198,9 @@ for _name, _shape in {
 
 def zernike_fit_work_len(ncoeffs: int) -> int:
     """Return the length of the work buffer of the fit, (ncoeffs + 1) ** 2."""
-    native = ct.CFUNCTYPE(ct.c_size_t, ct.c_size_t)(("rm_orthopoly_zernike_fit_work_len", LIB))
+    native = ct.CFUNCTYPE(ct.c_size_t, ct.c_size_t)(
+        ("rm_orthopoly_zernike_fit_work_len", LIB)
+    )
     return native(ncoeffs)
 
 
