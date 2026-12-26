@@ -68,7 +68,7 @@ static void u_recurrence_case(HMODULE dll, const char *name, double k, const dou
     check(close_rel(row[0].val.num, want_value[0]));
     if (is_empty_text(&row[2])) { check(close_rel(row[1].val.num, wantv)); }
     /* the propagate call of the C library gives the same value and std_dev */
-    double vals[2] = {in[0], np == 2 ? in[1] : 0.0}; double ov[2]; double os[2]; uint32_t on[2]; double og[4];
+    const double vals[2] = {in[0], np == 2 ? in[1] : 0.0}; double ov[2]; double os[2]; uint32_t on[2]; double og[4];
     check(rm_orthopoly_recurrence_coefficients_propagate(family, (size_t)k, vals, sd, NULL, ov, os, on, og, NULL) == 0);
     check(same_bits(ov[is_alpha ? 0 : 1], row[0].val.num)); check(close_rel(os[is_alpha ? 0 : 1], row[1].val.num) || !is_empty_text(&row[2]));
     ++*checked;
