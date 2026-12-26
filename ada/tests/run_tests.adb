@@ -377,6 +377,10 @@ procedure Run_Tests is
         (Uncertain_Caller.Create
            ("uncertain recurrence gradient",
             Uncertain_Tests.Recurrence_Gradient'Access));
+      Result.Add_Test
+        (Caller.Create
+           ("uncertain recurrence invalid inputs",
+            Uncertain_Tests.Recurrence_Invalid'Access));
       return Result;
    end Suite;
    function Run is new AUnit.Run.Test_Runner_With_Status (Suite);

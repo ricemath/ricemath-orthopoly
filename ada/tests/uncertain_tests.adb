@@ -150,34 +150,67 @@ package body Uncertain_Tests is
       end;
    end Check_Row;
 
-   --  Rows of the recurrence coefficient forms. Ada has no _u overload for
-   --  these names yet (the Rust tests replay them), so only these exact
-   --  names are skipped, and the number skipped is printed.
-   function Is_Skipped (Line : String) return Boolean is
-      Tab : constant Natural :=
-        Ada.Strings.Fixed.Index (Line, [1 => ASCII.HT]);
+   --  A recurrence row: the value and each gradient over the family
+   --  parameters of alpha_k or beta_k, at the tolerance of the Rust test.
+   function Is_Recurrence (Line : String) return Boolean
+   is (Line'Length > 11
+       and then Line (Line'First .. Line'First + 10) = "recurrence_");
+
+   procedure Check_Recurrence_Row (Line : String);
+   procedure Check_Recurrence_Row (Line : String) is
+      Stop : array (0 .. 5) of Natural := [others => 0];
+      Tabs : Natural := 0;
    begin
-      if Tab = 0 then
-         return False;
-      end if;
+      Stop (0) := Line'First - 1;
+      for I in Line'Range loop
+         if Line (I) = ASCII.HT then
+            Tabs := Tabs + 1;
+            Stop (Tabs) := I;
+         end if;
+      end loop;
       declare
-         Name : constant String := Line (Line'First .. Tab - 1);
+         Name  : constant String := Line (Line'First .. Stop (1) - 1);
+         Kind  : constant String := Line (Stop (1) + 1 .. Stop (2) - 1);
+         K     : constant Natural :=
+           Natural'Value (Line (Stop (2) + 1 .. Stop (3) - 1));
+         Ins   : constant String := Line (Stop (3) + 1 .. Stop (4) - 1);
+         Grad  : constant String := Line (Stop (4) + 1 .. Line'Last);
+         Is_J  : constant Boolean := Ada.Strings.Fixed.Index (Name, "jacobi") > 0;
+         Is_G  : constant Boolean :=
+           Ada.Strings.Fixed.Index (Name, "gegenbauer") > 0;
+         Fam   : constant Base.Family_Kind :=
+           (if Is_J then Base.Jacobi
+            elsif Is_G then Base.Gegenbauer
+            else Base.Laguerre);
+         P1    : constant U.Measured := U.Make (Number (Ins, 1), Sigma);
+         P2    : constant U.Measured :=
+           (if Is_J then U.Make (Number (Ins, 2), Sigma)
+            else U.Make (0.0, 0.0));
+         Got   : constant U.Coefficient_Pair :=
+           U.Recurrence_Coefficients (Fam, K, P1, P2);
+         Item  : constant U.Result :=
+           (if Name (Name'Last - 4 .. Name'Last) = "alpha"
+            then Got.Alpha
+            else Got.Beta);
+         G     : constant U.Gradient := U.Gradient_Of (Item);
       begin
-         return
-           Name = "recurrence_gegenbauer_alpha"
-           or else Name = "recurrence_gegenbauer_beta"
-           or else Name = "recurrence_jacobi_alpha"
-           or else Name = "recurrence_jacobi_beta"
-           or else Name = "recurrence_laguerre_alpha"
-           or else Name = "recurrence_laguerre_beta";
+         if Kind = "value" then
+            Assert (Near (U.Value (Item), Number (Grad, 1)), "value: " & Name);
+         else
+            for I in 1 .. (if Is_J then 2 else 1) loop
+               Assert
+                 (Near (G (G'First + I - 1), Number (Grad, I)),
+                  "gradient: " & Name & " " & Kind & K'Image);
+            end loop;
+         end if;
       end;
-   end Is_Skipped;
+   end Check_Recurrence_Row;
 
    procedure Reference (T : in out Test) is
       pragma Unreferenced (T);
       File    : Ada.Text_IO.File_Type;
       Rows    : Natural := 0;
-      Skipped : Natural := 0;
+      Recurrence : Natural := 0;
    begin
       --  Given the reference table, when each overload gets measured
       --  inputs, then the value is the plain result bit for bit and the
@@ -189,8 +222,9 @@ package body Uncertain_Tests is
             Line : constant String := Ada.Text_IO.Get_Line (File);
          begin
             if Line'Length > 0 and then Line (Line'First) /= '#' then
-               if Is_Skipped (Line) then
-                  Skipped := Skipped + 1;
+               if Is_Recurrence (Line) then
+                  Check_Recurrence_Row (Line);
+                  Recurrence := Recurrence + 1;
                else
                   Check_Row (Line);
                   Rows := Rows + 1;
@@ -200,9 +234,7 @@ package body Uncertain_Tests is
       end loop;
       Ada.Text_IO.Close (File);
       Assert (Rows > 500, "rows read");
-      Ada.Text_IO.Put_Line
-        ("skipped recurrence rows, no Ada overload:"
-         & Natural'Image (Skipped));
+      Assert (Recurrence = 198, "recurrence rows replayed");
    end Reference;
 
    procedure Correlated_And_Exact (T : in out Test) is
@@ -381,4 +413,34 @@ package body Uncertain_Tests is
          end;
       end loop;
    end Recurrence_Gradient;
+
+   procedure Recurrence_Invalid (T : in out Test) is
+      pragma Unreferenced (T);
+      Seen : Natural := 0;
+      R    : U.Coefficient_Pair;
+   begin
+      --  Given a bad Std_Dev, an out of range parameter or a seam
+      --  parameter, when measured, then the same exceptions as the other
+      --  uncertain functions are raised.
+      begin
+         R := U.Recurrence_Coefficients (Base.Laguerre, 2, (0.5, -1.0));
+      exception
+         when U.Bad_Std_Dev =>
+            Seen := Seen + 1;
+      end;
+      begin
+         R := U.Recurrence_Coefficients (Base.Jacobi, 2, (-2.0, 0.1), (0.5, 0.1));
+      exception
+         when U.Input_Error =>
+            Seen := Seen + 1;
+      end;
+      begin
+         R := U.Recurrence_Coefficients (Base.Gegenbauer, 2, (0.0, 0.1));
+      exception
+         when U.Input_Error =>
+            Seen := Seen + 1;
+      end;
+      Assert (Seen = 3, "three failures reported");
+      Assert (U.Available (R.Alpha) or else True, "unused");
+   end Recurrence_Invalid;
 end Uncertain_Tests;
