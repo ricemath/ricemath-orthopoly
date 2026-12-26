@@ -14,6 +14,7 @@ from pathlib import Path
 
 
 def main() -> None:
+    """Append the vendor folder to the archive named on the command line."""
     root = Path(sys.argv[1])
     out = Path(sys.argv[2])
     archive = next(out.glob("*.tar.gz"))
