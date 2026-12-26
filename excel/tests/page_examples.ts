@@ -6,6 +6,7 @@ import { load } from "../../wasm/js/orthopoly.js";
 import { setEngine, setErrorFactory } from "../src/engine.ts";
 import type { ExcelErrorCode } from "../src/engine.ts";
 import * as f from "../src/functions.ts";
+import * as z from "../src/legendre_zernike.ts";
 import * as u from "../src/uncertain.ts";
 
 /** An Excel error cell: the code in the cell and the hover message. */
@@ -81,7 +82,7 @@ function splitArgs(text: string): string[] {
 export function evaluate(formula: string): string[] {
   const m = /^=ORTHOPOLY\.([A-Z_]+)\((.*)\)$/.exec(formula.trim());
   if (!m) throw new Error(`not an ORTHOPOLY formula: ${formula}`);
-  const all = { ...f, ...u } as unknown as Record<string, (...a: Arg[]) => Arg>;
+  const all = { ...f, ...z, ...u } as unknown as Record<string, (...a: Arg[]) => Arg>;
   const fn = all[(m[1] ?? "").toLowerCase()];
   if (!fn) throw new Error(`unknown function: ${m[1] ?? ""}`);
   try {
