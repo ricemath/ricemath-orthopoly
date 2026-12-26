@@ -9,6 +9,7 @@
 #include <winnls.h>
 #include "xll_abi.h"
 #include "ricemath_orthopoly.h"
+#include "ricemath_orthopoly_uncertain.h"
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
