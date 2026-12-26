@@ -129,6 +129,25 @@ The C library has a function `<name>_all` and a function `<name>_with_derivative
 
 **Result:** A vector with two named numbers: `alpha` and `beta`.
 
+### recurrence_coefficients_u
+
+**In plain words:** Tells you the two recurrence numbers `alpha_k` and `beta_k` of `recurrence_coefficients` for family parameters with an uncertainty, together with the uncertainty of each result. Use it when a parameter of the family is a measured number.
+
+R name: `op_recurrence_coefficients_u`.
+
+### recurrence_coefficients_propagate
+
+**In plain words:** Tells you `alpha_k` and `beta_k` with their uncertainty and the full gradient. Use it when the two family parameters are correlated or when you need the partial derivatives.
+
+R name: `op_recurrence_coefficients_propagate`.
+
+**Call:** `op_recurrence_coefficients_u(family, k, a = 0, b = 0)` and `op_recurrence_coefficients_propagate(family, k, a = 0, b = 0, std_a = 0, std_b = 0, corr = NULL)`
+
+**Inputs:** `op_recurrence_coefficients_u` takes `a` and `b` as plain numbers or as measured (S3 `uncertain`) objects. `op_recurrence_coefficients_propagate` takes plain numbers with their standard deviations and an optional 2 by 2 correlation matrix.
+
+**Result:** A list with `alpha` and `beta`. For `op_recurrence_coefficients_propagate` each has `value`, `std_dev`, `gradient` (the partial derivatives over `a` and `b`) and `note`. An invalid standard deviation raises the error class `ricemath_orthopoly_bad_std_dev`.
+
+
 ### `op_family_check`
 
 **In plain words:** Tells you if the shape parameters of a family are allowed. Use it before you build a rule.
@@ -191,7 +210,7 @@ Not in this language: legendre_p, legendre_p_with_derivative, legendre_p_all, ch
 
 In R, the functions with the prefix `op_` above cover these.
 
-Not in this language: chebyshev_t_u, chebyshev_u_u, chebyshev_u_propagate, chebyshev_t_propagate, chebyshev_t_with_derivative_u, chebyshev_t_with_derivative_propagate, chebyshev_u_with_derivative_u, chebyshev_u_with_derivative_propagate, gegenbauer_c_u, gegenbauer_c_propagate, gegenbauer_c_with_derivative_u, gegenbauer_c_with_derivative_propagate, hermite_h_u, hermite_h_propagate, hermite_h_with_derivative_u, hermite_h_with_derivative_propagate, hermite_he_u, hermite_he_propagate, hermite_he_with_derivative_u, hermite_he_with_derivative_propagate, jacobi_p_u, jacobi_p_propagate, jacobi_p_with_derivative_u, jacobi_p_with_derivative_propagate, laguerre_l_u, laguerre_l_propagate, laguerre_l_with_derivative_u, laguerre_l_with_derivative_propagate, gen_laguerre_l_u, gen_laguerre_l_propagate, gen_laguerre_l_with_derivative_u, gen_laguerre_l_with_derivative_propagate, legendre_p_u, legendre_p_propagate, legendre_p_with_derivative_u, legendre_p_with_derivative_propagate, recurrence_coefficients_u, recurrence_coefficients_propagate
+Not in this language: chebyshev_t_u, chebyshev_u_u, chebyshev_u_propagate, chebyshev_t_propagate, chebyshev_t_with_derivative_u, chebyshev_t_with_derivative_propagate, chebyshev_u_with_derivative_u, chebyshev_u_with_derivative_propagate, gegenbauer_c_u, gegenbauer_c_propagate, gegenbauer_c_with_derivative_u, gegenbauer_c_with_derivative_propagate, hermite_h_u, hermite_h_propagate, hermite_h_with_derivative_u, hermite_h_with_derivative_propagate, hermite_he_u, hermite_he_propagate, hermite_he_with_derivative_u, hermite_he_with_derivative_propagate, jacobi_p_u, jacobi_p_propagate, jacobi_p_with_derivative_u, jacobi_p_with_derivative_propagate, laguerre_l_u, laguerre_l_propagate, laguerre_l_with_derivative_u, laguerre_l_with_derivative_propagate, gen_laguerre_l_u, gen_laguerre_l_propagate, gen_laguerre_l_with_derivative_u, gen_laguerre_l_with_derivative_propagate, legendre_p_u, legendre_p_propagate, legendre_p_with_derivative_u, legendre_p_with_derivative_propagate
 
 Associated Legendre functions, spherical harmonics and Zernike polynomials: the R package does not have them yet. The C library, C#, Java, Python and Fortran have them. The R wrappers need new C glue code and tests, and these are planned as a follow-up.
 

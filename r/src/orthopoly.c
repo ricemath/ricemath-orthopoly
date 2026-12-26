@@ -399,6 +399,46 @@ SEXP C_propagate(SEXP kind, SEXP fam, SEXP nn, SEXP vals, SEXP sds, SEXP corr) {
     return res;
 }
 
+/* Measured recurrence coefficients: vals and sds hold a and b; corr is 2 x 2 row-major or NULL.
+ * Result values: list(value, std_dev, note, grad, note_text); the two outputs are alpha_k, beta_k. */
+SEXP C_recurrence_propagate(SEXP fam, SEXP kk, SEXP vals, SEXP sds, SEXP corr) {
+    err_t e;
+    size_t k;
+    clear(&e);
+    if (!to_size(kk, &k)) return bad("k", "must be a whole number >= 0");
+    if (TYPEOF(vals) != REALSXP || TYPEOF(sds) != REALSXP || XLENGTH(vals) != 2 || XLENGTH(sds) != 2)
+        return bad("parameters", "wrong number of inputs");
+    const double *c = NULL;
+    if (corr != R_NilValue) {
+        if (TYPEOF(corr) != REALSXP || XLENGTH(corr) != 4) return bad("corr", "wrong size");
+        c = REAL(corr);
+    }
+    double ov[2] = {0, 0}, os[2] = {0, 0}, og[4] = {0, 0, 0, 0};
+    uint32_t on[2] = {0, 0};
+    int32_t s = rm_orthopoly_recurrence_coefficients_propagate(asInteger(fam), k, REAL(vals), REAL(sds), c, ov, os,
+                                                               on, og, &e);
+    if (s != 0) return result(s, R_NilValue, &e);
+    SEXP r = PROTECT(allocVector(VECSXP, 5));
+    SEXP a = PROTECT(allocVector(REALSXP, 2)), b = PROTECT(allocVector(REALSXP, 2));
+    SEXP nt = PROTECT(allocVector(INTSXP, 2)), g = PROTECT(allocVector(REALSXP, 4));
+    SEXP tx = PROTECT(allocVector(STRSXP, 2));
+    for (size_t i = 0; i < 2; i++) {
+        REAL(a)[i] = ov[i];
+        REAL(b)[i] = os[i];
+        INTEGER(nt)[i] = (int)on[i];
+        SET_STRING_ELT(tx, i, mkChar(rm_orthopoly_note_text(on[i])));
+    }
+    for (size_t i = 0; i < 4; i++) REAL(g)[i] = og[i];
+    SET_VECTOR_ELT(r, 0, a);
+    SET_VECTOR_ELT(r, 1, b);
+    SET_VECTOR_ELT(r, 2, nt);
+    SET_VECTOR_ELT(r, 3, g);
+    SET_VECTOR_ELT(r, 4, tx);
+    SEXP res = result(0, r, &e);
+    UNPROTECT(6);
+    return res;
+}
+
 SEXP C_version(void) { return mkString(rm_orthopoly_version()); }
 SEXP C_max_order(void) { return ScalarReal((double)rm_orthopoly_max_order()); }
 SEXP C_status_name(SEXP s) { return mkString(rm_orthopoly_status_name(asInteger(s))); }
@@ -418,6 +458,7 @@ static const R_CallMethodDef calls[] = {
     {"C_recurrence_table", (DL_FUNC)&C_recurrence_table, 4},
     {"C_discrete", (DL_FUNC)&C_discrete, 4},
     {"C_propagate", (DL_FUNC)&C_propagate, 6},
+    {"C_recurrence_propagate", (DL_FUNC)&C_recurrence_propagate, 5},
     {"C_version", (DL_FUNC)&C_version, 0},
     {"C_max_order", (DL_FUNC)&C_max_order, 0},
     {"C_status_name", (DL_FUNC)&C_status_name, 1},
