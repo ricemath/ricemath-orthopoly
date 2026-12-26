@@ -131,8 +131,8 @@ Root re-exports are aliases of the module functions below. C functions mirror th
 | `uncertain::legendre_p_with_derivative_propagate` | in scope | n in 0..=MAX_ORDER; finite x | E: smooth finite recurrence; O: overflow |
 | `uncertain::legendre_p_with_derivative_u` | in scope | n in 0..=MAX_ORDER; finite x | E: smooth finite recurrence; O: overflow |
 | `uncertain::new` | in scope | n in 0..=MAX_ORDER; finite x | E: smooth finite recurrence; O: overflow |
-| `uncertain::recurrence_coefficients_propagate` | in scope | n in 0..=MAX_ORDER; finite x | E: smooth finite recurrence; O: overflow |
-| `uncertain::recurrence_coefficients_u` | in scope | n in 0..=MAX_ORDER; finite x | E: smooth finite recurrence; O: overflow |
+| `uncertain::recurrence_coefficients_propagate` | in scope | k in 0..=MAX_ORDER; finite alpha,beta > -1; finite lambda > -0.5 and != 0 | R: k=0/1/general; J: alpha=beta; G: lambda=0; B/O |
+| `uncertain::recurrence_coefficients_u` | in scope | k in 0..=MAX_ORDER; finite alpha,beta > -1; finite lambda > -0.5 and != 0 | R: k=0/1/general; J: alpha=beta; G: lambda=0; B/O |
 | `uncertain::std_dev` | in scope | n in 0..=MAX_ORDER; finite x | E: smooth finite recurrence; O: overflow |
 | `uncertain::value` | in scope | n in 0..=MAX_ORDER; finite x | E: smooth finite recurrence; O: overflow |
 | `zernike::nm_to_noll` | out: uncertainty form deferred; see docs/expansion/zernike-polynomials-rs.md | n, m, rho, theta or x, y, coefficients | deferred |

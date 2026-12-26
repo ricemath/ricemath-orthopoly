@@ -79,11 +79,16 @@ static void P(replay_row)(char **fld) {
     uint32_t pn[2] = {0, 0};
     PO out;
     rm_orthopoly_error d;
-    int i = P(find)(fld[0]);
+    int i;
     int der = strcmp(fld[1], "deriv") == 0;
     size_t n = order_of(fld[2]);
     int nin, k, st_p, st_u, st_plain;
     const MO *o;
+    /* recurrence_* rows replay in Rust only: the C header has no recurrence_coefficients export. */
+    if (strncmp(fld[0], "recurrence_", 11) == 0) {
+        return;
+    }
+    i = P(find)(fld[0]);
     if (i == 9) {
         failures++;
         return;

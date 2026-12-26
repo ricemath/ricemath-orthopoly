@@ -8,15 +8,25 @@ differentiation at 50 digits. No Rust code is read or called. Run:
 """
 
 import pathlib
+from collections.abc import Callable, Iterator
+from typing import Any
 
 import mpmath
 from mpmath import mp, mpf
 
 mp.dps = 50
 
+# A real or mpmath number (the values of the reference table).
+Num = mpmath.mpf | float | int
+
+
+def _nstr(v: Num, digits: int) -> str:
+    """Format an mpf with the given digits (mpmath stubs type nstr as str | None)."""
+    return str(mp.nstr(v, digits))
+
 
 # name -> (parameter names, mpmath function of (n, params..., x))
-def _he(n: int, x: mpf) -> mpf:
+def _he(n: int, x: Num) -> Num:
     return mpmath.hermite(n, x / mp.sqrt(2)) * mp.sqrt(2) ** (-n)
 
 
@@ -40,7 +50,67 @@ PARAMS = {
 XS = ["-0.7", "0.3", "1.2"]
 
 
-def points(params: list[str]) -> object:
+# Monic recurrence coefficients (`recurrence_coefficients`): closed forms in mpmath for the
+# weights (1-x)^a (1+x)^b (Jacobi), x^a e^-x (Laguerre) and (1-x^2)^(lambda-1/2) (Gegenbauer).
+# beta_0 (the mass) is not in the table. Each row is one value and one gradient over the real
+# parameters, in the field order of the family.
+def _rec_jacobi(k: int, a: Num, b: Num) -> tuple[Any, Any]:
+    s = a + b
+    alpha = (b * b - a * a) / ((2 * k + s) * (2 * k + s + 2))
+    beta = (
+        4 * k * (k + a) * (k + b) * (k + s) / ((2 * k + s) ** 2 * (2 * k + s + 1) * (2 * k + s - 1))
+    )
+    return alpha, beta
+
+
+def _rec_laguerre(k: int, a: Num) -> tuple[Any, Any]:
+    return 2 * k + a + 1, k * (k + a)
+
+
+def _rec_gegenbauer(k: int, lam: Num) -> tuple[Any, Any]:
+    return mpf(0), k * (k + 2 * lam - 1) / (4 * (k + lam) * (k + lam - 1))
+
+
+REC = {
+    "recurrence_laguerre": (1, _rec_laguerre, [["0.5"], ["-0.5"], ["1.25"]]),
+    "recurrence_gegenbauer": (1, _rec_gegenbauer, [["0.75"], ["1.5"], ["-0.25"]]),
+    "recurrence_jacobi": (2, _rec_jacobi, [["0.5", "0.25"], ["1.25", "-0.75"], ["-0.5", "2.0"]]),
+}
+REC_ORDERS_ALPHA = [0, 1, 2, 3, 5, 8]
+REC_ORDERS_BETA = [1, 2, 3, 5, 8]
+
+
+def rec_rows() -> list[str]:
+    """Rows for the recurrence coefficients: value and gradient of alpha_k and beta_k."""
+    out = []
+    for name, (np_, f, plist) in REC.items():
+        for which, idx, orders in (("alpha", 0, REC_ORDERS_ALPHA), ("beta", 1, REC_ORDERS_BETA)):
+            for k in orders:
+                for ps in plist:
+                    args = tuple(mpf(v) for v in ps)
+                    inputs = ",".join(_nstr(a, 20) for a in args)
+
+                    def fn(
+                        *a: Num,
+                        k: int = k,
+                        idx: int = idx,
+                        f: Callable[..., tuple[Any, Any]] = f,
+                    ) -> Num:
+                        return f(k, *a)[idx]
+
+                    val = fn(*args)
+                    grads = [
+                        mpmath.diff(fn, args, tuple(1 if j == i else 0 for j in range(np_)))
+                        for i in range(np_)
+                    ]
+                    vtxt = _nstr(val, 30)
+                    out.append("\t".join([f"{name}_{which}", "value", str(k), inputs, vtxt]))
+                    gs = ",".join(_nstr(g, 30) for g in grads)
+                    out.append("\t".join([f"{name}_{which}", "deriv", str(k), inputs, gs]))
+    return out
+
+
+def points(params: list[str]) -> Iterator[tuple[Any, ...]]:
     """Yield the parameter tuples to test."""
     if not params:
         yield ()
@@ -49,16 +119,16 @@ def points(params: list[str]) -> object:
         yield tuple(mpf(PARAMS[p][i]) for p in params)
 
 
-def partial_fn(f: object, n: int) -> object:
+def partial_fn(f: Callable[..., Any], n: int) -> Callable[..., Any]:
     """Bind the order."""
 
-    def g(*a: mpf) -> mpf:
+    def g(*a: Num) -> Num:
         return f(n, *a)
 
     return g
 
 
-def partial(f: object, n: int, args: tuple, i: int, order: int) -> mpf:
+def partial(f: Callable[..., Any], n: int, args: tuple, i: int, order: int) -> Num:
     """Partial derivative of f(n, *args) with respect to argument i."""
     orders = [0] * len(args)
     orders[i] = order
@@ -75,9 +145,9 @@ def main() -> None:
                 for xs in XS:
                     args = (*ps, mpf(xs))
                     k = len(args) - 1
-                    inputs = ",".join(mp.nstr(a, 20) for a in args)
+                    inputs = ",".join(_nstr(a, 20) for a in args)
                     g = [partial(f, n, args, i, 1) for i in range(len(args))]
-                    gs = ",".join(mp.nstr(v, 30) for v in g)
+                    gs = ",".join(_nstr(v, 30) for v in g)
                     rows.append("\t".join([name, "value", str(n), inputs, gs]))
                     dx = []
                     for i in range(len(args)):
@@ -85,8 +155,9 @@ def main() -> None:
                         orders[i] += 1
                         orders[k] += 1
                         dx.append(mpmath.diff(partial_fn(f, n), args, tuple(orders)))
-                    ds = ",".join(mp.nstr(v, 30) for v in dx)
+                    ds = ",".join(_nstr(v, 30) for v in dx)
                     rows.append("\t".join([name, "deriv", str(n), inputs, ds]))
+    rows.extend(rec_rows())
     root = pathlib.Path(__file__).resolve().parents[2]
     out = root / "tests" / "data" / "uncertain_reference.tsv"
     out.write_text("\n".join(rows) + "\n", encoding="utf-8")

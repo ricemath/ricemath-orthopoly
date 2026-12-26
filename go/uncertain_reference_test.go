@@ -164,7 +164,8 @@ func TestUncertainReferenceReplay(t *testing.T) {
 	}
 	rows := 0
 	for _, line := range strings.Split(string(data), "\n") {
-		if line == "" || strings.HasPrefix(line, "#") {
+		// recurrence_* rows are replayed in Rust only: Go has no recurrence function yet.
+		if line == "" || strings.HasPrefix(line, "#") || strings.HasPrefix(line, "recurrence_") {
 			continue
 		}
 		checkRow(t, line)
