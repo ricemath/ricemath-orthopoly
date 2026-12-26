@@ -1,0 +1,4 @@
+- Plan: fix python/tests/test_uncertain.py: remove unused 'skipped' vars (vulture), cut test file under 300 lines, skip exact recurrence_ names via fixed list.
+- Then run python pytest for that file only.
+- Edited test: removed skipped var, one-line frozenset. Running pytest on file.
+- Pytest: pyrmathorthopoly not built in this sandbox (ModuleNotFoundError); ruff check passes. Committing; factory gate runs the test.

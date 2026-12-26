@@ -26,7 +26,9 @@ STD = 1e-4
 class Lin:
     """Linear measured number: terms maps a noise key to its coefficient (an offline stand-in)."""
 
-    def __init__(self, nominal: float, std_dev: float, terms: dict | None = None) -> None:
+    def __init__(
+        self, nominal: float, std_dev: float, terms: dict | None = None
+    ) -> None:
         """Store the nominal, std_dev and noise terms."""
         self.nominal, self.std_dev = nominal, std_dev
         self.terms = {id(self): std_dev} if terms is None else terms
@@ -117,10 +119,8 @@ PYTHON_MISSING_RECURRENCE = frozenset(
 def test_reference_gradients_and_bits() -> None:
     """Given the mpmath reference, when each input is measured, then bits and slopes agree."""
     checked = 0
-    skipped = 0
     for name, output, n, inputs, grad in reference_rows():
         if name in PYTHON_MISSING_RECURRENCE:
-            skipped += 1
             continue
         measured = [Lin(v, STD) for v in inputs]
         with warnings.catch_warnings():
@@ -130,7 +130,9 @@ def test_reference_gradients_and_bits() -> None:
                     result = getattr(op, name)(n, *measured)
                     plain = getattr(op, name)(n, *inputs)
                 else:
-                    result = getattr(op, name + "_with_derivative")(n, *measured).derivative
+                    result = getattr(op, name + "_with_derivative")(
+                        n, *measured
+                    ).derivative
                     plain = getattr(op, name + "_with_derivative")(n, *inputs)[1]
             except op.OrthopolyError:
                 continue
@@ -139,7 +141,12 @@ def test_reference_gradients_and_bits() -> None:
         assert result.nominal == plain
         for m, g in zip(measured, grad, strict=True):
             got = result.terms[id(m)] / STD
-            assert got == pytest.approx(g, rel=1e-9, abs=1e-9), (name, output, n, inputs)
+            assert got == pytest.approx(g, rel=1e-9, abs=1e-9), (
+                name,
+                output,
+                n,
+                inputs,
+            )
         checked += 1
     assert checked > 400
 
