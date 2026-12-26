@@ -23,6 +23,10 @@ internal static class Program
         Run("replay", () => Replay.Run(argv[0]), failures);
         Run("legendre and zernike fixtures", () => SpecialFixtures.Run(argv[1]), failures);
         Run("threads", () => Threads.Run(argv[0]), failures);
+        Run("plain overloads", PlainOverloads.Run, failures);
+        Run("measured reference", () => MeasuredReference.Run(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(argv[2]))!, "../tests/data/uncertain_reference.tsv")), failures);
+        Run("measured rules", MeasuredRules.Run, failures);
+        Run("measured readme", () => MeasuredRules.Readme(argv[2]), failures);
         foreach (string f in failures) { Console.WriteLine("FAIL " + f); }
         Console.WriteLine(failures.Count == 0 ? "all tests passed" : failures.Count + " tests failed");
         return failures.Count == 0 ? 0 : 1;
@@ -55,7 +59,7 @@ internal static class Names
     {
         string baseName = Pascal(c);
         return typeof(Orthopoly).GetMethods(BindingFlags.Public | BindingFlags.Static)
-            .Where(m => (m.Name == baseName || (single && m.Name == baseName + "F32")) && HasFloat(m) == single);
+            .Where(m => (m.Name == baseName || (single && m.Name == baseName + "F32")) && HasFloat(m) == single && !m.GetParameters().Any(p => p.ParameterType == typeof(Measured)));
     }
 }
 
@@ -369,5 +373,109 @@ internal static class SpecialFixtures
         try { Orthopoly.ZernikeRms(ReadOnlySpan<double>.Empty, ZernikeOrder.Osa, ZernikeNorm.Unit); return "no exception for empty coefficients"; }
         catch (OrthopolyException e) when (e.Kind == ErrorKind.EmptySlice) { }
         return null;
+    }
+}
+
+// Given plain calls with double and float arguments, they compile without a cast and keep their types and bits.
+internal static class PlainOverloads
+{
+    internal static string? Run()
+    {
+        double d = Orthopoly.LegendreP(3, 0.5);
+        float f = Orthopoly.LegendreP(3, 0.5f);
+        Derivative dd = Orthopoly.JacobiPWithDerivative(2, 0.5, 0.25, 0.3);
+        DerivativeF32 df = Orthopoly.JacobiPWithDerivative(2, 0.5f, 0.25f, 0.3f);
+        if (BitConverter.DoubleToUInt64Bits(d) != BitConverter.DoubleToUInt64Bits(-0.4375)) { return "plain double value changed"; }
+        if (BitConverter.SingleToUInt32Bits(f) != BitConverter.SingleToUInt32Bits(-0.4375f)) { return "plain float value changed"; }
+        return dd.Value == Orthopoly.JacobiP(2, 0.5, 0.25, 0.3) && df.Value == Orthopoly.JacobiP(2, 0.5f, 0.25f, 0.3f) ? null : "derivative value differs";
+    }
+}
+
+// Given the reference table, when the overloads run, then Value, StdDev and gradient agree with it.
+internal static class MeasuredReference
+{
+    private static bool Close(double a, double b) => Math.Abs(a - b) <= 1e-9 * Math.Max(Math.Abs(b), 1.0);
+
+    internal static string? Run(string path)
+    {
+        int rows = 0;
+        foreach (string line in File.ReadLines(path).Where(l => l.Length > 0 && l[0] != '#'))
+        {
+            string[] f = line.Split('\t');
+            nuint n = nuint.Parse(f[2], CultureInfo.InvariantCulture);
+            double[] x = f[3].Split(',').Select(t => double.Parse(t, CultureInfo.InvariantCulture)).ToArray();
+            double[] want = f[4].Split(',').Select(t => double.Parse(t, CultureInfo.InvariantCulture)).ToArray();
+            Measured[] m = x.Select(v => new Measured(v, 0.1)).ToArray();
+            MeasuredDerivative r = f[0] switch
+            {
+                "legendre_p" => Orthopoly.LegendrePWithDerivative(n, m[0]),
+                "chebyshev_t" => Orthopoly.ChebyshevTWithDerivative(n, m[0]),
+                "chebyshev_u" => Orthopoly.ChebyshevUWithDerivative(n, m[0]),
+                "hermite_h" => Orthopoly.HermiteHWithDerivative(n, m[0]),
+                "hermite_he" => Orthopoly.HermiteHeWithDerivative(n, m[0]),
+                "laguerre_l" => Orthopoly.LaguerreLWithDerivative(n, m[0]),
+                "gen_laguerre_l" => Orthopoly.GenLaguerreLWithDerivative(n, m[0], m[1]),
+                "gegenbauer_c" => Orthopoly.GegenbauerCWithDerivative(n, m[0], m[1]),
+                "jacobi_p" => Orthopoly.JacobiPWithDerivative(n, m[0], m[1], m[2]),
+                _ => throw new InvalidOperationException(f[0]),
+            };
+            MeasuredResult o = f[1] == "value" ? r.Value : r.Slope;
+            if (!o.IsAvailable) { rows++; continue; }
+            if (o.Gradient.Count != want.Length) { return line + ": gradient length"; }
+            for (int i = 0; i < want.Length; i++) { if (!Close(o.Gradient[i], want[i])) { return $"{line}: partial {i} is {o.Gradient[i]}"; } }
+            double var = 0;
+            for (int i = 0; i < want.Length; i++) { var += o.Gradient[i] * o.Gradient[i] * 0.01; }
+            if (!Close(o.StdDev, Math.Sqrt(var)) && o.Warnings.Count == 0) { return $"{line}: std_dev {o.StdDev}"; }
+            rows++;
+        }
+        Console.WriteLine($"measured reference: {rows} rows");
+        return rows > 500 ? null : "too few rows: " + rows;
+    }
+}
+
+// Given measured calls, the value has the plain bits, exact inputs give 0, bad std_dev throws, a near limit warns.
+internal static class MeasuredRules
+{
+    internal static string Example()
+    {
+        var sb = new StringBuilder();
+        sb.AppendLine(Orthopoly.LegendreP(3, 0.5).ToString(CultureInfo.InvariantCulture));
+        sb.AppendLine(Orthopoly.LegendreP(3, new Measured(0.5, 0.01)).ToString());
+        sb.AppendLine(Orthopoly.GenLaguerreL(3, new Measured(-0.95, 0.03), new Measured(0.5, 0.01)).ToString());
+        return sb.ToString();
+    }
+
+    internal static string? Readme(string readme)
+    {
+        string text = File.ReadAllText(readme).Replace("\r\n", "\n", StringComparison.Ordinal);
+        return text.Contains("```text\n" + Example() + "```", StringComparison.Ordinal) ? null : "the README example output differs from the run:\n" + Example();
+    }
+
+    internal static string? Run()
+    {
+        MeasuredResult a = Orthopoly.JacobiP(5, new Measured(0.5, 0.01), new Measured(0.25, 0.01), new Measured(0.3, 0.01));
+        if (BitConverter.DoubleToUInt64Bits(a.Value) != BitConverter.DoubleToUInt64Bits(Orthopoly.JacobiP(5, 0.5, 0.25, 0.3))) { return "value bits differ"; }
+        MeasuredResult z = Orthopoly.JacobiP(5, Measured.Exact(0.5), Measured.Exact(0.25), Measured.Exact(0.3));
+        if (z.StdDev != 0.0 || z.Warnings.Count != 0) { return "exact inputs must give std_dev 0"; }
+        foreach (double bad in new[] { -1.0, double.NaN, double.PositiveInfinity })
+        {
+            try { Orthopoly.LegendreP(3, new Measured(0.5, bad)); return "no exception for std_dev " + bad; }
+            catch (OrthopolyException e) when (e.Kind == ErrorKind.BadStdDev && e.Name == "std_dev") { }
+        }
+        MeasuredResult w = Orthopoly.GenLaguerreL(3, new Measured(-0.95, 0.03), new Measured(0.5, 0.01));
+        if (w.Warnings.Count != 1 || !w.Warnings[0].Contains("near_limit", StringComparison.Ordinal) || !w.Warnings[0].Contains("alpha", StringComparison.Ordinal) || !w.ToString().Contains("warning", StringComparison.Ordinal)) { return "no near_limit warning that names x"; }
+        try { Orthopoly.GenLaguerreL(3, new Measured(-1.5, 0.01), new Measured(0.5, 0.01)); return "no exception for a value outside the range"; }
+        catch (OrthopolyException) { }
+        double[] corr = { 1, 1, 1, 1 };
+        MeasuredResult c = Orthopoly.GenLaguerreLPropagate(4, new[] { 0.5, 1.0 }, new[] { 0.1, 0.1 }, corr);
+        MeasuredResult i = Orthopoly.GenLaguerreLPropagate(4, new[] { 0.5, 1.0 }, new[] { 0.1, 0.1 });
+        if (c.Gradient.Count != 2 || i.Gradient.Count != 2) { return "gradient length"; }
+        double g0 = c.Gradient[0], g1 = c.Gradient[1];
+        if (Math.Abs(c.StdDev - Math.Abs(0.1 * (g0 + g1))) > 1e-12 * Math.Max(1, c.StdDev)) { return "full correlation std_dev"; }
+        try { Orthopoly.LegendrePPropagate(3, new[] { 0.5, 0.5 }, new[] { 0.1 }); return "no length error"; }
+        catch (OrthopolyException e) when (e.Kind == ErrorKind.LengthMismatch) { }
+        MeasuredRecurrence rc = Orthopoly.RecurrenceCoefficients(Family.Jacobi, new Measured(0.5, 0.01), new Measured(0.25, 0.01), 3);
+        RecurrencePair rp = Orthopoly.RecurrenceCoefficients(Family.Jacobi, 0.5, 0.25, 3);
+        return rc.Alpha.Value == rp.Alpha && rc.Beta.Value == rp.Beta ? null : "recurrence bits differ";
     }
 }
