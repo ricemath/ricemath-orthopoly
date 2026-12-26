@@ -168,7 +168,7 @@ fn page_example_is_the_example_file_and_prints_the_page_output() {
         .args(["-std=c99", "-Wall", "-Wextra", "-Werror", "-pedantic", "-I"])
         .arg(root().join("capi/include"))
         .arg(root().join("capi/examples/uncertain_example.c"))
-        .arg(static_lib())
+        .arg(static_lib().expect("capi static library"))
         .args(["-ldl", "-lpthread", "-lm", "-o"])
         .arg(&exe)
         .output()

@@ -1,0 +1,1 @@
+- 23:40 clippy on capi tests now passes (static_lib returns Result). Next: fmt, focused tests with and without CARGO_TARGET_DIR, CHANGELOG line.

@@ -37,7 +37,7 @@ fn propagation_reference_replay_and_scenarios() {
     if !tool_present("cc", "--version") {
         return;
     }
-    let lib = static_lib();
+    let lib = static_lib().expect("capi static library");
     let exe = out_dir("harness").expect("temp dir").join("propagate");
     run(Command::new("cc")
         .args(["-std=c99", "-Wall", "-Wextra", "-Werror", "-pedantic", "-I"])
@@ -58,7 +58,7 @@ fn recurrence_coefficients_uncertainty_forms_in_c() {
         return;
     }
     // Given the mpmath rows, when the C forms run, then value, gradient, seam, note and status agree.
-    let lib = static_lib();
+    let lib = static_lib().expect("capi static library");
     let exe = out_dir("recurrence")
         .expect("temp dir")
         .join("recurrence_propagate");

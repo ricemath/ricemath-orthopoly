@@ -70,7 +70,7 @@ fn each_c_block_prints_the_text_block_after_it() {
     // Given the C blocks of docs/c-api.md, when each is compiled and run, then its output is the next text block.
     let root = root().expect("root");
     let page = std::fs::read_to_string(root.join("docs/c-api.md")).expect("page");
-    let lib = static_lib();
+    let lib = static_lib().expect("capi static library");
     let dir = std::env::temp_dir().join(format!("c-api-page-{}", std::process::id()));
     std::fs::create_dir_all(&dir).expect("dir");
     let blocks = pairs(&page);

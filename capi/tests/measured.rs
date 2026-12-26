@@ -143,7 +143,7 @@ fn measured_c99_harness() {
     if !tool_present("cc", "--version") {
         return;
     }
-    let lib = static_lib();
+    let lib = static_lib().expect("capi static library");
     let exe = out_dir("harness").expect("temp dir").join("measured");
     run(Command::new("cc")
         .args([
@@ -217,7 +217,7 @@ fn plain_consumer_unchanged_and_symbols_exported() {
     if !tool_present("cc", "--version") || !tool_present("nm", "--version") {
         return;
     }
-    let lib = static_lib();
+    let lib = static_lib().expect("capi static library");
     let dir = out_dir("plain").expect("temp dir");
     let exe = dir.join("smoke");
     run(Command::new("cc")
