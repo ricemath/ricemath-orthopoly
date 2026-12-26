@@ -405,9 +405,24 @@ internal static class MeasuredReference
             nuint n = nuint.Parse(f[2], CultureInfo.InvariantCulture);
             double[] x = f[3].Split(',').Select(t => double.Parse(t, CultureInfo.InvariantCulture)).ToArray();
             double[] want = f[4].Split(',').Select(t => double.Parse(t, CultureInfo.InvariantCulture)).ToArray();
-            // The C# package lacks these six recurrence alpha/beta functions; the Rust tests replay them.
-            if (f[0] is "recurrence_gegenbauer_alpha" or "recurrence_gegenbauer_beta" or "recurrence_jacobi_alpha"
-                or "recurrence_jacobi_beta" or "recurrence_laguerre_alpha" or "recurrence_laguerre_beta") { rows++; continue; }
+            if (f[0].StartsWith("recurrence_", StringComparison.Ordinal))
+            {
+                string[] parts = f[0].Split('_');
+                Family fam = parts[1] switch { "laguerre" => Family.Laguerre, "gegenbauer" => Family.Gegenbauer, "jacobi" => Family.Jacobi, _ => throw new InvalidOperationException(f[0]) };
+                double pb = x.Length > 1 ? x[1] : 0.0;
+                MeasuredRecurrence rr = Orthopoly.RecurrenceCoefficients(fam, new Measured(x[0], 0.01), new Measured(pb, 0.0), n);
+                MeasuredResult which = parts[2] == "alpha" ? rr.Alpha : rr.Beta;
+                if (f[1] == "value")
+                {
+                    if (!Close(which.Value, want[0])) { return $"{line}: value {which.Value}"; }
+                }
+                else
+                {
+                    for (int i = 0; i < want.Length; i++) { if (!Close(which.Gradient[i], want[i])) { return $"{line}: partial {i} is {which.Gradient[i]}"; } }
+                }
+                rows++;
+                continue;
+            }
             Measured[] m = x.Select(v => new Measured(v, 0.1)).ToArray();
             MeasuredDerivative r = f[0] switch
             {
@@ -477,6 +492,8 @@ internal static class MeasuredRules
         if (Math.Abs(c.StdDev - Math.Abs(0.1 * (g0 + g1))) > 1e-12 * Math.Max(1, c.StdDev)) { return "full correlation std_dev"; }
         try { Orthopoly.LegendrePPropagate(3, new[] { 0.5, 0.5 }, new[] { 0.1 }); return "no length error"; }
         catch (OrthopolyException e) when (e.Kind == ErrorKind.LengthMismatch) { }
+        try { Orthopoly.RecurrenceCoefficients(Family.Jacobi, new Measured(-1.0, 0.01), new Measured(0.25, 0.01), 3); return "no exception for an invalid Jacobi parameter"; }
+        catch (OrthopolyException e) when (e.Kind == ErrorKind.InvalidInput) { }
         MeasuredRecurrence rc = Orthopoly.RecurrenceCoefficients(Family.Jacobi, new Measured(0.5, 0.01), new Measured(0.25, 0.01), 3);
         RecurrencePair rp = Orthopoly.RecurrenceCoefficients(Family.Jacobi, 0.5, 0.25, 3);
         return rc.Alpha.Value == rp.Alpha && rc.Beta.Value == rp.Beta ? null : "recurrence bits differ";

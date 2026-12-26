@@ -125,6 +125,37 @@ sub call {
     my @result = map { _item( $_, \%out, $input ) } 0 .. $k - 1;
     return $mode eq 'pair' ? { value => $result[0], derivative => $result[1] } : $result[0];
 }
+
+# Recurrence coefficients with measured family parameters. $values and $sds hold a and b; $corr is
+# undef or a 2 by 2 array reference. The result has alpha and beta, each like a measured record.
+sub recurrence {
+    my ( $ffi, $real, $spec ) = @_;
+    my ( $code, $k, $values, $sds, $corr ) = @{$spec}{qw(code k values sds corr)};
+    my $flat;
+    if ( defined $corr ) {
+        if (   ref $corr ne 'ARRAY'
+            || @{$corr} != 2
+            || grep { ref $_ ne 'ARRAY' || @{$_} != 2 } @{$corr} )
+        {
+            _fail( 'corr', 'must be a 2 by 2 array reference' );
+        }
+        $flat = [ map { @{$_} } @{$corr} ];
+    }
+    my %out      = ( value => [ 0, 0 ], sd => [ 0, 0 ], note => [ 0, 0 ], grad => [ 0, 0, 0, 0 ] );
+    my $function = $ffi->function(
+        'rm_orthopoly_recurrence_coefficients_propagate'
+            . ( $real eq 'float' ? '_f32' : q{} ) => [
+            'sint32', 'size_t', "$real\[2]", "$real\[2]", ( defined $flat ? "$real\[]" : 'opaque' ),
+            "$real\[2]", "$real\[2]", 'uint32[2]', "$real\[4]", 'detail*'
+            ] => 'sint32'
+    );
+    my $detail = Math::RiceMath::Orthopoly::FFI::Detail->new();
+    my $status
+        = $function->call( $code, $k, $values, $sds, $flat, @out{qw(value sd note grad)}, $detail );
+    _throw_status( $status, $detail ) if $status;
+    my @result = map { _item( $_, \%out, [qw(a b)] ) } 0 .. 1;
+    return { alpha => $result[0], beta => $result[1] };
+}
 1;
 __END__
 =head1 NAME

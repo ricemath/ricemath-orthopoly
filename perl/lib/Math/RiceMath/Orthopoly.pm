@@ -217,6 +217,44 @@ sub _install {
     return;
 }
 _install();
+
+# Recurrence coefficients with uncertain family parameters (a and b). A parameter is a number or
+# { value, std_dev }; a parameter that the family does not use is exact zero.
+sub _recurrence_u {
+    my ( $real,  $family, $k ) = @_;
+    my ( $name,  @param ) = ref $family eq 'ARRAY' ? @{$family} : ($family);
+    my ( @value, @sd );
+    for my $i ( 0, 1 ) {
+        ## no critic (Subroutines::ProtectPrivateSubs) -- Same distribution; the helper stays private.
+        my ( $v, $s )
+            = Math::RiceMath::Orthopoly::Measured::_split( $i ? 'b' : 'a', $param[$i] // 0 );
+        push @value, $v;
+        push @sd,    $s;
+    }
+    my ($code) = _family($name);
+    return Math::RiceMath::Orthopoly::Measured::recurrence( $ffi, $real,
+        { code => $code, k => $k, values => \@value, sds => \@sd } );
+}
+
+sub _recurrence_propagate {
+    my ( $real, $args ) = @_;
+    my ( $name, $k, $values, $sds, $corr ) = @{$args};
+    _length( 'value',   $values, 2 );
+    _length( 'std_dev', $sds,    2 );
+    my ($code) = _family($name);
+    return Math::RiceMath::Orthopoly::Measured::recurrence( $ffi, $real,
+        { code => $code, k => $k, values => $values, sds => $sds, corr => $corr } );
+}
+
+for my $suffix ( q{}, '_f32' ) {
+    my $real = $suffix ? 'float' : 'double';
+    push @EXPORT_OK, "recurrence_coefficients_u$suffix", "recurrence_coefficients_propagate$suffix";
+    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install only the two fixed public names.
+    no strict 'refs';
+    *{"recurrence_coefficients_u$suffix"} = sub { return _recurrence_u( $real, @_ ) };
+    *{"recurrence_coefficients_propagate$suffix"}
+        = sub { return _recurrence_propagate( $real, [@_] ) };
+}
 1;
 
 __END__
@@ -1406,6 +1444,26 @@ Output:
 =head2 recurrence_coefficients_f32
 
 The single precision twin of C<< recurrence_coefficients >>. It takes the same arguments and has the limits of single precision.
+
+=head2 recurrence_coefficients_u
+
+In plain words: Gives the recurrence coefficients alpha and beta of a family when the family parameters are uncertain.
+
+Call: C<< recurrence_coefficients_u($family, $k) >>. The family is a name or an array reference such as C<< ['jacobi', {value => 1, std_dev => 0.01}, 2] >>; each parameter is a number or a hash reference with C<< value >> and C<< std_dev >>. It returns a hash reference with C<< alpha >> and C<< beta >>, each with C<< value >>, C<< std_dev >> and C<< gradient >> (the partial derivatives for the parameters a and b). Single precision: C<< recurrence_coefficients_u_f32 >>.
+
+=head2 recurrence_coefficients_u_f32
+
+The single precision twin of C<< recurrence_coefficients_u >>.
+
+=head2 recurrence_coefficients_propagate
+
+In plain words: Same as C<< recurrence_coefficients_u >>, with arrays and an optional correlation matrix.
+
+Call: C<< recurrence_coefficients_propagate($family, $k, \@values, \@std_devs, \@corr) >>. The family is a name. C<< @values >> and C<< @std_devs >> hold the parameters a and b. C<< @corr >> is a 2 by 2 array reference, or undef for independent inputs. It returns the same hash reference as C<< recurrence_coefficients_u >>. Single precision: C<< recurrence_coefficients_propagate_f32 >>.
+
+=head2 recurrence_coefficients_propagate_f32
+
+The single precision twin of C<< recurrence_coefficients_propagate >>.
 
 =head2 recurrence_table
 

@@ -68,6 +68,11 @@ public final class OverloadTest {
             double[] in = Arrays.stream(f[3].split(",")).mapToDouble(Double::parseDouble).toArray();
             double[] want = Arrays.stream(f[4].split(",")).mapToDouble(Double::parseDouble).toArray();
             boolean deriv = !f[1].equals("value");
+            if (f[0].startsWith("recurrence_")) {
+                recurrenceRow(line, f, n, in, want);
+                rows++;
+                continue;
+            }
             Propagated r = run(f[0], n, in, deriv);
             if (r == null) {
                 continue;
@@ -83,6 +88,26 @@ public final class OverloadTest {
             rows++;
         }
         check(rows > 100, "rows " + rows);
+    }
+
+    private static void recurrenceRow(String line, String[] f, long k, double[] in, double[] want) {
+        String[] parts = f[0].split("_");
+        Family family = switch (parts[1]) {
+            case "laguerre" -> Family.LAGUERRE;
+            case "gegenbauer" -> Family.GEGENBAUER;
+            case "jacobi" -> Family.JACOBI;
+            default -> throw new IllegalStateException(f[0]);
+        };
+        double[] values = {in[0], in.length > 1 ? in[1] : 0.0};
+        PropagatedPair pair = Orthopoly.recurrenceCoefficientsPropagate(family, k, values, new double[] {1.0, 1.0}, null);
+        Propagated got = parts[2].equals("alpha") ? pair.value() : pair.derivative();
+        if (f[1].equals("value")) {
+            check(Math.abs(got.value() - want[0]) <= 1e-9 * Math.max(1.0, Math.abs(want[0])), "value " + line);
+        } else {
+            for (int i = 0; i < want.length; i++) {
+                check(Math.abs(got.gradient()[i] - want[i]) <= 1e-9 * Math.max(1.0, Math.abs(want[i])), "gradient " + line);
+            }
+        }
     }
 
     private static double plainValue(String name, long n, double[] in) {
@@ -142,6 +167,12 @@ public final class OverloadTest {
             check(false, "alpha=-1 must throw");
         } catch (OrthopolyException e) {
             check("alpha".equals(e.field()), "field alpha, got " + e.field());
+        }
+        try {
+            Orthopoly.recurrenceCoefficients(Family.JACOBI, m(-1.0), m(0.5), 3);
+            check(false, "recurrence alpha=-1 must throw");
+        } catch (OrthopolyException e) {
+            check(e.kind() == ErrorKind.INVALID_INPUT, "recurrence kind, got " + e.kind());
         }
     }
 

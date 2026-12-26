@@ -116,3 +116,38 @@ end
 %!     end
 %! end
 %! assert(found);
+
+%!test
+%! % Given the recurrence rows of the table, when each row runs, then value and gradient agree.
+%! root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
+%! lines = strsplit(fileread(fullfile(root, 'tests', 'data', 'uncertain_reference.tsv')), "\n");
+%! rows = 0;
+%! for k = 1:numel(lines)
+%!     line = lines{k};
+%!     if isempty(line) || line(1) == '#' || strncmp(line, 'recurrence_', 11) == 0
+%!         continue
+%!     end
+%!     f = strsplit(line, "\t");
+%!     parts = strsplit(f{1}, '_');
+%!     codes = struct('laguerre', 5, 'gegenbauer', 6, 'jacobi', 7);
+%!     x = str2double(strsplit(f{4}, ','));
+%!     want = str2double(strsplit(f{5}, ','));
+%!     pb = 0;
+%!     if numel(x) > 1
+%!         pb = x(2);
+%!     end
+%!     r = ricemath.orthopoly.recurrence_coefficients(codes.(parts{2}), ...
+%!         struct('value', x(1), 'std_dev', 0.01), struct('value', pb, 'std_dev', 0), ...
+%!         str2double(f{3}));
+%!     item = r.(parts{3});
+%!     if strcmp(f{2}, 'value')
+%!         assert(item.value, want(1), 1e-9 * max(1, abs(want(1))));
+%!     else
+%!         assert(item.gradient(1:numel(want)), want, 1e-9 * max(1, max(abs(want))));
+%!     end
+%!     rows = rows + 1;
+%! end
+%! assert(rows > 0);
+
+%!error <invalid input>ricemath.orthopoly.recurrence_coefficients(7, ...
+%!       struct('value', -1, 'std_dev', 0.01), struct('value', 0.25, 'std_dev', 0.01), 3);

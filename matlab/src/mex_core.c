@@ -1,6 +1,7 @@
 /* MEX gateway. Copyright (c) 2026 Kevin J. Rice. */
 #include <mex.h>
 #include <math.h>
+#include <stdbool.h>
 #include <stdio.h>
 #include <string.h>
 #include "ricemath_orthopoly.h"
@@ -285,42 +286,104 @@ static void evaluate_measured(mxArray **result, int nrhs, const mxArray **prhs) 
     invalid();
 }
 
+/* measured_recurrence, family, k, values, std_devs, single: recurrence through the C uncertainty ABI. */
+static void evaluate_recurrence(mxArray **result, int nrhs, const mxArray **prhs) {
+    static const measured_binding entry = {"recurrence_coefficients", 2, 2, "a,b", NULL, NULL};
+    if (nrhs != 6 || mxGetNumberOfElements(prhs[1]) != 1 || mxGetNumberOfElements(prhs[2]) != 1) {
+        invalid();
+        return;
+    }
+    const double family = number(prhs[1], 0);
+    const double order = number(prhs[2], 0);
+    check_integer(family, 'i');
+    check_integer(order, 'n');
+    measured_check(prhs[3], 2);
+    measured_check(prhs[4], 2);
+    double out_value[2] = {0};
+    double out_dev[2] = {0};
+    double grad[4] = {0};
+    uint32_t notes[2] = {0};
+    rm_orthopoly_error detail = {0};
+    int32_t status;
+    if (mxGetScalar(prhs[5]) != 0) {
+        const float fv[2] = {(float)mxGetPr(prhs[3])[0], (float)mxGetPr(prhs[3])[1]};
+        const float fs[2] = {(float)mxGetPr(prhs[4])[0], (float)mxGetPr(prhs[4])[1]};
+        float fov[2] = {0};
+        float fos[2] = {0};
+        float fg[4] = {0};
+        status = rm_orthopoly_recurrence_coefficients_propagate_f32(
+            (int32_t)family, (size_t)order, fv, fs, NULL, fov, fos, notes, fg, &detail);
+        for (int i = 0; i < 2; ++i) { out_value[i] = fov[i]; out_dev[i] = fos[i]; }
+        for (int i = 0; i < 4; ++i) { grad[i] = fg[i]; }
+    } else {
+        status = rm_orthopoly_recurrence_coefficients_propagate(
+            (int32_t)family, (size_t)order, mxGetPr(prhs[3]), mxGetPr(prhs[4]), NULL, out_value,
+            out_dev, notes, grad, &detail);
+    }
+    if (status == RM_ORTHOPOLY_BAD_STD_DEV) {
+        mexErrMsgIdAndTxt("ricemath:orthopoly:bad_std_dev", "%s: %s", detail.name, detail.reason);
+    }
+    if (status == RM_ORTHOPOLY_UNAVAILABLE || status == RM_ORTHOPOLY_BAD_CORRELATION) {
+        mexErrMsgIdAndTxt("ricemath:orthopoly:unavailable", "%s: %s", detail.name, detail.reason);
+    }
+    slice_status(status, &detail);
+    *result = measured_result(&entry, out_value, out_dev, grad, notes);
+}
+
+static void evaluate_status_name(mxArray **result, int nrhs, const mxArray **prhs) {
+    if (nrhs != 2 || mxGetNumberOfElements(prhs[1]) != 1) { invalid(); }
+    const double status = number(prhs[1], 0);
+    check_integer(status, 'i');
+    *result = mxCreateString(rm_orthopoly_status_name((int32_t)status));
+}
+
+static void evaluate_info(const char *command, mxArray **result, int nrhs) {
+    if (nrhs != 1) { invalid(); }
+    if (strcmp(command, "version") == 0) {
+        *result = mxCreateString(rm_orthopoly_version());
+    } else if (strcmp(command, "max_order") == 0) {
+        *result = mxCreateDoubleScalar((double)rm_orthopoly_max_order());
+    } else if (strcmp(command, "functions") == 0) {
+        const size_t count = sizeof(names) / sizeof(names[0]);
+        *result = mxCreateCellMatrix((mwSize)count, 1);
+        for (size_t index = 0; index < count; ++index) {
+            mxSetCell(*result, (mwIndex)index, mxCreateString(names[index]));
+        }
+    } else { invalid(); }
+}
+
+static bool evaluate_bound(const char *command, mxArray **result, int nrhs, const mxArray **prhs) {
+    for (size_t index = 0; index < sizeof(bindings) / sizeof(bindings[0]); ++index) {
+        if (strcmp(command, bindings[index].name) == 0) {
+            evaluate(&bindings[index], result, nrhs, prhs);
+            return true;
+        }
+    }
+    for (size_t index = 0; index < sizeof(slice_bindings) / sizeof(slice_bindings[0]); ++index) {
+        if (strcmp(command, slice_bindings[index].name) == 0) {
+            evaluate_slice(&slice_bindings[index], result, nrhs, prhs);
+            return true;
+        }
+    }
+    return false;
+}
+
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
     char command[96];
     if (nlhs > 1 || nrhs < 1 || !mxIsChar(prhs[0]) ||
         mxGetString(prhs[0], command, sizeof(command)) != 0) { invalid(); }
     if (strcmp(command, "status_name") == 0) {
-        if (nrhs != 2 || mxGetNumberOfElements(prhs[1]) != 1) { invalid(); }
-        const double status = number(prhs[1], 0);
-        check_integer(status, 'i');
-        plhs[0] = mxCreateString(rm_orthopoly_status_name((int32_t)status));
+        evaluate_status_name(&plhs[0], nrhs, prhs);
+        return;
+    }
+    if (strcmp(command, "measured_recurrence") == 0) {
+        evaluate_recurrence(&plhs[0], nrhs, prhs);
         return;
     }
     if (strcmp(command, "measured") == 0) {
         evaluate_measured(&plhs[0], nrhs, prhs);
         return;
     }
-    for (size_t index = 0; index < sizeof(bindings) / sizeof(bindings[0]); ++index) {
-        if (strcmp(command, bindings[index].name) == 0) {
-            evaluate(&bindings[index], &plhs[0], nrhs, prhs);
-            return;
-        }
-    }
-    for (size_t index = 0; index < sizeof(slice_bindings) / sizeof(slice_bindings[0]); ++index) {
-        if (strcmp(command, slice_bindings[index].name) == 0) {
-            evaluate_slice(&slice_bindings[index], &plhs[0], nrhs, prhs);
-            return;
-        }
-    }
-    if (nrhs != 1) { invalid(); }
-    if (strcmp(command, "version") == 0) { plhs[0] = mxCreateString(rm_orthopoly_version()); }
-    else if (strcmp(command, "max_order") == 0) {
-        plhs[0] = mxCreateDoubleScalar((double)rm_orthopoly_max_order());
-    } else if (strcmp(command, "functions") == 0) {
-        const size_t count = sizeof(names) / sizeof(names[0]);
-        plhs[0] = mxCreateCellMatrix((mwSize)count, 1);
-        for (size_t index = 0; index < count; ++index) {
-            mxSetCell(plhs[0], (mwIndex)index, mxCreateString(names[index]));
-        }
-    } else { invalid(); }
+    if (evaluate_bound(command, &plhs[0], nrhs, prhs)) { return; }
+    evaluate_info(command, &plhs[0], nrhs);
 }

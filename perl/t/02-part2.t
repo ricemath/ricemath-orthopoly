@@ -16,7 +16,7 @@ BEGIN {
 use Math::RiceMath::Orthopoly      ();
 use Math::RiceMath::Orthopoly::FFI ();
 
-is( scalar @Math::RiceMath::Orthopoly::EXPORT_OK, 90, '45 functions in both precisions' );
+is( scalar @Math::RiceMath::Orthopoly::EXPORT_OK, 94, "47 functions in both precisions" );
 
 # Part 3 names are replayed by 03-part3.t.
 my $gauss_re = qr/\Agauss_(?:legendre|lobatto|radau)/xms;

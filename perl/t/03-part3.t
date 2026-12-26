@@ -16,7 +16,8 @@ use Math::RiceMath::Orthopoly ();
 
 my $gauss_re = qr/\Agauss_(?:legendre|lobatto|radau)/xms;
 my $gauss_cl = qr/\Agauss_(?:hermite|laguerre|gen_|gegenbauer|jacobi)/xms;
-my $other_re = qr/\A(?:gen_)?laguerre_l|\Alegendre_p|\Arecurrence_|_series/xms;
+my $recur_re = qr/\Arecurrence_(?:coefficients|table)(?:_f32)?\z/xms;
+my $other_re = qr/\A(?:gen_)?laguerre_l|\Alegendre_p|$recur_re|_series/xms;
 my %public   = map { $_ => 1 }
     grep { $_ =~ $gauss_re || $_ =~ $gauss_cl || $_ =~ $other_re }
     @Math::RiceMath::Orthopoly::EXPORT_OK;

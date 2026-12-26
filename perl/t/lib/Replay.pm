@@ -235,8 +235,9 @@ sub replay_call {
 sub public_names {
     my ($type) = @_;
     my $suffix = $width{$type}{suffix};
-    my @names  = map {s/\Q$suffix\E\z//xmsr}
-        grep { ( /_f32\z/xms ? '_f32' : q{} ) eq $suffix } @Math::RiceMath::Orthopoly::EXPORT_OK;
+    my @names  = map {s/\Q$suffix\E\z//xmsr} grep {
+        ( /_f32\z/xms ? '_f32' : q{} ) eq $suffix && !/\Arecurrence_coefficients_(?:u|propagate)/xms
+    } @Math::RiceMath::Orthopoly::EXPORT_OK;
     my @sorted = sort @names, @family_names;
     return @sorted;
 }

@@ -1433,6 +1433,18 @@ All functions are in the package `ricemath.orthopoly`. Call them as `ricemath.or
 
 - **Method:** It uses closed formulas for each family.
 
+### `recurrence_coefficients_u`
+
+- **In plain words:** Tells you the two recurrence numbers `alpha_k` and `beta_k` of `recurrence_coefficients` for family parameters with an uncertainty, together with the uncertainty of each result. Use it when a parameter of the family is a measured number.
+
+- **Call:** `recurrence_coefficients(family, a, b, k)`, where `a` or `b` (or both) is a measured scalar `struct` with the fields `value` and `std_dev`. `family` and `k` stay plain numbers. The result is a `struct` with the fields `alpha` and `beta`, each a measured result with `value`, `std_dev`, `gradient` (with respect to `a` and `b`) and `unavailable`. A bad `std_dev` throws `ricemath:orthopoly:bad_std_dev`; an invalid parameter throws `ricemath:orthopoly:invalid_input`.
+
+### `recurrence_coefficients_propagate`
+
+- **In plain words:** Tells you `alpha_k` and `beta_k` with their uncertainty and the full gradient. Use it when the two family parameters are correlated or when you need the partial derivatives.
+
+- **Call:** the same call as `recurrence_coefficients_u`. The MATLAB binding passes the standard deviations with no correlation: `a` and `b` are independent. The gradient field holds the partial derivatives.
+
 ### `recurrence_table`
 
 - **In plain words:** Fills two lists with the recurrence coefficients of a family for many steps at once. Use it when you need the whole table, for example to feed `gauss_from_recurrence`.
@@ -2649,7 +2661,7 @@ To get no error, call the gateway with two outputs: `[result, err] = ricemath_or
 
 The double results have the same bits as the results of the Rust core. The test `matlab/tests/test_replay.m` replays every row of the test table through the MEX file and compares the bits, the status codes and the detail fields with the Rust results. The largest error of the Rust core against a 60-digit reference is in the [accuracy report](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/validation-report.json). Single results are the single-precision exports of the same code.
 
-Not in this language: chebyshev_t_u, chebyshev_t_propagate, chebyshev_t_with_derivative_u, chebyshev_t_with_derivative_propagate, chebyshev_u_with_derivative_u, chebyshev_u_with_derivative_propagate, gegenbauer_c_u, gegenbauer_c_propagate, gegenbauer_c_with_derivative_u, gegenbauer_c_with_derivative_propagate, hermite_h_u, hermite_h_propagate, hermite_h_with_derivative_u, hermite_h_with_derivative_propagate, hermite_he_u, hermite_he_propagate, hermite_he_with_derivative_u, hermite_he_with_derivative_propagate, jacobi_p_u, jacobi_p_propagate, jacobi_p_with_derivative_u, jacobi_p_with_derivative_propagate, laguerre_l_u, laguerre_l_propagate, laguerre_l_with_derivative_u, laguerre_l_with_derivative_propagate, gen_laguerre_l_u, gen_laguerre_l_propagate, gen_laguerre_l_with_derivative_u, gen_laguerre_l_with_derivative_propagate, legendre_p_u, legendre_p_propagate, legendre_p_with_derivative_u, legendre_p_with_derivative_propagate, recurrence_coefficients_u, recurrence_coefficients_propagate
+Not in this language: chebyshev_t_u, chebyshev_t_propagate, chebyshev_t_with_derivative_u, chebyshev_t_with_derivative_propagate, chebyshev_u_with_derivative_u, chebyshev_u_with_derivative_propagate, gegenbauer_c_u, gegenbauer_c_propagate, gegenbauer_c_with_derivative_u, gegenbauer_c_with_derivative_propagate, hermite_h_u, hermite_h_propagate, hermite_h_with_derivative_u, hermite_h_with_derivative_propagate, hermite_he_u, hermite_he_propagate, hermite_he_with_derivative_u, hermite_he_with_derivative_propagate, jacobi_p_u, jacobi_p_propagate, jacobi_p_with_derivative_u, jacobi_p_with_derivative_propagate, laguerre_l_u, laguerre_l_propagate, laguerre_l_with_derivative_u, laguerre_l_with_derivative_propagate, gen_laguerre_l_u, gen_laguerre_l_propagate, gen_laguerre_l_with_derivative_u, gen_laguerre_l_with_derivative_propagate, legendre_p_u, legendre_p_propagate, legendre_p_with_derivative_u, legendre_p_with_derivative_propagate
 
 ## Measured inputs and uncertainty
 
