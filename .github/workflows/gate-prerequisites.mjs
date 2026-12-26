@@ -230,10 +230,10 @@ if (process.argv[2] === '--check-workflows') {
   test('push and pull request CI runs the gate with pinned actions', () => {
     const workflow = readFileSync(join(root, '.github/workflows/ci.yml'), 'utf8');
     assert.match(workflow, /^name: gate$/m);
-    assert.match(workflow, /^on: \[push, pull_request\]$/m);
+    assert.match(workflow, /^on:\n  push:\n    branches: \[main, 'dev-\*', 'release\/\*\*'\]\n    tags: \['\*\*'\]\n  pull_request:\nconcurrency:\n  group: gate-\$\{\{ github\.ref \}\}\n  cancel-in-progress: \$\{\{ !startsWith\(github\.ref, 'refs\/tags\/'\) && !startsWith\(github\.ref, 'refs\/heads\/release\/'\) \}\}$/m);
     assert.match(workflow, /permissions:\n  contents: read/);
     assert.match(workflow, /jobs:\n  gate:\n    runs-on: ubuntu-24\.04/);
-    assert.equal((workflow.match(/^  \w+:$/gm) ?? []).length, 1);
+    assert.equal((workflow.slice(workflow.indexOf('\njobs:')).match(/^  \w+:$/gm) ?? []).length, 1);
     assert.match(workflow, /rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt\n\s+rustup default 1\.100\.1/);
     assert.doesNotMatch(workflow, /dtolnay\/rust-toolchain/);
     assert.match(workflow, /node-version: '22\.22\.1'/);
