@@ -49,7 +49,7 @@ type refCall func(n int, v, s []float64, corr [][]float64) (PropagatedPair, erro
 type refSingle func(n int, v, s []float64, corr [][]float64) (Propagated, error)
 
 // plainPair returns the plain value and derivative for the row.
-func plainPair(name string, n int, v []float64) (float64, float64, error) {
+func plainPair(name string, n int, v []float64) (value, deriv float64, err error) {
 	switch name {
 	case "chebyshev_t":
 		return ChebyshevTWithDerivative(n, v[0])
@@ -190,14 +190,23 @@ func TestUncertainReferenceReplayRecurrence(t *testing.T) {
 			continue
 		}
 		f := strings.Split(line, "\t")
-		k, _ := strconv.Atoi(f[2])
+		k, kerr := strconv.Atoi(f[2])
+		if kerr != nil {
+			t.Fatal(kerr)
+		}
 		vals := []float64{0, 0}
 		for i, v := range strings.Split(f[3], ",") {
-			vals[i], _ = strconv.ParseFloat(v, 64)
+			var perr error
+			if vals[i], perr = strconv.ParseFloat(v, 64); perr != nil {
+				t.Fatal(perr)
+			}
 		}
 		var want []float64
 		for _, v := range strings.Split(f[4], ",") {
-			w, _ := strconv.ParseFloat(v, 64)
+			w, werr := strconv.ParseFloat(v, 64)
+			if werr != nil {
+				t.Fatal(werr)
+			}
 			want = append(want, w)
 		}
 		kind := kinds[strings.Split(f[0], "_")[1]]
@@ -229,7 +238,10 @@ func TestUncertainReferenceReplayRecurrence(t *testing.T) {
 
 // Given measured parameters, when RecurrenceCoefficientsU runs, then the nominals have the plain bits.
 func TestRecurrenceCoefficientsUBits(t *testing.T) {
-	pa, pb, _ := RecurrenceCoefficients(Laguerre(0.5), 3)
+	pa, pb, perr := RecurrenceCoefficients(Laguerre(0.5), 3)
+	if perr != nil {
+		t.Fatal(perr)
+	}
 	r, err := RecurrenceCoefficientsU(KindLaguerre, 3, Measured{0.5, 0.01}, Measured{})
 	if err != nil || math.Float64bits(r.Alpha.Value) != math.Float64bits(pa) || math.Float64bits(r.Beta.Value) != math.Float64bits(pb) {
 		t.Fatalf("got %v %v", r, err)
