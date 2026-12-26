@@ -199,7 +199,9 @@ package body Uncertain_Tests is
       end loop;
       Ada.Text_IO.Close (File);
       Assert (Rows > 500, "rows read");
-      Ada.Text_IO.Put_Line ("skipped recurrence rows (no Ada overload):" & Natural'Image (Skipped));
+      Ada.Text_IO.Put_Line
+        ("skipped recurrence rows, no Ada overload:"
+         & Natural'Image (Skipped));
    end Reference;
 
    procedure Correlated_And_Exact (T : in out Test) is
