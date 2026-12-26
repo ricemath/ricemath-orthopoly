@@ -701,6 +701,7 @@ javac -Xlint:all -Werror --release 22 -cp target/java/classes -d target/java/tes
 JAVA_RUN="java --enable-native-access=ALL-UNNAMED -Dricemath.orthopoly.lib=$PWD/target/release/libricemath_orthopoly_capi.so -cp target/java/classes:target/java/test"
 $JAVA_RUN com.ricemath.orthopoly.ReplayTest target/java/fixture_results.tsv
 $JAVA_RUN com.ricemath.orthopoly.CoverageTest capi/include/ricemath_orthopoly.h java/README.md
+$JAVA_RUN com.ricemath.orthopoly.SpecialTest tests/fixtures
 $JAVA_RUN com.ricemath.orthopoly.ErrorThreadTest
 $JAVA_RUN com.ricemath.orthopoly.UncertainTest
 $JAVA_RUN com.ricemath.orthopoly.OverloadTest tests/data/uncertain_reference.tsv

@@ -136,6 +136,33 @@ Gegenbauer, and `alpha, beta` for Jacobi.
 | `gauss_from_recurrence` | `gauss_from_recurrence_f32` | `gauss_from_recurrence` / `gauss_from_recurrence_f32` |
 | `stieltjes` | `stieltjes_f32` | `stieltjes` / `stieltjes_f32` |
 | `lanczos` | `lanczos_f32` | `lanczos` / `lanczos_f32` |
+| `assoc_legendre_p` | `assoc_legendre_p_f32` | `assoc_legendre_p` / `assoc_legendre_p_f32` |
+| `assoc_legendre_p_with_dtheta` | `assoc_legendre_p_with_dtheta_f32` | `assoc_legendre_p_with_dtheta` / `assoc_legendre_p_with_dtheta_f32` |
+| `assoc_legendre_p_orthonormal` | `assoc_legendre_p_orthonormal_f32` | `assoc_legendre_p_orthonormal` / `assoc_legendre_p_orthonormal_f32` |
+| `assoc_legendre_p_orthonormal_with_dtheta` | `assoc_legendre_p_orthonormal_with_dtheta_f32` | `assoc_legendre_p_orthonormal_with_dtheta` / `assoc_legendre_p_orthonormal_with_dtheta_f32` |
+| `assoc_legendre_p_schmidt` | `assoc_legendre_p_schmidt_f32` | `assoc_legendre_p_schmidt` / `assoc_legendre_p_schmidt_f32` |
+| `assoc_legendre_p_schmidt_with_dtheta` | `assoc_legendre_p_schmidt_with_dtheta_f32` | `assoc_legendre_p_schmidt_with_dtheta` / `assoc_legendre_p_schmidt_with_dtheta_f32` |
+| `complex_spherical_harmonic` | `complex_spherical_harmonic_f32` | `complex_spherical_harmonic` / `complex_spherical_harmonic_f32` |
+| `real_spherical_harmonic` | `real_spherical_harmonic_f32` | `real_spherical_harmonic` / `real_spherical_harmonic_f32` |
+| `zernike_radial` | `zernike_radial_f32` | `zernike_radial` / `zernike_radial_f32` |
+| `zernike_radial_with_derivative` | `zernike_radial_with_derivative_f32` | `zernike_radial_with_derivative` / `zernike_radial_with_derivative_f32` |
+| `zernike` | `zernike_f32` | `zernike` / `zernike_f32` |
+| `zernike_with_gradient` | `zernike_with_gradient_f32` | `zernike_with_gradient` / `zernike_with_gradient_f32` |
+| `zernike_wavefront` | `zernike_wavefront_f32` | `zernike_wavefront` / `zernike_wavefront_f32` |
+| `zernike_wavefront_with_gradient` | `zernike_wavefront_with_gradient_f32` | `zernike_wavefront_with_gradient` / `zernike_wavefront_with_gradient_f32` |
+| `zernike_rms` | `zernike_rms_f32` | `zernike_rms` / `zernike_rms_f32` |
+| `zernike_rms_total` | `zernike_rms_total_f32` | `zernike_rms_total` / `zernike_rms_total_f32` |
+| `assoc_legendre_p_all` | `assoc_legendre_p_all_f32` | `assoc_legendre_p_all` / `assoc_legendre_p_all_f32` |
+| `assoc_legendre_p_orthonormal_all` | `assoc_legendre_p_orthonormal_all_f32` | `assoc_legendre_p_orthonormal_all` / `assoc_legendre_p_orthonormal_all_f32` |
+| `assoc_legendre_p_schmidt_all` | `assoc_legendre_p_schmidt_all_f32` | `assoc_legendre_p_schmidt_all` / `assoc_legendre_p_schmidt_all_f32` |
+| `zernike_fit` | `zernike_fit_f32` | `zernike_fit` / `zernike_fit_f32` |
+| `zernike_osa_to_nm` | none | `zernike_osa_to_nm` |
+| `zernike_noll_to_nm` | none | `zernike_noll_to_nm` |
+| `zernike_nm_to_osa` | none | `zernike_nm_to_osa` |
+| `zernike_nm_to_noll` | none | `zernike_nm_to_noll` |
+| `zernike_fit_work_len` | none | `zernike_fit_work_len` |
+
+The enums `Phase`, `Norm` and `Order` give the options of the Legendre and Zernike functions: `Phase.CONDON_SHORTLEY` or `Phase.OMITTED`, `Norm.UNIT` or `Norm.ORTHONORMAL`, `Order.OSA` or `Order.NOLL`. The ctypes layer has these functions. The compiled pyo3 module does not have them yet.
 
 The remaining call signatures and results (the same for their f32 twins) are:
 

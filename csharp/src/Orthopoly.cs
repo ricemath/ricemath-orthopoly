@@ -894,6 +894,411 @@ public static unsafe partial class Orthopoly
     /// <summary>The largest supported polynomial order.</summary>
     public static nuint MaxOrder() => Native.max_order();
 
+    /// <summary>Associated Legendre function of degree l and order m at x = cos(theta).</summary>
+    public static double AssocLegendreP(nuint l, nuint m, double x, Phase phase)
+    {
+        NativeError e; double v;
+        int status = Native.assoc_legendre_p(l, m, x, (int)phase, &v, &e);
+        Check(status, &e);
+        return v;
+    }
+
+    /// <summary>Associated Legendre function and its derivative in theta.</summary>
+    public static Derivative AssocLegendrePWithDtheta(nuint l, nuint m, double theta, Phase phase)
+    {
+        NativeError e; double v; double d;
+        int status = Native.assoc_legendre_p_with_dtheta(l, m, theta, (int)phase, &v, &d, &e);
+        Check(status, &e);
+        return new Derivative(v, d);
+    }
+
+    /// <summary>Table of degrees 0 to lmax; the item (l, m) is at l*(l+1)/2+m.</summary>
+    public static double[] AssocLegendrePAll(int lmax, double x, Phase phase)
+    {
+        var r = new double[(lmax + 1) * (lmax + 2) / 2]; NativeError e; int status;
+        fixed (double* p = r) { status = Native.assoc_legendre_p_all((nuint)lmax, x, (int)phase, p, (nuint)r.Length, &e); }
+        Check(status, &e);
+        return r;
+    }
+
+    /// <summary>Associated Legendre function of degree l and order m at x = cos(theta).</summary>
+    public static double AssocLegendrePOrthonormal(nuint l, nuint m, double x, Phase phase)
+    {
+        NativeError e; double v;
+        int status = Native.assoc_legendre_p_orthonormal(l, m, x, (int)phase, &v, &e);
+        Check(status, &e);
+        return v;
+    }
+
+    /// <summary>Associated Legendre function and its derivative in theta.</summary>
+    public static Derivative AssocLegendrePOrthonormalWithDtheta(nuint l, nuint m, double theta, Phase phase)
+    {
+        NativeError e; double v; double d;
+        int status = Native.assoc_legendre_p_orthonormal_with_dtheta(l, m, theta, (int)phase, &v, &d, &e);
+        Check(status, &e);
+        return new Derivative(v, d);
+    }
+
+    /// <summary>Table of degrees 0 to lmax; the item (l, m) is at l*(l+1)/2+m.</summary>
+    public static double[] AssocLegendrePOrthonormalAll(int lmax, double x, Phase phase)
+    {
+        var r = new double[(lmax + 1) * (lmax + 2) / 2]; NativeError e; int status;
+        fixed (double* p = r) { status = Native.assoc_legendre_p_orthonormal_all((nuint)lmax, x, (int)phase, p, (nuint)r.Length, &e); }
+        Check(status, &e);
+        return r;
+    }
+
+    /// <summary>Associated Legendre function of degree l and order m at x = cos(theta).</summary>
+    public static double AssocLegendrePSchmidt(nuint l, nuint m, double x, Phase phase)
+    {
+        NativeError e; double v;
+        int status = Native.assoc_legendre_p_schmidt(l, m, x, (int)phase, &v, &e);
+        Check(status, &e);
+        return v;
+    }
+
+    /// <summary>Associated Legendre function and its derivative in theta.</summary>
+    public static Derivative AssocLegendrePSchmidtWithDtheta(nuint l, nuint m, double theta, Phase phase)
+    {
+        NativeError e; double v; double d;
+        int status = Native.assoc_legendre_p_schmidt_with_dtheta(l, m, theta, (int)phase, &v, &d, &e);
+        Check(status, &e);
+        return new Derivative(v, d);
+    }
+
+    /// <summary>Table of degrees 0 to lmax; the item (l, m) is at l*(l+1)/2+m.</summary>
+    public static double[] AssocLegendrePSchmidtAll(int lmax, double x, Phase phase)
+    {
+        var r = new double[(lmax + 1) * (lmax + 2) / 2]; NativeError e; int status;
+        fixed (double* p = r) { status = Native.assoc_legendre_p_schmidt_all((nuint)lmax, x, (int)phase, p, (nuint)r.Length, &e); }
+        Check(status, &e);
+        return r;
+    }
+
+    /// <summary>Complex spherical harmonic of degree l and order m.</summary>
+    public static SphericalValue ComplexSphericalHarmonic(nuint l, nint m, double theta, double phi, Phase phase)
+    {
+        NativeError e; double re; double im;
+        int status = Native.complex_spherical_harmonic(l, m, theta, phi, (int)phase, &re, &im, &e);
+        Check(status, &e);
+        return new SphericalValue(re, im);
+    }
+
+    /// <summary>Real spherical harmonic of degree l and order m.</summary>
+    public static double RealSphericalHarmonic(nuint l, nint m, double theta, double phi, Phase phase)
+    {
+        NativeError e; double v;
+        int status = Native.real_spherical_harmonic(l, m, theta, phi, (int)phase, &v, &e);
+        Check(status, &e);
+        return v;
+    }
+
+    /// <summary>Radial Zernike polynomial R(n, m) at rho in [0, 1].</summary>
+    public static double ZernikeRadial(nuint n, nint m, double rho)
+    {
+        NativeError e; double v;
+        int status = Native.zernike_radial(n, m, rho, &v, &e);
+        Check(status, &e);
+        return v;
+    }
+
+    /// <summary>Radial Zernike polynomial and its derivative in rho.</summary>
+    public static Derivative ZernikeRadialWithDerivative(nuint n, nint m, double rho)
+    {
+        NativeError e; double v; double d;
+        int status = Native.zernike_radial_with_derivative(n, m, rho, &v, &d, &e);
+        Check(status, &e);
+        return new Derivative(v, d);
+    }
+
+    /// <summary>Zernike polynomial at polar (rho, theta).</summary>
+    public static double Zernike(nuint n, nint m, double rho, double theta, ZernikeNorm norm)
+    {
+        NativeError e; double v;
+        int status = Native.zernike(n, m, rho, theta, (int)norm, &v, &e);
+        Check(status, &e);
+        return v;
+    }
+
+    /// <summary>Zernike polynomial and its Cartesian gradient at (x, y).</summary>
+    public static Gradient ZernikeWithGradient(nuint n, nint m, double x, double y, ZernikeNorm norm)
+    {
+        NativeError e; double v; double dx; double dy;
+        int status = Native.zernike_with_gradient(n, m, x, y, (int)norm, &v, &dx, &dy, &e);
+        Check(status, &e);
+        return new Gradient(v, dx, dy);
+    }
+
+    /// <summary>Wavefront sum of the terms of coeffs at polar (rho, theta).</summary>
+    public static double ZernikeWavefront(ReadOnlySpan<double> coeffs, ZernikeOrder order, ZernikeNorm norm, double rho, double theta)
+    {
+        NativeError e; double v; int status;
+        fixed (double* c = coeffs) { status = Native.zernike_wavefront(c, (nuint)coeffs.Length, (int)order, (int)norm, rho, theta, &v, &e); }
+        Check(status, &e);
+        return v;
+    }
+
+    /// <summary>Wavefront sum and its Cartesian gradient at (x, y).</summary>
+    public static Gradient ZernikeWavefrontWithGradient(ReadOnlySpan<double> coeffs, ZernikeOrder order, ZernikeNorm norm, double x, double y)
+    {
+        NativeError e; double v; double dx; double dy; int status;
+        fixed (double* c = coeffs) { status = Native.zernike_wavefront_with_gradient(c, (nuint)coeffs.Length, (int)order, (int)norm, x, y, &v, &dx, &dy, &e); }
+        Check(status, &e);
+        return new Gradient(v, dx, dy);
+    }
+
+    /// <summary>Least-squares fit of ncoeffs Zernike coefficients to values at the points (xs, ys).</summary>
+    public static double[] ZernikeFit(ZernikeOrder order, ZernikeNorm norm, ReadOnlySpan<double> xs, ReadOnlySpan<double> ys, ReadOnlySpan<double> values, int ncoeffs)
+    {
+        var r = new double[ncoeffs]; var work = new double[(ncoeffs + 1) * (ncoeffs + 1)]; NativeError e; int status;
+        fixed (double* px = xs) fixed (double* py = ys) fixed (double* pv = values) fixed (double* pc = r) fixed (double* pw = work)
+        {
+            status = Native.zernike_fit((int)order, (int)norm, px, py, pv, (nuint)values.Length, pc, (nuint)ncoeffs, pw, (nuint)work.Length, &e);
+        }
+        Check(status, &e);
+        return r;
+    }
+
+    /// <summary>Rms wavefront error of the coefficients, piston left out.</summary>
+    public static double ZernikeRms(ReadOnlySpan<double> coeffs, ZernikeOrder order, ZernikeNorm norm)
+    {
+        NativeError e; double v; int status;
+        fixed (double* c = coeffs) { status = Native.zernike_rms(c, (nuint)coeffs.Length, (int)order, (int)norm, &v, &e); }
+        Check(status, &e);
+        return v;
+    }
+
+    /// <summary>Rms wavefront error of the coefficients, piston kept.</summary>
+    public static double ZernikeRmsTotal(ReadOnlySpan<double> coeffs, ZernikeOrder order, ZernikeNorm norm)
+    {
+        NativeError e; double v; int status;
+        fixed (double* c = coeffs) { status = Native.zernike_rms_total(c, (nuint)coeffs.Length, (int)order, (int)norm, &v, &e); }
+        Check(status, &e);
+        return v;
+    }
+
+    /// <summary>Associated Legendre function of degree l and order m at x = cos(theta).</summary>
+    public static float AssocLegendreP(nuint l, nuint m, float x, Phase phase)
+    {
+        NativeError e; float v;
+        int status = Native.assoc_legendre_p_f32(l, m, x, (int)phase, &v, &e);
+        Check(status, &e);
+        return v;
+    }
+
+    /// <summary>Associated Legendre function and its derivative in theta.</summary>
+    public static DerivativeF32 AssocLegendrePWithDtheta(nuint l, nuint m, float theta, Phase phase)
+    {
+        NativeError e; float v; float d;
+        int status = Native.assoc_legendre_p_with_dtheta_f32(l, m, theta, (int)phase, &v, &d, &e);
+        Check(status, &e);
+        return new DerivativeF32(v, d);
+    }
+
+    /// <summary>Table of degrees 0 to lmax; the item (l, m) is at l*(l+1)/2+m.</summary>
+    public static float[] AssocLegendrePAll(int lmax, float x, Phase phase)
+    {
+        var r = new float[(lmax + 1) * (lmax + 2) / 2]; NativeError e; int status;
+        fixed (float* p = r) { status = Native.assoc_legendre_p_all_f32((nuint)lmax, x, (int)phase, p, (nuint)r.Length, &e); }
+        Check(status, &e);
+        return r;
+    }
+
+    /// <summary>Associated Legendre function of degree l and order m at x = cos(theta).</summary>
+    public static float AssocLegendrePOrthonormal(nuint l, nuint m, float x, Phase phase)
+    {
+        NativeError e; float v;
+        int status = Native.assoc_legendre_p_orthonormal_f32(l, m, x, (int)phase, &v, &e);
+        Check(status, &e);
+        return v;
+    }
+
+    /// <summary>Associated Legendre function and its derivative in theta.</summary>
+    public static DerivativeF32 AssocLegendrePOrthonormalWithDtheta(nuint l, nuint m, float theta, Phase phase)
+    {
+        NativeError e; float v; float d;
+        int status = Native.assoc_legendre_p_orthonormal_with_dtheta_f32(l, m, theta, (int)phase, &v, &d, &e);
+        Check(status, &e);
+        return new DerivativeF32(v, d);
+    }
+
+    /// <summary>Table of degrees 0 to lmax; the item (l, m) is at l*(l+1)/2+m.</summary>
+    public static float[] AssocLegendrePOrthonormalAll(int lmax, float x, Phase phase)
+    {
+        var r = new float[(lmax + 1) * (lmax + 2) / 2]; NativeError e; int status;
+        fixed (float* p = r) { status = Native.assoc_legendre_p_orthonormal_all_f32((nuint)lmax, x, (int)phase, p, (nuint)r.Length, &e); }
+        Check(status, &e);
+        return r;
+    }
+
+    /// <summary>Associated Legendre function of degree l and order m at x = cos(theta).</summary>
+    public static float AssocLegendrePSchmidt(nuint l, nuint m, float x, Phase phase)
+    {
+        NativeError e; float v;
+        int status = Native.assoc_legendre_p_schmidt_f32(l, m, x, (int)phase, &v, &e);
+        Check(status, &e);
+        return v;
+    }
+
+    /// <summary>Associated Legendre function and its derivative in theta.</summary>
+    public static DerivativeF32 AssocLegendrePSchmidtWithDtheta(nuint l, nuint m, float theta, Phase phase)
+    {
+        NativeError e; float v; float d;
+        int status = Native.assoc_legendre_p_schmidt_with_dtheta_f32(l, m, theta, (int)phase, &v, &d, &e);
+        Check(status, &e);
+        return new DerivativeF32(v, d);
+    }
+
+    /// <summary>Table of degrees 0 to lmax; the item (l, m) is at l*(l+1)/2+m.</summary>
+    public static float[] AssocLegendrePSchmidtAll(int lmax, float x, Phase phase)
+    {
+        var r = new float[(lmax + 1) * (lmax + 2) / 2]; NativeError e; int status;
+        fixed (float* p = r) { status = Native.assoc_legendre_p_schmidt_all_f32((nuint)lmax, x, (int)phase, p, (nuint)r.Length, &e); }
+        Check(status, &e);
+        return r;
+    }
+
+    /// <summary>Complex spherical harmonic of degree l and order m.</summary>
+    public static SphericalF32Value ComplexSphericalHarmonic(nuint l, nint m, float theta, float phi, Phase phase)
+    {
+        NativeError e; float re; float im;
+        int status = Native.complex_spherical_harmonic_f32(l, m, theta, phi, (int)phase, &re, &im, &e);
+        Check(status, &e);
+        return new SphericalF32Value(re, im);
+    }
+
+    /// <summary>Real spherical harmonic of degree l and order m.</summary>
+    public static float RealSphericalHarmonic(nuint l, nint m, float theta, float phi, Phase phase)
+    {
+        NativeError e; float v;
+        int status = Native.real_spherical_harmonic_f32(l, m, theta, phi, (int)phase, &v, &e);
+        Check(status, &e);
+        return v;
+    }
+
+    /// <summary>Radial Zernike polynomial R(n, m) at rho in [0, 1].</summary>
+    public static float ZernikeRadial(nuint n, nint m, float rho)
+    {
+        NativeError e; float v;
+        int status = Native.zernike_radial_f32(n, m, rho, &v, &e);
+        Check(status, &e);
+        return v;
+    }
+
+    /// <summary>Radial Zernike polynomial and its derivative in rho.</summary>
+    public static DerivativeF32 ZernikeRadialWithDerivative(nuint n, nint m, float rho)
+    {
+        NativeError e; float v; float d;
+        int status = Native.zernike_radial_with_derivative_f32(n, m, rho, &v, &d, &e);
+        Check(status, &e);
+        return new DerivativeF32(v, d);
+    }
+
+    /// <summary>Zernike polynomial at polar (rho, theta).</summary>
+    public static float Zernike(nuint n, nint m, float rho, float theta, ZernikeNorm norm)
+    {
+        NativeError e; float v;
+        int status = Native.zernike_f32(n, m, rho, theta, (int)norm, &v, &e);
+        Check(status, &e);
+        return v;
+    }
+
+    /// <summary>Zernike polynomial and its Cartesian gradient at (x, y).</summary>
+    public static GradientF32 ZernikeWithGradient(nuint n, nint m, float x, float y, ZernikeNorm norm)
+    {
+        NativeError e; float v; float dx; float dy;
+        int status = Native.zernike_with_gradient_f32(n, m, x, y, (int)norm, &v, &dx, &dy, &e);
+        Check(status, &e);
+        return new GradientF32(v, dx, dy);
+    }
+
+    /// <summary>Wavefront sum of the terms of coeffs at polar (rho, theta).</summary>
+    public static float ZernikeWavefront(ReadOnlySpan<float> coeffs, ZernikeOrder order, ZernikeNorm norm, float rho, float theta)
+    {
+        NativeError e; float v; int status;
+        fixed (float* c = coeffs) { status = Native.zernike_wavefront_f32(c, (nuint)coeffs.Length, (int)order, (int)norm, rho, theta, &v, &e); }
+        Check(status, &e);
+        return v;
+    }
+
+    /// <summary>Wavefront sum and its Cartesian gradient at (x, y).</summary>
+    public static GradientF32 ZernikeWavefrontWithGradient(ReadOnlySpan<float> coeffs, ZernikeOrder order, ZernikeNorm norm, float x, float y)
+    {
+        NativeError e; float v; float dx; float dy; int status;
+        fixed (float* c = coeffs) { status = Native.zernike_wavefront_with_gradient_f32(c, (nuint)coeffs.Length, (int)order, (int)norm, x, y, &v, &dx, &dy, &e); }
+        Check(status, &e);
+        return new GradientF32(v, dx, dy);
+    }
+
+    /// <summary>Least-squares fit of ncoeffs Zernike coefficients to values at the points (xs, ys).</summary>
+    public static float[] ZernikeFit(ZernikeOrder order, ZernikeNorm norm, ReadOnlySpan<float> xs, ReadOnlySpan<float> ys, ReadOnlySpan<float> values, int ncoeffs)
+    {
+        var r = new float[ncoeffs]; var work = new float[(ncoeffs + 1) * (ncoeffs + 1)]; NativeError e; int status;
+        fixed (float* px = xs) fixed (float* py = ys) fixed (float* pv = values) fixed (float* pc = r) fixed (float* pw = work)
+        {
+            status = Native.zernike_fit_f32((int)order, (int)norm, px, py, pv, (nuint)values.Length, pc, (nuint)ncoeffs, pw, (nuint)work.Length, &e);
+        }
+        Check(status, &e);
+        return r;
+    }
+
+    /// <summary>Rms wavefront error of the coefficients, piston left out.</summary>
+    public static float ZernikeRms(ReadOnlySpan<float> coeffs, ZernikeOrder order, ZernikeNorm norm)
+    {
+        NativeError e; float v; int status;
+        fixed (float* c = coeffs) { status = Native.zernike_rms_f32(c, (nuint)coeffs.Length, (int)order, (int)norm, &v, &e); }
+        Check(status, &e);
+        return v;
+    }
+
+    /// <summary>Rms wavefront error of the coefficients, piston kept.</summary>
+    public static float ZernikeRmsTotal(ReadOnlySpan<float> coeffs, ZernikeOrder order, ZernikeNorm norm)
+    {
+        NativeError e; float v; int status;
+        fixed (float* c = coeffs) { status = Native.zernike_rms_total_f32(c, (nuint)coeffs.Length, (int)order, (int)norm, &v, &e); }
+        Check(status, &e);
+        return v;
+    }
+
+    /// <summary>Length of the work buffer of the fit, (ncoeffs + 1)^2.</summary>
+    public static nuint ZernikeFitWorkLen(nuint ncoeffs) => Native.zernike_fit_work_len(ncoeffs);
+
+    /// <summary>Converts the Osa index j to (n, m).</summary>
+    public static ZernikeIndex ZernikeOsaToNm(nuint j)
+    {
+        NativeError e; nuint n; nint m;
+        int status = Native.zernike_osa_to_nm(j, &n, &m, &e);
+        Check(status, &e);
+        return new ZernikeIndex(n, m);
+    }
+
+    /// <summary>Converts (n, m) to the Osa index j.</summary>
+    public static nuint ZernikeNmToOsa(nuint n, nint m)
+    {
+        NativeError e; nuint j;
+        int status = Native.zernike_nm_to_osa(n, m, &j, &e);
+        Check(status, &e);
+        return j;
+    }
+
+    /// <summary>Converts the Noll index j to (n, m).</summary>
+    public static ZernikeIndex ZernikeNollToNm(nuint j)
+    {
+        NativeError e; nuint n; nint m;
+        int status = Native.zernike_noll_to_nm(j, &n, &m, &e);
+        Check(status, &e);
+        return new ZernikeIndex(n, m);
+    }
+
+    /// <summary>Converts (n, m) to the Noll index j.</summary>
+    public static nuint ZernikeNmToNoll(nuint n, nint m)
+    {
+        NativeError e; nuint j;
+        int status = Native.zernike_nm_to_noll(n, m, &j, &e);
+        Check(status, &e);
+        return j;
+    }
+
     private static void Check(int status, NativeError* e)
     {
         if (status != 0) { throw OrthopolyException.FromNative(status, e); }

@@ -653,6 +653,155 @@ Float form: `gaussLaguerreF32(int n)` returns `RuleF32`.
 
 **Result:** the largest order.
 
+### assocLegendreP
+**In plain words:** Value of the associated Legendre function of degree l and order m. Use it for the plain call first; the single-precision form takes `float` in place of `double`.
+`double assocLegendreP(long l, long m, double x, Phase phase)`
+**Inputs:** `l`: the degree, 0 or more; `m`: the order, 0 to l; `x`: the point x = cos(theta), -1 to 1; `phase`: the sign convention.
+**Result:** the value.
+
+### assocLegendrePWithDtheta
+**In plain words:** Value of the associated Legendre function and its derivative in theta. Use it for the plain call first; the single-precision form takes `float` in place of `double`.
+`Derivative assocLegendrePWithDtheta(long l, long m, double theta, Phase phase)`
+**Inputs:** `l`: the degree, 0 or more; `m`: the order, 0 to l; `theta`: the polar angle in radians; `phase`: the sign convention.
+**Result:** the value and the derivative.
+
+### assocLegendrePAll
+**In plain words:** Table of the associated Legendre function for degrees 0 to lmax. The item (l, m) is at index l*(l+1)/2+m. Use it for the plain call first; the single-precision form takes `float` in place of `double`.
+`double[] assocLegendrePAll(int lmax, double x, Phase phase)`
+**Inputs:** `lmax`: the largest degree, 0 or more; `x`: the point x = cos(theta), -1 to 1; `phase`: the sign convention.
+**Result:** an array of (lmax+1)(lmax+2)/2 values.
+
+### assocLegendrePOrthonormal
+**In plain words:** Value of the orthonormal associated Legendre function of degree l and order m. Use it for the plain call first; the single-precision form takes `float` in place of `double`.
+`double assocLegendrePOrthonormal(long l, long m, double x, Phase phase)`
+**Inputs:** `l`: the degree, 0 or more; `m`: the order, 0 to l; `x`: the point x = cos(theta), -1 to 1; `phase`: the sign convention.
+**Result:** the value.
+
+### assocLegendrePOrthonormalWithDtheta
+**In plain words:** Value of the orthonormal associated Legendre function and its derivative in theta. Use it for the plain call first; the single-precision form takes `float` in place of `double`.
+`Derivative assocLegendrePOrthonormalWithDtheta(long l, long m, double theta, Phase phase)`
+**Inputs:** `l`: the degree, 0 or more; `m`: the order, 0 to l; `theta`: the polar angle in radians; `phase`: the sign convention.
+**Result:** the value and the derivative.
+
+### assocLegendrePOrthonormalAll
+**In plain words:** Table of the orthonormal associated Legendre function for degrees 0 to lmax. The item (l, m) is at index l*(l+1)/2+m. Use it for the plain call first; the single-precision form takes `float` in place of `double`.
+`double[] assocLegendrePOrthonormalAll(int lmax, double x, Phase phase)`
+**Inputs:** `lmax`: the largest degree, 0 or more; `x`: the point x = cos(theta), -1 to 1; `phase`: the sign convention.
+**Result:** an array of (lmax+1)(lmax+2)/2 values.
+
+### assocLegendrePSchmidt
+**In plain words:** Value of the Schmidt semi-normalised associated Legendre function of degree l and order m. Use it for the plain call first; the single-precision form takes `float` in place of `double`.
+`double assocLegendrePSchmidt(long l, long m, double x, Phase phase)`
+**Inputs:** `l`: the degree, 0 or more; `m`: the order, 0 to l; `x`: the point x = cos(theta), -1 to 1; `phase`: the sign convention.
+**Result:** the value.
+
+### assocLegendrePSchmidtWithDtheta
+**In plain words:** Value of the Schmidt semi-normalised associated Legendre function and its derivative in theta. Use it for the plain call first; the single-precision form takes `float` in place of `double`.
+`Derivative assocLegendrePSchmidtWithDtheta(long l, long m, double theta, Phase phase)`
+**Inputs:** `l`: the degree, 0 or more; `m`: the order, 0 to l; `theta`: the polar angle in radians; `phase`: the sign convention.
+**Result:** the value and the derivative.
+
+### assocLegendrePSchmidtAll
+**In plain words:** Table of the Schmidt semi-normalised associated Legendre function for degrees 0 to lmax. The item (l, m) is at index l*(l+1)/2+m. Use it for the plain call first; the single-precision form takes `float` in place of `double`.
+`double[] assocLegendrePSchmidtAll(int lmax, double x, Phase phase)`
+**Inputs:** `lmax`: the largest degree, 0 or more; `x`: the point x = cos(theta), -1 to 1; `phase`: the sign convention.
+**Result:** an array of (lmax+1)(lmax+2)/2 values.
+
+### complexSphericalHarmonic
+**In plain words:** Complex spherical harmonic of degree l and order m. Use it for the plain call first; the single-precision form takes `float` in place of `double`.
+`Spherical complexSphericalHarmonic(long l, long m, double theta, double phi, Phase phase)`
+**Inputs:** `l`: the degree, 0 or more; `m`: the order, -l to l; `theta`: the polar angle in radians; `phi`: the azimuth in radians; `phase`: the sign convention.
+**Result:** the real and imaginary parts.
+
+### realSphericalHarmonic
+**In plain words:** Real spherical harmonic of degree l and order m. Use it for the plain call first; the single-precision form takes `float` in place of `double`.
+`double realSphericalHarmonic(long l, long m, double theta, double phi, Phase phase)`
+**Inputs:** `l`: the degree, 0 or more; `m`: the order, -l to l; `theta`: the polar angle in radians; `phi`: the azimuth in radians; `phase`: the sign convention.
+**Result:** the value.
+
+### zernikeRadial
+**In plain words:** Radial Zernike polynomial R(n, m) at rho. Use it for the plain call first; the single-precision form takes `float` in place of `double`.
+`double zernikeRadial(long n, long m, double rho)`
+**Inputs:** `n`: the radial degree, 0 or more; `m`: the azimuthal order, |m| at most n with n - |m| even; `rho`: the radius, 0 to 1.
+**Result:** the value.
+
+### zernikeRadialWithDerivative
+**In plain words:** Radial Zernike polynomial and its derivative in rho. Use it for the plain call first; the single-precision form takes `float` in place of `double`.
+`Derivative zernikeRadialWithDerivative(long n, long m, double rho)`
+**Inputs:** `n`: the radial degree, 0 or more; `m`: the azimuthal order, |m| at most n with n - |m| even; `rho`: the radius, 0 to 1.
+**Result:** the value and the derivative.
+
+### zernike
+**In plain words:** Zernike polynomial at the polar point (rho, theta). Use it for the plain call first; the single-precision form takes `float` in place of `double`.
+`double zernike(long n, long m, double rho, double theta, ZernikeNorm norm)`
+**Inputs:** `n`: the radial degree, 0 or more; `m`: the azimuthal order, |m| at most n with n - |m| even; `rho`: the radius, 0 to 1; `theta`: the angle in radians; `norm`: the normalisation.
+**Result:** the value.
+
+### zernikeWithGradient
+**In plain words:** Zernike polynomial and its Cartesian gradient at (x, y). Use it for the plain call first; the single-precision form takes `float` in place of `double`.
+`Gradient zernikeWithGradient(long n, long m, double x, double y, ZernikeNorm norm)`
+**Inputs:** `n`: the radial degree, 0 or more; `m`: the azimuthal order, |m| at most n with n - |m| even; `x`: the x coordinate, inside the unit disc; `y`: the y coordinate, inside the unit disc; `norm`: the normalisation.
+**Result:** the value and the gradient.
+
+### zernikeWavefront
+**In plain words:** Wavefront sum of the Zernike terms at the polar point (rho, theta). Use it for the plain call first; the single-precision form takes `float` in place of `double`.
+`double zernikeWavefront(double[] coeffs, ZernikeOrder order, ZernikeNorm norm, double rho, double theta)`
+**Inputs:** `coeffs`: the coefficients, from index 0; `order`: the index order; `norm`: the normalisation; `rho`: the radius, 0 to 1; `theta`: the angle in radians.
+**Result:** the value.
+
+### zernikeWavefrontWithGradient
+**In plain words:** Wavefront sum and its Cartesian gradient at (x, y). Use it for the plain call first; the single-precision form takes `float` in place of `double`.
+`Gradient zernikeWavefrontWithGradient(double[] coeffs, ZernikeOrder order, ZernikeNorm norm, double x, double y)`
+**Inputs:** `coeffs`: the coefficients, from index 0; `order`: the index order; `norm`: the normalisation; `x`: the x coordinate; `y`: the y coordinate.
+**Result:** the value and the gradient.
+
+### zernikeFit
+**In plain words:** Least-squares fit of ncoeffs Zernike coefficients to values at the points (xs, ys). Use it for the plain call first; the single-precision form takes `float` in place of `double`.
+`double[] zernikeFit(ZernikeOrder order, ZernikeNorm norm, double[] xs, double[] ys, double[] values, int ncoeffs)`
+**Inputs:** `order`: the index order; `norm`: the normalisation; `xs`: the x coordinates; `ys`: the y coordinates; `values`: the values at the points; `ncoeffs`: the number of coefficients, 1 or more.
+**Result:** an array of ncoeffs coefficients.
+
+### zernikeRms
+**In plain words:** Rms wavefront error of the coefficients, piston left out. Use it for the plain call first; the single-precision form takes `float` in place of `double`.
+`double zernikeRms(double[] coeffs, ZernikeOrder order, ZernikeNorm norm)`
+**Inputs:** `coeffs`: the coefficients, from index 0; `order`: the index order; `norm`: the normalisation.
+**Result:** the value.
+
+### zernikeRmsTotal
+**In plain words:** Rms wavefront error of the coefficients, piston kept. Use it for the plain call first; the single-precision form takes `float` in place of `double`.
+`double zernikeRmsTotal(double[] coeffs, ZernikeOrder order, ZernikeNorm norm)`
+**Inputs:** `coeffs`: the coefficients, from index 0; `order`: the index order; `norm`: the normalisation.
+**Result:** the value.
+
+### zernikeFitWorkLen
+**In plain words:** Length of the work buffer of the fit, (ncoeffs + 1)^2. Use it for the plain call first; the single-precision form takes `float` in place of `double`.
+`long zernikeFitWorkLen(long ncoeffs)`
+**Inputs:** `ncoeffs`: the number of coefficients.
+**Result:** the length.
+
+### zernikeOsaToNm
+**In plain words:** Converts the Osa index j to (n, m). Use it for the plain call first; the single-precision form takes `float` in place of `double`.
+`ZernikeIndex zernikeOsaToNm(long j)`
+**Inputs:** `j`: the index, 0 or more for Osa, 1 or more for Noll.
+**Result:** n and m.
+
+### zernikeNollToNm
+**In plain words:** Converts the Noll index j to (n, m). Use it for the plain call first; the single-precision form takes `float` in place of `double`.
+`ZernikeIndex zernikeNollToNm(long j)`
+**Inputs:** `j`: the index, 0 or more for Osa, 1 or more for Noll.
+**Result:** n and m.
+
+### zernikeNmToOsa
+**In plain words:** Converts (n, m) to the Osa index j. Use it for the plain call first; the single-precision form takes `float` in place of `double`.
+`long zernikeNmToOsa(long n, long m)`
+**Inputs:** `n`: the radial degree, 0 or more; `m`: the azimuthal order.
+**Result:** the index j.
+
+### zernikeNmToNoll
+**In plain words:** Converts (n, m) to the Noll index j. Use it for the plain call first; the single-precision form takes `float` in place of `double`.
+`long zernikeNmToNoll(long n, long m)`
+**Inputs:** `n`: the radial degree, 0 or more; `m`: the azimuthal order.
+**Result:** the index j.
 ## Measured inputs (uncertainty)
 
 This section is separate from the plain calls above. You do not need it to use the package.

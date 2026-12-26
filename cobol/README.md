@@ -2341,6 +2341,24 @@ CALL "rm_orthopoly_max_order" RETURNING MAX-N END-CALL
 
 **It fails when:** never.
 
+### Associated Legendre functions, spherical harmonics and Zernike polynomials
+**In plain words:** Tells you the value of an associated Legendre function, a spherical harmonic or a Zernike polynomial, with derivatives, wavefront sums and fits where the library has them. Call each one directly with `CALL`; these calls need no wrapper.
+COBOL names: `rm_orthopoly_assoc_legendre_p`, `rm_orthopoly_assoc_legendre_p_all`, `rm_orthopoly_assoc_legendre_p_all_f32`, `rm_orthopoly_assoc_legendre_p_f32`, `rm_orthopoly_assoc_legendre_p_orthonormal`, `rm_orthopoly_assoc_legendre_p_orthonormal_all`, `rm_orthopoly_assoc_legendre_p_orthonormal_all_f32`, `rm_orthopoly_assoc_legendre_p_orthonormal_f32`, `rm_orthopoly_assoc_legendre_p_orthonormal_with_dtheta`, `rm_orthopoly_assoc_legendre_p_orthonormal_with_dtheta_f32`, `rm_orthopoly_assoc_legendre_p_schmidt`, `rm_orthopoly_assoc_legendre_p_schmidt_all`, `rm_orthopoly_assoc_legendre_p_schmidt_all_f32`, `rm_orthopoly_assoc_legendre_p_schmidt_f32`, `rm_orthopoly_assoc_legendre_p_schmidt_with_dtheta`, `rm_orthopoly_assoc_legendre_p_schmidt_with_dtheta_f32`, `rm_orthopoly_assoc_legendre_p_with_dtheta`, `rm_orthopoly_assoc_legendre_p_with_dtheta_f32`, `rm_orthopoly_complex_spherical_harmonic`, `rm_orthopoly_complex_spherical_harmonic_f32`, `rm_orthopoly_real_spherical_harmonic`, `rm_orthopoly_real_spherical_harmonic_f32`, `rm_orthopoly_zernike`, `rm_orthopoly_zernike_f32`, `rm_orthopoly_zernike_fit`, `rm_orthopoly_zernike_fit_f32`, `rm_orthopoly_zernike_fit_work_len`, `rm_orthopoly_zernike_nm_to_noll`, `rm_orthopoly_zernike_nm_to_osa`, `rm_orthopoly_zernike_noll_to_nm`, `rm_orthopoly_zernike_osa_to_nm`, `rm_orthopoly_zernike_radial`, `rm_orthopoly_zernike_radial_f32`, `rm_orthopoly_zernike_radial_with_derivative`, `rm_orthopoly_zernike_radial_with_derivative_f32`, `rm_orthopoly_zernike_rms`, `rm_orthopoly_zernike_rms_f32`, `rm_orthopoly_zernike_rms_total`, `rm_orthopoly_zernike_rms_total_f32`, `rm_orthopoly_zernike_wavefront`, `rm_orthopoly_zernike_wavefront_f32`, `rm_orthopoly_zernike_wavefront_with_gradient`, `rm_orthopoly_zernike_wavefront_with_gradient_f32`, `rm_orthopoly_zernike_with_gradient`, `rm_orthopoly_zernike_with_gradient_f32`. Each name with `_f32` is the float version of the name before it.
+```cobol
+CALL "rm_orthopoly_zernike_radial"
+    USING BY VALUE N
+          BY VALUE M
+          BY VALUE RHO
+          BY REFERENCE OUT-VALUE
+          BY REFERENCE ERR-AREA
+    RETURNING RC
+END-CALL
+```
+**Inputs:** whole numbers `n`, `l` and `lmax` are `BINARY-DOUBLE UNSIGNED`; `m` is `BINARY-DOUBLE SIGNED`; `phase` (0 Condon-Shortley, 1 omitted), `norm` (0 unit, 1 orthonormal) and `order` (0 OSA, 1 Noll) are `BINARY-LONG`. Real inputs have no unit; `theta` and `phi` are in radians and `rho` is from 0 to 1. Arrays of coefficients, points and results are passed by reference with their length.
+**Result:** The status is the return value (0 means success). Results are written through the pointers you pass. The tests of `cobol/tests/test_special.cob` check `zernike_radial` against its closed form and its answer to an invalid input; the gate runs them and the other calls have the arguments of `capi/include/ricemath_orthopoly.h`.
+**It fails when:**
+- `m` is above `l`, or `n - |m|` is odd, or `rho` is not from 0 to 1 (status 1).
+- A buffer is shorter than the call needs (status 3).
 ## Functions of the C library that this page does not list
 
 Not in this language: chebyshev_t_u, chebyshev_t_with_derivative_u, chebyshev_u_u, chebyshev_u_with_derivative_u, gegenbauer_c_u, gegenbauer_c_with_derivative_u, gen_laguerre_l_u, gen_laguerre_l_with_derivative_u, hermite_h_u, hermite_h_with_derivative_u, hermite_he_u, hermite_he_with_derivative_u, jacobi_p_u, jacobi_p_with_derivative_u, laguerre_l_u, laguerre_l_with_derivative_u, legendre_p_u, legendre_p_with_derivative_u, recurrence_coefficients_u, recurrence_coefficients_propagate.

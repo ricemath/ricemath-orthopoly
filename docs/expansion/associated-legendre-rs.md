@@ -71,3 +71,7 @@ normalised copy, with a power-of-two exponent beside the values (steps of `2^64`
 - A derivative in the `phi` direction and the harmonic gradient: not added (a product of the existing calls).
 - Reference values come from `tools/oracle/gen_assoc_legendre.py` (exact integers and mpmath, 80+ digits). It does
   not use scipy: its sign and scale conventions differ, so the second route is the property tests.
+
+## Languages
+
+C (`capi/`), C# (`csharp/`), Java (`java/`) and Python ctypes (`python/`) have these functions. Python pyo3, Perl, R, Fortran, MATLAB and Excel do not have them yet; COBOL calls them directly (`cobol/README.md`).
