@@ -236,9 +236,38 @@ export async function load(source) {
       ["familySupport", "family_support", () => Array.from(result())],
       ["familyIsSymmetric", "family_is_symmetric", () => result()[0] !== 0],
     ])) r[name] = /** @param {Family} f */ f => { call(operation, ...family(f)); return convert(); };
+    /**
+     * Propagate measured family parameters (a, b) through the recurrence coefficients (independent inputs).
+     * @param {Record<string, unknown>} f @param {number} k
+     */
+    const measuredRecurrence = (f, k) => {
+      const code = familyNames.indexOf(/** @type {string} */ (f.name));
+      if (code < 0) fail(9);
+      const names = code === 7 ? ["alpha", "beta"] : code === 6 ? ["lambda"] : code === 5 ? ["alpha"] : [];
+      const pair = [0, 1].map(i => (names[i] === undefined ? [0, 0] : measuredInput(f[names[i]], names[i])));
+      const vals = pair.map(p => p[0]), devs = pair.map(p => p[1]);
+      return buffers([2, 2, 2, 2, 2, 4], [[0, vals], [1, devs]], ([pv, ps, ov, os, on, og], copy) => {
+        check(e[`rm_orthopoly_wasm_recurrence_propagate${suffix}`](code, k, pv, ps, 0, ov, os, on, og));
+        const values = copy(2), devsOut = copy(3), grads = copy(5), notes = new Uint32Array(copy(4).buffer);
+        const out = ["alpha", "beta"].map((label, j) => {
+          const kind = notes[j] & 0xff, input = names[(notes[j] >>> 8) - 1] ?? "";
+          if (kind === 2) return null;
+          /** @type {{kind: string, input: string, message: string}[]} */
+          const own = [];
+          if (kind === 1) own.push({ kind: "near_limit", input, message: `near_limit: input ${input} is within 2 standard deviations of its limit or a corner` });
+          for (const w of own) console.warn(w.message);
+          return { value: values[j], stdDev: devsOut[j], gradient: Array.from(grads.subarray(j * 2, j * 2 + 2)), warnings: own };
+        });
+        return { alpha: out[0], beta: out[1] };
+      });
+    };
     /** @param {Family} f @param {number} k */
     r.recurrenceCoefficients = (f, k) => {
       integer(k, "k");
+      const raw = /** @type {Record<string, unknown>} */ (/** @type {unknown} */ (f));
+      if (["lambda", "alpha", "beta"].some(key => typeof raw?.[key] === "object" && raw[key] !== null)) {
+        return measuredRecurrence(raw, k);
+      }
       call("recurrence_coefficients", ...family(f), k);
       const [alpha, beta] = result();
       return { alpha, beta };

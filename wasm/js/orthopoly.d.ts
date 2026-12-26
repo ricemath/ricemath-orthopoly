@@ -31,6 +31,11 @@ export interface MeasuredPair extends Array<MeasuredResult | null> {
   warnings: MeasuredWarning[];
   unavailable: { output: "value" | "derivative"; reason: string }[];
 }
+export type MeasuredFamily =
+  | { name: "laguerre"; alpha: MeasuredInput }
+  | { name: "gegenbauer"; lambda: MeasuredInput }
+  | { name: "jacobi"; alpha: MeasuredInput; beta: MeasuredInput };
+export interface MeasuredCoefficients { alpha: MeasuredResult | null; beta: MeasuredResult | null; }
 export interface AssocOptions { phase?: "condonShortley" | "omitted"; }
 export interface ZernikeOptions { norm?: "unit" | "orthonormal"; }
 export interface WavefrontOptions extends ZernikeOptions { order?: "osa" | "noll"; }
@@ -89,6 +94,7 @@ export interface Routines<A extends Float64Array | Float32Array> {
   familySupport(family: Family): [number, number];
   familyIsSymmetric(family: Family): boolean;
   recurrenceCoefficients(family: Family, k: number): Coefficients;
+  recurrenceCoefficients(family: MeasuredFamily, k: number): MeasuredCoefficients;
   recurrenceTable(family: Family, count: number): CoefficientTable<A>;
   chebyshevSeries(coeffs: ArrayLike<number>, x: number): number;
   legendreSeries(coeffs: ArrayLike<number>, x: number): number;
