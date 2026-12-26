@@ -278,7 +278,7 @@ def test_recurrence_rows_replay() -> None:
 
 
 def test_recurrence_u_measured_and_plain_bits() -> None:
-    """Given measured parameters, when called, then nominals have the plain bits and std_dev follows."""
+    """Given measured parameters, when called, then nominals match plain and std_dev follows."""
     x = Lin(0.5, 0.01)
     alpha, beta = cast("Any", op.recurrence_coefficients_u(op.Family.LAGUERRE, 3, x))
     plain = op.recurrence_coefficients(op.Family.LAGUERRE, 3, 0.5)
