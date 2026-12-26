@@ -1,7 +1,7 @@
 # Copyright 2026 Kevin J. Rice
 import enum
 from collections.abc import Iterator, Sequence
-from typing import Any, Protocol, TypeAlias, overload
+from typing import Protocol, TypeAlias, overload
 
 _Pair: TypeAlias = tuple[float, float]
 _Lists: TypeAlias = tuple[list[float], list[float]]
@@ -262,26 +262,26 @@ class RecurrencePropagated:
 def recurrence_coefficients_u(
     family: Family | int,
     k: int,
-    a: Any = 0.0,
-    b: Any = 0.0,
-) -> tuple[Any, Any]: ...
+    a: object = 0.0,
+    b: object = 0.0,
+) -> tuple[object, object]: ...
 def recurrence_coefficients_u_f32(
     family: Family | int,
     k: int,
-    a: Any = 0.0,
-    b: Any = 0.0,
-) -> tuple[Any, Any]: ...
+    a: object = 0.0,
+    b: object = 0.0,
+) -> tuple[object, object]: ...
 def recurrence_coefficients_propagate(
     family: Family | int,
     k: int,
-    a: Any = 0.0,
-    b: Any = 0.0,
+    a: object = 0.0,
+    b: object = 0.0,
 ) -> tuple[RecurrencePropagated | None, RecurrencePropagated | None]: ...
 def recurrence_coefficients_propagate_f32(
     family: Family | int,
     k: int,
-    a: Any = 0.0,
-    b: Any = 0.0,
+    a: object = 0.0,
+    b: object = 0.0,
 ) -> tuple[RecurrencePropagated | None, RecurrencePropagated | None]: ...
 def recurrence_table(
     family: Family | int,
