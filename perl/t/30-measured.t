@@ -72,11 +72,16 @@ SKIP: {
         my @p    = split /,/xms, $in;
         my @want = split /,/xms, $grad;
         my ( undef, $fam, $which ) = split /_/xms, $name;
-        my $r = Math::RiceMath::Orthopoly::recurrence_coefficients_propagate( $fam, $k,
-            [ $p[0], $p[1] // 0 ], [ 1, 1 ] );
+        my $r = Math::RiceMath::Orthopoly::recurrence_coefficients_propagate(
+            $fam, $k,
+            [ $p[0], $p[1] // 0 ],
+            [ 1,     1 ]
+        );
         $r = $r->{$which};
+
         if ( $out eq 'value' ) {
-            ok( abs( $r->{value} - $want[0] ) <= 1e-9 * ( 1 + abs $want[0] ), "$line value" ) or last;
+            ok( abs( $r->{value} - $want[0] ) <= 1e-9 * ( 1 + abs $want[0] ), "$line value" )
+                or last;
         }
         else {
             for my $i ( 0 .. $#want ) {
@@ -89,13 +94,21 @@ SKIP: {
     }
     is( $checked, 198, 'all recurrence rows were compared' );
 }
-my $ru = Math::RiceMath::Orthopoly::recurrence_coefficients_u( [ 'jacobi', { value => 0.5, std_dev => 0.01 }, 0.25 ], 3 );
+my $ru = Math::RiceMath::Orthopoly::recurrence_coefficients_u(
+    [ 'jacobi', { value => 0.5, std_dev => 0.01 }, 0.25 ], 3 );
 my $rp = Math::RiceMath::Orthopoly::recurrence_coefficients( [ 'jacobi', 0.5, 0.25 ], 3 );
-is( pack( 'd', $ru->{alpha}{value} ), pack( 'd', $rp->{alpha} ), 'recurrence alpha bits equal the plain result' );
+is( pack( 'd', $ru->{alpha}{value} ),
+    pack( 'd', $rp->{alpha} ),
+    'recurrence alpha bits equal the plain result'
+);
 
 # Scenario: Perl input errors
-ok( dies { Math::RiceMath::Orthopoly::recurrence_coefficients_u( [ 'jacobi', { value => -1, std_dev => 0.01 }, 0.25 ], 3 ) },
-    'recurrence_coefficients_u rejects an invalid parameter' );
+ok( dies {
+        Math::RiceMath::Orthopoly::recurrence_coefficients_u(
+            [ 'jacobi', { value => -1, std_dev => 0.01 }, 0.25 ], 3 )
+    },
+    'recurrence_coefficients_u rejects an invalid parameter'
+);
 for my $bad ( -1, $inf, $inf - $inf ) {
     my $e = dies { Math::RiceMath::Orthopoly::legendre_p( 2, { value => 0.5, std_dev => $bad } ) };
     ok( $e, "std_dev $bad is rejected" );
