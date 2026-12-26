@@ -205,7 +205,7 @@ def recurrence_propagate(
 def recurrence_measured(
     real: type, family: int, k: int, params: tuple[object, object]
 ) -> tuple[object | None, object | None]:
-    """Return alpha_k and beta_k as measured objects (``nominal + gradient * (input - nominal)``)."""
+    """Return alpha_k and beta_k as measured objects (nominal + gradient * delta)."""
     alpha, beta, objs = recurrence_propagate(
         real, family, k, params, name="recurrence_coefficients_u"
     )
