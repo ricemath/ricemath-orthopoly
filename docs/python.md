@@ -343,6 +343,8 @@ Gegenbauer: status = 1 (invalid_input), name = lambda, reason = must be finite, 
 ## Measured inputs
 
 A scalar argument may be an object with numeric `nominal` and `std_dev` attributes, mixed with plain numbers.
+`recurrence_coefficients_u` and `recurrence_coefficients_propagate` take the two family parameters `a` and `b` as measured objects and return `(alpha_k, beta_k)`; the second form also gives the gradient.
+
 Only the in-scope functions (see `docs/uncertainty-scope.md`) accept it, not `_all`: a measured element in a
 batch call raises `TypeError`. Plain numbers take the unchanged path first. The binding calls the C
 `_propagate` function and returns `value + sum(g[i] * (x[i] - x[i].nominal))` built with the caller's

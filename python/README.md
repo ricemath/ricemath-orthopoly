@@ -1244,6 +1244,30 @@ Output:
 
 **Method:** It uses closed formulas for each family.
 
+### `recurrence_coefficients_u`
+
+**In plain words:** Tells you the two recurrence numbers `alpha_k` and `beta_k` of `recurrence_coefficients` for family parameters with an uncertainty, together with the uncertainty of each result. Use it when a parameter of the family is a measured number.
+
+**Call:** `recurrence_coefficients_u(family: Family | int, k: int, a=0.0, b=0.0) -> tuple`. `recurrence_coefficients_u_f32` is the single precision form.
+
+**Inputs:** `family` and `k` as in `recurrence_coefficients`; `a` and `b` are the family parameters, each a number or an object with numeric `nominal` and `std_dev` attributes.
+
+**Result:** a pair `(alpha_k, beta_k)`. Each item has the bits of the plain result and carries the standard deviation through the object operators; it is `None` when the output is unavailable.
+
+**Errors:** a parameter outside its range raises the same error as the plain call (for example `lambda` equal to 0); a negative, infinite or NaN standard deviation raises the bad standard deviation error.
+
+### `recurrence_coefficients_propagate`
+
+**In plain words:** Tells you `alpha_k` and `beta_k` with their uncertainty and the full gradient. Use it when the two family parameters are correlated or when you need the partial derivatives.
+
+**Call:** `recurrence_coefficients_propagate(family: Family | int, k: int, a=0.0, b=0.0) -> tuple`. `recurrence_coefficients_propagate_f32` is the single precision form.
+
+**Inputs:** as for `recurrence_coefficients_u`.
+
+**Result:** a pair of `RecurrencePropagated` objects (or `None`), each with `value`, `std_dev`, `gradient` (two partial derivatives over `a` and `b`) and `note`.
+
+**Errors:** a parameter outside its range raises the same error as the plain call (for example `lambda` equal to 0); a negative, infinite or NaN standard deviation raises the bad standard deviation error.
+
 ### `recurrence_table`
 
 **In plain words:** Fills two lists with the recurrence coefficients of a family for many steps at once. Use it when you need the whole table, for example to feed `gauss_from_recurrence`.
@@ -3453,7 +3477,7 @@ The Python package calls the same Rust core. The tests compare the results of th
 
 The package calls the Rust crate [`ricemath-orthopoly`](https://crates.io/crates/ricemath-orthopoly). The wheel holds a compiled module.
 
-Not in this language: chebyshev_t_u, chebyshev_t_propagate, chebyshev_t_with_derivative_u, chebyshev_t_with_derivative_propagate, chebyshev_u_with_derivative_u, chebyshev_u_with_derivative_propagate, gegenbauer_c_u, gegenbauer_c_propagate, gegenbauer_c_with_derivative_u, gegenbauer_c_with_derivative_propagate, hermite_h_u, hermite_h_propagate, hermite_h_with_derivative_u, hermite_h_with_derivative_propagate, hermite_he_u, hermite_he_propagate, hermite_he_with_derivative_u, hermite_he_with_derivative_propagate, jacobi_p_u, jacobi_p_propagate, jacobi_p_with_derivative_u, jacobi_p_with_derivative_propagate, laguerre_l_u, laguerre_l_propagate, laguerre_l_with_derivative_u, laguerre_l_with_derivative_propagate, gen_laguerre_l_u, gen_laguerre_l_propagate, gen_laguerre_l_with_derivative_u, gen_laguerre_l_with_derivative_propagate, legendre_p_u, legendre_p_propagate, legendre_p_with_derivative_u, legendre_p_with_derivative_propagate, recurrence_coefficients_u, recurrence_coefficients_propagate
+Not in this language: chebyshev_t_u, chebyshev_t_propagate, chebyshev_t_with_derivative_u, chebyshev_t_with_derivative_propagate, chebyshev_u_with_derivative_u, chebyshev_u_with_derivative_propagate, gegenbauer_c_u, gegenbauer_c_propagate, gegenbauer_c_with_derivative_u, gegenbauer_c_with_derivative_propagate, hermite_h_u, hermite_h_propagate, hermite_h_with_derivative_u, hermite_h_with_derivative_propagate, hermite_he_u, hermite_he_propagate, hermite_he_with_derivative_u, hermite_he_with_derivative_propagate, jacobi_p_u, jacobi_p_propagate, jacobi_p_with_derivative_u, jacobi_p_with_derivative_propagate, laguerre_l_u, laguerre_l_propagate, laguerre_l_with_derivative_u, laguerre_l_with_derivative_propagate, gen_laguerre_l_u, gen_laguerre_l_propagate, gen_laguerre_l_with_derivative_u, gen_laguerre_l_with_derivative_propagate, legendre_p_u, legendre_p_propagate, legendre_p_with_derivative_u, legendre_p_with_derivative_propagate
 
 ## Release notes
 
