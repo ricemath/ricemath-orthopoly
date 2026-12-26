@@ -271,7 +271,9 @@ pub unsafe extern "C" fn rm_orthopoly_wasm_recurrence_propagate(
     let detail = BUFFERS.error.get();
     // SAFETY: the caller guarantees valid arrays and serialization.
     unsafe {
-        capi::uncertain::rm_orthopoly_recurrence_coefficients_propagate(family, k, value, std_dev, corr, ov, os, on, og, detail)
+        capi::uncertain::rm_orthopoly_recurrence_coefficients_propagate(
+            family, k, value, std_dev, corr, ov, os, on, og, detail,
+        )
     }
 }
 /// Propagates the two family parameters (a, b) through the recurrence coefficients of `family` at order `k`.
@@ -292,7 +294,9 @@ pub unsafe extern "C" fn rm_orthopoly_wasm_recurrence_propagate_f32(
     let detail = BUFFERS.error.get();
     // SAFETY: the caller guarantees valid arrays and serialization.
     unsafe {
-        capi::uncertain::rm_orthopoly_recurrence_coefficients_propagate_f32(family, k, value, std_dev, corr, ov, os, on, og, detail)
+        capi::uncertain::rm_orthopoly_recurrence_coefficients_propagate_f32(
+            family, k, value, std_dev, corr, ov, os, on, og, detail,
+        )
     }
 }
 /// Propagates measured inputs (parameters, then x) through routine 0 to 8; `deriv` nonzero adds the derivative output.
