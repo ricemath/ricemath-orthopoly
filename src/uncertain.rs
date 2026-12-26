@@ -138,19 +138,40 @@ impl<const N: usize> Jet<N> {
     }
     fn var(i: usize, v: f64) -> Self {
         let mut j = Self::cst(v);
-        j.g[i] = 1.0;
+        if let Some(slot) = j.g.get_mut(i) {
+            *slot = 1.0;
+        }
         j
     }
     fn inv(self) -> Self {
         let r = 1.0 / self.v;
         let mut o = Self::cst(r);
-        for i in 0..N {
-            o.g[i] = -self.g[i] * r * r;
-            for j in 0..N {
-                o.h[i][j] = -self.h[i][j] * r * r + 2.0 * self.g[i] * self.g[j] * r * r * r;
+        let rows = o.g.iter_mut().zip(o.h.iter_mut());
+        for ((og, oh), (sg, sh)) in rows.zip(self.g.iter().zip(self.h.iter())) {
+            *og = -*sg * r * r;
+            for ((ohj, shj), sgj) in oh.iter_mut().zip(sh.iter()).zip(self.g.iter()) {
+                *ohj = -*shj * r * r + 2.0 * *sg * *sgj * r * r * r;
             }
         }
         o
+    }
+    /// The product of two jets; `Div` multiplies by the reciprocal through this.
+    fn times(self, o: Self) -> Self {
+        let mut r = Self::cst(self.v * o.v);
+        let rows = r.g.iter_mut().zip(r.h.iter_mut());
+        let pairs = self
+            .g
+            .iter()
+            .zip(self.h.iter())
+            .zip(o.g.iter().zip(o.h.iter()));
+        for ((rg, rh), ((sg, sh), (og, oh))) in rows.zip(pairs) {
+            *rg = *sg * o.v + self.v * *og;
+            let cols = rh.iter_mut().zip(sh.iter().zip(oh.iter()));
+            for ((rhj, (shj, ohj)), (sgj, ogj)) in cols.zip(self.g.iter().zip(o.g.iter())) {
+                *rhj = *shj * o.v + *sg * *ogj + *sgj * *og + self.v * *ohj;
+            }
+        }
+        r
     }
 }
 
@@ -158,10 +179,15 @@ impl<const N: usize> Add for Jet<N> {
     type Output = Self;
     fn add(mut self, o: Self) -> Self {
         self.v += o.v;
-        for i in 0..N {
-            self.g[i] += o.g[i];
-            for j in 0..N {
-                self.h[i][j] += o.h[i][j];
+        for ((sg, sh), (og, oh)) in self
+            .g
+            .iter_mut()
+            .zip(self.h.iter_mut())
+            .zip(o.g.iter().zip(o.h.iter()))
+        {
+            *sg += *og;
+            for (shj, ohj) in sh.iter_mut().zip(oh.iter()) {
+                *shj += *ohj;
             }
         }
         self
@@ -172,10 +198,15 @@ impl<const N: usize> Sub for Jet<N> {
     type Output = Self;
     fn sub(mut self, o: Self) -> Self {
         self.v -= o.v;
-        for i in 0..N {
-            self.g[i] -= o.g[i];
-            for j in 0..N {
-                self.h[i][j] -= o.h[i][j];
+        for ((sg, sh), (og, oh)) in self
+            .g
+            .iter_mut()
+            .zip(self.h.iter_mut())
+            .zip(o.g.iter().zip(o.h.iter()))
+        {
+            *sg -= *og;
+            for (shj, ohj) in sh.iter_mut().zip(oh.iter()) {
+                *shj -= *ohj;
             }
         }
         self
@@ -185,30 +216,14 @@ impl<const N: usize> Sub for Jet<N> {
 impl<const N: usize> Mul for Jet<N> {
     type Output = Self;
     fn mul(self, o: Self) -> Self {
-        let mut r = Self::cst(self.v * o.v);
-        for i in 0..N {
-            r.g[i] = self.g[i] * o.v + self.v * o.g[i];
-            for j in 0..N {
-                r.h[i][j] = self.h[i][j] * o.v
-                    + self.g[i] * o.g[j]
-                    + self.g[j] * o.g[i]
-                    + self.v * o.h[i][j];
-            }
-        }
-        r
+        self.times(o)
     }
 }
 
 impl<const N: usize> Div for Jet<N> {
     type Output = Self;
     fn div(self, o: Self) -> Self {
-        #[expect(
-            clippy::suspicious_arithmetic_impl,
-            reason = "division is multiplication by the jet reciprocal"
-        )]
-        {
-            self * o.inv()
-        }
+        self.times(o.inv())
     }
 }
 
@@ -217,13 +232,16 @@ type Coef<const N: usize> = fn(usize, &[Jet<N>; N]) -> (Jet<N>, Jet<N>, Jet<N>);
 /// The recurrence `p_{k+1} = (A_k x + B_k) p_k - C_k p_{k-1}` in jets; the last variable is `x`.
 fn poly<const N: usize>(n: usize, v: [f64; N], coef: Coef<N>) -> Jet<N> {
     let mut vars = [Jet::<N>::cst(0.0); N];
-    for (i, slot) in vars.iter_mut().enumerate() {
-        *slot = Jet::var(i, v[i]);
+    for (i, (slot, vi)) in vars.iter_mut().zip(v.iter()).enumerate() {
+        *slot = Jet::var(i, *vi);
     }
+    let Some(&x) = vars.last() else {
+        return Jet::cst(f64::NAN);
+    };
     let (mut p0, mut p1) = (Jet::<N>::cst(0.0), Jet::<N>::cst(1.0));
     for k in 0..n {
         let (a, b, c) = coef(k, &vars);
-        let p2 = (a * vars[N - 1] + b) * p1 - c * p0;
+        let p2 = (a * x + b) * p1 - c * p0;
         if !p2.v.is_finite() {
             return Jet::cst(f64::NAN);
         }
@@ -233,8 +251,9 @@ fn poly<const N: usize>(n: usize, v: [f64; N], coef: Coef<N>) -> Jet<N> {
     p1
 }
 
+/// An order as `f64`; an order is a small integer, so the conversion is exact.
 fn k_(k: usize) -> f64 {
-    k as f64
+    f64::from(u32::try_from(k).unwrap_or(u32::MAX))
 }
 
 // Coefficient jets of each family (A_k, B_k, C_k), written from the recurrence of DLMF 18.9.1.
@@ -243,7 +262,7 @@ type J1 = Jet<1>;
 fn c_legendre(k: usize, _v: &[J1; 1]) -> (J1, J1, J1) {
     let k1 = k_(k + 1);
     (
-        J1::cst((2 * k + 1) as f64 / k1),
+        J1::cst(k_(2 * k + 1) / k1),
         J1::cst(0.0),
         J1::cst(k_(k) / k1),
     )
@@ -268,7 +287,7 @@ fn c_laguerre(k: usize, _v: &[J1; 1]) -> (J1, J1, J1) {
     let k1 = k_(k + 1);
     (
         J1::cst(-1.0 / k1),
-        J1::cst((2 * k + 1) as f64 / k1),
+        J1::cst(k_(2 * k + 1) / k1),
         J1::cst(k_(k) / k1),
     )
 }
@@ -276,7 +295,7 @@ fn c_gen_laguerre(k: usize, v: &[Jet<2>; 2]) -> (Jet<2>, Jet<2>, Jet<2>) {
     let k1 = Jet::<2>::cst(k_(k + 1));
     (
         Jet::cst(-1.0) / k1,
-        (Jet::cst((2 * k + 1) as f64) + v[0]) / k1,
+        (Jet::cst(k_(2 * k + 1)) + v[0]) / k1,
         (Jet::cst(k_(k)) + v[0]) / k1,
     )
 }
@@ -315,8 +334,8 @@ fn c_jacobi(k: usize, v: &[Jet<3>; 3]) -> (Jet<3>, Jet<3>, Jet<3>) {
 
 fn to_f64s<T: Float, const N: usize>(a: &[T; N]) -> [f64; N] {
     let mut o = [0.0; N];
-    for i in 0..N {
-        o[i] = a[i].to_f64();
+    for (oi, ai) in o.iter_mut().zip(a.iter()) {
+        *oi = ai.to_f64();
     }
     o
 }
