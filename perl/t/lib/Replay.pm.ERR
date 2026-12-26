@@ -1,0 +1,16 @@
+Perltidy version is 20260826
+
+t/lib/Replay.pm: Begin Error Output Stream
+
+There is no previous '{' to match a '}' on line 244
+244: }
+     ^
+
+Table of initial nesting level differences at closing braces.
+This might help localize brace errors IF perltidy previously formatted the file.
+line: error=[new brace level]-[old indentation level]
+232: 0
+241: -2
+There may be an extra '}' or missing '{' between lines 232 and 241
+
+295: To save a full .LOG file rerun with -g
