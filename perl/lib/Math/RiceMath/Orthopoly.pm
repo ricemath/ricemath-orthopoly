@@ -217,6 +217,40 @@ sub _install {
     return;
 }
 _install();
+
+# Recurrence coefficients with uncertain family parameters (a and b). A parameter is a number or
+# { value, std_dev }; a parameter that the family does not use is exact zero.
+sub _recurrence_u {
+    my ( $real, $family, $k ) = @_;
+    my ( $name, @param ) = ref $family eq 'ARRAY' ? @{$family} : ($family);
+    my ( @value, @sd );
+    for my $i ( 0, 1 ) {
+        my ( $v, $s ) = Math::RiceMath::Orthopoly::Measured::_split( $i ? 'b' : 'a', $param[$i] // 0 );
+        push @value, $v;
+        push @sd,    $s;
+    }
+    my ($code) = _family($name);
+    return Math::RiceMath::Orthopoly::Measured::recurrence( $ffi, $real, $code, $k, \@value, \@sd,
+        undef );
+}
+
+sub _recurrence_propagate {
+    my ( $real, $name, $k, $values, $sds, $corr ) = @_;
+    _length( 'value',   $values, 2 );
+    _length( 'std_dev', $sds,    2 );
+    my ($code) = _family($name);
+    return Math::RiceMath::Orthopoly::Measured::recurrence( $ffi, $real, $code, $k, $values, $sds,
+        $corr );
+}
+
+for my $suffix ( q{}, '_f32' ) {
+    my $real = $suffix ? 'float' : 'double';
+    push @EXPORT_OK, "recurrence_coefficients_u$suffix", "recurrence_coefficients_propagate$suffix";
+    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install only the two fixed public names.
+    no strict 'refs';
+    *{"recurrence_coefficients_u$suffix"} = sub { return _recurrence_u( $real, @_ ) };
+    *{"recurrence_coefficients_propagate$suffix"} = sub { return _recurrence_propagate( $real, @_ ) };
+}
 1;
 
 __END__
