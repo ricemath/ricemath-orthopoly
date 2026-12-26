@@ -37,7 +37,7 @@ func jet2(v, g0, g1 float64) *jet {
 
 // recurrenceJets returns the jets of (alpha_k, beta_k) in the two family parameters a and b. The
 // removable Jacobi alpha = beta seam stays the smooth rational expression.
-func recurrenceJets(kind FamilyKind, k int, a, b *jet) (*jet, *jet) {
+func recurrenceJets(kind FamilyKind, k int, a, b *jet) (alphaJet, betaJet *jet) {
 	switch kind {
 	case KindLaguerre, KindGegenbauer:
 		return recurrenceJetsOneParam(kind, k, a)
@@ -86,7 +86,7 @@ func fixedBeta(kind FamilyKind, k int) float64 {
 }
 
 // recurrenceJetsOneParam is the Laguerre and Gegenbauer case (one parameter, a).
-func recurrenceJetsOneParam(kind FamilyKind, k int, a *jet) (*jet, *jet) {
+func recurrenceJetsOneParam(kind FamilyKind, k int, a *jet) (alphaJet, betaJet *jet) {
 	c := func(v float64) *jet { return cst(2, v) }
 	n := float64(k)
 	if kind == KindLaguerre {
@@ -109,7 +109,7 @@ func recurrenceJetsOneParam(kind FamilyKind, k int, a *jet) (*jet, *jet) {
 }
 
 // recurrenceJetsJacobi is the Jacobi case.
-func recurrenceJetsJacobi(k int, a, b *jet) (*jet, *jet) {
+func recurrenceJetsJacobi(k int, a, b *jet) (alphaJet, betaJet *jet) {
 	c := func(v float64) *jet { return cst(2, v) }
 	n := float64(k)
 	s := a.add(b)
