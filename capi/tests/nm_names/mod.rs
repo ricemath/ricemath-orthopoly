@@ -44,5 +44,15 @@ pub(crate) fn nm_defined_globals(lib: &std::path::Path) -> std::io::Result<Vec<S
         .arg(lib)
         .output()?;
     let listing = String::from_utf8_lossy(&out.stdout).into_owned();
-    Ok(defined_globals(&listing, cfg!(target_vendor = "apple")))
+    let names = defined_globals(&listing, cfg!(target_vendor = "apple"));
+    if names.is_empty() {
+        let err = String::from_utf8_lossy(&out.stderr).into_owned();
+        return Err(std::io::Error::other(format!(
+            "nm -g listed no defined globals for {} (exit {}): {}",
+            lib.display(),
+            out.status,
+            err.trim()
+        )));
+    }
+    Ok(names)
 }
