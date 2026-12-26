@@ -451,22 +451,6 @@ The C header defines no callbacks, so this API needs no callback interface.
 
 **Result:** the pair alpha and beta.
 
-### recurrenceCoefficientsU
-
-**In plain words:** Tells you the two recurrence numbers `alpha_k` and `beta_k` of `recurrence_coefficients` for family parameters with an uncertainty, together with the uncertainty of each result. Use it when a parameter of the family is a measured number.
-
-`PropagatedPair recurrenceCoefficients(Family family, Measured a, Measured b, long k)`
-
-**Result:** a `PropagatedPair` with alpha (first) and beta (second). An invalid parameter throws an `OrthopolyException`.
-
-### recurrenceCoefficientsPropagate
-
-**In plain words:** Tells you `alpha_k` and `beta_k` with their uncertainty and the full gradient. Use it when the two family parameters are correlated or when you need the partial derivatives.
-
-`PropagatedPair recurrenceCoefficientsPropagate(Family family, long k, double[] values, double[] stdDevs, double[][] corr)`
-
-**Result:** a `PropagatedPair` with alpha (first) and beta (second). `corr` is a 2 by 2 matrix, or null for the identity.
-
 ### recurrenceTable
 
 **In plain words:** Fills two lists with the recurrence coefficients of a family for many steps at once. Use it when you need the whole table, for example to feed `gauss_from_recurrence`.
@@ -850,6 +834,22 @@ The eight integer-only quadrature float functions use the method suffix `F32` de
 
 
 The measured C functions have no page of their own. Java has them as same-name overloads and as methods that end in `Propagate`, described in the section above.
+
+### recurrenceCoefficientsU
+
+**In plain words:** Tells you the two recurrence numbers `alpha_k` and `beta_k` of `recurrence_coefficients` for family parameters with an uncertainty, together with the uncertainty of each result. Use it when a parameter of the family is a measured number.
+
+`PropagatedPair recurrenceCoefficients(Family family, Measured a, Measured b, long k)`
+
+**Result:** a `PropagatedPair` with alpha (first) and beta (second). An invalid parameter throws an `OrthopolyException`.
+
+### recurrenceCoefficientsPropagate
+
+**In plain words:** Tells you `alpha_k` and `beta_k` with their uncertainty and the full gradient. Use it when the two family parameters are correlated or when you need the partial derivatives.
+
+`PropagatedPair recurrenceCoefficientsPropagate(Family family, long k, double[] values, double[] stdDevs, double[][] corr)`
+
+**Result:** a `PropagatedPair` with alpha (first) and beta (second). `corr` is a 2 by 2 matrix, or null for the identity.
 
 Not in this language: chebyshev_t_u, chebyshev_t_propagate, chebyshev_t_with_derivative_u, chebyshev_t_with_derivative_propagate, chebyshev_u_with_derivative_u, chebyshev_u_with_derivative_propagate, gegenbauer_c_u, gegenbauer_c_propagate, gegenbauer_c_with_derivative_u, gegenbauer_c_with_derivative_propagate, hermite_h_u, hermite_h_propagate, hermite_h_with_derivative_u, hermite_h_with_derivative_propagate, hermite_he_u, hermite_he_propagate, hermite_he_with_derivative_u, hermite_he_with_derivative_propagate, jacobi_p_u, jacobi_p_propagate, jacobi_p_with_derivative_u, jacobi_p_with_derivative_propagate, laguerre_l_u, laguerre_l_propagate, laguerre_l_with_derivative_u, laguerre_l_with_derivative_propagate, gen_laguerre_l_u, gen_laguerre_l_propagate, gen_laguerre_l_with_derivative_u, gen_laguerre_l_with_derivative_propagate, legendre_p_u, legendre_p_propagate, legendre_p_with_derivative_u, legendre_p_with_derivative_propagate
 
