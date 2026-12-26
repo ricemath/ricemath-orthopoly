@@ -4,3 +4,4 @@ R: added C_recurrence_propagate glue, op_recurrence_coefficients_u/propagate, te
 r and fortran done+tested (r README, fortran test_recurrence_measured). next fortran README, cobol, excel-xll, changelog
 cobol done+tested (test_recurrence_uncertain.cob). next excel-xll, docs/excel-xll.md, CHANGELOG, tests/cobol_uncertain_coverage
 excel-xll: added xll_recurrence_coefficients_u (syntax-checked w/ mingw; windows rust target absent so harness not run); docs+changelog done. next: cargo test cobol_uncertain_coverage + doc tests, final
+final: all four languages done; tests run: r/run-tests.sh (uncertain ok), fpm test, cobol test, cargo tests cobol_*/fortran_r_functions/function_coverage, check_function_coverage.py; XLL only syntax-checked (no windows rust target)
