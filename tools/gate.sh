@@ -265,8 +265,8 @@ try:
     env.pop("RICEMATH_REPO_TESTS", None)
     # Test binaries hold the folder of the package in env!(CARGO_MANIFEST_DIR); cargo reuses them for a
     # new folder, so drop the old build of this package first.
-    subprocess.run(["cargo", "clean", "--offline", "-p", "ricemath-orthopoly"], cwd=dirs[0], env=env,
-                   capture_output=True, text=True, check=False)
+    # (cargo clean -p does not drop them for a new folder, so remove the whole build folder.)
+    shutil.rmtree(target, ignore_errors=True)
     # Offline, ricemath-core 0.1.3 is not in the registry index: use the vendored copy, as the workspace does.
     patch = 'patch.crates-io.ricemath-core.path="' + os.path.join(repo, "vendor", "generated", "num-core") + '"'
     test = subprocess.run(["cargo", "test", "--offline", "--config", patch], cwd=dirs[0], env=env,
