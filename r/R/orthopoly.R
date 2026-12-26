@@ -98,6 +98,46 @@ op_recurrence <- function(family, k, a = 0, b = 0) {
   c(alpha = v[[1L]], beta = v[[2L]])
 }
 
+# Parameters (a, b) that a family reads; the other slot is exact.
+.recurrence_uses <- c(0L, 0L, 0L, 0L, 0L, 1L, 1L, 2L)
+
+# Call the C propagation for (a, b) given as numbers with standard deviations; returns the checked result.
+.recurrence_call <- function(family, k, a, b, sa, sb, corr) {
+  .check(.Call(C_recurrence_propagate, .family_index(family), as.numeric(k), c(as.numeric(a), as.numeric(b)),
+               c(as.numeric(sa), as.numeric(sb)), corr))
+}
+
+#' Recurrence coefficients with propagated uncertainty from plain numbers and standard deviations.
+#' Returns list(alpha, beta); each is list(value, std_dev, gradient = c(d/da, d/db), note).
+#' corr is NULL (independent) or a 2 x 2 correlation matrix of (a, b).
+op_recurrence_propagate <- function(family, k, a = 0, b = 0, std_a = 0, std_b = 0, corr = NULL) {
+  if (!is.null(corr)) corr <- as.numeric(t(as.matrix(corr)))
+  v <- .recurrence_call(family, k, a, b, std_a, std_b, corr)
+  one <- function(i) list(value = v[[1L]][i], std_dev = v[[2L]][i], gradient = v[[4L]][(2L * i - 1L):(2L * i)],
+                          note = v[[5L]][i])
+  list(alpha = one(1L), beta = one(2L))
+}
+
+#' Recurrence coefficients of a family whose parameters a and b may be measured (S3 "uncertain" objects).
+#' Plain numbers give op_recurrence(); otherwise returns list(alpha, beta) of measured values.
+op_recurrence_u <- function(family, k, a = 0, b = 0) {
+  r <- .measured_args(list(a), b)
+  if (is.null(r)) return(op_recurrence(family, k, a, b))
+  .reject_order(k)
+  if (!is.numeric(k) || length(k) != 1L) .type_error("k must be one plain whole number")
+  v <- .recurrence_call(family, k, r$nominal[1L], r$nominal[2L], r$std[1L], r$std[2L], .correlation(r))
+  out <- lapply(1:2, function(i) {
+    total <- v[[1L]][i]
+    for (j in 1:2) {
+      o <- r$objs[[j]]
+      if (!is.null(o)) total <- total + v[[4L]][(i - 1L) * 2L + j] * (o - .accessor("nominal", o, r$env)(o))
+    }
+    total
+  })
+  names(out) <- c("alpha", "beta")
+  out
+}
+
 #' TRUE when the family parameters are valid; an error otherwise.
 op_family_check <- function(family, a = 0, b = 0) {
   .check(.Call(C_family_check, .family_index(family), as.numeric(a), as.numeric(b)))

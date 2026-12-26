@@ -1,6 +1,6 @@
 useDynLib(ricemathorthopoly, .registration = TRUE)
 export(op_eval, op_eval_derivative, op_eval_all, op_series, op_gauss, op_gauss_from_recurrence,
-       op_recurrence, op_recurrence_table, op_stieltjes, op_lanczos,
+       op_recurrence, op_recurrence_u, op_recurrence_propagate, op_recurrence_table, op_stieltjes, op_lanczos,
        op_family_check, op_family_support, op_family_is_symmetric,
        op_version, op_max_order, op_status_name)
 S3method(print, ricemath_uncertain_result)
