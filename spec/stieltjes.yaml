@@ -12,9 +12,11 @@ formula: "the two vectors of p_k values at the nodes are kept in work (length 2 
 range_note: "N = nodes.len() = weights.len() >= 1 (EmptySlice nodes, LengthMismatch weights); m = alpha.len() = beta.len() <= N (LengthMismatch beta, alpha); work.len() = 2 N (LengthMismatch work); nodes finite (InvalidInput nodes); weights finite and > 0 (InvalidInput weights); fixtures: the Gauss rules of gauss.tsv with n <= 20, m = n"
 citations:
   - source: "Gautschi, W. (2004), Orthogonal Polynomials: Computation and Approximation, Oxford University Press (discrete Stieltjes procedure, Lanczos method)"
+    work: gautschi2004
     locator: "missing"
     read: none
   - source: "DLMF 3.5(v) and 3.5(vi) (Gauss quadrature, monic recurrence, Jacobi matrix), https://dlmf.nist.gov/3.5"
+    work: dlmf
     locator: "eqs. 3.5.18, 3.5.20_1, 3.5.30, 3.5.31; read 2026-11-29"
     read: direct
 validation:

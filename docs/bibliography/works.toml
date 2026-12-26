@@ -1,0 +1,51 @@
+# One table for each work. `checked` says where the publication data were checked and when;
+# it proves the publication data, not that the work was read. See docs/bibliography/README.md.
+
+[dlmf]
+kind = "web"
+authors = ["NIST Digital Library of Mathematical Functions"]
+title = "NIST Digital Library of Mathematical Functions (DLMF)"
+url = "https://dlmf.nist.gov/"
+checked = "no"
+
+[gautschi2004]
+kind = "book"
+authors = ["Gautschi, W."]
+title = "Orthogonal Polynomials: Computation and Approximation"
+year = 2004
+publisher = "Oxford University Press"
+doi = "10.1093/oso/9780198506720.001.0001"
+checked = "Crossref register, 2026-12-25"
+
+[gragg1984]
+kind = "paper"
+authors = ["Gragg, W. B.", "Harrod, W. J."]
+title = "The numerically stable reconstruction of Jacobi matrices from spectral data"
+year = 1984
+container = "Numerische Mathematik"
+volume = "44"
+issue = "3"
+pages = "317-335"
+doi = "10.1007/bf01405565"
+checked = "Crossref register, 2026-12-25"
+
+[golub1969]
+kind = "paper"
+authors = ["Golub, G. H.", "Welsch, J. H."]
+title = "Calculation of Gauss quadrature rules"
+year = 1969
+container = "Mathematics of Computation"
+volume = "23"
+issue = "106"
+pages = "221-230"
+doi = "10.1090/s0025-5718-69-99647-1"
+checked = "Crossref register, 2026-12-25"
+
+[clenshaw1955]
+kind = "paper"
+authors = ["Clenshaw, C. W."]
+title = "A note on the summation of Chebyshev series"
+year = 1955
+container = "Math. Tables Aids Comput."
+volume = "9"
+checked = "no"

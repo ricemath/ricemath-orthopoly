@@ -31,6 +31,7 @@ LANGUAGES = "**Languages:** " + " | ".join(
         ("PHP (under construction)", "php"),
         ("Swift (under construction)", "swift"),
         ("Visual Basic (under construction)", "vb"),
+        ("COBOL", "cobol/README.md"),
     ]
 )
 MARK = "<!-- user-page -->"
@@ -42,10 +43,11 @@ FOOTER = (
 )
 BANNED = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture",
           "route O", "route X", "not yet published", "names no overlap"]
-PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "fortran/README.md",
+PAGES = ["README.md", "docs/guide/numbers-with-an-uncertainty.md",
+         "python/README.md", "wasm/js/README.md", "go/README.md", "fortran/README.md",
          "cobol/README.md", "r/README.md", "java/README.md", "csharp/README.md", "docs/*.md",
          "docs/pages/*.md"]
-NO_NOTES = ("functions.md", "under-construction.md")
+NO_NOTES = ("functions.md", "under-construction.md", "numbers-with-an-uncertainty.md")
 
 
 def norm(name: str) -> str:

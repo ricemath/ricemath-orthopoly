@@ -1,6 +1,6 @@
 # ricemath-orthopoly
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-orthopoly/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-orthopoly/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-orthopoly/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-orthopoly/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-orthopoly/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-orthopoly/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-orthopoly/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-orthopoly/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-orthopoly/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-orthopoly/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-orthopoly/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-orthopoly/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-orthopoly/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-orthopoly/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-orthopoly/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-orthopoly/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#vb) | [COBOL](https://github.com/ricemath/ricemath-orthopoly/blob/main/cobol/README.md)
 
 ## In plain words
 
@@ -140,6 +140,10 @@ Each family has three functions: one for a single value, one for the value and t
 
 **Method:** Each order comes from the two orders before it by the three-term recurrence.
 
+**Sources:** NIST Digital Library of Mathematical Functions (DLMF), `eq. 18.9.1, Table 18.9.1; read 2026-11-29` (formula; read directly); NIST Digital Library of Mathematical Functions (DLMF), `Table 18.3.1; read 2026-11-29` (range; read directly). Method notes: [docs/methods/legendre.md](../methods/legendre.md#legendre_p). Status: complete.
+
+**Uncertain form:** [`legendre_p_u`](#legendre_p_u) takes one `Measured` number for each real input, with `n` as a plain whole number. It has no input limit, so it gives no `near_limit` warning. It has no jump: an output is unavailable only on overflow, with the reason.
+
 ### legendre_p_with_derivative
 
 **In plain words:** Tells you the value of the Legendre polynomial and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
@@ -161,6 +165,10 @@ Each family has three functions: one for a single value, one for the value and t
 - `x` is NaN or infinite.
 
 **Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+**Sources:** NIST Digital Library of Mathematical Functions (DLMF), `eq. 18.9.15 (with alpha = beta = 0 through 18.9.19); read 2026-11-29` (see-also; read directly). Method notes: [docs/methods/legendre.md](../methods/legendre.md#legendre_p_with_derivative). Status: complete.
+
+**Uncertain form:** [`legendre_p_with_derivative_u`](#legendre_p_with_derivative_u) takes one `Measured` number for each real input, with `n` as a plain whole number. It has no input limit, so it gives no `near_limit` warning. It has no jump: an output is unavailable only on overflow, with the reason.
 
 ### legendre_p_all
 
@@ -185,6 +193,10 @@ Each family has three functions: one for a single value, one for the value and t
 
 **Method:** Each order comes from the two orders before it by the three-term recurrence.
 
+**Sources:** the same method as [`legendre_p`](#legendre_p). Status: complete.
+
+**Uncertain form:** `legendre_p_all` takes plain numbers only. It has no uncertain form.
+
 ### chebyshev_t
 
 **In plain words:** Tells you the value of the Chebyshev polynomial of the first kind of order `n` at the point `x`. Use it when you need one value, because it stays between -1 and 1 on the range -1 to 1, so it is good for curve fitting.
@@ -207,6 +219,10 @@ Each family has three functions: one for a single value, one for the value and t
 
 **Method:** Each order comes from the two orders before it by the three-term recurrence.
 
+**Sources:** NIST Digital Library of Mathematical Functions (DLMF), `eq. 18.9.1, Table 18.9.1; read 2026-11-29` (formula; read directly); NIST Digital Library of Mathematical Functions (DLMF), `Table 18.3.1; read 2026-11-29` (range; read directly). Method notes: [docs/methods/chebyshev.md](../methods/chebyshev.md#chebyshev_t). Status: complete.
+
+**Uncertain form:** [`chebyshev_t_u`](#chebyshev_t_u) takes one `Measured` number for each real input, with `n` as a plain whole number. It has no input limit, so it gives no `near_limit` warning. It has no jump: an output is unavailable only on overflow, with the reason.
+
 ### chebyshev_t_with_derivative
 
 **In plain words:** Tells you the value of the Chebyshev polynomial of the first kind and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
@@ -228,6 +244,10 @@ Each family has three functions: one for a single value, one for the value and t
 - `x` is NaN or infinite.
 
 **Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+**Sources:** NIST Digital Library of Mathematical Functions (DLMF), `eq. 18.9.21; read 2026-11-29` (see-also; read directly). Method notes: [docs/methods/chebyshev.md](../methods/chebyshev.md#chebyshev_t_with_derivative). Status: complete.
+
+**Uncertain form:** [`chebyshev_t_with_derivative_u`](#chebyshev_t_with_derivative_u) takes one `Measured` number for each real input, with `n` as a plain whole number. It has no input limit, so it gives no `near_limit` warning. It has no jump: an output is unavailable only on overflow, with the reason.
 
 ### chebyshev_t_all
 
@@ -252,6 +272,10 @@ Each family has three functions: one for a single value, one for the value and t
 
 **Method:** Each order comes from the two orders before it by the three-term recurrence.
 
+**Sources:** the same method as [`chebyshev_t`](#chebyshev_t). Status: complete.
+
+**Uncertain form:** `chebyshev_t_all` takes plain numbers only. It has no uncertain form.
+
 ### chebyshev_u
 
 **In plain words:** Tells you the value of the Chebyshev polynomial of the second kind of order `n` at the point `x`. Use it when you need one value, because it is the partner of the first kind and is used in some integrals.
@@ -274,6 +298,10 @@ Each family has three functions: one for a single value, one for the value and t
 
 **Method:** Each order comes from the two orders before it by the three-term recurrence.
 
+**Sources:** NIST Digital Library of Mathematical Functions (DLMF), `eq. 18.9.1, Table 18.9.1; read 2026-11-29` (formula; read directly); NIST Digital Library of Mathematical Functions (DLMF), `Table 18.3.1; read 2026-11-29` (range; read directly). Method notes: [docs/methods/chebyshev.md](../methods/chebyshev.md#chebyshev_u). Status: complete.
+
+**Uncertain form:** There is no `chebyshev_u_u`. Use [`chebyshev_u_with_derivative_u`](#chebyshev_u_with_derivative_u); its value is the same as this call. See that entry for the limits and warnings.
+
 ### chebyshev_u_with_derivative
 
 **In plain words:** Tells you the value of the Chebyshev polynomial of the second kind and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
@@ -295,6 +323,10 @@ Each family has three functions: one for a single value, one for the value and t
 - `x` is NaN or infinite.
 
 **Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+**Sources:** NIST Digital Library of Mathematical Functions (DLMF), `eq. 18.9.19 with lambda = 1; read 2026-11-29` (see-also; read directly). Method notes: [docs/methods/chebyshev.md](../methods/chebyshev.md#chebyshev_u_with_derivative). Status: complete.
+
+**Uncertain form:** [`chebyshev_u_with_derivative_u`](#chebyshev_u_with_derivative_u) takes one `Measured` number for each real input, with `n` as a plain whole number. It has no input limit, so it gives no `near_limit` warning. It has no jump: an output is unavailable only on overflow, with the reason.
 
 ### chebyshev_u_all
 
@@ -319,6 +351,10 @@ Each family has three functions: one for a single value, one for the value and t
 
 **Method:** Each order comes from the two orders before it by the three-term recurrence.
 
+**Sources:** the same method as [`chebyshev_u`](#chebyshev_u). Status: complete.
+
+**Uncertain form:** `chebyshev_u_all` takes plain numbers only. It has no uncertain form.
+
 ### hermite_h
 
 **In plain words:** Tells you the value of the Hermite polynomial in the physicists' form of order `n` at the point `x`. Use it when you need one value, because it fits problems on the whole number line, such as the quantum oscillator.
@@ -341,6 +377,10 @@ Each family has three functions: one for a single value, one for the value and t
 
 **Method:** Each order comes from the two orders before it by the three-term recurrence.
 
+**Sources:** NIST Digital Library of Mathematical Functions (DLMF), `eq. 18.9.1, Table 18.9.1; read 2026-11-29` (formula; read directly); NIST Digital Library of Mathematical Functions (DLMF), `Table 18.3.1; read 2026-11-29` (range; read directly). Method notes: [docs/methods/hermite.md](../methods/hermite.md#hermite_h). Status: complete.
+
+**Uncertain form:** [`hermite_h_u`](#hermite_h_u) takes one `Measured` number for each real input, with `n` as a plain whole number. It has no input limit, so it gives no `near_limit` warning. It has no jump: an output is unavailable only on overflow, with the reason.
+
 ### hermite_h_with_derivative
 
 **In plain words:** Tells you the value of the Hermite polynomial in the physicists' form and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
@@ -362,6 +402,10 @@ Each family has three functions: one for a single value, one for the value and t
 - `x` is NaN or infinite.
 
 **Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+**Sources:** NIST Digital Library of Mathematical Functions (DLMF), `eq. 18.9.25; read 2026-11-29` (see-also; read directly). Method notes: [docs/methods/hermite.md](../methods/hermite.md#hermite_h_with_derivative). Status: complete.
+
+**Uncertain form:** [`hermite_h_with_derivative_u`](#hermite_h_with_derivative_u) takes one `Measured` number for each real input, with `n` as a plain whole number. It has no input limit, so it gives no `near_limit` warning. It has no jump: an output is unavailable only on overflow, with the reason.
 
 ### hermite_h_all
 
@@ -386,6 +430,10 @@ Each family has three functions: one for a single value, one for the value and t
 
 **Method:** Each order comes from the two orders before it by the three-term recurrence.
 
+**Sources:** the same method as [`hermite_h`](#hermite_h). Status: complete.
+
+**Uncertain form:** `hermite_h_all` takes plain numbers only. It has no uncertain form.
+
 ### hermite_he
 
 **In plain words:** Tells you the value of the Hermite polynomial in the probabilists' form of order `n` at the point `x`. Use it when you need one value, because it fits problems with the bell curve of statistics.
@@ -408,6 +456,10 @@ Each family has three functions: one for a single value, one for the value and t
 
 **Method:** Each order comes from the two orders before it by the three-term recurrence.
 
+**Sources:** NIST Digital Library of Mathematical Functions (DLMF), `eq. 18.9.1, Table 18.9.1; read 2026-11-29` (formula; read directly); NIST Digital Library of Mathematical Functions (DLMF), `Table 18.3.1; read 2026-11-29` (range; read directly). Method notes: [docs/methods/hermite.md](../methods/hermite.md#hermite_he). Status: complete.
+
+**Uncertain form:** [`hermite_he_u`](#hermite_he_u) takes one `Measured` number for each real input, with `n` as a plain whole number. It has no input limit, so it gives no `near_limit` warning. It has no jump: an output is unavailable only on overflow, with the reason.
+
 ### hermite_he_with_derivative
 
 **In plain words:** Tells you the value of the Hermite polynomial in the probabilists' form and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
@@ -429,6 +481,10 @@ Each family has three functions: one for a single value, one for the value and t
 - `x` is NaN or infinite.
 
 **Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+**Sources:** NIST Digital Library of Mathematical Functions (DLMF), `eq. 18.9.27; read 2026-11-29` (see-also; read directly). Method notes: [docs/methods/hermite.md](../methods/hermite.md#hermite_he_with_derivative). Status: complete.
+
+**Uncertain form:** [`hermite_he_with_derivative_u`](#hermite_he_with_derivative_u) takes one `Measured` number for each real input, with `n` as a plain whole number. It has no input limit, so it gives no `near_limit` warning. It has no jump: an output is unavailable only on overflow, with the reason.
 
 ### hermite_he_all
 
@@ -453,6 +509,10 @@ Each family has three functions: one for a single value, one for the value and t
 
 **Method:** Each order comes from the two orders before it by the three-term recurrence.
 
+**Sources:** the same method as [`hermite_he`](#hermite_he). Status: complete.
+
+**Uncertain form:** `hermite_he_all` takes plain numbers only. It has no uncertain form.
+
 ### laguerre_l
 
 **In plain words:** Tells you the value of the Laguerre polynomial of order `n` at the point `x`. Use it when you need one value, because it fits problems on the range from 0 to infinity, with a weight that falls fast.
@@ -474,6 +534,10 @@ Each family has three functions: one for a single value, one for the value and t
 - `x` is NaN or infinite.
 
 **Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+**Sources:** NIST Digital Library of Mathematical Functions (DLMF), `eq. 18.9.1, Table 18.9.1; read 2026-11-29` (formula; read directly); NIST Digital Library of Mathematical Functions (DLMF), `Table 18.3.1; read 2026-11-29` (range; read directly). Method notes: [docs/methods/laguerre.md](../methods/laguerre.md#laguerre_l). Status: complete.
+
+**Uncertain form:** [`laguerre_l_u`](#laguerre_l_u) takes one `Measured` number for each real input, with `n` as a plain whole number. It has no input limit, so it gives no `near_limit` warning. It has no jump: an output is unavailable only on overflow, with the reason.
 
 ### laguerre_l_with_derivative
 
@@ -497,6 +561,10 @@ Each family has three functions: one for a single value, one for the value and t
 
 **Method:** Each order comes from the two orders before it by the three-term recurrence.
 
+**Sources:** NIST Digital Library of Mathematical Functions (DLMF), `eq. 18.9.23; read 2026-11-29` (see-also; read directly). Method notes: [docs/methods/laguerre.md](../methods/laguerre.md#laguerre_l_with_derivative). Status: complete.
+
+**Uncertain form:** [`laguerre_l_with_derivative_u`](#laguerre_l_with_derivative_u) takes one `Measured` number for each real input, with `n` as a plain whole number. It has no input limit, so it gives no `near_limit` warning. It has no jump: an output is unavailable only on overflow, with the reason.
+
 ### laguerre_l_all
 
 **In plain words:** Fills a list with the values of the Laguerre polynomial for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
@@ -519,6 +587,10 @@ Each family has three functions: one for a single value, one for the value and t
 - `x` is NaN or infinite.
 
 **Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+**Sources:** the same method as [`laguerre_l`](#laguerre_l). Status: complete.
+
+**Uncertain form:** `laguerre_l_all` takes plain numbers only. It has no uncertain form.
 
 ### gen_laguerre_l
 
@@ -544,6 +616,10 @@ Each family has three functions: one for a single value, one for the value and t
 
 **Method:** Each order comes from the two orders before it by the three-term recurrence.
 
+**Sources:** NIST Digital Library of Mathematical Functions (DLMF), `eq. 18.9.1, Table 18.9.1; read 2026-11-29` (formula; read directly); NIST Digital Library of Mathematical Functions (DLMF), `Table 18.3.1; read 2026-11-29` (range; read directly). Method notes: [docs/methods/laguerre.md](../methods/laguerre.md#gen_laguerre_l). Status: complete.
+
+**Uncertain form:** [`gen_laguerre_l_u`](#gen_laguerre_l_u) takes one `Measured` number for each real input, with `n` as a plain whole number. `alpha` must stay above -1. It gives a `near_limit` warning that names the input when the value plus or minus 2 standard deviations of `lambda`, `alpha` or `beta` leaves that range. It has no jump: an output is unavailable only on overflow, with the reason.
+
 ### gen_laguerre_l_with_derivative
 
 **In plain words:** Tells you the value of the generalized Laguerre polynomial and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
@@ -567,6 +643,10 @@ Each family has three functions: one for a single value, one for the value and t
 - `x` is NaN or infinite.
 
 **Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+**Sources:** NIST Digital Library of Mathematical Functions (DLMF), `eq. 18.9.23; read 2026-11-29` (see-also; read directly). Method notes: [docs/methods/laguerre.md](../methods/laguerre.md#gen_laguerre_l_with_derivative). Status: complete.
+
+**Uncertain form:** [`gen_laguerre_l_with_derivative_u`](#gen_laguerre_l_with_derivative_u) takes one `Measured` number for each real input, with `n` as a plain whole number. `alpha` must stay above -1. It gives a `near_limit` warning that names the input when the value plus or minus 2 standard deviations of `lambda`, `alpha` or `beta` leaves that range. It has no jump: an output is unavailable only on overflow, with the reason.
 
 ### gen_laguerre_l_all
 
@@ -593,6 +673,10 @@ Each family has three functions: one for a single value, one for the value and t
 
 **Method:** Each order comes from the two orders before it by the three-term recurrence.
 
+**Sources:** the same method as [`gen_laguerre_l`](#gen_laguerre_l). Status: complete.
+
+**Uncertain form:** `gen_laguerre_l_all` takes plain numbers only. It has no uncertain form.
+
 ### gegenbauer_c
 
 **In plain words:** Tells you the value of the Gegenbauer polynomial of order `n` at the point `x`. Use it when you need one value, because it fits problems on the range -1 to 1 with a weight that you tune with `lambda`.
@@ -616,6 +700,10 @@ Each family has three functions: one for a single value, one for the value and t
 - `x` is NaN or infinite.
 
 **Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+**Sources:** NIST Digital Library of Mathematical Functions (DLMF), `eq. 18.9.1, Table 18.9.1; read 2026-11-29` (formula; read directly); NIST Digital Library of Mathematical Functions (DLMF), `Table 18.3.1; read 2026-11-29` (range; read directly). Method notes: [docs/methods/gegenbauer.md](../methods/gegenbauer.md#gegenbauer_c). Status: complete.
+
+**Uncertain form:** [`gegenbauer_c_u`](#gegenbauer_c_u) takes one `Measured` number for each real input, with `n` as a plain whole number. `lambda` must stay above -0.5 and not be 0. It gives a `near_limit` warning that names the input when the value plus or minus 2 standard deviations of `lambda`, `alpha` or `beta` leaves that range. It has no jump: an output is unavailable only on overflow, with the reason.
 
 ### gegenbauer_c_with_derivative
 
@@ -641,6 +729,10 @@ Each family has three functions: one for a single value, one for the value and t
 
 **Method:** Each order comes from the two orders before it by the three-term recurrence.
 
+**Sources:** NIST Digital Library of Mathematical Functions (DLMF), `eq. 18.9.19; read 2026-11-29` (see-also; read directly). Method notes: [docs/methods/gegenbauer.md](../methods/gegenbauer.md#gegenbauer_c_with_derivative). Status: complete.
+
+**Uncertain form:** [`gegenbauer_c_with_derivative_u`](#gegenbauer_c_with_derivative_u) takes one `Measured` number for each real input, with `n` as a plain whole number. `lambda` must stay above -0.5 and not be 0. It gives a `near_limit` warning that names the input when the value plus or minus 2 standard deviations of `lambda`, `alpha` or `beta` leaves that range. It has no jump: an output is unavailable only on overflow, with the reason.
+
 ### gegenbauer_c_all
 
 **In plain words:** Fills a list with the values of the Gegenbauer polynomial for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
@@ -665,6 +757,10 @@ Each family has three functions: one for a single value, one for the value and t
 - `x` is NaN or infinite.
 
 **Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+**Sources:** the same method as [`gegenbauer_c`](#gegenbauer_c). Status: complete.
+
+**Uncertain form:** `gegenbauer_c_all` takes plain numbers only. It has no uncertain form.
 
 ### jacobi_p
 
@@ -692,6 +788,10 @@ Each family has three functions: one for a single value, one for the value and t
 
 **Method:** Each order comes from the two orders before it by the three-term recurrence.
 
+**Sources:** NIST Digital Library of Mathematical Functions (DLMF), `eq. 18.9.1, Table 18.9.1; read 2026-11-29` (formula; read directly); NIST Digital Library of Mathematical Functions (DLMF), `eq. 18.9.2; read 2026-11-29` (formula; read directly); NIST Digital Library of Mathematical Functions (DLMF), `Table 18.3.1; read 2026-11-29` (range; read directly). Method notes: [docs/methods/jacobi.md](../methods/jacobi.md#jacobi_p). Status: complete.
+
+**Uncertain form:** [`jacobi_p_u`](#jacobi_p_u) takes one `Measured` number for each real input, with `n` as a plain whole number. `alpha` and `beta` must stay above -1. It gives a `near_limit` warning that names the input when the value plus or minus 2 standard deviations of `lambda`, `alpha` or `beta` leaves that range. It has no jump: an output is unavailable only on overflow, with the reason.
+
 ### jacobi_p_with_derivative
 
 **In plain words:** Tells you the value of the Jacobi polynomial and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
@@ -717,6 +817,10 @@ Each family has three functions: one for a single value, one for the value and t
 - `x` is NaN or infinite.
 
 **Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+**Sources:** NIST Digital Library of Mathematical Functions (DLMF), `eq. 18.9.15; read 2026-11-29` (see-also; read directly). Method notes: [docs/methods/jacobi.md](../methods/jacobi.md#jacobi_p_with_derivative). Status: complete.
+
+**Uncertain form:** [`jacobi_p_with_derivative_u`](#jacobi_p_with_derivative_u) takes one `Measured` number for each real input, with `n` as a plain whole number. `alpha` and `beta` must stay above -1. It gives a `near_limit` warning that names the input when the value plus or minus 2 standard deviations of `lambda`, `alpha` or `beta` leaves that range. It has no jump: an output is unavailable only on overflow, with the reason.
 
 ### jacobi_p_all
 
@@ -745,6 +849,10 @@ Each family has three functions: one for a single value, one for the value and t
 
 **Method:** Each order comes from the two orders before it by the three-term recurrence.
 
+**Sources:** the same method as [`jacobi_p`](#jacobi_p). Status: complete.
+
+**Uncertain form:** `jacobi_p_all` takes plain numbers only. It has no uncertain form.
+
 ## Recurrence coefficients
 
 A recurrence coefficient pair links one order of a family to the next. You need these pairs to build your own Gauss rule.
@@ -770,6 +878,8 @@ A recurrence coefficient pair links one order of a family to the next. You need 
 - A shape parameter of `family` is NaN, infinite or outside its allowed range.
 
 **Method:** It uses closed formulas for each family.
+
+**Uncertain form:** [`recurrence_coefficients_u`](#recurrence_coefficients_u) takes one `Measured` number for each real input. `alpha`, `beta` and `lambda` keep their limits, and a `near_limit` warning names the input when the value plus or minus 2 standard deviations leaves its range. No jump: an output is unavailable only on overflow.
 
 ### recurrence_table
 
@@ -842,6 +952,7 @@ A recurrence coefficient pair links one order of a family to the next. You need 
 - A standard deviation is negative, infinite or NaN, or the correlation matrix is not valid.
 
 **Method:** It differentiates the closed formulas exactly and combines the partial derivatives.
+**Uncertain form:** `recurrence_table` takes plain numbers only. It has no uncertain form.
 
 ## Gauss rules
 
@@ -871,6 +982,10 @@ A Gauss rule is a list of points (nodes) and factors (weights). To integrate, yo
 
 **Method:** It refines each node with Newton steps on the Legendre polynomial.
 
+**Sources:** NIST Digital Library of Mathematical Functions (DLMF), `eq. 3.5.21; read 2026-11-29` (formula; read directly). Method notes: [docs/methods/gauss_legendre.md](../methods/gauss_legendre.md#gauss_legendre). Status: complete.
+
+**Uncertain form:** `gauss_legendre` takes plain numbers only. It has no uncertain form.
+
 ### gauss_chebyshev_t
 
 **In plain words:** Gives you the points and factors for a Gauss rule on the range -1 to 1, with the weight that is large near both ends. Use it when your integral has this kind of weight in it.
@@ -894,6 +1009,10 @@ A Gauss rule is a list of points (nodes) and factors (weights). To integrate, yo
 
 **Method:** It writes the nodes and weights from closed formulas with the cosine and sine functions.
 
+**Sources:** NIST Digital Library of Mathematical Functions (DLMF), `eqs. 3.5.22, 3.5.23, 3.5.24; read 2026-11-29` (formula; read directly). Method notes: [docs/methods/gauss_chebyshev.md](../methods/gauss_chebyshev.md#gauss_chebyshev_t). Status: complete.
+
+**Uncertain form:** `gauss_chebyshev_t` takes plain numbers only. It has no uncertain form.
+
 ### gauss_chebyshev_u
 
 **In plain words:** Gives you the points and factors for a Gauss rule on the range -1 to 1, with the weight that is small near both ends. Use it when your integral has this kind of weight in it.
@@ -916,6 +1035,10 @@ A Gauss rule is a list of points (nodes) and factors (weights). To integrate, yo
 - `weights` has a different length than `nodes`.
 
 **Method:** It writes the nodes and weights from closed formulas with the cosine and sine functions.
+
+**Sources:** NIST Digital Library of Mathematical Functions (DLMF), `eqs. 3.5.22, 3.5.23, 3.5.24; read 2026-11-29` (formula; read directly). Method notes: [docs/methods/gauss_chebyshev.md](../methods/gauss_chebyshev.md#gauss_chebyshev_u). Status: complete.
+
+**Uncertain form:** `gauss_chebyshev_u` takes plain numbers only. It has no uncertain form.
 
 ### gauss_lobatto_legendre
 
@@ -942,6 +1065,10 @@ A Gauss rule is a list of points (nodes) and factors (weights). To integrate, yo
 
 **Method:** It finds the inner nodes with Newton steps on the slope of a Legendre polynomial.
 
+**Sources:** no published source cited. Method notes: [docs/methods/gauss_lobatto.md](../methods/gauss_lobatto.md#gauss_lobatto_legendre). Status: gap: no source read for the Lobatto and Radau formulas, and no full derivation yet.
+
+**Uncertain form:** `gauss_lobatto_legendre` takes plain numbers only. It has no uncertain form.
+
 ### gauss_radau_legendre
 
 **In plain words:** Gives you a Gauss rule on the range -1 to 1 that uses the left end, -1, as a node. Use it when your method needs the value at that end but not at the other.
@@ -965,6 +1092,10 @@ A Gauss rule is a list of points (nodes) and factors (weights). To integrate, yo
 - The Newton steps do not converge in 64 steps. Then the outputs may be partly written.
 
 **Method:** It finds the other nodes with Newton steps on a mix of two Legendre polynomials.
+
+**Sources:** no published source cited. Method notes: [docs/methods/gauss_lobatto.md](../methods/gauss_lobatto.md#gauss_radau_legendre). Status: gap: no source read for the Lobatto and Radau formulas, and no full derivation yet.
+
+**Uncertain form:** `gauss_radau_legendre` takes plain numbers only. It has no uncertain form.
 
 ### gauss_hermite
 
@@ -991,6 +1122,10 @@ A Gauss rule is a list of points (nodes) and factors (weights). To integrate, yo
 
 **Method:** It builds the recurrence coefficients of the family and then finds the nodes with the Golub–Welsch method.
 
+**Sources:** NIST Digital Library of Mathematical Functions (DLMF), `eqs. 3.5.18, 3.5.20_1, 3.5.30, 3.5.31; read 2026-11-29` (formula; read directly); NIST Digital Library of Mathematical Functions (DLMF), `eq. 3.5.28; read 2026-11-29` (formula; read directly); Calculation of Gauss quadrature rules, `missing` (algorithm; not read). Method notes: [docs/methods/gauss_classical.md](../methods/gauss_classical.md#gauss_hermite). Status: complete.
+
+**Uncertain form:** `gauss_hermite` takes plain numbers only. It has no uncertain form.
+
 ### gauss_hermite_e
 
 **In plain words:** Gives you the points and factors for a Gauss rule on the whole number line, with the bell curve of statistics as the weight (probabilists' form). Use it when your integral has this kind of weight in it.
@@ -1016,6 +1151,10 @@ A Gauss rule is a list of points (nodes) and factors (weights). To integrate, yo
 
 **Method:** It builds the recurrence coefficients of the family and then finds the nodes with the Golub–Welsch method.
 
+**Sources:** NIST Digital Library of Mathematical Functions (DLMF), `eqs. 3.5.18, 3.5.20_1, 3.5.30, 3.5.31; read 2026-11-29` (formula; read directly); NIST Digital Library of Mathematical Functions (DLMF), `eq. 3.5.28; read 2026-11-29` (formula; read directly); Calculation of Gauss quadrature rules, `missing` (algorithm; not read). Method notes: [docs/methods/gauss_classical.md](../methods/gauss_classical.md#gauss_hermite_e). Status: complete.
+
+**Uncertain form:** `gauss_hermite_e` takes plain numbers only. It has no uncertain form.
+
 ### gauss_laguerre
 
 **In plain words:** Gives you the points and factors for a Gauss rule on the range from 0 to infinity, with a weight that falls fast. Use it when your integral has this kind of weight in it.
@@ -1040,6 +1179,10 @@ A Gauss rule is a list of points (nodes) and factors (weights). To integrate, yo
 - The method does not converge, or a node or weight cannot be stored as a number of the chosen type.
 
 **Method:** It builds the recurrence coefficients of the family and then finds the nodes with the Golub–Welsch method.
+
+**Sources:** NIST Digital Library of Mathematical Functions (DLMF), `eqs. 3.5.18, 3.5.20_1, 3.5.30, 3.5.31; read 2026-11-29` (formula; read directly); NIST Digital Library of Mathematical Functions (DLMF), `eq. 3.5.27; read 2026-11-29` (formula; read directly); Calculation of Gauss quadrature rules, `missing` (algorithm; not read). Method notes: [docs/methods/gauss_classical.md](../methods/gauss_classical.md#gauss_laguerre). Status: complete.
+
+**Uncertain form:** `gauss_laguerre` takes plain numbers only. It has no uncertain form.
 
 ### gauss_gen_laguerre
 
@@ -1068,6 +1211,10 @@ A Gauss rule is a list of points (nodes) and factors (weights). To integrate, yo
 
 **Method:** It builds the recurrence coefficients of the family and then finds the nodes with the Golub–Welsch method.
 
+**Sources:** NIST Digital Library of Mathematical Functions (DLMF), `eqs. 3.5.18, 3.5.20_1, 3.5.30, 3.5.31; read 2026-11-29` (formula; read directly); NIST Digital Library of Mathematical Functions (DLMF), `eq. 3.5.27; read 2026-11-29` (formula; read directly); Calculation of Gauss quadrature rules, `missing` (algorithm; not read). Method notes: [docs/methods/gauss_classical.md](../methods/gauss_classical.md#gauss_gen_laguerre). Status: complete.
+
+**Uncertain form:** `gauss_gen_laguerre` takes plain numbers only. It has no uncertain form.
+
 ### gauss_gegenbauer
 
 **In plain words:** Gives you the points and factors for a Gauss rule on the range -1 to 1, with a weight that you tune with `lambda`. Use it when your integral has this kind of weight in it.
@@ -1094,6 +1241,10 @@ A Gauss rule is a list of points (nodes) and factors (weights). To integrate, yo
 - The method does not converge, or a node or weight cannot be stored as a number of the chosen type.
 
 **Method:** It builds the recurrence coefficients of the family and then finds the nodes with the Golub–Welsch method.
+
+**Sources:** NIST Digital Library of Mathematical Functions (DLMF), `eqs. 3.5.18, 3.5.20_1, 3.5.30, 3.5.31; read 2026-11-29` (formula; read directly); Calculation of Gauss quadrature rules, `missing` (algorithm; not read). Method notes: [docs/methods/gauss_classical.md](../methods/gauss_classical.md#gauss_gegenbauer). Status: complete.
+
+**Uncertain form:** `gauss_gegenbauer` takes plain numbers only. It has no uncertain form.
 
 ### gauss_jacobi
 
@@ -1123,6 +1274,10 @@ A Gauss rule is a list of points (nodes) and factors (weights). To integrate, yo
 
 **Method:** It builds the recurrence coefficients of the family and then finds the nodes with the Golub–Welsch method.
 
+**Sources:** NIST Digital Library of Mathematical Functions (DLMF), `eqs. 3.5.18, 3.5.20_1, 3.5.30, 3.5.31; read 2026-11-29` (formula; read directly); NIST Digital Library of Mathematical Functions (DLMF), `eq. 3.5.26; read 2026-11-29` (formula; read directly); Calculation of Gauss quadrature rules, `missing` (algorithm; not read). Method notes: [docs/methods/gauss_classical.md](../methods/gauss_classical.md#gauss_jacobi). Status: complete.
+
+**Uncertain form:** `gauss_jacobi` takes plain numbers only. It has no uncertain form.
+
 ### gauss_from_recurrence
 
 **In plain words:** Gives you a Gauss rule for your own weight, when you know its recurrence coefficients. Use it when no ready function fits your weight.
@@ -1148,6 +1303,10 @@ A Gauss rule is a list of points (nodes) and factors (weights). To integrate, yo
 - The method uses more than 30 times the length of QL sweeps, a value overflows, or a node or weight cannot be stored.
 
 **Method:** It finds the nodes as the eigenvalues of a small matrix that the coefficients make (Golub–Welsch method).
+
+**Sources:** NIST Digital Library of Mathematical Functions (DLMF), `eqs. 3.5.18, 3.5.20_1, 3.5.30, 3.5.31; read 2026-11-29` (formula; read directly); Calculation of Gauss quadrature rules, `missing` (algorithm; not read). Method notes: [docs/methods/golub_welsch.md](../methods/golub_welsch.md#gauss_from_recurrence). Status: complete.
+
+**Uncertain form:** `gauss_from_recurrence` takes plain numbers only. It has no uncertain form.
 
 ## Series sums
 
@@ -1177,6 +1336,8 @@ A series sum adds many polynomials of one family, each times its own factor. It 
 
 **Method:** It uses Clenshaw summation, which adds the terms from the last one back to the first, with no list in memory.
 
+**Uncertain form:** `chebyshev_series` takes plain numbers only. It has no uncertain form.
+
 ### legendre_series
 
 **In plain words:** Tells you the value at `x` of a sum of Legendre polynomials, when you know the factor of each one. Use it when you fitted a curve with this family and now need its value at a point.
@@ -1200,6 +1361,8 @@ A series sum adds many polynomials of one family, each times its own factor. It 
 - `x` is NaN or infinite.
 
 **Method:** It uses Clenshaw summation, which adds the terms from the last one back to the first, with no list in memory.
+
+**Uncertain form:** `legendre_series` takes plain numbers only. It has no uncertain form.
 
 ## Discrete measures
 
@@ -1232,6 +1395,10 @@ A discrete measure is a finite list of points, each with a mass. These two funct
 
 **Method:** It builds each polynomial from the two before it and measures its size with the weights (the discrete Stieltjes procedure).
 
+**Sources:** Orthogonal Polynomials: Computation and Approximation, `missing` (algorithm; not read); NIST Digital Library of Mathematical Functions (DLMF), `eqs. 3.5.18, 3.5.20_1, 3.5.30, 3.5.31; read 2026-11-29` (see-also; read directly). Method notes: [docs/methods/discrete.md](../methods/discrete.md#stieltjes). Status: gap: only books that were not read (read none) and no full derivation.
+
+**Uncertain form:** `stieltjes` takes plain numbers only. It has no uncertain form.
+
 ### lanczos
 
 **In plain words:** Finds the recurrence coefficients of a list of weighted points, with a method that stays accurate when `stieltjes` loses digits. Use it for larger lists.
@@ -1258,6 +1425,10 @@ A discrete measure is a finite list of points, each with a mass. These two funct
 
 **Method:** It turns the problem into a matrix and reduces it with plane rotations (the Lanczos method).
 
+**Sources:** The numerically stable reconstruction of Jacobi matrices from spectral data, `missing` (algorithm; not read); Orthogonal Polynomials: Computation and Approximation, `missing` (algorithm; not read); NIST Digital Library of Mathematical Functions (DLMF), `eqs. 3.5.18, 3.5.20_1, 3.5.30, 3.5.31; read 2026-11-29` (see-also; read directly). Method notes: [docs/methods/discrete.md](../methods/discrete.md#lanczos). Status: gap: only books that were not read (read none) and no full derivation.
+
+**Uncertain form:** `lanczos` takes plain numbers only. It has no uncertain form.
+
 ## The `Family` type
 
 `Family` names one of the families. Its methods help you check a family before you use it.
@@ -1282,6 +1453,10 @@ A discrete measure is a finite list of points, each with a mass. These two funct
 
 **Method:** It compares each parameter with its bound.
 
+**Sources:** NIST Digital Library of Mathematical Functions (DLMF), `Table 18.3.1; read 2026-11-29` (range; read directly). Method notes: [docs/methods/family.md](../methods/family.md#familycheck). Status: complete.
+
+**Uncertain form:** `Family::check` takes plain numbers only. It has no uncertain form.
+
 ### Family::support
 
 **In plain words:** Tells you the range where the weight of the family lives. Use it to know where the nodes of a rule will fall.
@@ -1301,6 +1476,10 @@ A discrete measure is a finite list of points, each with a mass. These two funct
 - It does not fail. It does not check the parameters.
 
 **Method:** It reads the range from a table of families.
+
+**Sources:** NIST Digital Library of Mathematical Functions (DLMF), `Table 18.3.1; read 2026-11-29` (range; read directly). Method notes: [docs/methods/family.md](../methods/family.md#familysupport). Status: complete.
+
+**Uncertain form:** `Family::support` takes plain numbers only. It has no uncertain form.
 
 ### Family::is_symmetric
 
@@ -1322,9 +1501,13 @@ A discrete measure is a finite list of points, each with a mass. These two funct
 
 **Method:** It reads the answer from a table of families.
 
+**Sources:** NIST Digital Library of Mathematical Functions (DLMF), `Table 18.3.1; read 2026-11-29` (range; read directly). Method notes: [docs/methods/family.md](../methods/family.md#familyis_symmetric). Status: complete.
+
+**Uncertain form:** `Family::is_symmetric` takes plain numbers only. It has no uncertain form.
+
 ## Uncertain numbers
 
-Each function of this part takes numbers with an uncertainty: one `Measured` value (a number and its standard deviation) for each real input, in the order of the plain call. The plain call is not changed. The standard deviation of the result follows from the exact partial derivatives; a standard deviation of 0 marks an exact input. A `near_limit` warning never stops the result, and an output that cannot be given is marked unavailable with a reason. No polynomial here has a jump: each one is smooth in every input, so the only unavailable output is an overflow of the recurrence.
+See the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/guide/numbers-with-an-uncertainty.md) for a plain and an uncertain call side by side. Each function of this part takes numbers with an uncertainty: one `Measured` value (a number and its standard deviation) for each real input, in the order of the plain call. The plain call is not changed. The standard deviation of the result follows from the exact partial derivatives; a standard deviation of 0 marks an exact input. A `near_limit` warning never stops the result, and an output that cannot be given is marked unavailable with a reason. No polynomial here has a jump: each one is smooth in every input, so the only unavailable output is an overflow of the recurrence.
 ### chebyshev_t_u
 
 **In plain words:** Tells you the value of `chebyshev_t` for inputs with an uncertainty, together with the uncertainty of the result. Use it when each input is a measured number; the plain call stays the right choice when it is not.

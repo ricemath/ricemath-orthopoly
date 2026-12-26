@@ -218,6 +218,8 @@ python3 -I tools/check_fixtures.py
 
 step "each public routine is in a spec, each spec names a routine module (standard-library check)"
 python3 -I tools/check_specs.py
+step "each public function shows its sources and its method (or is in the gap list)"
+python3 -I tools/bibliography.py --check
 
 step "each function the uncertainty scope page puts in scope has a _u and _propagate form in the C headers"
 python3 -I tools/check_uncertainty_scope.py --self-test
@@ -261,6 +263,8 @@ ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py
 step "shell lint v1"
 for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 
+# The gate needs every program: a missing one fails the tests, it does not skip them.
+export RICEMATH_REPO_TESTS=1
 step "cargo test"
 cargo test --offline --locked $J --workspace
 
@@ -382,7 +386,6 @@ step "WebAssembly: example of docs/wasm.md, output as in the document"
   diff -u target/wasm/example.expected target/wasm/example.actual
 
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
-export RICEMATH_REPO_TESTS=1
 # Keep validation caches writable when the home directory is read-only.
 export XDG_CACHE_HOME="$PWD/target/cache"
 export GOCACHE="$XDG_CACHE_HOME/go-build"

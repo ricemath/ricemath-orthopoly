@@ -12,9 +12,11 @@ formula: "Clenshaw as chebyshev_series with the Legendre coefficients"
 range_note: "as chebyshev_series"
 citations:
   - source: "Clenshaw, C. W. (1955), A note on the summation of Chebyshev series, Math. Tables Aids Comput. 9"
+    work: clenshaw1955
     locator: "missing"
     read: none
   - source: "DLMF 18.9.1 and Table 18.9.1 (the three-term recurrence and its coefficients), https://dlmf.nist.gov/18.9"
+    work: dlmf
     locator: "eq. 18.9.1, Table 18.9.1; read 2026-11-29"
     read: direct
 validation:
