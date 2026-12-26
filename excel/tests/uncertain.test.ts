@@ -31,14 +31,16 @@ const EXCEL_SKIPPED_RECURRENCE = new Set<string>([
   "recurrence_laguerre_alpha",
   "recurrence_laguerre_beta",
 ]);
-const isSkipped = (line: string): boolean => EXCEL_SKIPPED_RECURRENCE.has(line.split("\t")[0] ?? "");
+const isSkipped = (line: string): boolean =>
+  EXCEL_SKIPPED_RECURRENCE.has(line.split("\t")[0] ?? "");
 
 await test("Given the reference table, when the _U functions run, then std_dev and value agree", (): void => {
   let checked = 0;
   let valueGradient: number[] = [];
   const sdOf = (g: number[]): number =>
     Math.sqrt(g.reduce((s, gi, i): number => s + (gi * 0.001 * (i + 1)) ** 2, 0));
-  for (const line of text.split("\n").filter((l): boolean => !isSkipped(l))) {
+  const lines = text.split("\n").filter((l): boolean => !isSkipped(l));
+  for (const line of lines) {
     if (line === "" || line.startsWith("#")) continue;
     const [name = "", output = "", n = "", ins = "", grad = ""] = line.split("\t");
     const inputs = ins.split(",").map(Number);
