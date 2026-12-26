@@ -24,9 +24,9 @@ type jet struct {
 	h [3][3]float64
 }
 
-func cst(n int, v float64) jet { return jet{n: n, v: v} }
+func cst(n int, v float64) *jet { return &jet{n: n, v: v} }
 
-func (a jet) inv() jet {
+func (a *jet) inv() *jet {
 	r := 1.0 / a.v
 	o := cst(a.n, r)
 	for i := 0; i < a.n; i++ {
@@ -38,7 +38,9 @@ func (a jet) inv() jet {
 	return o
 }
 
-func (a jet) add(b jet) jet {
+func (a *jet) add(b *jet) *jet {
+	r := *a
+	a = &r
 	a.v += b.v
 	for i := 0; i < a.n; i++ {
 		a.g[i] += b.g[i]
@@ -49,7 +51,9 @@ func (a jet) add(b jet) jet {
 	return a
 }
 
-func (a jet) sub(b jet) jet {
+func (a *jet) sub(b *jet) *jet {
+	r := *a
+	a = &r
 	a.v -= b.v
 	for i := 0; i < a.n; i++ {
 		a.g[i] -= b.g[i]
@@ -60,7 +64,7 @@ func (a jet) sub(b jet) jet {
 	return a
 }
 
-func (a jet) mul(b jet) jet {
+func (a *jet) mul(b *jet) *jet {
 	r := cst(a.n, float64(a.v*b.v))
 	for i := 0; i < a.n; i++ {
 		r.g[i] = float64(a.g[i]*b.v) + float64(a.v*b.g[i])
@@ -71,15 +75,15 @@ func (a jet) mul(b jet) jet {
 	return r
 }
 
-func (a jet) div(b jet) jet { return a.mul(b.inv()) }
+func (a *jet) div(b *jet) *jet { return a.mul(b.inv()) }
 
 // jetCoef returns A_k, B_k and C_k of the recurrence in jets; vars are the input jets, x last.
-type jetCoef func(k int, vars []jet) (a, b, c jet)
+type jetCoef func(k int, vars []*jet) (a, b, c *jet)
 
 // poly runs p(k+1) = (A_k x + B_k) p(k) - C_k p(k-1) in jets; the last variable is x.
-func poly(n int, v []float64, coef jetCoef) jet {
+func poly(n int, v []float64, coef jetCoef) *jet {
 	nv := len(v)
-	vars := make([]jet, nv)
+	vars := make([]*jet, nv)
 	for i := range vars {
 		vars[i] = cst(nv, v[i])
 		vars[i].g[i] = 1
@@ -99,12 +103,12 @@ func poly(n int, v []float64, coef jetCoef) jet {
 func kf(k int) float64 { return float64(k) }
 
 // The constants below use N=1; the arithmetic of a constant needs no more.
-func coefLegendre(k int, _ []jet) (first, second, third jet) {
+func coefLegendre(k int, _ []*jet) (first, second, third *jet) {
 	k1 := kf(k + 1)
 	return cst(1, float64(2*k+1)/k1), cst(1, 0), cst(1, kf(k)/k1)
 }
 
-func coefChebT(k int, _ []jet) (first, second, third jet) {
+func coefChebT(k int, _ []*jet) (first, second, third *jet) {
 	a := 2.0
 	if k == 0 {
 		a = 1
@@ -112,32 +116,32 @@ func coefChebT(k int, _ []jet) (first, second, third jet) {
 	return cst(1, a), cst(1, 0), cst(1, 1)
 }
 
-func coefChebU(_ int, _ []jet) (first, second, third jet) { return cst(1, 2), cst(1, 0), cst(1, 1) }
+func coefChebU(_ int, _ []*jet) (first, second, third *jet) { return cst(1, 2), cst(1, 0), cst(1, 1) }
 
-func coefHermiteH(k int, _ []jet) (first, second, third jet) {
+func coefHermiteH(k int, _ []*jet) (first, second, third *jet) {
 	return cst(1, 2), cst(1, 0), cst(1, float64(2*kf(k)))
 }
 
-func coefHermiteHe(k int, _ []jet) (first, second, third jet) {
+func coefHermiteHe(k int, _ []*jet) (first, second, third *jet) {
 	return cst(1, 1), cst(1, 0), cst(1, kf(k))
 }
 
-func coefLaguerre(k int, _ []jet) (first, second, third jet) {
+func coefLaguerre(k int, _ []*jet) (first, second, third *jet) {
 	k1 := kf(k + 1)
 	return cst(1, -1.0/k1), cst(1, float64(2*k+1)/k1), cst(1, kf(k)/k1)
 }
 
-func coefGenLaguerre(k int, v []jet) (first, second, third jet) {
+func coefGenLaguerre(k int, v []*jet) (first, second, third *jet) {
 	k1 := cst(2, kf(k+1))
 	return cst(2, -1).div(k1), cst(2, float64(2*k+1)).add(v[0]).div(k1), cst(2, kf(k)).add(v[0]).div(k1)
 }
 
-func coefGegenbauer(k int, v []jet) (first, second, third jet) {
+func coefGegenbauer(k int, v []*jet) (first, second, third *jet) {
 	j, next, two := cst(2, kf(k)), cst(2, kf(k+1)), cst(2, 2)
 	return two.mul(j.add(v[0])).div(next), cst(2, 0), j.add(two.mul(v[0])).sub(cst(2, 1)).div(next)
 }
 
-func coefJacobi(k int, v []jet) (first, second, third jet) {
+func coefJacobi(k int, v []*jet) (first, second, third *jet) {
 	two, one := cst(3, 2), cst(3, 1)
 	alpha, beta := v[0], v[1]
 	sum := alpha.add(beta)
