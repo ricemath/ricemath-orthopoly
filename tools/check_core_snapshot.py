@@ -11,6 +11,7 @@ import hashlib
 import os
 import shutil
 import sys
+from pathlib import Path
 
 DEFAULT = "vendor/generated/num-core"
 
@@ -25,16 +26,9 @@ def read_snapshot(folder):
     return entries
 
 
-def check(folder):
-    """Return a list of problems; an empty list means the folder matches."""
-    problems = []
-    if os.path.islink(folder) or not os.path.isdir(folder):
-        return [f"{folder}: not a plain folder"]
-    try:
-        entries = read_snapshot(folder)
-    except OSError as err:
-        return [f"{folder}/SNAPSHOT: {err}"]
-    found = set()
+def scan(folder):
+    """Return (found plain files, linked-file problems)."""
+    found, problems = set(), []
     for root, dirs, files in os.walk(folder):
         for name in dirs + files:
             full = os.path.join(root, name)
@@ -43,17 +37,33 @@ def check(folder):
                 problems.append(f"{rel}: linked file")
             elif os.path.isfile(full) and rel != "SNAPSHOT":
                 found.add(rel)
+    return found, problems
+
+
+def compare(folder, entries, found):
+    """Return missing and changed problems for each listed file."""
+    problems = []
     for rel, digest in sorted(entries.items()):
         full = os.path.join(folder, rel)
-        if rel not in found:
-            if not os.path.islink(full):
-                problems.append(f"{rel}: missing")
-            continue
-        with open(full, "rb") as fh:
-            if hashlib.sha256(fh.read()).hexdigest() != digest:
+        if rel in found:
+            if hashlib.sha256(Path(full).read_bytes()).hexdigest() != digest:
                 problems.append(f"{rel}: changed")
-    for rel in sorted(found - set(entries)):
-        problems.append(f"{rel}: extra")
+        elif not os.path.islink(full):
+            problems.append(f"{rel}: missing")
+    return problems
+
+
+def check(folder):
+    """Return a list of problems; an empty list means the folder matches."""
+    if os.path.islink(folder) or not os.path.isdir(folder):
+        return [f"{folder}: not a plain folder"]
+    try:
+        entries = read_snapshot(folder)
+    except OSError as err:
+        return [f"{folder}/SNAPSHOT: {err}"]
+    found, problems = scan(folder)
+    problems += compare(folder, entries, found)
+    problems += [f"{rel}: extra" for rel in sorted(found - set(entries))]
     return problems
 
 
@@ -74,22 +84,21 @@ def self_test():
             raise SystemExit(f"self-test {tag}: expected a problem with {text!r}, got {problems}")
 
     def change(dest):
-        with open(os.path.join(dest, "src/measured.rs"), "ab") as fh:
-            fh.write(b" ")
+        target = Path(dest, "src/measured.rs")
+        target.write_bytes(target.read_bytes() + b" ")
 
     def extra(dest):
-        with open(os.path.join(dest, "src/extra.rs"), "wb") as fh:
-            fh.write(b"")
+        Path(dest, "src/extra.rs").write_bytes(b"")
 
     def link(dest):
-        os.remove(os.path.join(dest, "NOTICE"))
+        Path(dest, "NOTICE").unlink()
         os.symlink("README.md", os.path.join(dest, "NOTICE"))
 
     problems = check(fresh("clean"))
     if problems:
         raise SystemExit(f"self-test clean: {problems}")
     expect("changed", "src/measured.rs", change)
-    expect("missing", "src/rules.rs: missing", lambda d: os.remove(os.path.join(d, "src/rules.rs")))
+    expect("missing", "src/rules.rs: missing", lambda d: Path(d, "src/rules.rs").unlink())
     expect("extra", "src/extra.rs: extra", extra)
     expect("linked", "NOTICE: linked", link)
     shutil.rmtree(base, ignore_errors=True)
