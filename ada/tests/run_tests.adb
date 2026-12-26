@@ -378,7 +378,7 @@ procedure Run_Tests is
            ("uncertain recurrence gradient",
             Uncertain_Tests.Recurrence_Gradient'Access));
       Result.Add_Test
-        (Caller.Create
+        (Uncertain_Caller.Create
            ("uncertain recurrence invalid inputs",
             Uncertain_Tests.Recurrence_Invalid'Access));
       return Result;

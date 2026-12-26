@@ -169,30 +169,34 @@ package body Uncertain_Tests is
          end if;
       end loop;
       declare
-         Name  : constant String := Line (Line'First .. Stop (1) - 1);
-         Kind  : constant String := Line (Stop (1) + 1 .. Stop (2) - 1);
-         K     : constant Natural :=
+         Name : constant String := Line (Line'First .. Stop (1) - 1);
+         Kind : constant String := Line (Stop (1) + 1 .. Stop (2) - 1);
+         K    : constant Natural :=
            Natural'Value (Line (Stop (2) + 1 .. Stop (3) - 1));
-         Ins   : constant String := Line (Stop (3) + 1 .. Stop (4) - 1);
-         Grad  : constant String := Line (Stop (4) + 1 .. Line'Last);
-         Is_J  : constant Boolean := Ada.Strings.Fixed.Index (Name, "jacobi") > 0;
-         Is_G  : constant Boolean :=
+         Ins  : constant String := Line (Stop (3) + 1 .. Stop (4) - 1);
+         Grad : constant String := Line (Stop (4) + 1 .. Line'Last);
+         Is_J : constant Boolean :=
+           Ada.Strings.Fixed.Index (Name, "jacobi") > 0;
+         Is_G : constant Boolean :=
            Ada.Strings.Fixed.Index (Name, "gegenbauer") > 0;
-         Fam   : constant Base.Family_Kind :=
-           (if Is_J then Base.Jacobi
-            elsif Is_G then Base.Gegenbauer
+         Fam  : constant Base.Family_Kind :=
+           (if Is_J
+            then Base.Jacobi
+            elsif Is_G
+            then Base.Gegenbauer
             else Base.Laguerre);
-         P1    : constant U.Measured := U.Make (Number (Ins, 1), Sigma);
-         P2    : constant U.Measured :=
-           (if Is_J then U.Make (Number (Ins, 2), Sigma)
+         P1   : constant U.Measured := U.Make (Number (Ins, 1), Sigma);
+         P2   : constant U.Measured :=
+           (if Is_J
+            then U.Make (Number (Ins, 2), Sigma)
             else U.Make (0.0, 0.0));
-         Got   : constant U.Coefficient_Pair :=
+         Got  : constant U.Coefficient_Pair :=
            U.Recurrence_Coefficients (Fam, K, P1, P2);
-         Item  : constant U.Result :=
+         Item : constant U.Result :=
            (if Name (Name'Last - 4 .. Name'Last) = "alpha"
             then Got.Alpha
             else Got.Beta);
-         G     : constant U.Gradient := U.Gradient_Of (Item);
+         G    : constant U.Gradient := U.Gradient_Of (Item);
       begin
          if Kind = "value" then
             Assert (Near (U.Value (Item), Number (Grad, 1)), "value: " & Name);
@@ -208,8 +212,8 @@ package body Uncertain_Tests is
 
    procedure Reference (T : in out Test) is
       pragma Unreferenced (T);
-      File    : Ada.Text_IO.File_Type;
-      Rows    : Natural := 0;
+      File       : Ada.Text_IO.File_Type;
+      Rows       : Natural := 0;
       Recurrence : Natural := 0;
    begin
       --  Given the reference table, when each overload gets measured
@@ -417,30 +421,44 @@ package body Uncertain_Tests is
    procedure Recurrence_Invalid (T : in out Test) is
       pragma Unreferenced (T);
       Seen : Natural := 0;
-      R    : U.Coefficient_Pair;
    begin
       --  Given a bad Std_Dev, an out of range parameter or a seam
       --  parameter, when measured, then the same exceptions as the other
       --  uncertain functions are raised.
       begin
-         R := U.Recurrence_Coefficients (Base.Laguerre, 2, (0.5, -1.0));
+         declare
+            R : constant U.Coefficient_Pair :=
+              U.Recurrence_Coefficients (Base.Laguerre, 2, (0.5, -1.0));
+         begin
+            Assert (not U.Available (R.Alpha), "unreachable");
+         end;
       exception
          when U.Bad_Std_Dev =>
             Seen := Seen + 1;
       end;
       begin
-         R := U.Recurrence_Coefficients (Base.Jacobi, 2, (-2.0, 0.1), (0.5, 0.1));
+         declare
+            R : constant U.Coefficient_Pair :=
+              U.Recurrence_Coefficients
+                (Base.Jacobi, 2, (-2.0, 0.1), (0.5, 0.1));
+         begin
+            Assert (not U.Available (R.Alpha), "unreachable");
+         end;
       exception
          when U.Input_Error =>
             Seen := Seen + 1;
       end;
       begin
-         R := U.Recurrence_Coefficients (Base.Gegenbauer, 2, (0.0, 0.1));
+         declare
+            R : constant U.Coefficient_Pair :=
+              U.Recurrence_Coefficients (Base.Gegenbauer, 2, (0.0, 0.1));
+         begin
+            Assert (not U.Available (R.Alpha), "unreachable");
+         end;
       exception
          when U.Input_Error =>
             Seen := Seen + 1;
       end;
       Assert (Seen = 3, "three failures reported");
-      Assert (U.Available (R.Alpha) or else True, "unused");
    end Recurrence_Invalid;
 end Uncertain_Tests;
