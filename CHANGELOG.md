@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- CI: the `gate` workflow runs on pushes only to `main`, `dev-*`, `release/**` and tags, and on pull requests; a newer push cancels the older run of the same branch, except for tags and `release/` branches.
 - Rust: `ricemath_orthopoly::uncertain::recurrence_coefficients_u` and `recurrence_coefficients_propagate` take the real parameters of a `Family` as measured numbers (alpha, beta, lambda) and return `alpha_k` and `beta_k` with the standard deviation and the exact gradient of each; they are reached through the module path only, with no crate-root re-export. Plain calls do not change.
 - Excel add-in: the associated Legendre functions, spherical harmonics and Zernike polynomials now have 24 custom functions in `excel/` (`ORTHOPOLY.ASSOC_LEGENDRE_P`, `ORTHOPOLY.COMPLEX_SPHERICAL_HARMONIC`, `ORTHOPOLY.ZERNIKE`, `ORTHOPOLY.ZERNIKE_FIT` and others; a result with several values is a row, `phase`, `norm` and `order` are optional numbers); a Node test compares them with `tests/fixtures/assoc_legendre.tsv` and `zernike.tsv`, and `docs/excel.md` has a section with a checked example for each.
 - WebAssembly and JavaScript: the associated Legendre functions, spherical harmonics and Zernike polynomials now have members of `o.f64` and `o.f32` in `wasm/js` (objects for results with several values, `phase`, `norm` and `order` as options); the fixture replay compares them with the reference files.
