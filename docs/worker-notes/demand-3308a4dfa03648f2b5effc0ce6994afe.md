@@ -1,2 +1,0 @@
-- perlcritic, mh_style/lint/metric, gcc/clang-tidy/cppcheck on mex_core.c were already clean on this head.
-- Octave run_tests failed: test_measured.m error pattern `invalid_input|Invalid` did not match the message "invalid input alpha: ...". Pattern changed to `invalid input`; run_tests now exits 0.
