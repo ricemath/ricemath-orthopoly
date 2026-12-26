@@ -382,8 +382,9 @@ WebAssembly target is absent. The gate installs neither prerequisite.
 
 ## Proof of equal bits
 
-The gate generates a transcript with the Rust core `fixture_results` example,
-then replays the identical inputs through the wrapper under Node. Floating values
+The gate generates a transcript with the Rust core `fixture_results` example and a
+second one for the associated Legendre and Zernike functions with the `special_results`
+example, then replays the identical inputs through the wrapper under Node. Floating values
 are encoded as hexadecimal bits; f32 results are encoded as f32, and NaNs are
 canonicalized to `nan`. Successful outputs must match exactly, including signed
 zero; failing calls must match status. This is equality with the core on replayed

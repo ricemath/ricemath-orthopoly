@@ -1,11 +1,11 @@
 // Replay the Rust core transcript through every wrapper member, comparing exact bits.
+import { createReadStream } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { createInterface } from "node:readline";
 import { load, OrthopolyError } from "../js/orthopoly.js";
 const o = await load(await readFile(process.argv[2]));
 const counts = { f64: 0, f32: 0 }, seen = { f64: new Set(), f32: new Set() };
 const failures = [];
-let lineNumber = 0, ended = false;
 const camel = name => name.replace(/_([a-z])/g, (_, c) => c.toUpperCase());
 function codec(type) {
   const wide = type === "f64", d = new DataView(new ArrayBuffer(8));
@@ -53,14 +53,18 @@ function codec(type) {
 }
 const integerResults = new Set(["zernikeFitWorkLen", "zernikeNmToOsa", "zernikeNmToNoll"]);
 const codecs = { f64: codec("f64"), f32: codec("f32") };
-for await (const line of createInterface({ input: process.stdin, crlfDelay: Infinity })) {
+// Replay one transcript: the Rust core results of the earlier functions arrive on standard input; the results for the
+// associated Legendre and Zernike functions are in the file of the third argument.
+async function replayTranscript(input, name) {
+let lineNumber = 0, ended = false, calls = 0;
+for await (const line of createInterface({ input, crlfDelay: Infinity })) {
   lineNumber++;
   const [tag, type, routine, args, expectedStatus, expectedOutput] = line.split("\t");
-  const at = `line ${lineNumber}: ${type} ${routine ?? ""}`;
+  const at = `${name} line ${lineNumber}: ${type} ${routine ?? ""}`;
   if (ended) { failures.push(`${at}: data after END`); continue; }
   if (tag === "END") {
     ended = true;
-    if (!/^\d+$/.test(type) || Number(type) !== counts.f64 + counts.f32)
+    if (!/^\d+$/.test(type) || Number(type) !== calls)
       failures.push(`${at}: END count mismatch`);
     continue;
   }
@@ -68,6 +72,7 @@ for await (const line of createInterface({ input: process.stdin, crlfDelay: Infi
     failures.push(`${at}: malformed CALL`); continue;
   }
   counts[type]++;
+  calls++;
   const member = camel(routine), c = codecs[type];
   let status = 0, output = "";
   try {
@@ -81,7 +86,11 @@ for await (const line of createInterface({ input: process.stdin, crlfDelay: Infi
   if (String(status) !== expectedStatus || output !== expectedOutput)
     failures.push(`${at}: status ${status}/${expectedStatus}, output ${output === expectedOutput ? "equal" : "differs"}`);
 }
-if (!ended) failures.push("missing END line");
+if (!ended) failures.push(`${name}: missing END line`);
+}
+await replayTranscript(process.stdin, "transcript");
+if (process.argv[3]) await replayTranscript(createReadStream(process.argv[3]), "special transcript");
+else failures.push("missing the transcript of the associated Legendre and Zernike functions (third argument)");
 // Scenario 'legendre and zernike replay': every function against the reference files of tests/, with the tolerance of the Rust tests.
 const newMembers = ["assocLegendreP", "assocLegendrePWithDtheta", "assocLegendrePAll", "assocLegendrePOrthonormal", "assocLegendrePOrthonormalWithDtheta",
   "assocLegendrePOrthonormalAll", "assocLegendrePSchmidt", "assocLegendrePSchmidtWithDtheta", "assocLegendrePSchmidtAll", "complexSphericalHarmonic",

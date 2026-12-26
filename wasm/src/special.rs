@@ -111,7 +111,12 @@ special!(f32, c32; rm_orthopoly_wasm_assoc_f32, rm_orthopoly_wasm_assoc_dtheta_f
 /// # Safety
 /// Serialize calls; `out` must hold two f64 items.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_orthopoly_wasm_zernike_index(kind: u32, a: usize, b: isize, out: *mut f64) -> i32 {
+pub unsafe extern "C" fn rm_orthopoly_wasm_zernike_index(
+    kind: u32,
+    a: usize,
+    b: isize,
+    out: *mut f64,
+) -> i32 {
     // SAFETY: the caller supplies `out`; the error record is the module buffer.
     unsafe {
         let detail = BUFFERS.error.get();
