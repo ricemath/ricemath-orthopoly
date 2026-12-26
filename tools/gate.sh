@@ -217,6 +217,72 @@ if size > LIMIT:
 print(f"crates.io package: {len(paths)} files, archive {size} bytes")
 PY
 
+step "crates.io package: unpack the .crate file and run its tests with no python3, node or git"
+python3 -I - <<'PY' || fail "package test failed"
+import glob
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+
+repo = os.getcwd()
+target = os.path.join(repo, "target", "package-test")
+for old in glob.glob(os.path.join(repo, "target", "package", "ricemath-orthopoly-*.crate")):
+    os.remove(old)
+run = subprocess.run(["cargo", "package", "--no-verify", "--allow-dirty", "--offline", "--exclude-lockfile"],
+                     capture_output=True, text=True, check=False)
+if run.returncode != 0:
+    raise SystemExit(f"package test: cargo package failed ({run.returncode}): {run.stderr.strip()}")
+crates = glob.glob(os.path.join(repo, "target", "package", "ricemath-orthopoly-*.crate"))
+if len(crates) != 1:
+    raise SystemExit(f"package test: expected exactly one .crate file, found {len(crates)}")
+work = tempfile.mkdtemp(prefix="orthopoly-package-")
+try:
+    with tarfile.open(crates[0], "r:gz") as tar:
+        tar.extractall(work, filter="data")
+    dirs = glob.glob(os.path.join(work, "ricemath-orthopoly-*"))
+    if len(dirs) != 1:
+        raise SystemExit("package test: the .crate file holds no single package folder")
+    # A thin PATH: links to the build tools, and stubs that end with 127.
+    bin_dir = os.path.join(work, "bin")
+    os.mkdir(bin_dir)
+    for tool in ("cargo", "rustc", "cc", "gcc", "ld", "as", "ar"):
+        found = shutil.which(tool)
+        if found is None:
+            if tool in ("cargo", "rustc", "cc"):
+                raise SystemExit(f"package test: required tool {tool} is missing")
+            continue
+        os.symlink(found, os.path.join(bin_dir, tool))
+    for tool in ("python3", "node", "git"):
+        path = os.path.join(bin_dir, tool)
+        with open(path, "w") as stub:
+            stub.write(f"#!/bin/sh\necho '{tool} is not available in the package test' >&2\nexit 127\n")
+        os.chmod(path, 0o755)
+    env = dict(os.environ, PATH=bin_dir, CARGO_TARGET_DIR=target)
+    env.pop("RICEMATH_REPO_TESTS", None)
+    # Test binaries hold the folder of the package in env!(CARGO_MANIFEST_DIR); cargo reuses them for a
+    # new folder, so drop the old build of this package first.
+    # (cargo clean -p does not drop them for a new folder, so remove the whole build folder.)
+    shutil.rmtree(target, ignore_errors=True)
+    # Offline, ricemath-core 0.1.3 is not in the registry index: use the vendored copy, as the workspace does.
+    patch = 'patch.crates-io.ricemath-core.path="' + os.path.join(repo, "vendor", "generated", "num-core") + '"'
+    test = subprocess.run(["cargo", "test", "--offline", "--config", patch], cwd=dirs[0], env=env,
+                          capture_output=True, text=True, check=False)
+    if test.returncode != 0:
+        sys.stdout.write(test.stdout[-20000:])
+        sys.stderr.write(test.stderr[-20000:])
+        raise SystemExit(f"package test: cargo test failed ({test.returncode})")
+    total = sum(int(n) for n in re.findall(r"test result: ok\. (\d+) passed", test.stdout))
+    print(f"package test: {total} tests passed in the unpacked package")
+    if total == 0:
+        raise SystemExit("package test: no test ran")
+finally:
+    shutil.rmtree(work, ignore_errors=True)
+PY
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
