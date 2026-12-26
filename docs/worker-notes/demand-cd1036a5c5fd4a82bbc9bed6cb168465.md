@@ -1,3 +1,4 @@
 Plan: add recurrence_coefficients_u/_propagate to r, fortran, cobol, excel-xll following existing uncertain funcs; remove skips; docs; changelog.
 R: added C_recurrence_propagate glue, op_recurrence_u/propagate, test; next run r tests then fortran
 - 2026-12-26T12:23:13Z launcher: no commit for 60 s; 168 s elapsed. Files changed so far: docs/worker-notes/demand-cd1036a5c5fd4a82bbc9bed6cb168465.md, r/NAMESPACE, r/R/orthopoly.R, r/src/orthopoly.c, r/tests/testthat/test-uncertain.R, vendor/generated/num-core/CHANGELOG.md, vendor/generated/num-core/Cargo.toml, vendor/generated/num-core/LICENSE-APACHE, vendor/generated/num-core/LICENSE-MIT, vendor/generated/num-core/NOTICE, vendor/generated/num-core/PROVENANCE.md, vendor/generated/num-core/README.md.
+r and fortran done+tested (r README, fortran test_recurrence_measured). next fortran README, cobol, excel-xll, changelog
