@@ -1,3 +1,4 @@
 - start: fixing ada uncertain_tests.adb (line 145 fail, gnatformat) and python skip list for recurrence_ names; run focused tests only
 - python skip list added (py_compile ok); gnatformat ok. next: Ada build/run
 - rust focused tests pass (uncertain_recurrence_coefficients 5, recurrence_uncertain 8, uncertain 7). check_pages run. finishing
+- final: all focused checks done; not run: whole gate, python pytest (package not built here)
