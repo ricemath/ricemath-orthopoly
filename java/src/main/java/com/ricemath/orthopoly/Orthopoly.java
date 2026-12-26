@@ -3648,4 +3648,51 @@ public final class Orthopoly {
             return j.get(ValueLayout.JAVA_LONG, 0);
         });
     }
+
+    /**
+     * Propagates uncertainty through the monic recurrence coefficients. The first result of the pair is alpha_k and
+     * the second is beta_k; the gradient of each has the partial derivatives for the family parameters a and b.
+     *
+     * @param family the family
+     * @param k the index, 0 or more
+     * @param a the measured family parameter a (alpha or lambda)
+     * @param b the measured family parameter b (beta for Jacobi; exact zero otherwise)
+     * @return alpha_k and beta_k, with their warnings
+     * @throws OrthopolyException when the library rejects the input
+     */
+    public static PropagatedPair recurrenceCoefficients(Family family, long k, Measured a, Measured b) {
+        return Uncertain.recurrenceMeasured(family, k, a, b);
+    }
+
+    /**
+     * Propagates uncertainty through the monic recurrence coefficients from arrays.
+     *
+     * @param family the family
+     * @param k the index, 0 or more
+     * @param values the family parameters: a, then b
+     * @param stdDevs the standard deviations of a and b
+     * @param corr the correlation matrix, or null for the identity
+     * @return alpha_k and beta_k, with gradients over a and b
+     * @throws OrthopolyException when the library rejects the input
+     */
+    public static PropagatedPair recurrenceCoefficientsPropagate(Family family, long k, double[] values,
+        double[] stdDevs, double[][] corr) {
+        return Uncertain.recurrence(family, k, values, stdDevs, corr);
+    }
+
+    /**
+     * Float form of {@link #recurrenceCoefficientsPropagate(Family, long, double[], double[], double[][])}.
+     *
+     * @param family the family
+     * @param k the index, 0 or more
+     * @param values the family parameters: a, then b
+     * @param stdDevs the standard deviations of a and b
+     * @param corr the correlation matrix, or null for the identity
+     * @return alpha_k and beta_k widened to double
+     * @throws OrthopolyException when the library rejects the input
+     */
+    public static PropagatedPair recurrenceCoefficientsPropagate(Family family, long k, float[] values,
+        float[] stdDevs, float[][] corr) {
+        return Uncertain.recurrenceF32(family, k, values, stdDevs, corr);
+    }
 }
