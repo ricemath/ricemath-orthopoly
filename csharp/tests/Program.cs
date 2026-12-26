@@ -332,7 +332,7 @@ internal static class MeasuredReference
             MeasuredResult o = f[1] == "value" ? r.Value : r.Slope;
             if (!o.IsAvailable) { rows++; continue; }
             if (o.Gradient.Count != want.Length) { return line + ": gradient length"; }
-            for (int i = 0; i < want.Length; i++) { if (!Close(o.Gradient[i], want[i])) { return $"{line}: partial {i} is {o.Gradient[i]}"; }}
+            for (int i = 0; i < want.Length; i++) { if (!Close(o.Gradient[i], want[i])) { return $"{line}: partial {i} is {o.Gradient[i]}"; } }
             double var = 0;
             for (int i = 0; i < want.Length; i++) { var += o.Gradient[i] * o.Gradient[i] * 0.01; }
             if (!Close(o.StdDev, Math.Sqrt(var)) && o.Warnings.Count == 0) { return $"{line}: std_dev {o.StdDev}"; }
