@@ -271,11 +271,6 @@ and compares its output. `zernikeFitWorkLen` is there for people who check sizes
 wrapper makes the working memory of `zernikeFit` itself. The WebAssembly module offers
 every function of the two Rust notes; none is left out.
 
-```js
-const rms = o.f64.zernikeRms([0, 0.3, -0.4]);          // piston left out
-const z = o.f64.zernike(2, 0, 0.5, 0, { norm: "unit" }); // R_2^0(0.5) = -0.5
-```
-
 Family objects are `{ name: "legendre" }`, `{ name: "chebyshevT" }`,
 `{ name: "chebyshevU" }`, `{ name: "hermiteH" }`, `{ name: "hermiteHe" }`,
 `{ name: "laguerre", alpha }`, `{ name: "gegenbauer", lambda }`, or
