@@ -151,6 +151,18 @@ All functions are in the package `ricemath.orthopoly`. Call them as `ricemath.or
 | [`gauss_from_recurrence`](#gauss_from_recurrence) | `gauss_from_recurrence(alpha, beta)` | nodes, weights |
 | [`stieltjes`](#stieltjes) | `stieltjes(nodes, weights, m)` | alpha, beta |
 | [`lanczos`](#lanczos) | `lanczos(nodes, weights, m)` | alpha, beta |
+| [`assoc_legendre_p`](#assoc_legendre_p) | `assoc_legendre_p(l, m, x, phase)` | result |
+| [`assoc_legendre_p_with_dtheta`](#assoc_legendre_p_with_dtheta) | `assoc_legendre_p_with_dtheta(l, m, theta, phase)` | result |
+| [`assoc_legendre_p_orthonormal`](#assoc_legendre_p_orthonormal) | `assoc_legendre_p_orthonormal(l, m, x, phase)` | result |
+| [`assoc_legendre_p_orthonormal_with_dtheta`](#assoc_legendre_p_orthonormal_with_dtheta) | `assoc_legendre_p_orthonormal_with_dtheta(l, m, theta, phase)` | result |
+| [`assoc_legendre_p_schmidt`](#assoc_legendre_p_schmidt) | `assoc_legendre_p_schmidt(l, m, x, phase)` | result |
+| [`assoc_legendre_p_schmidt_with_dtheta`](#assoc_legendre_p_schmidt_with_dtheta) | `assoc_legendre_p_schmidt_with_dtheta(l, m, theta, phase)` | result |
+| [`complex_spherical_harmonic`](#complex_spherical_harmonic) | `complex_spherical_harmonic(l, m, theta, phi, phase)` | result |
+| [`real_spherical_harmonic`](#real_spherical_harmonic) | `real_spherical_harmonic(l, m, theta, phi, phase)` | result |
+| [`zernike_radial`](#zernike_radial) | `zernike_radial(n, m, rho)` | result |
+| [`zernike_radial_with_derivative`](#zernike_radial_with_derivative) | `zernike_radial_with_derivative(n, m, rho)` | result |
+| [`zernike`](#zernike) | `zernike(n, m, rho, theta, norm)` | result |
+| [`zernike_with_gradient`](#zernike_with_gradient) | `zernike_with_gradient(n, m, x, y, norm)` | result |
 
 ### `version`
 
@@ -2140,6 +2152,465 @@ All functions are in the package `ricemath.orthopoly`. Call them as `ricemath.or
   ```
 
 - **Method:** It turns the problem into a matrix and reduces it with plane rotations (the Lanczos method).
+
+### `assoc_legendre_p`
+
+- **In plain words:** Tells you the value of the unnormalised associated Legendre function of degree `l` and order `m` at `x`, where `x` is the cosine of the polar angle. Use it for the angle part of spherical fields.
+
+- **Call:** `assoc_legendre_p(l, m, x, phase)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `l` | real scalar, whole number | none | The degree. | 0 up to 1,048,576. |
+  | `m` | real scalar, whole number | none | The order. | 0 up to `l`. |
+  | `x` | real scalar | none | The cosine of the polar angle. | -1 to 1. |
+  | `phase` | real scalar, whole number | none | 0 keeps the Condon-Shortley sign, 1 leaves it out. | 0 or 1. |
+
+- **Result:** value, unit: none. The value of the function.
+  The result is `single` when one input is `single`, and `double` otherwise.
+- **Errors:** the function throws an error with the identifier `ricemath:orthopoly:<kind>`.
+
+  | Cause | Identifier | What to correct |
+  |---|---|---|
+  | `x` is outside -1 to 1, or `m` is above `l`, or `phase` is not 0 or 1. | `ricemath:orthopoly:invalid_input` | Give inputs inside the limits. |
+
+- **Example:**
+
+  ```matlab
+  disp(mat2str(ricemath.orthopoly.assoc_legendre_p(2, 1, 0.5, 0), 12))
+  ```
+
+  Printed result:
+
+  ```text
+  -1.29903810568
+  ```
+
+- **Method:** It uses a stable recurrence in the degree.
+
+### `assoc_legendre_p_with_dtheta`
+
+- **In plain words:** Tells you the value of the unnormalised associated Legendre function and its derivative with respect to the polar angle `theta`.
+
+- **Call:** `assoc_legendre_p_with_dtheta(l, m, theta, phase)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `l` | real scalar, whole number | none | The degree. | 0 up to 1,048,576. |
+  | `m` | real scalar, whole number | none | The order. | 0 up to `l`. |
+  | `theta` | real scalar | radian | The polar angle. | 0 to pi. |
+  | `phase` | real scalar, whole number | none | 0 keeps the Condon-Shortley sign, 1 leaves it out. | 0 or 1. |
+
+- **Result:** a `struct` with fields `value` and `dtheta`, unit: none.
+
+  - `value`: the function value.
+  - `dtheta`: the derivative with respect to `theta`.
+  The result is `single` when one input is `single`, and `double` otherwise.
+- **Errors:** the function throws an error with the identifier `ricemath:orthopoly:<kind>`.
+
+  | Cause | Identifier | What to correct |
+  |---|---|---|
+  | `theta` is outside 0 to pi, or `m` is above `l`, or `phase` is not 0 or 1. | `ricemath:orthopoly:invalid_input` | Give inputs inside the limits. |
+
+- **Example:**
+
+  ```matlab
+  r = ricemath.orthopoly.assoc_legendre_p_with_dtheta(2, 1, 1.0, 0);
+  disp(mat2str([r.value r.dtheta], 12))
+  ```
+
+  Printed result:
+
+  ```text
+  [-1.36394614024 1.24844050964]
+  ```
+
+- **Method:** It uses a stable recurrence in the degree and a closed form for the derivative.
+
+### `assoc_legendre_p_orthonormal`
+
+- **In plain words:** Tells you the value of the orthonormal associated Legendre function of degree `l` and order `m` at `x`, where `x` is the cosine of the polar angle. Use it for the angle part of spherical fields.
+
+- **Call:** `assoc_legendre_p_orthonormal(l, m, x, phase)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `l` | real scalar, whole number | none | The degree. | 0 up to 1,048,576. |
+  | `m` | real scalar, whole number | none | The order. | 0 up to `l`. |
+  | `x` | real scalar | none | The cosine of the polar angle. | -1 to 1. |
+  | `phase` | real scalar, whole number | none | 0 keeps the Condon-Shortley sign, 1 leaves it out. | 0 or 1. |
+
+- **Result:** value, unit: none. The value of the function.
+  The result is `single` when one input is `single`, and `double` otherwise.
+- **Errors:** the function throws an error with the identifier `ricemath:orthopoly:<kind>`.
+
+  | Cause | Identifier | What to correct |
+  |---|---|---|
+  | `x` is outside -1 to 1, or `m` is above `l`, or `phase` is not 0 or 1. | `ricemath:orthopoly:invalid_input` | Give inputs inside the limits. |
+
+- **Example:**
+
+  ```matlab
+  disp(mat2str(ricemath.orthopoly.assoc_legendre_p_orthonormal(2, 1, 0.5, 0), 12))
+  ```
+
+  Printed result:
+
+  ```text
+  -0.334523271779
+  ```
+
+- **Method:** It uses a stable recurrence in the degree.
+
+### `assoc_legendre_p_orthonormal_with_dtheta`
+
+- **In plain words:** Tells you the value of the orthonormal associated Legendre function and its derivative with respect to the polar angle `theta`.
+
+- **Call:** `assoc_legendre_p_orthonormal_with_dtheta(l, m, theta, phase)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `l` | real scalar, whole number | none | The degree. | 0 up to 1,048,576. |
+  | `m` | real scalar, whole number | none | The order. | 0 up to `l`. |
+  | `theta` | real scalar | radian | The polar angle. | 0 to pi. |
+  | `phase` | real scalar, whole number | none | 0 keeps the Condon-Shortley sign, 1 leaves it out. | 0 or 1. |
+
+- **Result:** a `struct` with fields `value` and `dtheta`, unit: none.
+
+  - `value`: the function value.
+  - `dtheta`: the derivative with respect to `theta`.
+  The result is `single` when one input is `single`, and `double` otherwise.
+- **Errors:** the function throws an error with the identifier `ricemath:orthopoly:<kind>`.
+
+  | Cause | Identifier | What to correct |
+  |---|---|---|
+  | `theta` is outside 0 to pi, or `m` is above `l`, or `phase` is not 0 or 1. | `ricemath:orthopoly:invalid_input` | Give inputs inside the limits. |
+
+- **Example:**
+
+  ```matlab
+  r = ricemath.orthopoly.assoc_legendre_p_orthonormal_with_dtheta(2, 1, 1.0, 0);
+  disp(mat2str([r.value r.dtheta], 12))
+  ```
+
+  Printed result:
+
+  ```text
+  [-0.351238137949 0.321493574423]
+  ```
+
+- **Method:** It uses a stable recurrence in the degree and a closed form for the derivative.
+
+### `assoc_legendre_p_schmidt`
+
+- **In plain words:** Tells you the value of the Schmidt semi-normalised associated Legendre function of degree `l` and order `m` at `x`, where `x` is the cosine of the polar angle. Use it for the angle part of spherical fields.
+
+- **Call:** `assoc_legendre_p_schmidt(l, m, x, phase)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `l` | real scalar, whole number | none | The degree. | 0 up to 1,048,576. |
+  | `m` | real scalar, whole number | none | The order. | 0 up to `l`. |
+  | `x` | real scalar | none | The cosine of the polar angle. | -1 to 1. |
+  | `phase` | real scalar, whole number | none | 0 keeps the Condon-Shortley sign, 1 leaves it out. | 0 or 1. |
+
+- **Result:** value, unit: none. The value of the function.
+  The result is `single` when one input is `single`, and `double` otherwise.
+- **Errors:** the function throws an error with the identifier `ricemath:orthopoly:<kind>`.
+
+  | Cause | Identifier | What to correct |
+  |---|---|---|
+  | `x` is outside -1 to 1, or `m` is above `l`, or `phase` is not 0 or 1. | `ricemath:orthopoly:invalid_input` | Give inputs inside the limits. |
+
+- **Example:**
+
+  ```matlab
+  disp(mat2str(ricemath.orthopoly.assoc_legendre_p_schmidt(2, 1, 0.5, 0), 12))
+  ```
+
+  Printed result:
+
+  ```text
+  -0.75
+  ```
+
+- **Method:** It uses a stable recurrence in the degree.
+
+### `assoc_legendre_p_schmidt_with_dtheta`
+
+- **In plain words:** Tells you the value of the Schmidt semi-normalised associated Legendre function and its derivative with respect to the polar angle `theta`.
+
+- **Call:** `assoc_legendre_p_schmidt_with_dtheta(l, m, theta, phase)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `l` | real scalar, whole number | none | The degree. | 0 up to 1,048,576. |
+  | `m` | real scalar, whole number | none | The order. | 0 up to `l`. |
+  | `theta` | real scalar | radian | The polar angle. | 0 to pi. |
+  | `phase` | real scalar, whole number | none | 0 keeps the Condon-Shortley sign, 1 leaves it out. | 0 or 1. |
+
+- **Result:** a `struct` with fields `value` and `dtheta`, unit: none.
+
+  - `value`: the function value.
+  - `dtheta`: the derivative with respect to `theta`.
+  The result is `single` when one input is `single`, and `double` otherwise.
+- **Errors:** the function throws an error with the identifier `ricemath:orthopoly:<kind>`.
+
+  | Cause | Identifier | What to correct |
+  |---|---|---|
+  | `theta` is outside 0 to pi, or `m` is above `l`, or `phase` is not 0 or 1. | `ricemath:orthopoly:invalid_input` | Give inputs inside the limits. |
+
+- **Example:**
+
+  ```matlab
+  r = ricemath.orthopoly.assoc_legendre_p_schmidt_with_dtheta(2, 1, 1.0, 0);
+  disp(mat2str([r.value r.dtheta], 12))
+  ```
+
+  Printed result:
+
+  ```text
+  [-0.787474671227 0.720787464309]
+  ```
+
+- **Method:** It uses a stable recurrence in the degree and a closed form for the derivative.
+
+### `complex_spherical_harmonic`
+
+- **In plain words:** Tells you the complex spherical harmonic of degree `l` and order `m` at the angles `theta` and `phi`.
+
+- **Call:** `complex_spherical_harmonic(l, m, theta, phi, phase)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `l` | real scalar, whole number | none | The degree. | 0 to 1,048,576. |
+  | `m` | real scalar, whole number | none | The order. | -`l` to `l`. |
+  | `theta` | real scalar | radian | The polar angle. | 0 to pi. |
+  | `phi` | real scalar | radian | The azimuth angle. | Finite. |
+  | `phase` | real scalar, whole number | none | 0 keeps the Condon-Shortley sign, 1 leaves it out. | 0 or 1. |
+
+- **Result:** a `struct` with fields `re` and `im`, unit: none.
+
+  - `re`: the real part.
+  - `im`: the imaginary part.
+  The result is `single` when one input is `single`, and `double` otherwise.
+- **Errors:** the function throws an error with the identifier `ricemath:orthopoly:<kind>`.
+
+  | Cause | Identifier | What to correct |
+  |---|---|---|
+  | `theta` is outside 0 to pi, an angle is NaN or infinite, `|m|` is above `l`, or `phase` is not 0 or 1. | `ricemath:orthopoly:invalid_input` | Give inputs inside the limits. |
+
+- **Example:**
+
+  ```matlab
+  r = ricemath.orthopoly.complex_spherical_harmonic(2, 1, 1.0, 0.5, 0);
+  disp(mat2str([r.re r.im], 12))
+  ```
+
+  Printed result:
+
+  ```text
+  [-0.308240464935 -0.168392533464]
+  ```
+
+- **Method:** It builds the value from the orthonormal associated Legendre function and a complex exponential.
+
+### `real_spherical_harmonic`
+
+- **In plain words:** Tells you the real spherical harmonic of degree `l` and order `m` at the angles `theta` and `phi`.
+
+- **Call:** `real_spherical_harmonic(l, m, theta, phi, phase)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `l` | real scalar, whole number | none | The degree. | 0 to 1,048,576. |
+  | `m` | real scalar, whole number | none | The order. | -`l` to `l`. |
+  | `theta` | real scalar | radian | The polar angle. | 0 to pi. |
+  | `phi` | real scalar | radian | The azimuth angle. | Finite. |
+  | `phase` | real scalar, whole number | none | 0 keeps the Condon-Shortley sign, 1 leaves it out. | 0 or 1. |
+
+- **Result:** value, unit: none. The value of the function.
+  The result is `single` when one input is `single`, and `double` otherwise.
+- **Errors:** the function throws an error with the identifier `ricemath:orthopoly:<kind>`.
+
+  | Cause | Identifier | What to correct |
+  |---|---|---|
+  | `theta` is outside 0 to pi, an angle is NaN or infinite, `|m|` is above `l`, or `phase` is not 0 or 1. | `ricemath:orthopoly:invalid_input` | Give inputs inside the limits. |
+
+- **Example:**
+
+  ```matlab
+  disp(mat2str(ricemath.orthopoly.real_spherical_harmonic(2, 1, 1.0, 0.5, 0), 12))
+  ```
+
+  Printed result:
+
+  ```text
+  -0.435917845983
+  ```
+
+- **Method:** It combines the complex harmonics of `m` and `-m` into a real value.
+
+### `zernike_radial`
+
+- **In plain words:** Tells you the radial part of the Zernike polynomial of degree `n` and frequency `m` at the radius `rho`. Use it for optics on a round pupil.
+
+- **Call:** `zernike_radial(n, m, rho)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `n` | real scalar, whole number | none | The radial degree. | 0 to 1,048,576. |
+  | `m` | real scalar, whole number | none | The azimuthal frequency. | `|m|` is at most `n`, and `n - |m|` is even. |
+  | `rho` | real scalar | none | The radius on the unit disc. | 0 to 1. |
+
+- **Result:** value, unit: none. The value of the function.
+  The result is `single` when one input is `single`, and `double` otherwise.
+- **Errors:** the function throws an error with the identifier `ricemath:orthopoly:<kind>`.
+
+  | Cause | Identifier | What to correct |
+  |---|---|---|
+  | `rho` is outside 0 to 1, or `m` does not fit `n`. | `ricemath:orthopoly:invalid_input` | Give inputs inside the limits. |
+
+- **Example:**
+
+  ```matlab
+  disp(mat2str(ricemath.orthopoly.zernike_radial(4, 2, 0.5), 12))
+  ```
+
+  Printed result:
+
+  ```text
+  -0.5
+  ```
+
+- **Method:** It uses a finite sum of powers of `rho`.
+
+### `zernike_radial_with_derivative`
+
+- **In plain words:** Tells you the radial Zernike polynomial and its derivative with respect to `rho`.
+
+- **Call:** `zernike_radial_with_derivative(n, m, rho)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `n` | real scalar, whole number | none | The radial degree. | 0 to 1,048,576. |
+  | `m` | real scalar, whole number | none | The azimuthal frequency. | `|m|` is at most `n`, and `n - |m|` is even. |
+  | `rho` | real scalar | none | The radius on the unit disc. | 0 to 1. |
+
+- **Result:** a `struct` with fields `value` and `derivative`, unit: none.
+
+  - `value`: the function value.
+  - `derivative`: the derivative with respect to `rho`.
+  The result is `single` when one input is `single`, and `double` otherwise.
+- **Errors:** the function throws an error with the identifier `ricemath:orthopoly:<kind>`.
+
+  | Cause | Identifier | What to correct |
+  |---|---|---|
+  | `rho` is outside 0 to 1, or `m` does not fit `n`. | `ricemath:orthopoly:invalid_input` | Give inputs inside the limits. |
+
+- **Example:**
+
+  ```matlab
+  r = ricemath.orthopoly.zernike_radial_with_derivative(4, 2, 0.5);
+  disp(mat2str([r.value r.derivative], 12))
+  ```
+
+  Printed result:
+
+  ```text
+  [-0.5 -1]
+  ```
+
+- **Method:** It uses a finite sum of powers of `rho`.
+
+### `zernike`
+
+- **In plain words:** Tells you the Zernike polynomial of degree `n` and frequency `m` at the polar point (`rho`, `theta`).
+
+- **Call:** `zernike(n, m, rho, theta, norm)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `n` | real scalar, whole number | none | The radial degree. | 0 to 1,048,576. |
+  | `m` | real scalar, whole number | none | The azimuthal frequency. | `|m|` is at most `n`, and `n - |m|` is even. |
+  | `rho` | real scalar | none | The radius on the unit disc. | 0 to 1. |
+  | `theta` | real scalar | radian | The angle. | Finite. |
+  | `norm` | real scalar, whole number | none | 0 gives the unit form, 1 gives the orthonormal form. | 0 or 1. |
+
+- **Result:** value, unit: none. The value of the function.
+  The result is `single` when one input is `single`, and `double` otherwise.
+- **Errors:** the function throws an error with the identifier `ricemath:orthopoly:<kind>`.
+
+  | Cause | Identifier | What to correct |
+  |---|---|---|
+  | `rho` is outside 0 to 1, `m` does not fit `n`, or `norm` is not 0 or 1. | `ricemath:orthopoly:invalid_input` | Give inputs inside the limits. |
+
+- **Example:**
+
+  ```matlab
+  disp(mat2str(ricemath.orthopoly.zernike(4, 2, 0.5, 1.0, 0), 12))
+  ```
+
+  Printed result:
+
+  ```text
+  0.208073418274
+  ```
+
+- **Method:** It multiplies the radial part by the cosine or sine of `m` times `theta`.
+
+### `zernike_with_gradient`
+
+- **In plain words:** Tells you the Zernike polynomial at the point (`x`, `y`) of the unit disc and its gradient.
+
+- **Call:** `zernike_with_gradient(n, m, x, y, norm)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `n` | real scalar, whole number | none | The radial degree. | 0 to 1,048,576. |
+  | `m` | real scalar, whole number | none | The azimuthal frequency. | `|m|` is at most `n`, and `n - |m|` is even. |
+  | `x` | real scalar | none | The first Cartesian coordinate. | `x^2 + y^2` is at most 1. |
+  | `y` | real scalar | none | The second Cartesian coordinate. | `x^2 + y^2` is at most 1. |
+  | `norm` | real scalar, whole number | none | 0 gives the unit form, 1 gives the orthonormal form. | 0 or 1. |
+
+- **Result:** a `struct` with fields `value`, `dx` and `dy`, unit: none.
+
+  - `value`: the function value.
+  - `dx`: the derivative with respect to `x`.
+  - `dy`: the derivative with respect to `y`.
+  The result is `single` when one input is `single`, and `double` otherwise.
+- **Errors:** the function throws an error with the identifier `ricemath:orthopoly:<kind>`.
+
+  | Cause | Identifier | What to correct |
+  |---|---|---|
+  | The point is outside the unit disc, `m` does not fit `n`, or `norm` is not 0 or 1. | `ricemath:orthopoly:invalid_input` | Give inputs inside the limits. |
+
+- **Example:**
+
+  ```matlab
+  r = ricemath.orthopoly.zernike_with_gradient(4, 2, 0.3, 0.4, 0);
+  disp(mat2str([r.value r.dx r.dy], 12))
+  ```
+
+  Printed result:
+
+  ```text
+  [0.14 -1.368 1.376]
+  ```
+
+- **Method:** It differentiates the radial part and the angle part, and combines them by the chain rule.
 
 ## Errors
 
