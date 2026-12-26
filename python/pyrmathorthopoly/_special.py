@@ -4,11 +4,13 @@
 import ctypes as ct
 import enum
 import inspect
-from collections.abc import Callable
-from typing import Any
+from collections.abc import Callable, Sequence
 
 from ._errors import check
 from ._native import LIB, Detail
+
+Real = type[ct.c_double] | type[ct.c_float]
+Arg = float | Sequence[float]
 
 
 class Phase(enum.IntEnum):
@@ -84,7 +86,7 @@ def _sign(function: Callable, names: list[str]) -> Callable:
     return function
 
 
-def _prepare(real: Any, shape: tuple[str, str], name: str) -> Callable:
+def _prepare(real: Real, shape: tuple[str, str], name: str) -> Callable:
     native = getattr(LIB, f"rm_orthopoly_{name}")
     ins, outs = shape[0].replace(" ", ""), shape[1]
     kinds = {"n": ct.c_size_t, "z": ct.c_ssize_t, "i": ct.c_int32, "r": real}
@@ -94,7 +96,7 @@ def _prepare(real: Any, shape: tuple[str, str], name: str) -> Callable:
     argtypes += [ct.POINTER(kinds[code]) for code in outs] + [ct.POINTER(Detail)]
     native.argtypes = argtypes
 
-    def call(*args: Any) -> Any:
+    def call(*args: Arg) -> float | tuple[float, ...]:
         if len(args) != len(ins):
             message = f"{name} takes {len(ins)} arguments"
             raise TypeError(message)
@@ -117,7 +119,7 @@ def _prepare(real: Any, shape: tuple[str, str], name: str) -> Callable:
     return _sign(call, _params(name))
 
 
-def _tables(real: Any, norm: str, suffix: str) -> Callable:
+def _tables(real: Real, norm: str, suffix: str) -> Callable:
     name = f"assoc_legendre_p{norm}_all{suffix}"
     native = getattr(LIB, f"rm_orthopoly_{name}")
     native.argtypes = [
@@ -139,7 +141,7 @@ def _tables(real: Any, norm: str, suffix: str) -> Callable:
     return _sign(table, ["lmax", "x", "phase"])
 
 
-def _fit(real: Any, suffix: str) -> Callable:
+def _fit(real: Real, suffix: str) -> Callable:
     native = getattr(LIB, f"rm_orthopoly_zernike_fit{suffix}")
     pointer = ct.POINTER(real)
     native.argtypes = [
@@ -147,7 +149,7 @@ def _fit(real: Any, suffix: str) -> Callable:
         pointer, ct.c_size_t, pointer, ct.c_size_t, ct.POINTER(Detail),
     ]  # fmt: skip
 
-    def fit(*args: Any) -> list[float]:
+    def fit(*args: Arg) -> list[float]:
         order, norm, xs, ys, values, ncoeffs = args
         if not isinstance(ncoeffs, int):
             message = "ncoeffs must be an int"
