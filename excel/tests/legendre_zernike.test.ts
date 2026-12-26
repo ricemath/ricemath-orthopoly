@@ -6,7 +6,6 @@ import { load } from "../../wasm/js/orthopoly.js";
 import { setEngine, setErrorFactory } from "../src/engine.ts";
 import * as f from "../src/legendre_zernike.ts";
 
-type Rows = number[][];
 const wasmPath = process.env.RICEMATH_ORTHOPOLY_WASM;
 assert.ok(wasmPath, "RICEMATH_ORTHOPOLY_WASM must name the wasm module");
 setEngine(await load(await readFile(wasmPath)));
@@ -19,6 +18,12 @@ const fixture = (name: string, kind: string): string[][] =>
     .map((line: string): string[] => line.split("\t"))
     .filter((fields: string[]): boolean => fields[0] === kind);
 const number = (text: string | undefined): number => (text === "pi" ? Math.PI : Number(text));
+/** Take an item of a list or fail the test. */
+function need<T>(list: T[], at: number): T {
+  const item = list[at];
+  assert.ok(item !== undefined);
+  return item;
+}
 let compared = 0;
 const failures: string[] = [];
 /** Compare with the tolerance of the Rust test: relative `rel` plus absolute `abs`, widened by `slack`. */
@@ -50,8 +55,8 @@ await test("Given the Legendre reference file, when each Excel function replays 
             kind === "val" ? (l >= 200 && Math.abs(arg) > 0.99 ? 50 : 1) : l >= 200 ? 50 : 1;
           const got =
             kind === "val"
-              ? plain[k]!(l, m, arg, phase)
-              : (slope[k]!(l, m, arg, phase)[0]?.[1] ?? NaN);
+              ? need(plain, k)(l, m, arg, phase)
+              : (need(slope, k)(l, m, arg, phase)[0]?.[1] ?? NaN);
           near(
             `legendre ${kind} ${String(k)} ${String(l)} ${String(m)} ${row[3] ?? ""}`,
             got,
