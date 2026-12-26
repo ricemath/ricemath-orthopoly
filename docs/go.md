@@ -146,6 +146,8 @@ signature, same result bits. The `U` form takes `Measured` inputs and returns th
 `StdDev`. The replay test `go/uncertain_reference_test.go` checks the gradients against
 `tests/data/uncertain_reference.tsv`; the module keeps an identical copy in `go/testdata/`.
 
+`RecurrenceCoefficientsU` and `RecurrenceCoefficientsPropagate` are the `U` and `Propagate` forms of `RecurrenceCoefficients`; the measured inputs are the two family parameters.
+
 Plain call:
 
 ```go

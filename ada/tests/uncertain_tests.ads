@@ -12,4 +12,5 @@ is
    procedure Range_Warning (T : in out Test);
    procedure Unavailable (T : in out Test);
    procedure Recurrence_Gradient (T : in out Test);
+   procedure Recurrence_Invalid (T : in out Test);
 end Uncertain_Tests;

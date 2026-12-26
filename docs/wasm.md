@@ -324,6 +324,8 @@ This section is separate from the plain calls above. You do not need it to use t
 
 The nine value functions and the nine `WithDerivative` functions also accept a measured input. A measured input is a record `{ value, stdDev }`. You can mix records and plain numbers in the original argument order. The order `n` stays a plain number. The call returns `value`, `stdDev` and `gradient` (one partial derivative for each input, in argument order). The module exports `rm_orthopoly_wasm_propagate` and `rm_orthopoly_wasm_propagate_f32` for this; they call the C uncertainty functions.
 
+`recurrenceCoefficients` also accepts `{ value, stdDev }` records for the family parameters (`recurrence_coefficients_u` and `recurrence_coefficients_propagate`). It returns `{ alpha, beta }` with a value, a `stdDev` and a two-slot `gradient` for each.
+
 Side by side, with the same name:
 
 ```js

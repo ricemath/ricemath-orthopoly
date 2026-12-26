@@ -253,6 +253,52 @@ type Propagate<T> = unsafe extern "C" fn(
     *mut T,
     *mut RmOrthopolyError,
 ) -> i32;
+/// Propagates the two family parameters (a, b) through the recurrence coefficients of `family` at order `k`.
+/// # Safety
+/// Serialize calls. Pointers must be valid for the item counts of the C uncertainty ABI (2 inputs, 2 outputs, 4 gradient slots); `corr` may be null.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_orthopoly_wasm_recurrence_propagate(
+    family: i32,
+    k: usize,
+    value: *const f64,
+    std_dev: *const f64,
+    corr: *const f64,
+    ov: *mut f64,
+    os: *mut f64,
+    on: *mut u32,
+    og: *mut f64,
+) -> i32 {
+    let detail = BUFFERS.error.get();
+    // SAFETY: the caller guarantees valid arrays and serialization.
+    unsafe {
+        capi::uncertain::rm_orthopoly_recurrence_coefficients_propagate(
+            family, k, value, std_dev, corr, ov, os, on, og, detail,
+        )
+    }
+}
+/// Propagates the two family parameters (a, b) through the recurrence coefficients of `family` at order `k`.
+/// # Safety
+/// Serialize calls. Pointers must be valid for the item counts of the C uncertainty ABI (2 inputs, 2 outputs, 4 gradient slots); `corr` may be null.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_orthopoly_wasm_recurrence_propagate_f32(
+    family: i32,
+    k: usize,
+    value: *const f32,
+    std_dev: *const f32,
+    corr: *const f32,
+    ov: *mut f32,
+    os: *mut f32,
+    on: *mut u32,
+    og: *mut f32,
+) -> i32 {
+    let detail = BUFFERS.error.get();
+    // SAFETY: the caller guarantees valid arrays and serialization.
+    unsafe {
+        capi::uncertain::rm_orthopoly_recurrence_coefficients_propagate_f32(
+            family, k, value, std_dev, corr, ov, os, on, og, detail,
+        )
+    }
+}
 /// Propagates measured inputs (parameters, then x) through routine 0 to 8; `deriv` nonzero adds the derivative output.
 /// # Safety
 /// Serialize calls. Pointers must be valid for the item counts of the C uncertainty ABI; `corr` and `og` may be null.

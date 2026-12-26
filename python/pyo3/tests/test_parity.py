@@ -13,7 +13,18 @@ from pyrmathorthopoly import _ctypes_api, _native_pyo3, _special
 equal = TestCase().assertEqual
 # The Legendre and Zernike functions are in the ctypes layer only.
 # The pyo3 module has no binding for them yet.
-_CTYPES_ONLY = {*_special.FUNCTIONS, "Phase", "Norm", "Order"}
+# The measured recurrence forms take measured objects and are in the ctypes layer only.
+_CTYPES_ONLY = {
+    *_special.FUNCTIONS,
+    "Phase",
+    "Norm",
+    "Order",
+    "RecurrencePropagated",
+    "recurrence_coefficients_u",
+    "recurrence_coefficients_u_f32",
+    "recurrence_coefficients_propagate",
+    "recurrence_coefficients_propagate_f32",
+}
 _SHARED = [name for name in _ctypes_api.__all__ if name not in _CTYPES_ONLY]
 
 

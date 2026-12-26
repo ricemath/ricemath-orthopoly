@@ -120,6 +120,8 @@ Gegenbauer, and `alpha, beta` for Jacobi.
 | `family_is_symmetric` | `family_is_symmetric_f32` | `family_is_symmetric` / `family_is_symmetric_f32` |
 | `recurrence_coefficients` | `recurrence_coefficients_f32` | `recurrence_coefficients` / `recurrence_coefficients_f32` |
 | `recurrence_table` | `recurrence_table_f32` | `recurrence_table` / `recurrence_table_f32` |
+| `recurrence_coefficients_u` | `recurrence_coefficients_u_f32` | `recurrence_coefficients_u` / `recurrence_coefficients_u_f32` |
+| `recurrence_coefficients_propagate` | `recurrence_coefficients_propagate_f32` | `recurrence_coefficients_propagate` / `recurrence_coefficients_propagate_f32` |
 | `chebyshev_series` | `chebyshev_series_f32` | `chebyshev_series` / `chebyshev_series_f32` |
 | `legendre_series` | `legendre_series_f32` | `legendre_series` / `legendre_series_f32` |
 | `gauss_legendre` | `gauss_legendre_f32` | `gauss_legendre` / `gauss_legendre_f32` |
@@ -201,6 +203,7 @@ Metadata and types have no f32 twins:
 | `UnavailableError` | `UNAVAILABLE` | Status 12; `name` is the unavailable output |
 | `NearLimitWarning` | `NOTE_NEAR_LIMIT` | `UserWarning` that names the input |
 | `UncertainResult` | None | Result of a measured `_with_derivative` call |
+| `RecurrencePropagated` | None | Result item of `recurrence_coefficients_propagate`: `value`, `std_dev`, `gradient`, `note` |
 
 `Family` or an integer code is accepted by the family helpers and recurrences:
 
@@ -343,6 +346,8 @@ Gegenbauer: status = 1 (invalid_input), name = lambda, reason = must be finite, 
 ## Measured inputs
 
 A scalar argument may be an object with numeric `nominal` and `std_dev` attributes, mixed with plain numbers.
+`recurrence_coefficients_u` and `recurrence_coefficients_propagate` take the two family parameters `a` and `b` as measured objects and return `(alpha_k, beta_k)`; the second form also gives the gradient.
+
 Only the in-scope functions (see `docs/uncertainty-scope.md`) accept it, not `_all`: a measured element in a
 batch call raises `TypeError`. Plain numbers take the unchanged path first. The binding calls the C
 `_propagate` function and returns `value + sum(g[i] * (x[i] - x[i].nominal))` built with the caller's

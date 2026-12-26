@@ -12,21 +12,24 @@ try:
 except ImportError:
     from . import _ctypes_api as _backend
 
+from typing import Any
+
 from ._family import Family
 
 BACKEND: str = "pyo3" if _backend.__name__.endswith("_native_pyo3") else "ctypes"
-_extra: dict[str, object] = {}
+_extra: dict[str, Any] = {}
 if BACKEND == "pyo3":
     # The compiled module has no Legendre or Zernike calls yet; use the ctypes ones.
     try:
-        from . import _special
+        from . import _rules, _special
 
-        _extra = {
-            **_special.FUNCTIONS,
-            "Phase": _special.Phase,
-            "Norm": _special.Norm,
-            "Order": _special.Order,
-        }
+        _extra = (
+            _special.FUNCTIONS
+            | _rules.RECURRENCE_UNCERTAIN
+            | {"Phase": _special.Phase}
+            | {"Norm": _special.Norm}
+            | {"Order": _special.Order}
+        )
     except (ImportError, OSError):
         _extra = {}
 _names = sorted(

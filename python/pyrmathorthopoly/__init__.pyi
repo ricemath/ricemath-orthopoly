@@ -253,6 +253,37 @@ def recurrence_coefficients_f32(
     a: float = 0.0,
     b: float = 0.0,
 ) -> _Pair: ...
+
+class RecurrencePropagated:
+    value: float
+    std_dev: float
+    gradient: tuple[float, float]
+    note: int
+
+def recurrence_coefficients_u(
+    family: Family | int,
+    k: int,
+    a: object = 0.0,
+    b: object = 0.0,
+) -> tuple[object, object]: ...
+def recurrence_coefficients_u_f32(
+    family: Family | int,
+    k: int,
+    a: object = 0.0,
+    b: object = 0.0,
+) -> tuple[object, object]: ...
+def recurrence_coefficients_propagate(
+    family: Family | int,
+    k: int,
+    a: object = 0.0,
+    b: object = 0.0,
+) -> tuple[RecurrencePropagated | None, RecurrencePropagated | None]: ...
+def recurrence_coefficients_propagate_f32(
+    family: Family | int,
+    k: int,
+    a: object = 0.0,
+    b: object = 0.0,
+) -> tuple[RecurrencePropagated | None, RecurrencePropagated | None]: ...
 def recurrence_table(
     family: Family | int,
     length: int,

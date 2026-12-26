@@ -20,7 +20,6 @@ const fails = (action, test) => { assert.throws(action, e => e instanceof Orthop
 // Given the reference rows, when each same-name function runs with measured inputs mixed with plain numbers,
 // then the value bits equal the plain result and the gradient agrees with the reference.
 const text = await readFile(new URL('../../tests/data/uncertain_reference.tsv', import.meta.url), 'utf8');
-// recurrence_* rows are skipped: the wasm build has no recurrence export; the Rust tests replay them.
 for (const line of text.split('\n').filter(l => l && !l.startsWith('#') && !l.startsWith('recurrence_'))) {
   const [name, output, n, inputs, grad] = line.split('\t');
   const xs = inputs.split(',').map(Number), want = grad.split(',').map(Number);
@@ -61,5 +60,32 @@ ok(warned.some(m => m.startsWith('near_limit')), 'console.warn');
 // Given a pair result, then each output is a record or null with its reason in unavailable.
 const p = o.f64.gegenbauerCWithDerivative(4, { value: 0.001, stdDev: 0.01 }, 0.25);
 ok(p.length === 2 && p.every((v, i) => v === null ? p.unavailable.some(u => u.output === ['value', 'derivative'][i]) : v.warnings.length > 0), 'pair');
+console.warn = realWarn;
+
+// Given each recurrence row, when the family parameters are measured, then the value and each gradient agree.
+{
+  let rows = 0;
+  for (const line of text.split('\n').filter(l => l.startsWith('recurrence_'))) {
+    const [name, output, k, inputs, grad] = line.split('\t');
+    const p = inputs.split(',').map(Number), want = grad.split(',').map(Number);
+    const kind = name.split('_')[1], which = name.endsWith('_alpha') ? 'alpha' : 'beta';
+    const m = v => ({ value: v, stdDev: 1e-3 });
+    const family = kind === 'laguerre' ? { name: 'laguerre', alpha: m(p[0]) }
+      : kind === 'gegenbauer' ? { name: 'gegenbauer', lambda: m(p[0]) }
+        : { name: 'jacobi', alpha: m(p[0]), beta: m(p[1]) };
+    const plainFamily = kind === 'laguerre' ? { name: 'laguerre', alpha: p[0] }
+      : kind === 'gegenbauer' ? { name: 'gegenbauer', lambda: p[0] } : { name: 'jacobi', alpha: p[0], beta: p[1] };
+    const got = o.f64.recurrenceCoefficients(family, +k)[which];
+    const plain = o.f64.recurrenceCoefficients(plainFamily, +k)[which];
+    ok(got !== null && bits(got.value) === bits(plain), `${line}: value bits`);
+    if (output === 'value') ok(close(got.value, want[0]), `${line}: value`);
+    else want.forEach((g, i) => ok(close(got.gradient[i], g), `${line}: partial ${i}`));
+    rows++;
+  }
+  ok(rows === 198, `recurrence rows ${rows}`);
+}
+// Given an invalid measured parameter, then the same error as the other measured calls.
+fails(() => o.f64.recurrenceCoefficients({ name: 'jacobi', alpha: { value: -2, stdDev: 0.1 }, beta: 0.5 }, 2), e => e.status === 1);
+fails(() => o.f64.recurrenceCoefficients({ name: 'gegenbauer', lambda: { value: 0.5, stdDev: -1 } }, 2), e => e.status === 10);
 console.warn = realWarn;
 console.log(`measured.mjs: ${checks} checks passed`);
