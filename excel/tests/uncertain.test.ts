@@ -34,7 +34,12 @@ const sdOf = (g: number[]): number =>
   Math.sqrt(g.reduce((s, gi, i): number => s + (gi * 0.001 * (i + 1)) ** 2, 0));
 
 // Checks a value row; returns 1 when compared, 0 for a near_limit row.
-const checkValueRow = (line: string, row: string[], gradient: number[], plain: unknown): number => {
+const checkValueRow = (
+  line: string,
+  row: readonly unknown[],
+  gradient: number[],
+  plain: unknown,
+): number => {
   if (row[2] !== "") return 0; // a near_limit case: its std_dev has a corner term
   assert.equal(row[0], plain, `${line}: value bits`);
   assert.ok(close(Number(row[1]), sdOf(gradient)), `${line}: std_dev`);
@@ -44,7 +49,7 @@ const checkValueRow = (line: string, row: string[], gradient: number[], plain: u
 // Checks a derivative row; returns 1 when compared, 0 for a near_limit row.
 const checkDerivativeRow = (
   line: string,
-  row: string[],
+  row: readonly unknown[],
   gradient: number[],
   plain: unknown,
 ): number => {
