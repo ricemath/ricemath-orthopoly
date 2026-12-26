@@ -11,12 +11,6 @@
 //! The order `n` stays a plain integer. Variance is `sum g_i g_j u_i u_j r_ij`; a `std_dev` of 0
 //! is an exact input. A nonfinite result, such as a recurrence overflow, is unavailable.
 
-#![expect(
-    clippy::indexing_slicing,
-    clippy::cast_precision_loss,
-    reason = "const-generic arrays indexed by loops bounded by N; orders are small integers"
-)]
-
 use crate::chebyshev::{chebyshev_t, chebyshev_t_with_derivative, chebyshev_u_with_derivative};
 use crate::error::Error;
 use crate::family::Family;
@@ -144,19 +138,40 @@ impl<const N: usize> Jet<N> {
     }
     fn var(i: usize, v: f64) -> Self {
         let mut j = Self::cst(v);
-        j.g[i] = 1.0;
+        if let Some(slot) = j.g.get_mut(i) {
+            *slot = 1.0;
+        }
         j
     }
     fn inv(self) -> Self {
         let r = 1.0 / self.v;
         let mut o = Self::cst(r);
-        for i in 0..N {
-            o.g[i] = -self.g[i] * r * r;
-            for j in 0..N {
-                o.h[i][j] = -self.h[i][j] * r * r + 2.0 * self.g[i] * self.g[j] * r * r * r;
+        let rows = o.g.iter_mut().zip(o.h.iter_mut());
+        for ((og, oh), (sg, sh)) in rows.zip(self.g.iter().zip(self.h.iter())) {
+            *og = -*sg * r * r;
+            for ((ohj, shj), sgj) in oh.iter_mut().zip(sh.iter()).zip(self.g.iter()) {
+                *ohj = -*shj * r * r + 2.0 * *sg * *sgj * r * r * r;
             }
         }
         o
+    }
+    /// The product of two jets; `Div` multiplies by the reciprocal through this.
+    fn times(self, o: Self) -> Self {
+        let mut r = Self::cst(self.v * o.v);
+        let rows = r.g.iter_mut().zip(r.h.iter_mut());
+        let pairs = self
+            .g
+            .iter()
+            .zip(self.h.iter())
+            .zip(o.g.iter().zip(o.h.iter()));
+        for ((rg, rh), ((sg, sh), (og, oh))) in rows.zip(pairs) {
+            *rg = *sg * o.v + self.v * *og;
+            let cols = rh.iter_mut().zip(sh.iter().zip(oh.iter()));
+            for ((rhj, (shj, ohj)), (sgj, ogj)) in cols.zip(self.g.iter().zip(o.g.iter())) {
+                *rhj = *shj * o.v + *sg * *ogj + *sgj * *og + self.v * *ohj;
+            }
+        }
+        r
     }
 }
 
@@ -164,10 +179,15 @@ impl<const N: usize> Add for Jet<N> {
     type Output = Self;
     fn add(mut self, o: Self) -> Self {
         self.v += o.v;
-        for i in 0..N {
-            self.g[i] += o.g[i];
-            for j in 0..N {
-                self.h[i][j] += o.h[i][j];
+        for ((sg, sh), (og, oh)) in self
+            .g
+            .iter_mut()
+            .zip(self.h.iter_mut())
+            .zip(o.g.iter().zip(o.h.iter()))
+        {
+            *sg += *og;
+            for (shj, ohj) in sh.iter_mut().zip(oh.iter()) {
+                *shj += *ohj;
             }
         }
         self
@@ -178,10 +198,15 @@ impl<const N: usize> Sub for Jet<N> {
     type Output = Self;
     fn sub(mut self, o: Self) -> Self {
         self.v -= o.v;
-        for i in 0..N {
-            self.g[i] -= o.g[i];
-            for j in 0..N {
-                self.h[i][j] -= o.h[i][j];
+        for ((sg, sh), (og, oh)) in self
+            .g
+            .iter_mut()
+            .zip(self.h.iter_mut())
+            .zip(o.g.iter().zip(o.h.iter()))
+        {
+            *sg -= *og;
+            for (shj, ohj) in sh.iter_mut().zip(oh.iter()) {
+                *shj -= *ohj;
             }
         }
         self
@@ -191,30 +216,14 @@ impl<const N: usize> Sub for Jet<N> {
 impl<const N: usize> Mul for Jet<N> {
     type Output = Self;
     fn mul(self, o: Self) -> Self {
-        let mut r = Self::cst(self.v * o.v);
-        for i in 0..N {
-            r.g[i] = self.g[i] * o.v + self.v * o.g[i];
-            for j in 0..N {
-                r.h[i][j] = self.h[i][j] * o.v
-                    + self.g[i] * o.g[j]
-                    + self.g[j] * o.g[i]
-                    + self.v * o.h[i][j];
-            }
-        }
-        r
+        self.times(o)
     }
 }
 
 impl<const N: usize> Div for Jet<N> {
     type Output = Self;
     fn div(self, o: Self) -> Self {
-        #[expect(
-            clippy::suspicious_arithmetic_impl,
-            reason = "division is multiplication by the jet reciprocal"
-        )]
-        {
-            self * o.inv()
-        }
+        self.times(o.inv())
     }
 }
 
@@ -223,13 +232,16 @@ type Coef<const N: usize> = fn(usize, &[Jet<N>; N]) -> (Jet<N>, Jet<N>, Jet<N>);
 /// The recurrence `p_{k+1} = (A_k x + B_k) p_k - C_k p_{k-1}` in jets; the last variable is `x`.
 fn poly<const N: usize>(n: usize, v: [f64; N], coef: Coef<N>) -> Jet<N> {
     let mut vars = [Jet::<N>::cst(0.0); N];
-    for (i, slot) in vars.iter_mut().enumerate() {
-        *slot = Jet::var(i, v[i]);
+    for (i, (slot, vi)) in vars.iter_mut().zip(v.iter()).enumerate() {
+        *slot = Jet::var(i, *vi);
     }
+    let Some(&x) = vars.last() else {
+        return Jet::cst(f64::NAN);
+    };
     let (mut p0, mut p1) = (Jet::<N>::cst(0.0), Jet::<N>::cst(1.0));
     for k in 0..n {
         let (a, b, c) = coef(k, &vars);
-        let p2 = (a * vars[N - 1] + b) * p1 - c * p0;
+        let p2 = (a * x + b) * p1 - c * p0;
         if !p2.v.is_finite() {
             return Jet::cst(f64::NAN);
         }
@@ -239,8 +251,9 @@ fn poly<const N: usize>(n: usize, v: [f64; N], coef: Coef<N>) -> Jet<N> {
     p1
 }
 
+/// An order as `f64`; an order is a small integer, so the conversion is exact.
 fn k_(k: usize) -> f64 {
-    k as f64
+    f64::from(u32::try_from(k).unwrap_or(u32::MAX))
 }
 
 // Coefficient jets of each family (A_k, B_k, C_k), written from the recurrence of DLMF 18.9.1.
@@ -249,7 +262,7 @@ type J1 = Jet<1>;
 fn c_legendre(k: usize, _v: &[J1; 1]) -> (J1, J1, J1) {
     let k1 = k_(k + 1);
     (
-        J1::cst((2 * k + 1) as f64 / k1),
+        J1::cst(k_(2 * k + 1) / k1),
         J1::cst(0.0),
         J1::cst(k_(k) / k1),
     )
@@ -274,7 +287,7 @@ fn c_laguerre(k: usize, _v: &[J1; 1]) -> (J1, J1, J1) {
     let k1 = k_(k + 1);
     (
         J1::cst(-1.0 / k1),
-        J1::cst((2 * k + 1) as f64 / k1),
+        J1::cst(k_(2 * k + 1) / k1),
         J1::cst(k_(k) / k1),
     )
 }
@@ -282,7 +295,7 @@ fn c_gen_laguerre(k: usize, v: &[Jet<2>; 2]) -> (Jet<2>, Jet<2>, Jet<2>) {
     let k1 = Jet::<2>::cst(k_(k + 1));
     (
         Jet::cst(-1.0) / k1,
-        (Jet::cst((2 * k + 1) as f64) + v[0]) / k1,
+        (Jet::cst(k_(2 * k + 1)) + v[0]) / k1,
         (Jet::cst(k_(k)) + v[0]) / k1,
     )
 }
@@ -321,16 +334,29 @@ fn c_jacobi(k: usize, v: &[Jet<3>; 3]) -> (Jet<3>, Jet<3>, Jet<3>) {
 
 fn to_f64s<T: Float, const N: usize>(a: &[T; N]) -> [f64; N] {
     let mut o = [0.0; N];
-    for i in 0..N {
-        o[i] = a[i].to_f64();
+    for (oi, ai) in o.iter_mut().zip(a.iter()) {
+        *oi = ai.to_f64();
     }
     o
+}
+
+/// `m[i][j]`, or NaN for an index out of range (a NaN fails every check that reads it).
+fn at2<const N: usize>(m: &[[f64; N]; N], i: usize, j: usize) -> f64 {
+    m.get(i)
+        .and_then(|row| row.get(j))
+        .copied()
+        .unwrap_or(f64::NAN)
+}
+
+/// `a[i]`, or NaN for an index out of range.
+fn at1<const N: usize>(a: &[f64; N], i: usize) -> f64 {
+    a.get(i).copied().unwrap_or(f64::NAN)
 }
 
 fn check_corr<const N: usize>(r: &[[f64; N]; N]) -> Result<(), UncertainError> {
     let tol = 1e-10;
     for i in 0..N {
-        if (r[i][i] - 1.0)
+        if (at2(r, i, i) - 1.0)
             .abs()
             .partial_cmp(&tol)
             .is_none_or(core::cmp::Ordering::is_gt)
@@ -340,7 +366,7 @@ fn check_corr<const N: usize>(r: &[[f64; N]; N]) -> Result<(), UncertainError> {
             });
         }
         for j in 0..i {
-            if (r[i][j] - r[j][i])
+            if (at2(r, i, j) - at2(r, j, i))
                 .abs()
                 .partial_cmp(&tol)
                 .is_none_or(core::cmp::Ordering::is_gt)
@@ -356,19 +382,22 @@ fn check_corr<const N: usize>(r: &[[f64; N]; N]) -> Result<(), UncertainError> {
         reason: "is not positive semidefinite",
     };
     for i in 0..N {
-        let d = a[i][i];
+        let d = at2(&a, i, i);
         if d < -tol {
             return Err(bad);
         }
         if d <= tol {
-            if (i + 1..N).any(|j| a[i][j].abs() > tol) {
+            if (i + 1..N).any(|j| at2(&a, i, j).abs() > tol) {
                 return Err(bad);
             }
             continue;
         }
         for p in i + 1..N {
             for q in i + 1..N {
-                a[p][q] -= a[p][i] * a[i][q] / d;
+                let delta = at2(&a, p, i) * at2(&a, i, q) / d;
+                if let Some(x) = a.get_mut(p).and_then(|row| row.get_mut(q)) {
+                    *x -= delta;
+                }
             }
         }
     }
@@ -380,15 +409,15 @@ fn combine<const N: usize>(g: &[f64; N], u: &[f64; N], r: Option<&[[f64; N]; N]>
     let mut var = 0.0;
     for i in 0..N {
         for j in 0..N {
-            if u[i] == 0.0 || u[j] == 0.0 {
+            if at1(u, i) == 0.0 || at1(u, j) == 0.0 {
                 continue;
             }
             let rij = match r {
-                Some(m) => m[i][j],
+                Some(m) => at2(m, i, j),
                 None if i == j => 1.0,
                 None => 0.0,
             };
-            var += g[i] * g[j] * u[i] * u[j] * rij;
+            var += at1(g, i) * at1(g, j) * at1(u, i) * at1(u, j) * rij;
         }
     }
     if var > 0.0 { libm::sqrt(var) } else { 0.0 }
@@ -405,15 +434,21 @@ struct Domain<const N: usize> {
 
 impl<const N: usize> Domain<N> {
     fn warning(&self, v: &[f64; N], u: &[f64; N]) -> Option<Warning> {
-        for i in 0..N {
-            let w = 2.0 * u[i];
-            if u[i] > 0.0 {
-                let low = self.lower[i].is_some_and(|l| v[i] - w <= l);
-                let hole = self.hole[i] && v[i].abs() <= w;
+        for (i, name) in self.names.iter().enumerate() {
+            let (vi, ui) = (at1(v, i), at1(u, i));
+            let w = 2.0 * ui;
+            if ui > 0.0 {
+                let low = self
+                    .lower
+                    .get(i)
+                    .copied()
+                    .flatten()
+                    .is_some_and(|l| vi - w <= l);
+                let hole = self.hole.get(i).copied().unwrap_or(false) && vi.abs() <= w;
                 if low || hole {
                     return Some(Warning {
                         kind: WarningKind::NearLimit,
-                        input: self.names[i],
+                        input: name,
                     });
                 }
             }
@@ -439,18 +474,16 @@ fn prepare<T: Float, const N: usize>(
     dom: &Domain<N>,
 ) -> Result<Prepared<N>, UncertainError> {
     let u = to_f64s(std_devs);
-    for i in 0..N {
-        if u[i].is_nan() || !u[i].is_finite() || u[i] < 0.0 {
-            return Err(UncertainError::BadStdDev {
-                input: dom.names[i],
-            });
+    for (ui, name) in u.iter().zip(dom.names.iter()) {
+        if ui.is_nan() || !ui.is_finite() || *ui < 0.0 {
+            return Err(UncertainError::BadStdDev { input: name });
         }
     }
     let r = match corr {
         Some(m) => {
             let mut o = [[0.0; N]; N];
-            for i in 0..N {
-                o[i] = to_f64s(&m[i]);
+            for (oi, mi) in o.iter_mut().zip(m.iter()) {
+                *oi = to_f64s(mi);
             }
             check_corr(&o)?;
             Some(o)
@@ -475,9 +508,9 @@ fn finish<T: Float, const N: usize>(
     }
     let sd = T::from_f64(combine(g, &p.u, p.r.as_ref()));
     let mut gradient = [T::ZERO; N];
-    for i in 0..N {
-        gradient[i] = T::from_f64(g[i]);
-        if !gradient[i].is_finite() {
+    for (gi, xi) in gradient.iter_mut().zip(g.iter()) {
+        *gi = T::from_f64(*xi);
+        if !gi.is_finite() {
             return Err(OVERFLOW);
         }
     }
@@ -520,7 +553,7 @@ fn pair<T: Float, const N: usize>(
     let p = prepare(inputs.0, inputs.1, inputs.2, dom)?;
     let jet = poly(n, p.v, coef);
     let value = finish(pv, &jet.g, &p, dom);
-    let derivative = finish(pd, &jet.h[N - 1], &p, dom);
+    let derivative = finish(pd, jet.h.last().unwrap_or(&jet.g), &p, dom);
     if let (Err(e), Err(_)) = (&value, &derivative) {
         return Err(UncertainError::Unavailable(*e));
     }
@@ -2392,18 +2425,18 @@ pub fn recurrence_coefficients_propagate<T: Float>(
     let (pa, pb) = crate::recurrence::recurrence_coefficients(family, k)?;
     let (values, used, dom) = family_inputs(&family);
     let mut p = prepare(&values, std_devs, corr, &dom)?;
-    for i in 0..2 {
-        if !used[i] {
-            p.u[i] = 0.0;
+    for (ui, used_i) in p.u.iter_mut().zip(used.iter()) {
+        if !used_i {
+            *ui = 0.0;
         }
     }
     let (ja, jb) = recurrence_jets(&family, k, Jet::var(0, p.v[0]), Jet::var(1, p.v[1]));
     let mut ga = ja.g;
     let mut gb = jb.g;
-    for i in 0..2 {
-        if !used[i] {
-            ga[i] = 0.0;
-            gb[i] = 0.0;
+    for ((gai, gbi), used_i) in ga.iter_mut().zip(gb.iter_mut()).zip(used.iter()) {
+        if !used_i {
+            *gai = 0.0;
+            *gbi = 0.0;
         }
     }
     let alpha = finish(pa, &ga, &p, &dom);
