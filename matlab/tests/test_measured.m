@@ -149,5 +149,5 @@ end
 %! end
 %! assert(rows > 0);
 
-%!error <invalid_input|Invalid> ricemath.orthopoly.recurrence_coefficients(7, ...
+%!error <invalid input>ricemath.orthopoly.recurrence_coefficients(7, ...
 %!       struct('value', -1, 'std_dev', 0.01), struct('value', 0.25, 'std_dev', 0.01), 3);
