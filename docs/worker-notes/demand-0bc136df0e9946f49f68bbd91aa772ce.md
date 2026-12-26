@@ -1,0 +1,3 @@
+- Plan: add one helper in capi/tests/ that runs cargo build --offline --locked --release -p capi --target-dir <repo>/target/capi-tests and reads the lib from there.
+- Then point each test with static_lib() at the helper, clear CARGO_BUILD_TARGET, improve nm error text.
+- Add CHANGELOG line. Run focused capi tests with and without CARGO_TARGET_DIR.
