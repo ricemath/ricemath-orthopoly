@@ -249,7 +249,7 @@ export async function load(source) {
       return buffers([2, 2, 2, 2, 2, 4], [[0, vals], [1, devs]], ([pv, ps, ov, os, on, og], copy) => {
         check(e[`rm_orthopoly_wasm_recurrence_propagate${suffix}`](code, k, pv, ps, 0, ov, os, on, og));
         const values = copy(2), devsOut = copy(3), grads = copy(5), notes = new Uint32Array(copy(4).buffer);
-        const out = ["alpha", "beta"].map((label, j) => {
+        const out = [0, 1].map(j => {
           const kind = notes[j] & 0xff, input = names[(notes[j] >>> 8) - 1] ?? "";
           if (kind === 2) return null;
           /** @type {{kind: string, input: string, message: string}[]} */
