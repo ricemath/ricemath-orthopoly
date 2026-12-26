@@ -1,12 +1,5 @@
 //! Print direct Rust core results for the associated Legendre and Zernike functions as exact-bit replay calls.
 //! The inputs are the rows of `tests/fixtures/assoc_legendre.tsv` and `zernike.tsv` and fixed test points.
-#![expect(
-    clippy::indexing_slicing,
-    clippy::too_many_lines,
-    clippy::type_complexity,
-    clippy::cast_precision_loss,
-    reason = "fixture-replay printer: fixed row layout, small counts"
-)]
 #[path = "../../tests/common/mod.rs"]
 mod common;
 use ricemath_orthopoly::{self as rust, Error, Float};
