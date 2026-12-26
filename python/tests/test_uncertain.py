@@ -26,9 +26,7 @@ STD = 1e-4
 class Lin:
     """Linear measured number: terms maps a noise key to its coefficient (an offline stand-in)."""
 
-    def __init__(
-        self, nominal: float, std_dev: float, terms: dict | None = None
-    ) -> None:
+    def __init__(self, nominal: float, std_dev: float, terms: dict | None = None) -> None:
         """Store the nominal, std_dev and noise terms."""
         self.nominal, self.std_dev = nominal, std_dev
         self.terms = {id(self): std_dev} if terms is None else terms
@@ -130,9 +128,7 @@ def test_reference_gradients_and_bits() -> None:
                     result = getattr(op, name)(n, *measured)
                     plain = getattr(op, name)(n, *inputs)
                 else:
-                    result = getattr(op, name + "_with_derivative")(
-                        n, *measured
-                    ).derivative
+                    result = getattr(op, name + "_with_derivative")(n, *measured).derivative
                     plain = getattr(op, name + "_with_derivative")(n, *inputs)[1]
             except op.OrthopolyError:
                 continue
