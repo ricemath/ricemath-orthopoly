@@ -2359,9 +2359,17 @@ END-CALL
 **It fails when:**
 - `m` is above `l`, or `n - |m|` is odd, or `rho` is not from 0 to 1 (status 1).
 - A buffer is shorter than the call needs (status 3).
-### recurrence_coefficients_u and recurrence_coefficients_propagate
+### recurrence_coefficients_u
 
-**In plain words:** The two numbers of `recurrence_coefficients`, with the uncertainty of the shape parameters `a` and `b` carried through. In COBOL the one call `rm_orthopoly_recurrence_coefficients_propagate` serves both `recurrence_coefficients_u` and `recurrence_coefficients_propagate`. Float version: `rm_orthopoly_recurrence_coefficients_propagate_f32`. The entry name is `RM-U-RECURRENCE-COEFFICIENTS-PROPAGATE` in `copy/rm-uncertain.cpy`. The C calls `rm_orthopoly_recurrence_coefficients_u` and `rm_orthopoly_recurrence_coefficients_f32_u` pass a structure by value, so COBOL uses the `_propagate` call for them.
+**In plain words:** Tells you the two recurrence numbers `alpha_k` and `beta_k` of `recurrence_coefficients` for family parameters with an uncertainty, together with the uncertainty of each result. Use it when a parameter of the family is a measured number.
+
+In COBOL the call `rm_orthopoly_recurrence_coefficients_propagate` serves this function. The C calls `rm_orthopoly_recurrence_coefficients_u` and `rm_orthopoly_recurrence_coefficients_f32_u` pass a structure by value, so COBOL uses the `_propagate` call.
+
+### recurrence_coefficients_propagate
+
+**In plain words:** Tells you `alpha_k` and `beta_k` with their uncertainty and the full gradient. Use it when the two family parameters are correlated or when you need the partial derivatives.
+
+Float version: `rm_orthopoly_recurrence_coefficients_propagate_f32`. The entry name is `RM-U-RECURRENCE-COEFFICIENTS-PROPAGATE` in `copy/rm-uncertain.cpy`.
 
 ```cobol
 CALL "rm_orthopoly_recurrence_coefficients_propagate"
@@ -2375,6 +2383,7 @@ END-CALL
 **Inputs:** `FAM` is the family number (5 Laguerre, 6 Gegenbauer, 7 Jacobi, or one of 0 to 4). `K` is the step. `VALS` and `DEVS` hold two `COMP-2` items each: `a` and `b`, and their standard deviations (a parameter the family does not use is exact). The correlation is `BY VALUE 0` for independent inputs.
 
 **Result:** `OUT-VALUES(1)` and `OUT-VALUES(2)` are alpha and beta, with `OUT-SDS` and `OUT-NOTES`. `OUT-GRADS` holds four `COMP-2` items: the partial derivatives of alpha over `a` and `b`, then of beta. `RC` is 10 for a negative or non-finite standard deviation, 11 for a bad correlation and 9 for an unknown family. The test `tests/test_recurrence_uncertain.cob` replays every recurrence row of `tests/data/uncertain_reference.tsv` and one invalid input.
+
 
 ## Functions of the C library that this page does not list
 

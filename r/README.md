@@ -129,15 +129,24 @@ The C library has a function `<name>_all` and a function `<name>_with_derivative
 
 **Result:** A vector with two named numbers: `alpha` and `beta`.
 
-### `op_recurrence_coefficients_u` and `op_recurrence_coefficients_propagate`
+### recurrence_coefficients_u
 
-**In plain words:** The same two numbers as `op_recurrence`, with the uncertainty of `a` and `b` carried through. These are the R forms of `recurrence_coefficients_u` and `recurrence_coefficients_propagate`.
+**In plain words:** Tells you the two recurrence numbers `alpha_k` and `beta_k` of `recurrence_coefficients` for family parameters with an uncertainty, together with the uncertainty of each result. Use it when a parameter of the family is a measured number.
+
+R name: `op_recurrence_coefficients_u`.
+
+### recurrence_coefficients_propagate
+
+**In plain words:** Tells you `alpha_k` and `beta_k` with their uncertainty and the full gradient. Use it when the two family parameters are correlated or when you need the partial derivatives.
+
+R name: `op_recurrence_coefficients_propagate`.
 
 **Call:** `op_recurrence_coefficients_u(family, k, a = 0, b = 0)` and `op_recurrence_coefficients_propagate(family, k, a = 0, b = 0, std_a = 0, std_b = 0, corr = NULL)`
 
 **Inputs:** `op_recurrence_coefficients_u` takes `a` and `b` as plain numbers or as measured (S3 `uncertain`) objects. `op_recurrence_coefficients_propagate` takes plain numbers with their standard deviations and an optional 2 by 2 correlation matrix.
 
 **Result:** A list with `alpha` and `beta`. For `op_recurrence_coefficients_propagate` each has `value`, `std_dev`, `gradient` (the partial derivatives over `a` and `b`) and `note`. An invalid standard deviation raises the error class `ricemath_orthopoly_bad_std_dev`.
+
 
 ### `op_family_check`
 

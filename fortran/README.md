@@ -622,9 +622,17 @@ status = rm_orthopoly_recurrence_coefficients(family, a, b, k, c_loc(alpha), c_l
 
 **Result:** A pair `(alpha, beta)` of numbers of the same type as the shape parameters of `family`.
 
-### recurrence_coefficients_u and recurrence_coefficients_propagate
+### recurrence_coefficients_u
 
-**In plain words:** The two numbers of `recurrence_coefficients`, with the uncertainty of the shape parameters `a` and `b` carried through. These are the measured form (`recurrence_coefficients_u`) and the propagate call (`recurrence_coefficients_propagate`) of the C library.
+**In plain words:** Tells you the two recurrence numbers `alpha_k` and `beta_k` of `recurrence_coefficients` for family parameters with an uncertainty, together with the uncertainty of each result. Use it when a parameter of the family is a measured number.
+
+Fortran name: `rm_orthopoly_recurrence_coefficients` with measured arguments (the measured form of the generic). Float version: `rm_orthopoly_recurrence_coefficients_f32`.
+
+### recurrence_coefficients_propagate
+
+**In plain words:** Tells you `alpha_k` and `beta_k` with their uncertainty and the full gradient. Use it when the two family parameters are correlated or when you need the partial derivatives.
+
+The propagate call is the same generic with the optional `corr` matrix and the `grad` field of the result.
 
 Fortran name: `rm_orthopoly_recurrence_coefficients` with measured arguments (a generic, as for the other measured functions). Float version: `rm_orthopoly_recurrence_coefficients_f32`.
 
@@ -635,6 +643,7 @@ status = rm_orthopoly_recurrence_coefficients(family, rm_measured(a, std_a), rm_
 **Inputs:** `family`, `k`: as for `recurrence_coefficients`. `a` and `b`: measured shape parameters (value and standard deviation); a parameter that the family does not use is exact. `corr`: optional 2 by 2 correlation matrix.
 
 **Result:** `alpha` and `beta` are `rm_measured_result` values: `value`, `std_dev`, `note` and `grad` (the partial derivatives over `a` and `b`). A negative or non-finite standard deviation gives `RM_ORTHOPOLY_BAD_STD_DEV` and a wrong correlation matrix gives `RM_ORTHOPOLY_BAD_CORRELATION`.
+
 
 ### recurrence_table
 
