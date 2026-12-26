@@ -3,10 +3,14 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-#[cfg(all(unix, not(target_env = "musl")))]
+#[cfg(unix)]
 mod tool_present;
-#[cfg(all(unix, not(target_env = "musl")))]
+#[cfg(unix)]
 use tool_present::tool_present;
+mod nm_names;
+use nm_names::defined_globals;
+#[cfg(unix)]
+use nm_names::nm_defined_globals;
 
 fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).to_path_buf()
@@ -186,7 +190,53 @@ fn measured_c99_harness() {
 }
 
 #[test]
-#[cfg(all(unix, not(target_env = "musl")))]
+fn nm_helper_reads_linux_form() {
+    let text = "0000000000000000 T rm_orthopoly_legendre_p_u\n\
+                0000000000000010 D rm_orthopoly_legendre_p_f32_u\n\
+                                 U malloc\n\
+                0000000000000020 t local_helper\n\
+                0000000000000030 W weak_one\n";
+    assert_eq!(
+        defined_globals(text, false),
+        [
+            "rm_orthopoly_legendre_p_u",
+            "rm_orthopoly_legendre_p_f32_u",
+            "weak_one"
+        ]
+    );
+}
+
+#[test]
+fn nm_helper_reads_apple_form() {
+    let text = "libx.a(member.o):\n\
+                0000000000000000 T _rm_orthopoly_legendre_p_u\n\
+                                 U _malloc\n\
+                \n\
+                0000000000000010 S _rm_orthopoly_jacobi_p_f32_u\n";
+    assert_eq!(
+        defined_globals(text, true),
+        ["rm_orthopoly_legendre_p_u", "rm_orthopoly_jacobi_p_f32_u"]
+    );
+    // Without the Apple rule the leading underscore stays, so a Linux name is never matched by mistake.
+    assert_eq!(
+        defined_globals(text, false)[0],
+        "_rm_orthopoly_legendre_p_u"
+    );
+}
+
+#[test]
+fn nm_helper_missing_symbol_and_empty_listing_fail() {
+    let linux = "0000000000000000 T rm_orthopoly_legendre_p_u\n";
+    let names = defined_globals(linux, false);
+    assert_ne!(names.len(), 0);
+    assert!(!names.iter().any(|n| n == "rm_orthopoly_hermite_h_u"));
+    // An empty listing has no names: the checks in the tests below fail on it.
+    assert_eq!(defined_globals("", false).len(), 0);
+    assert_eq!(defined_globals("", true).len(), 0);
+}
+
+#[test]
+#[cfg(unix)]
 fn plain_consumer_unchanged_and_symbols_exported() {
     if !tool_present("cc", "--version") || !tool_present("nm", "--version") {
         return;
@@ -203,15 +253,12 @@ fn plain_consumer_unchanged_and_symbols_exported() {
         .arg(&exe))
     .expect("cc runs");
     run(&mut Command::new(&exe)).expect("smoke runs");
-    let nm = Command::new("nm").arg("-g").arg(&lib).output().expect("nm");
-    let syms = String::from_utf8_lossy(&nm.stdout).into_owned();
+    let names = nm_defined_globals(&lib).expect("nm runs");
+    assert_ne!(names.len(), 0, "nm listed no defined global names");
     for (name, _, _) in in_scope() {
         for suf in ["", "_f32"] {
             let sym = format!("rm_orthopoly_{name}{suf}_u");
-            assert!(
-                syms.lines().any(|l| l.ends_with(&format!(" T {sym}"))),
-                "missing {sym}"
-            );
+            assert!(names.contains(&sym), "missing {sym}");
         }
     }
 }
