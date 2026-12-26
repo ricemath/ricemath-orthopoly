@@ -144,8 +144,8 @@ pub unsafe extern "C" fn rm_orthopoly_wasm_zernike_index(
             // SAFETY: as above.
             unsafe {
                 out.wrapping_add(1)
-                    .write(f64::from(i32::try_from(m).unwrap_or(0)))
-            };
+                    .write(f64::from(i32::try_from(m).unwrap_or(0)));
+            }
         } else {
             // SAFETY: the caller supplies two writable items.
             unsafe { out.write(small(j)) };
