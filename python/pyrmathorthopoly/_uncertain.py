@@ -131,3 +131,85 @@ def reject_batch(name: str) -> None:
     """Raise the TypeError for a measured element in a batch call."""
     message = f"{name}: a measured input is not supported in a batch call; use plain numbers"
     raise TypeError(message)
+
+
+class RecurrencePropagated:
+    """One monic recurrence coefficient with its std_dev and gradient over the parameters (a, b)."""
+
+    def __init__(
+        self, value: float, std_dev: float, gradient: tuple[float, float], note: int
+    ) -> None:
+        """Keep the fields; a NaN value means the coefficient is unavailable."""
+        self.value, self.std_dev, self.gradient, self.note = value, std_dev, gradient, note
+
+    def __repr__(self) -> str:
+        """Print the fields."""
+        return (
+            f"RecurrencePropagated(value={self.value!r}, std_dev={self.std_dev!r}, "
+            f"gradient={self.gradient!r})"
+        )
+
+
+def recurrence_propagate(
+    real: type,
+    family: int,
+    k: int,
+    params: tuple[object, object],
+    *,
+    name: str = "recurrence_coefficients_propagate",
+) -> tuple[RecurrencePropagated | None, RecurrencePropagated | None, list[object | None]]:
+    """Call the C recurrence propagate function; return alpha, beta and the measured objects."""
+    from ._rules import _count, _fail  # noqa: PLC0415
+
+    suffix = "_f32" if real == ct.c_float else ""
+    native = getattr(LIB, f"rm_orthopoly_recurrence_coefficients_propagate{suffix}")
+    triples = [_measured(a) for a in params]
+    value = (real * 2)(*[t[0] for t in triples])
+    std = (real * 2)(*[t[1] for t in triples])
+    corr = _correlation([t[2] for t in triples], [t[1] for t in triples])
+    corr_c = (real * 4)(*corr) if corr is not None else None
+    out_v, out_s, out_g = (real * 2)(), (real * 2)(), (real * 4)()
+    out_note = (ct.c_uint32 * 2)()
+    detail = Detail()
+    native.argtypes = [
+        ct.c_int32, ct.c_size_t, *[ct.POINTER(real)] * 3, *[ct.POINTER(real)] * 2,
+        ct.POINTER(ct.c_uint32), ct.POINTER(real), ct.POINTER(Detail),
+    ]  # fmt: skip
+    native.restype = ct.c_int32
+    status = native(
+        int(family), _count(k), value, std, corr_c, out_v, out_s, out_note, out_g, ct.byref(detail)
+    )
+    _fail(status, detail, int(family))
+    results: list[RecurrencePropagated | None] = []
+    for j in range(2):
+        note = out_note[j]
+        if note & 0xFF == 2:
+            results.append(None)
+            continue
+        if note & 0xFF == 1:
+            text = f"{name}: input {('a', 'b')[(note >> 8) - 1]} is within 2 standard deviations of its limit"
+            warnings.warn(text, NearLimitWarning, stacklevel=3)
+        results.append(
+            RecurrencePropagated(out_v[j], out_s[j], (out_g[2 * j], out_g[2 * j + 1]), note)
+        )
+    return results[0], results[1], [t[2] for t in triples]
+
+
+def recurrence_measured(
+    real: type, family: int, k: int, params: tuple[object, object]
+) -> tuple[object | None, object | None]:
+    """Return alpha_k and beta_k as measured objects (``nominal + gradient * (input - nominal)``)."""
+    alpha, beta, objs = recurrence_propagate(
+        real, family, k, params, name="recurrence_coefficients_u"
+    )
+    out: list[object | None] = []
+    for item in (alpha, beta):
+        if item is None:
+            out.append(None)
+            continue
+        total: object = item.value
+        for i, obj in enumerate(objs):
+            if obj is not None:
+                total = total + item.gradient[i] * (obj - obj.nominal)  # type: ignore[attr-defined]
+        out.append(total)
+    return out[0], out[1]

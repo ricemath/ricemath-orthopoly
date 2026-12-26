@@ -8,6 +8,7 @@ from inspect import Signature, signature
 
 from ._errors import ERRORS, OrthopolyError
 from ._family import Family
+from . import _uncertain
 from ._native import LIB, RULES, Detail
 
 Pair = tuple[float, float]
@@ -280,4 +281,29 @@ FUNCTIONS = {
     for name, run in _RUNNERS.items()
     for suffix in ("", "_f32")
 }
+
+
+def _recurrence_u(real: type, suffix: str) -> Callable:
+    def recurrence_coefficients_u(
+        family: Family | int, k: int, a: object = 0.0, b: object = 0.0
+    ) -> tuple[object | None, object | None]:
+        """Return alpha_k and beta_k as measured results; a and b may be measured objects."""
+        return _uncertain.recurrence_measured(real, int(family), k, (a, b))
+
+    def recurrence_coefficients_propagate(
+        family: Family | int, k: int, a: object = 0.0, b: object = 0.0
+    ) -> tuple[_uncertain.RecurrencePropagated | None, _uncertain.RecurrencePropagated | None]:
+        """Return alpha_k and beta_k with std_dev and gradient over the parameters (a, b)."""
+        alpha, beta, _ = _uncertain.recurrence_propagate(real, int(family), k, (a, b))
+        return alpha, beta
+
+    recurrence_coefficients_u.__name__ = f"recurrence_coefficients_u{suffix}"
+    recurrence_coefficients_propagate.__name__ = f"recurrence_coefficients_propagate{suffix}"
+    return recurrence_coefficients_u, recurrence_coefficients_propagate  # type: ignore[return-value]
+
+
+for _real, _suffix in ((ct.c_double, ""), (ct.c_float, "_f32")):
+    _u, _prop = _recurrence_u(_real, _suffix)
+    FUNCTIONS[_u.__name__] = _u
+    FUNCTIONS[_prop.__name__] = _prop
 globals().update(FUNCTIONS)
