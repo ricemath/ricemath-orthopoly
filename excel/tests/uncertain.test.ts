@@ -6,14 +6,6 @@ import { setEngine } from "../src/engine.ts";
 import * as plain from "../src/functions.ts";
 import * as u from "../src/uncertain.ts";
 
-const EXCEL_SKIPPED_RECURRENCE = new Set<string>([
-  "recurrence_gegenbauer_alpha",
-  "recurrence_gegenbauer_beta",
-  "recurrence_jacobi_alpha",
-  "recurrence_jacobi_beta",
-  "recurrence_laguerre_alpha",
-  "recurrence_laguerre_beta",
-]);
 const path = "target/wasm/ricemath_orthopoly_wasm.wasm"; /*TMP*/
 assert.ok(path, "RICEMATH_ORTHOPOLY_WASM must name the wasm module");
 const wrapper = await load(await readFile(path));
@@ -30,62 +22,50 @@ const text = await readFile(
 const close = (got: number, want: number): boolean =>
   Math.abs(got - want) <= 1e-9 * Math.max(1, Math.abs(want));
 
-const sdOf = (g: number[]): number =>
-  Math.sqrt(g.reduce((s, gi, i): number => s + (gi * 0.001 * (i + 1)) ** 2, 0));
-
-// Checks a value row; returns 1 when compared, 0 for a near_limit row.
-const checkValueRow = (
-  line: string,
-  row: readonly unknown[],
-  gradient: number[],
-  plain: unknown,
-): number => {
-  if (row[2] !== "") return 0; // a near_limit case: its std_dev has a corner term
-  assert.equal(row[0], plain, `${line}: value bits`);
-  assert.ok(close(Number(row[1]), sdOf(gradient)), `${line}: std_dev`);
-  return 1;
-};
-
-// Checks a derivative row; returns 1 when compared, 0 for a near_limit row.
-const checkDerivativeRow = (
-  line: string,
-  row: readonly unknown[],
-  gradient: number[],
-  plain: unknown,
-): number => {
-  if (row[2] !== "") return 0;
-  assert.equal(row[0], plain, `${line}: derivative bits`);
-  assert.ok(close(Number(row[1]), sdOf(gradient)), `${line}: derivative std_dev`);
-  return 1;
-};
-
-// Checks one reference line; returns 1 when it was compared and 0 when it was skipped.
-const checkLine = (line: string): number => {
-  const [name = "", output = "", n = "", ins = "", grad = ""] = line.split("\t");
-  // The wasm build lacks these six recurrence alpha/beta functions; the Rust tests replay them.
-  if (EXCEL_SKIPPED_RECURRENCE.has(name)) return 0;
-  const inputs = ins.split(",").map(Number);
-  const gradient = grad.split(",").map(Number);
-  // Independent inputs: variance = sum of (g[i] u[i])^2, with u[i] = 0.001 (i + 1).
-  const sd = inputs.map((_, i): number => 0.001 * (i + 1));
-  const rows = (table[`${name}_with_derivative_u`] ?? ((): never[] => []))(
-    Number(n),
-    ...inputs,
-    ...sd,
-  );
-  const single = (table[`${name}_u`] ?? ((): never[] => []))(Number(n), ...inputs, ...sd);
-  assert.equal(rows.length, 2, line);
-  const plainPair = plainTable[`${name}_with_derivative`]?.(Number(n), ...inputs) as number[][];
-  return output === "value"
-    ? checkValueRow(line, single[0] ?? [], gradient, plainTable[name]?.(Number(n), ...inputs))
-    : checkDerivativeRow(line, rows[1] ?? [], gradient, plainPair[0]?.[1]);
-};
+// The wasm build lacks these six recurrence alpha/beta functions; the Rust tests replay them.
+const EXCEL_SKIPPED_RECURRENCE = new Set<string>([
+  "recurrence_gegenbauer_alpha",
+  "recurrence_gegenbauer_beta",
+  "recurrence_jacobi_alpha",
+  "recurrence_jacobi_beta",
+  "recurrence_laguerre_alpha",
+  "recurrence_laguerre_beta",
+]);
+const isSkipped = (line: string): boolean => EXCEL_SKIPPED_RECURRENCE.has(line.split("\t")[0] ?? "");
 
 await test("Given the reference table, when the _U functions run, then std_dev and value agree", (): void => {
   let checked = 0;
-  for (const line of text.split("\n")) {
+  let valueGradient: number[] = [];
+  const sdOf = (g: number[]): number =>
+    Math.sqrt(g.reduce((s, gi, i): number => s + (gi * 0.001 * (i + 1)) ** 2, 0));
+  for (const line of text.split("\n").filter((l): boolean => !isSkipped(l))) {
     if (line === "" || line.startsWith("#")) continue;
-    checked += checkLine(line);
+    const [name = "", output = "", n = "", ins = "", grad = ""] = line.split("\t");
+    const inputs = ins.split(",").map(Number);
+    const gradient = grad.split(",").map(Number);
+    if (output === "value") valueGradient = gradient;
+    // Independent inputs: variance = sum of (g[i] u[i])^2, with u[i] = 0.001 (i + 1).
+    const sd = inputs.map((_, i): number => 0.001 * (i + 1));
+    const rows = (table[`${name}_with_derivative_u`] ?? ((): never[] => []))(
+      Number(n),
+      ...inputs,
+      ...sd,
+    );
+    const single = (table[`${name}_u`] ?? ((): never[] => []))(Number(n), ...inputs, ...sd);
+    assert.equal(rows.length, 2, line);
+    const plainPair = plainTable[`${name}_with_derivative`]?.(Number(n), ...inputs) as number[][];
+    if (output === "value") {
+      const row = single[0] ?? [];
+      if (row[2] !== "") continue; // a near_limit case: its std_dev has a corner term
+      assert.equal(row[0], plainTable[name]?.(Number(n), ...inputs), `${line}: value bits`);
+      assert.ok(close(Number(row[1]), sdOf(valueGradient)), `${line}: std_dev`);
+    } else {
+      const row = rows[1] ?? [];
+      if (row[2] !== "") continue;
+      assert.equal(row[0], plainPair[0]?.[1], `${line}: derivative bits`);
+      assert.ok(close(Number(row[1]), sdOf(gradient)), `${line}: derivative std_dev`);
+    }
+    checked++;
   }
   assert.ok(checked > 100, `checked ${String(checked)}`);
 });
