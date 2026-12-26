@@ -63,6 +63,12 @@ impl<T: Float> Measured<T> {
     /// # See also
     ///
     /// [`Measured`], [`crate::uncertain::chebyshev_t_u`].
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/uncertain.md#measurednew`
+    /// - No published source is cited; see the method section.
+    /// - Status: complete
     pub fn new(value: T, std_dev: T) -> Result<Self, UncertainError> {
         if std_dev.is_nan() || !std_dev.is_finite() || std_dev < T::ZERO {
             return Err(UncertainError::BadStdDev { input: "" });
@@ -85,6 +91,12 @@ impl<T: Float> Measured<T> {
     /// # See also
     ///
     /// [`Measured`], [`crate::uncertain::chebyshev_t_u`].
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/uncertain.md#measuredexact`
+    /// - No published source is cited; see the method section.
+    /// - Status: complete
     #[must_use]
     pub fn exact(value: T) -> Self {
         Self {
@@ -108,6 +120,12 @@ impl<T: Float> Measured<T> {
     /// # See also
     ///
     /// [`Measured`], [`crate::uncertain::chebyshev_t_u`].
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/uncertain.md#measuredvalue`
+    /// - No published source is cited; see the method section.
+    /// - Status: complete
     #[must_use]
     pub fn value(&self) -> T {
         self.value
@@ -128,6 +146,12 @@ impl<T: Float> Measured<T> {
     /// # See also
     ///
     /// [`Measured`], [`crate::uncertain::chebyshev_t_u`].
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/uncertain.md#measuredstd_dev`
+    /// - No published source is cited; see the method section.
+    /// - Status: complete
     #[must_use]
     pub fn std_dev(&self) -> T {
         self.std_dev
@@ -730,6 +754,12 @@ fn dom_jacobi() -> Domain<3> {
 ///
 /// - [`chebyshev_t`] for the plain call.
 /// - [`chebyshev_t_propagate`] for the gradient and correlations.
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#value_u_and_propagate`
+/// - No published source is cited; see the method section.
+/// - Status: complete
 pub fn chebyshev_t_u<T: Float>(n: usize, x: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     let v = [x].map(|m| m.value());
     let s = [x].map(|m| m.std_dev());
@@ -761,6 +791,12 @@ pub fn chebyshev_t_u<T: Float>(n: usize, x: Measured<T>) -> Result<Uncertain<T>,
 /// # See also
 ///
 /// - [`chebyshev_t_u`] for the call without a matrix.
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#value_u_and_propagate`
+/// - No published source is cited; see the method section.
+/// - Status: complete
 pub fn chebyshev_t_propagate<T: Float>(
     n: usize,
     values: &[T; 1],
@@ -803,6 +839,12 @@ pub fn chebyshev_t_propagate<T: Float>(
 ///
 /// - [`chebyshev_t_with_derivative`] for the plain call.
 /// - [`chebyshev_t_with_derivative_propagate`] for the gradient and correlations.
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#value_with_derivative_u_and_propagate`
+/// - No published source is cited; see the method section.
+/// - Status: complete
 pub fn chebyshev_t_with_derivative_u<T: Float>(
     n: usize,
     x: Measured<T>,
@@ -847,6 +889,12 @@ pub fn chebyshev_t_with_derivative_u<T: Float>(
 /// # See also
 ///
 /// - [`chebyshev_t_with_derivative_u`] for the call without a matrix.
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#value_with_derivative_u_and_propagate`
+/// - No published source is cited; see the method section.
+/// - Status: complete
 pub fn chebyshev_t_with_derivative_propagate<T: Float>(
     n: usize,
     values: &[T; 1],
@@ -889,6 +937,12 @@ pub fn chebyshev_t_with_derivative_propagate<T: Float>(
 ///
 /// - [`chebyshev_u_with_derivative`] for the plain call.
 /// - [`chebyshev_u_with_derivative_propagate`] for the gradient and correlations.
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#value_with_derivative_u_and_propagate`
+/// - No published source is cited; see the method section.
+/// - Status: complete
 pub fn chebyshev_u_with_derivative_u<T: Float>(
     n: usize,
     x: Measured<T>,
@@ -933,6 +987,12 @@ pub fn chebyshev_u_with_derivative_u<T: Float>(
 /// # See also
 ///
 /// - [`chebyshev_u_with_derivative_u`] for the call without a matrix.
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#value_with_derivative_u_and_propagate`
+/// - No published source is cited; see the method section.
+/// - Status: complete
 pub fn chebyshev_u_with_derivative_propagate<T: Float>(
     n: usize,
     values: &[T; 1],
@@ -975,6 +1035,12 @@ pub fn chebyshev_u_with_derivative_propagate<T: Float>(
 ///
 /// - [`gegenbauer_c`] for the plain call.
 /// - [`gegenbauer_c_propagate`] for the gradient and correlations.
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#value_u_and_propagate`
+/// - No published source is cited; see the method section.
+/// - Status: complete
 pub fn gegenbauer_c_u<T: Float>(
     n: usize,
     lambda: Measured<T>,
@@ -1017,6 +1083,12 @@ pub fn gegenbauer_c_u<T: Float>(
 /// # See also
 ///
 /// - [`gegenbauer_c_u`] for the call without a matrix.
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#value_u_and_propagate`
+/// - No published source is cited; see the method section.
+/// - Status: complete
 pub fn gegenbauer_c_propagate<T: Float>(
     n: usize,
     values: &[T; 2],
@@ -1059,6 +1131,12 @@ pub fn gegenbauer_c_propagate<T: Float>(
 ///
 /// - [`gegenbauer_c_with_derivative`] for the plain call.
 /// - [`gegenbauer_c_with_derivative_propagate`] for the gradient and correlations.
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#value_with_derivative_u_and_propagate`
+/// - No published source is cited; see the method section.
+/// - Status: complete
 pub fn gegenbauer_c_with_derivative_u<T: Float>(
     n: usize,
     lambda: Measured<T>,
@@ -1104,6 +1182,12 @@ pub fn gegenbauer_c_with_derivative_u<T: Float>(
 /// # See also
 ///
 /// - [`gegenbauer_c_with_derivative_u`] for the call without a matrix.
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#value_with_derivative_u_and_propagate`
+/// - No published source is cited; see the method section.
+/// - Status: complete
 pub fn gegenbauer_c_with_derivative_propagate<T: Float>(
     n: usize,
     values: &[T; 2],
@@ -1146,6 +1230,12 @@ pub fn gegenbauer_c_with_derivative_propagate<T: Float>(
 ///
 /// - [`hermite_h`] for the plain call.
 /// - [`hermite_h_propagate`] for the gradient and correlations.
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#value_u_and_propagate`
+/// - No published source is cited; see the method section.
+/// - Status: complete
 pub fn hermite_h_u<T: Float>(n: usize, x: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     let v = [x].map(|m| m.value());
     let s = [x].map(|m| m.std_dev());
@@ -1177,6 +1267,12 @@ pub fn hermite_h_u<T: Float>(n: usize, x: Measured<T>) -> Result<Uncertain<T>, U
 /// # See also
 ///
 /// - [`hermite_h_u`] for the call without a matrix.
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#value_u_and_propagate`
+/// - No published source is cited; see the method section.
+/// - Status: complete
 pub fn hermite_h_propagate<T: Float>(
     n: usize,
     values: &[T; 1],
@@ -1219,6 +1315,12 @@ pub fn hermite_h_propagate<T: Float>(
 ///
 /// - [`hermite_h_with_derivative`] for the plain call.
 /// - [`hermite_h_with_derivative_propagate`] for the gradient and correlations.
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#value_with_derivative_u_and_propagate`
+/// - No published source is cited; see the method section.
+/// - Status: complete
 pub fn hermite_h_with_derivative_u<T: Float>(
     n: usize,
     x: Measured<T>,
@@ -1263,6 +1365,12 @@ pub fn hermite_h_with_derivative_u<T: Float>(
 /// # See also
 ///
 /// - [`hermite_h_with_derivative_u`] for the call without a matrix.
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#value_with_derivative_u_and_propagate`
+/// - No published source is cited; see the method section.
+/// - Status: complete
 pub fn hermite_h_with_derivative_propagate<T: Float>(
     n: usize,
     values: &[T; 1],
@@ -1305,6 +1413,12 @@ pub fn hermite_h_with_derivative_propagate<T: Float>(
 ///
 /// - [`hermite_he`] for the plain call.
 /// - [`hermite_he_propagate`] for the gradient and correlations.
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#value_u_and_propagate`
+/// - No published source is cited; see the method section.
+/// - Status: complete
 pub fn hermite_he_u<T: Float>(n: usize, x: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     let v = [x].map(|m| m.value());
     let s = [x].map(|m| m.std_dev());
@@ -1336,6 +1450,12 @@ pub fn hermite_he_u<T: Float>(n: usize, x: Measured<T>) -> Result<Uncertain<T>, 
 /// # See also
 ///
 /// - [`hermite_he_u`] for the call without a matrix.
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#value_u_and_propagate`
+/// - No published source is cited; see the method section.
+/// - Status: complete
 pub fn hermite_he_propagate<T: Float>(
     n: usize,
     values: &[T; 1],
@@ -1378,6 +1498,12 @@ pub fn hermite_he_propagate<T: Float>(
 ///
 /// - [`hermite_he_with_derivative`] for the plain call.
 /// - [`hermite_he_with_derivative_propagate`] for the gradient and correlations.
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#value_with_derivative_u_and_propagate`
+/// - No published source is cited; see the method section.
+/// - Status: complete
 pub fn hermite_he_with_derivative_u<T: Float>(
     n: usize,
     x: Measured<T>,
@@ -1422,6 +1548,12 @@ pub fn hermite_he_with_derivative_u<T: Float>(
 /// # See also
 ///
 /// - [`hermite_he_with_derivative_u`] for the call without a matrix.
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#value_with_derivative_u_and_propagate`
+/// - No published source is cited; see the method section.
+/// - Status: complete
 pub fn hermite_he_with_derivative_propagate<T: Float>(
     n: usize,
     values: &[T; 1],
@@ -1464,6 +1596,12 @@ pub fn hermite_he_with_derivative_propagate<T: Float>(
 ///
 /// - [`jacobi_p`] for the plain call.
 /// - [`jacobi_p_propagate`] for the gradient and correlations.
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#value_u_and_propagate`
+/// - No published source is cited; see the method section.
+/// - Status: complete
 pub fn jacobi_p_u<T: Float>(
     n: usize,
     alpha: Measured<T>,
@@ -1507,6 +1645,12 @@ pub fn jacobi_p_u<T: Float>(
 /// # See also
 ///
 /// - [`jacobi_p_u`] for the call without a matrix.
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#value_u_and_propagate`
+/// - No published source is cited; see the method section.
+/// - Status: complete
 pub fn jacobi_p_propagate<T: Float>(
     n: usize,
     values: &[T; 3],
@@ -1549,6 +1693,12 @@ pub fn jacobi_p_propagate<T: Float>(
 ///
 /// - [`jacobi_p_with_derivative`] for the plain call.
 /// - [`jacobi_p_with_derivative_propagate`] for the gradient and correlations.
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#value_with_derivative_u_and_propagate`
+/// - No published source is cited; see the method section.
+/// - Status: complete
 pub fn jacobi_p_with_derivative_u<T: Float>(
     n: usize,
     alpha: Measured<T>,
@@ -1595,6 +1745,12 @@ pub fn jacobi_p_with_derivative_u<T: Float>(
 /// # See also
 ///
 /// - [`jacobi_p_with_derivative_u`] for the call without a matrix.
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#value_with_derivative_u_and_propagate`
+/// - No published source is cited; see the method section.
+/// - Status: complete
 pub fn jacobi_p_with_derivative_propagate<T: Float>(
     n: usize,
     values: &[T; 3],
@@ -1637,6 +1793,12 @@ pub fn jacobi_p_with_derivative_propagate<T: Float>(
 ///
 /// - [`laguerre_l`] for the plain call.
 /// - [`laguerre_l_propagate`] for the gradient and correlations.
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#value_u_and_propagate`
+/// - No published source is cited; see the method section.
+/// - Status: complete
 pub fn laguerre_l_u<T: Float>(n: usize, x: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     let v = [x].map(|m| m.value());
     let s = [x].map(|m| m.std_dev());
@@ -1668,6 +1830,12 @@ pub fn laguerre_l_u<T: Float>(n: usize, x: Measured<T>) -> Result<Uncertain<T>, 
 /// # See also
 ///
 /// - [`laguerre_l_u`] for the call without a matrix.
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#value_u_and_propagate`
+/// - No published source is cited; see the method section.
+/// - Status: complete
 pub fn laguerre_l_propagate<T: Float>(
     n: usize,
     values: &[T; 1],
@@ -1710,6 +1878,12 @@ pub fn laguerre_l_propagate<T: Float>(
 ///
 /// - [`laguerre_l_with_derivative`] for the plain call.
 /// - [`laguerre_l_with_derivative_propagate`] for the gradient and correlations.
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#value_with_derivative_u_and_propagate`
+/// - No published source is cited; see the method section.
+/// - Status: complete
 pub fn laguerre_l_with_derivative_u<T: Float>(
     n: usize,
     x: Measured<T>,
@@ -1754,6 +1928,12 @@ pub fn laguerre_l_with_derivative_u<T: Float>(
 /// # See also
 ///
 /// - [`laguerre_l_with_derivative_u`] for the call without a matrix.
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#value_with_derivative_u_and_propagate`
+/// - No published source is cited; see the method section.
+/// - Status: complete
 pub fn laguerre_l_with_derivative_propagate<T: Float>(
     n: usize,
     values: &[T; 1],
@@ -1796,6 +1976,12 @@ pub fn laguerre_l_with_derivative_propagate<T: Float>(
 ///
 /// - [`gen_laguerre_l`] for the plain call.
 /// - [`gen_laguerre_l_propagate`] for the gradient and correlations.
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#value_u_and_propagate`
+/// - No published source is cited; see the method section.
+/// - Status: complete
 pub fn gen_laguerre_l_u<T: Float>(
     n: usize,
     alpha: Measured<T>,
@@ -1838,6 +2024,12 @@ pub fn gen_laguerre_l_u<T: Float>(
 /// # See also
 ///
 /// - [`gen_laguerre_l_u`] for the call without a matrix.
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#value_u_and_propagate`
+/// - No published source is cited; see the method section.
+/// - Status: complete
 pub fn gen_laguerre_l_propagate<T: Float>(
     n: usize,
     values: &[T; 2],
@@ -1880,6 +2072,12 @@ pub fn gen_laguerre_l_propagate<T: Float>(
 ///
 /// - [`gen_laguerre_l_with_derivative`] for the plain call.
 /// - [`gen_laguerre_l_with_derivative_propagate`] for the gradient and correlations.
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#value_with_derivative_u_and_propagate`
+/// - No published source is cited; see the method section.
+/// - Status: complete
 pub fn gen_laguerre_l_with_derivative_u<T: Float>(
     n: usize,
     alpha: Measured<T>,
@@ -1925,6 +2123,12 @@ pub fn gen_laguerre_l_with_derivative_u<T: Float>(
 /// # See also
 ///
 /// - [`gen_laguerre_l_with_derivative_u`] for the call without a matrix.
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#value_with_derivative_u_and_propagate`
+/// - No published source is cited; see the method section.
+/// - Status: complete
 pub fn gen_laguerre_l_with_derivative_propagate<T: Float>(
     n: usize,
     values: &[T; 2],
@@ -1967,6 +2171,12 @@ pub fn gen_laguerre_l_with_derivative_propagate<T: Float>(
 ///
 /// - [`legendre_p`] for the plain call.
 /// - [`legendre_p_propagate`] for the gradient and correlations.
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#value_u_and_propagate`
+/// - No published source is cited; see the method section.
+/// - Status: complete
 pub fn legendre_p_u<T: Float>(n: usize, x: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     let v = [x].map(|m| m.value());
     let s = [x].map(|m| m.std_dev());
@@ -1998,6 +2208,12 @@ pub fn legendre_p_u<T: Float>(n: usize, x: Measured<T>) -> Result<Uncertain<T>, 
 /// # See also
 ///
 /// - [`legendre_p_u`] for the call without a matrix.
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#value_u_and_propagate`
+/// - No published source is cited; see the method section.
+/// - Status: complete
 pub fn legendre_p_propagate<T: Float>(
     n: usize,
     values: &[T; 1],
@@ -2040,6 +2256,12 @@ pub fn legendre_p_propagate<T: Float>(
 ///
 /// - [`legendre_p_with_derivative`] for the plain call.
 /// - [`legendre_p_with_derivative_propagate`] for the gradient and correlations.
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#value_with_derivative_u_and_propagate`
+/// - No published source is cited; see the method section.
+/// - Status: complete
 pub fn legendre_p_with_derivative_u<T: Float>(
     n: usize,
     x: Measured<T>,
@@ -2084,6 +2306,12 @@ pub fn legendre_p_with_derivative_u<T: Float>(
 /// # See also
 ///
 /// - [`legendre_p_with_derivative_u`] for the call without a matrix.
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#value_with_derivative_u_and_propagate`
+/// - No published source is cited; see the method section.
+/// - Status: complete
 pub fn legendre_p_with_derivative_propagate<T: Float>(
     n: usize,
     values: &[T; 1],
@@ -2317,6 +2545,12 @@ fn family_inputs<T: Float>(family: &Family<T>) -> ([T; 2], [bool; 2], Domain<2>)
 /// # See also
 ///
 /// - [`recurrence_coefficients_u`] for the call without a matrix.
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#recurrence_coefficients_propagate`
+/// - NIST Digital Library of Mathematical Functions (DLMF), `eqs. 3.5.30, 3.5.31; read 2026-11-29` (see-also; read directly)
+/// - Status: complete
 pub fn recurrence_coefficients_propagate<T: Float>(
     family: Family<T>,
     k: usize,
@@ -2372,6 +2606,12 @@ pub fn recurrence_coefficients_propagate<T: Float>(
 /// # See also
 ///
 /// - [`recurrence_coefficients_propagate`] for the gradient and a correlation matrix.
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#recurrence_coefficients_u`
+/// - NIST Digital Library of Mathematical Functions (DLMF), `eqs. 3.5.30, 3.5.31; read 2026-11-29` (see-also; read directly)
+/// - Status: complete
 pub fn recurrence_coefficients_u<T: Float>(
     family: Family<Measured<T>>,
     k: usize,
