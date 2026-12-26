@@ -1,0 +1,2 @@
+- start: fixing ada uncertain_tests.adb (line 145 fail, gnatformat) and python skip list for recurrence_ names; run focused tests only
+- python skip list added (py_compile ok); gnatformat ok. next: Ada build/run
