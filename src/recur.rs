@@ -13,11 +13,16 @@
 use crate::float::Float;
 
 /// The sign rule of an overflow at step `k` (term `p_k` is the last finite one).
+///
+/// The sign is taken from the last finite term and from each factor `A_j x + B_j` that is
+/// ordered (`< 0`). A NaN factor (for example `inf - inf` in a coefficient) has no sign, so it
+/// is never tested with `is_sign_negative`, whose result for a NaN differs between platforms.
+/// Such a factor flips no sign, and the answer is the same on every platform.
 fn infinity<T: Float, F: Fn(usize) -> (T, T, T)>(last: T, k: usize, n: usize, x: T, coef: &F) -> T {
     let mut negative = last.is_sign_negative();
     for j in k..n {
         let (a, b, _) = coef(j);
-        if (a * x + b).is_sign_negative() {
+        if a * x + b < T::ZERO {
             negative = !negative;
         }
     }
