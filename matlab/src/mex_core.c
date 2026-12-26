@@ -329,15 +329,34 @@ static void evaluate_recurrence(mxArray **result, int nrhs, const mxArray **prhs
     *result = measured_result(&entry, out_value, out_dev, grad, notes);
 }
 
+static void evaluate_status_name(mxArray **result, int nrhs, const mxArray **prhs) {
+    if (nrhs != 2 || mxGetNumberOfElements(prhs[1]) != 1) { invalid(); }
+    const double status = number(prhs[1], 0);
+    check_integer(status, 'i');
+    *result = mxCreateString(rm_orthopoly_status_name((int32_t)status));
+}
+
+static void evaluate_info(const char *command, mxArray **result, int nrhs) {
+    if (nrhs != 1) { invalid(); }
+    if (strcmp(command, "version") == 0) {
+        *result = mxCreateString(rm_orthopoly_version());
+    } else if (strcmp(command, "max_order") == 0) {
+        *result = mxCreateDoubleScalar((double)rm_orthopoly_max_order());
+    } else if (strcmp(command, "functions") == 0) {
+        const size_t count = sizeof(names) / sizeof(names[0]);
+        *result = mxCreateCellMatrix((mwSize)count, 1);
+        for (size_t index = 0; index < count; ++index) {
+            mxSetCell(*result, (mwIndex)index, mxCreateString(names[index]));
+        }
+    } else { invalid(); }
+}
+
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
     char command[96];
     if (nlhs > 1 || nrhs < 1 || !mxIsChar(prhs[0]) ||
         mxGetString(prhs[0], command, sizeof(command)) != 0) { invalid(); }
     if (strcmp(command, "status_name") == 0) {
-        if (nrhs != 2 || mxGetNumberOfElements(prhs[1]) != 1) { invalid(); }
-        const double status = number(prhs[1], 0);
-        check_integer(status, 'i');
-        plhs[0] = mxCreateString(rm_orthopoly_status_name((int32_t)status));
+        evaluate_status_name(&plhs[0], nrhs, prhs);
         return;
     }
     if (strcmp(command, "measured_recurrence") == 0) {
@@ -360,15 +379,5 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
             return;
         }
     }
-    if (nrhs != 1) { invalid(); }
-    if (strcmp(command, "version") == 0) { plhs[0] = mxCreateString(rm_orthopoly_version()); }
-    else if (strcmp(command, "max_order") == 0) {
-        plhs[0] = mxCreateDoubleScalar((double)rm_orthopoly_max_order());
-    } else if (strcmp(command, "functions") == 0) {
-        const size_t count = sizeof(names) / sizeof(names[0]);
-        plhs[0] = mxCreateCellMatrix((mwSize)count, 1);
-        for (size_t index = 0; index < count; ++index) {
-            mxSetCell(plhs[0], (mwIndex)index, mxCreateString(names[index]));
-        }
-    } else { invalid(); }
+    evaluate_info(command, &plhs[0], nrhs);
 }
