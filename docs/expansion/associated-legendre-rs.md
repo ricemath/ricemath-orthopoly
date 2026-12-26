@@ -74,4 +74,4 @@ normalised copy, with a power-of-two exponent beside the values (steps of `2^64`
 
 ## Languages
 
-C (`capi/`), C# (`csharp/`), Java (`java/`), Python ctypes (`python/`), Go (`go/`), Ada (`ada/`), WebAssembly with JavaScript (`wasm/`) and the Excel add-in (`excel/`) have these functions. Python pyo3, Perl, R, Fortran and MATLAB do not have them yet; COBOL calls them directly (`cobol/README.md`).
+C (`capi/`), C# (`csharp/`), Java (`java/`), Python ctypes (`python/`), WebAssembly with JavaScript (`wasm/`) and the Excel add-in (`excel/`) have these functions. Python pyo3, Perl, R, Fortran and MATLAB do not have them yet; COBOL calls them directly (`cobol/README.md`).

@@ -19,7 +19,6 @@ const fixture = (name: string, kind: string): string[][] =>
     .map((line: string): string[] => line.split("\t"))
     .filter((fields: string[]): boolean => fields[0] === kind);
 const number = (text: string | undefined): number => (text === "pi" ? Math.PI : Number(text));
-const cell = (value: number): Rows => [[value]];
 let compared = 0;
 const failures: string[] = [];
 /** Compare with the tolerance of the Rust test: relative `rel` plus absolute `abs`, widened by `slack`. */
@@ -47,12 +46,20 @@ await test("Given the Legendre reference file, when each Excel function replays 
         if (row[4 + k] === "NA") continue;
         for (const phase of [0, 1]) {
           const want = number(row[4 + k]) * (phase === 1 && m % 2 === 1 ? -1 : 1);
-          const slack = kind === "val" ? (l >= 200 && Math.abs(arg) > 0.99 ? 50 : 1) : l >= 200 ? 50 : 1;
+          const slack =
+            kind === "val" ? (l >= 200 && Math.abs(arg) > 0.99 ? 50 : 1) : l >= 200 ? 50 : 1;
           const got =
             kind === "val"
-              ? (plain[k] as typeof f.assoc_legendre_p)(l, m, arg, phase)
-              : ((slope[k] as typeof f.assoc_legendre_p_with_dtheta)(l, m, arg, phase)[0]?.[1] ?? NaN);
-          near(`legendre ${kind} ${String(k)} ${String(l)} ${String(m)} ${row[3] ?? ""}`, got, want, 2e-11, 1e-14, slack);
+              ? plain[k]!(l, m, arg, phase)
+              : (slope[k]!(l, m, arg, phase)[0]?.[1] ?? NaN);
+          near(
+            `legendre ${kind} ${String(k)} ${String(l)} ${String(m)} ${row[3] ?? ""}`,
+            got,
+            want,
+            2e-11,
+            1e-14,
+            slack,
+          );
         }
       }
     }
@@ -78,17 +85,37 @@ await test("Given the Zernike reference file, when each Excel function replays i
       const want = row.slice(5 + 3 * norm, 8 + 3 * norm).map(number);
       const got = f.zernike_with_gradient(n, m, x, y, norm)[0] ?? [];
       got.forEach((v: number, i: number): void => {
-        near(`zernike ${String(norm)} ${String(n)} ${String(m)} #${String(i)}`, v, want[i] ?? NaN, 1e-10, 1e-12);
+        near(
+          `zernike ${String(norm)} ${String(n)} ${String(m)} #${String(i)}`,
+          v,
+          want[i] ?? NaN,
+          1e-10,
+          1e-12,
+        );
       });
-      near(`zernike polar ${String(n)} ${String(m)}`, f.zernike(n, m, Math.hypot(x, y), Math.atan2(y, x), norm), want[0] ?? NaN, 1e-10, 1e-12);
+      near(
+        `zernike polar ${String(n)} ${String(m)}`,
+        f.zernike(n, m, Math.hypot(x, y), Math.atan2(y, x), norm),
+        want[0] ?? NaN,
+        1e-10,
+        1e-12,
+      );
     }
   }
   for (const row of fixture("zernike", "ms")) {
     const n = Number(row[1]);
     const m = Number(row[2]);
     const j = f.zernike_nm_to_osa(n, m);
-    const coeffs = Array.from({ length: j + 1 }, (_: unknown, i: number): number[] => [i === j ? 1 : 0]);
-    near(`mean square ${String(n)} ${String(m)}`, f.zernike_rms_total(coeffs, 0, 0) ** 2, number(row[4]), 1e-12, 0);
+    const coeffs = Array.from({ length: j + 1 }, (_: unknown, i: number): number[] => [
+      i === j ? 1 : 0,
+    ]);
+    near(
+      `mean square ${String(n)} ${String(m)}`,
+      f.zernike_rms_total(coeffs, 0, 0) ** 2,
+      number(row[4]),
+      1e-12,
+      0,
+    );
   }
   assert.deepEqual(failures.slice(0, 10), []);
   assert.ok(compared > 1000);
@@ -115,7 +142,7 @@ await test("Given the other functions, when called, then they agree with the pla
   const xs = [[0], [0.5], [-0.5], [0], [0.25], [-0.25]];
   const ys = [[0], [0], [0], [0.5], [0.25], [-0.25]];
   const values = xs.map((_: number[], i: number): number[] => [
-    0.5 * (f.zernike(2, 0, Math.hypot(xs[i]?.[0] ?? 0, ys[i]?.[0] ?? 0), 0, 0)),
+    0.5 * f.zernike(2, 0, Math.hypot(xs[i]?.[0] ?? 0, ys[i]?.[0] ?? 0), 0, 0),
   ]);
   const fit = f.zernike_fit(xs, ys, values, 5, 0, 0);
   assert.equal(fit.length, 5);
@@ -140,6 +167,10 @@ await test("Given invalid input, when an Excel function is called, then it gives
     [(): unknown => f.zernike_osa_to_nm(-1), "#NUM!"],
   ];
   for (const [run, code] of bad) {
-    assert.throws(run, (e: unknown): boolean => e instanceof Error && "code" in e && e.code === code, code);
+    assert.throws(
+      run,
+      (e: unknown): boolean => e instanceof Error && "code" in e && e.code === code,
+      code,
+    );
   }
 });

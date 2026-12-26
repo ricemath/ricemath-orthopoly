@@ -86,7 +86,12 @@ export function assoc_legendre_p_orthonormal(l: number, m: number, x: number, ph
  * @param phase Optional dimensionless code: 0 keeps the Condon-Shortley sign (default), 1 leaves it out.
  * @returns One dimensionless row in field order: value, derivative with respect to theta.
  */
-export function assoc_legendre_p_orthonormal_with_dtheta(l: number, m: number, theta: number, phase = 0): Rows {
+export function assoc_legendre_p_orthonormal_with_dtheta(
+  l: number,
+  m: number,
+  theta: number,
+  phase = 0,
+): Rows {
   return call((): Rows => {
     const r = engine().f64.assocLegendrePOrthonormalWithDtheta(l, m, theta, assoc(phase));
     return [[r.value, r.dtheta]];
@@ -124,7 +129,12 @@ export function assoc_legendre_p_schmidt(l: number, m: number, x: number, phase 
  * @param phase Optional dimensionless code: 0 keeps the Condon-Shortley sign (default), 1 leaves it out.
  * @returns One dimensionless row in field order: value, derivative with respect to theta.
  */
-export function assoc_legendre_p_schmidt_with_dtheta(l: number, m: number, theta: number, phase = 0): Rows {
+export function assoc_legendre_p_schmidt_with_dtheta(
+  l: number,
+  m: number,
+  theta: number,
+  phase = 0,
+): Rows {
   return call((): Rows => {
     const r = engine().f64.assocLegendrePSchmidtWithDtheta(l, m, theta, assoc(phase));
     return [[r.value, r.dtheta]];
@@ -230,13 +240,7 @@ export function zernike(n: number, m: number, rho: number, theta: number, norm =
  * @param norm Optional dimensionless code: 0 unit term, 1 orthonormal term (default).
  * @returns One dimensionless row in field order: value, d/dx, d/dy.
  */
-export function zernike_with_gradient(
-  n: number,
-  m: number,
-  x: number,
-  y: number,
-  norm = 1,
-): Rows {
+export function zernike_with_gradient(n: number, m: number, x: number, y: number, norm = 1): Rows {
   return call((): Rows => {
     const r = engine().f64.zernikeWithGradient(n, m, x, y, zopt(norm));
     return [[r.value, r.dx, r.dy]];
