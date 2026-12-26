@@ -1,7 +1,0 @@
-Plan: add recurrence_coefficients_u/_propagate to r, fortran, cobol, excel-xll following existing uncertain funcs; remove skips; docs; changelog.
-R: added C_recurrence_propagate glue, op_recurrence_coefficients_u/propagate, test; next run r tests then fortran
-- 2026-12-26T12:23:13Z launcher: no commit for 60 s; 168 s elapsed. Files changed so far: docs/worker-notes/demand-cd1036a5c5fd4a82bbc9bed6cb168465.md, r/NAMESPACE, r/R/orthopoly.R, r/src/orthopoly.c, r/tests/testthat/test-uncertain.R, vendor/generated/num-core/CHANGELOG.md, vendor/generated/num-core/Cargo.toml, vendor/generated/num-core/LICENSE-APACHE, vendor/generated/num-core/LICENSE-MIT, vendor/generated/num-core/NOTICE, vendor/generated/num-core/PROVENANCE.md, vendor/generated/num-core/README.md.
-r and fortran done+tested (r README, fortran test_recurrence_measured). next fortran README, cobol, excel-xll, changelog
-cobol done+tested (test_recurrence_uncertain.cob). next excel-xll, docs/excel-xll.md, CHANGELOG, tests/cobol_uncertain_coverage
-excel-xll: added xll_recurrence_coefficients_u (syntax-checked w/ mingw; windows rust target absent so harness not run); docs+changelog done. next: cargo test cobol_uncertain_coverage + doc tests, final
-final: all four languages done; tests run: r/run-tests.sh (uncertain ok), fpm test, cobol test, cargo tests cobol_*/fortran_r_functions/function_coverage, check_function_coverage.py; XLL only syntax-checked (no windows rust target)
