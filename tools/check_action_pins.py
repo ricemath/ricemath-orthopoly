@@ -43,8 +43,8 @@ def scalar_errors(name: str, lines: Sequence[str]) -> list[str]:
             continue
         if ": " in value or value.endswith(":"):
             errors.append(
-                f"{name}:{number}: {match[1]}: value holds a colon and a space or ends with a colon; "
-                "quote it or write it as a block (run: |)"
+                f"{name}:{number}: {match[1]}: value holds a colon and a space "
+                "or ends with a colon; quote it or write it as a block (run: |)"
             )
     return errors
 
@@ -117,9 +117,18 @@ def self_test() -> None:
             sys.exit(1)
     # The workflow line rules: a colon in a one-line run value, and uses: with run: in one step.
     scalar_bad = "jobs:\n  p:\n    steps:\n      - name: a: b\n"
-    scalar_good = "jobs:\n  p:\n    steps:\n      - name: a b\n        run: |\n          echo a: b\n"
-    step_bad = f"jobs:\n  p:\n    steps:\n      - uses: actions/checkout@{GOOD_PYPI_PIN}\n        run: ls\n"
-    step_good = f"jobs:\n  p:\n    steps:\n      - uses: actions/checkout@{GOOD_PYPI_PIN}\n        with:\n          x: 1\n      - run: ls\n"
+    scalar_good = (
+        "jobs:\n  p:\n    steps:\n      - name: a b\n"
+        "        run: |\n          echo a: b\n"
+    )
+    step_bad = (
+        f"jobs:\n  p:\n    steps:\n      - uses: actions/checkout@{GOOD_PYPI_PIN}\n"
+        "        run: ls\n"
+    )
+    step_good = (
+        f"jobs:\n  p:\n    steps:\n      - uses: actions/checkout@{GOOD_PYPI_PIN}\n"
+        "        with:\n          x: 1\n      - run: ls\n"
+    )
     for label, found, expected in (
         ("colon-value", scalar_errors("v.yml", scalar_bad.splitlines()), 1),
         ("block-value", scalar_errors("v.yml", scalar_good.splitlines()), 0),
@@ -127,7 +136,10 @@ def self_test() -> None:
         ("uses-then-run-step", step_errors("s.yml", step_good.splitlines()), 0),
     ):
         if len(found) != expected:
-            print(f"check_action_pins --self-test: {label}: expected {expected}, got {found}", file=sys.stderr)
+            print(
+                f"check_action_pins --self-test: {label}: expected {expected}, got {found}",
+                file=sys.stderr,
+            )
             sys.exit(1)
     print("check_action_pins --self-test: 3 pin cases and 4 workflow line cases pass")
 
