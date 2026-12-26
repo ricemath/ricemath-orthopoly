@@ -1714,6 +1714,22 @@ module ricemath_orthopoly
       integer(c_int32_t), value :: note
       type(c_ptr) :: c_note_text
     end function c_note_text
+    function c_recurrence_coefficients(family, k, v, u, r, ov, ou, on, og, detail) &
+      bind(C, name='rm_orthopoly_recurrence_coefficients_propagate')
+      import
+      integer(c_int32_t), value :: family
+      integer(c_size_t), value :: k
+      type(c_ptr), value :: v, u, r, ov, ou, on, og, detail
+      integer(c_int32_t) :: c_recurrence_coefficients
+    end function c_recurrence_coefficients
+    function c_recurrence_coefficients_f32(family, k, v, u, r, ov, ou, on, og, detail) &
+      bind(C, name='rm_orthopoly_recurrence_coefficients_propagate_f32')
+      import
+      integer(c_int32_t), value :: family
+      integer(c_size_t), value :: k
+      type(c_ptr), value :: v, u, r, ov, ou, on, og, detail
+      integer(c_int32_t) :: c_recurrence_coefficients_f32
+    end function c_recurrence_coefficients_f32
     function c_legendre_p(n, v, u, r, ov, ou, on, og, detail) &
       bind(C, name='rm_orthopoly_legendre_p_propagate')
       import
@@ -2078,6 +2094,14 @@ module ricemath_orthopoly
   interface rm_orthopoly_gen_laguerre_l_with_derivative_f32
     procedure :: rm_orthopoly_gen_laguerre_l_with_derivative_f32
     module procedure rm_orthopoly_gen_laguerre_l_with_derivative_f32_measured
+  end interface
+  interface rm_orthopoly_recurrence_coefficients
+    procedure :: rm_orthopoly_recurrence_coefficients
+    module procedure rm_orthopoly_recurrence_coefficients_measured
+  end interface
+  interface rm_orthopoly_recurrence_coefficients_f32
+    procedure :: rm_orthopoly_recurrence_coefficients_f32
+    module procedure rm_orthopoly_recurrence_coefficients_f32_measured
   end interface
   interface rm_orthopoly_gegenbauer_c
     procedure :: rm_orthopoly_gegenbauer_c
@@ -3581,4 +3605,98 @@ contains
     end do
   end function rm_orthopoly_jacobi_p_with_derivative_f32_measured
   ! END GENERATED MEASURED REGION
+  ! Measured recurrence coefficients: a and b measured, k the index; alpha_k and beta_k with std_dev and gradient.
+  function rm_orthopoly_recurrence_coefficients_measured(family, a, b, k, alpha, beta, detail, corr) result(status)
+    integer(c_int32_t), intent(in) :: family
+    type(rm_measured), intent(in) :: a, b
+    integer(c_size_t), intent(in) :: k
+    type(rm_measured_result), intent(inout) :: alpha, beta
+    type(rm_orthopoly_error), intent(inout), target, optional :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    integer(c_int32_t) :: status
+    real(c_double), target :: v(2), u(2), r(4)
+    real(c_double), target :: ov(2), ou(2), og(4)
+    integer(c_int32_t), target :: on(2)
+    type(c_ptr) :: pr, pd
+    integer :: i, j
+    v(1) = a%value
+    u(1) = a%std_dev
+    v(2) = b%value
+    u(2) = b%std_dev
+    pr = c_null_ptr
+    pd = c_null_ptr
+    if (present(corr)) then
+      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
+        status = RM_ORTHOPOLY_BAD_CORRELATION
+        return
+      end if
+      do i = 1, 2
+        do j = 1, 2
+          r((i - 1) * 2 + j) = corr(i, j)
+        end do
+      end do
+      pr = c_loc(r)
+    end if
+    if (present(detail)) pd = c_loc(detail)
+    status = c_recurrence_coefficients(family, k, c_loc(v), c_loc(u), pr, c_loc(ov), c_loc(ou), c_loc(on), &
+      c_loc(og), pd)
+    if (status /= 0_c_int32_t) return
+    alpha%value = ov(1)
+    alpha%std_dev = ou(1)
+    alpha%note = on(1)
+    alpha%grad = 0
+    alpha%grad(1:2) = og(1:2)
+    beta%value = ov(2)
+    beta%std_dev = ou(2)
+    beta%note = on(2)
+    beta%grad = 0
+    beta%grad(1:2) = og(3:4)
+  end function rm_orthopoly_recurrence_coefficients_measured
+  ! Measured recurrence coefficients: a and b measured, k the index; alpha_k and beta_k with std_dev and gradient.
+  function rm_orthopoly_recurrence_coefficients_f32_measured(family, a, b, k, alpha, beta, detail, corr) result(status)
+    integer(c_int32_t), intent(in) :: family
+    type(rm_measured_f32), intent(in) :: a, b
+    integer(c_size_t), intent(in) :: k
+    type(rm_measured_result_f32), intent(inout) :: alpha, beta
+    type(rm_orthopoly_error), intent(inout), target, optional :: detail
+    real(c_float), intent(in), optional :: corr(:,:)
+    integer(c_int32_t) :: status
+    real(c_float), target :: v(2), u(2), r(4)
+    real(c_float), target :: ov(2), ou(2), og(4)
+    integer(c_int32_t), target :: on(2)
+    type(c_ptr) :: pr, pd
+    integer :: i, j
+    v(1) = a%value
+    u(1) = a%std_dev
+    v(2) = b%value
+    u(2) = b%std_dev
+    pr = c_null_ptr
+    pd = c_null_ptr
+    if (present(corr)) then
+      if (size(corr, 1) /= 2 .or. size(corr, 2) /= 2) then
+        status = RM_ORTHOPOLY_BAD_CORRELATION
+        return
+      end if
+      do i = 1, 2
+        do j = 1, 2
+          r((i - 1) * 2 + j) = corr(i, j)
+        end do
+      end do
+      pr = c_loc(r)
+    end if
+    if (present(detail)) pd = c_loc(detail)
+    status = c_recurrence_coefficients_f32(family, k, c_loc(v), c_loc(u), pr, c_loc(ov), c_loc(ou), c_loc(on), &
+      c_loc(og), pd)
+    if (status /= 0_c_int32_t) return
+    alpha%value = ov(1)
+    alpha%std_dev = ou(1)
+    alpha%note = on(1)
+    alpha%grad = 0
+    alpha%grad(1:2) = og(1:2)
+    beta%value = ov(2)
+    beta%std_dev = ou(2)
+    beta%note = on(2)
+    beta%grad = 0
+    beta%grad(1:2) = og(3:4)
+  end function rm_orthopoly_recurrence_coefficients_f32_measured
 end module ricemath_orthopoly

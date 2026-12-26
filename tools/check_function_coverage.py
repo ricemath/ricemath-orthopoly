@@ -21,9 +21,9 @@ NAME = r"rm_[a-z0-9_]+"
 R_COBOL_U = "listed under 'Not in this language' in cobol/README.md"
 R_R_F32 = "R has no 32-bit float type; the double call serves the same use (r/README.md)"
 R_R_U = "listed under 'Not in this language' in r/README.md: see r/R/uncertain.R"
-R_FORTRAN_U = (
-    "recurrence_coefficients has no measured or propagate call in Fortran "
-    "(docs/uncertainty-scope.md)"
+R_R_RECURRENCE_U = (
+    "op_recurrence_coefficients_u and op_recurrence_coefficients_propagate both call "
+    "rm_orthopoly_recurrence_coefficients_propagate (r/README.md)"
 )
 
 R_ADA_FAMILY = (
@@ -132,18 +132,11 @@ REASONS = {
         "rm_orthopoly_laguerre_l_with_derivative_f32_u": R_COBOL_U,
         "rm_orthopoly_laguerre_l_with_derivative_u": R_COBOL_U,
         "rm_orthopoly_legendre_p_f32_u": R_COBOL_U,
-        "rm_orthopoly_recurrence_coefficients_f32_u": R_COBOL_U,
-        "rm_orthopoly_recurrence_coefficients_u": R_COBOL_U,
         "rm_orthopoly_legendre_p_u": R_COBOL_U,
         "rm_orthopoly_legendre_p_with_derivative_f32_u": R_COBOL_U,
         "rm_orthopoly_legendre_p_with_derivative_u": R_COBOL_U,
     },
-    "fortran": {
-        "rm_orthopoly_recurrence_coefficients_f32_u": R_FORTRAN_U,
-        "rm_orthopoly_recurrence_coefficients_propagate": R_FORTRAN_U,
-        "rm_orthopoly_recurrence_coefficients_propagate_f32": R_FORTRAN_U,
-        "rm_orthopoly_recurrence_coefficients_u": R_FORTRAN_U,
-    },
+    "fortran": {},
     "r": {
         "rm_orthopoly_chebyshev_series_f32": R_R_F32,
         "rm_orthopoly_chebyshev_t_all_f32": R_R_F32,
@@ -246,9 +239,8 @@ REASONS = {
         "rm_orthopoly_legendre_series_f32": R_R_F32,
         "rm_orthopoly_recurrence_coefficients_f32": R_R_F32,
         "rm_orthopoly_recurrence_coefficients_f32_u": R_R_F32,
-        "rm_orthopoly_recurrence_coefficients_propagate": R_R_U,
         "rm_orthopoly_recurrence_coefficients_propagate_f32": R_R_F32,
-        "rm_orthopoly_recurrence_coefficients_u": R_R_U,
+        "rm_orthopoly_recurrence_coefficients_u": R_R_RECURRENCE_U,
         "rm_orthopoly_recurrence_table_f32": R_R_F32,
         "rm_orthopoly_stieltjes_f32": R_R_F32,
     },

@@ -216,5 +216,8 @@ reason of a refused call is not shown. The inputs are independent.
 | `ORTHOPOLY.GEN_LAGUERRE_L_WITH_DERIVATIVE_U` | 1 degree, 2 inputs, 2 standard deviations | 2 rows |
 | `ORTHOPOLY.JACOBI_P_U` | 1 degree, 3 inputs, 3 standard deviations | 1 row |
 | `ORTHOPOLY.JACOBI_P_WITH_DERIVATIVE_U` | 1 degree, 3 inputs, 3 standard deviations | 2 rows |
+| `ORTHOPOLY.RECURRENCE_COEFFICIENTS_U` | family, k, a, b, 2 standard deviations | 2 rows: alpha, beta |
 
-The harness checks every `_U` function against `tests/data/uncertain_reference.tsv`.
+`ORTHOPOLY.RECURRENCE_COEFFICIENTS_U(family, k, a, b, std_a, std_b)` is the XLL form of `recurrence_coefficients_u` and `recurrence_coefficients_propagate`: it gives two rows (alpha, then beta), each with value, std_dev and note. A parameter that the family does not use is exact (give 0 and an empty standard deviation). A negative or non-finite standard deviation, a bad family number or a bad index gives `#NUM!`; text in a standard deviation cell gives `#VALUE!`.
+
+The harness checks every `_U` function, including the recurrence rows, against `tests/data/uncertain_reference.tsv`.

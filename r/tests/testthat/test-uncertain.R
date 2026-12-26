@@ -80,6 +80,7 @@ test_that("Plain R calls remain unchanged", {
 test_that("R propagates measured inputs", {
   checked <- 0L
   for (row in reference_rows()) {
+    if (startsWith(row$name, "recurrence_")) next  # replayed by the recurrence test below
     a <- split_args(row$inputs)
     meas <- lapply(row$inputs, function(v) Lin(v, STD))
     ms <- split_args(row$inputs)
@@ -177,4 +178,26 @@ test_that("R reports unavailable outputs", {
   both <- op_eval_derivative("legendre_p", 3, Lin(0.3, 0.01))
   expect_s3_class(both, "ricemath_uncertain_result")
   expect_length(both$unavailable, 0L)
+})
+
+test_that("R replays the recurrence rows and rejects invalid input", {
+  rows <- 0L
+  for (row in reference_rows()) {
+    if (!startsWith(row$name, "recurrence_")) next
+    fam <- strsplit(row$name, "_", fixed = TRUE)[[1L]][2L]
+    p <- c(row$inputs, 0, 0)[1:2]
+    r <- op_recurrence_coefficients_propagate(fam, row$n, p[1L], p[2L], 1, 1)
+    which <- if (endsWith(row$name, "_alpha")) r$alpha else r$beta
+    if (row$output == "value") {
+      expect_equal(which$value, row$grad[1L], tolerance = 1e-9)
+    } else {
+      expect_equal(which$gradient[seq_along(row$grad)], row$grad, tolerance = 1e-9)
+    }
+    rows <- rows + 1L
+  }
+  expect_identical(rows, 198L)
+  m <- op_recurrence_coefficients_u("laguerre", 2, Lin(0.5, 0.01))
+  expect_identical(m$alpha$nominal, unname(op_recurrence("laguerre", 2, 0.5)["alpha"]))
+  expect_error(op_recurrence_coefficients_propagate("jacobi", 1, 0.5, 0.25, -1, 0), class = "ricemath_orthopoly_bad_std_dev")
+  expect_error(op_recurrence_coefficients_u("laguerre", 2, Lin(0.5, -1)), class = "ricemath_orthopoly_bad_std_dev")
 })

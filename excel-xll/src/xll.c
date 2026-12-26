@@ -157,6 +157,7 @@ static int family_ok(double f) { return f >= 0 && f <= 1000 && f == floor(f); }
 #define TYPES_p1 "QBBQ$"
 #define TYPES_p2 "QBBBQQ$"
 #define TYPES_p3 "QBBBBQQQ$"
+#define TYPES_rc "QBBBBQQ$"
 #define UDF(name, id, shape, help) {"xll_" #name, TYPES_##shape, "ORTHOPOLY." #id, help},
 #define UDFU(name, id, shape, help) {"xll_" #name "_u", TYPES_##shape, "ORTHOPOLY." #id "_U", help},
 static const struct { const char *proc, *types, *name, *help; } rows[] = {
@@ -235,6 +236,12 @@ static XLOPER12 *u_result(int32_t status, const rm_measured_out *outs, size_t co
     if (!degree_ok(n)) { return error_result(xlerrNum); } \
     if (!sd_read(sa, &s0) || !sd_read(sb, &s1) || !sd_read(sx, &s2)) { return error_result(xlerrValue); } \
     int32_t status = rm_orthopoly_##name##_u((size_t)n, (rm_measured){a, s0}, (rm_measured){b, s1}, (rm_measured){x, s2}, &o, NULL); \
+    return u_result(status, &o.value, 2); }
+#define SHAPE_rc(name) DECL(name##_u, double family, double k, double a, double b, const XLOPER12 *sa, const XLOPER12 *sb) { \
+    double s0 = 0; double s1 = 0; rm_measured_pair_out o; \
+    if (!family_ok(family) || !degree_ok(k)) { return error_result(xlerrNum); } \
+    if (!sd_read(sa, &s0) || !sd_read(sb, &s1)) { return error_result(xlerrValue); } \
+    int32_t status = rm_orthopoly_##name##_u((int32_t)family, (size_t)k, (rm_measured){a, s0}, (rm_measured){b, s1}, &o, NULL); \
     return u_result(status, &o.value, 2); }
 #define UDFU(name, id, shape, help) SHAPE_##shape(name)
 #define UDF(name, id, shape, help)

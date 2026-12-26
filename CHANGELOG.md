@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- R, Fortran, COBOL and Excel XLL: `recurrence_coefficients_u` and `recurrence_coefficients_propagate` are in the language packages (R `op_recurrence_coefficients_u` and `op_recurrence_coefficients_propagate`; the Fortran generic `rm_orthopoly_recurrence_coefficients` with measured arguments; the COBOL `_propagate` call, now with a test; the XLL function `ORTHOPOLY.RECURRENCE_COEFFICIENTS_U`). Their tests replay the recurrence rows of `tests/data/uncertain_reference.tsv` and no test skips them by name.
 - Rust: an overflow of the shared recurrence (`recur::fill`, `value`, `value_and_derivative`) takes its sign only from ordered factors, never from the sign bit of a NaN coefficient; `jacobi_p_with_derivative` and `jacobi_p_all` now return the same signed infinity on every platform where order 2 overflows (for example alpha = beta = 1e200). Finite results do not change; new test `tests/jacobi_overflow_sign.rs`.
 - CI: the `gate` workflow runs on pushes only to `main`, `dev-*`, `release/**` and tags, and on pull requests; a newer push cancels the older run of the same branch, except for tags and `release/` branches.
 - Rust: `ricemath_orthopoly::uncertain::recurrence_coefficients_u` and `recurrence_coefficients_propagate` take the real parameters of a `Family` as measured numbers (alpha, beta, lambda) and return `alpha_k` and `beta_k` with the standard deviation and the exact gradient of each; they are reached through the module path only, with no crate-root re-export. Plain calls do not change.
