@@ -18,6 +18,13 @@ include = [
     "!/tests/benchmarks_doc.rs", "!/tests/doc_examples.rs", "!/tests/oracle_density.rs",
     "!/tests/plain_api_unchanged.rs", "!/tests/plain_api_support/**",
     "!/tests/sverif.rs", "!/tests/validation_pages.rs",
+    "!/tests/bibliography_check.rs", "!/tests/bibliography/**",
+    "!/tests/bindings_uncertainty_docs.rs", "!/tests/cobol_functions.rs",
+    "!/tests/cobol_uncertain.rs", "!/tests/cobol_uncertain_coverage.rs",
+    "!/tests/docs_functions.rs", "!/tests/fortran_r_functions.rs",
+    "!/tests/function_coverage.rs", "!/tests/java_release.rs",
+    "!/tests/uncertain_guide.rs", "!/tests/validation_report_coverage.rs",
+    "!/tests/wheels_manylinux.rs", "!/tests/tool_present/**", "!/tests/sverif/**",
 ]
 
 [lib]
