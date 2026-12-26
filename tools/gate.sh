@@ -259,6 +259,10 @@ try:
         os.chmod(path, 0o755)
     env = dict(os.environ, PATH=bin_dir, CARGO_TARGET_DIR=target)
     env.pop("RICEMATH_REPO_TESTS", None)
+    # Test binaries hold the folder of the package in env!(CARGO_MANIFEST_DIR); cargo reuses them for a
+    # new folder, so drop the old build of this package first.
+    subprocess.run(["cargo", "clean", "--offline", "-p", "ricemath-orthopoly"], cwd=dirs[0], env=env,
+                   capture_output=True, text=True, check=False)
     test = subprocess.run(["cargo", "test", "--offline"], cwd=dirs[0], env=env,
                           capture_output=True, text=True, check=False)
     if test.returncode != 0:
