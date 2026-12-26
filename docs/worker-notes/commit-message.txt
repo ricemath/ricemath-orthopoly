@@ -1,0 +1,10 @@
+orthopoly: the C uncertainty error text is made without heap memory
+
+The bad standard deviation reason was built with format!, one heap request
+per failed _propagate or _u call. text_pair copies the input name and the
+fixed suffix into the 64-byte reason array (same 63-byte limit and zero
+terminator as before). A test with a counting global allocator checks a good
+call and the bad std dev, bad correlation and null pointer calls: no heap
+request. The reason text is unchanged.
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
