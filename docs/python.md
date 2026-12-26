@@ -120,6 +120,8 @@ Gegenbauer, and `alpha, beta` for Jacobi.
 | `family_is_symmetric` | `family_is_symmetric_f32` | `family_is_symmetric` / `family_is_symmetric_f32` |
 | `recurrence_coefficients` | `recurrence_coefficients_f32` | `recurrence_coefficients` / `recurrence_coefficients_f32` |
 | `recurrence_table` | `recurrence_table_f32` | `recurrence_table` / `recurrence_table_f32` |
+| `recurrence_coefficients_u` | `recurrence_coefficients_u_f32` | `recurrence_coefficients_u` / `recurrence_coefficients_u_f32` |
+| `recurrence_coefficients_propagate` | `recurrence_coefficients_propagate_f32` | `recurrence_coefficients_propagate` / `recurrence_coefficients_propagate_f32` |
 | `chebyshev_series` | `chebyshev_series_f32` | `chebyshev_series` / `chebyshev_series_f32` |
 | `legendre_series` | `legendre_series_f32` | `legendre_series` / `legendre_series_f32` |
 | `gauss_legendre` | `gauss_legendre_f32` | `gauss_legendre` / `gauss_legendre_f32` |
