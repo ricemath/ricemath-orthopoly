@@ -35,6 +35,11 @@ R_ADA_C_ONLY = (
     "Base.Max_Order and needs no call"
 )
 
+R_ADA_NOT_YET = (
+    "Ada is not in the language list of the Legendre and Zernike binding task; "
+    "a later task adds this function to the Ada library"
+)
+
 # Static reasons: language -> C function -> one-line reason.
 REASONS = {
     "ada": {
@@ -48,6 +53,51 @@ REASONS = {
         "rm_orthopoly_note_text": R_ADA_C_ONLY,
         "rm_orthopoly_status_name": R_ADA_C_ONLY,
         "rm_orthopoly_version": R_ADA_C_ONLY,
+        "rm_orthopoly_assoc_legendre_p": R_ADA_NOT_YET,
+        "rm_orthopoly_assoc_legendre_p_all": R_ADA_NOT_YET,
+        "rm_orthopoly_assoc_legendre_p_all_f32": R_ADA_NOT_YET,
+        "rm_orthopoly_assoc_legendre_p_f32": R_ADA_NOT_YET,
+        "rm_orthopoly_assoc_legendre_p_orthonormal": R_ADA_NOT_YET,
+        "rm_orthopoly_assoc_legendre_p_orthonormal_all": R_ADA_NOT_YET,
+        "rm_orthopoly_assoc_legendre_p_orthonormal_all_f32": R_ADA_NOT_YET,
+        "rm_orthopoly_assoc_legendre_p_orthonormal_f32": R_ADA_NOT_YET,
+        "rm_orthopoly_assoc_legendre_p_orthonormal_with_dtheta": R_ADA_NOT_YET,
+        "rm_orthopoly_assoc_legendre_p_orthonormal_with_dtheta_f32": R_ADA_NOT_YET,
+        "rm_orthopoly_assoc_legendre_p_schmidt": R_ADA_NOT_YET,
+        "rm_orthopoly_assoc_legendre_p_schmidt_all": R_ADA_NOT_YET,
+        "rm_orthopoly_assoc_legendre_p_schmidt_all_f32": R_ADA_NOT_YET,
+        "rm_orthopoly_assoc_legendre_p_schmidt_f32": R_ADA_NOT_YET,
+        "rm_orthopoly_assoc_legendre_p_schmidt_with_dtheta": R_ADA_NOT_YET,
+        "rm_orthopoly_assoc_legendre_p_schmidt_with_dtheta_f32": R_ADA_NOT_YET,
+        "rm_orthopoly_assoc_legendre_p_with_dtheta": R_ADA_NOT_YET,
+        "rm_orthopoly_assoc_legendre_p_with_dtheta_f32": R_ADA_NOT_YET,
+        "rm_orthopoly_complex_spherical_harmonic": R_ADA_NOT_YET,
+        "rm_orthopoly_complex_spherical_harmonic_f32": R_ADA_NOT_YET,
+        "rm_orthopoly_real_spherical_harmonic": R_ADA_NOT_YET,
+        "rm_orthopoly_real_spherical_harmonic_f32": R_ADA_NOT_YET,
+        "rm_orthopoly_zernike": R_ADA_NOT_YET,
+        "rm_orthopoly_zernike_f32": R_ADA_NOT_YET,
+        "rm_orthopoly_zernike_fit": R_ADA_NOT_YET,
+        "rm_orthopoly_zernike_fit_f32": R_ADA_NOT_YET,
+        "rm_orthopoly_zernike_fit_work_len": R_ADA_NOT_YET,
+        "rm_orthopoly_zernike_nm_to_noll": R_ADA_NOT_YET,
+        "rm_orthopoly_zernike_nm_to_osa": R_ADA_NOT_YET,
+        "rm_orthopoly_zernike_noll_to_nm": R_ADA_NOT_YET,
+        "rm_orthopoly_zernike_osa_to_nm": R_ADA_NOT_YET,
+        "rm_orthopoly_zernike_radial": R_ADA_NOT_YET,
+        "rm_orthopoly_zernike_radial_f32": R_ADA_NOT_YET,
+        "rm_orthopoly_zernike_radial_with_derivative": R_ADA_NOT_YET,
+        "rm_orthopoly_zernike_radial_with_derivative_f32": R_ADA_NOT_YET,
+        "rm_orthopoly_zernike_rms": R_ADA_NOT_YET,
+        "rm_orthopoly_zernike_rms_f32": R_ADA_NOT_YET,
+        "rm_orthopoly_zernike_rms_total": R_ADA_NOT_YET,
+        "rm_orthopoly_zernike_rms_total_f32": R_ADA_NOT_YET,
+        "rm_orthopoly_zernike_wavefront": R_ADA_NOT_YET,
+        "rm_orthopoly_zernike_wavefront_f32": R_ADA_NOT_YET,
+        "rm_orthopoly_zernike_wavefront_with_gradient": R_ADA_NOT_YET,
+        "rm_orthopoly_zernike_wavefront_with_gradient_f32": R_ADA_NOT_YET,
+        "rm_orthopoly_zernike_with_gradient": R_ADA_NOT_YET,
+        "rm_orthopoly_zernike_with_gradient_f32": R_ADA_NOT_YET,
     },
     "cobol": {
         "rm_orthopoly_chebyshev_t_f32_u": R_COBOL_U,
