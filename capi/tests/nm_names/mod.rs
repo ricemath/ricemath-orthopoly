@@ -12,17 +12,20 @@ pub(crate) fn defined_globals(listing: &str, apple: bool) -> Vec<String> {
     let mut names = Vec::new();
     for line in listing.lines() {
         let words: Vec<&str> = line.split_whitespace().collect();
-        if words.len() < 3 {
+        let Some((&raw, head)) = words.split_last() else {
             continue;
-        }
-        let kind = words[words.len() - 2];
-        let is_defined_global = kind.len() == 1
+        };
+        let Some(&kind) = head.last() else {
+            continue;
+        };
+        // An address and a type come before the name.
+        let is_defined_global = head.len() >= 2
+            && kind.len() == 1
             && kind.chars().all(|c| c.is_ascii_uppercase())
             && kind != "U";
         if !is_defined_global {
             continue;
         }
-        let raw = words[words.len() - 1];
         let name = match raw.strip_prefix('_') {
             Some(rest) if apple => rest,
             _ => raw,
