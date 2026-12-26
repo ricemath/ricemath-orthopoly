@@ -181,8 +181,10 @@ end
 %! generated = dir(fullfile(fileparts(which('ricemath_orthopoly_call')), '..', 'generated', ...
 %!                          '+ricemath', '+orthopoly', '*.m'));
 %! bound = setdiff(strrep({generated.name}, '.m', ''), {'max_order', 'status_name', 'version'});
-%! % The associated Legendre, spherical harmonic and Zernike functions are replayed by test_special.m.
-%! bound = bound(cellfun(@isempty, regexp(bound, '^(assoc_legendre|complex_spherical|real_spherical|zernike)')));
+%! % The associated Legendre, spherical harmonic and Zernike functions
+%! % are replayed by test_special.m.
+%! special = '^(assoc_legendre|complex_spherical|real_spherical|zernike)';
+%! bound = bound(cellfun(@isempty, regexp(bound, special)));
 %! missing = setdiff(bound, seen);
 %! printf('replayed %d lines in %.1f s, %d differences\n', count, toc(started), rows(differences));
 %! for index = 1:min(10, rows(differences))

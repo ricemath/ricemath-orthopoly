@@ -16,7 +16,8 @@ end
 %!endfunction
 
 %!test
-%! % Given assoc_legendre.tsv, when each function is called, then values agree with the Rust tolerance.
+%! % Given assoc_legendre.tsv, when each function is called,
+%! % then values agree with the Rust tolerance.
 %! bad = 0;
 %! rows = fixture_rows('assoc_legendre.tsv');
 %! for index = 1:numel(rows)
@@ -35,7 +36,8 @@ end
 %!     suffixes = {'', '_orthonormal', '_schmidt'};
 %!     for k = 1:3
 %!         if strcmp(r{1}, 'dth')
-%!             s = feval(['ricemath.orthopoly.assoc_legendre_p', suffixes{k}, '_with_dtheta'], l, m, a, 0);
+%!             name = ['ricemath.orthopoly.assoc_legendre_p', suffixes{k}, '_with_dtheta'];
+%!             s = feval(name, l, m, a, 0);
 %!             got = s.dtheta;
 %!         else
 %!             got = feval(['ricemath.orthopoly.assoc_legendre_p', suffixes{k}], l, m, a, 0);
@@ -62,7 +64,9 @@ end
 %!         end
 %!     elseif strcmp(r{1}, 'xy')
 %!         for k = 0:1
-%!             s = ricemath.orthopoly.zernike_with_gradient(n, m, str2double(r{4}), str2double(r{5}), k);
+%!             rho = str2double(r{4});
+%!             phi = str2double(r{5});
+%!             s = ricemath.orthopoly.zernike_with_gradient(n, m, rho, phi, k);
 %!             got = [s.value, s.dx, s.dy];
 %!             for j = 1:3
 %!                 if ~near(got(j), r{5 + 3 * k + j}, 1e-10, 1e-12)
@@ -83,7 +87,8 @@ end
 %! assert(ricemath.orthopoly.zernike(0, 0, 0.5, 0.1, 0), 1, 1e-12);
 
 %!test
-%! % Given input that the C library rejects, then an error with the invalid_input identifier is raised.
+%! % Given input that the C library rejects,
+%! % then an error with the invalid_input identifier is raised.
 %! calls = {@() ricemath.orthopoly.assoc_legendre_p(2, 3, 0.5, 0), ...
 %!          @() ricemath.orthopoly.assoc_legendre_p(2, 1, 2, 0), ...
 %!          @() ricemath.orthopoly.zernike_radial(3, 0, 0.5), ...
