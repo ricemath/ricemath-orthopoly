@@ -33,7 +33,7 @@ pub(crate) fn static_lib() -> PathBuf {
         .current_dir(&root)
         .env_remove("CARGO_BUILD_TARGET")
         .output()
-        .unwrap_or_else(|e| panic!("cannot start cargo build in {}: {e}", root.display()));
+        .expect("cannot start cargo build of the capi static library");
     assert!(
         out.status.success(),
         "cargo build of the capi static library failed in {}:\n{}",
