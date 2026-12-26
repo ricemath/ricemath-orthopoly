@@ -253,6 +253,7 @@ def recurrence_coefficients_f32(
     a: float = 0.0,
     b: float = 0.0,
 ) -> _Pair: ...
+
 class RecurrencePropagated:
     value: float
     std_dev: float

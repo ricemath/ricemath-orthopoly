@@ -14,7 +14,6 @@ from numbers import Real
 from ._errors import check
 from ._native import LIB, Detail
 
-
 UNKNOWN_FAMILY = 9
 
 
@@ -194,7 +193,8 @@ def recurrence_propagate(
             results.append(None)
             continue
         if note & 0xFF == 1:
-            text = f"{name}: input {('a', 'b')[(note >> 8) - 1]} is within 2 standard deviations of its limit"
+            which = ("a", "b")[(note >> 8) - 1]
+            text = f"{name}: input {which} is within 2 standard deviations of its limit"
             warnings.warn(text, NearLimitWarning, stacklevel=3)
         results.append(
             RecurrencePropagated(out_v[j], out_s[j], (out_g[2 * j], out_g[2 * j + 1]), note)

@@ -6,9 +6,9 @@ import dataclasses
 from collections.abc import Callable, Sequence
 from inspect import Signature, signature
 
+from . import _uncertain
 from ._errors import ERRORS, OrthopolyError
 from ._family import Family
-from . import _uncertain
 from ._native import LIB, RULES, Detail
 
 Pair = tuple[float, float]

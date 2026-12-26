@@ -14,7 +14,7 @@ _public.update(_evaluate.FUNCTIONS)
 _public.update(
     NearLimitWarning=_uncertain.NearLimitWarning,
     UncertainResult=_uncertain.UncertainResult,
-    RecurrencePropagated=_uncertain.RecurrencePropagated
+    RecurrencePropagated=_uncertain.RecurrencePropagated,
 )
 _public.update(_rules.FUNCTIONS, Family=Family)
 _public.update(_special.FUNCTIONS, Phase=_special.Phase, Norm=_special.Norm, Order=_special.Order)
