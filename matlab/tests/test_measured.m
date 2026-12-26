@@ -118,7 +118,7 @@ end
 %! assert(found);
 
 %!test
-%! % Given the recurrence rows of the reference table, when each row runs, then value and gradient agree.
+%! % Given the recurrence rows of the table, when each row runs, then value and gradient agree.
 %! root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
 %! lines = strsplit(fileread(fullfile(root, 'tests', 'data', 'uncertain_reference.tsv')), "\n");
 %! rows = 0;
@@ -149,4 +149,5 @@ end
 %! end
 %! assert(rows > 0);
 
-%!error <invalid_input|Invalid> ricemath.orthopoly.recurrence_coefficients(7, struct('value', -1, 'std_dev', 0.01), struct('value', 0.25, 'std_dev', 0.01), 3);
+%!error <invalid_input|Invalid> ricemath.orthopoly.recurrence_coefficients(7, ...
+%!       struct('value', -1, 'std_dev', 0.01), struct('value', 0.25, 'std_dev', 0.01), 3);
