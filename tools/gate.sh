@@ -232,7 +232,7 @@ repo = os.getcwd()
 target = os.path.join(repo, "target", "package-test")
 for old in glob.glob(os.path.join(repo, "target", "package", "ricemath-orthopoly-*.crate")):
     os.remove(old)
-run = subprocess.run(["cargo", "package", "--no-verify", "--allow-dirty", "--offline"],
+run = subprocess.run(["cargo", "package", "--no-verify", "--allow-dirty", "--offline", "--exclude-lockfile"],
                      capture_output=True, text=True, check=False)
 if run.returncode != 0:
     raise SystemExit(f"package test: cargo package failed ({run.returncode}): {run.stderr.strip()}")
@@ -267,7 +267,9 @@ try:
     # new folder, so drop the old build of this package first.
     subprocess.run(["cargo", "clean", "--offline", "-p", "ricemath-orthopoly"], cwd=dirs[0], env=env,
                    capture_output=True, text=True, check=False)
-    test = subprocess.run(["cargo", "test", "--offline"], cwd=dirs[0], env=env,
+    # Offline, ricemath-core 0.1.3 is not in the registry index: use the vendored copy, as the workspace does.
+    patch = 'patch.crates-io.ricemath-core.path="' + os.path.join(repo, "vendor", "generated", "num-core") + '"'
+    test = subprocess.run(["cargo", "test", "--offline", "--config", patch], cwd=dirs[0], env=env,
                           capture_output=True, text=True, check=False)
     if test.returncode != 0:
         sys.stdout.write(test.stdout[-20000:])
