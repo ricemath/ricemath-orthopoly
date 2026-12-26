@@ -21,6 +21,7 @@
 #define TYPES_p1 "QBBQ$"
 #define TYPES_p2 "QBBBQQ$"
 #define TYPES_p3 "QBBBBQQQ$"
+#define TYPES_rc "QBBBBQQ$"
 #define TYPES_value "QBB$"
 #define TYPES_pair "QBB$"
 #define TYPES_all "QBQ$"
