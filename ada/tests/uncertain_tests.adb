@@ -154,7 +154,7 @@ package body Uncertain_Tests is
    --  these names yet (the Rust tests replay them), so only these exact
    --  names are skipped, and the number skipped is printed.
    function Is_Skipped (Line : String) return Boolean is
-      Tab  : constant Natural :=
+      Tab : constant Natural :=
         Ada.Strings.Fixed.Index (Line, [1 => ASCII.HT]);
    begin
       if Tab = 0 then
@@ -163,7 +163,8 @@ package body Uncertain_Tests is
       declare
          Name : constant String := Line (Line'First .. Tab - 1);
       begin
-         return Name = "recurrence_gegenbauer_alpha"
+         return
+           Name = "recurrence_gegenbauer_alpha"
            or else Name = "recurrence_gegenbauer_beta"
            or else Name = "recurrence_jacobi_alpha"
            or else Name = "recurrence_jacobi_beta"
