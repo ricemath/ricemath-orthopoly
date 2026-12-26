@@ -6,7 +6,8 @@ use ricemath_orthopoly_capi::RmOrthopolyError;
 use ricemath_orthopoly_capi::uncertain::{
     RM_ORTHOPOLY_BAD_CORRELATION, RM_ORTHOPOLY_BAD_STD_DEV, rm_orthopoly_legendre_p_propagate,
 };
-use std::alloc::{GlobalAlloc, Layout, System};
+use core::alloc::{GlobalAlloc, Layout};
+use std::alloc::System;
 
 struct Counting;
 
@@ -83,7 +84,7 @@ fn call(value: &[f64], std_dev: &[f64], corr: Option<&[f64]>, null_out: bool) ->
             out_std_dev.as_mut_ptr(),
             out_note.as_mut_ptr(),
             core::ptr::null_mut(),
-            &mut detail,
+            &raw mut detail,
         )
     };
     (status, heap_requests() - before)
@@ -137,7 +138,7 @@ fn bad_std_dev_reason_text_is_unchanged() {
             out_std_dev.as_mut_ptr(),
             out_note.as_mut_ptr(),
             core::ptr::null_mut(),
-            &mut detail,
+            &raw mut detail,
         )
     };
     assert_eq!(status, RM_ORTHOPOLY_BAD_STD_DEV);
@@ -145,7 +146,7 @@ fn bad_std_dev_reason_text_is_unchanged() {
         .reason
         .iter()
         .take_while(|&&c| c != 0)
-        .map(|&c| c as u8)
+        .map(|&c| u8::try_from(c).unwrap())
         .collect();
     assert_eq!(
         String::from_utf8(reason).unwrap(),
