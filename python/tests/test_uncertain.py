@@ -83,7 +83,7 @@ def reference_rows() -> list[tuple[str, str, int, list[float], list[float]]]:
     for line in REFERENCE.read_text().splitlines():
         if line.startswith("#") or not line:
             continue
-        # The Python package does not have these recurrence functions yet; the Rust tests replay them.
+        # The Python package lacks these recurrence functions; the Rust tests replay them.
         if line.split("\t")[0] in PY_SKIPPED_RECURRENCE:
             continue
         name, output, n, inputs, grad = line.split("\t")
