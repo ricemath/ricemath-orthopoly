@@ -67,6 +67,10 @@ end
 
 function result = measured_call(name, args)
     % Evaluate scalar measured structs mixed with plain numbers; the order stays exact.
+    if strcmp(name, 'recurrence_coefficients')
+        result = recurrence_measured_call(args);
+        return
+    end
     count = numel(args) - 1;
     values = zeros(1, count);
     devs = zeros(1, count);
@@ -96,6 +100,40 @@ function result = measured_call(name, args)
     end
     raw = ricemath_orthopoly_mex('measured', name, order, values, devs, use_single);
     result = shape_measured(raw, use_single);
+end
+
+function result = recurrence_measured_call(args)
+    % Measured a and b; family and k are exact. The result has alpha and beta.
+    if numel(args) ~= 4 || isstruct(args{1}) || isstruct(args{4})
+        error('ricemath:orthopoly:invalid_input', ...
+              'measured: family and k must be plain numbers');
+    end
+    check_scalar(args{1});
+    check_scalar(args{4});
+    values = zeros(1, 2);
+    devs = zeros(1, 2);
+    use_single = false;
+    for index = 1:2
+        item = args{index + 1};
+        dev = 0;
+        if isstruct(item)
+            if ~isscalar(item) || ~isfield(item, 'value') || ~isfield(item, 'std_dev')
+                error('ricemath:orthopoly:invalid_input', ...
+                      'measured: a measured input must be a scalar struct with value and std_dev');
+            end
+            dev = item.std_dev;
+            item = item.value;
+            check_scalar(dev);
+        end
+        check_scalar(item);
+        use_single = use_single || isa(item, 'single') || isa(dev, 'single');
+        values(index) = double(item);
+        devs(index) = double(dev);
+    end
+    raw = ricemath_orthopoly_mex('measured_recurrence', double(args{1}), double(args{4}), ...
+                                 values, devs, use_single);
+    both = shape_measured(raw, use_single);
+    result = struct('alpha', both.value, 'beta', both.derivative);
 end
 
 function check_scalar(value)

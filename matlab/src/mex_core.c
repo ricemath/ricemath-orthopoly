@@ -285,6 +285,50 @@ static void evaluate_measured(mxArray **result, int nrhs, const mxArray **prhs) 
     invalid();
 }
 
+/* measured_recurrence, family, k, values, std_devs, single: recurrence through the C uncertainty ABI. */
+static void evaluate_recurrence(mxArray **result, int nrhs, const mxArray **prhs) {
+    static const measured_binding entry = {"recurrence_coefficients", 2, 2, "a,b", NULL, NULL};
+    if (nrhs != 6 || mxGetNumberOfElements(prhs[1]) != 1 || mxGetNumberOfElements(prhs[2]) != 1) {
+        invalid();
+        return;
+    }
+    const double family = number(prhs[1], 0);
+    const double order = number(prhs[2], 0);
+    check_integer(family, 'i');
+    check_integer(order, 'n');
+    measured_check(prhs[3], 2);
+    measured_check(prhs[4], 2);
+    double out_value[2] = {0};
+    double out_dev[2] = {0};
+    double grad[4] = {0};
+    uint32_t notes[2] = {0};
+    rm_orthopoly_error detail = {0};
+    int32_t status;
+    if (mxGetScalar(prhs[5]) != 0) {
+        float fv[2] = {(float)mxGetPr(prhs[3])[0], (float)mxGetPr(prhs[3])[1]};
+        float fs[2] = {(float)mxGetPr(prhs[4])[0], (float)mxGetPr(prhs[4])[1]};
+        float fov[2] = {0};
+        float fos[2] = {0};
+        float fg[4] = {0};
+        status = rm_orthopoly_recurrence_coefficients_propagate_f32(
+            (int32_t)family, (size_t)order, fv, fs, NULL, fov, fos, notes, fg, &detail);
+        for (int i = 0; i < 2; ++i) { out_value[i] = fov[i]; out_dev[i] = fos[i]; }
+        for (int i = 0; i < 4; ++i) { grad[i] = fg[i]; }
+    } else {
+        status = rm_orthopoly_recurrence_coefficients_propagate(
+            (int32_t)family, (size_t)order, mxGetPr(prhs[3]), mxGetPr(prhs[4]), NULL, out_value,
+            out_dev, notes, grad, &detail);
+    }
+    if (status == RM_ORTHOPOLY_BAD_STD_DEV) {
+        mexErrMsgIdAndTxt("ricemath:orthopoly:bad_std_dev", "%s: %s", detail.name, detail.reason);
+    }
+    if (status == RM_ORTHOPOLY_UNAVAILABLE || status == RM_ORTHOPOLY_BAD_CORRELATION) {
+        mexErrMsgIdAndTxt("ricemath:orthopoly:unavailable", "%s: %s", detail.name, detail.reason);
+    }
+    slice_status(status, &detail);
+    *result = measured_result(&entry, out_value, out_dev, grad, notes);
+}
+
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
     char command[96];
     if (nlhs > 1 || nrhs < 1 || !mxIsChar(prhs[0]) ||
@@ -294,6 +338,10 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
         const double status = number(prhs[1], 0);
         check_integer(status, 'i');
         plhs[0] = mxCreateString(rm_orthopoly_status_name((int32_t)status));
+        return;
+    }
+    if (strcmp(command, "measured_recurrence") == 0) {
+        evaluate_recurrence(&plhs[0], nrhs, prhs);
         return;
     }
     if (strcmp(command, "measured") == 0) {
