@@ -409,26 +409,6 @@ refs = [
   {work = "dlmf", locator = "eq. 18.9.15 (with alpha = beta = 0 through 18.9.19); read 2026-11-29", read = "direct", role = "see-also"},
 ]
 
-["Measured::exact"]
-kind = "definition"
-method = "docs/methods/uncertain.md#measuredexact"
-refs = []
-
-["Measured::new"]
-kind = "definition"
-method = "docs/methods/uncertain.md#measurednew"
-refs = []
-
-["Measured::std_dev"]
-kind = "definition"
-method = "docs/methods/uncertain.md#measuredstd_dev"
-refs = []
-
-["Measured::value"]
-kind = "definition"
-method = "docs/methods/uncertain.md#measuredvalue"
-refs = []
-
 ["chebyshev_series"]
 kind = "derived"
 method = "docs/methods/series.md#chebyshev_series"

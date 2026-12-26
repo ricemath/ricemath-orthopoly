@@ -33,191 +33,9 @@ use crate::legendre::{legendre_p, legendre_p_with_derivative};
 use core::fmt;
 use core::ops::{Add, Div, Mul, Sub};
 
-/// A measured number: a value and a standard deviation (same unit as the value).
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub struct Measured<T> {
-    value: T,
-    std_dev: T,
-}
-
-impl<T: Float> Measured<T> {
-    /// Makes a measured number; use it to wrap one input. The value is not checked here; the function that gets it checks its range.
-    ///
-    /// # Errors
-    ///
-    /// [`UncertainError::BadStdDev`] when `std_dev` is negative, infinite or NaN.
-    ///
-    /// # Usage
-    ///
-    /// Wrap one input as a value and its standard deviation, in the unit of the value.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use ricemath_orthopoly::Measured;
-    /// let m = Measured::new(0.5_f64, 0.01)?;
-    /// assert_eq!(m.value(), 0.5);
-    /// # Ok::<(), ricemath_orthopoly::UncertainError>(())
-    /// ```
-    ///
-    /// # See also
-    ///
-    /// [`Measured`], [`crate::uncertain::chebyshev_t_u`].
-    ///
-    /// # References
-    ///
-    /// - Method: `docs/methods/uncertain.md#measurednew`
-    /// - No published source is cited; see the method section.
-    /// - Status: complete
-    pub fn new(value: T, std_dev: T) -> Result<Self, UncertainError> {
-        if std_dev.is_nan() || !std_dev.is_finite() || std_dev < T::ZERO {
-            return Err(UncertainError::BadStdDev { input: "" });
-        }
-        Ok(Self { value, std_dev })
-    }
-    /// Makes an exact number: the standard deviation is 0; use it for a sure input.
-    ///
-    /// # Usage
-    ///
-    /// Use for an input that has no uncertainty.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use ricemath_orthopoly::Measured;
-    /// assert_eq!(Measured::exact(0.5_f64).std_dev(), 0.0);
-    /// ```
-    ///
-    /// # See also
-    ///
-    /// [`Measured`], [`crate::uncertain::chebyshev_t_u`].
-    ///
-    /// # References
-    ///
-    /// - Method: `docs/methods/uncertain.md#measuredexact`
-    /// - No published source is cited; see the method section.
-    /// - Status: complete
-    #[must_use]
-    pub fn exact(value: T) -> Self {
-        Self {
-            value,
-            std_dev: T::ZERO,
-        }
-    }
-    /// The value; use it to read the nominal value.
-    ///
-    /// # Usage
-    ///
-    /// Reads the nominal value.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use ricemath_orthopoly::Measured;
-    /// assert_eq!(Measured::exact(2.0_f64).value(), 2.0);
-    /// ```
-    ///
-    /// # See also
-    ///
-    /// [`Measured`], [`crate::uncertain::chebyshev_t_u`].
-    ///
-    /// # References
-    ///
-    /// - Method: `docs/methods/uncertain.md#measuredvalue`
-    /// - No published source is cited; see the method section.
-    /// - Status: complete
-    #[must_use]
-    pub fn value(&self) -> T {
-        self.value
-    }
-    /// The standard deviation; use it to read the spread.
-    ///
-    /// # Usage
-    ///
-    /// Reads the standard deviation.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use ricemath_orthopoly::Measured;
-    /// assert_eq!(Measured::exact(2.0_f64).std_dev(), 0.0);
-    /// ```
-    ///
-    /// # See also
-    ///
-    /// [`Measured`], [`crate::uncertain::chebyshev_t_u`].
-    ///
-    /// # References
-    ///
-    /// - Method: `docs/methods/uncertain.md#measuredstd_dev`
-    /// - No published source is cited; see the method section.
-    /// - Status: complete
-    #[must_use]
-    pub fn std_dev(&self) -> T {
-        self.std_dev
-    }
-}
-
-/// The kind of a warning.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-#[non_exhaustive]
-pub enum WarningKind {
-    /// The nominal value `+/- 2` standard deviations leaves the range of the input or reaches a corner.
-    NearLimit,
-}
-
-/// A warning that names the input.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Warning {
-    /// The kind.
-    pub kind: WarningKind,
-    /// The name of the input.
-    pub input: &'static str,
-}
-
-impl fmt::Display for Warning {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "near_limit: {}", self.input)
-    }
-}
-
-/// A result with its standard deviation and an optional warning.
-#[derive(Debug, Clone, Copy, PartialEq)]
-#[must_use]
-pub struct Uncertain<T> {
-    /// The value; the same bits as the plain result.
-    pub value: T,
-    /// The propagated standard deviation.
-    pub std_dev: T,
-    /// A `near_limit` warning, when there is one.
-    pub warning: Option<Warning>,
-}
-
-impl<T: fmt::Display> fmt::Display for Uncertain<T> {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{} +/- {}", self.value, self.std_dev)?;
-        if let Some(w) = &self.warning {
-            write!(f, " (warning: {w})")?;
-        }
-        Ok(())
-    }
-}
-
-/// An output that has no valid standard deviation, with the reason.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Unavailable {
-    /// The reason.
-    pub reason: &'static str,
-}
-
-impl fmt::Display for Unavailable {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "unavailable: {}", self.reason)
-    }
-}
-
-/// One output of a function with more outputs.
-pub type Field<T> = Result<Uncertain<T>, Unavailable>;
+// The measured-value types are shared by the ricemath libraries: they live in `ricemath-core`.
+pub use num_core::Fraction;
+pub use num_core::measured::{Field, Measured, Unavailable, Uncertain, Warning, WarningKind};
 
 /// The errors of the uncertain calls.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -254,6 +72,20 @@ impl fmt::Display for UncertainError {
 }
 
 impl core::error::Error for UncertainError {}
+
+impl From<num_core::measured::UncertainError> for UncertainError {
+    fn from(e: num_core::measured::UncertainError) -> Self {
+        use num_core::measured::UncertainError as Core;
+        match e {
+            Core::BadStdDev { input } => Self::BadStdDev { input },
+            Core::BadCorrelation { reason } => Self::BadCorrelation { reason },
+            Core::Unavailable(u) => Self::Unavailable(u),
+            // `UncertainError` is non-exhaustive: a later variant is a bad standard deviation
+            // with no input name.
+            _ => Self::BadStdDev { input: "" },
+        }
+    }
+}
 
 impl From<Error> for UncertainError {
     fn from(e: Error) -> Self {
@@ -2623,22 +2455,27 @@ pub fn recurrence_coefficients_u<T: Float>(
         Family::ChebyshevU => (Family::ChebyshevU, [z; 2]),
         Family::HermiteH => (Family::HermiteH, [z; 2]),
         Family::HermiteHe => (Family::HermiteHe, [z; 2]),
-        Family::Laguerre { alpha } => (Family::Laguerre { alpha: alpha.value }, [alpha, z]),
+        Family::Laguerre { alpha } => (
+            Family::Laguerre {
+                alpha: alpha.value(),
+            },
+            [alpha, z],
+        ),
         Family::Gegenbauer { lambda } => (
             Family::Gegenbauer {
-                lambda: lambda.value,
+                lambda: lambda.value(),
             },
             [lambda, z],
         ),
         Family::Jacobi { alpha, beta } => (
             Family::Jacobi {
-                alpha: alpha.value,
-                beta: beta.value,
+                alpha: alpha.value(),
+                beta: beta.value(),
             },
             [alpha, beta],
         ),
     };
-    let r = recurrence_coefficients_propagate(plain, k, &[u[0].std_dev, u[1].std_dev], None)?;
+    let r = recurrence_coefficients_propagate(plain, k, &[u[0].std_dev(), u[1].std_dev()], None)?;
     Ok(Coefficients {
         alpha: to_field(r.alpha),
         beta: to_field(r.beta),
