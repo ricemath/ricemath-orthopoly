@@ -237,7 +237,8 @@ jobs:
           done
       - name: Write the not-run line
         if: env.RUN_ARCHIVE == 'false'
-        run: echo "$TARGET $LEVEL: built and not run" > "dist/${PACKAGE}.notrun.txt"
+        run: |
+          echo "$TARGET $LEVEL: built and not run" > "dist/${PACKAGE}.notrun.txt"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: c-archive-${{ matrix.target }}-${{ matrix.level }}
