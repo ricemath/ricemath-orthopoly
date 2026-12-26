@@ -1,6 +1,7 @@
 /* MEX gateway. Copyright (c) 2026 Kevin J. Rice. */
 #include <mex.h>
 #include <math.h>
+#include <stdbool.h>
 #include <stdio.h>
 #include <string.h>
 #include "ricemath_orthopoly.h"
@@ -305,8 +306,8 @@ static void evaluate_recurrence(mxArray **result, int nrhs, const mxArray **prhs
     rm_orthopoly_error detail = {0};
     int32_t status;
     if (mxGetScalar(prhs[5]) != 0) {
-        float fv[2] = {(float)mxGetPr(prhs[3])[0], (float)mxGetPr(prhs[3])[1]};
-        float fs[2] = {(float)mxGetPr(prhs[4])[0], (float)mxGetPr(prhs[4])[1]};
+        const float fv[2] = {(float)mxGetPr(prhs[3])[0], (float)mxGetPr(prhs[3])[1]};
+        const float fs[2] = {(float)mxGetPr(prhs[4])[0], (float)mxGetPr(prhs[4])[1]};
         float fov[2] = {0};
         float fos[2] = {0};
         float fg[4] = {0};
@@ -351,6 +352,22 @@ static void evaluate_info(const char *command, mxArray **result, int nrhs) {
     } else { invalid(); }
 }
 
+static bool evaluate_bound(const char *command, mxArray **result, int nrhs, const mxArray **prhs) {
+    for (size_t index = 0; index < sizeof(bindings) / sizeof(bindings[0]); ++index) {
+        if (strcmp(command, bindings[index].name) == 0) {
+            evaluate(&bindings[index], result, nrhs, prhs);
+            return true;
+        }
+    }
+    for (size_t index = 0; index < sizeof(slice_bindings) / sizeof(slice_bindings[0]); ++index) {
+        if (strcmp(command, slice_bindings[index].name) == 0) {
+            evaluate_slice(&slice_bindings[index], result, nrhs, prhs);
+            return true;
+        }
+    }
+    return false;
+}
+
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
     char command[96];
     if (nlhs > 1 || nrhs < 1 || !mxIsChar(prhs[0]) ||
@@ -367,17 +384,6 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
         evaluate_measured(&plhs[0], nrhs, prhs);
         return;
     }
-    for (size_t index = 0; index < sizeof(bindings) / sizeof(bindings[0]); ++index) {
-        if (strcmp(command, bindings[index].name) == 0) {
-            evaluate(&bindings[index], &plhs[0], nrhs, prhs);
-            return;
-        }
-    }
-    for (size_t index = 0; index < sizeof(slice_bindings) / sizeof(slice_bindings[0]); ++index) {
-        if (strcmp(command, slice_bindings[index].name) == 0) {
-            evaluate_slice(&slice_bindings[index], &plhs[0], nrhs, prhs);
-            return;
-        }
-    }
+    if (evaluate_bound(command, &plhs[0], nrhs, prhs)) { return; }
     evaluate_info(command, &plhs[0], nrhs);
 }
