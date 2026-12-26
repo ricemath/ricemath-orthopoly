@@ -2,6 +2,7 @@ import { load } from "../../wasm/js/orthopoly.js";
 import { setEngine, setErrorFactory } from "./engine.ts";
 import type { ExcelErrorCode } from "./engine.ts";
 import * as f from "./functions.ts";
+import * as z from "./legendre_zernike.ts";
 import * as u from "./uncertain.ts";
 
 // Ambient declarations for the few Office.js names used here (no typings package).
@@ -59,6 +60,30 @@ const FUNCTIONS: Record<string, (...args: never[]) => unknown> = {
   GAUSS_JACOBI: f.gauss_jacobi,
   CHEBYSHEV_SERIES: f.chebyshev_series,
   LEGENDRE_SERIES: f.legendre_series,
+  ASSOC_LEGENDRE_P: z.assoc_legendre_p,
+  ASSOC_LEGENDRE_P_WITH_DTHETA: z.assoc_legendre_p_with_dtheta,
+  ASSOC_LEGENDRE_P_ALL: z.assoc_legendre_p_all,
+  ASSOC_LEGENDRE_P_ORTHONORMAL: z.assoc_legendre_p_orthonormal,
+  ASSOC_LEGENDRE_P_ORTHONORMAL_WITH_DTHETA: z.assoc_legendre_p_orthonormal_with_dtheta,
+  ASSOC_LEGENDRE_P_ORTHONORMAL_ALL: z.assoc_legendre_p_orthonormal_all,
+  ASSOC_LEGENDRE_P_SCHMIDT: z.assoc_legendre_p_schmidt,
+  ASSOC_LEGENDRE_P_SCHMIDT_WITH_DTHETA: z.assoc_legendre_p_schmidt_with_dtheta,
+  ASSOC_LEGENDRE_P_SCHMIDT_ALL: z.assoc_legendre_p_schmidt_all,
+  COMPLEX_SPHERICAL_HARMONIC: z.complex_spherical_harmonic,
+  REAL_SPHERICAL_HARMONIC: z.real_spherical_harmonic,
+  ZERNIKE_RADIAL: z.zernike_radial,
+  ZERNIKE_RADIAL_WITH_DERIVATIVE: z.zernike_radial_with_derivative,
+  ZERNIKE: z.zernike,
+  ZERNIKE_WITH_GRADIENT: z.zernike_with_gradient,
+  ZERNIKE_WAVEFRONT: z.zernike_wavefront,
+  ZERNIKE_WAVEFRONT_WITH_GRADIENT: z.zernike_wavefront_with_gradient,
+  ZERNIKE_FIT: z.zernike_fit,
+  ZERNIKE_RMS: z.zernike_rms,
+  ZERNIKE_RMS_TOTAL: z.zernike_rms_total,
+  ZERNIKE_OSA_TO_NM: z.zernike_osa_to_nm,
+  ZERNIKE_NOLL_TO_NM: z.zernike_noll_to_nm,
+  ZERNIKE_NM_TO_OSA: z.zernike_nm_to_osa,
+  ZERNIKE_NM_TO_NOLL: z.zernike_nm_to_noll,
   // _U begin
   CHEBYSHEV_T_U: u.chebyshev_t_u,
   CHEBYSHEV_T_WITH_DERIVATIVE_U: u.chebyshev_t_with_derivative_u,
