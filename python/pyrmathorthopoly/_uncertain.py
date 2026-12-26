@@ -15,6 +15,9 @@ from ._errors import check
 from ._native import LIB, Detail
 
 
+UNKNOWN_FAMILY = 9
+
+
 class NearLimitWarning(UserWarning):
     """An input interval of two standard deviations reaches a limit or a corner."""
 
@@ -159,8 +162,9 @@ def recurrence_propagate(
     name: str = "recurrence_coefficients_propagate",
 ) -> tuple[RecurrencePropagated | None, RecurrencePropagated | None, list[object | None]]:
     """Call the C recurrence propagate function; return alpha, beta and the measured objects."""
-    from ._rules import _count, _fail  # noqa: PLC0415
-
+    if not isinstance(k, int) or k < 0 or k > ct.c_size_t(-1).value:
+        message = "counts must be nonnegative integers representable as size_t"
+        raise ValueError(message)
     suffix = "_f32" if real == ct.c_float else ""
     native = getattr(LIB, f"rm_orthopoly_recurrence_coefficients_propagate{suffix}")
     triples = [_measured(a) for a in params]
@@ -177,9 +181,12 @@ def recurrence_propagate(
     ]  # fmt: skip
     native.restype = ct.c_int32
     status = native(
-        int(family), _count(k), value, std, corr_c, out_v, out_s, out_note, out_g, ct.byref(detail)
+        int(family), k, value, std, corr_c, out_v, out_s, out_note, out_g, ct.byref(detail)
     )
-    _fail(status, detail, int(family))
+    detail.status = status
+    if status == UNKNOWN_FAMILY:
+        detail.value, detail.name = int(family) % 2**64, detail.name or b"family"
+    check(detail)
     results: list[RecurrencePropagated | None] = []
     for j in range(2):
         note = out_note[j]
