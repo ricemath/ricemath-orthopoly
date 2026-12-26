@@ -4,12 +4,6 @@
 //! `tools/oracle/uncertain_reference.py` (mpmath, 50 digits). Tolerance: relative 1e-9 (absolute
 //! 1e-9 for a reference below 1). No function needs a larger one.
 
-#![expect(
-    clippy::cast_precision_loss,
-    clippy::cast_possible_truncation,
-    reason = "fixed-seed generator and an f32 rounding check need these casts"
-)]
-
 use ricemath_orthopoly::*;
 use std::fs;
 use std::path::Path;

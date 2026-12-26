@@ -11,12 +11,6 @@
 //! The order `n` stays a plain integer. Variance is `sum g_i g_j u_i u_j r_ij`; a `std_dev` of 0
 //! is an exact input. A nonfinite result, such as a recurrence overflow, is unavailable.
 
-#![expect(
-    clippy::indexing_slicing,
-    clippy::cast_precision_loss,
-    reason = "const-generic arrays indexed by loops bounded by N; orders are small integers"
-)]
-
 use crate::chebyshev::{chebyshev_t, chebyshev_t_with_derivative, chebyshev_u_with_derivative};
 use crate::error::Error;
 use crate::family::Family;
