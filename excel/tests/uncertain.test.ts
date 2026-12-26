@@ -42,7 +42,12 @@ const checkValueRow = (line: string, row: string[], gradient: number[], plain: u
 };
 
 // Checks a derivative row; returns 1 when compared, 0 for a near_limit row.
-const checkDerivativeRow = (line: string, row: string[], gradient: number[], plain: unknown): number => {
+const checkDerivativeRow = (
+  line: string,
+  row: string[],
+  gradient: number[],
+  plain: unknown,
+): number => {
   if (row[2] !== "") return 0;
   assert.equal(row[0], plain, `${line}: derivative bits`);
   assert.ok(close(Number(row[1]), sdOf(gradient)), `${line}: derivative std_dev`);
