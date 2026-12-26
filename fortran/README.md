@@ -622,6 +622,20 @@ status = rm_orthopoly_recurrence_coefficients(family, a, b, k, c_loc(alpha), c_l
 
 **Result:** A pair `(alpha, beta)` of numbers of the same type as the shape parameters of `family`.
 
+### recurrence_coefficients_u and recurrence_coefficients_propagate
+
+**In plain words:** The two numbers of `recurrence_coefficients`, with the uncertainty of the shape parameters `a` and `b` carried through. These are the measured form (`recurrence_coefficients_u`) and the propagate call (`recurrence_coefficients_propagate`) of the C library.
+
+Fortran name: `rm_orthopoly_recurrence_coefficients` with measured arguments (a generic, as for the other measured functions). Float version: `rm_orthopoly_recurrence_coefficients_f32`.
+
+```fortran
+status = rm_orthopoly_recurrence_coefficients(family, rm_measured(a, std_a), rm_measured(b, std_b), k, alpha, beta, detail, corr)
+```
+
+**Inputs:** `family`, `k`: as for `recurrence_coefficients`. `a` and `b`: measured shape parameters (value and standard deviation); a parameter that the family does not use is exact. `corr`: optional 2 by 2 correlation matrix.
+
+**Result:** `alpha` and `beta` are `rm_measured_result` values: `value`, `std_dev`, `note` and `grad` (the partial derivatives over `a` and `b`). A negative or non-finite standard deviation gives `RM_ORTHOPOLY_BAD_STD_DEV` and a wrong correlation matrix gives `RM_ORTHOPOLY_BAD_CORRELATION`.
+
 ### recurrence_table
 
 **In plain words:** Fills two lists with the recurrence coefficients of a family for many steps at once. Use it when you need the whole table, for example to feed `gauss_from_recurrence`.
@@ -977,7 +991,7 @@ status = rm_orthopoly_family_is_symmetric(family, a, b, c_loc(out))
 
 ## Functions of the C library that this page does not list
 
-Not in this language: chebyshev_t_u, chebyshev_u_u, chebyshev_u_propagate, chebyshev_t_propagate, chebyshev_t_with_derivative_u, chebyshev_t_with_derivative_propagate, chebyshev_u_with_derivative_u, chebyshev_u_with_derivative_propagate, gegenbauer_c_u, gegenbauer_c_propagate, gegenbauer_c_with_derivative_u, gegenbauer_c_with_derivative_propagate, hermite_h_u, hermite_h_propagate, hermite_h_with_derivative_u, hermite_h_with_derivative_propagate, hermite_he_u, hermite_he_propagate, hermite_he_with_derivative_u, hermite_he_with_derivative_propagate, jacobi_p_u, jacobi_p_propagate, jacobi_p_with_derivative_u, jacobi_p_with_derivative_propagate, laguerre_l_u, laguerre_l_propagate, laguerre_l_with_derivative_u, laguerre_l_with_derivative_propagate, gen_laguerre_l_u, gen_laguerre_l_propagate, gen_laguerre_l_with_derivative_u, gen_laguerre_l_with_derivative_propagate, legendre_p_u, legendre_p_propagate, legendre_p_with_derivative_u, legendre_p_with_derivative_propagate, recurrence_coefficients_u, recurrence_coefficients_propagate
+Not in this language: chebyshev_t_u, chebyshev_u_u, chebyshev_u_propagate, chebyshev_t_propagate, chebyshev_t_with_derivative_u, chebyshev_t_with_derivative_propagate, chebyshev_u_with_derivative_u, chebyshev_u_with_derivative_propagate, gegenbauer_c_u, gegenbauer_c_propagate, gegenbauer_c_with_derivative_u, gegenbauer_c_with_derivative_propagate, hermite_h_u, hermite_h_propagate, hermite_h_with_derivative_u, hermite_h_with_derivative_propagate, hermite_he_u, hermite_he_propagate, hermite_he_with_derivative_u, hermite_he_with_derivative_propagate, jacobi_p_u, jacobi_p_propagate, jacobi_p_with_derivative_u, jacobi_p_with_derivative_propagate, laguerre_l_u, laguerre_l_propagate, laguerre_l_with_derivative_u, laguerre_l_with_derivative_propagate, gen_laguerre_l_u, gen_laguerre_l_propagate, gen_laguerre_l_with_derivative_u, gen_laguerre_l_with_derivative_propagate, legendre_p_u, legendre_p_propagate, legendre_p_with_derivative_u, legendre_p_with_derivative_propagate
 
 ## Release notes
 
