@@ -434,10 +434,22 @@ struct Domain<const N: usize> {
 
 impl<const N: usize> Domain<N> {
     fn warning(&self, v: &[f64; N], u: &[f64; N]) -> Option<Warning> {
-        let rows = self.names.iter().zip(self.lower.iter()).zip(self.hole.iter());
-        for ((name, lower), hole_i) in rows.zip(v.iter().zip(u.iter())).map(|((a, b), c)| (a, (b, c))).map(|((n, l), h)| ((n, l), h)).map(|(a, (h, (vi, ui)))| (a, (h, vi, ui))).map(|(a, (h, vi, ui))| ((a.0, a.1), (h, vi, ui))).map(|((n, l), (h, vi, ui))| ((n, l), h, vi, ui)).map(|((n, l), h, vi, ui)| (n, l, h, vi, ui)).map(|(n, l, h, vi, ui)| ((n, l), h, (vi, ui))).map(|((n, l), h, (vi, ui))| (n, l, h, vi, ui)) {
-            let _ = (name, lower, hole_i);
-            unreachable!();
+        for (i, name) in self.names.iter().enumerate() {
+            let (vi, ui) = (at1(v, i), at1(u, i));
+            let w = 2.0 * ui;
+            if ui > 0.0 {
+                let low = self
+                    .lower
+                    .get(i)
+                    .copied()
+                    .flatten()
+                    .is_some_and(|l| vi - w <= l);
+                let hole = self.hole.get(i).copied().unwrap_or(false) && vi.abs() <= w;
+                if low || hole {
+                    return Some(Warning {
+                        kind: WarningKind::NearLimit,
+                        input: name,
+                    });
                 }
             }
         }
@@ -462,18 +474,16 @@ fn prepare<T: Float, const N: usize>(
     dom: &Domain<N>,
 ) -> Result<Prepared<N>, UncertainError> {
     let u = to_f64s(std_devs);
-    for i in 0..N {
-        if u[i].is_nan() || !u[i].is_finite() || u[i] < 0.0 {
-            return Err(UncertainError::BadStdDev {
-                input: dom.names[i],
-            });
+    for (ui, name) in u.iter().zip(dom.names.iter()) {
+        if ui.is_nan() || !ui.is_finite() || *ui < 0.0 {
+            return Err(UncertainError::BadStdDev { input: name });
         }
     }
     let r = match corr {
         Some(m) => {
             let mut o = [[0.0; N]; N];
-            for i in 0..N {
-                o[i] = to_f64s(&m[i]);
+            for (oi, mi) in o.iter_mut().zip(m.iter()) {
+                *oi = to_f64s(mi);
             }
             check_corr(&o)?;
             Some(o)
@@ -498,9 +508,9 @@ fn finish<T: Float, const N: usize>(
     }
     let sd = T::from_f64(combine(g, &p.u, p.r.as_ref()));
     let mut gradient = [T::ZERO; N];
-    for i in 0..N {
-        gradient[i] = T::from_f64(g[i]);
-        if !gradient[i].is_finite() {
+    for (gi, xi) in gradient.iter_mut().zip(g.iter()) {
+        *gi = T::from_f64(*xi);
+        if !gi.is_finite() {
             return Err(OVERFLOW);
         }
     }
@@ -543,7 +553,7 @@ fn pair<T: Float, const N: usize>(
     let p = prepare(inputs.0, inputs.1, inputs.2, dom)?;
     let jet = poly(n, p.v, coef);
     let value = finish(pv, &jet.g, &p, dom);
-    let derivative = finish(pd, &jet.h[N - 1], &p, dom);
+    let derivative = finish(pd, jet.h.last().unwrap_or(&jet.g), &p, dom);
     if let (Err(e), Err(_)) = (&value, &derivative) {
         return Err(UncertainError::Unavailable(*e));
     }
@@ -2415,18 +2425,18 @@ pub fn recurrence_coefficients_propagate<T: Float>(
     let (pa, pb) = crate::recurrence::recurrence_coefficients(family, k)?;
     let (values, used, dom) = family_inputs(&family);
     let mut p = prepare(&values, std_devs, corr, &dom)?;
-    for i in 0..2 {
-        if !used[i] {
-            p.u[i] = 0.0;
+    for (ui, used_i) in p.u.iter_mut().zip(used.iter()) {
+        if !used_i {
+            *ui = 0.0;
         }
     }
     let (ja, jb) = recurrence_jets(&family, k, Jet::var(0, p.v[0]), Jet::var(1, p.v[1]));
     let mut ga = ja.g;
     let mut gb = jb.g;
-    for i in 0..2 {
-        if !used[i] {
-            ga[i] = 0.0;
-            gb[i] = 0.0;
+    for ((gai, gbi), used_i) in ga.iter_mut().zip(gb.iter_mut()).zip(used.iter()) {
+        if !used_i {
+            *gai = 0.0;
+            *gbi = 0.0;
         }
     }
     let alpha = finish(pa, &ga, &p, &dom);
