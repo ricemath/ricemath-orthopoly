@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- CI: the `gate` workflow runs on pushes only to `main`, `dev-*`, `release/**` and tags, and on pull requests; a newer push cancels the older run of the same branch, except for tags and `release/` branches.
 - C#, Java, Python (ctypes): the associated Legendre functions, spherical harmonics and Zernike polynomials of the C library now have methods in C# and Java (`double` and `float`) and functions in Python; tests compare them with `tests/fixtures/assoc_legendre.tsv` and `zernike.tsv`.
 - C#: each polynomial method (value and `WithDerivative`) and `RecurrenceCoefficients` has an overload with the same name that takes `Measured(Value, StdDev)` for each real input and returns a `MeasuredResult` (value, standard deviation, gradient, warnings) over the C `_propagate` functions; `Measured.Exact` is for an exact input; the `...Propagate` methods take spans and a correlation matrix; new error kinds `BadStdDev`, `BadCorrelation` and `Unavailable`. Plain calls do not change. Tests: overload resolution of plain double and float calls, replay of `tests/data/uncertain_reference.tsv`, and the README example.
 - Ada: the generic packages `Ricemath_Orthopoly_Gauss_Classical` (`Gauss_Hermite`, `Gauss_Hermite_E`, `Gauss_Laguerre`, `Gauss_Gen_Laguerre`, `Gauss_Gegenbauer`, `Gauss_Jacobi`) and `Ricemath_Orthopoly_Gauss_Lobatto` (`Gauss_Lobatto_Legendre`, `Gauss_Radau_Legendre`) with replay tests; the Ada user page no longer lists them as missing.
