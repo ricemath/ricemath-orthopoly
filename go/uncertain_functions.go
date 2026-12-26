@@ -118,7 +118,9 @@ func coefHermiteH(k int, _ []jet) (first, second, third jet) {
 	return cst(1, 2), cst(1, 0), cst(1, float64(2*kf(k)))
 }
 
-func coefHermiteHe(k int, _ []jet) (first, second, third jet) { return cst(1, 1), cst(1, 0), cst(1, kf(k)) }
+func coefHermiteHe(k int, _ []jet) (first, second, third jet) {
+	return cst(1, 1), cst(1, 0), cst(1, kf(k))
+}
 
 func coefLaguerre(k int, _ []jet) (first, second, third jet) {
 	k1 := kf(k + 1)
