@@ -408,3 +408,364 @@ method = "docs/methods/legendre.md#legendre_p_with_derivative"
 refs = [
   {work = "dlmf", locator = "eq. 18.9.15 (with alpha = beta = 0 through 18.9.19); read 2026-11-29", read = "direct", role = "see-also"},
 ]
+
+["Measured::exact"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measuredexact"
+refs = []
+
+["Measured::new"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measurednew"
+refs = []
+
+["Measured::std_dev"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measuredstd_dev"
+refs = []
+
+["Measured::value"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measuredvalue"
+refs = []
+
+["chebyshev_series"]
+kind = "derived"
+method = "docs/methods/series.md#chebyshev_series"
+refs = [
+  {work = "dlmf", locator = "eq. 18.9.1, Table 18.9.1; read 2026-11-29", read = "direct", role = "formula"},
+  {work = "clenshaw1955", locator = "missing", read = "none", role = "see-also"},
+]
+note = "Clenshaw (1955) names the summation but was not read (read none, locator missing); the derivation in the method section does not rely on it."
+
+
+["chebyshev_t_propagate"]
+kind = "derived"
+method = "docs/methods/uncertain.md#value_u_and_propagate"
+refs = []
+note = "Derived here: first-order variance and second-order jets; no source for the propagation rule was read."
+
+["chebyshev_t_u"]
+kind = "derived"
+method = "docs/methods/uncertain.md#value_u_and_propagate"
+refs = []
+note = "Derived here: first-order variance and second-order jets; no source for the propagation rule was read."
+
+["chebyshev_t_with_derivative_propagate"]
+kind = "derived"
+method = "docs/methods/uncertain.md#value_with_derivative_u_and_propagate"
+refs = []
+note = "Derived here: first-order variance and second-order jets; no source for the propagation rule was read."
+
+["chebyshev_t_with_derivative_u"]
+kind = "derived"
+method = "docs/methods/uncertain.md#value_with_derivative_u_and_propagate"
+refs = []
+note = "Derived here: first-order variance and second-order jets; no source for the propagation rule was read."
+
+["chebyshev_u_with_derivative_propagate"]
+kind = "derived"
+method = "docs/methods/uncertain.md#value_with_derivative_u_and_propagate"
+refs = []
+note = "Derived here: first-order variance and second-order jets; no source for the propagation rule was read."
+
+["chebyshev_u_with_derivative_u"]
+kind = "derived"
+method = "docs/methods/uncertain.md#value_with_derivative_u_and_propagate"
+refs = []
+note = "Derived here: first-order variance and second-order jets; no source for the propagation rule was read."
+
+["gegenbauer_c_propagate"]
+kind = "derived"
+method = "docs/methods/uncertain.md#value_u_and_propagate"
+refs = []
+note = "Derived here: first-order variance and second-order jets; no source for the propagation rule was read."
+
+["gegenbauer_c_u"]
+kind = "derived"
+method = "docs/methods/uncertain.md#value_u_and_propagate"
+refs = []
+note = "Derived here: first-order variance and second-order jets; no source for the propagation rule was read."
+
+["gegenbauer_c_with_derivative_propagate"]
+kind = "derived"
+method = "docs/methods/uncertain.md#value_with_derivative_u_and_propagate"
+refs = []
+note = "Derived here: first-order variance and second-order jets; no source for the propagation rule was read."
+
+["gegenbauer_c_with_derivative_u"]
+kind = "derived"
+method = "docs/methods/uncertain.md#value_with_derivative_u_and_propagate"
+refs = []
+note = "Derived here: first-order variance and second-order jets; no source for the propagation rule was read."
+
+["gen_laguerre_l_propagate"]
+kind = "derived"
+method = "docs/methods/uncertain.md#value_u_and_propagate"
+refs = []
+note = "Derived here: first-order variance and second-order jets; no source for the propagation rule was read."
+
+["gen_laguerre_l_u"]
+kind = "derived"
+method = "docs/methods/uncertain.md#value_u_and_propagate"
+refs = []
+note = "Derived here: first-order variance and second-order jets; no source for the propagation rule was read."
+
+["gen_laguerre_l_with_derivative_propagate"]
+kind = "derived"
+method = "docs/methods/uncertain.md#value_with_derivative_u_and_propagate"
+refs = []
+note = "Derived here: first-order variance and second-order jets; no source for the propagation rule was read."
+
+["gen_laguerre_l_with_derivative_u"]
+kind = "derived"
+method = "docs/methods/uncertain.md#value_with_derivative_u_and_propagate"
+refs = []
+note = "Derived here: first-order variance and second-order jets; no source for the propagation rule was read."
+
+["hermite_h_propagate"]
+kind = "derived"
+method = "docs/methods/uncertain.md#value_u_and_propagate"
+refs = []
+note = "Derived here: first-order variance and second-order jets; no source for the propagation rule was read."
+
+["hermite_h_u"]
+kind = "derived"
+method = "docs/methods/uncertain.md#value_u_and_propagate"
+refs = []
+note = "Derived here: first-order variance and second-order jets; no source for the propagation rule was read."
+
+["hermite_h_with_derivative_propagate"]
+kind = "derived"
+method = "docs/methods/uncertain.md#value_with_derivative_u_and_propagate"
+refs = []
+note = "Derived here: first-order variance and second-order jets; no source for the propagation rule was read."
+
+["hermite_h_with_derivative_u"]
+kind = "derived"
+method = "docs/methods/uncertain.md#value_with_derivative_u_and_propagate"
+refs = []
+note = "Derived here: first-order variance and second-order jets; no source for the propagation rule was read."
+
+["hermite_he_propagate"]
+kind = "derived"
+method = "docs/methods/uncertain.md#value_u_and_propagate"
+refs = []
+note = "Derived here: first-order variance and second-order jets; no source for the propagation rule was read."
+
+["hermite_he_u"]
+kind = "derived"
+method = "docs/methods/uncertain.md#value_u_and_propagate"
+refs = []
+note = "Derived here: first-order variance and second-order jets; no source for the propagation rule was read."
+
+["hermite_he_with_derivative_propagate"]
+kind = "derived"
+method = "docs/methods/uncertain.md#value_with_derivative_u_and_propagate"
+refs = []
+note = "Derived here: first-order variance and second-order jets; no source for the propagation rule was read."
+
+["hermite_he_with_derivative_u"]
+kind = "derived"
+method = "docs/methods/uncertain.md#value_with_derivative_u_and_propagate"
+refs = []
+note = "Derived here: first-order variance and second-order jets; no source for the propagation rule was read."
+
+["jacobi_p_propagate"]
+kind = "derived"
+method = "docs/methods/uncertain.md#value_u_and_propagate"
+refs = []
+note = "Derived here: first-order variance and second-order jets; no source for the propagation rule was read."
+
+["jacobi_p_u"]
+kind = "derived"
+method = "docs/methods/uncertain.md#value_u_and_propagate"
+refs = []
+note = "Derived here: first-order variance and second-order jets; no source for the propagation rule was read."
+
+["jacobi_p_with_derivative_propagate"]
+kind = "derived"
+method = "docs/methods/uncertain.md#value_with_derivative_u_and_propagate"
+refs = []
+note = "Derived here: first-order variance and second-order jets; no source for the propagation rule was read."
+
+["jacobi_p_with_derivative_u"]
+kind = "derived"
+method = "docs/methods/uncertain.md#value_with_derivative_u_and_propagate"
+refs = []
+note = "Derived here: first-order variance and second-order jets; no source for the propagation rule was read."
+
+["laguerre_l_propagate"]
+kind = "derived"
+method = "docs/methods/uncertain.md#value_u_and_propagate"
+refs = []
+note = "Derived here: first-order variance and second-order jets; no source for the propagation rule was read."
+
+["laguerre_l_u"]
+kind = "derived"
+method = "docs/methods/uncertain.md#value_u_and_propagate"
+refs = []
+note = "Derived here: first-order variance and second-order jets; no source for the propagation rule was read."
+
+["laguerre_l_with_derivative_propagate"]
+kind = "derived"
+method = "docs/methods/uncertain.md#value_with_derivative_u_and_propagate"
+refs = []
+note = "Derived here: first-order variance and second-order jets; no source for the propagation rule was read."
+
+["laguerre_l_with_derivative_u"]
+kind = "derived"
+method = "docs/methods/uncertain.md#value_with_derivative_u_and_propagate"
+refs = []
+note = "Derived here: first-order variance and second-order jets; no source for the propagation rule was read."
+
+["legendre_p_propagate"]
+kind = "derived"
+method = "docs/methods/uncertain.md#value_u_and_propagate"
+refs = []
+note = "Derived here: first-order variance and second-order jets; no source for the propagation rule was read."
+
+["legendre_p_u"]
+kind = "derived"
+method = "docs/methods/uncertain.md#value_u_and_propagate"
+refs = []
+note = "Derived here: first-order variance and second-order jets; no source for the propagation rule was read."
+
+["legendre_p_with_derivative_propagate"]
+kind = "derived"
+method = "docs/methods/uncertain.md#value_with_derivative_u_and_propagate"
+refs = []
+note = "Derived here: first-order variance and second-order jets; no source for the propagation rule was read."
+
+["legendre_p_with_derivative_u"]
+kind = "derived"
+method = "docs/methods/uncertain.md#value_with_derivative_u_and_propagate"
+refs = []
+note = "Derived here: first-order variance and second-order jets; no source for the propagation rule was read."
+
+["legendre_series"]
+kind = "derived"
+method = "docs/methods/series.md#legendre_series"
+refs = [
+  {work = "dlmf", locator = "eq. 18.9.1, Table 18.9.1; read 2026-11-29", read = "direct", role = "formula"},
+  {work = "clenshaw1955", locator = "missing", read = "none", role = "see-also"},
+]
+note = "Clenshaw (1955) names the summation but was not read (read none, locator missing); the derivation in the method section does not rely on it."
+
+
+["nm_to_noll"]
+kind = "definition"
+method = "docs/methods/zernike.md#nm_to_noll"
+refs = []
+note = "The index rule is the one the crate adopts; the name of the convention was not checked in a source read here (read none)."
+
+["nm_to_osa"]
+kind = "definition"
+method = "docs/methods/zernike.md#nm_to_osa"
+refs = []
+note = "The index rule is the one the crate adopts; the name of the convention was not checked in a source read here (read none)."
+
+["noll_to_nm"]
+kind = "definition"
+method = "docs/methods/zernike.md#noll_to_nm"
+refs = []
+note = "The index rule is the one the crate adopts; the name of the convention was not checked in a source read here (read none)."
+
+["osa_to_nm"]
+kind = "definition"
+method = "docs/methods/zernike.md#osa_to_nm"
+refs = []
+note = "The index rule is the one the crate adopts; the name of the convention was not checked in a source read here (read none)."
+
+["recurrence_coefficients"]
+kind = "published"
+method = "docs/methods/recurrence.md#recurrence_coefficients"
+refs = [
+  {work = "dlmf", locator = "eqs. 3.5.18, 3.5.20_1, 3.5.30, 3.5.31; read 2026-11-29", read = "direct", role = "formula"},
+  {work = "dlmf", locator = "Table 18.3.1; read 2026-11-29", read = "direct", role = "range"},
+  {work = "dlmf", locator = "eq. 18.9.2; read 2026-11-29", read = "direct", role = "formula"},
+]
+note = "Closed monic forms; the locators are those of spec/recurrence_coefficients.yaml, checked by the tests against an independent route."
+
+["recurrence_coefficients_propagate"]
+kind = "derived"
+method = "docs/methods/uncertain.md#recurrence_coefficients_propagate"
+refs = [
+  {work = "dlmf", locator = "eqs. 3.5.30, 3.5.31; read 2026-11-29", read = "direct", role = "see-also"},
+]
+note = "Derived here: first-order variance and second-order jets; no source for the propagation rule was read."
+
+["recurrence_coefficients_u"]
+kind = "derived"
+method = "docs/methods/uncertain.md#recurrence_coefficients_u"
+refs = [
+  {work = "dlmf", locator = "eqs. 3.5.30, 3.5.31; read 2026-11-29", read = "direct", role = "see-also"},
+]
+note = "Derived here: first-order variance and second-order jets; no source for the propagation rule was read."
+
+["recurrence_table"]
+kind = "published"
+method = "docs/methods/recurrence.md#recurrence_table"
+refs = [
+  {work = "dlmf", locator = "eqs. 3.5.18, 3.5.20_1, 3.5.30, 3.5.31; read 2026-11-29", read = "direct", role = "formula"},
+  {work = "dlmf", locator = "Table 18.3.1; read 2026-11-29", read = "direct", role = "range"},
+  {work = "dlmf", locator = "eq. 18.9.2; read 2026-11-29", read = "direct", role = "formula"},
+]
+note = "The same closed forms as recurrence_coefficients, one evaluation for each index."
+
+["zernike"]
+kind = "derived"
+method = "docs/methods/zernike.md#zernike"
+refs = []
+note = "Derived here from the definition; the Jacobi form and the factor (-1)^k need P_k^(a,0)(-1), which no read source gives (read none, locator missing)."
+
+["zernike_fit"]
+kind = "derived"
+method = "docs/methods/zernike.md#zernike_fit"
+refs = []
+note = "Givens least squares; no source was read for it, the derivation is in the method section. The rank tolerance is a choice of the code."
+
+["zernike_fit_work_len"]
+kind = "definition"
+method = "docs/methods/zernike.md#zernike_fit_work_len"
+refs = []
+
+["zernike_radial"]
+kind = "derived"
+method = "docs/methods/zernike.md#zernike_radial"
+refs = []
+note = "Derived here from the definition; the Jacobi form and the factor (-1)^k need P_k^(a,0)(-1), which no read source gives (read none, locator missing)."
+
+["zernike_radial_with_derivative"]
+kind = "derived"
+method = "docs/methods/zernike.md#zernike_radial_with_derivative"
+refs = []
+note = "Derived here from the definition; the Jacobi form and the factor (-1)^k need P_k^(a,0)(-1), which no read source gives (read none, locator missing)."
+
+["zernike_rms"]
+kind = "derived"
+method = "docs/methods/zernike.md#zernike_rms"
+refs = []
+note = "Starts from the orthonormality of the terms, which the tests check; no source was read."
+
+["zernike_rms_total"]
+kind = "derived"
+method = "docs/methods/zernike.md#zernike_rms_total"
+refs = []
+note = "Starts from the orthonormality of the terms, which the tests check; no source was read."
+
+["zernike_wavefront"]
+kind = "definition"
+method = "docs/methods/zernike.md#zernike_wavefront"
+refs = []
+
+["zernike_wavefront_with_gradient"]
+kind = "definition"
+method = "docs/methods/zernike.md#zernike_wavefront_with_gradient"
+refs = []
+
+["zernike_with_gradient"]
+kind = "derived"
+method = "docs/methods/zernike.md#zernike_with_gradient"
+refs = []
+note = "Derived here from the definition; the Jacobi form and the factor (-1)^k need P_k^(a,0)(-1), which no read source gives (read none, locator missing)."

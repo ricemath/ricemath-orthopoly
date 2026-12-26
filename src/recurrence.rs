@@ -61,6 +61,14 @@ use crate::{Error, Family, Float};
 /// - [`gauss_from_recurrence`](crate::gauss_from_recurrence): makes a Gauss rule from these coefficients.
 /// - [`stieltjes`](crate::stieltjes): finds the coefficients of a discrete measure.
 /// - [`lanczos`](crate::lanczos): the same for a discrete measure, by the Lanczos method.
+///
+/// # References
+///
+/// - Method: `docs/methods/recurrence.md#recurrence_coefficients`
+/// - NIST Digital Library of Mathematical Functions (DLMF), `eqs. 3.5.18, 3.5.20_1, 3.5.30, 3.5.31; read 2026-11-29` (formula; read directly)
+/// - NIST Digital Library of Mathematical Functions (DLMF), `Table 18.3.1; read 2026-11-29` (range; read directly)
+/// - NIST Digital Library of Mathematical Functions (DLMF), `eq. 18.9.2; read 2026-11-29` (formula; read directly)
+/// - Status: complete
 pub fn recurrence_coefficients<T: Float>(family: Family<T>, k: usize) -> Result<(T, T), Error> {
     check_order("k", k)?;
     family.check()?;
@@ -118,6 +126,14 @@ pub fn recurrence_coefficients<T: Float>(family: Family<T>, k: usize) -> Result<
 /// - [`gauss_from_recurrence`](crate::gauss_from_recurrence): makes a Gauss rule from these tables.
 /// - [`stieltjes`](crate::stieltjes): fills such tables for a discrete measure.
 /// - [`lanczos`](crate::lanczos): the same for a discrete measure, by the Lanczos method.
+///
+/// # References
+///
+/// - Method: `docs/methods/recurrence.md#recurrence_table`
+/// - NIST Digital Library of Mathematical Functions (DLMF), `eqs. 3.5.18, 3.5.20_1, 3.5.30, 3.5.31; read 2026-11-29` (formula; read directly)
+/// - NIST Digital Library of Mathematical Functions (DLMF), `Table 18.3.1; read 2026-11-29` (range; read directly)
+/// - NIST Digital Library of Mathematical Functions (DLMF), `eq. 18.9.2; read 2026-11-29` (formula; read directly)
+/// - Status: complete
 pub fn recurrence_table<T: Float>(
     family: Family<T>,
     alpha: &mut [T],

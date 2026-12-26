@@ -66,6 +66,13 @@ fn check_inputs<T: Float>(coeffs: &[T], x: T) -> Result<(), Error> {
 /// - [`legendre_series`]: the same summation for Legendre coefficients.
 /// - [`chebyshev_t`](crate::chebyshev_t): one Chebyshev polynomial value.
 /// - [`chebyshev_t_all`](crate::chebyshev_t_all): all values up to a degree, into a slice.
+///
+/// # References
+///
+/// - Method: `docs/methods/series.md#chebyshev_series`
+/// - NIST Digital Library of Mathematical Functions (DLMF), `eq. 18.9.1, Table 18.9.1; read 2026-11-29` (formula; read directly)
+/// - A note on the summation of Chebyshev series, `missing` (see-also; not read)
+/// - Status: complete
 pub fn chebyshev_series<T: Float>(coeffs: &[T], x: T) -> Result<T, Error> {
     check_inputs(coeffs, x)?;
     let mut b1 = T::ZERO;
@@ -134,6 +141,13 @@ pub fn chebyshev_series<T: Float>(coeffs: &[T], x: T) -> Result<T, Error> {
 /// - [`chebyshev_series`]: the same summation for Chebyshev coefficients.
 /// - [`legendre_p`](crate::legendre_p): one Legendre polynomial value.
 /// - [`legendre_p_all`](crate::legendre_p_all): all values up to a degree, into a slice.
+///
+/// # References
+///
+/// - Method: `docs/methods/series.md#legendre_series`
+/// - NIST Digital Library of Mathematical Functions (DLMF), `eq. 18.9.1, Table 18.9.1; read 2026-11-29` (formula; read directly)
+/// - A note on the summation of Chebyshev series, `missing` (see-also; not read)
+/// - Status: complete
 pub fn legendre_series<T: Float>(coeffs: &[T], x: T) -> Result<T, Error> {
     check_inputs(coeffs, x)?;
     let mut b1 = T::ZERO;

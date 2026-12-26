@@ -879,6 +879,8 @@ A recurrence coefficient pair links one order of a family to the next. You need 
 
 **Method:** It uses closed formulas for each family.
 
+**Sources:** NIST Digital Library of Mathematical Functions (DLMF), `eqs. 3.5.18, 3.5.20_1, 3.5.30, 3.5.31; read 2026-11-29` (formula; read directly); NIST Digital Library of Mathematical Functions (DLMF), `Table 18.3.1; read 2026-11-29` (range; read directly); NIST Digital Library of Mathematical Functions (DLMF), `eq. 18.9.2; read 2026-11-29` (formula; read directly). Method notes: [docs/methods/recurrence.md](../methods/recurrence.md#recurrence_coefficients). Status: complete.
+
 **Uncertain form:** [`recurrence_coefficients_u`](#recurrence_coefficients_u) takes one `Measured` number for each real input. `alpha`, `beta` and `lambda` keep their limits, and a `near_limit` warning names the input when the value plus or minus 2 standard deviations leaves its range. No jump: an output is unavailable only on overflow.
 
 ### recurrence_table
@@ -906,52 +908,8 @@ A recurrence coefficient pair links one order of a family to the next. You need 
 
 **Method:** It uses closed formulas for each family.
 
-### recurrence_coefficients_u
+**Sources:** NIST Digital Library of Mathematical Functions (DLMF), `eqs. 3.5.18, 3.5.20_1, 3.5.30, 3.5.31; read 2026-11-29` (formula; read directly); NIST Digital Library of Mathematical Functions (DLMF), `Table 18.3.1; read 2026-11-29` (range; read directly); NIST Digital Library of Mathematical Functions (DLMF), `eq. 18.9.2; read 2026-11-29` (formula; read directly). Method notes: [docs/methods/recurrence.md](../methods/recurrence.md#recurrence_table). Status: complete.
 
-**In plain words:** Tells you the two monic recurrence coefficients `alpha_k` and `beta_k` of `recurrence_coefficients` for a family whose real parameters have an uncertainty, together with the uncertainty of each result. Use it when the family parameters are measured numbers.
-
-**More detail:** Each real parameter of the family is one `Measured` pair, in the field order of `Family`: the Laguerre `alpha`, the Gegenbauer `lambda`, or the Jacobi `alpha` and `beta`. The integer index `k` stays plain. The values have the same bits as the plain call. The standard deviations come from exact derivatives of the [closed formulas](https://en.wikipedia.org/wiki/Closed-form_expression); the weight integral `beta_0` uses the digamma function to double precision. The Jacobi `alpha_k` keeps its nonzero slope at `alpha = beta`. A parameter within two standard deviations of its limit gives the `near_limit` warning.
-
-**How it fits:** Choose [`recurrence_coefficients`](#recurrence_coefficients) when the parameters are exact. Use [`recurrence_coefficients_propagate`](#recurrence_coefficients_propagate) for the gradient and correlations.
-
-**Inputs:**
-
-- **`family`**: the family, with each real parameter as a `Measured` pair.
-- **`k`**: the index, a whole number from 0 to `MAX_ORDER`. It stays exact.
-
-**Result:** Two results, one for `alpha_k` and one for `beta_k`, each with its standard deviation and an optional warning.
-
-**It fails when:**
-
-- The plain call refuses its input, for example when `lambda` is 0.
-- A standard deviation is negative, infinite or NaN.
-- A coefficient is unavailable because its derivative is not finite.
-
-**Method:** It differentiates the closed formulas exactly and combines the partial derivatives.
-
-### recurrence_coefficients_propagate
-
-**In plain words:** Tells you the coefficients `alpha_k` and `beta_k` with their uncertainty and the full gradient over the family parameters. Use it when the parameters are correlated or when you need the partial derivatives.
-
-**More detail:** The family parameters are plain values, and `std_devs` gives one standard deviation for each real slot in field order. For a family with one parameter the second slot is unused and its gradient entry is 0. The optional correlation matrix is two by two. The gradient comes from the [closed formulas](https://en.wikipedia.org/wiki/Closed-form_expression). The values have the same bits as the plain call.
-
-**How it fits:** Choose [`recurrence_coefficients`](#recurrence_coefficients) when the inputs are exact. Use [`recurrence_coefficients_u`](#recurrence_coefficients_u) for the call without a matrix.
-
-**Inputs:**
-
-- **`family`**: the family, with plain real parameters.
-- **`std_devs`**: the standard deviation of each real slot, at least 0.
-- **`k`**: the index, a whole number from 0 to `MAX_ORDER`.
-- **`corr`**: the correlation matrix, or none for independent parameters.
-
-**Result:** The result holds `alpha` and `beta`, each with its standard deviation, an optional warning and the gradient over the two slots.
-
-**It fails when:**
-
-- The plain call refuses its input, for example when `lambda` is 0.
-- A standard deviation is negative, infinite or NaN, or the correlation matrix is not valid.
-
-**Method:** It differentiates the closed formulas exactly and combines the partial derivatives.
 **Uncertain form:** `recurrence_table` takes plain numbers only. It has no uncertain form.
 
 ## Gauss rules
@@ -1336,6 +1294,8 @@ A series sum adds many polynomials of one family, each times its own factor. It 
 
 **Method:** It uses Clenshaw summation, which adds the terms from the last one back to the first, with no list in memory.
 
+**Sources:** NIST Digital Library of Mathematical Functions (DLMF), `eq. 18.9.1, Table 18.9.1; read 2026-11-29` (formula; read directly); A note on the summation of Chebyshev series, `missing` (see-also; not read). Method notes: [docs/methods/series.md](../methods/series.md#chebyshev_series). Status: complete.
+
 **Uncertain form:** `chebyshev_series` takes plain numbers only. It has no uncertain form.
 
 ### legendre_series
@@ -1361,6 +1321,8 @@ A series sum adds many polynomials of one family, each times its own factor. It 
 - `x` is NaN or infinite.
 
 **Method:** It uses Clenshaw summation, which adds the terms from the last one back to the first, with no list in memory.
+
+**Sources:** NIST Digital Library of Mathematical Functions (DLMF), `eq. 18.9.1, Table 18.9.1; read 2026-11-29` (formula; read directly); A note on the summation of Chebyshev series, `missing` (see-also; not read). Method notes: [docs/methods/series.md](../methods/series.md#legendre_series). Status: complete.
 
 **Uncertain form:** `legendre_series` takes plain numbers only. It has no uncertain form.
 
@@ -1530,6 +1492,9 @@ See the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath
 - Every output is unavailable because the recurrence overflowed.
 
 **Method:** It differentiates the recurrence twice and combines the partial derivatives.
+
+**Sources:** no published source cited. Method notes: [docs/methods/uncertain.md](../methods/uncertain.md#value_u_and_propagate). Status: complete.
+
 ### chebyshev_t_propagate
 
 **In plain words:** Tells you the value of `chebyshev_t` with the uncertainty of the result and the full gradient. Use it when your inputs are correlated or when you need the partial derivatives.
@@ -1554,6 +1519,9 @@ See the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath
 - Every output is unavailable because the recurrence overflowed.
 
 **Method:** It differentiates the recurrence twice and combines the partial derivatives.
+
+**Sources:** no published source cited. Method notes: [docs/methods/uncertain.md](../methods/uncertain.md#value_u_and_propagate). Status: complete.
+
 ### chebyshev_t_with_derivative_u
 
 **In plain words:** Tells you the value and the slope of `chebyshev_t_with_derivative` for inputs with an uncertainty, together with the uncertainty of the result. Use it when each input is a measured number; the plain call stays the right choice when it is not.
@@ -1576,6 +1544,9 @@ See the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath
 - Every output is unavailable because the recurrence overflowed.
 
 **Method:** It differentiates the recurrence twice and combines the partial derivatives.
+
+**Sources:** no published source cited. Method notes: [docs/methods/uncertain.md](../methods/uncertain.md#value_with_derivative_u_and_propagate). Status: complete.
+
 ### chebyshev_t_with_derivative_propagate
 
 **In plain words:** Tells you the value and the slope of `chebyshev_t_with_derivative` with the uncertainty of the result and the full gradient. Use it when your inputs are correlated or when you need the partial derivatives.
@@ -1600,6 +1571,9 @@ See the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath
 - Every output is unavailable because the recurrence overflowed.
 
 **Method:** It differentiates the recurrence twice and combines the partial derivatives.
+
+**Sources:** no published source cited. Method notes: [docs/methods/uncertain.md](../methods/uncertain.md#value_with_derivative_u_and_propagate). Status: complete.
+
 ### chebyshev_u_with_derivative_u
 
 **In plain words:** Tells you the value and the slope of `chebyshev_u_with_derivative` for inputs with an uncertainty, together with the uncertainty of the result. Use it when each input is a measured number; the plain call stays the right choice when it is not.
@@ -1622,6 +1596,9 @@ See the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath
 - Every output is unavailable because the recurrence overflowed.
 
 **Method:** It differentiates the recurrence twice and combines the partial derivatives.
+
+**Sources:** no published source cited. Method notes: [docs/methods/uncertain.md](../methods/uncertain.md#value_with_derivative_u_and_propagate). Status: complete.
+
 ### chebyshev_u_with_derivative_propagate
 
 **In plain words:** Tells you the value and the slope of `chebyshev_u_with_derivative` with the uncertainty of the result and the full gradient. Use it when your inputs are correlated or when you need the partial derivatives.
@@ -1646,6 +1623,9 @@ See the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath
 - Every output is unavailable because the recurrence overflowed.
 
 **Method:** It differentiates the recurrence twice and combines the partial derivatives.
+
+**Sources:** no published source cited. Method notes: [docs/methods/uncertain.md](../methods/uncertain.md#value_with_derivative_u_and_propagate). Status: complete.
+
 ### gegenbauer_c_u
 
 **In plain words:** Tells you the value of `gegenbauer_c` for inputs with an uncertainty, together with the uncertainty of the result. Use it when each input is a measured number; the plain call stays the right choice when it is not.
@@ -1669,6 +1649,9 @@ See the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath
 - Every output is unavailable because the recurrence overflowed.
 
 **Method:** It differentiates the recurrence twice and combines the partial derivatives.
+
+**Sources:** no published source cited. Method notes: [docs/methods/uncertain.md](../methods/uncertain.md#value_u_and_propagate). Status: complete.
+
 ### gegenbauer_c_propagate
 
 **In plain words:** Tells you the value of `gegenbauer_c` with the uncertainty of the result and the full gradient. Use it when your inputs are correlated or when you need the partial derivatives.
@@ -1694,6 +1677,9 @@ See the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath
 - Every output is unavailable because the recurrence overflowed.
 
 **Method:** It differentiates the recurrence twice and combines the partial derivatives.
+
+**Sources:** no published source cited. Method notes: [docs/methods/uncertain.md](../methods/uncertain.md#value_u_and_propagate). Status: complete.
+
 ### gegenbauer_c_with_derivative_u
 
 **In plain words:** Tells you the value and the slope of `gegenbauer_c_with_derivative` for inputs with an uncertainty, together with the uncertainty of the result. Use it when each input is a measured number; the plain call stays the right choice when it is not.
@@ -1717,6 +1703,9 @@ See the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath
 - Every output is unavailable because the recurrence overflowed.
 
 **Method:** It differentiates the recurrence twice and combines the partial derivatives.
+
+**Sources:** no published source cited. Method notes: [docs/methods/uncertain.md](../methods/uncertain.md#value_with_derivative_u_and_propagate). Status: complete.
+
 ### gegenbauer_c_with_derivative_propagate
 
 **In plain words:** Tells you the value and the slope of `gegenbauer_c_with_derivative` with the uncertainty of the result and the full gradient. Use it when your inputs are correlated or when you need the partial derivatives.
@@ -1742,6 +1731,9 @@ See the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath
 - Every output is unavailable because the recurrence overflowed.
 
 **Method:** It differentiates the recurrence twice and combines the partial derivatives.
+
+**Sources:** no published source cited. Method notes: [docs/methods/uncertain.md](../methods/uncertain.md#value_with_derivative_u_and_propagate). Status: complete.
+
 ### hermite_h_u
 
 **In plain words:** Tells you the value of `hermite_h` for inputs with an uncertainty, together with the uncertainty of the result. Use it when each input is a measured number; the plain call stays the right choice when it is not.
@@ -1764,6 +1756,9 @@ See the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath
 - Every output is unavailable because the recurrence overflowed.
 
 **Method:** It differentiates the recurrence twice and combines the partial derivatives.
+
+**Sources:** no published source cited. Method notes: [docs/methods/uncertain.md](../methods/uncertain.md#value_u_and_propagate). Status: complete.
+
 ### hermite_h_propagate
 
 **In plain words:** Tells you the value of `hermite_h` with the uncertainty of the result and the full gradient. Use it when your inputs are correlated or when you need the partial derivatives.
@@ -1788,6 +1783,9 @@ See the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath
 - Every output is unavailable because the recurrence overflowed.
 
 **Method:** It differentiates the recurrence twice and combines the partial derivatives.
+
+**Sources:** no published source cited. Method notes: [docs/methods/uncertain.md](../methods/uncertain.md#value_u_and_propagate). Status: complete.
+
 ### hermite_h_with_derivative_u
 
 **In plain words:** Tells you the value and the slope of `hermite_h_with_derivative` for inputs with an uncertainty, together with the uncertainty of the result. Use it when each input is a measured number; the plain call stays the right choice when it is not.
@@ -1810,6 +1808,9 @@ See the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath
 - Every output is unavailable because the recurrence overflowed.
 
 **Method:** It differentiates the recurrence twice and combines the partial derivatives.
+
+**Sources:** no published source cited. Method notes: [docs/methods/uncertain.md](../methods/uncertain.md#value_with_derivative_u_and_propagate). Status: complete.
+
 ### hermite_h_with_derivative_propagate
 
 **In plain words:** Tells you the value and the slope of `hermite_h_with_derivative` with the uncertainty of the result and the full gradient. Use it when your inputs are correlated or when you need the partial derivatives.
@@ -1834,6 +1835,9 @@ See the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath
 - Every output is unavailable because the recurrence overflowed.
 
 **Method:** It differentiates the recurrence twice and combines the partial derivatives.
+
+**Sources:** no published source cited. Method notes: [docs/methods/uncertain.md](../methods/uncertain.md#value_with_derivative_u_and_propagate). Status: complete.
+
 ### hermite_he_u
 
 **In plain words:** Tells you the value of `hermite_he` for inputs with an uncertainty, together with the uncertainty of the result. Use it when each input is a measured number; the plain call stays the right choice when it is not.
@@ -1856,6 +1860,9 @@ See the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath
 - Every output is unavailable because the recurrence overflowed.
 
 **Method:** It differentiates the recurrence twice and combines the partial derivatives.
+
+**Sources:** no published source cited. Method notes: [docs/methods/uncertain.md](../methods/uncertain.md#value_u_and_propagate). Status: complete.
+
 ### hermite_he_propagate
 
 **In plain words:** Tells you the value of `hermite_he` with the uncertainty of the result and the full gradient. Use it when your inputs are correlated or when you need the partial derivatives.
@@ -1880,6 +1887,9 @@ See the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath
 - Every output is unavailable because the recurrence overflowed.
 
 **Method:** It differentiates the recurrence twice and combines the partial derivatives.
+
+**Sources:** no published source cited. Method notes: [docs/methods/uncertain.md](../methods/uncertain.md#value_u_and_propagate). Status: complete.
+
 ### hermite_he_with_derivative_u
 
 **In plain words:** Tells you the value and the slope of `hermite_he_with_derivative` for inputs with an uncertainty, together with the uncertainty of the result. Use it when each input is a measured number; the plain call stays the right choice when it is not.
@@ -1902,6 +1912,9 @@ See the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath
 - Every output is unavailable because the recurrence overflowed.
 
 **Method:** It differentiates the recurrence twice and combines the partial derivatives.
+
+**Sources:** no published source cited. Method notes: [docs/methods/uncertain.md](../methods/uncertain.md#value_with_derivative_u_and_propagate). Status: complete.
+
 ### hermite_he_with_derivative_propagate
 
 **In plain words:** Tells you the value and the slope of `hermite_he_with_derivative` with the uncertainty of the result and the full gradient. Use it when your inputs are correlated or when you need the partial derivatives.
@@ -1926,6 +1939,9 @@ See the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath
 - Every output is unavailable because the recurrence overflowed.
 
 **Method:** It differentiates the recurrence twice and combines the partial derivatives.
+
+**Sources:** no published source cited. Method notes: [docs/methods/uncertain.md](../methods/uncertain.md#value_with_derivative_u_and_propagate). Status: complete.
+
 ### jacobi_p_u
 
 **In plain words:** Tells you the value of `jacobi_p` for inputs with an uncertainty, together with the uncertainty of the result. Use it when each input is a measured number; the plain call stays the right choice when it is not.
@@ -1950,6 +1966,9 @@ See the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath
 - Every output is unavailable because the recurrence overflowed.
 
 **Method:** It differentiates the recurrence twice and combines the partial derivatives.
+
+**Sources:** no published source cited. Method notes: [docs/methods/uncertain.md](../methods/uncertain.md#value_u_and_propagate). Status: complete.
+
 ### jacobi_p_propagate
 
 **In plain words:** Tells you the value of `jacobi_p` with the uncertainty of the result and the full gradient. Use it when your inputs are correlated or when you need the partial derivatives.
@@ -1976,6 +1995,9 @@ See the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath
 - Every output is unavailable because the recurrence overflowed.
 
 **Method:** It differentiates the recurrence twice and combines the partial derivatives.
+
+**Sources:** no published source cited. Method notes: [docs/methods/uncertain.md](../methods/uncertain.md#value_u_and_propagate). Status: complete.
+
 ### recurrence_coefficients_u
 
 **In plain words:** Tells you the two recurrence numbers `alpha_k` and `beta_k` of `recurrence_coefficients` for family parameters with an uncertainty, together with the uncertainty of each result. Use it when a parameter of the family is a measured number.
@@ -1998,6 +2020,9 @@ See the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath
 - Both outputs are unavailable because the result is not finite.
 
 **Method:** It differentiates the closed formulas once and combines the partial derivatives.
+
+**Sources:** NIST Digital Library of Mathematical Functions (DLMF), `eqs. 3.5.30, 3.5.31; read 2026-11-29` (see-also; read directly). Method notes: [docs/methods/uncertain.md](../methods/uncertain.md#recurrence_coefficients_u). Status: complete.
+
 ### recurrence_coefficients_propagate
 
 **In plain words:** Tells you `alpha_k` and `beta_k` with their uncertainty and the full gradient. Use it when the two family parameters are correlated or when you need the partial derivatives.
@@ -2022,6 +2047,9 @@ See the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath
 - Both outputs are unavailable because the result is not finite.
 
 **Method:** It differentiates the closed formulas once and combines the partial derivatives.
+
+**Sources:** NIST Digital Library of Mathematical Functions (DLMF), `eqs. 3.5.30, 3.5.31; read 2026-11-29` (see-also; read directly). Method notes: [docs/methods/uncertain.md](../methods/uncertain.md#recurrence_coefficients_propagate). Status: complete.
+
 ### jacobi_p_with_derivative_u
 
 **In plain words:** Tells you the value and the slope of `jacobi_p_with_derivative` for inputs with an uncertainty, together with the uncertainty of the result. Use it when each input is a measured number; the plain call stays the right choice when it is not.
@@ -2046,6 +2074,9 @@ See the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath
 - Every output is unavailable because the recurrence overflowed.
 
 **Method:** It differentiates the recurrence twice and combines the partial derivatives.
+
+**Sources:** no published source cited. Method notes: [docs/methods/uncertain.md](../methods/uncertain.md#value_with_derivative_u_and_propagate). Status: complete.
+
 ### jacobi_p_with_derivative_propagate
 
 **In plain words:** Tells you the value and the slope of `jacobi_p_with_derivative` with the uncertainty of the result and the full gradient. Use it when your inputs are correlated or when you need the partial derivatives.
@@ -2072,6 +2103,9 @@ See the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath
 - Every output is unavailable because the recurrence overflowed.
 
 **Method:** It differentiates the recurrence twice and combines the partial derivatives.
+
+**Sources:** no published source cited. Method notes: [docs/methods/uncertain.md](../methods/uncertain.md#value_with_derivative_u_and_propagate). Status: complete.
+
 ### laguerre_l_u
 
 **In plain words:** Tells you the value of `laguerre_l` for inputs with an uncertainty, together with the uncertainty of the result. Use it when each input is a measured number; the plain call stays the right choice when it is not.
@@ -2094,6 +2128,9 @@ See the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath
 - Every output is unavailable because the recurrence overflowed.
 
 **Method:** It differentiates the recurrence twice and combines the partial derivatives.
+
+**Sources:** no published source cited. Method notes: [docs/methods/uncertain.md](../methods/uncertain.md#value_u_and_propagate). Status: complete.
+
 ### laguerre_l_propagate
 
 **In plain words:** Tells you the value of `laguerre_l` with the uncertainty of the result and the full gradient. Use it when your inputs are correlated or when you need the partial derivatives.
@@ -2118,6 +2155,9 @@ See the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath
 - Every output is unavailable because the recurrence overflowed.
 
 **Method:** It differentiates the recurrence twice and combines the partial derivatives.
+
+**Sources:** no published source cited. Method notes: [docs/methods/uncertain.md](../methods/uncertain.md#value_u_and_propagate). Status: complete.
+
 ### laguerre_l_with_derivative_u
 
 **In plain words:** Tells you the value and the slope of `laguerre_l_with_derivative` for inputs with an uncertainty, together with the uncertainty of the result. Use it when each input is a measured number; the plain call stays the right choice when it is not.
@@ -2140,6 +2180,9 @@ See the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath
 - Every output is unavailable because the recurrence overflowed.
 
 **Method:** It differentiates the recurrence twice and combines the partial derivatives.
+
+**Sources:** no published source cited. Method notes: [docs/methods/uncertain.md](../methods/uncertain.md#value_with_derivative_u_and_propagate). Status: complete.
+
 ### laguerre_l_with_derivative_propagate
 
 **In plain words:** Tells you the value and the slope of `laguerre_l_with_derivative` with the uncertainty of the result and the full gradient. Use it when your inputs are correlated or when you need the partial derivatives.
@@ -2164,6 +2207,9 @@ See the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath
 - Every output is unavailable because the recurrence overflowed.
 
 **Method:** It differentiates the recurrence twice and combines the partial derivatives.
+
+**Sources:** no published source cited. Method notes: [docs/methods/uncertain.md](../methods/uncertain.md#value_with_derivative_u_and_propagate). Status: complete.
+
 ### gen_laguerre_l_u
 
 **In plain words:** Tells you the value of `gen_laguerre_l` for inputs with an uncertainty, together with the uncertainty of the result. Use it when each input is a measured number; the plain call stays the right choice when it is not.
@@ -2187,6 +2233,9 @@ See the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath
 - Every output is unavailable because the recurrence overflowed.
 
 **Method:** It differentiates the recurrence twice and combines the partial derivatives.
+
+**Sources:** no published source cited. Method notes: [docs/methods/uncertain.md](../methods/uncertain.md#value_u_and_propagate). Status: complete.
+
 ### gen_laguerre_l_propagate
 
 **In plain words:** Tells you the value of `gen_laguerre_l` with the uncertainty of the result and the full gradient. Use it when your inputs are correlated or when you need the partial derivatives.
@@ -2212,6 +2261,9 @@ See the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath
 - Every output is unavailable because the recurrence overflowed.
 
 **Method:** It differentiates the recurrence twice and combines the partial derivatives.
+
+**Sources:** no published source cited. Method notes: [docs/methods/uncertain.md](../methods/uncertain.md#value_u_and_propagate). Status: complete.
+
 ### gen_laguerre_l_with_derivative_u
 
 **In plain words:** Tells you the value and the slope of `gen_laguerre_l_with_derivative` for inputs with an uncertainty, together with the uncertainty of the result. Use it when each input is a measured number; the plain call stays the right choice when it is not.
@@ -2235,6 +2287,9 @@ See the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath
 - Every output is unavailable because the recurrence overflowed.
 
 **Method:** It differentiates the recurrence twice and combines the partial derivatives.
+
+**Sources:** no published source cited. Method notes: [docs/methods/uncertain.md](../methods/uncertain.md#value_with_derivative_u_and_propagate). Status: complete.
+
 ### gen_laguerre_l_with_derivative_propagate
 
 **In plain words:** Tells you the value and the slope of `gen_laguerre_l_with_derivative` with the uncertainty of the result and the full gradient. Use it when your inputs are correlated or when you need the partial derivatives.
@@ -2260,6 +2315,9 @@ See the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath
 - Every output is unavailable because the recurrence overflowed.
 
 **Method:** It differentiates the recurrence twice and combines the partial derivatives.
+
+**Sources:** no published source cited. Method notes: [docs/methods/uncertain.md](../methods/uncertain.md#value_with_derivative_u_and_propagate). Status: complete.
+
 ### legendre_p_u
 
 **In plain words:** Tells you the value of `legendre_p` for inputs with an uncertainty, together with the uncertainty of the result. Use it when each input is a measured number; the plain call stays the right choice when it is not.
@@ -2282,6 +2340,9 @@ See the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath
 - Every output is unavailable because the recurrence overflowed.
 
 **Method:** It differentiates the recurrence twice and combines the partial derivatives.
+
+**Sources:** no published source cited. Method notes: [docs/methods/uncertain.md](../methods/uncertain.md#value_u_and_propagate). Status: complete.
+
 ### legendre_p_propagate
 
 **In plain words:** Tells you the value of `legendre_p` with the uncertainty of the result and the full gradient. Use it when your inputs are correlated or when you need the partial derivatives.
@@ -2306,6 +2367,9 @@ See the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath
 - Every output is unavailable because the recurrence overflowed.
 
 **Method:** It differentiates the recurrence twice and combines the partial derivatives.
+
+**Sources:** no published source cited. Method notes: [docs/methods/uncertain.md](../methods/uncertain.md#value_u_and_propagate). Status: complete.
+
 ### legendre_p_with_derivative_u
 
 **In plain words:** Tells you the value and the slope of `legendre_p_with_derivative` for inputs with an uncertainty, together with the uncertainty of the result. Use it when each input is a measured number; the plain call stays the right choice when it is not.
@@ -2328,6 +2392,9 @@ See the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath
 - Every output is unavailable because the recurrence overflowed.
 
 **Method:** It differentiates the recurrence twice and combines the partial derivatives.
+
+**Sources:** no published source cited. Method notes: [docs/methods/uncertain.md](../methods/uncertain.md#value_with_derivative_u_and_propagate). Status: complete.
+
 ### legendre_p_with_derivative_propagate
 
 **In plain words:** Tells you the value and the slope of `legendre_p_with_derivative` with the uncertainty of the result and the full gradient. Use it when your inputs are correlated or when you need the partial derivatives.
@@ -2352,6 +2419,8 @@ See the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath
 - Every output is unavailable because the recurrence overflowed.
 
 **Method:** It differentiates the recurrence twice and combines the partial derivatives.
+
+**Sources:** no published source cited. Method notes: [docs/methods/uncertain.md](../methods/uncertain.md#value_with_derivative_u_and_propagate). Status: complete.
 
 ## Associated Legendre functions and spherical harmonics
 

@@ -176,6 +176,12 @@ fn check_disc<T: Float>(x: T, y: T) -> Result<(), Error> {
 ///
 /// - [`zernike_radial_with_derivative`] for the value and the slope.
 /// - [`zernike`] for the full polynomial.
+///
+/// # References
+///
+/// - Method: `docs/methods/zernike.md#zernike_radial`
+/// - No published source is cited; see the method section.
+/// - Status: gap: derived here from the definition (read none, locator missing); the step R(1) = 1 needs a value of the Jacobi polynomial at -1 that no read source gives, so no full derivation
 pub fn zernike_radial<T: Float>(n: usize, m: isize, rho: T) -> Result<T, Error> {
     let a = check_nm(n, m)?;
     check_rho(rho)?;
@@ -207,6 +213,12 @@ pub fn zernike_radial<T: Float>(n: usize, m: isize, rho: T) -> Result<T, Error> 
 /// # See also
 ///
 /// - [`zernike_radial`] for the value only.
+///
+/// # References
+///
+/// - Method: `docs/methods/zernike.md#zernike_radial_with_derivative`
+/// - No published source is cited; see the method section.
+/// - Status: gap: derived here from the definition (read none, locator missing); the step R(1) = 1 needs a value of the Jacobi polynomial at -1 that no read source gives, so no full derivation
 pub fn zernike_radial_with_derivative<T: Float>(
     n: usize,
     m: isize,
@@ -245,6 +257,12 @@ pub fn zernike_radial_with_derivative<T: Float>(
 ///
 /// - [`zernike_with_gradient`] for a point `(x, y)` with the derivatives.
 /// - [`zernike_radial`] for the radial part.
+///
+/// # References
+///
+/// - Method: `docs/methods/zernike.md#zernike`
+/// - No published source is cited; see the method section.
+/// - Status: gap: derived here from the definition (read none, locator missing); the step R(1) = 1 needs a value of the Jacobi polynomial at -1 that no read source gives, so no full derivation
 pub fn zernike<T: Float>(
     n: usize,
     m: isize,
@@ -291,6 +309,12 @@ pub fn zernike<T: Float>(
 ///
 /// - [`zernike`] for the value in polar form.
 /// - [`zernike_wavefront_with_gradient`] for a sum of terms.
+///
+/// # References
+///
+/// - Method: `docs/methods/zernike.md#zernike_with_gradient`
+/// - No published source is cited; see the method section.
+/// - Status: gap: derived here from the definition (read none, locator missing); the step R(1) = 1 needs a value of the Jacobi polynomial at -1 that no read source gives, so no full derivation
 pub fn zernike_with_gradient<T: Float>(
     n: usize,
     m: isize,
@@ -390,6 +414,12 @@ fn limit_n(n: u64) -> Result<usize, Error> {
 ///
 /// - [`nm_to_osa`] for the inverse.
 /// - [`noll_to_nm`] for the Noll order.
+///
+/// # References
+///
+/// - Method: `docs/methods/zernike.md#osa_to_nm`
+/// - No published source is cited; see the method section.
+/// - Status: complete
 pub fn osa_to_nm(j: usize) -> Result<(usize, isize), Error> {
     let j = wide(j);
     let n = limit_n(block_of(j))?;
@@ -421,6 +451,12 @@ pub fn osa_to_nm(j: usize) -> Result<(usize, isize), Error> {
 ///
 /// - [`osa_to_nm`] for the inverse.
 /// - [`nm_to_noll`] for the Noll order.
+///
+/// # References
+///
+/// - Method: `docs/methods/zernike.md#nm_to_osa`
+/// - No published source is cited; see the method section.
+/// - Status: complete
 pub fn nm_to_osa(n: usize, m: isize) -> Result<usize, Error> {
     check_nm(n, m)?;
     let nn = i128::from(wide(n));
@@ -453,6 +489,12 @@ pub fn nm_to_osa(n: usize, m: isize) -> Result<usize, Error> {
 ///
 /// - [`nm_to_noll`] for the inverse.
 /// - [`osa_to_nm`] for the OSA/ANSI order.
+///
+/// # References
+///
+/// - Method: `docs/methods/zernike.md#noll_to_nm`
+/// - No published source is cited; see the method section.
+/// - Status: complete
 pub fn noll_to_nm(j: usize) -> Result<(usize, isize), Error> {
     if j == 0 {
         return Err(bad("j", "the Noll index starts at 1"));
@@ -493,6 +535,12 @@ pub fn noll_to_nm(j: usize) -> Result<(usize, isize), Error> {
 ///
 /// - [`noll_to_nm`] for the inverse.
 /// - [`nm_to_osa`] for the OSA/ANSI order.
+///
+/// # References
+///
+/// - Method: `docs/methods/zernike.md#nm_to_noll`
+/// - No published source is cited; see the method section.
+/// - Status: complete
 pub fn nm_to_noll(n: usize, m: isize) -> Result<usize, Error> {
     let a = check_nm(n, m)?;
     let base = wide(n) * (wide(n) + 1) / 2;
@@ -553,6 +601,12 @@ fn check_coeffs<T: Float>(coeffs: &[T]) -> Result<(), Error> {
 ///
 /// - [`zernike_wavefront_with_gradient`] for the slopes.
 /// - [`zernike_fit`] to find the coefficients.
+///
+/// # References
+///
+/// - Method: `docs/methods/zernike.md#zernike_wavefront`
+/// - No published source is cited; see the method section.
+/// - Status: complete
 pub fn zernike_wavefront<T: Float>(
     coeffs: &[T],
     order: IndexOrder,
@@ -595,6 +649,12 @@ pub fn zernike_wavefront<T: Float>(
 /// # See also
 ///
 /// - [`zernike_wavefront`] for the value in polar form.
+///
+/// # References
+///
+/// - Method: `docs/methods/zernike.md#zernike_wavefront_with_gradient`
+/// - No published source is cited; see the method section.
+/// - Status: complete
 pub fn zernike_wavefront_with_gradient<T: Float>(
     coeffs: &[T],
     order: IndexOrder,
@@ -633,6 +693,12 @@ pub fn zernike_wavefront_with_gradient<T: Float>(
 /// # See also
 ///
 /// - [`zernike_fit`] for the fit.
+///
+/// # References
+///
+/// - Method: `docs/methods/zernike.md#zernike_fit_work_len`
+/// - No published source is cited; see the method section.
+/// - Status: complete
 #[must_use]
 pub fn zernike_fit_work_len(ncoeffs: usize) -> usize {
     (ncoeffs + 1).saturating_mul(ncoeffs + 1)
@@ -680,6 +746,12 @@ pub fn zernike_fit_work_len(ncoeffs: usize) -> usize {
 ///
 /// - [`zernike_wavefront`] to evaluate the fitted wavefront.
 /// - [`zernike_rms`] for the error of the result.
+///
+/// # References
+///
+/// - Method: `docs/methods/zernike.md#zernike_fit`
+/// - No published source is cited; see the method section.
+/// - Status: complete
 pub fn zernike_fit<T: Float>(
     order: IndexOrder,
     norm: Normalisation,
@@ -818,6 +890,12 @@ fn mean_square<T: Float>(
 ///
 /// - [`zernike_rms_total`] with the piston included.
 /// - [`zernike_fit`] to find the coefficients.
+///
+/// # References
+///
+/// - Method: `docs/methods/zernike.md#zernike_rms`
+/// - No published source is cited; see the method section.
+/// - Status: complete
 pub fn zernike_rms<T: Float>(
     coeffs: &[T],
     order: IndexOrder,
@@ -848,6 +926,12 @@ pub fn zernike_rms<T: Float>(
 /// # See also
 ///
 /// - [`zernike_rms`] with the piston left out.
+///
+/// # References
+///
+/// - Method: `docs/methods/zernike.md#zernike_rms_total`
+/// - No published source is cited; see the method section.
+/// - Status: complete
 pub fn zernike_rms_total<T: Float>(
     coeffs: &[T],
     order: IndexOrder,
