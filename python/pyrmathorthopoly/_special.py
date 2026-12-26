@@ -83,9 +83,7 @@ def _params(name: str) -> list[str]:
 def _sign(function: Callable, names: list[str]) -> Callable:
     """Give the function the named arguments of the C header."""
     kind = inspect.Parameter.POSITIONAL_OR_KEYWORD
-    vars(function)["__signature__"] = inspect.Signature(
-        [inspect.Parameter(n, kind) for n in names]
-    )
+    vars(function)["__signature__"] = inspect.Signature([inspect.Parameter(n, kind) for n in names])
     return function
 
 
@@ -183,9 +181,7 @@ for _suffix, _real in (("", ct.c_double), ("_f32", ct.c_float)):
     for _name, _shape in _SHAPES.items():
         FUNCTIONS[f"{_name}{_suffix}"] = _prepare(_real, _shape, f"{_name}{_suffix}")
     for _norm in ("", "_orthonormal", "_schmidt"):
-        FUNCTIONS[f"assoc_legendre_p{_norm}_all{_suffix}"] = _tables(
-            _real, _norm, _suffix
-        )
+        FUNCTIONS[f"assoc_legendre_p{_norm}_all{_suffix}"] = _tables(_real, _norm, _suffix)
     FUNCTIONS[f"zernike_fit{_suffix}"] = _fit(_real, _suffix)
 for _name, _shape in {
     "zernike_osa_to_nm": ("n", "nz"),
@@ -198,9 +194,7 @@ for _name, _shape in {
 
 def zernike_fit_work_len(ncoeffs: int) -> int:
     """Return the length of the work buffer of the fit, (ncoeffs + 1) ** 2."""
-    native = ct.CFUNCTYPE(ct.c_size_t, ct.c_size_t)(
-        ("rm_orthopoly_zernike_fit_work_len", LIB)
-    )
+    native = ct.CFUNCTYPE(ct.c_size_t, ct.c_size_t)(("rm_orthopoly_zernike_fit_work_len", LIB))
     return native(ncoeffs)
 
 
