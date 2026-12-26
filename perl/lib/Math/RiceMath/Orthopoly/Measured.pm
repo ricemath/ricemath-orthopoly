@@ -144,8 +144,8 @@ sub recurrence {
     my $function = $ffi->function(
         'rm_orthopoly_recurrence_coefficients_propagate'
             . ( $real eq 'float' ? '_f32' : q{} ) => [
-            'sint32',    'size_t',    "$real\[2]", "$real\[2]", ( defined $flat ? "$real\[]" : 'opaque' ), "$real\[2]",
-            "$real\[2]", 'uint32[2]', "$real\[4]", 'detail*'
+            'sint32', 'size_t', "$real\[2]", "$real\[2]", ( defined $flat ? "$real\[]" : 'opaque' ),
+            "$real\[2]", "$real\[2]", 'uint32[2]', "$real\[4]", 'detail*'
             ] => 'sint32'
     );
     my $detail = Math::RiceMath::Orthopoly::FFI::Detail->new();

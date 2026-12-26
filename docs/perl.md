@@ -178,6 +178,8 @@ The index below links each function to its section.
 | [`jacobi_p_with_derivative`](#jacobi_p_with_derivative) | `jacobi_p_with_derivative($n, $alpha, $beta, $x)` | hash ref `value`, `derivative` |
 | [`jacobi_p_all`](#jacobi_p_all) | `jacobi_p_all($alpha, $beta, $x, $out)` | undef (arrays filled in place) |
 | [`recurrence_coefficients`](#recurrence_coefficients) | `recurrence_coefficients($family, $k)` | hash ref `alpha`, `beta` |
+| [`recurrence_coefficients_u`](#recurrence_coefficients_u) | `recurrence_coefficients_u($family, $k)` | hash ref `alpha`, `beta`, each with `value`, `std_dev`, `gradient` |
+| [`recurrence_coefficients_propagate`](#recurrence_coefficients_propagate) | `recurrence_coefficients_propagate($family, $k, $values, $std_devs, $corr)` | hash ref `alpha`, `beta`, each with `value`, `std_dev`, `gradient` |
 | [`recurrence_table`](#recurrence_table) | `recurrence_table($family, $alpha, $beta)` | undef (arrays filled in place) |
 | [`gauss_legendre`](#gauss_legendre) | `gauss_legendre($nodes, $weights)` | undef (arrays filled in place) |
 | [`gauss_chebyshev_t`](#gauss_chebyshev_t) | `gauss_chebyshev_t($nodes, $weights)` | undef (arrays filled in place) |
@@ -1276,6 +1278,16 @@ alpha = 0.047619, beta = 0.204082
 
 - **Method:** It uses closed formulas for each family.
 
+### `recurrence_coefficients_u`
+
+- **In plain words:** Gives the recurrence coefficients alpha and beta of a family when the family parameters are uncertain.
+- **Call:** `recurrence_coefficients_u($family, $k)`. The family is a name or an array reference such as `['jacobi', {value => 1, std_dev => 0.01}, 2]`; each parameter is a number or a hash reference with `value` and `std_dev`. It returns a hash reference with `alpha` and `beta`, each with `value`, `std_dev` and `gradient` (the partial derivatives for the parameters a and b). Single precision: `recurrence_coefficients_u_f32`.
+
+### `recurrence_coefficients_propagate`
+
+- **In plain words:** The same as `recurrence_coefficients_u`, with arrays and an optional correlation matrix.
+- **Call:** `recurrence_coefficients_propagate($family, $k, \@values, \@std_devs, \@corr)`. The family is a name. `@values` and `@std_devs` hold the parameters a and b. `@corr` is a 2 by 2 array reference, or `undef` for independent inputs. It returns the same hash reference as `recurrence_coefficients_u`. Single precision: `recurrence_coefficients_propagate_f32`.
+
 ### `recurrence_table`
 
 - **In plain words:** Fills two lists with the recurrence coefficients of a family for many steps at once. Use it when you need the whole table, for example to feed `gauss_from_recurrence`.
@@ -2087,7 +2099,7 @@ Each error in the report is scaled: it is the error divided by a size that fits 
 
 Inside the Hermite zeros, values that overflow have no accuracy promise.
 
-Not in this language: chebyshev_t_u, chebyshev_t_propagate, chebyshev_t_with_derivative_u, chebyshev_t_with_derivative_propagate, chebyshev_u_with_derivative_u, chebyshev_u_with_derivative_propagate, gegenbauer_c_u, gegenbauer_c_propagate, gegenbauer_c_with_derivative_u, gegenbauer_c_with_derivative_propagate, hermite_h_u, hermite_h_propagate, hermite_h_with_derivative_u, hermite_h_with_derivative_propagate, hermite_he_u, hermite_he_propagate, hermite_he_with_derivative_u, hermite_he_with_derivative_propagate, jacobi_p_u, jacobi_p_propagate, jacobi_p_with_derivative_u, jacobi_p_with_derivative_propagate, laguerre_l_u, laguerre_l_propagate, laguerre_l_with_derivative_u, laguerre_l_with_derivative_propagate, gen_laguerre_l_u, gen_laguerre_l_propagate, gen_laguerre_l_with_derivative_u, gen_laguerre_l_with_derivative_propagate, legendre_p_u, legendre_p_propagate, legendre_p_with_derivative_u, legendre_p_with_derivative_propagate, recurrence_coefficients_u, recurrence_coefficients_propagate
+Not in this language: chebyshev_t_u, chebyshev_t_propagate, chebyshev_t_with_derivative_u, chebyshev_t_with_derivative_propagate, chebyshev_u_with_derivative_u, chebyshev_u_with_derivative_propagate, gegenbauer_c_u, gegenbauer_c_propagate, gegenbauer_c_with_derivative_u, gegenbauer_c_with_derivative_propagate, hermite_h_u, hermite_h_propagate, hermite_h_with_derivative_u, hermite_h_with_derivative_propagate, hermite_he_u, hermite_he_propagate, hermite_he_with_derivative_u, hermite_he_with_derivative_propagate, jacobi_p_u, jacobi_p_propagate, jacobi_p_with_derivative_u, jacobi_p_with_derivative_propagate, laguerre_l_u, laguerre_l_propagate, laguerre_l_with_derivative_u, laguerre_l_with_derivative_propagate, gen_laguerre_l_u, gen_laguerre_l_propagate, gen_laguerre_l_with_derivative_u, gen_laguerre_l_with_derivative_propagate, legendre_p_u, legendre_p_propagate, legendre_p_with_derivative_u, legendre_p_with_derivative_propagate
 
 ## Release notes
 
