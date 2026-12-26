@@ -3,6 +3,7 @@
 #[path = "../../tests/common/mod.rs"]
 mod common;
 use ricemath_orthopoly::{self as rust, Error, Float};
+use rust::assoc_legendre as al;
 use std::io::Write as _;
 type ReplayResult<T> = Result<T, Box<dyn core::error::Error>>;
 
@@ -74,85 +75,106 @@ fn fixture_rows(base: &str, kind: &str) -> ReplayResult<Vec<Vec<String>>> {
         .filter(|f| f.first().is_some_and(|k| k == kind))
         .collect())
 }
-fn replay_assoc_legendre<T: Float>(count: &mut usize) -> ReplayResult<()> {
-    use rust::assoc_legendre as al;
-    type Plain<T> = fn(usize, usize, T, al::Phase) -> Result<T, Error>;
-    type Slope<T> = fn(usize, usize, T, al::Phase) -> Result<(T, T), Error>;
-    type Table<T> = fn(usize, T, al::Phase, &mut [T]) -> Result<(), Error>;
-    let kinds: [(&str, Plain<T>, Slope<T>, Table<T>); 3] = [
-        (
-            "assoc_legendre_p",
-            al::assoc_legendre_p,
-            al::assoc_legendre_p_with_dtheta,
-            al::assoc_legendre_p_all,
-        ),
-        (
-            "assoc_legendre_p_orthonormal",
-            al::assoc_legendre_p_orthonormal,
-            al::assoc_legendre_p_orthonormal_with_dtheta,
-            al::assoc_legendre_p_orthonormal_all,
-        ),
-        (
-            "assoc_legendre_p_schmidt",
-            al::assoc_legendre_p_schmidt,
-            al::assoc_legendre_p_schmidt_with_dtheta,
-            al::assoc_legendre_p_schmidt_all,
-        ),
-    ];
+fn col(f: &[String], i: usize) -> ReplayResult<&str> {
+    Ok(f.get(i).ok_or("short fixture row")?.as_str())
+}
+type KindFns<T> = (
+    fn(usize, usize, T, al::Phase) -> Result<T, Error>,
+    fn(usize, usize, T, al::Phase) -> Result<(T, T), Error>,
+    fn(usize, T, al::Phase, &mut [T]) -> Result<(), Error>,
+);
+struct Kind<T: Float> {
+    name: &'static str,
+    fns: KindFns<T>,
+}
+fn legendre_kinds<T: Float>() -> [Kind<T>; 3] {
+    [
+        Kind {
+            name: "assoc_legendre_p",
+            fns: (
+                al::assoc_legendre_p,
+                al::assoc_legendre_p_with_dtheta,
+                al::assoc_legendre_p_all,
+            ),
+        },
+        Kind {
+            name: "assoc_legendre_p_orthonormal",
+            fns: (
+                al::assoc_legendre_p_orthonormal,
+                al::assoc_legendre_p_orthonormal_with_dtheta,
+                al::assoc_legendre_p_orthonormal_all,
+            ),
+        },
+        Kind {
+            name: "assoc_legendre_p_schmidt",
+            fns: (
+                al::assoc_legendre_p_schmidt,
+                al::assoc_legendre_p_schmidt_with_dtheta,
+                al::assoc_legendre_p_schmidt_all,
+            ),
+        },
+    ]
+}
+fn legendre_row<T: Float>(count: &mut usize, f: &[String], slope: bool) -> ReplayResult<()> {
+    let (l, m) = (col(f, 1)?.parse::<usize>()?, col(f, 2)?.parse::<usize>()?);
+    let x = T::from_f64(if col(f, 3)? == "pi" {
+        core::f64::consts::PI
+    } else {
+        common::num(col(f, 3)?)
+    });
     let cs = al::Phase::CondonShortley;
+    for Kind { name, fns } in legendre_kinds::<T>() {
+        let (plain, with_slope, _) = fns;
+        let args = format!("i{l} i{m} {}", scalar(x));
+        if slope {
+            emit::<T>(
+                count,
+                &format!("{name}_with_dtheta"),
+                &args,
+                with_slope(l, m, x, cs).map(pair),
+            )?;
+        } else {
+            emit::<T>(count, name, &args, plain(l, m, x, cs).map(scalar))?;
+            if l <= 3 {
+                let omitted = plain(l, m, x, al::Phase::Omitted).map(scalar);
+                emit::<T>(count, name, format!("{args} ophase=omitted"), omitted)?;
+            }
+        }
+    }
+    if !slope && l <= 12 && m == 0 {
+        for Kind { name, fns } in legendre_kinds::<T>() {
+            let mut out = vec![T::ZERO; (l + 1) * (l + 2) / 2];
+            let result = fns.2(l, x, cs, &mut out);
+            emit::<T>(
+                count,
+                &format!("{name}_all"),
+                format!("i{l} {}", scalar(x)),
+                result.map(|()| array(&out)),
+            )?;
+        }
+    }
+    if !slope && l <= 10 {
+        let phi = T::from_f64(0.7 * x.to_f64() + 0.3);
+        for sign in [1_isize, -1] {
+            let mm = sign * isize::try_from(m)?;
+            let args = format!("i{l} i{mm} {} {}", scalar(x), scalar(phi));
+            let complex = al::complex_spherical_harmonic(l, mm, x, phi, cs);
+            emit::<T>(
+                count,
+                "complex_spherical_harmonic",
+                &args,
+                complex.map(pair),
+            )?;
+            let real = al::real_spherical_harmonic(l, mm, x, phi, cs);
+            emit::<T>(count, "real_spherical_harmonic", &args, real.map(scalar))?;
+        }
+    }
+    Ok(())
+}
+fn replay_assoc_legendre<T: Float>(count: &mut usize) -> ReplayResult<()> {
     for (rows, slope) in [("val", false), ("dth", true)] {
         for f in fixture_rows("assoc_legendre", rows)? {
-            let (l, m) = (f[1].parse::<usize>()?, f[2].parse::<usize>()?);
-            let x = T::from_f64(if f[3] == "pi" {
-                core::f64::consts::PI
-            } else {
-                common::num(&f[3])
-            });
-            for (name, plain, with_slope, _) in kinds {
-                let args = format!("i{l} i{m} {}", scalar(x));
-                if slope {
-                    emit::<T>(
-                        count,
-                        &format!("{name}_with_dtheta"),
-                        &args,
-                        with_slope(l, m, x, cs).map(pair),
-                    )?;
-                } else {
-                    emit::<T>(count, name, &args, plain(l, m, x, cs).map(scalar))?;
-                    if l <= 3 {
-                        let omitted = plain(l, m, x, al::Phase::Omitted).map(scalar);
-                        emit::<T>(count, name, format!("{args} ophase=omitted"), omitted)?;
-                    }
-                }
-            }
-            if !slope && l <= 12 && m == 0 {
-                for (name, _, _, table) in kinds {
-                    let mut out = vec![T::ZERO; (l + 1) * (l + 2) / 2];
-                    let result = table(l, x, cs, &mut out);
-                    emit::<T>(
-                        count,
-                        &format!("{name}_all"),
-                        format!("i{l} {}", scalar(x)),
-                        result.map(|()| array(&out)),
-                    )?;
-                }
-            }
-            if !slope && l <= 10 {
-                let phi = T::from_f64(0.7 * x.to_f64() + 0.3);
-                for sign in [1_isize, -1] {
-                    let mm = sign * isize::try_from(m)?;
-                    let args = format!("i{l} i{mm} {} {}", scalar(x), scalar(phi));
-                    let complex = al::complex_spherical_harmonic(l, mm, x, phi, cs);
-                    emit::<T>(
-                        count,
-                        "complex_spherical_harmonic",
-                        &args,
-                        complex.map(pair),
-                    )?;
-                    let real = al::real_spherical_harmonic(l, mm, x, phi, cs);
-                    emit::<T>(count, "real_spherical_harmonic", &args, real.map(scalar))?;
-                }
-            }
+            legendre_row::<T>(count, &f, slope)?;
         }
     }
     let one = T::ONE;
@@ -174,8 +196,8 @@ fn replay_zernike<T: Float>(count: &mut usize) -> ReplayResult<()> {
     use rust::zernike as zk;
     let (unit, ortho) = (zk::Normalisation::Unit, zk::Normalisation::Orthonormal);
     for f in fixture_rows("zernike", "rad")? {
-        let (n, m) = (f[1].parse::<usize>()?, f[2].parse::<isize>()?);
-        let rho = T::from_f64(common::num(&f[3]));
+        let (n, m) = (col(&f, 1)?.parse::<usize>()?, col(&f, 2)?.parse::<isize>()?);
+        let rho = T::from_f64(common::num(col(&f, 3)?));
         let args = format!("i{n} i{m} {}", scalar(rho));
         emit::<T>(
             count,
@@ -191,10 +213,10 @@ fn replay_zernike<T: Float>(count: &mut usize) -> ReplayResult<()> {
         )?;
     }
     for f in fixture_rows("zernike", "xy")? {
-        let (n, m) = (f[1].parse::<usize>()?, f[2].parse::<isize>()?);
+        let (n, m) = (col(&f, 1)?.parse::<usize>()?, col(&f, 2)?.parse::<isize>()?);
         let (x, y) = (
-            T::from_f64(common::num(&f[3])),
-            T::from_f64(common::num(&f[4])),
+            T::from_f64(common::num(col(&f, 3)?)),
+            T::from_f64(common::num(col(&f, 4)?)),
         );
         let (rho, theta) = polar(x, y);
         for (norm, option) in [(unit, " onorm=unit"), (ortho, "")] {
@@ -215,13 +237,23 @@ fn replay_zernike<T: Float>(count: &mut usize) -> ReplayResult<()> {
             )?;
         }
     }
+    zernike_coeff_cases::<T>(count)?;
+    zernike_index_cases::<T>(count)
+}
+fn zernike_coeff_cases<T: Float>(count: &mut usize) -> ReplayResult<()> {
+    use rust::zernike as zk;
+    let (unit, ortho) = (zk::Normalisation::Unit, zk::Normalisation::Orthonormal);
     let points = [(0.3, 0.4), (-0.5, 0.2), (0.0, 0.0), (0.9, 0.1), (0.6, -0.7)];
     for (order, ord_name) in [(zk::IndexOrder::Osa, "osa"), (zk::IndexOrder::Noll, "noll")] {
         for (norm, norm_name) in [(unit, "unit"), (ortho, "orthonormal")] {
             let option = format!("oorder={ord_name};norm={norm_name}");
             for ncoeffs in [1_usize, 3, 6, 10, 15] {
                 let coeffs: Vec<T> = (0..ncoeffs)
-                    .map(|i| T::from_f64(((i * 7) % 11) as f64 / 4.0 - 1.25))
+                    .map(|i| {
+                        T::from_f64(
+                            f64::from(u32::try_from((i * 7) % 11).unwrap_or(0)) / 4.0 - 1.25,
+                        )
+                    })
                     .collect();
                 let tail = option.clone();
                 emit::<T>(
@@ -288,6 +320,11 @@ fn replay_zernike<T: Float>(count: &mut usize) -> ReplayResult<()> {
             }
         }
     }
+    Ok(())
+}
+fn zernike_index_cases<T: Float>(count: &mut usize) -> ReplayResult<()> {
+    use rust::zernike as zk;
+    let ortho = zk::Normalisation::Orthonormal;
     emit::<T>(
         count,
         "zernike_rms",
