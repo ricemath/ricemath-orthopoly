@@ -812,7 +812,8 @@ require(re.search(r"<projectUrl>https://ricemath\.com/?</projectUrl>", spec), "p
 require("<dependency " not in spec, "the package lists no dependency")
 print("nuget package: metadata, version and native library are in place")
 PY
-dotnet build csharp/package-tests/RiceMath.Orthopoly.PackageTests.csproj --configuration Release --no-incremental -nologo -v quiet -p:PackageVersion="$CS_VERSION" -p:RestoreSources="$PWD/target/csharp/pkg"
+rm -rf target/csharp/pkgcache
+dotnet build csharp/package-tests/RiceMath.Orthopoly.PackageTests.csproj --configuration Release --no-incremental -nologo -v quiet -p:PackageVersion="$CS_VERSION" -p:RestorePackagesPath="$PWD/target/csharp/pkgcache" -p:RestoreSources="$PWD/target/csharp/pkg"
 env -u RICEMATH_ORTHOPOLY_LIB dotnet target/csharp/bin/RiceMath.Orthopoly.PackageTests/Release/net10.0/RiceMath.Orthopoly.Tests.dll target/csharp/fixture_results.tsv capi/include/ricemath_orthopoly.h csharp/README.md
 
 step "nuget.yml publishes only on a v tag, in environment nuget, with pinned actions and no foreign workflow"
