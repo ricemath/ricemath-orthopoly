@@ -2361,7 +2361,7 @@ END-CALL
 - A buffer is shorter than the call needs (status 3).
 ### recurrence_coefficients_u and recurrence_coefficients_propagate
 
-**In plain words:** The two numbers of `recurrence_coefficients`, with the uncertainty of the shape parameters `a` and `b` carried through. In COBOL the one call `rm_orthopoly_recurrence_coefficients_propagate` serves both `recurrence_coefficients_u` and `recurrence_coefficients_propagate`. Float version: `rm_orthopoly_recurrence_coefficients_propagate_f32`. The entry name is `RM-U-RECURRENCE-COEFFICIENTS-PROPAGATE` in `copy/rm-uncertain.cpy`.
+**In plain words:** The two numbers of `recurrence_coefficients`, with the uncertainty of the shape parameters `a` and `b` carried through. In COBOL the one call `rm_orthopoly_recurrence_coefficients_propagate` serves both `recurrence_coefficients_u` and `recurrence_coefficients_propagate`. Float version: `rm_orthopoly_recurrence_coefficients_propagate_f32`. The entry name is `RM-U-RECURRENCE-COEFFICIENTS-PROPAGATE` in `copy/rm-uncertain.cpy`. The C calls `rm_orthopoly_recurrence_coefficients_u` and `rm_orthopoly_recurrence_coefficients_f32_u` pass a structure by value, so COBOL uses the `_propagate` call for them.
 
 ```cobol
 CALL "rm_orthopoly_recurrence_coefficients_propagate"
