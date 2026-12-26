@@ -81,13 +81,27 @@ fn to_out<T: Float, const N: usize>(
     }
 }
 
+/// Copies two parts into a zero-terminated reason array without heap memory.
+/// Same result as `text_bytes` of the joined text: at most 63 bytes, then a zero.
+fn text_pair(first: &str, second: &str) -> [c_char; 64] {
+    let mut bytes = [0; 64];
+    for (dst, src) in bytes
+        .iter_mut()
+        .take(63)
+        .zip(first.bytes().chain(second.bytes()))
+    {
+        *dst = c_char::from_ne_bytes([src]);
+    }
+    bytes
+}
+
 fn uerror_detail(e: UncertainError) -> RmOrthopolyError {
     let mut d = blank(RM_ORTHOPOLY_UNKNOWN_ERROR);
     match e {
         UncertainError::BadStdDev { input } => {
             d.status = RM_ORTHOPOLY_BAD_STD_DEV;
             d.name = text_bytes("std_dev");
-            d.reason = text_bytes(&format!("{input} is negative, infinite or NaN"));
+            d.reason = text_pair(input, " is negative, infinite or NaN");
         }
         UncertainError::BadCorrelation { reason } => {
             d.status = RM_ORTHOPOLY_BAD_CORRELATION;
