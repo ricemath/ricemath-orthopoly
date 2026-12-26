@@ -30,41 +30,45 @@ const text = await readFile(
 const close = (got: number, want: number): boolean =>
   Math.abs(got - want) <= 1e-9 * Math.max(1, Math.abs(want));
 
+const sdOf = (g: number[]): number =>
+  Math.sqrt(g.reduce((s, gi, i): number => s + (gi * 0.001 * (i + 1)) ** 2, 0));
+
+// Checks one reference line; returns 1 when it was compared and 0 when it was skipped.
+const checkLine = (line: string): number => {
+  const [name = "", output = "", n = "", ins = "", grad = ""] = line.split("\t");
+  // The wasm build lacks these six recurrence alpha/beta functions; the Rust tests replay them.
+  if (EXCEL_SKIPPED_RECURRENCE.has(name)) return 0;
+  const inputs = ins.split(",").map(Number);
+  const gradient = grad.split(",").map(Number);
+  // Independent inputs: variance = sum of (g[i] u[i])^2, with u[i] = 0.001 (i + 1).
+  const sd = inputs.map((_, i): number => 0.001 * (i + 1));
+  const rows = (table[`${name}_with_derivative_u`] ?? ((): never[] => []))(
+    Number(n),
+    ...inputs,
+    ...sd,
+  );
+  const single = (table[`${name}_u`] ?? ((): never[] => []))(Number(n), ...inputs, ...sd);
+  assert.equal(rows.length, 2, line);
+  const plainPair = plainTable[`${name}_with_derivative`]?.(Number(n), ...inputs) as number[][];
+  if (output === "value") {
+    const row = single[0] ?? [];
+    if (row[2] !== "") return 0; // a near_limit case: its std_dev has a corner term
+    assert.equal(row[0], plainTable[name]?.(Number(n), ...inputs), `${line}: value bits`);
+    assert.ok(close(Number(row[1]), sdOf(gradient)), `${line}: std_dev`);
+  } else {
+    const row = rows[1] ?? [];
+    if (row[2] !== "") return 0;
+    assert.equal(row[0], plainPair[0]?.[1], `${line}: derivative bits`);
+    assert.ok(close(Number(row[1]), sdOf(gradient)), `${line}: derivative std_dev`);
+  }
+  return 1;
+};
+
 await test("Given the reference table, when the _U functions run, then std_dev and value agree", (): void => {
   let checked = 0;
-  let valueGradient: number[] = [];
-  const sdOf = (g: number[]): number =>
-    Math.sqrt(g.reduce((s, gi, i): number => s + (gi * 0.001 * (i + 1)) ** 2, 0));
   for (const line of text.split("\n")) {
     if (line === "" || line.startsWith("#")) continue;
-    const [name = "", output = "", n = "", ins = "", grad = ""] = line.split("\t");
-    // The wasm build lacks these six recurrence alpha/beta functions; the Rust tests replay them.
-    if (EXCEL_SKIPPED_RECURRENCE.has(name)) continue;
-    const inputs = ins.split(",").map(Number);
-    const gradient = grad.split(",").map(Number);
-    if (output === "value") valueGradient = gradient;
-    // Independent inputs: variance = sum of (g[i] u[i])^2, with u[i] = 0.001 (i + 1).
-    const sd = inputs.map((_, i): number => 0.001 * (i + 1));
-    const rows = (table[`${name}_with_derivative_u`] ?? ((): never[] => []))(
-      Number(n),
-      ...inputs,
-      ...sd,
-    );
-    const single = (table[`${name}_u`] ?? ((): never[] => []))(Number(n), ...inputs, ...sd);
-    assert.equal(rows.length, 2, line);
-    const plainPair = plainTable[`${name}_with_derivative`]?.(Number(n), ...inputs) as number[][];
-    if (output === "value") {
-      const row = single[0] ?? [];
-      if (row[2] !== "") continue; // a near_limit case: its std_dev has a corner term
-      assert.equal(row[0], plainTable[name]?.(Number(n), ...inputs), `${line}: value bits`);
-      assert.ok(close(Number(row[1]), sdOf(valueGradient)), `${line}: std_dev`);
-    } else {
-      const row = rows[1] ?? [];
-      if (row[2] !== "") continue;
-      assert.equal(row[0], plainPair[0]?.[1], `${line}: derivative bits`);
-      assert.ok(close(Number(row[1]), sdOf(gradient)), `${line}: derivative std_dev`);
-    }
-    checked++;
+    checked += checkLine(line);
   }
   assert.ok(checked > 100, `checked ${String(checked)}`);
 });
