@@ -1,1 +1,2 @@
 start: read capi measured/uncertain headers; plan: C# Measured types + overloads over _propagate/_u C fns, tests, README, guide section.
+t+8min: design: csharp/src/Measured.cs (propagate natives, Measured overloads), fix Names.Candidates to skip Measured, ErrorKind new kinds, tests, README, guide
