@@ -4,3 +4,9 @@ export(op_eval, op_eval_derivative, op_eval_all, op_series, op_gauss, op_gauss_f
        op_family_check, op_family_support, op_family_is_symmetric,
        op_version, op_max_order, op_status_name)
 S3method(print, ricemath_uncertain_result)
+export(op_assoc_legendre, op_assoc_legendre_dtheta, op_assoc_legendre_all,
+       op_complex_spherical_harmonic, op_real_spherical_harmonic,
+       op_zernike_radial, op_zernike_radial_derivative, op_zernike, op_zernike_gradient,
+       op_zernike_wavefront, op_zernike_wavefront_gradient, op_zernike_fit,
+       op_zernike_rms, op_zernike_rms_total, op_zernike_index_to_nm, op_zernike_nm_to_index,
+       op_zernike_fit_work_len)

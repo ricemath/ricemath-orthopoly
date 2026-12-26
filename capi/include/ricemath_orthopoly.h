@@ -210,6 +210,74 @@ int32_t rm_orthopoly_stieltjes_f32(const float *nodes, const float *weights, siz
  * requires 1 <= m <= n; statuses 0,1,2,3,4,5,6. */
 int32_t rm_orthopoly_lanczos(const double *nodes, const double *weights, size_t n, double *alpha, double *beta, size_t m, double *work, rm_orthopoly_error *detail);
 int32_t rm_orthopoly_lanczos_f32(const float *nodes, const float *weights, size_t n, float *alpha, float *beta, size_t m, float *work, rm_orthopoly_error *detail);
+/* assoc_legendre_p(l, m, x = cos(theta)); phase 0 = Condon-Shortley, 1 = omitted; statuses 0,1,2,6. */
+int32_t rm_orthopoly_assoc_legendre_p(size_t l, size_t m, double x, int32_t phase, double *out, rm_orthopoly_error *detail);
+int32_t rm_orthopoly_assoc_legendre_p_f32(size_t l, size_t m, float x, int32_t phase, float *out, rm_orthopoly_error *detail);
+/* assoc_legendre_p value and derivative in theta; statuses 0,1,2,6. */
+int32_t rm_orthopoly_assoc_legendre_p_with_dtheta(size_t l, size_t m, double theta, int32_t phase, double *value, double *dtheta, rm_orthopoly_error *detail);
+int32_t rm_orthopoly_assoc_legendre_p_with_dtheta_f32(size_t l, size_t m, float theta, int32_t phase, float *value, float *dtheta, rm_orthopoly_error *detail);
+/* assoc_legendre_p table out[l*(l+1)/2+m], len = (lmax+1)*(lmax+2)/2; statuses 0,1,2,3,6. */
+int32_t rm_orthopoly_assoc_legendre_p_all(size_t lmax, double x, int32_t phase, double *out, size_t len, rm_orthopoly_error *detail);
+int32_t rm_orthopoly_assoc_legendre_p_all_f32(size_t lmax, float x, int32_t phase, float *out, size_t len, rm_orthopoly_error *detail);
+/* assoc_legendre_p_orthonormal(l, m, x = cos(theta)); phase 0 = Condon-Shortley, 1 = omitted; statuses 0,1,2,6. */
+int32_t rm_orthopoly_assoc_legendre_p_orthonormal(size_t l, size_t m, double x, int32_t phase, double *out, rm_orthopoly_error *detail);
+int32_t rm_orthopoly_assoc_legendre_p_orthonormal_f32(size_t l, size_t m, float x, int32_t phase, float *out, rm_orthopoly_error *detail);
+/* assoc_legendre_p_orthonormal value and derivative in theta; statuses 0,1,2,6. */
+int32_t rm_orthopoly_assoc_legendre_p_orthonormal_with_dtheta(size_t l, size_t m, double theta, int32_t phase, double *value, double *dtheta, rm_orthopoly_error *detail);
+int32_t rm_orthopoly_assoc_legendre_p_orthonormal_with_dtheta_f32(size_t l, size_t m, float theta, int32_t phase, float *value, float *dtheta, rm_orthopoly_error *detail);
+/* assoc_legendre_p_orthonormal table out[l*(l+1)/2+m], len = (lmax+1)*(lmax+2)/2; statuses 0,1,2,3,6. */
+int32_t rm_orthopoly_assoc_legendre_p_orthonormal_all(size_t lmax, double x, int32_t phase, double *out, size_t len, rm_orthopoly_error *detail);
+int32_t rm_orthopoly_assoc_legendre_p_orthonormal_all_f32(size_t lmax, float x, int32_t phase, float *out, size_t len, rm_orthopoly_error *detail);
+/* assoc_legendre_p_schmidt(l, m, x = cos(theta)); phase 0 = Condon-Shortley, 1 = omitted; statuses 0,1,2,6. */
+int32_t rm_orthopoly_assoc_legendre_p_schmidt(size_t l, size_t m, double x, int32_t phase, double *out, rm_orthopoly_error *detail);
+int32_t rm_orthopoly_assoc_legendre_p_schmidt_f32(size_t l, size_t m, float x, int32_t phase, float *out, rm_orthopoly_error *detail);
+/* assoc_legendre_p_schmidt value and derivative in theta; statuses 0,1,2,6. */
+int32_t rm_orthopoly_assoc_legendre_p_schmidt_with_dtheta(size_t l, size_t m, double theta, int32_t phase, double *value, double *dtheta, rm_orthopoly_error *detail);
+int32_t rm_orthopoly_assoc_legendre_p_schmidt_with_dtheta_f32(size_t l, size_t m, float theta, int32_t phase, float *value, float *dtheta, rm_orthopoly_error *detail);
+/* assoc_legendre_p_schmidt table out[l*(l+1)/2+m], len = (lmax+1)*(lmax+2)/2; statuses 0,1,2,3,6. */
+int32_t rm_orthopoly_assoc_legendre_p_schmidt_all(size_t lmax, double x, int32_t phase, double *out, size_t len, rm_orthopoly_error *detail);
+int32_t rm_orthopoly_assoc_legendre_p_schmidt_all_f32(size_t lmax, float x, int32_t phase, float *out, size_t len, rm_orthopoly_error *detail);
+/* Complex spherical harmonic (re, im); statuses 0,1,2,6. */
+int32_t rm_orthopoly_complex_spherical_harmonic(size_t l, ptrdiff_t m, double theta, double phi, int32_t phase, double *re, double *im, rm_orthopoly_error *detail);
+int32_t rm_orthopoly_complex_spherical_harmonic_f32(size_t l, ptrdiff_t m, float theta, float phi, int32_t phase, float *re, float *im, rm_orthopoly_error *detail);
+/* Real spherical harmonic; statuses 0,1,2,6. */
+int32_t rm_orthopoly_real_spherical_harmonic(size_t l, ptrdiff_t m, double theta, double phi, int32_t phase, double *out, rm_orthopoly_error *detail);
+int32_t rm_orthopoly_real_spherical_harmonic_f32(size_t l, ptrdiff_t m, float theta, float phi, int32_t phase, float *out, rm_orthopoly_error *detail);
+/* Radial Zernike polynomial, rho in [0, 1]; statuses 0,1,2,6. */
+int32_t rm_orthopoly_zernike_radial(size_t n, ptrdiff_t m, double rho, double *out, rm_orthopoly_error *detail);
+int32_t rm_orthopoly_zernike_radial_f32(size_t n, ptrdiff_t m, float rho, float *out, rm_orthopoly_error *detail);
+/* Radial Zernike polynomial and derivative in rho; statuses 0,1,2,6. */
+int32_t rm_orthopoly_zernike_radial_with_derivative(size_t n, ptrdiff_t m, double rho, double *value, double *derivative, rm_orthopoly_error *detail);
+int32_t rm_orthopoly_zernike_radial_with_derivative_f32(size_t n, ptrdiff_t m, float rho, float *value, float *derivative, rm_orthopoly_error *detail);
+/* Zernike polynomial at polar (rho, theta); norm 0 = unit, 1 = orthonormal; statuses 0,1,2,6. */
+int32_t rm_orthopoly_zernike(size_t n, ptrdiff_t m, double rho, double theta, int32_t norm, double *out, rm_orthopoly_error *detail);
+int32_t rm_orthopoly_zernike_f32(size_t n, ptrdiff_t m, float rho, float theta, int32_t norm, float *out, rm_orthopoly_error *detail);
+/* Zernike value and Cartesian gradient; statuses 0,1,2,6. */
+int32_t rm_orthopoly_zernike_with_gradient(size_t n, ptrdiff_t m, double x, double y, int32_t norm, double *value, double *dx, double *dy, rm_orthopoly_error *detail);
+int32_t rm_orthopoly_zernike_with_gradient_f32(size_t n, ptrdiff_t m, float x, float y, int32_t norm, float *value, float *dx, float *dy, rm_orthopoly_error *detail);
+/* Wavefront sum; order 0 = OSA, 1 = Noll; statuses 0,1,2,4,6. */
+int32_t rm_orthopoly_zernike_wavefront(const double *coeffs, size_t ncoeffs, int32_t order, int32_t norm, double rho, double theta, double *out, rm_orthopoly_error *detail);
+int32_t rm_orthopoly_zernike_wavefront_f32(const float *coeffs, size_t ncoeffs, int32_t order, int32_t norm, float rho, float theta, float *out, rm_orthopoly_error *detail);
+/* Wavefront value and Cartesian gradient; statuses 0,1,2,4,6. */
+int32_t rm_orthopoly_zernike_wavefront_with_gradient(const double *coeffs, size_t ncoeffs, int32_t order, int32_t norm, double x, double y, double *value, double *dx, double *dy, rm_orthopoly_error *detail);
+int32_t rm_orthopoly_zernike_wavefront_with_gradient_f32(const float *coeffs, size_t ncoeffs, int32_t order, int32_t norm, float x, float y, float *value, float *dx, float *dy, rm_orthopoly_error *detail);
+/* Least-squares fit; work has (ncoeffs+1)^2 items; statuses 0,1,2,3,4,6. */
+int32_t rm_orthopoly_zernike_fit(int32_t order, int32_t norm, const double *xs, const double *ys, const double *values, size_t npoints, double *coeffs, size_t ncoeffs, double *work, size_t nwork, rm_orthopoly_error *detail);
+int32_t rm_orthopoly_zernike_fit_f32(int32_t order, int32_t norm, const float *xs, const float *ys, const float *values, size_t npoints, float *coeffs, size_t ncoeffs, float *work, size_t nwork, rm_orthopoly_error *detail);
+/* Rms wavefront error, piston left out; statuses 0,1,2,4,6. */
+int32_t rm_orthopoly_zernike_rms(const double *coeffs, size_t ncoeffs, int32_t order, int32_t norm, double *out, rm_orthopoly_error *detail);
+int32_t rm_orthopoly_zernike_rms_f32(const float *coeffs, size_t ncoeffs, int32_t order, int32_t norm, float *out, rm_orthopoly_error *detail);
+/* Rms wavefront error, piston kept; statuses 0,1,2,4,6. */
+int32_t rm_orthopoly_zernike_rms_total(const double *coeffs, size_t ncoeffs, int32_t order, int32_t norm, double *out, rm_orthopoly_error *detail);
+int32_t rm_orthopoly_zernike_rms_total_f32(const float *coeffs, size_t ncoeffs, int32_t order, int32_t norm, float *out, rm_orthopoly_error *detail);
+/* Work length for the zernike fit calls, (ncoeffs + 1)^2; no status return. */
+size_t rm_orthopoly_zernike_fit_work_len(size_t ncoeffs);
+/* Index j to (n, m); statuses 0,1,2,6. */
+int32_t rm_orthopoly_zernike_osa_to_nm(size_t j, size_t *n, ptrdiff_t *m, rm_orthopoly_error *detail);
+int32_t rm_orthopoly_zernike_noll_to_nm(size_t j, size_t *n, ptrdiff_t *m, rm_orthopoly_error *detail);
+/* (n, m) to index j; statuses 0,1,2,6. */
+int32_t rm_orthopoly_zernike_nm_to_osa(size_t n, ptrdiff_t m, size_t *j, rm_orthopoly_error *detail);
+int32_t rm_orthopoly_zernike_nm_to_noll(size_t n, ptrdiff_t m, size_t *j, rm_orthopoly_error *detail);
 /* Static status name ("unknown" for unrecognized codes); no status return. */
 const char *rm_orthopoly_status_name(int32_t status);
 /* Static core version string; no status return. */

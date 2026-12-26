@@ -15,6 +15,28 @@ except ImportError:
 from ._family import Family
 
 BACKEND: str = "pyo3" if _backend.__name__.endswith("_native_pyo3") else "ctypes"
-_names = sorted({n for n in dir(_backend) if not n.startswith("_") and n != "BACKEND"} | {"Family"})
-_public = {name: getattr(_backend, name) for name in _names} | {"Family": Family}
+_extra: dict[str, object] = {}
+if BACKEND == "pyo3":
+    # The compiled module has no Legendre or Zernike calls yet; use the ctypes ones.
+    try:
+        from . import _special
+
+        _extra = {
+            **_special.FUNCTIONS,
+            "Phase": _special.Phase,
+            "Norm": _special.Norm,
+            "Order": _special.Order,
+        }
+    except (ImportError, OSError):
+        _extra = {}
+_names = sorted(
+    {n for n in dir(_backend) if not n.startswith("_") and n != "BACKEND"}
+    | {"Family"}
+    | set(_extra)
+)
+_public = (
+    {name: getattr(_backend, name) for name in _names if name not in _extra}
+    | {"Family": Family}
+    | _extra
+)
 globals().update(_public, __version__=_backend.__version__, __all__=[*_names, "__version__"])

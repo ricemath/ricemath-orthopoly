@@ -132,7 +132,14 @@ fn expected_exports() -> BTreeSet<&'static str> {
 #[test]
 fn header_declares_all_exports() {
     let header = include_str!("../include/ricemath_orthopoly.h");
-    let expected = expected_exports();
+    let mut expected = expected_exports();
+    // The orthopoly special-function exports live in capi/src/special.rs; every name there is exported.
+    let special = include_str!("../src/special.rs");
+    for word in special.split(|c: char| !(c.is_ascii_alphanumeric() || c == '_')) {
+        if word.starts_with("rm_orthopoly_") {
+            expected.insert(word);
+        }
+    }
     let mut declared = BTreeSet::new();
     for line in header.lines() {
         if let Some((prefix, _)) = line.split_once('(') {

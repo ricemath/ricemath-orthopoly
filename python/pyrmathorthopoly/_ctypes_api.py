@@ -1,7 +1,7 @@
 # Copyright 2026 Kevin J. Rice
 """Classical orthogonal polynomial evaluation through the native C library."""
 
-from . import _errors, _evaluate, _native, _rules, _uncertain
+from . import _errors, _evaluate, _native, _rules, _special, _uncertain
 
 __version__: str = _native.LIB.rm_orthopoly_version().decode()
 __all__: list[str]
@@ -15,4 +15,5 @@ _public.update(
     NearLimitWarning=_uncertain.NearLimitWarning, UncertainResult=_uncertain.UncertainResult
 )
 _public.update(_rules.FUNCTIONS, Family=Family)
+_public.update(_special.FUNCTIONS, Phase=_special.Phase, Norm=_special.Norm, Order=_special.Order)
 globals().update(_public, __all__=[*_public, "max_order", "__version__"])

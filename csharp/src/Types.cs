@@ -160,3 +160,45 @@ public readonly record struct MonicPairs(double[] Alpha, double[] Beta);
 
 /// <summary>Monic recurrence pairs (single precision).</summary>
 public readonly record struct MonicPairsF32(float[] Alpha, float[] Beta);
+
+/// <summary>Sign convention of the associated Legendre functions and spherical harmonics.</summary>
+public enum Phase
+{
+    /// <summary>With the Condon-Shortley phase (-1)^m.</summary>
+    CondonShortley = 0,
+    /// <summary>Without the Condon-Shortley phase.</summary>
+    Omitted = 1,
+}
+
+/// <summary>Normalisation of the Zernike polynomials.</summary>
+public enum ZernikeNorm
+{
+    /// <summary>Unit: the value is 1 at rho = 1, theta = 0 for m >= 0.</summary>
+    Unit = 0,
+    /// <summary>Orthonormal over the unit disc.</summary>
+    Orthonormal = 1,
+}
+
+/// <summary>Order of the single index of the Zernike terms.</summary>
+public enum ZernikeOrder
+{
+    /// <summary>OSA / ANSI index.</summary>
+    Osa = 0,
+    /// <summary>Noll index.</summary>
+    Noll = 1,
+}
+
+/// <summary>A complex value.</summary>
+public readonly record struct SphericalValue(double Re, double Im);
+
+/// <summary>A complex value (single precision).</summary>
+public readonly record struct SphericalF32Value(float Re, float Im);
+
+/// <summary>A value and its Cartesian gradient.</summary>
+public readonly record struct Gradient(double Value, double Dx, double Dy);
+
+/// <summary>A value and its Cartesian gradient (single precision).</summary>
+public readonly record struct GradientF32(float Value, float Dx, float Dy);
+
+/// <summary>The radial degree n and the azimuthal order m of a Zernike term.</summary>
+public readonly record struct ZernikeIndex(nuint N, nint M);
