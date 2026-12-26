@@ -6,6 +6,14 @@ import { setEngine } from "../src/engine.ts";
 import * as plain from "../src/functions.ts";
 import * as u from "../src/uncertain.ts";
 
+const EXCEL_SKIPPED_RECURRENCE = new Set<string>([
+  "recurrence_gegenbauer_alpha",
+  "recurrence_gegenbauer_beta",
+  "recurrence_jacobi_alpha",
+  "recurrence_jacobi_beta",
+  "recurrence_laguerre_alpha",
+  "recurrence_laguerre_beta",
+]);
 const path = "target/wasm/ricemath_orthopoly_wasm.wasm"; /*TMP*/
 assert.ok(path, "RICEMATH_ORTHOPOLY_WASM must name the wasm module");
 const wrapper = await load(await readFile(path));
@@ -30,6 +38,8 @@ await test("Given the reference table, when the _U functions run, then std_dev a
   for (const line of text.split("\n")) {
     if (line === "" || line.startsWith("#")) continue;
     const [name = "", output = "", n = "", ins = "", grad = ""] = line.split("\t");
+    // The wasm build lacks these six recurrence alpha/beta functions; the Rust tests replay them.
+    if (EXCEL_SKIPPED_RECURRENCE.has(name)) continue;
     const inputs = ins.split(",").map(Number);
     const gradient = grad.split(",").map(Number);
     if (output === "value") valueGradient = gradient;
