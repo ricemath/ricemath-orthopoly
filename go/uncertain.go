@@ -219,7 +219,7 @@ func nearSeams(s *Seams, in []Measured, u []float64) []int {
 }
 
 // worstSide compares all side combinations and returns the gradient with the largest spread.
-func worstSide(s *Seams, near []int, in []Measured, u []float64, corr [][]float64, g []float64) ([]float64, float64, string) {
+func worstSide(s *Seams, near []int, in []Measured, u []float64, corr [][]float64, g []float64) (grad []float64, spread float64, reason string) {
 	if s.Gradient == nil || s.Step < 0 || !isFinite(s.Step) {
 		return nil, 0, "the seam data are not valid"
 	}

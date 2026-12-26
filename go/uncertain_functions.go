@@ -99,12 +99,12 @@ func poly(n int, v []float64, coef jetCoef) jet {
 func kf(k int) float64 { return float64(k) }
 
 // The constants below use N=1; the arithmetic of a constant needs no more.
-func coefLegendre(k int, _ []jet) (jet, jet, jet) {
+func coefLegendre(k int, _ []jet) (first, second, third jet) {
 	k1 := kf(k + 1)
 	return cst(1, float64(2*k+1)/k1), cst(1, 0), cst(1, kf(k)/k1)
 }
 
-func coefChebT(k int, _ []jet) (jet, jet, jet) {
+func coefChebT(k int, _ []jet) (first, second, third jet) {
 	a := 2.0
 	if k == 0 {
 		a = 1
@@ -112,30 +112,32 @@ func coefChebT(k int, _ []jet) (jet, jet, jet) {
 	return cst(1, a), cst(1, 0), cst(1, 1)
 }
 
-func coefChebU(_ int, _ []jet) (jet, jet, jet) { return cst(1, 2), cst(1, 0), cst(1, 1) }
+func coefChebU(_ int, _ []jet) (first, second, third jet) { return cst(1, 2), cst(1, 0), cst(1, 1) }
 
-func coefHermiteH(k int, _ []jet) (jet, jet, jet) {
+func coefHermiteH(k int, _ []jet) (first, second, third jet) {
 	return cst(1, 2), cst(1, 0), cst(1, float64(2*kf(k)))
 }
 
-func coefHermiteHe(k int, _ []jet) (jet, jet, jet) { return cst(1, 1), cst(1, 0), cst(1, kf(k)) }
+func coefHermiteHe(k int, _ []jet) (first, second, third jet) {
+	return cst(1, 1), cst(1, 0), cst(1, kf(k))
+}
 
-func coefLaguerre(k int, _ []jet) (jet, jet, jet) {
+func coefLaguerre(k int, _ []jet) (first, second, third jet) {
 	k1 := kf(k + 1)
 	return cst(1, -1.0/k1), cst(1, float64(2*k+1)/k1), cst(1, kf(k)/k1)
 }
 
-func coefGenLaguerre(k int, v []jet) (jet, jet, jet) {
+func coefGenLaguerre(k int, v []jet) (first, second, third jet) {
 	k1 := cst(2, kf(k+1))
 	return cst(2, -1).div(k1), cst(2, float64(2*k+1)).add(v[0]).div(k1), cst(2, kf(k)).add(v[0]).div(k1)
 }
 
-func coefGegenbauer(k int, v []jet) (jet, jet, jet) {
+func coefGegenbauer(k int, v []jet) (first, second, third jet) {
 	j, next, two := cst(2, kf(k)), cst(2, kf(k+1)), cst(2, 2)
 	return two.mul(j.add(v[0])).div(next), cst(2, 0), j.add(two.mul(v[0])).sub(cst(2, 1)).div(next)
 }
 
-func coefJacobi(k int, v []jet) (jet, jet, jet) {
+func coefJacobi(k int, v []jet) (first, second, third jet) {
 	two, one := cst(3, 2), cst(3, 1)
 	alpha, beta := v[0], v[1]
 	sum := alpha.add(beta)
@@ -165,11 +167,11 @@ var (
 	ufnJacobi = ufn{[]string{"alpha", "beta", "x"}, []float64{-1, -1, math.NaN()}, []bool{false, false, false}, nil}
 )
 
-func withCoef(f ufn, c jetCoef) ufn { f.coef = c; return f }
+func withCoef(f *ufn, c jetCoef) *ufn { g := *f; g.coef = c; return &g }
 
 // outputs propagates the plain results through the shared Propagate code; grads[i] belongs to plain[i].
 // A hole at 0 is a seam with step 0 and the same gradient on both sides: it only warns.
-func (f ufn) outputs(in []Measured, corr [][]float64, plain []float64, grads [][]float64) ([]Propagated, error) {
+func (f *ufn) outputs(in []Measured, corr [][]float64, plain []float64, grads [][]float64) ([]Propagated, error) {
 	dom := Domain{Names: f.names, Lower: f.lower}
 	outs := make([]Output, len(plain))
 	for i := range plain {
@@ -195,7 +197,7 @@ func (f ufn) outputs(in []Measured, corr [][]float64, plain []float64, grads [][
 	return res, err
 }
 
-func (f ufn) measured(values, stdDevs []float64) ([]Measured, error) {
+func (f *ufn) measured(values, stdDevs []float64) ([]Measured, error) {
 	if len(values) != len(f.names) || len(stdDevs) != len(f.names) {
 		return nil, fmt.Errorf("orthopoly: expected %d values and %d standard deviations", len(f.names), len(f.names))
 	}
@@ -215,7 +217,7 @@ func values(in []Measured) []float64 {
 }
 
 // single runs the plain call first (its error wins, as in Rust), then the jets and the propagation.
-func (f ufn) single(n int, plain func(v []float64) (float64, error), in []Measured, corr [][]float64) (Propagated, error) {
+func (f *ufn) single(n int, plain func(v []float64) (float64, error), in []Measured, corr [][]float64) (Propagated, error) {
 	v := values(in)
 	val, err := plain(v)
 	if err != nil {
@@ -229,7 +231,7 @@ func (f ufn) single(n int, plain func(v []float64) (float64, error), in []Measur
 	return r[0], nil
 }
 
-func (f ufn) pair(n int, plain func(v []float64) (float64, float64, error), in []Measured, corr [][]float64) (PropagatedPair, error) {
+func (f *ufn) pair(n int, plain func(v []float64) (float64, float64, error), in []Measured, corr [][]float64) (PropagatedPair, error) {
 	v := values(in)
 	pv, pd, err := plain(v)
 	if err != nil {
@@ -244,17 +246,17 @@ func (f ufn) pair(n int, plain func(v []float64) (float64, float64, error), in [
 	return PropagatedPair{Value: r[0], Derivative: r[1]}, nil
 }
 
-func (f ufn) u(n int, plain func(v []float64) (float64, error), in ...Measured) (Uncertain, error) {
+func (f *ufn) u(n int, plain func(v []float64) (float64, error), in ...Measured) (Uncertain, error) {
 	r, err := f.single(n, plain, in, nil)
 	return r.Output, err
 }
 
-func (f ufn) up(n int, plain func(v []float64) (float64, float64, error), in ...Measured) (ValueDerivative, error) {
+func (f *ufn) up(n int, plain func(v []float64) (float64, float64, error), in ...Measured) (ValueDerivative, error) {
 	r, err := f.pair(n, plain, in, nil)
 	return ValueDerivative{r.Value.Output, r.Derivative.Output}, err
 }
 
-func (f ufn) prop(n int, plain func(v []float64) (float64, error), vals, sd []float64, corr [][]float64) (Propagated, error) {
+func (f *ufn) prop(n int, plain func(v []float64) (float64, error), vals, sd []float64, corr [][]float64) (Propagated, error) {
 	in, err := f.measured(vals, sd)
 	if err != nil {
 		return Propagated{}, err
@@ -262,7 +264,7 @@ func (f ufn) prop(n int, plain func(v []float64) (float64, error), vals, sd []fl
 	return f.single(n, plain, in, corr)
 }
 
-func (f ufn) propPair(n int, plain func(v []float64) (float64, float64, error), vals, sd []float64, corr [][]float64) (PropagatedPair, error) {
+func (f *ufn) propPair(n int, plain func(v []float64) (float64, float64, error), vals, sd []float64, corr [][]float64) (PropagatedPair, error) {
 	in, err := f.measured(vals, sd)
 	if err != nil {
 		return PropagatedPair{}, err
