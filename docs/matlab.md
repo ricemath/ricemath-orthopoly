@@ -1436,11 +1436,13 @@ All functions are in the package `ricemath.orthopoly`. Call them as `ricemath.or
 ### `recurrence_coefficients_u`
 
 - **In plain words:** Tells you the two recurrence numbers `alpha_k` and `beta_k` of `recurrence_coefficients` for family parameters with an uncertainty, together with the uncertainty of each result. Use it when a parameter of the family is a measured number.
+
 - **Call:** `recurrence_coefficients(family, a, b, k)`, where `a` or `b` (or both) is a measured scalar `struct` with the fields `value` and `std_dev`. `family` and `k` stay plain numbers. The result is a `struct` with the fields `alpha` and `beta`, each a measured result with `value`, `std_dev`, `gradient` (with respect to `a` and `b`) and `unavailable`. A bad `std_dev` throws `ricemath:orthopoly:bad_std_dev`; an invalid parameter throws `ricemath:orthopoly:invalid_input`.
 
 ### `recurrence_coefficients_propagate`
 
 - **In plain words:** Tells you `alpha_k` and `beta_k` with their uncertainty and the full gradient. Use it when the two family parameters are correlated or when you need the partial derivatives.
+
 - **Call:** the same call as `recurrence_coefficients_u`. The MATLAB binding passes the standard deviations with no correlation: `a` and `b` are independent. The gradient field holds the partial derivatives.
 
 ### `recurrence_table`

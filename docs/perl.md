@@ -1281,11 +1281,13 @@ alpha = 0.047619, beta = 0.204082
 ### `recurrence_coefficients_u`
 
 - **In plain words:** Tells you the two recurrence numbers `alpha_k` and `beta_k` of `recurrence_coefficients` for family parameters with an uncertainty, together with the uncertainty of each result. Use it when a parameter of the family is a measured number.
+
 - **Call:** `recurrence_coefficients_u($family, $k)`. The family is a name or an array reference such as `['jacobi', {value => 1, std_dev => 0.01}, 2]`; each parameter is a number or a hash reference with `value` and `std_dev`. It returns a hash reference with `alpha` and `beta`, each with `value`, `std_dev` and `gradient` (the partial derivatives for the parameters a and b). Single precision: `recurrence_coefficients_u_f32`.
 
 ### `recurrence_coefficients_propagate`
 
 - **In plain words:** Tells you `alpha_k` and `beta_k` with their uncertainty and the full gradient. Use it when the two family parameters are correlated or when you need the partial derivatives.
+
 - **Call:** `recurrence_coefficients_propagate($family, $k, \@values, \@std_devs, \@corr)`. The family is a name. `@values` and `@std_devs` hold the parameters a and b. `@corr` is a 2 by 2 array reference, or `undef` for independent inputs. It returns the same hash reference as `recurrence_coefficients_u`. Single precision: `recurrence_coefficients_propagate_f32`.
 
 ### `recurrence_table`
