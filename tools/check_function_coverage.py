@@ -1,6 +1,6 @@
 # Copyright 2026 Kevin J. Rice
 # SPDX-License-Identifier: MIT OR Apache-2.0
-"""Function coverage check: COBOL, Fortran and R against the C headers.
+"""Function coverage check: COBOL, Fortran, R and Ada against the C headers.
 
 Reads only source files of the repository (no logfile, no state file). A C function that a
 language lacks needs an entry in REASONS (one line of reason). The check fails for a missing
@@ -15,7 +15,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-LANGS = ("cobol", "fortran", "r")
+LANGS = ("cobol", "fortran", "r", "ada")
 NAME = r"rm_[a-z0-9_]+"
 
 R_COBOL_U = "listed under 'Not in this language' in cobol/README.md"
@@ -26,8 +26,29 @@ R_FORTRAN_U = (
     "(docs/uncertainty-scope.md)"
 )
 
+R_ADA_FAMILY = (
+    "a method of the Rust type Family; the Ada functions check the family inside each call "
+    "(docs/ada.md, Not in the Ada library)"
+)
+R_ADA_C_ONLY = (
+    "a C library helper (text or number of the build); Ada has the type Base.Error and "
+    "Base.Max_Order and needs no call"
+)
+
 # Static reasons: language -> C function -> one-line reason.
 REASONS = {
+    "ada": {
+        "rm_orthopoly_family_check": R_ADA_FAMILY,
+        "rm_orthopoly_family_check_f32": R_ADA_FAMILY,
+        "rm_orthopoly_family_is_symmetric": R_ADA_FAMILY,
+        "rm_orthopoly_family_is_symmetric_f32": R_ADA_FAMILY,
+        "rm_orthopoly_family_support": R_ADA_FAMILY,
+        "rm_orthopoly_family_support_f32": R_ADA_FAMILY,
+        "rm_orthopoly_max_order": R_ADA_C_ONLY,
+        "rm_orthopoly_note_text": R_ADA_C_ONLY,
+        "rm_orthopoly_status_name": R_ADA_C_ONLY,
+        "rm_orthopoly_version": R_ADA_C_ONLY,
+    },
     "cobol": {
         "rm_orthopoly_chebyshev_t_f32_u": R_COBOL_U,
         "rm_orthopoly_chebyshev_t_u": R_COBOL_U,
@@ -244,6 +265,24 @@ def language_names(root: Path, lang: str) -> set[str]:
         found = set(re.findall(r"\b" + NAME, read_all(root, ["fortran/src/*.f90"])))
         # The Fortran wrapper for a C `_u` call is named `_measured`.
         return found | {n[: -len("_measured")] + "_u" for n in found if n.endswith("_measured")}
+    if lang == "ada":
+        # An Ada subprogram has the C name without the prefix, the suffix _f32 (the type is
+        # a generic parameter) and, for a measured call, without the suffix _u or _propagate
+        # (these are overloads of the same name).
+        idents = {
+            m.lower()
+            for m in re.findall(
+                r"^\s+(?:procedure|function)\s+(\w+)",
+                read_all(root, ["ada/src/*.ads"]),
+                re.MULTILINE | re.IGNORECASE,
+            )
+        }
+        found = set()
+        for name in header_names(root):
+            base = name[len("rm_orthopoly_") :].replace("_f32", "")
+            if base in idents or re.sub(r"_(u|propagate)$", "", base) in idents:
+                found.add(name)
+        return found
     return expand_macros(read_all(root, ["r/src/*.c"])) | expand_macros(read_all(root, ["r/R/*.R"]))
 
 
@@ -283,6 +322,10 @@ def self_test() -> None:
         (root / "fortran" / "src" / "m.f90").write_text("rm_orthopoly_a\nrm_orthopoly_b\n")
         (root / "r" / "src").mkdir(parents=True)
         (root / "r" / "src" / "o.c").write_text("#define F(n) rm_orthopoly_##n\nF(a)\nF(b)\n")
+        (root / "ada" / "src").mkdir(parents=True)
+        (root / "ada" / "src" / "p.ads").write_text(
+            "   procedure A;\n   function B return Integer;\n"
+        )
         none = {}
         assert not check(root, none), "complete coverage passes"
         (root / "r" / "src" / "o.c").write_text("#define F(n) rm_orthopoly_##n\nF(a)\n")
@@ -293,6 +336,10 @@ def self_test() -> None:
         assert errs == ["r: stale reason for rm_orthopoly_a: the function now exists"], errs
         errs = check(root, {"r": {"rm_orthopoly_b": "why", "rm_orthopoly_zz": "why"}})
         assert errs == ["r: reason entry rm_orthopoly_zz is not in the C header"], errs
+        # Given a copy of the Ada folder without one function, then the check names it.
+        (root / "ada" / "src" / "p.ads").write_text("   procedure A;\n")
+        errs = [e for e in check(root, none) if e.startswith("ada:")]
+        assert errs == ["ada: missing function rm_orthopoly_b has no reason entry"], errs
     print("check_function_coverage: self-test passed")
 
 
@@ -307,7 +354,9 @@ def main(argv: list[str]) -> int:
         print(f"check_function_coverage: {line}", file=sys.stderr)
     if errors:
         return 1
-    print("check_function_coverage: each C function is in COBOL, Fortran and R or has a reason")
+    print(
+        "check_function_coverage: each C function is in COBOL, Fortran, R and Ada or has a reason"
+    )
     return 0
 
 

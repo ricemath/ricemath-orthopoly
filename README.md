@@ -1,6 +1,6 @@
 # ricemath-orthopoly
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-orthopoly/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-orthopoly/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-orthopoly/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-orthopoly/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-orthopoly/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-orthopoly/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-orthopoly/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-orthopoly/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-orthopoly/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-orthopoly/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-orthopoly/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-orthopoly/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-orthopoly/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-orthopoly/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-orthopoly/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-orthopoly/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#vb) | [COBOL](https://github.com/ricemath/ricemath-orthopoly/blob/main/cobol/README.md)
 
 This library does two jobs with special families of curves called orthogonal polynomials. First, it gives you the values of those curves at any point. Second, it gives you short lists of points and factors, called Gauss rules, to find the area under a curve. Engineers, scientists and data analysts use it when they must integrate or fit a smooth curve and do not want to compute it at thousands of points. For example, suppose each computation of your curve takes a long time. A Gauss rule with 5 points lets you compute the curve only 5 times, multiply each result by its factor and add them. For a smooth curve, the sum is very close to the true area. The library works on small devices, makes no memory requests and gives the same result on every platform.
 
@@ -13,7 +13,7 @@ It uses three-term recurrences, Golub–Welsch, Clenshaw summation, Stieltjes an
 - It supports `f32` and `f64`.
 - All transcendental math uses `libm`. See [platform checks and limitations](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/platforms.md).
 
-There is also a native Ada port. Install it with `alr with ricemath_orthopoly` and read the [Ada page](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/ada.md).
+There is also a native Ada port. The package is not on the Alire index yet. To use it today, build it from the source with the steps on the [Ada page](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/ada.md).
 
 ## Install
 
@@ -2335,7 +2335,7 @@ The index lists each free function that [the crate root](https://github.com/rice
 
 ## Uncertain numbers
 
-Each function of this part takes numbers with an uncertainty: one `Measured` value (a number and its standard deviation) for each real input, in the order of the plain call. The plain call is not changed. The standard deviation of the result follows from the exact partial derivatives; a standard deviation of 0 marks an exact input. A `near_limit` warning never stops the result, and an output that cannot be given is marked unavailable with a reason. No polynomial here has a jump: each one is smooth in every input, so the only unavailable output is an overflow of the recurrence.
+See the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/guide/numbers-with-an-uncertainty.md) for a plain and an uncertain call side by side. Each function of this part takes numbers with an uncertainty: one `Measured` value (a number and its standard deviation) for each real input, in the order of the plain call. The plain call is not changed. The standard deviation of the result follows from the exact partial derivatives; a standard deviation of 0 marks an exact input. A `near_limit` warning never stops the result, and an output that cannot be given is marked unavailable with a reason. No polynomial here has a jump: each one is smooth in every input, so the only unavailable output is an overflow of the recurrence.
 ### chebyshev_t_u
 
 **In plain words:** Tells you the value of `chebyshev_t` for inputs with an uncertainty, together with the uncertainty of the result. Use it when each input is a measured number; the plain call stays the right choice when it is not.
@@ -3181,6 +3181,17 @@ Each function of this part takes numbers with an uncertainty: one `Measured` val
 
 **Method:** It differentiates the recurrence twice and combines the partial derivatives.
 
+## Numbers with an uncertainty
+
+Use this section when your inputs are measured and each has a standard deviation. The plain call above does not change. For an uncertain call, give one `Measured` number (value and standard deviation) for each real input, in the order of the plain call:
+
+```rust
+let plain = legendre_p(2, 0.5_f64)?;
+let measured = legendre_p_u(2, Measured::new(0.5_f64, 0.1)?)?;
+```
+
+The value of `measured` has the same bits as `plain`. It also has a `std_dev`. See the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 ## Errors
 
 `Error` is a non-exhaustive enum. It implements `Display` and `core::error::Error`.
@@ -3224,7 +3235,7 @@ Input rules:
 
 ## Accuracy
 
-The [validation report](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/validation-report.json) records 45 routines for each of `f64` and `f32`.
+The [validation report](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/validation-report.json) lists each routine that has reference rows, for `f64` and for `f32`.
 The counts include repeated test replays across routines.
 
 What was compared:
@@ -3299,3 +3310,7 @@ Ask a question or report a fault on [the issues page](https://github.com/ricemat
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-orthopoly/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-orthopoly/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+<!-- bibliography:begin -->
+Sources: 42 of 117 public functions show a complete source and method; the others are listed with a reason in [docs/missing-citations.txt](docs/missing-citations.txt). See the [bibliography](docs/pages/bibliography.md).
+<!-- bibliography:end -->

@@ -1,5 +1,8 @@
 //! Checks for the undergraduate function guide; no external test dependency.
 
+mod tool_present;
+use tool_present::tool_present;
+
 const GUIDE: &str = include_str!("../docs/pages/functions.md");
 
 fn entries() -> Vec<(&'static str, &'static str)> {
@@ -167,6 +170,9 @@ fn complete_guide_terminology() {
 #[test]
 #[ignore = "requires HTTP access; the project gate is offline"]
 fn reading_links_resolve_to_english_articles() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     // Check response metadata only: reading links are not mathematical sources.
     let script = r"
 import concurrent.futures

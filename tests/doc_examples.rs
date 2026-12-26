@@ -11,6 +11,7 @@ fn readme_sections_and_root_function_index() {
         "## Quick start",
         "## Functions",
         "## Uncertain numbers",
+        "## Numbers with an uncertainty",
         "## Errors",
         "## Number types",
         "## Accuracy",

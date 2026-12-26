@@ -99,6 +99,12 @@ impl<T: Float> Family<T> {
     ///
     /// [`Self::support`] gives the interval; [`Self::is_symmetric`] reports evenness.
     /// [`crate::recurrence_coefficients`] computes coefficients after validation.
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/family.md#familycheck`
+    /// - NIST Digital Library of Mathematical Functions (DLMF), `Table 18.3.1; read 2026-11-29` (range; read directly)
+    /// - Status: complete
     pub fn check(&self) -> Result<(), Error> {
         let minus_one = -T::ONE;
         match *self {
@@ -159,6 +165,12 @@ impl<T: Float> Family<T> {
     /// # See also
     ///
     /// [`Self::check`] validates parameters; [`Self::is_symmetric`] checks evenness.
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/family.md#familysupport`
+    /// - NIST Digital Library of Mathematical Functions (DLMF), `Table 18.3.1; read 2026-11-29` (range; read directly)
+    /// - Status: complete
     pub fn support(&self) -> (T, T) {
         match self {
             Self::HermiteH | Self::HermiteHe => (-T::INFINITY, T::INFINITY),
@@ -200,6 +212,12 @@ impl<T: Float> Family<T> {
     ///
     /// [`Self::check`] validates parameters; [`Self::support`] gives the interval.
     /// [`crate::recurrence_coefficients`] returns the monic coefficients.
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/family.md#familyis_symmetric`
+    /// - NIST Digital Library of Mathematical Functions (DLMF), `Table 18.3.1; read 2026-11-29` (range; read directly)
+    /// - Status: complete
     pub fn is_symmetric(&self) -> bool {
         match *self {
             Self::Laguerre { .. } => false,

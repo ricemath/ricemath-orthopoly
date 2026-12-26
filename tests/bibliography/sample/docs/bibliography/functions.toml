@@ -1,0 +1,13 @@
+["f"]
+kind = "published"
+method = "docs/methods/m.md#f"
+refs = [
+  {work = "read1999", locator = "eq. 1", read = "direct", role = "formula"},
+]
+
+["g"]
+kind = "algorithm"
+method = "docs/methods/m.md#g"
+refs = [
+  {work = "unread2000", locator = "missing", read = "none", role = "algorithm"},
+]

@@ -53,6 +53,13 @@ pub(crate) fn coef_u<T: Float>(_k: usize) -> (T, T, T) {
 /// # See also
 ///
 /// [`chebyshev_t_with_derivative`] also returns the slope. [`chebyshev_t_all`] fills consecutive degrees. [`crate::chebyshev_u`] uses the second kind.
+///
+/// # References
+///
+/// - Method: `docs/methods/chebyshev.md#chebyshev_t`
+/// - NIST Digital Library of Mathematical Functions (DLMF), `eq. 18.9.1, Table 18.9.1; read 2026-11-29` (formula; read directly)
+/// - NIST Digital Library of Mathematical Functions (DLMF), `Table 18.3.1; read 2026-11-29` (range; read directly)
+/// - Status: complete
 pub fn chebyshev_t<T: Float>(n: usize, x: T) -> Result<T, Error> {
     check_order("n", n)?;
     check_finite("x", x)?;
@@ -94,6 +101,12 @@ pub fn chebyshev_t<T: Float>(n: usize, x: T) -> Result<T, Error> {
 /// # See also
 ///
 /// [`chebyshev_t`] evaluates one degree. [`chebyshev_t_all`] fills consecutive degrees. [`crate::chebyshev_u`] uses the second kind.
+///
+/// # References
+///
+/// - Method: `docs/methods/chebyshev.md#chebyshev_t_with_derivative`
+/// - NIST Digital Library of Mathematical Functions (DLMF), `eq. 18.9.21; read 2026-11-29` (see-also; read directly)
+/// - Status: complete
 pub fn chebyshev_t_with_derivative<T: Float>(n: usize, x: T) -> Result<(T, T), Error> {
     check_order("n", n)?;
     check_finite("x", x)?;
@@ -135,6 +148,11 @@ pub fn chebyshev_t_with_derivative<T: Float>(n: usize, x: T) -> Result<(T, T), E
 /// # See also
 ///
 /// [`chebyshev_t`] evaluates one degree. [`chebyshev_t_with_derivative`] also returns the slope. [`crate::chebyshev_u`] uses the second kind.
+///
+/// # References
+///
+/// - Same method as `chebyshev_t`; see its sources.
+/// - Status: complete
 pub fn chebyshev_t_all<T: Float>(x: T, out: &mut [T]) -> Result<(), Error> {
     check_slice("out", out.len(), 1)?;
     check_finite("x", x)?;
@@ -177,6 +195,13 @@ pub fn chebyshev_t_all<T: Float>(x: T, out: &mut [T]) -> Result<(), Error> {
 /// # See also
 ///
 /// [`chebyshev_u_with_derivative`] also returns the slope. [`chebyshev_u_all`] fills consecutive degrees. [`crate::chebyshev_t`] uses the first kind.
+///
+/// # References
+///
+/// - Method: `docs/methods/chebyshev.md#chebyshev_u`
+/// - NIST Digital Library of Mathematical Functions (DLMF), `eq. 18.9.1, Table 18.9.1; read 2026-11-29` (formula; read directly)
+/// - NIST Digital Library of Mathematical Functions (DLMF), `Table 18.3.1; read 2026-11-29` (range; read directly)
+/// - Status: complete
 pub fn chebyshev_u<T: Float>(n: usize, x: T) -> Result<T, Error> {
     check_order("n", n)?;
     check_finite("x", x)?;
@@ -218,6 +243,12 @@ pub fn chebyshev_u<T: Float>(n: usize, x: T) -> Result<T, Error> {
 /// # See also
 ///
 /// [`chebyshev_u`] evaluates one degree. [`chebyshev_u_all`] fills consecutive degrees. [`crate::chebyshev_t`] uses the first kind.
+///
+/// # References
+///
+/// - Method: `docs/methods/chebyshev.md#chebyshev_u_with_derivative`
+/// - NIST Digital Library of Mathematical Functions (DLMF), `eq. 18.9.19 with lambda = 1; read 2026-11-29` (see-also; read directly)
+/// - Status: complete
 pub fn chebyshev_u_with_derivative<T: Float>(n: usize, x: T) -> Result<(T, T), Error> {
     check_order("n", n)?;
     check_finite("x", x)?;
@@ -262,6 +293,11 @@ pub fn chebyshev_u_with_derivative<T: Float>(n: usize, x: T) -> Result<(T, T), E
 /// # See also
 ///
 /// [`chebyshev_u`] evaluates one degree. [`chebyshev_u_with_derivative`] also returns the slope. [`crate::chebyshev_t`] uses the first kind.
+///
+/// # References
+///
+/// - Same method as `chebyshev_u`; see its sources.
+/// - Status: complete
 pub fn chebyshev_u_all<T: Float>(x: T, out: &mut [T]) -> Result<(), Error> {
     check_slice("out", out.len(), 1)?;
     check_finite("x", x)?;

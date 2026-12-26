@@ -1,0 +1,410 @@
+# Register of the public functions; the form is in docs/bibliography/README.md.
+
+["assoc_legendre_p"]
+kind = "derived"
+method = "docs/methods/assoc_legendre.md#assoc_legendre_p"
+refs = []
+note = "Derived here from the definition; the Condon-Shortley phase and the Schmidt normalisation are named by method only (read none, locator missing)."
+
+["assoc_legendre_p_all"]
+kind = "same-as"
+of = "assoc_legendre_p"
+refs = []
+
+["assoc_legendre_p_orthonormal"]
+kind = "derived"
+method = "docs/methods/assoc_legendre.md#assoc_legendre_p_orthonormal"
+refs = []
+note = "Derived here from the definition; the Condon-Shortley phase and the Schmidt normalisation are named by method only (read none, locator missing)."
+
+["assoc_legendre_p_orthonormal_all"]
+kind = "same-as"
+of = "assoc_legendre_p_orthonormal"
+refs = []
+
+["assoc_legendre_p_orthonormal_with_dtheta"]
+kind = "derived"
+method = "docs/methods/assoc_legendre.md#assoc_legendre_p_orthonormal_with_dtheta"
+refs = []
+note = "Derived here from the definition; the Condon-Shortley phase and the Schmidt normalisation are named by method only (read none, locator missing)."
+
+["assoc_legendre_p_schmidt"]
+kind = "derived"
+method = "docs/methods/assoc_legendre.md#assoc_legendre_p_schmidt"
+refs = []
+note = "Derived here from the definition; the Condon-Shortley phase and the Schmidt normalisation are named by method only (read none, locator missing)."
+
+["assoc_legendre_p_schmidt_all"]
+kind = "same-as"
+of = "assoc_legendre_p_schmidt"
+refs = []
+
+["assoc_legendre_p_schmidt_with_dtheta"]
+kind = "derived"
+method = "docs/methods/assoc_legendre.md#assoc_legendre_p_schmidt_with_dtheta"
+refs = []
+note = "Derived here from the definition; the Condon-Shortley phase and the Schmidt normalisation are named by method only (read none, locator missing)."
+
+["assoc_legendre_p_with_dtheta"]
+kind = "derived"
+method = "docs/methods/assoc_legendre.md#assoc_legendre_p_with_dtheta"
+refs = []
+note = "Derived here from the definition; the Condon-Shortley phase and the Schmidt normalisation are named by method only (read none, locator missing)."
+
+["complex_spherical_harmonic"]
+kind = "derived"
+method = "docs/methods/assoc_legendre.md#complex_spherical_harmonic"
+refs = []
+note = "Derived here from the definition; the Condon-Shortley phase and the Schmidt normalisation are named by method only (read none, locator missing)."
+
+["real_spherical_harmonic"]
+kind = "derived"
+method = "docs/methods/assoc_legendre.md#real_spherical_harmonic"
+refs = []
+note = "Derived here from the definition; the Condon-Shortley phase and the Schmidt normalisation are named by method only (read none, locator missing)."
+
+["batch_kernel"]
+kind = "definition"
+method = "docs/methods/batch.md#batch_kernel"
+refs = []
+
+["chebyshev_series_batch"]
+kind = "same-as"
+of = "chebyshev_series"
+refs = []
+
+["eval_batch"]
+kind = "algorithm"
+method = "docs/methods/batch.md#eval_batch"
+refs = [
+  {work = "dlmf", locator = "eq. 18.9.1, Table 18.9.1; read 2026-11-29", read = "direct", role = "formula"},
+]
+note = "Lane-wise form of the recurrence of the family; the scalar fallback is recur::value."
+
+["legendre_series_batch"]
+kind = "same-as"
+of = "legendre_series"
+refs = []
+
+["chebyshev_t"]
+kind = "published"
+method = "docs/methods/chebyshev.md#chebyshev_t"
+refs = [
+  {work = "dlmf", locator = "eq. 18.9.1, Table 18.9.1; read 2026-11-29", read = "direct", role = "formula"},
+  {work = "dlmf", locator = "Table 18.3.1; read 2026-11-29", read = "direct", role = "range"},
+]
+
+["chebyshev_t_all"]
+kind = "same-as"
+of = "chebyshev_t"
+refs = []
+
+["chebyshev_t_with_derivative"]
+kind = "derived"
+method = "docs/methods/chebyshev.md#chebyshev_t_with_derivative"
+refs = [
+  {work = "dlmf", locator = "eq. 18.9.21; read 2026-11-29", read = "direct", role = "see-also"},
+]
+
+["chebyshev_u"]
+kind = "published"
+method = "docs/methods/chebyshev.md#chebyshev_u"
+refs = [
+  {work = "dlmf", locator = "eq. 18.9.1, Table 18.9.1; read 2026-11-29", read = "direct", role = "formula"},
+  {work = "dlmf", locator = "Table 18.3.1; read 2026-11-29", read = "direct", role = "range"},
+]
+
+["chebyshev_u_all"]
+kind = "same-as"
+of = "chebyshev_u"
+refs = []
+
+["chebyshev_u_with_derivative"]
+kind = "derived"
+method = "docs/methods/chebyshev.md#chebyshev_u_with_derivative"
+refs = [
+  {work = "dlmf", locator = "eq. 18.9.19 with lambda = 1; read 2026-11-29", read = "direct", role = "see-also"},
+]
+
+["lanczos"]
+kind = "algorithm"
+method = "docs/methods/discrete.md#lanczos"
+refs = [
+  {work = "gragg1984", locator = "missing", read = "none", role = "algorithm"},
+  {work = "gautschi2004", locator = "missing", read = "none", role = "algorithm"},
+  {work = "dlmf", locator = "eqs. 3.5.18, 3.5.20_1, 3.5.30, 3.5.31; read 2026-11-29", read = "direct", role = "see-also"},
+]
+note = "Gragg and Harrod 1984 and Gautschi 2004 describe the Lanczos method; neither was read."
+
+["stieltjes"]
+kind = "algorithm"
+method = "docs/methods/discrete.md#stieltjes"
+refs = [
+  {work = "gautschi2004", locator = "missing", read = "none", role = "algorithm"},
+  {work = "dlmf", locator = "eqs. 3.5.18, 3.5.20_1, 3.5.30, 3.5.31; read 2026-11-29", read = "direct", role = "see-also"},
+]
+note = "Gautschi 2004 describes the discrete Stieltjes procedure; it was not read."
+
+["Family::check"]
+kind = "definition"
+method = "docs/methods/family.md#familycheck"
+refs = [
+  {work = "dlmf", locator = "Table 18.3.1; read 2026-11-29", read = "direct", role = "range"},
+]
+
+["Family::is_symmetric"]
+kind = "definition"
+method = "docs/methods/family.md#familyis_symmetric"
+refs = [
+  {work = "dlmf", locator = "Table 18.3.1; read 2026-11-29", read = "direct", role = "range"},
+]
+
+["Family::support"]
+kind = "definition"
+method = "docs/methods/family.md#familysupport"
+refs = [
+  {work = "dlmf", locator = "Table 18.3.1; read 2026-11-29", read = "direct", role = "range"},
+]
+
+["gauss_chebyshev_t"]
+kind = "published"
+method = "docs/methods/gauss_chebyshev.md#gauss_chebyshev_t"
+refs = [
+  {work = "dlmf", locator = "eqs. 3.5.22, 3.5.23, 3.5.24; read 2026-11-29", read = "direct", role = "formula"},
+]
+
+["gauss_chebyshev_u"]
+kind = "published"
+method = "docs/methods/gauss_chebyshev.md#gauss_chebyshev_u"
+refs = [
+  {work = "dlmf", locator = "eqs. 3.5.22, 3.5.23, 3.5.24; read 2026-11-29", read = "direct", role = "formula"},
+]
+
+["gauss_gegenbauer"]
+kind = "algorithm"
+method = "docs/methods/gauss_classical.md#gauss_gegenbauer"
+refs = [
+  {work = "dlmf", locator = "eqs. 3.5.18, 3.5.20_1, 3.5.30, 3.5.31; read 2026-11-29", read = "direct", role = "formula"},
+  {work = "golub1969", locator = "missing", read = "none", role = "algorithm"},
+]
+note = "Same as gauss_from_recurrence once the recurrence table is built; the QL step is not from a read source."
+
+["gauss_gen_laguerre"]
+kind = "algorithm"
+method = "docs/methods/gauss_classical.md#gauss_gen_laguerre"
+refs = [
+  {work = "dlmf", locator = "eqs. 3.5.18, 3.5.20_1, 3.5.30, 3.5.31; read 2026-11-29", read = "direct", role = "formula"},
+  {work = "dlmf", locator = "eq. 3.5.27; read 2026-11-29", read = "direct", role = "formula"},
+  {work = "golub1969", locator = "missing", read = "none", role = "algorithm"},
+]
+note = "Same as gauss_from_recurrence once the recurrence table is built; the QL step is not from a read source."
+
+["gauss_hermite"]
+kind = "algorithm"
+method = "docs/methods/gauss_classical.md#gauss_hermite"
+refs = [
+  {work = "dlmf", locator = "eqs. 3.5.18, 3.5.20_1, 3.5.30, 3.5.31; read 2026-11-29", read = "direct", role = "formula"},
+  {work = "dlmf", locator = "eq. 3.5.28; read 2026-11-29", read = "direct", role = "formula"},
+  {work = "golub1969", locator = "missing", read = "none", role = "algorithm"},
+]
+note = "Same as gauss_from_recurrence once the recurrence table is built; the QL step is not from a read source."
+
+["gauss_hermite_e"]
+kind = "algorithm"
+method = "docs/methods/gauss_classical.md#gauss_hermite_e"
+refs = [
+  {work = "dlmf", locator = "eqs. 3.5.18, 3.5.20_1, 3.5.30, 3.5.31; read 2026-11-29", read = "direct", role = "formula"},
+  {work = "dlmf", locator = "eq. 3.5.28; read 2026-11-29", read = "direct", role = "formula"},
+  {work = "golub1969", locator = "missing", read = "none", role = "algorithm"},
+]
+note = "Same as gauss_from_recurrence once the recurrence table is built; the QL step is not from a read source. Cited as the same section as gauss_hermite; the scaling to the weight e^(-x^2/2) is not separately cited."
+
+["gauss_jacobi"]
+kind = "algorithm"
+method = "docs/methods/gauss_classical.md#gauss_jacobi"
+refs = [
+  {work = "dlmf", locator = "eqs. 3.5.18, 3.5.20_1, 3.5.30, 3.5.31; read 2026-11-29", read = "direct", role = "formula"},
+  {work = "dlmf", locator = "eq. 3.5.26; read 2026-11-29", read = "direct", role = "formula"},
+  {work = "golub1969", locator = "missing", read = "none", role = "algorithm"},
+]
+note = "Same as gauss_from_recurrence once the recurrence table is built; the QL step is not from a read source."
+
+["gauss_laguerre"]
+kind = "algorithm"
+method = "docs/methods/gauss_classical.md#gauss_laguerre"
+refs = [
+  {work = "dlmf", locator = "eqs. 3.5.18, 3.5.20_1, 3.5.30, 3.5.31; read 2026-11-29", read = "direct", role = "formula"},
+  {work = "dlmf", locator = "eq. 3.5.27; read 2026-11-29", read = "direct", role = "formula"},
+  {work = "golub1969", locator = "missing", read = "none", role = "algorithm"},
+]
+note = "Same as gauss_from_recurrence once the recurrence table is built; the QL step is not from a read source."
+
+["gauss_legendre"]
+kind = "algorithm"
+method = "docs/methods/gauss_legendre.md#gauss_legendre"
+refs = [
+  {work = "dlmf", locator = "eq. 3.5.21; read 2026-11-29", read = "direct", role = "formula"},
+]
+note = "The weight formula is DLMF 3.5.21; the Newton iteration and its start value are written here from the definition and are not from a read source."
+
+["gauss_lobatto_legendre"]
+kind = "algorithm"
+method = "docs/methods/gauss_lobatto.md#gauss_lobatto_legendre"
+refs = []
+note = "No source was read for this formula; the generator of the fixtures checks it by closed-form moments."
+
+["gauss_radau_legendre"]
+kind = "algorithm"
+method = "docs/methods/gauss_lobatto.md#gauss_radau_legendre"
+refs = []
+note = "No source was read for this formula; the generator of the fixtures checks it by closed-form moments."
+
+["gegenbauer_c"]
+kind = "published"
+method = "docs/methods/gegenbauer.md#gegenbauer_c"
+refs = [
+  {work = "dlmf", locator = "eq. 18.9.1, Table 18.9.1; read 2026-11-29", read = "direct", role = "formula"},
+  {work = "dlmf", locator = "Table 18.3.1; read 2026-11-29", read = "direct", role = "range"},
+]
+
+["gegenbauer_c_all"]
+kind = "same-as"
+of = "gegenbauer_c"
+refs = []
+
+["gegenbauer_c_with_derivative"]
+kind = "derived"
+method = "docs/methods/gegenbauer.md#gegenbauer_c_with_derivative"
+refs = [
+  {work = "dlmf", locator = "eq. 18.9.19; read 2026-11-29", read = "direct", role = "see-also"},
+]
+
+["gauss_from_recurrence"]
+kind = "algorithm"
+method = "docs/methods/golub_welsch.md#gauss_from_recurrence"
+refs = [
+  {work = "dlmf", locator = "eqs. 3.5.18, 3.5.20_1, 3.5.30, 3.5.31; read 2026-11-29", read = "direct", role = "formula"},
+  {work = "golub1969", locator = "missing", read = "none", role = "algorithm"},
+]
+note = "DLMF gives the Jacobi-matrix formulas; the implicit QL iteration with shift is not from a read source (Golub and Welsch 1969 was not read)."
+
+["hermite_h"]
+kind = "published"
+method = "docs/methods/hermite.md#hermite_h"
+refs = [
+  {work = "dlmf", locator = "eq. 18.9.1, Table 18.9.1; read 2026-11-29", read = "direct", role = "formula"},
+  {work = "dlmf", locator = "Table 18.3.1; read 2026-11-29", read = "direct", role = "range"},
+]
+
+["hermite_h_all"]
+kind = "same-as"
+of = "hermite_h"
+refs = []
+
+["hermite_h_with_derivative"]
+kind = "derived"
+method = "docs/methods/hermite.md#hermite_h_with_derivative"
+refs = [
+  {work = "dlmf", locator = "eq. 18.9.25; read 2026-11-29", read = "direct", role = "see-also"},
+]
+
+["hermite_he"]
+kind = "published"
+method = "docs/methods/hermite.md#hermite_he"
+refs = [
+  {work = "dlmf", locator = "eq. 18.9.1, Table 18.9.1; read 2026-11-29", read = "direct", role = "formula"},
+  {work = "dlmf", locator = "Table 18.3.1; read 2026-11-29", read = "direct", role = "range"},
+]
+
+["hermite_he_all"]
+kind = "same-as"
+of = "hermite_he"
+refs = []
+
+["hermite_he_with_derivative"]
+kind = "derived"
+method = "docs/methods/hermite.md#hermite_he_with_derivative"
+refs = [
+  {work = "dlmf", locator = "eq. 18.9.27; read 2026-11-29", read = "direct", role = "see-also"},
+]
+
+["jacobi_p"]
+kind = "published"
+method = "docs/methods/jacobi.md#jacobi_p"
+refs = [
+  {work = "dlmf", locator = "eq. 18.9.1, Table 18.9.1; read 2026-11-29", read = "direct", role = "formula"},
+  {work = "dlmf", locator = "eq. 18.9.2; read 2026-11-29", read = "direct", role = "formula"},
+  {work = "dlmf", locator = "Table 18.3.1; read 2026-11-29", read = "direct", role = "range"},
+]
+
+["jacobi_p_all"]
+kind = "same-as"
+of = "jacobi_p"
+refs = []
+
+["jacobi_p_with_derivative"]
+kind = "derived"
+method = "docs/methods/jacobi.md#jacobi_p_with_derivative"
+refs = [
+  {work = "dlmf", locator = "eq. 18.9.15; read 2026-11-29", read = "direct", role = "see-also"},
+]
+
+["gen_laguerre_l"]
+kind = "published"
+method = "docs/methods/laguerre.md#gen_laguerre_l"
+refs = [
+  {work = "dlmf", locator = "eq. 18.9.1, Table 18.9.1; read 2026-11-29", read = "direct", role = "formula"},
+  {work = "dlmf", locator = "Table 18.3.1; read 2026-11-29", read = "direct", role = "range"},
+]
+
+["gen_laguerre_l_all"]
+kind = "same-as"
+of = "gen_laguerre_l"
+refs = []
+
+["gen_laguerre_l_with_derivative"]
+kind = "derived"
+method = "docs/methods/laguerre.md#gen_laguerre_l_with_derivative"
+refs = [
+  {work = "dlmf", locator = "eq. 18.9.23; read 2026-11-29", read = "direct", role = "see-also"},
+]
+
+["laguerre_l"]
+kind = "published"
+method = "docs/methods/laguerre.md#laguerre_l"
+refs = [
+  {work = "dlmf", locator = "eq. 18.9.1, Table 18.9.1; read 2026-11-29", read = "direct", role = "formula"},
+  {work = "dlmf", locator = "Table 18.3.1; read 2026-11-29", read = "direct", role = "range"},
+]
+
+["laguerre_l_all"]
+kind = "same-as"
+of = "laguerre_l"
+refs = []
+
+["laguerre_l_with_derivative"]
+kind = "derived"
+method = "docs/methods/laguerre.md#laguerre_l_with_derivative"
+refs = [
+  {work = "dlmf", locator = "eq. 18.9.23; read 2026-11-29", read = "direct", role = "see-also"},
+]
+
+["legendre_p"]
+kind = "published"
+method = "docs/methods/legendre.md#legendre_p"
+refs = [
+  {work = "dlmf", locator = "eq. 18.9.1, Table 18.9.1; read 2026-11-29", read = "direct", role = "formula"},
+  {work = "dlmf", locator = "Table 18.3.1; read 2026-11-29", read = "direct", role = "range"},
+]
+
+["legendre_p_all"]
+kind = "same-as"
+of = "legendre_p"
+refs = []
+
+["legendre_p_with_derivative"]
+kind = "derived"
+method = "docs/methods/legendre.md#legendre_p_with_derivative"
+refs = [
+  {work = "dlmf", locator = "eq. 18.9.15 (with alpha = beta = 0 through 18.9.19); read 2026-11-29", read = "direct", role = "see-also"},
+]

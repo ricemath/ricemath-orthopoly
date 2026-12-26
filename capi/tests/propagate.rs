@@ -3,6 +3,11 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+#[cfg(all(unix, not(target_env = "musl")))]
+mod tool_present;
+#[cfg(all(unix, not(target_env = "musl")))]
+use tool_present::tool_present;
+
 fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).to_path_buf()
 }
@@ -58,7 +63,11 @@ fn run(cmd: &mut Command) -> std::io::Result<()> {
 }
 
 #[test]
+#[cfg(all(unix, not(target_env = "musl")))]
 fn propagation_reference_replay_and_scenarios() {
+    if !tool_present("cc", "--version") {
+        return;
+    }
     let lib = static_lib().expect("build the capi static library first");
     let exe = out_dir("harness").expect("temp dir").join("propagate");
     run(Command::new("cc")
@@ -74,7 +83,11 @@ fn propagation_reference_replay_and_scenarios() {
 }
 
 #[test]
+#[cfg(all(unix, not(target_env = "musl")))]
 fn recurrence_coefficients_uncertainty_forms_in_c() {
+    if !tool_present("cc", "--version") {
+        return;
+    }
     // Given the mpmath rows, when the C forms run, then value, gradient, seam, note and status agree.
     let lib = static_lib().expect("build the capi static library first");
     let exe = out_dir("recurrence")
@@ -93,7 +106,14 @@ fn recurrence_coefficients_uncertainty_forms_in_c() {
 }
 
 #[test]
+#[cfg(all(unix, not(target_env = "musl")))]
 fn guarded_measured_abi_in_both_orders_c99_and_cxx() {
+    if !tool_present("cc", "--version") {
+        return;
+    }
+    if !tool_present("c++", "--version") {
+        return;
+    }
     let dir = out_dir("guard").expect("temp dir");
     let inc = root().join("include");
     run(Command::new("cc")

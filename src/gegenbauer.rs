@@ -62,6 +62,13 @@ pub(crate) fn coef<T: Float>(k: usize, lambda: T) -> (T, T, T) {
 /// [`gegenbauer_c_with_derivative`] also returns the slope;
 /// [`gegenbauer_c_all`] fills all orders;
 /// [`crate::gauss_gegenbauer`] constructs a quadrature rule.
+///
+/// # References
+///
+/// - Method: `docs/methods/gegenbauer.md#gegenbauer_c`
+/// - NIST Digital Library of Mathematical Functions (DLMF), `eq. 18.9.1, Table 18.9.1; read 2026-11-29` (formula; read directly)
+/// - NIST Digital Library of Mathematical Functions (DLMF), `Table 18.3.1; read 2026-11-29` (range; read directly)
+/// - Status: complete
 pub fn gegenbauer_c<T: Float>(n: usize, lambda: T, x: T) -> Result<T, Error> {
     check_order("n", n)?;
     Family::Gegenbauer { lambda }.check()?;
@@ -113,6 +120,12 @@ pub fn gegenbauer_c<T: Float>(n: usize, lambda: T, x: T) -> Result<T, Error> {
 ///
 /// [`gegenbauer_c`] returns only the value;
 /// [`gegenbauer_c_all`] fills values for consecutive orders.
+///
+/// # References
+///
+/// - Method: `docs/methods/gegenbauer.md#gegenbauer_c_with_derivative`
+/// - NIST Digital Library of Mathematical Functions (DLMF), `eq. 18.9.19; read 2026-11-29` (see-also; read directly)
+/// - Status: complete
 pub fn gegenbauer_c_with_derivative<T: Float>(n: usize, lambda: T, x: T) -> Result<(T, T), Error> {
     check_order("n", n)?;
     Family::Gegenbauer { lambda }.check()?;
@@ -168,6 +181,11 @@ pub fn gegenbauer_c_with_derivative<T: Float>(n: usize, lambda: T, x: T) -> Resu
 ///
 /// [`gegenbauer_c`] evaluates just one order;
 /// [`gegenbauer_c_with_derivative`] returns a value and its slope.
+///
+/// # References
+///
+/// - Same method as `gegenbauer_c`; see its sources.
+/// - Status: complete
 pub fn gegenbauer_c_all<T: Float>(lambda: T, x: T, out: &mut [T]) -> Result<(), Error> {
     check_slice("out", out.len(), 1)?;
     Family::Gegenbauer { lambda }.check()?;

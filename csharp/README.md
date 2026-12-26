@@ -1,6 +1,6 @@
 # ricemath-orthopoly for C# and .NET
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-orthopoly/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-orthopoly/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-orthopoly/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-orthopoly/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-orthopoly/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-orthopoly/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-orthopoly/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-orthopoly/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-orthopoly/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-orthopoly/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-orthopoly/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-orthopoly/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-orthopoly/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-orthopoly/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-orthopoly/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-orthopoly/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#vb) | [COBOL](https://github.com/ricemath/ricemath-orthopoly/blob/main/cobol/README.md)
 
 This library evaluates orthogonal polynomials, their derivatives and series.
 It also makes Gauss quadrature rules and monic recurrence coefficients.
@@ -9,22 +9,38 @@ It needs no third-party package. The namespace is `RiceMath.Orthopoly` and the s
 
 ## Install
 
+The package is not on NuGet yet. Build it from the source. These steps work today. Use the .NET 10 SDK and a Rust toolchain.
+
+1. Build the C library from the root of a copy of this repository:
+
+```text
+cargo build --release -p ricemath-orthopoly-capi
+```
+
+2. Build the C# project:
+
+```text
+dotnet build csharp/src/RiceMath.Orthopoly.csproj
+```
+
+3. In your own project, add a reference to it:
+
+```text
+dotnet add reference csharp/src/RiceMath.Orthopoly.csproj
+```
+
+4. Set the environment variable `RICEMATH_ORTHOPOLY_LIB` to the full path of the C library file
+(in `target/release/` of the copy). The C library is `libricemath_orthopoly_capi.so` on Linux,
+`libricemath_orthopoly_capi.dylib` on macOS and `ricemath_orthopoly_capi.dll` on Windows.
+
+When the package is on NuGet, this command installs it:
+
 ```text
 dotnet add package RiceMath.Orthopoly
 ```
 
-The package `RiceMath.Orthopoly` holds the assembly and the C library for each platform
-(`runtimes/<rid>/native/`). It has no package dependency, and you install no C library.
-
-Platforms in the package: linux-x64, linux-arm64, osx-x64, osx-arm64, win-x64 and win-arm64.
-Every one of these platforms is built. A platform that is not in this list (for example linux-musl or x86 Windows)
-has no library in the package: build the C library with `cargo build --release -p ricemath-orthopoly-capi`
-and set `RICEMATH_ORTHOPOLY_LIB` (see below).
-
-To build from the [C# sources](https://github.com/ricemath/ricemath-orthopoly/tree/main/csharp) instead,
-use the .NET 10 SDK and add a project reference to `csharp/src/RiceMath.Orthopoly.csproj`.
-The C library is `libricemath_orthopoly_capi.so` on Linux, `libricemath_orthopoly_capi.dylib` on macOS
-and `ricemath_orthopoly_capi.dll` on Windows.
+The package will hold the assembly and the C library for each platform
+(`runtimes/<rid>/native/`). It will have no package dependency, and you will install no C library.
 
 The loader looks for the C library in this order:
 the file named by the environment variable `RICEMATH_ORTHOPOLY_LIB`,
