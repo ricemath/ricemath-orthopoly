@@ -451,6 +451,22 @@ The C header defines no callbacks, so this API needs no callback interface.
 
 **Result:** the pair alpha and beta.
 
+### recurrenceCoefficientsU
+
+**In plain words:** Tells you the two recurrence numbers `alpha_k` and `beta_k` of `recurrence_coefficients` for family parameters with an uncertainty, together with the uncertainty of each result. Use it when a parameter of the family is a measured number.
+
+`PropagatedPair recurrenceCoefficients(Family family, Measured a, Measured b, long k)`
+
+**Result:** a `PropagatedPair` with alpha (first) and beta (second). An invalid parameter throws an `OrthopolyException`.
+
+### recurrenceCoefficientsPropagate
+
+**In plain words:** Tells you `alpha_k` and `beta_k` with their uncertainty and the full gradient. Use it when the two family parameters are correlated or when you need the partial derivatives.
+
+`PropagatedPair recurrenceCoefficientsPropagate(Family family, long k, double[] values, double[] stdDevs, double[][] corr)`
+
+**Result:** a `PropagatedPair` with alpha (first) and beta (second). `corr` is a 2 by 2 matrix, or null for the identity.
+
 ### recurrenceTable
 
 **In plain words:** Fills two lists with the recurrence coefficients of a family for many steps at once. Use it when you need the whole table, for example to feed `gauss_from_recurrence`.

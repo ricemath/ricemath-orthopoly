@@ -499,6 +499,22 @@ Separate calls can run on separate threads.
 
 **Result:** the pair alpha and beta.
 
+### RecurrenceCoefficientsU
+
+**In plain words:** Tells you the two recurrence numbers `alpha_k` and `beta_k` of `recurrence_coefficients` for family parameters with an uncertainty, together with the uncertainty of each result. Use it when a parameter of the family is a measured number.
+
+`MeasuredRecurrence RecurrenceCoefficients(Family family, Measured a, Measured b, nuint k)`
+
+**Result:** a `MeasuredRecurrence` with `Alpha` and `Beta`, each a `MeasuredResult`. An invalid parameter throws an `OrthopolyException`.
+
+### RecurrenceCoefficientsPropagate
+
+**In plain words:** Tells you `alpha_k` and `beta_k` with their uncertainty and the full gradient. Use it when the two family parameters are correlated or when you need the partial derivatives.
+
+`MeasuredRecurrence RecurrenceCoefficientsPropagate(Family family, nuint k, ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr = default)`
+
+**Result:** a `MeasuredRecurrence`. `value` and `stdDev` hold `a` and `b`; `corr` is an optional 2 by 2 row-major matrix.
+
 ### RecurrenceTable
 
 **In plain words:** Fills two lists with the recurrence coefficients of a family for many steps at once. Use it when you need the whole table, for example to feed `gauss_from_recurrence`.
