@@ -227,6 +227,28 @@ if (process.argv[2] === '--check-workflows') {
     assert.doesNotMatch(workflow, /gate\.log|tee /);
     checkWorkflowPins(join(root, '.github/workflows'));
   });
+  test('release CI tests the unpacked package in each job', () => {
+    const workflow = readFileSync(join(root, '.github/workflows/release-ci.yml'), 'utf8');
+    const jobs = workflow.slice(workflow.indexOf('\njobs:')).split(/\n(?=  \w+:\n)/).slice(1);
+    assert.equal(jobs.length, 3);
+    for (const job of jobs) {
+      assert.match(job, /cargo package --no-verify --allow-dirty --locked/);
+      assert.match(job, /tar -xzf/);
+      assert.match(job, /package-test|cross test/);
+    }
+    const [native, musl, emulated] = jobs;
+    for (const job of [native, musl, emulated]) {
+      assert.match(job, /expected exactly one \.crate file/);
+    }
+    assert.match(native, /cygpath -u "\$pkg_dir"/);
+    assert.match(native, /"\$RUNNER_OS" = Windows/);
+    assert.match(musl, /\$\{CARGO_TARGET_DIR:-target\}\/package/);
+    assert.match(emulated, /CROSS_CONFIG="\$GITHUB_WORKSPACE\/\.github\/cross\.toml" cross test/);
+    const cross = readFileSync(join(root, '.github/cross.toml'), 'utf8');
+    for (const target of ['i686-unknown-linux-gnu', 'armv7-unknown-linux-gnueabihf', 's390x-unknown-linux-gnu', 'riscv64gc-unknown-linux-gnu', 'powerpc64le-unknown-linux-gnu']) {
+      assert.ok(cross.includes(`[target.${target}]`), `cross.toml lacks ${target}`);
+    }
+  });
   test('push and pull request CI runs the gate with pinned actions', () => {
     const workflow = readFileSync(join(root, '.github/workflows/ci.yml'), 'utf8');
     assert.match(workflow, /^name: gate$/m);
