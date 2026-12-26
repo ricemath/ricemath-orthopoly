@@ -87,6 +87,11 @@ export async function load(source) {
     if (!Number.isInteger(n) || n < 0 || n > 4294967295) fail(1, name, "must be a u32 integer");
     return n;
   };
+  /** @param {number} n @param {string} name */
+  const signed = (n, name) => {
+    if (!Number.isInteger(n) || n < -2147483648 || n > 2147483647) fail(1, name, "must be an i32 integer");
+    return n;
+  };
   /** @param {number} n */
   const length = (n, name = "count") => {
     integer(n, name);
@@ -297,11 +302,6 @@ export async function load(source) {
       const v = options?.[key] ?? fallback;
       if (typeof v !== "string" || !Object.hasOwn(table, v)) fail(1, key, `must be one of ${Object.keys(table).join(", ")}`);
       return table[v];
-    };
-    /** @param {number} n @param {string} name */
-    const signed = (n, name) => {
-      if (!Number.isInteger(n) || n < -2147483648 || n > 2147483647) fail(1, name, "must be an i32 integer");
-      return n;
     };
     /** Run one call with an output array of `count` items; return a copy of the array.
      * @param {number} count @param {(out: number) => void} action */
