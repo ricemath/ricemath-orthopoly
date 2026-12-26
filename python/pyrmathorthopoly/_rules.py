@@ -309,6 +309,6 @@ for _real, _suffix in ((ct.c_double, ""), (ct.c_float, "_f32")):
 RECURRENCE_UNCERTAIN = {
     n: f
     for n, f in FUNCTIONS.items()
-    if n.startswith("recurrence_coefficients_") and ("_u" in n[24:] or "_propagate" in n)
+    if n.startswith("recurrence_coefficients_") and (n[23:].startswith(("_u", "_propagate")))
 }
 globals().update(FUNCTIONS)
