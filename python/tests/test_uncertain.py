@@ -65,26 +65,13 @@ class Lin:
         return sum(v * other.terms.get(k, 0.0) for k, v in self.terms.items())
 
 
-PY_SKIPPED_RECURRENCE = frozenset(
-    {
-        "recurrence_gegenbauer_alpha",
-        "recurrence_gegenbauer_beta",
-        "recurrence_jacobi_alpha",
-        "recurrence_jacobi_beta",
-        "recurrence_laguerre_alpha",
-        "recurrence_laguerre_beta",
-    }
-)
-
-
 def reference_rows() -> list[tuple[str, str, int, list[float], list[float]]]:
     """Read the reference rows."""
     rows = []
     for line in REFERENCE.read_text().splitlines():
         if line.startswith("#") or not line:
             continue
-        # The Python package lacks these recurrence functions; the Rust tests replay them.
-        if line.split("\t")[0] in PY_SKIPPED_RECURRENCE:
+        if line.startswith("recurrence_"):
             continue
         name, output, n, inputs, grad = line.split("\t")
         rows.append(
@@ -120,8 +107,6 @@ def test_reference_gradients_and_bits() -> None:
     """Given the mpmath reference, when each input is measured, then bits and slopes agree."""
     checked = 0
     for name, output, n, inputs, grad in reference_rows():
-        if name in PY_SKIPPED_RECURRENCE:
-            continue
         measured = [Lin(v, STD) for v in inputs]
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
@@ -266,3 +251,48 @@ def test_stub_lists_plain_overload_first() -> None:
         assert "_M" not in signatures[0], name
         assert "_M" in signatures[1], name
     assert "pyrmathuncertain" not in (PACKAGE / "__init__.pyi").read_text()
+
+
+def test_recurrence_rows_replay() -> None:
+    """Given each recurrence row of the reference, when propagated, then value and slopes agree."""
+    rows = 0
+    families = {"laguerre": op.Family.LAGUERRE, "gegenbauer": op.Family.GEGENBAUER}
+    families["jacobi"] = op.Family.JACOBI
+    for line in REFERENCE.read_text().splitlines():
+        if not line.startswith("recurrence_"):
+            continue
+        name, output, k, params, want = line.split("\t")
+        p = [float(v) for v in params.split(",")] + [0.0, 0.0]
+        w = [float(v) for v in want.split(",")]
+        _, family, which = name.split("_")
+        alpha, beta = op.recurrence_coefficients_propagate(families[family], int(k), p[0], p[1])
+        got = alpha if which == "alpha" else beta
+        assert got is not None
+        if output == "value":
+            assert got.value == pytest.approx(w[0], rel=1e-9, abs=1e-9), line
+        else:
+            for i, expected in enumerate(w):
+                assert got.gradient[i] == pytest.approx(expected, rel=1e-9, abs=1e-9), line
+        rows += 1
+    assert rows == 198
+
+
+def test_recurrence_u_measured_and_plain_bits() -> None:
+    """Given measured parameters, when called, then nominals have the plain bits and std_dev follows."""
+    x = Lin(0.5, 0.01)
+    alpha, beta = cast("Any", op.recurrence_coefficients_u(op.Family.LAGUERRE, 3, x))
+    plain = op.recurrence_coefficients(op.Family.LAGUERRE, 3, 0.5)
+    assert (alpha.nominal, beta.nominal) == plain
+    assert alpha.std_dev == pytest.approx(0.01)
+    exact = op.recurrence_coefficients_u(op.Family.LAGUERRE, 3, 0.5)
+    assert tuple(exact) == plain
+
+
+def test_recurrence_invalid_input_is_named() -> None:
+    """Given an invalid parameter or family, when called, then the usual error is raised."""
+    with pytest.raises(op.InvalidInputError):
+        op.recurrence_coefficients_u(op.Family.JACOBI, 2, Lin(-2.0, 0.1), 0.5)
+    with pytest.raises(op.InvalidInputError):
+        op.recurrence_coefficients_propagate(op.Family.GEGENBAUER, 2, 0.0)
+    with pytest.raises(op.OrthopolyError):
+        op.recurrence_coefficients_propagate(99, 2)

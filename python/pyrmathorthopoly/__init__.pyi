@@ -1,7 +1,7 @@
 # Copyright 2026 Kevin J. Rice
 import enum
 from collections.abc import Iterator, Sequence
-from typing import Protocol, TypeAlias, overload
+from typing import Any, Protocol, TypeAlias, overload
 
 _Pair: TypeAlias = tuple[float, float]
 _Lists: TypeAlias = tuple[list[float], list[float]]
