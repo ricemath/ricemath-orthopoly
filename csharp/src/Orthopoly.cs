@@ -2,7 +2,7 @@
 namespace RiceMath.Orthopoly;
 
 /// <summary>Orthogonal polynomials, series, Gauss rules and recurrence coefficients over the C library.</summary>
-public static unsafe class Orthopoly
+public static unsafe partial class Orthopoly
 {
     static Orthopoly() => Loader.Install();
 

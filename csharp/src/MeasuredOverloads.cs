@@ -6,7 +6,7 @@ public static unsafe partial class Orthopoly
     /// <summary>Value of order n of LegendreP for measured inputs (x).</summary>
     public static MeasuredResult LegendreP(nuint n, Measured x)
     {
-        var (v, s) = Pack(new[] { "x" }, x);
+        var (v, s) = Pack(x);
         return LegendrePPropagate(n, v, s);
     }
 
@@ -17,7 +17,7 @@ public static unsafe partial class Orthopoly
     /// <summary>Value and first derivative of order n of LegendreP for measured inputs (x).</summary>
     public static MeasuredDerivative LegendrePWithDerivative(nuint n, Measured x)
     {
-        var (v, s) = Pack(new[] { "x" }, x);
+        var (v, s) = Pack(x);
         return LegendrePWithDerivativePropagate(n, v, s);
     }
 
@@ -28,7 +28,7 @@ public static unsafe partial class Orthopoly
     /// <summary>Value of order n of ChebyshevT for measured inputs (x).</summary>
     public static MeasuredResult ChebyshevT(nuint n, Measured x)
     {
-        var (v, s) = Pack(new[] { "x" }, x);
+        var (v, s) = Pack(x);
         return ChebyshevTPropagate(n, v, s);
     }
 
@@ -39,7 +39,7 @@ public static unsafe partial class Orthopoly
     /// <summary>Value and first derivative of order n of ChebyshevT for measured inputs (x).</summary>
     public static MeasuredDerivative ChebyshevTWithDerivative(nuint n, Measured x)
     {
-        var (v, s) = Pack(new[] { "x" }, x);
+        var (v, s) = Pack(x);
         return ChebyshevTWithDerivativePropagate(n, v, s);
     }
 
@@ -50,7 +50,7 @@ public static unsafe partial class Orthopoly
     /// <summary>Value of order n of ChebyshevU for measured inputs (x).</summary>
     public static MeasuredResult ChebyshevU(nuint n, Measured x)
     {
-        var (v, s) = Pack(new[] { "x" }, x);
+        var (v, s) = Pack(x);
         return ChebyshevUPropagate(n, v, s);
     }
 
@@ -61,7 +61,7 @@ public static unsafe partial class Orthopoly
     /// <summary>Value and first derivative of order n of ChebyshevU for measured inputs (x).</summary>
     public static MeasuredDerivative ChebyshevUWithDerivative(nuint n, Measured x)
     {
-        var (v, s) = Pack(new[] { "x" }, x);
+        var (v, s) = Pack(x);
         return ChebyshevUWithDerivativePropagate(n, v, s);
     }
 
@@ -72,7 +72,7 @@ public static unsafe partial class Orthopoly
     /// <summary>Value of order n of HermiteH for measured inputs (x).</summary>
     public static MeasuredResult HermiteH(nuint n, Measured x)
     {
-        var (v, s) = Pack(new[] { "x" }, x);
+        var (v, s) = Pack(x);
         return HermiteHPropagate(n, v, s);
     }
 
@@ -83,7 +83,7 @@ public static unsafe partial class Orthopoly
     /// <summary>Value and first derivative of order n of HermiteH for measured inputs (x).</summary>
     public static MeasuredDerivative HermiteHWithDerivative(nuint n, Measured x)
     {
-        var (v, s) = Pack(new[] { "x" }, x);
+        var (v, s) = Pack(x);
         return HermiteHWithDerivativePropagate(n, v, s);
     }
 
@@ -94,7 +94,7 @@ public static unsafe partial class Orthopoly
     /// <summary>Value of order n of HermiteHe for measured inputs (x).</summary>
     public static MeasuredResult HermiteHe(nuint n, Measured x)
     {
-        var (v, s) = Pack(new[] { "x" }, x);
+        var (v, s) = Pack(x);
         return HermiteHePropagate(n, v, s);
     }
 
@@ -105,7 +105,7 @@ public static unsafe partial class Orthopoly
     /// <summary>Value and first derivative of order n of HermiteHe for measured inputs (x).</summary>
     public static MeasuredDerivative HermiteHeWithDerivative(nuint n, Measured x)
     {
-        var (v, s) = Pack(new[] { "x" }, x);
+        var (v, s) = Pack(x);
         return HermiteHeWithDerivativePropagate(n, v, s);
     }
 
@@ -116,7 +116,7 @@ public static unsafe partial class Orthopoly
     /// <summary>Value of order n of LaguerreL for measured inputs (x).</summary>
     public static MeasuredResult LaguerreL(nuint n, Measured x)
     {
-        var (v, s) = Pack(new[] { "x" }, x);
+        var (v, s) = Pack(x);
         return LaguerreLPropagate(n, v, s);
     }
 
@@ -127,7 +127,7 @@ public static unsafe partial class Orthopoly
     /// <summary>Value and first derivative of order n of LaguerreL for measured inputs (x).</summary>
     public static MeasuredDerivative LaguerreLWithDerivative(nuint n, Measured x)
     {
-        var (v, s) = Pack(new[] { "x" }, x);
+        var (v, s) = Pack(x);
         return LaguerreLWithDerivativePropagate(n, v, s);
     }
 
@@ -138,7 +138,7 @@ public static unsafe partial class Orthopoly
     /// <summary>Value of order n of GenLaguerreL for measured inputs (alpha, x).</summary>
     public static MeasuredResult GenLaguerreL(nuint n, Measured alpha, Measured x)
     {
-        var (v, s) = Pack(new[] { "alpha", "x" }, alpha, x);
+        var (v, s) = Pack(alpha, x);
         return GenLaguerreLPropagate(n, v, s);
     }
 
@@ -149,7 +149,7 @@ public static unsafe partial class Orthopoly
     /// <summary>Value and first derivative of order n of GenLaguerreL for measured inputs (alpha, x).</summary>
     public static MeasuredDerivative GenLaguerreLWithDerivative(nuint n, Measured alpha, Measured x)
     {
-        var (v, s) = Pack(new[] { "alpha", "x" }, alpha, x);
+        var (v, s) = Pack(alpha, x);
         return GenLaguerreLWithDerivativePropagate(n, v, s);
     }
 
@@ -160,7 +160,7 @@ public static unsafe partial class Orthopoly
     /// <summary>Value of order n of GegenbauerC for measured inputs (lambda, x).</summary>
     public static MeasuredResult GegenbauerC(nuint n, Measured lambda, Measured x)
     {
-        var (v, s) = Pack(new[] { "lambda", "x" }, lambda, x);
+        var (v, s) = Pack(lambda, x);
         return GegenbauerCPropagate(n, v, s);
     }
 
@@ -171,7 +171,7 @@ public static unsafe partial class Orthopoly
     /// <summary>Value and first derivative of order n of GegenbauerC for measured inputs (lambda, x).</summary>
     public static MeasuredDerivative GegenbauerCWithDerivative(nuint n, Measured lambda, Measured x)
     {
-        var (v, s) = Pack(new[] { "lambda", "x" }, lambda, x);
+        var (v, s) = Pack(lambda, x);
         return GegenbauerCWithDerivativePropagate(n, v, s);
     }
 
@@ -182,7 +182,7 @@ public static unsafe partial class Orthopoly
     /// <summary>Value of order n of JacobiP for measured inputs (alpha, beta, x).</summary>
     public static MeasuredResult JacobiP(nuint n, Measured alpha, Measured beta, Measured x)
     {
-        var (v, s) = Pack(new[] { "alpha", "beta", "x" }, alpha, beta, x);
+        var (v, s) = Pack(alpha, beta, x);
         return JacobiPPropagate(n, v, s);
     }
 
@@ -193,7 +193,7 @@ public static unsafe partial class Orthopoly
     /// <summary>Value and first derivative of order n of JacobiP for measured inputs (alpha, beta, x).</summary>
     public static MeasuredDerivative JacobiPWithDerivative(nuint n, Measured alpha, Measured beta, Measured x)
     {
-        var (v, s) = Pack(new[] { "alpha", "beta", "x" }, alpha, beta, x);
+        var (v, s) = Pack(alpha, beta, x);
         return JacobiPWithDerivativePropagate(n, v, s);
     }
 

@@ -54,7 +54,7 @@ internal static class Names
     {
         string baseName = Pascal(c);
         return typeof(Orthopoly).GetMethods(BindingFlags.Public | BindingFlags.Static)
-            .Where(m => (m.Name == baseName || (single && m.Name == baseName + "F32")) && HasFloat(m) == single);
+            .Where(m => (m.Name == baseName || (single && m.Name == baseName + "F32")) && HasFloat(m) == single && !m.GetParameters().Any(p => p.ParameterType == typeof(Measured)));
     }
 }
 

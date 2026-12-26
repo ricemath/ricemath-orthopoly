@@ -44,6 +44,12 @@ public enum ErrorKind
     UnknownError,
     /// <summary>The family is not known.</summary>
     UnknownFamily,
+    /// <summary>A standard deviation is negative, infinite or NaN (the input name is std_dev).</summary>
+    BadStdDev,
+    /// <summary>The correlation matrix is not valid.</summary>
+    BadCorrelation,
+    /// <summary>No output has a valid standard deviation, or the output that was read is unavailable.</summary>
+    Unavailable,
 }
 
 /// <summary>The error of a call. It holds the kind and the fields of the error detail of the C library.</summary>
@@ -94,6 +100,9 @@ public sealed class OrthopolyException : Exception
         6 => ErrorKind.NullPointer,
         7 => ErrorKind.Panic,
         9 => ErrorKind.UnknownFamily,
+        10 => ErrorKind.BadStdDev,
+        11 => ErrorKind.BadCorrelation,
+        12 => ErrorKind.Unavailable,
         _ => ErrorKind.UnknownError,
     };
 
