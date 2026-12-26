@@ -1540,7 +1540,8 @@ spills 3 rows:
 
 - **In plain words:** Tells you the value of the associated Legendre function of degree `l` and order `m` at `x`, in the classical plain scale. Use it when you need one value of a spherical harmonic term.
 
-- **Call:** `=ORTHOPOLY.ASSOC_LEGENDRE_P(l, m, x, phase)`
+- **Call:** `=ORTHOPOLY.ASSOC_LEGENDRE_P(l, m, x)`
+- **With options:** `=ORTHOPOLY.ASSOC_LEGENDRE_P(l, m, x, phase)`. Leave the option arguments out for the default.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning and limits |
@@ -1570,7 +1571,8 @@ spills 3 rows:
 
 - **In plain words:** Tells you the associated Legendre function and its slope with respect to the colatitude `theta`. The slope is finite at both poles. Use it when you need the change of a field along a meridian.
 
-- **Call:** `=ORTHOPOLY.ASSOC_LEGENDRE_P_WITH_DTHETA(l, m, theta, phase)`
+- **Call:** `=ORTHOPOLY.ASSOC_LEGENDRE_P_WITH_DTHETA(l, m, theta)`
+- **With options:** `=ORTHOPOLY.ASSOC_LEGENDRE_P_WITH_DTHETA(l, m, theta, phase)`. Leave the option arguments out for the default.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning and limits |
@@ -1601,7 +1603,8 @@ spills 1 rows:
 
 - **In plain words:** Gives every associated Legendre value for the degrees 0 to `lmax` in one column. Use it when you need a whole table at one point.
 
-- **Call:** `=ORTHOPOLY.ASSOC_LEGENDRE_P_ALL(lmax, x, phase)`
+- **Call:** `=ORTHOPOLY.ASSOC_LEGENDRE_P_ALL(lmax, x)`
+- **With options:** `=ORTHOPOLY.ASSOC_LEGENDRE_P_ALL(lmax, x, phase)`. Leave the option arguments out for the default.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning and limits |
@@ -1636,7 +1639,8 @@ spills 6 rows:
 
 - **In plain words:** Tells you the orthonormal associated Legendre function, the factor of a spherical harmonic. Use it for high degrees, where the plain scale is too large or too small.
 
-- **Call:** `=ORTHOPOLY.ASSOC_LEGENDRE_P_ORTHONORMAL(l, m, x, phase)`
+- **Call:** `=ORTHOPOLY.ASSOC_LEGENDRE_P_ORTHONORMAL(l, m, x)`
+- **With options:** `=ORTHOPOLY.ASSOC_LEGENDRE_P_ORTHONORMAL(l, m, x, phase)`. Leave the option arguments out for the default.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning and limits |
@@ -1666,7 +1670,8 @@ spills 6 rows:
 
 - **In plain words:** Tells you the orthonormal function and its slope with respect to `theta`. Use it when you need the change of a harmonic along a meridian.
 
-- **Call:** `=ORTHOPOLY.ASSOC_LEGENDRE_P_ORTHONORMAL_WITH_DTHETA(l, m, theta, phase)`
+- **Call:** `=ORTHOPOLY.ASSOC_LEGENDRE_P_ORTHONORMAL_WITH_DTHETA(l, m, theta)`
+- **With options:** `=ORTHOPOLY.ASSOC_LEGENDRE_P_ORTHONORMAL_WITH_DTHETA(l, m, theta, phase)`. Leave the option arguments out for the default.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning and limits |
@@ -1697,7 +1702,8 @@ spills 1 rows:
 
 - **In plain words:** Gives every orthonormal associated Legendre value for the degrees 0 to `lmax` in one column.
 
-- **Call:** `=ORTHOPOLY.ASSOC_LEGENDRE_P_ORTHONORMAL_ALL(lmax, x, phase)`
+- **Call:** `=ORTHOPOLY.ASSOC_LEGENDRE_P_ORTHONORMAL_ALL(lmax, x)`
+- **With options:** `=ORTHOPOLY.ASSOC_LEGENDRE_P_ORTHONORMAL_ALL(lmax, x, phase)`. Leave the option arguments out for the default.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning and limits |
@@ -1732,7 +1738,8 @@ spills 6 rows:
 
 - **In plain words:** Tells you the Schmidt semi-normalised associated Legendre function, the scale of geomagnetic models.
 
-- **Call:** `=ORTHOPOLY.ASSOC_LEGENDRE_P_SCHMIDT(l, m, x, phase)`
+- **Call:** `=ORTHOPOLY.ASSOC_LEGENDRE_P_SCHMIDT(l, m, x)`
+- **With options:** `=ORTHOPOLY.ASSOC_LEGENDRE_P_SCHMIDT(l, m, x, phase)`. Leave the option arguments out for the default.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning and limits |
@@ -1762,7 +1769,8 @@ spills 6 rows:
 
 - **In plain words:** Tells you the Schmidt semi-normalised function and its slope with respect to `theta`.
 
-- **Call:** `=ORTHOPOLY.ASSOC_LEGENDRE_P_SCHMIDT_WITH_DTHETA(l, m, theta, phase)`
+- **Call:** `=ORTHOPOLY.ASSOC_LEGENDRE_P_SCHMIDT_WITH_DTHETA(l, m, theta)`
+- **With options:** `=ORTHOPOLY.ASSOC_LEGENDRE_P_SCHMIDT_WITH_DTHETA(l, m, theta, phase)`. Leave the option arguments out for the default.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning and limits |
@@ -1793,7 +1801,8 @@ spills 1 rows:
 
 - **In plain words:** Gives every Schmidt semi-normalised value for the degrees 0 to `lmax` in one column.
 
-- **Call:** `=ORTHOPOLY.ASSOC_LEGENDRE_P_SCHMIDT_ALL(lmax, x, phase)`
+- **Call:** `=ORTHOPOLY.ASSOC_LEGENDRE_P_SCHMIDT_ALL(lmax, x)`
+- **With options:** `=ORTHOPOLY.ASSOC_LEGENDRE_P_SCHMIDT_ALL(lmax, x, phase)`. Leave the option arguments out for the default.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning and limits |
@@ -1828,7 +1837,8 @@ spills 6 rows:
 
 - **In plain words:** Tells you the complex spherical harmonic of degree `l` and order `m` at a colatitude and an azimuth. Use it when you expand a field on a sphere.
 
-- **Call:** `=ORTHOPOLY.COMPLEX_SPHERICAL_HARMONIC(l, m, theta, phi, phase)`
+- **Call:** `=ORTHOPOLY.COMPLEX_SPHERICAL_HARMONIC(l, m, theta, phi)`
+- **With options:** `=ORTHOPOLY.COMPLEX_SPHERICAL_HARMONIC(l, m, theta, phi, phase)`. Leave the option arguments out for the default.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning and limits |
@@ -1860,7 +1870,8 @@ spills 1 rows:
 
 - **In plain words:** Tells you the real spherical harmonic of degree `l` and order `m`: a cosine term for `m` above 0 and a sine term for `m` below 0.
 
-- **Call:** `=ORTHOPOLY.REAL_SPHERICAL_HARMONIC(l, m, theta, phi, phase)`
+- **Call:** `=ORTHOPOLY.REAL_SPHERICAL_HARMONIC(l, m, theta, phi)`
+- **With options:** `=ORTHOPOLY.REAL_SPHERICAL_HARMONIC(l, m, theta, phi, phase)`. Leave the option arguments out for the default.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning and limits |
@@ -1950,7 +1961,8 @@ spills 1 rows:
 
 - **In plain words:** Tells you the value of one Zernike term at a point given by radius and angle. Use it for one term at one point.
 
-- **Call:** `=ORTHOPOLY.ZERNIKE(n, m, rho, theta, norm)`
+- **Call:** `=ORTHOPOLY.ZERNIKE(n, m, rho, theta)`
+- **With options:** `=ORTHOPOLY.ZERNIKE(n, m, rho, theta, norm)`. Leave the option arguments out for the default.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning and limits |
@@ -1981,7 +1993,8 @@ spills 1 rows:
 
 - **In plain words:** Tells you one Zernike term and its slopes in `x` and `y` at a point of the unit disc.
 
-- **Call:** `=ORTHOPOLY.ZERNIKE_WITH_GRADIENT(n, m, x, y, norm)`
+- **Call:** `=ORTHOPOLY.ZERNIKE_WITH_GRADIENT(n, m, x, y)`
+- **With options:** `=ORTHOPOLY.ZERNIKE_WITH_GRADIENT(n, m, x, y, norm)`. Leave the option arguments out for the default.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning and limits |
@@ -2013,7 +2026,8 @@ spills 1 rows:
 
 - **In plain words:** Tells you the value of a wavefront that is a sum of Zernike terms with your coefficients. Use it to evaluate a measured or designed wavefront at a point.
 
-- **Call:** `=ORTHOPOLY.ZERNIKE_WAVEFRONT(coeffs, rho, theta, order, norm)`
+- **Call:** `=ORTHOPOLY.ZERNIKE_WAVEFRONT(coeffs, rho, theta)`
+- **With options:** `=ORTHOPOLY.ZERNIKE_WAVEFRONT(coeffs, rho, theta, order, norm)`. Leave the option arguments out for the default.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning and limits |
@@ -2044,7 +2058,8 @@ spills 1 rows:
 
 - **In plain words:** Tells you the value of a wavefront and its slopes in `x` and `y` at a point of the unit disc.
 
-- **Call:** `=ORTHOPOLY.ZERNIKE_WAVEFRONT_WITH_GRADIENT(coeffs, x, y, order, norm)`
+- **Call:** `=ORTHOPOLY.ZERNIKE_WAVEFRONT_WITH_GRADIENT(coeffs, x, y)`
+- **With options:** `=ORTHOPOLY.ZERNIKE_WAVEFRONT_WITH_GRADIENT(coeffs, x, y, order, norm)`. Leave the option arguments out for the default.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning and limits |
@@ -2076,7 +2091,8 @@ spills 1 rows:
 
 - **In plain words:** Finds the Zernike coefficients that best match wavefront values sampled at points of the unit disc, by least squares. Use it to describe a measurement with a few numbers.
 
-- **Call:** `=ORTHOPOLY.ZERNIKE_FIT(xs, ys, values, ncoeffs, order, norm)`
+- **Call:** `=ORTHOPOLY.ZERNIKE_FIT(xs, ys, values, ncoeffs)`
+- **With options:** `=ORTHOPOLY.ZERNIKE_FIT(xs, ys, values, ncoeffs, order, norm)`. Leave the option arguments out for the default.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning and limits |
@@ -2110,7 +2126,8 @@ spills 2 rows:
 
 - **In plain words:** Tells you the root-mean-square size of the wavefront without its piston term (the first coefficient).
 
-- **Call:** `=ORTHOPOLY.ZERNIKE_RMS(coeffs, order, norm)`
+- **Call:** `=ORTHOPOLY.ZERNIKE_RMS(coeffs)`
+- **With options:** `=ORTHOPOLY.ZERNIKE_RMS(coeffs, order, norm)`. Leave the option arguments out for the default.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning and limits |
@@ -2139,7 +2156,8 @@ spills 2 rows:
 
 - **In plain words:** Tells you the root-mean-square size of the whole wavefront, with the piston term.
 
-- **Call:** `=ORTHOPOLY.ZERNIKE_RMS_TOTAL(coeffs, order, norm)`
+- **Call:** `=ORTHOPOLY.ZERNIKE_RMS_TOTAL(coeffs)`
+- **With options:** `=ORTHOPOLY.ZERNIKE_RMS_TOTAL(coeffs, order, norm)`. Leave the option arguments out for the default.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning and limits |
