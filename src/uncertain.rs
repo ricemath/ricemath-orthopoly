@@ -2457,22 +2457,22 @@ pub fn recurrence_coefficients_u<T: Float>(
         Family::ChebyshevU => (Family::ChebyshevU, [z; 2]),
         Family::HermiteH => (Family::HermiteH, [z; 2]),
         Family::HermiteHe => (Family::HermiteHe, [z; 2]),
-        Family::Laguerre { alpha } => (Family::Laguerre { alpha: alpha.value }, [alpha, z]),
+        Family::Laguerre { alpha } => (Family::Laguerre { alpha: alpha.value() }, [alpha, z]),
         Family::Gegenbauer { lambda } => (
             Family::Gegenbauer {
-                lambda: lambda.value,
+                lambda: lambda.value(),
             },
             [lambda, z],
         ),
         Family::Jacobi { alpha, beta } => (
             Family::Jacobi {
-                alpha: alpha.value,
-                beta: beta.value,
+                alpha: alpha.value(),
+                beta: beta.value(),
             },
             [alpha, beta],
         ),
     };
-    let r = recurrence_coefficients_propagate(plain, k, &[u[0].std_dev, u[1].std_dev], None)?;
+    let r = recurrence_coefficients_propagate(plain, k, &[u[0].std_dev(), u[1].std_dev()], None)?;
     Ok(Coefficients {
         alpha: to_field(r.alpha),
         beta: to_field(r.beta),
