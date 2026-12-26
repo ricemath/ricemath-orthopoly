@@ -17,6 +17,7 @@ and a correct file.
 import pathlib
 import re
 import sys
+from collections.abc import Sequence
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BAD_PYPI_PIN = "aef6c9b6e301dc803e1bc9133e9ce67ae9b0906b"
@@ -30,7 +31,7 @@ STEP_KEY = re.compile(r"^\s*-\s+([A-Za-z_][\w-]*):")
 PLAIN_KEY = re.compile(r"([A-Za-z_][\w-]*):")
 
 
-def scalar_errors(name: str, lines: list[str]) -> list[str]:
+def scalar_errors(name: str, lines: Sequence[str]) -> list[str]:
     """Flag a one-line run or name value that YAML reads as a mapping."""
     errors = []
     for number, line in enumerate(lines, 1):
@@ -48,7 +49,7 @@ def scalar_errors(name: str, lines: list[str]) -> list[str]:
     return errors
 
 
-def step_errors(name: str, lines: list[str]) -> list[str]:
+def step_errors(name: str, lines: Sequence[str]) -> list[str]:
     """Flag a step that has uses: and also shell: or run:. A step starts at a `- key:` line."""
     blocks = []  # [start line, key column, keys]
     for number, line in enumerate(lines, 1):
@@ -65,13 +66,11 @@ def step_errors(name: str, lines: list[str]) -> list[str]:
             key = PLAIN_KEY.match(line.lstrip())
             if key:
                 blocks[-1][2].add(key[1])
-    errors = []
-    for start, _col, keys in blocks:
-        if "uses" in keys and ("shell" in keys or "run" in keys):
-            errors.append(
-                f"{name}:{start}: step has uses: and also shell: or run:; split it into two steps"
-            )
-    return errors
+    return [
+        f"{name}:{start}: step has uses: and also shell: or run:; split it into two steps"
+        for start, _col, keys in blocks
+        if "uses" in keys and ("shell" in keys or "run" in keys)
+    ]
 
 
 def check_text(name: str, text: str) -> list[str]:
@@ -121,12 +120,12 @@ def self_test() -> None:
     scalar_good = "jobs:\n  p:\n    steps:\n      - name: a b\n        run: |\n          echo a: b\n"
     step_bad = f"jobs:\n  p:\n    steps:\n      - uses: actions/checkout@{GOOD_PYPI_PIN}\n        run: ls\n"
     step_good = f"jobs:\n  p:\n    steps:\n      - uses: actions/checkout@{GOOD_PYPI_PIN}\n        with:\n          x: 1\n      - run: ls\n"
-    for label, found, expected in [
+    for label, found, expected in (
         ("colon-value", scalar_errors("v.yml", scalar_bad.splitlines()), 1),
         ("block-value", scalar_errors("v.yml", scalar_good.splitlines()), 0),
         ("uses-and-run", step_errors("s.yml", step_bad.splitlines()), 1),
         ("uses-then-run-step", step_errors("s.yml", step_good.splitlines()), 0),
-    ]:
+    ):
         if len(found) != expected:
             print(f"check_action_pins --self-test: {label}: expected {expected}, got {found}", file=sys.stderr)
             sys.exit(1)
