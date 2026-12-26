@@ -21,13 +21,13 @@ if BACKEND == "pyo3":
     try:
         from . import _rules, _special
 
-        _extra = {
-            **_special.FUNCTIONS,
-            **_rules.RECURRENCE_UNCERTAIN,
-            "Phase": _special.Phase,
-            "Norm": _special.Norm,
-            "Order": _special.Order,
-        }
+        _extra = (
+            _special.FUNCTIONS
+            | _rules.RECURRENCE_UNCERTAIN
+            | {"Phase": _special.Phase}
+            | {"Norm": _special.Norm}
+            | {"Order": _special.Order}
+        )
     except (ImportError, OSError):
         _extra = {}
 _names = sorted(
