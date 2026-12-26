@@ -351,7 +351,7 @@ internal static class MeasuredRules
         var sb = new StringBuilder();
         sb.AppendLine(Orthopoly.LegendreP(3, 0.5).ToString(CultureInfo.InvariantCulture));
         sb.AppendLine(Orthopoly.LegendreP(3, new Measured(0.5, 0.01)).ToString());
-        sb.AppendLine(Orthopoly.LegendreP(3, new Measured(0.99, 0.01)).ToString());
+        sb.AppendLine(Orthopoly.GenLaguerreL(3, new Measured(-0.95, 0.03), new Measured(0.5, 0.01)).ToString());
         return sb.ToString();
     }
 
@@ -372,9 +372,9 @@ internal static class MeasuredRules
             try { Orthopoly.LegendreP(3, new Measured(0.5, bad)); return "no exception for std_dev " + bad; }
             catch (OrthopolyException e) when (e.Kind == ErrorKind.BadStdDev && e.Name == "std_dev") { }
         }
-        MeasuredResult w = Orthopoly.LegendreP(3, new Measured(0.99, 0.01));
-        if (w.Warnings.Count != 1 || !w.Warnings[0].Contains("near_limit", StringComparison.Ordinal) || !w.Warnings[0].Contains('x', StringComparison.Ordinal) || !w.ToString().Contains("warning", StringComparison.Ordinal)) { return "no near_limit warning that names x"; }
-        try { Orthopoly.LegendreP(3, new Measured(1.5, 0.01)); return "no exception for a value outside the range"; }
+        MeasuredResult w = Orthopoly.GenLaguerreL(3, new Measured(-0.95, 0.03), new Measured(0.5, 0.01));
+        if (w.Warnings.Count != 1 || !w.Warnings[0].Contains("near_limit", StringComparison.Ordinal) || !w.Warnings[0].Contains("alpha", StringComparison.Ordinal) || !w.ToString().Contains("warning", StringComparison.Ordinal)) { return "no near_limit warning that names x"; }
+        try { Orthopoly.GenLaguerreL(3, new Measured(-1.5, 0.01), new Measured(0.5, 0.01)); return "no exception for a value outside the range"; }
         catch (OrthopolyException) { }
         double[] corr = { 1, 1, 1, 1 };
         MeasuredResult c = Orthopoly.GenLaguerreLPropagate(4, new[] { 0.5, 1.0 }, new[] { 0.1, 0.1 }, corr);
