@@ -21,8 +21,9 @@ is( scalar @Math::RiceMath::Orthopoly::EXPORT_OK, 94, "47 functions in both prec
 # Part 3 names are replayed by 03-part3.t.
 my $gauss_re = qr/\Agauss_(?:legendre|lobatto|radau)/xms;
 my $gauss_cl = qr/\Agauss_(?:hermite|laguerre|gen_|gegenbauer|jacobi)/xms;
-my $other_re = qr/\A(?:gen_)?laguerre_l|\Alegendre_p|\Arecurrence_(?:coefficients|table)(?:_f32)?\z|_series/xms;
-my %public   = map { $_ => 1 }
+my $other_re
+    = qr/\A(?:gen_)?laguerre_l|\Alegendre_p|\Arecurrence_(?:coefficients|table)(?:_f32)?\z|_series/xms;
+my %public = map { $_ => 1 }
     grep { $_ !~ $gauss_re && $_ !~ $gauss_cl && $_ !~ $other_re }
     @Math::RiceMath::Orthopoly::EXPORT_OK;
 my %seen;
