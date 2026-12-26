@@ -35,7 +35,7 @@ try {
   equal(o.maxOrder, 1048576, 'maxOrder');
   for (const [precision, ArrayType, tol] of [['f64', Float64Array, 1e-12], ['f32', Float32Array, 1e-5]]) {
     const r = o[precision];
-    equal(Object.keys(r).length, 48, `${precision} routine count`);
+    equal(Object.keys(r).length, 73, `${precision} routine count`);
     const evaluations = [
       ['legendreP', [], -0.4375], ['chebyshevT', [], -1], ['chebyshevU', [], -1],
       ['hermiteH', [], -5], ['hermiteHe', [], -1.375], ['laguerreL', [], -0.875 / 6],

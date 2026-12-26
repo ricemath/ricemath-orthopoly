@@ -301,7 +301,7 @@ export async function load(source) {
     const option = (table, options, key, fallback) => {
       const v = options?.[key] ?? fallback;
       if (typeof v !== "string" || !Object.hasOwn(table, v)) fail(1, key, `must be one of ${Object.keys(table).join(", ")}`);
-      return table[v];
+      return table[/** @type {string} */ (v)];
     };
     /** Run one call with an output array of `count` items; return a copy of the array.
      * @param {number} count @param {(out: number) => void} action */
@@ -381,15 +381,15 @@ export async function load(source) {
       equal(n, ys.length, "ys");
       equal(n, values.length, "values");
       integer(ncoeffs, "ncoeffs");
-      const work = /** @type {number} */ (r.zernikeFitWorkLen(ncoeffs));
+      const work = integer(e.rm_orthopoly_wasm_zernike_fit_work_len(integer(ncoeffs, "ncoeffs")), "work");
       return buffers([n, n, n, ncoeffs, work], [[0, xs], [1, ys], [2, values]], ([px, py, pv, pc, pw], copy) => {
         call("zernike_fit", od, nm, px, py, pv, n, pc, ncoeffs, pw, work);
         return copy(3);
       });
     };
-    [["zernikeRms", 0], ["zernikeRmsTotal", 1]].forEach(([name, total]) => {
+    /** @type {[string, number][]} */ ([["zernikeRms", 0], ["zernikeRmsTotal", 1]]).forEach(([name, total]) => {
       /** @param {ArrayLike<number>} coeffs @param {{order?: string, norm?: string}} [o] */
-      r[String(name)] = (coeffs, o) => {
+      r[name] = (coeffs, o) => {
         const od = option(orders, o, "order", "osa"), nm = option(norms, o, "norm", "orthonormal");
         const n = integer(coeffs.length, "coeffs");
         return buffers([n, 1], [[0, coeffs]], ([p, out], copy) => {
