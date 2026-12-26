@@ -1441,6 +1441,26 @@ Output:
 
 The single precision twin of C<< recurrence_coefficients >>. It takes the same arguments and has the limits of single precision.
 
+=head2 recurrence_coefficients_u
+
+In plain words: Gives the recurrence coefficients alpha and beta of a family when the family parameters are uncertain.
+
+Call: C<< recurrence_coefficients_u($family, $k) >>. The family is a name or an array reference such as C<< ['jacobi', {value => 1, std_dev => 0.01}, 2] >>; each parameter is a number or a hash reference with C<< value >> and C<< std_dev >>. It returns a hash reference with C<< alpha >> and C<< beta >>, each with C<< value >>, C<< std_dev >> and C<< gradient >> (the partial derivatives for the parameters a and b). Single precision: C<< recurrence_coefficients_u_f32 >>.
+
+=head2 recurrence_coefficients_u_f32
+
+The single precision twin of C<< recurrence_coefficients_u >>.
+
+=head2 recurrence_coefficients_propagate
+
+In plain words: Same as C<< recurrence_coefficients_u >>, with arrays and an optional correlation matrix.
+
+Call: C<< recurrence_coefficients_propagate($family, $k, \@values, \@std_devs, \@corr) >>. The family is a name. C<< @values >> and C<< @std_devs >> hold the parameters a and b. C<< @corr >> is a 2 by 2 array reference, or undef for independent inputs. It returns the same hash reference as C<< recurrence_coefficients_u >>. Single precision: C<< recurrence_coefficients_propagate_f32 >>.
+
+=head2 recurrence_coefficients_propagate_f32
+
+The single precision twin of C<< recurrence_coefficients_propagate >>.
+
 =head2 recurrence_table
 
 In plain words: Fills two lists with the recurrence coefficients of a family for many steps at once. Use it when you need the whole table, for example to feed C<< gauss_from_recurrence >>.
