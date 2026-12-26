@@ -61,7 +61,6 @@ ok(warned.some(m => m.startsWith('near_limit')), 'console.warn');
 const p = o.f64.gegenbauerCWithDerivative(4, { value: 0.001, stdDev: 0.01 }, 0.25);
 ok(p.length === 2 && p.every((v, i) => v === null ? p.unavailable.some(u => u.output === ['value', 'derivative'][i]) : v.warnings.length > 0), 'pair');
 console.warn = realWarn;
-console.log(`measured.mjs: ${checks} checks passed`);
 
 // Given each recurrence row, when the family parameters are measured, then the value and each gradient agree.
 {
@@ -88,3 +87,5 @@ console.log(`measured.mjs: ${checks} checks passed`);
 // Given an invalid measured parameter, then the same error as the other measured calls.
 fails(() => o.f64.recurrenceCoefficients({ name: 'jacobi', alpha: { value: -2, stdDev: 0.1 }, beta: 0.5 }, 2), e => e.status === 1);
 fails(() => o.f64.recurrenceCoefficients({ name: 'gegenbauer', lambda: { value: 0.5, stdDev: -1 } }, 2), e => e.status === 10);
+console.warn = realWarn;
+console.log(`measured.mjs: ${checks} checks passed`);
