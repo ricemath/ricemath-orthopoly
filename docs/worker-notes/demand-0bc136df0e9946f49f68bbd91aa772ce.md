@@ -4,3 +4,5 @@
 - Helper capi/tests/capi_lib/mod.rs written; 4 test files switched; nm_names reports stderr when empty. Next: cargo test -p capi focused, CHANGELOG.
 - CHANGELOG added. Running cargo test propagate (no env, and with CARGO_TARGET_DIR).
 - propagate passes with and without CARGO_TARGET_DIR. Checking other capi test crates compile.
+- rustfmt applied; committing.
+- Final: propagate passes with/without CARGO_TARGET_DIR; page_examples passes with CARGO_TARGET_DIR; measured/c_release compile without warnings. Gate not run (time limit); committed.

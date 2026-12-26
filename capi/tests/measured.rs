@@ -229,9 +229,14 @@ fn plain_consumer_unchanged_and_symbols_exported() {
         .arg(&exe))
     .expect("cc runs");
     run(&mut Command::new(&exe)).expect("smoke runs");
-    let names = nm_defined_globals(&lib)
-        .unwrap_or_else(|e| panic!("nm failed on {}: {e}", lib.display()));
-    assert_ne!(names.len(), 0, "nm listed no defined global names in {}", lib.display());
+    let names =
+        nm_defined_globals(&lib).unwrap_or_else(|e| panic!("nm failed on {}: {e}", lib.display()));
+    assert_ne!(
+        names.len(),
+        0,
+        "nm listed no defined global names in {}",
+        lib.display()
+    );
     for (name, _, _) in in_scope() {
         for suf in ["", "_f32"] {
             let sym = format!("rm_orthopoly_{name}{suf}_u");
