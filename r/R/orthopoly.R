@@ -110,7 +110,7 @@ op_recurrence <- function(family, k, a = 0, b = 0) {
 #' Recurrence coefficients with propagated uncertainty from plain numbers and standard deviations.
 #' Returns list(alpha, beta); each is list(value, std_dev, gradient = c(d/da, d/db), note).
 #' corr is NULL (independent) or a 2 x 2 correlation matrix of (a, b).
-op_recurrence_propagate <- function(family, k, a = 0, b = 0, std_a = 0, std_b = 0, corr = NULL) {
+op_recurrence_coefficients_propagate <- function(family, k, a = 0, b = 0, std_a = 0, std_b = 0, corr = NULL) {
   if (!is.null(corr)) corr <- as.numeric(t(as.matrix(corr)))
   v <- .recurrence_call(family, k, a, b, std_a, std_b, corr)
   one <- function(i) list(value = v[[1L]][i], std_dev = v[[2L]][i], gradient = v[[4L]][(2L * i - 1L):(2L * i)],
@@ -120,7 +120,7 @@ op_recurrence_propagate <- function(family, k, a = 0, b = 0, std_a = 0, std_b = 
 
 #' Recurrence coefficients of a family whose parameters a and b may be measured (S3 "uncertain" objects).
 #' Plain numbers give op_recurrence(); otherwise returns list(alpha, beta) of measured values.
-op_recurrence_u <- function(family, k, a = 0, b = 0) {
+op_recurrence_coefficients_u <- function(family, k, a = 0, b = 0) {
   r <- .measured_args(list(a), b)
   if (is.null(r)) return(op_recurrence(family, k, a, b))
   .reject_order(k)

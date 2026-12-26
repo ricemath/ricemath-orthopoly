@@ -129,15 +129,15 @@ The C library has a function `<name>_all` and a function `<name>_with_derivative
 
 **Result:** A vector with two named numbers: `alpha` and `beta`.
 
-### `op_recurrence_u` and `op_recurrence_propagate`
+### `op_recurrence_coefficients_u` and `op_recurrence_coefficients_propagate`
 
 **In plain words:** The same two numbers as `op_recurrence`, with the uncertainty of `a` and `b` carried through. These are the R forms of `recurrence_coefficients_u` and `recurrence_coefficients_propagate`.
 
-**Call:** `op_recurrence_u(family, k, a = 0, b = 0)` and `op_recurrence_propagate(family, k, a = 0, b = 0, std_a = 0, std_b = 0, corr = NULL)`
+**Call:** `op_recurrence_coefficients_u(family, k, a = 0, b = 0)` and `op_recurrence_coefficients_propagate(family, k, a = 0, b = 0, std_a = 0, std_b = 0, corr = NULL)`
 
-**Inputs:** `op_recurrence_u` takes `a` and `b` as plain numbers or as measured (S3 `uncertain`) objects. `op_recurrence_propagate` takes plain numbers with their standard deviations and an optional 2 by 2 correlation matrix.
+**Inputs:** `op_recurrence_coefficients_u` takes `a` and `b` as plain numbers or as measured (S3 `uncertain`) objects. `op_recurrence_coefficients_propagate` takes plain numbers with their standard deviations and an optional 2 by 2 correlation matrix.
 
-**Result:** A list with `alpha` and `beta`. For `op_recurrence_propagate` each has `value`, `std_dev`, `gradient` (the partial derivatives over `a` and `b`) and `note`. An invalid standard deviation raises the error class `ricemath_orthopoly_bad_std_dev`.
+**Result:** A list with `alpha` and `beta`. For `op_recurrence_coefficients_propagate` each has `value`, `std_dev`, `gradient` (the partial derivatives over `a` and `b`) and `note`. An invalid standard deviation raises the error class `ricemath_orthopoly_bad_std_dev`.
 
 ### `op_family_check`
 

@@ -186,7 +186,7 @@ test_that("R replays the recurrence rows and rejects invalid input", {
     if (!startsWith(row$name, "recurrence_")) next
     fam <- strsplit(row$name, "_", fixed = TRUE)[[1L]][2L]
     p <- c(row$inputs, 0, 0)[1:2]
-    r <- op_recurrence_propagate(fam, row$n, p[1L], p[2L], 1, 1)
+    r <- op_recurrence_coefficients_propagate(fam, row$n, p[1L], p[2L], 1, 1)
     which <- if (endsWith(row$name, "_alpha")) r$alpha else r$beta
     if (row$output == "value") {
       expect_equal(which$value, row$grad[1L], tolerance = 1e-9)
@@ -196,8 +196,8 @@ test_that("R replays the recurrence rows and rejects invalid input", {
     rows <- rows + 1L
   }
   expect_identical(rows, 198L)
-  m <- op_recurrence_u("laguerre", 2, Lin(0.5, 0.01))
+  m <- op_recurrence_coefficients_u("laguerre", 2, Lin(0.5, 0.01))
   expect_identical(m$alpha$nominal, unname(op_recurrence("laguerre", 2, 0.5)["alpha"]))
-  expect_error(op_recurrence_propagate("jacobi", 1, 0.5, 0.25, -1, 0), class = "ricemath_orthopoly_bad_std_dev")
-  expect_error(op_recurrence_u("laguerre", 2, Lin(0.5, -1)), class = "ricemath_orthopoly_bad_std_dev")
+  expect_error(op_recurrence_coefficients_propagate("jacobi", 1, 0.5, 0.25, -1, 0), class = "ricemath_orthopoly_bad_std_dev")
+  expect_error(op_recurrence_coefficients_u("laguerre", 2, Lin(0.5, -1)), class = "ricemath_orthopoly_bad_std_dev")
 })

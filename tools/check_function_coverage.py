@@ -26,7 +26,7 @@ R_COBOL_RECURRENCE_U = (
 R_R_F32 = "R has no 32-bit float type; the double call serves the same use (r/README.md)"
 R_R_U = "listed under 'Not in this language' in r/README.md: see r/R/uncertain.R"
 R_R_RECURRENCE_U = (
-    "op_recurrence_u and op_recurrence_propagate both call "
+    "op_recurrence_coefficients_u and op_recurrence_coefficients_propagate both call "
     "rm_orthopoly_recurrence_coefficients_propagate (r/README.md)"
 )
 
