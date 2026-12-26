@@ -1,6 +1,6 @@
 //! Overflow sign of the recurrence (design point O5 of PLAN.md).
 //!
-//! With alpha = beta = 1e200 the Jacobi coefficient B_1 is inf - inf = NaN, so order 2
+//! With alpha = beta = 1e200 the Jacobi coefficient `B_1` is inf - inf = NaN, so order 2
 //! overflows at the step that uses it. The documented answer is a signed infinity whose
 //! sign does not come from the sign bit of a NaN; on every platform the answer is the same.
 
