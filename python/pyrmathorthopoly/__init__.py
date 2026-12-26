@@ -19,10 +19,12 @@ _extra: dict[str, object] = {}
 if BACKEND == "pyo3":
     # The compiled module has no Legendre or Zernike calls yet; use the ctypes ones.
     try:
-        from . import _special
+        from . import _rules, _special
 
         _extra = {
             **_special.FUNCTIONS,
+            **{n: f for n, f in _rules.FUNCTIONS.items() if n.startswith("recurrence_coefficients_")
+               and n.rsplit("_f32", 1)[0].endswith(("_u", "_propagate"))},
             "Phase": _special.Phase,
             "Norm": _special.Norm,
             "Order": _special.Order,
