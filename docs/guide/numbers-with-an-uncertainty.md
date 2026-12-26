@@ -60,6 +60,13 @@ p = ricemath.orthopoly.legendre_p(3, 0.5);
 m = ricemath.orthopoly.legendre_p(3, struct('value', 0.5, 'std_dev', 0.1));
 ```
 
+C#. The inputs count as independent here:
+
+```csharp
+double plain = Orthopoly.LegendreP(3, 0.5);
+MeasuredResult measured = Orthopoly.LegendreP(3, new Measured(0.5, 0.01));
+```
+
 Go, Java, Ada, Fortran, C, COBOL, R and Excel have the same step. See the section on measured inputs in the page of your language. Java uses `Measured`. Go uses the suffix `U`. Excel uses the suffix `_U`. C and COBOL use the suffix `_u`.
 
 ## A warning near a limit

@@ -719,11 +719,41 @@ Float form: `gaussLaguerreF32(int n)` returns `RuleF32`.
 
 **Result:** the largest order.
 
+## Numbers with an uncertainty
+
+The plain calls above do not change: same signature, same result type, same bits, no new argument.
+
+If you have a measured number, give `Measured(value, stdDev)` for each real input, in the order of the plain method. The order `n` stays a plain number. Use `Measured.Exact(x)` for an input that has no uncertainty. The standard deviation has the unit of its input.
+
+```csharp
+double plain = Orthopoly.LegendreP(3, 0.5);
+MeasuredResult measured = Orthopoly.LegendreP(3, new Measured(0.5, 0.01));
+MeasuredResult near = Orthopoly.GenLaguerreL(3, new Measured(-0.95, 0.03), new Measured(0.5, 0.01));
+```
+
+Printed result of `plain`, `measured` and `near`:
+
+```text
+-0.4375
+-0.4375 +/- 0.003750000000000001
+-0.2847708333333332 +/- 0.008155232216191029 (warning: near_limit: input 1 is within 2 standard deviations of its limit or a corner (input alpha))
+```
+
+- `Value` has the same bits as the plain result. `StdDev` is the standard deviation of the value. `Gradient` holds the partial derivatives in the order of the inputs.
+- A method with `WithDerivative` in its name returns a `MeasuredDerivative` with `Value` and `Slope`, each a `MeasuredResult`. `RecurrenceCoefficients` returns a `MeasuredRecurrence` with `Alpha` and `Beta`.
+- A warning `near_limit` means that the value plus or minus 2 standard deviations of an input leaves its range. You get the full result. `Warnings` lists the text, which names the input, and `ToString` shows it. It is never a failure.
+- An output can be unavailable (a jump). `IsAvailable` tests it and `Reason` tells why. To read `Value`, `StdDev` or `Gradient` of an unavailable output throws an `OrthopolyException` with kind `Unavailable`. When no output is left, the call throws it too.
+- A standard deviation that is negative, infinite or NaN throws an `OrthopolyException` with kind `BadStdDev` and the name `std_dev`. Kinds `BadCorrelation` and `Unavailable` are new.
+- Correlated inputs: the methods that end in `Propagate` (for example `LegendrePPropagate`) take spans of values and standard deviations and an optional row-major correlation matrix.
+- The measured overloads are for `double`. The float forms have no measured overload.
+
 ## C functions represented differently
 
 `rm_orthopoly_status_name` has no C# method. `OrthopolyException.Kind` gives the error name as an enum.
 All other C header functions have C# methods. Scratch arrays and output pointers are managed inside the library.
 Methods ending in `All` take a length and return an array of that length.
+
+The C functions that end in `_u` and `_propagate` have no section of their own: their double forms are the overloads that take `Measured` and the `Propagate` methods, described in the section on numbers with an uncertainty. Their float forms are not available in C#.
 
 Not in this language: chebyshev_t_u, chebyshev_t_propagate, chebyshev_t_with_derivative_u, chebyshev_t_with_derivative_propagate, chebyshev_u_with_derivative_u, chebyshev_u_with_derivative_propagate, gegenbauer_c_u, gegenbauer_c_propagate, gegenbauer_c_with_derivative_u, gegenbauer_c_with_derivative_propagate, hermite_h_u, hermite_h_propagate, hermite_h_with_derivative_u, hermite_h_with_derivative_propagate, hermite_he_u, hermite_he_propagate, hermite_he_with_derivative_u, hermite_he_with_derivative_propagate, jacobi_p_u, jacobi_p_propagate, jacobi_p_with_derivative_u, jacobi_p_with_derivative_propagate, laguerre_l_u, laguerre_l_propagate, laguerre_l_with_derivative_u, laguerre_l_with_derivative_propagate, gen_laguerre_l_u, gen_laguerre_l_propagate, gen_laguerre_l_with_derivative_u, gen_laguerre_l_with_derivative_propagate, legendre_p_u, legendre_p_propagate, legendre_p_with_derivative_u, legendre_p_with_derivative_propagate, recurrence_coefficients_u, recurrence_coefficients_propagate
 

@@ -65,11 +65,26 @@ class Lin:
         return sum(v * other.terms.get(k, 0.0) for k, v in self.terms.items())
 
 
+PY_SKIPPED_RECURRENCE = frozenset(
+    {
+        "recurrence_gegenbauer_alpha",
+        "recurrence_gegenbauer_beta",
+        "recurrence_jacobi_alpha",
+        "recurrence_jacobi_beta",
+        "recurrence_laguerre_alpha",
+        "recurrence_laguerre_beta",
+    }
+)
+
+
 def reference_rows() -> list[tuple[str, str, int, list[float], list[float]]]:
     """Read the reference rows."""
     rows = []
     for line in REFERENCE.read_text().splitlines():
         if line.startswith("#") or not line:
+            continue
+        # The Python package does not have these recurrence functions yet; the Rust tests replay them.
+        if line.split("\t")[0] in PY_SKIPPED_RECURRENCE:
             continue
         name, output, n, inputs, grad = line.split("\t")
         rows.append(
