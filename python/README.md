@@ -1256,6 +1256,22 @@ Output:
 
 **Errors:** a parameter outside its range raises the same error as the plain call (for example `lambda` equal to 0); a negative, infinite or NaN standard deviation raises the bad standard deviation error.
 
+**Example:**
+
+```python
+import pyrmathorthopoly as op
+
+print(op.recurrence_coefficients_u(op.Family.LAGUERRE, 3, 0.5))
+```
+
+Output:
+
+```text
+(7.5, 10.5)
+```
+
+**Method:** It runs the plain recurrence and carries the standard deviation through the object operators.
+
 ### `recurrence_coefficients_propagate`
 
 **In plain words:** Tells you `alpha_k` and `beta_k` with their uncertainty and the full gradient. Use it when the two family parameters are correlated or when you need the partial derivatives.
@@ -1267,6 +1283,23 @@ Output:
 **Result:** a pair of `RecurrencePropagated` objects (or `None`), each with `value`, `std_dev`, `gradient` (two partial derivatives over `a` and `b`) and `note`.
 
 **Errors:** a parameter outside its range raises the same error as the plain call (for example `lambda` equal to 0); a negative, infinite or NaN standard deviation raises the bad standard deviation error.
+
+**Example:**
+
+```python
+import pyrmathorthopoly as op
+
+alpha, beta = op.recurrence_coefficients_propagate(op.Family.LAGUERRE, 3, 0.5)
+print(alpha.value, alpha.gradient)
+```
+
+Output:
+
+```text
+7.5 (1.0, 0.0)
+```
+
+**Method:** It differentiates the recurrence formulas of the family for the two parameters and combines the gradient with the standard deviations and the correlation.
 
 ### `recurrence_table`
 

@@ -201,6 +201,7 @@ Metadata and types have no f32 twins:
 | `UnavailableError` | `UNAVAILABLE` | Status 12; `name` is the unavailable output |
 | `NearLimitWarning` | `NOTE_NEAR_LIMIT` | `UserWarning` that names the input |
 | `UncertainResult` | None | Result of a measured `_with_derivative` call |
+| `RecurrencePropagated` | None | Result item of `recurrence_coefficients_propagate`: `value`, `std_dev`, `gradient`, `note` |
 
 `Family` or an integer code is accepted by the family helpers and recurrences:
 
