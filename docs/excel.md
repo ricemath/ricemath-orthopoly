@@ -114,8 +114,34 @@ The table lists every function. Select a name to go to its section. Each section
 | [`ORTHOPOLY.GAUSS_JACOBI`](#gauss_jacobi) | range (spills) | Build the Gauss-Jacobi rule with as many points as the range has cells. |
 | [`ORTHOPOLY.CHEBYSHEV_SERIES`](#chebyshev_series) | number | Sum a Chebyshev series. |
 | [`ORTHOPOLY.LEGENDRE_SERIES`](#legendre_series) | number | Sum a Legendre series. |
+| [`ORTHOPOLY.ASSOC_LEGENDRE_P`](#assoc_legendre_p) | number | Evaluate the Associated Legendre function at one point. |
+| [`ORTHOPOLY.ASSOC_LEGENDRE_P_WITH_DTHETA`](#assoc_legendre_p_with_dtheta) | range (spills) | Evaluate the Associated Legendre function and its derivative with respect to theta. |
+| [`ORTHOPOLY.ASSOC_LEGENDRE_P_ALL`](#assoc_legendre_p_all) | range (spills) | Evaluate the Associated Legendre function for every degree and order up to lmax. |
+| [`ORTHOPOLY.ASSOC_LEGENDRE_P_ORTHONORMAL`](#assoc_legendre_p_orthonormal) | number | Evaluate the orthonormal associated Legendre function at one point. |
+| [`ORTHOPOLY.ASSOC_LEGENDRE_P_ORTHONORMAL_WITH_DTHETA`](#assoc_legendre_p_orthonormal_with_dtheta) | range (spills) | Evaluate the orthonormal associated Legendre function and its derivative with respect to theta. |
+| [`ORTHOPOLY.ASSOC_LEGENDRE_P_ORTHONORMAL_ALL`](#assoc_legendre_p_orthonormal_all) | range (spills) | Evaluate the orthonormal associated Legendre function for every degree and order up to lmax. |
+| [`ORTHOPOLY.ASSOC_LEGENDRE_P_SCHMIDT`](#assoc_legendre_p_schmidt) | number | Evaluate the Schmidt semi-normalised associated Legendre function at one point. |
+| [`ORTHOPOLY.ASSOC_LEGENDRE_P_SCHMIDT_WITH_DTHETA`](#assoc_legendre_p_schmidt_with_dtheta) | range (spills) | Evaluate the Schmidt semi-normalised associated Legendre function and its derivative with respect to theta. |
+| [`ORTHOPOLY.ASSOC_LEGENDRE_P_SCHMIDT_ALL`](#assoc_legendre_p_schmidt_all) | range (spills) | Evaluate the Schmidt semi-normalised associated Legendre function for every degree and order up to lmax. |
+| [`ORTHOPOLY.COMPLEX_SPHERICAL_HARMONIC`](#complex_spherical_harmonic) | range (spills) | Evaluate the complex spherical harmonic at colatitude theta and azimuth phi. |
+| [`ORTHOPOLY.REAL_SPHERICAL_HARMONIC`](#real_spherical_harmonic) | number | Evaluate the real spherical harmonic at colatitude theta and azimuth phi. |
+| [`ORTHOPOLY.ZERNIKE_RADIAL`](#zernike_radial) | number | Evaluate the Zernike radial polynomial. |
+| [`ORTHOPOLY.ZERNIKE_RADIAL_WITH_DERIVATIVE`](#zernike_radial_with_derivative) | range (spills) | Evaluate the Zernike radial polynomial and its derivative with respect to rho. |
+| [`ORTHOPOLY.ZERNIKE`](#zernike) | number | Evaluate one Zernike polynomial in polar coordinates. |
+| [`ORTHOPOLY.ZERNIKE_WITH_GRADIENT`](#zernike_with_gradient) | range (spills) | Evaluate one Zernike polynomial and its gradient at a point of the unit disc. |
+| [`ORTHOPOLY.ZERNIKE_WAVEFRONT`](#zernike_wavefront) | number | Sum a Zernike wavefront in polar coordinates. |
+| [`ORTHOPOLY.ZERNIKE_WAVEFRONT_WITH_GRADIENT`](#zernike_wavefront_with_gradient) | range (spills) | Sum a Zernike wavefront and its gradient at a point of the unit disc. |
+| [`ORTHOPOLY.ZERNIKE_FIT`](#zernike_fit) | range (spills) | Fit Zernike coefficients to wavefront samples by least squares. |
+| [`ORTHOPOLY.ZERNIKE_RMS`](#zernike_rms) | number | Give the root mean square of the wavefront without the piston term from the coefficients. |
+| [`ORTHOPOLY.ZERNIKE_RMS_TOTAL`](#zernike_rms_total) | number | Give the root mean square of the whole wavefront from the coefficients. |
+| [`ORTHOPOLY.ZERNIKE_OSA_TO_NM`](#zernike_osa_to_nm) | range (spills) | Convert an OSA/ANSI index to the radial and azimuthal orders. |
+| [`ORTHOPOLY.ZERNIKE_NOLL_TO_NM`](#zernike_noll_to_nm) | range (spills) | Convert a Noll index to the radial and azimuthal orders. |
+| [`ORTHOPOLY.ZERNIKE_NM_TO_OSA`](#zernike_nm_to_osa) | number | Convert the orders n and m to the OSA/ANSI index. |
+| [`ORTHOPOLY.ZERNIKE_NM_TO_NOLL`](#zernike_nm_to_noll) | number | Convert the orders n and m to the Noll index. |
 
-Not in this language: Family::check, Family::support, Family::is_symmetric
+Not in this language: Family::check, Family::support, Family::is_symmetric, zernike_fit_work_len
+
+The work length of `zernike_fit` is a buffer size for the C interface. `ZERNIKE_FIT` makes its own work memory, so a sheet needs no such function.
 
 ### chebyshev_t
 
@@ -1510,6 +1536,745 @@ spills 3 rows:
 
 - **Method:** It uses Clenshaw summation, which adds the terms from the last one back to the first, with no list in memory.
 
+### assoc_legendre_p
+
+- **In plain words:** Tells you the value of the associated Legendre function of degree `l` and order `m` at `x`, in the classical plain scale. Use it when you need one value of a spherical harmonic term.
+
+- **Call:** `=ORTHOPOLY.ASSOC_LEGENDRE_P(l, m, x, phase)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `l` | number | none (dimensionless) | Dimensionless integer degree l, 0..MAX_ORDER. |
+| `m` | number | none (dimensionless) | Dimensionless integer order m, 0..l. |
+| `x` | number | none (dimensionless) | Dimensionless x = cos(theta), in [-1, 1]. |
+| `phase` | number | none (dimensionless) | Optional dimensionless code: 0 keeps the Condon-Shortley sign (default), 1 leaves it out. |
+
+- **Result:** A single number. Dimensionless value.
+- **Errors:**
+  - `#NUM!` when a number or code argument is not allowed: an order above the degree, `x` outside [-1, 1], `rho` outside [0, 1], a point outside the unit disc, an option code that is not listed, or a value that is not a whole number. The hover message names the argument.
+  - `#VALUE!` when a degree is above `MAX_ORDER`, when a range is empty, or when two ranges that must have the same size differ in size. Give a degree in range and ranges of the same size.
+- **Example:**
+
+```excel
+=ORTHOPOLY.ASSOC_LEGENDRE_P(2, 1, 0.5)
+```
+
+```text
+-1.29903810568
+```
+
+- **Method:** It runs a recurrence in the degree from the value at `m = l`, kept in scaled form so high degrees do not overflow.
+
+### assoc_legendre_p_with_dtheta
+
+- **In plain words:** Tells you the associated Legendre function and its slope with respect to the colatitude `theta`. The slope is finite at both poles. Use it when you need the change of a field along a meridian.
+
+- **Call:** `=ORTHOPOLY.ASSOC_LEGENDRE_P_WITH_DTHETA(l, m, theta, phase)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `l` | number | none (dimensionless) | Dimensionless integer degree l, 0..MAX_ORDER. |
+| `m` | number | none (dimensionless) | Dimensionless integer order m, 0..l. |
+| `theta` | number | radians | Colatitude theta in radians, in [0, pi]. |
+| `phase` | number | none (dimensionless) | Optional dimensionless code: 0 keeps the Condon-Shortley sign (default), 1 leaves it out. |
+
+- **Result:** A range that spills into the cells below and to the right. One dimensionless row in field order: value, derivative with respect to theta.
+- **Errors:**
+  - `#NUM!` when a number or code argument is not allowed: an order above the degree, `x` outside [-1, 1], `rho` outside [0, 1], a point outside the unit disc, an option code that is not listed, or a value that is not a whole number. The hover message names the argument.
+  - `#VALUE!` when a degree is above `MAX_ORDER`, when a range is empty, or when two ranges that must have the same size differ in size. Give a degree in range and ranges of the same size.
+- **Example:**
+
+```excel
+=ORTHOPOLY.ASSOC_LEGENDRE_P_WITH_DTHETA(2, 1, 0.5)
+```
+
+```text
+spills 1 rows:
+-1.26220647721  -1.6209069176
+```
+
+- **Method:** It runs a recurrence in the degree from the value at `m = l`, kept in scaled form so high degrees do not overflow.
+
+### assoc_legendre_p_all
+
+- **In plain words:** Gives every associated Legendre value for the degrees 0 to `lmax` in one column. Use it when you need a whole table at one point.
+
+- **Call:** `=ORTHOPOLY.ASSOC_LEGENDRE_P_ALL(lmax, x, phase)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `lmax` | number | none (dimensionless) | Dimensionless integer top degree, 0..MAX_ORDER. |
+| `x` | number | none (dimensionless) | Dimensionless x = cos(theta), in [-1, 1]. |
+| `phase` | number | none (dimensionless) | Optional dimensionless code: 0 keeps the Condon-Shortley sign (default), 1 leaves it out. |
+
+- **Result:** A range that spills into the cells below and to the right. Dimensionless column of (lmax+1)(lmax+2)/2 values, at row l(l+1)/2+m for degree l and order m.
+- **Errors:**
+  - `#NUM!` when a number or code argument is not allowed: an order above the degree, `x` outside [-1, 1], `rho` outside [0, 1], a point outside the unit disc, an option code that is not listed, or a value that is not a whole number. The hover message names the argument.
+  - `#VALUE!` when a degree is above `MAX_ORDER`, when a range is empty, or when two ranges that must have the same size differ in size. Give a degree in range and ranges of the same size.
+- **Example:**
+
+```excel
+=ORTHOPOLY.ASSOC_LEGENDRE_P_ALL(2, 0.5)
+```
+
+```text
+spills 6 rows:
+1
+0.5
+-0.866025403784
+-0.125
+-1.29903810568
+2.25
+```
+
+- **Method:** It runs a recurrence in the degree from the value at `m = l`, kept in scaled form so high degrees do not overflow.
+
+### assoc_legendre_p_orthonormal
+
+- **In plain words:** Tells you the orthonormal associated Legendre function, the factor of a spherical harmonic. Use it for high degrees, where the plain scale is too large or too small.
+
+- **Call:** `=ORTHOPOLY.ASSOC_LEGENDRE_P_ORTHONORMAL(l, m, x, phase)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `l` | number | none (dimensionless) | Dimensionless integer degree l, 0..MAX_ORDER. |
+| `m` | number | none (dimensionless) | Dimensionless integer order m, 0..l. |
+| `x` | number | none (dimensionless) | Dimensionless x = cos(theta), in [-1, 1]. |
+| `phase` | number | none (dimensionless) | Optional dimensionless code: 0 keeps the Condon-Shortley sign (default), 1 leaves it out. |
+
+- **Result:** A single number. Dimensionless value.
+- **Errors:**
+  - `#NUM!` when a number or code argument is not allowed: an order above the degree, `x` outside [-1, 1], `rho` outside [0, 1], a point outside the unit disc, an option code that is not listed, or a value that is not a whole number. The hover message names the argument.
+  - `#VALUE!` when a degree is above `MAX_ORDER`, when a range is empty, or when two ranges that must have the same size differ in size. Give a degree in range and ranges of the same size.
+- **Example:**
+
+```excel
+=ORTHOPOLY.ASSOC_LEGENDRE_P_ORTHONORMAL(2, 1, 0.5)
+```
+
+```text
+-0.334523271779
+```
+
+- **Method:** It runs a recurrence in the degree from the value at `m = l`, kept in scaled form so high degrees do not overflow.
+
+### assoc_legendre_p_orthonormal_with_dtheta
+
+- **In plain words:** Tells you the orthonormal function and its slope with respect to `theta`. Use it when you need the change of a harmonic along a meridian.
+
+- **Call:** `=ORTHOPOLY.ASSOC_LEGENDRE_P_ORTHONORMAL_WITH_DTHETA(l, m, theta, phase)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `l` | number | none (dimensionless) | Dimensionless integer degree l, 0..MAX_ORDER. |
+| `m` | number | none (dimensionless) | Dimensionless integer order m, 0..l. |
+| `theta` | number | radians | Colatitude theta in radians, in [0, pi]. |
+| `phase` | number | none (dimensionless) | Optional dimensionless code: 0 keeps the Condon-Shortley sign (default), 1 leaves it out. |
+
+- **Result:** A range that spills into the cells below and to the right. One dimensionless row in field order: value, derivative with respect to theta.
+- **Errors:**
+  - `#NUM!` when a number or code argument is not allowed: an order above the degree, `x` outside [-1, 1], `rho` outside [0, 1], a point outside the unit disc, an option code that is not listed, or a value that is not a whole number. The hover message names the argument.
+  - `#VALUE!` when a degree is above `MAX_ORDER`, when a range is empty, or when two ranges that must have the same size differ in size. Give a degree in range and ranges of the same size.
+- **Example:**
+
+```excel
+=ORTHOPOLY.ASSOC_LEGENDRE_P_ORTHONORMAL_WITH_DTHETA(2, 1, 0.5)
+```
+
+```text
+spills 1 rows:
+-0.325038533182  -0.417409684101
+```
+
+- **Method:** It runs a recurrence in the degree from the value at `m = l`, kept in scaled form so high degrees do not overflow.
+
+### assoc_legendre_p_orthonormal_all
+
+- **In plain words:** Gives every orthonormal associated Legendre value for the degrees 0 to `lmax` in one column.
+
+- **Call:** `=ORTHOPOLY.ASSOC_LEGENDRE_P_ORTHONORMAL_ALL(lmax, x, phase)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `lmax` | number | none (dimensionless) | Dimensionless integer top degree, 0..MAX_ORDER. |
+| `x` | number | none (dimensionless) | Dimensionless x = cos(theta), in [-1, 1]. |
+| `phase` | number | none (dimensionless) | Optional dimensionless code: 0 keeps the Condon-Shortley sign (default), 1 leaves it out. |
+
+- **Result:** A range that spills into the cells below and to the right. Dimensionless column of (lmax+1)(lmax+2)/2 values, at row l(l+1)/2+m for degree l and order m.
+- **Errors:**
+  - `#NUM!` when a number or code argument is not allowed: an order above the degree, `x` outside [-1, 1], `rho` outside [0, 1], a point outside the unit disc, an option code that is not listed, or a value that is not a whole number. The hover message names the argument.
+  - `#VALUE!` when a degree is above `MAX_ORDER`, when a range is empty, or when two ranges that must have the same size differ in size. Give a degree in range and ranges of the same size.
+- **Example:**
+
+```excel
+=ORTHOPOLY.ASSOC_LEGENDRE_P_ORTHONORMAL_ALL(2, 0.5)
+```
+
+```text
+spills 6 rows:
+0.282094791774
+0.244301255951
+-0.299206710301
+-0.0788478913131
+-0.334523271779
+0.289705651517
+```
+
+- **Method:** It runs a recurrence in the degree from the value at `m = l`, kept in scaled form so high degrees do not overflow.
+
+### assoc_legendre_p_schmidt
+
+- **In plain words:** Tells you the Schmidt semi-normalised associated Legendre function, the scale of geomagnetic models.
+
+- **Call:** `=ORTHOPOLY.ASSOC_LEGENDRE_P_SCHMIDT(l, m, x, phase)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `l` | number | none (dimensionless) | Dimensionless integer degree l, 0..MAX_ORDER. |
+| `m` | number | none (dimensionless) | Dimensionless integer order m, 0..l. |
+| `x` | number | none (dimensionless) | Dimensionless x = cos(theta), in [-1, 1]. |
+| `phase` | number | none (dimensionless) | Optional dimensionless code: 0 keeps the Condon-Shortley sign (default), 1 leaves it out. |
+
+- **Result:** A single number. Dimensionless value.
+- **Errors:**
+  - `#NUM!` when a number or code argument is not allowed: an order above the degree, `x` outside [-1, 1], `rho` outside [0, 1], a point outside the unit disc, an option code that is not listed, or a value that is not a whole number. The hover message names the argument.
+  - `#VALUE!` when a degree is above `MAX_ORDER`, when a range is empty, or when two ranges that must have the same size differ in size. Give a degree in range and ranges of the same size.
+- **Example:**
+
+```excel
+=ORTHOPOLY.ASSOC_LEGENDRE_P_SCHMIDT(2, 1, 0.5)
+```
+
+```text
+-0.75
+```
+
+- **Method:** It runs a recurrence in the degree from the value at `m = l`, kept in scaled form so high degrees do not overflow.
+
+### assoc_legendre_p_schmidt_with_dtheta
+
+- **In plain words:** Tells you the Schmidt semi-normalised function and its slope with respect to `theta`.
+
+- **Call:** `=ORTHOPOLY.ASSOC_LEGENDRE_P_SCHMIDT_WITH_DTHETA(l, m, theta, phase)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `l` | number | none (dimensionless) | Dimensionless integer degree l, 0..MAX_ORDER. |
+| `m` | number | none (dimensionless) | Dimensionless integer order m, 0..l. |
+| `theta` | number | radians | Colatitude theta in radians, in [0, pi]. |
+| `phase` | number | none (dimensionless) | Optional dimensionless code: 0 keeps the Condon-Shortley sign (default), 1 leaves it out. |
+
+- **Result:** A range that spills into the cells below and to the right. One dimensionless row in field order: value, derivative with respect to theta.
+- **Errors:**
+  - `#NUM!` when a number or code argument is not allowed: an order above the degree, `x` outside [-1, 1], `rho` outside [0, 1], a point outside the unit disc, an option code that is not listed, or a value that is not a whole number. The hover message names the argument.
+  - `#VALUE!` when a degree is above `MAX_ORDER`, when a range is empty, or when two ranges that must have the same size differ in size. Give a degree in range and ranges of the same size.
+- **Example:**
+
+```excel
+=ORTHOPOLY.ASSOC_LEGENDRE_P_SCHMIDT_WITH_DTHETA(2, 1, 0.5)
+```
+
+```text
+spills 1 rows:
+-0.728735249391  -0.93583104521
+```
+
+- **Method:** It runs a recurrence in the degree from the value at `m = l`, kept in scaled form so high degrees do not overflow.
+
+### assoc_legendre_p_schmidt_all
+
+- **In plain words:** Gives every Schmidt semi-normalised value for the degrees 0 to `lmax` in one column.
+
+- **Call:** `=ORTHOPOLY.ASSOC_LEGENDRE_P_SCHMIDT_ALL(lmax, x, phase)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `lmax` | number | none (dimensionless) | Dimensionless integer top degree, 0..MAX_ORDER. |
+| `x` | number | none (dimensionless) | Dimensionless x = cos(theta), in [-1, 1]. |
+| `phase` | number | none (dimensionless) | Optional dimensionless code: 0 keeps the Condon-Shortley sign (default), 1 leaves it out. |
+
+- **Result:** A range that spills into the cells below and to the right. Dimensionless column of (lmax+1)(lmax+2)/2 values, at row l(l+1)/2+m for degree l and order m.
+- **Errors:**
+  - `#NUM!` when a number or code argument is not allowed: an order above the degree, `x` outside [-1, 1], `rho` outside [0, 1], a point outside the unit disc, an option code that is not listed, or a value that is not a whole number. The hover message names the argument.
+  - `#VALUE!` when a degree is above `MAX_ORDER`, when a range is empty, or when two ranges that must have the same size differ in size. Give a degree in range and ranges of the same size.
+- **Example:**
+
+```excel
+=ORTHOPOLY.ASSOC_LEGENDRE_P_SCHMIDT_ALL(2, 0.5)
+```
+
+```text
+spills 6 rows:
+1
+0.5
+-0.866025403784
+-0.125
+-0.75
+0.649519052838
+```
+
+- **Method:** It runs a recurrence in the degree from the value at `m = l`, kept in scaled form so high degrees do not overflow.
+
+### complex_spherical_harmonic
+
+- **In plain words:** Tells you the complex spherical harmonic of degree `l` and order `m` at a colatitude and an azimuth. Use it when you expand a field on a sphere.
+
+- **Call:** `=ORTHOPOLY.COMPLEX_SPHERICAL_HARMONIC(l, m, theta, phi, phase)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `l` | number | none (dimensionless) | Dimensionless integer degree l, 0..MAX_ORDER. |
+| `m` | number | none (dimensionless) | Dimensionless integer order m, -l..l. |
+| `theta` | number | radians | Colatitude theta in radians, in [0, pi]. |
+| `phi` | number | radians | Azimuth phi in radians. |
+| `phase` | number | none (dimensionless) | Optional dimensionless code: 0 keeps the Condon-Shortley sign (default), 1 leaves it out. |
+
+- **Result:** A range that spills into the cells below and to the right. One dimensionless row in field order: real part, imaginary part.
+- **Errors:**
+  - `#NUM!` when a number or code argument is not allowed: an order above the degree, `x` outside [-1, 1], `rho` outside [0, 1], a point outside the unit disc, an option code that is not listed, or a value that is not a whole number. The hover message names the argument.
+  - `#VALUE!` when a degree is above `MAX_ORDER`, when a range is empty, or when two ranges that must have the same size differ in size. Give a degree in range and ranges of the same size.
+- **Example:**
+
+```excel
+=ORTHOPOLY.COMPLEX_SPHERICAL_HARMONIC(2, 1, 0.5, 0.25)
+```
+
+```text
+spills 1 rows:
+-0.314933872335  -0.0804158200196
+```
+
+- **Method:** It multiplies the normalised Legendre function by `e^(i m phi)`.
+
+### real_spherical_harmonic
+
+- **In plain words:** Tells you the real spherical harmonic of degree `l` and order `m`: a cosine term for `m` above 0 and a sine term for `m` below 0.
+
+- **Call:** `=ORTHOPOLY.REAL_SPHERICAL_HARMONIC(l, m, theta, phi, phase)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `l` | number | none (dimensionless) | Dimensionless integer degree l, 0..MAX_ORDER. |
+| `m` | number | none (dimensionless) | Dimensionless integer order m, -l..l. |
+| `theta` | number | radians | Colatitude theta in radians, in [0, pi]. |
+| `phi` | number | radians | Azimuth phi in radians. |
+| `phase` | number | none (dimensionless) | Optional dimensionless code: 0 keeps the Condon-Shortley sign (default), 1 leaves it out. |
+
+- **Result:** A single number. Dimensionless value.
+- **Errors:**
+  - `#NUM!` when a number or code argument is not allowed: an order above the degree, `x` outside [-1, 1], `rho` outside [0, 1], a point outside the unit disc, an option code that is not listed, or a value that is not a whole number. The hover message names the argument.
+  - `#VALUE!` when a degree is above `MAX_ORDER`, when a range is empty, or when two ranges that must have the same size differ in size. Give a degree in range and ranges of the same size.
+- **Example:**
+
+```excel
+=ORTHOPOLY.REAL_SPHERICAL_HARMONIC(2, 1, 0.5, 0.25)
+```
+
+```text
+-0.445383753507
+```
+
+- **Method:** It takes the real or imaginary part of the complex harmonic, times the square root of 2 for `m` not 0.
+
+### zernike_radial
+
+- **In plain words:** Tells you the radial part of a Zernike term at the radius `rho`. Use it when you need the profile along the radius only.
+
+- **Call:** `=ORTHOPOLY.ZERNIKE_RADIAL(n, m, rho)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `n` | number | none (dimensionless) | Dimensionless integer radial order n, 0..MAX_ORDER. |
+| `m` | number | none (dimensionless) | Dimensionless integer azimuthal order m with |m| <= n and n - |m| even. |
+| `rho` | number | none (dimensionless) | Dimensionless radius rho, in [0, 1]. |
+
+- **Result:** A single number. Dimensionless value.
+- **Errors:**
+  - `#NUM!` when a number or code argument is not allowed: an order above the degree, `x` outside [-1, 1], `rho` outside [0, 1], a point outside the unit disc, an option code that is not listed, or a value that is not a whole number. The hover message names the argument.
+  - `#VALUE!` when a degree is above `MAX_ORDER`, when a range is empty, or when two ranges that must have the same size differ in size. Give a degree in range and ranges of the same size.
+- **Example:**
+
+```excel
+=ORTHOPOLY.ZERNIKE_RADIAL(2, 0, 0.5)
+```
+
+```text
+-0.5
+```
+
+- **Method:** It uses the explicit radial polynomial and the cosine or sine of `m` times the angle.
+
+### zernike_radial_with_derivative
+
+- **In plain words:** Tells you the radial part of a Zernike term and its slope with respect to `rho`.
+
+- **Call:** `=ORTHOPOLY.ZERNIKE_RADIAL_WITH_DERIVATIVE(n, m, rho)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `n` | number | none (dimensionless) | Dimensionless integer radial order n, 0..MAX_ORDER. |
+| `m` | number | none (dimensionless) | Dimensionless integer azimuthal order m with |m| <= n and n - |m| even. |
+| `rho` | number | none (dimensionless) | Dimensionless radius rho, in [0, 1]. |
+
+- **Result:** A range that spills into the cells below and to the right. One dimensionless row in field order: value, derivative.
+- **Errors:**
+  - `#NUM!` when a number or code argument is not allowed: an order above the degree, `x` outside [-1, 1], `rho` outside [0, 1], a point outside the unit disc, an option code that is not listed, or a value that is not a whole number. The hover message names the argument.
+  - `#VALUE!` when a degree is above `MAX_ORDER`, when a range is empty, or when two ranges that must have the same size differ in size. Give a degree in range and ranges of the same size.
+- **Example:**
+
+```excel
+=ORTHOPOLY.ZERNIKE_RADIAL_WITH_DERIVATIVE(2, 0, 0.5)
+```
+
+```text
+spills 1 rows:
+-0.5  2
+```
+
+- **Method:** It uses the explicit radial polynomial and the cosine or sine of `m` times the angle.
+
+### zernike
+
+- **In plain words:** Tells you the value of one Zernike term at a point given by radius and angle. Use it for one term at one point.
+
+- **Call:** `=ORTHOPOLY.ZERNIKE(n, m, rho, theta, norm)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `n` | number | none (dimensionless) | Dimensionless integer radial order n, 0..MAX_ORDER. |
+| `m` | number | none (dimensionless) | Dimensionless integer azimuthal order m with |m| <= n and n - |m| even. |
+| `rho` | number | none (dimensionless) | Dimensionless radius rho, in [0, 1]. |
+| `theta` | number | radians | Angle theta in radians. |
+| `norm` | number | none (dimensionless) | Optional dimensionless code: 0 unit term, 1 orthonormal term (default). |
+
+- **Result:** A single number. Dimensionless value.
+- **Errors:**
+  - `#NUM!` when a number or code argument is not allowed: an order above the degree, `x` outside [-1, 1], `rho` outside [0, 1], a point outside the unit disc, an option code that is not listed, or a value that is not a whole number. The hover message names the argument.
+  - `#VALUE!` when a degree is above `MAX_ORDER`, when a range is empty, or when two ranges that must have the same size differ in size. Give a degree in range and ranges of the same size.
+- **Example:**
+
+```excel
+=ORTHOPOLY.ZERNIKE(2, 0, 1, 0.3, 0)
+```
+
+```text
+1
+```
+
+- **Method:** It uses the explicit radial polynomial and the cosine or sine of `m` times the angle.
+
+### zernike_with_gradient
+
+- **In plain words:** Tells you one Zernike term and its slopes in `x` and `y` at a point of the unit disc.
+
+- **Call:** `=ORTHOPOLY.ZERNIKE_WITH_GRADIENT(n, m, x, y, norm)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `n` | number | none (dimensionless) | Dimensionless integer radial order n, 0..MAX_ORDER. |
+| `m` | number | none (dimensionless) | Dimensionless integer azimuthal order m with |m| <= n and n - |m| even. |
+| `x` | number | none (dimensionless) | Dimensionless coordinate x, with x^2 + y^2 <= 1. |
+| `y` | number | none (dimensionless) | Dimensionless coordinate y, with x^2 + y^2 <= 1. |
+| `norm` | number | none (dimensionless) | Optional dimensionless code: 0 unit term, 1 orthonormal term (default). |
+
+- **Result:** A range that spills into the cells below and to the right. One dimensionless row in field order: value, d/dx, d/dy.
+- **Errors:**
+  - `#NUM!` when a number or code argument is not allowed: an order above the degree, `x` outside [-1, 1], `rho` outside [0, 1], a point outside the unit disc, an option code that is not listed, or a value that is not a whole number. The hover message names the argument.
+  - `#VALUE!` when a degree is above `MAX_ORDER`, when a range is empty, or when two ranges that must have the same size differ in size. Give a degree in range and ranges of the same size.
+- **Example:**
+
+```excel
+=ORTHOPOLY.ZERNIKE_WITH_GRADIENT(1, 1, 0.5, 0.25, 0)
+```
+
+```text
+spills 1 rows:
+0.5  1  0
+```
+
+- **Method:** It uses the explicit radial polynomial and the cosine or sine of `m` times the angle.
+
+### zernike_wavefront
+
+- **In plain words:** Tells you the value of a wavefront that is a sum of Zernike terms with your coefficients. Use it to evaluate a measured or designed wavefront at a point.
+
+- **Call:** `=ORTHOPOLY.ZERNIKE_WAVEFRONT(coeffs, rho, theta, order, norm)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `coeffs` | range of cells | none (dimensionless) | Range of Zernike coefficients, counted row by row, at least one cell. |
+| `rho` | number | none (dimensionless) | Dimensionless radius rho, in [0, 1]. |
+| `theta` | number | radians | Angle theta in radians. |
+| `order` | number | none (dimensionless) | Optional dimensionless code: 0 OSA/ANSI order (default), 1 Noll order. |
+| `norm` | number | none (dimensionless) | Optional dimensionless code: 0 unit term, 1 orthonormal term (default). |
+
+- **Result:** A single number. Wavefront value in the unit of the coefficients.
+- **Errors:**
+  - `#NUM!` when a number or code argument is not allowed: an order above the degree, `x` outside [-1, 1], `rho` outside [0, 1], a point outside the unit disc, an option code that is not listed, or a value that is not a whole number. The hover message names the argument.
+  - `#VALUE!` when a degree is above `MAX_ORDER`, when a range is empty, or when two ranges that must have the same size differ in size. Give a degree in range and ranges of the same size.
+- **Example:**
+
+```excel
+=ORTHOPOLY.ZERNIKE_WAVEFRONT({0.5; 0; 0}, 1, 0.3, 0, 0)
+```
+
+```text
+0.5
+```
+
+- **Method:** It adds the Zernike terms with your coefficients.
+
+### zernike_wavefront_with_gradient
+
+- **In plain words:** Tells you the value of a wavefront and its slopes in `x` and `y` at a point of the unit disc.
+
+- **Call:** `=ORTHOPOLY.ZERNIKE_WAVEFRONT_WITH_GRADIENT(coeffs, x, y, order, norm)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `coeffs` | range of cells | none (dimensionless) | Range of Zernike coefficients, counted row by row, at least one cell. |
+| `x` | number | none (dimensionless) | Dimensionless coordinate x, with x^2 + y^2 <= 1. |
+| `y` | number | none (dimensionless) | Dimensionless coordinate y, with x^2 + y^2 <= 1. |
+| `order` | number | none (dimensionless) | Optional dimensionless code: 0 OSA/ANSI order (default), 1 Noll order. |
+| `norm` | number | none (dimensionless) | Optional dimensionless code: 0 unit term, 1 orthonormal term (default). |
+
+- **Result:** A range that spills into the cells below and to the right. One row in field order: value, d/dx, d/dy, in the unit of the coefficients.
+- **Errors:**
+  - `#NUM!` when a number or code argument is not allowed: an order above the degree, `x` outside [-1, 1], `rho` outside [0, 1], a point outside the unit disc, an option code that is not listed, or a value that is not a whole number. The hover message names the argument.
+  - `#VALUE!` when a degree is above `MAX_ORDER`, when a range is empty, or when two ranges that must have the same size differ in size. Give a degree in range and ranges of the same size.
+- **Example:**
+
+```excel
+=ORTHOPOLY.ZERNIKE_WAVEFRONT_WITH_GRADIENT({0; 0; 2}, 0.5, 0, 0, 0)
+```
+
+```text
+spills 1 rows:
+1  2  0
+```
+
+- **Method:** It adds the Zernike terms and their slopes.
+
+### zernike_fit
+
+- **In plain words:** Finds the Zernike coefficients that best match wavefront values sampled at points of the unit disc, by least squares. Use it to describe a measurement with a few numbers.
+
+- **Call:** `=ORTHOPOLY.ZERNIKE_FIT(xs, ys, values, ncoeffs, order, norm)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `xs` | range of cells | none (dimensionless) | Dimensionless range of sample coordinates x, counted row by row. |
+| `ys` | range of cells | none (dimensionless) | Dimensionless range of sample coordinates y; same cell count as xs. |
+| `values` | range of cells | none (dimensionless) | Range of sampled wavefront values; same cell count as xs. |
+| `ncoeffs` | number | none (dimensionless) | Dimensionless integer number of coefficients to fit, at least 1. |
+| `order` | number | none (dimensionless) | Optional dimensionless code: 0 OSA/ANSI order (default), 1 Noll order. |
+| `norm` | number | none (dimensionless) | Optional dimensionless code: 0 unit term, 1 orthonormal term (default). |
+
+- **Result:** A range that spills into the cells below and to the right. Column of ncoeffs fitted coefficients in the unit of the values.
+- **Errors:**
+  - `#NUM!` when a number or code argument is not allowed: an order above the degree, `x` outside [-1, 1], `rho` outside [0, 1], a point outside the unit disc, an option code that is not listed, or a value that is not a whole number. The hover message names the argument.
+  - `#VALUE!` when a degree is above `MAX_ORDER`, when a range is empty, or when two ranges that must have the same size differ in size. Give a degree in range and ranges of the same size.
+- **Example:**
+
+```excel
+=ORTHOPOLY.ZERNIKE_FIT({0; 0.5; -0.5; 0; 0.25; -0.25}, {0; 0; 0; 0.5; 0.25; -0.25}, {0.5; 0.5; 0.5; 0.5; 0.5; 0.5}, 2, 0, 0)
+```
+
+```text
+spills 2 rows:
+0.5
+-1.03336367373e-17
+```
+
+- **Method:** It solves the least-squares problem by a QR factorisation; the call makes its own work memory.
+
+### zernike_rms
+
+- **In plain words:** Tells you the root-mean-square size of the wavefront without its piston term (the first coefficient).
+
+- **Call:** `=ORTHOPOLY.ZERNIKE_RMS(coeffs, order, norm)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `coeffs` | range of cells | none (dimensionless) | Range of Zernike coefficients, counted row by row, at least one cell. |
+| `order` | number | none (dimensionless) | Optional dimensionless code: 0 OSA/ANSI order (default), 1 Noll order. |
+| `norm` | number | none (dimensionless) | Optional dimensionless code: 0 unit term, 1 orthonormal term (default). |
+
+- **Result:** A single number. Root mean square in the unit of the coefficients.
+- **Errors:**
+  - `#NUM!` when a number or code argument is not allowed: an order above the degree, `x` outside [-1, 1], `rho` outside [0, 1], a point outside the unit disc, an option code that is not listed, or a value that is not a whole number. The hover message names the argument.
+  - `#VALUE!` when a degree is above `MAX_ORDER`, when a range is empty, or when two ranges that must have the same size differ in size. Give a degree in range and ranges of the same size.
+- **Example:**
+
+```excel
+=ORTHOPOLY.ZERNIKE_RMS({0.5; 0.1; 0.2}, 0, 0)
+```
+
+```text
+0.111803398875
+```
+
+- **Method:** It adds the squares of the coefficients, each with its mean square over the disc, and takes the root.
+
+### zernike_rms_total
+
+- **In plain words:** Tells you the root-mean-square size of the whole wavefront, with the piston term.
+
+- **Call:** `=ORTHOPOLY.ZERNIKE_RMS_TOTAL(coeffs, order, norm)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `coeffs` | range of cells | none (dimensionless) | Range of Zernike coefficients, counted row by row, at least one cell. |
+| `order` | number | none (dimensionless) | Optional dimensionless code: 0 OSA/ANSI order (default), 1 Noll order. |
+| `norm` | number | none (dimensionless) | Optional dimensionless code: 0 unit term, 1 orthonormal term (default). |
+
+- **Result:** A single number. Root mean square in the unit of the coefficients.
+- **Errors:**
+  - `#NUM!` when a number or code argument is not allowed: an order above the degree, `x` outside [-1, 1], `rho` outside [0, 1], a point outside the unit disc, an option code that is not listed, or a value that is not a whole number. The hover message names the argument.
+  - `#VALUE!` when a degree is above `MAX_ORDER`, when a range is empty, or when two ranges that must have the same size differ in size. Give a degree in range and ranges of the same size.
+- **Example:**
+
+```excel
+=ORTHOPOLY.ZERNIKE_RMS_TOTAL({0.5; 0.1; 0.2}, 0, 0)
+```
+
+```text
+0.512347538298
+```
+
+- **Method:** It adds the squares of the coefficients, each with its mean square over the disc, and takes the root.
+
+### zernike_osa_to_nm
+
+- **In plain words:** Tells you the radial order `n` and the azimuthal order `m` of an OSA/ANSI index.
+
+- **Call:** `=ORTHOPOLY.ZERNIKE_OSA_TO_NM(j)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `j` | number | none (dimensionless) | Dimensionless integer index j, 0 or more. |
+
+- **Result:** A range that spills into the cells below and to the right. One dimensionless row in field order: n, m.
+- **Errors:**
+  - `#NUM!` when a number or code argument is not allowed: an order above the degree, `x` outside [-1, 1], `rho` outside [0, 1], a point outside the unit disc, an option code that is not listed, or a value that is not a whole number. The hover message names the argument.
+  - `#VALUE!` when a degree is above `MAX_ORDER`, when a range is empty, or when two ranges that must have the same size differ in size. Give a degree in range and ranges of the same size.
+- **Example:**
+
+```excel
+=ORTHOPOLY.ZERNIKE_OSA_TO_NM(4)
+```
+
+```text
+spills 1 rows:
+2  0
+```
+
+- **Method:** It uses the closed form of the index scheme; no loop over terms.
+
+### zernike_noll_to_nm
+
+- **In plain words:** Tells you the radial order `n` and the azimuthal order `m` of a Noll index.
+
+- **Call:** `=ORTHOPOLY.ZERNIKE_NOLL_TO_NM(j)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `j` | number | none (dimensionless) | Dimensionless integer Noll index j, 1 or more. |
+
+- **Result:** A range that spills into the cells below and to the right. One dimensionless row in field order: n, m.
+- **Errors:**
+  - `#NUM!` when a number or code argument is not allowed: an order above the degree, `x` outside [-1, 1], `rho` outside [0, 1], a point outside the unit disc, an option code that is not listed, or a value that is not a whole number. The hover message names the argument.
+  - `#VALUE!` when a degree is above `MAX_ORDER`, when a range is empty, or when two ranges that must have the same size differ in size. Give a degree in range and ranges of the same size.
+- **Example:**
+
+```excel
+=ORTHOPOLY.ZERNIKE_NOLL_TO_NM(4)
+```
+
+```text
+spills 1 rows:
+2  0
+```
+
+- **Method:** It uses the closed form of the index scheme; no loop over terms.
+
+### zernike_nm_to_osa
+
+- **In plain words:** Tells you the OSA/ANSI index of the orders `n` and `m`.
+
+- **Call:** `=ORTHOPOLY.ZERNIKE_NM_TO_OSA(n, m)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `n` | number | none (dimensionless) | Dimensionless integer radial order n, 0..MAX_ORDER. |
+| `m` | number | none (dimensionless) | Dimensionless integer azimuthal order m with |m| <= n and n - |m| even. |
+
+- **Result:** A single number. Dimensionless integer index.
+- **Errors:**
+  - `#NUM!` when a number or code argument is not allowed: an order above the degree, `x` outside [-1, 1], `rho` outside [0, 1], a point outside the unit disc, an option code that is not listed, or a value that is not a whole number. The hover message names the argument.
+  - `#VALUE!` when a degree is above `MAX_ORDER`, when a range is empty, or when two ranges that must have the same size differ in size. Give a degree in range and ranges of the same size.
+- **Example:**
+
+```excel
+=ORTHOPOLY.ZERNIKE_NM_TO_OSA(2, 0)
+```
+
+```text
+4
+```
+
+- **Method:** It uses the closed form of the index scheme; no loop over terms.
+
+### zernike_nm_to_noll
+
+- **In plain words:** Tells you the Noll index of the orders `n` and `m`.
+
+- **Call:** `=ORTHOPOLY.ZERNIKE_NM_TO_NOLL(n, m)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `n` | number | none (dimensionless) | Dimensionless integer radial order n, 0..MAX_ORDER. |
+| `m` | number | none (dimensionless) | Dimensionless integer azimuthal order m with |m| <= n and n - |m| even. |
+
+- **Result:** A single number. Dimensionless integer index.
+- **Errors:**
+  - `#NUM!` when a number or code argument is not allowed: an order above the degree, `x` outside [-1, 1], `rho` outside [0, 1], a point outside the unit disc, an option code that is not listed, or a value that is not a whole number. The hover message names the argument.
+  - `#VALUE!` when a degree is above `MAX_ORDER`, when a range is empty, or when two ranges that must have the same size differ in size. Give a degree in range and ranges of the same size.
+- **Example:**
+
+```excel
+=ORTHOPOLY.ZERNIKE_NM_TO_NOLL(2, 0)
+```
+
+```text
+4
+```
+
+- **Method:** It uses the closed form of the index scheme; no loop over terms.
 
 ## Uncertainty (optional)
 
