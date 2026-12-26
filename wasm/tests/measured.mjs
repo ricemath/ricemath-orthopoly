@@ -20,7 +20,8 @@ const fails = (action, test) => { assert.throws(action, e => e instanceof Orthop
 // Given the reference rows, when each same-name function runs with measured inputs mixed with plain numbers,
 // then the value bits equal the plain result and the gradient agrees with the reference.
 const text = await readFile(new URL('../../tests/data/uncertain_reference.tsv', import.meta.url), 'utf8');
-for (const line of text.split('\n').filter(l => l && !l.startsWith('#'))) {
+// recurrence_* rows are skipped: the wasm build has no recurrence export; the Rust tests replay them.
+for (const line of text.split('\n').filter(l => l && !l.startsWith('#') && !l.startsWith('recurrence_'))) {
   const [name, output, n, inputs, grad] = line.split('\t');
   const xs = inputs.split(',').map(Number), want = grad.split(',').map(Number);
   const fn = camel[name] + (output === 'value' ? '' : 'WithDerivative');

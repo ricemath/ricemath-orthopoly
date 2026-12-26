@@ -405,6 +405,9 @@ internal static class MeasuredReference
             nuint n = nuint.Parse(f[2], CultureInfo.InvariantCulture);
             double[] x = f[3].Split(',').Select(t => double.Parse(t, CultureInfo.InvariantCulture)).ToArray();
             double[] want = f[4].Split(',').Select(t => double.Parse(t, CultureInfo.InvariantCulture)).ToArray();
+            // The C# package lacks these six recurrence alpha/beta functions; the Rust tests replay them.
+            if (f[0] is "recurrence_gegenbauer_alpha" or "recurrence_gegenbauer_beta" or "recurrence_jacobi_alpha"
+                or "recurrence_jacobi_beta" or "recurrence_laguerre_alpha" or "recurrence_laguerre_beta") { rows++; continue; }
             Measured[] m = x.Select(v => new Measured(v, 0.1)).ToArray();
             MeasuredDerivative r = f[0] switch
             {

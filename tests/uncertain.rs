@@ -96,6 +96,10 @@ fn reference_gradients_agree_with_mpmath() {
         .lines()
         .filter(|l| !l.starts_with('#') && !l.is_empty())
     {
+        if line.starts_with("recurrence_") {
+            // Replayed by tests/uncertain_recurrence_coefficients.rs (no x input).
+            continue;
+        }
         let f: Vec<&str> = line.split('\t').collect();
         let n: usize = f[2].parse().unwrap();
         let inputs: Vec<f64> = f[3].split(',').map(|v| v.parse().unwrap()).collect();

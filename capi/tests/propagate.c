@@ -121,10 +121,15 @@ static void replay_row(char **fld) {
     double var = 0.0;
     uint32_t note[2] = {0, 0};
     rm_orthopoly_error d;
-    int i = find_fn(fld[0]);
+    int i;
     int isder = strcmp(fld[1], "deriv") == 0;
     int nin;
     int k;
+    /* recurrence_* rows replay in Rust only: the C header has no recurrence_coefficients export. */
+    if (strncmp(fld[0], "recurrence_", 11) == 0) {
+        return;
+    }
+    i = find_fn(fld[0]);
     if (i == 9) {
         failures++;
         return;

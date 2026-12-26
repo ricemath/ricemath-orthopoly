@@ -43,6 +43,13 @@ static void u_case(HMODULE dll, const char *name, int k, const double *v, const 
     if (is_empty_text(&r->val.array.lparray[5])) { check(close_rel(r->val.array.lparray[4].val.num, wantd)); }
     ++*checked;
 }
+/* The XLL DLL lacks the six recurrence alpha/beta functions; the Rust tests replay them. */
+static int xll_skipped_recurrence(const char *name) {
+    static const char *const names[] = {"recurrence_gegenbauer_alpha", "recurrence_gegenbauer_beta",
+        "recurrence_jacobi_alpha", "recurrence_jacobi_beta", "recurrence_laguerre_alpha", "recurrence_laguerre_beta"};
+    for (size_t i = 0; i < sizeof names / sizeof names[0]; i++) { if (strcmp(name, names[i]) == 0) { return 1; } }
+    return 0;
+}
 unsigned run_uncertain_reference(HMODULE dll, const char *path) {
     FILE *file = fopen(path, "rb"); char line[512]; unsigned checked = 0; unsigned before = failures;
     char pname[64] = ""; char pn[32] = ""; char pin[128] = ""; double pgv[4] = {0};
@@ -52,6 +59,7 @@ unsigned run_uncertain_reference(HMODULE dll, const char *path) {
         if (line[0] == '#') { continue; }
         for (char *tok = strtok(line, "\t\r\n"); tok != NULL && nf < 5; tok = strtok(NULL, "\t\r\n")) { f[nf++] = tok; }
         if (nf != 5) { continue; }
+        if (xll_skipped_recurrence(f[0])) { continue; }
         if (strcmp(f[1], "value") == 0) { (void)snprintf(pname, sizeof pname, "%s", f[0]); (void)snprintf(pn, sizeof pn, "%s", f[2]); (void)snprintf(pin, sizeof pin, "%s", f[3]); (void)u_split(f[4], pgv); continue; }
         if (strcmp(f[0], pname) != 0 || strcmp(f[2], pn) != 0 || strcmp(f[3], pin) != 0) { check(0); continue; }
         double v[4] = {strtod(pn, NULL), 0, 0, 0}; double gd[4] = {0}; char in2[128];

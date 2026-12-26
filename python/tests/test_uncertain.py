@@ -65,11 +65,26 @@ class Lin:
         return sum(v * other.terms.get(k, 0.0) for k, v in self.terms.items())
 
 
+PY_SKIPPED_RECURRENCE = frozenset(
+    {
+        "recurrence_gegenbauer_alpha",
+        "recurrence_gegenbauer_beta",
+        "recurrence_jacobi_alpha",
+        "recurrence_jacobi_beta",
+        "recurrence_laguerre_alpha",
+        "recurrence_laguerre_beta",
+    }
+)
+
+
 def reference_rows() -> list[tuple[str, str, int, list[float], list[float]]]:
     """Read the reference rows."""
     rows = []
     for line in REFERENCE.read_text().splitlines():
         if line.startswith("#") or not line:
+            continue
+        # The Python package lacks these recurrence functions; the Rust tests replay them.
+        if line.split("\t")[0] in PY_SKIPPED_RECURRENCE:
             continue
         name, output, n, inputs, grad = line.split("\t")
         rows.append(
@@ -105,6 +120,8 @@ def test_reference_gradients_and_bits() -> None:
     """Given the mpmath reference, when each input is measured, then bits and slopes agree."""
     checked = 0
     for name, output, n, inputs, grad in reference_rows():
+        if name in PY_SKIPPED_RECURRENCE:
+            continue
         measured = [Lin(v, STD) for v in inputs]
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
