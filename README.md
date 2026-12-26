@@ -3319,5 +3319,5 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 <!-- user-page -->
 
 <!-- bibliography:begin -->
-Sources: 98 of 117 public functions show a complete source and method; the others are listed with a reason in [docs/missing-citations.txt](docs/missing-citations.txt). See the [bibliography](docs/pages/bibliography.md).
+Sources: 94 of 113 public functions show a complete source and method; the others are listed with a reason in [docs/missing-citations.txt](docs/missing-citations.txt). See the [bibliography](docs/pages/bibliography.md).
 <!-- bibliography:end -->
