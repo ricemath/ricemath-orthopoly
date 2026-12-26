@@ -316,6 +316,10 @@ fn replay_discrete<T: Float>(count: &mut usize, rules: &Rules<T>) -> ReplayResul
     }
     Ok(())
 }
+fn polar<T: Float>(x: T, y: T) -> (T, T) {
+    let (a, b) = (x.to_f64(), y.to_f64());
+    (T::from_f64(a.hypot(b)), T::from_f64(b.atan2(a)))
+}
 fn index_text((a, b): (usize, isize)) -> String {
     format!("i{a} i{b}")
 }
@@ -396,7 +400,7 @@ fn replay_zernike<T: Float>(count: &mut usize) -> ReplayResult<()> {
     for f in fixture_rows("zernike", "xy")? {
         let (n, m) = (f[1].parse::<usize>()?, f[2].parse::<isize>()?);
         let (x, y) = (T::from_f64(common::num(&f[3])), T::from_f64(common::num(&f[4])));
-        let (rho, theta) = (x.hypot(y), y.atan2(x));
+        let (rho, theta) = polar(x, y);
         for (norm, option) in [(unit, " onorm=unit"), (ortho, "")] {
             let args = format!("i{n} i{m} {} {}{option}", scalar(x), scalar(y));
             let g = zk::zernike_with_gradient(n, m, x, y, norm);
@@ -416,8 +420,8 @@ fn replay_zernike<T: Float>(count: &mut usize) -> ReplayResult<()> {
                 emit::<T>(count, "zernike_rms_total", format!("{} {tail}", array(&coeffs)), zk::zernike_rms_total(&coeffs, order, norm).map(scalar))?;
                 for (px, py) in points {
                     let (x, y) = (T::from_f64(px), T::from_f64(py));
-                    let args = format!("{} {} {} {tail}", array(&coeffs), scalar(x.hypot(y)), scalar(y.atan2(x)));
-                    emit::<T>(count, "zernike_wavefront", args, zk::zernike_wavefront(&coeffs, order, norm, x.hypot(y), y.atan2(x)).map(scalar))?;
+                    let args = format!("{} {} {} {tail}", array(&coeffs), scalar(polar(x, y).0), scalar(polar(x, y).1));
+                    emit::<T>(count, "zernike_wavefront", args, zk::zernike_wavefront(&coeffs, order, norm, polar(x, y).0, polar(x, y).1).map(scalar))?;
                     let args = format!("{} {} {} {tail}", array(&coeffs), scalar(x), scalar(y));
                     let g = zk::zernike_wavefront_with_gradient(&coeffs, order, norm, x, y);
                     emit::<T>(count, "zernike_wavefront_with_gradient", args, g.map(|(a, b, c)| format!("{} {} {}", scalar(a), scalar(b), scalar(c))))?;
