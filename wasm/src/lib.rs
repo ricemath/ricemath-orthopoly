@@ -239,6 +239,7 @@ aliases! {
 }
 exports!(f64, wide, c_f64; rm_orthopoly_wasm_value, rm_orthopoly_wasm_value_with_derivative, rm_orthopoly_wasm_value_all, rm_orthopoly_wasm_family_check, rm_orthopoly_wasm_family_support, rm_orthopoly_wasm_family_is_symmetric, rm_orthopoly_wasm_recurrence_coefficients, rm_orthopoly_wasm_recurrence_table, rm_orthopoly_wasm_series, rm_orthopoly_wasm_gauss, rm_orthopoly_wasm_gauss_from_recurrence, rm_orthopoly_wasm_discrete);
 exports!(f32, narrow, c_f32; rm_orthopoly_wasm_value_f32, rm_orthopoly_wasm_value_with_derivative_f32, rm_orthopoly_wasm_value_all_f32, rm_orthopoly_wasm_family_check_f32, rm_orthopoly_wasm_family_support_f32, rm_orthopoly_wasm_family_is_symmetric_f32, rm_orthopoly_wasm_recurrence_coefficients_f32, rm_orthopoly_wasm_recurrence_table_f32, rm_orthopoly_wasm_series_f32, rm_orthopoly_wasm_gauss_f32, rm_orthopoly_wasm_gauss_from_recurrence_f32, rm_orthopoly_wasm_discrete_f32);
+pub mod special;
 
 /// Signature of a C propagate export.
 type Propagate<T> = unsafe extern "C" fn(

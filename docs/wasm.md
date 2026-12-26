@@ -28,7 +28,7 @@ No wasm-bindgen, wasm-pack or npm is needed. The gate copies the module to
 ## Module ABI
 
 All function names below have the prefix `rm_orthopoly_wasm_`. These are the
-32 ABI functions. `ptr`, `usize` and selectors use 32-bit integers in this target;
+56 ABI functions. `ptr`, `usize` and selectors use 32-bit integers in this target;
 `status` is an i32. Pointers are byte offsets in the exported `memory`.
 `T` is f64 for unsuffixed operations and f32 for operations ending in `_f32`.
 
@@ -146,6 +146,26 @@ are scratch storage; discrete calls require 1 <= m <= n. Free allocations with
 the original pointer and byte count. An allocation can grow memory: recreate
 views after allocation or growth, and do not use freed storage.
 
+The associated Legendre and Zernike calls write their results to an array `out` that
+the caller owns (one to three items of `T`); only a success writes it. Each name has
+an `_f32` form. Selectors that are not listed return 100 without calling the C API.
+Phase, `norm` and `order` codes are those of the [C API](c-api.md).
+
+| Name after prefix | Arguments | Result |
+|---|---|---|
+| `assoc` | `kind, l, m: usize, x: T, phase: i32, out` | status; kind 0 plain, 1 orthonormal, 2 Schmidt |
+| `assoc_dtheta` | `kind, l, m, theta: T, phase, out` | status; `out` holds value and slope in theta |
+| `assoc_all` | `kind, lmax, x: T, phase, out, len` | status; table `out[l (l + 1) / 2 + m]` |
+| `harmonic` | `kind, l, m: isize, theta: T, phi: T, phase, out` | status; kind 0 complex (`re`, `im`), 1 real |
+| `zernike_radial` | `deriv, n, m: isize, rho: T, out` | status; `deriv` 1 adds the slope |
+| `zernike` | `n, m, rho: T, theta: T, norm: i32, out` | status |
+| `zernike_gradient` | `n, m, x: T, y: T, norm, out` | status; `out` holds value, dx, dy |
+| `zernike_wavefront` | `coeffs, len, order, norm, a: T, b: T, out, gradient` | status; `gradient` 1 reads `a, b` as `x, y` and writes value, dx, dy |
+| `zernike_fit` | `order, norm, xs, ys, values, npoints, coeffs, ncoeffs, work, nwork` | status |
+| `zernike_rms` | `total, coeffs, len, order, norm, out` | status; `total` 1 keeps the piston |
+| `zernike_index` | `kind: u32, a: usize, b: isize, out: *mut f64` | status; kinds 0 OSA to (n, m), 1 Noll to (n, m), 2 and 3 (n, m) to OSA or Noll; no `_f32` form |
+| `zernike_fit_work_len` | `ncoeffs: usize` | usize; `(ncoeffs + 1)^2`; no `_f32` form |
+
 ## JavaScript wrapper
 
 `wasm/js/orthopoly.js` exports `load`, `OrthopolyError` and `STATUS`.
@@ -156,7 +176,7 @@ without imports. `load()` with no argument loads `orthopoly.wasm` (the
 fetches it from that URL. `exports` gives the raw module exports;
 `version` is the core version and `maxOrder` is the order limit.
 
-Each precision interface has the same 48 members below. All scalar arguments and
+Each precision interface has the same 73 members below. All scalar arguments and
 results are JavaScript numbers. `A` means `Float64Array` for `f64` and
 `Float32Array` for `f32`; derivative and support pairs are ordinary number arrays.
 `ArrayLike<number>` inputs are copied. The declarations are in `orthopoly.d.ts`.
@@ -211,6 +231,45 @@ results are JavaScript numbers. `A` means `Float64Array` for `f64` and
 | `gaussFromRecurrence(alpha: ArrayLike<number>, beta: ArrayLike<number>)` | { nodes: A, weights: A } |
 | `stieltjes(nodes: ArrayLike<number>, weights: ArrayLike<number>, count: number)` | { alpha: A, beta: A } |
 | `lanczos(nodes: ArrayLike<number>, weights: ArrayLike<number>, count: number)` | { alpha: A, beta: A } |
+| `assocLegendreP(l: number, m: number, x: number, options?)` | number |
+| `assocLegendrePWithDtheta(l: number, m: number, theta: number, options?)` | { value, dtheta } |
+| `assocLegendrePAll(lmax: number, x: number, options?)` | A with `(lmax + 1)(lmax + 2) / 2` values |
+| `assocLegendrePOrthonormal`, `...WithDtheta`, `...All` | as for `assocLegendreP` |
+| `assocLegendrePSchmidt`, `...WithDtheta`, `...All` | as for `assocLegendreP` |
+| `complexSphericalHarmonic(l: number, m: number, theta: number, phi: number, options?)` | { re, im } |
+| `realSphericalHarmonic(l: number, m: number, theta: number, phi: number, options?)` | number |
+| `zernikeRadial(n: number, m: number, rho: number)` | number |
+| `zernikeRadialWithDerivative(n: number, m: number, rho: number)` | { value, derivative } |
+| `zernike(n: number, m: number, rho: number, theta: number, options?)` | number |
+| `zernikeWithGradient(n: number, m: number, x: number, y: number, options?)` | { value, dx, dy } |
+| `zernikeWavefront(coeffs: ArrayLike<number>, rho: number, theta: number, options?)` | number |
+| `zernikeWavefrontWithGradient(coeffs: ArrayLike<number>, x: number, y: number, options?)` | { value, dx, dy } |
+| `zernikeFit(xs, ys, values: ArrayLike<number>, ncoeffs: number, options?)` | A with `ncoeffs` coefficients |
+| `zernikeFitWorkLen(ncoeffs: number)` | number, `(ncoeffs + 1)^2` |
+| `zernikeRms(coeffs: ArrayLike<number>, options?)`, `zernikeRmsTotal(...)` | number |
+| `zernikeOsaToNm(j: number)`, `zernikeNollToNm(j: number)` | { n, m } |
+| `zernikeNmToOsa(n: number, m: number)`, `zernikeNmToNoll(n: number, m: number)` | number |
+
+### Associated Legendre functions and Zernike polynomials
+
+These members work at one point (or on one list of points). The plain call comes
+first; the optional last argument `options` is an object.
+
+- `phase` (`"condonShortley"` by default, or `"omitted"`) for the associated Legendre
+  functions and the spherical harmonics: whether the factor (-1)^m stays in the function.
+- `norm` (`"orthonormal"` by default, or `"unit"`) for the Zernike polynomials, and
+  `order` (`"osa"` by default, or `"noll"`) for coefficient lists.
+
+A call with several results returns an object (`{ value, dtheta }`, `{ re, im }`,
+`{ value, dx, dy }`, `{ n, m }`); `All` calls and `zernikeFit` return `A`. Angles are in
+radians; `x` is `cos(theta)`; Zernike positions are in units of the disc radius.
+A wrong input throws `OrthopolyError` with the status of the C library (1 for an invalid
+input, 2 for an order that is too large, 3 for lengths that differ, 4 for an empty list);
+nothing else crosses the call. Every member has a section with inputs, result, errors
+and an example in [`wasm/js/README.md`](../wasm/js/README.md); the gate runs each example
+and compares its output. `zernikeFitWorkLen` is there for people who check sizes: the
+wrapper makes the working memory of `zernikeFit` itself. The WebAssembly module offers
+every function of the two Rust notes; none is left out.
 
 Family objects are `{ name: "legendre" }`, `{ name: "chebyshevT" }`,
 `{ name: "chebyshevU" }`, `{ name: "hermiteH" }`, `{ name: "hermiteHe" }`,
@@ -309,19 +368,23 @@ WebAssembly target is absent. The gate installs neither prerequisite.
 - `WebAssembly: module builds; wrapper smoke test and types check under Node`
   builds and copies the module. `wasm/tests/smoke.mjs` checks both precisions,
   errors, all methods, no imports, array ownership and stable memory after warmup.
-  `wasm/tests/check-types.mjs` compares wrapper exports and all 48 members with
+  `wasm/tests/check-types.mjs` compares wrapper exports and all 73 members with
   the declarations, and checks the package metadata; it is not a TypeScript compiler.
 - `WebAssembly: fixture replay under Node, same bits as the Rust core (f64 and f32)`
   runs `wasm/tests/replay.mjs` on the Rust core transcript. It checks statuses and
   exact result bits, every wrapper member, and the transcript's final call count.
+  It also compares the associated Legendre and Zernike members with the reference
+  files of `tests/fixtures/` within the tolerance of the Rust tests, and checks
+  that bad input gives the C library status.
 - `WebAssembly: example of docs/wasm.md, output as in the document` runs
   `wasm/js/example.mjs` and compares stdout with the marked block below.
   An empty block or any output difference fails the gate.
 
 ## Proof of equal bits
 
-The gate generates a transcript with the Rust core `fixture_results` example,
-then replays the identical inputs through the wrapper under Node. Floating values
+The gate generates a transcript with the Rust core `fixture_results` example and a
+second one for the associated Legendre and Zernike functions with the `special_results`
+example, then replays the identical inputs through the wrapper under Node. Floating values
 are encoded as hexadecimal bits; f32 results are encoded as f32, and NaNs are
 canonicalized to `nan`. Successful outputs must match exactly, including signed
 zero; failing calls must match status. This is equality with the core on replayed
@@ -329,7 +392,7 @@ inputs, separate from the oracle accuracy checks. Missing END, an incorrect tota
 or an uncalled wrapper member fails replay. The observed counts are:
 
 ```text
-wasm replay: 14724 f64 calls and 14532 f32 calls with equal bits
+wasm replay: 22487 f64 calls and 22295 f32 calls with equal bits; 11033 reference values within tolerance
 ```
 
 ## Example

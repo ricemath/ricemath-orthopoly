@@ -6,3 +6,4 @@ tests/common/tables.rs 3
 wasm/src/lib.rs 2
 src/uncertain.rs 3
 tests/uncertain.rs 2
+wasm/examples/special_results.rs 4
