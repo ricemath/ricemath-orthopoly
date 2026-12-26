@@ -31,6 +31,14 @@ export interface MeasuredPair extends Array<MeasuredResult | null> {
   warnings: MeasuredWarning[];
   unavailable: { output: "value" | "derivative"; reason: string }[];
 }
+export interface AssocOptions { phase?: "condonShortley" | "omitted"; }
+export interface ZernikeOptions { norm?: "unit" | "orthonormal"; }
+export interface WavefrontOptions extends ZernikeOptions { order?: "osa" | "noll"; }
+export interface ValueSlope { value: number; dtheta: number; }
+export interface RadialValue { value: number; derivative: number; }
+export interface ZernikeGradient { value: number; dx: number; dy: number; }
+export interface Complex { re: number; im: number; }
+export interface RadialOrders { n: number; m: number; }
 export interface Routines<A extends Float64Array | Float32Array> {
   legendreP(n: number, x: number): number;
   legendreP(n: number, x: MeasuredInput): MeasuredResult;
@@ -96,6 +104,31 @@ export interface Routines<A extends Float64Array | Float32Array> {
   gaussGegenbauer(lambda: number, n: number): Rule<A>;
   gaussJacobi(alpha: number, beta: number, n: number): Rule<A>;
   gaussFromRecurrence(alpha: ArrayLike<number>, beta: ArrayLike<number>): Rule<A>;
+  assocLegendreP(l: number, m: number, x: number, options?: AssocOptions): number;
+  assocLegendrePWithDtheta(l: number, m: number, theta: number, options?: AssocOptions): ValueSlope;
+  assocLegendrePAll(lmax: number, x: number, options?: AssocOptions): A;
+  assocLegendrePOrthonormal(l: number, m: number, x: number, options?: AssocOptions): number;
+  assocLegendrePOrthonormalWithDtheta(l: number, m: number, theta: number, options?: AssocOptions): ValueSlope;
+  assocLegendrePOrthonormalAll(lmax: number, x: number, options?: AssocOptions): A;
+  assocLegendrePSchmidt(l: number, m: number, x: number, options?: AssocOptions): number;
+  assocLegendrePSchmidtWithDtheta(l: number, m: number, theta: number, options?: AssocOptions): ValueSlope;
+  assocLegendrePSchmidtAll(lmax: number, x: number, options?: AssocOptions): A;
+  complexSphericalHarmonic(l: number, m: number, theta: number, phi: number, options?: AssocOptions): Complex;
+  realSphericalHarmonic(l: number, m: number, theta: number, phi: number, options?: AssocOptions): number;
+  zernikeRadial(n: number, m: number, rho: number): number;
+  zernikeRadialWithDerivative(n: number, m: number, rho: number): RadialValue;
+  zernike(n: number, m: number, rho: number, theta: number, options?: ZernikeOptions): number;
+  zernikeWithGradient(n: number, m: number, x: number, y: number, options?: ZernikeOptions): ZernikeGradient;
+  zernikeWavefront(coeffs: ArrayLike<number>, rho: number, theta: number, options?: WavefrontOptions): number;
+  zernikeWavefrontWithGradient(coeffs: ArrayLike<number>, x: number, y: number, options?: WavefrontOptions): ZernikeGradient;
+  zernikeFit(xs: ArrayLike<number>, ys: ArrayLike<number>, values: ArrayLike<number>, ncoeffs: number, options?: WavefrontOptions): A;
+  zernikeFitWorkLen(ncoeffs: number): number;
+  zernikeRms(coeffs: ArrayLike<number>, options?: WavefrontOptions): number;
+  zernikeRmsTotal(coeffs: ArrayLike<number>, options?: WavefrontOptions): number;
+  zernikeOsaToNm(j: number): RadialOrders;
+  zernikeNollToNm(j: number): RadialOrders;
+  zernikeNmToOsa(n: number, m: number): number;
+  zernikeNmToNoll(n: number, m: number): number;
   stieltjes(nodes: ArrayLike<number>, weights: ArrayLike<number>, count: number): CoefficientTable<A>;
   lanczos(nodes: ArrayLike<number>, weights: ArrayLike<number>, count: number): CoefficientTable<A>;
 }

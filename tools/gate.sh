@@ -372,7 +372,8 @@ RICEMATH_ORTHOPOLY_WASM="$PWD/target/wasm/ricemath_orthopoly_wasm.wasm" node --t
 
 step "WebAssembly: fixture replay under Node, same bits as the Rust core (f64 and f32)"
 cargo run --offline --locked $J --quiet --release -p ricemath-orthopoly-wasm --example fixture_results > target/wasm/fixture_results.tsv
-node wasm/tests/replay.mjs target/wasm/ricemath_orthopoly_wasm.wasm < target/wasm/fixture_results.tsv
+cargo run --offline --locked $J --quiet --release -p ricemath-orthopoly-wasm --example special_results > target/wasm/special_results.tsv
+node wasm/tests/replay.mjs target/wasm/ricemath_orthopoly_wasm.wasm target/wasm/special_results.tsv < target/wasm/fixture_results.tsv
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
   node wasm/js/example.mjs target/wasm/ricemath_orthopoly_wasm.wasm > target/wasm/example.actual

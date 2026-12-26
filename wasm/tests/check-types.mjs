@@ -51,7 +51,7 @@ try {
   const routines = [...new Set(members(dts, 'Routines'))];
   for (const precision of ['f64', 'f32']) {
     sameNames(routines, Object.keys(o[precision]), `${precision} Routines`);
-    assert.equal(routines.length, 48, `${precision}: expected 48 routines`);
+    assert.equal(routines.length, 73, `${precision}: expected 73 routines`);
   }
   sameNames(members(dts, 'Orthopoly'), Object.keys(o), 'Orthopoly');
   const pkg = JSON.parse(await read('../js/package.json'));

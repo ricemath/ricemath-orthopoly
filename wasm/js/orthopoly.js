@@ -87,6 +87,11 @@ export async function load(source) {
     if (!Number.isInteger(n) || n < 0 || n > 4294967295) fail(1, name, "must be a u32 integer");
     return n;
   };
+  /** @param {number} n @param {string} name */
+  const signed = (n, name) => {
+    if (!Number.isInteger(n) || n < -2147483648 || n > 2147483647) fail(1, name, "must be an i32 integer");
+    return n;
+  };
   /** @param {number} n */
   const length = (n, name = "count") => {
     integer(n, name);
@@ -289,7 +294,131 @@ export async function load(source) {
         });
       };
     });
+    // Associated Legendre functions, spherical harmonics and Zernike polynomials.
+    const phases = { condonShortley: 0, omitted: 1 }, norms = { unit: 0, orthonormal: 1 }, orders = { osa: 0, noll: 1 };
+    /** Translate one named option to its C code; the default is used when the option is absent.
+     * @param {Record<string, number>} table @param {{[key: string]: unknown} | undefined} options @param {string} key @param {string} fallback */
+    const option = (table, options, key, fallback) => {
+      const v = options?.[key] ?? fallback;
+      if (typeof v !== "string" || !Object.hasOwn(table, v)) fail(1, key, `must be one of ${Object.keys(table).join(", ")}`);
+      return table[/** @type {string} */ (v)];
+    };
+    /** Run one call with an output array of `count` items; return a copy of the array.
+     * @param {number} count @param {(out: number) => void} action */
+    const output = (count, action) => buffers([count], [], ([out], copy) => { action(out); return copy(0); });
+    ["assocLegendreP", "assocLegendrePOrthonormal", "assocLegendrePSchmidt"].forEach((name, kind) => {
+      /** @param {number} l @param {number} m @param {number} x @param {{phase?: string}} [o] */
+      r[name] = (l, m, x, o) => {
+        const ph = option(phases, o, "phase", "condonShortley");
+        return output(1, out => call("assoc", kind, integer(l, "l"), integer(m, "m"), x, ph, out))[0];
+      };
+      /** @param {number} l @param {number} m @param {number} theta @param {{phase?: string}} [o] */
+      r[name + "WithDtheta"] = (l, m, theta, o) => {
+        const ph = option(phases, o, "phase", "condonShortley");
+        const [value, dtheta] = output(2, out => call("assoc_dtheta", kind, integer(l, "l"), integer(m, "m"), theta, ph, out));
+        return { value, dtheta };
+      };
+      /** @param {number} lmax @param {number} x @param {{phase?: string}} [o] */
+      r[name + "All"] = (lmax, x, o) => {
+        const ph = option(phases, o, "phase", "condonShortley");
+        integer(lmax, "lmax");
+        if (lmax > maxOrder) fail(2, "lmax", "", lmax, maxOrder);
+        const count = (lmax + 1) * (lmax + 2) / 2;
+        return output(count, out => call("assoc_all", kind, lmax, x, ph, out, count));
+      };
+    });
+    /** @param {number} l @param {number} m @param {number} theta @param {number} phi @param {{phase?: string}} [o] */
+    r.complexSphericalHarmonic = (l, m, theta, phi, o) => {
+      const ph = option(phases, o, "phase", "condonShortley");
+      const [re, im] = output(2, out => call("harmonic", 0, integer(l, "l"), signed(m, "m"), theta, phi, ph, out));
+      return { re, im };
+    };
+    /** @param {number} l @param {number} m @param {number} theta @param {number} phi @param {{phase?: string}} [o] */
+    r.realSphericalHarmonic = (l, m, theta, phi, o) => {
+      const ph = option(phases, o, "phase", "condonShortley");
+      return output(1, out => call("harmonic", 1, integer(l, "l"), signed(m, "m"), theta, phi, ph, out))[0];
+    };
+    /** @param {number} n @param {number} m @param {number} rho */
+    r.zernikeRadial = (n, m, rho) => output(1, out => call("zernike_radial", 0, integer(n, "n"), signed(m, "m"), rho, out))[0];
+    /** @param {number} n @param {number} m @param {number} rho */
+    r.zernikeRadialWithDerivative = (n, m, rho) => {
+      const [value, derivative] = output(2, out => call("zernike_radial", 1, integer(n, "n"), signed(m, "m"), rho, out));
+      return { value, derivative };
+    };
+    /** @param {number} n @param {number} m @param {number} rho @param {number} theta @param {{norm?: string}} [o] */
+    r.zernike = (n, m, rho, theta, o) => {
+      const nm = option(norms, o, "norm", "orthonormal");
+      return output(1, out => call("zernike", integer(n, "n"), signed(m, "m"), rho, theta, nm, out))[0];
+    };
+    /** @param {number} n @param {number} m @param {number} x @param {number} y @param {{norm?: string}} [o] */
+    r.zernikeWithGradient = (n, m, x, y, o) => {
+      const nm = option(norms, o, "norm", "orthonormal");
+      const [value, dx, dy] = output(3, out => call("zernike_gradient", integer(n, "n"), signed(m, "m"), x, y, nm, out));
+      return { value, dx, dy };
+    };
+    /** @param {ArrayLike<number>} coeffs @param {number} gradient @param {number} a @param {number} b @param {{order?: string, norm?: string}} [o] */
+    const wavefront = (coeffs, gradient, a, b, o) => {
+      const od = option(orders, o, "order", "osa"), nm = option(norms, o, "norm", "orthonormal");
+      const n = integer(coeffs.length, "coeffs");
+      return buffers([n, 3], [[0, coeffs]], ([p, out], copy) => {
+        call("zernike_wavefront", p, n, od, nm, a, b, out, gradient);
+        return copy(1);
+      });
+    };
+    /** @param {ArrayLike<number>} coeffs @param {number} rho @param {number} theta @param {{order?: string, norm?: string}} [o] */
+    r.zernikeWavefront = (coeffs, rho, theta, o) => wavefront(coeffs, 0, rho, theta, o)[0];
+    /** @param {ArrayLike<number>} coeffs @param {number} x @param {number} y @param {{order?: string, norm?: string}} [o] */
+    r.zernikeWavefrontWithGradient = (coeffs, x, y, o) => {
+      const [value, dx, dy] = wavefront(coeffs, 1, x, y, o);
+      return { value, dx, dy };
+    };
+    /** @param {number} ncoeffs */
+    r.zernikeFitWorkLen = ncoeffs => e.rm_orthopoly_wasm_zernike_fit_work_len(integer(ncoeffs, "ncoeffs"));
+    /** @param {ArrayLike<number>} xs @param {ArrayLike<number>} ys @param {ArrayLike<number>} values @param {number} ncoeffs @param {{order?: string, norm?: string}} [o] */
+    r.zernikeFit = (xs, ys, values, ncoeffs, o) => {
+      const od = option(orders, o, "order", "osa"), nm = option(norms, o, "norm", "orthonormal");
+      const n = integer(xs.length, "xs");
+      equal(n, ys.length, "ys");
+      equal(n, values.length, "values");
+      integer(ncoeffs, "ncoeffs");
+      const work = integer(e.rm_orthopoly_wasm_zernike_fit_work_len(integer(ncoeffs, "ncoeffs")), "work");
+      return buffers([n, n, n, ncoeffs, work], [[0, xs], [1, ys], [2, values]], ([px, py, pv, pc, pw], copy) => {
+        call("zernike_fit", od, nm, px, py, pv, n, pc, ncoeffs, pw, work);
+        return copy(3);
+      });
+    };
+    /** @type {[string, number][]} */ ([["zernikeRms", 0], ["zernikeRmsTotal", 1]]).forEach(([name, total]) => {
+      /** @param {ArrayLike<number>} coeffs @param {{order?: string, norm?: string}} [o] */
+      r[name] = (coeffs, o) => {
+        const od = option(orders, o, "order", "osa"), nm = option(norms, o, "norm", "orthonormal");
+        const n = integer(coeffs.length, "coeffs");
+        return buffers([n, 1], [[0, coeffs]], ([p, out], copy) => {
+          call("zernike_rms", total, p, n, od, nm, out);
+          return copy(1)[0];
+        });
+      };
+    });
     return r;
   };
-  return { version: cstring(e.rm_orthopoly_wasm_version()), maxOrder, exports: e, f64: make(Float64Array, ""), f32: make(Float32Array, "_f32") };
+  /** @param {number} kind @param {number} a @param {number} b @param {string} aName @param {string} bName */
+  const indexMap = (kind, a, b, aName, bName) => {
+    integer(a, aName);
+    if (kind >= 2) signed(b, bName);
+    const ptr = e.rm_orthopoly_wasm_alloc(16);
+    if (ptr === 0) throw new RangeError("out of memory");
+    try {
+      check(e.rm_orthopoly_wasm_zernike_index(kind, a, kind >= 2 ? b : 0, ptr));
+      const out = new Float64Array(e.memory.buffer, ptr, 2);
+      return kind < 2 ? { n: out[0], m: out[1] } : out[0];
+    } finally { e.rm_orthopoly_wasm_free(ptr, 16); }
+  };
+  /** @param {RoutineRegistry} r */
+  const addIndexMaps = r => {
+    /** @param {number} j */ r.zernikeOsaToNm = j => indexMap(0, j, 0, "j", "");
+    /** @param {number} j */ r.zernikeNollToNm = j => indexMap(1, j, 0, "j", "");
+    /** @param {number} n @param {number} m */ r.zernikeNmToOsa = (n, m) => indexMap(2, n, m, "n", "m");
+    /** @param {number} n @param {number} m */ r.zernikeNmToNoll = (n, m) => indexMap(3, n, m, "n", "m");
+    return r;
+  };
+  return { version: cstring(e.rm_orthopoly_wasm_version()), maxOrder, exports: e, f64: addIndexMaps(make(Float64Array, "")), f32: addIndexMaps(make(Float32Array, "_f32")) };
 }
