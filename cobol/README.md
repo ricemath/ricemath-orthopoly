@@ -2359,10 +2359,27 @@ END-CALL
 **It fails when:**
 - `m` is above `l`, or `n - |m|` is odd, or `rho` is not from 0 to 1 (status 1).
 - A buffer is shorter than the call needs (status 3).
+### recurrence_coefficients_u and recurrence_coefficients_propagate
+
+**In plain words:** The two numbers of `recurrence_coefficients`, with the uncertainty of the shape parameters `a` and `b` carried through. In COBOL the one call `rm_orthopoly_recurrence_coefficients_propagate` serves both `recurrence_coefficients_u` and `recurrence_coefficients_propagate`. Float version: `rm_orthopoly_recurrence_coefficients_propagate_f32`. The entry name is `RM-U-RECURRENCE-COEFFICIENTS-PROPAGATE` in `copy/rm-uncertain.cpy`.
+
+```cobol
+CALL "rm_orthopoly_recurrence_coefficients_propagate"
+    USING BY VALUE FAM BY VALUE K BY REFERENCE VALS BY REFERENCE DEVS BY VALUE 0
+          BY REFERENCE OUT-VALUES BY REFERENCE OUT-SDS BY REFERENCE OUT-NOTES
+          BY REFERENCE OUT-GRADS BY REFERENCE ERR-AREA
+    RETURNING RC
+END-CALL
+```
+
+**Inputs:** `FAM` is the family number (5 Laguerre, 6 Gegenbauer, 7 Jacobi, or one of 0 to 4). `K` is the step. `VALS` and `DEVS` hold two `COMP-2` items each: `a` and `b`, and their standard deviations (a parameter the family does not use is exact). The correlation is `BY VALUE 0` for independent inputs.
+
+**Result:** `OUT-VALUES(1)` and `OUT-VALUES(2)` are alpha and beta, with `OUT-SDS` and `OUT-NOTES`. `OUT-GRADS` holds four `COMP-2` items: the partial derivatives of alpha over `a` and `b`, then of beta. `RC` is 10 for a negative or non-finite standard deviation, 11 for a bad correlation and 9 for an unknown family. The test `tests/test_recurrence_uncertain.cob` replays every recurrence row of `tests/data/uncertain_reference.tsv` and one invalid input.
+
 ## Functions of the C library that this page does not list
 
-Not in this language: chebyshev_t_u, chebyshev_t_with_derivative_u, chebyshev_u_u, chebyshev_u_with_derivative_u, gegenbauer_c_u, gegenbauer_c_with_derivative_u, gen_laguerre_l_u, gen_laguerre_l_with_derivative_u, hermite_h_u, hermite_h_with_derivative_u, hermite_he_u, hermite_he_with_derivative_u, jacobi_p_u, jacobi_p_with_derivative_u, laguerre_l_u, laguerre_l_with_derivative_u, legendre_p_u, legendre_p_with_derivative_u, recurrence_coefficients_u, recurrence_coefficients_propagate.
-Each has a float twin with `_f32` before `_u`. These calls pass a structure by value, which `CALL` cannot do. Use the `_propagate` call of the same function. For recurrence_coefficients_propagate. and recurrence_coefficients_propagate_f32. there is no COBOL call yet: use the C library.
+Not in this language: chebyshev_t_u, chebyshev_t_with_derivative_u, chebyshev_u_u, chebyshev_u_with_derivative_u, gegenbauer_c_u, gegenbauer_c_with_derivative_u, gen_laguerre_l_u, gen_laguerre_l_with_derivative_u, hermite_h_u, hermite_h_with_derivative_u, hermite_he_u, hermite_he_with_derivative_u, jacobi_p_u, jacobi_p_with_derivative_u, laguerre_l_u, laguerre_l_with_derivative_u, legendre_p_u, legendre_p_with_derivative_u.
+Each has a float twin with `_f32` before `_u`. These calls pass a structure by value, which `CALL` cannot do. Use the `_propagate` call of the same function.
 
 ## Release notes
 

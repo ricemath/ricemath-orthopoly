@@ -19,6 +19,10 @@ LANGS = ("cobol", "fortran", "r", "ada")
 NAME = r"rm_[a-z0-9_]+"
 
 R_COBOL_U = "listed under 'Not in this language' in cobol/README.md"
+R_COBOL_RECURRENCE_U = (
+    "the _propagate call of the same function serves it in cobol/README.md "
+    "(recurrence_coefficients_u and recurrence_coefficients_propagate)"
+)
 R_R_F32 = "R has no 32-bit float type; the double call serves the same use (r/README.md)"
 R_R_U = "listed under 'Not in this language' in r/README.md: see r/R/uncertain.R"
 R_R_RECURRENCE_U = (
@@ -133,7 +137,7 @@ REASONS = {
         "rm_orthopoly_laguerre_l_with_derivative_u": R_COBOL_U,
         "rm_orthopoly_legendre_p_f32_u": R_COBOL_U,
         "rm_orthopoly_recurrence_coefficients_f32_u": R_COBOL_U,
-        "rm_orthopoly_recurrence_coefficients_u": R_COBOL_U,
+        "rm_orthopoly_recurrence_coefficients_u": R_COBOL_RECURRENCE_U,
         "rm_orthopoly_legendre_p_u": R_COBOL_U,
         "rm_orthopoly_legendre_p_with_derivative_f32_u": R_COBOL_U,
         "rm_orthopoly_legendre_p_with_derivative_u": R_COBOL_U,
