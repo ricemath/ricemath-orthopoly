@@ -69,7 +69,8 @@ mod private {
 /// assert_eq!(twice(1.5_f64), 3.0);
 /// ```
 pub trait Float:
-    Copy
+    num_core::measured::MeasuredFloat
+    + Copy
     + Debug
     + Display
     + PartialOrd

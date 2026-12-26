@@ -9,18 +9,18 @@ import (
 func TestScopedUncertainNominalBitsAndGradient(t *testing.T) {
 	x := Measured{0.3, 0.01}
 	r, err := ChebyshevTU(2, x)
-	want, _ := ChebyshevT(2, 0.3)
-	if err != nil || math.Float64bits(r.Value) != math.Float64bits(want) || math.Abs(r.StdDev-4*0.3*0.01) > 1e-15 {
+	want, werr := ChebyshevT(2, 0.3)
+	if err != nil || werr != nil || math.Float64bits(r.Value) != math.Float64bits(want) || math.Abs(r.StdDev-4*0.3*0.01) > 1e-15 {
 		t.Fatalf("%v %v", r, err)
 	}
 	p, err := GegenbauerCPropagate(3, []float64{1.5, 0.3}, []float64{0, 0.01}, nil)
-	gv, _ := GegenbauerC(3, 1.5, 0.3)
-	if err != nil || math.Float64bits(p.Output.Value) != math.Float64bits(gv) || len(p.Gradient) != 2 || p.Gradient[0] == 0 || p.Output.StdDev != math.Abs(p.Gradient[1])*0.01 {
+	gv, gerr := GegenbauerC(3, 1.5, 0.3)
+	if err != nil || gerr != nil || math.Float64bits(p.Output.Value) != math.Float64bits(gv) || len(p.Gradient) != 2 || p.Gradient[0] == 0 || p.Output.StdDev != math.Abs(p.Gradient[1])*0.01 {
 		t.Fatalf("exact input: %v %v", p, err)
 	}
 	pd, err := JacobiPWithDerivativePropagate(4, []float64{0.5, 0.25, 0.2}, []float64{0.01, 0.01, 0.01}, [][]float64{{1, .5, 0}, {.5, 1, 0}, {0, 0, 1}})
-	v, d, _ := JacobiPWithDerivative(4, 0.5, 0.25, 0.2)
-	if err != nil || pd.Value.Output.Value != v || pd.Derivative.Output.Value != d || len(pd.Derivative.Gradient) != 3 {
+	v, d, jerr := JacobiPWithDerivative(4, 0.5, 0.25, 0.2)
+	if err != nil || jerr != nil || pd.Value.Output.Value != v || pd.Derivative.Output.Value != d || len(pd.Derivative.Gradient) != 3 {
 		t.Fatalf("%v %v", pd, err)
 	}
 }

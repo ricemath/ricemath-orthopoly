@@ -2130,7 +2130,14 @@ fn core_sources_allocate_nothing_and_confine_unsafe() {
         .map(str::trim)
         .filter(|l| !l.is_empty() && !l.starts_with('#'))
         .collect();
-    assert_eq!(names, ["libm = \"0.2\""]);
+    // Owner exception 2026-12-25: the shared number crate, alias `num_core`.
+    assert_eq!(
+        names,
+        [
+            "libm = \"0.2\"",
+            "num_core = { package = \"ricemath-core\", version = \"0.1.3\" }"
+        ]
+    );
     assert!(
         source("src/lib.rs").contains("#![cfg_attr(not(feature = \"simd\"), forbid(unsafe_code))]")
     );

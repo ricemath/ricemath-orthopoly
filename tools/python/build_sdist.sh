@@ -20,3 +20,5 @@ for f in LICENSE-MIT LICENSE-APACHE; do
 done
 cd "$root/python"
 ${MATURIN:-maturin} sdist --out "$out"
+# The root crate keeps vendor/ out of its package; the patch of ricemath-core needs the checked copy.
+python3 -I "$root/tools/python/add_vendor_to_sdist.py" "$root" "$out"

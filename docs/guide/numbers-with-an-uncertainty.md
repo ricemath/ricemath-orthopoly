@@ -23,6 +23,8 @@ let plain = legendre_p(2, 0.5_f64)?;
 let measured = legendre_p_u(2, Measured::new(0.5_f64, 0.1)?)?;
 ```
 
+The `Measured` type is shared by the ricemath libraries (`ricemath_core::measured`): a measured value of another ricemath library goes into a `_u` function with no conversion, and `Measured::from_fraction` makes an exact input from a fraction.
+
 Printed result:
 
 ```text
