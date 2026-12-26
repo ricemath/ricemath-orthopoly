@@ -4,12 +4,6 @@
 //! `tools/oracle/uncertain_reference.py` (mpmath, 50 digits). Tolerance: relative 1e-9 (absolute
 //! 1e-9 for a reference below 1). No function needs a larger one.
 
-#![expect(
-    clippy::cast_precision_loss,
-    clippy::cast_possible_truncation,
-    reason = "fixed-seed generator and an f32 rounding check need these casts"
-)]
-
 use ricemath_orthopoly::*;
 use std::fs;
 use std::path::Path;
@@ -264,7 +258,11 @@ impl Rng {
             .0
             .wrapping_mul(6_364_136_223_846_793_005)
             .wrapping_add(1_442_695_040_888_963_407);
-        ((self.0 >> 11) as f64 + 0.5) / (1u64 << 53) as f64
+        // The top 53 bits as two exact halves, so no `as` cast is needed.
+        let m = self.0 >> 11;
+        let hi = f64::from(u32::try_from(m >> 32).unwrap());
+        let lo = f64::from(u32::try_from(m & 0xFFFF_FFFF).unwrap());
+        (hi * 4_294_967_296.0 + lo + 0.5) / 9_007_199_254_740_992.0
     }
     fn normal(&mut self) -> f64 {
         let (a, b) = (self.uniform(), self.uniform());
@@ -369,5 +367,5 @@ fn f32_forms_round_once() {
     let x = Measured::new(0.5_f32, 0.01_f32).unwrap();
     let r = laguerre_l_u(5, x).unwrap();
     let d = laguerre_l_u(5, Measured::new(0.5_f64, f64::from(0.01_f32)).unwrap()).unwrap();
-    assert_eq!(r.std_dev, d.std_dev as f32);
+    assert_eq!(r.std_dev, <f32 as Float>::from_f64(d.std_dev));
 }
