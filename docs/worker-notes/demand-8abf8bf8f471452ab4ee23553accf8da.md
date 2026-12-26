@@ -1,2 +1,0 @@
-- Start: check scope of check_function_coverage.py (now allowed by owner hint); verify coverage tool green; no revert.
-- Coverage tool green with Ada entries (49 added lines, additive only). Kept per owner hint. Done.
