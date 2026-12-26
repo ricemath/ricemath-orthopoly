@@ -35,9 +35,7 @@ use core::ops::{Add, Div, Mul, Sub};
 
 // The measured-value types are shared by the ricemath libraries: they live in `ricemath-core`.
 pub use num_core::Fraction;
-pub use num_core::measured::{
-    Field, Measured, Uncertain, Unavailable, Warning, WarningKind,
-};
+pub use num_core::measured::{Field, Measured, Unavailable, Uncertain, Warning, WarningKind};
 
 /// The errors of the uncertain calls.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -2457,7 +2455,12 @@ pub fn recurrence_coefficients_u<T: Float>(
         Family::ChebyshevU => (Family::ChebyshevU, [z; 2]),
         Family::HermiteH => (Family::HermiteH, [z; 2]),
         Family::HermiteHe => (Family::HermiteHe, [z; 2]),
-        Family::Laguerre { alpha } => (Family::Laguerre { alpha: alpha.value() }, [alpha, z]),
+        Family::Laguerre { alpha } => (
+            Family::Laguerre {
+                alpha: alpha.value(),
+            },
+            [alpha, z],
+        ),
         Family::Gegenbauer { lambda } => (
             Family::Gegenbauer {
                 lambda: lambda.value(),
