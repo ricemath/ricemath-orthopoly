@@ -306,4 +306,9 @@ for _real, _suffix in ((ct.c_double, ""), (ct.c_float, "_f32")):
     _u, _prop = _recurrence_u(_real, _suffix)
     FUNCTIONS[_u.__name__] = _u
     FUNCTIONS[_prop.__name__] = _prop
+RECURRENCE_UNCERTAIN = {
+    n: f
+    for n, f in FUNCTIONS.items()
+    if n.startswith("recurrence_coefficients_") and ("_u" in n[24:] or "_propagate" in n)
+}
 globals().update(FUNCTIONS)

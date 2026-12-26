@@ -23,8 +23,7 @@ if BACKEND == "pyo3":
 
         _extra = {
             **_special.FUNCTIONS,
-            **{n: f for n, f in _rules.FUNCTIONS.items() if n.startswith("recurrence_coefficients_")
-               and n.rsplit("_f32", 1)[0].endswith(("_u", "_propagate"))},
+            **_rules.RECURRENCE_UNCERTAIN,
             "Phase": _special.Phase,
             "Norm": _special.Norm,
             "Order": _special.Order,
