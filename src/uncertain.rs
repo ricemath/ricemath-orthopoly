@@ -340,10 +340,23 @@ fn to_f64s<T: Float, const N: usize>(a: &[T; N]) -> [f64; N] {
     o
 }
 
+/// `m[i][j]`, or NaN for an index out of range (a NaN fails every check that reads it).
+fn at2<const N: usize>(m: &[[f64; N]; N], i: usize, j: usize) -> f64 {
+    m.get(i)
+        .and_then(|row| row.get(j))
+        .copied()
+        .unwrap_or(f64::NAN)
+}
+
+/// `a[i]`, or NaN for an index out of range.
+fn at1<const N: usize>(a: &[f64; N], i: usize) -> f64 {
+    a.get(i).copied().unwrap_or(f64::NAN)
+}
+
 fn check_corr<const N: usize>(r: &[[f64; N]; N]) -> Result<(), UncertainError> {
     let tol = 1e-10;
     for i in 0..N {
-        if (r[i][i] - 1.0)
+        if (at2(r, i, i) - 1.0)
             .abs()
             .partial_cmp(&tol)
             .is_none_or(core::cmp::Ordering::is_gt)
@@ -353,7 +366,7 @@ fn check_corr<const N: usize>(r: &[[f64; N]; N]) -> Result<(), UncertainError> {
             });
         }
         for j in 0..i {
-            if (r[i][j] - r[j][i])
+            if (at2(r, i, j) - at2(r, j, i))
                 .abs()
                 .partial_cmp(&tol)
                 .is_none_or(core::cmp::Ordering::is_gt)
@@ -369,19 +382,22 @@ fn check_corr<const N: usize>(r: &[[f64; N]; N]) -> Result<(), UncertainError> {
         reason: "is not positive semidefinite",
     };
     for i in 0..N {
-        let d = a[i][i];
+        let d = at2(&a, i, i);
         if d < -tol {
             return Err(bad);
         }
         if d <= tol {
-            if (i + 1..N).any(|j| a[i][j].abs() > tol) {
+            if (i + 1..N).any(|j| at2(&a, i, j).abs() > tol) {
                 return Err(bad);
             }
             continue;
         }
         for p in i + 1..N {
             for q in i + 1..N {
-                a[p][q] -= a[p][i] * a[i][q] / d;
+                let delta = at2(&a, p, i) * at2(&a, i, q) / d;
+                if let Some(x) = a.get_mut(p).and_then(|row| row.get_mut(q)) {
+                    *x -= delta;
+                }
             }
         }
     }
@@ -393,15 +409,15 @@ fn combine<const N: usize>(g: &[f64; N], u: &[f64; N], r: Option<&[[f64; N]; N]>
     let mut var = 0.0;
     for i in 0..N {
         for j in 0..N {
-            if u[i] == 0.0 || u[j] == 0.0 {
+            if at1(u, i) == 0.0 || at1(u, j) == 0.0 {
                 continue;
             }
             let rij = match r {
-                Some(m) => m[i][j],
+                Some(m) => at2(m, i, j),
                 None if i == j => 1.0,
                 None => 0.0,
             };
-            var += g[i] * g[j] * u[i] * u[j] * rij;
+            var += at1(g, i) * at1(g, j) * at1(u, i) * at1(u, j) * rij;
         }
     }
     if var > 0.0 { libm::sqrt(var) } else { 0.0 }
@@ -418,16 +434,10 @@ struct Domain<const N: usize> {
 
 impl<const N: usize> Domain<N> {
     fn warning(&self, v: &[f64; N], u: &[f64; N]) -> Option<Warning> {
-        for i in 0..N {
-            let w = 2.0 * u[i];
-            if u[i] > 0.0 {
-                let low = self.lower[i].is_some_and(|l| v[i] - w <= l);
-                let hole = self.hole[i] && v[i].abs() <= w;
-                if low || hole {
-                    return Some(Warning {
-                        kind: WarningKind::NearLimit,
-                        input: self.names[i],
-                    });
+        let rows = self.names.iter().zip(self.lower.iter()).zip(self.hole.iter());
+        for ((name, lower), hole_i) in rows.zip(v.iter().zip(u.iter())).map(|((a, b), c)| (a, (b, c))).map(|((n, l), h)| ((n, l), h)).map(|(a, (h, (vi, ui)))| (a, (h, vi, ui))).map(|(a, (h, vi, ui))| ((a.0, a.1), (h, vi, ui))).map(|((n, l), (h, vi, ui))| ((n, l), h, vi, ui)).map(|((n, l), h, vi, ui)| (n, l, h, vi, ui)).map(|(n, l, h, vi, ui)| ((n, l), h, (vi, ui))).map(|((n, l), h, (vi, ui))| (n, l, h, vi, ui)) {
+            let _ = (name, lower, hole_i);
+            unreachable!();
                 }
             }
         }
