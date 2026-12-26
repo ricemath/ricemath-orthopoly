@@ -129,6 +129,31 @@ Each function is a member of `o.f64` and of `o.f32`. The table is the index. Eac
 | [`familyCheck`](#familycheck) | Tells you if the shape parameters of a family are allowed. |
 | [`familySupport`](#familysupport) | Tells you the range where the weight of the family lives. |
 | [`familyIsSymmetric`](#familyissymmetric) | Tells you if the polynomials of the family are mirror images about zero. |
+| [`assocLegendreP`](#assoclegendrep) | Tells you the value of the associated Legendre function of degree `l` and order `m` at `x`, in the classical plain scale. |
+| [`assocLegendrePWithDtheta`](#assoclegendrepwithdtheta) | Tells you the value of the associated Legendre function (the classical plain scale) and its slope in the angle `theta`. |
+| [`assocLegendrePAll`](#assoclegendrepall) | Gives you the values of the associated Legendre function (the classical plain scale) for every degree up to `lmax` and every order up to the degree. |
+| [`assocLegendrePOrthonormal`](#assoclegendreporthonormal) | Tells you the value of the associated Legendre function of degree `l` and order `m` at `x`, in the orthonormal scale, `sqrt((2l+1)/(4 pi) (l-m)!/(l+m)!)` times the plain function. |
+| [`assocLegendrePOrthonormalWithDtheta`](#assoclegendreporthonormalwithdtheta) | Tells you the value of the associated Legendre function (the orthonormal scale, `sqrt((2l+1)/(4 pi) (l-m)!/(l+m)!)` times the plain function) and its slope in the angle `theta`. |
+| [`assocLegendrePOrthonormalAll`](#assoclegendreporthonormalall) | Gives you the values of the associated Legendre function (the orthonormal scale, `sqrt((2l+1)/(4 pi) (l-m)!/(l+m)!)` times the plain function) for every degree up to `lmax` and every order up to the degree. |
+| [`assocLegendrePSchmidt`](#assoclegendrepschmidt) | Tells you the value of the associated Legendre function of degree `l` and order `m` at `x`, in the Schmidt scale, `sqrt((2 - delta_m0)(l-m)!/(l+m)!)` times the plain function. |
+| [`assocLegendrePSchmidtWithDtheta`](#assoclegendrepschmidtwithdtheta) | Tells you the value of the associated Legendre function (the Schmidt scale, `sqrt((2 - delta_m0)(l-m)!/(l+m)!)` times the plain function) and its slope in the angle `theta`. |
+| [`assocLegendrePSchmidtAll`](#assoclegendrepschmidtall) | Gives you the values of the associated Legendre function (the Schmidt scale, `sqrt((2 - delta_m0)(l-m)!/(l+m)!)` times the plain function) for every degree up to `lmax` and every order up to the degree. |
+| [`complexSphericalHarmonic`](#complexsphericalharmonic) | Tells you the complex spherical harmonic of degree `l` and order `m` at the colatitude `theta` and the azimuth `phi`. |
+| [`realSphericalHarmonic`](#realsphericalharmonic) | Tells you the real spherical harmonic of degree `l` and order `m` at the colatitude `theta` and the azimuth `phi`. |
+| [`zernikeRadial`](#zernikeradial) | Tells you the radial part of a Zernike term at the radius `rho`. |
+| [`zernikeRadialWithDerivative`](#zernikeradialwithderivative) | Tells you the radial part of a Zernike term and its slope in `rho`. |
+| [`zernike`](#zernike) | Tells you the value of a Zernike polynomial at the polar point `rho`, `theta`. |
+| [`zernikeWithGradient`](#zernikewithgradient) | Tells you the value of a Zernike polynomial at the point `x`, `y` and its slope in `x` and `y`. |
+| [`zernikeWavefront`](#zernikewavefront) | Tells you the sum of Zernike terms, each times its coefficient, at the polar point `rho`, `theta`. |
+| [`zernikeWavefrontWithGradient`](#zernikewavefrontwithgradient) | Tells you the wavefront at the point `x`, `y` and its slope in `x` and `y`. |
+| [`zernikeFit`](#zernikefit) | Finds the Zernike coefficients that fit measured wavefront values at points on the disc, by least squares. |
+| [`zernikeFitWorkLen`](#zernikefitworklen) | Tells you how much working memory the fit needs for a number of coefficients. |
+| [`zernikeRms`](#zernikerms) | Tells you the root-mean-square size of a wavefront from its coefficients, with the piston term (the flat offset) left out. |
+| [`zernikeRmsTotal`](#zernikermstotal) | Tells you the root-mean-square size of a wavefront from its coefficients, with the piston term kept. |
+| [`zernikeOsaToNm`](#zernikeosatonm) | Turns an OSA/ANSI term index into its orders `n` and `m`. |
+| [`zernikeNollToNm`](#zernikenolltonm) | Turns a Noll term index (from 1) into its orders `n` and `m`. |
+| [`zernikeNmToOsa`](#zernikenmtoosa) | Turns the orders `n` and `m` into the OSA/ANSI term index. |
+| [`zernikeNmToNoll`](#zernikenmtonoll) | Turns the orders `n` and `m` into the Noll term index. |
 
 ### `legendreP`
 
@@ -2133,6 +2158,1049 @@ false
 ```
 
 - **Method:** It reads the answer from a table of families.
+
+### `assocLegendreP`
+
+- **In plain words:** Tells you the value of the associated Legendre function of degree `l` and order `m` at `x`, in the classical plain scale. Use it when you need one value at one point.
+
+- **Call:** `o.f64.assocLegendreP(l, m, x[, options])`. The TypeScript signature is `assocLegendreP(l: number, m: number, x: number, options?: AssocOptions): number`.
+  For single precision, call `o.f32.assocLegendreP(l, m, x, options)`. It takes the same arguments and returns `Float32Array` where `f64` returns `Float64Array`. A `number` result is a JavaScript number that holds an `f32` value.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `l` | `number` | none | the degree | Whole number from 0 to `maxOrder` (1,048,576). |
+  | `m` | `number` | none | the order | Whole number from 0 to `l`. |
+  | `x` | `number` | none | the cosine of the colatitude, `cos(theta)` | From -1 to 1. |
+  | `options` | `object` | none | `{ phase: "condonShortley" \| "omitted" }`. The default `condonShortley` keeps the factor (-1)^m in the function; `omitted` leaves it out. | Optional. Leave it out for the default. |
+
+- **Result:** `number`: the value. It has no unit. For high degrees the plain scale can overflow to infinity; use the orthonormal call then.
+- **Errors:**
+
+  The call throws `OrthopolyError` when:
+
+  - `m` is above `l`, or `x` is outside -1 to 1 or NaN (status 1, `INVALID_INPUT`).
+  - `l` is above `maxOrder` (status 2, `ORDER_TOO_LARGE`).
+  - An option has an unknown value (status 1).
+
+  To correct the error, change the argument that the `input` field names to a value inside its limits, then call again.
+
+- **Example:**
+
+```js
+import { load } from "@ricemath/orthopoly";
+
+const o = await load();
+console.log(o.f64.assocLegendreP(2, 1, 0.5));
+console.log(o.f64.assocLegendreP(2, 1, 0.5, { phase: "omitted" }));
+```
+
+```text
+-1.299038105676658
+1.299038105676658
+```
+
+- **Method:** The recurrence in the degree, run on a scaled copy so that nothing underflows.
+
+### `assocLegendrePWithDtheta`
+
+- **In plain words:** Tells you the value of the associated Legendre function (the classical plain scale) and its slope in the angle `theta`. Use it when you need both. The slope is finite at both poles.
+
+- **Call:** `o.f64.assocLegendrePWithDtheta(l, m, theta[, options])`. The TypeScript signature is `assocLegendrePWithDtheta(l: number, m: number, theta: number, options?: AssocOptions): ValueSlope`.
+  For single precision, call `o.f32.assocLegendrePWithDtheta(l, m, theta, options)`. It takes the same arguments and returns `Float32Array` where `f64` returns `Float64Array`. A `number` result is a JavaScript number that holds an `f32` value.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `l` | `number` | none | the degree | Whole number from 0 to `maxOrder` (1,048,576). |
+  | `m` | `number` | none | the order | Whole number from 0 to `l`. |
+  | `theta` | `number` | radians | the colatitude, measured from the pole | From 0 to pi. |
+  | `options` | `object` | none | `{ phase: "condonShortley" \| "omitted" }`. The default `condonShortley` keeps the factor (-1)^m in the function; `omitted` leaves it out. | Optional. Leave it out for the default. |
+
+- **Result:** `{ value, dtheta }`: the value and `d value / d theta`, both without a unit.
+- **Errors:**
+
+  The call throws `OrthopolyError` when:
+
+  - `m` is above `l`, or `theta` is outside 0 to pi or NaN (status 1, `INVALID_INPUT`).
+  - `l` is above `maxOrder` (status 2, `ORDER_TOO_LARGE`).
+  - An option has an unknown value (status 1).
+
+  To correct the error, change the argument that the `input` field names to a value inside its limits, then call again.
+
+- **Example:**
+
+```js
+import { load } from "@ricemath/orthopoly";
+
+const o = await load();
+console.log(o.f64.assocLegendrePWithDtheta(2, 1, 1));
+```
+
+```text
+{ value: -1.3639461402385227, dtheta: 1.2484405096414268 }
+```
+
+- **Method:** The recurrence is differentiated; there is no division by `sin(theta)`.
+
+### `assocLegendrePAll`
+
+- **In plain words:** Gives you the values of the associated Legendre function (the classical plain scale) for every degree up to `lmax` and every order up to the degree. Use it when you need a whole table at one point.
+
+- **Call:** `o.f64.assocLegendrePAll(lmax, x[, options])`. The TypeScript signature is `assocLegendrePAll(lmax: number, x: number, options?: AssocOptions): A`.
+  For single precision, call `o.f32.assocLegendrePAll(lmax, x, options)`. It takes the same arguments and returns `Float32Array` where `f64` returns `Float64Array`. A `number` result is a JavaScript number that holds an `f32` value.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `lmax` | `number` | none | the largest degree | Whole number from 0 to `maxOrder` (1,048,576). |
+  | `x` | `number` | none | the cosine of the colatitude, `cos(theta)` | From -1 to 1. |
+  | `options` | `object` | none | `{ phase: "condonShortley" \| "omitted" }`. The default `condonShortley` keeps the factor (-1)^m in the function; `omitted` leaves it out. | Optional. Leave it out for the default. |
+
+- **Result:** `A`: a list of `(lmax + 1)(lmax + 2) / 2` values. The value for degree `l` and order `m` is at index `l (l + 1) / 2 + m`.
+- **Errors:**
+
+  The call throws `OrthopolyError` when:
+
+  - `x` is outside -1 to 1 or NaN (status 1, `INVALID_INPUT`).
+  - `lmax` is above `maxOrder` (status 2, `ORDER_TOO_LARGE`).
+  - An option has an unknown value (status 1).
+
+  To correct the error, change the argument that the `input` field names to a value inside its limits, then call again.
+
+- **Example:**
+
+```js
+import { load } from "@ricemath/orthopoly";
+
+const o = await load();
+console.log(o.f64.assocLegendrePAll(2, 0.5));
+```
+
+```text
+Float64Array(6) [
+  1,
+  0.5,
+  -0.8660254037844386,
+  -0.125,
+  -1.299038105676658,
+  2.25
+]
+```
+
+- **Method:** One run of the recurrence fills the whole table.
+
+### `assocLegendrePOrthonormal`
+
+- **In plain words:** Tells you the value of the associated Legendre function of degree `l` and order `m` at `x`, in the orthonormal scale, `sqrt((2l+1)/(4 pi) (l-m)!/(l+m)!)` times the plain function. Use it when you need one value at one point.
+
+- **Call:** `o.f64.assocLegendrePOrthonormal(l, m, x[, options])`. The TypeScript signature is `assocLegendrePOrthonormal(l: number, m: number, x: number, options?: AssocOptions): number`.
+  For single precision, call `o.f32.assocLegendrePOrthonormal(l, m, x, options)`. It takes the same arguments and returns `Float32Array` where `f64` returns `Float64Array`. A `number` result is a JavaScript number that holds an `f32` value.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `l` | `number` | none | the degree | Whole number from 0 to `maxOrder` (1,048,576). |
+  | `m` | `number` | none | the order | Whole number from 0 to `l`. |
+  | `x` | `number` | none | the cosine of the colatitude, `cos(theta)` | From -1 to 1. |
+  | `options` | `object` | none | `{ phase: "condonShortley" \| "omitted" }`. The default `condonShortley` keeps the factor (-1)^m in the function; `omitted` leaves it out. | Optional. Leave it out for the default. |
+
+- **Result:** `number`: the value. It has no unit. For high degrees the plain scale can overflow to infinity; use the orthonormal call then.
+- **Errors:**
+
+  The call throws `OrthopolyError` when:
+
+  - `m` is above `l`, or `x` is outside -1 to 1 or NaN (status 1, `INVALID_INPUT`).
+  - `l` is above `maxOrder` (status 2, `ORDER_TOO_LARGE`).
+  - An option has an unknown value (status 1).
+
+  To correct the error, change the argument that the `input` field names to a value inside its limits, then call again.
+
+- **Example:**
+
+```js
+import { load } from "@ricemath/orthopoly";
+
+const o = await load();
+console.log(o.f64.assocLegendrePOrthonormal(2, 1, 0.5));
+console.log(o.f64.assocLegendrePOrthonormal(2, 1, 0.5, { phase: "omitted" }));
+```
+
+```text
+-0.33452327177864455
+0.33452327177864455
+```
+
+- **Method:** The recurrence in the degree, run on a scaled copy so that nothing underflows.
+
+### `assocLegendrePOrthonormalWithDtheta`
+
+- **In plain words:** Tells you the value of the associated Legendre function (the orthonormal scale, `sqrt((2l+1)/(4 pi) (l-m)!/(l+m)!)` times the plain function) and its slope in the angle `theta`. Use it when you need both. The slope is finite at both poles.
+
+- **Call:** `o.f64.assocLegendrePOrthonormalWithDtheta(l, m, theta[, options])`. The TypeScript signature is `assocLegendrePOrthonormalWithDtheta(l: number, m: number, theta: number, options?: AssocOptions): ValueSlope`.
+  For single precision, call `o.f32.assocLegendrePOrthonormalWithDtheta(l, m, theta, options)`. It takes the same arguments and returns `Float32Array` where `f64` returns `Float64Array`. A `number` result is a JavaScript number that holds an `f32` value.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `l` | `number` | none | the degree | Whole number from 0 to `maxOrder` (1,048,576). |
+  | `m` | `number` | none | the order | Whole number from 0 to `l`. |
+  | `theta` | `number` | radians | the colatitude, measured from the pole | From 0 to pi. |
+  | `options` | `object` | none | `{ phase: "condonShortley" \| "omitted" }`. The default `condonShortley` keeps the factor (-1)^m in the function; `omitted` leaves it out. | Optional. Leave it out for the default. |
+
+- **Result:** `{ value, dtheta }`: the value and `d value / d theta`, both without a unit.
+- **Errors:**
+
+  The call throws `OrthopolyError` when:
+
+  - `m` is above `l`, or `theta` is outside 0 to pi or NaN (status 1, `INVALID_INPUT`).
+  - `l` is above `maxOrder` (status 2, `ORDER_TOO_LARGE`).
+  - An option has an unknown value (status 1).
+
+  To correct the error, change the argument that the `input` field names to a value inside its limits, then call again.
+
+- **Example:**
+
+```js
+import { load } from "@ricemath/orthopoly";
+
+const o = await load();
+console.log(o.f64.assocLegendrePOrthonormalWithDtheta(2, 1, 1));
+```
+
+```text
+{ value: -0.35123813794882985, dtheta: 0.32149357442344423 }
+```
+
+- **Method:** The recurrence is differentiated; there is no division by `sin(theta)`.
+
+### `assocLegendrePOrthonormalAll`
+
+- **In plain words:** Gives you the values of the associated Legendre function (the orthonormal scale, `sqrt((2l+1)/(4 pi) (l-m)!/(l+m)!)` times the plain function) for every degree up to `lmax` and every order up to the degree. Use it when you need a whole table at one point.
+
+- **Call:** `o.f64.assocLegendrePOrthonormalAll(lmax, x[, options])`. The TypeScript signature is `assocLegendrePOrthonormalAll(lmax: number, x: number, options?: AssocOptions): A`.
+  For single precision, call `o.f32.assocLegendrePOrthonormalAll(lmax, x, options)`. It takes the same arguments and returns `Float32Array` where `f64` returns `Float64Array`. A `number` result is a JavaScript number that holds an `f32` value.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `lmax` | `number` | none | the largest degree | Whole number from 0 to `maxOrder` (1,048,576). |
+  | `x` | `number` | none | the cosine of the colatitude, `cos(theta)` | From -1 to 1. |
+  | `options` | `object` | none | `{ phase: "condonShortley" \| "omitted" }`. The default `condonShortley` keeps the factor (-1)^m in the function; `omitted` leaves it out. | Optional. Leave it out for the default. |
+
+- **Result:** `A`: a list of `(lmax + 1)(lmax + 2) / 2` values. The value for degree `l` and order `m` is at index `l (l + 1) / 2 + m`.
+- **Errors:**
+
+  The call throws `OrthopolyError` when:
+
+  - `x` is outside -1 to 1 or NaN (status 1, `INVALID_INPUT`).
+  - `lmax` is above `maxOrder` (status 2, `ORDER_TOO_LARGE`).
+  - An option has an unknown value (status 1).
+
+  To correct the error, change the argument that the `input` field names to a value inside its limits, then call again.
+
+- **Example:**
+
+```js
+import { load } from "@ricemath/orthopoly";
+
+const o = await load();
+console.log(o.f64.assocLegendrePOrthonormalAll(2, 0.5));
+```
+
+```text
+Float64Array(6) [
+  0.28209479177387814,
+  0.24430125595145993,
+  -0.2992067103010745,
+  -0.07884789131313,
+  -0.33452327177864455,
+  0.28970565151739214
+]
+```
+
+- **Method:** One run of the recurrence fills the whole table.
+
+### `assocLegendrePSchmidt`
+
+- **In plain words:** Tells you the value of the associated Legendre function of degree `l` and order `m` at `x`, in the Schmidt scale, `sqrt((2 - delta_m0)(l-m)!/(l+m)!)` times the plain function. Use it when you need one value at one point.
+
+- **Call:** `o.f64.assocLegendrePSchmidt(l, m, x[, options])`. The TypeScript signature is `assocLegendrePSchmidt(l: number, m: number, x: number, options?: AssocOptions): number`.
+  For single precision, call `o.f32.assocLegendrePSchmidt(l, m, x, options)`. It takes the same arguments and returns `Float32Array` where `f64` returns `Float64Array`. A `number` result is a JavaScript number that holds an `f32` value.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `l` | `number` | none | the degree | Whole number from 0 to `maxOrder` (1,048,576). |
+  | `m` | `number` | none | the order | Whole number from 0 to `l`. |
+  | `x` | `number` | none | the cosine of the colatitude, `cos(theta)` | From -1 to 1. |
+  | `options` | `object` | none | `{ phase: "condonShortley" \| "omitted" }`. The default `condonShortley` keeps the factor (-1)^m in the function; `omitted` leaves it out. | Optional. Leave it out for the default. |
+
+- **Result:** `number`: the value. It has no unit. For high degrees the plain scale can overflow to infinity; use the orthonormal call then.
+- **Errors:**
+
+  The call throws `OrthopolyError` when:
+
+  - `m` is above `l`, or `x` is outside -1 to 1 or NaN (status 1, `INVALID_INPUT`).
+  - `l` is above `maxOrder` (status 2, `ORDER_TOO_LARGE`).
+  - An option has an unknown value (status 1).
+
+  To correct the error, change the argument that the `input` field names to a value inside its limits, then call again.
+
+- **Example:**
+
+```js
+import { load } from "@ricemath/orthopoly";
+
+const o = await load();
+console.log(o.f64.assocLegendrePSchmidt(2, 1, 0.5));
+console.log(o.f64.assocLegendrePSchmidt(2, 1, 0.5, { phase: "omitted" }));
+```
+
+```text
+-0.7499999999999999
+0.7499999999999999
+```
+
+- **Method:** The recurrence in the degree, run on a scaled copy so that nothing underflows.
+
+### `assocLegendrePSchmidtWithDtheta`
+
+- **In plain words:** Tells you the value of the associated Legendre function (the Schmidt scale, `sqrt((2 - delta_m0)(l-m)!/(l+m)!)` times the plain function) and its slope in the angle `theta`. Use it when you need both. The slope is finite at both poles.
+
+- **Call:** `o.f64.assocLegendrePSchmidtWithDtheta(l, m, theta[, options])`. The TypeScript signature is `assocLegendrePSchmidtWithDtheta(l: number, m: number, theta: number, options?: AssocOptions): ValueSlope`.
+  For single precision, call `o.f32.assocLegendrePSchmidtWithDtheta(l, m, theta, options)`. It takes the same arguments and returns `Float32Array` where `f64` returns `Float64Array`. A `number` result is a JavaScript number that holds an `f32` value.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `l` | `number` | none | the degree | Whole number from 0 to `maxOrder` (1,048,576). |
+  | `m` | `number` | none | the order | Whole number from 0 to `l`. |
+  | `theta` | `number` | radians | the colatitude, measured from the pole | From 0 to pi. |
+  | `options` | `object` | none | `{ phase: "condonShortley" \| "omitted" }`. The default `condonShortley` keeps the factor (-1)^m in the function; `omitted` leaves it out. | Optional. Leave it out for the default. |
+
+- **Result:** `{ value, dtheta }`: the value and `d value / d theta`, both without a unit.
+- **Errors:**
+
+  The call throws `OrthopolyError` when:
+
+  - `m` is above `l`, or `theta` is outside 0 to pi or NaN (status 1, `INVALID_INPUT`).
+  - `l` is above `maxOrder` (status 2, `ORDER_TOO_LARGE`).
+  - An option has an unknown value (status 1).
+
+  To correct the error, change the argument that the `input` field names to a value inside its limits, then call again.
+
+- **Example:**
+
+```js
+import { load } from "@ricemath/orthopoly";
+
+const o = await load();
+console.log(o.f64.assocLegendrePSchmidtWithDtheta(2, 1, 1));
+```
+
+```text
+{ value: -0.7874746712268622, dtheta: 0.7207874643087114 }
+```
+
+- **Method:** The recurrence is differentiated; there is no division by `sin(theta)`.
+
+### `assocLegendrePSchmidtAll`
+
+- **In plain words:** Gives you the values of the associated Legendre function (the Schmidt scale, `sqrt((2 - delta_m0)(l-m)!/(l+m)!)` times the plain function) for every degree up to `lmax` and every order up to the degree. Use it when you need a whole table at one point.
+
+- **Call:** `o.f64.assocLegendrePSchmidtAll(lmax, x[, options])`. The TypeScript signature is `assocLegendrePSchmidtAll(lmax: number, x: number, options?: AssocOptions): A`.
+  For single precision, call `o.f32.assocLegendrePSchmidtAll(lmax, x, options)`. It takes the same arguments and returns `Float32Array` where `f64` returns `Float64Array`. A `number` result is a JavaScript number that holds an `f32` value.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `lmax` | `number` | none | the largest degree | Whole number from 0 to `maxOrder` (1,048,576). |
+  | `x` | `number` | none | the cosine of the colatitude, `cos(theta)` | From -1 to 1. |
+  | `options` | `object` | none | `{ phase: "condonShortley" \| "omitted" }`. The default `condonShortley` keeps the factor (-1)^m in the function; `omitted` leaves it out. | Optional. Leave it out for the default. |
+
+- **Result:** `A`: a list of `(lmax + 1)(lmax + 2) / 2` values. The value for degree `l` and order `m` is at index `l (l + 1) / 2 + m`.
+- **Errors:**
+
+  The call throws `OrthopolyError` when:
+
+  - `x` is outside -1 to 1 or NaN (status 1, `INVALID_INPUT`).
+  - `lmax` is above `maxOrder` (status 2, `ORDER_TOO_LARGE`).
+  - An option has an unknown value (status 1).
+
+  To correct the error, change the argument that the `input` field names to a value inside its limits, then call again.
+
+- **Example:**
+
+```js
+import { load } from "@ricemath/orthopoly";
+
+const o = await load();
+console.log(o.f64.assocLegendrePSchmidtAll(2, 0.5));
+```
+
+```text
+Float64Array(6) [
+  1.0000000000000002,
+  0.5,
+  -0.8660254037844385,
+  -0.12499999999999996,
+  -0.7499999999999999,
+  0.6495190528383289
+]
+```
+
+- **Method:** One run of the recurrence fills the whole table.
+
+### `complexSphericalHarmonic`
+
+- **In plain words:** Tells you the complex spherical harmonic of degree `l` and order `m` at the colatitude `theta` and the azimuth `phi`. Use it for fields on a sphere at one point.
+
+- **Call:** `o.f64.complexSphericalHarmonic(l, m, theta, phi[, options])`. The TypeScript signature is `complexSphericalHarmonic(l: number, m: number, theta: number, phi: number, options?: AssocOptions): Complex`.
+  For single precision, call `o.f32.complexSphericalHarmonic(l, m, theta, phi, options)`. It takes the same arguments and returns `Float32Array` where `f64` returns `Float64Array`. A `number` result is a JavaScript number that holds an `f32` value.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `l` | `number` | none | the degree | Whole number from 0 to `maxOrder` (1,048,576). |
+  | `m` | `number` | none | the order | Whole number from `-l` to `l`. |
+  | `theta` | `number` | radians | the colatitude, measured from the pole | From 0 to pi. |
+  | `phi` | `number` | radians | the azimuth | Finite number. |
+  | `options` | `object` | none | `{ phase: "condonShortley" \| "omitted" }`. The default `condonShortley` keeps the factor (-1)^m in the function; `omitted` leaves it out. | Optional. Leave it out for the default. |
+
+- **Result:** `{ re, im }`: the real and the imaginary part, without a unit.
+- **Errors:**
+
+  The call throws `OrthopolyError` when:
+
+  - `|m|` is above `l`, or `theta` is outside 0 to pi or NaN (status 1, `INVALID_INPUT`).
+  - `l` is above `maxOrder` (status 2, `ORDER_TOO_LARGE`).
+  - An option has an unknown value (status 1).
+
+  To correct the error, change the argument that the `input` field names to a value inside its limits, then call again.
+
+- **Example:**
+
+```js
+import { load } from "@ricemath/orthopoly";
+
+const o = await load();
+console.log(o.f64.complexSphericalHarmonic(1, 1, 1, 0.5));
+```
+
+```text
+{ re: -0.2551337003467925, im: -0.1393801757425123 }
+```
+
+- **Method:** The normalised associated Legendre function times `e^(i m phi)`.
+
+### `realSphericalHarmonic`
+
+- **In plain words:** Tells you the real spherical harmonic of degree `l` and order `m` at the colatitude `theta` and the azimuth `phi`. Use it when you want real numbers only, for example in a geophysical model.
+
+- **Call:** `o.f64.realSphericalHarmonic(l, m, theta, phi[, options])`. The TypeScript signature is `realSphericalHarmonic(l: number, m: number, theta: number, phi: number, options?: AssocOptions): number`.
+  For single precision, call `o.f32.realSphericalHarmonic(l, m, theta, phi, options)`. It takes the same arguments and returns `Float32Array` where `f64` returns `Float64Array`. A `number` result is a JavaScript number that holds an `f32` value.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `l` | `number` | none | the degree | Whole number from 0 to `maxOrder` (1,048,576). |
+  | `m` | `number` | none | the order | Whole number from `-l` to `l`. |
+  | `theta` | `number` | radians | the colatitude, measured from the pole | From 0 to pi. |
+  | `phi` | `number` | radians | the azimuth | Finite number. |
+  | `options` | `object` | none | `{ phase: "condonShortley" \| "omitted" }`. The default `condonShortley` keeps the factor (-1)^m in the function; `omitted` leaves it out. | Optional. Leave it out for the default. |
+
+- **Result:** `number`: the value, without a unit.
+- **Errors:**
+
+  The call throws `OrthopolyError` when:
+
+  - `|m|` is above `l`, or `theta` is outside 0 to pi or NaN (status 1, `INVALID_INPUT`).
+  - `l` is above `maxOrder` (status 2, `ORDER_TOO_LARGE`).
+  - An option has an unknown value (status 1).
+
+  To correct the error, change the argument that the `input` field names to a value inside its limits, then call again.
+
+- **Example:**
+
+```js
+import { load } from "@ricemath/orthopoly";
+
+const o = await load();
+console.log(o.f64.realSphericalHarmonic(1, 1, 1, 0.5));
+```
+
+```text
+-0.36081353924886717
+```
+
+- **Method:** `sqrt(2)` times the real part (`m > 0`) or the imaginary part (`m < 0`) of the complex harmonic, and the plain harmonic for `m = 0`.
+
+### `zernikeRadial`
+
+- **In plain words:** Tells you the radial part of a Zernike term at the radius `rho`. Use it when you need the profile along the radius only.
+
+- **Call:** `o.f64.zernikeRadial(n, m, rho)`. The TypeScript signature is `zernikeRadial(n: number, m: number, rho: number): number`.
+  For single precision, call `o.f32.zernikeRadial(n, m, rho)`. It takes the same arguments and returns `Float32Array` where `f64` returns `Float64Array`. A `number` result is a JavaScript number that holds an `f32` value.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `n` | `number` | none | the radial order | Whole number from 0 to `maxOrder`; `n - \|m\|` must be even. |
+  | `m` | `number` | none | the azimuthal order | Whole number with `\|m\|` at most `n`; `m >= 0` is the cosine term, `m < 0` the sine term. |
+  | `rho` | `number` | disc radius | the radius | From 0 to 1. |
+
+- **Result:** `number`: the value; it is 1 at the rim.
+- **Errors:**
+
+  The call throws `OrthopolyError` when:
+
+  - `|m|` is above `n`, `n - |m|` is odd, or `rho` is outside 0 to 1 or NaN (status 1, `INVALID_INPUT`).
+  - `n` is above `maxOrder` (status 2, `ORDER_TOO_LARGE`).
+
+  To correct the error, change the argument that the `input` field names to a value inside its limits, then call again.
+
+- **Example:**
+
+```js
+import { load } from "@ricemath/orthopoly";
+
+const o = await load();
+console.log(o.f64.zernikeRadial(2, 0, 0.5));
+```
+
+```text
+-0.5
+```
+
+- **Method:** A Jacobi polynomial in `rho^2`, run by the stable three-term recurrence.
+
+### `zernikeRadialWithDerivative`
+
+- **In plain words:** Tells you the radial part of a Zernike term and its slope in `rho`. Use it when you need both.
+
+- **Call:** `o.f64.zernikeRadialWithDerivative(n, m, rho)`. The TypeScript signature is `zernikeRadialWithDerivative(n: number, m: number, rho: number): RadialValue`.
+  For single precision, call `o.f32.zernikeRadialWithDerivative(n, m, rho)`. It takes the same arguments and returns `Float32Array` where `f64` returns `Float64Array`. A `number` result is a JavaScript number that holds an `f32` value.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `n` | `number` | none | the radial order | Whole number from 0 to `maxOrder`; `n - \|m\|` must be even. |
+  | `m` | `number` | none | the azimuthal order | Whole number with `\|m\|` at most `n`; `m >= 0` is the cosine term, `m < 0` the sine term. |
+  | `rho` | `number` | disc radius | the radius | From 0 to 1. |
+
+- **Result:** `{ value, derivative }`: the value and its slope in `rho`.
+- **Errors:**
+
+  The call throws `OrthopolyError` when:
+
+  - `|m|` is above `n`, `n - |m|` is odd, or `rho` is outside 0 to 1 or NaN (status 1, `INVALID_INPUT`).
+  - `n` is above `maxOrder` (status 2, `ORDER_TOO_LARGE`).
+
+  To correct the error, change the argument that the `input` field names to a value inside its limits, then call again.
+
+- **Example:**
+
+```js
+import { load } from "@ricemath/orthopoly";
+
+const o = await load();
+console.log(o.f64.zernikeRadialWithDerivative(2, 0, 0.5));
+```
+
+```text
+{ value: -0.5, derivative: 2 }
+```
+
+- **Method:** The recurrence is differentiated.
+
+### `zernike`
+
+- **In plain words:** Tells you the value of a Zernike polynomial at the polar point `rho`, `theta`. Use it to describe one term of a wavefront on a round pupil.
+
+- **Call:** `o.f64.zernike(n, m, rho, theta[, options])`. The TypeScript signature is `zernike(n: number, m: number, rho: number, theta: number, options?: ZernikeOptions): number`.
+  For single precision, call `o.f32.zernike(n, m, rho, theta, options)`. It takes the same arguments and returns `Float32Array` where `f64` returns `Float64Array`. A `number` result is a JavaScript number that holds an `f32` value.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `n` | `number` | none | the radial order | Whole number from 0 to `maxOrder`; `n - \|m\|` must be even. |
+  | `m` | `number` | none | the azimuthal order | Whole number with `\|m\|` at most `n`; `m >= 0` is the cosine term, `m < 0` the sine term. |
+  | `rho` | `number` | disc radius | the radius | From 0 to 1. |
+  | `theta` | `number` | radians | the angle around the disc | Finite number. |
+  | `options` | `object` | none | `{ norm }`. `norm: "unit" \| "orthonormal"`. The default `orthonormal` gives each term mean square 1 on the disc; `unit` gives the radial part the value 1 at the rim. | Optional. Leave it out for the default. |
+
+- **Result:** `number`: the value, in the unit of the normalisation.
+- **Errors:**
+
+  The call throws `OrthopolyError` when:
+
+  - `|m|` is above `n`, `n - |m|` is odd, or a position is outside the disc or NaN (status 1, `INVALID_INPUT`).
+  - `n` is above `maxOrder` (status 2, `ORDER_TOO_LARGE`).
+  - An option has an unknown value (status 1).
+
+  To correct the error, change the argument that the `input` field names to a value inside its limits, then call again.
+
+- **Example:**
+
+```js
+import { load } from "@ricemath/orthopoly";
+
+const o = await load();
+console.log(o.f64.zernike(2, 0, 0.5, 0));
+console.log(o.f64.zernike(2, 0, 0.5, 0, { norm: "unit" }));
+```
+
+```text
+-0.8660254037844386
+-0.5
+```
+
+- **Method:** The radial part times `cos(m theta)` for `m >= 0` or `sin(|m| theta)` for `m < 0`, times the factor of the normalisation.
+
+### `zernikeWithGradient`
+
+- **In plain words:** Tells you the value of a Zernike polynomial at the point `x`, `y` and its slope in `x` and `y`. Use it when you need the gradient of a wavefront term. The slope is finite at the centre.
+
+- **Call:** `o.f64.zernikeWithGradient(n, m, x, y[, options])`. The TypeScript signature is `zernikeWithGradient(n: number, m: number, x: number, y: number, options?: ZernikeOptions): ZernikeGradient`.
+  For single precision, call `o.f32.zernikeWithGradient(n, m, x, y, options)`. It takes the same arguments and returns `Float32Array` where `f64` returns `Float64Array`. A `number` result is a JavaScript number that holds an `f32` value.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `n` | `number` | none | the radial order | Whole number from 0 to `maxOrder`; `n - \|m\|` must be even. |
+  | `m` | `number` | none | the azimuthal order | Whole number with `\|m\|` at most `n`; `m >= 0` is the cosine term, `m < 0` the sine term. |
+  | `x` | `number` | disc radius | the horizontal position | `x` and `y` together must lie inside the unit disc. |
+  | `y` | `number` | disc radius | the vertical position | See `x`. |
+  | `options` | `object` | none | `{ norm }`. `norm: "unit" \| "orthonormal"`. The default `orthonormal` gives each term mean square 1 on the disc; `unit` gives the radial part the value 1 at the rim. | Optional. Leave it out for the default. |
+
+- **Result:** `{ value, dx, dy }`: the value and the slopes in `x` and `y`.
+- **Errors:**
+
+  The call throws `OrthopolyError` when:
+
+  - `|m|` is above `n`, `n - |m|` is odd, or a position is outside the disc or NaN (status 1, `INVALID_INPUT`).
+  - `n` is above `maxOrder` (status 2, `ORDER_TOO_LARGE`).
+  - An option has an unknown value (status 1).
+
+  To correct the error, change the argument that the `input` field names to a value inside its limits, then call again.
+
+- **Example:**
+
+```js
+import { load } from "@ricemath/orthopoly";
+
+const o = await load();
+console.log(o.f64.zernikeWithGradient(2, 2, 0.3, 0.4));
+```
+
+```text
+{
+  value: -0.17146428199482253,
+  dx: 1.4696938456699067,
+  dy: -1.9595917942265424
+}
+```
+
+- **Method:** The term is the real or imaginary part of `(x + i y)^|m|` times a polynomial in `x^2 + y^2`, so the gradient is a polynomial.
+
+### `zernikeWavefront`
+
+- **In plain words:** Tells you the sum of Zernike terms, each times its coefficient, at the polar point `rho`, `theta`. Use it to evaluate a measured or fitted wavefront.
+
+- **Call:** `o.f64.zernikeWavefront(coeffs, rho, theta[, options])`. The TypeScript signature is `zernikeWavefront(coeffs: ArrayLike<number>, rho: number, theta: number, options?: WavefrontOptions): number`.
+  For single precision, call `o.f32.zernikeWavefront(coeffs, rho, theta, options)`. It takes the same arguments and returns `Float32Array` where `f64` returns `Float64Array`. A `number` result is a JavaScript number that holds an `f32` value.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `coeffs` | `ArrayLike<number>` | your wavefront unit | one coefficient per Zernike term, in the numbering of `options.order` | At least 1 and at most 1,048,577 entries. |
+  | `rho` | `number` | disc radius | the radius | From 0 to 1. |
+  | `theta` | `number` | radians | the angle around the disc | Finite number. |
+  | `options` | `object` | none | `{ order, norm }`. `order: "osa" \| "noll"` says how the coefficients are numbered (default `osa`: coefficient `i` is OSA index `i`; `noll`: coefficient `i` is Noll index `i + 1`). `norm: "unit" \| "orthonormal"`. The default `orthonormal` gives each term mean square 1 on the disc; `unit` gives the radial part the value 1 at the rim. | Optional. Leave it out for the default. |
+
+- **Result:** `number`: the wavefront, in the unit of the coefficients.
+- **Errors:**
+
+  The call throws `OrthopolyError` when:
+
+  - `coeffs` is empty (status 4, `EMPTY_SLICE`).
+  - A position is outside the disc or NaN, or a coefficient is not finite (status 1, `INVALID_INPUT`).
+  - `coeffs` has more terms than `maxOrder` allows (status 2, `ORDER_TOO_LARGE`).
+  - An option has an unknown value (status 1).
+
+  To correct the error, change the argument that the `input` field names to a value inside its limits, then call again.
+
+- **Example:**
+
+```js
+import { load } from "@ricemath/orthopoly";
+
+const o = await load();
+console.log(o.f64.zernikeWavefront([0, 0.5, -0.25, 0.1], 0.5, 1));
+```
+
+```text
+0.34134278394062945
+```
+
+- **Method:** The sum of the terms, each from the Zernike polynomial of its index.
+
+### `zernikeWavefrontWithGradient`
+
+- **In plain words:** Tells you the wavefront at the point `x`, `y` and its slope in `x` and `y`. Use it to find the tilt of a wavefront at a point.
+
+- **Call:** `o.f64.zernikeWavefrontWithGradient(coeffs, x, y[, options])`. The TypeScript signature is `zernikeWavefrontWithGradient(coeffs: ArrayLike<number>, x: number, y: number, options?: WavefrontOptions): ZernikeGradient`.
+  For single precision, call `o.f32.zernikeWavefrontWithGradient(coeffs, x, y, options)`. It takes the same arguments and returns `Float32Array` where `f64` returns `Float64Array`. A `number` result is a JavaScript number that holds an `f32` value.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `coeffs` | `ArrayLike<number>` | your wavefront unit | one coefficient per Zernike term, in the numbering of `options.order` | At least 1 and at most 1,048,577 entries. |
+  | `x` | `number` | disc radius | the horizontal position | `x` and `y` together must lie inside the unit disc. |
+  | `y` | `number` | disc radius | the vertical position | See `x`. |
+  | `options` | `object` | none | `{ order, norm }`. `order: "osa" \| "noll"` says how the coefficients are numbered (default `osa`: coefficient `i` is OSA index `i`; `noll`: coefficient `i` is Noll index `i + 1`). `norm: "unit" \| "orthonormal"`. The default `orthonormal` gives each term mean square 1 on the disc; `unit` gives the radial part the value 1 at the rim. | Optional. Leave it out for the default. |
+
+- **Result:** `{ value, dx, dy }`: the wavefront and its slopes, in the unit of the coefficients per disc radius.
+- **Errors:**
+
+  The call throws `OrthopolyError` when:
+
+  - `coeffs` is empty (status 4, `EMPTY_SLICE`).
+  - A position is outside the disc or NaN, or a coefficient is not finite (status 1, `INVALID_INPUT`).
+  - `coeffs` has more terms than `maxOrder` allows (status 2, `ORDER_TOO_LARGE`).
+  - An option has an unknown value (status 1).
+
+  To correct the error, change the argument that the `input` field names to a value inside its limits, then call again.
+
+- **Example:**
+
+```js
+import { load } from "@ricemath/orthopoly";
+
+const o = await load();
+console.log(o.f64.zernikeWavefrontWithGradient([0, 0.5, -0.25, 0.1], 0.3, 0.4));
+```
+
+```text
+{
+  value: 0.30878775382679624,
+  dx: -0.3040408205773457,
+  dy: 1.1469693845669906
+}
+```
+
+- **Method:** The sum of the term gradients.
+
+### `zernikeFit`
+
+- **In plain words:** Finds the Zernike coefficients that fit measured wavefront values at points on the disc, by least squares. Use it to turn a measured map into coefficients.
+
+- **Call:** `o.f64.zernikeFit(xs, ys, values, ncoeffs[, options])`. The TypeScript signature is `zernikeFit(xs: ArrayLike<number>, ys: ArrayLike<number>, values: ArrayLike<number>, ncoeffs: number, options?: WavefrontOptions): A`.
+  For single precision, call `o.f32.zernikeFit(xs, ys, values, ncoeffs, options)`. It takes the same arguments and returns `Float32Array` where `f64` returns `Float64Array`. A `number` result is a JavaScript number that holds an `f32` value.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `xs` | `ArrayLike<number>` | disc radius | the horizontal positions of the points | At least `ncoeffs` points, all inside the unit disc. |
+  | `ys` | `ArrayLike<number>` | disc radius | the vertical positions | Same length as `xs`. |
+  | `values` | `ArrayLike<number>` | your wavefront unit | the measured values | Same length as `xs`. |
+  | `ncoeffs` | `number` | none | how many coefficients to find | Whole number, at least 1. |
+  | `options` | `object` | none | `{ order, norm }`. `order: "osa" \| "noll"` says how the coefficients are numbered (default `osa`: coefficient `i` is OSA index `i`; `noll`: coefficient `i` is Noll index `i + 1`). `norm: "unit" \| "orthonormal"`. The default `orthonormal` gives each term mean square 1 on the disc; `unit` gives the radial part the value 1 at the rim. | Optional. Leave it out for the default. |
+
+- **Result:** `A`: `ncoeffs` coefficients, in the unit of `values`.
+- **Errors:**
+
+  The call throws `OrthopolyError` when:
+
+  - `xs`, `ys` and `values` differ in length (status 3, `LENGTH_MISMATCH`).
+  - There are fewer points than coefficients, the points do not fix the coefficients, or a point is outside the disc (status 1, `INVALID_INPUT`).
+  - `ncoeffs` is 0 or there are no points (status 4, `EMPTY_SLICE`).
+
+  To correct the error, change the argument that the `input` field names to a value inside its limits, then call again.
+
+- **Example:**
+
+```js
+import { load } from "@ricemath/orthopoly";
+
+const o = await load();
+const xs = [-0.5, 0, 0.5, 0, 0.3, -0.3, 0.6, 0.1];
+const ys = [0, 0.5, 0, -0.5, 0.3, -0.3, -0.2, 0.7];
+const wave = [0, 0.5, -0.25];
+const values = xs.map((x, i) => o.f64.zernikeWavefront(wave, Math.hypot(x, ys[i]), Math.atan2(ys[i], x)));
+console.log(o.f64.zernikeFit(xs, ys, values, 3));
+```
+
+```text
+Float64Array(3) [ 0, 0.5, -0.25 ]
+```
+
+- **Method:** A QR factorisation built by one Givens rotation for each point.
+
+### `zernikeFitWorkLen`
+
+- **In plain words:** Tells you how much working memory the fit needs for a number of coefficients. The JavaScript call allocates it for you; this is for people who check sizes.
+
+- **Call:** `o.f64.zernikeFitWorkLen(ncoeffs)`. The TypeScript signature is `zernikeFitWorkLen(ncoeffs: number): number`.
+  For single precision, call `o.f32.zernikeFitWorkLen(ncoeffs)`. It takes the same arguments and returns `Float32Array` where `f64` returns `Float64Array`. A `number` result is a JavaScript number that holds an `f32` value.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `ncoeffs` | `number` | none | how many coefficients | Whole number from 0 to 4,294,967,295. |
+
+- **Result:** `number`: `(ncoeffs + 1)^2`.
+- **Errors:**
+
+  The call throws `OrthopolyError` when:
+
+  - `ncoeffs` is not a whole number of the allowed size (status 1, `INVALID_INPUT`).
+
+  To correct the error, change the argument that the `input` field names to a value inside its limits, then call again.
+
+- **Example:**
+
+```js
+import { load } from "@ricemath/orthopoly";
+
+const o = await load();
+console.log(o.f64.zernikeFitWorkLen(3));
+```
+
+```text
+16
+```
+
+- **Method:** A formula.
+
+### `zernikeRms`
+
+- **In plain words:** Tells you the root-mean-square size of a wavefront from its coefficients, with the piston term (the flat offset) left out. Use it as one number for the quality of a wavefront.
+
+- **Call:** `o.f64.zernikeRms(coeffs[, options])`. The TypeScript signature is `zernikeRms(coeffs: ArrayLike<number>, options?: WavefrontOptions): number`.
+  For single precision, call `o.f32.zernikeRms(coeffs, options)`. It takes the same arguments and returns `Float32Array` where `f64` returns `Float64Array`. A `number` result is a JavaScript number that holds an `f32` value.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `coeffs` | `ArrayLike<number>` | your wavefront unit | one coefficient per Zernike term, in the numbering of `options.order` | At least 1 and at most 1,048,577 entries. |
+  | `options` | `object` | none | `{ order, norm }`. `order: "osa" \| "noll"` says how the coefficients are numbered (default `osa`: coefficient `i` is OSA index `i`; `noll`: coefficient `i` is Noll index `i + 1`). `norm: "unit" \| "orthonormal"`. The default `orthonormal` gives each term mean square 1 on the disc; `unit` gives the radial part the value 1 at the rim. | Optional. Leave it out for the default. |
+
+- **Result:** `number`: the rms value, in the unit of the coefficients.
+- **Errors:**
+
+  The call throws `OrthopolyError` when:
+
+  - `coeffs` is empty (status 4, `EMPTY_SLICE`).
+  - A coefficient is not finite (status 1, `INVALID_INPUT`).
+  - An option has an unknown value (status 1).
+
+  To correct the error, change the argument that the `input` field names to a value inside its limits, then call again.
+
+- **Example:**
+
+```js
+import { load } from "@ricemath/orthopoly";
+
+const o = await load();
+console.log(o.f64.zernikeRms([0.3, 0.5, -0.25, 0.1]));
+```
+
+```text
+0.5678908345800273
+```
+
+- **Method:** The square root of the sum of the squared coefficients, each weighted by the mean square of its term.
+
+### `zernikeRmsTotal`
+
+- **In plain words:** Tells you the root-mean-square size of a wavefront from its coefficients, with the piston term kept. Use it as one number for the quality of a wavefront.
+
+- **Call:** `o.f64.zernikeRmsTotal(coeffs[, options])`. The TypeScript signature is `zernikeRmsTotal(coeffs: ArrayLike<number>, options?: WavefrontOptions): number`.
+  For single precision, call `o.f32.zernikeRmsTotal(coeffs, options)`. It takes the same arguments and returns `Float32Array` where `f64` returns `Float64Array`. A `number` result is a JavaScript number that holds an `f32` value.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `coeffs` | `ArrayLike<number>` | your wavefront unit | one coefficient per Zernike term, in the numbering of `options.order` | At least 1 and at most 1,048,577 entries. |
+  | `options` | `object` | none | `{ order, norm }`. `order: "osa" \| "noll"` says how the coefficients are numbered (default `osa`: coefficient `i` is OSA index `i`; `noll`: coefficient `i` is Noll index `i + 1`). `norm: "unit" \| "orthonormal"`. The default `orthonormal` gives each term mean square 1 on the disc; `unit` gives the radial part the value 1 at the rim. | Optional. Leave it out for the default. |
+
+- **Result:** `number`: the rms value, in the unit of the coefficients.
+- **Errors:**
+
+  The call throws `OrthopolyError` when:
+
+  - `coeffs` is empty (status 4, `EMPTY_SLICE`).
+  - A coefficient is not finite (status 1, `INVALID_INPUT`).
+  - An option has an unknown value (status 1).
+
+  To correct the error, change the argument that the `input` field names to a value inside its limits, then call again.
+
+- **Example:**
+
+```js
+import { load } from "@ricemath/orthopoly";
+
+const o = await load();
+console.log(o.f64.zernikeRmsTotal([0.3, 0.5, -0.25, 0.1]));
+```
+
+```text
+0.6422616289332564
+```
+
+- **Method:** The square root of the sum of the squared coefficients, each weighted by the mean square of its term.
+
+### `zernikeOsaToNm`
+
+- **In plain words:** Turns an OSA/ANSI term index into its orders `n` and `m`. Use it to read a list of coefficients.
+
+- **Call:** `o.f64.zernikeOsaToNm(j)`. The TypeScript signature is `zernikeOsaToNm(j: number): RadialOrders`.
+  For single precision, call `o.f32.zernikeOsaToNm(j)`. It takes the same arguments and returns `Float32Array` where `f64` returns `Float64Array`. A `number` result is a JavaScript number that holds an `f32` value.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `j` | `number` | none | the index | Whole number, at least 0 (OSA) or at least 1 (Noll). |
+
+- **Result:** `{ n, m }`: the radial and the azimuthal order.
+- **Errors:**
+
+  The call throws `OrthopolyError` when:
+
+  - `j` is not a whole number (status 1, `INVALID_INPUT`).
+  - `j` is too large (status 2, `ORDER_TOO_LARGE`).
+
+  To correct the error, change the argument that the `input` field names to a value inside its limits, then call again.
+
+- **Example:**
+
+```js
+import { load } from "@ricemath/orthopoly";
+
+const o = await load();
+console.log(o.f64.zernikeOsaToNm(4));
+```
+
+```text
+{ n: 2, m: 0 }
+```
+
+- **Method:** `j = (n (n + 2) + m) / 2`, solved for `n` and `m`.
+
+### `zernikeNollToNm`
+
+- **In plain words:** Turns a Noll term index (from 1) into its orders `n` and `m`. Use it to read a list of coefficients from optics software.
+
+- **Call:** `o.f64.zernikeNollToNm(j)`. The TypeScript signature is `zernikeNollToNm(j: number): RadialOrders`.
+  For single precision, call `o.f32.zernikeNollToNm(j)`. It takes the same arguments and returns `Float32Array` where `f64` returns `Float64Array`. A `number` result is a JavaScript number that holds an `f32` value.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `j` | `number` | none | the index | Whole number, at least 0 (OSA) or at least 1 (Noll). |
+
+- **Result:** `{ n, m }`: the radial and the azimuthal order.
+- **Errors:**
+
+  The call throws `OrthopolyError` when:
+
+  - `j` is 0 or not a whole number (status 1, `INVALID_INPUT`).
+  - `j` is too large (status 2, `ORDER_TOO_LARGE`).
+
+  To correct the error, change the argument that the `input` field names to a value inside its limits, then call again.
+
+- **Example:**
+
+```js
+import { load } from "@ricemath/orthopoly";
+
+const o = await load();
+console.log(o.f64.zernikeNollToNm(4));
+```
+
+```text
+{ n: 2, m: 0 }
+```
+
+- **Method:** Blocks of `n + 1` indices; inside a block by `|m|`, with the cosine term at the even index.
+
+### `zernikeNmToOsa`
+
+- **In plain words:** Turns the orders `n` and `m` into the OSA/ANSI term index. Use it to place a term in a list of coefficients.
+
+- **Call:** `o.f64.zernikeNmToOsa(n, m)`. The TypeScript signature is `zernikeNmToOsa(n: number, m: number): number`.
+  For single precision, call `o.f32.zernikeNmToOsa(n, m)`. It takes the same arguments and returns `Float32Array` where `f64` returns `Float64Array`. A `number` result is a JavaScript number that holds an `f32` value.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `n` | `number` | none | the radial order | Whole number. |
+  | `m` | `number` | none | the azimuthal order | Whole number with `\|m\|` at most `n` and `n - \|m\|` even. |
+
+- **Result:** `number`: the OSA index, from 0.
+- **Errors:**
+
+  The call throws `OrthopolyError` when:
+
+  - `|m|` is above `n`, or `n - |m|` is odd (status 1, `INVALID_INPUT`).
+  - `n` is too large (status 2, `ORDER_TOO_LARGE`).
+
+  To correct the error, change the argument that the `input` field names to a value inside its limits, then call again.
+
+- **Example:**
+
+```js
+import { load } from "@ricemath/orthopoly";
+
+const o = await load();
+console.log(o.f64.zernikeNmToOsa(2, 0));
+```
+
+```text
+4
+```
+
+- **Method:** `j = (n (n + 2) + m) / 2`.
+
+### `zernikeNmToNoll`
+
+- **In plain words:** Turns the orders `n` and `m` into the Noll term index. Use it to place a term in a list from optics software.
+
+- **Call:** `o.f64.zernikeNmToNoll(n, m)`. The TypeScript signature is `zernikeNmToNoll(n: number, m: number): number`.
+  For single precision, call `o.f32.zernikeNmToNoll(n, m)`. It takes the same arguments and returns `Float32Array` where `f64` returns `Float64Array`. A `number` result is a JavaScript number that holds an `f32` value.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `n` | `number` | none | the radial order | Whole number. |
+  | `m` | `number` | none | the azimuthal order | Whole number with `\|m\|` at most `n` and `n - \|m\|` even. |
+
+- **Result:** `number`: the Noll index, from 1.
+- **Errors:**
+
+  The call throws `OrthopolyError` when:
+
+  - `|m|` is above `n`, or `n - |m|` is odd (status 1, `INVALID_INPUT`).
+  - `n` is too large (status 2, `ORDER_TOO_LARGE`).
+
+  To correct the error, change the argument that the `input` field names to a value inside its limits, then call again.
+
+- **Example:**
+
+```js
+import { load } from "@ricemath/orthopoly";
+
+const o = await load();
+console.log(o.f64.zernikeNmToNoll(2, 0));
+```
+
+```text
+4
+```
+
+- **Method:** The inverse of the Noll rule.
 
 ## Errors
 
