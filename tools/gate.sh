@@ -302,6 +302,15 @@ python3 -I tools/check_pages.py
 step "cargo fmt --check"
 cargo fmt --all --check
 
+step "minimum Rust version 1.85 workspace library check"
+if rustup toolchain list | grep -q '^1\.85\.0'; then
+  RUSTUP_TOOLCHAIN=1.85.0 CARGO_TARGET_DIR=target/msrv cargo check --offline --locked --release --workspace --lib
+elif [ "${CI:-false}" = true ]; then
+  fail "Rust 1.85.0 toolchain is required in CI"
+else
+  echo "SKIPPED: Rust 1.85.0 toolchain is not installed"
+fi
+
 step "cargo clippy -D warnings"
 cargo clippy --offline --locked $J --workspace --all-targets -- -D warnings
 

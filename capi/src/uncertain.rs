@@ -59,11 +59,12 @@ fn to_out<T: Float, const N: usize>(
 ) -> Out<T, N> {
     if let Ok(p) = r {
         let mut note = RM_ORTHOPOLY_NOTE_NONE;
-        if let Some(w) = p.output.warning
-            && w.kind == WarningKind::NearLimit
-        {
-            let i = names.iter().position(|n| *n == w.input).unwrap_or(0);
-            note = note_of(RM_ORTHOPOLY_NOTE_NEAR_LIMIT, i);
+        match p.output.warning {
+            Some(w) if w.kind == WarningKind::NearLimit => {
+                let i = names.iter().position(|n| *n == w.input).unwrap_or(0);
+                note = note_of(RM_ORTHOPOLY_NOTE_NEAR_LIMIT, i);
+            }
+            _ => {}
         }
         return Out {
             v: p.output.value,
