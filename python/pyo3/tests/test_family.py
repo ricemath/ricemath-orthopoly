@@ -131,3 +131,4 @@ def test_built_package_matches_stub_and_detects_mutations() -> None:
     truth(any("added_public_name" in item for item in _stub_missing(missing_name, native)))
     truth(any("Family.ADDED_MEMBER" in item for item in _stub_missing(missing_member, native)))
     truth(any("not-int" in item for item in _stub_missing(non_int_member, native)))
+
