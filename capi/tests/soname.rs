@@ -10,13 +10,25 @@ fn shared_library() -> PathBuf {
     let exe = std::env::current_exe().expect("test binary path");
     let profile_dir = exe
         .ancestors()
-        .find(|p| matches!(p.file_name().and_then(|n| n.to_str()), Some("debug" | "release")))
+        .find(|p| {
+            matches!(
+                p.file_name().and_then(|n| n.to_str()),
+                Some("debug" | "release")
+            )
+        })
         .expect("profile folder above the test binary")
         .to_path_buf();
     let lib = profile_dir.join("libricemath_orthopoly_capi.so");
     if !lib.exists() {
         let status = Command::new(env!("CARGO"))
-            .args(["build", "--offline", "--locked", "-p", "ricemath-orthopoly-capi", "--lib"])
+            .args([
+                "build",
+                "--offline",
+                "--locked",
+                "-p",
+                "ricemath-orthopoly-capi",
+                "--lib",
+            ])
             .status()
             .expect("run cargo build");
         assert!(status.success(), "cargo build of the shared library failed");
@@ -26,7 +38,11 @@ fn shared_library() -> PathBuf {
 }
 
 fn readelf_dynamic(path: &PathBuf) -> String {
-    let out = Command::new("readelf").arg("-d").arg(path).output().expect("run readelf");
+    let out = Command::new("readelf")
+        .arg("-d")
+        .arg(path)
+        .output()
+        .expect("run readelf");
     assert!(out.status.success(), "readelf failed on {}", path.display());
     String::from_utf8_lossy(&out.stdout).into_owned()
 }
