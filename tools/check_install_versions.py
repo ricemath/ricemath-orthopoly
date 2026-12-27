@@ -6,6 +6,7 @@ Standard library only. Run: python3 -I tools/check_install_versions.py
 
 import re
 import sys
+from collections.abc import Iterator
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -20,7 +21,8 @@ INSTALL = re.compile(r"\b(pip|npm)\s+install\b")
 VERSION = re.compile(r"\b\d+\.\d+\.\d+\b")
 
 
-def bad_lines(text, name):
+def bad_lines(text: str, name: str) -> list[str]:
+    """Return the install lines of text that name a version number."""
     return [
         f"{name}:{number}: {line.strip()}"
         for number, line in enumerate(text.splitlines(), 1)
@@ -28,7 +30,8 @@ def bad_lines(text, name):
     ]
 
 
-def pages():
+def pages() -> Iterator[tuple[str, str]]:
+    """Yield (name, text) for each public page to check."""
     for name in PAGES:
         path = ROOT / name
         if path.is_file():
@@ -38,14 +41,16 @@ def pages():
             yield str(path.relative_to(ROOT)), path.read_text(encoding="utf-8")
 
 
-def self_test():
+def self_test() -> None:
+    """Check the matcher on known good and bad lines."""
     assert bad_lines("pip install pkg==0.1.1\n", "x")
     assert bad_lines("npm install @a/b@0.0.0\n", "x")
     assert not bad_lines("pip install pyrmathorthopoly\n", "x")
     assert not bad_lines("go get ricemath.com/orthopoly@v0.1.2\n", "x")
 
 
-def main():
+def main() -> int:
+    """Run the check; return 0 when no install line names a version."""
     self_test()
     problems = []
     for name, text in pages():
