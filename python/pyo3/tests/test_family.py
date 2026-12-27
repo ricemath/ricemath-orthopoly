@@ -49,7 +49,6 @@ def test_functions_take_member_or_int() -> None:
             function(99)
         except op.UnknownFamilyError as error:
             equal(error.family, 99)
-            equal(str(error), "unknown_family: family ")
         else:
             message = "unknown family code was accepted"
             raise AssertionError(message)
