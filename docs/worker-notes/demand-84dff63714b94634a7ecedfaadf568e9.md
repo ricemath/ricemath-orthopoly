@@ -1,6 +1,0 @@
-- Plan: add tools/third_party_notices.py (from row text), NOTICE last section via --write, gate step --check, fix libm licence line, copy NOTICE to go/fortran, wheel/npm copies. Focused tests only.
-- 3min: wrote tools/third_party_notices.py; fixed libm line in NOTICE; running --write
-- 6min: NOTICE written, check passes, go/NOTICE copied. next: gate step, wheel copies
-- 8min: gate step added, python copies + gitignore + license-files done. next: go test, notice --check run
-- 10min: go licence tests pass, notice --check passes. Committing; wheel workflow/gate wheel-check not done.
-- 13min: final. Not done: gate check that built wheel/npm equal root LICENSE/NOTICE; no wheel workflow copy steps exist to edit. Stopping.
