@@ -1,6 +1,10 @@
 //! Linux only: the shared library has the SONAME lib<name>.so, and a program linked with its full path
 //! records only the short name.
 #![cfg(target_os = "linux")]
+#![expect(
+    clippy::panic,
+    reason = "test binary: a failed check or a failed external command stops the test with a message"
+)]
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
