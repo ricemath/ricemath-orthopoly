@@ -1,3 +1,4 @@
 # The caller sets RICEMATH_ORTHOPOLY_INCLUDE and RICEMATH_ORTHOPOLY_LIBDIR (see README.md).
+# The static library is linked in, so the installed package does not need the build folder.
 PKG_CPPFLAGS = -I$(RICEMATH_ORTHOPOLY_INCLUDE)
-PKG_LIBS = -L$(RICEMATH_ORTHOPOLY_LIBDIR) -lricemath_orthopoly_capi -Wl,-rpath,$(RICEMATH_ORTHOPOLY_LIBDIR)
+PKG_LIBS = $(RICEMATH_ORTHOPOLY_LIBDIR)/libricemath_orthopoly_capi.a -ldl -lpthread -lm
