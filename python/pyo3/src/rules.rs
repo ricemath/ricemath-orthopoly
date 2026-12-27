@@ -3,17 +3,16 @@ use pyo3::{exceptions::PyValueError, prelude::*, types::PyInt};
 use ricemath_orthopoly::{self as core, Float};
 macro_rules! families {
     ($($variant:ident => $value:expr),* $(,)?) => {
-        #[pyclass(eq, eq_int, rename_all = "SCREAMING_SNAKE_CASE")]
         #[derive(Clone, Copy, Debug, PartialEq)]
         #[repr(i32)]
         pub(super) enum Family { $($variant),* }
         fn family_error(error: core::Error, input: &Bound<'_, PyAny>) -> PyErr {
             let err = map(error);
-            let code = input.extract::<PyRef<'_, Family>>().map(|v| *v as i32).or_else(|_| input.extract::<i32>());
+            let code = input.extract::<i32>();
             code.and_then(|code| err.value(input.py()).setattr("family", code)).err().unwrap_or(err)
         }
         pub(super) fn family<T: Float>(input: &Bound<'_, PyAny>, a: f64, b: f64) -> PyResult<core::Family<T>> {
-            let code = input.extract::<PyRef<'_, Family>>().map(|v| *v as i32).or_else(|_| input.extract::<i32>())?;
+            let code = input.extract::<i32>()?;
             let a = T::from_f64(a); let b = T::from_f64(b);
             $(if code == Family::$variant as i32 { return Ok($value(a, b)); })*
             Err(unknown(code))
@@ -61,7 +60,11 @@ macro_rules! bindings {
             }
         })*
         pub(super) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
-            m.add_class::<Family>()?; $($v::register(m)?;)* Ok(())
+            let py = m.py();
+            let package = m.name()?.to_cow()?.rsplit_once('.').map(|(p, _)| p.to_owned()).unwrap_or_default();
+            let module = if package.is_empty() { "_family".to_owned() } else { format!("{package}._family") };
+            let family = py.import(module.as_str())?.getattr("Family")?;
+            m.add("Family", family)?; $($v::register(m)?;)* Ok(())
         }
     };
 }

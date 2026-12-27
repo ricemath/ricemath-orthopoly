@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Python: `Family` is now one integer enum (`enum.IntEnum`) in both the compiled and the ctypes form, as the docs and type stub say. Its members are real integers, so `isinstance(op.Family.JACOBI, int)` is true, they pickle and copy, and you can pass a member or a plain integer to any function with the same result. An unknown integer gives the same error in both forms.
+- Tests (Python): new `python/pyo3/tests/test_family.py` checks the enum in both forms and a stub test that finds a missing name, a missing member and a member that is not an int.
 - Tests (zernike): `invalid_index_inputs_give_errors` no longer expects `OrderTooLarge` for `usize::MAX / 4` on every width: that index has order about 46340 on a 32-bit system, below `MAX_ORDER`. The `OrderTooLarge` check now runs on 64-bit systems only (`index_above_max_order_gives_order_too_large`, index 2^40); `largest_32_bit_index_gives_index_back` checks that `u32::MAX` (order 92681, the largest index of a 32-bit system) gives a pair that gives the index back, with the expected (n, m) computed in u64. No library result changes.
 - Tests (capi): the C tests `measured`, `propagate`, `page_examples` and `c_release` build the static library through one helper (`capi/tests/capi_lib/`) into `<repository>/target/capi-tests`, so they pass whatever `CARGO_TARGET_DIR` or `CARGO_BUILD_TARGET` is set; a failed build or an empty `nm` listing fails the test with the error text and the path of the library. No test is removed or skipped.
 - Tests (capi): the exported-symbol check of `capi/tests/measured.rs` reads `nm` through one helper (`capi/tests/nm_names/`) that takes the defined global names of the Linux and the macOS form, removes the leading `_` only on Apple targets, and reads the listing also after an error exit. The check now runs on musl (Alpine) too, where it was skipped; a missing symbol or an empty listing still fails. Tests of the helper use fixed texts of both forms. No library result changes.
@@ -64,3 +66,4 @@ First release of the crate `ricemath-orthopoly` on crates.io.
 - The optional feature `simd` turns on fast batch code. The default build uses plain scalar code.
 - Results are checked against high-precision values and against a second source. The [measured report](docs/validation-report.json) shows the accuracy for both number types.
 - The repository also holds a C library (`capi/`), a WebAssembly module (`wasm/`), and pages for Go, Perl, MATLAB and Octave, and Excel. These are in the repository and are not in a package registry.
+- Python: `Family` is now the same integer enum in compiled and ctypes use, so enum members and plain integer codes work the same way.

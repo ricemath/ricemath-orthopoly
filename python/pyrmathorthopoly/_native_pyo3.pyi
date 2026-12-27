@@ -1,4 +1,5 @@
 # Copyright 2026 Kevin J. Rice
+import enum
 from collections.abc import Buffer as _Buf
 from collections.abc import Iterator as _Iter
 from collections.abc import Sequence as _Seq
@@ -110,7 +111,7 @@ def jacobi_p_all_f32(alpha: float, beta: float, x: float, length: int) -> list[f
 _Pair: _TypeAlias = tuple[float, float]
 _Lists: _TypeAlias = tuple[list[float], list[float]]
 
-class Family:
+class Family(enum.IntEnum):
     LEGENDRE: Family
     CHEBYSHEV_T: Family
     CHEBYSHEV_U: Family
