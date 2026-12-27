@@ -377,11 +377,31 @@ fn invalid_inputs_give_errors() {
     ));
 }
 
+/// Expected OSA order `n` and `m` of index `j` (from 0), with u64 arithmetic only:
+/// `n` is the largest with `n (n + 1) / 2 <= j`, and `m = 2 j - n (n + 2)`.
+fn expected_osa_nm_u64(j: u64) -> (u64, i64) {
+    let mut n = 0u64;
+    while (n + 1) * (n + 2) / 2 <= j {
+        n += 1;
+    }
+    let m = i64::try_from(2 * j).expect("2 j fits in i64")
+        - i64::try_from(n * (n + 2)).expect("n (n + 2) fits in i64");
+    (n, m)
+}
+
+/// The index `j = 2^40` has order about 1.5e6, above `MAX_ORDER`. It fits in `usize`
+/// only on a 64-bit system, so the error is checked there only.
+#[cfg(target_pointer_width = "64")]
 #[test]
-fn invalid_index_inputs_give_errors() {
+fn index_above_max_order_gives_order_too_large() {
+    let big = usize::try_from(1u64 << 40).expect("64-bit usize holds 2^40");
     assert!(matches!(
-        noll_to_nm(0),
-        Err(Error::InvalidInput { name: "j", .. })
+        osa_to_nm(big),
+        Err(Error::OrderTooLarge { name: "j", .. })
+    ));
+    assert!(matches!(
+        noll_to_nm(big),
+        Err(Error::OrderTooLarge { name: "j", .. })
     ));
     assert!(matches!(
         osa_to_nm(usize::MAX / 4),
@@ -390,6 +410,30 @@ fn invalid_index_inputs_give_errors() {
     assert!(matches!(
         noll_to_nm(usize::MAX / 4),
         Err(Error::OrderTooLarge { name: "j", .. })
+    ));
+}
+
+/// The index `u32::MAX` has order 92681, below `MAX_ORDER`, so the library accepts it on
+/// every width of `usize`. On a 32-bit system this is the largest index, `usize::MAX`.
+/// The (n, m) of the OSA index is computed here with u64 arithmetic, and each index gives
+/// back the same index.
+#[test]
+fn largest_32_bit_index_gives_index_back() {
+    let j64 = u64::from(u32::MAX);
+    let j = usize::try_from(j64).expect("usize holds u32::MAX");
+    let (en, em) = expected_osa_nm_u64(j64);
+    let (n, m) = osa_to_nm(j).expect("the order of u32::MAX is below MAX_ORDER");
+    assert_eq!((n as u64, m as i64), (en, em));
+    assert_eq!(nm_to_osa(n, m).expect("valid (n, m)"), j);
+    let (nn, mm) = noll_to_nm(j).expect("the order of u32::MAX is below MAX_ORDER");
+    assert_eq!(nm_to_noll(nn, mm).expect("valid (n, m)"), j);
+}
+
+#[test]
+fn invalid_index_inputs_give_errors() {
+    assert!(matches!(
+        noll_to_nm(0),
+        Err(Error::InvalidInput { name: "j", .. })
     ));
     assert!(matches!(
         nm_to_osa(2, 1),
