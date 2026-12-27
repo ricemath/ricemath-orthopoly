@@ -75,6 +75,10 @@ def _stub_missing(stub: str, package: object) -> list[str]:
     return _missing_nodes(ast.parse(stub).body, package)
 
 
+def _is_exception(obj: object) -> bool:
+    return isinstance(obj, type) and issubclass(obj, BaseException)
+
+
 def _missing_nodes(nodes: list[ast.stmt], package: object, prefix: str = "") -> list[str]:
     missing: list[str] = []
     for node in nodes:
@@ -82,6 +86,10 @@ def _missing_nodes(nodes: list[ast.stmt], package: object, prefix: str = "") -> 
         if not name or name.startswith("_"):
             continue
         path = f"{prefix}{name}"
+        # A bare annotation on an exception class is an instance field that Rust sets at raise time
+        # (checked by test_contracts.py), so the class itself does not hold it.
+        if isinstance(node, ast.AnnAssign) and node.value is None and _is_exception(package):
+            continue
         actual = getattr(package, name, None)
         if actual is None:
             missing.append(path)
