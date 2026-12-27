@@ -5,7 +5,7 @@ import ast
 import enum
 import pathlib
 import pickle
-from typing import Any, cast
+from typing import cast
 from unittest import TestCase
 
 import pyrmathorthopoly as op
@@ -32,7 +32,7 @@ def test_both_forms_agree() -> None:
         truth(isinstance(member, int))
         equal(member, member.value)
         equal(hash(member), hash(member.value))
-        rebuilt = pickle.loads(pickle.dumps(member))  # noqa: S301 -- trusted enum round trip
+        rebuilt = pickle.loads(pickle.dumps(member))
         equal(rebuilt, member)
         rebuild, args = member.__reduce_ex__(2)[:2]
         copy = rebuild(*args)
