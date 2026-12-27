@@ -2355,7 +2355,7 @@ CALL "rm_orthopoly_zernike_radial"
 END-CALL
 ```
 **Inputs:** whole numbers `n`, `l` and `lmax` are `BINARY-DOUBLE UNSIGNED`; `m` is `BINARY-DOUBLE SIGNED`; `phase` (0 Condon-Shortley, 1 omitted), `norm` (0 unit, 1 orthonormal) and `order` (0 OSA, 1 Noll) are `BINARY-LONG`. Real inputs have no unit; `theta` and `phi` are in radians and `rho` is from 0 to 1. Arrays of coefficients, points and results are passed by reference with their length.
-**Result:** The status is the return value (0 means success). Results are written through the pointers you pass. The tests of `cobol/tests/test_special.cob` check `zernike_radial` against its closed form and its answer to an invalid input; the gate runs them and the other calls have the arguments of `capi/include/ricemath_orthopoly.h`.
+**Result:** The status is the return value (0 means success). Results are written through the pointers you pass. The tests of `cobol/tests/test_special.cob` check `zernike_radial` against its closed form and its answer to an invalid input; the other calls have the arguments of `capi/include/ricemath_orthopoly.h`.
 **It fails when:**
 - `m` is above `l`, or `n - |m|` is odd, or `rho` is not from 0 to 1 (status 1).
 - A buffer is shorter than the call needs (status 3).

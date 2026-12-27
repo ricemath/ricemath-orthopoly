@@ -7,11 +7,31 @@ worksheet function (UDF) for each numerical routine of the C library. The source
 
 The main page for Excel, with a section for every function (call, inputs, result, errors and an example), is [docs/excel.md](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/excel.md). This page keeps the install steps and the technical text of the XLL route.
 
-## Status
+## Install
 
 - 64-bit Excel for Windows only. The XLL does not load in 32-bit Excel, Excel for Mac or Excel on the web.
-- The XLL is **not signed** (owner decision D55, 2026-12-02). It will never be code-signed.
+- The add-in is never code-signed.
 - It is not published. Build it from this repository.
+
+### Build
+
+Building the add-in needs mingw-w64 (`x86_64-w64-mingw32-gcc`) and the Rust target
+`x86_64-pc-windows-gnu`. Build the C library as a static library for `x86_64-pc-windows-gnu`, then link
+`excel-xll/src/xll.c` with it. The output is `target/xll/ricemath_orthopoly.xll`. The XLL needs no other DLL of this project.
+
+### Install and unblock
+
+Do these steps by hand on a Windows computer with 64-bit Excel.
+
+1. Copy `ricemath_orthopoly.xll` to a trusted folder, for example a folder that you list in
+   File > Options > Trust Center > Trust Center Settings > Trusted Locations.
+2. The add-in is never code-signed. When the file comes from a download, a mail or a network share,
+   Windows marks it as blocked. Right-click the file, select Properties, tick **Unblock** on the General
+   tab, and select OK.
+3. In Excel, select File > Options > Add-ins. In the Manage box, select Excel Add-ins, then Go.
+4. Select Browse, select `ricemath_orthopoly.xll`, and select OK. Make sure that the add-in is ticked.
+5. Windows SmartScreen or Excel can warn that the add-in is not signed. Continue only when you built the
+   file yourself or you trust its source.
 
 ## Which route
 
@@ -98,35 +118,6 @@ All arguments and results are dimensionless numbers. In the table:
 - `#VALUE!`: an argument that is not a range where a range is needed; an empty range; ranges of different
   sizes; a range of more than 65536 cells for the rule and series functions; and every other C status.
 
-## Build
-
-The steps "XLL" of `tools/gate.sh` build the add-in. They need mingw-w64 (`x86_64-w64-mingw32-gcc`) and
-the Rust target `x86_64-pc-windows-gnu`; without them the steps print `SKIPPED`. Run from the repository
-root:
-
-```sh
-tools/gate.sh
-```
-
-The gate builds the C library as a static library for `x86_64-pc-windows-gnu`, then links `excel-xll/src/xll.c`
-with it. The output is `target/xll/ricemath_orthopoly.xll`. The XLL needs no other DLL of this project.
-
-## Install and unblock
-
-These are owner steps on a Windows computer with 64-bit Excel. The build does not do them.
-
-1. Copy `ricemath_orthopoly.xll` to a trusted folder, for example a folder that you list in
-   File > Options > Trust Center > Trust Center Settings > Trusted Locations.
-2. The add-in is never signed (D55). When the file comes from a download, a mail or a network share,
-   Windows marks it as blocked. Right-click the file, select Properties, tick **Unblock** on the General
-   tab, and select OK.
-3. In Excel, select File > Options > Add-ins. In the Manage box, select Excel Add-ins, then Go.
-4. Select Browse, select `ricemath_orthopoly.xll`, and select OK. Make sure that the add-in is ticked.
-5. Windows SmartScreen or Excel can warn that the add-in is not signed. Continue only when you built the
-   file yourself or you trust its source.
-
-The build has no signing step and no certificate placeholder.
-
 ## The declarations
 
 `excel-xll/src/xll_abi.h` declares only the parts of the Excel C API that the XLL uses: the `XLOPER12`
@@ -137,31 +128,11 @@ licence of the repository covers the declarations. `_Static_assert` checks pin t
 `XLOPER12` has 32 bytes and its type field is at offset 24. The XLL finds the Excel callback
 `MdCallBack12` in the host process with `GetProcAddress`.
 
-## Lint and tests
-
-The gate runs these steps on `excel-xll/`:
-
-- gcc (mingw-w64) with `-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion
-  -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef
-  -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer`.
-- clang-tidy with `excel-xll/.clang-tidy` (warnings are errors), and cppcheck with `--platform=win64` and
-  `--error-exitcode=1`.
-- The harness `excel-xll/tests/harness.c` under wine. It plays the part of Excel: it loads the XLL, answers
-  the callbacks, checks the registration of every UDF, calls every UDF, replays every fixture row through the
-  UDFs (`excel-xll/tests/replay.c`) and checks this document (`excel-xll/tests/docs.c`).
-
-The wine prefix is `target/xll/wine`, so the run does not change your own wine setup. The gate sets
-`WINEDEBUG=-all` and `WINEDLLOVERRIDES="mscoree,mshtml="`, so wine does not ask to install Mono or Gecko.
-
-A lint exception is written only on the line that needs it: `// NOLINT(<check>) -- <reason>` for
-clang-tidy, and `// cppcheck-suppress <id> -- <reason>` for cppcheck (the gate passes `--inline-suppr`).
-
 ## Example
 
 In Excel, `=ORTHOPOLY.LEGENDRE_P(5, 0.3)` gives the Legendre polynomial of degree 5 at 0.3. The harness
 calls three UDFs of different modules and one case with an error, and prints each result with 12
-significant digits. `excel-xll/tests/docs.c` compares its output with the block below; the gate fails when
-a line differs.
+significant digits. The output is the block below.
 
 <!-- expected output of the XLL harness example -->
 ```text
@@ -221,3 +192,24 @@ reason of a refused call is not shown. The inputs are independent.
 `ORTHOPOLY.RECURRENCE_COEFFICIENTS_U(family, k, a, b, std_a, std_b)` is the XLL form of `recurrence_coefficients_u` and `recurrence_coefficients_propagate`: it gives two rows (alpha, then beta), each with value, std_dev and note. A parameter that the family does not use is exact (give 0 and an empty standard deviation). A negative or non-finite standard deviation, a bad family number or a bad index gives `#NUM!`; text in a standard deviation cell gives `#VALUE!`.
 
 The harness checks every `_U` function, including the recurrence rows, against `tests/data/uncertain_reference.tsv`.
+
+## Technical notes
+
+### Lint and tests
+
+The gate runs these steps on `excel-xll/`:
+
+- gcc (mingw-w64) with `-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion
+  -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef
+  -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer`.
+- clang-tidy with `excel-xll/.clang-tidy` (warnings are errors), and cppcheck with `--platform=win64` and
+  `--error-exitcode=1`.
+- The harness `excel-xll/tests/harness.c` under wine. It plays the part of Excel: it loads the XLL, answers
+  the callbacks, checks the registration of every UDF, calls every UDF, replays every fixture row through the
+  UDFs (`excel-xll/tests/replay.c`) and checks this document (`excel-xll/tests/docs.c`).
+
+The wine prefix is `target/xll/wine`, so the run does not change your own wine setup. The gate sets
+`WINEDEBUG=-all` and `WINEDLLOVERRIDES="mscoree,mshtml="`, so wine does not ask to install Mono or Gecko.
+
+A lint exception is written only on the line that needs it: `// NOLINT(<check>) -- <reason>` for
+clang-tidy, and `// cppcheck-suppress <id> -- <reason>` for cppcheck (the gate passes `--inline-suppr`).

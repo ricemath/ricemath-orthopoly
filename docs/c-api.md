@@ -92,7 +92,7 @@ polynomials, prints a three-point Gauss-Legendre rule, integrates `x^4 exp(-x^2)
 over the real line by summing `w_i x_i^4` with a five-point Gauss-Hermite rule,
 reads Laguerre recurrence coefficients, and reports an invalid Gegenbauer parameter.
 Build it with the commands above, replacing `prog.c` with `capi/examples/example.c`.
-The gate builds it with both libraries and compares both outputs with this block.
+It is built with both libraries, and both outputs are the same as this block.
 
 <!-- expected output of capi/examples/example.c -->
 ```text
