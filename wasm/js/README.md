@@ -12,7 +12,7 @@ This package runs the library in WebAssembly. Every number comes from the packag
 npm install @ricemath/orthopoly
 ```
 
-- Version: 0.1.1 is on npm (released 2026-12-11).
+- Version: the package is on npm as `@ricemath/orthopoly`.
 - Node: use Node 22 or later.
 - Browsers: any browser that runs WebAssembly and ES modules.
 - Format: the package is an ES module only. It has no CommonJS form.

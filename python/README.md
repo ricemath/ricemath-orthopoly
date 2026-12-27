@@ -12,7 +12,7 @@ This library does two jobs with special families of curves called orthogonal pol
 pip install pyrmathorthopoly
 ```
 
-The package is on PyPI. The newest release is 0.1.1 (2026-12-13).
+The package is on PyPI.
 
 You need Python 3.11 or newer. Wheels are built for these platforms:
 
