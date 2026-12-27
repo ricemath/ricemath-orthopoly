@@ -5,7 +5,6 @@ import ast
 import enum
 import pathlib
 import pickle
-import warnings
 from unittest import TestCase
 
 import pyrmathorthopoly as op
@@ -32,7 +31,8 @@ def test_both_forms_agree() -> None:
         truth(isinstance(member, int))
         equal(member, member.value)
         equal(hash(member), hash(member.value))
-        equal(_pickle_roundtrip(member), member)
+        rebuilt = pickle.loads(pickle.dumps(member))  # noqa: S301 -- trusted enum round trip
+        equal(rebuilt, member)
         rebuild, args = member.__reduce_ex__(2)[:2]
         copy = rebuild(*args)
         equal(copy, member)
@@ -124,8 +124,12 @@ def test_built_package_matches_stub_and_detects_mutations() -> None:
     stub = stub_path.read_text(encoding="utf-8")
     equal(_stub_missing(stub, op), [])
     missing_name = stub + "\ndef added_public_name() -> None: ...\n"
-    missing_member = stub.replace("    LEGENDRE: Family\n", "    ADDED_MEMBER: Family\n")
-    non_int_member = stub.replace("    LEGENDRE: Family\n", "    LEGENDRE: Family\n    ADDED_MEMBER = 99\n")
+    missing_member = stub.replace(
+        "    LEGENDRE: Family\n", "    ADDED_MEMBER: Family\n"
+    )
+    non_int_member = stub.replace(
+        "    LEGENDRE: Family\n", "    LEGENDRE: Family\n    ADDED_MEMBER = 99\n"
+    )
     truth(any("added_public_name" in item for item in _stub_missing(missing_name, op)))
     truth(any("Family.ADDED_MEMBER" in item for item in _stub_missing(missing_member, op)))
     truth(any("not-int" in item for item in _stub_missing(non_int_member, op)))
