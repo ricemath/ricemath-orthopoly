@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Refuse a version number on a pip or npm install line of the public pages.
 
 The registry already holds the newest release, so an install line names none.
@@ -22,11 +21,11 @@ VERSION = re.compile(r"\b\d+\.\d+\.\d+\b")
 
 
 def bad_lines(text, name):
-    found = []
-    for number, line in enumerate(text.splitlines(), 1):
-        if INSTALL.search(line) and VERSION.search(line):
-            found.append(f"{name}:{number}: {line.strip()}")
-    return found
+    return [
+        f"{name}:{number}: {line.strip()}"
+        for number, line in enumerate(text.splitlines(), 1)
+        if INSTALL.search(line) and VERSION.search(line)
+    ]
 
 
 def pages():
