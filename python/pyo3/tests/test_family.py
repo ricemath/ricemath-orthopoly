@@ -5,6 +5,7 @@ import ast
 import enum
 import pathlib
 import pickle
+import warnings
 from unittest import TestCase
 
 import pyrmathorthopoly as op
@@ -31,7 +32,7 @@ def test_both_forms_agree() -> None:
         truth(isinstance(member, int))
         equal(member, member.value)
         equal(hash(member), hash(member.value))
-        equal(pickle.loads(pickle.dumps(member)), member)
+        equal(_pickle_roundtrip(member), member)
         rebuild, args = member.__reduce_ex__(2)[:2]
         copy = rebuild(*args)
         equal(copy, member)
@@ -52,7 +53,8 @@ def test_functions_take_member_or_int() -> None:
             equal(error.family, 99)
             equal(str(error), "unknown_family: family ")
         else:
-            raise AssertionError("unknown family code was accepted")
+            message = "unknown family code was accepted"
+            raise AssertionError(message)
 
 
 def test_member_names_and_codes() -> None:
@@ -72,38 +74,58 @@ def test_member_names_and_codes() -> None:
 
 
 def _stub_missing(stub: str, package: object) -> list[str]:
-    """List public stub names absent from package or missing class attributes."""
-    tree = ast.parse(stub)
+    """List public stub names absent from package, including class attributes."""
+    return _missing_nodes(ast.parse(stub).body, package)
+
+
+def _missing_nodes(nodes: list[ast.stmt], package: object, prefix: str = "") -> list[str]:
     missing: list[str] = []
-    for node in tree.body:
-        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.AnnAssign)):
-            name = node.name if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) else (node.target.id if isinstance(node.target, ast.Name) else "")
-            if name and not name.startswith("_"):
-                actual = getattr(package, name, None)
-                if actual is None:
-                    missing.append(name)
-                if isinstance(node, ast.ClassDef) and isinstance(actual, type):
-                    for item in node.body:
-                        attr = item.name if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)) else (item.target.id if isinstance(item, ast.AnnAssign) and isinstance(item.target, ast.Name) else "")
-                        if attr and not attr.startswith("_") and not hasattr(actual, attr):
-                            missing.append(f"{name}.{attr}")
-                    if any(isinstance(base, ast.Attribute) and base.attr == "IntEnum" for base in node.bases):
-                        for item in node.body:
-                            if isinstance(item, ast.Assign) and isinstance(item.targets[0], ast.Name):
-                                value = getattr(actual, item.targets[0].id, None)
-                                if not isinstance(value, int):
-                                    missing.append(f"{name}.{item.targets[0].id}:not-int")
+    for node in nodes:
+        name = _node_name(node)
+        if not name or name.startswith("_"):
+            continue
+        path = f"{prefix}{name}"
+        actual = getattr(package, name, None)
+        if actual is None:
+            missing.append(path)
+        elif isinstance(node, ast.ClassDef) and isinstance(actual, type):
+            if _int_enum_node(node):
+                missing.extend(_bad_enum_members(node, actual, path))
+            missing.extend(_missing_nodes(node.body, actual, path + "."))
     return missing
 
 
+def _node_name(node: ast.stmt) -> str:
+    if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+        return node.name
+    if isinstance(node, (ast.AnnAssign, ast.Assign)):
+        target = node.target if isinstance(node, ast.AnnAssign) else node.targets[0]
+        return target.id if isinstance(target, ast.Name) else ""
+    return ""
+
+
+def _int_enum_node(node: ast.ClassDef) -> bool:
+    return any(isinstance(base, ast.Attribute) and base.attr == "IntEnum" for base in node.bases)
+
+
+def _bad_enum_members(node: ast.ClassDef, actual: type, path: str) -> list[str]:
+    bad: list[str] = []
+    for item in node.body:
+        if isinstance(item, ast.Assign) and isinstance(item.targets[0], ast.Name):
+            name = item.targets[0].id
+            if not isinstance(getattr(actual, name, None), int):
+                bad.append(f"{path}.{name}:not-int")
+    return bad
+
+
 def test_built_package_matches_stub_and_detects_mutations() -> None:
-    """Given the built package and stub, when stub declarations drift, then each drift is found."""
+    """Given built package and stub, when declarations drift, then checker finds each drift."""
     stub_path = pathlib.Path(__file__).parents[2] / "pyrmathorthopoly" / "_native_pyo3.pyi"
     stub = stub_path.read_text(encoding="utf-8")
-    equal(_stub_missing(stub, op._native_pyo3), [])
+    equal(_stub_missing(stub, op), [])
     missing_name = stub + "\ndef added_public_name() -> None: ...\n"
-    missing_field = stub.replace("    LEGENDRE: Family\n", "    ADDED_MEMBER: Family\n")
+    missing_member = stub.replace("    LEGENDRE: Family\n", "    ADDED_MEMBER: Family\n")
     non_int_member = stub.replace("    LEGENDRE: Family\n", "    LEGENDRE: Family\n    ADDED_MEMBER = 99\n")
-    truth(any("added_public_name" in item for item in _stub_missing(missing_name, op._native_pyo3)))
-    truth(any("ADDED_MEMBER" in item for item in _stub_missing(missing_field, op._native_pyo3)))
-    truth(any("not-int" in item for item in _stub_missing(non_int_member, op._native_pyo3)))
+    truth(any("added_public_name" in item for item in _stub_missing(missing_name, op)))
+    truth(any("Family.ADDED_MEMBER" in item for item in _stub_missing(missing_member, op)))
+    truth(any("not-int" in item for item in _stub_missing(non_int_member, op)))
