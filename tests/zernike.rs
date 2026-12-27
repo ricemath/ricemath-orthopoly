@@ -384,7 +384,8 @@ fn expected_osa_nm_u64(j: u64) -> (u64, i64) {
     while (n + 1) * (n + 2) / 2 <= j {
         n += 1;
     }
-    let m = 2 * j as i64 - (n * (n + 2)) as i64;
+    let m = i64::try_from(2 * j).expect("2 j fits in i64")
+        - i64::try_from(n * (n + 2)).expect("n (n + 2) fits in i64");
     (n, m)
 }
 
