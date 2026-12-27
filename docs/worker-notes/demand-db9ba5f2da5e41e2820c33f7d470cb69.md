@@ -1,0 +1,2 @@
+- Plan: fix tests/zernike.rs invalid_index_inputs_give_errors so the OrderTooLarge index is only used where usize is 64-bit; add a 32-bit-safe max-index round trip; tests only.
+- Check installed rustup targets; run focused cargo test for zernike.
