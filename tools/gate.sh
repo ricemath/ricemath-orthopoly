@@ -935,4 +935,7 @@ else
   python3 -I tools/check_tracked_scratch.py
 fi
 
+step "install lines of the public pages name no version (standard-library check)"
+python3 -I tools/check_install_versions.py
+
 printf '\nGATE GREEN\n'
