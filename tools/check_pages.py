@@ -178,8 +178,8 @@ def self_test() -> int:
         print("self-test FAIL: function without paragraph")
     prep = (f"# K\n\n{LANGUAGES}\n\n{PREP}\nThe K package is in preparation.\n\n"
             f"## Release notes\n\nNo release yet.\n\n{FOOTER}\n")
-    for label, page, fails in [("prep page", prep, False),
-                               ("no prep line", prep.replace(PREP + "\n", ""), True)]:
+    for label, page, fails in (("prep page", prep, False),
+                               ("no prep line", prep.replace(PREP + "\n", ""), True)):
         with tempfile.TemporaryDirectory() as tmp:
             root = fake_root(tmp, "pub use a::{foo_bar};\n", "### foo_bar\n\nText.\n", "x")
             (root / "kotlin").mkdir()
