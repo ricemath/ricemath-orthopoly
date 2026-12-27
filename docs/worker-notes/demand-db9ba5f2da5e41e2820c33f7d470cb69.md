@@ -1,3 +1,0 @@
-- Plan: fix clippy cast_possible_wrap errors at tests/zernike.rs:387 (u64->i64 casts), and make invalid_index_inputs_give_errors width-aware (usize::MAX/4 is valid on 32-bit).
-- Check rustup targets, then edit tests only, run cargo test --test zernike and clippy on that test.
-- Done: u64->i64 casts replaced by i64::try_from in tests/zernike.rs; zernike tests 16 pass; clippy --test zernike clean. Last line: committing; 32-bit target not installed, not run.
