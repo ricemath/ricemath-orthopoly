@@ -10,9 +10,8 @@ import tempfile
 from pathlib import Path
 
 BASE = "https://github.com/ricemath/ricemath-orthopoly/blob/main/"
-UC = BASE + "docs/pages/under-construction.md#"
 LANGUAGES = "**Languages:** " + " | ".join(
-    f"[{text}]({BASE + path if '.' in path else UC + path})"
+    f"[{text}]({BASE + path})"
     for text, path in [
         ("Rust", "README.md"),
         ("Go", "go/README.md"),
@@ -23,14 +22,14 @@ LANGUAGES = "**Languages:** " + " | ".join(
         ("Perl", "docs/perl.md"),
         ("Java", "java/README.md"),
         ("Ada", "docs/ada.md"),
-        ("Kotlin (under construction)", "kotlin"),
+        ("Kotlin", "kotlin/README.md"),
         ("Fortran", "fortran/README.md"),
         ("MATLAB and Octave", "docs/matlab.md"),
         ("C# and .NET", "csharp/README.md"),
         ("Excel", "docs/excel.md"),
-        ("PHP (under construction)", "php"),
-        ("Swift (under construction)", "swift"),
-        ("Visual Basic (under construction)", "vb"),
+        ("PHP", "php/README.md"),
+        ("Swift", "swift/README.md"),
+        ("Visual Basic", "vb/README.md"),
         ("COBOL", "cobol/README.md"),
     ]
 )
@@ -46,7 +45,9 @@ BANNED = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "f
 PAGES = ["README.md", "docs/guide/numbers-with-an-uncertainty.md",
          "python/README.md", "wasm/js/README.md", "go/README.md", "fortran/README.md",
          "cobol/README.md", "r/README.md", "java/README.md", "csharp/README.md", "docs/*.md",
-         "docs/pages/*.md"]
+         "docs/pages/*.md", "kotlin/README.md", "php/README.md", "swift/README.md",
+         "vb/README.md"]
+PREP = "<!-- package: in preparation -->"
 NO_NOTES = ("functions.md", "under-construction.md", "numbers-with-an-uncertainty.md")
 
 
@@ -106,7 +107,7 @@ def check_text(rel: str, text: str, errs: list[str]) -> str:
 def check_page(rel: str, text: str, base: dict[str, str | None], errs: list[str]) -> None:
     """Check one user page: fixed parts, then each documented function."""
     secs = sections(check_text(rel, text, errs))
-    if Path(rel).name in NO_NOTES:
+    if Path(rel).name in NO_NOTES or PREP in text:
         return
     absent: set[str] = set()
     for m in re.finditer(r"^Not in this language: (.*)$", text, re.MULTILINE):
@@ -175,6 +176,18 @@ def self_test() -> int:
     if not any("In plain words" in e for e in errs):
         bad += 1
         print("self-test FAIL: function without paragraph")
+    prep = (f"# K\n\n{LANGUAGES}\n\n{PREP}\nThe K package is in preparation.\n\n"
+            f"## Release notes\n\nNo release yet.\n\n{FOOTER}\n")
+    for label, page, fails in (("prep page", prep, False),
+                               ("no prep line", prep.replace(PREP + "\n", ""), True)):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = fake_root(tmp, "pub use a::{foo_bar};\n", "### foo_bar\n\nText.\n", "x")
+            (root / "kotlin").mkdir()
+            (root / "kotlin/README.md").write_text(page, encoding="utf-8")
+            errs = [e for e in run(root) if e.startswith("kotlin/")]
+        if bool(errs) != fails:
+            bad += 1
+            print(f"self-test FAIL: {label}: {errs}")
     return bad
 
 

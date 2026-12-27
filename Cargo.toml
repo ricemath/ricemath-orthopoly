@@ -25,6 +25,7 @@ include = [
     "!/tests/function_coverage.rs", "!/tests/java_release.rs",
     "!/tests/uncertain_guide.rs", "!/tests/validation_report_coverage.rs",
     "!/tests/wheels_manylinux.rs", "!/tests/tool_present/**", "!/tests/sverif/**",
+    "!/kotlin/**", "!/php/**", "!/swift/**", "!/vb/**",
 ]
 
 [lib]

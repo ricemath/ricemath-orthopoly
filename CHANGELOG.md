@@ -3,6 +3,7 @@
 ## Unreleased
 
 - R: the package links the static library of the C library, so it loads after the build folder is removed. The "Side by side" example of the R page now runs, and a test runs the examples of the R page in order.
+- Pages: new pages for Kotlin, PHP, Swift and Visual Basic (package in preparation); the Languages line of every page links them; `tools/gate.sh` runs a `gate.sh` of each folder when it exists.
 - C library: the shared library now records only its name (not the build folder), so a program linked with it starts from any install folder on Linux and macOS.
 - Python: `Family` is now one integer enum (`enum.IntEnum`) in both the compiled and the ctypes form, as the docs and type stub say. Its members are real integers, so `isinstance(op.Family.JACOBI, int)` is true, they pickle and copy, and you can pass a member or a plain integer to any function with the same result. An unknown integer gives the same error in both forms.
 - Tests (Python): new `python/pyo3/tests/test_family.py` checks the enum in both forms and a stub test that finds a missing name, a missing member and a member that is not an int.
