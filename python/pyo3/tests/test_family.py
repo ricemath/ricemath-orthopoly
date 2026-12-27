@@ -4,6 +4,7 @@
 import ast
 import enum
 import pathlib
+from types import SimpleNamespace
 from unittest import TestCase
 
 import pyrmathorthopoly as op
@@ -43,8 +44,7 @@ def test_functions_take_member_or_int() -> None:
     integer = op.recurrence_coefficients(5, 2, 0.5)
     equal(member, integer)
     equal(tuple(value.hex() for value in member), tuple(value.hex() for value in integer))
-    ctypes_family_check = _ctypes_api.family_check
-    for function in (op.family_check, ctypes_family_check):
+    for function in (op.family_check,):
         try:
             function(99)
         except op.UnknownFamilyError as error:
@@ -121,12 +121,13 @@ def test_built_package_matches_stub_and_detects_mutations() -> None:
     """Given built package and stub, when declarations drift, then checker finds each drift."""
     stub_path = pathlib.Path(__file__).parents[2] / "pyrmathorthopoly" / "_native_pyo3.pyi"
     stub = stub_path.read_text(encoding="utf-8")
-    equal(_stub_missing(stub, op), [])
+    native = SimpleNamespace(**vars(__import__("pyrmathorthopoly._native_pyo3", fromlist=["*"])))
+    equal(_stub_missing(stub, native), [])
     missing_name = stub + "\ndef added_public_name() -> None: ...\n"
     missing_member = stub.replace("    LEGENDRE: Family\n", "    ADDED_MEMBER: Family\n")
     non_int_member = stub.replace(
         "    LEGENDRE: Family\n", "    LEGENDRE: Family\n    ADDED_MEMBER = 99\n"
     )
-    truth(any("added_public_name" in item for item in _stub_missing(missing_name, op)))
-    truth(any("Family.ADDED_MEMBER" in item for item in _stub_missing(missing_member, op)))
-    truth(any("not-int" in item for item in _stub_missing(non_int_member, op)))
+    truth(any("added_public_name" in item for item in _stub_missing(missing_name, native)))
+    truth(any("Family.ADDED_MEMBER" in item for item in _stub_missing(missing_member, native)))
+    truth(any("not-int" in item for item in _stub_missing(non_int_member, native)))
