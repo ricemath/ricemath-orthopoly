@@ -308,7 +308,7 @@ if rustup toolchain list | grep -q '^1\.85\.0'; then
 elif [ "${CI:-false}" = true ]; then
   fail "Rust 1.85.0 toolchain is required in CI"
 else
-  echo "SKIPPED: Rust 1.85.0 toolchain is not installed"
+  echo "NOT RUN: Rust 1.85.0 toolchain is not installed"
 fi
 
 step "cargo clippy -D warnings"
