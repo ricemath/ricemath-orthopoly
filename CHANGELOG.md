@@ -64,3 +64,4 @@ First release of the crate `ricemath-orthopoly` on crates.io.
 - The optional feature `simd` turns on fast batch code. The default build uses plain scalar code.
 - Results are checked against high-precision values and against a second source. The [measured report](docs/validation-report.json) shows the accuracy for both number types.
 - The repository also holds a C library (`capi/`), a WebAssembly module (`wasm/`), and pages for Go, Perl, MATLAB and Octave, and Excel. These are in the repository and are not in a package registry.
+- Python: `Family` is now the same integer enum in compiled and ctypes use, so enum members and plain integer codes work the same way.
