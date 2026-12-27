@@ -3,3 +3,6 @@ build/
 pyrmathorthopoly/_lib/
 __pycache__/
 *.pyc
+LICENSE-MIT
+LICENSE-APACHE
+NOTICE

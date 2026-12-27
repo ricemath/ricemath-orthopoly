@@ -56,6 +56,9 @@ step "vendored core copy matches its SNAPSHOT (standard-library check)"
 python3 -I tools/check_core_snapshot.py --self-test
 python3 -I tools/check_core_snapshot.py
 
+step "NOTICE has the licence texts of the compiled crates (standard-library check)"
+python3 -I tools/third_party_notices.py --check
+
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
 
@@ -545,6 +548,7 @@ cargo run --offline --locked $J --quiet --release -p ricemath-orthopoly-wasm --e
   PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_ORTHOPOLY_LIB="$PWD/target/release/libricemath_orthopoly_capi.so" RICEMATH_ORTHOPOLY_TRANSCRIPT="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 
 step "Python: wheel build (maturin, pyo3 module), install and replay"
+cp LICENSE-MIT LICENSE-APACHE NOTICE python/
 python3 -c 'import shutil; [shutil.rmtree(p, ignore_errors=True) for p in ("target/wheels", "target/wheel-venv", "target/wheel-run")]'
 CARGO_TARGET_DIR="$PWD/target/pyo3" maturin build --offline --locked --release -m python/pyo3/Cargo.toml -i python3 -o target/wheels
 python3 -I - <<'PY' || fail "wheel check failed"
@@ -558,6 +562,10 @@ if not any(n.startswith("pyrmathorthopoly/_native_pyo3.") and n.endswith((".so",
   sys.exit(f"{names[0]} holds no compiled module pyrmathorthopoly/_native_pyo3")
 if "pyrmathorthopoly/_ctypes_api.py" not in content:
   sys.exit(f"{names[0]} holds no ctypes fallback layer")
+for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+  member = "pyrmathorthopoly-0.1.2.dist-info/licenses/" + name
+  if member not in content or zipfile.ZipFile(wheels[0]).read(member) != pathlib.Path(name).read_bytes():
+    sys.exit(f"{names[0]} does not carry {name} equal to the root file")
 print(names[0])
 PY
 python3 -m venv --system-site-packages target/wheel-venv
