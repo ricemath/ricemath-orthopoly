@@ -56,6 +56,9 @@ step "vendored core copy matches its SNAPSHOT (standard-library check)"
 python3 -I tools/check_core_snapshot.py --self-test
 python3 -I tools/check_core_snapshot.py
 
+step "NOTICE has the licence texts of the compiled crates (standard-library check)"
+python3 -I tools/third_party_notices.py --check
+
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
 
