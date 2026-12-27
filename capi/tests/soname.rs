@@ -2,13 +2,16 @@
 //! records only the short name.
 #![cfg(target_os = "linux")]
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::Command;
 
 fn shared_library() -> PathBuf {
     // The test binary sits below target/<profile>/; the cdylib is written to target/<profile>.
-    let exe = std::env::current_exe().expect("test binary path");
-    let profile_dir = exe
+    let exe = match std::env::current_exe() {
+        Ok(p) => p,
+        Err(e) => panic!("test binary path: {e}"),
+    };
+    let Some(profile_dir) = exe
         .ancestors()
         .find(|p| {
             matches!(
@@ -16,8 +19,10 @@ fn shared_library() -> PathBuf {
                 Some("debug" | "release")
             )
         })
-        .expect("profile folder above the test binary")
-        .to_path_buf();
+        .map(PathBuf::from)
+    else {
+        panic!("profile folder above the test binary");
+    };
     let lib = profile_dir.join("libricemath_orthopoly_capi.so");
     if !lib.exists() {
         let status = Command::new(env!("CARGO"))
@@ -29,20 +34,21 @@ fn shared_library() -> PathBuf {
                 "ricemath-orthopoly-capi",
                 "--lib",
             ])
-            .status()
-            .expect("run cargo build");
-        assert!(status.success(), "cargo build of the shared library failed");
+            .status();
+        match status {
+            Ok(s) => assert!(s.success(), "cargo build of the shared library failed"),
+            Err(e) => panic!("run cargo build: {e}"),
+        }
     }
     assert!(lib.exists(), "missing {}", lib.display());
     lib
 }
 
-fn readelf_dynamic(path: &PathBuf) -> String {
-    let out = Command::new("readelf")
-        .arg("-d")
-        .arg(path)
-        .output()
-        .expect("run readelf");
+fn readelf_dynamic(path: &Path) -> String {
+    let out = match Command::new("readelf").arg("-d").arg(path).output() {
+        Ok(o) => o,
+        Err(e) => panic!("run readelf: {e}"),
+    };
     assert!(out.status.success(), "readelf failed on {}", path.display());
     String::from_utf8_lossy(&out.stdout).into_owned()
 }
@@ -64,8 +70,10 @@ fn shared_library_has_short_soname() {
         .lines()
         .find(|l| l.contains("(SONAME)"))
         .and_then(|l| l.split('[').nth(1))
-        .and_then(|s| s.split(']').next())
-        .expect("the library has a SONAME");
+        .and_then(|s| s.split(']').next());
+    let Some(soname) = soname else {
+        panic!("the library has no SONAME");
+    };
     assert_eq!(soname, "libricemath_orthopoly_capi.so");
 }
 
@@ -73,9 +81,13 @@ fn shared_library_has_short_soname() {
 fn program_linked_by_full_path_needs_only_short_name() {
     let lib = shared_library();
     let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("soname-link");
-    std::fs::create_dir_all(&dir).expect("create folder");
+    if let Err(e) = std::fs::create_dir_all(&dir) {
+        panic!("create folder: {e}");
+    }
     let src = dir.join("main.c");
-    std::fs::write(&src, "int main(void) { return 0; }\n").expect("write source");
+    if let Err(e) = std::fs::write(&src, "int main(void) { return 0; }\n") {
+        panic!("write source: {e}");
+    }
     let prog = dir.join("prog");
     let status = Command::new("cc")
         .arg("-o")
@@ -84,9 +96,11 @@ fn program_linked_by_full_path_needs_only_short_name() {
         .arg("-Wl,--no-as-needed")
         .arg(&lib)
         .args(["-lm", "-ldl", "-lpthread"])
-        .status()
-        .expect("run cc");
-    assert!(status.success(), "linking by full path failed");
+        .status();
+    match status {
+        Ok(s) => assert!(s.success(), "linking by full path failed"),
+        Err(e) => panic!("run cc: {e}"),
+    }
     let needed = needed_entries(&readelf_dynamic(&prog));
     assert!(
         needed.iter().any(|n| n == "libricemath_orthopoly_capi.so"),
