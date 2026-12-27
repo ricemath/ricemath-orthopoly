@@ -225,12 +225,13 @@ An input of an in-scope function may also be an S3 object of class `uncertain` t
 Side by side:
 
 ```r
-nominal <- function(x) x$value
-std_dev <- function(x) x$sd
-x <- structure(list(value = 0.3, sd = 0.01), class = "uncertain")
+nominal <- function(x) as.numeric(x)
+std_dev <- function(x) attr(x, "sd")
+x <- structure(0.3, sd = 0.01, class = "uncertain")
 
 plain <- op_eval("legendre_p", 3, 0.3)
 measured <- op_eval("legendre_p", 3, x)
+print(c(plain = plain, measured = as.numeric(measured)))
 ```
 
 - Plain calls do not change: the types, the errors and the result bits are the same, and no uncertainty code is run.
