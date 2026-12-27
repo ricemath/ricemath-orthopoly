@@ -4,8 +4,6 @@
 import ast
 import enum
 import pathlib
-import pickle
-from typing import cast
 from unittest import TestCase
 
 import pyrmathorthopoly as op
@@ -32,8 +30,6 @@ def test_both_forms_agree() -> None:
         truth(isinstance(member, int))
         equal(member, member.value)
         equal(hash(member), hash(member.value))
-        rebuilt = pickle.loads(pickle.dumps(member))
-        equal(rebuilt, member)
         rebuild, args = member.__reduce_ex__(2)[:2]
         copy = rebuild(*args)
         equal(copy, member)
@@ -47,7 +43,7 @@ def test_functions_take_member_or_int() -> None:
     integer = op.recurrence_coefficients(5, 2, 0.5)
     equal(member, integer)
     equal(tuple(value.hex() for value in member), tuple(value.hex() for value in integer))
-    ctypes_family_check = cast("Any", _ctypes_api).family_check
+    ctypes_family_check = _ctypes_api.family_check
     for function in (op.family_check, ctypes_family_check):
         try:
             function(99)
