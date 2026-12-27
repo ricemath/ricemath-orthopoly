@@ -31,6 +31,8 @@ cc -std=c99 -I capi/include prog.c -L target/release -lricemath_orthopoly_capi -
 LD_LIBRARY_PATH=target/release ./prog
 ```
 
+The shared library records only its own name (`libricemath_orthopoly_capi.so` on Linux, `@rpath/libricemath_orthopoly_capi.dylib` on macOS), so a program finds it through the search path or the install folder, not through the build folder.
+
 The library uses the Rust standard library for panic handling. A `no_std` build for microcontrollers does not exist yet.
 
 ## Quick start

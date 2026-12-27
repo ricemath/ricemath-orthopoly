@@ -6,9 +6,13 @@ use std::path::PathBuf;
 use std::process::Command;
 
 fn shared_library() -> PathBuf {
-    // The test binary is target/<profile>/deps/<test>; the cdylib is written to target/<profile>.
+    // The test binary sits below target/<profile>/; the cdylib is written to target/<profile>.
     let exe = std::env::current_exe().expect("test binary path");
-    let profile_dir = exe.parent().and_then(|p| p.parent()).expect("profile folder").to_path_buf();
+    let profile_dir = exe
+        .ancestors()
+        .find(|p| matches!(p.file_name().and_then(|n| n.to_str()), Some("debug" | "release")))
+        .expect("profile folder above the test binary")
+        .to_path_buf();
     let lib = profile_dir.join("libricemath_orthopoly_capi.so");
     if !lib.exists() {
         let status = Command::new(env!("CARGO"))

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- C library: the shared library now records only its name (not the build folder), so a program linked with it starts from any install folder on Linux and macOS.
 - Python: `Family` is now one integer enum (`enum.IntEnum`) in both the compiled and the ctypes form, as the docs and type stub say. Its members are real integers, so `isinstance(op.Family.JACOBI, int)` is true, they pickle and copy, and you can pass a member or a plain integer to any function with the same result. An unknown integer gives the same error in both forms.
 - Tests (Python): new `python/pyo3/tests/test_family.py` checks the enum in both forms and a stub test that finds a missing name, a missing member and a member that is not an int.
 - Tests (zernike): `invalid_index_inputs_give_errors` no longer expects `OrderTooLarge` for `usize::MAX / 4` on every width: that index has order about 46340 on a 32-bit system, below `MAX_ORDER`. The `OrderTooLarge` check now runs on 64-bit systems only (`index_above_max_order_gives_order_too_large`, index 2^40); `largest_32_bit_index_gives_index_back` checks that `u32::MAX` (order 92681, the largest index of a 32-bit system) gives a pair that gives the index back, with the expected (n, m) computed in u64. No library result changes.
