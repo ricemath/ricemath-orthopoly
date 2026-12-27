@@ -302,6 +302,17 @@ python3 -I tools/check_pages.py
 step "cargo fmt --check"
 cargo fmt --all --check
 
+step "minimum Rust version workspace library check"
+MSRV=$(sed -n 's/^rust-version = "\([0-9.]*\)"$/\1/p' Cargo.toml)
+MSRV_TOOLCHAIN="${MSRV}.0"
+if rustup toolchain list | grep -q "^${MSRV_TOOLCHAIN}-"; then
+  RUSTUP_TOOLCHAIN="$MSRV_TOOLCHAIN" CARGO_TARGET_DIR=target/msrv cargo check --offline --locked --release --workspace --lib
+elif [ "${CI:-false}" = true ]; then
+  fail "Rust $MSRV_TOOLCHAIN toolchain is required in CI"
+else
+  echo "NOT RUN: Rust $MSRV_TOOLCHAIN toolchain is not installed"
+fi
+
 step "cargo clippy -D warnings"
 cargo clippy --offline --locked $J --workspace --all-targets -- -D warnings
 
