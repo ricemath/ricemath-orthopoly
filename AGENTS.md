@@ -51,6 +51,7 @@
    `allow` of a lint, no `todo!()`, no `unimplemented!()`, no allocation in `src/`. Exception: the crates `capi/` (the C library) and `wasm/` (the WebAssembly module) use `unsafe` only at the C boundary or the WebAssembly boundary, each time with a `// SAFETY:` comment; the core crate keeps `forbid(unsafe_code)` in the default build; only the opt-in feature `simd` compiles `src/simd/`, each unsafe block with `// SAFETY:`.
 5. A row puts each new file in a folder (`src/`, `tests/`, `spec/`, `docs/`, `examples/`). A new file in
    the repository root is not saved by the factory. Every root file of release 0.1 is in the seed.
+5a. Kotlin, PHP, Swift and Visual Basic (`kotlin/`, `php/`, `swift/`, `vb/`): each folder has its package, its tests, its page and its own `gate.sh`. A task of one language changes only its folder and its generator in `tools/`.
 6. A file that `tools/gate.sh` compares (for example `docs/validation-report.json`) is committed by the
    row that makes it.
 7. Start with the failing test. A new test must fail without the code of its row.

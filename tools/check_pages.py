@@ -176,6 +176,18 @@ def self_test() -> int:
     if not any("In plain words" in e for e in errs):
         bad += 1
         print("self-test FAIL: function without paragraph")
+    prep = (f"# K\n\n{LANGUAGES}\n\n{PREP}\nThe K package is in preparation.\n\n"
+            f"## Release notes\n\nNo release yet.\n\n{FOOTER}\n")
+    for label, page, fails in [("prep page", prep, False),
+                               ("no prep line", prep.replace(PREP + "\n", ""), True)]:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = fake_root(tmp, "pub use a::{foo_bar};\n", "### foo_bar\n\nText.\n", "x")
+            (root / "kotlin").mkdir()
+            (root / "kotlin/README.md").write_text(page, encoding="utf-8")
+            errs = [e for e in run(root) if e.startswith("kotlin/")]
+        if bool(errs) != fails:
+            bad += 1
+            print(f"self-test FAIL: {label}: {errs}")
     return bad
 
 
