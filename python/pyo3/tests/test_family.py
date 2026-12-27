@@ -5,6 +5,7 @@ import ast
 import enum
 import pathlib
 import pickle
+from typing import Any, cast
 from unittest import TestCase
 
 import pyrmathorthopoly as op
@@ -46,7 +47,8 @@ def test_functions_take_member_or_int() -> None:
     integer = op.recurrence_coefficients(5, 2, 0.5)
     equal(member, integer)
     equal(tuple(value.hex() for value in member), tuple(value.hex() for value in integer))
-    for function in (op.family_check, _ctypes_api.family_check):
+    ctypes_family_check = cast("Any", _ctypes_api).family_check
+    for function in (op.family_check, ctypes_family_check):
         try:
             function(99)
         except op.UnknownFamilyError as error:

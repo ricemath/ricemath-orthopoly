@@ -1,9 +1,9 @@
 # Copyright 2026 Kevin J. Rice
+import enum
 from collections.abc import Buffer as _Buf
 from collections.abc import Iterator as _Iter
 from collections.abc import Sequence as _Seq
 from typing import TypeAlias as _TypeAlias
-import enum
 
 __version__: str
 
