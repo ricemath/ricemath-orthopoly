@@ -8,6 +8,8 @@ use std::process::Command;
 mod tool_present;
 #[cfg(all(unix, not(target_env = "musl")))]
 use tool_present::tool_present;
+mod capi_lib;
+use capi_lib::static_lib;
 
 fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("..")
@@ -15,36 +17,6 @@ fn root() -> PathBuf {
 
 fn read(rel: &str) -> String {
     fs::read_to_string(root().join(rel)).unwrap_or_default()
-}
-
-fn static_lib() -> Option<PathBuf> {
-    let root = root();
-    let find = || {
-        ["release", "debug"]
-            .iter()
-            .map(|p| {
-                root.join("target")
-                    .join(p)
-                    .join("libricemath_orthopoly_capi.a")
-            })
-            .find(|p| p.exists())
-    };
-    if let Some(p) = find() {
-        return Some(p);
-    }
-    let ok = Command::new("cargo")
-        .args([
-            "build",
-            "--offline",
-            "--locked",
-            "-p",
-            "ricemath-orthopoly-capi",
-        ])
-        .current_dir(&root)
-        .status()
-        .ok()?
-        .success();
-    if ok { find() } else { None }
 }
 
 fn scratch(name: &str) -> PathBuf {
@@ -196,7 +168,7 @@ fn page_example_is_the_example_file_and_prints_the_page_output() {
         .args(["-std=c99", "-Wall", "-Wextra", "-Werror", "-pedantic", "-I"])
         .arg(root().join("capi/include"))
         .arg(root().join("capi/examples/uncertain_example.c"))
-        .arg(static_lib().expect("static library"))
+        .arg(static_lib().expect("capi static library"))
         .args(["-ldl", "-lpthread", "-lm", "-o"])
         .arg(&exe)
         .output()

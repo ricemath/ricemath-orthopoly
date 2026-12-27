@@ -7,42 +7,11 @@ use std::process::Command;
 mod tool_present;
 #[cfg(all(unix, not(target_env = "musl")))]
 use tool_present::tool_present;
+mod capi_lib;
+use capi_lib::static_lib;
 
 fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).to_path_buf()
-}
-
-fn static_lib() -> Option<PathBuf> {
-    // Look in the target directories; build the library when the test run did not.
-    let top = root().parent()?.to_path_buf();
-    let find = || {
-        ["release", "debug"]
-            .iter()
-            .map(|p| {
-                top.join("target")
-                    .join(p)
-                    .join("libricemath_orthopoly_capi.a")
-            })
-            .find(|p| p.exists())
-    };
-    if let Some(p) = find() {
-        return Some(p);
-    }
-    let status = Command::new("cargo")
-        .args([
-            "build",
-            "--offline",
-            "--locked",
-            "-p",
-            "ricemath-orthopoly-capi",
-        ])
-        .current_dir(&top)
-        .status()
-        .ok()?;
-    if !status.success() {
-        return None;
-    }
-    find()
 }
 
 fn out_dir(name: &str) -> std::io::Result<PathBuf> {
@@ -68,7 +37,7 @@ fn propagation_reference_replay_and_scenarios() {
     if !tool_present("cc", "--version") {
         return;
     }
-    let lib = static_lib().expect("build the capi static library first");
+    let lib = static_lib().expect("capi static library");
     let exe = out_dir("harness").expect("temp dir").join("propagate");
     run(Command::new("cc")
         .args(["-std=c99", "-Wall", "-Wextra", "-Werror", "-pedantic", "-I"])
@@ -89,7 +58,7 @@ fn recurrence_coefficients_uncertainty_forms_in_c() {
         return;
     }
     // Given the mpmath rows, when the C forms run, then value, gradient, seam, note and status agree.
-    let lib = static_lib().expect("build the capi static library first");
+    let lib = static_lib().expect("capi static library");
     let exe = out_dir("recurrence")
         .expect("temp dir")
         .join("recurrence_propagate");

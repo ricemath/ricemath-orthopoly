@@ -6,44 +6,13 @@ use std::process::Command;
 mod tool_present;
 #[cfg(all(unix, not(target_env = "musl")))]
 use tool_present::tool_present;
+mod capi_lib;
+use capi_lib::static_lib;
 
 fn root() -> Option<PathBuf> {
     Path::new(env!("CARGO_MANIFEST_DIR"))
         .parent()
         .map(Path::to_path_buf)
-}
-
-/// Find the static library; build it when the test run did not.
-fn static_lib() -> Option<PathBuf> {
-    let root = root()?;
-    let find = || {
-        ["release", "debug"]
-            .iter()
-            .map(|p| {
-                root.join("target")
-                    .join(p)
-                    .join("libricemath_orthopoly_capi.a")
-            })
-            .find(|p| p.exists())
-    };
-    if let Some(p) = find() {
-        return Some(p);
-    }
-    let status = Command::new("cargo")
-        .args([
-            "build",
-            "--offline",
-            "--locked",
-            "-p",
-            "ricemath-orthopoly-capi",
-        ])
-        .current_dir(&root)
-        .status()
-        .ok()?;
-    if !status.success() {
-        return None;
-    }
-    find()
 }
 
 /// Pairs of (code block, text block that follows it) in the page.
@@ -101,7 +70,7 @@ fn each_c_block_prints_the_text_block_after_it() {
     // Given the C blocks of docs/c-api.md, when each is compiled and run, then its output is the next text block.
     let root = root().expect("root");
     let page = std::fs::read_to_string(root.join("docs/c-api.md")).expect("page");
-    let lib = static_lib().expect("static library");
+    let lib = static_lib().expect("capi static library");
     let dir = std::env::temp_dir().join(format!("c-api-page-{}", std::process::id()));
     std::fs::create_dir_all(&dir).expect("dir");
     let blocks = pairs(&page);

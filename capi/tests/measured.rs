@@ -7,6 +7,8 @@ use std::process::Command;
 mod tool_present;
 #[cfg(unix)]
 use tool_present::tool_present;
+mod capi_lib;
+use capi_lib::static_lib;
 mod nm_names;
 use nm_names::defined_globals;
 #[cfg(unix)]
@@ -14,32 +16,6 @@ use nm_names::nm_defined_globals;
 
 fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).to_path_buf()
-}
-
-fn static_lib() -> Option<PathBuf> {
-    let top = root().parent()?.to_path_buf();
-    let status = Command::new("cargo")
-        .args([
-            "build",
-            "--offline",
-            "--locked",
-            "-p",
-            "ricemath-orthopoly-capi",
-        ])
-        .current_dir(&top)
-        .status()
-        .ok()?;
-    if !status.success() {
-        return None;
-    }
-    ["release", "debug"]
-        .iter()
-        .map(|p| {
-            top.join("target")
-                .join(p)
-                .join("libricemath_orthopoly_capi.a")
-        })
-        .find(|p| p.exists())
 }
 
 fn out_dir(name: &str) -> std::io::Result<PathBuf> {
@@ -167,7 +143,7 @@ fn measured_c99_harness() {
     if !tool_present("cc", "--version") {
         return;
     }
-    let lib = static_lib().expect("build the capi static library first");
+    let lib = static_lib().expect("capi static library");
     let exe = out_dir("harness").expect("temp dir").join("measured");
     run(Command::new("cc")
         .args([
@@ -241,7 +217,7 @@ fn plain_consumer_unchanged_and_symbols_exported() {
     if !tool_present("cc", "--version") || !tool_present("nm", "--version") {
         return;
     }
-    let lib = static_lib().expect("build the capi static library first");
+    let lib = static_lib().expect("capi static library");
     let dir = out_dir("plain").expect("temp dir");
     let exe = dir.join("smoke");
     run(Command::new("cc")
@@ -253,8 +229,14 @@ fn plain_consumer_unchanged_and_symbols_exported() {
         .arg(&exe))
     .expect("cc runs");
     run(&mut Command::new(&exe)).expect("smoke runs");
-    let names = nm_defined_globals(&lib).expect("nm runs");
-    assert_ne!(names.len(), 0, "nm listed no defined global names");
+    let names =
+        nm_defined_globals(&lib).unwrap_or_else(|e| panic!("nm failed on {}: {e}", lib.display()));
+    assert_ne!(
+        names.len(),
+        0,
+        "nm listed no defined global names in {}",
+        lib.display()
+    );
     for (name, _, _) in in_scope() {
         for suf in ["", "_f32"] {
             let sym = format!("rm_orthopoly_{name}{suf}_u");
