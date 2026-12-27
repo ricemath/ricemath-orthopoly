@@ -92,6 +92,8 @@ def _missing_nodes(nodes: list[ast.stmt], package: object, prefix: str = "") -> 
             if _int_enum_node(node):
                 missing.extend(_bad_enum_members(node, actual, path))
             missing.extend(_missing_nodes(node.body, actual, path + "."))
+        elif prefix and not hasattr(package, name):
+            missing.append(path)
     return missing
 
 
@@ -124,9 +126,7 @@ def test_built_package_matches_stub_and_detects_mutations() -> None:
     stub = stub_path.read_text(encoding="utf-8")
     equal(_stub_missing(stub, op), [])
     missing_name = stub + "\ndef added_public_name() -> None: ...\n"
-    missing_member = stub.replace(
-        "    LEGENDRE: Family\n", "    ADDED_MEMBER: Family\n"
-    )
+    missing_member = stub.replace("    LEGENDRE: Family\n", "    ADDED_MEMBER: Family\n")
     non_int_member = stub.replace(
         "    LEGENDRE: Family\n", "    LEGENDRE: Family\n    ADDED_MEMBER = 99\n"
     )
