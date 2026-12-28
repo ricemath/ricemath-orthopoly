@@ -760,7 +760,7 @@ Not in this language: chebyshev_t_u, chebyshev_t_with_derivative_u, chebyshev_u_
 
 ## Release notes
 
-No release yet.
+Version 0.1.2 adds the Kotlin package over the Java package, for `Double` and `Float` calculations.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
