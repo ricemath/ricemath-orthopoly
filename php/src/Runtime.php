@@ -34,7 +34,7 @@ final class Runtime
         }
         $result = $ffi->$name(...$c);
         if ($status === 'string') {
-            return \FFI::string($result);
+            return (string) $result;
         }
         if ($status === 'size') {
             return (int) $result;
