@@ -42,7 +42,7 @@ Imports RiceMath.Orthopoly
 
 Module Example
     Sub Main()
-        Console.WriteLine(Orthopoly.LegendreP(2UL, 0.5))
+        Console.WriteLine(Orthopoly.LegendreP(New UIntPtr(2UL), 0.5))
     End Sub
 End Module
 ```
@@ -65,7 +65,7 @@ Imports RiceMath.Orthopoly
 Module ErrorExample
     Sub Main()
         Try
-            Orthopoly.LegendreP(Orthopoly.MaxOrder() + 1UL, 0.5)
+            Orthopoly.LegendreP(New UIntPtr(Orthopoly.MaxOrder().ToUInt64() + 1UL), 0.5)
         Catch ex As OrthopolyException
             Console.WriteLine(ex.Kind)
             Console.WriteLine(ex.Name)
@@ -85,7 +85,7 @@ n
 
 ## Inputs and results
 
-Numbers have no unit. Counts and orders are whole numbers with no unit (`ULong` in Visual Basic, so write `2UL`).
+Numbers have no unit. Counts and orders are whole numbers with no unit (`nuint` in the signatures, `UIntPtr` in Visual Basic: write `New UIntPtr(2UL)`).
 Floating inputs must be finite. Each method has a `Double` form and a `Single` form.
 A slice is an array or a `ReadOnlySpan(Of Double)`.
 `Derivative`, `Support`, `RecurrencePair`, `Rule` and `MonicPairs` are structures; the `Single` forms end in `F32`.
@@ -99,14 +99,14 @@ The call returns a `MeasuredResult` (or a pair of them). Read `Value`, `StdDev` 
 When `IsAvailable` is `False`, `Reason` tells why, and `Value` throws. `Warnings` holds a note for each input that is near a limit.
 
 ```vb
-Dim r As MeasuredDerivative = Orthopoly.LegendrePWithDerivative(3UL, New Measured(0.5, 0.1))
+Dim r As MeasuredDerivative = Orthopoly.LegendrePWithDerivative(New UIntPtr(3UL), New Measured(0.5, 0.1))
 Console.WriteLine(r.Value.StdDev)
 ```
 
 ## Functions
 
 Each function is a `Shared` method of `Orthopoly`. The signatures in the table are written as in C#:
-read `double` as `Double`, `float` as `Single`, `nuint` as `ULong` and `ReadOnlySpan<double>` as `ReadOnlySpan(Of Double)`.
+read `double` as `Double`, `float` as `Single`, `nuint` as `UIntPtr` and `ReadOnlySpan<double>` as `ReadOnlySpan(Of Double)`.
 The page [C# and .NET](https://github.com/ricemath/ricemath-orthopoly/blob/main/csharp/README.md) has the inputs and the result of each one.
 
 | Function | Signature |

@@ -63,12 +63,16 @@ Module Program
 
     ' A row of the replay data has: CALL, kind, name, arguments, status, result.
     ' Arguments are tokens with a letter: i integer, x number (hex bits).
+    Private Function Order(token As String) As UIntPtr
+        Return New UIntPtr(ULong.Parse(token.Substring(1), Invariant))
+    End Function
+
     Private Function FormatScalar(args As String()) As String
-        Return "x" & HexD(Orthopoly.LegendreP(ULong.Parse(args(0).Substring(1), Invariant), ParseD(args(1).Substring(1))))
+        Return "x" & HexD(Orthopoly.LegendreP(Order(args(0)), ParseD(args(1).Substring(1))))
     End Function
 
     Private Function FormatScalarF32(args As String()) As String
-        Return "x" & HexF(Orthopoly.LegendreP(ULong.Parse(args(0).Substring(1), Invariant), ParseF(args(1).Substring(1))))
+        Return "x" & HexF(Orthopoly.LegendreP(Order(args(0)), ParseF(args(1).Substring(1))))
     End Function
 
     Private Function FormatArray(args As String()) As String
@@ -77,7 +81,7 @@ Module Program
     End Function
 
     Private Function FormatDerivative(args As String()) As String
-        Dim d As Derivative = Orthopoly.LegendrePWithDerivative(ULong.Parse(args(0).Substring(1), Invariant), ParseD(args(1).Substring(1)))
+        Dim d As Derivative = Orthopoly.LegendrePWithDerivative(Order(args(0)), ParseD(args(1).Substring(1)))
         Return "x" & HexD(d.Value) & " x" & HexD(d.Slope)
     End Function
 
@@ -124,7 +128,7 @@ Module Program
             If line.Length = 0 OrElse line(0) = "#"c Then Continue For
             Dim f As String() = line.Split(ControlChars.Tab)
             If f(0) <> "legendre_p" Then Continue For
-            Dim n As ULong = ULong.Parse(f(2), Invariant)
+            Dim n As UIntPtr = New UIntPtr(ULong.Parse(f(2), Invariant))
             Dim x As Double = Double.Parse(f(3), Invariant)
             Dim want As Double = Double.Parse(f(4), Invariant)
             Dim r As MeasuredDerivative = Orthopoly.LegendrePWithDerivative(n, New Measured(x, 0.1))
@@ -141,15 +145,15 @@ Module Program
     ' Given a rejected input, the exception has the kind and the field.
     Private Function Rejected() As String
         Try
-            Orthopoly.LegendreP(Orthopoly.MaxOrder() + 1UL, 0.5)
+            Orthopoly.LegendreP(New UIntPtr(Orthopoly.MaxOrder().ToUInt64() + 1UL), 0.5)
             Return "no exception for a large order"
         Catch e As OrthopolyException
-            If e.Kind <> ErrorKind.OrderTooLarge OrElse e.Name <> "n" OrElse e.Limit <> Orthopoly.MaxOrder() Then
+            If e.Kind <> ErrorKind.OrderTooLarge OrElse e.Name <> "n" OrElse e.Limit <> Orthopoly.MaxOrder().ToUInt64() Then
                 Return "wrong detail: " & e.Kind.ToString() & " " & e.Name
             End If
         End Try
         Try
-            Orthopoly.LegendreP(3UL, Double.NaN)
+            Orthopoly.LegendreP(New UIntPtr(3UL), Double.NaN)
             Return "no exception for NaN"
         Catch e As OrthopolyException
             If e.Kind <> ErrorKind.InvalidInput Then Return "wrong kind for NaN: " & e.Kind.ToString()
