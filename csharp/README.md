@@ -42,7 +42,7 @@ dotnet add package RiceMath.Orthopoly
 The package holds the assembly and the C library for each platform
 (`runtimes/<rid>/native/`): `linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64`, `win-x64` and `win-arm64`.
 It has no package dependency, and you install no C library. The loader finds the library with no setting.
-`bash csharp/pack.sh` builds the package and replays the fixtures from it. The upload is done by another
+`bash csharp/pack.sh` builds the package and replays the stored test data from it. The upload is done by another
 repository; this repository only builds and tests the package.
 
 The loader looks for the C library in this order:
