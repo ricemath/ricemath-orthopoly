@@ -2,6 +2,121 @@
 
 **Languages:** [Rust](https://github.com/ricemath/ricemath-orthopoly/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-orthopoly/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-orthopoly/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-orthopoly/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-orthopoly/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-orthopoly/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/ada.md) | [Kotlin](https://github.com/ricemath/ricemath-orthopoly/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-orthopoly/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-orthopoly/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-orthopoly/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-orthopoly/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-orthopoly/blob/main/vb/README.md) | [COBOL](https://github.com/ricemath/ricemath-orthopoly/blob/main/cobol/README.md)
 
+This package evaluates orthogonal polynomials, their derivatives and series.
+It also makes Gauss quadrature rules and monic recurrence coefficients.
+The package is a Swift 6 package for Linux. It calls the C library of this project.
+It needs no other Swift package. The parts for iPhone and Mac are not in this release.
+
+## Install
+
+The package is not on a Swift package index. Build it from the source.
+You need Swift 6 and a Rust toolchain. Run these steps in a copy of this repository.
+
+1. Build the C library:
+
+```sh
+cargo build --release -p ricemath-orthopoly-capi
+```
+
+2. Use the `swift/` folder as a path dependency in the `Package.swift` of your program:
+
+```swift
+dependencies: [
+    .package(path: "/path/to/ricemath-orthopoly/swift"),
+],
+targets: [
+    .executableTarget(
+        name: "MyProgram",
+        dependencies: [.product(name: "RiceMathOrthopoly", package: "swift")]),
+]
+```
+
+3. Tell the linker where the C library is, when you build and when you run:
+
+```sh
+swift build -Xlinker -L/path/to/ricemath-orthopoly/target/release \
+  -Xlinker -rpath -Xlinker /path/to/ricemath-orthopoly/target/release
+```
+
+Then write `import RiceMathOrthopoly` in your code.
+
+## Example
+
+This program is `swift/Sources/RiceMathOrthopolyExample/main.swift`. The gate runs it and compares the output with this page.
+
+<!-- example:begin -->
+```swift
+import RiceMathOrthopoly
+
+do {
+    let value = try legendreP(3, 0.5)
+    print("P3(0.5) = \(value)")
+    let pair = try chebyshevTWithDerivative(4, 0.5)
+    print("T4(0.5) = \(pair.value), slope \(pair.derivative)")
+    let rule = try gaussLegendre(3)
+    let integral = zip(rule.nodes, rule.weights).reduce(0.0) { $0 + $1.1 * $1.0 * $1.0 }
+    print("integral of x^2 from -1 to 1 = \(integral)")
+    let m = try legendrePU(3, Measured(0.5, stdDev: 0.01))
+    print("P3 = \(m.value) +- \(m.stdDev), note: \(m.note.text)")
+    _ = try legendreP(3, Double.nan)
+} catch let error as OrthopolyError {
+    print("error kind: \(error.kind), name: \(error.name)")
+}
+```
+
+Output:
+
+```text
+P3(0.5) = -0.4375
+T4(0.5) = -0.5, slope -4.0
+integral of x^2 from -1 to 1 = 0.6666666666666666
+P3 = -0.4375 +- 0.003750000000000001, note: no note
+error kind: invalidInput, name: x
+```
+<!-- example:end -->
+
+## Errors
+
+Each function that can fail has `throws`. The error is an `OrthopolyError`.
+Its `kind` is an `ErrorKind`: `invalidInput`, `orderTooLarge`, `lengthMismatch`, `emptySlice`,
+`noConvergence`, `nullPointer`, `panic`, `unknownError`, `unknownFamily`, `badStdDev`,
+`badCorrelation` or `unavailable`. Its `name` is the name of the input at fault (for example `x`),
+and `reason`, `value` and `limit` give more detail when the library has it.
+
+```swift
+do {
+    _ = try legendreP(3, Double.nan)
+} catch let error as OrthopolyError {
+    print(error.kind, error.name) // invalidInput x
+}
+```
+
+A negative order or length gives `invalidInput`. Use `maxOrder()` to read the largest order.
+
+## Results with a standard deviation
+
+A function with the ending `U` (for example `legendrePU`) takes `Measured` numbers:
+a value and its standard deviation (`Measured(0.5, stdDev: 0.01)`).
+It gives a `MeasuredResult` with `value`, `stdDev` and `note`.
+A function with the ending `Propagate` takes a list of values, a list of standard deviations
+and, if you want, the correlation matrix as one list (row by row). It gives a `Propagated` result
+with `values`, `stdDevs`, `notes` and the `gradient`.
+Read the `note` of each result, also when no error is thrown: `note.kind` is 0 for no note,
+1 for a value near a limit and 2 for a value that is not available. `note.input` is the position
+of the input (from 1) and `note.text` is the text of the note.
+
+## Inputs and results
+
+All numbers have no unit. Each function with a real input also takes `Float` and gives `Float`.
+A function with no real input has a form with the ending `F32` for `Float`.
+A result with two parts is a `struct` (for example `Derivative`, `Rule` or `Support`); each
+`struct` is `Sendable`. The families are the cases of `Family`.
+The functions have no global state, so you can call them from several threads.
+
+## Functions
+
+One line for each function:
+
 <!-- function-table:begin -->
 
 | Function | Inputs | Result |
@@ -150,6 +265,8 @@
 | `noteText(_:)` | `note` (whole number) | text |
 
 <!-- function-table:end -->
+
+Each section below has the words of the function page of this project and the Swift call.
 
 <!-- function-sections:begin -->
 
@@ -661,7 +778,8 @@ Swift: `legendrePWithDerivativePropagate(_:values:stdDevs:corr:)`.
 
 ## Release notes
 
-No release yet.
+This is the first release of the Swift package. It is for Swift 6 on Linux.
+The parts for iPhone and Mac are not in this release.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
