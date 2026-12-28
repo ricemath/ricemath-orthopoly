@@ -77,12 +77,14 @@ function method(string $name, bool $single): string
 
 $done = 0;
 $bad = [];
+$seen = [];
 foreach (file((string) ($argv[1] ?? ''), FILE_IGNORE_NEW_LINES) ?: [] as $line) {
     $f = explode("\t", $line);
     if ($f[0] !== 'CALL') {
         continue;
     }
     $single = $f[1] === 'f32';
+    $seen[$f[2]] = true;
     $expectStatus = (int) $f[4];
     try {
         $got = format(Orthopoly::{method($f[2], $single)}(...arguments($f[3], $single)), $single);
@@ -99,6 +101,18 @@ foreach (file((string) ($argv[1] ?? ''), FILE_IGNORE_NEW_LINES) ?: [] as $line) 
 }
 foreach (array_slice($bad, 0, 8) as $b) {
     echo 'MISMATCH ', substr($b, 0, 300), "\n";
+}
+$headers = $argv[2] ?? __DIR__ . '/../../capi/include';
+$absent = [];
+foreach (header_functions($headers) as $name) {
+    $base = preg_replace('~_f32|_u$|_propagate$~', '', substr($name, strlen('rm_orthopoly_')));
+    $plain = preg_replace('~_u$|_propagate$~', '', (string) $base);
+    if (!isset($seen[$plain]) && !isset($seen[(string) $base])) {
+        $absent[$plain] = true;
+    }
+}
+foreach (array_keys($absent) as $name) {
+    echo "no replay data: $name (the transcript of the core library has no row for it)\n";
 }
 echo "replay: $done calls, ", count($bad), " differ\n";
 exit($bad !== [] || $done === 0 ? 1 : 0);
