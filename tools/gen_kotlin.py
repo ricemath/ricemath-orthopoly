@@ -143,8 +143,8 @@ def orthopoly_file(methods: list[Method]) -> str:
     return (
         f"{HEADER}\npackage {PACKAGE}\n\n"
         "import com.ricemath.orthopoly.Orthopoly as J\n\n"
-        "/**\n * The functions of the library for Kotlin. Each function calls the Java method of the\n"
-        " * same name. This object does no calculation and makes no native call.\n */\n"
+        "/**\n * The functions of the library for Kotlin. Each function calls the Java method\n"
+        " * of the same name. This object does no calculation and makes no native call.\n */\n"
         f"object Orthopoly {{\n{body}\n}}\n"
     )
 
