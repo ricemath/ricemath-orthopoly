@@ -40,7 +40,7 @@ final class ReplayTests: XCTestCase {
         let names = Set(headerFunctionNames().map {
             $0.replacingOccurrences(of: "rm_orthopoly_", with: "")
         })
-        let none = names.subtracting(seen).filter { !$0.hasSuffix("_f32") }.sorted()
+        let none = names.subtracting(seen).filter { !$0.contains("_f32") }.sorted()
         print("replay: \(done) calls, \(bad.count) differ")
         print("no replay data (no rows in the core results, not a failure): \(none.count) functions")
         for name in none { print("  no replay data: \(name)") }
