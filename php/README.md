@@ -2,6 +2,118 @@
 
 **Languages:** [Rust](https://github.com/ricemath/ricemath-orthopoly/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-orthopoly/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-orthopoly/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-orthopoly/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-orthopoly/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-orthopoly/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/ada.md) | [Kotlin](https://github.com/ricemath/ricemath-orthopoly/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-orthopoly/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-orthopoly/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-orthopoly/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-orthopoly/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-orthopoly/blob/main/vb/README.md) | [COBOL](https://github.com/ricemath/ricemath-orthopoly/blob/main/cobol/README.md)
 
+The PHP package gives you the orthogonal polynomials, the Gauss rules, the spherical harmonics and the Zernike polynomials of the ricemath-orthopoly library. It calls the C library with the FFI extension of PHP. Each function is a static method of the class `RiceMath\Orthopoly\Orthopoly`. The package needs PHP 8.2 or later and `ext-ffi`. It has no other package.
+
+## Install
+
+The package is not on a package index. Build it from the source folder:
+
+1. Copy the `php/` folder of this repository into your project.
+2. Build the C library with cargo, in a copy of this repository:
+
+```sh
+cargo build --release -p ricemath-orthopoly-capi
+```
+
+3. Tell the package where the library is. Use one of these ways. The package tries them in this order:
+   - Set the environment variable `RICEMATH_ORTHOPOLY_LIB` to the full path of the library file.
+   - Put the library file in `php/lib/`.
+   - Put the library file where the system finds it, for example in a folder of `LD_LIBRARY_PATH`.
+
+   The file is `libricemath_orthopoly_capi.so` on Linux, `libricemath_orthopoly_capi.dylib` on macOS and `ricemath_orthopoly_capi.dll` on Windows.
+4. Use a Composer path repository. In the `composer.json` of your project:
+
+```json
+{
+    "repositories": [{ "type": "path", "url": "php" }],
+    "require": { "ricemath/orthopoly": "*" }
+}
+```
+
+5. Run `composer update ricemath/orthopoly`. Without Composer, use `require 'php/src/autoload.php';`.
+
+The FFI extension must be on. In the command line it is on when `ffi.enable` is `true` or `preload`. For a web server (PHP-FPM or Apache) the default is `ffi.enable=preload`: the extension then loads only from a preloaded file. Use one of these ways:
+
+- Set `ffi.enable=1` in `php.ini` for a program that you trust. For the command line, use `php -d ffi.enable=1 program.php`.
+- Keep `ffi.enable=preload` for the web server. Set `opcache.preload` to a file that loads the package, for example a file with `require '/path/to/php/src/autoload.php';`. A file that is preloaded can use the FFI extension, and a request cannot make new FFI declarations.
+
+The package runs on PHP 8.2 to 8.5 with `error_reporting(E_ALL)` and writes no message.
+
+## Example
+
+Save this as `example.php` in a project that has the package from Composer:
+
+```php
+<?php
+
+declare(strict_types=1);
+
+require __DIR__ . '/vendor/autoload.php';
+
+use RiceMath\Orthopoly\Measured;
+use RiceMath\Orthopoly\Orthopoly;
+use RiceMath\Orthopoly\OrthopolyException;
+
+// A value of the Legendre polynomial of order 2 at 0.5.
+echo Orthopoly::legendreP(2, 0.5), "\n";
+
+// A value with a standard deviation, and its note.
+$r = Orthopoly::legendrePU(3, new Measured(0.3, 0.01));
+echo $r->value, ' ', $r->stdDev, ' ', $r->noteKind(), "\n";
+
+// A call that the library rejects.
+try {
+    Orthopoly::legendreP(Orthopoly::maxOrder() + 1, 0.5);
+} catch (OrthopolyException $e) {
+    echo $e->kind->name, ' ', $e->field, ' ', $e->limit, "\n";
+}
+```
+
+Run it:
+
+```sh
+RICEMATH_ORTHOPOLY_LIB=/absolute/path/libricemath_orthopoly_capi.so php -d ffi.enable=1 example.php
+```
+
+Output:
+
+```text
+-0.125
+-0.3825 0.00825 0
+OrderTooLarge n 1048576
+```
+
+## Errors
+
+A rejected call throws `OrthopolyException`. No status number is returned. The exception has these fields:
+
+- `kind`: an `ErrorKind` (for example `InvalidInput`, `OrderTooLarge`, `LengthMismatch`, `EmptySlice`, `NoConvergence`, `UnknownFamily`, `BadStdDev`, `BadCorrelation`, `Unavailable`). `ErrorKind::LibraryNotFound` means that the C library did not load. Its message names each place that was tried.
+- `field`: the name of the input that the library rejected.
+- `reason`: a short text from the library.
+- `value` and `limit`: the numbers of the C error detail, for example the order that was given and the largest order.
+
+A count that is below 0 is rejected with the kind `InvalidInput` before the C library is called. Arrays that must have the same length and do not, give the kind `LengthMismatch`.
+
+## Inputs and results
+
+Numbers have no unit, with one exception: an angle (`theta`, `phi`) is in radians. Counts and orders are whole numbers. Inputs that are numbers must be finite. The `family` argument is one of the constants of the class `Family`, for example `Family::JACOBI`. For `LAGUERRE`, `a` is alpha. For `GEGENBAUER`, `a` is lambda. For `JACOBI`, `a` and `b` are alpha and beta. Other families ignore both.
+
+A method with more than one result returns a readonly object with named fields, for example `ValueDerivative` has `value` and `derivative`, `NodesWeights` has `nodes` and `weights`, and `LoHi` has `lo` and `hi`. An array is a PHP list of `float`. A method that ends in `F32` does the work in `float` (32 bits) and gives the result as a PHP `float`.
+
+## Results with a standard deviation
+
+A `Measured` has a `value` and a `stdDev` (default 0). A method that ends in `U` takes `Measured` inputs and returns a `MeasuredResult` with `value`, `stdDev` and `note`. A method for a function with a derivative returns a `MeasuredPair` with `value` and `derivative`, each a `MeasuredResult`.
+
+Read the note after each call, also when the call succeeds. `noteKind()` is 0 for no note, 1 when an input is near a limit (the result is valid, but weak), and 2 when the result of that output has no valid standard deviation (the value and the standard deviation are `NAN`). `noteInput()` is the position of the input, from 1. `Orthopoly::noteText($note)` gives the text of a note. The value of a measured call has the same bits as the plain call.
+
+A method that ends in `Propagate` takes arrays: `$value`, `$stdDev`, an optional `$corr` (a flat list of the correlation matrix by rows, or `null` for no correlation) and `$gradient` (`true` to get the gradient). It returns a `Propagated` with the lists `value`, `stdDev`, `note` and `gradient`.
+
+```php
+$plain = Orthopoly::legendreP(3, 0.3);
+$measured = Orthopoly::legendrePU(3, new Measured(0.3, 0.01));
+echo $plain, ' ', $measured->value, ' ', $measured->stdDev, "\n";
+```
+
 <!-- functions:begin -->
 
 ## Functions
@@ -742,7 +854,7 @@ Not in this language: Family::check, Family::support, Family::is_symmetric
 
 ## Release notes
 
-No release yet.
+Version 0.1.2 adds the PHP package over the C library with FFI, for `float` (64 bits) and `F32` calculations.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

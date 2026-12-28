@@ -18,7 +18,7 @@ cargo run --offline --locked --quiet -p ricemath-orthopoly-wasm --example fixtur
 for f in php/src/*.php php/tests/*.php; do php -l "$f" >/dev/null; done
 
 export RICEMATH_ORTHOPOLY_LIB="$PWD/target/release/libricemath_orthopoly_capi.so"
-run_php() { php -d ffi.enable=1 -d error_reporting=-1 -d display_errors=stderr "$@"; }
+run_php() { php -d ffi.enable=1 -d precision=14 -d error_reporting=-1 -d display_errors=stderr "$@"; }
 run_php php/tests/coverage.php capi/include php/src php/not-in-this-package.tsv
 run_php php/tests/replay.php "$OUT/fixture_results.tsv" capi/include
 run_php php/tests/errors.php
@@ -39,6 +39,9 @@ if not m:
 (out / "example/example.php").write_text(m.group(1), encoding="utf-8")
 (out / "example/expected.txt").write_text(m.group(2), encoding="utf-8")
 PY
+# The page loads the package with Composer; here a small file does the same.
+mkdir -p "$OUT/example/vendor"
+printf '<?php\nrequire "%s/php/src/autoload.php";\n' "$PWD" > "$OUT/example/vendor/autoload.php"
 php -l "$OUT/example/example.php" >/dev/null
 run_php "$OUT/example/example.php" > "$OUT/example/actual.txt"
 diff "$OUT/example/expected.txt" "$OUT/example/actual.txt" || { echo "PHP: the example of the page gives another output" >&2; exit 1; }
