@@ -526,7 +526,7 @@ nice -n 10 gnatcheck -P ada/ricemath_orthopoly.gpr -U -j2 -rules -from=gnatcheck
 nice -n 10 gnatcheck -P ada/tests/tests.gpr -U -j2 -rules -from=../gnatcheck.rules
 step "Ada: gnatprove level 2, silver"
 prove_path="$PATH"
-for alire_gnat in "${HOME:-/nonexistent}"/.local/share/alire/toolchains/gnat_native_*/bin; do
+for alire_gnat in "${HOME:-/nonexistent}"/.local/share/alire/toolchains/gnat_native_*/bin /home/*/.local/share/alire/toolchains/gnat_native_*/bin; do
   # gnatprove needs a GNAT of its own version; a older system GNAT makes it fail.
   if [ -x "$alire_gnat/gnat" ]; then prove_path="$alire_gnat:$PATH"; fi
 done
