@@ -20,7 +20,10 @@ HEADERS = [
 BEGIN = "<!-- functions:begin -->"
 END = "<!-- functions:end -->"
 PREFIX = "rm_orthopoly_"
-HEAD = "<?php\n// DO NOT EDIT: made by tools/gen_php.py from the C headers.\ndeclare(strict_types=1);\n\n"
+HEAD = (
+    "<?php\n// DO NOT EDIT: made by tools/gen_php.py from the C headers.\n"
+    "declare(strict_types=1);\n\n"
+)
 SIZES = {"size_t", "ptrdiff_t", "int32_t", "uint32_t"}
 ARRAY_ALWAYS = {"nodes", "weights", "work", "coeffs"}
 ARRAY_IF_LEN = {"out", "alpha", "beta"}
@@ -148,7 +151,7 @@ def parse_header(rel: str) -> tuple[list[tuple[str, str]], list[Func]]:
         for m in re.finditer(r"typedef struct (\w+)?\s*\{(.*?)\}\s*(\w+);", text, re.DOTALL)
     ]
     text = re.sub(r"typedef struct (\w+)?\s*\{(.*?)\}\s*(\w+);", "", text, flags=re.DOTALL)
-    origin = "plain" if rel.endswith("orthopoly.h") else rel.split("_")[-1][:-2]
+    origin = "plain" if rel.endswith("orthopoly.h") else rel.rsplit("_", 1)[-1][:-2]
     funcs = []
     pat = r"^([\w ]+?[ *]+)(rm_orthopoly_\w+)\((.*?)\);"
     for m in re.finditer(pat, text, re.MULTILINE | re.DOTALL):
@@ -233,7 +236,9 @@ def plain_roles(fn: Func) -> list[list[str]]:
     bound = bind_arrays(fn, lens)
     names = {p.name for p in fn.params}
     scalars = {p.name: scalar_role(p, lens, bound, names) for p in fn.params if not p.ptr}
-    free = [n for n, r in scalars.items() if r[0] == "ulen" or (r[0] == "clen" and r[2] == "tri:lmax")]
+    free = [
+        n for n, r in scalars.items() if r[0] == "ulen" or (r[0] == "clen" and r[2] == "tri:lmax")
+    ]
     roles = []
     for p in fn.params:
         if not p.ptr:
@@ -284,16 +289,15 @@ def php_type(ctype: str) -> str:
 
 def result_of(fn: Func, roles: list[list[str]]) -> tuple[str, str, dict[str, str]]:
     """Return the kind of result, its PHP type and the fields of a result class."""
-    if fn.ret == "const char *":
-        return "string", "string", {}
     if fn.ret != "int32_t":
-        return "size", "int", {}
-    kinds = {r[0] for r in roles}
-    if "prop" in kinds:
-        return "prop", "Propagated", {}
+        return ("string", "string", {}) if fn.ret == "const char *" else ("size", "int", {})
     mout = [r for r in roles if r[0] == "mout"]
+    fixed = {"prop": "Propagated", "mpair": "MeasuredPair", "mone": "MeasuredResult"}
+    pick = "prop" if any(r[0] == "prop" for r in roles) else ""
     if mout:
-        return ("mpair", "MeasuredPair", {}) if "pair" in mout[0][1] else ("mone", "MeasuredResult", {})
+        pick = "mpair" if "pair" in mout[0][1] else "mone"
+    if pick:
+        return pick, fixed[pick], {}
     outs = [r for r in roles if r[0] in {"out", "arrout"}]
     types = {r[2]: ("array" if r[0] == "arrout" else php_type(r[1])) for r in outs}
     if not outs:
@@ -332,7 +336,12 @@ def signature(fn: Func, rtype: str) -> tuple[str, str, str]:
         elif r[0] == "min":
             params.append(f"Measured ${camel(r[2])}")
         elif r[0] == "prop":
-            params += ["array $value", "array $stdDev", "?array $corr = null", "bool $gradient = false"]
+            params += [
+                "array $value",
+                "array $stdDev",
+                "?array $corr = null",
+                "bool $gradient = false",
+            ]
             args += ["$value", "$stdDev", "$corr", "$gradient"]
             continue
         else:
@@ -372,7 +381,8 @@ def results_text(classes: dict[str, dict[str, set[str]]], defines: str) -> str:
         "        return self::tryFrom($status) ?? self::UnknownError;\n    }\n}\n\n",
     )
     consts = "".join(f"    public const {n} = {v};\n" for n, v in family)
-    out.append("/** The family codes of the C library. */\nfinal class Family\n{\n" + consts + "}\n\n")
+    head = "/** The family codes of the C library. */\nfinal class Family\n{\n"
+    out.append(head + consts + "}\n\n")
     for cls, fields in classes.items():
         props = ", ".join(f"public {'|'.join(sorted(t))} ${camel(f)}" for f, t in fields.items())
         out.append(f"/** A result with more than one number. */\nfinal readonly class {cls}\n{{\n")
@@ -396,7 +406,8 @@ def build_php(funcs: list[Func], defines: str) -> tuple[str, str, str]:
                 slot.setdefault(f, set()).add(t)
     spec_src = HEAD + "// Each entry: status kind, result kind, result class, parameter roles.\n"
     spec_src += "return [\n" + "\n".join(specs) + "\n];\n"
-    main = HEAD + "namespace RiceMath\\Orthopoly;\n\n/** One static method for each function of the C library. */\n"
+    main = HEAD + "namespace RiceMath\\Orthopoly;\n\n"
+    main += "/** One static method for each function of the C library. */\n"
     main += "final class Orthopoly\n{\n" + "\n".join(methods) + "}\n"
     return spec_src, main, results_text(classes, defines)
 
@@ -406,7 +417,8 @@ def declarations_text(types: list[tuple[str, str]], funcs: list[Func]) -> str:
     lines = [body for _, body in types]
     for fn in funcs:
         params = ", ".join(
-            f"{'const ' if p.const else ''}{p.ctype} {'*' if p.ptr else ''}{p.name}" for p in fn.params
+            f"{'const ' if p.const else ''}{p.ctype} {'*' if p.ptr else ''}{p.name}"
+            for p in fn.params
         )
         ret = fn.ret if fn.ret.endswith("*") else fn.ret + " "
         lines.append(f"{ret}{fn.name}({params or 'void'});".replace("  ", " "))
@@ -467,7 +479,10 @@ def table_text(funcs: list[Func]) -> str:
     groups: dict[str, list[Func]] = {}
     for fn in funcs:
         groups.setdefault(base_of(fn), []).append(fn)
-    rows = ["| Function | Inputs, with unit | Result, with unit | PHP methods |", "| --- | --- | --- | --- |"]
+    rows = [
+        "| Function | Inputs, with unit | Result, with unit | PHP methods |",
+        "| --- | --- | --- | --- |",
+    ]
     for base, items in groups.items():
         first = next((f for f in items if f.origin == "plain"), items[0])
         methods = ", ".join(f"`{camel(f.name[len(PREFIX):])}`" for f in items)
@@ -483,7 +498,7 @@ def sections_text(funcs: list[Func], words: dict[str, str]) -> str:
         fn = by_name.get(name)
         if fn is None:
             continue
-        kind, rtype, _ = result_of(fn, roles_of(fn))
+        _, rtype, _ = result_of(fn, roles_of(fn))
         method, params, _ = signature(fn, rtype)
         out.append(
             f"### {method}\n\n**In plain words:** {para}\n\n"
