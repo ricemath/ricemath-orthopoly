@@ -526,7 +526,7 @@ nice -n 10 gnatcheck -P ada/ricemath_orthopoly.gpr -U -j2 -rules -from=gnatcheck
 nice -n 10 gnatcheck -P ada/tests/tests.gpr -U -j2 -rules -from=../gnatcheck.rules
 step "Ada: gnatprove level 2, silver"
 prove_path="$PATH"
-for alire_gnat in "${HOME:-/nonexistent}"/.local/share/alire/toolchains/gnat_native_*/bin; do
+for alire_gnat in "${HOME:-/nonexistent}"/.local/share/alire/toolchains/gnat_native_*/bin /home/*/.local/share/alire/toolchains/gnat_native_*/bin; do
   # gnatprove needs a GNAT of its own version; a older system GNAT makes it fail.
   if [ -x "$alire_gnat/gnat" ]; then prove_path="$alire_gnat:$PATH"; fi
 done
@@ -907,7 +907,10 @@ rm -rf target/csharp/pkgcache
 dotnet build csharp/package-tests/RiceMath.Orthopoly.PackageTests.csproj --configuration Release --no-incremental -nologo -v quiet -p:PackageVersion="$CS_VERSION" -p:RestorePackagesPath="$PWD/target/csharp/pkgcache" -p:RestoreSources="$PWD/target/csharp/pkg"
 env -u RICEMATH_ORTHOPOLY_LIB dotnet target/csharp/bin/RiceMath.Orthopoly.PackageTests/Release/net10.0/RiceMath.Orthopoly.Tests.dll target/csharp/fixture_results.tsv capi/include/ricemath_orthopoly.h csharp/README.md
 
-step "nuget.yml publishes only on a v tag, in environment nuget, with pinned actions and no foreign workflow"
+step "C#: csharp/pack.sh builds the package, checks it and replays the fixtures from it"
+bash csharp/pack.sh
+
+step "nuget.yml has no publish job, no secret, contents: read only, pinned actions, a replay on each platform"
 python3 -I - <<'PY'
 import re
 from pathlib import Path
@@ -920,19 +923,22 @@ def require(condition, message):
 
 text = Path(".github/workflows/nuget.yml").read_text(encoding="utf-8")
 lines = text.splitlines()
-require(re.search(r"^    tags: \['v\*'\]\s*$", text, re.M) is not None, "the tag trigger must be v* only")
+require(re.search(r"^    tags: \['v\*'\]\s*$", text, re.M) is not None, "the tag trigger must include v*")
 require(re.search(r"^  workflow_dispatch:\s*$", text, re.M) is not None, "a manual start is needed")
-require(re.search(r"^    environment: nuget\s*$", text, re.M) is not None, "environment nuget is missing")
+require(re.search(r"^  publish:", text, re.M) is None, "the workflow needs no publish job")
+require("environment:" not in text, "no environment")
+require("secrets." not in text and "NUGET_API_KEY" not in text, "no secret")
+require("dotnet nuget push" not in text, "no push step")
+require("id-token" not in text and re.search(r"^permissions:\n  contents: read\n\n", text, re.M) is not None, "permissions must be contents: read only")
+require(len(re.findall(r"^\s+(?:contents|packages|id-token|actions):\s*write", text, re.M)) == 0, "no write permission")
 for number, line in enumerate(lines, 1):
     m = re.match(r"^\s*(?:-\s*)?uses\s*:\s*(\S+)", line)
     if m:
         require(re.fullmatch(r"[\w.-]+/[\w./-]+@[0-9a-f]{40}", m[1]) is not None, f"line {number}: action needs a full commit id: {m[1]}")
         require(not m[1].startswith("ricemath/"), f"line {number}: no workflow of another repository")
-require(text.count("dotnet nuget push") == 1, "exactly one push step is expected")
-publish = text[text.index("\n  publish:"):]
-require("startsWith(github.ref_name, 'v')" in publish and "github.ref_type == 'tag'" in publish, "publish runs only on a v tag")
-require("startsWith(github.ref_name, 'v')" not in text[: text.index("\n  publish:")], "only the publish job may test the tag")
-print("nuget.yml: tag rule, environment, pins and publish rule are in place")
+require("bash csharp/pack.sh" in text, "the package is replayed on each platform by csharp/pack.sh")
+require(re.search(r"^          name: nuget-package$", text, re.M) is not None, "the artifact nuget-package is uploaded")
+print("nuget.yml: no publish job, no secret, pins and artifact are in place")
 PY
 
 step "no tracked scratch or build file (git ls-files; the copy's files without git)"

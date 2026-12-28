@@ -38,7 +38,7 @@ if (process.argv[2] === '--check-workflows') {
   const toolInstall = /\b(apt-get|apt|rustup|npm|pip3?|cpanm|go install|cargo install|sudo|brew|curl|wget|dotnet tool|gem)\b/;
   test('the gate job uses the shared image by its sha256 digest', () => {
     assert.match(ci, /^    container:\n      image: ghcr\.io\/ricemath\/ricemath-gate@sha256:[a-f0-9]{64}$/m);
-    assert.match(ci, /^      image: ghcr\.io\/ricemath\/ricemath-gate@sha256:a4e8213b5523a5cd964912e30b0a91e267bc463c813272a43bc2542c72945046$/m);
+    assert.match(ci, /^      image: ghcr\.io\/ricemath\/ricemath-gate@sha256:ad930e5e98f76171649eafdd00cad7a1fdb547d96f7a3e5f65a85d20c2404bc9$/m);
   });
   test('the gate checkout has fetch-depth 0', () => {
     assert.match(ci, /uses: actions\/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7\.0\.1\n\s+with:\n\s+fetch-depth: 0\n/);

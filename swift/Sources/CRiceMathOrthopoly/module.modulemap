@@ -1,0 +1,7 @@
+module CRiceMathOrthopoly [system] {
+    header "../../../capi/include/ricemath_orthopoly.h"
+    header "../../../capi/include/ricemath_orthopoly_uncertain.h"
+    header "../../../capi/include/ricemath_orthopoly_measured.h"
+    link "ricemath_orthopoly_capi"
+    export *
+}
