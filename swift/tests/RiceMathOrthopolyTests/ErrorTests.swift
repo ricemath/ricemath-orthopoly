@@ -25,8 +25,8 @@ final class ErrorTests: XCTestCase {
     }
 
     func testEmptyAndMismatch() {
-        expect(.emptySlice) { _ = try chebyshevSeries([], 0.5) }
-        expect(.lengthMismatch) { _ = try stieltjes([1, 2], [1], 1) }
+        expect(.emptySlice) { _ = try chebyshevSeries([] as [Double], 0.5) }
+        expect(.lengthMismatch) { _ = try stieltjes([1.0, 2.0] as [Double], [1.0] as [Double], 1) }
     }
 
     func testErrorDetail() throws {

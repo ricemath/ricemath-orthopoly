@@ -139,3 +139,6 @@ struct ReplayArgs {
         items = out
     }
 }
+
+extension Int: Replayable { var replayText: String { "i\(self)" } }
+extension ZernikeIndex: Replayable { var replayText: String { "i\(n) i\(m)" } }
