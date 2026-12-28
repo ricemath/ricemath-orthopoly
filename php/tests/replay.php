@@ -105,10 +105,10 @@ foreach (array_slice($bad, 0, 8) as $b) {
 $headers = $argv[2] ?? __DIR__ . '/../../capi/include';
 $absent = [];
 foreach (header_functions($headers) as $name) {
-    $base = preg_replace('~_f32|_u$|_propagate$~', '', substr($name, strlen('rm_orthopoly_')));
-    $plain = preg_replace('~_u$|_propagate$~', '', (string) $base);
-    if (!isset($seen[$plain]) && !isset($seen[(string) $base])) {
-        $absent[$plain] = true;
+    $base = str_replace('_f32', '', substr($name, strlen('rm_orthopoly_')));
+    $names = [$base, (string) preg_replace('~_u$|_propagate$~', '', $base)];
+    if (count(array_filter($names, static fn (string $n): bool => isset($seen[$n]))) === 0) {
+        $absent[$names[1]] = true;
     }
 }
 foreach (array_keys($absent) as $name) {
