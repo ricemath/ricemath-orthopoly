@@ -1,3 +1,4 @@
+import Foundation
 import RiceMathOrthopoly
 
 /// A real number or a result part that the replay can write as text.

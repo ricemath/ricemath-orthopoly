@@ -3,3 +3,4 @@ Plan: write tools/gen_swift.py generating wrappers+page table from headers; swif
 t+10min: studied headers/java replay/check_pages; writing tools/gen_swift.py (generic param-shape wrapper generator) next
 t+14: wrote Package.swift, modulemap, Support.swift; next gen_swift.py
 - 2026-12-28T01:13:21Z launcher: no commit for 62 s; 245 s elapsed. Files changed so far: docs/worker-notes/demand-650151eea3564db8ba6ef031fa03fa7f.md, swift/Package.swift, swift/Sources/CRiceMathOrthopoly/module.modulemap, swift/Sources/RiceMathOrthopoly/Support.swift.
+t+27: wrote gen, tests, example; building with swift now
