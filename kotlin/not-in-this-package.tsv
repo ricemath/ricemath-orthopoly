@@ -1,0 +1,21 @@
+rm_orthopoly_status_name	The Java package has no function for it: ErrorKind gives the name of the status.
+rm_orthopoly_note_text	The Java package has no function for it: Propagated.Warning has the text of each note.
+rm_orthopoly_chebyshev_t_f32_u	The Java package has no Measured form with float values: use the Measured form with double values.
+rm_orthopoly_chebyshev_t_with_derivative_f32_u	The Java package has no Measured form with float values: use the Measured form with double values.
+rm_orthopoly_chebyshev_u_f32_u	The Java package has no Measured form with float values: use the Measured form with double values.
+rm_orthopoly_chebyshev_u_with_derivative_f32_u	The Java package has no Measured form with float values: use the Measured form with double values.
+rm_orthopoly_gegenbauer_c_f32_u	The Java package has no Measured form with float values: use the Measured form with double values.
+rm_orthopoly_gegenbauer_c_with_derivative_f32_u	The Java package has no Measured form with float values: use the Measured form with double values.
+rm_orthopoly_gen_laguerre_l_f32_u	The Java package has no Measured form with float values: use the Measured form with double values.
+rm_orthopoly_gen_laguerre_l_with_derivative_f32_u	The Java package has no Measured form with float values: use the Measured form with double values.
+rm_orthopoly_hermite_h_f32_u	The Java package has no Measured form with float values: use the Measured form with double values.
+rm_orthopoly_hermite_h_with_derivative_f32_u	The Java package has no Measured form with float values: use the Measured form with double values.
+rm_orthopoly_hermite_he_f32_u	The Java package has no Measured form with float values: use the Measured form with double values.
+rm_orthopoly_hermite_he_with_derivative_f32_u	The Java package has no Measured form with float values: use the Measured form with double values.
+rm_orthopoly_jacobi_p_f32_u	The Java package has no Measured form with float values: use the Measured form with double values.
+rm_orthopoly_jacobi_p_with_derivative_f32_u	The Java package has no Measured form with float values: use the Measured form with double values.
+rm_orthopoly_laguerre_l_f32_u	The Java package has no Measured form with float values: use the Measured form with double values.
+rm_orthopoly_laguerre_l_with_derivative_f32_u	The Java package has no Measured form with float values: use the Measured form with double values.
+rm_orthopoly_legendre_p_f32_u	The Java package has no Measured form with float values: use the Measured form with double values.
+rm_orthopoly_legendre_p_with_derivative_f32_u	The Java package has no Measured form with float values: use the Measured form with double values.
+rm_orthopoly_recurrence_coefficients_f32_u	The Java package has no Measured form with float values: use the Measured form with double values.
