@@ -311,8 +311,12 @@ def build_basic(fn: CFunc) -> Wrapper:
     body += [f"    {line}" for line in w.pre]
     if w.has_detail:
         body.append("    var detail = rm_orthopoly_error()")
-    body.append(f"    let status = {fn.name}({', '.join(w.args)})")
-    body.append("    try check(status, detail)" if w.has_detail else "    try checkStatus(status)")
+    body.extend(
+        (
+            f"    let status = {fn.name}({', '.join(w.args)})",
+            "    try check(status, detail)" if w.has_detail else "    try checkStatus(status)",
+        )
+    )
     if rtype != "Void":
         body.append(f"    return {expr}")
     body.append("}")
