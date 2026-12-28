@@ -23,7 +23,7 @@ javac --release 22 -d "$OUT/java" java/src/main/java/com/ricemath/orthopoly/*.ja
 kotlinc -Werror -jvm-target 22 -cp "$OUT/java" -d "$OUT/classes" "$SRC"/*.kt
 kotlinc -Werror -jvm-target 22 -cp "$OUT/java:$OUT/classes" -d "$OUT/test" kotlin/src/test/kotlin/*.kt
 
-CP="$OUT/java:$OUT/classes:$OUT/test:$STDLIB"
+CP="$OUT/java:$OUT/classes:$OUT/test:$OUT/example:$STDLIB"
 run_java() {
   java --enable-native-access=ALL-UNNAMED \
     -Dricemath.orthopoly.lib="$PWD/target/release/libricemath_orthopoly_capi.so" -cp "$CP" "$@"
