@@ -55,6 +55,15 @@ typealias RuleF32 = com.ricemath.orthopoly.Orthopoly.RuleF32
 /** The result type MonicPairsF32; read its fields by name. */
 typealias MonicPairsF32 = com.ricemath.orthopoly.Orthopoly.MonicPairsF32
 
+/** The result type Phase; read its fields by name. */
+typealias Phase = com.ricemath.orthopoly.Orthopoly.Phase
+
+/** The result type ZernikeNorm; read its fields by name. */
+typealias ZernikeNorm = com.ricemath.orthopoly.Orthopoly.ZernikeNorm
+
+/** The result type ZernikeOrder; read its fields by name. */
+typealias ZernikeOrder = com.ricemath.orthopoly.Orthopoly.ZernikeOrder
+
 /** The result type Spherical; read its fields by name. */
 typealias Spherical = com.ricemath.orthopoly.Orthopoly.Spherical
 

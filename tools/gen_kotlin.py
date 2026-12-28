@@ -42,7 +42,7 @@ TOP_ALIASES = {
 METHOD_RE = re.compile(
     r"/\*\*((?:(?!\*/).)*)\*/\s*public static (\S+) (\w+)\((.*?)\)\s*\{", re.DOTALL
 )
-RECORD_RE = re.compile(r"public record (\w+)\(")
+RECORD_RE = re.compile(r"public (?:record|enum) (\w+)[ (]")
 
 
 @dataclass
