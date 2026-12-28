@@ -42,8 +42,8 @@ Each function is a static method of `RiceMath\Orthopoly\Orthopoly`. The name wit
 | `familyIsSymmetric` | `family`: the family code (no unit); `a`: the first family parameter (no unit); `b`: the second family parameter (no unit) | the value (no unit) | `familyIsSymmetric`, `familyIsSymmetricF32` |
 | `recurrenceCoefficients` | `family`: the family code (no unit); `a`: the first family parameter (no unit); `b`: the second family parameter (no unit); `k`: the k (no unit) | a `AlphaBeta` with `alpha`, `beta` (no unit) | `recurrenceCoefficients`, `recurrenceCoefficientsF32`, `recurrenceCoefficientsPropagate`, `recurrenceCoefficientsPropagateF32`, `recurrenceCoefficientsU`, `recurrenceCoefficientsF32U` |
 | `recurrenceTable` | `family`: the family code (no unit); `a`: the first family parameter (no unit); `b`: the second family parameter (no unit); `len`: the number of values, 1 or more (no unit) | a `AlphaBeta` with `alpha`, `beta` (no unit) | `recurrenceTable`, `recurrenceTableF32` |
-| `chebyshevSeries` | `coeffs`: the coeffs (no unit); `x`: the point (no unit) | an array of numbers (no unit) | `chebyshevSeries`, `chebyshevSeriesF32` |
-| `legendreSeries` | `coeffs`: the coeffs (no unit); `x`: the point (no unit) | an array of numbers (no unit) | `legendreSeries`, `legendreSeriesF32` |
+| `chebyshevSeries` | `coeffs`: the coeffs (no unit); `x`: the point (no unit) | the value (no unit) | `chebyshevSeries`, `chebyshevSeriesF32` |
+| `legendreSeries` | `coeffs`: the coeffs (no unit); `x`: the point (no unit) | the value (no unit) | `legendreSeries`, `legendreSeriesF32` |
 | `gaussLegendre` | `n`: the order, 0 or more (no unit) | a `NodesWeights` with `nodes`, `weights` (no unit) | `gaussLegendre`, `gaussLegendreF32` |
 | `gaussChebyshevT` | `n`: the order, 0 or more (no unit) | a `NodesWeights` with `nodes`, `weights` (no unit) | `gaussChebyshevT`, `gaussChebyshevTF32` |
 | `gaussChebyshevU` | `n`: the order, 0 or more (no unit) | a `NodesWeights` with `nodes`, `weights` (no unit) | `gaussChebyshevU`, `gaussChebyshevUF32` |
@@ -420,17 +420,17 @@ Each function is a static method of `RiceMath\Orthopoly\Orthopoly`. The name wit
 
 **In plain words:** Tells you the value at `x` of a sum of Chebyshev polynomials, when you know the factor of each one. Use it when you fitted a curve with this family and now need its value at a point.
 
-`public static function chebyshevSeries(array $coeffs, float $x): array`
+`public static function chebyshevSeries(array $coeffs, float $x): float`
 
-**Result:** an array of numbers (no unit)
+**Result:** the value (no unit)
 
 ### legendreSeries
 
 **In plain words:** Tells you the value at `x` of a sum of Legendre polynomials, when you know the factor of each one. Use it when you fitted a curve with this family and now need its value at a point.
 
-`public static function legendreSeries(array $coeffs, float $x): array`
+`public static function legendreSeries(array $coeffs, float $x): float`
 
-**Result:** an array of numbers (no unit)
+**Result:** the value (no unit)
 
 ### stieltjes
 

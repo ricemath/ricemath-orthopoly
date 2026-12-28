@@ -233,7 +233,7 @@ def plain_roles(fn: Func) -> list[list[str]]:
     bound = bind_arrays(fn, lens)
     names = {p.name for p in fn.params}
     scalars = {p.name: scalar_role(p, lens, bound, names) for p in fn.params if not p.ptr}
-    free = [n for n, r in scalars.items() if r[0] == "ulen" or (r[0] == "clen" and n == "len")]
+    free = [n for n, r in scalars.items() if r[0] == "ulen" or (r[0] == "clen" and r[2] == "tri:lmax")]
     roles = []
     for p in fn.params:
         if not p.ptr:

@@ -392,25 +392,25 @@ final class Orthopoly
     }
 
     /** Call `rm_orthopoly_chebyshev_series`. */
-    public static function chebyshevSeries(array $coeffs, float $x): array
+    public static function chebyshevSeries(array $coeffs, float $x): float
     {
         return Runtime::call('rm_orthopoly_chebyshev_series', [$coeffs, $x]);
     }
 
     /** Call `rm_orthopoly_chebyshev_series_f32`. */
-    public static function chebyshevSeriesF32(array $coeffs, float $x): array
+    public static function chebyshevSeriesF32(array $coeffs, float $x): float
     {
         return Runtime::call('rm_orthopoly_chebyshev_series_f32', [$coeffs, $x]);
     }
 
     /** Call `rm_orthopoly_legendre_series`. */
-    public static function legendreSeries(array $coeffs, float $x): array
+    public static function legendreSeries(array $coeffs, float $x): float
     {
         return Runtime::call('rm_orthopoly_legendre_series', [$coeffs, $x]);
     }
 
     /** Call `rm_orthopoly_legendre_series_f32`. */
-    public static function legendreSeriesF32(array $coeffs, float $x): array
+    public static function legendreSeriesF32(array $coeffs, float $x): float
     {
         return Runtime::call('rm_orthopoly_legendre_series_f32', [$coeffs, $x]);
     }
