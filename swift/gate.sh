@@ -2,7 +2,8 @@
 # Gate of the Swift package: build the C library, generate-check, test, run the example.
 set -euo pipefail
 command -v swift >/dev/null 2>&1 || { echo "SKIPPED: Swift: swift is not installed, nothing was tested"; exit 0; }
-cd "${BASH_SOURCE[0]%/*}/.."
+here="${BASH_SOURCE[0]%/*}"; [ "$here" = "${BASH_SOURCE[0]}" ] && here=.
+cd "$here/.."
 fail() { echo "Swift gate: $*" >&2; exit 1; }
 
 python3 -I tools/gen_swift.py --check || fail "generated files differ"
