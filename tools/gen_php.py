@@ -385,8 +385,10 @@ def results_text(classes: dict[str, dict[str, set[str]]], defines: str) -> str:
     out.append(head + consts + "}\n\n")
     for cls, fields in classes.items():
         props = ", ".join(f"public {'|'.join(sorted(t))} ${camel(f)}" for f, t in fields.items())
-        out.append(f"/** A result with more than one number. */\nfinal readonly class {cls}\n{{\n")
-        out.append(f"    public function __construct({props})\n    {{\n    }}\n}}\n\n")
+        out.extend((
+            f"/** A result with more than one number. */\nfinal readonly class {cls}\n{{\n",
+            f"    public function __construct({props})\n    {{\n    }}\n}}\n\n",
+        ))
     out.append(FIXED)
     return "".join(out).rstrip("\n") + "\n"
 
