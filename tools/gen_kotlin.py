@@ -129,11 +129,9 @@ def wrapper_function(method: Method) -> str:
     """Return the Kotlin text of one wrapper function."""
     out = ["    /**"]
     out += [f"     * {line}".rstrip() for line in method.doc]
-    out.append("     */")
-    out.append("    @JvmStatic")
+    out.extend(("     */", "    @JvmStatic"))
     args = ", ".join(kotlin_name(p[1]) for p in method.params)
-    out.append(f"    {signature(method)} =")
-    out.append(f"        J.{method.name}({args})")
+    out.extend((f"    {signature(method)} =", f"        J.{method.name}({args})"))
     return "\n".join(out)
 
 
@@ -153,11 +151,15 @@ def types_file(java_text: str) -> str:
     """Return the text of Types.kt: names of the Java types in the Kotlin package."""
     lines = [HEADER, f"package {PACKAGE}\n"]
     for alias, target in TOP_ALIASES.items():
-        lines.append(f"/** The Java type {target}. */")
-        lines.append(f"typealias {alias} = com.ricemath.orthopoly.{target}\n")
+        lines.extend((
+            f"/** The Java type {target}. */",
+            f"typealias {alias} = com.ricemath.orthopoly.{target}\n",
+        ))
     for name in RECORD_RE.findall(java_text):
-        lines.append(f"/** The result type {name}; read its fields by name. */")
-        lines.append(f"typealias {name} = com.ricemath.orthopoly.Orthopoly.{name}\n")
+        lines.extend((
+            f"/** The result type {name}; read its fields by name. */",
+            f"typealias {name} = com.ricemath.orthopoly.Orthopoly.{name}\n",
+        ))
     return "\n".join(lines)
 
 
