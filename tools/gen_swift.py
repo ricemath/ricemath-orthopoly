@@ -24,7 +24,9 @@ BANNER = "// DO NOT EDIT. Written by tools/gen_swift.py from the C headers.\n\n"
 REAL = {"double": "Double", "float": "Float"}
 ENUMS = {"family": "Family", "phase": "Phase", "order": "ZernikeOrder", "norm": "ZernikeNorm"}
 UNLABELLED = {"n", "m", "l", "k", "j", "lmax"}
-FN_RE = re.compile(r"^(int32_t|size_t|const char \*)\s*(rm_orthopoly_\w+)\(([^)]*)\);", re.M)
+FN_RE = re.compile(
+    r"^(int32_t|size_t|const char \*)\s*(rm_orthopoly_\w+)\(([^)]*)\);", re.MULTILINE
+)
 PARAM_RE = re.compile(r"^(const\s+)?(\w+)\s*(\*)?\s*(\w+)$")
 OUT_SCALAR = {
     "out": ("{T}", "out"),
@@ -41,7 +43,6 @@ OUT_ARRAY = {
     "weights": ("Rule<{T}>", "Rule(nodes: nodes, weights: weights)"),
     "beta": ("MonicPairs<{T}>", "MonicPairs(alpha: alpha, beta: beta)"),
 }
-PLAIN_NOTE = "(whole number)"
 
 
 @dataclass(frozen=True)
@@ -101,7 +102,7 @@ def read_headers() -> list[CFunc]:
     """Return every function of the three headers that returns a status."""
     out: list[CFunc] = []
     for kind, name in HEADERS:
-        text = re.sub(r"/\*.*?\*/", "", (INC / name).read_text(encoding="utf-8"), flags=re.S)
+        text = re.sub(r"/\*.*?\*/", "", (INC / name).read_text(encoding="utf-8"), flags=re.DOTALL)
         for ret, fname, args in FN_RE.findall(text):
             if ret != "int32_t":
                 continue
@@ -122,7 +123,7 @@ def split_name(fn: CFunc) -> tuple[str, bool]:
     return base, single
 
 
-def real_type(fn: CFunc, single: bool) -> str:
+def real_type(fn: CFunc, *, single: bool) -> str:
     """Return the Swift real type of a function."""
     if any(p.ctype in REAL or p.ctype.startswith("rm_measured") for p in fn.params):
         return "Float" if single else "Double"
@@ -247,7 +248,7 @@ class Walker:
         if ctype in REAL:
             rtype, expr = OUT_SCALAR[names[-1]]
             self.result = (rtype.format(T=self.real), expr)
-        elif ctype == "rm_measured_out" or ctype == "rm_measured_out_f32":
+        elif ctype in {"rm_measured_out", "rm_measured_out_f32"}:
             self.result = (f"MeasuredResult<{self.real}>", "MeasuredResult(out)")
         elif ctype.startswith("rm_measured_pair_out"):
             self.result = (f"MeasuredPair<{self.real}>", "MeasuredPair(out)")
@@ -299,7 +300,7 @@ def has_overload(params: list[tuple[str, str, str, str]]) -> bool:
 def build_basic(fn: CFunc) -> Wrapper:
     """Make the wrapper of a plain or measured function."""
     base, single = split_name(fn)
-    real = real_type(fn, single)
+    real = real_type(fn, single=single)
     w = Walker(fn, real)
     w.run()
     name = camel(base) + ("U" if fn.kind == "measured" else "")
@@ -333,8 +334,7 @@ def build_propagate(fn: CFunc, funcs: list[CFunc]) -> Wrapper:
     """Make the wrapper of a propagation function."""
     base, single = split_name(fn)
     real = "Float" if single else "Double"
-    head = CFunc(fn.name, fn.kind, [p for p in fn.params if p.name == "n" or p.name == "k"
-                                     or p.name == "family"])
+    head = CFunc(fn.name, fn.kind, [p for p in fn.params if p.name in {"n", "k", "family"}])
     w = Walker(head, real)
     w.run()
     n_in = plain_real_count(funcs, base)
@@ -364,8 +364,8 @@ def build_propagate(fn: CFunc, funcs: list[CFunc]) -> Wrapper:
         f"        return {fn.name}({', '.join(args)})",
         "    }",
         "    try check(status, detail)",
-        f"    return Propagated(values: outValue, stdDevs: outStdDev,"
-        f" notes: outNote.map { '{' } Note(code: $0) {'}' }, gradient: outGrad)",
+        ("    return Propagated(values: outValue, stdDevs: outStdDev,"
+         " notes: outNote.map { Note(code: $0) }, gradient: outGrad)"),
         "}",
     ]
     return Wrapper(name, base, single, fn.kind, params, f"Propagated<{real}>", body)
@@ -382,15 +382,14 @@ def replay_entry(w: Wrapper) -> str | None:
                 "array": f"a.{prefix}a({i})", "family": f"a.family({i})"}[kind]
         parts.append(text if lab == "_" else f"{lab}: {text}")
     call = f"try {w.swift}({', '.join(parts)})"
-    return f"{call}; return \"\"" if w.ret == "Void" else f"return try {call[4:]}.replayText"
+    return f'{call}; return ""' if w.ret == "Void" else f"return try {call[4:]}.replayText"
 
 
 def build_all() -> list[Wrapper]:
     """Make every wrapper in header order."""
     funcs = read_headers()
-    out = []
-    for fn in funcs:
-        out.append(build_propagate(fn, funcs) if fn.kind == "propagate" else build_basic(fn))
+    out = [build_propagate(fn, funcs) if fn.kind == "propagate" else build_basic(fn)
+           for fn in funcs]
     names = [(w.swift, w.single) for w in out]
     if len(set(names)) != len(names):
         msg = "two wrappers have the same Swift name"
@@ -487,7 +486,7 @@ def sections_text(wrappers: list[Wrapper]) -> str:
             missing.append(rust)
             continue
         out.append(f"### {w.swift.removesuffix('F32')}\n\n**In plain words:** {words}\n\n"
-                   f"Swift: `{signature(w)}`. {PLAIN_NOTE if False else ''}".rstrip())
+                   f"Swift: `{signature(w)}`.")
     if missing:
         out.append("Not in this language: " + ", ".join(missing))
     return "\n\n".join(out)
