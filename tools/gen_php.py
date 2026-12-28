@@ -399,3 +399,156 @@ def build_php(funcs: list[Func], defines: str) -> tuple[str, str, str]:
     main = HEAD + "namespace RiceMath\\Orthopoly;\n\n/** One static method for each function of the C library. */\n"
     main += "final class Orthopoly\n{\n" + "\n".join(methods) + "}\n"
     return spec_src, main, results_text(classes, defines)
+
+
+def declarations_text(types: list[tuple[str, str]], funcs: list[Func]) -> str:
+    """Return the C declarations for FFI::cdef: each type one time, no preprocessor lines."""
+    lines = [body for _, body in types]
+    for fn in funcs:
+        params = ", ".join(
+            f"{'const ' if p.const else ''}{p.ctype} {'*' if p.ptr else ''}{p.name}" for p in fn.params
+        )
+        ret = fn.ret if fn.ret.endswith("*") else fn.ret + " "
+        lines.append(f"{ret}{fn.name}({params or 'void'});".replace("  ", " "))
+    return "\n".join(lines) + "\n"
+
+
+def plain_words(path: Path) -> dict[str, str]:
+    """Return the 'In plain words' paragraph of each function of docs/pages/functions.md."""
+    text = path.read_text(encoding="utf-8")
+    out = {}
+    for m in re.finditer(r"^### (.+?)\n(.*?)(?=^#{1,3} |\Z)", text, re.MULTILINE | re.DOTALL):
+        p = re.search(r"\*\*In plain words:\*\*(.*?)(?:\n\s*\n|\Z)", m.group(2), re.DOTALL)
+        if p:
+            out[m.group(1).strip().strip("`")] = " ".join(p.group(1).split())
+    return out
+
+
+def base_of(fn: Func) -> str:
+    """Return the name of the plain function that a function belongs to."""
+    name = fn.name[len(PREFIX) :]
+    if fn.origin == "measured":
+        name = name.removesuffix("_u")
+    if fn.origin == "uncertain" and name.endswith(("_propagate", "_propagate_f32")):
+        name = name.replace("_propagate", "")
+    return name.replace("_f32", "") if "_f32" in name else name
+
+
+def input_text(fn: Func) -> str:
+    """Return the description of the inputs of a function, with units."""
+    parts = []
+    for r in roles_of(fn):
+        if r[0] in {"in", "ulen", "arrin", "min"}:
+            name = r[-1] if r[0] in {"in", "ulen", "min"} else r[2]
+            what = UNITS.get(name, f"the {name} (no unit)")
+            parts.append(f"`{camel(name)}`: {what}")
+    return "; ".join(parts) or "none"
+
+
+def result_text(fn: Func) -> str:
+    """Return the description of the result of a function, with unit."""
+    kind, rtype, fields = result_of(fn, roles_of(fn))
+    texts = {
+        "void": "nothing",
+        "string": "a text",
+        "size": "a whole number (no unit)",
+        "prop": "a `Propagated` with the values, standard deviations, notes and gradient",
+        "mone": "a `MeasuredResult` with a value, a standard deviation and a note (no unit)",
+        "mpair": "a `MeasuredPair` for the value and the derivative",
+        "many": f"a `{rtype}` with " + ", ".join(f"`{camel(f)}`" for f in fields) + " (no unit)",
+    }
+    if kind == "one":
+        return "an array of numbers (no unit)" if rtype == "array" else "the value (no unit)"
+    return texts[kind]
+
+
+def table_text(funcs: list[Func]) -> str:
+    """Return the function table: one line for each plain function and its other forms."""
+    groups: dict[str, list[Func]] = {}
+    for fn in funcs:
+        groups.setdefault(base_of(fn), []).append(fn)
+    rows = ["| Function | Inputs, with unit | Result, with unit | PHP methods |", "| --- | --- | --- | --- |"]
+    for base, items in groups.items():
+        first = next((f for f in items if f.origin == "plain"), items[0])
+        methods = ", ".join(f"`{camel(f.name[len(PREFIX):])}`" for f in items)
+        rows.append(f"| `{camel(base)}` | {input_text(first)} | {result_text(first)} | {methods} |")
+    return "\n".join(rows)
+
+
+def sections_text(funcs: list[Func], words: dict[str, str]) -> str:
+    """Return one section for each documented function, and the line of absent names."""
+    by_name = {f.name[len(PREFIX) :]: f for f in funcs}
+    out = []
+    for name, para in words.items():
+        fn = by_name.get(name)
+        if fn is None:
+            continue
+        kind, rtype, _ = result_of(fn, roles_of(fn))
+        method, params, _ = signature(fn, rtype)
+        out.append(
+            f"### {method}\n\n**In plain words:** {para}\n\n"
+            f"`public static function {method}({params}): {rtype}`\n\n"
+            f"**Result:** {result_text(fn)}\n",
+        )
+    absent = [n for n in words if n not in by_name]
+    if absent:
+        out.append("Not in this language: " + ", ".join(absent) + "\n")
+    return "\n".join(out)
+
+
+def region_text(funcs: list[Func]) -> str:
+    """Return the text of the page between the two markers."""
+    intro = (
+        "## Functions\n\nEach function is a static method of `RiceMath\\Orthopoly\\Orthopoly`. "
+        "The name with `F32` is the form for `float`. The name that ends in `U` takes `Measured` "
+        "inputs. The name that ends in `Propagate` takes arrays. The last column has the methods "
+        "of each line.\n"
+    )
+    words = plain_words(ROOT / "docs/pages/functions.md")
+    return "\n".join([intro, table_text(funcs), "", sections_text(funcs, words)])
+
+
+def page_with_region(page: str, region: str) -> str:
+    """Return the page with a new text between the two markers."""
+    start = page.find(BEGIN)
+    stop = page.find(END)
+    if start < 0 or stop < start:
+        message = "php/README.md: the markers of the function table are missing"
+        raise SystemExit(message)
+    return page[: start + len(BEGIN)] + "\n\n" + region + "\n" + page[stop:]
+
+
+def outputs() -> dict[str, str]:
+    """Return the text of each generated file."""
+    types, funcs, defines = load()
+    specs, main, results = build_php(funcs, defines)
+    page_path = ROOT / "php/README.md"
+    page = page_path.read_text(encoding="utf-8")
+    return {
+        "php/src/declarations.h": declarations_text(types, funcs),
+        "php/src/Specs.php": specs,
+        "php/src/Orthopoly.php": main,
+        "php/src/Results.php": results,
+        "php/README.md": page_with_region(page, region_text(funcs)),
+    }
+
+
+def main() -> int:
+    """Write the generated files, or check them with --check."""
+    check = "--check" in sys.argv[1:]
+    bad = []
+    for rel, text in outputs().items():
+        path = ROOT / rel
+        if check:
+            if not path.exists() or path.read_text(encoding="utf-8") != text:
+                bad.append(rel)
+        else:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text, encoding="utf-8")
+    for rel in bad:
+        sys.stderr.write(f"gen_php: {rel} is not the output of tools/gen_php.py\n")
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
