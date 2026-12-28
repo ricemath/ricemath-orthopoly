@@ -363,7 +363,7 @@ def results_text(classes: dict[str, dict[str, set[str]]], defines: str) -> str:
     status = defines_of(defines, r"^#define RM_ORTHOPOLY_((?!FAMILY_|NOTE_)[A-Z_]+) (\d+)")
     family = defines_of(defines, r"^#define RM_ORTHOPOLY_FAMILY_([A-Z_]+) (\d+)")
     out = [HEAD + "namespace RiceMath\\Orthopoly;\n\n"]
-    cases = "".join(f"    case {camel(n, lower=False)} = {v};\n" for n, v in status)
+    cases = "".join(f"    case {camel(n.lower(), lower=False)} = {v};\n" for n, v in status)
     out.append(
         "/** The kind of an error. */\nenum ErrorKind: int\n{\n" + cases
         + "    case LibraryNotFound = -1;\n\n"

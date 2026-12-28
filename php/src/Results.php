@@ -7,19 +7,19 @@ namespace RiceMath\Orthopoly;
 /** The kind of an error. */
 enum ErrorKind: int
 {
-    case OK = 0;
-    case INVALIDINPUT = 1;
-    case ORDERTOOLARGE = 2;
-    case LENGTHMISMATCH = 3;
-    case EMPTYSLICE = 4;
-    case NOCONVERGENCE = 5;
-    case NULLPOINTER = 6;
-    case PANIC = 7;
-    case UNKNOWNERROR = 8;
-    case UNKNOWNFAMILY = 9;
-    case BADSTDDEV = 10;
-    case BADCORRELATION = 11;
-    case UNAVAILABLE = 12;
+    case Ok = 0;
+    case InvalidInput = 1;
+    case OrderTooLarge = 2;
+    case LengthMismatch = 3;
+    case EmptySlice = 4;
+    case NoConvergence = 5;
+    case NullPointer = 6;
+    case Panic = 7;
+    case UnknownError = 8;
+    case UnknownFamily = 9;
+    case BadStdDev = 10;
+    case BadCorrelation = 11;
+    case Unavailable = 12;
     case LibraryNotFound = -1;
 
     /** Return the kind of a C status. */
