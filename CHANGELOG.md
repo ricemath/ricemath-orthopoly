@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- CI: the GitHub gate check runs with corrected tool versions from the updated shared image.
+
 - R: the package links the static library of the C library, so it loads after the build folder is removed. The "Side by side" example of the R page now runs, and a test runs the examples of the R page in order.
 - Pages: new pages for Kotlin, PHP, Swift and Visual Basic (package in preparation); the Languages line of every page links them; `tools/gate.sh` runs a `gate.sh` of each folder when it exists.
 - C library: the shared library now records only its name (not the build folder), so a program linked with it starts from any install folder on Linux and macOS.
