@@ -17,7 +17,7 @@ def lock_state() -> bool:
 def main() -> None:
     """Read the state, import the package, read the state again."""
     before = lock_state()
-    import pyrmathorthopoly  # noqa: F401, PLC0415 (the import is the thing measured)
+    import pyrmathorthopoly  # noqa: F401 (the import is the thing measured)
 
     print(json.dumps([before, lock_state()]))
 

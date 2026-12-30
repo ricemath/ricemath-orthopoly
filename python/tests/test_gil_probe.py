@@ -20,8 +20,8 @@ def same_or_free(states: tuple[bool, bool], *, free_threaded: bool) -> bool:
 def probe() -> list[bool]:
     """Run the probe in a fresh process with the import path of this process."""
     path = os.pathsep.join(str(Path(p).resolve()) for p in sys.path if p)
-    env = {**os.environ, "PYTHONPATH": path}
-    done = subprocess.run(  # noqa: S603
+    env = os.environ | {"PYTHONPATH": path}
+    done = subprocess.run(
         [sys.executable, str(PROBE)], capture_output=True, text=True, check=True, env=env
     )
     return json.loads(done.stdout.splitlines()[-1])
@@ -33,8 +33,8 @@ def test_import_keeps_the_lock_state() -> None:
     free = bool(sysconfig.get_config_var("Py_GIL_DISABLED"))
     assert same_or_free((before, after), free_threaded=free)
     if free:
-        assert before is False
-        assert after is False
+        assert not before
+        assert not after
 
 
 def test_compare_rejects_a_wrong_pair() -> None:
