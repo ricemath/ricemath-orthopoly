@@ -55,6 +55,9 @@ step() { printf '\n== %s\n' "$*"; }
 python3 -I tools/parts.py --write
 python3 -I tools/parts.py --check
 python3 -I tools/bibliography.py --write
+step "basics: files, one version, workflows, links, words, package (standard-library check)"
+python3 -I tools/check_basics.py --self-test
+python3 -I tools/check_basics.py
 step "vendored core copy matches its SNAPSHOT (standard-library check)"
 python3 -I tools/check_core_snapshot.py --self-test
 python3 -I tools/check_core_snapshot.py
@@ -411,6 +414,21 @@ target/capi/example > target/capi/example.actual
 diff -u target/capi/example.expected target/capi/example.actual
 LD_LIBRARY_PATH=target/release target/capi/example-shared > target/capi/example-shared.actual
 diff -u target/capi/example.expected target/capi/example-shared.actual
+
+step "C library: parts list, pkg-config file and an example built with its flags"
+SBOM_TMP=$(mktemp -d)
+python3 -I tools/make_sbom.py ricemath-orthopoly-capi "$SBOM_TMP/capi.cdx.json"
+test -s "$SBOM_TMP/capi.cdx.json"
+PKG_TMP=$(mktemp -d)
+mkdir -p "$PKG_TMP/include" "$PKG_TMP/lib"
+cp capi/include/*.h "$PKG_TMP/include/"
+cp target/release/libricemath_orthopoly_capi.so "$PKG_TMP/lib/"
+python3 -I tools/c_pkg_config.py "$PKG_TMP" ricemath_orthopoly_capi
+export PKG_CONFIG_PATH="$PKG_TMP/lib/pkgconfig"
+cc -std=c99 -Wall -Wextra -Werror -pedantic capi/examples/example.c $(pkg-config --cflags --libs ricemath_orthopoly_capi) -o "$PKG_TMP/example"
+LD_LIBRARY_PATH="$PKG_TMP/lib" "$PKG_TMP/example" > "$PKG_TMP/example.actual"
+diff -u target/capi/example.expected "$PKG_TMP/example.actual"
+unset PKG_CONFIG_PATH
 
 step "Fortran: module builds over the C library; tests replay the fixtures; example output as in fortran/README.md"
 for ftool in gfortran fpm; do type -P "$ftool" >/dev/null || fail "required tool $ftool is not installed"; done
