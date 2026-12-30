@@ -7,7 +7,8 @@ Inputs (see docs/bibliography/README.md): docs/bibliography/works.toml, function
 first-gaps.txt, docs/missing-citations.txt, docs/methods/<module>.md and the `work:` keys of
 spec/*.yaml. `--write` makes docs/bibliography/works.bib, docs/pages/bibliography.md, the
 `# References` part of the rustdoc of each registered function, a `**Sources:**` line in
-docs/pages/functions.md and one README line. `--check` fails, with the name and what to write.
+docs/pages/functions.md. The first two are not in git: `--check` writes them and does not
+compare them. `--check` fails, with the name and what to write.
 """
 
 import argparse
@@ -32,8 +33,6 @@ READ_WORDS = {
     "via": "taken from another work that was read",
     "none": "not read",
 }
-README_BEGIN = "<!-- bibliography:begin -->"
-README_END = "<!-- bibliography:end -->"
 DERIVATION_MARK = "Derivation (complete):"
 
 
@@ -323,6 +322,7 @@ def check_written(
 ) -> list[str]:
     """Check that each written file equals what `--write` gives."""
     errors = []
+    store(root, made_files(works, funcs))
     for path, text in generate(root, works, funcs, gaps, public).items():
         full = root / path
         current = full.read_text(encoding="utf-8") if full.is_file() else None
@@ -601,44 +601,31 @@ def sources_sentence(
     )
 
 
-def readme_text(
-    root: pathlib.Path, funcs: Funcs, public: dict[str, str], memo: dict[str, bool]
-) -> str:
-    """Write the README with the one count line."""
-    path = root / "README.md"
-    text = path.read_text(encoding="utf-8")
-    total = len(public)
-    done = sum(1 for n in public if n in funcs and is_complete(n, funcs, root, memo))
-    line = (
-        f"Sources: {done} of {total} public functions show a complete source and method; "
-        f"the others are listed with a reason in "
-        f"[docs/missing-citations.txt](docs/missing-citations.txt). "
-        f"See the [bibliography](docs/pages/bibliography.md)."
-    )
-    block = f"{README_BEGIN}\n{line}\n{README_END}"
-    if README_BEGIN in text:
-        return re.sub(
-            re.escape(README_BEGIN) + r".*?" + re.escape(README_END),
-            lambda _m: block,
-            text,
-            flags=re.DOTALL,
-        )
-    return text.rstrip("\n") + "\n\n" + block + "\n"
-
-
 def generate(
     root: pathlib.Path, works: Funcs, funcs: Funcs, gaps: dict[str, str], public: dict[str, str]
 ) -> dict[str, str]:
     """Return {path: text} for each written file."""
     memo = {}
-    files = {
-        "docs/bibliography/works.bib": bib(works),
-        "docs/pages/bibliography.md": bibliography_page(works, funcs),
-        "README.md": readme_text(root, funcs, public, memo),
-    }
-    files.update(rewrite_rust(public, (works, funcs, gaps, root, memo)))
+    files = rewrite_rust(public, (works, funcs, gaps, root, memo))
     files.update(rewrite_functions_page(root, funcs, works, gaps, memo))
     return files
+
+
+def store(root: pathlib.Path, files: dict[str, str]) -> None:
+    """Write each file whose text is not the given text."""
+    for path, text in files.items():
+        full = root / path
+        full.parent.mkdir(parents=True, exist_ok=True)
+        if not full.is_file() or full.read_text(encoding="utf-8") != text:
+            full.write_text(text, encoding="utf-8")
+
+
+def made_files(works: Funcs, funcs: Funcs) -> dict[str, str]:
+    """Return {path: text} for the files that only a release has in git."""
+    return {
+        "docs/bibliography/works.bib": bib(works),
+        "docs/pages/bibliography.md": bibliography_page(works, funcs),
+    }
 
 
 def write(root: pathlib.Path) -> None:
@@ -647,11 +634,8 @@ def write(root: pathlib.Path) -> None:
     funcs = load_toml(root / "docs/bibliography/functions.toml")
     gaps = read_gaps(root / "docs/missing-citations.txt")
     public = public_functions(root)
-    for path, text in generate(root, works, funcs, gaps, public).items():
-        full = root / path
-        full.parent.mkdir(parents=True, exist_ok=True)
-        if not full.is_file() or full.read_text(encoding="utf-8") != text:
-            full.write_text(text, encoding="utf-8")
+    store(root, made_files(works, funcs))
+    store(root, generate(root, works, funcs, gaps, public))
 
 
 def main(argv: list[str]) -> int:

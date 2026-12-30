@@ -3318,6 +3318,4 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 <!-- user-page -->
 
-<!-- bibliography:begin -->
-Sources: 94 of 113 public functions show a complete source and method; the others are listed with a reason in [docs/missing-citations.txt](docs/missing-citations.txt). See the [bibliography](docs/pages/bibliography.md).
-<!-- bibliography:end -->
+The [bibliography](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/bibliography.md) names the source of each function.
