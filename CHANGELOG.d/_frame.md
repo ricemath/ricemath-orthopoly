@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+<!-- parts -->
 - CI: the GitHub gate check runs with corrected tool versions from the updated shared image.
 
 - R: the package links the static library of the C library, so it loads after the build folder is removed. The "Side by side" example of the R page now runs, and a test runs the examples of the R page in order.
