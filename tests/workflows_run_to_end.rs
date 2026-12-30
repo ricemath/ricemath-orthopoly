@@ -119,7 +119,7 @@ fn problems(file: &str, text: &str) -> Vec<String> {
             }
             let java = ["javac ", "java ", "mvn "]
                 .iter()
-                .any(|t| calls(t.trim()) || code.contains(&format!("\"$JAVA_HOME/bin/{}", t)));
+                .any(|t| calls(t.trim()) || code.contains(&format!("\"$JAVA_HOME/bin/{t}")));
             if java && !installs(idx, &|s| s.contains("actions/setup-java@")) {
                 bad.push(format!(
                     "{file}: job {job} uses java with no setup-java step"
