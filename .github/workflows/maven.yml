@@ -85,6 +85,17 @@ jobs:
           pattern: native-*
           merge-multiple: true
           path: java/native-resources/native
+      - name: Select the JDK 25 that the runner image provides
+        run: |
+          for v in JAVA_HOME_25_X64 JAVA_HOME_25_ARM64 JAVA_HOME_25_arm64; do
+            if [ -n "${!v:-}" ]; then
+              echo "JAVA_HOME=${!v}" >> "$GITHUB_ENV"
+              echo "${!v}/bin" >> "$GITHUB_PATH"
+              exit 0
+            fi
+          done
+          echo "::error::No JDK 25 found in the runner image"
+          exit 1
       - name: Check the version, the library set and the Java version
         run: |
           version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
