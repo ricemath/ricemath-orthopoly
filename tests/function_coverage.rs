@@ -82,8 +82,14 @@ fn gate_runs_the_check_and_docs_mention_it() {
         .unwrap();
     assert!(log.status.success());
     let docs = fs::read_to_string(root().join("docs/contributing.md")).unwrap();
-    assert!(docs.contains("check_function_coverage"), "docs/contributing.md");
-    assert!(String::from_utf8_lossy(&log.stdout).contains("check_function_coverage"), "CHANGELOG.md");
+    assert!(
+        docs.contains("check_function_coverage"),
+        "docs/contributing.md"
+    );
+    assert!(
+        String::from_utf8_lossy(&log.stdout).contains("check_function_coverage"),
+        "CHANGELOG.md"
+    );
 }
 
 #[test]

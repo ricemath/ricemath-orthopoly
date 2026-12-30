@@ -159,7 +159,9 @@ fn missing_method_heading_fails() {
 #[test]
 fn written_file_that_differs_fails() {
     let root = sample();
-    edit(&root, "src/m.rs", |t| t.replace("# References", "# Sources"));
+    edit(&root, "src/m.rs", |t| {
+        t.replace("# References", "# Sources")
+    });
     fails_with(&root, "src/m.rs: differs");
 }
 

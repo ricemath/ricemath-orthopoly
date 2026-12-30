@@ -301,10 +301,6 @@ step "each function the uncertainty scope page puts in scope has a _u and _propa
 python3 -I tools/check_uncertainty_scope.py --self-test
 python3 -I tools/check_uncertainty_scope.py
 
-step "user pages: function sections, plain words, footer and banned text (standard-library check)"
-python3 -I tools/check_pages.py --self-test
-python3 -I tools/check_pages.py
-
 step "cargo fmt --check"
 cargo fmt --all --check
 
@@ -972,4 +968,7 @@ for part in tools/gate.d/[0-9][0-9]-*.sh; do
     [ -f "$part" ] || continue
     (. "./$part")
 done
+step "user pages: function sections, plain words, footer and banned text (standard-library check)"
+python3 -I tools/check_pages.py --self-test
+python3 -I tools/check_pages.py
 printf '\nGATE GREEN\n'
