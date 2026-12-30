@@ -159,10 +159,21 @@ fn missing_method_heading_fails() {
 #[test]
 fn written_file_that_differs_fails() {
     let root = sample();
-    edit(&root, "docs/bibliography/works.bib", |t| {
-        format!("{t}% hand edit\n")
+    edit(&root, "src/m.rs", |t| {
+        t.replace("# References", "# Sources")
     });
-    fails_with(&root, "docs/bibliography/works.bib: differs");
+    fails_with(&root, "src/m.rs: differs");
+}
+
+#[test]
+fn check_writes_the_made_files_and_does_not_compare_them() {
+    let root = sample();
+    let bib = root.join("docs/bibliography/works.bib");
+    fs::write(&bib, "% hand edit\n").unwrap();
+    let (ok, err) = tool(&root, "--check");
+    assert!(ok, "the made files are not compared: {err}");
+    assert!(!fs::read_to_string(&bib).unwrap().contains("hand edit"));
+    let _ = fs::remove_dir_all(root);
 }
 
 #[test]

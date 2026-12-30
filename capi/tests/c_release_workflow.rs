@@ -11,6 +11,18 @@ fn read(rel: &str) -> String {
     fs::read_to_string(root().join(rel)).unwrap_or_default()
 }
 
+/// The text of a joined file, made at run time from its parts (it is not in git).
+fn shown(name: &str) -> String {
+    let out = std::process::Command::new("python3")
+        .args(["-I", "tools/parts.py", "--show", name])
+        .current_dir(root())
+        .output();
+    match out {
+        Ok(o) if o.status.success() => String::from_utf8_lossy(&o.stdout).into_owned(),
+        _ => String::new(),
+    }
+}
+
 /// Returns the first problem found in the workflow text, or None.
 fn check_workflow(w: &str) -> Option<String> {
     for t in ["'v*'", "'c-v*'", "workflow_dispatch"] {
@@ -142,5 +154,5 @@ fn docs_have_archive_table_normal_first() {
     assert!(sec.contains("x86-64-v4"));
     assert!(sec.contains("aarch64-pc-windows-msvc"));
     assert!(sec.contains("/lib64/ld-linux-x86-64.so.2 --help"));
-    assert!(read("CHANGELOG.md").contains("x86-64-v3"));
+    assert!(shown("CHANGELOG.md").contains("x86-64-v3"));
 }

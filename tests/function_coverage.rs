@@ -75,10 +75,21 @@ fn gate_runs_the_check_and_docs_mention_it() {
         .expect("gate step");
     assert!(!line.contains("||"));
     assert!(gate.contains("set -e") || gate.contains("set -eu") || gate.contains("set -euo"));
-    for f in ["docs/contributing.md", "CHANGELOG.md"] {
-        let t = fs::read_to_string(root().join(f)).unwrap();
-        assert!(t.contains("check_function_coverage"), "{f}");
-    }
+    let log = Command::new("python3")
+        .args(["-I", "tools/parts.py", "--show", "CHANGELOG.md"])
+        .current_dir(root())
+        .output()
+        .unwrap();
+    assert!(log.status.success());
+    let docs = fs::read_to_string(root().join("docs/contributing.md")).unwrap();
+    assert!(
+        docs.contains("check_function_coverage"),
+        "docs/contributing.md"
+    );
+    assert!(
+        String::from_utf8_lossy(&log.stdout).contains("check_function_coverage"),
+        "CHANGELOG.md"
+    );
 }
 
 #[test]
