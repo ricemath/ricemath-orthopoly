@@ -1,1 +1,1 @@
-- Review gate: `SKYBUILD_REVIEW_BASE` set means a review runs only the gate steps of the languages that changed (`tools/gate_scope.py`); a failing shorter step runs the whole gate. The merge gate runs every step as before.
+- Review gate: `SKYBUILD_REVIEW_BASE` set means a review runs only the gate steps of the languages that changed (`tools/gate_scope.py`, leaving out 54 steps for a change of only `perl/`); a failing shorter step runs the whole gate. The merge gate runs every step as before.
