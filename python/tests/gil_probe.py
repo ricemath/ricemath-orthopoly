@@ -4,6 +4,7 @@
 Run in a fresh process: ``python gil_probe.py``. The output is one line of JSON: [before, after].
 """
 
+import importlib
 import json
 import sys
 
@@ -17,7 +18,7 @@ def lock_state() -> bool:
 def main() -> None:
     """Read the state, import the package, read the state again."""
     before = lock_state()
-    import pyrmathorthopoly  # noqa: F401 (the import is the thing measured)
+    importlib.import_module("pyrmathorthopoly")
 
     print(json.dumps([before, lock_state()]))
 

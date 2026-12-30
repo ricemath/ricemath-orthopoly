@@ -21,10 +21,10 @@ def probe() -> list[bool]:
     """Run the probe in a fresh process with the import path of this process."""
     path = os.pathsep.join(str(Path(p).resolve()) for p in sys.path if p)
     env = os.environ | {"PYTHONPATH": path}
-    done = subprocess.run(
-        [sys.executable, str(PROBE)], capture_output=True, text=True, check=True, env=env
+    output = subprocess.check_output(
+        [sys.executable, "gil_probe.py"], cwd=PROBE.parent, text=True, env=env, timeout=30
     )
-    return json.loads(done.stdout.splitlines()[-1])
+    return json.loads(output.splitlines()[-1])
 
 
 def test_import_keeps_the_lock_state() -> None:
