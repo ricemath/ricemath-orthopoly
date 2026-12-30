@@ -1,4 +1,4 @@
-//! Runs the self-test of the scoped review gate (tools/gate_scope.py). Skips with a message when the
+//! Runs the self-test of the scoped review gate (`tools/gate_scope.py`). Skips with a message when the
 //! checkout has no tools/ folder (the crate package) or no python3 is on the PATH.
 use std::path::Path;
 use std::process::Command;
@@ -12,7 +12,7 @@ fn gate_scope_self_test_passes() {
         return;
     }
     let python = Command::new("python3").arg("--version").output();
-    if python.map(|out| !out.status.success()).unwrap_or(true) {
+    if python.map_or(true, |out| !out.status.success()) {
         eprintln!("skipped: python3 is not on the PATH");
         return;
     }
