@@ -1,0 +1,1 @@
+- Release: the crate file and the C archives get a parts list (SBOM) and a build proof; the C archives get a pkg-config file. A new check tool, `tools/check_basics.py`, runs in the gate.
