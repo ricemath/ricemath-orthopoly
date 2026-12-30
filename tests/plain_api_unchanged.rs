@@ -4,7 +4,7 @@
 //! ```
 //! These are compatibility observations, not independent accuracy oracle values.
 mod plain_api_support;
-use plain_api_support::{Rows, differences, signatures, snapshot};
+use plain_api_support::{differences, signatures, snapshot, Rows};
 use std::{fs, path::Path};
 
 type Fallible = Result<(), Box<dyn core::error::Error>>;
@@ -72,5 +72,35 @@ fn uncertainty_scope_covers_public_functions() -> Fallible {
             "{name}"
         );
     }
+    Ok(())
+}
+
+#[test]
+fn libm_is_pinned_to_the_one_version_in_every_manifest() -> Fallible {
+    // Given each Cargo.toml that names libm, when it is read, then the version is exactly =0.2.16.
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let manifests = [
+        "Cargo.toml",
+        "capi/Cargo.toml",
+        "wasm/Cargo.toml",
+        "python/pyo3/Cargo.toml",
+    ];
+    let mut checked = 0;
+    for manifest in manifests {
+        let text = fs::read_to_string(root.join(manifest))?;
+        for line in text
+            .lines()
+            .filter(|line| line.trim_start().starts_with("libm"))
+        {
+            assert!(
+                line.contains("libm = \"=0.2.16\"")
+                    || line.contains("libm = { version = \"=0.2.16\""),
+                "{manifest}: libm must be pinned exactly to =0.2.16: {line}"
+            );
+            assert!(!line.contains("force-soft-floats"), "{manifest}: {line}");
+            checked += 1;
+        }
+    }
+    assert!(checked >= 1, "no manifest names libm");
     Ok(())
 }
