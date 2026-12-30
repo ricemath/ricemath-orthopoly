@@ -85,6 +85,10 @@ jobs:
           pattern: native-*
           merge-multiple: true
           path: java/native-resources/native
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
       - name: Check the version, the library set and the Java version
         run: |
           version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
@@ -128,17 +132,18 @@ jobs:
         with:
           name: maven-jar
           path: art
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
       - name: Run the Java replay from the jar, with no library property and no library path
         run: |
           jar=$(ls art/java/target/ricemath-orthopoly-*[0-9].jar)
           unset RICEMATH_ORTHOPOLY_LIB LD_LIBRARY_PATH DYLD_LIBRARY_PATH
           if [ "$RUNNER_OS" = Windows ]; then sep=';'; else sep=':'; fi
-          for v in JAVA_HOME_25_X64 JAVA_HOME_25_ARM64 JAVA_HOME_25_arm64; do
-            if [ -n "${!v:-}" ]; then JAVA_HOME="${!v}"; break; fi
-          done
-          echo "JAVA_HOME=${JAVA_HOME:-unset}"
-          "${JAVA_HOME:+$JAVA_HOME/bin/}java" -version
-          run="${JAVA_HOME:+$JAVA_HOME/bin/}java --enable-native-access=ALL-UNNAMED -cp $jar${sep}art/replay/classes"
+          echo "JAVA_HOME=$JAVA_HOME"
+          "$JAVA_HOME/bin/java" -version
+          run="$JAVA_HOME/bin/java --enable-native-access=ALL-UNNAMED -cp $jar${sep}art/replay/classes"
           $run com.ricemath.orthopoly.ReplayTest art/replay/fixture_results.tsv
           $run com.ricemath.orthopoly.LoaderTest
           $run com.ricemath.orthopoly.ErrorThreadTest
