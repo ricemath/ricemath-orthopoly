@@ -1,7 +1,7 @@
 Package: ricemathorthopoly
 Type: Package
 Title: Orthogonal Polynomials and Gauss Quadrature
-Version: 0.1.0
+Version: 0.1.2
 Authors@R: person("Kevin J.", "Rice", role = c("aut", "cre", "cph"), email = "noreply@example.com")
 Description: Values and derivatives of classical orthogonal polynomials
     (Legendre, Chebyshev, Hermite, Laguerre, Gegenbauer, Jacobi), Gauss
