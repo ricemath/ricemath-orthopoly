@@ -4,7 +4,7 @@
 //! ```
 //! These are compatibility observations, not independent accuracy oracle values.
 mod plain_api_support;
-use plain_api_support::{differences, signatures, snapshot, Rows};
+use plain_api_support::{Rows, differences, signatures, snapshot};
 use std::{fs, path::Path};
 
 type Fallible = Result<(), Box<dyn core::error::Error>>;
