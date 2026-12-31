@@ -30,7 +30,10 @@ package body Assoc_Legendre_Tests is
       Is_Value : constant Boolean := Field (Item, Row, "kind") = "val";
       L        : constant Natural := Natural (Numeric_Field (Item, Row, "l"));
       M        : constant Natural := Natural (Numeric_Field (Item, Row, "m"));
-      Arg      : constant Long_Float := Numeric_Field (Item, Row, "arg");
+      Arg      : constant Long_Float :=
+        (if Field (Item, Row, "arg") = "pi"
+         then Base.Pi
+         else Numeric_Field (Item, Row, "arg"));
       Slack    : constant Long_Float :=
         (if Is_Value
          then (if L >= 200 and then abs Arg > 0.99 then 50.0 else 1.0)

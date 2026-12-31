@@ -1992,6 +1992,323 @@ begin
 end;
 ```
 
+### Assoc_Legendre_P
+
+**In plain words:** Tells you the associated Legendre function of degree `L` and order `M` in the plain form, at `X` = cos(theta). Use it when you need the classical definition for one point. The plain value grows fast with the degree and gives an infinity above the largest finite number.
+
+**Ada call:** in the package `Ricemath_Orthopoly_Assoc_Legendre`. The same package has `Assoc_Legendre_P_Orthonormal` and `Assoc_Legendre_P_Schmidt` with the same inputs, and the type `Phase` (`Condon_Shortley` or `Omitted`).
+
+```ada
+function Assoc_Legendre_P (L, M : Natural; X : Base.Real; Sign : Phase) return Base.Value_Result;
+```
+
+**Inputs:** `L` is the degree and `M` the order, with `M` not above `L` and `L` at most `Max_Order`. `X` is in -1 to 1. `Sign` says if the factor (-1)^M is in the result.
+
+**Units:** No unit. The angle is in radians.
+
+**Result:** The value, of the same type as `X`.
+
+**Errors:** the kind and the text come from `Base.Error`: `L` above `Max_Order` (name `l`), `M` above `L` (name `m`), `X` not finite or outside -1 to 1 (name `x`).
+
+**Example:**
+
+```ada
+package Pkg is new Ricemath_Orthopoly_Assoc_Legendre (Base);
+declare
+   R : constant Base.Value_Result := Pkg.Assoc_Legendre_P (2, 0, 0.5, Pkg.Condon_Shortley);
+begin
+   if R.Success then
+      Ada.Text_IO.Put_Line (Long_Float'Image (R.Value));
+   else
+      Ada.Text_IO.Put_Line (Base.Text (R.Failure));
+   end if;
+end;
+```
+
+### Assoc_Legendre_P_Orthonormal
+
+**In plain words:** Tells you the associated Legendre function scaled so that the square integrates to 1 over the sphere. Use it for spherical harmonics and for high degrees, where the plain value overflows.
+
+**Ada call:** in the package `Ricemath_Orthopoly_Assoc_Legendre`.
+
+```ada
+function Assoc_Legendre_P_Orthonormal (L, M : Natural; X : Base.Real; Sign : Phase) return Base.Value_Result;
+```
+
+**Inputs:** the same as `Assoc_Legendre_P`.
+
+**Units:** No unit.
+
+**Result:** The value.
+
+**Errors:** the same as `Assoc_Legendre_P`.
+
+**Example:**
+
+```ada
+declare
+   R : constant Base.Value_Result := Pkg.Assoc_Legendre_P_Orthonormal (0, 0, 0.3, Pkg.Omitted);
+begin
+   null;
+end;
+```
+
+### Assoc_Legendre_P_Schmidt
+
+**In plain words:** Tells you the Schmidt semi-normalised associated Legendre function, as used in geomagnetism.
+
+**Ada call:** in the package `Ricemath_Orthopoly_Assoc_Legendre`.
+
+```ada
+function Assoc_Legendre_P_Schmidt (L, M : Natural; X : Base.Real; Sign : Phase) return Base.Value_Result;
+```
+
+**Inputs:** the same as `Assoc_Legendre_P`.
+
+**Units:** No unit.
+
+**Result:** The value.
+
+**Errors:** the same as `Assoc_Legendre_P`.
+
+**Example:**
+
+```ada
+declare
+   R : constant Base.Value_Result := Pkg.Assoc_Legendre_P_Schmidt (1, 1, 0.3, Pkg.Omitted);
+begin
+   null;
+end;
+```
+
+### Assoc_Legendre_P_With_Dtheta
+
+**In plain words:** Tells you the plain associated Legendre function and its derivative in the angle theta. The derivative is finite at the poles.
+
+**Ada call:** in the package `Ricemath_Orthopoly_Assoc_Legendre`.
+
+```ada
+function Assoc_Legendre_P_With_Dtheta (L, M : Natural; Theta : Base.Real; Sign : Phase) return Base.Derivative_Result;
+```
+
+**Inputs:** `L`, `M` and `Sign` as for `Assoc_Legendre_P`. `Theta` is the colatitude in radians, from 0 to pi.
+
+**Units:** `Theta` is in radians. The derivative is per radian.
+
+**Result:** The value and the derivative in theta.
+
+**Errors:** as for `Assoc_Legendre_P`, but `Theta` outside 0 to pi or not finite gives the name `theta`.
+
+**Example:**
+
+```ada
+declare
+   R : constant Base.Derivative_Result := Pkg.Assoc_Legendre_P_With_Dtheta (2, 1, 0.5, Pkg.Omitted);
+begin
+   null;
+end;
+```
+
+### Assoc_Legendre_P_Orthonormal_With_Dtheta
+
+**In plain words:** The same as `Assoc_Legendre_P_With_Dtheta`, for the orthonormal form.
+
+**Ada call:** in the package `Ricemath_Orthopoly_Assoc_Legendre`.
+
+```ada
+function Assoc_Legendre_P_Orthonormal_With_Dtheta (L, M : Natural; Theta : Base.Real; Sign : Phase) return Base.Derivative_Result;
+```
+
+**Inputs:** the same as `Assoc_Legendre_P_With_Dtheta`.
+
+**Units:** `Theta` is in radians.
+
+**Result:** The value and the derivative in theta.
+
+**Errors:** the same as `Assoc_Legendre_P_With_Dtheta`.
+
+**Example:**
+
+```ada
+declare
+   R : constant Base.Derivative_Result := Pkg.Assoc_Legendre_P_Orthonormal_With_Dtheta (2, 1, 0.5, Pkg.Omitted);
+begin
+   null;
+end;
+```
+
+### Assoc_Legendre_P_Schmidt_With_Dtheta
+
+**In plain words:** The same as `Assoc_Legendre_P_With_Dtheta`, for the Schmidt form.
+
+**Ada call:** in the package `Ricemath_Orthopoly_Assoc_Legendre`.
+
+```ada
+function Assoc_Legendre_P_Schmidt_With_Dtheta (L, M : Natural; Theta : Base.Real; Sign : Phase) return Base.Derivative_Result;
+```
+
+**Inputs:** the same as `Assoc_Legendre_P_With_Dtheta`.
+
+**Units:** `Theta` is in radians.
+
+**Result:** The value and the derivative in theta.
+
+**Errors:** the same as `Assoc_Legendre_P_With_Dtheta`.
+
+**Example:**
+
+```ada
+declare
+   R : constant Base.Derivative_Result := Pkg.Assoc_Legendre_P_Schmidt_With_Dtheta (2, 1, 0.5, Pkg.Omitted);
+begin
+   null;
+end;
+```
+
+### Assoc_Legendre_P_All
+
+**In plain words:** Fills a list with the plain associated Legendre functions for all degrees up to `Lmax` and all orders up to the degree. The place of degree `L` and order `M` is `L (L + 1) / 2 + M` from the first index.
+
+**Ada call:** in the package `Ricemath_Orthopoly_Assoc_Legendre`.
+
+```ada
+procedure Assoc_Legendre_P_All (Lmax : Natural; X : Base.Real; Sign : Phase; Values : in out Base.Real_Array; Result : out Base.Error);
+```
+
+**Inputs:** `Lmax` at most `Max_Order`, `X` from -1 to 1, `Values` with exactly (`Lmax` + 1)(`Lmax` + 2) / 2 entries.
+
+**Units:** No unit.
+
+**Result:** Nothing. On success `Values` holds the functions. On error it is not changed.
+
+**Errors:** `Lmax` above `Max_Order` (name `lmax`), `X` (name `x`), a wrong length of `Values` (name `out`).
+
+**Example:**
+
+```ada
+declare
+   Values : Base.Real_Array (0 .. 5);
+   Failure : Base.Error;
+begin
+   Pkg.Assoc_Legendre_P_All (2, 0.5, Pkg.Omitted, Values, Failure);
+end;
+```
+
+### Assoc_Legendre_P_Orthonormal_All
+
+**In plain words:** The same as `Assoc_Legendre_P_All`, for the orthonormal form.
+
+**Ada call:** in the package `Ricemath_Orthopoly_Assoc_Legendre`.
+
+```ada
+procedure Assoc_Legendre_P_Orthonormal_All (Lmax : Natural; X : Base.Real; Sign : Phase; Values : in out Base.Real_Array; Result : out Base.Error);
+```
+
+**Inputs:** the same as `Assoc_Legendre_P_All`.
+
+**Units:** No unit.
+
+**Result:** Nothing. On success `Values` holds the functions.
+
+**Errors:** the same as `Assoc_Legendre_P_All`.
+
+**Example:**
+
+```ada
+declare
+   Values : Base.Real_Array (0 .. 5);
+   Failure : Base.Error;
+begin
+   Pkg.Assoc_Legendre_P_Orthonormal_All (2, 0.5, Pkg.Omitted, Values, Failure);
+end;
+```
+
+### Assoc_Legendre_P_Schmidt_All
+
+**In plain words:** The same as `Assoc_Legendre_P_All`, for the Schmidt form.
+
+**Ada call:** in the package `Ricemath_Orthopoly_Assoc_Legendre`.
+
+```ada
+procedure Assoc_Legendre_P_Schmidt_All (Lmax : Natural; X : Base.Real; Sign : Phase; Values : in out Base.Real_Array; Result : out Base.Error);
+```
+
+**Inputs:** the same as `Assoc_Legendre_P_All`.
+
+**Units:** No unit.
+
+**Result:** Nothing. On success `Values` holds the functions.
+
+**Errors:** the same as `Assoc_Legendre_P_All`.
+
+**Example:**
+
+```ada
+declare
+   Values : Base.Real_Array (0 .. 5);
+   Failure : Base.Error;
+begin
+   Pkg.Assoc_Legendre_P_Schmidt_All (2, 0.5, Pkg.Omitted, Values, Failure);
+end;
+```
+
+### Complex_Spherical_Harmonic
+
+**In plain words:** Tells you the complex spherical harmonic at one point on the sphere, as a real part and an imaginary part.
+
+**Ada call:** in the package `Ricemath_Orthopoly_Assoc_Legendre`.
+
+```ada
+procedure Complex_Spherical_Harmonic (L : Natural; M : Integer; Theta : Base.Real; Phi : Base.Real; Sign : Phase; Re, Im : out Base.Real; Result : out Base.Error);
+```
+
+**Inputs:** `L` the degree and `M` the signed order with `abs M` not above `L`. `Theta` is the colatitude from 0 to pi. `Phi` is the azimuth, any finite value.
+
+**Units:** `Theta` and `Phi` are in radians.
+
+**Result:** `Re` and `Im`. On error both are 0.
+
+**Errors:** `L` above `Max_Order` (name `l`), `abs M` above `L` (name `m`), `Theta` (name `theta`), `Phi` not finite (name `phi`).
+
+**Example:**
+
+```ada
+declare
+   Re, Im  : Base.Real;
+   Failure : Base.Error;
+begin
+   Pkg.Complex_Spherical_Harmonic (1, 1, 0.5, 0.2, Pkg.Condon_Shortley, Re, Im, Failure);
+end;
+```
+
+### Real_Spherical_Harmonic
+
+**In plain words:** Tells you the real spherical harmonic at one point on the sphere: the cosine form for a positive order and the sine form for a negative order.
+
+**Ada call:** in the package `Ricemath_Orthopoly_Assoc_Legendre`.
+
+```ada
+function Real_Spherical_Harmonic (L : Natural; M : Integer; Theta : Base.Real; Phi : Base.Real; Sign : Phase) return Base.Value_Result;
+```
+
+**Inputs:** the same as `Complex_Spherical_Harmonic`.
+
+**Units:** `Theta` and `Phi` are in radians.
+
+**Result:** The value.
+
+**Errors:** the same as `Complex_Spherical_Harmonic`.
+
+**Example:**
+
+```ada
+declare
+   R : constant Base.Value_Result := Pkg.Real_Spherical_Harmonic (1, -1, 0.5, 0.2, Pkg.Omitted);
+begin
+   null;
+end;
+```
+
 ## Not in the Ada library
 
 The Gauss rules of all classical weights are in this library, with `Gauss_Lobatto_Legendre` and `Gauss_Radau_Legendre`.
