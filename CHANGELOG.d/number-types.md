@@ -1,0 +1,1 @@
+- Rust: new exact input numbers for the `_ratio` forms: `ExactNumber` for `i32`, `u32`, `i64`, `u64`, `Fraction` and a pair `(i64, i64)` of numerator and denominator; an integer that `f64` cannot hold is refused, not rounded.

@@ -9,6 +9,8 @@
 //!
 //! Routines are available at the crate root and through their public modules.
 //!
+//! The `_f32` forms take `f32`. The `_ratio` forms take integers and exact ratios ([`ExactNumber`]).
+//!
 //! ```
 //! use ricemath_orthopoly::{
 //!     hermite_h, gen_laguerre_l, jacobi_p, recurrence_coefficients, gauss_legendre,
@@ -40,6 +42,7 @@
 mod error;
 mod family;
 mod float;
+mod number;
 mod recur;
 #[cfg(feature = "simd")]
 #[cfg_attr(
@@ -73,6 +76,7 @@ pub mod zernike;
 pub use error::{Error, MAX_ORDER};
 pub use family::Family;
 pub use float::Float;
+pub use number::ExactNumber;
 
 // Root-level re-exports of the public routines.
 pub use chebyshev::{
