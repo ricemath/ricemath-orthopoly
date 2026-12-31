@@ -65,13 +65,17 @@ if (process.argv[2] === '--check-workflows') {
 
   function prerequisiteCase({ missingTool, missingTarget, rustupFails = false, missingHeader = false,
     missingPytest = false, missingTools = [], missingModule, aunitFails = false,
-    aunitFallback = false, gnatcheckPlace = false, missingMsrv = false, missingJs = false } = {}) {
+    aunitFallback = false, gnatcheckPlace = false, missingMsrv = false, missingJs = false, presentLanguages = [] } = {}) {
     const folder = mkdtempSync(join(tmpdir(), 'gate-prerequisites-'));
     try {
       const bin = join(folder, 'bin');
       mkdirSync(bin);
       if (!missingHeader) writeFileSync(join(folder, 'Python.h'), '');
       mkdirSync(join(folder, 'tools'));
+      for (const language of presentLanguages) {
+        mkdirSync(join(folder, language));
+        writeFileSync(join(folder, language, 'gate.sh'), '');
+      }
       // Run the real prerequisite prefix only: no build or gate step is executed.
       const prefix = readFileSync(join(root, 'tools/gate.sh'), 'utf8').split('\n# A review names')[0];
       writeFileSync(join(folder, 'tools/gate.sh'), `${prefix}\nprintf 'PREREQUISITES OK\\n'\n`);
@@ -130,6 +134,10 @@ if (process.argv[2] === '--check-workflows') {
   });
   test('missing pytest fails before cargo', () => {
     expectFailure(prerequisiteCase({ missingPytest: true }), 'Python module pytest');
+  });
+  test('present language compilers are included in the aggregate failure', () => {
+    const result = prerequisiteCase({ presentLanguages: ['kotlin', 'php', 'swift'], missingTool: 'cc' });
+    for (const tool of ['kotlinc', 'php', 'swift', 'cc']) expectFailure(result, tool);
   });
   test('all missing programs are reported in one run', () => {
     const result = prerequisiteCase({ missingTools: ['cc', 'mkoctfile', 'wine'] });
