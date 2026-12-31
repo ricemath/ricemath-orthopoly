@@ -10,7 +10,11 @@ There is no second wrapper. The namespace is `RiceMath.Orthopoly` and the class 
 
 ## Install
 
-The package is not on NuGet. Build it from the source. Use the .NET 10 SDK and a Rust toolchain.
+```text
+dotnet add package RiceMath.Orthopoly --version 0.1.2
+```
+
+If the registry does not have this version, build it from the source. Use the .NET 10 SDK and a Rust toolchain.
 
 1. Build the C library from the root of a copy of this repository:
 
