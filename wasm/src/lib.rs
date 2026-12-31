@@ -643,7 +643,7 @@ mod tests {
                     assert_eq!(bits(&be), bits(&eb));
                 }
             }
-            fn rejection_and_memory_checks() {
+            fn rejection_checks() {
                 let (a, b, x): ($t, $t, $t) =
                     (0.5, -0.25, 0.3);
                 let bits = |xs: &[$t]| xs.iter().map(|x| x.to_bits()).collect::<Vec<_>>();
@@ -711,6 +711,8 @@ mod tests {
                 assert_eq!(bits(&pair()), old);
                 assert_eq!((error_record()).status, 1);
                 assert_eq!(error_name().as_slice(), b"x");
+            }
+            fn memory_and_metadata_checks() {
                 let p = rm_orthopoly_wasm_alloc(64);
                 assert!(!p.is_null());
                 assert_eq!(p as usize % 8, 0);
@@ -767,7 +769,8 @@ mod tests {
             series_checks();
             quadrature_checks();
             discrete_checks();
-            rejection_and_memory_checks();
+            rejection_checks();
+            memory_and_metadata_checks();
         }};
     }
     #[test]
