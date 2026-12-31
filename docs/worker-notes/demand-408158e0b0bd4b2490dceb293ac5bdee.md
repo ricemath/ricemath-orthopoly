@@ -6,3 +6,4 @@ Reproduced the stale skip-count failure; Excel ESLint is already retained. Updat
 Prerequisite regression tests: 77 passed. Lint script Rust tests: 5 passed. Started complete lint and packaged-crate checks; preserving the strict Excel gate command.
 Packaged crate: all 5 lint_script tests passed with the missing-tools-folder guard. Shell syntax, joined-parts consistency and diff whitespace checks passed; complete language lint remains in progress.
 Verified the base-to-head diff retains the exact Excel ESLint gate command. The corrected prerequisite assertion also rejects any SKIPPED path in the shared lint script.
+Lint policy check passed with the existing exception baseline unchanged. Full lint has completed C, WebAssembly and Go without findings; waiting for the remaining languages.
