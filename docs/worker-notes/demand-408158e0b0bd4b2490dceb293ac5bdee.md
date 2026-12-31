@@ -3,3 +3,5 @@ I will preserve the existing acceptance criteria and avoid Rust library changes.
 I will run focused prerequisite and lint regression tests, plus the complete lint script.
 The full gate is reserved for factory validation under this session's explicit limit.
 Reproduced the stale skip-count failure; Excel ESLint is already retained. Updated the prerequisite test to require MATLAB linters and recognize only the remaining optional compilation steps.
+Prerequisite regression tests: 77 passed. Lint script Rust tests: 5 passed. Started complete lint and packaged-crate checks; preserving the strict Excel gate command.
+Packaged crate: all 5 lint_script tests passed with the missing-tools-folder guard. Shell syntax, joined-parts consistency and diff whitespace checks passed; complete language lint remains in progress.
