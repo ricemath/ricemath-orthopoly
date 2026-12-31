@@ -177,19 +177,7 @@ pub(crate) fn check_rule(
     let at = format!("{} a={:?} b={:?} n={}", g.name, g.a, g.b, g.n());
     let n = g.n();
     report.rules += 1;
-    let lengths = [
-        y_x.len(),
-        y_w.len(),
-        g.w.len(),
-        g.kx.len(),
-        g.kw.len(),
-        g.x_ref.len(),
-        g.w_ref.len(),
-    ];
-    if lengths.iter().any(|&len| len != n) {
-        failures.push(format!(
-            "{at}: node and weight arrays must all have length {n}: {lengths:?}"
-        ));
+    if !check_lengths(g, y_x, y_w, &at, failures) {
         return;
     }
     let ends = g.name.contains("lobatto") || g.name.contains("radau");
@@ -258,6 +246,26 @@ pub(crate) fn check_rule(
         }
     }
     check_moments(g, y_x, y_w, e, &at, report, failures);
+}
+
+fn check_lengths(g: &Rule, y_x: &[f64], y_w: &[f64], at: &str, failures: &mut Vec<String>) -> bool {
+    let n = g.n();
+    let lengths = [
+        y_x.len(),
+        y_w.len(),
+        g.w.len(),
+        g.kx.len(),
+        g.kw.len(),
+        g.x_ref.len(),
+        g.w_ref.len(),
+    ];
+    if lengths.iter().any(|&len| len != n) {
+        failures.push(format!(
+            "{at}: node and weight arrays must all have length {n}: {lengths:?}"
+        ));
+        return false;
+    }
+    true
 }
 
 fn check_moments(
