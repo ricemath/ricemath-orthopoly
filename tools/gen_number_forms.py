@@ -26,7 +26,6 @@ COLUMNS = (
     "reason",
 )
 HEAD = "\t".join(COLUMNS) + "\n"
-FORM = re.compile(r"_(u|propagate|budget|f32|ratio)$")
 # Include callback bounds such as `<F: Fn(f64) -> f64>` in the generic clause.
 FUNCTION = re.compile(r"^pub (?:const )?fn (\w+)(<(?:[^()]|\([^()]*\))*?>)?\(", re.MULTILINE)
 
