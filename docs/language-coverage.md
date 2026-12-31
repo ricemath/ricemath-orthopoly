@@ -10,6 +10,9 @@ An empty table is good: it means that each language has each function or has it 
 
 | language | function | reason |
 | --- | --- | --- |
+| go | family_check | the name is Family.Check |
+| go | family_is_symmetric | the name is Family.IsSymmetric |
+| go | family_support | the name is Family.Support |
 
 `tools/language_gaps/LANGUAGE.txt`: change only the file of your language, with
 `python3 -I tools/check_language_functions.py --write`. After a merge conflict in
