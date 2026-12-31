@@ -3,3 +3,4 @@ Add regression coverage for strict validation, shrinking writes, and independent
 Preserve every existing gap pair and update conflict instructions.
 Run focused checker and Rust parity tests; the full gate belongs to merge tests.
 Added temporary-tree Rust regression tests before changing the checker; next run them against the old format.
+Red test run: five format regressions failed, one strict-check test passed. Migrated exactly 1179 pairs with equality asserted; checker now reads per-language files.
