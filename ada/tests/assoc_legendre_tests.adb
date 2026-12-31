@@ -20,8 +20,11 @@ package body Assoc_Legendre_Tests is
    is (if Phase = A.Omitted and then M mod 2 = 1 then -1.0 else 1.0);
 
    Item : constant Table := Read ("tests/fixtures/assoc_legendre.tsv");
-   Cols : constant array (1 .. 3) of access constant String :=
-     [new String'("plain"), new String'("orthonormal"), new String'("schmidt")];
+   function Column_Name (K : Positive) return String
+   is (case K is
+         when 1      => "plain",
+         when 2      => "orthonormal",
+         when others => "schmidt");
 
    procedure Row_Check (Row : Positive) is
       Is_Value : constant Boolean := Field (Item, Row, "kind") = "val";
@@ -53,11 +56,11 @@ package body Assoc_Legendre_Tests is
                     (L, M, Arg, Phase).Derivative];
             end if;
             for K in Got'Range loop
-               if Field (Item, Row, Cols (K).all) /= "NA" then
+               if Field (Item, Row, Column_Name (K)) /= "NA" then
                   Assert
                     (Close
                        (Got (K),
-                        S * Numeric_Field (Item, Row, Cols (K).all),
+                        S * Numeric_Field (Item, Row, Column_Name (K)),
                         Slack),
                      "row" & Row'Image & " col" & K'Image);
                end if;
@@ -110,7 +113,7 @@ package body Assoc_Legendre_Tests is
         (Failed.Kind = Ricemath_Orthopoly_Errors.Length_Mismatch
          and Failed.Name = "out",
          "length");
-      --  Given Y_0^0, when evaluated, then it is 1 / sqrt (4 pi), no imaginary part.
+      --  Given Y_0^0, when evaluated, then it is 1 / sqrt (4 pi), real.
       A.Complex_Spherical_Harmonic
         (0, 0, 0.7, 0.2, A.Condon_Shortley, Re, Im, Failed);
       Assert
@@ -128,7 +131,7 @@ package body Assoc_Legendre_Tests is
            (abs (Nr - Pr) < 1.0e-14 and abs (Ni + Pi_V) < 1.0e-14, "conj");
          Assert
            (abs (A.Real_Spherical_Harmonic (3, 2, 0.9, 1.1, A.Omitted).Value
-                 - 2.0 ** 0.5 * Pr) < 1.0e-14,
+                 - 1.414_213_562_373_095_1 * Pr) < 1.0e-14,
             "real");
       end;
       Assert
