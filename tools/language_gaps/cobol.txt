@@ -1,0 +1,19 @@
+# Functions of the C header that this language does not have yet. Write them; add no line.
+chebyshev_t_f32_u
+chebyshev_t_with_derivative_f32_u
+chebyshev_u_f32_u
+chebyshev_u_with_derivative_f32_u
+gegenbauer_c_f32_u
+gegenbauer_c_with_derivative_f32_u
+gen_laguerre_l_f32_u
+gen_laguerre_l_with_derivative_f32_u
+hermite_h_f32_u
+hermite_h_with_derivative_f32_u
+hermite_he_f32_u
+hermite_he_with_derivative_f32_u
+jacobi_p_f32_u
+jacobi_p_with_derivative_f32_u
+laguerre_l_f32_u
+laguerre_l_with_derivative_f32_u
+legendre_p_f32_u
+legendre_p_with_derivative_f32_u
