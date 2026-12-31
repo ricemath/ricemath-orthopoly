@@ -11,11 +11,13 @@ const LIB_FILE: &str = "libricemath_orthopoly_capi.so";
 const BUILD_HOST: &str = env!("BUILD_HOST");
 const BUILD_TARGET: &str = env!("BUILD_TARGET");
 
-/// The target folder: CARGO_TARGET_DIR, or target/ of the workspace.
+/// The target folder: `CARGO_TARGET_DIR`, or target/ of the workspace.
 fn target_base() -> PathBuf {
     match std::env::var_os("CARGO_TARGET_DIR") {
         Some(dir) => PathBuf::from(dir),
-        None => Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join("target"),
+        None => Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("..")
+            .join("target"),
     }
 }
 
@@ -51,7 +53,9 @@ fn shared_library() -> Result<Option<PathBuf>, String> {
         return Ok(Some(lib));
     }
     if cfg!(target_env = "musl") || BUILD_TARGET != BUILD_HOST {
-        println!(
+        use std::io::Write;
+        let _ = writeln!(
+            std::io::stderr(),
             "soname: no {LIB_FILE} for this musl or cross-built test; the SONAME check is skipped"
         );
         return Ok(None);
