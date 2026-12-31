@@ -30,6 +30,10 @@ def test_wheel() -> None:
             second=True,
         )
         equal(package + "py.typed" in names, second=True)
+        equal(
+            archive.read(package + "assistant.json"),
+            (ROOT / "docs/assistant/functions.json").read_bytes(),
+        )
         (metadata_name,) = [name for name in names if name.endswith(".dist-info/METADATA")]
         metadata = Parser().parsestr(archive.read(metadata_name).decode())
         cargo = tomllib.loads((ROOT / "python" / "pyo3" / "Cargo.toml").read_text())

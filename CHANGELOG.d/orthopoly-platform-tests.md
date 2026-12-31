@@ -1,0 +1,1 @@
+- The SONAME test finds the shared library in the target folder (with and without the target-triple folder) and skips with a printed line on musl and cross-built tests when no library exists; the Alpine job builds the C library before its tests.

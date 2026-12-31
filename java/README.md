@@ -9,7 +9,24 @@ It needs Java 22 or later and no third-party Java package.
 
 ## Install
 
-The package is not on Maven Central yet. Until then, build it from the source.
+Maven:
+
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-orthopoly</artifactId>
+  <version>0.1.2</version>
+</dependency>
+```
+
+Gradle:
+
+```groovy
+implementation 'com.ricemath:ricemath-orthopoly:0.1.2'
+```
+
+If the registry does not have this version, build it from the source.
+
 You need Java 22 or later and a Rust toolchain. Run these steps in a copy of this repository.
 
 1. Build the C library:
@@ -29,26 +46,7 @@ jar --create --file orthopoly.jar -C classes .
 3. Run your program with the system property `ricemath.orthopoly.lib` set to the full path of the C library
 (in `target/release/` of the copy).
 
-When the package is on Maven Central, this command installs it:
-
-The jar from Maven Central will hold the C library for each platform,
-so there will be no C library to install.
-
-Maven:
-
-```xml
-<dependency>
-  <groupId>com.ricemath</groupId>
-  <artifactId>ricemath-orthopoly</artifactId>
-  <version>0.1.2</version>
-</dependency>
-```
-
-Gradle:
-
-```groovy
-implementation 'com.ricemath:ricemath-orthopoly:0.1.2'
-```
+The jar holds the C library for each platform, so there is no C library to install.
 
 Platforms in the jar (`native/<os>-<arch>/`): `linux-x86_64`, `linux-aarch64`,
 `macos-x86_64`, `macos-aarch64`, `windows-x86_64`.

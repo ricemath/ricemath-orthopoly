@@ -9,7 +9,11 @@ It needs no third-party package. The namespace is `RiceMath.Orthopoly` and the s
 
 ## Install
 
-The package is not on NuGet yet. Build it from the source. These steps work today. Use the .NET 10 SDK and a Rust toolchain.
+```text
+dotnet add package RiceMath.Orthopoly --version 0.1.2
+```
+
+If the registry does not have this version, build it from the source. Use the .NET 10 SDK and a Rust toolchain.
 
 1. Build the C library from the root of a copy of this repository:
 
@@ -33,22 +37,11 @@ dotnet add reference csharp/src/RiceMath.Orthopoly.csproj
 (in `target/release/` of the copy). The C library is `libricemath_orthopoly_capi.so` on Linux,
 `libricemath_orthopoly_capi.dylib` on macOS and `ricemath_orthopoly_capi.dll` on Windows.
 
-When the package is on NuGet, this command installs it:
-
-```text
-dotnet add package RiceMath.Orthopoly
-```
 
 The package holds the assembly and the C library for each platform
 (`runtimes/<rid>/native/`): `linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64`, `win-x64` and `win-arm64`.
 It has no package dependency, and you install no C library. The loader finds the library with no setting.
-`bash csharp/pack.sh` builds the package and replays the stored test data from it. The upload is done by another
-repository; this repository only builds and tests the package.
-
-The loader looks for the C library in this order:
-the file named by the environment variable `RICEMATH_ORTHOPOLY_LIB`,
-then the library next to the assembly (the package folder `runtimes/<rid>/native`), then the system search path.
-When none works, the error names the variable and the file name that it expected.
+`bash csharp/pack.sh` builds the package and replays the stored tests.
 
 ## Example
 
