@@ -3,10 +3,16 @@
 Each language folder of this library (WebAssembly, Python, Go, Ada, R, Java, C#, Fortran, COBOL, Perl,
 MATLAB and Excel) should have the same functions as the C header. This page lists the functions that a
 language cannot have, and the reason. A function that is only not written yet is not on this page: it is
-in `tools/language_gaps.txt`, and that list only becomes shorter. The check `tools/check_language_functions.py`
-reads both files.
+in `tools/language_gaps/LANGUAGE.txt`, one sorted file for each language with gaps. These lists only
+become shorter. The check `tools/check_language_functions.py` reads these files and this table.
 
 An empty table is good: it means that each language has each function or has it in the gap list.
 
 | language | function | reason |
 | --- | --- | --- |
+
+`tools/language_gaps/LANGUAGE.txt`: change only the file of your language, with
+`python3 -I tools/check_language_functions.py --write`. After a merge conflict in
+`tools/language_gaps.txt` or in this folder: take the version of the base (when the base does not
+have the file, `git rm` it), then run the same command. Never join both sides: this brings back
+lines of finished functions.

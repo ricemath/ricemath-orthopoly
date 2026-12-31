@@ -1,0 +1,1 @@
+- Split pending language coverage into `tools/language_gaps/LANGUAGE.txt`, preserving all 1,179 language/function pairs. The checker updates only changed language lists, removes completed lists, and rejects obsolete or unknown files. Added regression tests for strict checks, shrinking writes, and independent Git merges, plus conflict recovery instructions.
