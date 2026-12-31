@@ -70,6 +70,7 @@ lint_go() {
 
 lint_ada() {
     need gnatcheck || return 1
+    export GPR_PROJECT_PATH="/usr/share/gpr${GPR_PROJECT_PATH:+:$GPR_PROJECT_PATH}"
     nice -n 10 gnatcheck -P ada/ricemath_orthopoly.gpr -U -j2 -rules -from=gnatcheck.rules || return 1
     nice -n 10 gnatcheck -P ada/tests/tests.gpr -U -j2 -rules -from=../gnatcheck.rules
 }
@@ -92,7 +93,7 @@ lint_java() {
 
 lint_csharp() {
     need dotnet || return 1
-    DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 dotnet format whitespace csharp --folder --verify-no-changes
+    DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 dotnet format csharp/tests/RiceMath.Orthopoly.Tests.csproj --verify-no-changes --no-restore
 }
 
 lint_fortran() { # a file waits until the modules that it uses exist
