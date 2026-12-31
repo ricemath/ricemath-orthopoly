@@ -731,6 +731,7 @@ for path in sorted(Path("excel").rglob("*")):
         ):
             raise SystemExit(f"{path}:{line_number}: lint exception needs a named rule and ' -- ' reason")
 EXCEL_PY
+eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
 prettier --config excel/package.json --check excel
 
 step "Excel: manifest check"

@@ -1,1 +1,2 @@
 - New script `tools/lint.sh`: one lint for the languages other than Rust and Python. With no argument it lints only the languages that the branch changed; the gate runs `sh tools/lint.sh --all`. A missing tool is an error. The lint commands of Ada, Go, Perl, MATLAB and Excel moved from `tools/gate.sh` into it.
+- Retain the strict Excel ESLint command in its original gate section as well as the shared lint script, with a regression test for the gate command.

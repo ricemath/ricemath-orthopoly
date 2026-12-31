@@ -152,3 +152,19 @@ fn a_missing_tool_is_an_error() {
         "{text}"
     );
 }
+
+#[test]
+fn the_excel_gate_keeps_its_strict_eslint_check() {
+    let repo = Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !repo.join("tools").is_dir() {
+        println!("no tools/ folder (crate file): Excel gate check skipped");
+        return;
+    }
+    let gate = fs::read_to_string(repo.join("tools/gate.sh")).expect("tools/gate.sh is missing");
+    assert!(
+        gate.lines().any(|line| {
+            line == "eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests"
+        }),
+        "the Excel gate must retain its strict ESLint command"
+    );
+}
