@@ -1,7 +1,0 @@
-ORTHOPOLY-TESTS-RUN-ON-WINDOWS-ALPINE-AND-EMULATED-SYSTEMS: fix soname test lints and build the C library first
-
-- capi/tests/soname.rs: rustfmt layout, doc backticks, and the skip line goes to stderr
-  (no print lint exception added). The search order and the musl/cross skip were already present.
-- .github/workflows/release.yml: build the C library before the workspace tests.
-
-Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
