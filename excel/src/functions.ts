@@ -433,6 +433,31 @@ function family(code: number, a: number, b: number): Family {
   throw new OrthopolyError(STATUS.UNKNOWN_FAMILY, undefined, "family", "unknown family number");
 }
 /**
+ * Check that the parameters of an orthogonal family are valid.
+ * @customfunction FAMILY_CHECK
+ * @param code Family number: 0 Legendre, 1 Chebyshev T, 2 Chebyshev U, 3 Hermite H, 4 Hermite He, 5 Laguerre, 6 Gegenbauer, 7 Jacobi.
+ * @param a Optional dimensionless first parameter: alpha (5, 7) or lambda (6).
+ * @param b Optional dimensionless beta of Jacobi.
+ * @returns Dimensionless 1 when valid; an Excel error otherwise.
+ */
+export function family_check(code: number, a = 0, b = 0): number {
+  return call((): number => {
+    engine().f64.familyCheck(family(code, a, b));
+    return 1;
+  });
+}
+/**
+ * Check whether the weight of an orthogonal family is symmetric about zero.
+ * @customfunction FAMILY_IS_SYMMETRIC
+ * @param code Family number: 0 Legendre, 1 Chebyshev T, 2 Chebyshev U, 3 Hermite H, 4 Hermite He, 5 Laguerre, 6 Gegenbauer, 7 Jacobi.
+ * @param a Optional dimensionless first parameter: alpha (5, 7) or lambda (6).
+ * @param b Optional dimensionless beta of Jacobi.
+ * @returns Dimensionless 1 for a symmetric weight, 0 otherwise.
+ */
+export function family_is_symmetric(code: number, a = 0, b = 0): number {
+  return call((): number => Number(engine().f64.familyIsSymmetric(family(code, a, b))));
+}
+/**
  * Give the monic recurrence coefficients of one orthogonal family.
  * @customfunction RECURRENCE_COEFFICIENTS
  * @param code Family number: 0 Legendre, 1 Chebyshev T, 2 Chebyshev U, 3 Hermite H, 4 Hermite He, 5 Laguerre, 6 Gegenbauer, 7 Jacobi.

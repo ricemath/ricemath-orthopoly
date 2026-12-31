@@ -28,11 +28,8 @@ chebyshev_u_with_derivative_f32_u
 chebyshev_u_with_derivative_propagate
 chebyshev_u_with_derivative_propagate_f32
 complex_spherical_harmonic_f32
-family_check
 family_check_f32
-family_is_symmetric
 family_is_symmetric_f32
-family_support
 family_support_f32
 gauss_chebyshev_t_f32
 gauss_chebyshev_u_f32
@@ -121,7 +118,6 @@ recurrence_table_f32
 stieltjes_f32
 zernike_f32
 zernike_fit_f32
-zernike_fit_work_len
 zernike_radial_f32
 zernike_radial_with_derivative_f32
 zernike_rms_f32

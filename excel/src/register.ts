@@ -50,6 +50,8 @@ const FUNCTIONS: Record<string, (...args: never[]) => unknown> = {
   GAUSS_LEGENDRE: f.gauss_legendre,
   GAUSS_LOBATTO_LEGENDRE: f.gauss_lobatto_legendre,
   GAUSS_RADAU_LEGENDRE: f.gauss_radau_legendre,
+  FAMILY_CHECK: f.family_check,
+  FAMILY_IS_SYMMETRIC: f.family_is_symmetric,
   RECURRENCE_COEFFICIENTS: f.recurrence_coefficients,
   RECURRENCE_TABLE: f.recurrence_table,
   GAUSS_HERMITE: f.gauss_hermite,

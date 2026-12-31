@@ -87,7 +87,7 @@ await test("Given functions.json, when the document is read, then it names every
   const unnamed = (id: string): boolean =>
     !text.includes(`| [\`ORTHOPOLY.${id}\`](#${id.toLowerCase()}) |`);
   assert.deepEqual(ids.filter(unnamed), []);
-  assert.equal(ids.length, 69);
+  assert.equal(ids.length, 71);
   assert.equal(all.length - ids.length, 18);
   const uncertain = all.filter((id: string): boolean => !ids.includes(id));
   assert.deepEqual(
