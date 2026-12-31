@@ -212,10 +212,10 @@ sub family_replay {
     my ( $bad, $count ) = ( 0, 0 );
     for my $row ( rows($path) ) {
         my ( $key, $bits ) = @{$row};
-        next if $key !~ m{\Abits[|]Family::support/([^/]+)/f640\z}xms;
-        my $family = $1;
-        my $out    = invoke( 'family_support', $family );
-        my $got    = join q{,}, map { unpack 'H*', pack 'd>', $out->{$_} } qw(lo hi);
+        my ($family) = $key =~ m{\Abits[|]Family::support/([^/]+)/f640\z}xms;
+        next if !defined $family;
+        my $out = invoke( 'family_support', $family );
+        my $got = join q{,}, map { unpack 'H*', pack 'd>', $out->{$_} } qw(lo hi);
         $bad++ if $got ne $bits;
         $bad++
             if defined invoke( 'family_check', $family eq 'gegenbauer' ? [ $family, 1 ] : $family );
