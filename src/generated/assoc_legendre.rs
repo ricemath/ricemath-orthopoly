@@ -82,45 +82,6 @@ pub fn assoc_legendre_p_schmidt_with_dtheta_ratio(
     super::assoc_legendre_p_schmidt_with_dtheta(l, m, number::real(theta, "theta")?, phase)
 }
 
-/// [`assoc_legendre_p_all`](super::assoc_legendre_p_all) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn assoc_legendre_p_all_ratio(
-    lmax: usize,
-    x: impl ExactNumber,
-    phase: Phase,
-    out: &mut [f64],
-) -> Result<(), Error> {
-    super::assoc_legendre_p_all(lmax, number::real(x, "x")?, phase, out)
-}
-
-/// [`assoc_legendre_p_orthonormal_all`](super::assoc_legendre_p_orthonormal_all) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn assoc_legendre_p_orthonormal_all_ratio(
-    lmax: usize,
-    x: impl ExactNumber,
-    phase: Phase,
-    out: &mut [f64],
-) -> Result<(), Error> {
-    super::assoc_legendre_p_orthonormal_all(lmax, number::real(x, "x")?, phase, out)
-}
-
-/// [`assoc_legendre_p_schmidt_all`](super::assoc_legendre_p_schmidt_all) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn assoc_legendre_p_schmidt_all_ratio(
-    lmax: usize,
-    x: impl ExactNumber,
-    phase: Phase,
-    out: &mut [f64],
-) -> Result<(), Error> {
-    super::assoc_legendre_p_schmidt_all(lmax, number::real(x, "x")?, phase, out)
-}
-
 /// [`complex_spherical_harmonic`](super::complex_spherical_harmonic) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
 ///
 /// # Errors
@@ -193,30 +154,6 @@ mod tests {
         assert_eq!(assoc_legendre_p_schmidt_with_dtheta_ratio(0, 0, 1_i64, Phase::Omitted), super::super::assoc_legendre_p_schmidt_with_dtheta(0, 0, 1.0, Phase::Omitted));
         let big = assoc_legendre_p_schmidt_with_dtheta_ratio(0, 0, 9_007_199_254_740_993_i64, Phase::Omitted);
         assert_eq!(big.err(), Some(number::refused("theta")));
-    }
-
-    #[test]
-    fn assoc_legendre_p_all_forms() {
-        let (mut out_f64, mut out_f32) = ([0.0; 6], [0.0; 6]);
-        assert_eq!(assoc_legendre_p_all_ratio(2, (1, 2), Phase::Omitted, &mut out_f64), super::super::assoc_legendre_p_all(2, 0.5, Phase::Omitted, &mut out_f64));
-        let big = assoc_legendre_p_all_ratio(2, 9_007_199_254_740_993_i64, Phase::Omitted, &mut out_f64);
-        assert_eq!(big.err(), Some(number::refused("x")));
-    }
-
-    #[test]
-    fn assoc_legendre_p_orthonormal_all_forms() {
-        let (mut out_f64, mut out_f32) = ([0.0; 6], [0.0; 6]);
-        assert_eq!(assoc_legendre_p_orthonormal_all_ratio(2, (1, 2), Phase::Omitted, &mut out_f64), super::super::assoc_legendre_p_orthonormal_all(2, 0.5, Phase::Omitted, &mut out_f64));
-        let big = assoc_legendre_p_orthonormal_all_ratio(2, 9_007_199_254_740_993_i64, Phase::Omitted, &mut out_f64);
-        assert_eq!(big.err(), Some(number::refused("x")));
-    }
-
-    #[test]
-    fn assoc_legendre_p_schmidt_all_forms() {
-        let (mut out_f64, mut out_f32) = ([0.0; 6], [0.0; 6]);
-        assert_eq!(assoc_legendre_p_schmidt_all_ratio(2, (1, 2), Phase::Omitted, &mut out_f64), super::super::assoc_legendre_p_schmidt_all(2, 0.5, Phase::Omitted, &mut out_f64));
-        let big = assoc_legendre_p_schmidt_all_ratio(2, 9_007_199_254_740_993_i64, Phase::Omitted, &mut out_f64);
-        assert_eq!(big.err(), Some(number::refused("x")));
     }
 
     #[test]

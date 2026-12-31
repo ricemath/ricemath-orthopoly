@@ -27,18 +27,6 @@ pub fn gegenbauer_c_with_derivative_ratio(
     super::gegenbauer_c_with_derivative(n, number::real(lambda, "lambda")?, number::real(x, "x")?)
 }
 
-/// [`gegenbauer_c_all`](super::gegenbauer_c_all) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn gegenbauer_c_all_ratio(
-    lambda: impl ExactNumber,
-    x: impl ExactNumber,
-    out: &mut [f64],
-) -> Result<(), Error> {
-    super::gegenbauer_c_all(number::real(lambda, "lambda")?, number::real(x, "x")?, out)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -54,14 +42,6 @@ mod tests {
     fn gegenbauer_c_with_derivative_forms() {
         assert_eq!(gegenbauer_c_with_derivative_ratio(1, 1_i64, 1_i64), super::super::gegenbauer_c_with_derivative(1, 1.0, 1.0));
         let big = gegenbauer_c_with_derivative_ratio(1, 9_007_199_254_740_993_i64, 1_i64);
-        assert_eq!(big.err(), Some(number::refused("lambda")));
-    }
-
-    #[test]
-    fn gegenbauer_c_all_forms() {
-        let (mut out_f64, mut out_f32) = ([0.0; 3], [0.0; 3]);
-        assert_eq!(gegenbauer_c_all_ratio(1_i64, (1, 2), &mut out_f64), super::super::gegenbauer_c_all(1.0, 0.5, &mut out_f64));
-        let big = gegenbauer_c_all_ratio(9_007_199_254_740_993_i64, (1, 2), &mut out_f64);
         assert_eq!(big.err(), Some(number::refused("lambda")));
     }
 }

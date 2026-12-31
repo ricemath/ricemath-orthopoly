@@ -86,27 +86,6 @@ pub fn zernike_wavefront_with_gradient_ratio(
     super::zernike_wavefront_with_gradient(coeffs_f64, order, norm, number::real(x, "x")?, number::real(y, "y")?)
 }
 
-/// [`zernike_fit`](super::zernike_fit) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-/// `work` has a place for each number of the lists.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn zernike_fit_ratio(
-    order: IndexOrder,
-    norm: Normalisation,
-    xs: &[impl ExactNumber],
-    ys: &[impl ExactNumber],
-    values: &[impl ExactNumber],
-    coeffs: &mut [f64],
-    work: &mut [f64],
-    work_f64: &mut [f64],
-) -> Result<(), Error> {
-    let (xs_f64, work_f64) = number::fill(xs, work_f64, "xs")?;
-    let (ys_f64, work_f64) = number::fill(ys, work_f64, "ys")?;
-    let (values_f64, _work_f64) = number::fill(values, work_f64, "values")?;
-    super::zernike_fit(order, norm, xs_f64, ys_f64, values_f64, coeffs, work)
-}
-
 /// [`zernike_rms`](super::zernike_rms) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
 /// `work` has a place for each number of the lists.
 ///
@@ -179,15 +158,6 @@ mod tests {
         assert_eq!(zernike_wavefront_with_gradient_ratio(&[0_i64, 0_i64, 2_i64], IndexOrder::Osa, Normalisation::Unit, (1, 2), 0_i64, &mut [0.0; 64]), super::super::zernike_wavefront_with_gradient(&[0.0, 0.0, 2.0], IndexOrder::Osa, Normalisation::Unit, 0.5, 0.0));
         let big = zernike_wavefront_with_gradient_ratio(&[9_007_199_254_740_993_i64, 0_i64, 2_i64], IndexOrder::Osa, Normalisation::Unit, (1, 2), 0_i64, &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("coeffs")));
-    }
-
-    #[test]
-    fn zernike_fit_forms() {
-        let (mut coeffs_f64, mut coeffs_f32) = ([0.0; 1], [0.0; 1]);
-        let (mut work_f64, mut work_f32) = ([0.0; 4], [0.0; 4]);
-        assert_eq!(zernike_fit_ratio(IndexOrder::Osa, Normalisation::Unit, &[0_i64], &[0_i64], &[1_i64], &mut coeffs_f64, &mut work_f64, &mut [0.0; 64]), super::super::zernike_fit(IndexOrder::Osa, Normalisation::Unit, &[0.0], &[0.0], &[1.0], &mut coeffs_f64, &mut work_f64));
-        let big = zernike_fit_ratio(IndexOrder::Osa, Normalisation::Unit, &[9_007_199_254_740_993_i64], &[0_i64], &[1_i64], &mut coeffs_f64, &mut work_f64, &mut [0.0; 64]);
-        assert_eq!(big.err(), Some(number::refused("xs")));
     }
 
     #[test]

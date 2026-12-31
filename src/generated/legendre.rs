@@ -22,14 +22,6 @@ pub fn legendre_p_with_derivative_ratio(
     super::legendre_p_with_derivative(n, number::real(x, "x")?)
 }
 
-/// [`legendre_p_all`](super::legendre_p_all) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn legendre_p_all_ratio(x: impl ExactNumber, out: &mut [f64]) -> Result<(), Error> {
-    super::legendre_p_all(number::real(x, "x")?, out)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -45,14 +37,6 @@ mod tests {
     fn legendre_p_with_derivative_forms() {
         assert_eq!(legendre_p_with_derivative_ratio(2, 1_i64), super::super::legendre_p_with_derivative(2, 1.0));
         let big = legendre_p_with_derivative_ratio(2, 9_007_199_254_740_993_i64);
-        assert_eq!(big.err(), Some(number::refused("x")));
-    }
-
-    #[test]
-    fn legendre_p_all_forms() {
-        let (mut out_f64, mut out_f32) = ([0.0; 3], [0.0; 3]);
-        assert_eq!(legendre_p_all_ratio((1, 2), &mut out_f64), super::super::legendre_p_all(0.5, &mut out_f64));
-        let big = legendre_p_all_ratio(9_007_199_254_740_993_i64, &mut out_f64);
         assert_eq!(big.err(), Some(number::refused("x")));
     }
 }
