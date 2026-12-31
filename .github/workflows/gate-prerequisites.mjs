@@ -87,52 +87,33 @@ if (process.argv[2] === '--check-workflows') {
 
   function expectFailure(result, message) {
     assert.equal(result.status, 1, result.stderr);
-    assert.ok(result.stderr.includes(`gate: ERROR: ${message}`), result.stderr);
+    assert.ok(result.stderr.includes(`MISSING TOOL: ${message}`), result.stderr);
     assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|GATE GREEN|unexpected cargo invocation/);
   }
 
   for (const tool of tools) {
     test(`missing tool ${tool} fails before cargo`, () => {
-      expectFailure(prerequisiteCase({ missingTool: tool }), `required tool ${tool} is not installed`);
+      expectFailure(prerequisiteCase({ missingTool: tool }), tool);
     });
   }
   for (const target of targets) {
     test(`missing target ${target} fails before cargo`, () => {
-      expectFailure(prerequisiteCase({ missingTarget: target }), `required Rust target ${target} is not installed (rustup target add ${target})`);
+      expectFailure(prerequisiteCase({ missingTarget: target }), `Rust target ${target}`);
     });
   }
   test('rustup failure is reported before cargo', () => {
-    expectFailure(prerequisiteCase({ rustupFails: true }), 'cannot list installed Rust targets');
+    expectFailure(prerequisiteCase({ rustupFails: true }), 'Rust targets (rustup target list --installed)');
   });
   test('missing Python header fails before cargo', () => {
-    expectFailure(prerequisiteCase({ missingHeader: true }), 'required Python header Python.h is missing');
+    expectFailure(prerequisiteCase({ missingHeader: true }), 'Python.h');
   });
   test('missing pytest fails before cargo', () => {
-    expectFailure(prerequisiteCase({ missingPytest: true }), 'required Python module pytest is missing');
+    expectFailure(prerequisiteCase({ missingPytest: true }), 'Python module pytest');
   });
   test('gate has no missing-tool skip paths', () => {
     const gate = readFileSync(join(root, 'tools/gate.sh'), 'utf8');
     assert.doesNotMatch(gate, /\bhave(?:_go)?\b|qemu-aarch64-static/);
-    const skips = gate.split('\n').filter((line) => line.includes('SKIPPED'));
-    assert.equal(skips.length, 10);
-    assert.match(skips[0], /if \[ -z "\$C_FILES" \]; then echo "SKIPPED: no C files"/);
-    // The four optional MATLAB compilation steps may skip when their tool is missing.
-    const matlabSkips = [
-      /SKIPPED: mkoctfile is not installed/,
-      /SKIPPED: clang-tidy is not installed/,
-      /SKIPPED: cppcheck is not installed/,
-      /SKIPPED: octave or mkoctfile is not installed/,
-    ];
-    matlabSkips.forEach((pattern, index) => assert.match(skips[index + 1], pattern));
-    // The five XLL steps may skip when their tool or Rust target is missing.
-    const xllSkips = [
-      /SKIPPED: \$XLL_CC is not installed/,
-      /SKIPPED: Rust target \$XLL_TARGET is not installed/,
-      /SKIPPED: clang-tidy is not installed/,
-      /SKIPPED: cppcheck is not installed/,
-      /SKIPPED: wine is not installed/,
-    ];
-    xllSkips.forEach((pattern, index) => assert.match(skips[index + 5], pattern));
+    assert.doesNotMatch(gate, /SKIPPED|NOT RUN/);
     const lint = readFileSync(join(root, 'tools/lint.sh'), 'utf8');
     assert.match(lint, /need mh_style mh_lint mh_metric \|\| return 1/);
     assert.doesNotMatch(lint, /SKIPPED/);
