@@ -47,6 +47,9 @@ fn lists_are_complete() {
         eprintln!("number forms inventory skipped: docs/number-forms/ absent from package");
         return;
     }
+    for module in "assoc_legendre chebyshev discrete gauss_chebyshev gauss_classical gauss_legendre gauss_lobatto gegenbauer golub_welsch hermite jacobi laguerre legendre recurrence series zernike".split_whitespace() {
+        assert!(folder.join(format!("{module}.tsv")).is_file(), "{module}");
+    }
     for entry in std::fs::read_dir(folder).unwrap() {
         let path = entry.unwrap().path();
         if path.extension().is_none_or(|ext| ext != "tsv") {
