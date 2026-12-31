@@ -103,9 +103,6 @@ package body Ricemath_Orthopoly_Assoc_Legendre is
             / ((L2 - 3.0) * (Lf + Mf) * Dn)));
    end Coef;
 
-   type Sink_Access is
-     not null access procedure (L : Natural; Q, D : Real);
-
    --  Runs the recurrence of order M from M to L_End; calls Sink.
    procedure Column
      (Sc           : Scheme;
@@ -113,14 +110,14 @@ package body Ricemath_Orthopoly_Assoc_Legendre is
       M, L_End     : Natural;
       X, S         : Real;
       Dg           : Diagonal;
-      Sink         : Sink_Access);
+      Sink         : not null access procedure (L : Natural; Q, D : Real));
    procedure Column
      (Sc           : Scheme;
       Sg           : Phase;
       M, L_End     : Natural;
       X, S         : Real;
       Dg           : Diagonal;
-      Sink         : Sink_Access)
+      Sink         : not null access procedure (L : Natural; Q, D : Real))
    is
       Sgn            : constant Real :=
         (if Sg = Condon_Shortley and then M mod 2 = 1 then -1.0 else 1.0);

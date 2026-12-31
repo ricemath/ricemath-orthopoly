@@ -304,6 +304,7 @@ procedure Run_Tests is
      AUnit.Test_Caller (Chebyshev_Discrete_Tests.Test);
    package Golub_Caller is new AUnit.Test_Caller (Gegenbauer_Golub_Tests.Test);
    package Hermite_Caller is new AUnit.Test_Caller (Hermite_Jacobi_Tests.Test);
+   package Assoc_Caller is new AUnit.Test_Caller (Assoc_Legendre_Tests.Test);
    package Laguerre_Caller is new
      AUnit.Test_Caller (Laguerre_Legendre_Tests.Test);
    package Series_Caller is new
@@ -343,6 +344,9 @@ procedure Run_Tests is
       Result.Add_Test
         (Hermite_Caller.Create
            ("hermite jacobi replay", Hermite_Jacobi_Tests.Replay'Access));
+      Result.Add_Test
+        (Assoc_Caller.Create
+           ("assoc legendre replay", Assoc_Legendre_Tests.Replay'Access));
       Result.Add_Test
         (Laguerre_Caller.Create
            ("laguerre legendre replay",
