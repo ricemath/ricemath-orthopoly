@@ -75,8 +75,8 @@ pub mod zernike;
 
 pub use error::{Error, MAX_ORDER};
 pub use family::Family;
-pub use number::{ExactNumber, Fraction};
 pub use float::Float;
+pub use number::ExactNumber;
 
 // Root-level re-exports of the public routines.
 pub use chebyshev::{
