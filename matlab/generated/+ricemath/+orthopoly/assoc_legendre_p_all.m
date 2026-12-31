@@ -5,7 +5,7 @@ function result = assoc_legendre_p_all(lmax, x, phase)
 %   x: real scalar, dimensionless (double).
 %   phase: real scalar, dimensionless (int32_t).
 %   Slice lengths are inferred; n, m or len sizes the output columns.
-%   Packed index (l,m): l*(l+1)/2+m+1; length (lmax+1)*(lmax+2)/2.
+%   Packed index (l,m): l*(l+1)/2+m+1.
 %   Output: out; multiple fields form a struct.
 %   Single inputs select f32. Errors: ricemath:orthopoly:<C status name>.
 % Copyright (c) 2026 Kevin J. Rice

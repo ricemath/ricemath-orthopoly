@@ -6,5 +6,5 @@ function result = zernike_nm_to_osa(n, m)
 %   Output: j; multiple fields form a struct.
 %   Index results are double. Errors: ricemath:orthopoly:<C status name>.
 % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_orthopoly_call('zernike_nm_to_osa', false, double(n), double(m));
+    result = ricemath_orthopoly_call('zernike_nm_to_osa', false, n, m);
 end

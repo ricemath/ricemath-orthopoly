@@ -64,17 +64,21 @@ def measured_adapters(name: str, reals: int, outputs: int) -> list[str]:
         "double *g, uint32_t *note, rm_orthopoly_error *detail)"
     )
     return [
-        (f"static int32_t measured_{name}{head} {{\n"
-        f"    return rm_orthopoly_{name}_propagate(n, v, s, NULL, ov, os, note, g, detail);\n}}"),
-        (f"static int32_t measured_{name}_f32{head} {{\n"
-        f"    float fv[{reals}], fs[{reals}], fov[{outputs}], fos[{outputs}], fg[{grad}];\n"
-        f"    for (int i = 0; i < {reals}; ++i) {{ fv[i] = (float)v[i]; fs[i] = (float)s[i]; }}\n"
-        f"    const int32_t status = rm_orthopoly_{name}_propagate_f32(n, fv, fs, NULL, fov, fos, "
-        "note, fg, detail);\n"
-        f"    for (int i = 0; i < {outputs}; ++i) {{ ov[i] = (double)fov[i]; "
-        "os[i] = (double)fos[i]; }\n"
-        f"    for (int i = 0; i < {grad}; ++i) {{ g[i] = (double)fg[i]; }}\n"
-        "    return status;\n}"),
+        (
+            f"static int32_t measured_{name}{head} {{\n"
+            f"    return rm_orthopoly_{name}_propagate(n, v, s, NULL, ov, os, note, g, detail);\n}}"
+        ),
+        (
+            f"static int32_t measured_{name}_f32{head} {{\n"
+            f"    float fv[{reals}], fs[{reals}], fov[{outputs}], fos[{outputs}], fg[{grad}];\n"
+            f"    for (int i = 0; i < {reals}; ++i) {{ fv[i] = (float)v[i]; fs[i] = (float)s[i]; }}\n"
+            f"    const int32_t status = rm_orthopoly_{name}_propagate_f32(n, fv, fs, NULL, fov, fos, "
+            "note, fg, detail);\n"
+            f"    for (int i = 0; i < {outputs}; ++i) {{ ov[i] = (double)fov[i]; "
+            "os[i] = (double)fos[i]; }\n"
+            f"    for (int i = 0; i < {grad}; ++i) {{ g[i] = (double)fg[i]; }}\n"
+            "    return status;\n}"
+        ),
     ]
 
 
@@ -162,14 +166,14 @@ def add_work_length(
     )
     entries.append(
         '    {"zernike_fit_work_len", "n", 1, {"out"}, '
-        'call_zernike_fit_work_len, call_zernike_fit_work_len}'
+        "call_zernike_fit_work_len, call_zernike_fit_work_len}"
     )
     names.append(name)
     files[f"+ricemath/+orthopoly/{name}.m"] = (
         f"function result = {name}(ncoeffs)\n"
         "% ZERNIKE_FIT_WORK_LEN Number of real elements needed by the C fit workspace.\n"
         + COPYRIGHT
-        + f"    result = ricemath_orthopoly_call('{name}', false, double(ncoeffs));\nend\n"
+        + f"    result = ricemath_orthopoly_call('{name}', false, ncoeffs);\nend\n"
     )
 
 
@@ -220,7 +224,6 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
                 f"measured_{name}, measured_{name}_f32}}"
             )
         usage = ", ".join(n for _, n in inputs)
-        call_usage = ", ".join(f"double({n})" for _, n in inputs) if "_to_" in name else usage
         help_inputs = "".join(
             f"%   {n}: real "
             f"{'vector' if t.startswith('const') else 'scalar' if is_slice else 'array'}, "
@@ -229,20 +232,24 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
         )
         if is_slice:
             help_inputs += "%   Slice lengths are inferred; n, m or len sizes the output columns.\n"
-            if name.startswith("assoc_legendre"):
-                help_inputs += "%   Packed index (l,m): l*(l+1)/2+m+1; length (lmax+1)*(lmax+2)/2.\n"
-            if name == "zernike_fit":
-                help_inputs += "%   ncoeffs sizes the result; the gateway manages workspace.\n"
+            help_inputs += {
+                "zernike_fit": "%   ncoeffs sizes the result; workspace is managed by the gateway.\n",
+                "assoc_legendre_p_all": "%   Packed index (l,m): l*(l+1)/2+m+1.\n",
+                "assoc_legendre_p_orthonormal_all": "%   Packed index (l,m): l*(l+1)/2+m+1.\n",
+                "assoc_legendre_p_schmidt_all": "%   Packed index (l,m): l*(l+1)/2+m+1.\n",
+            }.get(name, "")
         files[f"+ricemath/+orthopoly/{name}.m"] = (
             f"function result = {name}({usage})\n% {name.upper()} C library binding.\n"
             f"%   result = ricemath.orthopoly.{name}({usage})\n{help_inputs}"
             f"%   Output: {', '.join(fields)}; multiple fields form a struct.\n"
-            + ("%   Index results are double. Errors: ricemath:orthopoly:<C status name>.\n"
-               if "_to_" in name else
-               "%   Single inputs select f32. Errors: ricemath:orthopoly:<C status name>.\n")
+            + (
+                "%   Index results are double. Errors: ricemath:orthopoly:<C status name>.\n"
+                if "_to_" in name
+                else "%   Single inputs select f32. Errors: ricemath:orthopoly:<C status name>.\n"
+            )
             + COPYRIGHT
             + f"    result = ricemath_orthopoly_call('{name}', {str(is_slice).lower()}, "
-            + f"{call_usage});\nend\n"
+            + f"{usage});\nend\n"
         )
     add_work_length(files, code, entries, names)
     for name in names[:3]:

@@ -84,7 +84,7 @@ static void store(const mxArray *output, size_t index, double value) {
 static void evaluate(const binding *entry, mxArray **result, int nrhs, const mxArray **prhs) {
     if ((size_t)(nrhs - 1) != strlen(entry->kinds) || nrhs < 2 || nrhs > 6 ||
         entry->fields < 1 || entry->fields > 3) { invalid(); return; }
-    const int single = validate_shapes(nrhs, prhs);
+    const int single = validate_shapes(nrhs, prhs) && strchr(entry->kinds, 'd') != NULL;
     const mxArray *shape = prhs[1];
     const size_t count = mxGetNumberOfElements(shape);
     const mxClassID precision = single ? mxSINGLE_CLASS : mxDOUBLE_CLASS;
