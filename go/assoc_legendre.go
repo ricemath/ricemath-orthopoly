@@ -176,7 +176,7 @@ func alCheckTheta[T Float](theta T) (x, s T, err error) {
 		return 0, 0, err
 	}
 	switch {
-	case theta < 0 || float64(theta) > math.Pi && theta != T(math.Pi):
+	case theta < 0 || theta > T(math.Pi):
 		return 0, 0, &InvalidInputError{"theta", "must be in [0, pi]"}
 	case theta == 0:
 		return 1, 0, nil
