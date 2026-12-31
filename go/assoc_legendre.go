@@ -43,10 +43,10 @@ type alDiag[T Float] struct {
 }
 
 func newAlDiag[T Float](sc scheme) alDiag[T] {
-	switch sc {
-	case schemeOrtho:
+	if sc == schemeOrtho {
 		return alDiag[T]{v: 1 / sqrt(T(4*T(math.Pi)))}
-	case schemeSchmidt:
+	}
+	if sc == schemeSchmidt {
 		return alDiag[T]{v: sqrt(T(0.5))}
 	}
 	return alDiag[T]{v: 1}

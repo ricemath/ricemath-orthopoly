@@ -24,7 +24,7 @@ func readAssoc(t *testing.T) []alRow {
 	if err != nil {
 		t.Fatal(err)
 	}
-	var rows []alRow
+	rows := make([]alRow, 0, len(table.Rows))
 	for _, r := range table.Rows {
 		row := alRow{kind: r[table.Col("kind")]}
 		l, m := mustFloat(t, r[table.Col("l")]), mustFloat(t, r[table.Col("m")])

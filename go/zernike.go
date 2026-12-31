@@ -213,15 +213,14 @@ func zTermXY[T Float](n, m, a int, x, y T, norm Normalisation) (z, zx, zy T) {
 }
 
 func zBlockOf(j int) int {
-	v := uint64(j)*8 + 1
-	r := uint64(math.Sqrt(float64(v)))
-	for r*r > v {
+	r := int((math.Sqrt(8*float64(j)+1) - 1) / 2)
+	for r*(r+1)/2 > j {
 		r--
 	}
-	for (r+1)*(r+1) <= v {
+	for (r+1)*(r+2)/2 <= j {
 		r++
 	}
-	return int((r - 1) / 2)
+	return r
 }
 
 func zLimitN(n int) (int, error) {
@@ -387,6 +386,11 @@ func ZernikeFit[T Float](order IndexOrder, norm Normalisation, xs, ys, values, c
 	}
 	work = work[:ZernikeFitWorkLen(nc)]
 	clear(work)
+	return zFitSolve(order, norm, xs, ys, values, coeffs, work)
+}
+
+func zFitSolve[T Float](order IndexOrder, norm Normalisation, xs, ys, values, coeffs, work []T) error {
+	nc := len(coeffs)
 	r, d, row := work[:nc*nc], work[nc*nc:nc*nc+nc], work[nc*nc+nc:nc*nc+2*nc]
 	for p, x := range xs {
 		y := ys[p]
@@ -425,7 +429,7 @@ func ZernikeFit[T Float](order IndexOrder, norm Normalisation, xs, ys, values, c
 	for i := nc - 1; i >= 0; i-- {
 		sum := d[i]
 		for j := i + 1; j < nc; j++ {
-			sum = sum - T(r[i*nc+j]*coeffs[j])
+			sum -= T(r[i*nc+j]*coeffs[j])
 		}
 		rii := r[i*nc+i]
 		if fabs(rii) <= tol {
