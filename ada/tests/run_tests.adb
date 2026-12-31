@@ -282,6 +282,7 @@ with Chebyshev_Discrete_Tests;
 with Crate_Tests;
 with Doc_Tests;
 with Gauss_Chebyshev_Tests;
+with Assoc_Legendre_Tests;
 with Gauss_Classical_Tests;
 with Gauss_Legendre_Tests;
 with Gegenbauer_Golub_Tests;
