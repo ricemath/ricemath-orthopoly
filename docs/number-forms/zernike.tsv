@@ -1,0 +1,15 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+zernike_radial	yes	native	-	rounded	yes		2, 0, 0.5_f64	?
+zernike_radial_with_derivative	yes	native	-	rounded	yes		2, 0, 0.5_f64	?
+zernike	yes	native	-	rounded	yes		2, 0, 1.0_f64, 0.3, Normalisation::Unit	?
+zernike_with_gradient	yes	native	-	rounded	yes		1, 1, 0.5_f64, 0.25, Normalisation::Unit	?
+osa_to_nm	-	-	-	-	-			no real number
+nm_to_osa	-	-	-	-	-			no real number
+noll_to_nm	-	-	-	-	-			no real number
+nm_to_noll	-	-	-	-	-			no real number
+zernike_wavefront	yes	native	-	rounded	yes		&[0.5_f64, 0.0, 0.0], IndexOrder::Osa, Normalisation::Unit, 0.3, 1.0	?
+zernike_wavefront_with_gradient	yes	native	-	rounded	yes		&[0.0_f64, 0.0, 2.0], IndexOrder::Osa, Normalisation::Unit, 0.5, 0.0	?
+zernike_fit_work_len	-	-	-	-	-			no real number
+zernike_fit	yes	native	-	rounded	yes		?	?
+zernike_rms	yes	native	-	rounded	yes		&[7.0_f64, 3.0, 4.0], IndexOrder::Osa, Normalisation::Orthonormal	?
+zernike_rms_total	yes	native	-	rounded	yes		&[3.0_f64, 4.0], IndexOrder::Noll, Normalisation::Orthonormal	?

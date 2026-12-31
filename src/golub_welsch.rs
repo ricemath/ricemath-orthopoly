@@ -273,6 +273,11 @@ fn christoffel<T: Float, F: Fn(usize) -> Result<(T, T), Error>>(
     Ok((q, dq, sum))
 }
 
+#[rustfmt::skip]
+#[path = "generated/golub_welsch.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::gauss_in_place;

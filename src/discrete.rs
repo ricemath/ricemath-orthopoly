@@ -275,3 +275,8 @@ pub fn lanczos<T: Float>(
     }
     Ok(())
 }
+
+#[rustfmt::skip]
+#[path = "generated/discrete.rs"]
+mod forms;
+pub use forms::*;

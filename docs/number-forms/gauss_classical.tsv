@@ -1,0 +1,7 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+gauss_hermite	-	native	-	-	-			no real number
+gauss_hermite_e	-	native	-	-	-			no real number
+gauss_laguerre	-	native	-	-	-			no real number
+gauss_gen_laguerre	yes	native	-	rounded	yes		?	?
+gauss_gegenbauer	yes	native	-	rounded	yes		?	?
+gauss_jacobi	yes	native	-	rounded	yes		?	?

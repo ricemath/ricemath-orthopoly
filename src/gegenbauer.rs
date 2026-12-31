@@ -193,3 +193,8 @@ pub fn gegenbauer_c_all<T: Float>(lambda: T, x: T, out: &mut [T]) -> Result<(), 
     recur::fill(x, out, |k| coef(k, lambda));
     Ok(())
 }
+
+#[rustfmt::skip]
+#[path = "generated/gegenbauer.rs"]
+mod forms;
+pub use forms::*;

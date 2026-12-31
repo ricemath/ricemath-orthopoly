@@ -778,3 +778,8 @@ pub fn real_spherical_harmonic<T: Float>(
         _ => T::TWO.sqrt() * p * s,
     })
 }
+
+#[rustfmt::skip]
+#[path = "generated/assoc_legendre.rs"]
+mod forms;
+pub use forms::*;

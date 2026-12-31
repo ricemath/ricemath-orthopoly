@@ -357,3 +357,8 @@ pub fn gen_laguerre_l_all<T: Float>(alpha: T, x: T, out: &mut [T]) -> Result<(),
     recur::fill(x, out, |k| coef(k, alpha));
     Ok(())
 }
+
+#[rustfmt::skip]
+#[path = "generated/laguerre.rs"]
+mod forms;
+pub use forms::*;

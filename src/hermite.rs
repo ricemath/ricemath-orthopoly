@@ -374,3 +374,8 @@ pub fn hermite_he_all<T: Float>(x: T, out: &mut [T]) -> Result<(), Error> {
     recur::fill(x, out, coef_he);
     Ok(())
 }
+
+#[rustfmt::skip]
+#[path = "generated/hermite.rs"]
+mod forms;
+pub use forms::*;

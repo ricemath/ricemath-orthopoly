@@ -174,6 +174,11 @@ pub fn legendre_p_all<T: Float>(x: T, out: &mut [T]) -> Result<(), Error> {
     Ok(())
 }
 
+#[rustfmt::skip]
+#[path = "generated/legendre.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::{legendre_p, legendre_p_all, legendre_p_with_derivative};
