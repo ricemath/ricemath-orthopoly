@@ -87,7 +87,13 @@ check_tools() {
 require_tool() { check_tools "$@" || exit 1; }
 require_target() { check_tools "target:$1" || exit 1; }
 
-require_tool aarch64-linux-gnu-gcc c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint gnat gprbuild gprls gnatformat gnatcheck gnatprove AUnit maturin node dotnet javac java javadoc python3 qemu-aarch64 R Rscript ruff rustup staticcheck tsc \
+# Only packages present in this checkout need their language tools.
+LANGUAGE_TOOLS=()
+[ ! -f kotlin/gate.sh ] || LANGUAGE_TOOLS+=(kotlinc)
+[ ! -f php/gate.sh ] || LANGUAGE_TOOLS+=(php)
+[ ! -f swift/gate.sh ] || LANGUAGE_TOOLS+=(swift)
+
+require_tool "${LANGUAGE_TOOLS[@]}" aarch64-linux-gnu-gcc c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint gnat gprbuild gprls gnatformat gnatcheck gnatprove AUnit maturin node dotnet javac java javadoc python3 qemu-aarch64 R Rscript ruff rustup staticcheck tsc \
   gfortran fpm cobc perl podchecker perlcritic perltidy prove make mkoctfile octave \
   mh_style mh_lint mh_metric eslint prettier x86_64-w64-mingw32-gcc wine \
   bash sh git find sort sed grep awk cat cmp cp diff dirname env head tail mkdir mktemp mv tar readlink realpath nice rm ls \
@@ -95,12 +101,6 @@ require_tool aarch64-linux-gnu-gcc c++ cargo cc clang-tidy cppcheck g++ gcc go g
   'perl:FFI::Platypus 2.00' perl:Test2::V0 perl:Perl::Tidy r:testthat r:codetools \
   js:typescript-eslint js:@types/node rustfmt clippy msrv /usr/aarch64-linux-gnu \
   target:aarch64-unknown-linux-gnu target:thumbv7em-none-eabihf target:wasm32-unknown-unknown target:x86_64-pc-windows-gnu
-# Only packages present in this checkout need their language tools.
-LANGUAGE_TOOLS=()
-[ ! -f kotlin/gate.sh ] || LANGUAGE_TOOLS+=(kotlinc)
-[ ! -f php/gate.sh ] || LANGUAGE_TOOLS+=(php)
-[ ! -f swift/gate.sh ] || LANGUAGE_TOOLS+=(swift)
-require_tool "${LANGUAGE_TOOLS[@]}"
 
 # A review names the base commit of the change: the steps of the languages that the change does not
 # touch are left out first. When a step of this shorter gate fails, the whole gate decides.
