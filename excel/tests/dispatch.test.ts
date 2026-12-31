@@ -98,6 +98,21 @@ const prerequisites = gate.slice(
 assert.ok(helpers.includes("require_tool()"));
 assert.ok(prerequisites.includes('require_tool "$tool"'));
 
+await test("Given all Excel tools, when prerequisites run, then no build starts", (): void => {
+  const result: SpawnSyncReturns<string> = spawnSync("bash", [], {
+    input: `set -euo pipefail
+${helpers}
+command() { return 0; }
+${prerequisites}
+printf 'PREREQUISITES OK\\n'`,
+    encoding: "utf8",
+    timeout: 5000,
+  });
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stdout, "PREREQUISITES OK\n");
+  assert.equal(result.stderr, "");
+});
+
 for (const tool of ["eslint", "prettier", "tsc"]) {
   await test(`Given missing ${tool}, when Excel prerequisites run, then the gate fails`, (): void => {
     const result: SpawnSyncReturns<string> = spawnSync("bash", [], {
