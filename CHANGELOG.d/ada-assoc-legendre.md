@@ -1,0 +1,1 @@
+- Ada: the package `Ricemath_Orthopoly_Assoc_Legendre` has the associated Legendre functions (plain, orthonormal, Schmidt; with the angle derivative; all degrees) and the complex and real spherical harmonics, with a replay test of `tests/fixtures/assoc_legendre.tsv`.
