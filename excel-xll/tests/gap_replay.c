@@ -80,8 +80,12 @@ static void gap_support_pins(HMODULE dll) {
         if (bits != NULL) { bits += 2; } else { bits = strchr(end + 1, '\t'); if (bits != NULL) { ++bits; } }
         char lo[17]; char hi[17];
         if (bits == NULL || sscanf(bits, "%16[0-9a-f],%16[0-9a-f]", lo, hi) != 2) { check(0); continue; }
-        const double d[MAXR] = {(double)f}; const double e[2] = {decode_bits(lo), decode_bits(hi)};
-        gap_replay_result(dll, "family_support", "BBB", d, e, 2, 0, 0); ++count;
+        const double d[MAXR] = {(double)f}; XLOPER12 *q[MAXR] = {0};
+        FARPROC symbol = GetProcAddress(dll, "xll_family_support");
+        check(symbol != NULL); if (symbol == NULL) { continue; }
+        const XLOPER12 *out = call_udf(symbol, "BBB", d, q);
+        char expected[40]; (void)snprintf(expected, sizeof expected, "x%s x%s", lo, hi);
+        check(out != NULL); if (out != NULL) { check(replay_value(out, expected) == 1); } ++count;
     }
     (void)fclose(file); check(count > 0);
     (void)printf("XLL support pins: %u rows\n", count);
