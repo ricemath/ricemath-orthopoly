@@ -436,193 +436,331 @@ mod tests {
                 unsafe { ptr.cast::<[$t; 2]>().read() }
             }
             fn evaluation_checks() {
-                let (a,b,x): ($t,$t,$t) = (0.5,-0.25,0.3);
+                let (a, b, x): ($t, $t, $t) =
+                    (0.5, -0.25, 0.3);
 
-            // Given each routine code, when evaluated, then all three forms match core bits.
-            evaluations!($t,$ptr,$v,$d,$all,a,b,x;
-                0 => legendre_p, legendre_p_with_derivative, legendre_p_all();
-                1 => chebyshev_t, chebyshev_t_with_derivative, chebyshev_t_all();
-                2 => chebyshev_u, chebyshev_u_with_derivative, chebyshev_u_all();
-                3 => hermite_h, hermite_h_with_derivative, hermite_h_all();
-                4 => hermite_he, hermite_he_with_derivative, hermite_he_all();
-                5 => laguerre_l, laguerre_l_with_derivative, laguerre_l_all();
-                6 => gen_laguerre_l, gen_laguerre_l_with_derivative, gen_laguerre_l_all(a);
-                7 => gegenbauer_c, gegenbauer_c_with_derivative, gegenbauer_c_all(a);
-                8 => jacobi_p, jacobi_p_with_derivative, jacobi_p_all(a,b);
-            );
-
+                // Given each routine code, when evaluated, then all three forms match core bits.
+                evaluations!($t,$ptr,$v,$d,$all,a,b,x;
+                    0 => legendre_p, legendre_p_with_derivative, legendre_p_all();
+                    1 => chebyshev_t, chebyshev_t_with_derivative, chebyshev_t_all();
+                    2 => chebyshev_u, chebyshev_u_with_derivative, chebyshev_u_all();
+                    3 => hermite_h, hermite_h_with_derivative, hermite_h_all();
+                    4 => hermite_he, hermite_he_with_derivative, hermite_he_all();
+                    5 => laguerre_l, laguerre_l_with_derivative, laguerre_l_all();
+                    6 => gen_laguerre_l, gen_laguerre_l_with_derivative, gen_laguerre_l_all(a);
+                    7 => gegenbauer_c, gegenbauer_c_with_derivative, gegenbauer_c_all(a);
+                    8 => jacobi_p, jacobi_p_with_derivative, jacobi_p_all(a,b);
+                );
             }
             fn family_checks() {
-                let (a,b): ($t,$t) = (0.5,-0.25);
+                let (a, b): ($t, $t) = (0.5, -0.25);
                 let bits = |xs: &[$t]| xs.iter().map(|x| x.to_bits()).collect::<Vec<_>>();
-            for code in 0..8 {
-                let f = match code { 0=>Family::Legendre,1=>Family::ChebyshevT,2=>Family::ChebyshevU,3=>Family::HermiteH,4=>Family::HermiteHe,5=>Family::Laguerre{alpha:a},6=>Family::Gegenbauer{lambda:a},_=>Family::Jacobi{alpha:a,beta:b} };
-                f.check().unwrap(); assert_eq!({
-                // SAFETY: the single test serializes buffers; arrays are distinct and valid or null for a rejected selector.
-                unsafe { $check(code,a,b) }
-            },0);
-                assert_eq!({
-                // SAFETY: the single test serializes buffers; arrays are distinct and valid or null for a rejected selector.
-                unsafe { $support(code,a,b) }
-            },0); let (lo,hi) = f.support(); assert_eq!(bits(&pair()),bits(&[lo,hi]));
-                assert_eq!({
-                // SAFETY: the single test serializes buffers; arrays are distinct and valid or null for a rejected selector.
-                unsafe { $sym(code,a,b) }
-            },0); assert_eq!(pair()[0].to_bits(),<$t>::from(u8::from(f.is_symmetric())).to_bits());
-                let (al,be) = recurrence_coefficients(f,3).unwrap();
-                assert_eq!({
-                // SAFETY: the single test serializes buffers; arrays are distinct and valid or null for a rejected selector.
-                unsafe { $rc(code,a,b,3) }
-            },0); assert_eq!(bits(&pair()),bits(&[al,be]));
-                let (mut al,mut be,mut ea,mut eb) = ([0.0;8],[0.0;8],[0.0;8],[0.0;8]);
-                recurrence_table(f,&mut ea,&mut eb).unwrap();
-                assert_eq!({
-                // SAFETY: the single test serializes buffers; arrays are distinct and valid or null for a rejected selector.
-                unsafe { $rt(code,a,b,al.as_mut_ptr(),be.as_mut_ptr(),8) }
-            },0);
-                assert_eq!(bits(&al),bits(&ea)); assert_eq!(bits(&be),bits(&eb));
-            }
-
+                for code in 0..8 {
+                    let f = match code {
+                        0 => Family::Legendre,
+                        1 => Family::ChebyshevT,
+                        2 => Family::ChebyshevU,
+                        3 => Family::HermiteH,
+                        4 => Family::HermiteHe,
+                        5 => Family::Laguerre { alpha: a },
+                        6 => Family::Gegenbauer { lambda: a },
+                        _ => Family::Jacobi { alpha: a, beta: b },
+                    };
+                    f.check().unwrap();
+                    assert_eq!(
+                        {
+                            // SAFETY: the single test serializes buffers; arrays are distinct and valid or null for a rejected selector.
+                            unsafe { $check(code, a, b) }
+                        },
+                        0
+                    );
+                    assert_eq!(
+                        {
+                            // SAFETY: the single test serializes buffers; arrays are distinct and valid or null for a rejected selector.
+                            unsafe { $support(code, a, b) }
+                        },
+                        0
+                    );
+                    let (lo, hi) = f.support();
+                    assert_eq!(bits(&pair()), bits(&[lo, hi]));
+                    assert_eq!(
+                        {
+                            // SAFETY: the single test serializes buffers; arrays are distinct and valid or null for a rejected selector.
+                            unsafe { $sym(code, a, b) }
+                        },
+                        0
+                    );
+                    assert_eq!(
+                        pair()[0].to_bits(),
+                        <$t>::from(u8::from(f.is_symmetric())).to_bits()
+                    );
+                    let (al, be) = recurrence_coefficients(f, 3).unwrap();
+                    assert_eq!(
+                        {
+                            // SAFETY: the single test serializes buffers; arrays are distinct and valid or null for a rejected selector.
+                            unsafe { $rc(code, a, b, 3) }
+                        },
+                        0
+                    );
+                    assert_eq!(bits(&pair()), bits(&[al, be]));
+                    let (mut al, mut be, mut ea, mut eb) = ([0.0; 8], [0.0; 8], [0.0; 8], [0.0; 8]);
+                    recurrence_table(f, &mut ea, &mut eb).unwrap();
+                    assert_eq!(
+                        {
+                            // SAFETY: the single test serializes buffers; arrays are distinct and valid or null for a rejected selector.
+                            unsafe { $rt(code, a, b, al.as_mut_ptr(), be.as_mut_ptr(), 8) }
+                        },
+                        0
+                    );
+                    assert_eq!(bits(&al), bits(&ea));
+                    assert_eq!(bits(&be), bits(&eb));
+                }
             }
             fn series_checks() {
-            for kind in 0..2 {
-                let coeffs: [$t;3] = [1.0,2.0,3.0];
-                let expected = if kind==0 {chebyshev_series(&coeffs,0.5)} else {legendre_series(&coeffs,0.5)}.unwrap();
-                assert_eq!({
-                // SAFETY: the single test serializes buffers; arrays are distinct and valid or null for a rejected selector.
-                unsafe { $series(kind,coeffs.as_ptr(),3,0.5) }
-            },0); assert_eq!(pair()[0].to_bits(),expected.to_bits());
-            }
-
+                for kind in 0..2 {
+                    let coeffs: [$t; 3] = [1.0, 2.0, 3.0];
+                    let expected = if kind == 0 {
+                        chebyshev_series(&coeffs, 0.5)
+                    } else {
+                        legendre_series(&coeffs, 0.5)
+                    }
+                    .unwrap();
+                    assert_eq!(
+                        {
+                            // SAFETY: the single test serializes buffers; arrays are distinct and valid or null for a rejected selector.
+                            unsafe { $series(kind, coeffs.as_ptr(), 3, 0.5) }
+                        },
+                        0
+                    );
+                    assert_eq!(pair()[0].to_bits(), expected.to_bits());
+                }
             }
             fn quadrature_checks() {
-                let (a,b): ($t,$t) = (0.5,-0.25);
+                let (a, b): ($t, $t) = (0.5, -0.25);
                 let bits = |xs: &[$t]| xs.iter().map(|x| x.to_bits()).collect::<Vec<_>>();
-            let (mut nodes,mut weights,mut work,mut en,mut ew,mut scratch) = ([0.0;5],[0.0;5],[0.0;5],[0.0;5],[0.0;5],[0.0;5]);
-            for rule in 0..11 {
-                match rule {
-                    0 => gauss_legendre(&mut en,&mut ew),
-                    1 => gauss_chebyshev_t(&mut en,&mut ew),
-                    2 => gauss_chebyshev_u(&mut en,&mut ew),
-                    3 => gauss_lobatto_legendre(&mut en,&mut ew),
-                    4 => gauss_radau_legendre(&mut en,&mut ew),
-                    5 => gauss_hermite(&mut en,&mut ew,&mut scratch),
-                    6 => gauss_hermite_e(&mut en,&mut ew,&mut scratch),
-                    7 => gauss_laguerre(&mut en,&mut ew,&mut scratch),
-                    8 => gauss_gen_laguerre(a,&mut en,&mut ew,&mut scratch),
-                    9 => gauss_gegenbauer(a,&mut en,&mut ew,&mut scratch),
-                    10 => gauss_jacobi(a,b,&mut en,&mut ew,&mut scratch),
-                    _ => unreachable!(),
-                }.unwrap();
-                let wp = if rule<5 { core::ptr::null_mut() } else {work.as_mut_ptr()};
-                assert_eq!({
-                // SAFETY: the single test serializes buffers; arrays are distinct and valid or null for a rejected selector.
-                unsafe { $gauss(rule,a,b,nodes.as_mut_ptr(),weights.as_mut_ptr(),wp,5) }
-            },0);
-                assert_eq!(bits(&nodes),bits(&en)); assert_eq!(bits(&weights),bits(&ew));
-            }
-            let (mut al,mut be) = ([0.0;5],[0.0;5]);
-            recurrence_table(Family::Legendre,&mut al,&mut be).unwrap();
-            gauss_from_recurrence(&al,&be,&mut en,&mut ew,&mut scratch).unwrap();
-            assert_eq!({
-                // SAFETY: the single test serializes buffers; arrays are distinct and valid or null for a rejected selector.
-                unsafe { $from(al.as_ptr(),be.as_ptr(),nodes.as_mut_ptr(),weights.as_mut_ptr(),work.as_mut_ptr(),5) }
-            },0);
-            assert_eq!(bits(&nodes),bits(&en)); assert_eq!(bits(&weights),bits(&ew));
-
+                let (mut nodes, mut weights, mut work, mut en, mut ew, mut scratch) =
+                    ([0.0; 5], [0.0; 5], [0.0; 5], [0.0; 5], [0.0; 5], [0.0; 5]);
+                for rule in 0..11 {
+                    match rule {
+                        0 => gauss_legendre(&mut en, &mut ew),
+                        1 => gauss_chebyshev_t(&mut en, &mut ew),
+                        2 => gauss_chebyshev_u(&mut en, &mut ew),
+                        3 => gauss_lobatto_legendre(&mut en, &mut ew),
+                        4 => gauss_radau_legendre(&mut en, &mut ew),
+                        5 => gauss_hermite(&mut en, &mut ew, &mut scratch),
+                        6 => gauss_hermite_e(&mut en, &mut ew, &mut scratch),
+                        7 => gauss_laguerre(&mut en, &mut ew, &mut scratch),
+                        8 => gauss_gen_laguerre(a, &mut en, &mut ew, &mut scratch),
+                        9 => gauss_gegenbauer(a, &mut en, &mut ew, &mut scratch),
+                        10 => gauss_jacobi(a, b, &mut en, &mut ew, &mut scratch),
+                        _ => unreachable!(),
+                    }
+                    .unwrap();
+                    let wp = if rule < 5 {
+                        core::ptr::null_mut()
+                    } else {
+                        work.as_mut_ptr()
+                    };
+                    assert_eq!(
+                        {
+                            // SAFETY: the single test serializes buffers; arrays are distinct and valid or null for a rejected selector.
+                            unsafe {
+                                $gauss(
+                                    rule,
+                                    a,
+                                    b,
+                                    nodes.as_mut_ptr(),
+                                    weights.as_mut_ptr(),
+                                    wp,
+                                    5,
+                                )
+                            }
+                        },
+                        0
+                    );
+                    assert_eq!(bits(&nodes), bits(&en));
+                    assert_eq!(bits(&weights), bits(&ew));
+                }
+                let (mut al, mut be) = ([0.0; 5], [0.0; 5]);
+                recurrence_table(Family::Legendre, &mut al, &mut be).unwrap();
+                gauss_from_recurrence(&al, &be, &mut en, &mut ew, &mut scratch).unwrap();
+                assert_eq!(
+                    {
+                        // SAFETY: the single test serializes buffers; arrays are distinct and valid or null for a rejected selector.
+                        unsafe {
+                            $from(
+                                al.as_ptr(),
+                                be.as_ptr(),
+                                nodes.as_mut_ptr(),
+                                weights.as_mut_ptr(),
+                                work.as_mut_ptr(),
+                                5,
+                            )
+                        }
+                    },
+                    0
+                );
+                assert_eq!(bits(&nodes), bits(&en));
+                assert_eq!(bits(&weights), bits(&ew));
             }
             fn discrete_checks() {
-                let (mut nodes,mut weights,mut al,mut be): ([$t;5],[$t;5],[$t;5],[$t;5]) = ([0.0;5],[0.0;5],[0.0;5],[0.0;5]);
+                let (mut nodes, mut weights, mut al, mut be): (
+                    [$t; 5],
+                    [$t; 5],
+                    [$t; 5],
+                    [$t; 5],
+                ) = ([0.0; 5], [0.0; 5], [0.0; 5], [0.0; 5]);
                 let bits = |xs: &[$t]| xs.iter().map(|x| x.to_bits()).collect::<Vec<_>>();
-            gauss_legendre(&mut nodes,&mut weights).unwrap();
-            for method in 0..2 {
-                let (mut ea,mut eb,mut work,mut scratch) = ([0.0;5],[0.0;5],[0.0;10],[0.0;10]);
-                if method==0 {stieltjes(&nodes,&weights,&mut ea,&mut eb,&mut scratch)} else {lanczos(&nodes,&weights,&mut ea,&mut eb,&mut scratch)}.unwrap();
-                assert_eq!({
-                // SAFETY: the single test serializes buffers; arrays are distinct and valid or null for a rejected selector.
-                unsafe { $discrete(method,nodes.as_ptr(),weights.as_ptr(),5,al.as_mut_ptr(),be.as_mut_ptr(),5,work.as_mut_ptr()) }
-            },0);
-                assert_eq!(bits(&al),bits(&ea)); assert_eq!(bits(&be),bits(&eb));
-            }
-
+                gauss_legendre(&mut nodes, &mut weights).unwrap();
+                for method in 0..2 {
+                    let (mut ea, mut eb, mut work, mut scratch) =
+                        ([0.0; 5], [0.0; 5], [0.0; 10], [0.0; 10]);
+                    if method == 0 {
+                        stieltjes(&nodes, &weights, &mut ea, &mut eb, &mut scratch)
+                    } else {
+                        lanczos(&nodes, &weights, &mut ea, &mut eb, &mut scratch)
+                    }
+                    .unwrap();
+                    assert_eq!(
+                        {
+                            // SAFETY: the single test serializes buffers; arrays are distinct and valid or null for a rejected selector.
+                            unsafe {
+                                $discrete(
+                                    method,
+                                    nodes.as_ptr(),
+                                    weights.as_ptr(),
+                                    5,
+                                    al.as_mut_ptr(),
+                                    be.as_mut_ptr(),
+                                    5,
+                                    work.as_mut_ptr(),
+                                )
+                            }
+                        },
+                        0
+                    );
+                    assert_eq!(bits(&al), bits(&ea));
+                    assert_eq!(bits(&be), bits(&eb));
+                }
             }
             fn rejection_and_memory_checks() {
-                let (a,b,x): ($t,$t,$t) = (0.5,-0.25,0.3);
+                let (a, b, x): ($t, $t, $t) =
+                    (0.5, -0.25, 0.3);
                 let bits = |xs: &[$t]| xs.iter().map(|x| x.to_bits()).collect::<Vec<_>>();
-            // Given rejected selectors or NaN, then results persist and details describe the failure.
-            let old = bits(&pair());
-            for selector in 0..6 {
-                let status = match selector {
-                    0 => {
-                // SAFETY: the single test serializes buffers; arrays are distinct and valid or null for a rejected selector.
-                unsafe { $v(9,5,a,b,x) }
-            }, 1 => {
-                // SAFETY: the single test serializes buffers; arrays are distinct and valid or null for a rejected selector.
-                unsafe { $d(9,5,a,b,x) }
-            }, 2 => {
-                // SAFETY: the single test serializes buffers; arrays are distinct and valid or null for a rejected selector.
-                unsafe { $all(9,a,b,x,core::ptr::null_mut(),0) }
-            },
-                    3 => {
-                // SAFETY: the single test serializes buffers; arrays are distinct and valid or null for a rejected selector.
-                unsafe { $series(2,core::ptr::null(),0,x) }
-            },
-                    4 => {
-                // SAFETY: the single test serializes buffers; arrays are distinct and valid or null for a rejected selector.
-                unsafe { $gauss(11,a,b,core::ptr::null_mut(),core::ptr::null_mut(),core::ptr::null_mut(),5) }
-            },
-                    _ => {
-                // SAFETY: the single test serializes buffers; arrays are distinct and valid or null for a rejected selector.
-                unsafe { $discrete(2,core::ptr::null(),core::ptr::null(),5,core::ptr::null_mut(),core::ptr::null_mut(),5,core::ptr::null_mut()) }
-            },
+                // Given rejected selectors or NaN, then results persist and details describe the failure.
+                let old = bits(&pair());
+                for selector in 0..6 {
+                    let status = match selector {
+                        0 => {
+                            // SAFETY: the single test serializes buffers; arrays are distinct and valid or null for a rejected selector.
+                            unsafe { $v(9, 5, a, b, x) }
+                        }
+                        1 => {
+                            // SAFETY: the single test serializes buffers; arrays are distinct and valid or null for a rejected selector.
+                            unsafe { $d(9, 5, a, b, x) }
+                        }
+                        2 => {
+                            // SAFETY: the single test serializes buffers; arrays are distinct and valid or null for a rejected selector.
+                            unsafe { $all(9, a, b, x, core::ptr::null_mut(), 0) }
+                        }
+                        3 => {
+                            // SAFETY: the single test serializes buffers; arrays are distinct and valid or null for a rejected selector.
+                            unsafe { $series(2, core::ptr::null(), 0, x) }
+                        }
+                        4 => {
+                            // SAFETY: the single test serializes buffers; arrays are distinct and valid or null for a rejected selector.
+                            unsafe {
+                                $gauss(
+                                    11,
+                                    a,
+                                    b,
+                                    core::ptr::null_mut(),
+                                    core::ptr::null_mut(),
+                                    core::ptr::null_mut(),
+                                    5,
+                                )
+                            }
+                        }
+                        _ => {
+                            // SAFETY: the single test serializes buffers; arrays are distinct and valid or null for a rejected selector.
+                            unsafe {
+                                $discrete(
+                                    2,
+                                    core::ptr::null(),
+                                    core::ptr::null(),
+                                    5,
+                                    core::ptr::null_mut(),
+                                    core::ptr::null_mut(),
+                                    5,
+                                    core::ptr::null_mut(),
+                                )
+                            }
+                        }
+                    };
+                    assert_eq!(status, 100);
+                    assert_eq!(bits(&pair()), old);
+                    assert_eq!(error_record(), blank(100));
+                }
+                assert_eq!(
+                    {
+                        // SAFETY: the single test serializes buffers; arrays are distinct and valid or null for a rejected selector.
+                        unsafe { $v(0, 5, a, b, <$t>::NAN) }
+                    },
+                    1
+                );
+                assert_eq!(bits(&pair()), old);
+                assert_eq!((error_record()).status, 1);
+                assert_eq!(error_name().as_slice(), b"x");
+                let p = rm_orthopoly_wasm_alloc(64);
+                assert!(!p.is_null());
+                assert_eq!(p as usize % 8, 0);
+                {
+                    // SAFETY: the live allocation has 64 writable bytes.
+                    unsafe { core::ptr::write_bytes(p, 0xa5, 64) }
                 };
-                assert_eq!(status,100); assert_eq!(bits(&pair()),old);
-                assert_eq!(error_record(),blank(100));
-            }
-            assert_eq!({
-                // SAFETY: the single test serializes buffers; arrays are distinct and valid or null for a rejected selector.
-                unsafe { $v(0,5,a,b,<$t>::NAN) }
-            },1); assert_eq!(bits(&pair()),old);
-            assert_eq!((error_record()).status,1);
-            assert_eq!(error_name().as_slice(),b"x");
-            let p = rm_orthopoly_wasm_alloc(64);
-            assert!(!p.is_null());
-            assert_eq!(p as usize % 8, 0);
-            {
-                // SAFETY: the live allocation has 64 writable bytes.
-                unsafe { core::ptr::write_bytes(p, 0xa5, 64) }
-            };
-            assert_eq!({
-                // SAFETY: byte 63 lies within the live 64-byte allocation.
-                let last = unsafe { p.add(63) };
-                // SAFETY: the allocation was initialized above.
-                unsafe { last.read() }
-            }, 0xa5);
-            {
-                // SAFETY: the pointer matches the live allocation, or is null.
-                unsafe { rm_orthopoly_wasm_free(p, 64) }
-            };
-            assert!(rm_orthopoly_wasm_alloc(0).is_null());
-            {
-                // SAFETY: the pointer matches the live allocation, or is null.
-                unsafe { rm_orthopoly_wasm_free(core::ptr::null_mut(), 64) }
-            };
-            {
-                // SAFETY: the pointer matches the live allocation, or is null.
-                unsafe { rm_orthopoly_wasm_free(core::ptr::null_mut(), 0) }
-            };
-            for (status, name) in [(0, "ok"), (1, "invalid_input"), (100, "unknown_routine")] {
-                assert_eq!({
-                // SAFETY: the metadata pointer names a static zero-terminated string.
-                unsafe { CStr::from_ptr(rm_orthopoly_wasm_status_name(status)) }
-            }.to_str().unwrap(),name);
-            }
-            assert_eq!({
-                // SAFETY: the metadata pointer names a static zero-terminated string.
-                unsafe { CStr::from_ptr(rm_orthopoly_wasm_version()) }
-            }.to_str().unwrap(),VERSION);
-            assert_eq!(rm_orthopoly_wasm_max_order(), 1_048_576);
-
+                assert_eq!(
+                    {
+                        // SAFETY: byte 63 lies within the live 64-byte allocation.
+                        let last = unsafe { p.add(63) };
+                        // SAFETY: the allocation was initialized above.
+                        unsafe { last.read() }
+                    },
+                    0xa5
+                );
+                {
+                    // SAFETY: the pointer matches the live allocation, or is null.
+                    unsafe { rm_orthopoly_wasm_free(p, 64) }
+                };
+                assert!(rm_orthopoly_wasm_alloc(0).is_null());
+                {
+                    // SAFETY: the pointer matches the live allocation, or is null.
+                    unsafe { rm_orthopoly_wasm_free(core::ptr::null_mut(), 64) }
+                };
+                {
+                    // SAFETY: the pointer matches the live allocation, or is null.
+                    unsafe { rm_orthopoly_wasm_free(core::ptr::null_mut(), 0) }
+                };
+                for (status, name) in [(0, "ok"), (1, "invalid_input"), (100, "unknown_routine")] {
+                    assert_eq!(
+                        {
+                            // SAFETY: the metadata pointer names a static zero-terminated string.
+                            unsafe { CStr::from_ptr(rm_orthopoly_wasm_status_name(status)) }
+                        }
+                        .to_str()
+                        .unwrap(),
+                        name
+                    );
+                }
+                assert_eq!(
+                    {
+                        // SAFETY: the metadata pointer names a static zero-terminated string.
+                        unsafe { CStr::from_ptr(rm_orthopoly_wasm_version()) }
+                    }
+                    .to_str()
+                    .unwrap(),
+                    VERSION
+                );
+                assert_eq!(rm_orthopoly_wasm_max_order(), 1_048_576);
             }
             evaluation_checks();
             family_checks();
