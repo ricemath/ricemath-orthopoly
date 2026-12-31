@@ -206,6 +206,14 @@ def self_test() -> int:
         if bool(errs) != fails:
             bad += 1
             print(f"self-test FAIL: {label}: {errs}")
+    with tempfile.TemporaryDirectory() as tmp:
+        root = fake_root(tmp, "pub use a::{foo_bar, foo_bar_ratio, hand_ratio};\n", funcs, good)
+        generated = root / "src/generated"
+        generated.mkdir()
+        (generated / "a.rs").write_text("pub fn foo_bar_ratio() {}\n", encoding="utf-8")
+        if crate_names(root) != ["foo_bar", "hand_ratio"]:
+            bad += 1
+            print("self-test FAIL: exclude only generated declarations")
     return bad
 
 

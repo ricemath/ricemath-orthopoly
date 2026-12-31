@@ -4,3 +4,4 @@ Will run focused Rust tests, generator checks, and relevant lint steps; the fact
 Generated initial lists; completing examples and absence reasons before compiling generated ratio wrappers.
 First generated unit run passed 92 tests. Generated output-slice tests emit unused f32 variables; checking required lint before applying the documented unsupported-form fallback.
 Recorded unsupported output-slice ratio forms after clippy failed on generated unused buffers. Added root exports and exact generated-name exclusions in documentation and Go readers.
+Added Rust tests for integer widths, exact-ratio bit agreement, invalid denominators, integer range, native f32, and complete inventories. Focused tests are running through mw-test.
