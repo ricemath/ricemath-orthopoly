@@ -1,1 +1,2 @@
 tests/common/gauss.rs 1
+tests/common/tables.rs 1
