@@ -1,5 +1,5 @@
 /* Cell adapters for the associated Legendre, spherical and Zernike C APIs. */
-static int signed_degree_ok(double m) { return isfinite(m) && degree_ok(fabs(m)); }
+static int signed_degree_ok(double m) { return degree_ok(fabs(m)); }
 static int flag_ok(double f) { return f == 0 || f == 1; }
 #define SHAPE_assoc(name) DECL(name, double l, double m, double x, double phase) { \
     if (!degree_ok(l) || !degree_ok(m) || !flag_ok(phase)) { return error_result(xlerrNum); } \
@@ -72,7 +72,7 @@ static void string_operand(XLOPER12 *op, XCHAR *buffer, const char *text);
     if (!family_ok(family)) { return error_result(xlerrNum); } \
     int32_t status = rm_orthopoly_##name((int32_t)family, a, b, values, values + 1); \
     XLOPER12 *out = finish(status, 2, 0); \
-    if (status == 0) { for (size_t i = 0; i < 2; ++i) { if (isinf(values[i])) { string_operand(cells + i, infinity[i], values[i] < 0 ? "-Infinity" : "Infinity"); } } } \
+    if (status == 0) { for (size_t i = 0; i < 2; ++i) { if (values[i] == HUGE_VAL || values[i] == -HUGE_VAL) { string_operand(cells + i, infinity[i], values[i] < 0 ? "-Infinity" : "Infinity"); } } } \
     return out; }
 #define SHAPE_maxorder(name) DECL(name, void) { values[0] = (double)rm_orthopoly_##name(); return finish(0, 1, 0); }
 #define SHAPE_version(name) DECL(name, void) { \

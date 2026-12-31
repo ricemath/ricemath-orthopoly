@@ -53,7 +53,7 @@ static int reject_registration, reject_coercion;
 static void check(int ok) { if (!ok) { ++failures; (void)fprintf(stderr, "check failed\n"); } }
 static int text_is(const XLOPER12 *op, const char *text) {
     size_t len = strlen(text);
-    if (op->xltype != xltypeStr || op->val.str == NULL || op->val.str[0] != len) { return 0; }
+    if (op == NULL || op->xltype != xltypeStr || op->val.str == NULL || op->val.str[0] != len) { return 0; }
     for (size_t i = 0; i < len; ++i) { if (op->val.str[i + 1] != (unsigned char)text[i]) { return 0; } }
     return 1;
 }
