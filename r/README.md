@@ -107,6 +107,216 @@ This applies to `legendre_p`, `chebyshev_t`, `chebyshev_u`, `hermite_h`, `hermit
 
 The C library has a function `<name>_all` and a function `<name>_with_derivative` for each of the nine polynomial functions. R does not have a separate function for each one. `op_eval_all(fn, len, x, params)` is the `<name>_all` function, and `op_eval_derivative(fn, n, x, params)` is the `<name>_with_derivative` function. Give the name in `fn`: `legendre_p`, `chebyshev_t`, `chebyshev_u`, `hermite_h`, `hermite_he`, `laguerre_l`, `gen_laguerre_l`, `gegenbauer_c` or `jacobi_p`. Both functions check their results against the reference transcript in `r/tests/testthat/test-replay.R`, and `test-errors.R` tests invalid input.
 
+### chebyshev_t_all
+
+**In plain words:** Fills a list with the values of the Chebyshev polynomial of the first kind for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
+
+R name: `op_eval_all("chebyshev_t", len, x, params)`.
+
+### chebyshev_t_with_derivative
+
+**In plain words:** Tells you the value of the Chebyshev polynomial of the first kind and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
+
+R name: `op_eval_derivative("chebyshev_t", n, x, params)`.
+
+### chebyshev_t_with_derivative_propagate
+
+**In plain words:** Tells you the value and the slope of `chebyshev_t_with_derivative` with the uncertainty of the result and the full gradient. Use it when your inputs are correlated or when you need the partial derivatives.
+
+R name: `op_eval_derivative_propagate("chebyshev_t", n, x, params, std_x, std_params, corr)`.
+
+### chebyshev_t_with_derivative_u
+
+**In plain words:** Tells you the value and the slope of `chebyshev_t_with_derivative` for inputs with an uncertainty, together with the uncertainty of the result. Use it when each input is a measured number; the plain call stays the right choice when it is not.
+
+R name: `op_eval_derivative("chebyshev_t", n, x, params) with measured inputs`.
+
+### chebyshev_u_all
+
+**In plain words:** Fills a list with the values of the Chebyshev polynomial of the second kind for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
+
+R name: `op_eval_all("chebyshev_u", len, x, params)`.
+
+### chebyshev_u_with_derivative
+
+**In plain words:** Tells you the value of the Chebyshev polynomial of the second kind and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
+
+R name: `op_eval_derivative("chebyshev_u", n, x, params)`.
+
+### chebyshev_u_with_derivative_propagate
+
+**In plain words:** Tells you the value and the slope of `chebyshev_u_with_derivative` with the uncertainty of the result and the full gradient. Use it when your inputs are correlated or when you need the partial derivatives.
+
+R name: `op_eval_derivative_propagate("chebyshev_u", n, x, params, std_x, std_params, corr)`.
+
+### chebyshev_u_with_derivative_u
+
+**In plain words:** Tells you the value and the slope of `chebyshev_u_with_derivative` for inputs with an uncertainty, together with the uncertainty of the result. Use it when each input is a measured number; the plain call stays the right choice when it is not.
+
+R name: `op_eval_derivative("chebyshev_u", n, x, params) with measured inputs`.
+
+### gegenbauer_c_all
+
+**In plain words:** Fills a list with the values of the Gegenbauer polynomial for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
+
+R name: `op_eval_all("gegenbauer_c", len, x, params)`.
+
+### gegenbauer_c_with_derivative
+
+**In plain words:** Tells you the value of the Gegenbauer polynomial and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
+
+R name: `op_eval_derivative("gegenbauer_c", n, x, params)`.
+
+### gegenbauer_c_with_derivative_propagate
+
+**In plain words:** Tells you the value and the slope of `gegenbauer_c_with_derivative` with the uncertainty of the result and the full gradient. Use it when your inputs are correlated or when you need the partial derivatives.
+
+R name: `op_eval_derivative_propagate("gegenbauer_c", n, x, params, std_x, std_params, corr)`.
+
+### gegenbauer_c_with_derivative_u
+
+**In plain words:** Tells you the value and the slope of `gegenbauer_c_with_derivative` for inputs with an uncertainty, together with the uncertainty of the result. Use it when each input is a measured number; the plain call stays the right choice when it is not.
+
+R name: `op_eval_derivative("gegenbauer_c", n, x, params) with measured inputs`.
+
+### gen_laguerre_l_all
+
+**In plain words:** Fills a list with the values of the generalized Laguerre polynomial for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
+
+R name: `op_eval_all("gen_laguerre_l", len, x, params)`.
+
+### gen_laguerre_l_with_derivative
+
+**In plain words:** Tells you the value of the generalized Laguerre polynomial and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
+
+R name: `op_eval_derivative("gen_laguerre_l", n, x, params)`.
+
+### gen_laguerre_l_with_derivative_propagate
+
+**In plain words:** Tells you the value and the slope of `gen_laguerre_l_with_derivative` with the uncertainty of the result and the full gradient. Use it when your inputs are correlated or when you need the partial derivatives.
+
+R name: `op_eval_derivative_propagate("gen_laguerre_l", n, x, params, std_x, std_params, corr)`.
+
+### gen_laguerre_l_with_derivative_u
+
+**In plain words:** Tells you the value and the slope of `gen_laguerre_l_with_derivative` for inputs with an uncertainty, together with the uncertainty of the result. Use it when each input is a measured number; the plain call stays the right choice when it is not.
+
+R name: `op_eval_derivative("gen_laguerre_l", n, x, params) with measured inputs`.
+
+### hermite_h_all
+
+**In plain words:** Fills a list with the values of the Hermite polynomial in the physicists' form for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
+
+R name: `op_eval_all("hermite_h", len, x, params)`.
+
+### hermite_h_with_derivative
+
+**In plain words:** Tells you the value of the Hermite polynomial in the physicists' form and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
+
+R name: `op_eval_derivative("hermite_h", n, x, params)`.
+
+### hermite_h_with_derivative_propagate
+
+**In plain words:** Tells you the value and the slope of `hermite_h_with_derivative` with the uncertainty of the result and the full gradient. Use it when your inputs are correlated or when you need the partial derivatives.
+
+R name: `op_eval_derivative_propagate("hermite_h", n, x, params, std_x, std_params, corr)`.
+
+### hermite_h_with_derivative_u
+
+**In plain words:** Tells you the value and the slope of `hermite_h_with_derivative` for inputs with an uncertainty, together with the uncertainty of the result. Use it when each input is a measured number; the plain call stays the right choice when it is not.
+
+R name: `op_eval_derivative("hermite_h", n, x, params) with measured inputs`.
+
+### hermite_he_all
+
+**In plain words:** Fills a list with the values of the Hermite polynomial in the probabilists' form for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
+
+R name: `op_eval_all("hermite_he", len, x, params)`.
+
+### hermite_he_with_derivative
+
+**In plain words:** Tells you the value of the Hermite polynomial in the probabilists' form and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
+
+R name: `op_eval_derivative("hermite_he", n, x, params)`.
+
+### hermite_he_with_derivative_propagate
+
+**In plain words:** Tells you the value and the slope of `hermite_he_with_derivative` with the uncertainty of the result and the full gradient. Use it when your inputs are correlated or when you need the partial derivatives.
+
+R name: `op_eval_derivative_propagate("hermite_he", n, x, params, std_x, std_params, corr)`.
+
+### hermite_he_with_derivative_u
+
+**In plain words:** Tells you the value and the slope of `hermite_he_with_derivative` for inputs with an uncertainty, together with the uncertainty of the result. Use it when each input is a measured number; the plain call stays the right choice when it is not.
+
+R name: `op_eval_derivative("hermite_he", n, x, params) with measured inputs`.
+
+### jacobi_p_all
+
+**In plain words:** Fills a list with the values of the Jacobi polynomial for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
+
+R name: `op_eval_all("jacobi_p", len, x, params)`.
+
+### jacobi_p_with_derivative
+
+**In plain words:** Tells you the value of the Jacobi polynomial and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
+
+R name: `op_eval_derivative("jacobi_p", n, x, params)`.
+
+### jacobi_p_with_derivative_propagate
+
+**In plain words:** Tells you the value and the slope of `jacobi_p_with_derivative` with the uncertainty of the result and the full gradient. Use it when your inputs are correlated or when you need the partial derivatives.
+
+R name: `op_eval_derivative_propagate("jacobi_p", n, x, params, std_x, std_params, corr)`.
+
+### jacobi_p_with_derivative_u
+
+**In plain words:** Tells you the value and the slope of `jacobi_p_with_derivative` for inputs with an uncertainty, together with the uncertainty of the result. Use it when each input is a measured number; the plain call stays the right choice when it is not.
+
+R name: `op_eval_derivative("jacobi_p", n, x, params) with measured inputs`.
+
+### laguerre_l_all
+
+**In plain words:** Fills a list with the values of the Laguerre polynomial for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
+
+R name: `op_eval_all("laguerre_l", len, x, params)`.
+
+### laguerre_l_with_derivative
+
+**In plain words:** Tells you the value of the Laguerre polynomial and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
+
+R name: `op_eval_derivative("laguerre_l", n, x, params)`.
+
+### laguerre_l_with_derivative_propagate
+
+**In plain words:** Tells you the value and the slope of `laguerre_l_with_derivative` with the uncertainty of the result and the full gradient. Use it when your inputs are correlated or when you need the partial derivatives.
+
+R name: `op_eval_derivative_propagate("laguerre_l", n, x, params, std_x, std_params, corr)`.
+
+### laguerre_l_with_derivative_u
+
+**In plain words:** Tells you the value and the slope of `laguerre_l_with_derivative` for inputs with an uncertainty, together with the uncertainty of the result. Use it when each input is a measured number; the plain call stays the right choice when it is not.
+
+R name: `op_eval_derivative("laguerre_l", n, x, params) with measured inputs`.
+
+### legendre_p_with_derivative
+
+**In plain words:** Tells you the value of the Legendre polynomial and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
+
+R name: `op_eval_derivative("legendre_p", n, x, params)`.
+
+### legendre_p_with_derivative_propagate
+
+**In plain words:** Tells you the value and the slope of `legendre_p_with_derivative` with the uncertainty of the result and the full gradient. Use it when your inputs are correlated or when you need the partial derivatives.
+
+R name: `op_eval_derivative_propagate("legendre_p", n, x, params, std_x, std_params, corr)`.
+
+### legendre_p_with_derivative_u
+
+**In plain words:** Tells you the value and the slope of `legendre_p_with_derivative` for inputs with an uncertainty, together with the uncertainty of the result. Use it when each input is a measured number; the plain call stays the right choice when it is not.
+
+R name: `op_eval_derivative("legendre_p", n, x, params) with measured inputs`.
+
 ### `op_series`
 
 **In plain words:** Tells you the value at `x` of a sum of Chebyshev or Legendre polynomials, when you know the factor of each one. Use it when you fitted a curve with this family and now need its value at a point.
@@ -232,7 +442,7 @@ Not in this language: chebyshev_t_u, chebyshev_u_u, chebyshev_u_propagate, cheby
 
 Associated Legendre functions, spherical harmonics and Zernike polynomials: the R package does not have them yet. The C library, C#, Java, Python and Fortran have them. The R wrappers need new C glue code and tests, and these are planned as a follow-up.
 
-Not in this language: assoc_legendre_p, assoc_legendre_p_with_dtheta, assoc_legendre_p_all, assoc_legendre_p_orthonormal, assoc_legendre_p_orthonormal_with_dtheta, assoc_legendre_p_orthonormal_all, assoc_legendre_p_schmidt, assoc_legendre_p_schmidt_with_dtheta, assoc_legendre_p_schmidt_all, complex_spherical_harmonic, real_spherical_harmonic, zernike_radial, zernike_radial_with_derivative, zernike, zernike_with_gradient, zernike_wavefront, zernike_wavefront_with_gradient, zernike_fit, zernike_rms, zernike_rms_total, zernike_fit_work_len, zernike_osa_to_nm, zernike_noll_to_nm, zernike_nm_to_osa, zernike_nm_to_noll.
+Not in this language: assoc_legendre_p, assoc_legendre_p_with_dtheta, assoc_legendre_p_all, assoc_legendre_p_orthonormal, assoc_legendre_p_orthonormal_with_dtheta, assoc_legendre_p_orthonormal_all, assoc_legendre_p_schmidt, assoc_legendre_p <<cut 380 chars by kit>>
 
 ## Measured inputs (uncertainty)
 
