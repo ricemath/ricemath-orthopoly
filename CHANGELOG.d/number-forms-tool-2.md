@@ -1,0 +1,1 @@
+- Replace tools/gen_number_forms.py with the full tool that writes the `_f32` and `_ratio` forms and their lists; `--check` runs in the gate.
