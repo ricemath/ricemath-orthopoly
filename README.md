@@ -17,6 +17,8 @@ There is also a native Ada port. The package is not on the Alire index yet. To u
 
 ## Install
 
+See [Worked examples](docs/pages/examples.md) for short examples from common tasks.
+
 Add the crate to your project:
 
 ```sh
