@@ -6,3 +6,4 @@ First generated unit run passed 92 tests. Generated output-slice tests emit unus
 Recorded unsupported output-slice ratio forms after clippy failed on generated unused buffers. Added root exports and exact generated-name exclusions in documentation and Go readers.
 Added Rust tests for integer widths, exact-ratio bit agreement, invalid denominators, integer range, native f32, and complete inventories. Focused tests are running through mw-test.
 Required clippy now passes with no suppression. Unit tests passed in std (73) and no_std (72); Go export coverage passes and golangci-lint reports 0 issues. Correcting focused test target names after mw-test rejected nonexistent separate Gegenbauer/Jacobi targets.
+Unit tests and lint passed; fixture manifest matches all 18 files. Full gate remains factory-only. PHP/Kotlin generators, specs, bibliography, and page checks pass without regeneration.
