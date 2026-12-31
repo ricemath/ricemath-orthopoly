@@ -4,8 +4,8 @@ set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
 command -v kotlinc >/dev/null 2>&1 || { echo "MISSING TOOL: kotlinc" >&2; exit 1; }
-command -v javac >/dev/null 2>&1 || { echo "Kotlin: javac is not installed" >&2; exit 1; }
-command -v java >/dev/null 2>&1 || { echo "Kotlin: java is not installed" >&2; exit 1; }
+command -v javac >/dev/null 2>&1 || { echo "MISSING TOOL: javac" >&2; exit 1; }
+command -v java >/dev/null 2>&1 || { echo "MISSING TOOL: java" >&2; exit 1; }
 KOTLINC_REAL="$(readlink -f "$(command -v kotlinc)")"
 STDLIB="$(dirname "$KOTLINC_REAL")/../lib/kotlin-stdlib.jar"
 [ -f "$STDLIB" ] || { echo "Kotlin: kotlin-stdlib.jar is not in $(dirname "$KOTLINC_REAL")/../lib" >&2; exit 1; }

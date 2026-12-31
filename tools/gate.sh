@@ -96,7 +96,7 @@ LANGUAGE_TOOLS=()
 require_tool "${LANGUAGE_TOOLS[@]}" aarch64-linux-gnu-gcc c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint gnat gprbuild gprls gnatformat gnatcheck gnatprove AUnit maturin node dotnet javac java javadoc python3 qemu-aarch64 R Rscript ruff rustup staticcheck tsc \
   gfortran fpm cobc perl podchecker perlcritic perltidy prove make mkoctfile octave \
   mh_style mh_lint mh_metric eslint prettier x86_64-w64-mingw32-gcc wine \
-  bash sh git find sort sed grep awk cat cmp cp diff dirname env head tail mkdir mktemp mv tar readlink realpath nice rm ls \
+  bash sh git find sort sed grep awk cat cmp cp diff dirname env head tail mkdir mktemp mv tar readlink realpath nice rm ls cut touch \
   python:pytest python:setuptools python:wheel python:pip python:venv Python.h \
   'perl:FFI::Platypus 2.00' perl:Test2::V0 perl:Perl::Tidy r:testthat r:codetools \
   js:typescript-eslint js:@types/node rustfmt clippy msrv /usr/aarch64-linux-gnu \
@@ -329,7 +329,7 @@ try:
         found = shutil.which(tool)
         if found is None:
             if tool in ("cargo", "rustc", "cc"):
-                raise SystemExit(f"package test: required tool {tool} is missing")
+                raise SystemExit(f"MISSING TOOL: {tool}")
             continue
         os.symlink(found, os.path.join(bin_dir, tool))
     for tool in ("python3", "node", "git"):
@@ -733,27 +733,19 @@ if grep -rnE 'mh:ignore_style|pragma Justify' matlab --include='*.m' | grep -vE 
 fi
 step "MATLAB: MEX gateway C lint"
 require_tool mkoctfile
-if :; then
-  M_INC="-Icapi/include -Imatlab/src -Imatlab/generated"
-  M_SYS=$(mkoctfile -p OCTINCLUDEDIR)
-  M_WARN="-Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla"
-  gcc -std=c99 $M_WARN -fanalyzer $M_INC -isystem "$M_SYS" -c matlab/src/mex_core.c -o /dev/null
-  if command -v clang-tidy >/dev/null 2>&1; then
-    clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $M_WARN $M_INC -isystem "$M_SYS"
-  else require_tool clang-tidy; fi
-  if command -v cppcheck >/dev/null 2>&1; then
-    cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $M_INC -I "$M_SYS" --config-exclude="$M_SYS" matlab/src/mex_core.c
-  else require_tool cppcheck; fi
-fi
+M_INC="-Icapi/include -Imatlab/src -Imatlab/generated"
+M_SYS=$(mkoctfile -p OCTINCLUDEDIR)
+M_WARN="-Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla"
+gcc -std=c99 $M_WARN -fanalyzer $M_INC -isystem "$M_SYS" -c matlab/src/mex_core.c -o /dev/null
+clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $M_WARN $M_INC -isystem "$M_SYS"
+cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $M_INC -I "$M_SYS" --config-exclude="$M_SYS" matlab/src/mex_core.c
 step "MATLAB: mkoctfile --mex build and Octave tests"
 require_tool octave mkoctfile
-if :; then
-  cargo build --offline --locked $J --release -p ricemath-orthopoly-capi
-  mkdir -p target/matlab
-  CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_orthopoly_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_orthopoly_mex.mex
-  cargo run --offline --locked $J --quiet -p ricemath-orthopoly-wasm --example fixture_results > target/matlab/fixture_results.tsv
-  RICEMATH_ORTHOPOLY_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
-fi
+cargo build --offline --locked $J --release -p ricemath-orthopoly-capi
+mkdir -p target/matlab
+CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_orthopoly_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_orthopoly_mex.mex
+cargo run --offline --locked $J --quiet -p ricemath-orthopoly-wasm --example fixture_results > target/matlab/fixture_results.tsv
+RICEMATH_ORTHOPOLY_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
 
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
 PATH="$JS_TOOLS/node_modules/.bin:$PATH"
@@ -761,8 +753,6 @@ PATH="$JS_TOOLS/node_modules/.bin:$PATH"
 for tool in eslint prettier tsc; do
   require_tool "$tool"
 done
-[ -d "$JS_TOOLS/node_modules/typescript-eslint" ] || fail "required package typescript-eslint is missing under $JS_TOOLS"
-[ -d "$JS_TOOLS/node_modules/@types/node" ] || fail "required package @types/node is missing under $JS_TOOLS"
 
 step "Excel: functions.json matches the JSDoc"
 if [ -f excel/tools/addin.mjs ]; then node excel/tools/addin.mjs functions-json --check; fi
@@ -824,19 +814,13 @@ if xll_available; then
   XLL_SYS=$("$XLL_CC" -print-sysroot)
   XLL_INCLUDE="${XLL_SYS%/}/usr/x86_64-w64-mingw32/include"
   if [ ! -d "$XLL_INCLUDE" ]; then XLL_INCLUDE=/usr/x86_64-w64-mingw32/include; fi
-  if command -v clang-tidy >/dev/null 2>&1; then
-    clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c -- --target=x86_64-w64-mingw32 -std=c11 -Icapi/include -Iexcel-xll/src -isystem "$XLL_INCLUDE"
-  else require_tool clang-tidy; fi
-  if command -v cppcheck >/dev/null 2>&1; then
-    cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -D_WIN64 -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c
-  else require_tool cppcheck; fi
+  clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c -- --target=x86_64-w64-mingw32 -std=c11 -Icapi/include -Iexcel-xll/src -isystem "$XLL_INCLUDE"
+  cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -D_WIN64 -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c
 fi
 step "XLL: UDF harness under wine"
 if xll_available; then
-  if command -v wine >/dev/null 2>&1; then
-    cargo run --offline --locked $J --quiet -p ricemath-orthopoly-wasm --example fixture_results > target/xll/fixture_results.tsv
-    WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_orthopoly.xll target/xll/fixture_results.tsv tests/fixtures
-  else require_tool wine; fi
+  cargo run --offline --locked $J --quiet -p ricemath-orthopoly-wasm --example fixture_results > target/xll/fixture_results.tsv
+  WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_orthopoly.xll target/xll/fixture_results.tsv tests/fixtures
 fi
 
 Rscript -e 'quit(status = if (requireNamespace("testthat", quietly = TRUE)) 0 else 1)' || { printf 'MISSING TOOL: R package testthat\n' >&2; exit 1; }

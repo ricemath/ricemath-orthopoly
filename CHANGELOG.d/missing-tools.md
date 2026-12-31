@@ -1,0 +1,1 @@
+- Fail the gate before builds with all missing programs, modules, Rust targets, and components listed as `MISSING TOOL`; require the compiler and runtime checks of every present language package.

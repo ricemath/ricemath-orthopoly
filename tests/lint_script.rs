@@ -148,7 +148,7 @@ fn a_missing_tool_is_an_error() {
     let (code, text) = sb.run(&["cobol"]);
     assert_eq!(code, 1, "{text}");
     assert!(
-        text.contains("required tool cobc is not installed"),
+        text.contains("MISSING TOOL: cobc"),
         "{text}"
     );
 }

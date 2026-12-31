@@ -15,7 +15,7 @@ const tools = ['aarch64-linux-gnu-gcc', 'c++', 'cargo', 'cc', 'clang-tidy', 'cpp
   'mkoctfile', 'octave', 'mh_style', 'mh_lint', 'mh_metric', 'eslint', 'prettier',
   'x86_64-w64-mingw32-gcc', 'wine', 'bash', 'sh', 'git', 'find', 'sort', 'sed', 'grep',
   'awk', 'cat', 'cmp', 'cp', 'diff', 'env', 'head', 'tail', 'mkdir', 'mktemp',
-  'mv', 'tar', 'readlink', 'realpath', 'nice', 'rm', 'ls'];
+  'mv', 'tar', 'readlink', 'realpath', 'nice', 'rm', 'ls', 'cut', 'touch'];
 const targets = ['aarch64-unknown-linux-gnu', 'thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
 
 function checkWorkflowPins(folder) {
@@ -160,10 +160,26 @@ if (process.argv[2] === '--check-workflows') {
     expectFailure(result, 'JavaScript package typescript-eslint');
     expectFailure(result, 'JavaScript package @types/node');
   });
+  for (const [folder, tool] of [['kotlin', 'kotlinc'], ['php', 'php'], ['swift', 'swift'], ['vb', 'dotnet']]) {
+    test(`${folder} rejects a missing compiler in its standalone script`, () => {
+      const line = readFileSync(join(root, folder, 'gate.sh'), 'utf8').split('\n')
+        .find((text) => text.startsWith(`command -v ${tool} `));
+      assert.ok(line);
+      const result = spawnSync('/bin/bash', ['-c', `${line}\nexit 73`], {
+        env: { PATH: '/nonexistent' }, encoding: 'utf8', timeout: 1000,
+      });
+      expectFailure(result, tool);
+    });
+  }
   test('gate has no missing-tool skip paths', () => {
     const gate = readFileSync(join(root, 'tools/gate.sh'), 'utf8');
     assert.doesNotMatch(gate, /\bhave(?:_go)?\b|qemu-aarch64-static/);
-    assert.doesNotMatch(gate, /SKIPPED|NOT RUN/);
+    const scripts = ['tools/gate.sh', 'tools/lint.sh', 'kotlin/gate.sh', 'php/gate.sh', 'swift/gate.sh', 'vb/gate.sh',
+      ...readdirSync(join(root, 'tools/gate.d')).filter((name) => name.endsWith('.sh')).map((name) => `tools/gate.d/${name}`)];
+    for (const script of scripts) {
+      assert.ok(!/SKIPPED|NOT RUN/.test(readFileSync(join(root, script), 'utf8')), `${script} has a skipped check`);
+    }
+    assert.doesNotMatch(gate, /python:maturin|python:build/);
     const lint = readFileSync(join(root, 'tools/lint.sh'), 'utf8');
     assert.match(lint, /need mh_style mh_lint mh_metric \|\| return 1/);
     assert.doesNotMatch(lint, /SKIPPED/);
