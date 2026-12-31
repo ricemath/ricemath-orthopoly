@@ -63,3 +63,26 @@ static void gap_fixture(HMODULE dll, const char *path, int assoc) {
     (void)fclose(file); check(count > 0);
     (void)printf("XLL fixture replay: %s, %u input rows\n", path, count);
 }
+
+/* Replay the existing IEEE-bit support pins from tests/data, including every family. */
+static void gap_support_pins(HMODULE dll) {
+    FILE *file = fopen("tests/data/plain_api.txt", "r"); check(file != NULL); if (file == NULL) { return; }
+    char line[2048]; unsigned count = 0;
+    while (fgets(line, sizeof line, file) != NULL) {
+        const char *prefix = "bits|Family::support/";
+        if (strncmp(line, prefix, strlen(prefix)) != 0 || strstr(line, "/f64") == NULL) { continue; }
+        const char *family = line + strlen(prefix); char *end = strchr(family, '/');
+        if (end == NULL) { continue; } *end = 0;
+        size_t f = 0;
+        while (f < sizeof families / sizeof families[0] && strcmp(family, families[f]) != 0) { ++f; }
+        if (f == sizeof families / sizeof families[0]) { continue; }
+        const char *bits = strstr(end + 1, "\\t");
+        if (bits != NULL) { bits += 2; } else { bits = strchr(end + 1, '\t'); if (bits != NULL) { ++bits; } }
+        char lo[17]; char hi[17];
+        if (bits == NULL || sscanf(bits, "%16[0-9a-f],%16[0-9a-f]", lo, hi) != 2) { check(0); continue; }
+        double d[MAXR] = {(double)f}; double e[2] = {decode_bits(lo), decode_bits(hi)};
+        gap_replay_result(dll, "family_support", "BBB", d, e, 2, 0, 0); ++count;
+    }
+    (void)fclose(file); check(count > 0);
+    (void)printf("XLL support pins: %u rows\n", count);
+}

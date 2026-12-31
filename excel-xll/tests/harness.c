@@ -282,6 +282,7 @@ int argc, char **argv) {
     for (size_t i = 0; i < sizeof udf_tests / sizeof udf_tests[0]; ++i) { if (udf_tests[i](dll) != 0) { return 1; } }
     check_exports();
 #ifndef __clang__
+    gap_support_pins(dll);
     gap_fixture(dll, "tests/fixtures/assoc_legendre.tsv", 1);
     gap_fixture(dll, "tests/fixtures/zernike.tsv", 0);
 #endif
