@@ -1,0 +1,2 @@
+Plan: make capi/tests/soname.rs find the shared library in CARGO_TARGET_DIR or target/ (with and without triple folder, then release/); on musl or a cross target with no library, print a line and return Ok; on Linux/macOS keep it an error. Then add a C-library build step before the tests in the workflow jobs that run soname.
+Next: edit soname.rs, then check release-ci.yml / ci.yml for the test jobs.
