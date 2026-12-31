@@ -1,8 +1,0 @@
-ORTHOPOLY-TESTS-RUN-ON-WINDOWS-ALPINE-AND-EMULATED-SYSTEMS: SONAME test finds the library on musl and cross builds
-
-The SONAME test looks for the shared library in the target folder, with and without the
-target-triple folder, then release/. On musl or a cross-built test with no library it prints
-one line and passes. On Linux a missing library stays an error. The Alpine job builds the
-C library before its tests.
-
-Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
