@@ -16,7 +16,7 @@
     not(test),
     expect(
         clippy::panic,
-        reason = "test helper module: it reports a broken fixture row or a failed check by panic, as a test does; the integration-test crates include it as a plain module, so clippy does not see a test cfg"
+        reason = "the infallible shared fixture interface must stop the validation report on a malformed fixture or unknown family"
     )
 )]
 

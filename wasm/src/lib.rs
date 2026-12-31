@@ -435,8 +435,8 @@ mod tests {
                 // SAFETY: the exported pointer names two initialized slots, accessed by this single test.
                 unsafe { ptr.cast::<[$t; 2]>().read() }
             }
-fn evaluation_checks() {
-let (a,b,x): ($t,$t,$t) = (0.5,-0.25,0.3);
+            fn evaluation_checks() {
+                let (a,b,x): ($t,$t,$t) = (0.5,-0.25,0.3);
 
             // Given each routine code, when evaluated, then all three forms match core bits.
             evaluations!($t,$ptr,$v,$d,$all,a,b,x;
@@ -451,10 +451,10 @@ let (a,b,x): ($t,$t,$t) = (0.5,-0.25,0.3);
                 8 => jacobi_p, jacobi_p_with_derivative, jacobi_p_all(a,b);
             );
 
-}
-fn family_checks() {
-let (a,b): ($t,$t) = (0.5,-0.25);
-let bits = |xs: &[$t]| xs.iter().map(|x| x.to_bits()).collect::<Vec<_>>();
+            }
+            fn family_checks() {
+                let (a,b): ($t,$t) = (0.5,-0.25);
+                let bits = |xs: &[$t]| xs.iter().map(|x| x.to_bits()).collect::<Vec<_>>();
             for code in 0..8 {
                 let f = match code { 0=>Family::Legendre,1=>Family::ChebyshevT,2=>Family::ChebyshevU,3=>Family::HermiteH,4=>Family::HermiteHe,5=>Family::Laguerre{alpha:a},6=>Family::Gegenbauer{lambda:a},_=>Family::Jacobi{alpha:a,beta:b} };
                 f.check().unwrap(); assert_eq!({
@@ -483,10 +483,8 @@ let bits = |xs: &[$t]| xs.iter().map(|x| x.to_bits()).collect::<Vec<_>>();
                 assert_eq!(bits(&al),bits(&ea)); assert_eq!(bits(&be),bits(&eb));
             }
 
-}
-fn series_checks() {
-
-let bits = |xs: &[$t]| xs.iter().map(|x| x.to_bits()).collect::<Vec<_>>();
+            }
+            fn series_checks() {
             for kind in 0..2 {
                 let coeffs: [$t;3] = [1.0,2.0,3.0];
                 let expected = if kind==0 {chebyshev_series(&coeffs,0.5)} else {legendre_series(&coeffs,0.5)}.unwrap();
@@ -496,10 +494,10 @@ let bits = |xs: &[$t]| xs.iter().map(|x| x.to_bits()).collect::<Vec<_>>();
             },0); assert_eq!(pair()[0].to_bits(),expected.to_bits());
             }
 
-}
-fn quadrature_checks() {
-let (a,b): ($t,$t) = (0.5,-0.25);
-let bits = |xs: &[$t]| xs.iter().map(|x| x.to_bits()).collect::<Vec<_>>();
+            }
+            fn quadrature_checks() {
+                let (a,b): ($t,$t) = (0.5,-0.25);
+                let bits = |xs: &[$t]| xs.iter().map(|x| x.to_bits()).collect::<Vec<_>>();
             let (mut nodes,mut weights,mut work,mut en,mut ew,mut scratch) = ([0.0;5],[0.0;5],[0.0;5],[0.0;5],[0.0;5],[0.0;5]);
             for rule in 0..11 {
                 match rule {
@@ -532,10 +530,10 @@ let bits = |xs: &[$t]| xs.iter().map(|x| x.to_bits()).collect::<Vec<_>>();
             },0);
             assert_eq!(bits(&nodes),bits(&en)); assert_eq!(bits(&weights),bits(&ew));
 
-}
-fn discrete_checks() {
-let (mut nodes,mut weights,mut al,mut be): ([$t;5],[$t;5],[$t;5],[$t;5]) = ([0.0;5],[0.0;5],[0.0;5],[0.0;5]);
-let bits = |xs: &[$t]| xs.iter().map(|x| x.to_bits()).collect::<Vec<_>>();
+            }
+            fn discrete_checks() {
+                let (mut nodes,mut weights,mut al,mut be): ([$t;5],[$t;5],[$t;5],[$t;5]) = ([0.0;5],[0.0;5],[0.0;5],[0.0;5]);
+                let bits = |xs: &[$t]| xs.iter().map(|x| x.to_bits()).collect::<Vec<_>>();
             gauss_legendre(&mut nodes,&mut weights).unwrap();
             for method in 0..2 {
                 let (mut ea,mut eb,mut work,mut scratch) = ([0.0;5],[0.0;5],[0.0;10],[0.0;10]);
@@ -547,10 +545,10 @@ let bits = |xs: &[$t]| xs.iter().map(|x| x.to_bits()).collect::<Vec<_>>();
                 assert_eq!(bits(&al),bits(&ea)); assert_eq!(bits(&be),bits(&eb));
             }
 
-}
-fn rejection_and_memory_checks() {
-let (a,b,x): ($t,$t,$t) = (0.5,-0.25,0.3);
-let bits = |xs: &[$t]| xs.iter().map(|x| x.to_bits()).collect::<Vec<_>>();
+            }
+            fn rejection_and_memory_checks() {
+                let (a,b,x): ($t,$t,$t) = (0.5,-0.25,0.3);
+                let bits = |xs: &[$t]| xs.iter().map(|x| x.to_bits()).collect::<Vec<_>>();
             // Given rejected selectors or NaN, then results persist and details describe the failure.
             let old = bits(&pair());
             for selector in 0..6 {
@@ -625,13 +623,13 @@ let bits = |xs: &[$t]| xs.iter().map(|x| x.to_bits()).collect::<Vec<_>>();
             }.to_str().unwrap(),VERSION);
             assert_eq!(rm_orthopoly_wasm_max_order(), 1_048_576);
 
-}
-evaluation_checks();
-family_checks();
-series_checks();
-quadrature_checks();
-discrete_checks();
-rejection_and_memory_checks();
+            }
+            evaluation_checks();
+            family_checks();
+            series_checks();
+            quadrature_checks();
+            discrete_checks();
+            rejection_and_memory_checks();
         }};
     }
     #[test]
