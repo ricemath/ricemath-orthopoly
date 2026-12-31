@@ -11,7 +11,9 @@ JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
 export PATH="$JS_TOOLS/node_modules/.bin:$HOME/perl5/bin:$PATH"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 export GPR_PROJECT_PATH="/usr/share/gpr${GPR_PROJECT_PATH:+:$GPR_PROJECT_PATH}"
-cd "$(dirname "$0")/.."
+GATE_DIR=${BASH_SOURCE[0]%/*}
+[ "$GATE_DIR" != "${BASH_SOURCE[0]}" ] || GATE_DIR=.
+cd "$GATE_DIR/.."
 fail() { printf 'gate: ERROR: %s\n' "$*" >&2; exit 1; }
 # Check the complete list before any build; report every missing prerequisite together.
 check_tools() {
@@ -93,10 +95,10 @@ LANGUAGE_TOOLS=()
 [ ! -f php/gate.sh ] || LANGUAGE_TOOLS+=(php)
 [ ! -f swift/gate.sh ] || LANGUAGE_TOOLS+=(swift)
 
-require_tool "${LANGUAGE_TOOLS[@]}" aarch64-linux-gnu-gcc c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint gnat gprbuild gprls gnatformat gnatcheck gnatprove AUnit maturin node dotnet javac java javadoc python3 qemu-aarch64 R Rscript ruff rustup staticcheck tsc \
+require_tool "${LANGUAGE_TOOLS[@]}" aarch64-linux-gnu-gcc c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint gnat gprbuild gprls gnatformat gnatcheck gnatprove AUnit maturin node dotnet javac java javadoc python3 qemu-aarch64 R Rscript ruff rustup rustc staticcheck tsc \
   gfortran fpm cobc perl podchecker perlcritic perltidy prove make mkoctfile octave \
   mh_style mh_lint mh_metric eslint prettier x86_64-w64-mingw32-gcc wine \
-  bash sh git find sort sed grep awk cat cmp cp diff dirname env head tail mkdir mktemp mv tar readlink realpath nice rm ls cut touch \
+  bash sh git find sort sed grep awk cat cmp cp diff dirname basename env head tail mkdir mktemp mv tar readlink realpath nice rm ls cut touch \
   python:pytest python:setuptools python:wheel python:pip python:venv Python.h \
   'perl:FFI::Platypus 2.00' perl:Test2::V0 perl:Perl::Tidy r:testthat r:codetools \
   js:typescript-eslint js:@types/node rustfmt clippy msrv /usr/aarch64-linux-gnu \
@@ -115,7 +117,6 @@ if [ "$#" -eq 0 ] && [ -n "${SKYBUILD_REVIEW_BASE:-}" ]; then
 fi
 export CARGO_NET_OFFLINE=true
 J="-j 2"
-
 
 step() { printf '\n== %s\n' "$*"; }
 

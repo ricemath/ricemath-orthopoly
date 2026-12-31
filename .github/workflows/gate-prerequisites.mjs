@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { chmodSync, copyFileSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, copyFileSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -10,11 +10,11 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const tools = ['aarch64-linux-gnu-gcc', 'c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck',
   'gnat', 'gprbuild', 'gprls', 'gnatformat', 'gnatcheck', 'gnatprove', 'AUnit',
   'g++', 'gcc', 'go', 'gofumpt', 'goimports', 'golangci-lint', 'maturin', 'node',
-  'dotnet', 'javac', 'java', 'javadoc', 'python3', 'qemu-aarch64', 'R', 'Rscript', 'ruff', 'rustup', 'staticcheck', 'tsc',
+  'dotnet', 'javac', 'java', 'javadoc', 'python3', 'qemu-aarch64', 'R', 'Rscript', 'ruff', 'rustup', 'rustc', 'staticcheck', 'tsc',
   'gfortran', 'fpm', 'cobc', 'perl', 'podchecker', 'perlcritic', 'perltidy', 'prove', 'make',
   'mkoctfile', 'octave', 'mh_style', 'mh_lint', 'mh_metric', 'eslint', 'prettier',
   'x86_64-w64-mingw32-gcc', 'wine', 'bash', 'sh', 'git', 'find', 'sort', 'sed', 'grep',
-  'awk', 'cat', 'cmp', 'cp', 'diff', 'env', 'head', 'tail', 'mkdir', 'mktemp',
+  'awk', 'cat', 'cmp', 'cp', 'diff', 'dirname', 'basename', 'env', 'head', 'tail', 'mkdir', 'mktemp',
   'mv', 'tar', 'readlink', 'realpath', 'nice', 'rm', 'ls', 'cut', 'touch'];
 const targets = ['aarch64-unknown-linux-gnu', 'thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
 
@@ -81,7 +81,6 @@ if (process.argv[2] === '--check-workflows') {
           mkdirSync(join(folder, '.local/share/ricemath-js-tools/node_modules', name), { recursive: true });
         }
       }
-      symlinkSync('/usr/bin/dirname', join(bin, 'dirname'));
       for (const tool of tools) {
         if (tool === missingTool || missingTools.includes(tool) || (tool === 'AUnit' && aunitFallback)) continue;
         let body = 'exit 0';
