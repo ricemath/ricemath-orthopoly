@@ -133,7 +133,7 @@ def slice_adapter(
         (i for i, (_, n) in enumerate(inputs) if n in {"n", "len", "m", "lmax", "ncoeffs"}), -1
     )
     scalar = series or (name.startswith("zernike_") and not fit)
-    work = 3 if fit else 2 if discrete else 1
+    work = 3 if fit else 2 if discrete else int(any(n == "work" for _, n in args))
     labels = ", ".join(f'"{n}"' for n in outputs)
     entry = (
         f'    {{"{name}", "{kinds}", {{{labels}}}, slice_{name}, slice_{name}_f32, '

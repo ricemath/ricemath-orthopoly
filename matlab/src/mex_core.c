@@ -186,18 +186,14 @@ static void slice_outputs(const slice_binding *entry, slice_data *data, mxArray 
         }
     }
 }
-static void evaluate_slice(const slice_binding *entry, mxArray **result,
-                           int nrhs, const mxArray **prhs) {
-    if ((size_t)(nrhs - 1) != strlen(entry->kinds) || nrhs > 7) { invalid(); return; }
-    slice_data data = {0};
-    const int single = slice_inputs(entry, &data, nrhs, prhs);
-    size_t length = entry->length_index < 0 ? data.count :
-                         (size_t)data.scalars[entry->length_index];
+static void slice_sizes(const slice_binding *entry, slice_data *data) {
+    size_t length = entry->length_index < 0 ? data->count :
+                         (size_t)data->scalars[entry->length_index];
     const rm_orthopoly_error detail_empty = {0};
     if (!entry->scalar_output && length > rm_orthopoly_max_order() + 1) {
         slice_status(RM_ORTHOPOLY_ORDER_TOO_LARGE, &detail_empty);
     }
-    if (entry->work_factor == 2 && (length == 0 || length > data.count)) {
+    if (entry->work_factor == 2 && (length == 0 || length > data->count)) {
         slice_status(RM_ORTHOPOLY_LENGTH_MISMATCH, &detail_empty);
     }
     if (entry->triangle) {
@@ -206,15 +202,29 @@ static void evaluate_slice(const slice_binding *entry, mxArray **result,
         }
         length = (length + 1) * (length + 2) / 2;
     }
-    data.length = length;
-    data.work_count = entry->work_factor == 3 ? rm_orthopoly_zernike_fit_work_len(length) :
-                      entry->work_factor == 2 ? 2 * data.count : length;
-    if (data.work_count >= SIZE_MAX / sizeof(double) || length >= SIZE_MAX / sizeof(double)) {
+    data->length = length;
+    data->work_count = 0;
+    if (entry->work_factor == 3) {
+        data->work_count = rm_orthopoly_zernike_fit_work_len(length);
+    } else if (entry->work_factor == 2) {
+        if (data->count > SIZE_MAX / 2) { invalid(); }
+        data->work_count = 2 * data->count;
+    } else if (entry->work_factor == 1) {
+        data->work_count = length;
+    }
+    if (data->work_count >= SIZE_MAX / sizeof(double) || length >= SIZE_MAX / sizeof(double)) {
         invalid();
     }
+}
+static void evaluate_slice(const slice_binding *entry, mxArray **result,
+                           int nrhs, const mxArray **prhs) {
+    if ((size_t)(nrhs - 1) != strlen(entry->kinds) || nrhs > 7) { invalid(); return; }
+    slice_data data = {0};
+    const int single = slice_inputs(entry, &data, nrhs, prhs);
+    slice_sizes(entry, &data);
     const mxClassID precision = single ? mxSINGLE_CLASS : mxDOUBLE_CLASS;
     const size_t item_size = single ? sizeof(float) : sizeof(double);
-    slice_outputs(entry, &data, result, length, precision);
+    slice_outputs(entry, &data, result, data.length, precision);
     void *vectors[3] = {NULL, NULL, NULL};
     int vector = 0;
     for (int arg = 1; arg < nrhs; ++arg) {
