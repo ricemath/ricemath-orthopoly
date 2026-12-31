@@ -2,3 +2,4 @@ Migrate the shared gap list to one sorted file per language.
 Add regression coverage for strict validation, shrinking writes, and independent merges.
 Preserve every existing gap pair and update conflict instructions.
 Run focused checker and Rust parity tests; the full gate belongs to merge tests.
+Added temporary-tree Rust regression tests before changing the checker; next run them against the old format.
