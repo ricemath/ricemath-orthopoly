@@ -12,5 +12,14 @@ fn main() {
         "linux" => println!("cargo:rustc-cdylib-link-arg=-Wl,-soname,lib{name}.so"),
         _ => {}
     }
+    // The test compares the host with the target: a cross-built test cannot run the library of the build machine.
+    println!(
+        "cargo:rustc-env=BUILD_HOST={}",
+        env::var("HOST").unwrap_or_default()
+    );
+    println!(
+        "cargo:rustc-env=BUILD_TARGET={}",
+        env::var("TARGET").unwrap_or_default()
+    );
     println!("cargo:rerun-if-changed=build.rs");
 }
