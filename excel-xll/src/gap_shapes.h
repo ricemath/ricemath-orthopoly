@@ -46,8 +46,9 @@ static int flag_ok(double f) { return f == 0 || f == 1; }
     if (!flag_ok(order) || !flag_ok(norm) || !degree_ok(count) || count == 0 || count > CAP) { return error_result(xlerrNum); } \
     size_t n = range_read(xs, bufa); size_t work = rm_orthopoly_zernike_fit_work_len((size_t)count); \
     if (n == 0 || range_read(ys, bufb) != n || range_read(zs, bufc) != n) { return error_result(xlerrValue); } \
-    if (work == 0 || work > 2 * CAP) { return error_result(xlerrNum); } \
-    return finish(rm_orthopoly_##name((int32_t)order, (int32_t)norm, bufa, bufb, bufc, n, values, (size_t)count, bufw, work, NULL), (size_t)count, 1); }
+    if (work == 0 || work > (size_t)2 * CAP) { return error_result(xlerrNum); } \
+    const double *sample_values = bufc; double *fit_coeffs = values; \
+    return finish(rm_orthopoly_##name((int32_t)order, (int32_t)norm, bufa, bufb, sample_values, n, fit_coeffs, (size_t)count, bufw, work, NULL), (size_t)count, 1); }
 #define SHAPE_worklen(name) DECL(name, double count) { \
     if (!degree_ok(count)) { return error_result(xlerrNum); } \
     values[0] = (double)rm_orthopoly_##name((size_t)count); return finish(0, 1, 0); }

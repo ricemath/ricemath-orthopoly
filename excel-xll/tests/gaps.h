@@ -23,7 +23,7 @@
         check(rm_orthopoly_##name(2, -2, d[2], d[3], norm, e, NULL) == 0); GAP_CHECK("BBBBB", 1, 0); } GAP_BAD("BBBBB", 4); }
 #define TEST_zgradient(name) { double e[3]; double d[MAXR] = {2, -2, 0.25, 0.5, 1}; XLOPER12 *q[MAXR] = {0}; \
     check(rm_orthopoly_##name(2, -2, d[2], d[3], 1, e, e + 1, e + 2, NULL) == 0); GAP_CHECK("BBBBB", 3, 0); GAP_BAD("BBBBB", 1); }
-#define TEST_wave(name) { double e[3]; const double c[] = {1, 2, 3}; double d[MAXR] = {0, 0, 1, 0.25, 0.5}; XLOPER12 *q[MAXR] = {make_range(0, c, 3)}; \
+#define TEST_wave(name) { double e[3]; const double c[] = {1, 2, 3}; const double d[MAXR] = {0, 0, 1, 0.25, 0.5}; XLOPER12 *q[MAXR] = {make_range(0, c, 3)}; \
     check(rm_orthopoly_##name(c, 3, 0, 1, d[3], d[4], e, NULL) == 0); GAP_CHECK("QBBBB", 1, 0); \
     q[0] = make_range(0, c, 0); check_error(call_udf(symbol, "QBBBB", d, q), xlerrValue); }
 #define TEST_wave_gradient(name) { double e[3]; const double c[] = {1, 2, 3}; double d[MAXR] = {0, 0, 1, 0.25, 0.5}; XLOPER12 *q[MAXR] = {make_range(0, c, 3)}; \
@@ -48,5 +48,5 @@
     check(rm_orthopoly_##name(0, 0, 0, e, e + 1) == 0); GAP_CHECK("BBB", 2, 0); \
     d[0] = 3; const XLOPER12 *out = call_udf(symbol, "BBB", d, q); check(out->xltype == xltypeMulti); \
     check(text_is(out->val.array.lparray, "-Infinity")); check(text_is(out->val.array.lparray + 1, "Infinity")); GAP_BAD("BBB", 0); }
-#define TEST_maxorder(name) { double e[] = {(double)rm_orthopoly_##name()}; double d[MAXR] = {0}; XLOPER12 *q[MAXR] = {0}; GAP_CHECK("", 1, 0); }
-#define TEST_version(name) { double d[MAXR] = {0}; XLOPER12 *q[MAXR] = {0}; check(text_is(call_udf(symbol, "", d, q), rm_orthopoly_##name())); }
+#define TEST_maxorder(name) { double e[] = {(double)rm_orthopoly_##name()}; const double d[MAXR] = {0}; XLOPER12 *q[MAXR] = {0}; GAP_CHECK("", 1, 0); }
+#define TEST_version(name) { const double d[MAXR] = {0}; XLOPER12 *q[MAXR] = {0}; check(text_is(call_udf(symbol, "", d, q), rm_orthopoly_##name())); }
