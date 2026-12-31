@@ -1,0 +1,192 @@
+# Functions of the C header that a language does not have yet. Write them; add no line.
+assoc_legendre_p: ada excel-xll go perl
+assoc_legendre_p_all: ada excel-xll go matlab perl
+assoc_legendre_p_all_f32: ada excel excel-xll go matlab perl
+assoc_legendre_p_f32: ada excel excel-xll go matlab perl
+assoc_legendre_p_orthonormal: ada excel-xll go perl
+assoc_legendre_p_orthonormal_all: ada excel-xll go matlab perl
+assoc_legendre_p_orthonormal_all_f32: ada excel excel-xll go matlab perl
+assoc_legendre_p_orthonormal_f32: ada excel excel-xll go matlab perl
+assoc_legendre_p_orthonormal_with_dtheta: ada excel-xll go perl
+assoc_legendre_p_orthonormal_with_dtheta_f32: ada excel excel-xll go matlab perl
+assoc_legendre_p_schmidt: ada excel-xll go perl
+assoc_legendre_p_schmidt_all: ada excel-xll go matlab perl
+assoc_legendre_p_schmidt_all_f32: ada excel excel-xll go matlab perl
+assoc_legendre_p_schmidt_f32: ada excel excel-xll go matlab perl
+assoc_legendre_p_schmidt_with_dtheta: ada excel-xll go perl
+assoc_legendre_p_schmidt_with_dtheta_f32: ada excel excel-xll go matlab perl
+assoc_legendre_p_with_dtheta: ada excel-xll go perl
+assoc_legendre_p_with_dtheta_f32: ada excel excel-xll go matlab perl
+chebyshev_series_f32: ada excel excel-xll matlab r
+chebyshev_t_all: r
+chebyshev_t_all_f32: ada excel excel-xll go matlab r
+chebyshev_t_f32: ada excel excel-xll go matlab r
+chebyshev_t_f32_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
+chebyshev_t_propagate: ada excel excel-xll matlab perl r
+chebyshev_t_propagate_f32: ada csharp excel excel-xll go java matlab perl r
+chebyshev_t_u: ada csharp excel-xll java matlab perl r wasm
+chebyshev_t_with_derivative: r
+chebyshev_t_with_derivative_f32: ada excel excel-xll go matlab r
+chebyshev_t_with_derivative_f32_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
+chebyshev_t_with_derivative_propagate: ada excel excel-xll matlab perl r
+chebyshev_t_with_derivative_propagate_f32: ada csharp excel excel-xll go java matlab perl r
+chebyshev_t_with_derivative_u: ada csharp excel-xll java matlab perl r wasm
+chebyshev_u_all: r
+chebyshev_u_all_f32: ada excel excel-xll go matlab r
+chebyshev_u_f32: ada excel excel-xll go matlab r
+chebyshev_u_f32_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
+chebyshev_u_propagate: ada excel excel-xll matlab perl r
+chebyshev_u_propagate_f32: ada csharp excel excel-xll go java matlab perl r
+chebyshev_u_u: ada csharp excel-xll java matlab perl r wasm
+chebyshev_u_with_derivative: r
+chebyshev_u_with_derivative_f32: ada excel excel-xll go matlab r
+chebyshev_u_with_derivative_f32_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
+chebyshev_u_with_derivative_propagate: ada excel excel-xll matlab perl r
+chebyshev_u_with_derivative_propagate_f32: ada csharp excel excel-xll go java matlab perl r
+chebyshev_u_with_derivative_u: ada csharp excel-xll java matlab perl r wasm
+complex_spherical_harmonic: ada excel-xll go perl
+complex_spherical_harmonic_f32: ada excel excel-xll go matlab perl
+family_check: ada excel excel-xll go perl
+family_check_f32: ada excel excel-xll go matlab perl r
+family_is_symmetric: ada excel excel-xll go perl
+family_is_symmetric_f32: ada excel excel-xll go matlab perl r
+family_support: ada excel excel-xll go perl
+family_support_f32: ada excel excel-xll go matlab perl r
+gauss_chebyshev_t_f32: ada excel excel-xll matlab r
+gauss_chebyshev_u_f32: ada excel excel-xll matlab r
+gauss_from_recurrence_f32: ada excel excel-xll matlab r
+gauss_gegenbauer_f32: ada excel excel-xll matlab r
+gauss_gen_laguerre_f32: ada excel excel-xll matlab r
+gauss_hermite_e_f32: ada excel excel-xll matlab r
+gauss_hermite_f32: ada excel excel-xll matlab r
+gauss_jacobi_f32: ada excel excel-xll matlab r
+gauss_laguerre_f32: ada excel excel-xll matlab r
+gauss_legendre_f32: ada excel excel-xll matlab r
+gauss_lobatto_legendre_f32: ada excel excel-xll matlab r
+gauss_radau_legendre_f32: ada excel excel-xll matlab r
+gegenbauer_c_all: r
+gegenbauer_c_all_f32: ada excel excel-xll go matlab r
+gegenbauer_c_f32: ada excel excel-xll go matlab r
+gegenbauer_c_f32_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
+gegenbauer_c_propagate: ada excel excel-xll matlab perl r
+gegenbauer_c_propagate_f32: ada csharp excel excel-xll go java matlab perl r
+gegenbauer_c_u: ada csharp excel-xll java matlab perl r wasm
+gegenbauer_c_with_derivative: r
+gegenbauer_c_with_derivative_f32: ada excel excel-xll go matlab r
+gegenbauer_c_with_derivative_f32_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
+gegenbauer_c_with_derivative_propagate: ada excel excel-xll matlab perl r
+gegenbauer_c_with_derivative_propagate_f32: ada csharp excel excel-xll go java matlab perl r
+gegenbauer_c_with_derivative_u: ada csharp excel-xll java matlab perl r wasm
+gen_laguerre_l_all: r
+gen_laguerre_l_all_f32: ada excel excel-xll go matlab r
+gen_laguerre_l_f32: ada excel excel-xll go matlab r
+gen_laguerre_l_f32_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
+gen_laguerre_l_propagate: ada excel excel-xll matlab perl r
+gen_laguerre_l_propagate_f32: ada csharp excel excel-xll go java matlab perl r
+gen_laguerre_l_u: ada csharp excel-xll java matlab perl r wasm
+gen_laguerre_l_with_derivative: r
+gen_laguerre_l_with_derivative_f32: ada excel excel-xll go matlab r
+gen_laguerre_l_with_derivative_f32_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
+gen_laguerre_l_with_derivative_propagate: ada excel excel-xll matlab perl r
+gen_laguerre_l_with_derivative_propagate_f32: ada csharp excel excel-xll go java matlab perl r
+gen_laguerre_l_with_derivative_u: ada csharp excel-xll java matlab perl r wasm
+hermite_h_all: r
+hermite_h_all_f32: ada excel excel-xll go matlab r
+hermite_h_f32: ada excel excel-xll go matlab r
+hermite_h_f32_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
+hermite_h_propagate: ada excel excel-xll matlab perl r
+hermite_h_propagate_f32: ada csharp excel excel-xll go java matlab perl r
+hermite_h_u: ada csharp excel-xll java matlab perl r wasm
+hermite_h_with_derivative: r
+hermite_h_with_derivative_f32: ada excel excel-xll go matlab r
+hermite_h_with_derivative_f32_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
+hermite_h_with_derivative_propagate: ada excel excel-xll matlab perl r
+hermite_h_with_derivative_propagate_f32: ada csharp excel excel-xll go java matlab perl r
+hermite_h_with_derivative_u: ada csharp excel-xll java matlab perl r wasm
+hermite_he_all: r
+hermite_he_all_f32: ada excel excel-xll go matlab r
+hermite_he_f32: ada excel excel-xll go matlab r
+hermite_he_f32_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
+hermite_he_propagate: ada excel excel-xll matlab perl r
+hermite_he_propagate_f32: ada csharp excel excel-xll go java matlab perl r
+hermite_he_u: ada csharp excel-xll java matlab perl r wasm
+hermite_he_with_derivative: r
+hermite_he_with_derivative_f32: ada excel excel-xll go matlab r
+hermite_he_with_derivative_f32_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
+hermite_he_with_derivative_propagate: ada excel excel-xll matlab perl r
+hermite_he_with_derivative_propagate_f32: ada csharp excel excel-xll go java matlab perl r
+hermite_he_with_derivative_u: ada csharp excel-xll java matlab perl r wasm
+jacobi_p_all: r
+jacobi_p_all_f32: ada excel excel-xll go matlab r
+jacobi_p_f32: ada excel excel-xll go matlab r
+jacobi_p_f32_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
+jacobi_p_propagate: ada excel excel-xll matlab perl r
+jacobi_p_propagate_f32: ada csharp excel excel-xll go java matlab perl r
+jacobi_p_u: ada csharp excel-xll java matlab perl r wasm
+jacobi_p_with_derivative: r
+jacobi_p_with_derivative_f32: ada excel excel-xll go matlab r
+jacobi_p_with_derivative_f32_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
+jacobi_p_with_derivative_propagate: ada excel excel-xll matlab perl r
+jacobi_p_with_derivative_propagate_f32: ada csharp excel excel-xll go java matlab perl r
+jacobi_p_with_derivative_u: ada csharp excel-xll java matlab perl r wasm
+laguerre_l_all: r
+laguerre_l_all_f32: ada excel excel-xll go matlab r
+laguerre_l_f32: ada excel excel-xll go matlab r
+laguerre_l_f32_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
+laguerre_l_propagate: ada excel excel-xll matlab perl r
+laguerre_l_propagate_f32: ada csharp excel excel-xll go java matlab perl r
+laguerre_l_u: ada csharp excel-xll java matlab perl r wasm
+laguerre_l_with_derivative: r
+laguerre_l_with_derivative_f32: ada excel excel-xll go matlab r
+laguerre_l_with_derivative_f32_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
+laguerre_l_with_derivative_propagate: ada excel excel-xll matlab perl r
+laguerre_l_with_derivative_propagate_f32: ada csharp excel excel-xll go java matlab perl r
+laguerre_l_with_derivative_u: ada csharp excel-xll java matlab perl r wasm
+lanczos_f32: ada excel excel-xll matlab r
+legendre_p_all_f32: ada excel excel-xll go matlab
+legendre_p_f32: ada excel excel-xll go matlab
+legendre_p_f32_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
+legendre_p_propagate: ada excel excel-xll matlab perl r
+legendre_p_propagate_f32: ada csharp excel excel-xll go java matlab perl r
+legendre_p_u: ada csharp excel-xll java matlab perl r wasm
+legendre_p_with_derivative: r
+legendre_p_with_derivative_f32: ada excel excel-xll go matlab r
+legendre_p_with_derivative_f32_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
+legendre_p_with_derivative_propagate: ada excel excel-xll matlab perl r
+legendre_p_with_derivative_propagate_f32: ada csharp excel excel-xll go java matlab perl r
+legendre_p_with_derivative_u: ada csharp excel-xll java matlab perl r wasm
+legendre_series_f32: ada excel excel-xll matlab r
+max_order: excel-xll perl
+real_spherical_harmonic: ada excel-xll go perl
+real_spherical_harmonic_f32: ada excel excel-xll go matlab perl
+recurrence_coefficients_f32: ada excel excel-xll go matlab r
+recurrence_coefficients_f32_u: ada csharp excel excel-xll go java matlab perl r wasm
+recurrence_coefficients_propagate: ada excel excel-xll
+recurrence_coefficients_propagate_f32: ada csharp excel excel-xll go r
+recurrence_coefficients_u: ada csharp excel excel-xll java matlab wasm
+recurrence_table_f32: ada excel excel-xll matlab r
+stieltjes_f32: ada excel excel-xll matlab r
+version: excel-xll
+zernike: ada excel-xll go perl
+zernike_f32: ada excel excel-xll go matlab perl
+zernike_fit: ada excel-xll go matlab perl
+zernike_fit_f32: ada excel excel-xll go matlab perl
+zernike_fit_work_len: ada excel excel-xll go matlab perl
+zernike_nm_to_noll: ada excel-xll go matlab perl
+zernike_nm_to_osa: ada excel-xll go matlab perl
+zernike_noll_to_nm: ada excel-xll go matlab perl
+zernike_osa_to_nm: ada excel-xll go matlab perl
+zernike_radial: ada excel-xll go perl
+zernike_radial_f32: ada excel excel-xll go matlab perl
+zernike_radial_with_derivative: ada excel-xll go perl
+zernike_radial_with_derivative_f32: ada excel excel-xll go matlab perl
+zernike_rms: ada excel-xll go matlab perl
+zernike_rms_f32: ada excel excel-xll go matlab perl
+zernike_rms_total: ada excel-xll go matlab perl
+zernike_rms_total_f32: ada excel excel-xll go matlab perl
+zernike_wavefront: ada excel-xll go matlab perl
+zernike_wavefront_f32: ada excel excel-xll go matlab perl
+zernike_wavefront_with_gradient: ada excel-xll go matlab perl
+zernike_wavefront_with_gradient_f32: ada excel excel-xll go matlab perl
+zernike_with_gradient: ada excel-xll go perl
+zernike_with_gradient_f32: ada excel excel-xll go matlab perl
