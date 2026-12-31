@@ -35,11 +35,9 @@ func readAssoc(t *testing.T) []alRow {
 			row.arg = mustFloat(t, r[table.Col("arg")])
 		}
 		for i, name := range []string{"plain", "orthonormal", "schmidt"} {
-			v, ok, ferr := fixture.Float(r[table.Col(name)])
-			if ferr != nil {
-				t.Fatal(ferr)
+			if cell := r[table.Col(name)]; cell != "NA" {
+				row.want[i], row.ok[i] = mustFloat(t, cell), true
 			}
-			row.want[i], row.ok[i] = v, ok
 		}
 		rows = append(rows, row)
 	}
