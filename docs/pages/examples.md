@@ -52,7 +52,7 @@ fn main() -> Result<(), Error> {
 ```python
 from pyrmathorthopoly import Family, recurrence_table
 
-alpha, beta = recurrence_table(Family.legendre(), 3)
+alpha, beta = recurrence_table(Family.LEGENDRE, 3)
 print(f"alpha = {alpha}")
 print(f"beta = {beta}")
 ```
