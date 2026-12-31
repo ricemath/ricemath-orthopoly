@@ -67,7 +67,12 @@ def crate_names(root: Path) -> list[str]:
     names: list[str] = []
     for block in re.findall(r"^pub use [a-z_]+::\{?([^;]*?)\};?$", text, re.MULTILINE | re.DOTALL):
         names += [n.strip() for n in block.split(",") if re.fullmatch(r"\s*[a-z][a-z0-9_]*\s*", n)]
-    return sorted(set(names))
+    # Generated forms follow their plain function in the documentation.
+    generated = {
+        name for path in (root / "src/generated").glob("*.rs")
+        for name in re.findall(r"^pub fn (\w+)\(", path.read_text(encoding="utf-8"), re.MULTILINE)
+    }
+    return sorted(set(names) - generated)
 
 
 def sections(text: str) -> dict[str, str | None]:

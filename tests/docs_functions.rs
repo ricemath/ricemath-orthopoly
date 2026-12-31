@@ -1,6 +1,8 @@
 //! Checks for the undergraduate function guide; no external test dependency.
 
+mod number_forms_support;
 mod tool_present;
+
 use tool_present::tool_present;
 
 const GUIDE: &str = include_str!("../docs/pages/functions.md");
@@ -112,6 +114,8 @@ fn connect_related_functions() {
 
 #[test]
 fn preserve_public_function_coverage() {
+    // Generated forms follow their plain function in the documentation.
+    let generated = number_forms_support::names();
     let lib = include_str!("../src/lib.rs");
     for block in lib.split("\npub use ").skip(1) {
         let declaration = block.split(';').next().expect("re-export declaration");
@@ -124,7 +128,7 @@ fn preserve_public_function_coverage() {
             .split(',')
             .map(str::trim)
         {
-            if name.starts_with(char::is_lowercase) {
+            if name.starts_with(char::is_lowercase) && !generated.contains(name) {
                 assert!(
                     entries().iter().any(|(heading, _)| *heading == name),
                     "{name}"

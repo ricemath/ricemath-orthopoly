@@ -1,5 +1,7 @@
 //! Run README, worked page, and guide examples and check documentation contracts.
 
+mod number_forms_support;
+
 use std::collections::BTreeSet;
 
 #[test]
@@ -33,6 +35,8 @@ fn readme_sections_and_root_function_index() {
 
 /// Root exports of `src/lib.rs` that are functions.
 fn root_functions() -> BTreeSet<&'static str> {
+    // Generated forms follow their plain function in the documentation.
+    let generated = number_forms_support::names();
     let mut exports = BTreeSet::new();
     for item in include_str!("../src/lib.rs").split("pub use ").skip(1) {
         let statement = item.split(';').next().unwrap_or_default();
@@ -42,7 +46,7 @@ fn root_functions() -> BTreeSet<&'static str> {
             let uncertain = (name.ends_with("_u")
                 && !matches!(name, "chebyshev_u" | "gauss_chebyshev_u"))
                 || name.ends_with("_propagate");
-            if name.starts_with(char::is_lowercase) && !uncertain {
+            if name.starts_with(char::is_lowercase) && !uncertain && !generated.contains(name) {
                 assert!(exports.insert(name));
             }
         }

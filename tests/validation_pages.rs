@@ -1,5 +1,7 @@
 #![doc = "Check validation pages against the specs, fixture rows, public API, and report."]
 
+mod number_forms_support;
+
 use std::{collections::BTreeSet, fs, path::PathBuf};
 
 fn root(path: &str) -> PathBuf {
@@ -159,6 +161,8 @@ fn every_spec_has_a_page() {
 
 #[test]
 fn every_public_function_has_a_page() {
+    // Generated forms follow their plain function in the documentation.
+    let generated = number_forms_support::names();
     let lib = read("src/lib.rs");
     let mut public = BTreeSet::new();
     for statement in lib.split("pub use ").skip(1) {
@@ -173,7 +177,7 @@ fn every_public_function_has_a_page() {
             let uncertain = (name.ends_with("_u")
                 && !matches!(name, "chebyshev_u" | "gauss_chebyshev_u"))
                 || name.ends_with("_propagate");
-            if name.starts_with(char::is_lowercase) && !uncertain {
+            if name.starts_with(char::is_lowercase) && !uncertain && !generated.contains(name) {
                 public.insert(name.to_string());
             }
         }

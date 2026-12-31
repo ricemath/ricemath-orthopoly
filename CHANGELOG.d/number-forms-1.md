@@ -1,0 +1,1 @@
+- Add per-module number-form inventories and generated ratio forms for the sixteen core polynomial modules; retain native generic f32 calls and document unsupported forms.

@@ -3,3 +3,4 @@ Will preserve plain APIs and fixtures, using the existing generator without chan
 Will run focused Rust tests, generator checks, and relevant lint steps; the factory runs the full gate.
 Generated initial lists; completing examples and absence reasons before compiling generated ratio wrappers.
 First generated unit run passed 92 tests. Generated output-slice tests emit unused f32 variables; checking required lint before applying the documented unsupported-form fallback.
+Recorded unsupported output-slice ratio forms after clippy failed on generated unused buffers. Added root exports and exact generated-name exclusions in documentation and Go readers.

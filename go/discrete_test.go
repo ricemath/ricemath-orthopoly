@@ -153,6 +153,34 @@ func TestStieltjesBreakdown(t *testing.T) {
 	equal(t, errors.Is(err, ErrNoConvergence), true)
 }
 
+// generatedRustForms reads only generator-owned declarations; their ports follow the plain function.
+func generatedRustForms(t *testing.T) map[string]bool {
+	t.Helper()
+	source := repoDir(t, "src")
+	entries, err := fs.ReadDir(source, "generated")
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil
+	}
+	if err != nil {
+		t.Fatal(err)
+	}
+	names := make(map[string]bool)
+	declaration := regexp.MustCompile(`(?m)^pub fn (\w+)\(`)
+	for _, entry := range entries {
+		if entry.IsDir() || !strings.HasSuffix(entry.Name(), ".rs") {
+			continue
+		}
+		text, err := fs.ReadFile(source, "generated/"+entry.Name())
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, match := range declaration.FindAllStringSubmatch(string(text), -1) {
+			names[match[1]] = true
+		}
+	}
+	return names
+}
+
 var rustExport = regexp.MustCompile(`(?m)^pub use [a-z_]+::(\{[^}]*\}|\w+);`)
 
 // Given src/lib.rs, when the test runs, then each function of the pub use lines has its Go function.
@@ -161,6 +189,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	generated := generatedRustForms(t)
 	var rust []string
 	for _, m := range rustExport.FindAllStringSubmatch(string(src), -1) {
 		// The uncertain forms get their Go ports in the Go row.
@@ -168,7 +197,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 			continue
 		}
 		for _, name := range strings.FieldsFunc(m[1], func(r rune) bool { return strings.ContainsRune("{}, \n", r) }) {
-			if !slices.Contains([]string{"Error", "MAX_ORDER", "Family", "Float", "ExactNumber", "Fraction"}, name) {
+			if !generated[name] && !slices.Contains([]string{"Error", "MAX_ORDER", "Family", "Float", "ExactNumber", "Fraction"}, name) {
 				rust = append(rust, name)
 			}
 		}

@@ -438,8 +438,3 @@ fn rule<T: Float>(
         recurrence_coefficients(family, k)
     })
 }
-
-#[rustfmt::skip]
-#[path = "generated/gauss_classical.rs"]
-mod forms;
-pub use forms::*;
