@@ -1,4 +1,4 @@
-//! Run README and guide examples and check documentation contracts.
+//! Run README, worked page, and guide examples and check documentation contracts.
 
 use std::collections::BTreeSet;
 
@@ -746,6 +746,72 @@ fn readme_examples_print_the_documented_result() {
     for (index, (got, want)) in printed.iter().zip(&expected).enumerate() {
         assert_eq!(got.trim(), want.trim(), "example {index}");
     }
+}
+
+#[test]
+fn worked_examples_print_the_documented_result() -> Result<(), Box<dyn core::error::Error>> {
+    // Given each worked example, when its Rust body runs, then its printed result matches.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let page = root.join("docs/pages/examples.md");
+    if !page.parent().is_some_and(std::path::Path::exists) {
+        eprintln!("docs/pages is absent in this packaged crate; skipping page check");
+        return Ok(());
+    }
+    let text = std::fs::read_to_string(&page)?;
+    assert!(text.contains("# Worked examples"));
+    let results: Vec<_> = text
+        .split("Printed result:")
+        .skip(1)
+        .map(|part| {
+            part.split("```text\n")
+                .nth(1)
+                .and_then(|block| block.split("```").next())
+                .unwrap_or_default()
+                .trim()
+                .to_owned()
+        })
+        .collect();
+    let rust_blocks: Vec<_> = text
+        .split("```rust\n")
+        .skip(1)
+        .map(|part| part.split("```").next().unwrap_or_default())
+        .collect();
+    assert_eq!(results.len(), 3);
+    assert_eq!(rust_blocks.len(), results.len());
+    let printed = [worked_example_1()?, worked_example_2()?, worked_example_3()?];
+    for (index, (actual, expected)) in printed.iter().zip(&results).enumerate() {
+        assert_eq!(actual.trim(), expected.trim(), "worked example {index}");
+        let body: Vec<_> = rust_blocks[index].lines().map(str::trim).collect();
+        let source = include_str!("doc_examples.rs");
+        let source_lines: Vec<_> = source.lines().map(str::trim).collect();
+        assert!(source_lines.windows(body.len()).any(|lines| lines == body));
+    }
+    assert_eq!(text.matches("```python\n").count(), 3);
+    assert!(text.contains("## Find a polynomial value and slope"));
+    assert!(text.contains("## Build coefficients for a symmetric interval"));
+    assert!(text.contains("## Estimate an area with four points"));
+    Ok(())
+}
+
+fn worked_example_1() -> Result<String, ricemath_orthopoly::Error> {
+    use ricemath_orthopoly::legendre_p_with_derivative;
+    let (value, slope) = legendre_p_with_derivative(3, 0.5_f64)?;
+    Ok(format!("value = {value:.6}, slope = {slope:.6}\n"))
+}
+
+fn worked_example_2() -> Result<String, ricemath_orthopoly::Error> {
+    use ricemath_orthopoly::{Family, recurrence_table};
+    let (mut alpha, mut beta) = ([0.0_f64; 3], [0.0_f64; 3]);
+    recurrence_table(Family::Legendre, &mut alpha, &mut beta)?;
+    Ok(format!("alpha = {alpha:.6?}\nbeta = {beta:.6?}\n"))
+}
+
+fn worked_example_3() -> Result<String, ricemath_orthopoly::Error> {
+    use ricemath_orthopoly::gauss_legendre;
+    let (mut nodes, mut weights) = ([0.0_f64; 4], [0.0_f64; 4]);
+    gauss_legendre(&mut nodes, &mut weights)?;
+    let integral: f64 = nodes.iter().zip(weights).map(|(x, w)| w * x * x).sum();
+    Ok(format!("integral = {integral:.6}\n"))
 }
 
 #[test]
