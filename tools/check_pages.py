@@ -190,7 +190,7 @@ def self_test() -> int:
         bad += 1
         print("self-test FAIL: function without paragraph")
     prep = (f"# K\n\n{LANGUAGES}\n\n{PREP}\nThe K package is in preparation.\n\n"
-            f"## Release notes\n\nNo release yet.\n\n{FOOTER}\n")
+            f"## Release notes\n\nThe package is being prepared.\n\n{FOOTER}\n")
     for label, page, fails in (("prep page", prep, False),
                                ("no prep line", prep.replace(PREP + "\n", ""), True)):
         with tempfile.TemporaryDirectory() as tmp:
