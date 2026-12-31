@@ -48,6 +48,11 @@ PAGES = ["README.md", "docs/guide/numbers-with-an-uncertainty.md",
          "docs/pages/*.md", "kotlin/README.md", "php/README.md", "swift/README.md",
          "vb/README.md"]
 PREP = "<!-- package: in preparation -->"
+REGISTRY_ABSENCE = re.compile(
+    r"\b(?:not\s+(?:yet\s+)?(?:on|in)\s+(?:NuGet|Maven Central|npm|CPAN|PyPI|crates\.io)"
+    r"|in\s+no\s+package\s+registry|not\s+published|no\s+release\s+yet)\b",
+    re.IGNORECASE,
+)
 NO_NOTES = ("functions.md", "under-construction.md", "numbers-with-an-uncertainty.md")
 
 
@@ -101,6 +106,12 @@ def check_text(rel: str, text: str, errs: list[str]) -> str:
         errs.append(f"{rel}: '## Release notes' is missing")
     plain = body.replace(LANGUAGES, "").replace(FOOTER, "")
     errs += [f"{rel}: banned text '{w}'" for w in BANNED if w in plain]
+    for line in plain.splitlines():
+        if REGISTRY_ABSENCE.search(line):
+            # Keep the platform availability matrix as requested; it describes wheel coverage.
+            if rel == "python/README.md" and line.lstrip().startswith("|"):
+                continue
+            errs.append(f"{rel}: registry or release absence claim: {line.strip()}")
     return body
 
 
@@ -162,6 +173,8 @@ def self_test() -> int:
         ("missing footer", good.replace(FOOTER, MARK), "footer is missing", True),
         ("missing languages", good.replace(LANGUAGES, ""), "Languages line", True),
         ("banned", good.replace("x\n", "see PLAN.md\n", 1), "banned text 'PLAN.md'", True),
+        ("registry absence", good.replace("x\n", "The package is not on NuGet yet.\n", 1),
+         "README.md: registry or release absence claim", True),
         ("missing notes", good.replace("## Release notes", "## Other"), "Release notes", True),
     ]
     bad = 0

@@ -8,7 +8,7 @@ This page is for people who use the library from Excel. Every function is a work
 
 ## Install
 
-Nothing is in a package registry or in an add-in store today. You build the add-in from a copy of the repository. There are two routes to the same formulas:
+Build the add-in from a copy of the repository. There are two routes to the same formulas:
 
 - **Office add-in** (folder `excel/`). It runs in Excel on the web, on Mac and on Windows. It needs a small web server on your own computer for its files. Choose it when you do not use Windows, or when you want the same add-in everywhere.
 - **XLL add-in** (folder `excel-xll/`). It is a native file for 64-bit Excel on Windows only. It needs no web server and it is faster on large sheets, because each call goes directly to native code. It is not signed, so Windows asks you to unblock it. Its install steps and technical text are on the page [docs/excel-xll.md](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/excel-xll.md).
@@ -2389,7 +2389,7 @@ Not in this language: chebyshev_t_u, chebyshev_t_propagate, chebyshev_t_with_der
 
 - **Unreleased:** nothing yet.
 - **0.1.1 (2026-12-08):** the version number of the repository is 0.1.1. The functions do not change.
-- **0.1.0 (2026-12-08):** the first version. The Excel add-in has 45 functions `ORTHOPOLY.*`: polynomial values (with derivatives and lists of orders), recurrence coefficients, Gauss rules, series sums and rules for weighted points. The add-in is in this repository and is not in a package registry. The XLL route is in this repository too.
+- **0.1.0 (2026-12-08):** the first version. The Excel add-in has 45 functions `ORTHOPOLY.*`: polynomial values (with derivatives and lists of orders), recurrence coefficients, Gauss rules, series sums and rules for weighted points. The add-in and the XLL route are in this repository.
 
 The full list of changes is in [CHANGELOG.md](https://github.com/ricemath/ricemath-orthopoly/blob/main/CHANGELOG.md).
 

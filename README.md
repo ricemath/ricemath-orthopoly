@@ -49,7 +49,7 @@ use ricemath_orthopoly::{gauss_legendre, legendre_p};
 - JavaScript and TypeScript: `npm install @ricemath/orthopoly` (npm). See [the JavaScript page](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/wasm.md).
 - Go: install with `go get ricemath.com/orthopoly@v0.1.2` (Go module proxy). To build from a checkout of this repository instead, see [the Go page](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/go.md).
 - Perl: install with `cpanm Math::RiceMath::Orthopoly`. See the [Perl page](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/perl.md) for the native library and source build.
-- C, MATLAB and Octave, and Excel: these are in this repository and in no package registry. Build them from a checkout: see [C](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/c-api.md), [Perl](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/perl.md), [MATLAB and Octave](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/matlab.md), [Excel add-in](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/excel.md) and [Excel XLL](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/excel-xll.md).
+- C, MATLAB and Octave, and Excel: build them from a checkout: see [C](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/c-api.md), [Perl](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/perl.md), [MATLAB and Octave](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/matlab.md), [Excel add-in](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/excel.md) and [Excel XLL](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/excel-xll.md).
 
 ## Quick start
 

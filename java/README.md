@@ -48,22 +48,6 @@ jar --create --file orthopoly.jar -C classes .
 
 The jar holds the C library for each platform, so there is no C library to install.
 
-Maven:
-
-```xml
-<dependency>
-  <groupId>com.ricemath</groupId>
-  <artifactId>ricemath-orthopoly</artifactId>
-  <version>0.1.2</version>
-</dependency>
-```
-
-Gradle:
-
-```groovy
-implementation 'com.ricemath:ricemath-orthopoly:0.1.2'
-```
-
 Platforms in the jar (`native/<os>-<arch>/`): `linux-x86_64`, `linux-aarch64`,
 `macos-x86_64`, `macos-aarch64`, `windows-x86_64`.
 The loader writes the file of your platform to a private temporary folder of the process,

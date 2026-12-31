@@ -391,7 +391,7 @@ Not in this language: chebyshev_t_u, chebyshev_t_propagate, chebyshev_t_with_der
 
 ## Release notes
 
-No release yet.
+No VB-specific changes.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
