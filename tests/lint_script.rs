@@ -6,7 +6,9 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-const UTILITIES: [&str; 9] = ["git", "sort", "grep", "cut", "mktemp", "dirname", "cat", "rm", "touch"];
+const UTILITIES: [&str; 9] = [
+    "git", "sort", "grep", "cut", "mktemp", "dirname", "cat", "rm", "touch",
+];
 
 fn find_tool(name: &str) -> PathBuf {
     for dir in ["/usr/bin", "/bin", "/usr/local/bin"] {
@@ -89,7 +91,10 @@ fn sandbox(name: &str, with_cobc: bool) -> Option<Sandbox> {
     };
     fake("javac", "exit 0");
     if with_cobc {
-        fake("cobc", "for f; do if grep -q BAD \"$f\" 2>/dev/null; then echo \"finding in $f\"; exit 1; fi; done; exit 0");
+        fake(
+            "cobc",
+            "for f; do if grep -q BAD \"$f\" 2>/dev/null; then echo \"finding in $f\"; exit 1; fi; done; exit 0",
+        );
     }
     let sb = Sandbox { root, bin };
     sb.git(&["init", "-q"]);
@@ -101,15 +106,22 @@ fn sandbox(name: &str, with_cobc: bool) -> Option<Sandbox> {
 
 #[test]
 fn a_clean_branch_lints_no_language() {
-    let Some(sb) = sandbox("clean", true) else { return };
+    let Some(sb) = sandbox("clean", true) else {
+        return;
+    };
     let (code, text) = sb.run(&[]);
     assert_eq!(code, 0, "{text}");
-    assert!(!text.contains("lint: cobol") && !text.contains("lint: java"), "{text}");
+    assert!(
+        !text.contains("lint: cobol") && !text.contains("lint: java"),
+        "{text}"
+    );
 }
 
 #[test]
 fn a_new_file_lints_only_its_language() {
-    let Some(sb) = sandbox("new-file", true) else { return };
+    let Some(sb) = sandbox("new-file", true) else {
+        return;
+    };
     fs::write(sb.root.join("cobol/b.cob"), "GOOD\n").unwrap();
     let (code, text) = sb.run(&[]);
     assert_eq!(code, 0, "{text}");
@@ -119,7 +131,9 @@ fn a_new_file_lints_only_its_language() {
 
 #[test]
 fn a_finding_exits_1_and_names_the_language() {
-    let Some(sb) = sandbox("finding", true) else { return };
+    let Some(sb) = sandbox("finding", true) else {
+        return;
+    };
     fs::write(sb.root.join("cobol/b.cob"), "BAD\n").unwrap();
     let (code, text) = sb.run(&[]);
     assert_eq!(code, 1, "{text}");
@@ -128,8 +142,13 @@ fn a_finding_exits_1_and_names_the_language() {
 
 #[test]
 fn a_missing_tool_is_an_error() {
-    let Some(sb) = sandbox("missing-tool", false) else { return };
+    let Some(sb) = sandbox("missing-tool", false) else {
+        return;
+    };
     let (code, text) = sb.run(&["cobol"]);
     assert_eq!(code, 1, "{text}");
-    assert!(text.contains("required tool cobc is not installed"), "{text}");
+    assert!(
+        text.contains("required tool cobc is not installed"),
+        "{text}"
+    );
 }
