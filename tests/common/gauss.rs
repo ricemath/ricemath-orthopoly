@@ -19,10 +19,8 @@
 #![cfg_attr(
     not(test),
     expect(
-        clippy::indexing_slicing,
         clippy::panic,
-        clippy::unwrap_used,
-        reason = "test helper module: fixture rows have a fixed layout checked at load, so indexing and unwrap stop the test with a message on a bad row, and panic reports a failed check; the integration-test crates include it as a plain module, so clippy does not see a test cfg"
+        reason = "the infallible fixture replay interface must stop the report on a malformed fixture or poisoned cache"
     )
 )]
 
@@ -66,21 +64,34 @@ pub(crate) fn rules<T: Float>(rule: &str) -> (String, Vec<Rule>) {
     static CACHE: OnceLock<Cache> = OnceLock::new();
     let key = (rule.to_owned(), T::MANTISSA_DIGITS);
     let cache = CACHE.get_or_init(|| Mutex::new(HashMap::new()));
-    if let Some(hit) = cache.lock().unwrap().get(&key) {
+    if let Some(hit) = cache
+        .lock()
+        .unwrap_or_else(|e| panic!("Gauss fixture cache: {e}"))
+        .get(&key)
+    {
         return hit.clone();
     }
-    let parsed = parse_rules::<T>(rule);
-    cache.lock().unwrap().insert(key, parsed.clone());
+    let parsed = parse_rules::<T>(rule).unwrap_or_else(|e| panic!("Gauss fixtures: {e}"));
+    cache
+        .lock()
+        .unwrap_or_else(|e| panic!("Gauss fixture cache: {e}"))
+        .insert(key, parsed.clone());
     parsed
 }
 
-fn parse_rules<T: Float>(rule: &str) -> (String, Vec<Rule>) {
+fn parse_rules<T: Float>(rule: &str) -> Result<(String, Vec<Rule>), String> {
     let t = Table::read::<T>("gauss");
-    let c = t.index();
     let mut out: Vec<Rule> = Vec::new();
-    for r in t.rows.iter().filter(|r| r[c["rule"]] == rule) {
-        let f = |name: &str| r[c[name]].as_str();
-        let (a, b, i) = (opt(f("a")), opt(f("b")), f("i").parse::<usize>().unwrap());
+    for r in &t.rows {
+        if t.field(r, "rule")? != rule {
+            continue;
+        }
+        let f = |name: &str| t.field(r, name);
+        let (a, b, i) = (
+            opt(f("a")?),
+            opt(f("b")?),
+            f("i")?.parse::<usize>().map_err(|e| e.to_string())?,
+        );
         if i == 0 {
             out.push(Rule {
                 name: rule.to_string(),
@@ -88,40 +99,51 @@ fn parse_rules<T: Float>(rule: &str) -> (String, Vec<Rule>) {
                 b,
                 x: Vec::new(),
                 w: Vec::new(),
-                s: num(f("s")),
+                s: num(f("s")?),
                 kx: Vec::new(),
                 kw: Vec::new(),
-                lo: num(f("lo")),
-                hi: num(f("hi")),
-                symmetric: f("parity") == "sym",
+                lo: num(f("lo")?),
+                hi: num(f("hi")?),
+                symmetric: f("parity")? == "sym",
                 x_ref: Vec::new(),
                 w_ref: Vec::new(),
                 moments: Vec::new(),
             });
         }
-        let g = out.last_mut().unwrap();
+        let g = out.last_mut().ok_or("node row before index zero")?;
         assert_eq!(g.x.len(), i, "{}: node rows out of order", t.name);
-        g.x.push(num(f("x")));
-        g.w.push(num(f("w")));
-        g.kx.push(num(f("kx")));
-        g.kw.push(num(f("kw")));
-        g.x_ref.push(opt(f("x_ref")));
-        g.w_ref.push(opt(f("w_ref")));
+        g.x.push(num(f("x")?));
+        g.w.push(num(f("w")?));
+        g.kx.push(num(f("kx")?));
+        g.kw.push(num(f("kw")?));
+        g.x_ref.push(opt(f("x_ref")?));
+        g.w_ref.push(opt(f("w_ref")?));
     }
     assert!(!out.is_empty(), "{}: no rows for {rule}", t.name);
     let m = Table::read::<T>("moments");
-    let mc = m.index();
-    for r in m.rows.iter().filter(|r| r[mc["rule"]] == rule) {
-        let f = |name: &str| r[mc[name]].as_str();
-        let (a, b, n) = (opt(f("a")), opt(f("b")), f("n").parse::<usize>().unwrap());
+    for r in &m.rows {
+        if m.field(r, "rule")? != rule {
+            continue;
+        }
+        let f = |name: &str| m.field(r, name);
+        let (a, b, n) = (
+            opt(f("a")?),
+            opt(f("b")?),
+            f("n")?.parse::<usize>().map_err(|e| e.to_string())?,
+        );
         let g = out
             .iter_mut()
             .find(|g| g.a == a && g.b == b && g.n() == n)
-            .unwrap_or_else(|| panic!("{}: moment row without a rule: {r:?}", m.name));
-        g.moments
-            .push((f("j").parse().unwrap(), num(f("mu")), num(f("t"))));
+            .ok_or_else(|| format!("{}: moment row without a rule: {r:?}", m.name))?;
+        g.moments.push((
+            f("j")?
+                .parse()
+                .map_err(|e: core::num::ParseIntError| e.to_string())?,
+            num(f("mu")?),
+            num(f("t")?),
+        ));
     }
-    (t.name, out)
+    Ok((t.name, out))
 }
 
 /// The result of a replay.
@@ -155,33 +177,58 @@ pub(crate) fn check_rule(
     let at = format!("{} a={:?} b={:?} n={}", g.name, g.a, g.b, g.n());
     let n = g.n();
     report.rules += 1;
+    let lengths = [
+        y_x.len(),
+        y_w.len(),
+        g.w.len(),
+        g.kx.len(),
+        g.kw.len(),
+        g.x_ref.len(),
+        g.w_ref.len(),
+    ];
+    if lengths.iter().any(|&len| len != n) {
+        failures.push(format!(
+            "{at}: node and weight arrays must all have length {n}: {lengths:?}"
+        ));
+        return;
+    }
     let ends = g.name.contains("lobatto") || g.name.contains("radau");
     for i in 0..n {
         report.nodes += 1;
-        let (x, w) = (y_x[i], y_w[i]);
-        let ex = (x - g.x[i]).abs();
-        let ew = (w - g.w[i]).abs();
+        let (Some(&x), Some(&w), Some(&ox), Some(&ow), Some(&kx), Some(&kw), Some(&xr), Some(&wr)) = (
+            y_x.get(i),
+            y_w.get(i),
+            g.x.get(i),
+            g.w.get(i),
+            g.kx.get(i),
+            g.kw.get(i),
+            g.x_ref.get(i),
+            g.w_ref.get(i),
+        ) else {
+            failures.push(format!("{at} i={i}: missing node data"));
+            return;
+        };
+        let ex = (x - ox).abs();
+        let ew = (w - ow).abs();
         report.max_x_err = report.max_x_err.max(ex / (e * g.s));
-        report.max_w_err = report.max_w_err.max(ew / (e * g.w[i]));
-        if !within(ex, g.kx[i] * e * g.s) {
+        report.max_w_err = report.max_w_err.max(ew / (e * ow));
+        if !within(ex, kx * e * g.s) {
             failures.push(format!(
-                "{at} i={i}: O: node {x:e} vs oracle {:e} (kx = {})",
-                g.x[i], g.kx[i]
+                "{at} i={i}: O: node {x:e} vs oracle {ox:e} (kx = {kx})"
             ));
         }
-        if !within(ew, g.kw[i] * e * g.w[i]) {
+        if !within(ew, kw * e * ow) {
             failures.push(format!(
-                "{at} i={i}: O: weight {w:e} vs oracle {:e} (kw = {})",
-                g.w[i], g.kw[i]
+                "{at} i={i}: O: weight {w:e} vs oracle {ow:e} (kw = {kw})"
             ));
         }
-        if let Some(xr) = g.x_ref[i] {
-            if !within((x - xr).abs(), g.kx[i] * e * g.s + (xr - g.x[i]).abs()) {
+        if let Some(xr) = xr {
+            if !within((x - xr).abs(), kx * e * g.s + (xr - ox).abs()) {
                 failures.push(format!("{at} i={i}: X: node {x:e} vs scipy {xr:e}"));
             }
         }
-        if let Some(wr) = g.w_ref[i] {
-            if !within((w - wr).abs(), g.kw[i] * e * g.w[i] + (wr - g.w[i]).abs()) {
+        if let Some(wr) = wr {
+            if !within((w - wr).abs(), kw * e * ow + (wr - ow).abs()) {
                 failures.push(format!("{at} i={i}: X: weight {w:e} vs scipy {wr:e}"));
             }
         }
@@ -196,16 +243,35 @@ pub(crate) fn check_rule(
         if !inside {
             failures.push(format!("{at} i={i}: P: node {x:e} is outside the support"));
         }
-        if i > 0 && !less(y_x[i - 1], x) {
+        if y_x
+            .get(i.wrapping_sub(1))
+            .is_some_and(|&previous| !less(previous, x))
+        {
             failures.push(format!("{at} i={i}: P: nodes do not rise"));
         }
-        if g.symmetric && !within((x + y_x[n - 1 - i]).abs(), g.kx[i] * e * g.s) {
+        if g.symmetric
+            && y_x
+                .get(n - 1 - i)
+                .is_some_and(|&opposite| !within((x + opposite).abs(), kx * e * g.s))
+        {
             failures.push(format!("{at} i={i}: P: nodes are not symmetric"));
         }
     }
+    check_moments(g, y_x, y_w, e, &at, report, failures);
+}
+
+fn check_moments(
+    g: &Rule,
+    y_x: &[f64],
+    y_w: &[f64],
+    e: f64,
+    at: &str,
+    report: &mut Report,
+    failures: &mut Vec<String>,
+) {
     for &(j, mu, tol) in &g.moments {
         report.moments += 1;
-        let sum: f64 = (0..n).map(|i| y_w[i] * y_x[i].powi(j)).sum();
+        let sum: f64 = y_w.iter().zip(y_x).map(|(&w, &x)| w * x.powi(j)).sum();
         if !within((sum - mu).abs(), tol * e) {
             failures.push(format!(
                 "{at}: P: moment j={j}: {sum:e} vs {mu:e} (bound {:e})",

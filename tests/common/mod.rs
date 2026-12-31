@@ -120,6 +120,16 @@ impl Table {
             .unwrap_or_else(|| panic!("{}: no column {column}", self.name))
     }
 
+    /// A checked fixture cell, with the file and column in the error.
+    pub(crate) fn field<'a>(&self, row: &'a [String], column: &str) -> Result<&'a str, String> {
+        self.columns
+            .iter()
+            .position(|c| c == column)
+            .and_then(|i| row.get(i))
+            .map(String::as_str)
+            .ok_or_else(|| format!("{}: missing column or cell {column}", self.name))
+    }
+
     /// A map from the column name to its index.
     pub(crate) fn index(&self) -> HashMap<String, usize> {
         self.columns
