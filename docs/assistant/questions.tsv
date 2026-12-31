@@ -1,0 +1,50 @@
+What is the largest degree I can request?	max_order
+Are these polynomial shape parameters allowed?	family_check
+Where does this family's integration weight live?	family_support
+Is this weight a mirror image around zero?	family_is_symmetric
+What pair of numbers links one monic polynomial to the next?	recurrence_coefficients
+How do I get a whole table linking consecutive polynomial degrees?	recurrence_table
+What is the constant weight polynomial value on minus one to one?	legendre_p
+What is the value and slope of the constant weight polynomial?	legendre_p_with_derivative
+Can I get every degree of the constant weight polynomials at one point?	legendre_p_all
+What bounded polynomial value should I use for curve fitting?	chebyshev_t
+Can I get a table of bounded curve fitting polynomials for all degrees?	chebyshev_t_all
+What is the slope of a bounded curve fitting polynomial?	chebyshev_t_with_derivative
+What is the second kind semicircle weight polynomial value?	chebyshev_u
+Which polynomial describes a quantum oscillator?	hermite_h
+Which polynomial uses the probabilists normal distribution scaling?	hermite_he
+What is the exponential decay polynomial at this point?	laguerre_l
+What polynomial fits power times exponential decay?	gen_laguerre_l
+What ultraspherical polynomial value corresponds to a symmetric weight?	gegenbauer_c
+What polynomial allows separate endpoint shapes?	jacobi_p
+Which integration points work for a smooth curve on minus one to one?	gauss_legendre
+Can I integrate using points that include both ends of the interval?	gauss_lobatto_legendre
+Can I integrate using points that include the left end?	gauss_radau_legendre
+Which integration points handle an endpoint singular weight?	gauss_chebyshev_t
+Which integration points handle a semicircle weight?	gauss_chebyshev_u
+Which points integrate a bell curve with exp minus x squared?	gauss_hermite
+Which points integrate a probabilists normal distribution weight?	gauss_hermite_e
+Which integration points handle an exponential tail to infinity?	gauss_laguerre
+Which integration points handle a power times exponential tail?	gauss_gen_laguerre
+Which integration points handle a symmetric endpoint power weight?	gauss_gegenbauer
+Which integration points handle asymmetric endpoint powers?	gauss_jacobi
+How do I get integration points for my custom weight?	gauss_from_recurrence
+How do I evaluate a fitted bounded curve expansion?	chebyshev_series
+How do I evaluate a fitted constant weight polynomial expansion?	legendre_series
+How can I get recurrence coefficients from measured points and masses?	stieltjes
+How can I get stable recurrence coefficients when the simpler method loses digits?	lanczos
+What is a plain latitude factor for a spherical field?	assoc_legendre_p
+What latitude factor should I use for high spherical degrees?	assoc_legendre_p_orthonormal
+What semi normalized latitude factor do geomagnetic models use?	assoc_legendre_p_schmidt
+How do I get the angular slope of a plain latitude factor?	assoc_legendre_p_with_dtheta
+What complex angular wave value corresponds to a point on a sphere?	complex_spherical_harmonic
+What real angular wave value corresponds to a point on a sphere?	real_spherical_harmonic
+What is the radial aberration profile on a unit disc?	zernike_radial
+What are the Cartesian ray slopes of one aberration term?	zernike_with_gradient
+What is the optical wavefront height from my coefficients?	zernike_wavefront
+What are the wavefront ray tilt and height from my coefficients?	zernike_wavefront_with_gradient
+How do I fit aberration coefficients to measured wavefront samples?	zernike_fit
+What is the wavefront error after removing piston?	zernike_rms
+What is the total wavefront RMS including piston?	zernike_rms_total
+What radial and azimuthal orders correspond to a zero based aberration index?	zernike_osa_to_nm
+What one based aberration index corresponds to these radial and azimuthal orders?	zernike_nm_to_noll

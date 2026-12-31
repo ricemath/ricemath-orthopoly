@@ -1,0 +1,1 @@
+- Add assistant discovery descriptions for the Python functions, verified examples and plain-language search questions; ship the same catalog in the Python wheel.
