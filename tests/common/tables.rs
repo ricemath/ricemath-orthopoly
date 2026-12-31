@@ -13,10 +13,8 @@
 #![cfg_attr(
     not(test),
     expect(
-        clippy::indexing_slicing,
         clippy::panic,
-        clippy::unwrap_used,
-        reason = "test helper module: fixture rows have a fixed layout checked at load, so indexing and unwrap stop the test with a message on a bad row, and panic reports a failed check; the integration-test crates include it as a plain module, so clippy does not see a test cfg"
+        reason = "the infallible fixture replay interface must stop the report on a malformed fixture or poisoned cache"
     )
 )]
 
@@ -48,39 +46,44 @@ pub(crate) fn rec_rows<T: Float>() -> (String, Vec<RecRow>) {
     type Cache = Mutex<HashMap<u32, (String, Vec<RecRow>)>>;
     static CACHE: OnceLock<Cache> = OnceLock::new();
     let cache = CACHE.get_or_init(|| Mutex::new(HashMap::new()));
-    if let Some(hit) = cache.lock().unwrap().get(&T::MANTISSA_DIGITS) {
+    if let Some(hit) = cache
+        .lock()
+        .unwrap_or_else(|e| panic!("recurrence fixture cache: {e}"))
+        .get(&T::MANTISSA_DIGITS)
+    {
         return hit.clone();
     }
-    let parsed = parse_rec_rows::<T>();
+    let parsed = parse_rec_rows::<T>().unwrap_or_else(|e| panic!("recurrence fixtures: {e}"));
     cache
         .lock()
-        .unwrap()
+        .unwrap_or_else(|e| panic!("recurrence fixture cache: {e}"))
         .insert(T::MANTISSA_DIGITS, parsed.clone());
     parsed
 }
 
-fn parse_rec_rows<T: Float>() -> (String, Vec<RecRow>) {
+fn parse_rec_rows<T: Float>() -> Result<(String, Vec<RecRow>), String> {
     let t = Table::read::<T>("recurrence");
-    let c = t.index();
     let rows = t
         .rows
         .iter()
         .map(|r| {
-            let f = |name: &str| r[c[name]].as_str();
-            RecRow {
-                family: f("family").to_string(),
-                a: opt(f("a")),
-                b: opt(f("b")),
-                k: f("k").parse().unwrap(),
-                alpha: opt(f("alpha")),
-                beta: opt(f("beta")),
-                scale: opt(f("scale")).unwrap_or(0.0),
-                k_tol: num(f("k_tol")),
-                error: (f("error") != "-").then(|| f("error").to_string()),
-            }
+            let f = |name: &str| t.field(r, name);
+            Ok(RecRow {
+                family: f("family")?.to_string(),
+                a: opt(f("a")?),
+                b: opt(f("b")?),
+                k: f("k")?
+                    .parse()
+                    .map_err(|e: core::num::ParseIntError| e.to_string())?,
+                alpha: opt(f("alpha")?),
+                beta: opt(f("beta")?),
+                scale: opt(f("scale")?).unwrap_or(0.0),
+                k_tol: num(f("k_tol")?),
+                error: (f("error")? != "-").then_some(f("error")?.to_string()),
+            })
         })
-        .collect();
-    (t.name, rows)
+        .collect::<Result<_, String>>()?;
+    Ok((t.name, rows))
 }
 
 fn fam<T: Float>(r: &RecRow) -> Family<T> {
@@ -88,7 +91,10 @@ fn fam<T: Float>(r: &RecRow) -> Family<T> {
 }
 
 fn check_ab(at: &str, ya: f64, yb: f64, r: &RecRow, sym: bool, e: f64, failures: &mut Vec<String>) {
-    let (al, be) = (r.alpha.unwrap(), r.beta.unwrap());
+    let (Some(al), Some(be)) = (r.alpha, r.beta) else {
+        failures.push(format!("{at}: missing oracle recurrence coefficients"));
+        return;
+    };
     if !within((ya - al).abs(), r.k_tol * e * r.scale) {
         failures.push(format!("{at}: O: alpha {ya:e} vs oracle {al:e}"));
     }
@@ -165,7 +171,11 @@ pub(crate) fn replay_recurrence_table<
                 r.error.is_none() && &r.family == name && r.a == *a && r.b == *b && r.k <= 64
             })
             .collect();
-        let fam = fam::<T>(group[0]);
+        let Some(first) = group.first() else {
+            failures.push(format!("{name} a={a:?} b={b:?}: no recurrence rows"));
+            continue;
+        };
+        let fam = fam::<T>(first);
         let (mut al, mut be) = (
             vec![T::from_f64(f64::NAN); 65],
             vec![T::from_f64(f64::NAN); 65],
@@ -179,8 +189,8 @@ pub(crate) fn replay_recurrence_table<
             let at = format!("{at} k={}", r.k);
             check_ab(
                 &at,
-                al[r.k].to_f64(),
-                be[r.k].to_f64(),
+                al.get(r.k).map_or(f64::NAN, |v| v.to_f64()),
+                be.get(r.k).map_or(f64::NAN, |v| v.to_f64()),
                 r,
                 fam.is_symmetric(),
                 e,
@@ -189,18 +199,15 @@ pub(crate) fn replay_recurrence_table<
             checked += 1;
         }
     }
-    for r in rows
-        .iter()
-        .filter(|r| r.error.as_deref().is_some_and(|n| n != "k"))
-    {
+    for (r, error) in rows.iter().filter_map(|r| {
+        r.error
+            .as_deref()
+            .filter(|&n| n != "k")
+            .map(|error| (r, error))
+    }) {
         let (mut al, mut be) = ([T::ZERO; 3], [T::ZERO; 3]);
         let at = format!("{} a={:?} b={:?} (table form)", r.family, r.a, r.b);
-        expect_error(
-            &at,
-            f(fam::<T>(r), &mut al, &mut be),
-            r.error.as_deref().unwrap(),
-            &mut failures,
-        );
+        expect_error(&at, f(fam::<T>(r), &mut al, &mut be), error, &mut failures);
     }
     let at = "recurrence table form errors";
     expect_error(
@@ -236,6 +243,15 @@ pub(crate) fn coefficients<T: Float>(
     b: Option<f64>,
     n: usize,
 ) -> (Vec<T>, Vec<T>) {
+    try_coefficients::<T>(family, a, b, n).unwrap_or_else(|e| panic!("coefficients fixtures: {e}"))
+}
+
+fn try_coefficients<T: Float>(
+    family: &str,
+    a: Option<f64>,
+    b: Option<f64>,
+    n: usize,
+) -> Result<(Vec<T>, Vec<T>), String> {
     let (file, rows) = rec_rows::<T>();
     let mut al = vec![T::ZERO; n];
     let mut be = vec![T::ZERO; n];
@@ -244,15 +260,17 @@ pub(crate) fn coefficients<T: Float>(
         .iter()
         .filter(|r| r.family == family && r.a == a && r.b == b && r.error.is_none() && r.k < n)
     {
-        al[r.k] = T::from_f64(r.alpha.unwrap());
-        be[r.k] = T::from_f64(r.beta.unwrap());
+        *al.get_mut(r.k).ok_or("alpha index outside output")? =
+            T::from_f64(r.alpha.ok_or("missing alpha")?);
+        *be.get_mut(r.k).ok_or("beta index outside output")? =
+            T::from_f64(r.beta.ok_or("missing beta")?);
         found += 1;
     }
     assert_eq!(
         found, n,
         "{file}: {family} a={a:?} b={b:?}: fewer than {n} rows"
     );
-    (al, be)
+    Ok((al, be))
 }
 
 /// Replays every row of `function` (`chebyshev_series` or `legendre_series`) through
@@ -262,20 +280,38 @@ pub(crate) fn replay_series<T: Float, F: Fn(&[T], T) -> Result<T, Error>>(
     function: &str,
     f: F,
 ) -> usize {
+    try_replay_series::<T, F>(function, f).unwrap_or_else(|e| panic!("replay_series fixtures: {e}"))
+}
+
+fn try_replay_series<T: Float, F: Fn(&[T], T) -> Result<T, Error>>(
+    function: &str,
+    f: F,
+) -> Result<usize, String> {
     let t = Table::read::<T>("series");
-    let c = t.index();
     let e = eps::<T>();
     let mut failures = Vec::new();
     let mut n = 0;
-    for r in t.rows.iter().filter(|r| r[c["function"]] == function) {
+    for r in &t.rows {
+        if t.field(r, "function")? != function {
+            continue;
+        }
         n += 1;
-        let coeffs: Vec<T> = r[c["coeffs"]]
+        let coeffs: Vec<T> = t
+            .field(r, "coeffs")?
             .split(',')
             .map(|v| T::from_f64(num(v)))
             .collect();
-        let x = T::from_f64(num(&r[c["x"]]));
-        let (o, mag, k) = (num(&r[c["o"]]), num(&r[c["mag"]]), num(&r[c["k"]]));
-        let at = format!("{function} set={} x={}", r[c["set"]], r[c["x"]]);
+        let x = T::from_f64(num(t.field(r, "x")?));
+        let (o, mag, k) = (
+            num(t.field(r, "o")?),
+            num(t.field(r, "mag")?),
+            num(t.field(r, "k")?),
+        );
+        let at = format!(
+            "{function} set={} x={}",
+            t.field(r, "set")?,
+            t.field(r, "x")?
+        );
         let y = match f(&coeffs, x) {
             Ok(y) => y.to_f64(),
             Err(err) => {
@@ -293,7 +329,7 @@ pub(crate) fn replay_series<T: Float, F: Fn(&[T], T) -> Result<T, Error>>(
             } else {
                 legendre_p(i, x)
             };
-            direct += ci.to_f64() * p.unwrap().to_f64();
+            direct += ci.to_f64() * p.map_err(|e| e.to_string())?.to_f64();
         }
         if !within((y - direct).abs(), 2.0 * k * e * mag) {
             failures.push(format!("{at}: P: {y:e} vs the direct sum {direct:e}"));
@@ -315,7 +351,7 @@ pub(crate) fn replay_series<T: Float, F: Fn(&[T], T) -> Result<T, Error>>(
         &mut failures,
     );
     finish(&t.name, &failures);
-    n
+    Ok(n)
 }
 
 /// Replays every row of `method` (`stieltjes` or `lanczos`) through
@@ -331,17 +367,36 @@ pub(crate) fn replay_discrete<
     method: &str,
     f: F,
 ) -> usize {
+    try_replay_discrete::<T, F>(method, f)
+        .unwrap_or_else(|e| panic!("replay_discrete fixtures: {e}"))
+}
+
+fn try_replay_discrete<T: Float, F: Fn(&[T], &[T], &mut [T], &mut [T]) -> Result<(), Error>>(
+    method: &str,
+    f: F,
+) -> Result<usize, String> {
     let t = Table::read::<T>("discrete");
-    let c = t.index();
     let e = eps::<T>();
     let mut failures = Vec::new();
-    let rows: Vec<&Vec<String>> = t.rows.iter().filter(|r| r[c["method"]] == method).collect();
+    let mut rows = Vec::new();
+    for r in &t.rows {
+        if t.field(r, "method")? == method {
+            rows.push(r);
+        }
+    }
     assert!(!rows.is_empty(), "{}: no rows for {method}", t.name);
     let mut i = 0;
     while i < rows.len() {
-        let r = rows[i];
-        let (rule, a, b) = (r[c["rule"]].clone(), opt(&r[c["a"]]), opt(&r[c["b"]]));
-        let n: usize = r[c["n"]].parse().unwrap();
+        let r = *rows.get(i).ok_or("missing discrete group")?;
+        let (rule, a, b) = (
+            t.field(r, "rule")?.to_string(),
+            opt(t.field(r, "a")?),
+            opt(t.field(r, "b")?),
+        );
+        let n: usize = t
+            .field(r, "n")?
+            .parse()
+            .map_err(|e: core::num::ParseIntError| e.to_string())?;
         let at = format!("{method} {rule} a={a:?} b={b:?} n={n}");
         let (x, w) =
             gauss::oracle::<T>(&rule, a, b, n).unwrap_or_else(|| panic!("{at}: no oracle rule"));
@@ -351,9 +406,11 @@ pub(crate) fn replay_discrete<
         );
         let res = f(&x, &w, &mut al, &mut be);
         for k in 0..n {
-            let r = rows[i + k];
+            let r = *rows.get(i + k).ok_or("short discrete group")?;
             assert_eq!(
-                r[c["k"]].parse::<usize>().unwrap(),
+                t.field(r, "k")?
+                    .parse::<usize>()
+                    .map_err(|e| e.to_string())?,
                 k,
                 "{}: rows out of order",
                 t.name
@@ -366,16 +423,16 @@ pub(crate) fn replay_discrete<
                 a,
                 b,
                 k,
-                alpha: opt(&r[c["alpha"]]),
-                beta: opt(&r[c["beta"]]),
-                scale: num(&r[c["scale"]]),
-                k_tol: num(&r[c["k_tol"]]),
+                alpha: opt(t.field(r, "alpha")?),
+                beta: opt(t.field(r, "beta")?),
+                scale: num(t.field(r, "scale")?),
+                k_tol: num(t.field(r, "k_tol")?),
                 error: None,
             };
             check_ab(
                 &format!("{at} k={k}"),
-                al[k].to_f64(),
-                be[k].to_f64(),
+                al.get(k).ok_or("missing alpha output")?.to_f64(),
+                be.get(k).ok_or("missing beta output")?.to_f64(),
                 &row,
                 false,
                 e,
@@ -389,7 +446,7 @@ pub(crate) fn replay_discrete<
     }
     check_discrete_errors(method, &f, &mut failures);
     finish(&t.name, &failures);
-    rows.len()
+    Ok(rows.len())
 }
 
 fn check_discrete_errors<T: Float, F: Fn(&[T], &[T], &mut [T], &mut [T]) -> Result<(), Error>>(
@@ -401,7 +458,12 @@ fn check_discrete_errors<T: Float, F: Fn(&[T], &[T], &mut [T], &mut [T]) -> Resu
     let (x, w) = ([-T::HALF, T::ZERO, T::HALF], [T::ONE; 3]);
     let (mut a2, mut b2) = ([T::ZERO; 2], [T::ZERO; 2]);
     expect_error(&at, f(&[], &[], &mut a2, &mut b2), "nodes", failures);
-    expect_error(&at, f(&x, &w[..2], &mut a2, &mut b2), "weights", failures);
+    expect_error(
+        &at,
+        f(&x, &[T::ONE; 2], &mut a2, &mut b2),
+        "weights",
+        failures,
+    );
     expect_error(&at, f(&x, &w, &mut a2, &mut [T::ZERO; 1]), "beta", failures);
     expect_error(
         &at,
