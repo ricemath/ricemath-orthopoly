@@ -48,10 +48,11 @@ function excelArguments(routine: string, args: string[]): unknown[] {
   if (/^gauss_(hermite|hermite_e|laguerre|gen_laguerre|gegenbauer|jacobi)$/.test(routine)) {
     return [...args.slice(0, -1).map(num), zeros(count), zeros(count), zeros(count)];
   }
-  if (routine === "recurrence_coefficients" || routine === "recurrence_table") {
+  if (routine === "recurrence_coefficients" || routine === "recurrence_table" || routine.startsWith("family_")) {
     const [name = "", a = "0", b = "0"] = first.slice(1).split(":");
     const parameters = [a, b].map((t: string): number => (t === "0" ? 0 : num("x" + t)));
     const code = families.indexOf(name);
+    if (routine.startsWith("family_")) return [code, ...parameters];
     if (routine === "recurrence_coefficients")
       return [code, Number(second.slice(1)), ...parameters];
     return [code, zeros(count), zeros(count), ...parameters];
@@ -69,6 +70,11 @@ function excelArguments(routine: string, args: string[]): unknown[] {
 }
 /** Write a result in the form of the results file. */
 function encode(routine: string, result: unknown): string {
+  if (routine === "family_check") {
+    assert.equal(result, 1);
+    return "";
+  }
+  if (routine === "family_is_symmetric") return `i${String(result)}`;
   if (typeof result === "number") return hex(result);
   const rows = result as number[][];
   if (routine.endsWith("_with_derivative") || routine === "recurrence_coefficients")
@@ -109,8 +115,8 @@ await test("Given the results file, when bound functions replay, then bits are e
   assert.ok(total > 0);
 });
 await test("Given each f64 member of the wrapper, when replayed, then it has a function", (): void => {
-  // The three family queries are not custom functions of any row so far.
-  const skip = ["family_check", "family_support", "family_is_symmetric"];
+  // Numeric worksheet cells cannot hold the infinite support endpoints of unbounded families.
+  const skip = ["family_support"];
   for (const member of Object.keys(wrapper.f64)) {
     const name = member.replace(/[A-Z]/g, (c: string): string => "_" + c.toLowerCase());
     if (skip.includes(name)) continue;
@@ -120,5 +126,19 @@ await test("Given each f64 member of the wrapper, when replayed, then it has a f
     // The reference files of tests/ replay these members in legendre_zernike.test.ts.
     if (/^(assoc_legendre|complex_spherical|real_spherical|zernike)/.test(name)) continue;
     assert.ok((replayed.get(name) ?? 0) > 0, `no replayed line for ${name}`);
+  }
+});
+
+await test("Given invalid families, when queried, then Excel errors preserve the input", (): void => {
+  for (const name of ["family_check", "family_is_symmetric"]) {
+    assert.equal(typeof bound[name], "function");
+    const fn = bound[name] as Bound;
+    for (const code of [-1, 0.5, 8, NaN, Infinity]) {
+      assert.throws((): unknown => fn(code), /family/);
+    }
+    for (const [code, a, b] of [[5, -1, 0], [6, 0, 0], [7, 0, -1], [5, NaN, 0], [7, 0, Infinity]]) {
+      assert.throws((): unknown => fn(code, a, b), (error: unknown): boolean =>
+        error instanceof Error && "code" in error && error.code === "#NUM!");
+    }
   }
 });
