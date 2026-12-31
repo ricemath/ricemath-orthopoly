@@ -217,10 +217,10 @@ test_that("numeric derivative propagation replays every family", {
     expect_identical(got$value, unname(op_eval_derivative(row$name, row$n, a$x, a$params)[field]))
     expect_equal(unname(got$gradient), row$grad, tolerance = 1e-8)
     expect_equal(got$std_dev, sqrt(sum((row$grad * STD)^2)), tolerance = 1e-8)
-    expect_identical(names(got$gradient), c(names(ricemathorthopoly:::.names[[row$name]]), "x")[0])
+    expect_identical(names(got$gradient), c(ricemathorthopoly:::.names[[row$name]], "x"))
     seen <- union(seen, row$name)
   }
-  expect_setequal(seen, fam_funcs)
+  expect_setequal(seen, names(ricemathorthopoly:::.names))
 })
 
 test_that("numeric derivative propagation validates inputs and correlations", {
@@ -235,7 +235,7 @@ test_that("numeric derivative propagation validates inputs and correlations", {
     expect_identical(call()[[field]]$std_dev, 0)
   }
   expect_error(call(std_x = -1), class = "ricemath_orthopoly_bad_std_dev")
-  expect_error(call(std_params = 0.1), class = "ricemath_orthopoly_error")
+  expect_error(call(std_params = 0.1), class = "ricemath_orthopoly_type_error")
   expect_error(call(corr = diag(2)), class = "ricemath_orthopoly_error")
   expect_error(call(corr = matrix(2, 3, 3)), class = "ricemath_orthopoly_bad_correlation")
   expect_error(op_eval_derivative_propagate("legendre_p", -1, 0), class = "ricemath_orthopoly_error")

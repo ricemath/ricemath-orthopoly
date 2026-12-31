@@ -57,6 +57,26 @@ op_eval_derivative <- function(fn, n, x, params = numeric(0)) {
   c(value = v[[1L]], derivative = v[[2L]])
 }
 
+#' Value and derivative with uncertainty and gradients over parameters, then x.
+#' corr is NULL (independent inputs) or their correlation matrix.
+op_eval_derivative_propagate <- function(fn, n, x, params = numeric(0), std_x = 0,
+                                         std_params = rep(0, length(params)), corr = NULL) {
+  .reject_order(n)
+  .reject_batch("op_eval_derivative_propagate", x, params, std_x, std_params)
+  if (length(x) != 1L || length(std_x) != 1L || length(params) != length(std_params)) {
+    .type_error("one x and std_x, and one standard deviation per parameter are required")
+  }
+  if (!is.null(corr)) corr <- as.numeric(t(as.matrix(corr)))
+  v <- .check(.Call(C_propagate, 1L, .fn_index(fn), as.numeric(n),
+                    c(.params(params), as.numeric(x)), c(.params(std_params), as.numeric(std_x)), corr))
+  nm <- c(.names[[fn]], "x")
+  m <- length(nm)
+  one <- function(i) list(value = v[[1L]][i], std_dev = v[[2L]][i],
+                          gradient = stats::setNames(v[[4L]][(m * (i - 1L) + 1L):(m * i)], nm),
+                          note = v[[3L]][i])
+  list(value = one(1L), derivative = one(2L))
+}
+
 #' Values of orders 0 to len - 1 at x.
 op_eval_all <- function(fn, len, x, params = numeric(0)) {
   .reject_batch("op_eval_all", len, x, params)
