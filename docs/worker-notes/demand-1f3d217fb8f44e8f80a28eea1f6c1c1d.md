@@ -5,3 +5,4 @@ Run focused checker and Rust parity tests; the full gate belongs to merge tests.
 Added temporary-tree Rust regression tests before changing the checker; next run them against the old format.
 Red test run: five format regressions failed, one strict-check test passed. Migrated exactly 1179 pairs with equality asserted; checker now reads per-language files.
 Six regression tests pass in 0.78 s, including a real temporary Git merge. Added conflict recovery instructions and changelog; checking formatting and lints next.
+Formatting, Python lint and focused Clippy pass. Rechecked migration against the pinned base: exactly 1,179 pairs in 13 sorted nonempty files. Next run final regression and checker steps.
