@@ -80,6 +80,61 @@ pub use number::ExactNumber;
 
 // Root-level re-exports of the public routines.
 pub use chebyshev::{
+    chebyshev_t_ratio,
+    chebyshev_t_with_derivative_ratio,
+    chebyshev_t_all_ratio,
+    chebyshev_u_ratio,
+    chebyshev_u_with_derivative_ratio,
+    chebyshev_u_all_ratio,
+};
+pub use discrete::{
+    stieltjes_ratio,
+    lanczos_ratio,
+};
+pub use gauss_classical::{
+    gauss_gen_laguerre_ratio,
+    gauss_gegenbauer_ratio,
+    gauss_jacobi_ratio,
+};
+pub use gegenbauer::{
+    gegenbauer_c_ratio,
+    gegenbauer_c_with_derivative_ratio,
+    gegenbauer_c_all_ratio,
+};
+pub use golub_welsch::{
+    gauss_from_recurrence_ratio,
+};
+pub use hermite::{
+    hermite_h_ratio,
+    hermite_h_with_derivative_ratio,
+    hermite_h_all_ratio,
+    hermite_he_ratio,
+    hermite_he_with_derivative_ratio,
+    hermite_he_all_ratio,
+};
+pub use jacobi::{
+    jacobi_p_ratio,
+    jacobi_p_with_derivative_ratio,
+    jacobi_p_all_ratio,
+};
+pub use laguerre::{
+    laguerre_l_ratio,
+    laguerre_l_with_derivative_ratio,
+    laguerre_l_all_ratio,
+    gen_laguerre_l_ratio,
+    gen_laguerre_l_with_derivative_ratio,
+    gen_laguerre_l_all_ratio,
+};
+pub use legendre::{
+    legendre_p_ratio,
+    legendre_p_with_derivative_ratio,
+    legendre_p_all_ratio,
+};
+pub use series::{
+    chebyshev_series_ratio,
+    legendre_series_ratio,
+};
+pub use chebyshev::{
     chebyshev_t, chebyshev_t_all, chebyshev_t_with_derivative, chebyshev_u, chebyshev_u_all,
     chebyshev_u_with_derivative,
 };

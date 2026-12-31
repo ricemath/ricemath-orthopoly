@@ -57,6 +57,10 @@ fn check_source(path: &Path, count: &mut usize) {
 fn visit(path: &Path, count: &mut usize) {
     for entry in fs::read_dir(path).expect("source directory") {
         let path = entry.expect("source entry").path();
+        // Generated forms inherit the documentation of their plain functions.
+        if path.file_name().is_some_and(|name| name == "generated") {
+            continue;
+        }
         if path.is_dir() {
             visit(&path, count);
         } else if path.extension().is_some_and(|extension| extension == "rs") {
