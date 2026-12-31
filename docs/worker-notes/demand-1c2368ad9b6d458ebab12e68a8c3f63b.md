@@ -7,3 +7,5 @@ Recorded unsupported output-slice ratio forms after clippy failed on generated u
 Added Rust tests for integer widths, exact-ratio bit agreement, invalid denominators, integer range, native f32, and complete inventories. Focused tests are running through mw-test.
 Required clippy now passes with no suppression. Unit tests passed in std (73) and no_std (72); Go export coverage passes and golangci-lint reports 0 issues. Correcting focused test target names after mw-test rejected nonexistent separate Gegenbauer/Jacobi targets.
 Unit tests and lint passed; fixture manifest matches all 18 files. Full gate remains factory-only. PHP/Kotlin generators, specs, bibliography, and page checks pass without regeneration.
+Focused integration run through mw-test passed all 19 selected targets (30 seconds). Running plain API compatibility and replay guards as final checks.
+Final source review confirms plain module changes are only generated module attachments; no original function tokens changed. git-show comparisons were inconclusive because the shell wrapper truncates large captured output; reviewed small diffs instead.
