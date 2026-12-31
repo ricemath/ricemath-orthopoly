@@ -2271,7 +2271,7 @@ fn public_item_docs_match_audit() {
         }
     }
     assert_eq!(
-        items, 59,
+        items, 60,
         "public core item count changed; update the D6 table"
     );
     for finding in ["F2 (D1.28)", "F3 (D6.1, D6.4)", "F5 (D6.3)", "F6 (D6.6)"] {
