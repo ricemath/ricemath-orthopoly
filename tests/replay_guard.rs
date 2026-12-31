@@ -270,3 +270,45 @@ fn discrete_accepts_a_plain_stieltjes() {
     let n = common::tables::replay_discrete::<f64, _>("stieltjes", plain_stieltjes);
     assert!(n > 0);
 }
+
+#[test]
+fn gauss_rejects_mismatched_arrays_without_skipping_checks() {
+    // Given oracle arrays, when any has an extra entry, then replay records a shape failure.
+    let (_, rules) = common::gauss::rules::<f64>("gauss_legendre");
+    let original = rules.first().expect("oracle rule");
+    for changed in 0..8 {
+        let mut g = original.clone();
+        let (mut x, mut w) = (g.x.clone(), g.w.clone());
+        match changed {
+            0 => x.push(0.0),
+            1 => w.push(0.0),
+            2 => g.w.push(0.0),
+            3 => g.kx.push(0.0),
+            4 => g.kw.push(0.0),
+            5 => g.x_ref.push(None),
+            6 => g.w_ref.push(None),
+            _ => x.clear(),
+        }
+        let mut report = common::gauss::Report::default();
+        let mut failures = Vec::new();
+        common::gauss::check_rule(&g, &x, &w, f64::EPSILON, &mut report, &mut failures);
+        assert_eq!(failures.len(), 1, "array {changed}: {failures:?}");
+        assert!(failures[0].contains("arrays must all have length"));
+        assert_eq!((report.nodes, report.moments), (0, 0));
+    }
+}
+
+#[test]
+fn fixture_cells_report_missing_columns_and_short_rows() {
+    // Given a table schema, when a cell is absent, then its error names the table and column.
+    let table = common::Table {
+        name: "schema-check".into(),
+        columns: vec!["value".into()],
+        rows: Vec::new(),
+    };
+    assert_eq!(table.field(&["present".into()], "value"), Ok("present"));
+    for (row, column) in [(vec![], "value"), (vec!["present".into()], "absent")] {
+        let error = table.field(&row, column).unwrap_err();
+        assert!(error.contains("schema-check") && error.contains(column));
+    }
+}

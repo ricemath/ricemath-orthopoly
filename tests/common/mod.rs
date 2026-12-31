@@ -16,7 +16,7 @@
     not(test),
     expect(
         clippy::panic,
-        reason = "test helper module: it reports a broken fixture row or a failed check by panic, as a test does; the integration-test crates include it as a plain module, so clippy does not see a test cfg"
+        reason = "the infallible shared fixture interface must stop the validation report on a malformed fixture or unknown family"
     )
 )]
 
@@ -118,6 +118,16 @@ impl Table {
             .iter()
             .position(|c| c == column)
             .unwrap_or_else(|| panic!("{}: no column {column}", self.name))
+    }
+
+    /// A checked fixture cell, with the file and column in the error.
+    pub(crate) fn field<'a>(&self, row: &'a [String], column: &str) -> Result<&'a str, String> {
+        self.columns
+            .iter()
+            .position(|c| c == column)
+            .and_then(|i| row.get(i))
+            .map(String::as_str)
+            .ok_or_else(|| format!("{}: missing column or cell {column}", self.name))
     }
 
     /// A map from the column name to its index.

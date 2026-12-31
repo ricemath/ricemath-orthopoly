@@ -1,0 +1,1 @@
+- Remove six lint exceptions with checked fixture access, fallible parsing, and serial WebAssembly test helpers with one unsafe operation per block; preserve numerical routines and result bits.
