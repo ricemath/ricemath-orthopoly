@@ -10,7 +10,11 @@ There is no second wrapper. The namespace is `RiceMath.Orthopoly` and the class 
 
 ## Install
 
-The package is not on NuGet. Build it from the source. Use the .NET 10 SDK and a Rust toolchain.
+```text
+dotnet add package RiceMath.Orthopoly --version 0.1.2
+```
+
+If the registry does not have this version, build it from the source. Use the .NET 10 SDK and a Rust toolchain.
 
 1. Build the C library from the root of a copy of this repository:
 
@@ -387,7 +391,7 @@ Not in this language: chebyshev_t_u, chebyshev_t_propagate, chebyshev_t_with_der
 
 ## Release notes
 
-No release yet.
+No VB-specific changes.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
