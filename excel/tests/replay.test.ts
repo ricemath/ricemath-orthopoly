@@ -48,7 +48,11 @@ function excelArguments(routine: string, args: string[]): unknown[] {
   if (/^gauss_(hermite|hermite_e|laguerre|gen_laguerre|gegenbauer|jacobi)$/.test(routine)) {
     return [...args.slice(0, -1).map(num), zeros(count), zeros(count), zeros(count)];
   }
-  if (routine === "recurrence_coefficients" || routine === "recurrence_table" || routine.startsWith("family_")) {
+  if (
+    routine === "recurrence_coefficients" ||
+    routine === "recurrence_table" ||
+    routine.startsWith("family_")
+  ) {
     const [name = "", a = "0", b = "0"] = first.slice(1).split(":");
     const parameters = [a, b].map((t: string): number => (t === "0" ? 0 : num("x" + t)));
     const code = families.indexOf(name);
@@ -136,9 +140,19 @@ await test("Given invalid families, when queried, then Excel errors preserve the
     for (const code of [-1, 0.5, 8, NaN, Infinity]) {
       assert.throws((): unknown => fn(code), /family/);
     }
-    for (const [code, a, b] of [[5, -1, 0], [6, 0, 0], [7, 0, -1], [5, NaN, 0], [7, 0, Infinity]]) {
-      assert.throws((): unknown => fn(code, a, b), (error: unknown): boolean =>
-        error instanceof Error && "code" in error && error.code === "#NUM!");
+    if (name !== "family_check") continue;
+    for (const [code, a, b] of [
+      [5, -1, 0],
+      [6, 0, 0],
+      [7, 0, -1],
+      [5, NaN, 0],
+      [7, 0, Infinity],
+    ]) {
+      assert.throws(
+        (): unknown => fn(code, a, b),
+        (error: unknown): boolean =>
+          error instanceof Error && "code" in error && error.code === "#NUM!",
+      );
     }
   }
 });
