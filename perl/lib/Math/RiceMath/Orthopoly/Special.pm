@@ -222,41 +222,41 @@ sub _call {
     return \%output;
 }
 
-sub assoc_legendre_p                 { return _call( 'assoc_legendre_p',                 @_ ) }
-sub assoc_legendre_p_all             { return _call( 'assoc_legendre_p_all',             @_ ) }
-sub assoc_legendre_p_orthonormal     { return _call( 'assoc_legendre_p_orthonormal',     @_ ) }
-sub assoc_legendre_p_orthonormal_all { return _call( 'assoc_legendre_p_orthonormal_all', @_ ) }
+sub assoc_legendre_p                 { my @args = @_; return _call( 'assoc_legendre_p',                 @_ ) }
+sub assoc_legendre_p_all             { my @args = @_; return _call( 'assoc_legendre_p_all',             @_ ) }
+sub assoc_legendre_p_orthonormal     { my @args = @_; return _call( 'assoc_legendre_p_orthonormal',     @_ ) }
+sub assoc_legendre_p_orthonormal_all { my @args = @_; return _call( 'assoc_legendre_p_orthonormal_all', @args ) }
 
-sub assoc_legendre_p_orthonormal_with_dtheta {
-    return _call( 'assoc_legendre_p_orthonormal_with_dtheta', @_ );
+sub assoc_legendre_p_orthonormal_with_dtheta { my @args = @_;
+    return _call( 'assoc_legendre_p_orthonormal_with_dtheta', @args );
 }
-sub assoc_legendre_p_schmidt     { return _call( 'assoc_legendre_p_schmidt',     @_ ) }
-sub assoc_legendre_p_schmidt_all { return _call( 'assoc_legendre_p_schmidt_all', @_ ) }
+sub assoc_legendre_p_schmidt     { my @args = @_; return _call( 'assoc_legendre_p_schmidt',     @_ ) }
+sub assoc_legendre_p_schmidt_all { my @args = @_; return _call( 'assoc_legendre_p_schmidt_all', @args ) }
 
-sub assoc_legendre_p_schmidt_with_dtheta {
-    return _call( 'assoc_legendre_p_schmidt_with_dtheta', @_ );
+sub assoc_legendre_p_schmidt_with_dtheta { my @args = @_;
+    return _call( 'assoc_legendre_p_schmidt_with_dtheta', @args );
 }
-sub assoc_legendre_p_with_dtheta    { return _call( 'assoc_legendre_p_with_dtheta',    @_ ) }
-sub complex_spherical_harmonic      { return _call( 'complex_spherical_harmonic',      @_ ) }
-sub family_check                    { return _call( 'family_check',                    @_ ) }
-sub family_is_symmetric             { return _call( 'family_is_symmetric',             @_ ) }
-sub family_support                  { return _call( 'family_support',                  @_ ) }
-sub max_order                       { return _call( 'max_order',                       @_ ) }
-sub real_spherical_harmonic         { return _call( 'real_spherical_harmonic',         @_ ) }
-sub zernike                         { return _call( 'zernike',                         @_ ) }
-sub zernike_fit                     { return _call( 'zernike_fit',                     @_ ) }
-sub zernike_fit_work_len            { return _call( 'zernike_fit_work_len',            @_ ) }
-sub zernike_nm_to_noll              { return _call( 'zernike_nm_to_noll',              @_ ) }
-sub zernike_nm_to_osa               { return _call( 'zernike_nm_to_osa',               @_ ) }
-sub zernike_noll_to_nm              { return _call( 'zernike_noll_to_nm',              @_ ) }
-sub zernike_osa_to_nm               { return _call( 'zernike_osa_to_nm',               @_ ) }
-sub zernike_radial                  { return _call( 'zernike_radial',                  @_ ) }
-sub zernike_radial_with_derivative  { return _call( 'zernike_radial_with_derivative',  @_ ) }
-sub zernike_rms                     { return _call( 'zernike_rms',                     @_ ) }
-sub zernike_rms_total               { return _call( 'zernike_rms_total',               @_ ) }
-sub zernike_wavefront               { return _call( 'zernike_wavefront',               @_ ) }
-sub zernike_wavefront_with_gradient { return _call( 'zernike_wavefront_with_gradient', @_ ) }
-sub zernike_with_gradient           { return _call( 'zernike_with_gradient',           @_ ) }
+sub assoc_legendre_p_with_dtheta    { my @args = @_; return _call( 'assoc_legendre_p_with_dtheta',    @_ ) }
+sub complex_spherical_harmonic      { my @args = @_; return _call( 'complex_spherical_harmonic',      @_ ) }
+sub family_check                    { my @args = @_; return _call( 'family_check',                    @_ ) }
+sub family_is_symmetric             { my @args = @_; return _call( 'family_is_symmetric',             @_ ) }
+sub family_support                  { my @args = @_; return _call( 'family_support',                  @_ ) }
+sub max_order                       { my @args = @_; return _call( 'max_order',                       @_ ) }
+sub real_spherical_harmonic         { my @args = @_; return _call( 'real_spherical_harmonic',         @_ ) }
+sub zernike                         { my @args = @_; return _call( 'zernike',                         @_ ) }
+sub zernike_fit                     { my @args = @_; return _call( 'zernike_fit',                     @_ ) }
+sub zernike_fit_work_len            { my @args = @_; return _call( 'zernike_fit_work_len',            @_ ) }
+sub zernike_nm_to_noll              { my @args = @_; return _call( 'zernike_nm_to_noll',              @_ ) }
+sub zernike_nm_to_osa               { my @args = @_; return _call( 'zernike_nm_to_osa',               @_ ) }
+sub zernike_noll_to_nm              { my @args = @_; return _call( 'zernike_noll_to_nm',              @_ ) }
+sub zernike_osa_to_nm               { my @args = @_; return _call( 'zernike_osa_to_nm',               @_ ) }
+sub zernike_radial                  { my @args = @_; return _call( 'zernike_radial',                  @_ ) }
+sub zernike_radial_with_derivative  { my @args = @_; return _call( 'zernike_radial_with_derivative',  @_ ) }
+sub zernike_rms                     { my @args = @_; return _call( 'zernike_rms',                     @_ ) }
+sub zernike_rms_total               { my @args = @_; return _call( 'zernike_rms_total',               @_ ) }
+sub zernike_wavefront               { my @args = @_; return _call( 'zernike_wavefront',               @_ ) }
+sub zernike_wavefront_with_gradient { my @args = @_; return _call( 'zernike_wavefront_with_gradient', @args ) }
+sub zernike_with_gradient           { my @args = @_; return _call( 'zernike_with_gradient',           @_ ) }
 
 1;
 
