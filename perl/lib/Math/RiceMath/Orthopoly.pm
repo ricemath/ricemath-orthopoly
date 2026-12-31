@@ -331,7 +331,10 @@ Prebuilt binaries are at L<https://github.com/ricemath/ricemath-orthopoly/releas
 You can also set C<RICEMATH_ORTHOPOLY_LIB> to the path of the library file.
 Set it before the module loads.
 
-Each function has a twin with the suffix C<_f32> for single precision.
+The classical polynomial, recurrence, series and quadrature functions have twins
+with the suffix C<_f32> for single precision.
+The family queries, associated Legendre functions, spherical harmonics and Zernike
+functions documented below use double precision.
 Arguments are positional.
 Array references are filled in place.
 You make the output arrays and the scratch arrays before the call.
@@ -2317,6 +2320,11 @@ Output:
 =head2 lanczos_f32
 
 The single precision twin of C<< lanczos >>. It takes the same arguments and has the limits of single precision.
+
+The following family and optical functions use double precision. Phase is 0 for
+Condon-Shortley and 1 to omit it. Zernike order is 0 for zero-based OSA or 1 for
+one-based Noll; norm is 0 for unit or 1 for orthonormal. Angles are in radians.
+The Zernike and spherical harmonic azimuthal index m is signed.
 
 =head2 assoc_legendre_p
 
