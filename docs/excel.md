@@ -1218,6 +1218,7 @@ spills 3 rows:
 ### family_check
 
 - **In plain words:** Tells you if the shape parameters of a family are allowed. Use it before you build a rule.
+
 - **Call:** `=ORTHOPOLY.FAMILY_CHECK(code, a, b)` (Office add-in).
 - **Inputs:** `code` is 0 Legendre, 1 Chebyshev T, 2 Chebyshev U, 3 Hermite H, 4 Hermite He, 5 Laguerre, 6 Gegenbauer or 7 Jacobi. Optional `a` and `b` default to zero. `a` is alpha for Laguerre and Jacobi, or lambda for Gegenbauer; `b` is beta for Jacobi. All parameters are dimensionless. Alpha and beta must be finite and greater than -1; lambda must be finite, greater than -1/2 and nonzero. Families 0 through 4 ignore `a` and `b`.
 - **Result:** The number 1 for valid parameters.
@@ -1237,6 +1238,7 @@ spills 3 rows:
 ### family_is_symmetric
 
 - **In plain words:** Tells you if the polynomials of the family are mirror images about zero. Use it to know if the nodes of a rule come in pairs of equal size and opposite sign.
+
 - **Call:** `=ORTHOPOLY.FAMILY_IS_SYMMETRIC(code, a, b)` (Office add-in).
 - **Inputs:** The dimensionless family number and optional shape parameters use the same codes and defaults as `FAMILY_CHECK`. This query accepts unchecked shape parameters, as the C API does; call `FAMILY_CHECK` first to validate them.
 - **Result:** The number 1 for a symmetric weight or 0 otherwise. Jacobi is symmetric when alpha equals beta; Laguerre is asymmetric.
