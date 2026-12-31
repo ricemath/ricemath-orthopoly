@@ -168,7 +168,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 			continue
 		}
 		for _, name := range strings.FieldsFunc(m[1], func(r rune) bool { return strings.ContainsRune("{}, \n", r) }) {
-			if !slices.Contains([]string{"Error", "MAX_ORDER", "Family", "Float"}, name) {
+			if !slices.Contains([]string{"Error", "MAX_ORDER", "Family", "Float", "ExactNumber", "Fraction"}, name) {
 				rust = append(rust, name)
 			}
 		}

@@ -314,6 +314,7 @@ E = own doc has `# Errors`; X = own doc has an example; F = own doc names f32. C
 | error | `MAX_ORDER` | seed | - | y | y |
 | error | `Error` | seed | - | y | n |
 | number | `ExactNumber` | ORTHOPOLY-NUMBER-TYPES | - | y | n |
+| number | `Fraction` | ORTHOPOLY-NUMBER-TYPES | - | y | n |
 | family | `Family` | seed | - | y | n |
 | family | `check` | seed | y | y | y |
 | family | `support` | seed | - | y | y |
