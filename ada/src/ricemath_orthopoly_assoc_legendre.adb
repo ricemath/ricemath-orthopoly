@@ -124,6 +124,7 @@ package body Ricemath_Orthopoly_Assoc_Legendre is
       E              : Integer := Dg.E;
       Q0, D0, Q1, D1 : Real;
 
+      procedure Emit (L : Natural; Q, D : Real);
       procedure Emit (L : Natural; Q, D : Real) is
          Fct : constant Real :=
            (if Sc = Schmidt
@@ -184,6 +185,7 @@ package body Ricemath_Orthopoly_Assoc_Legendre is
       Dg  : Diagonal := Start (Sc);
       Out_Pair : Pair := (0.0, 0.0);
 
+      procedure Pick (K : Natural; Q, D : Real);
       procedure Pick (K : Natural; Q, D : Real) is
       begin
          if K = L then
@@ -253,6 +255,29 @@ package body Ricemath_Orthopoly_Assoc_Legendre is
       end if;
    end Cos_Sin;
 
+   function Value
+     (Sc : Scheme; Sg : Phase; L, M : Natural; X : Real)
+      return Base.Value_Result;
+   function With_Dtheta
+     (Sc : Scheme; Sg : Phase; L, M : Natural; Theta : Real)
+      return Base.Derivative_Result;
+   procedure Fill_All
+     (Sc     : Scheme;
+      Sg     : Phase;
+      Lmax   : Natural;
+      X      : Real;
+      Values : in out Base.Real_Array;
+      Result : out Base.Error);
+   procedure Parts
+     (L       : Natural;
+      M       : Integer;
+      Theta   : Real;
+      Phi     : Real;
+      Sign    : Phase;
+      P, C, S : out Real;
+      Result  : out Base.Error);
+
+   function Sine_Of (X : Real) return Real;
    function Sine_Of (X : Real) return Real
    is (F.Sqrt ((1.0 - X) * (1.0 + X)));
 
@@ -268,7 +293,9 @@ package body Ricemath_Orthopoly_Assoc_Legendre is
       if not Checks.Is_Ok (Err) then
          return (Success => False, Failure => Err);
       end if;
-      return (Success => True, Value => Single (Sc, Sg, L, M, X, Sine_Of (X)).Q);
+      return
+        (Success => True,
+         Value   => Single (Sc, Sg, L, M, X, Sine_Of (X)).Q);
    end Value;
 
    function With_Dtheta
@@ -298,13 +325,13 @@ package body Ricemath_Orthopoly_Assoc_Legendre is
       Values : in out Base.Real_Array;
       Result : out Base.Error)
    is
-      use type Ricemath_Orthopoly_Errors.Count;
       Want : constant Long_Long_Integer :=
         Long_Long_Integer (Lmax + 1) * Long_Long_Integer (Lmax + 2) / 2;
       Dg   : Diagonal := Start (Sc);
       S    : Real;
       Ord  : Natural := 0;
 
+      procedure Store (L : Natural; Q, D : Real);
       procedure Store (L : Natural; Q, D : Real) is
          pragma Unreferenced (D);
          At_Index : constant Long_Long_Integer :=
@@ -315,7 +342,9 @@ package body Ricemath_Orthopoly_Assoc_Legendre is
          Values (Natural (At_Index)) := Q;
       end Store;
    begin
-      Result := Checks.Check_Order ("lmax", Ricemath_Orthopoly_Errors.Count (Lmax));
+      Result :=
+        Checks.Check_Order
+          ("lmax", Ricemath_Orthopoly_Errors.Count (Lmax));
       if Checks.Is_Ok (Result) then
          Result := Check_X (X);
       end if;
