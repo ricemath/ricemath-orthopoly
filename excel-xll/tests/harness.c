@@ -160,6 +160,7 @@ static XLOPER12 *make_range(size_t i, const double *v, size_t n) {
 unsigned run_replay(HMODULE dll, const char *path);
 #ifndef __clang__ /* the gate builds one translation unit, so the replay source is textually part of it */
 #include "replay.c"
+#include "gap_replay.c"
 #endif
 static XLOPER12 *none_q[5];
 unsigned run_uncertain_reference(HMODULE dll, const char *path);
@@ -280,6 +281,10 @@ int argc, char **argv) {
     check(text_is(manager(&action), "ricemath orthopoly")); check_error(manager(NULL), xlerrValue);
     for (size_t i = 0; i < sizeof udf_tests / sizeof udf_tests[0]; ++i) { if (udf_tests[i](dll) != 0) { return 1; } }
     check_exports();
+#ifndef __clang__
+    gap_fixture(dll, "tests/fixtures/assoc_legendre.tsv", 1);
+    gap_fixture(dll, "tests/fixtures/zernike.tsv", 0);
+#endif
     if (argc > 2) { failures += run_replay(dll, argv[2]); } else { check(0); }
     failures += run_uncertain_reference(dll, "tests/data/uncertain_reference.tsv"); failures += run_uncertain_edges(dll);
     failures += run_docs(dll, "docs/excel-xll.md");
