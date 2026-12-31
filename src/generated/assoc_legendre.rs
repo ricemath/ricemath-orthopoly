@@ -196,6 +196,30 @@ mod tests {
     }
 
     #[test]
+    fn assoc_legendre_p_all_forms() {
+        let (mut out_f64, mut out_f32) = ([0.0; 6], [0.0; 6]);
+        assert_eq!(assoc_legendre_p_all_ratio(2, (1, 2), Phase::Omitted, &mut out_f64), super::super::assoc_legendre_p_all(2, 0.5, Phase::Omitted, &mut out_f64));
+        let big = assoc_legendre_p_all_ratio(2, 9_007_199_254_740_993_i64, Phase::Omitted, &mut out_f64);
+        assert_eq!(big.err(), Some(number::refused("x")));
+    }
+
+    #[test]
+    fn assoc_legendre_p_orthonormal_all_forms() {
+        let (mut out_f64, mut out_f32) = ([0.0; 6], [0.0; 6]);
+        assert_eq!(assoc_legendre_p_orthonormal_all_ratio(2, (1, 2), Phase::Omitted, &mut out_f64), super::super::assoc_legendre_p_orthonormal_all(2, 0.5, Phase::Omitted, &mut out_f64));
+        let big = assoc_legendre_p_orthonormal_all_ratio(2, 9_007_199_254_740_993_i64, Phase::Omitted, &mut out_f64);
+        assert_eq!(big.err(), Some(number::refused("x")));
+    }
+
+    #[test]
+    fn assoc_legendre_p_schmidt_all_forms() {
+        let (mut out_f64, mut out_f32) = ([0.0; 6], [0.0; 6]);
+        assert_eq!(assoc_legendre_p_schmidt_all_ratio(2, (1, 2), Phase::Omitted, &mut out_f64), super::super::assoc_legendre_p_schmidt_all(2, 0.5, Phase::Omitted, &mut out_f64));
+        let big = assoc_legendre_p_schmidt_all_ratio(2, 9_007_199_254_740_993_i64, Phase::Omitted, &mut out_f64);
+        assert_eq!(big.err(), Some(number::refused("x")));
+    }
+
+    #[test]
     fn complex_spherical_harmonic_forms() {
         assert_eq!(complex_spherical_harmonic_ratio(0, 0, (7, 10), (1, 5), Phase::CondonShortley), super::super::complex_spherical_harmonic(0, 0, 0.7, 0.2, Phase::CondonShortley));
         let big = complex_spherical_harmonic_ratio(0, 0, 9_007_199_254_740_993_i64, (1, 5), Phase::CondonShortley);

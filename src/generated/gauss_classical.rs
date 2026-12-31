@@ -47,4 +47,33 @@ pub fn gauss_jacobi_ratio(
 mod tests {
     use super::*;
 
+    #[test]
+    fn gauss_gen_laguerre_forms() {
+        let (mut nodes_f64, mut nodes_f32) = ([0.0; 2], [0.0; 2]);
+        let (mut weights_f64, mut weights_f32) = ([0.0; 2], [0.0; 2]);
+        let (mut work_f64, mut work_f32) = ([0.0; 2], [0.0; 2]);
+        assert_eq!(gauss_gen_laguerre_ratio((1, 2), &mut nodes_f64, &mut weights_f64, &mut work_f64), super::super::gauss_gen_laguerre(0.5, &mut nodes_f64, &mut weights_f64, &mut work_f64));
+        let big = gauss_gen_laguerre_ratio(9_007_199_254_740_993_i64, &mut nodes_f64, &mut weights_f64, &mut work_f64);
+        assert_eq!(big.err(), Some(number::refused("alpha")));
+    }
+
+    #[test]
+    fn gauss_gegenbauer_forms() {
+        let (mut nodes_f64, mut nodes_f32) = ([0.0; 2], [0.0; 2]);
+        let (mut weights_f64, mut weights_f32) = ([0.0; 2], [0.0; 2]);
+        let (mut work_f64, mut work_f32) = ([0.0; 2], [0.0; 2]);
+        assert_eq!(gauss_gegenbauer_ratio(1_i64, &mut nodes_f64, &mut weights_f64, &mut work_f64), super::super::gauss_gegenbauer(1.0, &mut nodes_f64, &mut weights_f64, &mut work_f64));
+        let big = gauss_gegenbauer_ratio(9_007_199_254_740_993_i64, &mut nodes_f64, &mut weights_f64, &mut work_f64);
+        assert_eq!(big.err(), Some(number::refused("lambda")));
+    }
+
+    #[test]
+    fn gauss_jacobi_forms() {
+        let (mut nodes_f64, mut nodes_f32) = ([0.0; 2], [0.0; 2]);
+        let (mut weights_f64, mut weights_f32) = ([0.0; 2], [0.0; 2]);
+        let (mut work_f64, mut work_f32) = ([0.0; 2], [0.0; 2]);
+        assert_eq!(gauss_jacobi_ratio((1, 2), (1, 2), &mut nodes_f64, &mut weights_f64, &mut work_f64), super::super::gauss_jacobi(0.5, 0.5, &mut nodes_f64, &mut weights_f64, &mut work_f64));
+        let big = gauss_jacobi_ratio(9_007_199_254_740_993_i64, (1, 2), &mut nodes_f64, &mut weights_f64, &mut work_f64);
+        assert_eq!(big.err(), Some(number::refused("alpha")));
+    }
 }

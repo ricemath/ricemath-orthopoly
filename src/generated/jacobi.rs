@@ -59,4 +59,12 @@ mod tests {
         let big = jacobi_p_with_derivative_ratio(1, 9_007_199_254_740_993_i64, 0_i64, 1_i64);
         assert_eq!(big.err(), Some(number::refused("alpha")));
     }
+
+    #[test]
+    fn jacobi_p_all_forms() {
+        let (mut out_f64, mut out_f32) = ([0.0; 3], [0.0; 3]);
+        assert_eq!(jacobi_p_all_ratio(0_i64, 0_i64, (1, 2), &mut out_f64), super::super::jacobi_p_all(0.0, 0.0, 0.5, &mut out_f64));
+        let big = jacobi_p_all_ratio(9_007_199_254_740_993_i64, 0_i64, (1, 2), &mut out_f64);
+        assert_eq!(big.err(), Some(number::refused("alpha")));
+    }
 }

@@ -76,6 +76,14 @@ mod tests {
     }
 
     #[test]
+    fn chebyshev_t_all_forms() {
+        let (mut out_f64, mut out_f32) = ([0.0; 3], [0.0; 3]);
+        assert_eq!(chebyshev_t_all_ratio((1, 2), &mut out_f64), super::super::chebyshev_t_all(0.5, &mut out_f64));
+        let big = chebyshev_t_all_ratio(9_007_199_254_740_993_i64, &mut out_f64);
+        assert_eq!(big.err(), Some(number::refused("x")));
+    }
+
+    #[test]
     fn chebyshev_u_forms() {
         assert_eq!(chebyshev_u_ratio(2, (1, 2)), super::super::chebyshev_u(2, 0.5));
         let big = chebyshev_u_ratio(2, 9_007_199_254_740_993_i64);
@@ -86,6 +94,14 @@ mod tests {
     fn chebyshev_u_with_derivative_forms() {
         assert_eq!(chebyshev_u_with_derivative_ratio(2, 1_i64), super::super::chebyshev_u_with_derivative(2, 1.0));
         let big = chebyshev_u_with_derivative_ratio(2, 9_007_199_254_740_993_i64);
+        assert_eq!(big.err(), Some(number::refused("x")));
+    }
+
+    #[test]
+    fn chebyshev_u_all_forms() {
+        let (mut out_f64, mut out_f32) = ([0.0; 3], [0.0; 3]);
+        assert_eq!(chebyshev_u_all_ratio((1, 2), &mut out_f64), super::super::chebyshev_u_all(0.5, &mut out_f64));
+        let big = chebyshev_u_all_ratio(9_007_199_254_740_993_i64, &mut out_f64);
         assert_eq!(big.err(), Some(number::refused("x")));
     }
 }

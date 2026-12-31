@@ -73,6 +73,14 @@ mod tests {
     }
 
     #[test]
+    fn hermite_h_all_forms() {
+        let (mut out_f64, mut out_f32) = ([0.0; 3], [0.0; 3]);
+        assert_eq!(hermite_h_all_ratio((1, 2), &mut out_f64), super::super::hermite_h_all(0.5, &mut out_f64));
+        let big = hermite_h_all_ratio(9_007_199_254_740_993_i64, &mut out_f64);
+        assert_eq!(big.err(), Some(number::refused("x")));
+    }
+
+    #[test]
     fn hermite_he_forms() {
         assert_eq!(hermite_he_ratio(2, 1_i64), super::super::hermite_he(2, 1.0));
         let big = hermite_he_ratio(2, 9_007_199_254_740_993_i64);
@@ -83,6 +91,14 @@ mod tests {
     fn hermite_he_with_derivative_forms() {
         assert_eq!(hermite_he_with_derivative_ratio(2, 1_i64), super::super::hermite_he_with_derivative(2, 1.0));
         let big = hermite_he_with_derivative_ratio(2, 9_007_199_254_740_993_i64);
+        assert_eq!(big.err(), Some(number::refused("x")));
+    }
+
+    #[test]
+    fn hermite_he_all_forms() {
+        let (mut out_f64, mut out_f32) = ([0.0; 3], [0.0; 3]);
+        assert_eq!(hermite_he_all_ratio((1, 2), &mut out_f64), super::super::hermite_he_all(0.5, &mut out_f64));
+        let big = hermite_he_all_ratio(9_007_199_254_740_993_i64, &mut out_f64);
         assert_eq!(big.err(), Some(number::refused("x")));
     }
 }

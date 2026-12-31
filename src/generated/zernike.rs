@@ -182,6 +182,15 @@ mod tests {
     }
 
     #[test]
+    fn zernike_fit_forms() {
+        let (mut coeffs_f64, mut coeffs_f32) = ([0.0; 1], [0.0; 1]);
+        let (mut work_f64, mut work_f32) = ([0.0; 4], [0.0; 4]);
+        assert_eq!(zernike_fit_ratio(IndexOrder::Osa, Normalisation::Unit, &[0_i64], &[0_i64], &[1_i64], &mut coeffs_f64, &mut work_f64, &mut [0.0; 64]), super::super::zernike_fit(IndexOrder::Osa, Normalisation::Unit, &[0.0], &[0.0], &[1.0], &mut coeffs_f64, &mut work_f64));
+        let big = zernike_fit_ratio(IndexOrder::Osa, Normalisation::Unit, &[9_007_199_254_740_993_i64], &[0_i64], &[1_i64], &mut coeffs_f64, &mut work_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("xs")));
+    }
+
+    #[test]
     fn zernike_rms_forms() {
         assert_eq!(zernike_rms_ratio(&[7_i64, 3_i64, 4_i64], IndexOrder::Osa, Normalisation::Orthonormal, &mut [0.0; 64]), super::super::zernike_rms(&[7.0, 3.0, 4.0], IndexOrder::Osa, Normalisation::Orthonormal));
         let big = zernike_rms_ratio(&[9_007_199_254_740_993_i64, 3_i64, 4_i64], IndexOrder::Osa, Normalisation::Orthonormal, &mut [0.0; 64]);

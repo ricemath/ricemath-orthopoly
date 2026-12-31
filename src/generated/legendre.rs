@@ -47,4 +47,12 @@ mod tests {
         let big = legendre_p_with_derivative_ratio(2, 9_007_199_254_740_993_i64);
         assert_eq!(big.err(), Some(number::refused("x")));
     }
+
+    #[test]
+    fn legendre_p_all_forms() {
+        let (mut out_f64, mut out_f32) = ([0.0; 3], [0.0; 3]);
+        assert_eq!(legendre_p_all_ratio((1, 2), &mut out_f64), super::super::legendre_p_all(0.5, &mut out_f64));
+        let big = legendre_p_all_ratio(9_007_199_254_740_993_i64, &mut out_f64);
+        assert_eq!(big.err(), Some(number::refused("x")));
+    }
 }

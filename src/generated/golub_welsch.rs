@@ -25,4 +25,11 @@ pub fn gauss_from_recurrence_ratio(
 mod tests {
     use super::*;
 
+    #[test]
+    fn gauss_from_recurrence_forms() {
+        let (mut nodes_f64, mut nodes_f32) = ([0.0; 1], [0.0; 1]);
+        let (mut weights_f64, mut weights_f32) = ([0.0; 1], [0.0; 1]);
+        let (mut work_f64, mut work_f32) = ([0.0; 1], [0.0; 1]);
+        assert_eq!(gauss_from_recurrence_ratio(&[(1, 2)], &[1_i64], &mut nodes_f64, &mut weights_f64, &mut work_f64, &mut [0.0; 64]), super::super::gauss_from_recurrence(&[0.5], &[1.0], &mut nodes_f64, &mut weights_f64, &mut work_f64));
+    }
 }

@@ -43,4 +43,19 @@ pub fn lanczos_ratio(
 mod tests {
     use super::*;
 
+    #[test]
+    fn stieltjes_forms() {
+        let (mut alpha_f64, mut alpha_f32) = ([0.0; 1], [0.0; 1]);
+        let (mut beta_f64, mut beta_f32) = ([0.0; 1], [0.0; 1]);
+        let (mut work_f64, mut work_f32) = ([0.0; 2], [0.0; 2]);
+        assert_eq!(stieltjes_ratio(&[(1, 2)], &[1_i64], &mut alpha_f64, &mut beta_f64, &mut work_f64, &mut [0.0; 64]), super::super::stieltjes(&[0.5], &[1.0], &mut alpha_f64, &mut beta_f64, &mut work_f64));
+    }
+
+    #[test]
+    fn lanczos_forms() {
+        let (mut alpha_f64, mut alpha_f32) = ([0.0; 1], [0.0; 1]);
+        let (mut beta_f64, mut beta_f32) = ([0.0; 1], [0.0; 1]);
+        let (mut work_f64, mut work_f32) = ([0.0; 2], [0.0; 2]);
+        assert_eq!(lanczos_ratio(&[(1, 2)], &[1_i64], &mut alpha_f64, &mut beta_f64, &mut work_f64, &mut [0.0; 64]), super::super::lanczos(&[0.5], &[1.0], &mut alpha_f64, &mut beta_f64, &mut work_f64));
+    }
 }

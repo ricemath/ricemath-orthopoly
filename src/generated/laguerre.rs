@@ -85,6 +85,14 @@ mod tests {
     }
 
     #[test]
+    fn laguerre_l_all_forms() {
+        let (mut out_f64, mut out_f32) = ([0.0; 3], [0.0; 3]);
+        assert_eq!(laguerre_l_all_ratio((1, 2), &mut out_f64), super::super::laguerre_l_all(0.5, &mut out_f64));
+        let big = laguerre_l_all_ratio(9_007_199_254_740_993_i64, &mut out_f64);
+        assert_eq!(big.err(), Some(number::refused("x")));
+    }
+
+    #[test]
     fn gen_laguerre_l_forms() {
         assert_eq!(gen_laguerre_l_ratio(2, 1_i64, 1_i64), super::super::gen_laguerre_l(2, 1.0, 1.0));
         let big = gen_laguerre_l_ratio(2, 9_007_199_254_740_993_i64, 1_i64);
@@ -95,6 +103,14 @@ mod tests {
     fn gen_laguerre_l_with_derivative_forms() {
         assert_eq!(gen_laguerre_l_with_derivative_ratio(2, 1_i64, 1_i64), super::super::gen_laguerre_l_with_derivative(2, 1.0, 1.0));
         let big = gen_laguerre_l_with_derivative_ratio(2, 9_007_199_254_740_993_i64, 1_i64);
+        assert_eq!(big.err(), Some(number::refused("alpha")));
+    }
+
+    #[test]
+    fn gen_laguerre_l_all_forms() {
+        let (mut out_f64, mut out_f32) = ([0.0; 3], [0.0; 3]);
+        assert_eq!(gen_laguerre_l_all_ratio(1_i64, (1, 2), &mut out_f64), super::super::gen_laguerre_l_all(1.0, 0.5, &mut out_f64));
+        let big = gen_laguerre_l_all_ratio(9_007_199_254_740_993_i64, (1, 2), &mut out_f64);
         assert_eq!(big.err(), Some(number::refused("alpha")));
     }
 }
