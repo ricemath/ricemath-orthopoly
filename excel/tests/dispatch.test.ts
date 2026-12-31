@@ -90,13 +90,28 @@ await test("Given no value, when mapped, then NUM preserves the input name", ():
 
 const gate = await readFile(new URL("../../tools/gate.sh", import.meta.url), "utf8");
 
-const helpers = gate.slice(gate.indexOf("fail() {"), gate.indexOf("for tool in aarch64"));
+const helpers = gate.slice(gate.indexOf("fail() {"), gate.indexOf("# Only packages present"));
 const prerequisites = gate.slice(
-  gate.indexOf('JS_TOOLS="${RICEMATH_JS_TOOLS:'),
+  gate.lastIndexOf('JS_TOOLS="${RICEMATH_JS_TOOLS:'),
   gate.indexOf('step "Excel: functions.json'),
 );
 assert.ok(helpers.includes("require_tool()"));
 assert.ok(prerequisites.includes('require_tool "$tool"'));
+
+await test("Given all Excel tools, when prerequisites run, then no build starts", (): void => {
+  const result: SpawnSyncReturns<string> = spawnSync("bash", [], {
+    input: `set -euo pipefail
+${helpers}
+command() { return 0; }
+${prerequisites}
+printf 'PREREQUISITES OK\\n'`,
+    encoding: "utf8",
+    timeout: 5000,
+  });
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stdout, "PREREQUISITES OK\n");
+  assert.equal(result.stderr, "");
+});
 
 for (const tool of ["eslint", "prettier", "tsc"]) {
   await test(`Given missing ${tool}, when Excel prerequisites run, then the gate fails`, (): void => {
@@ -114,7 +129,7 @@ ${prerequisites}`,
       timeout: 5000,
     });
     assert.equal(result.status, 1, result.stderr);
-    assert.match(result.stderr, new RegExp(`gate: ERROR: required tool ${tool} is not installed`));
+    assert.match(result.stderr, new RegExp(`MISSING TOOL: ${tool}`));
     assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|GATE GREEN/);
   });
 }

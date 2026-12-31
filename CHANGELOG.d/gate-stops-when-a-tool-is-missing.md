@@ -1,0 +1,1 @@
+- Keep Excel missing-tool regression tests scoped to helper definitions and Excel prerequisites, and assert the shared MISSING TOOL diagnostic.
