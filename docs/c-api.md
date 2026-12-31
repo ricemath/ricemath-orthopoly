@@ -8,7 +8,7 @@ This page is for C programmers. The library is a C99 header and a static or shar
 
 ## Install
 
-The C library is in this repository. It is in no package registry. Build it from a checkout with Rust 1.85 or newer. The checks run on Linux. Use a C99 compiler.
+Build the C library from this repository with Rust 1.85 or newer. The checks run on Linux. Use a C99 compiler.
 
 ```sh
 cargo build --release -p ricemath-orthopoly-capi
@@ -3184,7 +3184,7 @@ Newest first. Only changes that a C user can see are here. The [full change log]
 
 - **Unreleased:** nothing yet.
 - **0.1.1 (2026-12-08):** the version number is now 0.1.1, the same as in the other packages. The C functions do not change.
-- **0.1.0 (2026-12-08):** the repository holds the C library in `capi/`: 45 routines for `double` and `float`, the families, the status codes and the error detail. It is in this repository and in no package registry.
+- **0.1.0 (2026-12-08):** the repository holds the C library in `capi/`: 45 routines for `double` and `float`, the families, the status codes and the error detail.
 
 ## Help
 

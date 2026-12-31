@@ -11,7 +11,7 @@ The main page for Excel, with a section for every function (call, inputs, result
 
 - 64-bit Excel for Windows only. The XLL does not load in 32-bit Excel, Excel for Mac or Excel on the web.
 - The add-in is never code-signed.
-- It is not published. Build it from this repository.
+- Build it from this repository.
 
 ### Build
 

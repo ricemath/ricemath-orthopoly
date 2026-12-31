@@ -8,7 +8,7 @@ In MATLAB and Octave, the functions are in the package `ricemath.orthopoly`. The
 
 ## Install
 
-Status: this binding is in this repository only. It is not on the MATLAB File Exchange and it is in no package registry. You build the MEX file yourself, from a checkout.
+Build the MEX file from this repository. This binding uses the MATLAB or Octave compiler on your computer.
 
 Supported: Octave 8 or newer on Linux (the tests run here), and MATLAB with a C compiler set up for `mex`. The build needs the Rust toolchain (`cargo`) and a C compiler.
 
@@ -2709,7 +2709,7 @@ Limitation: a `RiceMath Uncertain` handle that you store as a `double` cannot be
 
 Newest first. This list shows only what a user of MATLAB and Octave can see. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-orthopoly/blob/main/CHANGELOG.md).
 
-- The MATLAB and Octave binding has no release yet. It is in this repository only, and in no package registry. Build it from a checkout (see Install).
+- Build the MATLAB and Octave binding from this repository as described in Install.
 - Rust 0.1.1 (2026-12-08) and 0.1.0 (2026-12-08): the library core that the binding calls. The binding has the same functions as the core, with the same results.
 
 ## Help
