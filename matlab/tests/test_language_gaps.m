@@ -182,3 +182,29 @@ end
 %!     assert(result.m, [0, -1, 2]);
 %! end
 %! assert(isa(ricemath.orthopoly.zernike_fit_work_len(single(3)), 'double'));
+
+%!test
+%! % Given invalid shapes and types, when converted, then no coercion bypasses validation.
+%! calls = {@() ricemath.orthopoly.zernike_osa_to_nm('a'), ...
+%!          @() ricemath.orthopoly.zernike_fit_work_len('a'), ...
+%!          @() ricemath.orthopoly.zernike_nm_to_osa(1, 0.5), ...
+%!          @() ricemath.orthopoly.assoc_legendre_p_all([1, 2], 0, 0), ...
+%!          @() ricemath.orthopoly.zernike_rms(ones(2), 0, 0), ...
+%!          @() ricemath.orthopoly.zernike_fit(0, 0, zeros(2), zeros(2), ones(2), 1)};
+%! for index = 1:numel(calls)
+%!     try
+%!         calls{index}();
+%!         error('test:missing', 'Expected invalid input');
+%!     catch exception
+%!         assert(exception.identifier, 'ricemath:orthopoly:invalid_input');
+%!     end
+%! end
+
+%!test
+%! % Given an overflowing workspace request, when queried, then it fails before allocation.
+%! try
+%!     ricemath.orthopoly.zernike_fit_work_len(2 ^ 32);
+%!     error('test:missing', 'Expected an excessive order');
+%! catch exception
+%!     assert(exception.identifier, 'ricemath:orthopoly:order_too_large');
+%! end

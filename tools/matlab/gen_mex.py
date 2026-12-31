@@ -71,8 +71,10 @@ def measured_adapters(name: str, reals: int, outputs: int) -> list[str]:
         (
             f"static int32_t measured_{name}_f32{head} {{\n"
             f"    float fv[{reals}], fs[{reals}], fov[{outputs}], fos[{outputs}], fg[{grad}];\n"
-            f"    for (int i = 0; i < {reals}; ++i) {{ fv[i] = (float)v[i]; fs[i] = (float)s[i]; }}\n"
-            f"    const int32_t status = rm_orthopoly_{name}_propagate_f32(n, fv, fs, NULL, fov, fos, "
+            f"    for (int i = 0; i < {reals}; ++i) {{ fv[i] = (float)v[i]; "
+            "fs[i] = (float)s[i]; }\n"
+            f"    const int32_t status = rm_orthopoly_{name}_propagate_f32"
+            "(n, fv, fs, NULL, fov, fos, "
             "note, fg, detail);\n"
             f"    for (int i = 0; i < {outputs}; ++i) {{ ov[i] = (double)fov[i]; "
             "os[i] = (double)fos[i]; }\n"
@@ -233,7 +235,7 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
         if is_slice:
             help_inputs += "%   Slice lengths are inferred; n, m or len sizes the output columns.\n"
             help_inputs += {
-                "zernike_fit": "%   ncoeffs sizes the result; workspace is managed by the gateway.\n",
+                "zernike_fit": "%   ncoeffs sizes the result; gateway manages workspace.\n",
                 "assoc_legendre_p_all": "%   Packed index (l,m): l*(l+1)/2+m+1.\n",
                 "assoc_legendre_p_orthonormal_all": "%   Packed index (l,m): l*(l+1)/2+m+1.\n",
                 "assoc_legendre_p_schmidt_all": "%   Packed index (l,m): l*(l+1)/2+m+1.\n",

@@ -8,7 +8,7 @@ function result = zernike_fit(order, norm, xs, ys, values, ncoeffs)
 %   values: real vector, dimensionless (const double *).
 %   ncoeffs: real scalar, dimensionless (size_t).
 %   Slice lengths are inferred; n, m or len sizes the output columns.
-%   ncoeffs sizes the result; workspace is managed by the gateway.
+%   ncoeffs sizes the result; gateway manages workspace.
 %   Output: coeffs; multiple fields form a struct.
 %   Single inputs select f32. Errors: ricemath:orthopoly:<C status name>.
 % Copyright (c) 2026 Kevin J. Rice
