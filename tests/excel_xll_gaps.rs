@@ -6,12 +6,25 @@ const FUNCTIONS: &str = "assoc_legendre_p assoc_legendre_p_all assoc_legendre_p_
 #[test]
 fn assigned_functions_are_registered_documented_and_removed_from_gaps() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !root.join("excel-xll").is_dir() {
+        assert!(!root.join(".git").exists());
+        return;
+    }
     let registrations = fs::read_to_string(root.join("excel-xll/src/udf_list.h")).unwrap();
     let docs = fs::read_to_string(root.join("excel-xll/README.md")).unwrap_or_default();
     let gaps = fs::read_to_string(root.join("tools/language_gaps/excel-xll.txt")).unwrap();
     for name in FUNCTIONS.split_whitespace() {
-        assert!(registrations.contains(&format!("UDF({name},")), "unregistered: {name}");
-        assert!(docs.contains(&format!("`ORTHOPOLY.{}`", name.to_uppercase())), "undocumented: {name}");
-        assert!(!gaps.lines().any(|line| line == name), "still absent: {name}");
+        assert!(
+            registrations.contains(&format!("UDF({name},")),
+            "unregistered: {name}"
+        );
+        assert!(
+            docs.contains(&format!("`ORTHOPOLY.{}`", name.to_uppercase())),
+            "undocumented: {name}"
+        );
+        assert!(
+            !gaps.lines().any(|line| line == name),
+            "still absent: {name}"
+        );
     }
 }

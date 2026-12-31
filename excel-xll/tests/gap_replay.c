@@ -1,5 +1,5 @@
 /* Replay generated inputs through both the C ABI and Excel ABI, with exact output bits. */
-static void gap_replay_result(HMODULE dll, const char *name, const char *sig, double *d, double *expected, size_t n, int column, int32_t status) {
+static void gap_replay_result(HMODULE dll, const char *name, const char *sig, const double *d, const double *expected, size_t n, int column, int32_t status) {
     char proc[96]; (void)snprintf(proc, sizeof proc, "xll_%s", name);
     FARPROC symbol = GetProcAddress(dll, proc);
     check(symbol != NULL); if (symbol == NULL) { return; }

@@ -97,7 +97,7 @@ static int replay_value(const XLOPER12 *res, char *output) {
 /* Family metadata has one encoded family token but three worksheet arguments. */
 static int replay_family_args(char *args, double *d) {
     if (args[0] != 'F') { return 0; }
-    char *p = args + 1; char *family = next_field(&p, ':');
+    char *p = args + 1; const char *family = next_field(&p, ':');
     size_t f = 0;
     while (f < sizeof families / sizeof families[0] && strcmp(family, families[f]) != 0) { ++f; }
     if (f == sizeof families / sizeof families[0]) { return 0; }
