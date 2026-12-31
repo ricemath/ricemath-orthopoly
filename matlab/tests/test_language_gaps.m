@@ -136,3 +136,49 @@ end
 %!         end
 %!     end
 %! end
+
+%!test
+%! % Given invalid inputs, when the new bindings run, then the C status is preserved.
+%! calls = {@() ricemath.orthopoly.assoc_legendre_p_all(-1, 0, 0), ...
+%!          @() ricemath.orthopoly.assoc_legendre_p_orthonormal_all(2, 2, 0), ...
+%!          @() ricemath.orthopoly.assoc_legendre_p_schmidt_all(2, 0, 2), ...
+%!          @() ricemath.orthopoly.zernike_nm_to_osa(2, 1), ...
+%!          @() ricemath.orthopoly.zernike_nm_to_noll(1, 2), ...
+%!          @() ricemath.orthopoly.zernike_osa_to_nm(-1), ...
+%!          @() ricemath.orthopoly.zernike_noll_to_nm(0), ...
+%!          @() ricemath.orthopoly.zernike_fit_work_len(0.5), ...
+%!          @() ricemath.orthopoly.zernike_wavefront(1, 2, 0, 0, 0), ...
+%!          @() ricemath.orthopoly.zernike_wavefront_with_gradient(1, 0, 0, 2, 0), ...
+%!          @() ricemath.orthopoly.zernike_rms(1, 0, 2), ...
+%!          @() ricemath.orthopoly.zernike_rms_total(NaN, 0, 0), ...
+%!          @() ricemath.orthopoly.zernike_fit(0, 0, 0, 0, 1, 2)};
+%! for index = 1:numel(calls)
+%!     try
+%!         calls{index}();
+%!         error('test:missing', 'Expected invalid input');
+%!     catch exception
+%!         assert(exception.identifier, 'ricemath:orthopoly:invalid_input');
+%!     end
+%! end
+
+%!test
+%! % Given unequal fit sample vectors, when called, then length_mismatch is raised.
+%! try
+%!     ricemath.orthopoly.zernike_fit(0, 0, [0, 1], 0, [1, 1], 1);
+%!     error('test:missing', 'Expected a length mismatch');
+%! catch exception
+%!     assert(exception.identifier, 'ricemath:orthopoly:length_mismatch');
+%! end
+
+%!test
+%! % Given index arrays and single inputs, when converted, then integer outputs stay double.
+%! for label = {'osa', 'noll'}
+%!     to = ['ricemath.orthopoly.zernike_nm_to_', label{1}];
+%!     from = ['ricemath.orthopoly.zernike_', label{1}, '_to_nm'];
+%!     j = feval(to, single([0, 1, 2]), single([0, -1, 2]));
+%!     result = feval(from, j);
+%!     assert(isa(j, 'double'));
+%!     assert(result.n, [0, 1, 2]);
+%!     assert(result.m, [0, -1, 2]);
+%! end
+%! assert(isa(ricemath.orthopoly.zernike_fit_work_len(single(3)), 'double'));

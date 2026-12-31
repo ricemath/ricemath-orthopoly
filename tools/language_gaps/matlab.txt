@@ -1,12 +1,9 @@
 # Functions of the C header that this language does not have yet. Write them; add no line.
-assoc_legendre_p_all
 assoc_legendre_p_all_f32
 assoc_legendre_p_f32
-assoc_legendre_p_orthonormal_all
 assoc_legendre_p_orthonormal_all_f32
 assoc_legendre_p_orthonormal_f32
 assoc_legendre_p_orthonormal_with_dtheta_f32
-assoc_legendre_p_schmidt_all
 assoc_legendre_p_schmidt_all_f32
 assoc_legendre_p_schmidt_f32
 assoc_legendre_p_schmidt_with_dtheta_f32
@@ -136,21 +133,11 @@ recurrence_coefficients_u
 recurrence_table_f32
 stieltjes_f32
 zernike_f32
-zernike_fit
 zernike_fit_f32
-zernike_fit_work_len
-zernike_nm_to_noll
-zernike_nm_to_osa
-zernike_noll_to_nm
-zernike_osa_to_nm
 zernike_radial_f32
 zernike_radial_with_derivative_f32
-zernike_rms
 zernike_rms_f32
-zernike_rms_total
 zernike_rms_total_f32
-zernike_wavefront
 zernike_wavefront_f32
-zernike_wavefront_with_gradient
 zernike_wavefront_with_gradient_f32
 zernike_with_gradient_f32

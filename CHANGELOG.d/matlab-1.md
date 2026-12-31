@@ -1,0 +1,1 @@
+- MATLAB and Octave: expose packed associated Legendre tables, Zernike index conversions, wavefront sums and gradients, RMS, least-squares fitting and the fit workspace query, with generated-reference replay tests.

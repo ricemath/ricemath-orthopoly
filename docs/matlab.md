@@ -2705,6 +2705,31 @@ Limits and seams: when a value is within two standard deviations of the edge of 
 
 Limitation: a `RiceMath Uncertain` handle that you store as a `double` cannot be recognized. Pass a `struct` with `value` and `std_dev`.
 
+## Packed tables and Zernike wavefronts
+
+The package also exposes the following calls. See [the binding reference](../matlab/README.md)
+for table indices, units, precision selection and error behaviour.
+
+| Function | Call arguments | Result |
+| --- | --- | --- |
+| `assoc_legendre_p_all` | `lmax, x, phase` | Packed column |
+| `assoc_legendre_p_orthonormal_all` | `lmax, x, phase` | Orthonormal packed column |
+| `assoc_legendre_p_schmidt_all` | `lmax, x, phase` | Schmidt packed column |
+| `zernike_nm_to_osa` | `n, m` | Zero-based index |
+| `zernike_nm_to_noll` | `n, m` | One-based index |
+| `zernike_osa_to_nm` | `j` | Struct `n, m` |
+| `zernike_noll_to_nm` | `j` | Struct `n, m` |
+| `zernike_wavefront` | `coeffs, order, norm, rho, theta` | Scalar |
+| `zernike_wavefront_with_gradient` | `coeffs, order, norm, x, y` | Struct `value, dx, dy` |
+| `zernike_rms` | `coeffs, order, norm` | RMS without piston |
+| `zernike_rms_total` | `coeffs, order, norm` | RMS with piston |
+| `zernike_fit` | `order, norm, xs, ys, values, ncoeffs` | Coefficient column |
+| `zernike_fit_work_len` | `ncoeffs` | C workspace length |
+
+Index order is 0 for OSA and 1 for Noll; normalisation is 0 for unit and 1 for
+orthonormal. The fit gateway manages its workspace. Tests replay both precisions
+against the generated references in `matlab/tests/test_language_gaps.m`.
+
 ## Release notes
 
 Newest first. This list shows only what a user of MATLAB and Octave can see. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-orthopoly/blob/main/CHANGELOG.md).
