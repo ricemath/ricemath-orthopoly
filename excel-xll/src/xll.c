@@ -130,9 +130,11 @@ static int family_ok(double f) { return f >= 0 && f <= 1000 && f == floor(f); }
     size_t n = range_n(alpha, beta, NULL); \
     if (!family_ok(family)) { return error_result(xlerrNum); } \
     return n == 0 ? error_result(xlerrValue) : rule_result(rm_orthopoly_##name((int32_t)family, 0, 0, bufa, bufb, n, NULL), n); }
+#include "gap_shapes.h"
 #define UDF(name, id, shape, help) SHAPE_##shape(name)
 #include "udf_list.h"
 #undef UDF
+#include "gap_types.h"
 #define TYPES_value "QBB$"
 #define TYPES_pair "QBB$"
 #define TYPES_all "QBQ$"
