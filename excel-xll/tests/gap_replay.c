@@ -23,7 +23,7 @@ static void gap_assoc_row(HMODULE dll, const char *kind, double *d) {
             size_t n = (l + 1) * (l + 2) / 2;
             if (n <= MAXC) {
                 (void)snprintf(name, sizeof name, "%s_all", names[i]);
-                double a[MAXR] = {d[0], d[2], 0}; status = all[i](l, d[2], 0, e, n, NULL);
+                const double a[MAXR] = {d[0], d[2], 0}; status = all[i](l, d[2], 0, e, n, NULL);
                 gap_replay_result(dll, name, "BBB", a, e, n, 1, status);
             }
         } else {
@@ -80,7 +80,7 @@ static void gap_support_pins(HMODULE dll) {
         if (bits != NULL) { bits += 2; } else { bits = strchr(end + 1, '\t'); if (bits != NULL) { ++bits; } }
         char lo[17]; char hi[17];
         if (bits == NULL || sscanf(bits, "%16[0-9a-f],%16[0-9a-f]", lo, hi) != 2) { check(0); continue; }
-        double d[MAXR] = {(double)f}; double e[2] = {decode_bits(lo), decode_bits(hi)};
+        const double d[MAXR] = {(double)f}; const double e[2] = {decode_bits(lo), decode_bits(hi)};
         gap_replay_result(dll, "family_support", "BBB", d, e, 2, 0, 0); ++count;
     }
     (void)fclose(file); check(count > 0);
