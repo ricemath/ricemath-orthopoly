@@ -939,3 +939,8 @@ pub fn zernike_rms_total<T: Float>(
 ) -> Result<T, Error> {
     Ok(mean_square(coeffs, order, norm, false)?.sqrt())
 }
+
+#[rustfmt::skip]
+#[path = "generated/zernike.rs"]
+mod forms;
+pub use forms::*;

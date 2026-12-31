@@ -214,3 +214,8 @@ pub fn jacobi_p_all<T: Float>(alpha: T, beta: T, x: T, out: &mut [T]) -> Result<
     recur::fill(x, out, |k| coef(k, alpha, beta));
     Ok(())
 }
+
+#[rustfmt::skip]
+#[path = "generated/jacobi.rs"]
+mod forms;
+pub use forms::*;

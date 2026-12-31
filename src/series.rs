@@ -162,3 +162,8 @@ pub fn legendre_series<T: Float>(coeffs: &[T], x: T) -> Result<T, Error> {
     }
     Ok(b1)
 }
+
+#[rustfmt::skip]
+#[path = "generated/series.rs"]
+mod forms;
+pub use forms::*;

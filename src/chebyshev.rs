@@ -305,6 +305,11 @@ pub fn chebyshev_u_all<T: Float>(x: T, out: &mut [T]) -> Result<(), Error> {
     Ok(())
 }
 
+#[rustfmt::skip]
+#[path = "generated/chebyshev.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::{chebyshev_t, chebyshev_u, chebyshev_u_all};

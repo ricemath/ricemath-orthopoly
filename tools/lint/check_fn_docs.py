@@ -65,7 +65,9 @@ def main() -> int:
     """Check every source file and return the exit status."""
     problems: list[str] = []
     for path in sorted((ROOT / "src").rglob("*.rs")):
-        problems.extend(check_file(path))
+        # Generated forms inherit the documentation of their plain functions.
+        if "generated" not in path.relative_to(ROOT / "src").parts:
+            problems.extend(check_file(path))
     for p in problems:
         print(p)
     if problems:
