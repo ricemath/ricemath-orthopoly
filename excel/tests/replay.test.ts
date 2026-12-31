@@ -5,7 +5,7 @@ import { load } from "../../wasm/js/orthopoly.js";
 import { setEngine, setErrorFactory } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
 import * as special from "../src/legendre_zernike.ts";
-import { fromBits, readResults, toBits } from "./lib/fixtures.ts";
+import { fromBits, readFixture, readResults, toBits } from "./lib/fixtures.ts";
 type Bound = (...args: unknown[]) => unknown;
 const bound: Record<string, unknown> = { ...functions, ...special };
 const resultsPath = process.env.RICEMATH_ORTHOPOLY_RESULTS;
@@ -155,4 +155,23 @@ await test("Given invalid families, when queried, then Excel errors preserve the
       );
     }
   }
+});
+
+await test("Given reference family parameters, when queried, then validation and symmetry agree", (): void => {
+  const rows = readFixture("tests/data/recurrence_uncertain_reference.tsv");
+  let checked = 0;
+  for (const [name = "", k, a, b, output, alpha] of rows) {
+    if (k !== "0" || output !== "alpha") continue;
+    const code = families.indexOf(name);
+    assert.ok(code >= 0, name);
+    assert.equal(functions.family_check(code, Number(a), Number(b)), 1, name);
+    // For these reference families, zero monic alpha_0 identifies a symmetric weight.
+    assert.equal(
+      functions.family_is_symmetric(code, Number(a), Number(b)),
+      Number(Number(alpha) === 0),
+      name,
+    );
+    checked++;
+  }
+  assert.ok(checked > 0);
 });
