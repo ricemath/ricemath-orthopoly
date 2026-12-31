@@ -1,0 +1,1 @@
+- Go: the associated Legendre functions, the spherical harmonics and the Zernike functions (24 functions), with replay tests from the shared fixtures; `Family.Check`, `Family.Support` and `Family.IsSymmetric` are listed in `docs/language-coverage.md`.
