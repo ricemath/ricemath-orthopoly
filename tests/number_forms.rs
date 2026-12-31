@@ -6,8 +6,8 @@ use ricemath_orthopoly::{chebyshev_t_ratio, hermite_h_ratio, legendre_p, legendr
 fn exact_inputs_match_plain_function_bits() {
     // Given exact inputs, when converted by a ratio form, then the plain result has identical bits.
     for n in [0, 1, 2, 7, 20] {
-        for (num, den) in [(-1, 1), (-1, 2), (0, 1), (1, 3), (1, 2), (1, 1)] {
-            let ratio = legendre_p_ratio(n, (num, den)).unwrap();
+        for (num, den) in [(-1_i32, 1_i32), (-1, 2), (0, 1), (1, 3), (1, 2), (1, 1)] {
+            let ratio = legendre_p_ratio(n, (i64::from(num), i64::from(den))).unwrap();
             let plain = legendre_p(n, f64::from(num) / f64::from(den)).unwrap();
             assert_eq!(ratio.to_bits(), plain.to_bits());
         }
