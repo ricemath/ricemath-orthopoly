@@ -429,7 +429,7 @@ func zFitSolve[T Float](order IndexOrder, norm Normalisation, xs, ys, values, co
 	for i := nc - 1; i >= 0; i-- {
 		sum := d[i]
 		for j := i + 1; j < nc; j++ {
-			sum -= T(r[i*nc+j]*coeffs[j])
+			sum -= T(r[i*nc+j] * coeffs[j])
 		}
 		rii := r[i*nc+i]
 		if fabs(rii) <= tol {
