@@ -502,7 +502,9 @@ def ratio_test(f: Function, args: list[str], formula: str) -> list[str]:
         plain += ".unwrap()" * checked
         return [f"        number::agrees({call}, {plain});"]
     first = f.reals()[0].name
-    lines = [f"        assert_eq!({call}, {plain if checked else f'Ok({plain})'});"]
+    # A unit result with its own error type is nested inside the ratio result, so it needs `Ok`.
+    nested = checked and "<(), " in f.result
+    lines = [f"        assert_eq!({call}, {plain if checked and not nested else f'Ok({plain})'});"]
     big = call_args(f, args, "ratio", first)
     if BIG not in big:
         return lines

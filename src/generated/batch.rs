@@ -43,7 +43,7 @@ mod tests {
     #[test]
     fn chebyshev_series_batch_forms() {
         let (mut out_f64, mut out_f32) = ([0.0; 1], [0.0; 1]);
-        assert_eq!(chebyshev_series_batch_ratio(&[1_i64, 2_i64], &[(1, 2)], &mut out_f64, &mut [0.0; 64]), super::super::chebyshev_series_batch(&[1.0, 2.0], &[0.5], &mut out_f64));
+        assert_eq!(chebyshev_series_batch_ratio(&[1_i64, 2_i64], &[(1, 2)], &mut out_f64, &mut [0.0; 64]), Ok(super::super::chebyshev_series_batch(&[1.0, 2.0], &[0.5], &mut out_f64)));
         let big = chebyshev_series_batch_ratio(&[9_007_199_254_740_993_i64, 2_i64], &[(1, 2)], &mut out_f64, &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("coeffs")));
     }
@@ -51,7 +51,7 @@ mod tests {
     #[test]
     fn legendre_series_batch_forms() {
         let (mut out_f64, mut out_f32) = ([0.0; 1], [0.0; 1]);
-        assert_eq!(legendre_series_batch_ratio(&[1_i64, 2_i64], &[(1, 2)], &mut out_f64, &mut [0.0; 64]), super::super::legendre_series_batch(&[1.0, 2.0], &[0.5], &mut out_f64));
+        assert_eq!(legendre_series_batch_ratio(&[1_i64, 2_i64], &[(1, 2)], &mut out_f64, &mut [0.0; 64]), Ok(super::super::legendre_series_batch(&[1.0, 2.0], &[0.5], &mut out_f64)));
         let big = legendre_series_batch_ratio(&[9_007_199_254_740_993_i64, 2_i64], &[(1, 2)], &mut out_f64, &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("coeffs")));
     }
