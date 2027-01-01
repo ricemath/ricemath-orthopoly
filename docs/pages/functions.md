@@ -114,6 +114,8 @@ Each term below has a hover definition where it first appears above, or a link t
 - **Rules for your own weight.** Make recurrence coefficients with [`recurrence_table`](#recurrence_table) (for a known family) or with [`stieltjes`](#stieltjes) or [`lanczos`](#lanczos) (for weighted points). Their results feed [`gauss_from_recurrence`](#gauss_from_recurrence).
 - **Alternatives.** [`lanczos`](#lanczos) is an alternative to [`stieltjes`](#stieltjes) when `stieltjes` loses digits. A ready-made rule is an alternative to `gauss_from_recurrence` when your weight matches a family.
 - **Series sums** ([section](#series-sums)). Use [`chebyshev_series`](#chebyshev_series) or [`legendre_series`](#legendre_series) after you have a factor for each polynomial. They do not need the other groups.
+The plain name takes `f64`, or `f32` when `T` is `f32`: `legendre_p(2, 0.5)` gives `-0.125`, and `legendre_p(2, 0.5_f32)` gives `-0.125` as an `f32`. This release has no separate `_f32` function; the `f32` column of `docs/number-forms.tsv` names the forms of each function. `name_u` takes measured numbers with their uncertainty and gives an uncertain result; `legendre_p_u` is one example. `name_ratio` takes integers and exact ratios: `legendre_p_ratio(2, (1, 2))` gives `-0.125`. The ratio is rounded one time to `f64`, so the result is exact when the value is an `f64` number. A 64-bit integer that `f64` cannot hold, such as `9_007_199_254_740_993_i64`, is an error, not a rounded value. The file `docs/number-forms.tsv` has the list of the forms of all functions.
+
 ## Polynomial values
 
 Each family has three functions: one for a single value, one for the value and the slope, and one for a whole list of orders.

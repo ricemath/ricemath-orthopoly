@@ -329,3 +329,8 @@ pub fn batch_kernel() -> &'static str {
         "scalar"
     }
 }
+
+#[rustfmt::skip]
+#[path = "generated/batch.rs"]
+mod forms;
+pub use forms::*;
