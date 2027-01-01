@@ -54,3 +54,30 @@ fn named_functions_have_resolved_uncertainty_marks() {
         );
     }
 }
+
+#[test]
+fn only_the_named_rows_reason_is_checked() {
+    let table = "function\texample\treason\nother\t\tuncertain: to do\ntarget\tto do\tuncertain: bulk form\n";
+    assert_eq!(disposition(table, "target"), "uncertain: bulk form");
+}
+
+#[test]
+#[should_panic(expected = "target: missing row")]
+fn a_missing_function_is_rejected() {
+    disposition("function\treason\nother\tuncertain: bulk form\n", "target");
+}
+
+#[test]
+#[should_panic(expected = "target: unresolved reason")]
+fn an_open_uncertainty_mark_is_rejected() {
+    disposition("function\treason\ntarget\tuncertain: to do\n", "target");
+}
+
+#[test]
+#[should_panic(expected = "target: duplicate row")]
+fn a_duplicate_function_is_rejected() {
+    disposition(
+        "function\treason\ntarget\tresolved\ntarget\tresolved\n",
+        "target",
+    );
+}
