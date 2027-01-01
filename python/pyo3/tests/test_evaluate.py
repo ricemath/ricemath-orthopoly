@@ -23,7 +23,7 @@ def test_evaluation_bits(name: str) -> None:
         else ((0.5,) if name.startswith(("gen_laguerre", "gegenbauer")) else ())
     )
     for n in (0, 1, 2, 7, 60):
-        for x in (-1, -0.3, 0, 0.5, 1, 3):
+        for x in (-1.0, -0.3, 0.0, 0.5, 1.0, 3.0):
             args = (*params, x, n + 1) if "_all" in name else (n, *params, x)
             actual, expected = getattr(op, name)(*args), getattr(reference, name)(*args)
             if not isinstance(actual, list | tuple):

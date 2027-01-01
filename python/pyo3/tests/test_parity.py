@@ -4,6 +4,7 @@
 """The pyo3 module and the ctypes layer expose the same public names, signatures and errors."""
 
 import inspect
+import struct
 from collections.abc import Callable
 from unittest import TestCase
 
@@ -80,5 +81,11 @@ def test_family_members_are_equal() -> None:
 def test_package_uses_the_compiled_module() -> None:
     """Given the compiled module is importable, when the package is imported, then it is used."""
     equal(pyrmathorthopoly.BACKEND, "pyo3")
-    equal(pyrmathorthopoly.legendre_p is _native_pyo3.legendre_p, second=True)
+    # Number dispatch wraps the compiled function while retaining it as the plain target.
+    equal(pyrmathorthopoly.legendre_p.__wrapped__ is _native_pyo3.legendre_p, second=True)
+    for x in (-1.0, -0.3, 0.0, 0.5, 1.0, 3.0):
+        equal(
+            struct.pack("d", pyrmathorthopoly.legendre_p(7, x)),
+            struct.pack("d", _native_pyo3.legendre_p(7, x)),
+        )
     equal(pyrmathorthopoly.OrthopolyError is _native_pyo3.OrthopolyError, second=True)
