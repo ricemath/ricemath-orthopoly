@@ -74,6 +74,7 @@ pub mod series;
 pub mod uncertain;
 #[path = "generated/uncertain_rest.rs"]
 pub mod uncertain_rest;
+pub mod uncertain_zernike;
 pub mod zernike;
 
 pub use error::{Error, MAX_ORDER};
