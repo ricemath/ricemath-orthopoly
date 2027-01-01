@@ -317,7 +317,8 @@ procedure Run_Tests is
       Result : constant Access_Test_Suite := new Test_Suite;
    begin
       Result.Add_Test
-        (Zernike_Caller.Create ("Zernike replay", Zernike_Tests.Replay'Access));
+        (Zernike_Caller.Create
+           ("Zernike replay", Zernike_Tests.Replay'Access));
       Result.Add_Test
         (Caller.Create ("crate contract", Crate_Tests.Contract'Access));
       Result.Add_Test
