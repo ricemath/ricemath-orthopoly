@@ -1,4 +1,4 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
 legendre_p	yes	native	yes	rounded	yes		2, 0.5_f64	
 legendre_p_with_derivative	yes	native	yes	rounded	yes		2, 1.0_f64	
-legendre_p_all	yes	native	-	-	-		0.5, &mut [0.0; 3]	uncertain: to do; ratio: generated output tests fail warnings-as-errors because unused f32 buffers are emitted; integer: same generated test limitation
+legendre_p_all	yes	native	-	-	-		0.5, &mut [0.0; 3]	uncertain: bulk form of legendre_p, use legendre_p_u for each element; ratio: generated output tests fail warnings-as-errors because unused f32 buffers are emitted; integer: same generated test limitation

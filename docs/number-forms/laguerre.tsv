@@ -1,7 +1,7 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
 laguerre_l	yes	native	yes	rounded	yes		2, 1.0_f64	
 laguerre_l_with_derivative	yes	native	yes	rounded	yes		2, 1.0_f64	
-laguerre_l_all	yes	native	-	-	-		0.5, &mut [0.0; 3]	uncertain: to do; ratio: generated output tests fail warnings-as-errors because unused f32 buffers are emitted; integer: same generated test limitation
+laguerre_l_all	yes	native	-	-	-		0.5, &mut [0.0; 3]	uncertain: bulk form of laguerre_l, use laguerre_l_u for each element; ratio: generated output tests fail warnings-as-errors because unused f32 buffers are emitted; integer: same generated test limitation
 gen_laguerre_l	yes	native	yes	rounded	yes		2, 1.0_f64, 1.0	
 gen_laguerre_l_with_derivative	yes	native	yes	rounded	yes		2, 1.0_f64, 1.0	
-gen_laguerre_l_all	yes	native	-	-	-		1.0, 0.5, &mut [0.0; 3]	uncertain: to do; ratio: generated output tests fail warnings-as-errors because unused f32 buffers are emitted; integer: same generated test limitation
+gen_laguerre_l_all	yes	native	-	-	-		1.0, 0.5, &mut [0.0; 3]	uncertain: bulk form of gen_laguerre_l, use gen_laguerre_l_u for each element; ratio: generated output tests fail warnings-as-errors because unused f32 buffers are emitted; integer: same generated test limitation

@@ -2514,3 +2514,133 @@ pub fn recurrence_coefficients_u<T: Float>(
         beta: to_field(r.beta),
     })
 }
+
+// A series is linear in its coefficients: df/dc_k = p_k(x), while
+// df/dx = sum c_k p'_k(x). Accumulate the independent spreads with hypot.
+fn series_uncertainty<T: Float>(
+    coeffs: &[Measured<T>],
+    x: Measured<T>,
+    work: &mut [T],
+    plain: fn(&[T], T) -> Result<T, Error>,
+    pair: fn(usize, f64) -> Result<(f64, f64), Error>,
+) -> Result<Uncertain<T>, UncertainError> {
+    if coeffs.len() != work.len() {
+        return Err(Error::LengthMismatch {
+            name: "work",
+            expected: coeffs.len(),
+            found: work.len(),
+        }.into());
+    }
+    for (out, c) in work.iter_mut().zip(coeffs) {
+        *out = c.value();
+    }
+    let value = plain(work, x.value())?;
+    let ux = x.std_dev().to_f64();
+    let mut spread = 0.0;
+    let mut dx = 0.0;
+    for (k, c) in coeffs.iter().enumerate() {
+        let uc = c.std_dev().to_f64();
+        if uc == 0.0 && ux == 0.0 {
+            continue;
+        }
+        let (p, dp) = pair(k, x.value().to_f64())?;
+        if uc > 0.0 {
+            spread = libm::hypot(spread, p * uc);
+        }
+        if ux > 0.0 {
+            dx += c.value().to_f64() * dp;
+        }
+    }
+    if ux > 0.0 {
+        spread = libm::hypot(spread, dx * ux);
+    }
+    let std_dev = T::from_f64(spread);
+    if !value.is_finite() || !std_dev.is_finite() {
+        return Err(UncertainError::Unavailable(Unavailable {
+            reason: "series value or standard deviation is not finite",
+        }));
+    }
+    Ok(Uncertain { value, std_dev, warning: None })
+}
+
+/// The [`crate::chebyshev_series`] sum with independent measured coefficients and point.
+///
+/// The analytic derivatives are `df/dc_k = p_k(x)` and `df/dx = sum c_k p'_k(x)`.
+/// First-order variance is the sum of the squared derivative times standard deviation
+/// for each independent input. Coefficient units carry through to the output;
+/// `x` is dimensionless. Correlations require caller propagation.
+///
+/// # Usage
+/// Supply one measured coefficient per term and a work slice of exactly the same length.
+/// Work holds the nominal coefficients after the call. The value is the plain call, bit for bit.
+/// All finite points are accepted, including outside `[-1, 1]`, subject to overflow.
+/// Precision: `f32` values use the plain `f32` calculation; derivatives and variance use
+/// `f64` and the standard deviation is rounded to `T`. This is first-order propagation,
+/// so large uncertainties or curvature can require caller Monte Carlo.
+///
+/// # Errors
+/// The plain function's errors, a work length mismatch, or an unavailable result on
+/// nonfinite value, derivative contribution or standard deviation.
+///
+/// # Examples
+/// ```
+/// use ricemath_orthopoly::uncertain::{Measured, chebyshev_series_u};
+/// let coeffs = [Measured::new(1.0_f64, 0.01).unwrap(),
+///               Measured::new(2.0_f64, 0.02).unwrap()];
+/// let x = Measured::new(0.5_f64, 0.001).unwrap();
+/// let result = chebyshev_series_u(&coeffs, x, &mut [0.0; 2]).unwrap();
+/// assert_eq!(result.value, 2.0);
+/// assert!(result.std_dev > 0.0);
+/// ```
+///
+/// # See also
+/// - [`crate::chebyshev_series`] for exact coefficients and point.
+/// - [`chebyshev_t_u`] for an individual polynomial.
+pub fn chebyshev_series_u<T: Float>(
+    coeffs: &[Measured<T>],
+    x: Measured<T>,
+    work: &mut [T],
+) -> Result<Uncertain<T>, UncertainError> {
+    series_uncertainty(coeffs, x, work, crate::chebyshev_series, crate::chebyshev_t_with_derivative)
+}
+
+/// The [`crate::legendre_series`] sum with independent measured coefficients and point.
+///
+/// The analytic derivatives are `df/dc_k = p_k(x)` and `df/dx = sum c_k p'_k(x)`.
+/// First-order variance is the sum of the squared derivative times standard deviation
+/// for each independent input. Coefficient units carry through to the output;
+/// `x` is dimensionless. Correlations require caller propagation.
+///
+/// # Usage
+/// Supply one measured coefficient per term and a work slice of exactly the same length.
+/// Work holds the nominal coefficients after the call. The value is the plain call, bit for bit.
+/// All finite points are accepted, including outside `[-1, 1]`, subject to overflow.
+/// Precision: `f32` values use the plain `f32` calculation; derivatives and variance use
+/// `f64` and the standard deviation is rounded to `T`. This is first-order propagation,
+/// so large uncertainties or curvature can require caller Monte Carlo.
+///
+/// # Errors
+/// The plain function's errors, a work length mismatch, or an unavailable result on
+/// nonfinite value, derivative contribution or standard deviation.
+///
+/// # Examples
+/// ```
+/// use ricemath_orthopoly::uncertain::{Measured, legendre_series_u};
+/// let coeffs = [Measured::new(1.0_f64, 0.01).unwrap(),
+///               Measured::new(2.0_f64, 0.02).unwrap()];
+/// let x = Measured::new(0.5_f64, 0.001).unwrap();
+/// let result = legendre_series_u(&coeffs, x, &mut [0.0; 2]).unwrap();
+/// assert_eq!(result.value, 2.0);
+/// assert!(result.std_dev > 0.0);
+/// ```
+///
+/// # See also
+/// - [`crate::legendre_series`] for exact coefficients and point.
+/// - [`legendre_p_u`] for an individual polynomial.
+pub fn legendre_series_u<T: Float>(
+    coeffs: &[Measured<T>],
+    x: Measured<T>,
+    work: &mut [T],
+) -> Result<Uncertain<T>, UncertainError> {
+    series_uncertainty(coeffs, x, work, crate::legendre_series, crate::legendre_p_with_derivative)
+}

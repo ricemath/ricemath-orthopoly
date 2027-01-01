@@ -1,7 +1,8 @@
 //! Analytic checks for independent measured series inputs.
 #![cfg(test)]
 
-use ricemath_orthopoly::series::{chebyshev_series, chebyshev_series_u, legendre_series, legendre_series_u};
+use ricemath_orthopoly::series::{chebyshev_series, legendre_series};
+use ricemath_orthopoly::uncertain::{chebyshev_series_u, legendre_series_u};
 use ricemath_orthopoly::uncertain::{Measured, UncertainError};
 
 fn m(v: f64, s: f64) -> Measured<f64> {
