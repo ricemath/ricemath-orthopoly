@@ -3486,12 +3486,46 @@ ValueError n and length must be nonnegative integers representable as size_t
 
 ## Number types
 
-- Pass Python numbers, and lists or sequences of numbers.
-- Pass a `Family` member or its integer code as a family.
-- A function without a suffix calculates in f64 (double precision).
-- A function with `_f32` rounds inputs and results to f32 (single precision).
-- Both forms return Python `float` and `list` objects.
-- Batch calls need contiguous one-dimensional buffers, for example `array.array("d", ...)`. Use format `d` for f64 and format `f` for f32.
+Use the same function name for each supported input type. Python `float` inputs
+use double precision and give the same bits as before. Python `int` and
+`fractions.Fraction` inputs use the ratio form. A float beside an integer or a
+fraction uses double precision; every integer must fit exactly in a float.
+`2**53 + 1` raises an error instead of losing a bit. `bool` is refused.
+
+When all real inputs are `numpy.float32`, the function uses single precision.
+The package does not import numpy. The existing `_f32` names also accept Python
+floats and round them to single precision. A finite input above that range raises
+`ValueError`. Orders, lengths and enum codes remain integers.
+
+```python
+from fractions import Fraction
+import pyrmathorthopoly as op
+
+print(op.legendre_p(2, 0.5))
+print(op.legendre_p(2, 1))
+print(op.legendre_p(2, Fraction(1, 2)))
+print(op.legendre_p_f32(2, 0.5))
+```
+
+Output:
+
+```text
+-0.125
+1.0
+-0.125
+-0.125
+```
+
+With numpy already imported, `op.legendre_p(2, numpy.float32(0.5))` also returns
+`-0.125`. Rounded forms return Python floats, tuples or lists as before. No exact
+result form is currently listed in the shared catalog; an exact result form would
+return `fractions.Fraction`. `Fraction(1, 0)` raises `ZeroDivisionError` before a
+library call. Ratio components must fit signed 64-bit integers.
+
+Lists and structures keep the float forms that their existing binding can carry.
+The table below names the unavailable forms and their reasons. Batch calls need
+contiguous one-dimensional buffers, with format `d` for double precision and `f`
+for single precision.
 
 Shape parameter limits:
 

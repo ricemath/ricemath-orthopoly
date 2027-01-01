@@ -1,10 +1,18 @@
 # Copyright 2027 Kevin J. Rice
 """Catalog-driven number dispatch and checked conversion contracts."""
 
+import csv
+import inspect
+import os
+import subprocess
+import sys
 from fractions import Fraction
+from pathlib import Path
 
 import pyrmathorthopoly as op
 import pytest
+from pyrmathorthopoly._number_catalog import CATALOG
+from pyrmathorthopoly._number_forms import _wrap
 
 
 def test_integer_loss_is_an_error() -> None:
@@ -17,16 +25,6 @@ def test_fraction_dispatch() -> None:
     """Given a Fraction, when evaluated, then its rounded form agrees with plain."""
     assert op.legendre_p(2, Fraction(1, 2)) == op.legendre_p(2, 0.5)
 
-
-import csv
-import inspect
-import os
-import subprocess
-import sys
-from pathlib import Path
-
-from pyrmathorthopoly import _number_forms
-from pyrmathorthopoly._number_catalog import CATALOG
 
 ROOT = Path(__file__).resolve().parents[2]
 with (ROOT / "docs/number-forms.tsv").open() as _stream:
@@ -148,6 +146,6 @@ def test_plain_route_preserves_backend() -> None:
         seen.append((n, x))
         return seen
 
-    wrapped = _number_forms._wrap("legendre_p", original, {}, CATALOG["legendre_p"])
+    wrapped = _wrap("legendre_p", original, {}, CATALOG["legendre_p"])
     assert wrapped(2, 0.5) is seen
     assert seen == [(2, 0.5)]
