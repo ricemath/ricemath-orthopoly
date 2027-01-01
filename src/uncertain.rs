@@ -2569,6 +2569,7 @@ fn series_uncertainty<T: Float>(
 }
 
 /// The [`crate::chebyshev_series`] sum with independent measured coefficients and point.
+/// Use it to evaluate a fitted series whose coefficients and coordinate have measurement errors.
 ///
 /// The analytic derivatives are `df/dc_k = p_k(x)` and `df/dx = sum c_k p'_k(x)`.
 /// First-order variance is the sum of the squared derivative times standard deviation
@@ -2621,6 +2622,7 @@ pub fn chebyshev_series_u<T: Float>(
 }
 
 /// The [`crate::legendre_series`] sum with independent measured coefficients and point.
+/// Use it to evaluate a fitted series whose coefficients and coordinate have measurement errors.
 ///
 /// The analytic derivatives are `df/dc_k = p_k(x)` and `df/dx = sum c_k p'_k(x)`.
 /// First-order variance is the sum of the squared derivative times standard deviation
