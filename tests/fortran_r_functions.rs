@@ -56,7 +56,7 @@ fn fortran_functions_complete() {
         let base = short
             .replace("_f32_u", "_u")
             .replace("_propagate_f32", "_propagate");
-        let deferred_form = ["_ratio", "_i64", "_f32"].iter().any(|suffix| {
+        let deferred_form = ["_ratio", "_i64"].iter().any(|suffix| {
             n.strip_suffix(suffix)
                 .is_some_and(|base| names.iter().any(|name| name == base))
         }) && readme
@@ -85,7 +85,7 @@ fn r_functions_complete() {
         let base = base.as_str();
         let r_fn = format!("op_{base}");
         let info = ["version", "max_order", "status_name", "note_text"].contains(&base);
-        let deferred_form = ["_ratio", "_i64", "_f32"].iter().any(|suffix| {
+        let deferred_form = ["_ratio", "_i64"].iter().any(|suffix| {
             n.strip_suffix(suffix)
                 .is_some_and(|base| names.iter().any(|name| name == base))
         }) && absent

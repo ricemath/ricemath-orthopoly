@@ -53,9 +53,9 @@ fn every_c_function_is_present_or_reasoned() {
     assert!(names.len() > 150, "{}", names.len());
     for n in &names {
         let short = n.strip_prefix("rm_orthopoly_").unwrap();
-        let has_name = listed.contains(&n);
+        let has_name = listed.contains(n);
         let base = short.replace("_f32_u", "_u");
-        let deferred_form = ["_ratio", "_i64", "_f32"].iter().any(|suffix| {
+        let deferred_form = ["_ratio", "_i64"].iter().any(|suffix| {
             n.strip_suffix(suffix)
                 .is_some_and(|base| names.iter().any(|name| name == base))
         }) && unlisted

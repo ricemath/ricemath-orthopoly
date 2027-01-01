@@ -2387,7 +2387,7 @@ END-CALL
 
 ## Functions of the C library that this page does not list
 
-C names ending in `_ratio`, `_i64` or `_f32` whose plain C function exists may
+C names ending in `_ratio` or `_i64` whose plain C function exists may
 have no binding here: the forms of this language come with its own task.
 Existing bindings remain available.
 

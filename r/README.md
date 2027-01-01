@@ -208,7 +208,7 @@ R name: `op_recurrence_coefficients_propagate`.
 
 Not in this language: legendre_p, legendre_p_with_derivative, legendre_p_all, chebyshev_t, chebyshev_t_with_derivative, chebyshev_t_all, chebyshev_u, chebyshev_u_with_derivative, chebyshev_u_all, hermite_h, hermite_h_with_derivative, hermite_h_all, hermite_he, hermite_he_with_derivative, hermite_he_all, laguerre_l, laguerre_l_with_derivative, laguerre_l_all, gen_laguerre_l, gen_laguerre_l_with_derivative, gen_laguerre_l_all, gegenbauer_c, gegenbauer_c_with_derivative, gegenbauer_c_all, jacobi_p, jacobi_p_with_derivative, jacobi_p_all, recurrence_coefficients, recurrence_table, gauss_legendre, gauss_chebyshev_t, gauss_chebyshev_u, gauss_lobatto_legendre, gauss_radau_legendre, gauss_hermite, gauss_hermite_e, gauss_laguerre, gauss_gen_laguerre, gauss_gegenbauer, gauss_jacobi, gauss_from_recurrence, chebyshev_series, legendre_series, stieltjes, lanczos, Family::check, Family::support, Family::is_symmetric.
 
-C names ending in `_ratio`, `_i64` or `_f32` whose plain C function exists may
+C names ending in `_ratio` or `_i64` whose plain C function exists may
 have no binding here: the forms of this language come with its own task.
 Existing bindings remain available.
 
