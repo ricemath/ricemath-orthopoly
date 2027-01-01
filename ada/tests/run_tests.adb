@@ -284,6 +284,7 @@ with Doc_Tests;
 with Gauss_Chebyshev_Tests;
 with Assoc_Legendre_Tests;
 with Zernike_Tests;
+with Family_Tests;
 with Gauss_Classical_Tests;
 with Gauss_Legendre_Tests;
 with Gegenbauer_Golub_Tests;
@@ -305,6 +306,7 @@ procedure Run_Tests is
      AUnit.Test_Caller (Chebyshev_Discrete_Tests.Test);
    package Golub_Caller is new AUnit.Test_Caller (Gegenbauer_Golub_Tests.Test);
    package Hermite_Caller is new AUnit.Test_Caller (Hermite_Jacobi_Tests.Test);
+   package Family_Caller is new AUnit.Test_Caller (Family_Tests.Test);
    package Zernike_Caller is new AUnit.Test_Caller (Zernike_Tests.Test);
    package Assoc_Caller is new AUnit.Test_Caller (Assoc_Legendre_Tests.Test);
    package Laguerre_Caller is new
@@ -319,6 +321,8 @@ procedure Run_Tests is
       Result.Add_Test
         (Zernike_Caller.Create
            ("Zernike replay", Zernike_Tests.Replay'Access));
+      Result.Add_Test
+        (Family_Caller.Create ("family replay", Family_Tests.Replay'Access));
       Result.Add_Test
         (Caller.Create ("crate contract", Crate_Tests.Contract'Access));
       Result.Add_Test
