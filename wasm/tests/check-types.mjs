@@ -13,7 +13,7 @@ function sameNames(actual, expected, label) {
   assert.equal(new Set(actual).size, actual.length, `${label}: duplicate names`);
 }
 function members(text, name) {
-  const body = text.match(new RegExp(`^export interface ${name}(?:<[^\\n]+>)? \\{([\\s\\S]*?)^\\}`, 'm'));
+  const body = text.match(new RegExp(`^export interface ${name}(?:<[^\\n]+>)?(?: extends \w+)? \\{([\\s\\S]*?)^\\}`, 'm'));
   assert.ok(body, `${name}: interface body missing`);
   return [...body[1].matchAll(/^\s*([A-Za-z_$][\w$]*)\s*(?:\(|:)/gm)].map(m => m[1]);
 }
@@ -48,10 +48,10 @@ try {
   sameNames(declaredValues, values, 'value declarations');
   const o = await wrapper.load(await readFile(process.argv[2]));
   // Measured overloads repeat a name: the unique names are the routines.
-  const routines = [...new Set(members(dts, 'Routines'))];
+  const routines = [...new Set([...members(dts, 'Routines'), ...members(dts, 'NumberForms')])];
   for (const precision of ['f64', 'f32']) {
     sameNames(routines, Object.keys(o[precision]), `${precision} Routines`);
-    assert.equal(routines.length, 73, `${precision}: expected 73 routines`);
+    assert.equal(routines.length, 174, `${precision}: expected 73 routines`);
   }
   sameNames(members(dts, 'Orthopoly'), Object.keys(o), 'Orthopoly');
   const pkg = JSON.parse(await read('../js/package.json'));

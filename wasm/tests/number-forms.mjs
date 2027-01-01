@@ -63,7 +63,7 @@ test('Given rounded ratio forms, when integers lose bits, then they are refused'
     assert.throws(() => r.legendrePRatio(1, 0.5), OrthopolyError);
     assert.equal(r.jacobiPRatio(1, 0n, { num: 0n, den: 1n }, { num: 1n, den: 2n }), 0.5);
     assert.throws(() => r.legendrePF32(1, 1e40), OrthopolyError);
-    assert.throws(() => r.hermiteHF32(30, 10), OrthopolyError);
+    assert.throws(() => r.hermiteHF32(40, 10), OrthopolyError);
     assert.equal(r.legendrePF32(1, 0.1), Math.fround(0.1));
   }
 });

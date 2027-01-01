@@ -3255,12 +3255,48 @@ A failed call throws `OrthopolyError`, a subclass of `Error`. Its fields are:
 
 ## Number types
 
-- All scalar arguments and results are JavaScript numbers.
-- Orders, indices and counts must be nonnegative integers.
-- The `f64` interface returns `Float64Array` values for lists.
-- The `f32` interface rounds inputs to `f32` and returns `Float32Array` values. A `number` result is a JavaScript number that holds an `f32` value.
-- Evaluation accepts a finite `x`.
-- Use one module instance for one thread.
+Plain calls take JavaScript numbers. Orders, indices and counts stay integers. The existing
+`f64` and `f32` interfaces keep their results and array types.
+
+Both interfaces also offer names ending in `F32` and `Ratio`, as listed in the shared
+[number-form table](../../docs/number-forms.tsv). `F32` rounds each real input with
+`Math.fround`, evaluates in double precision, and rounds each real result to single
+precision. Lists return `Float32Array`. A finite input or result above the single
+precision range is an error.
+
+`Ratio` takes each real input as a `bigint` or `{ num, den }` with bigint parts.
+One call can mix these forms. Lists can contain them too. Each integer and ratio part
+must fit a signed 64-bit integer, from −9223372036854775808 to 9223372036854775807.
+A zero denominator is an error. Integers that cannot be represented exactly as a
+JavaScript number are refused, including `9007199254740993n` (2^53 + 1). Ratios are
+rounded once to double precision. All current ratio forms in the table are rounded,
+so their results are numbers (or the plain result structure), including on `f32`.
+An exact ratio result would have bigint `num` and `den` parts; the current table has none.
+
+```js
+import { load } from "@ricemath/orthopoly";
+const o = await load();
+console.log(o.f64.legendrePF32(1, 0.1));
+console.log(o.f64.legendrePRatio(1, 1n));
+console.log(o.f64.legendrePRatio(1, { num: 1n, den: 2n }));
+```
+
+```text
+0.10000000149011612
+1
+0.5
+```
+
+Forms marked `-` in the table are absent. This includes ratio forms for the `All`
+functions, quadrature rules, recurrence coefficients and tables, `stieltjes`,
+`lanczos`, and `zernikeFit`: the table provides no ratio form for their output buffers
+or family structures. Index conversions and `zernikeFitWorkLen` have no real-number
+forms. The Rust functions `eval_batch`, `chebyshev_series_batch` and
+`legendre_series_batch` have no JavaScript binding: the current wasm ABI has no
+batch entry point or caller-provided batch output buffer. Call the scalar or series
+binding for each item. JavaScript converts supported lists before calling the
+existing binding; these forms add no allocation to the Rust numerical library.
+Use one module instance for one thread.
 
 ## Measured inputs (uncertainty)
 
