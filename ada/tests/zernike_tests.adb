@@ -226,17 +226,18 @@ package body Zernike_Tests is
       end Guards;
       procedure Run is
       begin
-      --  Given oracle rows, when evaluated in either precision, then the
-      --  Rust documented reference bounds hold for values and derivatives.
-      for Row in 1 .. Row_Count (Item) loop
-         Row_Check (Row);
-      end loop;
-      Indices;
-      Fit_And_Sums;
-      Guards;
-   end Check_Replay;
-   procedure F32 is new Check_Replay (Float);
-   procedure F64 is new Check_Replay (Long_Float);
+         --  Given oracle rows, when evaluated in either precision, then the
+         --  Rust documented reference bounds hold for values and derivatives.
+         for Row in 1 .. Row_Count (Item) loop
+            Row_Check (Row);
+         end loop;
+         Indices;
+         Fit_And_Sums;
+         Guards;
+      end Run;
+   end Replay_Check;
+   package F32 is new Replay_Check (Float);
+   package F64 is new Replay_Check (Long_Float);
 
    procedure Replay (T : in out Test) is
       pragma Unreferenced (T);
