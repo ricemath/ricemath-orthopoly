@@ -9,7 +9,8 @@ use crate::uncertain::UncertainError;
 use crate::zernike::{IndexOrder, Normalisation, zernike_wavefront};
 use num_core::measured::{Measured, Uncertain};
 
-/// [`zernike_wavefront`] for a measured point: the plain wavefront with its standard deviation.
+/// [`zernike_wavefront`] for a measured point: the plain wavefront with its standard deviation. Use it when the
+/// point `(rho, theta)` comes from a measurement.
 ///
 /// First-order rule for independent `rho` and `theta`; the slopes are central differences that are
 /// checked from both sides. The value is the plain result, bit for bit. The coefficients have no
@@ -17,6 +18,10 @@ use num_core::measured::{Measured, Uncertain};
 ///
 /// # Errors
 /// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+///
+/// # See also
+///
+/// - [`zernike_wavefront`] for the plain value.
 ///
 /// # Usage
 /// ```
