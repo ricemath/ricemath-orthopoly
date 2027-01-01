@@ -6,7 +6,6 @@ storage. List and structured inputs retain the existing float forms only.
 
 import csv
 import re
-import shutil
 import subprocess
 import sys
 from fractions import Fraction
@@ -39,7 +38,7 @@ def arguments(signature: str) -> list[tuple[str, str]]:
 def formatted(text: str) -> str:
     """Use the workspace Rust formatter for generated source."""
     return subprocess.run(
-        [shutil.which("rustfmt") or "/usr/bin/rustfmt", "--edition", "2024"],
+        ["/usr/bin/env", "rustfmt", "--edition", "2024"],
         input=text,
         text=True,
         capture_output=True,
@@ -80,6 +79,8 @@ def example_test(
             special.append(
                 f"RmRatio {{ num: {value.numerator}, den: {value.denominator} }}"
                 if form == "ratio"
+                else str(float(value))
+                if form == "f32"
                 else str(whole)
             )
             if form == "i64":
@@ -104,7 +105,14 @@ def example_test(
         f"let status = unsafe {{ {export}({', '.join(special)}) }};",
         "assert_eq!(status, 0);",
     ]
-    tests += [f"assert_eq!(plain_{n}, form_{n});" for n in outputs]
+    if form == "f32":
+        tests += [
+            f"assert!((plain_{n} - f64::from(form_{n})).abs() <= "
+            f"512.0 * f64::from(f32::EPSILON) * plain_{n}.abs().max(1.0));"
+            for n in outputs
+        ]
+    else:
+        tests += [f"assert_eq!(plain_{n}, form_{n});" for n in outputs]
     tests.append("}")
     return tests
 
@@ -182,6 +190,8 @@ def render() -> dict[str, str]:
                     exceptions.append(
                         f"| `{name}` | f32 | Present C binding has no float adapter. |"
                     )
+                elif supported and reals:
+                    tests += example_test(name, row, params, form)
                 continue
             if not supported or not reals:
                 exceptions.append(
