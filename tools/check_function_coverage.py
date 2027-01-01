@@ -26,73 +26,14 @@ R_R_RECURRENCE_U = (
     "rm_orthopoly_recurrence_coefficients_propagate (r/README.md)"
 )
 
-R_ADA_FAMILY = (
-    "a method of the Rust type Family; the Ada functions check the family inside each call "
-    "(docs/ada.md, Not in the Ada library)"
-)
 R_ADA_C_ONLY = (
     "a C library helper (text or number of the build); Ada has the type Base.Error and "
     "Base.Max_Order and needs no call"
 )
 
-R_ADA_LATER = (
-    "the Ada port of these functions is the work of a later task (docs/ada.md)"
-)
-
 # Static reasons: language -> C function -> one-line reason.
 REASONS = {
     "ada": {
-        "rm_orthopoly_assoc_legendre_p": R_ADA_LATER,
-        "rm_orthopoly_assoc_legendre_p_all": R_ADA_LATER,
-        "rm_orthopoly_assoc_legendre_p_all_f32": R_ADA_LATER,
-        "rm_orthopoly_assoc_legendre_p_f32": R_ADA_LATER,
-        "rm_orthopoly_assoc_legendre_p_orthonormal": R_ADA_LATER,
-        "rm_orthopoly_assoc_legendre_p_orthonormal_all": R_ADA_LATER,
-        "rm_orthopoly_assoc_legendre_p_orthonormal_all_f32": R_ADA_LATER,
-        "rm_orthopoly_assoc_legendre_p_orthonormal_f32": R_ADA_LATER,
-        "rm_orthopoly_assoc_legendre_p_orthonormal_with_dtheta": R_ADA_LATER,
-        "rm_orthopoly_assoc_legendre_p_orthonormal_with_dtheta_f32": R_ADA_LATER,
-        "rm_orthopoly_assoc_legendre_p_schmidt": R_ADA_LATER,
-        "rm_orthopoly_assoc_legendre_p_schmidt_all": R_ADA_LATER,
-        "rm_orthopoly_assoc_legendre_p_schmidt_all_f32": R_ADA_LATER,
-        "rm_orthopoly_assoc_legendre_p_schmidt_f32": R_ADA_LATER,
-        "rm_orthopoly_assoc_legendre_p_schmidt_with_dtheta": R_ADA_LATER,
-        "rm_orthopoly_assoc_legendre_p_schmidt_with_dtheta_f32": R_ADA_LATER,
-        "rm_orthopoly_assoc_legendre_p_with_dtheta": R_ADA_LATER,
-        "rm_orthopoly_assoc_legendre_p_with_dtheta_f32": R_ADA_LATER,
-        "rm_orthopoly_complex_spherical_harmonic": R_ADA_LATER,
-        "rm_orthopoly_complex_spherical_harmonic_f32": R_ADA_LATER,
-        "rm_orthopoly_real_spherical_harmonic": R_ADA_LATER,
-        "rm_orthopoly_real_spherical_harmonic_f32": R_ADA_LATER,
-        "rm_orthopoly_zernike": R_ADA_LATER,
-        "rm_orthopoly_zernike_f32": R_ADA_LATER,
-        "rm_orthopoly_zernike_fit": R_ADA_LATER,
-        "rm_orthopoly_zernike_fit_f32": R_ADA_LATER,
-        "rm_orthopoly_zernike_fit_work_len": R_ADA_LATER,
-        "rm_orthopoly_zernike_nm_to_noll": R_ADA_LATER,
-        "rm_orthopoly_zernike_nm_to_osa": R_ADA_LATER,
-        "rm_orthopoly_zernike_noll_to_nm": R_ADA_LATER,
-        "rm_orthopoly_zernike_osa_to_nm": R_ADA_LATER,
-        "rm_orthopoly_zernike_radial": R_ADA_LATER,
-        "rm_orthopoly_zernike_radial_f32": R_ADA_LATER,
-        "rm_orthopoly_zernike_radial_with_derivative": R_ADA_LATER,
-        "rm_orthopoly_zernike_radial_with_derivative_f32": R_ADA_LATER,
-        "rm_orthopoly_zernike_rms": R_ADA_LATER,
-        "rm_orthopoly_zernike_rms_f32": R_ADA_LATER,
-        "rm_orthopoly_zernike_rms_total": R_ADA_LATER,
-        "rm_orthopoly_zernike_rms_total_f32": R_ADA_LATER,
-        "rm_orthopoly_zernike_wavefront": R_ADA_LATER,
-        "rm_orthopoly_zernike_wavefront_f32": R_ADA_LATER,
-        "rm_orthopoly_zernike_wavefront_with_gradient": R_ADA_LATER,
-        "rm_orthopoly_zernike_wavefront_with_gradient_f32": R_ADA_LATER,
-        "rm_orthopoly_zernike_with_gradient": R_ADA_LATER,
-        "rm_orthopoly_zernike_with_gradient_f32": R_ADA_LATER,
-        "rm_orthopoly_family_check": R_ADA_FAMILY,
-        "rm_orthopoly_family_check_f32": R_ADA_FAMILY,
-        "rm_orthopoly_family_is_symmetric": R_ADA_FAMILY,
-        "rm_orthopoly_family_is_symmetric_f32": R_ADA_FAMILY,
-        "rm_orthopoly_family_support": R_ADA_FAMILY,
-        "rm_orthopoly_family_support_f32": R_ADA_FAMILY,
         "rm_orthopoly_max_order": R_ADA_C_ONLY,
         "rm_orthopoly_note_text": R_ADA_C_ONLY,
         "rm_orthopoly_status_name": R_ADA_C_ONLY,
@@ -381,6 +322,25 @@ def self_test() -> None:
         (root / "ada" / "src" / "p.ads").write_text("   procedure A;\n")
         errs = [e for e in check(root, none) if e.startswith("ada:")]
         assert errs == ["ada: missing function rm_orthopoly_b has no reason entry"], errs
+        # Given a generic Ada API, both C precisions require its declaration.
+        header = root / "capi" / "include" / "a.h"
+        header.write_text(
+            "int rm_orthopoly_zernike(void);\n"
+            "int rm_orthopoly_zernike_f32(void);\n"
+        )
+        ada = root / "ada" / "src" / "p.ads"
+        ada.write_text("   function Zernike return Integer;\n")
+        expected = header_names(root)
+        assert language_names(root, "ada") == expected, "generic covers both precisions"
+        stale = {"ada": dict.fromkeys(expected, "obsolete deferral")}
+        errs = [e for e in check(root, stale) if e.startswith("ada:")]
+        assert len(errs) == 2, errs
+        assert all("stale reason for" in e for e in errs), errs
+        ada.write_text("   -- No Zernike declaration.\n")
+        errs = [e for e in check(root, {}) if e.startswith("ada:")]
+        assert errs == [
+            f"ada: missing function {name} has no reason entry" for name in sorted(expected)
+        ], errs
     print("check_function_coverage: self-test passed")
 
 
