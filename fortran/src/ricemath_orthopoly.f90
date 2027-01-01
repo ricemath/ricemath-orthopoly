@@ -1714,6 +1714,22 @@ module ricemath_orthopoly
       integer(c_int32_t), value :: note
       type(c_ptr) :: c_note_text
     end function c_note_text
+    function c_recurrence_coefficients(family, k, v, u, r, ov, ou, on, og, detail) &
+      bind(C, name='rm_orthopoly_recurrence_coefficients_propagate')
+      import
+      integer(c_int32_t), value :: family
+      integer(c_size_t), value :: k
+      type(c_ptr), value :: v, u, r, ov, ou, on, og, detail
+      integer(c_int32_t) :: c_recurrence_coefficients
+    end function c_recurrence_coefficients
+    function c_recurrence_coefficients_f32(family, k, v, u, r, ov, ou, on, og, detail) &
+      bind(C, name='rm_orthopoly_recurrence_coefficients_propagate_f32')
+      import
+      integer(c_int32_t), value :: family
+      integer(c_size_t), value :: k
+      type(c_ptr), value :: v, u, r, ov, ou, on, og, detail
+      integer(c_int32_t) :: c_recurrence_coefficients_f32
+    end function c_recurrence_coefficients_f32
     function c_legendre_p(n, v, u, r, ov, ou, on, og, detail) &
       bind(C, name='rm_orthopoly_legendre_p_propagate')
       import
@@ -2078,6 +2094,14 @@ module ricemath_orthopoly
   interface rm_orthopoly_gen_laguerre_l_with_derivative_f32
     procedure :: rm_orthopoly_gen_laguerre_l_with_derivative_f32
     module procedure rm_orthopoly_gen_laguerre_l_with_derivative_f32_measured
+  end interface
+  interface rm_orthopoly_recurrence_coefficients
+    procedure :: rm_orthopoly_recurrence_coefficients
+    module procedure rm_orthopoly_recurrence_coefficients_measured
+  end interface
+  interface rm_orthopoly_recurrence_coefficients_f32
+    procedure :: rm_orthopoly_recurrence_coefficients_f32
+    module procedure rm_orthopoly_recurrence_coefficients_f32_measured
   end interface
   interface rm_orthopoly_gegenbauer_c
     procedure :: rm_orthopoly_gegenbauer_c

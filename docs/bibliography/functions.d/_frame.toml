@@ -750,8 +750,3 @@ method = "docs/methods/zernike.md#zernike_with_gradient"
 refs = []
 note = "Derived here from the definition; the Jacobi form and the factor (-1)^k need P_k^(a,0)(-1), which no read source gives (read none, locator missing)."
 
-["zernike_wavefront_u"]
-kind = "derived"
-method = "docs/methods/uncertain.md#value_u_and_propagate"
-refs = []
-note = "Derived here: first-order variance with central-difference slopes; no source for the propagation rule was read."
