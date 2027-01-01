@@ -1,7 +1,7 @@
 # Open follow-ups after Recheck 4 (2027-01-01)
 
 Overall grade B. F4/D6.2 is the only open finding: independent citation reads
-remain unavailable offline. No numerical repair is requested. The report's final
+remain unavailable offline. No numerical repair is needed. The report's final
 findings table records the commands rerun for all closed findings.
 
 | Finding | Disposition | Proof or reason |
