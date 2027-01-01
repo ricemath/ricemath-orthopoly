@@ -162,11 +162,8 @@ def example(row: dict[str, str], params: list[tuple[str, str]]) -> dict[str, obj
     elif name == "gauss_from_recurrence":
         args = args[:2]
     elif name.startswith("gauss_"):
-        if row["example"]:
-            count = len(args[-1])
-            args = [x for x in args if not isinstance(x, list)] + [count]
-        else:
-            args = [2]
+        count = len(args[-1]) if args else 2
+        args = [x for x in args if not isinstance(x, list)] + [count]
     elif name in ("stieltjes", "lanczos"):
         args = [*args[:2], len(args[2])]
     elif name == "zernike_fit":
@@ -226,7 +223,7 @@ def generated(dt: str) -> tuple[list[str], list[str], dict[str, object]]:
     declarations = {
         name: (inputs, result)
         for name, inputs, result in re.findall(
-            r"^  (\w+)\(([^\n]*)\): ([^\n]+);", dt.split(BEGIN)[0], re.MULTILINE
+            r"^  (\w+)\(([^\n]*)\): ([^\n]+);", dt.split(BEGIN, maxsplit=1)[0], re.MULTILINE
         )
         if "Measured" not in inputs
     }
