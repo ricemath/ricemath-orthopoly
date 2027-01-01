@@ -1,0 +1,1 @@
+- Complete the Ada family properties and Zernike API, with native evaluation, gradients, index conversion, caller-workspace QR fitting, RMS and wavefront operations; replay references and exercise both precisions in AUnit.

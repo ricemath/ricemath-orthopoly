@@ -17,7 +17,6 @@ package body Zernike_Tests is
       package Base is new Ricemath_Orthopoly (Real);
       package Z is new Ricemath_Orthopoly_Zernike (Base);
       package F is new Ricemath_Orthopoly_Floats (Real);
-      use type Z.Index;
       use type Z.Normalisation;
       use type Z.Index_Order;
       Relative : constant Real :=

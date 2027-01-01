@@ -2313,9 +2313,9 @@ end;
 
 The Gauss rules of all classical weights are in this library, with `Gauss_Lobatto_Legendre` and `Gauss_Radau_Legendre`.
 
-Three items of the Rust crate are not in this language: `Family::check`, `Family::support` and `Family::is_symmetric`. They are methods of the Rust type `Family`. The Ada functions check the family and its parameters inside each call, and the library has no call for the support or the symmetry of a family.
+The generic package `Ricemath_Orthopoly_Family` provides `Family_Check`, `Family_Support` and `Family_Is_Symmetric`.
 
-Not in this language: `Family::check`, `Family::support`, `Family::is_symmetric`
+`Family_Check` validates shape parameters. Support and symmetry report the family properties without validating shape parameters.
 
 Not in this language: chebyshev_t_u, chebyshev_t_propagate, chebyshev_t_with_derivative_u, chebyshev_t_with_derivative_propagate, chebyshev_u_with_derivative_u, chebyshev_u_with_derivative_propagate, gegenbauer_c_u, gegenbauer_c_propagate, gegenbauer_c_with_derivative_u, gegenbauer_c_with_derivative_propagate, hermite_h_u, hermite_h_propagate, hermite_h_with_derivative_u, hermite_h_with_derivative_propagate, hermite_he_u, hermite_he_propagate, hermite_he_with_derivative_u, hermite_he_with_derivative_propagate, jacobi_p_u, jacobi_p_propagate, jacobi_p_with_derivative_u, jacobi_p_with_derivative_propagate, laguerre_l_u, laguerre_l_propagate, laguerre_l_with_derivative_u, laguerre_l_with_derivative_propagate, gen_laguerre_l_u, gen_laguerre_l_propagate, gen_laguerre_l_with_derivative_u, gen_laguerre_l_with_derivative_propagate, legendre_p_u, legendre_p_propagate, legendre_p_with_derivative_u, legendre_p_with_derivative_propagate
 
@@ -2335,3 +2335,140 @@ For the other languages, see the links in the first line. All functions are desc
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-orthopoly/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-orthopoly/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Family properties
+
+Instantiate `Ricemath_Orthopoly_Family (Base)`. Shape parameters have no units.
+
+### Family_Check
+
+**In plain words:** Checks finite Laguerre and Jacobi parameters above -1, and Gegenbauer lambda above -1/2 and unequal to zero.
+
+**Ada call:** `Family_Check (Item)` returns `Base.Error`.
+
+### Family_Support
+
+**In plain words:** Reports the interval where the family weight lives.
+
+**Ada call:** `Family_Support (Item, Lower, Upper, Result)` writes the endpoints, including infinities for unbounded intervals.
+
+### Family_Is_Symmetric
+
+**In plain words:** Reports whether the family weight is even. Jacobi is symmetric when alpha equals beta; Laguerre is asymmetric.
+
+**Ada call:** `Family_Is_Symmetric (Item, Symmetric, Result)` writes a Boolean.
+
+## Zernike polynomials and wavefronts
+
+Instantiate `Ricemath_Orthopoly_Zernike (Base)`. `Normalisation` is `Unit`
+(radial value 1 at the rim) or `Orthonormal` (disc mean square 1).
+`Index_Order` is `Osa` (indices from 0) or `Noll` (indices from 1).
+Arrays start at any natural lower bound; their first coefficient is piston.
+`Index` is a nonnegative `Long_Long_Integer` and supports every mode through
+`Base.Max_Order`. `Mode_Result` holds `N` and signed `M`; `Index_Result` holds
+`Value`. Both have `Success` and `Failure`, as do the other result records.
+`Gradient_Result` holds `Value`, `Dx` and `Dy` on success.
+
+Coordinates are dimensionless fractions of the disc radius. Polar angles are
+in radians. Radial derivatives and Cartesian slopes are per disc radius.
+Orders satisfy `abs M <= N` and `N - abs M` even. Invalid orders and inputs
+return `Base.Error`; `N > Base.Max_Order` gives `Order_Too_Large`.
+Polar rho lies in [0, 1] and theta must be finite; Cartesian points must be
+finite and in the unit disc. A negative M selects sine and a positive M cosine.
+Coefficient arrays must be nonempty, within the order limit, and finite.
+
+### Zernike_Radial
+
+**In plain words:** Returns the radial polynomial at rho.
+
+**Ada call:** `Zernike_Radial (N, M, Rho) → Base.Value_Result`.
+
+### Zernike_Radial_With_Derivative
+
+**In plain words:** Returns the radial polynomial and its derivative in rho.
+
+**Ada call:** `Zernike_Radial_With_Derivative (N, M, Rho) → Base.Derivative_Result`.
+
+### Zernike
+
+**In plain words:** Returns one real Zernike mode in polar coordinates.
+
+**Ada call:** `Zernike (N, M, Rho, Theta, Norm) → Base.Value_Result`.
+
+### Zernike_With_Gradient
+
+**In plain words:** Returns one mode and its Cartesian slopes, including at the centre.
+
+**Ada call:** `Zernike_With_Gradient (N, M, X, Y, Norm) → Gradient_Result`.
+
+### Zernike_Nm_To_Osa
+
+**In plain words:** Converts a radial and azimuthal order to a zero-based OSA index.
+
+**Ada call:** `Zernike_Nm_To_Osa (N, M) → Index_Result`.
+
+### Zernike_Nm_To_Noll
+
+**In plain words:** Converts a radial and azimuthal order to a one-based Noll index.
+
+**Ada call:** `Zernike_Nm_To_Noll (N, M) → Index_Result`.
+
+### Zernike_Osa_To_Nm
+
+**In plain words:** Converts a zero-based OSA index to radial and signed azimuthal orders.
+
+**Ada call:** `Zernike_Osa_To_Nm (J) → Mode_Result`.
+
+### Zernike_Noll_To_Nm
+
+**In plain words:** Converts a one-based Noll index to radial and signed azimuthal orders. Index zero is invalid.
+
+**Ada call:** `Zernike_Noll_To_Nm (J) → Mode_Result`.
+
+### Zernike_Wavefront
+
+**In plain words:** Sums a wavefront from coefficients at a polar point.
+
+**Ada call:** `Zernike_Wavefront (Coeffs, Order, Norm, Rho, Theta) → Base.Value_Result`.
+
+### Zernike_Wavefront_With_Gradient
+
+**In plain words:** Sums a wavefront and its Cartesian slopes.
+
+**Ada call:** `Zernike_Wavefront_With_Gradient (Coeffs, Order, Norm, X, Y) → Gradient_Result`.
+
+### Zernike_Fit_Work_Len
+
+**In plain words:** Returns (Ncoeffs + 1) squared, saturating at Natural'Last.
+
+**Ada call:** `Zernike_Fit_Work_Len (Ncoeffs) → Natural`.
+
+### Zernike_Fit
+
+**In plain words:** Fits coefficients to samples with streaming QR least squares and caller-owned workspace.
+
+**Ada call:** `Zernike_Fit (Order, Norm, Xs, Ys, Values, Coeffs, Work, Result)`.
+
+### Zernike_Rms
+
+**In plain words:** Returns the disc RMS with piston excluded.
+
+**Ada call:** `Zernike_Rms (Coeffs, Order, Norm) → Base.Value_Result`.
+
+### Zernike_Rms_Total
+
+**In plain words:** Returns the disc RMS with piston included.
+
+**Ada call:** `Zernike_Rms_Total (Coeffs, Order, Norm) → Base.Value_Result`.
+
+The fit requires equal nonzero sample-array lengths and at least as many samples
+as coefficients. `Work` has at least `Zernike_Fit_Work_Len (Coeffs'Length)`
+elements. Length errors return `Length_Mismatch`; invalid points, nonfinite
+values, too few samples and deficient rank return `Invalid_Input`. Validation
+errors leave coefficients and work unchanged. A rank failure may leave partial
+results. Workspace entries beyond the required prefix are preserved.
+
+For example, with a package instance named `Z`,
+`Z.Zernike (1, 1, 0.5, 0.0, Z.Unit)` returns the x tilt value 0.5;
+`Z.Zernike_With_Gradient (1, 1, 0.5, 0.25, Z.Unit)` returns that
+value and slopes 1 and 0.
