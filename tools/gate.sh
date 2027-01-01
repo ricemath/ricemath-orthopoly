@@ -646,7 +646,7 @@ target/wheel-venv/bin/python -m pip install -q --no-deps --no-index target/wheel
 mkdir -p target/wheel-run
 (
   root=$PWD; cd target/wheel-run
-  env -u RICEMATH_ORTHOPOLY_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 "$root/target/wheel-venv/bin/python" -c 'import pyrmathorthopoly as p, sys; f = p._native_pyo3.__file__; print(p.BACKEND, f); sys.exit(0 if "wheel-venv" in f and p.BACKEND == "pyo3" and p.legendre_p is p._native_pyo3.legendre_p else "the installed compiled module is not in use")'
+  env -u RICEMATH_ORTHOPOLY_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 "$root/target/wheel-venv/bin/python" -c 'import pyrmathorthopoly as p, sys; f = p._native_pyo3.__file__; print(p.BACKEND, f); sys.exit(0 if "wheel-venv/lib" in f and "site-packages" in f and p.BACKEND == "pyo3" and __import__("struct").pack("<d", p.chebyshev_t(5, 0.3)) == __import__("struct").pack("<d", p._native_pyo3.chebyshev_t(5, 0.3)) else "the installed compiled module is not in use")'
   env -u RICEMATH_ORTHOPOLY_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 RICEMATH_ORTHOPOLY_TRANSCRIPT="$root/target/python/fixture_results.tsv" "$root/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider "$root/python/tests/test_replay.py"
 )
 
