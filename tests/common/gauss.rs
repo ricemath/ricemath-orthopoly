@@ -26,7 +26,7 @@
 
 use ricemath_orthopoly::{Error, Float, MAX_ORDER};
 
-use super::{Table, eps, expect_error, finish, less, num, opt, within};
+use super::{eps, expect_error, finish, less, num, opt, within, Table};
 
 /// One Gauss rule of a fixture file.
 #[derive(Clone, Debug)]
