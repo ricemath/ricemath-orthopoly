@@ -3486,17 +3486,155 @@ ValueError n and length must be nonnegative integers representable as size_t
 
 ## Number types
 
-- Pass Python numbers, and lists or sequences of numbers.
-- Pass a `Family` member or its integer code as a family.
-- A function without a suffix calculates in f64 (double precision).
-- A function with `_f32` rounds inputs and results to f32 (single precision).
-- Both forms return Python `float` and `list` objects.
-- Batch calls need contiguous one-dimensional buffers, for example `array.array("d", ...)`. Use format `d` for f64 and format `f` for f32.
+Use the same function name for each supported input type. Python `float` inputs
+use double precision and give the same bits as before. Python `int` and
+`fractions.Fraction` inputs use the ratio form. A float beside an integer or a
+fraction uses double precision; every integer must fit exactly in a float.
+`2**53 + 1` raises an error instead of losing a bit. `bool` is refused.
+
+When all real inputs are `numpy.float32`, the function uses single precision.
+The package does not import numpy. The existing `_f32` names also accept Python
+floats and round them to single precision. A finite input above that range raises
+`ValueError`. Orders, lengths and enum codes remain integers.
+
+```python
+from fractions import Fraction
+import pyrmathorthopoly as op
+
+print(op.legendre_p(2, 0.5))
+print(op.legendre_p(2, 1))
+print(op.legendre_p(2, Fraction(1, 2)))
+print(op.legendre_p_f32(2, 0.5))
+```
+
+Output:
+
+```text
+-0.125
+1.0
+-0.125
+-0.125
+```
+
+With numpy already imported, `op.legendre_p(2, numpy.float32(0.5))` also returns
+`-0.125`. Rounded forms return Python floats, tuples or lists as before. No exact
+result form is currently listed in the shared catalog; an exact result form would
+return `fractions.Fraction`. `Fraction(1, 0)` raises `ZeroDivisionError` before a
+library call. Ratio components must fit signed 64-bit integers.
+
+Lists and structures keep the float forms that their existing binding can carry.
+The table below names the unavailable forms and their reasons. Batch calls need
+contiguous one-dimensional buffers, with format `d` for double precision and `f`
+for single precision.
 
 Shape parameter limits:
 
 - Laguerre and Jacobi need `alpha > -1`. Jacobi also needs `beta > -1`.
 - Gegenbauer needs `lam > -1/2` and `lam != 0`.
+
+<!-- BEGIN NUMBER FORM EXCEPTIONS -->
+Forms absent from the catalog or this binding:
+
+| Function | Form | Reason |
+| --- | --- | --- |
+| `assoc_legendre_p_all` | ratio | Shared catalog marks this form absent. |
+| `assoc_legendre_p_all` | integer | Shared catalog marks this form absent. |
+| `assoc_legendre_p_orthonormal_all` | ratio | Shared catalog marks this form absent. |
+| `assoc_legendre_p_orthonormal_all` | integer | Shared catalog marks this form absent. |
+| `assoc_legendre_p_schmidt_all` | ratio | Shared catalog marks this form absent. |
+| `assoc_legendre_p_schmidt_all` | integer | Shared catalog marks this form absent. |
+| `eval_batch` | f32 | No matching C binding; the compiled backend may provide this operation. |
+| `eval_batch` | ratio | Shared catalog marks this form absent. |
+| `eval_batch` | integer | Shared catalog marks this form absent. |
+| `chebyshev_series_batch` | f32 | No matching C binding; the compiled backend may provide this operation. |
+| `chebyshev_series_batch` | ratio | No matching C binding; the compiled backend may provide this operation. |
+| `chebyshev_series_batch` | integer | No matching C binding; the compiled backend may provide this operation. |
+| `legendre_series_batch` | f32 | No matching C binding; the compiled backend may provide this operation. |
+| `legendre_series_batch` | ratio | No matching C binding; the compiled backend may provide this operation. |
+| `legendre_series_batch` | integer | No matching C binding; the compiled backend may provide this operation. |
+| `batch_kernel` | f32 | Shared catalog marks this form absent. |
+| `batch_kernel` | ratio | Shared catalog marks this form absent. |
+| `batch_kernel` | integer | Shared catalog marks this form absent. |
+| `chebyshev_t_all` | ratio | Shared catalog marks this form absent. |
+| `chebyshev_t_all` | integer | Shared catalog marks this form absent. |
+| `chebyshev_u_all` | ratio | Shared catalog marks this form absent. |
+| `chebyshev_u_all` | integer | Shared catalog marks this form absent. |
+| `stieltjes` | ratio | Shared catalog marks this form absent. |
+| `stieltjes` | integer | Shared catalog marks this form absent. |
+| `lanczos` | ratio | Shared catalog marks this form absent. |
+| `lanczos` | integer | Shared catalog marks this form absent. |
+| `gauss_chebyshev_t` | ratio | Shared catalog marks this form absent. |
+| `gauss_chebyshev_t` | integer | Shared catalog marks this form absent. |
+| `gauss_chebyshev_u` | ratio | Shared catalog marks this form absent. |
+| `gauss_chebyshev_u` | integer | Shared catalog marks this form absent. |
+| `gauss_hermite` | ratio | Shared catalog marks this form absent. |
+| `gauss_hermite` | integer | Shared catalog marks this form absent. |
+| `gauss_hermite_e` | ratio | Shared catalog marks this form absent. |
+| `gauss_hermite_e` | integer | Shared catalog marks this form absent. |
+| `gauss_laguerre` | ratio | Shared catalog marks this form absent. |
+| `gauss_laguerre` | integer | Shared catalog marks this form absent. |
+| `gauss_gen_laguerre` | ratio | Shared catalog marks this form absent. |
+| `gauss_gen_laguerre` | integer | Shared catalog marks this form absent. |
+| `gauss_gegenbauer` | ratio | Shared catalog marks this form absent. |
+| `gauss_gegenbauer` | integer | Shared catalog marks this form absent. |
+| `gauss_jacobi` | ratio | Shared catalog marks this form absent. |
+| `gauss_jacobi` | integer | Shared catalog marks this form absent. |
+| `gauss_legendre` | ratio | Shared catalog marks this form absent. |
+| `gauss_legendre` | integer | Shared catalog marks this form absent. |
+| `gauss_lobatto_legendre` | ratio | Shared catalog marks this form absent. |
+| `gauss_lobatto_legendre` | integer | Shared catalog marks this form absent. |
+| `gauss_radau_legendre` | ratio | Shared catalog marks this form absent. |
+| `gauss_radau_legendre` | integer | Shared catalog marks this form absent. |
+| `gegenbauer_c_all` | ratio | Shared catalog marks this form absent. |
+| `gegenbauer_c_all` | integer | Shared catalog marks this form absent. |
+| `gauss_from_recurrence` | ratio | Shared catalog marks this form absent. |
+| `gauss_from_recurrence` | integer | Shared catalog marks this form absent. |
+| `hermite_h_all` | ratio | Shared catalog marks this form absent. |
+| `hermite_h_all` | integer | Shared catalog marks this form absent. |
+| `hermite_he_all` | ratio | Shared catalog marks this form absent. |
+| `hermite_he_all` | integer | Shared catalog marks this form absent. |
+| `jacobi_p_all` | ratio | Shared catalog marks this form absent. |
+| `jacobi_p_all` | integer | Shared catalog marks this form absent. |
+| `laguerre_l_all` | ratio | Shared catalog marks this form absent. |
+| `laguerre_l_all` | integer | Shared catalog marks this form absent. |
+| `gen_laguerre_l_all` | ratio | Shared catalog marks this form absent. |
+| `gen_laguerre_l_all` | integer | Shared catalog marks this form absent. |
+| `legendre_p_all` | ratio | Shared catalog marks this form absent. |
+| `legendre_p_all` | integer | Shared catalog marks this form absent. |
+| `recurrence_coefficients` | ratio | Shared catalog marks this form absent. |
+| `recurrence_coefficients` | integer | Shared catalog marks this form absent. |
+| `recurrence_table` | ratio | Shared catalog marks this form absent. |
+| `recurrence_table` | integer | Shared catalog marks this form absent. |
+| `chebyshev_series` | ratio | The C binding has no matching adapter; list or structured inputs need caller conversion storage and the library allocates none. |
+| `chebyshev_series` | integer | The C binding has no matching adapter; list or structured inputs need caller conversion storage and the library allocates none. |
+| `legendre_series` | ratio | The C binding has no matching adapter; list or structured inputs need caller conversion storage and the library allocates none. |
+| `legendre_series` | integer | The C binding has no matching adapter; list or structured inputs need caller conversion storage and the library allocates none. |
+| `zernike_osa_to_nm` | f32 | Shared catalog marks this form absent. |
+| `zernike_osa_to_nm` | ratio | Shared catalog marks this form absent. |
+| `zernike_osa_to_nm` | integer | Shared catalog marks this form absent. |
+| `zernike_nm_to_osa` | f32 | Shared catalog marks this form absent. |
+| `zernike_nm_to_osa` | ratio | Shared catalog marks this form absent. |
+| `zernike_nm_to_osa` | integer | Shared catalog marks this form absent. |
+| `zernike_noll_to_nm` | f32 | Shared catalog marks this form absent. |
+| `zernike_noll_to_nm` | ratio | Shared catalog marks this form absent. |
+| `zernike_noll_to_nm` | integer | Shared catalog marks this form absent. |
+| `zernike_nm_to_noll` | f32 | Shared catalog marks this form absent. |
+| `zernike_nm_to_noll` | ratio | Shared catalog marks this form absent. |
+| `zernike_nm_to_noll` | integer | Shared catalog marks this form absent. |
+| `zernike_wavefront` | ratio | The C binding has no matching adapter; list or structured inputs need caller conversion storage and the library allocates none. |
+| `zernike_wavefront` | integer | The C binding has no matching adapter; list or structured inputs need caller conversion storage and the library allocates none. |
+| `zernike_wavefront_with_gradient` | ratio | The C binding has no matching adapter; list or structured inputs need caller conversion storage and the library allocates none. |
+| `zernike_wavefront_with_gradient` | integer | The C binding has no matching adapter; list or structured inputs need caller conversion storage and the library allocates none. |
+| `zernike_fit_work_len` | f32 | Shared catalog marks this form absent. |
+| `zernike_fit_work_len` | ratio | Shared catalog marks this form absent. |
+| `zernike_fit_work_len` | integer | Shared catalog marks this form absent. |
+| `zernike_fit` | ratio | Shared catalog marks this form absent. |
+| `zernike_fit` | integer | Shared catalog marks this form absent. |
+| `zernike_rms` | ratio | The C binding has no matching adapter; list or structured inputs need caller conversion storage and the library allocates none. |
+| `zernike_rms` | integer | The C binding has no matching adapter; list or structured inputs need caller conversion storage and the library allocates none. |
+| `zernike_rms_total` | ratio | The C binding has no matching adapter; list or structured inputs need caller conversion storage and the library allocates none. |
+| `zernike_rms_total` | integer | The C binding has no matching adapter; list or structured inputs need caller conversion storage and the library allocates none. |
+<!-- END NUMBER FORM EXCEPTIONS -->
 
 ## Accuracy
 

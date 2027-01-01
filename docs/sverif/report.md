@@ -238,6 +238,7 @@ Excel columns: separate inventories for `excel/` (`excel/tests/replay.test.ts`) 
 | `rm_orthopoly_zernike_noll_to_nm` | R | N | N | N | R | N | R | N | R | R |
 | `rm_orthopoly_zernike_nm_to_osa` | R | N | N | N | R | N | R | N | R | R |
 | `rm_orthopoly_zernike_nm_to_noll` | R | N | N | N | R | N | R | N | R | R |
+
 Binding adapters compare numeric statuses, not exception names/Display. For every present binding the following dispositions apply; separate error unit tests do not establish replay coverage:
 
 | Status | Replay coverage or named gap |

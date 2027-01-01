@@ -1,0 +1,2 @@
+- Generate Python number-form dispatch and coverage from the shared catalog; preserve float calls, check integer precision and ratio components, recognize already-loaded numpy float32 inputs, and document unavailable forms.
+- Run Python number-form generator regression checks in the Python test suite, so Rust package tests do not require a Python interpreter.

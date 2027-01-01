@@ -15,6 +15,7 @@ except ImportError:
 from typing import Any
 
 from ._family import Family
+from ._number_forms import _install
 
 BACKEND: str = "pyo3" if _backend.__name__.endswith("_native_pyo3") else "ctypes"
 _extra: dict[str, Any] = {}
@@ -42,4 +43,6 @@ _public = (
     | {"Family": Family}
     | _extra
 )
+
+_install(_public)
 globals().update(_public, __version__=_backend.__version__, __all__=[*_names, "__version__"])

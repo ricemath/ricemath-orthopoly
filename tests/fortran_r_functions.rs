@@ -150,6 +150,7 @@ fn r_functions_complete() {
             || info
             || bound
             || r_alias_exported(base, &coverage, &ns);
+
         assert!(listed, "{n}");
     }
 }

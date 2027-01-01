@@ -8,6 +8,7 @@ from unittest import TestCase
 
 import pyrmathorthopoly as reference
 import pytest
+from pyrmathorthopoly import _ctypes_api
 from pyrmathorthopoly import _native_pyo3 as op
 from pyrmathorthopoly._evaluate import FUNCTIONS
 
@@ -23,9 +24,11 @@ def test_evaluation_bits(name: str) -> None:
         else ((0.5,) if name.startswith(("gen_laguerre", "gegenbauer")) else ())
     )
     for n in (0, 1, 2, 7, 60):
-        for x in (-1, -0.3, 0, 0.5, 1, 3):
+        # Float real inputs select the plain form; list calls have no ratio form.
+        for x in (-1.0, -0.3, 0.0, 0.5, 1.0, 3.0):
             args = (*params, x, n + 1) if "_all" in name else (n, *params, x)
             actual, expected = getattr(op, name)(*args), getattr(reference, name)(*args)
+            equal(expected, getattr(_ctypes_api, name)(*args))
             if not isinstance(actual, list | tuple):
                 actual, expected = [actual], [expected]
             equal([struct.pack("d", v) for v in actual], [struct.pack("d", v) for v in expected])
