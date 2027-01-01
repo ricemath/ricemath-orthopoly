@@ -4,6 +4,7 @@ import csv
 import json
 import re
 import sys
+import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -26,7 +27,11 @@ def render() -> dict[str, str]:
     for row in rows:
         name = ALIASES.get(row["function"], row["function"])
         signature = declarations.get(name, "")
-        params = [(p[:m.start()].strip(), m[0]) for p in signature.split(",") if p.strip() and (m := re.search(r"\w+$", p))]
+        params = [
+            (p[: m.start()].strip(), m[0])
+            for p in signature.split(",")
+            if p.strip() and (m := re.search(r"\w+$", p))
+        ]
         reals = [n for t, n in params if t == "double"]
         lists = [n for t, n in params if t == "const double *"]
         ratio = row["ratio"] != "-" and name + "_ratio" in declarations
@@ -47,7 +52,7 @@ def render() -> dict[str, str]:
                     else "The C binding has no matching adapter; list or structured inputs "
                     "need caller conversion storage and the library allocates none."
                     if signature
-                    else "No matching C binding; this operation is available only in the compiled backend."
+                    else "No matching C binding; the compiled backend may provide this operation."
                 )
                 exceptions.append(f"| `{name}` | {form} | {reason} |")
     source = (
@@ -80,6 +85,13 @@ def render() -> dict[str, str]:
         + "\n"
         + source[source.index("\n# C form aliases") :]
     )
+    source = subprocess.run(
+        ["ruff", "format", "--config", str(ROOT / "tools/lint/ruff.toml"), "-"],
+        input=source,
+        text=True,
+        capture_output=True,
+        check=True,
+    ).stdout
     return {"python/pyrmathorthopoly/_number_catalog.py": source, "python/README.md": text}
 
 

@@ -25,19 +25,19 @@ def _is_float32(value: object) -> bool:
     return module is not None and isinstance(value, module.float32)
 
 
-def _checked_float(value: int | Fraction | float) -> float:
+def _checked_float(value: Fraction | float) -> float:
     """Convert without losing any integer bits."""
     result = float(value)
-    if isinstance(value, int) or isinstance(value, Fraction) and value.denominator == 1:
-        if not math.isfinite(result) or int(result) != value:
-            message = "integer is not representable exactly as float"
-            raise ValueError(message)
+    integral = isinstance(value, int) or (isinstance(value, Fraction) and value.denominator == 1)
+    if integral and (not math.isfinite(result) or int(result) != value):
+        message = "integer is not representable exactly as float"
+        raise ValueError(message)
     return result
 
 
 def _single(value: object) -> float:
     """Reject a finite value that overflows the single precision input range."""
-    number = float(value)
+    number = _checked_float(value) if isinstance(value, int | Fraction) else float(value)
     result = ct.c_float(number).value
     if math.isfinite(number) and not math.isfinite(result):
         message = "input is above the range of f32"
@@ -87,6 +87,21 @@ def _ratio_call(name: str, entry: dict, bound: inspect.BoundArguments) -> object
     return values[0] if len(values) == 1 else values
 
 
+def _mixed(value: object) -> object:
+    """Convert exact arguments beside floats, preserving measured objects."""
+    return _checked_float(value) if isinstance(value, int | Fraction) else value
+
+
+def _convert(
+    bound: inspect.BoundArguments, reals: list[str], lists: list[str], convert: Callable
+) -> None:
+    """Convert each real input while retaining the existing call signature."""
+    for name in reals:
+        bound.arguments[name] = convert(bound.arguments[name])
+    for name in lists:
+        bound.arguments[name] = [convert(value) for value in bound.arguments[name]]
+
+
 def _wrap(name: str, original: Callable, public: dict[str, Any], entry: dict) -> Callable:
     """Build one dispatcher without changing its parameter names or defaults."""
     signature = inspect.signature(original)
@@ -113,28 +128,20 @@ def _wrap(name: str, original: Callable, public: dict[str, Any], entry: dict) ->
             return original(*args, **kwargs)
         single = explicit or all(_is_float32(v) for v in values)
         exact = any(isinstance(v, int | Fraction) for v in values)
-        if single:
-            for n in real_names:
-                bound.arguments[n] = _single(bound.arguments[n])
-            for n in list_names:
-                bound.arguments[n] = [_single(v) for v in bound.arguments[n]]
+        if single and all(isinstance(v, int | Fraction | float) or _is_float32(v) for v in values):
+            _convert(bound, real_names, list_names, _single)
             target = original if explicit else public.get(base + "_f32")
             if target is None or not entry["f32"]:
                 message = f"{base} has no f32 form; see Number types"
                 raise TypeError(message)
             return target(*bound.args, **bound.kwargs)
-        if exact and entry["ratio"] and all(isinstance(v, int | Fraction) for v in values):
+        if exact and all(isinstance(v, int | Fraction) for v in values):
+            if not entry["ratio"]:
+                message = f"{base} has no ratio form; see Number types"
+                raise TypeError(message)
             return _ratio_call(base, entry, bound)
         if exact:
-            for n in real_names:
-                v = bound.arguments[n]
-                if isinstance(v, int | Fraction):
-                    bound.arguments[n] = _checked_float(v)
-            for n in list_names:
-                bound.arguments[n] = [
-                    _checked_float(v) if isinstance(v, int | Fraction) else v
-                    for v in bound.arguments[n]
-                ]
+            _convert(bound, real_names, list_names, _mixed)
         return original(*bound.args, **bound.kwargs)
 
     dispatch.__signature__ = signature

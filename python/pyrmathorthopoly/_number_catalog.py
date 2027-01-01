@@ -3,355 +3,154 @@
 
 CATALOG = {
     "assoc_legendre_p": {
-        "reals": [
-            "x",
-            "*out"
-        ],
+        "reals": ["x"],
         "lists": [],
         "f32": True,
         "ratio": True,
         "params": [
-            [
-                "size_t",
-                "l"
-            ],
-            [
-                "size_t",
-                "m"
-            ],
-            [
-                "double",
-                "x"
-            ],
-            [
-                "int32_t",
-                "phase"
-            ],
-            [
-                "double",
-                "*out"
-            ],
-            [
-                "rm_orthopoly_error",
-                "*detail"
-            ]
+            ["size_t", "l"],
+            ["size_t", "m"],
+            ["double", "x"],
+            ["int32_t", "phase"],
+            ["double *", "out"],
+            ["rm_orthopoly_error *", "detail"],
         ],
-        "example": "2, 0, 0.5_f64, Phase::CondonShortley"
+        "example": "2, 0, 0.5_f64, Phase::CondonShortley",
     },
     "assoc_legendre_p_orthonormal": {
-        "reals": [
-            "x",
-            "*out"
-        ],
+        "reals": ["x"],
         "lists": [],
         "f32": True,
         "ratio": True,
         "params": [
-            [
-                "size_t",
-                "l"
-            ],
-            [
-                "size_t",
-                "m"
-            ],
-            [
-                "double",
-                "x"
-            ],
-            [
-                "int32_t",
-                "phase"
-            ],
-            [
-                "double",
-                "*out"
-            ],
-            [
-                "rm_orthopoly_error",
-                "*detail"
-            ]
+            ["size_t", "l"],
+            ["size_t", "m"],
+            ["double", "x"],
+            ["int32_t", "phase"],
+            ["double *", "out"],
+            ["rm_orthopoly_error *", "detail"],
         ],
-        "example": "0, 0, 0.3_f64, Phase::Omitted"
+        "example": "0, 0, 0.3_f64, Phase::Omitted",
     },
     "assoc_legendre_p_schmidt": {
-        "reals": [
-            "x",
-            "*out"
-        ],
+        "reals": ["x"],
         "lists": [],
         "f32": True,
         "ratio": True,
         "params": [
-            [
-                "size_t",
-                "l"
-            ],
-            [
-                "size_t",
-                "m"
-            ],
-            [
-                "double",
-                "x"
-            ],
-            [
-                "int32_t",
-                "phase"
-            ],
-            [
-                "double",
-                "*out"
-            ],
-            [
-                "rm_orthopoly_error",
-                "*detail"
-            ]
+            ["size_t", "l"],
+            ["size_t", "m"],
+            ["double", "x"],
+            ["int32_t", "phase"],
+            ["double *", "out"],
+            ["rm_orthopoly_error *", "detail"],
         ],
-        "example": "2, 0, 0.5_f64, Phase::Omitted"
+        "example": "2, 0, 0.5_f64, Phase::Omitted",
     },
     "assoc_legendre_p_with_dtheta": {
-        "reals": [
-            "theta",
-            "*value",
-            "*dtheta"
-        ],
+        "reals": ["theta"],
         "lists": [],
         "f32": True,
         "ratio": True,
         "params": [
-            [
-                "size_t",
-                "l"
-            ],
-            [
-                "size_t",
-                "m"
-            ],
-            [
-                "double",
-                "theta"
-            ],
-            [
-                "int32_t",
-                "phase"
-            ],
-            [
-                "double",
-                "*value"
-            ],
-            [
-                "double",
-                "*dtheta"
-            ],
-            [
-                "rm_orthopoly_error",
-                "*detail"
-            ]
+            ["size_t", "l"],
+            ["size_t", "m"],
+            ["double", "theta"],
+            ["int32_t", "phase"],
+            ["double *", "value"],
+            ["double *", "dtheta"],
+            ["rm_orthopoly_error *", "detail"],
         ],
-        "example": "1, 1, 0.0_f64, Phase::Omitted"
+        "example": "1, 1, 0.0_f64, Phase::Omitted",
     },
     "assoc_legendre_p_orthonormal_with_dtheta": {
-        "reals": [
-            "theta",
-            "*value",
-            "*dtheta"
-        ],
+        "reals": ["theta"],
         "lists": [],
         "f32": True,
         "ratio": True,
         "params": [
-            [
-                "size_t",
-                "l"
-            ],
-            [
-                "size_t",
-                "m"
-            ],
-            [
-                "double",
-                "theta"
-            ],
-            [
-                "int32_t",
-                "phase"
-            ],
-            [
-                "double",
-                "*value"
-            ],
-            [
-                "double",
-                "*dtheta"
-            ],
-            [
-                "rm_orthopoly_error",
-                "*detail"
-            ]
+            ["size_t", "l"],
+            ["size_t", "m"],
+            ["double", "theta"],
+            ["int32_t", "phase"],
+            ["double *", "value"],
+            ["double *", "dtheta"],
+            ["rm_orthopoly_error *", "detail"],
         ],
-        "example": "0, 0, 1.0_f64, Phase::Omitted"
+        "example": "0, 0, 1.0_f64, Phase::Omitted",
     },
     "assoc_legendre_p_schmidt_with_dtheta": {
-        "reals": [
-            "theta",
-            "*value",
-            "*dtheta"
-        ],
+        "reals": ["theta"],
         "lists": [],
         "f32": True,
         "ratio": True,
         "params": [
-            [
-                "size_t",
-                "l"
-            ],
-            [
-                "size_t",
-                "m"
-            ],
-            [
-                "double",
-                "theta"
-            ],
-            [
-                "int32_t",
-                "phase"
-            ],
-            [
-                "double",
-                "*value"
-            ],
-            [
-                "double",
-                "*dtheta"
-            ],
-            [
-                "rm_orthopoly_error",
-                "*detail"
-            ]
+            ["size_t", "l"],
+            ["size_t", "m"],
+            ["double", "theta"],
+            ["int32_t", "phase"],
+            ["double *", "value"],
+            ["double *", "dtheta"],
+            ["rm_orthopoly_error *", "detail"],
         ],
-        "example": "0, 0, 1.0_f64, Phase::Omitted"
+        "example": "0, 0, 1.0_f64, Phase::Omitted",
     },
     "assoc_legendre_p_all": {
-        "reals": [
-            "x",
-            "*out"
-        ],
+        "reals": ["x"],
         "lists": [],
         "f32": True,
         "ratio": False,
         "params": [],
-        "example": "2, 0.5, Phase::Omitted, &mut [0.0; 6]"
+        "example": "2, 0.5, Phase::Omitted, &mut [0.0; 6]",
     },
     "assoc_legendre_p_orthonormal_all": {
-        "reals": [
-            "x",
-            "*out"
-        ],
+        "reals": ["x"],
         "lists": [],
         "f32": True,
         "ratio": False,
         "params": [],
-        "example": "2, 0.5, Phase::Omitted, &mut [0.0; 6]"
+        "example": "2, 0.5, Phase::Omitted, &mut [0.0; 6]",
     },
     "assoc_legendre_p_schmidt_all": {
-        "reals": [
-            "x",
-            "*out"
-        ],
+        "reals": ["x"],
         "lists": [],
         "f32": True,
         "ratio": False,
         "params": [],
-        "example": "2, 0.5, Phase::Omitted, &mut [0.0; 6]"
+        "example": "2, 0.5, Phase::Omitted, &mut [0.0; 6]",
     },
     "complex_spherical_harmonic": {
-        "reals": [
-            "theta",
-            "phi",
-            "*re",
-            "*im"
-        ],
+        "reals": ["theta", "phi"],
         "lists": [],
         "f32": True,
         "ratio": True,
         "params": [
-            [
-                "size_t",
-                "l"
-            ],
-            [
-                "ptrdiff_t",
-                "m"
-            ],
-            [
-                "double",
-                "theta"
-            ],
-            [
-                "double",
-                "phi"
-            ],
-            [
-                "int32_t",
-                "phase"
-            ],
-            [
-                "double",
-                "*re"
-            ],
-            [
-                "double",
-                "*im"
-            ],
-            [
-                "rm_orthopoly_error",
-                "*detail"
-            ]
+            ["size_t", "l"],
+            ["ptrdiff_t", "m"],
+            ["double", "theta"],
+            ["double", "phi"],
+            ["int32_t", "phase"],
+            ["double *", "re"],
+            ["double *", "im"],
+            ["rm_orthopoly_error *", "detail"],
         ],
-        "example": "0, 0, 0.7_f64, 0.2, Phase::CondonShortley"
+        "example": "0, 0, 0.7_f64, 0.2, Phase::CondonShortley",
     },
     "real_spherical_harmonic": {
-        "reals": [
-            "theta",
-            "phi",
-            "*out"
-        ],
+        "reals": ["theta", "phi"],
         "lists": [],
         "f32": True,
         "ratio": True,
         "params": [
-            [
-                "size_t",
-                "l"
-            ],
-            [
-                "ptrdiff_t",
-                "m"
-            ],
-            [
-                "double",
-                "theta"
-            ],
-            [
-                "double",
-                "phi"
-            ],
-            [
-                "int32_t",
-                "phase"
-            ],
-            [
-                "double",
-                "*out"
-            ],
-            [
-                "rm_orthopoly_error",
-                "*detail"
-            ]
+            ["size_t", "l"],
+            ["ptrdiff_t", "m"],
+            ["double", "theta"],
+            ["double", "phi"],
+            ["int32_t", "phase"],
+            ["double *", "out"],
+            ["rm_orthopoly_error *", "detail"],
         ],
-        "example": "0, 0, 0.7_f64, 0.2, Phase::CondonShortley"
+        "example": "0, 0, 0.7_f64, 0.2, Phase::CondonShortley",
     },
     "eval_batch": {
         "reals": [],
@@ -359,7 +158,7 @@ CATALOG = {
         "f32": False,
         "ratio": False,
         "params": [],
-        "example": "-"
+        "example": "-",
     },
     "chebyshev_series_batch": {
         "reals": [],
@@ -367,7 +166,7 @@ CATALOG = {
         "f32": False,
         "ratio": False,
         "params": [],
-        "example": "&[1.0, 2.0], &[0.5], &mut [0.0; 1]"
+        "example": "&[1.0, 2.0], &[0.5], &mut [0.0; 1]",
     },
     "legendre_series_batch": {
         "reals": [],
@@ -375,7 +174,7 @@ CATALOG = {
         "f32": False,
         "ratio": False,
         "params": [],
-        "example": "&[1.0, 2.0], &[0.5], &mut [0.0; 1]"
+        "example": "&[1.0, 2.0], &[0.5], &mut [0.0; 1]",
     },
     "batch_kernel": {
         "reals": [],
@@ -383,1075 +182,537 @@ CATALOG = {
         "f32": False,
         "ratio": False,
         "params": [],
-        "example": ""
+        "example": "",
     },
     "chebyshev_t": {
-        "reals": [
-            "x",
-            "*out"
-        ],
+        "reals": ["x"],
         "lists": [],
         "f32": True,
         "ratio": True,
         "params": [
-            [
-                "size_t",
-                "n"
-            ],
-            [
-                "double",
-                "x"
-            ],
-            [
-                "double",
-                "*out"
-            ],
-            [
-                "rm_orthopoly_error",
-                "*detail"
-            ]
+            ["size_t", "n"],
+            ["double", "x"],
+            ["double *", "out"],
+            ["rm_orthopoly_error *", "detail"],
         ],
-        "example": "3, 0.5_f64"
+        "example": "3, 0.5_f64",
     },
     "chebyshev_t_with_derivative": {
-        "reals": [
-            "x",
-            "*value",
-            "*derivative"
-        ],
+        "reals": ["x"],
         "lists": [],
         "f32": True,
         "ratio": True,
         "params": [
-            [
-                "size_t",
-                "n"
-            ],
-            [
-                "double",
-                "x"
-            ],
-            [
-                "double",
-                "*value"
-            ],
-            [
-                "double",
-                "*derivative"
-            ],
-            [
-                "rm_orthopoly_error",
-                "*detail"
-            ]
+            ["size_t", "n"],
+            ["double", "x"],
+            ["double *", "value"],
+            ["double *", "derivative"],
+            ["rm_orthopoly_error *", "detail"],
         ],
-        "example": "3, 1.0_f64"
+        "example": "3, 1.0_f64",
     },
     "chebyshev_t_all": {
-        "reals": [
-            "x",
-            "*out"
-        ],
+        "reals": ["x"],
         "lists": [],
         "f32": True,
         "ratio": False,
         "params": [],
-        "example": "0.5, &mut [0.0; 3]"
+        "example": "0.5, &mut [0.0; 3]",
     },
     "chebyshev_u": {
-        "reals": [
-            "x",
-            "*out"
-        ],
+        "reals": ["x"],
         "lists": [],
         "f32": True,
         "ratio": True,
         "params": [
-            [
-                "size_t",
-                "n"
-            ],
-            [
-                "double",
-                "x"
-            ],
-            [
-                "double",
-                "*out"
-            ],
-            [
-                "rm_orthopoly_error",
-                "*detail"
-            ]
+            ["size_t", "n"],
+            ["double", "x"],
+            ["double *", "out"],
+            ["rm_orthopoly_error *", "detail"],
         ],
-        "example": "2, 0.5_f64"
+        "example": "2, 0.5_f64",
     },
     "chebyshev_u_with_derivative": {
-        "reals": [
-            "x",
-            "*value",
-            "*derivative"
-        ],
+        "reals": ["x"],
         "lists": [],
         "f32": True,
         "ratio": True,
         "params": [
-            [
-                "size_t",
-                "n"
-            ],
-            [
-                "double",
-                "x"
-            ],
-            [
-                "double",
-                "*value"
-            ],
-            [
-                "double",
-                "*derivative"
-            ],
-            [
-                "rm_orthopoly_error",
-                "*detail"
-            ]
+            ["size_t", "n"],
+            ["double", "x"],
+            ["double *", "value"],
+            ["double *", "derivative"],
+            ["rm_orthopoly_error *", "detail"],
         ],
-        "example": "2, 1.0_f64"
+        "example": "2, 1.0_f64",
     },
     "chebyshev_u_all": {
-        "reals": [
-            "x",
-            "*out"
-        ],
+        "reals": ["x"],
         "lists": [],
         "f32": True,
         "ratio": False,
         "params": [],
-        "example": "0.5, &mut [0.0; 3]"
+        "example": "0.5, &mut [0.0; 3]",
     },
     "stieltjes": {
-        "reals": [
-            "*alpha",
-            "*beta",
-            "*work"
-        ],
-        "lists": [],
+        "reals": [],
+        "lists": ["nodes", "weights"],
         "f32": True,
         "ratio": False,
         "params": [],
-        "example": "&[0.5], &[1.0], &mut [0.0; 1], &mut [0.0; 1], &mut [0.0; 2]"
+        "example": "&[0.5], &[1.0], &mut [0.0; 1], &mut [0.0; 1], &mut [0.0; 2]",
     },
     "lanczos": {
-        "reals": [
-            "*alpha",
-            "*beta",
-            "*work"
-        ],
-        "lists": [],
+        "reals": [],
+        "lists": ["nodes", "weights"],
         "f32": True,
         "ratio": False,
         "params": [],
-        "example": "&[0.5], &[1.0], &mut [0.0; 1], &mut [0.0; 1], &mut [0.0; 2]"
+        "example": "&[0.5], &[1.0], &mut [0.0; 1], &mut [0.0; 1], &mut [0.0; 2]",
     },
     "gauss_chebyshev_t": {
-        "reals": [
-            "*nodes",
-            "*weights"
-        ],
+        "reals": [],
         "lists": [],
         "f32": True,
         "ratio": False,
         "params": [],
-        "example": ""
+        "example": "",
     },
     "gauss_chebyshev_u": {
-        "reals": [
-            "*nodes",
-            "*weights"
-        ],
+        "reals": [],
         "lists": [],
         "f32": True,
         "ratio": False,
         "params": [],
-        "example": ""
+        "example": "",
     },
     "gauss_hermite": {
-        "reals": [
-            "*nodes",
-            "*weights",
-            "*work"
-        ],
+        "reals": [],
         "lists": [],
         "f32": True,
         "ratio": False,
         "params": [],
-        "example": ""
+        "example": "",
     },
     "gauss_hermite_e": {
-        "reals": [
-            "*nodes",
-            "*weights",
-            "*work"
-        ],
+        "reals": [],
         "lists": [],
         "f32": True,
         "ratio": False,
         "params": [],
-        "example": ""
+        "example": "",
     },
     "gauss_laguerre": {
-        "reals": [
-            "*nodes",
-            "*weights",
-            "*work"
-        ],
+        "reals": [],
         "lists": [],
         "f32": True,
         "ratio": False,
         "params": [],
-        "example": ""
+        "example": "",
     },
     "gauss_gen_laguerre": {
-        "reals": [
-            "alpha",
-            "*nodes",
-            "*weights",
-            "*work"
-        ],
+        "reals": ["alpha"],
         "lists": [],
         "f32": True,
         "ratio": False,
         "params": [],
-        "example": "0.5, &mut [0.0; 2], &mut [0.0; 2], &mut [0.0; 2]"
+        "example": "0.5, &mut [0.0; 2], &mut [0.0; 2], &mut [0.0; 2]",
     },
     "gauss_gegenbauer": {
-        "reals": [
-            "lambda",
-            "*nodes",
-            "*weights",
-            "*work"
-        ],
+        "reals": ["lambda"],
         "lists": [],
         "f32": True,
         "ratio": False,
         "params": [],
-        "example": "1.0, &mut [0.0; 2], &mut [0.0; 2], &mut [0.0; 2]"
+        "example": "1.0, &mut [0.0; 2], &mut [0.0; 2], &mut [0.0; 2]",
     },
     "gauss_jacobi": {
-        "reals": [
-            "alpha",
-            "beta",
-            "*nodes",
-            "*weights",
-            "*work"
-        ],
+        "reals": ["alpha", "beta"],
         "lists": [],
         "f32": True,
         "ratio": False,
         "params": [],
-        "example": "0.5, 0.5, &mut [0.0; 2], &mut [0.0; 2], &mut [0.0; 2]"
+        "example": "0.5, 0.5, &mut [0.0; 2], &mut [0.0; 2], &mut [0.0; 2]",
     },
     "gauss_legendre": {
-        "reals": [
-            "*nodes",
-            "*weights"
-        ],
+        "reals": [],
         "lists": [],
         "f32": True,
         "ratio": False,
         "params": [],
-        "example": ""
+        "example": "",
     },
     "gauss_lobatto_legendre": {
-        "reals": [
-            "*nodes",
-            "*weights"
-        ],
+        "reals": [],
         "lists": [],
         "f32": True,
         "ratio": False,
         "params": [],
-        "example": ""
+        "example": "",
     },
     "gauss_radau_legendre": {
-        "reals": [
-            "*nodes",
-            "*weights"
-        ],
+        "reals": [],
         "lists": [],
         "f32": True,
         "ratio": False,
         "params": [],
-        "example": ""
+        "example": "",
     },
     "gegenbauer_c": {
-        "reals": [
-            "lambda",
-            "x",
-            "*out"
-        ],
+        "reals": ["lambda", "x"],
         "lists": [],
         "f32": True,
         "ratio": True,
         "params": [
-            [
-                "size_t",
-                "n"
-            ],
-            [
-                "double",
-                "lambda"
-            ],
-            [
-                "double",
-                "x"
-            ],
-            [
-                "double",
-                "*out"
-            ],
-            [
-                "rm_orthopoly_error",
-                "*detail"
-            ]
+            ["size_t", "n"],
+            ["double", "lambda"],
+            ["double", "x"],
+            ["double *", "out"],
+            ["rm_orthopoly_error *", "detail"],
         ],
-        "example": "1, 1.0, 1.0_f64"
+        "example": "1, 1.0, 1.0_f64",
     },
     "gegenbauer_c_with_derivative": {
-        "reals": [
-            "lambda",
-            "x",
-            "*value",
-            "*derivative"
-        ],
+        "reals": ["lambda", "x"],
         "lists": [],
         "f32": True,
         "ratio": True,
         "params": [
-            [
-                "size_t",
-                "n"
-            ],
-            [
-                "double",
-                "lambda"
-            ],
-            [
-                "double",
-                "x"
-            ],
-            [
-                "double",
-                "*value"
-            ],
-            [
-                "double",
-                "*derivative"
-            ],
-            [
-                "rm_orthopoly_error",
-                "*detail"
-            ]
+            ["size_t", "n"],
+            ["double", "lambda"],
+            ["double", "x"],
+            ["double *", "value"],
+            ["double *", "derivative"],
+            ["rm_orthopoly_error *", "detail"],
         ],
-        "example": "1, 1.0, 1.0_f64"
+        "example": "1, 1.0, 1.0_f64",
     },
     "gegenbauer_c_all": {
-        "reals": [
-            "lambda",
-            "x",
-            "*out"
-        ],
+        "reals": ["lambda", "x"],
         "lists": [],
         "f32": True,
         "ratio": False,
         "params": [],
-        "example": "1.0, 0.5, &mut [0.0; 3]"
+        "example": "1.0, 0.5, &mut [0.0; 3]",
     },
     "gauss_from_recurrence": {
-        "reals": [
-            "*nodes",
-            "*weights",
-            "*work"
-        ],
-        "lists": [],
+        "reals": [],
+        "lists": ["alpha", "beta"],
         "f32": True,
         "ratio": False,
         "params": [],
-        "example": "&[0.5], &[1.0], &mut [0.0; 1], &mut [0.0; 1], &mut [0.0; 1]"
+        "example": "&[0.5], &[1.0], &mut [0.0; 1], &mut [0.0; 1], &mut [0.0; 1]",
     },
     "hermite_h": {
-        "reals": [
-            "x",
-            "*out"
-        ],
+        "reals": ["x"],
         "lists": [],
         "f32": True,
         "ratio": True,
         "params": [
-            [
-                "size_t",
-                "n"
-            ],
-            [
-                "double",
-                "x"
-            ],
-            [
-                "double",
-                "*out"
-            ],
-            [
-                "rm_orthopoly_error",
-                "*detail"
-            ]
+            ["size_t", "n"],
+            ["double", "x"],
+            ["double *", "out"],
+            ["rm_orthopoly_error *", "detail"],
         ],
-        "example": "2, 1.0_f64"
+        "example": "2, 1.0_f64",
     },
     "hermite_h_with_derivative": {
-        "reals": [
-            "x",
-            "*value",
-            "*derivative"
-        ],
+        "reals": ["x"],
         "lists": [],
         "f32": True,
         "ratio": True,
         "params": [
-            [
-                "size_t",
-                "n"
-            ],
-            [
-                "double",
-                "x"
-            ],
-            [
-                "double",
-                "*value"
-            ],
-            [
-                "double",
-                "*derivative"
-            ],
-            [
-                "rm_orthopoly_error",
-                "*detail"
-            ]
+            ["size_t", "n"],
+            ["double", "x"],
+            ["double *", "value"],
+            ["double *", "derivative"],
+            ["rm_orthopoly_error *", "detail"],
         ],
-        "example": "2, 1.0_f64"
+        "example": "2, 1.0_f64",
     },
     "hermite_h_all": {
-        "reals": [
-            "x",
-            "*out"
-        ],
+        "reals": ["x"],
         "lists": [],
         "f32": True,
         "ratio": False,
         "params": [],
-        "example": "0.5, &mut [0.0; 3]"
+        "example": "0.5, &mut [0.0; 3]",
     },
     "hermite_he": {
-        "reals": [
-            "x",
-            "*out"
-        ],
+        "reals": ["x"],
         "lists": [],
         "f32": True,
         "ratio": True,
         "params": [
-            [
-                "size_t",
-                "n"
-            ],
-            [
-                "double",
-                "x"
-            ],
-            [
-                "double",
-                "*out"
-            ],
-            [
-                "rm_orthopoly_error",
-                "*detail"
-            ]
+            ["size_t", "n"],
+            ["double", "x"],
+            ["double *", "out"],
+            ["rm_orthopoly_error *", "detail"],
         ],
-        "example": "2, 1.0_f64"
+        "example": "2, 1.0_f64",
     },
     "hermite_he_with_derivative": {
-        "reals": [
-            "x",
-            "*value",
-            "*derivative"
-        ],
+        "reals": ["x"],
         "lists": [],
         "f32": True,
         "ratio": True,
         "params": [
-            [
-                "size_t",
-                "n"
-            ],
-            [
-                "double",
-                "x"
-            ],
-            [
-                "double",
-                "*value"
-            ],
-            [
-                "double",
-                "*derivative"
-            ],
-            [
-                "rm_orthopoly_error",
-                "*detail"
-            ]
+            ["size_t", "n"],
+            ["double", "x"],
+            ["double *", "value"],
+            ["double *", "derivative"],
+            ["rm_orthopoly_error *", "detail"],
         ],
-        "example": "2, 1.0_f64"
+        "example": "2, 1.0_f64",
     },
     "hermite_he_all": {
-        "reals": [
-            "x",
-            "*out"
-        ],
+        "reals": ["x"],
         "lists": [],
         "f32": True,
         "ratio": False,
         "params": [],
-        "example": "0.5, &mut [0.0; 3]"
+        "example": "0.5, &mut [0.0; 3]",
     },
     "jacobi_p": {
-        "reals": [
-            "alpha",
-            "beta",
-            "x",
-            "*out"
-        ],
+        "reals": ["alpha", "beta", "x"],
         "lists": [],
         "f32": True,
         "ratio": True,
         "params": [
-            [
-                "size_t",
-                "n"
-            ],
-            [
-                "double",
-                "alpha"
-            ],
-            [
-                "double",
-                "beta"
-            ],
-            [
-                "double",
-                "x"
-            ],
-            [
-                "double",
-                "*out"
-            ],
-            [
-                "rm_orthopoly_error",
-                "*detail"
-            ]
+            ["size_t", "n"],
+            ["double", "alpha"],
+            ["double", "beta"],
+            ["double", "x"],
+            ["double *", "out"],
+            ["rm_orthopoly_error *", "detail"],
         ],
-        "example": "1, 0.0, 0.0, 1.0_f64"
+        "example": "1, 0.0, 0.0, 1.0_f64",
     },
     "jacobi_p_with_derivative": {
-        "reals": [
-            "alpha",
-            "beta",
-            "x",
-            "*value",
-            "*derivative"
-        ],
+        "reals": ["alpha", "beta", "x"],
         "lists": [],
         "f32": True,
         "ratio": True,
         "params": [
-            [
-                "size_t",
-                "n"
-            ],
-            [
-                "double",
-                "alpha"
-            ],
-            [
-                "double",
-                "beta"
-            ],
-            [
-                "double",
-                "x"
-            ],
-            [
-                "double",
-                "*value"
-            ],
-            [
-                "double",
-                "*derivative"
-            ],
-            [
-                "rm_orthopoly_error",
-                "*detail"
-            ]
+            ["size_t", "n"],
+            ["double", "alpha"],
+            ["double", "beta"],
+            ["double", "x"],
+            ["double *", "value"],
+            ["double *", "derivative"],
+            ["rm_orthopoly_error *", "detail"],
         ],
-        "example": "1, 0.0, 0.0, 1.0_f64"
+        "example": "1, 0.0, 0.0, 1.0_f64",
     },
     "jacobi_p_all": {
-        "reals": [
-            "alpha",
-            "beta",
-            "x",
-            "*out"
-        ],
+        "reals": ["alpha", "beta", "x"],
         "lists": [],
         "f32": True,
         "ratio": False,
         "params": [],
-        "example": "0.0, 0.0, 0.5, &mut [0.0; 3]"
+        "example": "0.0, 0.0, 0.5, &mut [0.0; 3]",
     },
     "laguerre_l": {
-        "reals": [
-            "x",
-            "*out"
-        ],
+        "reals": ["x"],
         "lists": [],
         "f32": True,
         "ratio": True,
         "params": [
-            [
-                "size_t",
-                "n"
-            ],
-            [
-                "double",
-                "x"
-            ],
-            [
-                "double",
-                "*out"
-            ],
-            [
-                "rm_orthopoly_error",
-                "*detail"
-            ]
+            ["size_t", "n"],
+            ["double", "x"],
+            ["double *", "out"],
+            ["rm_orthopoly_error *", "detail"],
         ],
-        "example": "2, 1.0_f64"
+        "example": "2, 1.0_f64",
     },
     "laguerre_l_with_derivative": {
-        "reals": [
-            "x",
-            "*value",
-            "*derivative"
-        ],
+        "reals": ["x"],
         "lists": [],
         "f32": True,
         "ratio": True,
         "params": [
-            [
-                "size_t",
-                "n"
-            ],
-            [
-                "double",
-                "x"
-            ],
-            [
-                "double",
-                "*value"
-            ],
-            [
-                "double",
-                "*derivative"
-            ],
-            [
-                "rm_orthopoly_error",
-                "*detail"
-            ]
+            ["size_t", "n"],
+            ["double", "x"],
+            ["double *", "value"],
+            ["double *", "derivative"],
+            ["rm_orthopoly_error *", "detail"],
         ],
-        "example": "2, 1.0_f64"
+        "example": "2, 1.0_f64",
     },
     "laguerre_l_all": {
-        "reals": [
-            "x",
-            "*out"
-        ],
+        "reals": ["x"],
         "lists": [],
         "f32": True,
         "ratio": False,
         "params": [],
-        "example": "0.5, &mut [0.0; 3]"
+        "example": "0.5, &mut [0.0; 3]",
     },
     "gen_laguerre_l": {
-        "reals": [
-            "alpha",
-            "x",
-            "*out"
-        ],
+        "reals": ["alpha", "x"],
         "lists": [],
         "f32": True,
         "ratio": True,
         "params": [
-            [
-                "size_t",
-                "n"
-            ],
-            [
-                "double",
-                "alpha"
-            ],
-            [
-                "double",
-                "x"
-            ],
-            [
-                "double",
-                "*out"
-            ],
-            [
-                "rm_orthopoly_error",
-                "*detail"
-            ]
+            ["size_t", "n"],
+            ["double", "alpha"],
+            ["double", "x"],
+            ["double *", "out"],
+            ["rm_orthopoly_error *", "detail"],
         ],
-        "example": "2, 1.0_f64, 1.0"
+        "example": "2, 1.0_f64, 1.0",
     },
     "gen_laguerre_l_with_derivative": {
-        "reals": [
-            "alpha",
-            "x",
-            "*value",
-            "*derivative"
-        ],
+        "reals": ["alpha", "x"],
         "lists": [],
         "f32": True,
         "ratio": True,
         "params": [
-            [
-                "size_t",
-                "n"
-            ],
-            [
-                "double",
-                "alpha"
-            ],
-            [
-                "double",
-                "x"
-            ],
-            [
-                "double",
-                "*value"
-            ],
-            [
-                "double",
-                "*derivative"
-            ],
-            [
-                "rm_orthopoly_error",
-                "*detail"
-            ]
+            ["size_t", "n"],
+            ["double", "alpha"],
+            ["double", "x"],
+            ["double *", "value"],
+            ["double *", "derivative"],
+            ["rm_orthopoly_error *", "detail"],
         ],
-        "example": "2, 1.0_f64, 1.0"
+        "example": "2, 1.0_f64, 1.0",
     },
     "gen_laguerre_l_all": {
-        "reals": [
-            "alpha",
-            "x",
-            "*out"
-        ],
+        "reals": ["alpha", "x"],
         "lists": [],
         "f32": True,
         "ratio": False,
         "params": [],
-        "example": "1.0, 0.5, &mut [0.0; 3]"
+        "example": "1.0, 0.5, &mut [0.0; 3]",
     },
     "legendre_p": {
-        "reals": [
-            "x",
-            "*out"
-        ],
+        "reals": ["x"],
         "lists": [],
         "f32": True,
         "ratio": True,
         "params": [
-            [
-                "size_t",
-                "n"
-            ],
-            [
-                "double",
-                "x"
-            ],
-            [
-                "double",
-                "*out"
-            ],
-            [
-                "rm_orthopoly_error",
-                "*detail"
-            ]
+            ["size_t", "n"],
+            ["double", "x"],
+            ["double *", "out"],
+            ["rm_orthopoly_error *", "detail"],
         ],
-        "example": "2, 0.5_f64"
+        "example": "2, 0.5_f64",
     },
     "legendre_p_with_derivative": {
-        "reals": [
-            "x",
-            "*value",
-            "*derivative"
-        ],
+        "reals": ["x"],
         "lists": [],
         "f32": True,
         "ratio": True,
         "params": [
-            [
-                "size_t",
-                "n"
-            ],
-            [
-                "double",
-                "x"
-            ],
-            [
-                "double",
-                "*value"
-            ],
-            [
-                "double",
-                "*derivative"
-            ],
-            [
-                "rm_orthopoly_error",
-                "*detail"
-            ]
+            ["size_t", "n"],
+            ["double", "x"],
+            ["double *", "value"],
+            ["double *", "derivative"],
+            ["rm_orthopoly_error *", "detail"],
         ],
-        "example": "2, 1.0_f64"
+        "example": "2, 1.0_f64",
     },
     "legendre_p_all": {
-        "reals": [
-            "x",
-            "*out"
-        ],
+        "reals": ["x"],
         "lists": [],
         "f32": True,
         "ratio": False,
         "params": [],
-        "example": "0.5, &mut [0.0; 3]"
+        "example": "0.5, &mut [0.0; 3]",
     },
     "recurrence_coefficients": {
-        "reals": [
-            "a",
-            "b",
-            "*alpha",
-            "*beta"
-        ],
+        "reals": ["a", "b"],
         "lists": [],
         "f32": True,
         "ratio": False,
         "params": [],
-        "example": ""
+        "example": "",
     },
     "recurrence_table": {
-        "reals": [
-            "a",
-            "b",
-            "*alpha",
-            "*beta"
-        ],
+        "reals": ["a", "b"],
         "lists": [],
         "f32": True,
         "ratio": False,
         "params": [],
-        "example": ""
+        "example": "",
     },
     "chebyshev_series": {
-        "reals": [
-            "x",
-            "*out"
-        ],
-        "lists": [],
+        "reals": ["x"],
+        "lists": ["coeffs"],
         "f32": True,
         "ratio": False,
         "params": [],
-        "example": "&[1.0, 2.0, 3.0], 0.5_f64"
+        "example": "&[1.0, 2.0, 3.0], 0.5_f64",
     },
     "legendre_series": {
-        "reals": [
-            "x",
-            "*out"
-        ],
-        "lists": [],
+        "reals": ["x"],
+        "lists": ["coeffs"],
         "f32": True,
         "ratio": False,
         "params": [],
-        "example": "&[1.0, 2.0, 3.0], 0.5_f64"
+        "example": "&[1.0, 2.0, 3.0], 0.5_f64",
     },
     "zernike_radial": {
-        "reals": [
-            "rho",
-            "*out"
-        ],
+        "reals": ["rho"],
         "lists": [],
         "f32": True,
         "ratio": True,
         "params": [
-            [
-                "size_t",
-                "n"
-            ],
-            [
-                "ptrdiff_t",
-                "m"
-            ],
-            [
-                "double",
-                "rho"
-            ],
-            [
-                "double",
-                "*out"
-            ],
-            [
-                "rm_orthopoly_error",
-                "*detail"
-            ]
+            ["size_t", "n"],
+            ["ptrdiff_t", "m"],
+            ["double", "rho"],
+            ["double *", "out"],
+            ["rm_orthopoly_error *", "detail"],
         ],
-        "example": "2, 0, 0.5_f64"
+        "example": "2, 0, 0.5_f64",
     },
     "zernike_radial_with_derivative": {
-        "reals": [
-            "rho",
-            "*value",
-            "*derivative"
-        ],
+        "reals": ["rho"],
         "lists": [],
         "f32": True,
         "ratio": True,
         "params": [
-            [
-                "size_t",
-                "n"
-            ],
-            [
-                "ptrdiff_t",
-                "m"
-            ],
-            [
-                "double",
-                "rho"
-            ],
-            [
-                "double",
-                "*value"
-            ],
-            [
-                "double",
-                "*derivative"
-            ],
-            [
-                "rm_orthopoly_error",
-                "*detail"
-            ]
+            ["size_t", "n"],
+            ["ptrdiff_t", "m"],
+            ["double", "rho"],
+            ["double *", "value"],
+            ["double *", "derivative"],
+            ["rm_orthopoly_error *", "detail"],
         ],
-        "example": "2, 0, 0.5_f64"
+        "example": "2, 0, 0.5_f64",
     },
     "zernike": {
-        "reals": [
-            "rho",
-            "theta",
-            "*out"
-        ],
+        "reals": ["rho", "theta"],
         "lists": [],
         "f32": True,
         "ratio": True,
         "params": [
-            [
-                "size_t",
-                "n"
-            ],
-            [
-                "ptrdiff_t",
-                "m"
-            ],
-            [
-                "double",
-                "rho"
-            ],
-            [
-                "double",
-                "theta"
-            ],
-            [
-                "int32_t",
-                "norm"
-            ],
-            [
-                "double",
-                "*out"
-            ],
-            [
-                "rm_orthopoly_error",
-                "*detail"
-            ]
+            ["size_t", "n"],
+            ["ptrdiff_t", "m"],
+            ["double", "rho"],
+            ["double", "theta"],
+            ["int32_t", "norm"],
+            ["double *", "out"],
+            ["rm_orthopoly_error *", "detail"],
         ],
-        "example": "2, 0, 1.0_f64, 0.3, Normalisation::Unit"
+        "example": "2, 0, 1.0_f64, 0.3, Normalisation::Unit",
     },
     "zernike_with_gradient": {
-        "reals": [
-            "x",
-            "y",
-            "*value",
-            "*dx",
-            "*dy"
-        ],
+        "reals": ["x", "y"],
         "lists": [],
         "f32": True,
         "ratio": True,
         "params": [
-            [
-                "size_t",
-                "n"
-            ],
-            [
-                "ptrdiff_t",
-                "m"
-            ],
-            [
-                "double",
-                "x"
-            ],
-            [
-                "double",
-                "y"
-            ],
-            [
-                "int32_t",
-                "norm"
-            ],
-            [
-                "double",
-                "*value"
-            ],
-            [
-                "double",
-                "*dx"
-            ],
-            [
-                "double",
-                "*dy"
-            ],
-            [
-                "rm_orthopoly_error",
-                "*detail"
-            ]
+            ["size_t", "n"],
+            ["ptrdiff_t", "m"],
+            ["double", "x"],
+            ["double", "y"],
+            ["int32_t", "norm"],
+            ["double *", "value"],
+            ["double *", "dx"],
+            ["double *", "dy"],
+            ["rm_orthopoly_error *", "detail"],
         ],
-        "example": "1, 1, 0.5_f64, 0.25, Normalisation::Unit"
+        "example": "1, 1, 0.5_f64, 0.25, Normalisation::Unit",
     },
     "zernike_osa_to_nm": {
         "reals": [],
@@ -1459,7 +720,7 @@ CATALOG = {
         "f32": False,
         "ratio": False,
         "params": [],
-        "example": ""
+        "example": "",
     },
     "zernike_nm_to_osa": {
         "reals": [],
@@ -1467,7 +728,7 @@ CATALOG = {
         "f32": False,
         "ratio": False,
         "params": [],
-        "example": ""
+        "example": "",
     },
     "zernike_noll_to_nm": {
         "reals": [],
@@ -1475,7 +736,7 @@ CATALOG = {
         "f32": False,
         "ratio": False,
         "params": [],
-        "example": ""
+        "example": "",
     },
     "zernike_nm_to_noll": {
         "reals": [],
@@ -1483,33 +744,23 @@ CATALOG = {
         "f32": False,
         "ratio": False,
         "params": [],
-        "example": ""
+        "example": "",
     },
     "zernike_wavefront": {
-        "reals": [
-            "rho",
-            "theta",
-            "*out"
-        ],
-        "lists": [],
+        "reals": ["rho", "theta"],
+        "lists": ["coeffs"],
         "f32": True,
         "ratio": False,
         "params": [],
-        "example": "&[0.5_f64, 0.0, 0.0], IndexOrder::Osa, Normalisation::Unit, 0.3, 1.0"
+        "example": "&[0.5_f64, 0.0, 0.0], IndexOrder::Osa, Normalisation::Unit, 0.3, 1.0",
     },
     "zernike_wavefront_with_gradient": {
-        "reals": [
-            "x",
-            "y",
-            "*value",
-            "*dx",
-            "*dy"
-        ],
-        "lists": [],
+        "reals": ["x", "y"],
+        "lists": ["coeffs"],
         "f32": True,
         "ratio": False,
         "params": [],
-        "example": "&[0.0_f64, 0.0, 2.0], IndexOrder::Osa, Normalisation::Unit, 0.5, 0.0"
+        "example": "&[0.0_f64, 0.0, 2.0], IndexOrder::Osa, Normalisation::Unit, 0.5, 0.0",
     },
     "zernike_fit_work_len": {
         "reals": [],
@@ -1517,39 +768,32 @@ CATALOG = {
         "f32": False,
         "ratio": False,
         "params": [],
-        "example": ""
+        "example": "",
     },
     "zernike_fit": {
-        "reals": [
-            "*coeffs",
-            "*work"
-        ],
-        "lists": [],
+        "reals": [],
+        "lists": ["xs", "ys", "values"],
         "f32": True,
         "ratio": False,
         "params": [],
-        "example": "IndexOrder::Osa, Normalisation::Unit, &[0.0], &[0.0], &[1.0], &mut [0.0; 1], &mut [0.0; 4]"
+        "example": "IndexOrder::Osa, Normalisation::Unit, &[0.0], &[0.0], &[1.0], &mut [0.0; 1], &mut [0.0; 4]",
     },
     "zernike_rms": {
-        "reals": [
-            "*out"
-        ],
-        "lists": [],
+        "reals": [],
+        "lists": ["coeffs"],
         "f32": True,
         "ratio": False,
         "params": [],
-        "example": "&[7.0_f64, 3.0, 4.0], IndexOrder::Osa, Normalisation::Orthonormal"
+        "example": "&[7.0_f64, 3.0, 4.0], IndexOrder::Osa, Normalisation::Orthonormal",
     },
     "zernike_rms_total": {
-        "reals": [
-            "*out"
-        ],
-        "lists": [],
+        "reals": [],
+        "lists": ["coeffs"],
         "f32": True,
         "ratio": False,
         "params": [],
-        "example": "&[3.0_f64, 4.0], IndexOrder::Noll, Normalisation::Orthonormal"
-    }
+        "example": "&[3.0_f64, 4.0], IndexOrder::Noll, Normalisation::Orthonormal",
+    },
 }
 
 # C form aliases dispatched by the plain Python names:

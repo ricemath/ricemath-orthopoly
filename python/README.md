@@ -3509,15 +3509,15 @@ Forms absent from the catalog or this binding:
 | `assoc_legendre_p_orthonormal_all` | integer | Shared catalog marks this form absent. |
 | `assoc_legendre_p_schmidt_all` | ratio | Shared catalog marks this form absent. |
 | `assoc_legendre_p_schmidt_all` | integer | Shared catalog marks this form absent. |
-| `eval_batch` | f32 | No matching C binding; this operation is available only in the compiled backend. |
+| `eval_batch` | f32 | No matching C binding; the compiled backend may provide this operation. |
 | `eval_batch` | ratio | Shared catalog marks this form absent. |
 | `eval_batch` | integer | Shared catalog marks this form absent. |
-| `chebyshev_series_batch` | f32 | No matching C binding; this operation is available only in the compiled backend. |
-| `chebyshev_series_batch` | ratio | No matching C binding; this operation is available only in the compiled backend. |
-| `chebyshev_series_batch` | integer | No matching C binding; this operation is available only in the compiled backend. |
-| `legendre_series_batch` | f32 | No matching C binding; this operation is available only in the compiled backend. |
-| `legendre_series_batch` | ratio | No matching C binding; this operation is available only in the compiled backend. |
-| `legendre_series_batch` | integer | No matching C binding; this operation is available only in the compiled backend. |
+| `chebyshev_series_batch` | f32 | No matching C binding; the compiled backend may provide this operation. |
+| `chebyshev_series_batch` | ratio | No matching C binding; the compiled backend may provide this operation. |
+| `chebyshev_series_batch` | integer | No matching C binding; the compiled backend may provide this operation. |
+| `legendre_series_batch` | f32 | No matching C binding; the compiled backend may provide this operation. |
+| `legendre_series_batch` | ratio | No matching C binding; the compiled backend may provide this operation. |
+| `legendre_series_batch` | integer | No matching C binding; the compiled backend may provide this operation. |
 | `batch_kernel` | f32 | Shared catalog marks this form absent. |
 | `batch_kernel` | ratio | Shared catalog marks this form absent. |
 | `batch_kernel` | integer | Shared catalog marks this form absent. |
