@@ -1,7 +1,7 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-zernike_radial	yes	native	-	rounded	yes		2, 0, 0.5_f64	?
-zernike_radial_with_derivative	yes	native	-	rounded	yes		2, 0, 0.5_f64	?
-zernike	yes	native	-	rounded	yes		2, 0, 1.0_f64, 0.3, Normalisation::Unit	?
+zernike_radial	yes	native	yes	rounded	yes		2, 0, 0.5_f64	
+zernike_radial_with_derivative	yes	native	yes	rounded	yes		2, 0, 0.5_f64	
+zernike	yes	native	yes	rounded	yes		2, 0, 1.0_f64, 0.3, Normalisation::Unit	
 zernike_with_gradient	yes	native	-	rounded	yes		1, 1, 0.5_f64, 0.25, Normalisation::Unit	uncertain: to do
 osa_to_nm	-	-	-	-	-			no real number
 nm_to_osa	-	-	-	-	-			no real number
