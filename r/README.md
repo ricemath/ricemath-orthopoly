@@ -436,6 +436,10 @@ R name: `op_recurrence_coefficients_propagate`.
 
 Not in this language: legendre_p, legendre_p_all, chebyshev_t, chebyshev_u, hermite_h, hermite_he, laguerre_l, gen_laguerre_l, gegenbauer_c, jacobi_p, recurrence_coefficients, recurrence_table, gauss_legendre, gauss_chebyshev_t, gauss_chebyshev_u, gauss_lobatto_legendre, gauss_radau_legendre, gauss_hermite, gauss_hermite_e, gauss_laguerre, gauss_gen_laguerre, gauss_gegenbauer, gauss_jacobi, gauss_from_recurrence, chebyshev_series, legendre_series, stieltjes, lanczos, Family::check, Family::support, Family::is_symmetric.
 
+C names ending in `_ratio` or `_i64` whose plain C function exists may
+have no binding here: the forms of this language come with its own task.
+Existing bindings remain available.
+
 In R, the functions with the prefix `op_` above cover these.
 
 Not in this language: chebyshev_t_u, chebyshev_u_u, chebyshev_u_propagate, chebyshev_t_propagate, gegenbauer_c_u, gegenbauer_c_propagate, hermite_h_u, hermite_h_propagate, hermite_he_u, hermite_he_propagate, jacobi_p_u, jacobi_p_propagate, laguerre_l_u, laguerre_l_propagate, gen_laguerre_l_u, gen_laguerre_l_propagate, legendre_p_u, legendre_p_propagate.

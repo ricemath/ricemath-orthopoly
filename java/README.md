@@ -861,3 +861,69 @@ Version 0.1.2 adds the Java API over the C library, for double and float calcula
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-orthopoly/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-orthopoly/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## C number form names
+
+The forms of this language come with its own task. These C exports are not
+part of this package yet:
+
+- `rm_orthopoly_assoc_legendre_p_i64`: the forms of this language come with its own task.
+- `rm_orthopoly_assoc_legendre_p_orthonormal_i64`: the forms of this language come with its own task.
+- `rm_orthopoly_assoc_legendre_p_orthonormal_ratio`: the forms of this language come with its own task.
+- `rm_orthopoly_assoc_legendre_p_orthonormal_with_dtheta_i64`: the forms of this language come with its own task.
+- `rm_orthopoly_assoc_legendre_p_orthonormal_with_dtheta_ratio`: the forms of this language come with its own task.
+- `rm_orthopoly_assoc_legendre_p_ratio`: the forms of this language come with its own task.
+- `rm_orthopoly_assoc_legendre_p_schmidt_i64`: the forms of this language come with its own task.
+- `rm_orthopoly_assoc_legendre_p_schmidt_ratio`: the forms of this language come with its own task.
+- `rm_orthopoly_assoc_legendre_p_schmidt_with_dtheta_i64`: the forms of this language come with its own task.
+- `rm_orthopoly_assoc_legendre_p_schmidt_with_dtheta_ratio`: the forms of this language come with its own task.
+- `rm_orthopoly_assoc_legendre_p_with_dtheta_i64`: the forms of this language come with its own task.
+- `rm_orthopoly_assoc_legendre_p_with_dtheta_ratio`: the forms of this language come with its own task.
+- `rm_orthopoly_chebyshev_t_i64`: the forms of this language come with its own task.
+- `rm_orthopoly_chebyshev_t_ratio`: the forms of this language come with its own task.
+- `rm_orthopoly_chebyshev_t_with_derivative_i64`: the forms of this language come with its own task.
+- `rm_orthopoly_chebyshev_t_with_derivative_ratio`: the forms of this language come with its own task.
+- `rm_orthopoly_chebyshev_u_i64`: the forms of this language come with its own task.
+- `rm_orthopoly_chebyshev_u_ratio`: the forms of this language come with its own task.
+- `rm_orthopoly_chebyshev_u_with_derivative_i64`: the forms of this language come with its own task.
+- `rm_orthopoly_chebyshev_u_with_derivative_ratio`: the forms of this language come with its own task.
+- `rm_orthopoly_complex_spherical_harmonic_i64`: the forms of this language come with its own task.
+- `rm_orthopoly_complex_spherical_harmonic_ratio`: the forms of this language come with its own task.
+- `rm_orthopoly_gegenbauer_c_i64`: the forms of this language come with its own task.
+- `rm_orthopoly_gegenbauer_c_ratio`: the forms of this language come with its own task.
+- `rm_orthopoly_gegenbauer_c_with_derivative_i64`: the forms of this language come with its own task.
+- `rm_orthopoly_gegenbauer_c_with_derivative_ratio`: the forms of this language come with its own task.
+- `rm_orthopoly_gen_laguerre_l_i64`: the forms of this language come with its own task.
+- `rm_orthopoly_gen_laguerre_l_ratio`: the forms of this language come with its own task.
+- `rm_orthopoly_gen_laguerre_l_with_derivative_i64`: the forms of this language come with its own task.
+- `rm_orthopoly_gen_laguerre_l_with_derivative_ratio`: the forms of this language come with its own task.
+- `rm_orthopoly_hermite_h_i64`: the forms of this language come with its own task.
+- `rm_orthopoly_hermite_h_ratio`: the forms of this language come with its own task.
+- `rm_orthopoly_hermite_h_with_derivative_i64`: the forms of this language come with its own task.
+- `rm_orthopoly_hermite_h_with_derivative_ratio`: the forms of this language come with its own task.
+- `rm_orthopoly_hermite_he_i64`: the forms of this language come with its own task.
+- `rm_orthopoly_hermite_he_ratio`: the forms of this language come with its own task.
+- `rm_orthopoly_hermite_he_with_derivative_i64`: the forms of this language come with its own task.
+- `rm_orthopoly_hermite_he_with_derivative_ratio`: the forms of this language come with its own task.
+- `rm_orthopoly_jacobi_p_i64`: the forms of this language come with its own task.
+- `rm_orthopoly_jacobi_p_ratio`: the forms of this language come with its own task.
+- `rm_orthopoly_jacobi_p_with_derivative_i64`: the forms of this language come with its own task.
+- `rm_orthopoly_jacobi_p_with_derivative_ratio`: the forms of this language come with its own task.
+- `rm_orthopoly_laguerre_l_i64`: the forms of this language come with its own task.
+- `rm_orthopoly_laguerre_l_ratio`: the forms of this language come with its own task.
+- `rm_orthopoly_laguerre_l_with_derivative_i64`: the forms of this language come with its own task.
+- `rm_orthopoly_laguerre_l_with_derivative_ratio`: the forms of this language come with its own task.
+- `rm_orthopoly_legendre_p_i64`: the forms of this language come with its own task.
+- `rm_orthopoly_legendre_p_ratio`: the forms of this language come with its own task.
+- `rm_orthopoly_legendre_p_with_derivative_i64`: the forms of this language come with its own task.
+- `rm_orthopoly_legendre_p_with_derivative_ratio`: the forms of this language come with its own task.
+- `rm_orthopoly_real_spherical_harmonic_i64`: the forms of this language come with its own task.
+- `rm_orthopoly_real_spherical_harmonic_ratio`: the forms of this language come with its own task.
+- `rm_orthopoly_zernike_i64`: the forms of this language come with its own task.
+- `rm_orthopoly_zernike_radial_i64`: the forms of this language come with its own task.
+- `rm_orthopoly_zernike_radial_ratio`: the forms of this language come with its own task.
+- `rm_orthopoly_zernike_radial_with_derivative_i64`: the forms of this language come with its own task.
+- `rm_orthopoly_zernike_radial_with_derivative_ratio`: the forms of this language come with its own task.
+- `rm_orthopoly_zernike_ratio`: the forms of this language come with its own task.
+- `rm_orthopoly_zernike_with_gradient_i64`: the forms of this language come with its own task.
+- `rm_orthopoly_zernike_with_gradient_ratio`: the forms of this language come with its own task.

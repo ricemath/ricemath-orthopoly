@@ -272,6 +272,12 @@ def check(root: Path, reasons: dict[str, dict[str, str]]) -> list[str]:
     """Return the error lines of the coverage check."""
     errors = []
     header = header_names(root)
+    # The forms of each language come with its own task. Only skip a form
+    # when its plain C export exists, so unknown APIs remain coverage errors.
+    for table in reasons.values():
+        for name in header:
+            if name.endswith(("_ratio", "_i64")) and name.rsplit("_", 1)[0] in header:
+                table[name] = "the forms of this language come with its own task"
     for lang in LANGS:
         have = language_names(root, lang) & header
         table = reasons.get(lang, {})

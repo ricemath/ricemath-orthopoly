@@ -5,6 +5,7 @@ typedef struct rm_orthopoly_error {
     char name[20];
     char reason[64];
 } rm_orthopoly_error;
+typedef struct rm_ratio { int64_t num; int64_t den; } rm_ratio;
 typedef struct rm_measured { double value; double std_dev; } rm_measured;
 typedef struct rm_measured_out { double value; double std_dev; uint32_t note; uint32_t reserved; } rm_measured_out;
 typedef struct rm_measured_f32 { float value; float std_dev; } rm_measured_f32;

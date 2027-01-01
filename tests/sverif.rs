@@ -497,6 +497,44 @@ fn fresh_gauss_orders_both_precisions() {
     fresh_gauss::<f32>();
 }
 
+fn binding_report_marker(name: &str, header: &str) -> String {
+    if let Some(suffix) = ["_ratio", "_i64"]
+        .into_iter()
+        .find(|suffix| name.ends_with(suffix))
+    {
+        let plain = name.strip_suffix(suffix).unwrap();
+        assert!(
+            header.contains(&format!("int32_t {plain}(")),
+            "{name}: number form has no plain C declaration"
+        );
+        format!("`*{suffix}`")
+    } else {
+        format!("`{}`", name.strip_suffix("_f32").unwrap_or(name))
+    }
+}
+
+// Given number forms, when matched to the audit, then only declared plain
+// functions can use a form row, and other suffixes retain their own name.
+#[test]
+fn number_form_audit_requires_plain_declaration() {
+    let header = "int32_t rm_orthopoly_legendre_p(size_t n, double x);";
+    for suffix in ["_ratio", "_i64"] {
+        let name = format!("rm_orthopoly_legendre_p{suffix}");
+        assert_eq!(binding_report_marker(&name, header), format!("`*{suffix}`"));
+        assert!(std::panic::catch_unwind(|| binding_report_marker(&name, "")).is_err());
+    }
+    for (name, expected) in [
+        ("rm_orthopoly_legendre_p_f32", "`rm_orthopoly_legendre_p`"),
+        ("rm_orthopoly_unknown", "`rm_orthopoly_unknown`"),
+        (
+            "rm_orthopoly_legendre_p_exact",
+            "`rm_orthopoly_legendre_p_exact`",
+        ),
+    ] {
+        assert_eq!(binding_report_marker(name, header), expected);
+    }
+}
+
 // Check one report row against the ten binding dispositions and the Excel exports.
 fn check_binding_row(name: &str, base: &str, row: &str, functions: &str, udfs: &str) {
     let cells: Vec<_> = row.split('|').map(str::trim).collect();
@@ -545,7 +583,7 @@ fn binding_replays_have_inventory_guards_and_named_gaps() {
             let tail = &line[start..];
             if let Some((name, _)) = tail.split_once('(') {
                 let base = name.strip_suffix("_f32").unwrap_or(name);
-                let marker = format!("`{base}`");
+                let marker = binding_report_marker(name, &header);
                 let row = report
                     .lines()
                     .find(|row| row.starts_with("| ") && row.contains(&marker))

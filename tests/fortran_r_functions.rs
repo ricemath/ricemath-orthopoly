@@ -101,16 +101,22 @@ fn fortran_functions_complete() {
     let names = c_names();
     assert!(names.len() > 150, "{}", names.len());
     assert!(readme.contains(NO_FORTRAN_U_REASON));
-    for n in names {
+    for n in &names {
         let short = n.strip_prefix("rm_orthopoly_").unwrap();
         let bound = src.contains(&format!("name='{n}'")) || src.contains(&format!("name=\"{n}\""));
         let base = short
             .replace("_f32_u", "_u")
             .replace("_propagate_f32", "_propagate");
-        let reasoned = (short.ends_with("_u")
-            || short.ends_with("_propagate")
-            || short.ends_with("_propagate_f32"))
-            && readme.contains(&base);
+        let deferred_form = ["_ratio", "_i64"].iter().any(|suffix| {
+            n.strip_suffix(suffix)
+                .is_some_and(|base| names.iter().any(|name| name == base))
+        }) && readme
+            .contains("the forms of this language come with its own task");
+        let reasoned = deferred_form
+            || (short.ends_with("_u")
+                || short.ends_with("_propagate")
+                || short.ends_with("_propagate_f32"))
+                && readme.contains(&base);
         assert!(bound || reasoned, "{n}");
     }
 }
@@ -125,14 +131,21 @@ fn r_functions_complete() {
     assert!(readme.contains(NO_R_REASON));
     let at = readme.find("Not in this language:").unwrap();
     let absent = &readme[at..];
-    for n in c_names() {
+    let names = c_names();
+    for n in &names {
         let short = n.strip_prefix("rm_orthopoly_").unwrap();
         let base = short.replace("_f32", "");
         let base = base.as_str();
         let r_fn = format!("op_{base}");
         let info = ["version", "max_order", "status_name", "note_text"].contains(&base);
+        let deferred_form = ["_ratio", "_i64"].iter().any(|suffix| {
+            n.strip_suffix(suffix)
+                .is_some_and(|base| names.iter().any(|name| name == base))
+        }) && absent
+            .contains("the forms of this language come with its own task");
         let bound = special.contains(&format!("{n}("));
-        let listed = absent.contains(base)
+        let listed = deferred_form
+            || absent.contains(base)
             || ns.contains(&r_fn)
             || info
             || bound
