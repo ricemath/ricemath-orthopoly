@@ -13,6 +13,8 @@ An empty table is good: it means that each language has each function or has it 
 | go | family_check | the name is Family.Check |
 | go | family_is_symmetric | the name is Family.IsSymmetric |
 | go | family_support | the name is Family.Support |
+| excel | family_support | Numeric worksheet cells cannot represent the infinite endpoints of Hermite and Laguerre support. |
+| excel | zernike_fit_work_len | ZERNIKE_FIT allocates its own WebAssembly scratch buffer; worksheet callers cannot supply or use a work-buffer length. |
 
 `tools/language_gaps/LANGUAGE.txt`: change only the file of your language, with
 `python3 -I tools/check_language_functions.py --write`. After a merge conflict in

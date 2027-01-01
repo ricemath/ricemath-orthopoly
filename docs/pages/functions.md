@@ -1397,6 +1397,8 @@ A discrete measure is a finite list of points, each with a mass. These two funct
 
 `Family` names one of the families. Its methods help you check a family before you use it.
 
+In the Office.js Excel add-in, `ORTHOPOLY.FAMILY_CHECK(code, a, b)` returns 1 when the shape parameters are valid, and `ORTHOPOLY.FAMILY_IS_SYMMETRIC(code, a, b)` returns 1 or 0 for symmetry. See the [Excel family check](../excel.md#family_check) and [symmetry query](../excel.md#family_is_symmetric) for the family codes. The support query has no numeric worksheet equivalent because unbounded families require infinite endpoints.
+
 ### Family::check
 
 **In plain words:** Tells you if the shape parameters of a family are allowed. Use it before you build a rule.
@@ -2589,6 +2591,14 @@ In WebAssembly and JavaScript each function has a member of `o.f64` and `o.f32` 
 These functions are in the Rust module `ricemath_orthopoly::zernike`. They describe wavefronts on the unit disc, as in optics. The plain call comes first in each group, and the options follow it. `n` is the radial order and `m` the azimuthal order (a whole number, with `|m|` not above `n` and `n - |m|` even); `m >= 0` is the cosine term and `m < 0` the sine term. `rho` is the radius in units of the disc radius (0 to 1), `theta` is the angle in radians, and `(x, y)` is a point with `hypot(x, y) <= 1`. `Normalisation::Unit` gives a radial part that is 1 at the rim; `Normalisation::Orthonormal` gives mean square 1 over the disc (the Noll convention). `IndexOrder::Osa` lists coefficients with the OSA/ANSI index from 0, and `IndexOrder::Noll` with the Noll index from 1; in both, the first coefficient is piston. A coefficient and a wavefront have the same unit, and so has the root-mean-square error. The first 15 terms of both orders are in `docs/expansion/zernike-polynomials-rs.md`. The versions with an uncertainty are not added; the reason is in that note.
 
 In WebAssembly and JavaScript each function has a member of `o.f64` and `o.f32` with the name in camel case (`zernikeRadial`, `zernikeWithGradient`, `zernikeFit`, `zernikeOsaToNm`). The normalisation and the index order are the optional last argument (`{ norm: "unit" | "orthonormal", order: "osa" | "noll" }`), and a result with several values is an object (`{ value, dx, dy }`, `{ n, m }`). `zernikeFit` makes its own working memory. Each member has a section with an example in [the JavaScript page](../../wasm/js/README.md). In Excel each function has a section with an example in [the Excel page](../excel.md): the names are `ZERNIKE_RADIAL`, `ZERNIKE_WITH_GRADIENT`, `ZERNIKE_FIT` and so on, the normalisation (0 unit, 1 orthonormal) and the index order (0 OSA, 1 Noll) are optional last numbers, and a result with several values is a row. `zernike_fit_work_len` has no Excel function: the call makes its own work memory.
+
+In MATLAB and Octave these functions use the C names without the `rm_orthopoly_` prefix,
+inside `ricemath.orthopoly`. Wavefronts and fits accept coefficient and sample vectors;
+`zernike_fit` manages its workspace. Index conversions return a scalar index or a struct
+with `n` and `m`; gradients return a struct with `value`, `dx` and `dy`. The three
+`assoc_legendre_p_all`, `assoc_legendre_p_orthonormal_all` and
+`assoc_legendre_p_schmidt_all` functions return packed columns. Calls and layout are in
+[the MATLAB binding reference](../../matlab/README.md).
 
 #### zernike_radial
 

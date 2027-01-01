@@ -70,6 +70,7 @@ static int replay_expected(char *output, size_t *count) {
         char *t = next_field(&op, ' ');
         if (*count + MAXC > sizeof want / sizeof want[0]) { return 0; }
         if (t[0] == 'x') { want[*count] = decode_bits(t + 1); *count += 1; }
+        else if (t[0] == 'i') { want[*count] = strtod(t + 1, NULL); *count += 1; }
         else if (t[0] == 'a') { size_t m = parse_list(t + 1, want + *count); if (m > MAXC) { return 0; } *count += m; }
     }
     return 1;
@@ -82,10 +83,27 @@ static int replay_value(const XLOPER12 *res, char *output) {
     if (res->xltype == xltypeMulti) { got = (size_t)res->val.array.rows * (size_t)res->val.array.columns; cells = res->val.array.lparray; }
     if (got != count) { (void)snprintf(replay_why, sizeof replay_why, "type %u: %u cells, want %u", (unsigned)res->xltype, (unsigned)got, (unsigned)count); return 0; }
     for (size_t i = 0; i < got; ++i) {
+        const XLOPER12 *cell = res->xltype == xltypeNum ? res : cells + i;
+        if (want[i] == HUGE_VAL || want[i] == -HUGE_VAL) {
+            const char *text = want[i] < 0 ? "-Infinity" : "Infinity";
+            if (text_is(cell, text)) { continue; }
+        }
         double v = res->xltype == xltypeNum ? res->val.num : cells[i].val.num;
         if ((isnan(v) && isnan(want[i])) || same_bits(v, want[i])) { continue; }
         (void)snprintf(replay_why, sizeof replay_why, "cell %u differs", (unsigned)i); return 0;
     }
+    return 1;
+}
+/* Family metadata has one encoded family token but three worksheet arguments. */
+static int replay_family_args(char *args, double *d) {
+    if (args[0] != 'F') { return 0; }
+    char *p = args + 1; const char *family = next_field(&p, ':');
+    size_t f = 0;
+    while (f < sizeof families / sizeof families[0] && strcmp(family, families[f]) != 0) { ++f; }
+    if (f == sizeof families / sizeof families[0]) { return 0; }
+    d[0] = (double)f;
+    d[1] = p == NULL ? 0 : decode_bits(next_field(&p, ':'));
+    d[2] = p == NULL ? 0 : decode_bits(p);
     return 1;
 }
 /* Replay one CALL line: 1 equal, 0 different (replay_why set), -1 not registered or not expressible. */
@@ -100,10 +118,14 @@ static int replay_call(char *line, HMODULE dll) {
     if (types == NULL || fn == NULL) { return -1; }
     char sig[8] = {0}; (void)memcpy(sig, types, strlen(types) - 1); sig[strlen(types) - 1] = 0;
     double d[MAXR] = {0}; XLOPER12 *q[MAXR] = {0};
-    if (!replay_args(sig, args, d, q)) { return -1; }
+    int family = strncmp(routine, "family_", 7) == 0;
+    if (!(family ? replay_family_args(args, d) : replay_args(sig, args, d, q))) { return -1; }
     const XLOPER12 *res = call_udf(fn, sig, d, q);
     int code = (int)strtol(status, NULL, 10);
     if (res == NULL) { (void)strcpy(replay_why, "no result"); return 0; }
+    if (code == 0 && strcmp(routine, "family_check") == 0) {
+        return res->xltype == xltypeNum && res->val.num == 1;
+    }
     return code != 0 ? replay_error(res, code) : replay_value(res, output);
 }
 /* Replay the results file; returns the number of differences (a missing file counts as one). */

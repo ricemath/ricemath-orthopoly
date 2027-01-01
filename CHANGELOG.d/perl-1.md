@@ -1,0 +1,1 @@
+- Perl: add 29 double-precision family, associated Legendre, spherical harmonic and Zernike bindings with generated-reference replay tests.

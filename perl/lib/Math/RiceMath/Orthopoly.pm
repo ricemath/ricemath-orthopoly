@@ -7,6 +7,38 @@ use Exporter 'import';
 
 our $VERSION = 'v0.1.2';
 our @EXPORT_OK;
+use Math::RiceMath::Orthopoly::Special qw(
+    assoc_legendre_p
+    assoc_legendre_p_all
+    assoc_legendre_p_orthonormal
+    assoc_legendre_p_orthonormal_all
+    assoc_legendre_p_orthonormal_with_dtheta
+    assoc_legendre_p_schmidt
+    assoc_legendre_p_schmidt_all
+    assoc_legendre_p_schmidt_with_dtheta
+    assoc_legendre_p_with_dtheta
+    complex_spherical_harmonic
+    family_check
+    family_is_symmetric
+    family_support
+    max_order
+    real_spherical_harmonic
+    zernike
+    zernike_fit
+    zernike_fit_work_len
+    zernike_nm_to_noll
+    zernike_nm_to_osa
+    zernike_noll_to_nm
+    zernike_osa_to_nm
+    zernike_radial
+    zernike_radial_with_derivative
+    zernike_rms
+    zernike_rms_total
+    zernike_wavefront
+    zernike_wavefront_with_gradient
+    zernike_with_gradient
+);
+push @EXPORT_OK, @Math::RiceMath::Orthopoly::Special::EXPORT_OK;
 use Math::RiceMath::Orthopoly::FFI      ();
 use Math::RiceMath::Orthopoly::Measured ();
 my $error_class = 'Math::RiceMath::Orthopoly::Error';
@@ -299,7 +331,10 @@ Prebuilt binaries are at L<https://github.com/ricemath/ricemath-orthopoly/releas
 You can also set C<RICEMATH_ORTHOPOLY_LIB> to the path of the library file.
 Set it before the module loads.
 
-Each function has a twin with the suffix C<_f32> for single precision.
+The classical polynomial, recurrence, series and quadrature functions have twins
+with the suffix C<_f32> for single precision.
+The family queries, associated Legendre functions, spherical harmonics and Zernike
+functions documented below use double precision.
 Arguments are positional.
 Array references are filled in place.
 You make the output arrays and the scratch arrays before the call.
@@ -2285,6 +2320,185 @@ Output:
 =head2 lanczos_f32
 
 The single precision twin of C<< lanczos >>. It takes the same arguments and has the limits of single precision.
+
+The following family and optical functions use double precision. Phase is 0 for
+Condon-Shortley and 1 to omit it. Zernike order is 0 for zero-based OSA or 1 for
+one-based Noll; norm is 0 for unit or 1 for orthonormal. Angles are in radians.
+The Zernike and spherical harmonic azimuthal index m is signed.
+
+=head2 assoc_legendre_p
+
+    assoc_legendre_p( $l, $m, $x, $phase );
+
+Returns a scalar value.
+
+=head2 assoc_legendre_p_all
+
+    assoc_legendre_p_all( $lmax, $x, $phase, $out );
+
+Fills out in place, at l * (l + 1) / 2 + m; length must be (lmax + 1) * (lmax + 2) / 2.
+
+=head2 assoc_legendre_p_orthonormal
+
+    assoc_legendre_p_orthonormal( $l, $m, $x, $phase );
+
+Returns a scalar value.
+
+=head2 assoc_legendre_p_orthonormal_all
+
+    assoc_legendre_p_orthonormal_all( $lmax, $x, $phase, $out );
+
+Fills out in place, at l * (l + 1) / 2 + m; length must be (lmax + 1) * (lmax + 2) / 2.
+
+=head2 assoc_legendre_p_orthonormal_with_dtheta
+
+    assoc_legendre_p_orthonormal_with_dtheta( $l, $m, $theta, $phase );
+
+Returns { value, dtheta }.
+
+=head2 assoc_legendre_p_schmidt
+
+    assoc_legendre_p_schmidt( $l, $m, $x, $phase );
+
+Returns a scalar value.
+
+=head2 assoc_legendre_p_schmidt_all
+
+    assoc_legendre_p_schmidt_all( $lmax, $x, $phase, $out );
+
+Fills out in place, at l * (l + 1) / 2 + m; length must be (lmax + 1) * (lmax + 2) / 2.
+
+=head2 assoc_legendre_p_schmidt_with_dtheta
+
+    assoc_legendre_p_schmidt_with_dtheta( $l, $m, $theta, $phase );
+
+Returns { value, dtheta }.
+
+=head2 assoc_legendre_p_with_dtheta
+
+    assoc_legendre_p_with_dtheta( $l, $m, $theta, $phase );
+
+Returns { value, dtheta }.
+
+=head2 complex_spherical_harmonic
+
+    complex_spherical_harmonic( $l, $m, $theta, $phi, $phase );
+
+Returns { re, im }; m is signed.
+
+=head2 family_check
+
+    family_check( $family );
+
+Returns undef on valid parameters, or throws an exception.
+
+=head2 family_is_symmetric
+
+    family_is_symmetric( $family );
+
+Returns 1 or 0. Does not check parameters.
+
+=head2 family_support
+
+    family_support( $family );
+
+Returns { lo, hi }, possibly infinite. Does not check parameters.
+
+=head2 max_order
+
+    max_order(  );
+
+Returns the C library maximum polynomial order.
+
+=head2 real_spherical_harmonic
+
+    real_spherical_harmonic( $l, $m, $theta, $phi, $phase );
+
+Returns a scalar value.
+
+=head2 zernike
+
+    zernike( $n, $m, $rho, $theta, $norm );
+
+Returns a scalar value.
+
+=head2 zernike_fit
+
+    zernike_fit( $order, $norm, $xs, $ys, $values, $coeffs, $work );
+
+Fills coeffs in place. xs, ys and values must have equal lengths. Supply work with zernike_fit_work_len(scalar @coeffs) elements.
+
+=head2 zernike_fit_work_len
+
+    zernike_fit_work_len( $ncoeffs );
+
+Returns the required scratch length for ncoeffs.
+
+=head2 zernike_nm_to_noll
+
+    zernike_nm_to_noll( $n, $m );
+
+Returns a scalar value.
+
+=head2 zernike_nm_to_osa
+
+    zernike_nm_to_osa( $n, $m );
+
+Returns a scalar value.
+
+=head2 zernike_noll_to_nm
+
+    zernike_noll_to_nm( $j );
+
+Returns { n, m }, where m is signed.
+
+=head2 zernike_osa_to_nm
+
+    zernike_osa_to_nm( $j );
+
+Returns { n, m }, where m is signed.
+
+=head2 zernike_radial
+
+    zernike_radial( $n, $m, $rho );
+
+Returns a scalar value.
+
+=head2 zernike_radial_with_derivative
+
+    zernike_radial_with_derivative( $n, $m, $rho );
+
+Returns { value, derivative }, with the derivative in rho.
+
+=head2 zernike_rms
+
+    zernike_rms( $coeffs, $order, $norm );
+
+Returns RMS excluding piston.
+
+=head2 zernike_rms_total
+
+    zernike_rms_total( $coeffs, $order, $norm );
+
+Returns RMS including piston.
+
+=head2 zernike_wavefront
+
+    zernike_wavefront( $coeffs, $order, $norm, $rho, $theta );
+
+Returns a scalar value.
+
+=head2 zernike_wavefront_with_gradient
+
+    zernike_wavefront_with_gradient( $coeffs, $order, $norm, $x, $y );
+
+Returns { value, dx, dy } in Cartesian coordinates.
+
+=head2 zernike_with_gradient
+
+    zernike_with_gradient( $n, $m, $x, $y, $norm );
+
+Returns { value, dx, dy } in Cartesian coordinates.
 
 =head1 ERRORS
 

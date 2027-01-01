@@ -23,6 +23,7 @@
 #define TYPES_p2 "QBBBQQ$"
 #define TYPES_p3 "QBBBBQQQ$"
 #define TYPES_rc "QBBBBQQ$"
+#include "gap_types.h"
 #define TYPES_value "QBB$"
 #define TYPES_pair "QBB$"
 #define TYPES_all "QBQ$"
@@ -52,7 +53,7 @@ static int reject_registration, reject_coercion;
 static void check(int ok) { if (!ok) { ++failures; (void)fprintf(stderr, "check failed\n"); } }
 static int text_is(const XLOPER12 *op, const char *text) {
     size_t len = strlen(text);
-    if (op->xltype != xltypeStr || op->val.str == NULL || op->val.str[0] != len) { return 0; }
+    if (op == NULL || op->xltype != xltypeStr || op->val.str == NULL || op->val.str[0] != len) { return 0; }
     for (size_t i = 0; i < len; ++i) { if (op->val.str[i + 1] != (unsigned char)text[i]) { return 0; } }
     return 1;
 }
@@ -95,10 +96,16 @@ static void check_result(const XLOPER12 *result, const double *expected, size_t 
 }
 static void check_error(const XLOPER12 *result, int error) { check(result != NULL && result->xltype == xltypeErr && result->val.err == error); }
 #include <stdlib.h>
-#define MAXR 5
+#define MAXR 6
 #define MAXC 4096
 typedef union {
     FARPROC raw;
+    XLOPER12 *(WINAPI *zero)(void);
+    XLOPER12 *(WINAPI *b)(double);
+    XLOPER12 *(WINAPI *bbbbb)(double, double, double, double, double);
+    XLOPER12 *(WINAPI *qbbbb)(XLOPER12 *, double, double, double, double);
+    XLOPER12 *(WINAPI *qbb)(XLOPER12 *, double, double);
+    XLOPER12 *(WINAPI *bbqqqb)(double, double, XLOPER12 *, XLOPER12 *, XLOPER12 *, double);
     XLOPER12 *(WINAPI *bb)(double, double);
     XLOPER12 *(WINAPI *bq)(double, XLOPER12 *);
     XLOPER12 *(WINAPI *bbb)(double, double, double);
@@ -113,7 +120,7 @@ typedef union {
     XLOPER12 *(WINAPI *qb)(XLOPER12 *, double);
     XLOPER12 *(WINAPI *bqq)(double, XLOPER12 *, XLOPER12 *);
 } udf_entry;
-static const char *const sigs[] = {"BB", "BQ", "BBB", "BBQ", "BBBB", "BBBQ", "QQ", "QQQ", "BQQQ", "BBQQQ", "QQQQQ", "QB", "BQQ"};
+static const char *const sigs[] = {"BB", "BQ", "BBB", "BBQ", "BBBB", "BBBQ", "QQ", "QQQ", "BQQQ", "BBQQQ", "QQQQQ", "QB", "BQQ", "", "B", "BBBBB", "QBBBB", "QBB", "BBQQQB"};
 /* Call a UDF by its parameter letters; d[i] is a B argument and q[i] a Q argument. */
 static XLOPER12 *call_udf(FARPROC raw, const char *sig, const double *d, XLOPER12 **q) {
     udf_entry e; e.raw = raw;
@@ -133,6 +140,12 @@ static XLOPER12 *call_udf(FARPROC raw, const char *sig, const double *d, XLOPER1
     case 10: return e.qqqqq(q[0], q[1], q[2], q[3], q[4]);
     case 11: return e.qb(q[0], d[1]);
     case 12: return e.bqq(d[0], q[1], q[2]);
+    case 13: return e.zero();
+    case 14: return e.b(d[0]);
+    case 15: return e.bbbbb(d[0], d[1], d[2], d[3], d[4]);
+    case 16: return e.qbbbb(q[0], d[1], d[2], d[3], d[4]);
+    case 17: return e.qbb(q[0], d[1], d[2]);
+    case 18: return e.bbqqqb(d[0], d[1], q[2], q[3], q[4], d[5]);
     default: return NULL;
     }
 }
@@ -147,6 +160,7 @@ static XLOPER12 *make_range(size_t i, const double *v, size_t n) {
 unsigned run_replay(HMODULE dll, const char *path);
 #ifndef __clang__ /* the gate builds one translation unit, so the replay source is textually part of it */
 #include "replay.c"
+#include "gap_replay.c"
 #endif
 static XLOPER12 *none_q[5];
 unsigned run_uncertain_reference(HMODULE dll, const char *path);
@@ -224,6 +238,7 @@ unsigned run_docs(HMODULE dll, const char *path);
 #define TEST_rectable(name) { double e[16]; const double d[5] = {0}; XLOPER12 *q[5] = {NULL, make_range(1, NULL, 5), make_range(2, NULL, 5), NULL, NULL}; \
     check(rm_orthopoly_##name(0, 0, 0, e, e + 5, 5, NULL) == 0); check_result(call_udf(symbol, "BQQ", d, q), e, 10, 0); \
     q[2] = make_range(2, NULL, 4); check_error(call_udf(symbol, "BQQ", d, q), xlerrValue); }
+#include "gaps.h"
 #define UDF(name, id, shape, help) static int test_##name(HMODULE dll) { FARPROC symbol = GetProcAddress(dll, "xll_" #name); if (symbol == NULL) { return 1; } TEST_##shape(name); return 0; }
 #include "udf_list.h"
 #undef UDF
@@ -266,6 +281,11 @@ int argc, char **argv) {
     check(text_is(manager(&action), "ricemath orthopoly")); check_error(manager(NULL), xlerrValue);
     for (size_t i = 0; i < sizeof udf_tests / sizeof udf_tests[0]; ++i) { if (udf_tests[i](dll) != 0) { return 1; } }
     check_exports();
+#ifndef __clang__
+    gap_support_pins(dll);
+    gap_fixture(dll, "tests/fixtures/assoc_legendre.tsv", 1);
+    gap_fixture(dll, "tests/fixtures/zernike.tsv", 0);
+#endif
     if (argc > 2) { failures += run_replay(dll, argv[2]); } else { check(0); }
     failures += run_uncertain_reference(dll, "tests/data/uncertain_reference.tsv"); failures += run_uncertain_edges(dll);
     failures += run_docs(dll, "docs/excel-xll.md");
