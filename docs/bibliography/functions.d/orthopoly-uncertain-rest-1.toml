@@ -1,0 +1,5 @@
+["zernike_wavefront_u"]
+kind = "derived"
+method = "docs/methods/uncertain.md#value_u_and_propagate"
+refs = []
+note = "Derived here: first-order variance with central-difference slopes; no source for the propagation rule was read."

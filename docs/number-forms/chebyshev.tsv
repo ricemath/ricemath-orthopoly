@@ -2,6 +2,6 @@ function	f64	f32	uncertain	ratio	integer	formula	example	reason
 chebyshev_t	yes	native	yes	rounded	yes		3, 0.5_f64	
 chebyshev_t_with_derivative	yes	native	yes	rounded	yes		3, 1.0_f64	
 chebyshev_t_all	yes	native	-	-	-		0.5, &mut [0.0; 3]	uncertain: to do; ratio: generated output tests fail warnings-as-errors because unused f32 buffers are emitted; integer: same generated test limitation
-chebyshev_u	yes	native	-	rounded	yes		2, 0.5_f64	uncertain: to do
+chebyshev_u	yes	native	yes	rounded	yes		2, 0.5_f64	
 chebyshev_u_with_derivative	yes	native	yes	rounded	yes		2, 1.0_f64	
 chebyshev_u_all	yes	native	-	-	-		0.5, &mut [0.0; 3]	uncertain: to do; ratio: generated output tests fail warnings-as-errors because unused f32 buffers are emitted; integer: same generated test limitation
