@@ -5,9 +5,9 @@ assoc_legendre	assoc_legendre_p_schmidt	yes	native	yes	rounded	yes		2, 0, 0.5_f6
 assoc_legendre	assoc_legendre_p_with_dtheta	yes	native	yes	rounded	yes		1, 1, 0.0_f64, Phase::Omitted	
 assoc_legendre	assoc_legendre_p_orthonormal_with_dtheta	yes	native	yes	rounded	yes		0, 0, 1.0_f64, Phase::Omitted	
 assoc_legendre	assoc_legendre_p_schmidt_with_dtheta	yes	native	yes	rounded	yes		0, 0, 1.0_f64, Phase::Omitted	
-assoc_legendre	assoc_legendre_p_all	yes	native	-	-	-		2, 0.5, Phase::Omitted, &mut [0.0; 6]	uncertain: to do; ratio: generated output tests fail warnings-as-errors because unused f32 buffers are emitted; integer: same generated test limitation
-assoc_legendre	assoc_legendre_p_orthonormal_all	yes	native	-	-	-		2, 0.5, Phase::Omitted, &mut [0.0; 6]	uncertain: to do; ratio: generated output tests fail warnings-as-errors because unused f32 buffers are emitted; integer: same generated test limitation
-assoc_legendre	assoc_legendre_p_schmidt_all	yes	native	-	-	-		2, 0.5, Phase::Omitted, &mut [0.0; 6]	uncertain: to do; ratio: generated output tests fail warnings-as-errors because unused f32 buffers are emitted; integer: same generated test limitation
+assoc_legendre	assoc_legendre_p_all	yes	native	-	-	-		2, 0.5, Phase::Omitted, &mut [0.0; 6]	uncertain: bulk form of assoc_legendre_p, use assoc_legendre_p_u for each element; ratio: generated output tests fail warnings-as-errors because unused f32 buffers are emitted; integer: same generated test limitation
+assoc_legendre	assoc_legendre_p_orthonormal_all	yes	native	-	-	-		2, 0.5, Phase::Omitted, &mut [0.0; 6]	uncertain: bulk form of assoc_legendre_p_orthonormal, use assoc_legendre_p_orthonormal_u for each element; ratio: generated output tests fail warnings-as-errors because unused f32 buffers are emitted; integer: same generated test limitation
+assoc_legendre	assoc_legendre_p_schmidt_all	yes	native	-	-	-		2, 0.5, Phase::Omitted, &mut [0.0; 6]	uncertain: bulk form of assoc_legendre_p_schmidt, use assoc_legendre_p_schmidt_u for each element; ratio: generated output tests fail warnings-as-errors because unused f32 buffers are emitted; integer: same generated test limitation
 assoc_legendre	complex_spherical_harmonic	yes	native	yes	rounded	yes		0, 0, 0.7_f64, 0.2, Phase::CondonShortley	
 assoc_legendre	real_spherical_harmonic	yes	native	yes	rounded	yes		0, 0, 0.7_f64, 0.2, Phase::CondonShortley	
 batch	eval_batch	yes	native	-	-	-		-	ratio: first argument is a Family, not a number; integer: same
@@ -16,30 +16,30 @@ batch	legendre_series_batch	yes	native	-	rounded	yes		&[1.0, 2.0], &[0.5], &mut 
 batch	batch_kernel	-	-	-	-	-			no real number
 chebyshev	chebyshev_t	yes	native	yes	rounded	yes		3, 0.5_f64	
 chebyshev	chebyshev_t_with_derivative	yes	native	yes	rounded	yes		3, 1.0_f64	
-chebyshev	chebyshev_t_all	yes	native	-	-	-		0.5, &mut [0.0; 3]	uncertain: to do; ratio: generated output tests fail warnings-as-errors because unused f32 buffers are emitted; integer: same generated test limitation
+chebyshev	chebyshev_t_all	yes	native	-	-	-		0.5, &mut [0.0; 3]	uncertain: bulk form of chebyshev_t, use chebyshev_t_u for each element; ratio: generated output tests fail warnings-as-errors because unused f32 buffers are emitted; integer: same generated test limitation
 chebyshev	chebyshev_u	yes	native	yes	rounded	yes		2, 0.5_f64	
 chebyshev	chebyshev_u_with_derivative	yes	native	yes	rounded	yes		2, 1.0_f64	
-chebyshev	chebyshev_u_all	yes	native	-	-	-		0.5, &mut [0.0; 3]	uncertain: to do; ratio: generated output tests fail warnings-as-errors because unused f32 buffers are emitted; integer: same generated test limitation
-discrete	stieltjes	yes	native	-	-	-		&[0.5], &[1.0], &mut [0.0; 1], &mut [0.0; 1], &mut [0.0; 2]	uncertain: to do; ratio: generated output tests fail warnings-as-errors because unused f32 buffers are emitted; integer: same generated test limitation
-discrete	lanczos	yes	native	-	-	-		&[0.5], &[1.0], &mut [0.0; 1], &mut [0.0; 1], &mut [0.0; 2]	uncertain: to do; ratio: generated output tests fail warnings-as-errors because unused f32 buffers are emitted; integer: same generated test limitation
+chebyshev	chebyshev_u_all	yes	native	-	-	-		0.5, &mut [0.0; 3]	uncertain: bulk form of chebyshev_u, use chebyshev_u_u for each element; ratio: generated output tests fail warnings-as-errors because unused f32 buffers are emitted; integer: same generated test limitation
+discrete	stieltjes	yes	native	-	-	-		&[0.5], &[1.0], &mut [0.0; 1], &mut [0.0; 1], &mut [0.0; 2]	uncertain: list input, use Monte Carlo of the caller; ratio: generated output tests fail warnings-as-errors because unused f32 buffers are emitted; integer: same generated test limitation
+discrete	lanczos	yes	native	-	-	-		&[0.5], &[1.0], &mut [0.0; 1], &mut [0.0; 1], &mut [0.0; 2]	uncertain: list input, use Monte Carlo of the caller; ratio: generated output tests fail warnings-as-errors because unused f32 buffers are emitted; integer: same generated test limitation
 gauss_chebyshev	gauss_chebyshev_t	-	native	-	-	-			no real number
 gauss_chebyshev	gauss_chebyshev_u	-	native	-	-	-			no real number
 gauss_classical	gauss_hermite	-	native	-	-	-			no real number
 gauss_classical	gauss_hermite_e	-	native	-	-	-			no real number
 gauss_classical	gauss_laguerre	-	native	-	-	-			no real number
-gauss_classical	gauss_gen_laguerre	yes	native	-	-	-		0.5, &mut [0.0; 2], &mut [0.0; 2], &mut [0.0; 2]	uncertain: to do; ratio: generated output tests fail warnings-as-errors because unused f32 buffers are emitted; integer: same generated test limitation
-gauss_classical	gauss_gegenbauer	yes	native	-	-	-		1.0, &mut [0.0; 2], &mut [0.0; 2], &mut [0.0; 2]	uncertain: to do; ratio: generated output tests fail warnings-as-errors because unused f32 buffers are emitted; integer: same generated test limitation
-gauss_classical	gauss_jacobi	yes	native	-	-	-		0.5, 0.5, &mut [0.0; 2], &mut [0.0; 2], &mut [0.0; 2]	uncertain: to do; ratio: generated output tests fail warnings-as-errors because unused f32 buffers are emitted; integer: same generated test limitation
+gauss_classical	gauss_gen_laguerre	yes	native	-	-	-		0.5, &mut [0.0; 2], &mut [0.0; 2], &mut [0.0; 2]	uncertain: quadrature rule is a coupled state; per-element deviations without node-weight correlations are misleading; ratio: generated output tests fail warnings-as-errors because unused f32 buffers are emitted; integer: same generated test limitation
+gauss_classical	gauss_gegenbauer	yes	native	-	-	-		1.0, &mut [0.0; 2], &mut [0.0; 2], &mut [0.0; 2]	uncertain: quadrature rule is a coupled state; per-element deviations without node-weight correlations are misleading; ratio: generated output tests fail warnings-as-errors because unused f32 buffers are emitted; integer: same generated test limitation
+gauss_classical	gauss_jacobi	yes	native	-	-	-		0.5, 0.5, &mut [0.0; 2], &mut [0.0; 2], &mut [0.0; 2]	uncertain: quadrature rule is a coupled state; per-element deviations without node-weight correlations are misleading; ratio: generated output tests fail warnings-as-errors because unused f32 buffers are emitted; integer: same generated test limitation
 gauss_legendre	gauss_legendre	-	native	-	-	-			no real number
 gauss_lobatto	gauss_lobatto_legendre	-	native	-	-	-			no real number
 gauss_lobatto	gauss_radau_legendre	-	native	-	-	-			no real number
 gegenbauer	gegenbauer_c	yes	native	yes	rounded	yes		1, 1.0, 1.0_f64	
 gegenbauer	gegenbauer_c_with_derivative	yes	native	yes	rounded	yes		1, 1.0, 1.0_f64	
-gegenbauer	gegenbauer_c_all	yes	native	-	-	-		1.0, 0.5, &mut [0.0; 3]	uncertain: to do; ratio: generated output tests fail warnings-as-errors because unused f32 buffers are emitted; integer: same generated test limitation
-golub_welsch	gauss_from_recurrence	yes	native	-	-	-		&[0.5], &[1.0], &mut [0.0; 1], &mut [0.0; 1], &mut [0.0; 1]	uncertain: to do; ratio: generated output tests fail warnings-as-errors because unused f32 buffers are emitted; integer: same generated test limitation
+gegenbauer	gegenbauer_c_all	yes	native	-	-	-		1.0, 0.5, &mut [0.0; 3]	uncertain: bulk form of gegenbauer_c, use gegenbauer_c_u for each element; ratio: generated output tests fail warnings-as-errors because unused f32 buffers are emitted; integer: same generated test limitation
+golub_welsch	gauss_from_recurrence	yes	native	-	-	-		&[0.5], &[1.0], &mut [0.0; 1], &mut [0.0; 1], &mut [0.0; 1]	uncertain: list input, use Monte Carlo of the caller; ratio: generated output tests fail warnings-as-errors because unused f32 buffers are emitted; integer: same generated test limitation
 hermite	hermite_h	yes	native	yes	rounded	yes		2, 1.0_f64	
 hermite	hermite_h_with_derivative	yes	native	yes	rounded	yes		2, 1.0_f64	
-hermite	hermite_h_all	yes	native	-	-	-		0.5, &mut [0.0; 3]	uncertain: to do; ratio: generated output tests fail warnings-as-errors because unused f32 buffers are emitted; integer: same generated test limitation
+hermite	hermite_h_all	yes	native	-	-	-		0.5, &mut [0.0; 3]	uncertain: bulk form of hermite_h, use hermite_h_u for each element; ratio: generated output tests fail warnings-as-errors because unused f32 buffers are emitted; integer: same generated test limitation
 hermite	hermite_he	yes	native	yes	rounded	yes		2, 1.0_f64	
 hermite	hermite_he_with_derivative	yes	native	yes	rounded	yes		2, 1.0_f64	
 hermite	hermite_he_all	yes	native	-	-	-		0.5, &mut [0.0; 3]	uncertain: to do; ratio: generated output tests fail warnings-as-errors because unused f32 buffers are emitted; integer: same generated test limitation

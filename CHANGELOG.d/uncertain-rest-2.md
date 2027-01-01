@@ -1,0 +1,1 @@
+- Resolve thirteen uncertainty marks: bulk polynomial evaluators use their scalar uncertainty forms; discrete reconstruction and recurrence-based quadrature use caller Monte Carlo; classical quadrature rules require node-weight correlations rather than independent element deviations.
