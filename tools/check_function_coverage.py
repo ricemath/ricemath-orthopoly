@@ -136,7 +136,16 @@ REASONS = {
         "rm_orthopoly_legendre_p_with_derivative_f32_u": R_COBOL_U,
         "rm_orthopoly_legendre_p_with_derivative_u": R_COBOL_U,
     },
-    "fortran": {},
+    "fortran": {
+        "rm_orthopoly_recurrence_coefficients_propagate": (
+            "the measured rm_orthopoly_recurrence_coefficients generic provides corr and grad "
+            "(fortran/README.md, recurrence_coefficients_propagate)"
+        ),
+        "rm_orthopoly_recurrence_coefficients_propagate_f32": (
+            "the measured rm_orthopoly_recurrence_coefficients_f32 generic provides corr and grad "
+            "(fortran/README.md, recurrence_coefficients_propagate)"
+        ),
+    },
     "r": {
         "rm_orthopoly_chebyshev_series_f32": R_R_F32,
         "rm_orthopoly_chebyshev_t_all_f32": R_R_F32,
