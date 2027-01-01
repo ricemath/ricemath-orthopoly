@@ -13,7 +13,7 @@ function sameNames(actual, expected, label) {
   assert.equal(new Set(actual).size, actual.length, `${label}: duplicate names`);
 }
 function members(text, name) {
-  const body = text.match(new RegExp(`^export interface ${name}(?:<[^\\n]+>)?(?: extends \w+)? \\{([\\s\\S]*?)^\\}`, 'm'));
+  const body = text.match(new RegExp(`^export interface ${name}(?:<[^\\n]+>)?(?: extends \\w+)? \\{([\\s\\S]*?)^\\}`, 'm'));
   assert.ok(body, `${name}: interface body missing`);
   return [...body[1].matchAll(/^\s*([A-Za-z_$][\w$]*)\s*(?:\(|:)/gm)].map(m => m[1]);
 }

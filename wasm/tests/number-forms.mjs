@@ -21,7 +21,7 @@ const rounded = value => {
 };
 const input = value => {
   if (Array.isArray(value)) return value.map(input);
-  if (value && typeof value === 'object' && 'num' in value) return { num: BigInt(value.num), den: BigInt(value.den) };
+  if (value && typeof value === 'object' && 'num' in value) return value.den === "1" ? BigInt(value.num) : { num: BigInt(value.num), den: BigInt(value.den) };
   return value;
 };
 

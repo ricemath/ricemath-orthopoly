@@ -1,3 +1,4 @@
+// @generated number-form sections: tools/gen_wasm_number_forms.py
 /** @typedef {Float64Array | Float32Array} NumericArray */
 /** @typedef {import('./orthopoly.d.ts').Family} Family */
 /**
@@ -459,7 +460,9 @@ export async function load(source) {
  * @param {RoutineRegistry} target @param {RoutineRegistry} wide */
 function addNumberForms(target, wide) {
   /** @param {string} name @returns {never} */
-  const invalid = name => { throw new OrthopolyError(1, "invalid_input", name, "invalid number form input or result"); };
+  const invalid = name => {
+    throw new OrthopolyError(1, "invalid_input", name, "invalid number form input or result");
+  };
   /** @param {unknown} x @returns {number} */
   const single = x => {
     if (typeof x !== "number" || !Number.isFinite(x)) return invalid("f32");
@@ -480,7 +483,9 @@ function addNumberForms(target, wide) {
       if (BigInt(y) !== n) return invalid("integer");
       return y;
     }
-    if (typeof x !== "object" || x === null || !("num" in x) || !("den" in x)) return invalid("ratio");
+    if (typeof x !== "object" || x === null || !("num" in x) || !("den" in x)) {
+      return invalid("ratio");
+    }
     let n = whole(x.num), d = whole(x.den);
     if (d === 0n) return invalid("den");
     const sign = (n < 0n) !== (d < 0n) ? -1 : 1;
@@ -498,23 +503,34 @@ function addNumberForms(target, wide) {
   };
   /** @param {unknown} value @param {(v: unknown) => number} convert @returns {unknown} */
   const numeric = (value, convert) => {
-    if (Array.isArray(value) || ArrayBuffer.isView(value)) return Array.from(/** @type {ArrayLike<unknown>} */ (value), convert);
+    if (Array.isArray(value) || ArrayBuffer.isView(value)) {
+      return Array.from(/** @type {ArrayLike<unknown>} */ (value), convert);
+    }
     if (typeof value === "object" && value !== null && !("num" in value)) {
-      return Object.fromEntries(Object.entries(value).map(([key, v]) => [key, key === "name" ? v : convert(v)]));
+      return Object.fromEntries(Object.entries(value).map(
+        ([key, v]) => [key, key === "name" ? v : convert(v)]));
     }
     return convert(value);
   };
   /** @param {unknown} value @returns {unknown} */
   const output = value => {
     if (typeof value === "number") return single(value);
-    if (ArrayBuffer.isView(value)) return Float32Array.from(/** @type {ArrayLike<number>} */ (value), single);
+    if (ArrayBuffer.isView(value)) {
+      const values = /** @type {ArrayLike<number>} */ (/** @type {unknown} */ (value));
+      return Float32Array.from(values, single);
+    }
     if (Array.isArray(value)) return value.map(output);
-    if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([key, v]) => [key, output(v)]));
+    if (value && typeof value === "object") {
+      return Object.fromEntries(Object.entries(value).map(([key, v]) => [key, output(v)]));
+    }
     return value;
   };
-  /** @param {string} name @param {number[]} positions @param {boolean} hasSingle @param {boolean} hasRatio */
+  /** @param {string} name @param {number[]} positions
+   * @param {boolean} hasSingle @param {boolean} hasRatio */
   const install = (name, positions, hasSingle, hasRatio) => {
-    for (const [ending, convert] of /** @type {[string, (x: unknown) => number][]} */ ([["F32", single], ["Ratio", ratio]])) {
+    const forms = /** @type {[string, (x: unknown) => number][]} */ (
+      [["F32", single], ["Ratio", ratio]]);
+    for (const [ending, convert] of forms) {
       if (ending === "F32" ? !hasSingle : !hasRatio) continue;
       /** @param {...unknown} args */
       target[name + ending] = (...args) => {

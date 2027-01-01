@@ -1,3 +1,4 @@
+// @generated number-form sections: tools/gen_wasm_number_forms.py
 export declare const STATUS: {
   readonly OK: 0; readonly INVALID_INPUT: 1; readonly ORDER_TOO_LARGE: 2;
   readonly LENGTH_MISMATCH: 3; readonly EMPTY_SLICE: 4; readonly NO_CONVERGENCE: 5;
