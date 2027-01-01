@@ -3,8 +3,8 @@
 import csv
 import json
 import re
-import sys
 import subprocess
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -42,7 +42,6 @@ def render() -> dict[str, str]:
             "f32": f32,
             "ratio": ratio,
             "params": params if ratio else [],
-            "example": row["example"],
         }
         for form, supported in (("f32", f32), ("ratio", ratio), ("integer", ratio)):
             if not supported:
@@ -86,7 +85,7 @@ def render() -> dict[str, str]:
         + source[source.index("\n# C form aliases") :]
     )
     source = subprocess.run(
-        ["ruff", "format", "--config", str(ROOT / "tools/lint/ruff.toml"), "-"],
+        ["/usr/bin/env", "ruff", "format", "--line-length", "100", "-"],
         input=source,
         text=True,
         capture_output=True,
