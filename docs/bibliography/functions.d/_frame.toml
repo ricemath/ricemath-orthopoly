@@ -749,4 +749,3 @@ kind = "derived"
 method = "docs/methods/zernike.md#zernike_with_gradient"
 refs = []
 note = "Derived here from the definition; the Jacobi form and the factor (-1)^k need P_k^(a,0)(-1), which no read source gives (read none, locator missing)."
-
