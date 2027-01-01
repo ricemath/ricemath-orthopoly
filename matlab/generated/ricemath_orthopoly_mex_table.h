@@ -691,6 +691,12 @@ static int32_t call_assoc_legendre_p_with_dtheta_f32(const double *in, double *r
     results[1] = (double)dtheta;
     return status;
 }
+static int32_t slice_assoc_legendre_p_all(const slice_data *s, rm_orthopoly_error *detail) {
+    return rm_orthopoly_assoc_legendre_p_all((size_t)s->scalars[0], (double)s->scalars[1], (int32_t)s->scalars[2], (double *)s->outputs[0], s->length, detail);
+}
+static int32_t slice_assoc_legendre_p_all_f32(const slice_data *s, rm_orthopoly_error *detail) {
+    return rm_orthopoly_assoc_legendre_p_all_f32((size_t)s->scalars[0], (float)s->scalars[1], (int32_t)s->scalars[2], (float *)s->outputs[0], s->length, detail);
+}
 static int32_t call_assoc_legendre_p_orthonormal(const double *in, double *results, rm_orthopoly_error *detail) {
     double  out = 0;
     int32_t status = rm_orthopoly_assoc_legendre_p_orthonormal((size_t)in[0], (size_t)in[1], (double)in[2], (int32_t)in[3], &out, detail);
@@ -719,6 +725,12 @@ static int32_t call_assoc_legendre_p_orthonormal_with_dtheta_f32(const double *i
     results[1] = (double)dtheta;
     return status;
 }
+static int32_t slice_assoc_legendre_p_orthonormal_all(const slice_data *s, rm_orthopoly_error *detail) {
+    return rm_orthopoly_assoc_legendre_p_orthonormal_all((size_t)s->scalars[0], (double)s->scalars[1], (int32_t)s->scalars[2], (double *)s->outputs[0], s->length, detail);
+}
+static int32_t slice_assoc_legendre_p_orthonormal_all_f32(const slice_data *s, rm_orthopoly_error *detail) {
+    return rm_orthopoly_assoc_legendre_p_orthonormal_all_f32((size_t)s->scalars[0], (float)s->scalars[1], (int32_t)s->scalars[2], (float *)s->outputs[0], s->length, detail);
+}
 static int32_t call_assoc_legendre_p_schmidt(const double *in, double *results, rm_orthopoly_error *detail) {
     double  out = 0;
     int32_t status = rm_orthopoly_assoc_legendre_p_schmidt((size_t)in[0], (size_t)in[1], (double)in[2], (int32_t)in[3], &out, detail);
@@ -746,6 +758,12 @@ static int32_t call_assoc_legendre_p_schmidt_with_dtheta_f32(const double *in, d
     results[0] = (double)value;
     results[1] = (double)dtheta;
     return status;
+}
+static int32_t slice_assoc_legendre_p_schmidt_all(const slice_data *s, rm_orthopoly_error *detail) {
+    return rm_orthopoly_assoc_legendre_p_schmidt_all((size_t)s->scalars[0], (double)s->scalars[1], (int32_t)s->scalars[2], (double *)s->outputs[0], s->length, detail);
+}
+static int32_t slice_assoc_legendre_p_schmidt_all_f32(const slice_data *s, rm_orthopoly_error *detail) {
+    return rm_orthopoly_assoc_legendre_p_schmidt_all_f32((size_t)s->scalars[0], (float)s->scalars[1], (int32_t)s->scalars[2], (float *)s->outputs[0], s->length, detail);
 }
 static int32_t call_complex_spherical_harmonic(const double *in, double *results, rm_orthopoly_error *detail) {
     double  re = 0;
@@ -835,33 +853,134 @@ static int32_t call_zernike_with_gradient_f32(const double *in, double *results,
     results[2] = (double)dy;
     return status;
 }
+static int32_t slice_zernike_wavefront(const slice_data *s, rm_orthopoly_error *detail) {
+    return rm_orthopoly_zernike_wavefront((const double *)s->vectors[0], s->count, (int32_t)s->scalars[1], (int32_t)s->scalars[2], (double)s->scalars[3], (double)s->scalars[4], (double *)s->outputs[0], detail);
+}
+static int32_t slice_zernike_wavefront_f32(const slice_data *s, rm_orthopoly_error *detail) {
+    return rm_orthopoly_zernike_wavefront_f32((const float *)s->vectors[0], s->count, (int32_t)s->scalars[1], (int32_t)s->scalars[2], (float)s->scalars[3], (float)s->scalars[4], (float *)s->outputs[0], detail);
+}
+static int32_t slice_zernike_wavefront_with_gradient(const slice_data *s, rm_orthopoly_error *detail) {
+    return rm_orthopoly_zernike_wavefront_with_gradient((const double *)s->vectors[0], s->count, (int32_t)s->scalars[1], (int32_t)s->scalars[2], (double)s->scalars[3], (double)s->scalars[4], (double *)s->outputs[0], (double *)s->outputs[1], (double *)s->outputs[2], detail);
+}
+static int32_t slice_zernike_wavefront_with_gradient_f32(const slice_data *s, rm_orthopoly_error *detail) {
+    return rm_orthopoly_zernike_wavefront_with_gradient_f32((const float *)s->vectors[0], s->count, (int32_t)s->scalars[1], (int32_t)s->scalars[2], (float)s->scalars[3], (float)s->scalars[4], (float *)s->outputs[0], (float *)s->outputs[1], (float *)s->outputs[2], detail);
+}
+static int32_t slice_zernike_fit(const slice_data *s, rm_orthopoly_error *detail) {
+    return rm_orthopoly_zernike_fit((int32_t)s->scalars[0], (int32_t)s->scalars[1], (const double *)s->vectors[0], (const double *)s->vectors[1], (const double *)s->vectors[2], s->count, (double *)s->outputs[0], (size_t)s->scalars[5], (double *)s->work, s->work_count, detail);
+}
+static int32_t slice_zernike_fit_f32(const slice_data *s, rm_orthopoly_error *detail) {
+    return rm_orthopoly_zernike_fit_f32((int32_t)s->scalars[0], (int32_t)s->scalars[1], (const float *)s->vectors[0], (const float *)s->vectors[1], (const float *)s->vectors[2], s->count, (float *)s->outputs[0], (size_t)s->scalars[5], (float *)s->work, s->work_count, detail);
+}
+static int32_t slice_zernike_rms(const slice_data *s, rm_orthopoly_error *detail) {
+    return rm_orthopoly_zernike_rms((const double *)s->vectors[0], s->count, (int32_t)s->scalars[1], (int32_t)s->scalars[2], (double *)s->outputs[0], detail);
+}
+static int32_t slice_zernike_rms_f32(const slice_data *s, rm_orthopoly_error *detail) {
+    return rm_orthopoly_zernike_rms_f32((const float *)s->vectors[0], s->count, (int32_t)s->scalars[1], (int32_t)s->scalars[2], (float *)s->outputs[0], detail);
+}
+static int32_t slice_zernike_rms_total(const slice_data *s, rm_orthopoly_error *detail) {
+    return rm_orthopoly_zernike_rms_total((const double *)s->vectors[0], s->count, (int32_t)s->scalars[1], (int32_t)s->scalars[2], (double *)s->outputs[0], detail);
+}
+static int32_t slice_zernike_rms_total_f32(const slice_data *s, rm_orthopoly_error *detail) {
+    return rm_orthopoly_zernike_rms_total_f32((const float *)s->vectors[0], s->count, (int32_t)s->scalars[1], (int32_t)s->scalars[2], (float *)s->outputs[0], detail);
+}
+static int32_t call_zernike_osa_to_nm(const double *in, double *results, rm_orthopoly_error *detail) {
+    size_t  n = 0;
+    ptrdiff_t  m = 0;
+    int32_t status = rm_orthopoly_zernike_osa_to_nm((size_t)in[0], &n, &m, detail);
+    results[0] = (double)n;
+    results[1] = (double)m;
+    return status;
+}
+static int32_t call_zernike_osa_to_nm_f32(const double *in, double *results, rm_orthopoly_error *detail) {
+    size_t  n = 0;
+    ptrdiff_t  m = 0;
+    int32_t status = rm_orthopoly_zernike_osa_to_nm((size_t)in[0], &n, &m, detail);
+    results[0] = (double)n;
+    results[1] = (double)m;
+    return status;
+}
+static int32_t call_zernike_noll_to_nm(const double *in, double *results, rm_orthopoly_error *detail) {
+    size_t  n = 0;
+    ptrdiff_t  m = 0;
+    int32_t status = rm_orthopoly_zernike_noll_to_nm((size_t)in[0], &n, &m, detail);
+    results[0] = (double)n;
+    results[1] = (double)m;
+    return status;
+}
+static int32_t call_zernike_noll_to_nm_f32(const double *in, double *results, rm_orthopoly_error *detail) {
+    size_t  n = 0;
+    ptrdiff_t  m = 0;
+    int32_t status = rm_orthopoly_zernike_noll_to_nm((size_t)in[0], &n, &m, detail);
+    results[0] = (double)n;
+    results[1] = (double)m;
+    return status;
+}
+static int32_t call_zernike_nm_to_osa(const double *in, double *results, rm_orthopoly_error *detail) {
+    size_t  j = 0;
+    int32_t status = rm_orthopoly_zernike_nm_to_osa((size_t)in[0], (ptrdiff_t)in[1], &j, detail);
+    results[0] = (double)j;
+    return status;
+}
+static int32_t call_zernike_nm_to_osa_f32(const double *in, double *results, rm_orthopoly_error *detail) {
+    size_t  j = 0;
+    int32_t status = rm_orthopoly_zernike_nm_to_osa((size_t)in[0], (ptrdiff_t)in[1], &j, detail);
+    results[0] = (double)j;
+    return status;
+}
+static int32_t call_zernike_nm_to_noll(const double *in, double *results, rm_orthopoly_error *detail) {
+    size_t  j = 0;
+    int32_t status = rm_orthopoly_zernike_nm_to_noll((size_t)in[0], (ptrdiff_t)in[1], &j, detail);
+    results[0] = (double)j;
+    return status;
+}
+static int32_t call_zernike_nm_to_noll_f32(const double *in, double *results, rm_orthopoly_error *detail) {
+    size_t  j = 0;
+    int32_t status = rm_orthopoly_zernike_nm_to_noll((size_t)in[0], (ptrdiff_t)in[1], &j, detail);
+    results[0] = (double)j;
+    return status;
+}
+static int32_t call_zernike_fit_work_len(const double *in, double *results, rm_orthopoly_error *detail) {
+    (void)detail;
+    const size_t length = rm_orthopoly_zernike_fit_work_len((size_t)in[0]);
+    if (length > 9007199254740991ULL) { return RM_ORTHOPOLY_ORDER_TOO_LARGE; }
+    results[0] = (double)length;
+    return 0;
+}
 static const slice_binding slice_bindings[] = {
-    {"legendre_p_all", "dn", {"out"}, slice_legendre_p_all, slice_legendre_p_all_f32, 1, 1, 0, 1},
-    {"chebyshev_t_all", "dn", {"out"}, slice_chebyshev_t_all, slice_chebyshev_t_all_f32, 1, 1, 0, 1},
-    {"chebyshev_u_all", "dn", {"out"}, slice_chebyshev_u_all, slice_chebyshev_u_all_f32, 1, 1, 0, 1},
-    {"hermite_h_all", "dn", {"out"}, slice_hermite_h_all, slice_hermite_h_all_f32, 1, 1, 0, 1},
-    {"hermite_he_all", "dn", {"out"}, slice_hermite_he_all, slice_hermite_he_all_f32, 1, 1, 0, 1},
-    {"laguerre_l_all", "dn", {"out"}, slice_laguerre_l_all, slice_laguerre_l_all_f32, 1, 1, 0, 1},
-    {"gen_laguerre_l_all", "ddn", {"out"}, slice_gen_laguerre_l_all, slice_gen_laguerre_l_all_f32, 1, 2, 0, 1},
-    {"gegenbauer_c_all", "ddn", {"out"}, slice_gegenbauer_c_all, slice_gegenbauer_c_all_f32, 1, 2, 0, 1},
-    {"jacobi_p_all", "dddn", {"out"}, slice_jacobi_p_all, slice_jacobi_p_all_f32, 1, 3, 0, 1},
-    {"recurrence_table", "iddn", {"alpha", "beta"}, slice_recurrence_table, slice_recurrence_table_f32, 2, 3, 0, 1},
-    {"chebyshev_series", "vd", {"out"}, slice_chebyshev_series, slice_chebyshev_series_f32, 1, -1, 1, 1},
-    {"legendre_series", "vd", {"out"}, slice_legendre_series, slice_legendre_series_f32, 1, -1, 1, 1},
-    {"gauss_legendre", "n", {"nodes", "weights"}, slice_gauss_legendre, slice_gauss_legendre_f32, 2, 0, 0, 1},
-    {"gauss_chebyshev_t", "n", {"nodes", "weights"}, slice_gauss_chebyshev_t, slice_gauss_chebyshev_t_f32, 2, 0, 0, 1},
-    {"gauss_chebyshev_u", "n", {"nodes", "weights"}, slice_gauss_chebyshev_u, slice_gauss_chebyshev_u_f32, 2, 0, 0, 1},
-    {"gauss_lobatto_legendre", "n", {"nodes", "weights"}, slice_gauss_lobatto_legendre, slice_gauss_lobatto_legendre_f32, 2, 0, 0, 1},
-    {"gauss_radau_legendre", "n", {"nodes", "weights"}, slice_gauss_radau_legendre, slice_gauss_radau_legendre_f32, 2, 0, 0, 1},
-    {"gauss_hermite", "n", {"nodes", "weights"}, slice_gauss_hermite, slice_gauss_hermite_f32, 2, 0, 0, 1},
-    {"gauss_hermite_e", "n", {"nodes", "weights"}, slice_gauss_hermite_e, slice_gauss_hermite_e_f32, 2, 0, 0, 1},
-    {"gauss_laguerre", "n", {"nodes", "weights"}, slice_gauss_laguerre, slice_gauss_laguerre_f32, 2, 0, 0, 1},
-    {"gauss_gen_laguerre", "dn", {"nodes", "weights"}, slice_gauss_gen_laguerre, slice_gauss_gen_laguerre_f32, 2, 1, 0, 1},
-    {"gauss_gegenbauer", "dn", {"nodes", "weights"}, slice_gauss_gegenbauer, slice_gauss_gegenbauer_f32, 2, 1, 0, 1},
-    {"gauss_jacobi", "ddn", {"nodes", "weights"}, slice_gauss_jacobi, slice_gauss_jacobi_f32, 2, 2, 0, 1},
-    {"gauss_from_recurrence", "vv", {"nodes", "weights"}, slice_gauss_from_recurrence, slice_gauss_from_recurrence_f32, 2, -1, 0, 1},
-    {"stieltjes", "vvn", {"alpha", "beta"}, slice_stieltjes, slice_stieltjes_f32, 2, 2, 0, 2},
-    {"lanczos", "vvn", {"alpha", "beta"}, slice_lanczos, slice_lanczos_f32, 2, 2, 0, 2}
+    {"legendre_p_all", "dn", {"out"}, slice_legendre_p_all, slice_legendre_p_all_f32, 1, 1, 0, 0, 0},
+    {"chebyshev_t_all", "dn", {"out"}, slice_chebyshev_t_all, slice_chebyshev_t_all_f32, 1, 1, 0, 0, 0},
+    {"chebyshev_u_all", "dn", {"out"}, slice_chebyshev_u_all, slice_chebyshev_u_all_f32, 1, 1, 0, 0, 0},
+    {"hermite_h_all", "dn", {"out"}, slice_hermite_h_all, slice_hermite_h_all_f32, 1, 1, 0, 0, 0},
+    {"hermite_he_all", "dn", {"out"}, slice_hermite_he_all, slice_hermite_he_all_f32, 1, 1, 0, 0, 0},
+    {"laguerre_l_all", "dn", {"out"}, slice_laguerre_l_all, slice_laguerre_l_all_f32, 1, 1, 0, 0, 0},
+    {"gen_laguerre_l_all", "ddn", {"out"}, slice_gen_laguerre_l_all, slice_gen_laguerre_l_all_f32, 1, 2, 0, 0, 0},
+    {"gegenbauer_c_all", "ddn", {"out"}, slice_gegenbauer_c_all, slice_gegenbauer_c_all_f32, 1, 2, 0, 0, 0},
+    {"jacobi_p_all", "dddn", {"out"}, slice_jacobi_p_all, slice_jacobi_p_all_f32, 1, 3, 0, 0, 0},
+    {"recurrence_table", "iddn", {"alpha", "beta"}, slice_recurrence_table, slice_recurrence_table_f32, 2, 3, 0, 0, 0},
+    {"chebyshev_series", "vd", {"out"}, slice_chebyshev_series, slice_chebyshev_series_f32, 1, -1, 1, 0, 0},
+    {"legendre_series", "vd", {"out"}, slice_legendre_series, slice_legendre_series_f32, 1, -1, 1, 0, 0},
+    {"gauss_legendre", "n", {"nodes", "weights"}, slice_gauss_legendre, slice_gauss_legendre_f32, 2, 0, 0, 0, 0},
+    {"gauss_chebyshev_t", "n", {"nodes", "weights"}, slice_gauss_chebyshev_t, slice_gauss_chebyshev_t_f32, 2, 0, 0, 0, 0},
+    {"gauss_chebyshev_u", "n", {"nodes", "weights"}, slice_gauss_chebyshev_u, slice_gauss_chebyshev_u_f32, 2, 0, 0, 0, 0},
+    {"gauss_lobatto_legendre", "n", {"nodes", "weights"}, slice_gauss_lobatto_legendre, slice_gauss_lobatto_legendre_f32, 2, 0, 0, 0, 0},
+    {"gauss_radau_legendre", "n", {"nodes", "weights"}, slice_gauss_radau_legendre, slice_gauss_radau_legendre_f32, 2, 0, 0, 0, 0},
+    {"gauss_hermite", "n", {"nodes", "weights"}, slice_gauss_hermite, slice_gauss_hermite_f32, 2, 0, 0, 1, 0},
+    {"gauss_hermite_e", "n", {"nodes", "weights"}, slice_gauss_hermite_e, slice_gauss_hermite_e_f32, 2, 0, 0, 1, 0},
+    {"gauss_laguerre", "n", {"nodes", "weights"}, slice_gauss_laguerre, slice_gauss_laguerre_f32, 2, 0, 0, 1, 0},
+    {"gauss_gen_laguerre", "dn", {"nodes", "weights"}, slice_gauss_gen_laguerre, slice_gauss_gen_laguerre_f32, 2, 1, 0, 1, 0},
+    {"gauss_gegenbauer", "dn", {"nodes", "weights"}, slice_gauss_gegenbauer, slice_gauss_gegenbauer_f32, 2, 1, 0, 1, 0},
+    {"gauss_jacobi", "ddn", {"nodes", "weights"}, slice_gauss_jacobi, slice_gauss_jacobi_f32, 2, 2, 0, 1, 0},
+    {"gauss_from_recurrence", "vv", {"nodes", "weights"}, slice_gauss_from_recurrence, slice_gauss_from_recurrence_f32, 2, -1, 0, 1, 0},
+    {"stieltjes", "vvn", {"alpha", "beta"}, slice_stieltjes, slice_stieltjes_f32, 2, 2, 0, 2, 0},
+    {"lanczos", "vvn", {"alpha", "beta"}, slice_lanczos, slice_lanczos_f32, 2, 2, 0, 2, 0},
+    {"assoc_legendre_p_all", "ndi", {"out"}, slice_assoc_legendre_p_all, slice_assoc_legendre_p_all_f32, 1, 0, 0, 0, 1},
+    {"assoc_legendre_p_orthonormal_all", "ndi", {"out"}, slice_assoc_legendre_p_orthonormal_all, slice_assoc_legendre_p_orthonormal_all_f32, 1, 0, 0, 0, 1},
+    {"assoc_legendre_p_schmidt_all", "ndi", {"out"}, slice_assoc_legendre_p_schmidt_all, slice_assoc_legendre_p_schmidt_all_f32, 1, 0, 0, 0, 1},
+    {"zernike_wavefront", "viidd", {"out"}, slice_zernike_wavefront, slice_zernike_wavefront_f32, 1, -1, 1, 0, 0},
+    {"zernike_wavefront_with_gradient", "viidd", {"value", "dx", "dy"}, slice_zernike_wavefront_with_gradient, slice_zernike_wavefront_with_gradient_f32, 3, -1, 1, 0, 0},
+    {"zernike_fit", "iivvvn", {"coeffs"}, slice_zernike_fit, slice_zernike_fit_f32, 1, 5, 0, 3, 0},
+    {"zernike_rms", "vii", {"out"}, slice_zernike_rms, slice_zernike_rms_f32, 1, -1, 1, 0, 0},
+    {"zernike_rms_total", "vii", {"out"}, slice_zernike_rms_total, slice_zernike_rms_total_f32, 1, -1, 1, 0, 0}
 };
 static const measured_binding measured_bindings[] = {
     {"legendre_p", 1, 1, "x", measured_legendre_p, measured_legendre_p_f32},
@@ -917,6 +1036,11 @@ static const binding bindings[] = {
     {"zernike_radial", "nid", 1, {"out"}, call_zernike_radial, call_zernike_radial_f32},
     {"zernike_radial_with_derivative", "nid", 2, {"value", "derivative"}, call_zernike_radial_with_derivative, call_zernike_radial_with_derivative_f32},
     {"zernike", "niddi", 1, {"out"}, call_zernike, call_zernike_f32},
-    {"zernike_with_gradient", "niddi", 3, {"value", "dx", "dy"}, call_zernike_with_gradient, call_zernike_with_gradient_f32}
+    {"zernike_with_gradient", "niddi", 3, {"value", "dx", "dy"}, call_zernike_with_gradient, call_zernike_with_gradient_f32},
+    {"zernike_osa_to_nm", "n", 2, {"n", "m"}, call_zernike_osa_to_nm, call_zernike_osa_to_nm_f32},
+    {"zernike_noll_to_nm", "n", 2, {"n", "m"}, call_zernike_noll_to_nm, call_zernike_noll_to_nm_f32},
+    {"zernike_nm_to_osa", "ni", 1, {"j"}, call_zernike_nm_to_osa, call_zernike_nm_to_osa_f32},
+    {"zernike_nm_to_noll", "ni", 1, {"j"}, call_zernike_nm_to_noll, call_zernike_nm_to_noll_f32},
+    {"zernike_fit_work_len", "n", 1, {"out"}, call_zernike_fit_work_len, call_zernike_fit_work_len}
 };
-static const char *const names[] = {"version", "max_order", "status_name", "legendre_p", "legendre_p_with_derivative", "legendre_p_all", "chebyshev_t", "chebyshev_t_with_derivative", "chebyshev_t_all", "chebyshev_u", "chebyshev_u_with_derivative", "chebyshev_u_all", "hermite_h", "hermite_h_with_derivative", "hermite_h_all", "hermite_he", "hermite_he_with_derivative", "hermite_he_all", "laguerre_l", "laguerre_l_with_derivative", "laguerre_l_all", "gen_laguerre_l", "gen_laguerre_l_with_derivative", "gen_laguerre_l_all", "gegenbauer_c", "gegenbauer_c_with_derivative", "gegenbauer_c_all", "jacobi_p", "jacobi_p_with_derivative", "jacobi_p_all", "family_check", "family_support", "family_is_symmetric", "recurrence_coefficients", "recurrence_table", "chebyshev_series", "legendre_series", "gauss_legendre", "gauss_chebyshev_t", "gauss_chebyshev_u", "gauss_lobatto_legendre", "gauss_radau_legendre", "gauss_hermite", "gauss_hermite_e", "gauss_laguerre", "gauss_gen_laguerre", "gauss_gegenbauer", "gauss_jacobi", "gauss_from_recurrence", "stieltjes", "lanczos", "assoc_legendre_p", "assoc_legendre_p_with_dtheta", "assoc_legendre_p_orthonormal", "assoc_legendre_p_orthonormal_with_dtheta", "assoc_legendre_p_schmidt", "assoc_legendre_p_schmidt_with_dtheta", "complex_spherical_harmonic", "real_spherical_harmonic", "zernike_radial", "zernike_radial_with_derivative", "zernike", "zernike_with_gradient"};
+static const char *const names[] = {"version", "max_order", "status_name", "legendre_p", "legendre_p_with_derivative", "legendre_p_all", "chebyshev_t", "chebyshev_t_with_derivative", "chebyshev_t_all", "chebyshev_u", "chebyshev_u_with_derivative", "chebyshev_u_all", "hermite_h", "hermite_h_with_derivative", "hermite_h_all", "hermite_he", "hermite_he_with_derivative", "hermite_he_all", "laguerre_l", "laguerre_l_with_derivative", "laguerre_l_all", "gen_laguerre_l", "gen_laguerre_l_with_derivative", "gen_laguerre_l_all", "gegenbauer_c", "gegenbauer_c_with_derivative", "gegenbauer_c_all", "jacobi_p", "jacobi_p_with_derivative", "jacobi_p_all", "family_check", "family_support", "family_is_symmetric", "recurrence_coefficients", "recurrence_table", "chebyshev_series", "legendre_series", "gauss_legendre", "gauss_chebyshev_t", "gauss_chebyshev_u", "gauss_lobatto_legendre", "gauss_radau_legendre", "gauss_hermite", "gauss_hermite_e", "gauss_laguerre", "gauss_gen_laguerre", "gauss_gegenbauer", "gauss_jacobi", "gauss_from_recurrence", "stieltjes", "lanczos", "assoc_legendre_p", "assoc_legendre_p_with_dtheta", "assoc_legendre_p_all", "assoc_legendre_p_orthonormal", "assoc_legendre_p_orthonormal_with_dtheta", "assoc_legendre_p_orthonormal_all", "assoc_legendre_p_schmidt", "assoc_legendre_p_schmidt_with_dtheta", "assoc_legendre_p_schmidt_all", "complex_spherical_harmonic", "real_spherical_harmonic", "zernike_radial", "zernike_radial_with_derivative", "zernike", "zernike_with_gradient", "zernike_wavefront", "zernike_wavefront_with_gradient", "zernike_fit", "zernike_rms", "zernike_rms_total", "zernike_osa_to_nm", "zernike_noll_to_nm", "zernike_nm_to_osa", "zernike_nm_to_noll", "zernike_fit_work_len"};

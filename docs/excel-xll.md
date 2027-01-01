@@ -213,3 +213,38 @@ The wine prefix is `target/xll/wine`, so the run does not change your own wine s
 
 A lint exception is written only on the line that needs it: `// NOLINT(<check>) -- <reason>` for
 clang-tidy, and `// cppcheck-suppress <id> -- <reason>` for cppcheck (the gate passes `--inline-suppr`).
+
+## Extended functions
+
+See [the XLL function reference](../excel-xll/README.md) for arguments, flags and limits.
+
+- `ORTHOPOLY.ASSOC_LEGENDRE_P`: value.
+- `ORTHOPOLY.ASSOC_LEGENDRE_P_WITH_DTHETA`: row: value, derivative in theta.
+- `ORTHOPOLY.ASSOC_LEGENDRE_P_ALL`: column: triangular table, index l*(l+1)/2+m.
+- `ORTHOPOLY.ASSOC_LEGENDRE_P_ORTHONORMAL`: value.
+- `ORTHOPOLY.ASSOC_LEGENDRE_P_ORTHONORMAL_WITH_DTHETA`: row: value, derivative in theta.
+- `ORTHOPOLY.ASSOC_LEGENDRE_P_ORTHONORMAL_ALL`: column: triangular table, index l*(l+1)/2+m.
+- `ORTHOPOLY.ASSOC_LEGENDRE_P_SCHMIDT`: value.
+- `ORTHOPOLY.ASSOC_LEGENDRE_P_SCHMIDT_WITH_DTHETA`: row: value, derivative in theta.
+- `ORTHOPOLY.ASSOC_LEGENDRE_P_SCHMIDT_ALL`: column: triangular table, index l*(l+1)/2+m.
+- `ORTHOPOLY.COMPLEX_SPHERICAL_HARMONIC`: row: real, imaginary.
+- `ORTHOPOLY.REAL_SPHERICAL_HARMONIC`: value.
+- `ORTHOPOLY.FAMILY_CHECK`: 1 if valid; otherwise Excel error.
+- `ORTHOPOLY.FAMILY_IS_SYMMETRIC`: 1 if symmetric, otherwise 0.
+- `ORTHOPOLY.FAMILY_SUPPORT`: row: lower, upper; infinite endpoints are text.
+- `ORTHOPOLY.VERSION`: version text.
+- `ORTHOPOLY.MAX_ORDER`: maximum supported order.
+- `ORTHOPOLY.ZERNIKE`: value.
+- `ORTHOPOLY.ZERNIKE_WITH_GRADIENT`: row: value, dx, dy.
+- `ORTHOPOLY.ZERNIKE_RADIAL`: value.
+- `ORTHOPOLY.ZERNIKE_RADIAL_WITH_DERIVATIVE`: row: value, radial derivative.
+- `ORTHOPOLY.ZERNIKE_WAVEFRONT`: value.
+- `ORTHOPOLY.ZERNIKE_WAVEFRONT_WITH_GRADIENT`: row: value, dx, dy.
+- `ORTHOPOLY.ZERNIKE_RMS`: RMS excluding piston.
+- `ORTHOPOLY.ZERNIKE_RMS_TOTAL`: RMS including piston.
+- `ORTHOPOLY.ZERNIKE_FIT`: column: fitted coefficients.
+- `ORTHOPOLY.ZERNIKE_FIT_WORK_LEN`: required C workspace length.
+- `ORTHOPOLY.ZERNIKE_OSA_TO_NM`: row: n, m.
+- `ORTHOPOLY.ZERNIKE_NM_TO_OSA`: index.
+- `ORTHOPOLY.ZERNIKE_NOLL_TO_NM`: row: n, m.
+- `ORTHOPOLY.ZERNIKE_NM_TO_NOLL`: index.

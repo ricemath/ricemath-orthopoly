@@ -16,15 +16,16 @@ BEGIN {
 use Math::RiceMath::Orthopoly      ();
 use Math::RiceMath::Orthopoly::FFI ();
 
-is( scalar @Math::RiceMath::Orthopoly::EXPORT_OK, 94, "47 functions in both precisions" );
+my %special  = map  { $_ => 1 } @Math::RiceMath::Orthopoly::Special::EXPORT_OK;
+my @original = grep { !$special{$_} } @Math::RiceMath::Orthopoly::EXPORT_OK;
+is( scalar @original, 94, "47 original functions in both precisions" );
 
 # Part 3 names are replayed by 03-part3.t.
 my $gauss_re = qr/\Agauss_(?:legendre|lobatto|radau)/xms;
 my $gauss_cl = qr/\Agauss_(?:hermite|laguerre|gen_|gegenbauer|jacobi)/xms;
 my $other_re = qr/\A(?:gen_)?laguerre_l|\Alegendre_p|\Arecurrence_|_series/xms;
 my %public   = map { $_ => 1 }
-    grep { $_ !~ $gauss_re && $_ !~ $gauss_cl && $_ !~ $other_re }
-    @Math::RiceMath::Orthopoly::EXPORT_OK;
+    grep { $_ !~ $gauss_re && $_ !~ $gauss_cl && $_ !~ $other_re } @original;
 my %seen;
 
 # One run of the direct Rust core example fixture_results supplies these bits.

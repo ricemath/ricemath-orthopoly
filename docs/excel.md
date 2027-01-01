@@ -104,6 +104,8 @@ The table lists every function. Select a name to go to its section. Each section
 | [`ORTHOPOLY.GAUSS_LEGENDRE`](#gauss_legendre) | range (spills) | Build the Gauss-Legendre rule with as many points as the range has cells. |
 | [`ORTHOPOLY.GAUSS_LOBATTO_LEGENDRE`](#gauss_lobatto_legendre) | range (spills) | Build the Gauss-Lobatto-Legendre rule with as many points as the range has cells. |
 | [`ORTHOPOLY.GAUSS_RADAU_LEGENDRE`](#gauss_radau_legendre) | range (spills) | Build the Gauss-Radau-Legendre rule with as many points as the range has cells. |
+| [`ORTHOPOLY.FAMILY_CHECK`](#family_check) | number | Check the shape parameters of a family. |
+| [`ORTHOPOLY.FAMILY_IS_SYMMETRIC`](#family_is_symmetric) | number | Report whether the weight is symmetric about zero. |
 | [`ORTHOPOLY.RECURRENCE_COEFFICIENTS`](#recurrence_coefficients) | range (spills) | Give the monic recurrence coefficients of one orthogonal family. |
 | [`ORTHOPOLY.RECURRENCE_TABLE`](#recurrence_table) | range (spills) | Give the monic recurrence coefficients of one family for indices 0 to the range size minus one. |
 | [`ORTHOPOLY.GAUSS_HERMITE`](#gauss_hermite) | range (spills) | Build the Gauss-Hermite rule (weight exp(-x^2)) with as many points as the range has cells. |
@@ -1212,6 +1214,46 @@ spills 3 rows:
 ```
 
 - **Method:** It finds the other nodes with Newton steps on a mix of two Legendre polynomials.
+
+### family_check
+
+- **In plain words:** Tells you if the shape parameters of a family are allowed. Use it before you build a rule.
+
+- **Call:** `=ORTHOPOLY.FAMILY_CHECK(code, a, b)` (Office add-in).
+- **Inputs:** `code` is 0 Legendre, 1 Chebyshev T, 2 Chebyshev U, 3 Hermite H, 4 Hermite He, 5 Laguerre, 6 Gegenbauer or 7 Jacobi. Optional `a` and `b` default to zero. `a` is alpha for Laguerre and Jacobi, or lambda for Gegenbauer; `b` is beta for Jacobi. All parameters are dimensionless. Alpha and beta must be finite and greater than -1; lambda must be finite, greater than -1/2 and nonzero. Families 0 through 4 ignore `a` and `b`.
+- **Result:** The number 1 for valid parameters.
+- **Errors:** `#NUM!` for invalid shape parameters; `#VALUE!` for an unknown family number. Correct the argument named by the hover message.
+- **Example:**
+
+```excel
+=ORTHOPOLY.FAMILY_CHECK(7, 0.5, 1.5)
+```
+
+```text
+1
+```
+
+- **Method:** Calls the family parameter check in WebAssembly.
+
+### family_is_symmetric
+
+- **In plain words:** Tells you if the polynomials of the family are mirror images about zero. Use it to know if the nodes of a rule come in pairs of equal size and opposite sign.
+
+- **Call:** `=ORTHOPOLY.FAMILY_IS_SYMMETRIC(code, a, b)` (Office add-in).
+- **Inputs:** The dimensionless family number and optional shape parameters use the same codes and defaults as `FAMILY_CHECK`. This query accepts unchecked shape parameters, as the C API does; call `FAMILY_CHECK` first to validate them.
+- **Result:** The number 1 for a symmetric weight or 0 otherwise. Jacobi is symmetric when alpha equals beta; Laguerre is asymmetric.
+- **Errors:** `#VALUE!` for an unknown family number. Give a whole number from 0 through 7.
+- **Example:**
+
+```excel
+=ORTHOPOLY.FAMILY_IS_SYMMETRIC(7, 0.5, 1.5)
+```
+
+```text
+0
+```
+
+- **Method:** Calls the family symmetry query in WebAssembly.
 
 ### recurrence_coefficients
 
