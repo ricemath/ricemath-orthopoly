@@ -503,7 +503,11 @@ fn binding_replays_have_inventory_guards_and_named_gaps() {
     let read = |path: &str| std::fs::read_to_string(root.join(path)).unwrap();
     let report = read("docs/sverif/report.md");
     let header = read("capi/include/ricemath_orthopoly.h");
-    let functions = read("excel/src/functions.ts");
+    let functions = format!(
+        "{}\n{}",
+        read("excel/src/functions.ts"),
+        read("excel/src/legendre_zernike.ts")
+    );
     let udfs = read("excel-xll/src/udf_list.h");
     let mut declarations = 0;
     for line in header.lines().filter(|line| !line.starts_with("/*")) {
