@@ -141,14 +141,22 @@ def example_options(text: str) -> tuple[list[object], dict[str, object]]:
     args = [value(x) for x in literals]
     options = {}
     for i in reversed(range(len(args))):
-        for kind, key in [
+        for kind, key in (
             ("Phase::", "phase"),
             ("Normalisation::", "norm"),
             ("IndexOrder::", "order"),
-        ]:
+        ):
             if kind in literals[i]:
                 options[key] = args.pop(i)
     return args, options
+
+
+def list_count(arg: object) -> int:
+    """Read the length of an example output slice, rejecting scalar literals."""
+    if not isinstance(arg, list):
+        message = f"expected an example output slice, got {arg!r}"
+        raise ValueError(message)
+    return len(arg)
 
 
 def example(row: dict[str, str], params: list[tuple[str, str]]) -> dict[str, object]:
@@ -157,18 +165,18 @@ def example(row: dict[str, str], params: list[tuple[str, str]]) -> dict[str, obj
     name = row["function"]
     # Output slices become the binding's count parameter; scratch slices disappear.
     if name.endswith("_all"):
-        count = len(args.pop())
+        count = list_count(args.pop())
         if not name.startswith("assoc_"):
             args.append(count)
     elif name == "gauss_from_recurrence":
         args = args[:2]
     elif name.startswith("gauss_"):
-        count = len(args[-1]) if args else 2
+        count = list_count(args[-1]) if args else 2
         args = [x for x in args if not isinstance(x, list)] + [count]
     elif name in ("stieltjes", "lanczos"):
-        args = [*args[:2], len(args[2])]
+        args = [*args[:2], list_count(args[2])]
     elif name == "zernike_fit":
-        args = [*args[:3], len(args[3])]
+        args = [*args[:3], list_count(args[3])]
     elif name.startswith("recurrence_"):
         args = [{"name": "legendre"}, 2]
     if options:
@@ -216,7 +224,12 @@ def form_declaration(name: str, inputs: str, result: str, key: str) -> str:
 
 def parameters(inputs: str) -> list[tuple[str, str]]:
     """Read the binding's named arguments."""
-    return [tuple(p.replace("?:", ":").split(": ", 1)) for p in inputs.split(", ") if p]
+    result = []
+    for p in inputs.split(", "):
+        if p:
+            name, type_ = p.replace("?:", ":").split(": ", 1)
+            result.append((name, type_))
+    return result
 
 
 def generated(dt: str) -> tuple[list[str], list[str], dict[str, object]]:
@@ -230,11 +243,15 @@ def generated(dt: str) -> tuple[list[str], list[str], dict[str, object]]:
     }
     rows = csv.DictReader((ROOT / "docs/number-forms.tsv").read_text().splitlines(), delimiter="\t")
     installs, types, examples = [], [], {}
-    types.append("export type ExactInput = bigint | { num: bigint; den: bigint };\n")
-    types.append("export interface NumberForms {\n")
+    types.extend(
+        (
+            "export type ExactInput = bigint | { num: bigint; den: bigint };\n",
+            "export interface NumberForms {\n",
+        )
+    )
     for row in rows:
         name = re.sub(r"_([a-z])", lambda m: m[1].upper(), row["function"])
-        if name not in declarations or (row["f32"] == "-" and row["ratio"] == "-"):
+        if name not in declarations or (row["f32"] == row["ratio"] == "-"):
             continue
         inputs, result = declarations[name]
         params = parameters(inputs)
