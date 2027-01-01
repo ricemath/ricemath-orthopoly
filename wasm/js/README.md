@@ -3259,7 +3259,7 @@ Plain calls take JavaScript numbers. Orders, indices and counts stay integers. T
 `f64` and `f32` interfaces keep their results and array types.
 
 Both interfaces also offer names ending in `F32` and `Ratio`, as listed in the shared
-[number-form table](../../docs/number-forms.tsv). `F32` rounds each real input with
+[number-form table](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/number-forms.tsv). `F32` rounds each real input with
 `Math.fround`, evaluates in double precision, and rounds each real result to single
 precision. Lists return `Float32Array`. A finite input or result above the single
 precision range is an error.

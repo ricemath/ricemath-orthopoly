@@ -110,7 +110,7 @@ def names(root: Path, language: str) -> set[str]:
         for word in {path.stem, *WORD.findall(path.read_text(encoding="utf-8", errors="replace"))}:
             pieces = word.split("_")
             found |= {plain("_".join(pieces[i:])) for i in range(min(len(pieces), 6))}
-    # JavaScript Ratio takes both bigint integers and rational records; one method serves both C forms.
+    # JavaScript Ratio accepts bigint integers and ratios, serving both C forms.
     if language == "wasm":
         found |= {word.removesuffix("ratio") + "i64" for word in found if word.endswith("ratio")}
     return found
