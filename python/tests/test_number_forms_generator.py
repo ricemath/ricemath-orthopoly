@@ -35,25 +35,33 @@ def test_python_generator_rejects_stale_or_missing_forms(tmp_path: Path) -> None
     )
     table = tmp_path / "docs/number-forms.tsv"
     table.write_text("function\tf32\tratio\tinteger\nsample\tnative\trounded\tyes\n")
-    def run(*args: str) -> int:
+
+    def run(*, check: bool = False) -> int:
         """Run the isolated standard-library generator and return its status."""
+        if check:
+            return subprocess.run(
+                [sys.executable, "-I", str(generator), "--check"],
+                capture_output=True,
+                check=False,
+                timeout=10,
+            ).returncode
         return subprocess.run(
-            [sys.executable, "-I", str(generator), *args],
+            [sys.executable, "-I", str(generator)],
             capture_output=True,
             check=False,
             timeout=10,
         ).returncode
 
-    assert run("--check") != 0
+    assert run(check=True) != 0
     assert run() == 0
-    assert run("--check") == 0
+    assert run(check=True) == 0
     generated = tmp_path / "python/pyrmathorthopoly/_number_catalog.py"
     generated.write_text(generated.read_text().replace('"f32": true', '"f32": false'))
-    assert run("--check") != 0
+    assert run(check=True) != 0
     assert run() == 0
     table.write_text(table.read_text().replace("native", "-"))
-    assert run("--check") != 0
+    assert run(check=True) != 0
     assert run() == 0
     assert "| `sample` | f32 | Shared catalog" in page.read_text()
     assert '"f32": false' in generated.read_text()
-    assert run("--check") == 0
+    assert run(check=True) == 0
