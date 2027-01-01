@@ -2,6 +2,6 @@ function	f64	f32	uncertain	ratio	integer	formula	example	reason
 gauss_hermite	-	native	-	-	-			no real number
 gauss_hermite_e	-	native	-	-	-			no real number
 gauss_laguerre	-	native	-	-	-			no real number
-gauss_gen_laguerre	yes	native	-	-	-		0.5, &mut [0.0; 2], &mut [0.0; 2], &mut [0.0; 2]	uncertain: to do; ratio: generated output tests fail warnings-as-errors because unused f32 buffers are emitted; integer: same generated test limitation
-gauss_gegenbauer	yes	native	-	-	-		1.0, &mut [0.0; 2], &mut [0.0; 2], &mut [0.0; 2]	uncertain: to do; ratio: generated output tests fail warnings-as-errors because unused f32 buffers are emitted; integer: same generated test limitation
-gauss_jacobi	yes	native	-	-	-		0.5, 0.5, &mut [0.0; 2], &mut [0.0; 2], &mut [0.0; 2]	uncertain: to do; ratio: generated output tests fail warnings-as-errors because unused f32 buffers are emitted; integer: same generated test limitation
+gauss_gen_laguerre	yes	native	-	-	-		0.5, &mut [0.0; 2], &mut [0.0; 2], &mut [0.0; 2]	uncertain: quadrature rule is a coupled state; per-element deviations without node-weight correlations are misleading; ratio: generated output tests fail warnings-as-errors because unused f32 buffers are emitted; integer: same generated test limitation
+gauss_gegenbauer	yes	native	-	-	-		1.0, &mut [0.0; 2], &mut [0.0; 2], &mut [0.0; 2]	uncertain: quadrature rule is a coupled state; per-element deviations without node-weight correlations are misleading; ratio: generated output tests fail warnings-as-errors because unused f32 buffers are emitted; integer: same generated test limitation
+gauss_jacobi	yes	native	-	-	-		0.5, 0.5, &mut [0.0; 2], &mut [0.0; 2], &mut [0.0; 2]	uncertain: quadrature rule is a coupled state; per-element deviations without node-weight correlations are misleading; ratio: generated output tests fail warnings-as-errors because unused f32 buffers are emitted; integer: same generated test limitation

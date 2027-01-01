@@ -1,4 +1,4 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
 gegenbauer_c	yes	native	yes	rounded	yes		1, 1.0, 1.0_f64	
 gegenbauer_c_with_derivative	yes	native	yes	rounded	yes		1, 1.0, 1.0_f64	
-gegenbauer_c_all	yes	native	-	-	-		1.0, 0.5, &mut [0.0; 3]	uncertain: to do; ratio: generated output tests fail warnings-as-errors because unused f32 buffers are emitted; integer: same generated test limitation
+gegenbauer_c_all	yes	native	-	-	-		1.0, 0.5, &mut [0.0; 3]	uncertain: bulk form of gegenbauer_c, use gegenbauer_c_u for each element; ratio: generated output tests fail warnings-as-errors because unused f32 buffers are emitted; integer: same generated test limitation

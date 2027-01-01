@@ -5,8 +5,8 @@ assoc_legendre_p_schmidt	yes	native	yes	rounded	yes		2, 0, 0.5_f64, Phase::Omitt
 assoc_legendre_p_with_dtheta	yes	native	yes	rounded	yes		1, 1, 0.0_f64, Phase::Omitted	
 assoc_legendre_p_orthonormal_with_dtheta	yes	native	yes	rounded	yes		0, 0, 1.0_f64, Phase::Omitted	
 assoc_legendre_p_schmidt_with_dtheta	yes	native	yes	rounded	yes		0, 0, 1.0_f64, Phase::Omitted	
-assoc_legendre_p_all	yes	native	-	-	-		2, 0.5, Phase::Omitted, &mut [0.0; 6]	uncertain: to do; ratio: generated output tests fail warnings-as-errors because unused f32 buffers are emitted; integer: same generated test limitation
-assoc_legendre_p_orthonormal_all	yes	native	-	-	-		2, 0.5, Phase::Omitted, &mut [0.0; 6]	uncertain: to do; ratio: generated output tests fail warnings-as-errors because unused f32 buffers are emitted; integer: same generated test limitation
-assoc_legendre_p_schmidt_all	yes	native	-	-	-		2, 0.5, Phase::Omitted, &mut [0.0; 6]	uncertain: to do; ratio: generated output tests fail warnings-as-errors because unused f32 buffers are emitted; integer: same generated test limitation
+assoc_legendre_p_all	yes	native	-	-	-		2, 0.5, Phase::Omitted, &mut [0.0; 6]	uncertain: bulk form of assoc_legendre_p, use assoc_legendre_p_u for each element; ratio: generated output tests fail warnings-as-errors because unused f32 buffers are emitted; integer: same generated test limitation
+assoc_legendre_p_orthonormal_all	yes	native	-	-	-		2, 0.5, Phase::Omitted, &mut [0.0; 6]	uncertain: bulk form of assoc_legendre_p_orthonormal, use assoc_legendre_p_orthonormal_u for each element; ratio: generated output tests fail warnings-as-errors because unused f32 buffers are emitted; integer: same generated test limitation
+assoc_legendre_p_schmidt_all	yes	native	-	-	-		2, 0.5, Phase::Omitted, &mut [0.0; 6]	uncertain: bulk form of assoc_legendre_p_schmidt, use assoc_legendre_p_schmidt_u for each element; ratio: generated output tests fail warnings-as-errors because unused f32 buffers are emitted; integer: same generated test limitation
 complex_spherical_harmonic	yes	native	yes	rounded	yes		0, 0, 0.7_f64, 0.2, Phase::CondonShortley	
 real_spherical_harmonic	yes	native	yes	rounded	yes		0, 0, 0.7_f64, 0.2, Phase::CondonShortley	

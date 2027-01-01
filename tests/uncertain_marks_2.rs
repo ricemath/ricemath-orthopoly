@@ -22,12 +22,18 @@ const FUNCTIONS: [(&str, &str); 13] = [
 fn disposition<'a>(table: &'a str, name: &str) -> &'a str {
     let mut lines = table.lines();
     let header = lines.next().unwrap();
-    let reason = header.split('\t').position(|column| column == "reason").unwrap();
+    let reason = header
+        .split('\t')
+        .position(|column| column == "reason")
+        .unwrap();
     let mut rows = lines.filter(|line| line.split('\t').next() == Some(name));
     let row = rows.next().unwrap_or_else(|| panic!("{name}: missing row"));
     assert!(rows.next().is_none(), "{name}: duplicate row");
     let reason = row.split('\t').nth(reason).unwrap();
-    assert!(!reason.contains("to do"), "{name}: unresolved reason: {reason}");
+    assert!(
+        !reason.contains("to do"),
+        "{name}: unresolved reason: {reason}"
+    );
     reason
 }
 
@@ -42,6 +48,9 @@ fn named_functions_have_resolved_uncertainty_marks() {
     for (module, name) in FUNCTIONS {
         let table = std::fs::read_to_string(directory.join(format!("{module}.tsv"))).unwrap();
         let reason = disposition(&table, name);
-        assert!(reason.contains("uncertain: "), "{module}::{name}: missing disposition");
+        assert!(
+            reason.contains("uncertain: "),
+            "{module}::{name}: missing disposition"
+        );
     }
 }
