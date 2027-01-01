@@ -31,7 +31,7 @@ def arguments(signature: str) -> list[tuple[str, str]]:
         (part[: match.start()].strip(), match[0])
         for part in signature.split(",")
         if (match := re.search(r"\w+$", part.strip()))
-        for part in [part.strip()]
+        for part in (part.strip(),)
     ]
 
 
