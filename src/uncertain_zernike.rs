@@ -40,6 +40,25 @@ use num_core::measured::{Measured, Uncertain};
 /// assert!(w.std_dev >= 0.0);
 /// ```
 ///
+/// # Examples
+/// Exact point coordinates add no uncertainty to the wavefront value.
+/// ```
+/// use ricemath_orthopoly::uncertain::Measured;
+/// use ricemath_orthopoly::uncertain_zernike::zernike_wavefront_u;
+/// use ricemath_orthopoly::zernike::{IndexOrder, Normalisation, zernike_wavefront};
+/// let coeffs = [0.0_f64, 0.0, 0.0, 0.0, 0.5];
+/// let rho = Measured::new(0.6, 0.0).unwrap();
+/// let theta = Measured::new(0.5, 0.0).unwrap();
+/// let result = zernike_wavefront_u(
+///     &coeffs, IndexOrder::Osa, Normalisation::Unit, rho, theta,
+/// ).unwrap();
+/// let plain = zernike_wavefront(
+///     &coeffs, IndexOrder::Osa, Normalisation::Unit, rho.value(), theta.value(),
+/// ).unwrap();
+/// assert_eq!(result.value.to_bits(), plain.to_bits());
+/// assert_eq!(result.std_dev, 0.0);
+/// ```
+///
 /// # References
 ///
 /// - Method: `docs/methods/uncertain.md#value_u_and_propagate`
