@@ -174,6 +174,22 @@ The index lists each free function that [the crate root](https://github.com/rice
 - [`Family::check`](#familycheck): returns nothing (`()`); inputs the family. Checks the shape parameters.
 - [`Family::support`](#familysupport): returns low and high end (dimensionless); inputs the family. Gives the range of the weight.
 - [`Family::is_symmetric`](#familyis_symmetric): returns `bool`; inputs the family. Tells if the family is symmetric about zero.
+### `chebyshev_series_u`
+
+Use `uncertain::chebyshev_series_u` for independent measured coefficients and a measured point.
+Pass `&[Measured<T>]`, a `Measured<T>` point and a `&mut [T]` work slice with one entry per coefficient.
+The result gives the plain series value bit for bit and its first-order standard deviation, in coefficient units.
+Precision: nominal values use the plain `f32` or `f64` calculation; analytic derivatives and variance use `f64` before rounding the standard deviation to `T`.
+See [`chebyshev_series`](#chebyshev_series) for the series convention and domain.
+
+### `legendre_series_u`
+
+Use `uncertain::legendre_series_u` for independent measured coefficients and a measured point.
+Pass `&[Measured<T>]`, a `Measured<T>` point and a `&mut [T]` work slice with one entry per coefficient.
+The result gives the plain series value bit for bit and its first-order standard deviation, in coefficient units.
+Precision: nominal values use the plain `f32` or `f64` calculation; analytic derivatives and variance use `f64` before rounding the standard deviation to `T`.
+See [`legendre_series`](#legendre_series) for the series convention and domain.
+
 ### `recurrence_coefficients_u`
 
 **In plain words:** Tells you the two monic recurrence coefficients `alpha_k` and `beta_k` of `recurrence_coefficients` for a family whose real parameters have an uncertainty, together with the uncertainty of each result. Use it when the family parameters are measured numbers.

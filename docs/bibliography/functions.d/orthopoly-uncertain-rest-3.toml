@@ -1,0 +1,7 @@
+["chebyshev_series_u"]
+kind = "same-as"
+of = "chebyshev_series"
+
+["legendre_series_u"]
+kind = "same-as"
+of = "legendre_series"

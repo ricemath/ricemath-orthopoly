@@ -4,4 +4,4 @@ hermite_h_with_derivative	yes	native	yes	rounded	yes		2, 1.0_f64
 hermite_h_all	yes	native	-	-	-		0.5, &mut [0.0; 3]	uncertain: bulk form of hermite_h, use hermite_h_u for each element; ratio: generated output tests fail warnings-as-errors because unused f32 buffers are emitted; integer: same generated test limitation
 hermite_he	yes	native	yes	rounded	yes		2, 1.0_f64	
 hermite_he_with_derivative	yes	native	yes	rounded	yes		2, 1.0_f64	
-hermite_he_all	yes	native	-	-	-		0.5, &mut [0.0; 3]	uncertain: to do; ratio: generated output tests fail warnings-as-errors because unused f32 buffers are emitted; integer: same generated test limitation
+hermite_he_all	yes	native	-	-	-		0.5, &mut [0.0; 3]	uncertain: bulk form of hermite_he, use hermite_he_u for each element; ratio: generated output tests fail warnings-as-errors because unused f32 buffers are emitted; integer: same generated test limitation

@@ -42,34 +42,34 @@ hermite	hermite_h_with_derivative	yes	native	yes	rounded	yes		2, 1.0_f64
 hermite	hermite_h_all	yes	native	-	-	-		0.5, &mut [0.0; 3]	uncertain: bulk form of hermite_h, use hermite_h_u for each element; ratio: generated output tests fail warnings-as-errors because unused f32 buffers are emitted; integer: same generated test limitation
 hermite	hermite_he	yes	native	yes	rounded	yes		2, 1.0_f64	
 hermite	hermite_he_with_derivative	yes	native	yes	rounded	yes		2, 1.0_f64	
-hermite	hermite_he_all	yes	native	-	-	-		0.5, &mut [0.0; 3]	uncertain: to do; ratio: generated output tests fail warnings-as-errors because unused f32 buffers are emitted; integer: same generated test limitation
+hermite	hermite_he_all	yes	native	-	-	-		0.5, &mut [0.0; 3]	uncertain: bulk form of hermite_he, use hermite_he_u for each element; ratio: generated output tests fail warnings-as-errors because unused f32 buffers are emitted; integer: same generated test limitation
 jacobi	jacobi_p	yes	native	yes	rounded	yes		1, 0.0, 0.0, 1.0_f64	
 jacobi	jacobi_p_with_derivative	yes	native	yes	rounded	yes		1, 0.0, 0.0, 1.0_f64	
-jacobi	jacobi_p_all	yes	native	-	-	-		0.0, 0.0, 0.5, &mut [0.0; 3]	uncertain: to do; ratio: generated output tests fail warnings-as-errors because unused f32 buffers are emitted; integer: same generated test limitation
+jacobi	jacobi_p_all	yes	native	-	-	-		0.0, 0.0, 0.5, &mut [0.0; 3]	uncertain: bulk form of jacobi_p, use jacobi_p_u for each element; ratio: generated output tests fail warnings-as-errors because unused f32 buffers are emitted; integer: same generated test limitation
 laguerre	laguerre_l	yes	native	yes	rounded	yes		2, 1.0_f64	
 laguerre	laguerre_l_with_derivative	yes	native	yes	rounded	yes		2, 1.0_f64	
-laguerre	laguerre_l_all	yes	native	-	-	-		0.5, &mut [0.0; 3]	uncertain: to do; ratio: generated output tests fail warnings-as-errors because unused f32 buffers are emitted; integer: same generated test limitation
+laguerre	laguerre_l_all	yes	native	-	-	-		0.5, &mut [0.0; 3]	uncertain: bulk form of laguerre_l, use laguerre_l_u for each element; ratio: generated output tests fail warnings-as-errors because unused f32 buffers are emitted; integer: same generated test limitation
 laguerre	gen_laguerre_l	yes	native	yes	rounded	yes		2, 1.0_f64, 1.0	
 laguerre	gen_laguerre_l_with_derivative	yes	native	yes	rounded	yes		2, 1.0_f64, 1.0	
-laguerre	gen_laguerre_l_all	yes	native	-	-	-		1.0, 0.5, &mut [0.0; 3]	uncertain: to do; ratio: generated output tests fail warnings-as-errors because unused f32 buffers are emitted; integer: same generated test limitation
+laguerre	gen_laguerre_l_all	yes	native	-	-	-		1.0, 0.5, &mut [0.0; 3]	uncertain: bulk form of gen_laguerre_l, use gen_laguerre_l_u for each element; ratio: generated output tests fail warnings-as-errors because unused f32 buffers are emitted; integer: same generated test limitation
 legendre	legendre_p	yes	native	yes	rounded	yes		2, 0.5_f64	
 legendre	legendre_p_with_derivative	yes	native	yes	rounded	yes		2, 1.0_f64	
-legendre	legendre_p_all	yes	native	-	-	-		0.5, &mut [0.0; 3]	uncertain: to do; ratio: generated output tests fail warnings-as-errors because unused f32 buffers are emitted; integer: same generated test limitation
+legendre	legendre_p_all	yes	native	-	-	-		0.5, &mut [0.0; 3]	uncertain: bulk form of legendre_p, use legendre_p_u for each element; ratio: generated output tests fail warnings-as-errors because unused f32 buffers are emitted; integer: same generated test limitation
 recurrence	recurrence_coefficients	yes	native	yes	-	-			ratio: family parameters are carried by Family<T>, not scalar exact inputs; integer: same family representation
-recurrence	recurrence_table	yes	native	-	-	-			ratio: family parameters are carried by Family<T>, not scalar exact inputs; integer: same family representation; uncertain: to do
-series	chebyshev_series	yes	native	-	rounded	yes		&[1.0, 2.0, 3.0], 0.5_f64	uncertain: to do
-series	legendre_series	yes	native	-	rounded	yes		&[1.0, 2.0, 3.0], 0.5_f64	uncertain: to do
+recurrence	recurrence_table	yes	native	-	-	-			ratio: family parameters are carried by Family<T>, not scalar exact inputs; integer: same family representation; uncertain: bulk form of recurrence_coefficients, use recurrence_coefficients_u for each element
+series	chebyshev_series	yes	native	yes	rounded	yes		&[1.0, 2.0, 3.0], 0.5_f64	
+series	legendre_series	yes	native	yes	rounded	yes		&[1.0, 2.0, 3.0], 0.5_f64	
 zernike	zernike_radial	yes	native	yes	rounded	yes		2, 0, 0.5_f64	
 zernike	zernike_radial_with_derivative	yes	native	yes	rounded	yes		2, 0, 0.5_f64	
 zernike	zernike	yes	native	yes	rounded	yes		2, 0, 1.0_f64, 0.3, Normalisation::Unit	
-zernike	zernike_with_gradient	yes	native	-	rounded	yes		1, 1, 0.5_f64, 0.25, Normalisation::Unit	uncertain: to do
+zernike	zernike_with_gradient	yes	native	-	rounded	yes		1, 1, 0.5_f64, 0.25, Normalisation::Unit	uncertain: derivative form that is itself a part of the propagation
 zernike	osa_to_nm	-	-	-	-	-			no real number
 zernike	nm_to_osa	-	-	-	-	-			no real number
 zernike	noll_to_nm	-	-	-	-	-			no real number
 zernike	nm_to_noll	-	-	-	-	-			no real number
 zernike	zernike_wavefront	yes	native	yes	rounded	yes		&[0.5_f64, 0.0, 0.0], IndexOrder::Osa, Normalisation::Unit, 0.3, 1.0	
-zernike	zernike_wavefront_with_gradient	yes	native	-	rounded	yes		&[0.0_f64, 0.0, 2.0], IndexOrder::Osa, Normalisation::Unit, 0.5, 0.0	uncertain: to do
+zernike	zernike_wavefront_with_gradient	yes	native	-	rounded	yes		&[0.0_f64, 0.0, 2.0], IndexOrder::Osa, Normalisation::Unit, 0.5, 0.0	uncertain: derivative form that is itself a part of the propagation
 zernike	zernike_fit_work_len	-	-	-	-	-			no real number
-zernike	zernike_fit	yes	native	-	-	-		IndexOrder::Osa, Normalisation::Unit, &[0.0], &[0.0], &[1.0], &mut [0.0; 1], &mut [0.0; 4]	uncertain: to do; ratio: generated output tests fail warnings-as-errors because unused f32 buffers are emitted; integer: same generated test limitation
-zernike	zernike_rms	yes	native	-	rounded	yes		&[7.0_f64, 3.0, 4.0], IndexOrder::Osa, Normalisation::Orthonormal	uncertain: to do
-zernike	zernike_rms_total	yes	native	-	rounded	yes		&[3.0_f64, 4.0], IndexOrder::Noll, Normalisation::Orthonormal	uncertain: to do
+zernike	zernike_fit	yes	native	-	-	-		IndexOrder::Osa, Normalisation::Unit, &[0.0], &[0.0], &[1.0], &mut [0.0; 1], &mut [0.0; 4]	uncertain: fitted coefficient state needs correlations; one standard deviation per element is misleading; ratio: generated output tests fail warnings-as-errors because unused f32 buffers are emitted; integer: same generated test limitation
+zernike	zernike_rms	yes	native	-	rounded	yes		&[7.0_f64, 3.0, 4.0], IndexOrder::Osa, Normalisation::Orthonormal	uncertain: list input, use Monte Carlo of the caller
+zernike	zernike_rms_total	yes	native	-	rounded	yes		&[3.0_f64, 4.0], IndexOrder::Noll, Normalisation::Orthonormal	uncertain: list input, use Monte Carlo of the caller
