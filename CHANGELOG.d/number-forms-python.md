@@ -1,0 +1,1 @@
+- Generate Python number-form dispatch and coverage from the shared catalog; preserve float calls, check integer precision and ratio components, recognize already-loaded numpy float32 inputs, and document unavailable forms.

@@ -144,7 +144,8 @@ fn r_functions_complete() {
         }) && absent
             .contains("the forms of this language come with its own task");
         let bound = special.contains(&format!("{n}("));
-        let listed = deferred_form || absent.contains(base)
+        let listed = deferred_form
+            || absent.contains(base)
             || ns.contains(&r_fn)
             || info
             || bound

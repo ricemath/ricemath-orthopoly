@@ -559,7 +559,6 @@ fn check_binding_row(name: &str, base: &str, row: &str, functions: &str, udfs: &
             cells[column], expected,
             "{name}: wrong {binding} disposition"
         );
-
     }
 }
 
