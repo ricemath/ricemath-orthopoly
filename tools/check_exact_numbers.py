@@ -13,74 +13,58 @@
 import re
 import sys
 from fractions import Fraction
+from pathlib import Path
 
 SCOPE = "tools/exact_scope.txt"
 SUFFIX = re.compile(r"_?(?:f32|f64|[iu](?:8|16|32|64|128|size))")
 MARKS = ("cited", "exact-ok")
 
 
+def block_comment_end(text: str, i: int) -> int:
+    """Return the end of the nested block comment that starts at i."""
+    depth = 0
+    while i < len(text):
+        two = text[i : i + 2]
+        if two == "/*":
+            depth += 1
+            i += 2
+        elif two == "*/":
+            depth -= 1
+            i += 2
+            if depth == 0:
+                return i
+        else:
+            i += 1
+    return i
+
+
 def blank_source(text: str) -> tuple[list[str], list[str]]:
     """Return per-line code (strings and comments blanked) and per-line `//` comment text."""
-    code: list[str] = []
-    comments: list[str] = []
-    cur: list[str] = []
-    com = ""
-    depth = 0
+    out: list[str] = []
+    comments: dict[int, str] = {}
     i = 0
-    n = len(text)
-
-    def flush() -> None:
-        nonlocal cur, com
-        code.append("".join(cur))
-        comments.append(com)
-        cur = []
-        com = ""
-
-    def skip(j: int) -> None:
-        # blank text[i:j], keeping line breaks
-        for ch in text[i:j]:
-            if ch == "\n":
-                flush()
-            else:
-                cur.append(" ")
-
-    while i < n:
-        ch = text[i]
+    line = 0
+    while i < len(text):
         two = text[i : i + 2]
-        if depth:
-            if two == "/*":
-                depth += 1
-                j = i + 2
-            elif two == "*/":
-                depth -= 1
-                j = i + 2
-            else:
-                j = i + 1
-            skip(j)
-            i = j
-        elif two == "//":
+        if two == "//":
             j = text.find("\n", i)
-            j = n if j < 0 else j
-            com = text[i + 2 : j]
-            skip(j)
-            i = j
+            j = len(text) if j < 0 else j
+            comments[line] = text[i + 2 : j]
         elif two == "/*":
-            depth = 1
-            skip(i + 2)
-            i += 2
-        elif ch == "\n":
-            flush()
-            i += 1
+            j = block_comment_end(text, i)
         else:
             j = literal_end(text, i)
-            if j > i:
-                skip(j)
-                i = j
-            else:
-                cur.append(ch)
-                i += 1
-    flush()
-    return code, comments
+        if j > i:
+            chunk = text[i:j]
+            out.append(re.sub(r"[^\n]", " ", chunk))
+            line += chunk.count("\n")
+            i = j
+        else:
+            out.append(text[i])
+            line += text[i] == "\n"
+            i += 1
+    code = "".join(out).split("\n")
+    return code, [comments.get(k, "") for k in range(len(code))]
 
 
 def literal_end(text: str, i: int) -> int:
@@ -101,7 +85,7 @@ def literal_end(text: str, i: int) -> int:
     return i
 
 
-def scan_number(line: str, i: int, after_dot: bool) -> tuple[int, bool, str]:
+def scan_number(line: str, i: int, *, after_dot: bool) -> tuple[int, bool, str]:
     """Scan a number at i; return (end, is_decimal, value text)."""
     if line[i] == "0" and line[i + 1 : i + 2] in ("x", "o", "b"):
         m = re.compile(r"0[xob][0-9a-zA-Z_]*").match(line, i)
@@ -137,7 +121,7 @@ def decimals(line: str) -> list[str]:
             i = re.compile(r"\w+").match(line, i).end()
         elif ch.isdigit():
             after_dot = i > 0 and line[i - 1] == "." and line[i - 2 : i] != ".."
-            end, is_dec, _ = scan_number(line, i, after_dot)
+            end, is_dec, _ = scan_number(line, i, after_dot=after_dot)
             if is_dec:
                 found.append(line[i:end])
             i = end
@@ -156,7 +140,8 @@ def is_exact(literal: str) -> bool:
 
 def mark_of(comment: str) -> tuple[str, str]:
     """Return (mark name, text) when the comment starts with a mark, else ("", "")."""
-    m = re.match(r"\s*(cited-begin|cited-end|exact-ok-begin|exact-ok-end|cited|exact-ok)(:?)(.*)$", comment)
+    names = "cited-begin|cited-end|exact-ok-begin|exact-ok-end|cited|exact-ok"
+    m = re.match(rf"\s*({names})(:?)(.*)$", comment)
     if not m:
         return "", ""
     name, colon, rest = m.groups()
@@ -170,7 +155,7 @@ def check_text(name: str, text: str) -> list[str]:
     code, comments = blank_source(text)
     errors: list[str] = []
     blocks = {"cited": False, "exact-ok": False}
-    for no, (line, comment) in enumerate(zip(code, comments), start=1):
+    for no, (line, comment) in enumerate(zip(code, comments, strict=True), start=1):
         if line.strip() == "#[cfg(test)]":
             break
         mark, rest = mark_of(comment)
@@ -185,9 +170,12 @@ def check_text(name: str, text: str) -> list[str]:
                 blocks[base] = True
             else:
                 line_ok = True
-        for lit in decimals(line):
-            if not (line_ok or any(blocks.values()) or is_exact(lit)):
-                errors.append(f"{name}:{no}: literal {lit} is not exact; use a fraction or mark")
+        covered = line_ok or any(blocks.values())
+        errors.extend(
+            f"{name}:{no}: literal {lit} is not exact; use a fraction or mark"
+            for lit in decimals(line)
+            if not (covered or is_exact(lit))
+        )
     return errors
 
 
@@ -251,12 +239,10 @@ def main(argv: list[str]) -> int:
     if "--self-test" in argv:
         return self_test()
     errors: list[str] = []
-    with open(SCOPE, encoding="utf-8") as handle:
-        paths = [p.strip() for p in handle.read().splitlines() if p.strip()]
+    paths = [p.strip() for p in Path(SCOPE).read_text(encoding="utf-8").splitlines() if p.strip()]
     for path in paths:
         try:
-            with open(path, encoding="utf-8") as src:
-                text = src.read()
+            text = Path(path).read_text(encoding="utf-8")
         except OSError:
             print(f"{SCOPE}: {path} is not a file")
             return 1
