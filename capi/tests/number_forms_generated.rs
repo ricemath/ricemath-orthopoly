@@ -2410,10 +2410,10 @@ fn zernike_i64_example() {
 fn zernike_with_gradient_f32_example() {
     let mut plain_value = 0.0;
     let mut form_value = 0.0;
-    let mut plain_dx = 0.0;
-    let mut form_dx = 0.0;
-    let mut plain_dy = 0.0;
-    let mut form_dy = 0.0;
+    let mut plain_horizontal_gradient = 0.0;
+    let mut form_horizontal_gradient = 0.0;
+    let mut plain_vertical_gradient = 0.0;
+    let mut form_vertical_gradient = 0.0;
     // SAFETY: each output has its own valid scalar storage.
     let status = unsafe {
         rm_orthopoly_zernike_with_gradient(
@@ -2423,8 +2423,8 @@ fn zernike_with_gradient_f32_example() {
             0.25,
             0,
             &raw mut plain_value,
-            &raw mut plain_dx,
-            &raw mut plain_dy,
+            &raw mut plain_horizontal_gradient,
+            &raw mut plain_vertical_gradient,
             core::ptr::null_mut(),
         )
     };
@@ -2438,8 +2438,8 @@ fn zernike_with_gradient_f32_example() {
             0.25,
             0,
             &raw mut form_value,
-            &raw mut form_dx,
-            &raw mut form_dy,
+            &raw mut form_horizontal_gradient,
+            &raw mut form_vertical_gradient,
             core::ptr::null_mut(),
         )
     };
@@ -2449,22 +2449,22 @@ fn zernike_with_gradient_f32_example() {
             <= 512.0 * f64::from(f32::EPSILON) * plain_value.abs().max(1.0)
     );
     assert!(
-        (plain_dx - f64::from(form_dx)).abs()
-            <= 512.0 * f64::from(f32::EPSILON) * plain_dx.abs().max(1.0)
+        (plain_horizontal_gradient - f64::from(form_horizontal_gradient)).abs()
+            <= 512.0 * f64::from(f32::EPSILON) * plain_horizontal_gradient.abs().max(1.0)
     );
     assert!(
-        (plain_dy - f64::from(form_dy)).abs()
-            <= 512.0 * f64::from(f32::EPSILON) * plain_dy.abs().max(1.0)
+        (plain_vertical_gradient - f64::from(form_vertical_gradient)).abs()
+            <= 512.0 * f64::from(f32::EPSILON) * plain_vertical_gradient.abs().max(1.0)
     );
 }
 #[test]
 fn zernike_with_gradient_ratio_example() {
     let mut plain_value = 0.0;
     let mut form_value = 0.0;
-    let mut plain_dx = 0.0;
-    let mut form_dx = 0.0;
-    let mut plain_dy = 0.0;
-    let mut form_dy = 0.0;
+    let mut plain_horizontal_gradient = 0.0;
+    let mut form_horizontal_gradient = 0.0;
+    let mut plain_vertical_gradient = 0.0;
+    let mut form_vertical_gradient = 0.0;
     // SAFETY: each output has its own valid scalar storage.
     let status = unsafe {
         rm_orthopoly_zernike_with_gradient(
@@ -2474,8 +2474,8 @@ fn zernike_with_gradient_ratio_example() {
             0.25,
             0,
             &raw mut plain_value,
-            &raw mut plain_dx,
-            &raw mut plain_dy,
+            &raw mut plain_horizontal_gradient,
+            &raw mut plain_vertical_gradient,
             core::ptr::null_mut(),
         )
     };
@@ -2489,24 +2489,24 @@ fn zernike_with_gradient_ratio_example() {
             RmRatio { num: 1, den: 4 },
             0,
             &raw mut form_value,
-            &raw mut form_dx,
-            &raw mut form_dy,
+            &raw mut form_horizontal_gradient,
+            &raw mut form_vertical_gradient,
             core::ptr::null_mut(),
         )
     };
     assert_eq!(status, 0);
     assert_eq!(plain_value, form_value);
-    assert_eq!(plain_dx, form_dx);
-    assert_eq!(plain_dy, form_dy);
+    assert_eq!(plain_horizontal_gradient, form_horizontal_gradient);
+    assert_eq!(plain_vertical_gradient, form_vertical_gradient);
 }
 #[test]
 fn zernike_with_gradient_i64_example() {
     let mut plain_value = 0.0;
     let mut form_value = 0.0;
-    let mut plain_dx = 0.0;
-    let mut form_dx = 0.0;
-    let mut plain_dy = 0.0;
-    let mut form_dy = 0.0;
+    let mut plain_horizontal_gradient = 0.0;
+    let mut form_horizontal_gradient = 0.0;
+    let mut plain_vertical_gradient = 0.0;
+    let mut form_vertical_gradient = 0.0;
     // SAFETY: each output has its own valid scalar storage.
     let status = unsafe {
         rm_orthopoly_zernike_with_gradient(
@@ -2516,8 +2516,8 @@ fn zernike_with_gradient_i64_example() {
             0.0,
             0,
             &raw mut plain_value,
-            &raw mut plain_dx,
-            &raw mut plain_dy,
+            &raw mut plain_horizontal_gradient,
+            &raw mut plain_vertical_gradient,
             core::ptr::null_mut(),
         )
     };
@@ -2531,13 +2531,13 @@ fn zernike_with_gradient_i64_example() {
             0,
             0,
             &raw mut form_value,
-            &raw mut form_dx,
-            &raw mut form_dy,
+            &raw mut form_horizontal_gradient,
+            &raw mut form_vertical_gradient,
             core::ptr::null_mut(),
         )
     };
     assert_eq!(status, 0);
     assert_eq!(plain_value, form_value);
-    assert_eq!(plain_dx, form_dx);
-    assert_eq!(plain_dy, form_dy);
+    assert_eq!(plain_horizontal_gradient, form_horizontal_gradient);
+    assert_eq!(plain_vertical_gradient, form_vertical_gradient);
 }

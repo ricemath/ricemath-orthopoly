@@ -114,7 +114,13 @@ def example_test(
     else:
         tests += [f"assert_eq!(plain_{n}, form_{n});" for n in outputs]
     tests.append("}")
-    return tests
+    return [
+        line.replace("plain_dx", "plain_horizontal_gradient")
+        .replace("plain_dy", "plain_vertical_gradient")
+        .replace("form_dx", "form_horizontal_gradient")
+        .replace("form_dy", "form_vertical_gradient")
+        for line in tests
+    ]
 
 
 def export_form(name: str, params: list[tuple[str, str]], form: str) -> tuple[list[str], str]:
