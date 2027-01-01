@@ -24,7 +24,7 @@ include = [
     "!/tests/docs_functions.rs", "!/tests/fortran_r_functions.rs",
     "!/tests/function_coverage.rs", "!/tests/java_release.rs",
     "!/tests/uncertain_guide.rs", "!/tests/validation_report_coverage.rs",
-    "!/tests/wheels_manylinux.rs", "!/tests/tool_present/**", "!/tests/sverif/**",
+    "!/tests/wheels_manylinux.rs", "!/tests/sverif/**",
     "!/kotlin/**", "!/php/**", "!/swift/**", "!/vb/**",
 ]
 

@@ -1,0 +1,5 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+eval_batch	yes	native	-	-	-		-	ratio: first argument is a Family, not a number; integer: same
+chebyshev_series_batch	yes	native	-	rounded	yes		&[1.0, 2.0], &[0.5], &mut [0.0; 1]	uncertain: to do
+legendre_series_batch	yes	native	-	rounded	yes		&[1.0, 2.0], &[0.5], &mut [0.0; 1]	uncertain: to do
+batch_kernel	-	-	-	-	-			no real number
