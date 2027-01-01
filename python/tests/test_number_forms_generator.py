@@ -35,12 +35,13 @@ def test_python_generator_rejects_stale_or_missing_forms(tmp_path: Path) -> None
     )
     table = tmp_path / "docs/number-forms.tsv"
     table.write_text("function\tf32\tratio\tinteger\nsample\tnative\trounded\tyes\n")
-    command = [sys.executable, "-I", str(generator)]
-
     def run(*args: str) -> int:
         """Run the isolated standard-library generator and return its status."""
         return subprocess.run(
-            [*command, *args], capture_output=True, check=False, timeout=10
+            [sys.executable, "-I", str(generator), *args],
+            capture_output=True,
+            check=False,
+            timeout=10,
         ).returncode
 
     assert run("--check") != 0
