@@ -34,6 +34,12 @@ use num_core::measured::{Measured, Uncertain};
 /// .unwrap();
 /// assert!(w.std_dev >= 0.0);
 /// ```
+///
+/// # References
+///
+/// - Method: `docs/methods/uncertain.md#value_u_and_propagate`
+/// - No published source is cited; see the method section.
+/// - Status: complete
 pub fn zernike_wavefront_u<T: Float>(
     coeffs: &[T],
     order: IndexOrder,
