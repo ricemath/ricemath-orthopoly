@@ -80,16 +80,21 @@ def owner(name: str) -> str | None:
             own = rf"(docs/{stem}\.md|docs/{stem}/.+|tools/{stem}/.+|tools/gen_{stem}\.\w+)"
             if re.fullmatch(own, name):
                 return lang
+    part = named_part(name)
+    if part:
+        return part
+    return "" if PAGES.fullmatch(name) else None
+
+
+def named_part(name: str) -> str | None:
+    """Return the language in the name of a gate part, a gap list or a lint file."""
+    if not re.match(r"tools/(gate\.d|language_gaps|lint)/[^/]+$", name):
+        return None
+    base = name.rsplit("/", 1)[1]
     for lang, (_, _, stems) in LANGUAGES.items():
-        # A part of the gate, a gap list or a lint file counts only when its name holds the language.
         for stem in stems:
-            word = rf"(?:[^a-z0-9]|^){re.escape(stem)}(?:[^a-z0-9]|$)"
-            if re.match(r"tools/(gate\.d|language_gaps|lint)/[^/]+$", name) and re.search(
-                word, name.rsplit("/", 1)[1]
-            ):
+            if re.search(rf"(?:[^a-z0-9]|^){re.escape(stem)}(?:[^a-z0-9]|$)", base):
                 return lang
-    if PAGES.fullmatch(name):
-        return ""
     return None
 
 
