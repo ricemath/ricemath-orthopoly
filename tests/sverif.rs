@@ -521,22 +521,25 @@ fn binding_replays_have_inventory_guards_and_named_gaps() {
                 let cells: Vec<_> = row.split('|').map(str::trim).collect();
                 assert_eq!(
                     cells.len(),
-                    12,
-                    "{name}: expected nine binding dispositions (both precisions)"
+                    13,
+                    "{name}: expected ten binding dispositions (both precisions)"
                 );
                 assert!(
-                    cells[2..10]
+                    cells[2..12]
                         .iter()
                         .all(|cell| ["R", "N", "U"].contains(cell)),
                     "{name}: unknown binding disposition"
                 );
-                // The Excel cell must agree with what both add-ins export.
+                // Each Excel column must agree with its own add-in exports.
                 let short = base.strip_prefix("rm_orthopoly_").unwrap();
                 let office = functions.contains(&format!("export function {short}("));
                 let xll = udfs.contains(&format!("UDF({short},"));
-                assert_eq!(office, xll, "{name}: the Excel add-ins differ");
-                let expected = if office { "R" } else { "N" };
-                assert_eq!(cells[10], expected, "{name}: wrong Excel disposition");
+                for (column, exported, binding) in
+                    [(10, office, "Excel Office.js"), (11, xll, "Excel XLL")]
+                {
+                    let expected = if exported { "R" } else { "N" };
+                    assert_eq!(cells[column], expected, "{name}: wrong {binding} disposition");
+                }
                 declarations += 1;
             }
         }
