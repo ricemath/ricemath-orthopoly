@@ -1,0 +1,1 @@
+- Add chebyshev_series_u and legendre_series_u for independent measured coefficients and points; resolve uncertainty dispositions for eleven bulk, derivative, fitted-state and list functions.

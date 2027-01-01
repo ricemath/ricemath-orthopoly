@@ -49,10 +49,11 @@ fn named_functions_have_resolved_uncertainty_marks() {
         let table = std::fs::read_to_string(directory.join(format!("{module}.tsv"))).unwrap();
         let reason = disposition(&table, name);
         assert!(
-            reason.contains("uncertain: ") || table.lines().any(|line| {
-                let cols: Vec<_> = line.split('\t').collect();
-                cols.first() == Some(&name) && cols.get(3) == Some(&"yes")
-            }),
+            reason.contains("uncertain: ")
+                || table.lines().any(|line| {
+                    let cols: Vec<_> = line.split('\t').collect();
+                    cols.first() == Some(&name) && cols.get(3) == Some(&"yes")
+                }),
             "{module}::{name}: missing disposition"
         );
     }

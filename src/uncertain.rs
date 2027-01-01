@@ -2529,7 +2529,8 @@ fn series_uncertainty<T: Float>(
             name: "work",
             expected: coeffs.len(),
             found: work.len(),
-        }.into());
+        }
+        .into());
     }
     for (out, c) in work.iter_mut().zip(coeffs) {
         *out = c.value();
@@ -2560,7 +2561,11 @@ fn series_uncertainty<T: Float>(
             reason: "series value or standard deviation is not finite",
         }));
     }
-    Ok(Uncertain { value, std_dev, warning: None })
+    Ok(Uncertain {
+        value,
+        std_dev,
+        warning: None,
+    })
 }
 
 /// The [`crate::chebyshev_series`] sum with independent measured coefficients and point.
@@ -2596,12 +2601,23 @@ fn series_uncertainty<T: Float>(
 /// # See also
 /// - [`crate::chebyshev_series`] for exact coefficients and point.
 /// - [`chebyshev_t_u`] for an individual polynomial.
+///
+/// # References
+///
+/// - Same method as `chebyshev_series`; see its sources.
+/// - Status: complete
 pub fn chebyshev_series_u<T: Float>(
     coeffs: &[Measured<T>],
     x: Measured<T>,
     work: &mut [T],
 ) -> Result<Uncertain<T>, UncertainError> {
-    series_uncertainty(coeffs, x, work, crate::chebyshev_series, crate::chebyshev_t_with_derivative)
+    series_uncertainty(
+        coeffs,
+        x,
+        work,
+        crate::chebyshev_series,
+        chebyshev_t_with_derivative,
+    )
 }
 
 /// The [`crate::legendre_series`] sum with independent measured coefficients and point.
@@ -2637,10 +2653,21 @@ pub fn chebyshev_series_u<T: Float>(
 /// # See also
 /// - [`crate::legendre_series`] for exact coefficients and point.
 /// - [`legendre_p_u`] for an individual polynomial.
+///
+/// # References
+///
+/// - Same method as `legendre_series`; see its sources.
+/// - Status: complete
 pub fn legendre_series_u<T: Float>(
     coeffs: &[Measured<T>],
     x: Measured<T>,
     work: &mut [T],
 ) -> Result<Uncertain<T>, UncertainError> {
-    series_uncertainty(coeffs, x, work, crate::legendre_series, crate::legendre_p_with_derivative)
+    series_uncertainty(
+        coeffs,
+        x,
+        work,
+        crate::legendre_series,
+        legendre_p_with_derivative,
+    )
 }
