@@ -124,7 +124,10 @@ await test("Given each f64 member of the wrapper, when replayed, then it has a f
   for (const member of Object.keys(wrapper.f64)) {
     // JavaScript number forms accept bigint records or round to f32; worksheet cells use f64.
     if (/(F32|Ratio)$/.test(member)) {
-      assert.equal(typeof wrapper.f64[member.replace(/(F32|Ratio)$/, "") as keyof typeof wrapper.f64], "function");
+      assert.equal(
+        typeof wrapper.f64[member.replace(/(F32|Ratio)$/, "") as keyof typeof wrapper.f64],
+        "function",
+      );
       continue;
     }
     const name = member.replace(/[A-Z]/g, (c: string): string => "_" + c.toLowerCase());
