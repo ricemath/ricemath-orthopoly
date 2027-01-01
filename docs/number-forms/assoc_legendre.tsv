@@ -1,12 +1,12 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-assoc_legendre_p	yes	native	-	rounded	yes		2, 0, 0.5_f64, Phase::CondonShortley	uncertain: to do
-assoc_legendre_p_orthonormal	yes	native	-	rounded	yes		0, 0, 0.3_f64, Phase::Omitted	uncertain: to do
-assoc_legendre_p_schmidt	yes	native	-	rounded	yes		2, 0, 0.5_f64, Phase::Omitted	uncertain: to do
-assoc_legendre_p_with_dtheta	yes	native	-	rounded	yes		1, 1, 0.0_f64, Phase::Omitted	uncertain: to do
-assoc_legendre_p_orthonormal_with_dtheta	yes	native	-	rounded	yes		0, 0, 1.0_f64, Phase::Omitted	uncertain: to do
-assoc_legendre_p_schmidt_with_dtheta	yes	native	-	rounded	yes		0, 0, 1.0_f64, Phase::Omitted	uncertain: to do
+assoc_legendre_p	yes	native	yes	rounded	yes		2, 0, 0.5_f64, Phase::CondonShortley	
+assoc_legendre_p_orthonormal	yes	native	yes	rounded	yes		0, 0, 0.3_f64, Phase::Omitted	
+assoc_legendre_p_schmidt	yes	native	yes	rounded	yes		2, 0, 0.5_f64, Phase::Omitted	
+assoc_legendre_p_with_dtheta	yes	native	yes	rounded	yes		1, 1, 0.0_f64, Phase::Omitted	
+assoc_legendre_p_orthonormal_with_dtheta	yes	native	yes	rounded	yes		0, 0, 1.0_f64, Phase::Omitted	
+assoc_legendre_p_schmidt_with_dtheta	yes	native	yes	rounded	yes		0, 0, 1.0_f64, Phase::Omitted	
 assoc_legendre_p_all	yes	native	-	-	-		2, 0.5, Phase::Omitted, &mut [0.0; 6]	uncertain: to do; ratio: generated output tests fail warnings-as-errors because unused f32 buffers are emitted; integer: same generated test limitation
 assoc_legendre_p_orthonormal_all	yes	native	-	-	-		2, 0.5, Phase::Omitted, &mut [0.0; 6]	uncertain: to do; ratio: generated output tests fail warnings-as-errors because unused f32 buffers are emitted; integer: same generated test limitation
 assoc_legendre_p_schmidt_all	yes	native	-	-	-		2, 0.5, Phase::Omitted, &mut [0.0; 6]	uncertain: to do; ratio: generated output tests fail warnings-as-errors because unused f32 buffers are emitted; integer: same generated test limitation
-complex_spherical_harmonic	yes	native	-	rounded	yes		0, 0, 0.7_f64, 0.2, Phase::CondonShortley	uncertain: to do
-real_spherical_harmonic	yes	native	-	rounded	yes		0, 0, 0.7_f64, 0.2, Phase::CondonShortley	uncertain: to do
+complex_spherical_harmonic	yes	native	yes	rounded	yes		0, 0, 0.7_f64, 0.2, Phase::CondonShortley	
+real_spherical_harmonic	yes	native	yes	rounded	yes		0, 0, 0.7_f64, 0.2, Phase::CondonShortley	

@@ -42,16 +42,25 @@ fn uncomment(text: &str) -> String {
 
 pub(crate) fn signatures(root: &Path) -> Fallible<Rows> {
     let lib = uncomment(&fs::read_to_string(root.join("src/lib.rs"))?);
-    let mut modules: Vec<String> = lib
-        .lines()
-        .filter_map(|line| {
-            line.trim()
-                .strip_prefix("pub mod ")
-                .and_then(|s| s.strip_suffix(';'))
-                .map(str::to_owned)
-        })
-        .collect();
-    modules.push("family".into());
+    let mut modules = Vec::new();
+    let mut source_path = None;
+    for line in lib.lines().map(str::trim) {
+        if let Some(path) = line
+            .strip_prefix("#[path = \"")
+            .and_then(|s| s.strip_suffix("\"]"))
+        {
+            source_path = Some(path.to_owned());
+        } else if let Some(module) = line
+            .strip_prefix("pub mod ")
+            .and_then(|s| s.strip_suffix(';'))
+        {
+            let path = source_path.take().unwrap_or_else(|| format!("{module}.rs"));
+            modules.push((module.to_owned(), path));
+        } else if line.starts_with("mod ") {
+            source_path = None;
+        }
+    }
+    modules.push(("family".into(), "family.rs".into()));
     let mut rows = Rows::new();
     for declaration in lib.split("pub use ").skip(1) {
         let statement = declaration.split(';').next().ok_or("export statement")?;
@@ -66,8 +75,8 @@ pub(crate) fn signatures(root: &Path) -> Fallible<Rows> {
             rows.insert(format!("export|{name}"), format!("{module}::{name}"));
         }
     }
-    for module in modules {
-        let source = uncomment(&fs::read_to_string(root.join(format!("src/{module}.rs")))?);
+    for (module, path) in modules {
+        let source = uncomment(&fs::read_to_string(root.join("src").join(path))?);
         for declaration in source.split("pub fn ").skip(1) {
             let (signature, _) = declaration.split_once('{').ok_or("missing function body")?;
             let name = signature.split(['<', '(']).next().ok_or("missing name")?;

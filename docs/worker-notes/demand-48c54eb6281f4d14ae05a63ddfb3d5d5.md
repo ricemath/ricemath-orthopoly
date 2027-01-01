@@ -1,0 +1,1 @@
+Resolve merge conflict in tools/gate.d/12-number-forms.sh keeping both sides.

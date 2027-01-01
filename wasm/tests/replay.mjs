@@ -157,10 +157,11 @@ const near = (what, got, want, rel, abs, slack = 1) => {
     }
   }
 }
+// Generated F32/Ratio members are exercised by wasm/tests/number-forms.mjs.
 // Scenario 'existing results unchanged': the replay above compares every earlier member bit for bit; the count includes the new members.
 if (counts.f64 < 1000 || counts.f32 < 1000) failures.push("replay count is too small");
 for (const type of ["f64", "f32"])
-  for (const member of Object.keys(o[type]))
+  for (const member of Object.keys(o[type]).filter(name => !/(F32|Ratio)$/.test(name)))
     if (!seen[type].has(member)) failures.push(`${type}: uncalled member ${member}`);
 if (failures.length) {
   console.error(failures.slice(0, 20).join("\n"));
