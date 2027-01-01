@@ -2896,7 +2896,11 @@ fn final_recheck_grade_matches_open_findings() {
         .expect("missing final findings table");
     let mut lowest = 0;
     let mut findings = Vec::new();
-    for row in table.lines().skip(2).take_while(|line| line.starts_with('|')) {
+    for row in table
+        .lines()
+        .skip(2)
+        .take_while(|line| line.starts_with('|'))
+    {
         let cells: Vec<_> = row.split('|').map(str::trim).collect();
         assert_eq!(cells.len(), 6, "malformed finding: {row}");
         assert!(!findings.contains(&cells[1]), "duplicate finding");
@@ -2918,7 +2922,10 @@ fn final_recheck_grade_matches_open_findings() {
             _ => panic!("invalid finding status: {row}"),
         }
     }
-    assert_eq!(findings, ["F1", "F2", "F3", "F4", "F5", "F6", "Binding GAPs"]);
+    assert_eq!(
+        findings,
+        ["F1", "F2", "F3", "F4", "F5", "F6", "Binding GAPs"]
+    );
     let last: Vec<_> = report.lines().last().unwrap().split_whitespace().collect();
     assert_eq!(last.len(), 4);
     assert_eq!(last[0], "SVERIF:");

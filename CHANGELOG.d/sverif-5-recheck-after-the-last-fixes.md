@@ -1,0 +1,1 @@
+- Independently recheck SVERIF findings and oracle inventories; retain grade B for unread citation sources, refresh follow-ups, and test the final report grade.
