@@ -822,10 +822,25 @@ needed for each inherited citation label. Papers and books remain unread with
 missing locators and source-specific reasons. No fetch is pending. F4/D6.2 remains
 unresolved pending source reads; independent numerical checks cannot replace them.
 
+The citation table above was refreshed through `citations_table()` in
+`tools/sverif/fresh_points.py`, including current derivative and recurrence
+citations. Its 29 labels are all covered by the follow-up table. No added label
+is marked independently read.
+
 Focused validation in this attempt:
 
-- `nice -n 10 cargo test --offline --locked -j 2 --test sverif`: 44 passed,
-  0 failed, 0 ignored; test execution 7.70 s.
+- `nice -n 10 cargo test --offline --locked -j 2 --test sverif`: 45 passed,
+  0 failed, 0 ignored.
+- The added `open_findings_have_actionable_offline_dispositions` test failed
+  before repair with `18.9.1: missing DLMF page address`, then passed. Refreshing
+  the citation inventory exposed `18.9.15: missing citation blocker`; adding
+  the corresponding follow-ups made it pass again. The test runs in under 0.01 s.
+- `python3 -I tools/sverif/fresh_points.py --audit --check`: report holds the
+  current D1.28 name map and D6.2 citation table.
+- `nice -n 10 cargo clippy --offline --locked -j 2 --test sverif -- -D warnings`:
+  passed. `rustfmt --check --edition 2024 tests/sverif.rs`,
+  `python3 -I tools/check_pages.py`, `python3 -I tools/lint/check_lints.py`
+  and `git diff --check` passed.
 - `python3 -I tools/sverif/fresh_points.py --check`: 54 retained rows match
   oracle digits; no fixture collisions; precision 60, mpmath 1.3.0, NumPy 2.3.5,
   SciPy 1.16.3. Maximum SciPy discrepancy divided by magnitude:
