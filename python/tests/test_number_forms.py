@@ -7,6 +7,7 @@ import os
 import subprocess
 import sys
 from fractions import Fraction
+from operator import itemgetter
 from pathlib import Path
 from typing import SupportsFloat, cast
 
@@ -55,7 +56,7 @@ def _example(row: dict[str, str]) -> list:
     ]
 
 
-@pytest.mark.parametrize("row", SCALARS, ids=lambda row: row["function"])
+@pytest.mark.parametrize("row", SCALARS, ids=itemgetter("function"))
 def test_each_scalar_form(row: dict[str, str]) -> None:
     """Given each catalog example, when forms run, then rounded values agree."""
     name, args = row["function"], _example(row)
@@ -132,7 +133,7 @@ def test_no_numpy_import() -> None:
             "-c",
             "import sys; import pyrmathorthopoly; print('numpy' in sys.modules)",
         ],
-        env={**os.environ, "PYTHONPATH": str(ROOT / "python")},
+        env=os.environ | {"PYTHONPATH": str(ROOT / "python")},
         text=True,
         timeout=10,
     )
@@ -221,7 +222,7 @@ def _flatten(value: object) -> list[float]:
         for row in ROWS
         if CATALOG.get(row["function"], {}).get("f32") and not CATALOG[row["function"]]["ratio"]
     ],
-    ids=lambda row: row["function"],
+    ids=itemgetter("function"),
 )
 def test_each_list_and_rule_form(row: dict[str, str]) -> None:
     """Given each list or rule example, when f32 runs, then it agrees with plain."""

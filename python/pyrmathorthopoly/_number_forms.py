@@ -8,6 +8,7 @@ import sys
 from collections.abc import Callable
 from fractions import Fraction
 from functools import wraps
+from itertools import chain
 from typing import Any, SupportsFloat
 
 from ._errors import OrthopolyError, check
@@ -126,7 +127,7 @@ def _wrap(name: str, original: Callable, public: dict[str, Any], entry: dict) ->
         bound.apply_defaults()
         scalars = [bound.arguments[n] for n in real_names]
         sequences = [bound.arguments[n] for n in list_names]
-        values = [*scalars, *(v for seq in sequences for v in seq)]
+        values = [*scalars, *chain.from_iterable(sequences)]
         if any(isinstance(v, bool) for v in bound.arguments.values()) or any(
             isinstance(v, bool) for v in values
         ):
