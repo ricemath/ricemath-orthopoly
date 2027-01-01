@@ -33,17 +33,33 @@ No grade is assigned by this repair task.
 ### F4: source-by-source reason
 
 These are citation labels inherited from the report, not newly verified locators.
-No source is marked read by this task.
+No source is marked read by this task. The report citation table was refreshed
+using `citations_table()` in `tools/sverif/fresh_points.py` to include the labels
+now present in source comments; its 29 labels each have a disposition below.
 
 | Citation label in the R3-4 table | Disposition and reason |
 |---|---|
 | 18.9.1 | unread: no local source text; compare the three-term recurrence and its normalization against the listed evaluation modules at [DLMF 18.9](https://dlmf.nist.gov/18.9), then record the locator actually read. |
+| 18.9.15 | unread: no local source text; compare the derivative identity and shifted parameters against `jacobi.rs` and `legendre.rs` at [DLMF 18.9](https://dlmf.nist.gov/18.9), then record the locator actually read. |
+| 18.9.19 | unread: no local source text; compare the derivative identity and normalization against `chebyshev.rs`, `gegenbauer.rs` and `legendre.rs` at [DLMF 18.9](https://dlmf.nist.gov/18.9), then record the locator actually read. |
 | 18.9.2 | unread: no local source text; compare the coefficient conventions against `jacobi.rs` and `recurrence.rs` at [DLMF 18.9](https://dlmf.nist.gov/18.9), then record the locator actually read. |
+| 18.9.21 | unread: no local source text; compare the derivative identity against `chebyshev.rs` at [DLMF 18.9](https://dlmf.nist.gov/18.9), then record the locator actually read. |
+| 18.9.23 | unread: no local source text; compare the derivative identity and shifted parameter against `laguerre.rs` at [DLMF 18.9](https://dlmf.nist.gov/18.9), then record the locator actually read. |
+| 18.9.25 | unread: no local source text; compare the derivative identity and order factor against `hermite.rs` at [DLMF 18.9](https://dlmf.nist.gov/18.9), then record the locator actually read. |
+| 18.9.27 | unread: no local source text; compare the derivative identity and order factor against `hermite.rs` at [DLMF 18.9](https://dlmf.nist.gov/18.9), then record the locator actually read. |
+| 3.5.18 | unread: no local source text; compare the measure and quadrature conventions against the modules listed in the citation audit at [DLMF 3.5](https://dlmf.nist.gov/3.5), then record the locator actually read. |
+| 3.5.20 | unread: no local source text; compare the recurrence and quadrature conventions against the modules listed in the citation audit at [DLMF 3.5](https://dlmf.nist.gov/3.5), then record the locator actually read. |
 | 3.5.21 | unread: no local source text; compare the node and derivative weight formulas against `gauss_legendre.rs` at [DLMF 3.5](https://dlmf.nist.gov/3.5), then record the locator actually read. |
 | 3.5.22 | unread: no local source text; compare the first-kind nodes, angles and weights against `gauss_chebyshev.rs` at [DLMF 3.5](https://dlmf.nist.gov/3.5), then record the locator actually read. |
+| 3.5.23 | unread: no local source text; compare the first/second-kind rule conventions against `gauss_chebyshev.rs` at [DLMF 3.5](https://dlmf.nist.gov/3.5), then record the locator actually read. |
 | 3.5.23–3.5.24 | unread: no local source text; compare the second-kind nodes, angles and weights against `gauss_chebyshev.rs` at [DLMF 3.5](https://dlmf.nist.gov/3.5), then record the locator actually read. |
+| 3.5.24 | unread: no local source text; compare the first/second-kind rule conventions against `gauss_chebyshev.rs` at [DLMF 3.5](https://dlmf.nist.gov/3.5), then record the locator actually read. |
+| 3.5.26 | unread: no local source text; compare the classical-rule conventions against `gauss_classical.rs` at [DLMF 3.5](https://dlmf.nist.gov/3.5), then record the locator actually read. |
 | 3.5.26–3.5.28 | unread: no local source text; compare the classical-rule weight and normalization conventions against `gauss_classical.rs` at [DLMF 3.5](https://dlmf.nist.gov/3.5), then record the locator actually read. |
+| 3.5.27 | unread: no local source text; compare the classical-rule conventions against `gauss_classical.rs` at [DLMF 3.5](https://dlmf.nist.gov/3.5), then record the locator actually read. |
+| 3.5.28 | unread: no local source text; compare the classical-rule conventions against `gauss_classical.rs` at [DLMF 3.5](https://dlmf.nist.gov/3.5), then record the locator actually read. |
 | 3.5.30 | unread: no local source text; compare the monic recurrence and measure conventions against `discrete.rs` and `recurrence.rs` at [DLMF 3.5](https://dlmf.nist.gov/3.5), then record the locator actually read. |
+| 3.5.31 | unread: no local source text; compare the recurrence and measure conventions against the modules listed in the citation audit at [DLMF 3.5](https://dlmf.nist.gov/3.5), then record the locator actually read. |
 | Clenshaw (1955) | unread: no permitted local copy; locator remains missing. Obtain a permitted text and compare the named method with the modules in the report citation table before recording a locator. |
 | Gautschi (2004) | unread: no permitted local copy; locator remains missing. Obtain a permitted text and compare the named method with the modules in the report citation table before recording a locator. |
 | Golub and Welsch (1969) | unread: no permitted local copy; locator remains missing. Obtain a permitted text and compare the named method with the modules in the report citation table before recording a locator. |
@@ -62,7 +78,7 @@ The full gate remains a factory check; this session is restricted to focused che
 all finding dispositions and every citation label in the report against this table.
 Before this repair it failed with `18.9.1: missing DLMF page address`. The repair
 adds the page addresses and the required comparisons and removes stale claims of
-pending requests. It does not mark any source read. The cited page numbers above
+pending requests. It does not mark any source read. The citation labels above
 are inherited labels, not independently verified equations.
 
 Passing the fresh numerical checks is independent evidence for the implemented
