@@ -22,7 +22,7 @@ is
    end record;
 
    --  Validate the family parameters in argument order.
-   function Check_Family (Item : Base.Family) return Base.Error;
+   function Family_Check (Item : Base.Family) return Base.Error;
 
    --  (alpha(k), beta(k)). Units: none. Errors: "k", family parameter.
    function Recurrence_Coefficients

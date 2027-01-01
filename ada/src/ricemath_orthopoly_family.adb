@@ -8,7 +8,7 @@ package body Ricemath_Orthopoly_Family is
 
    function Family_Check (Item : Base.Family) return Base.Error is
    begin
-      return R.Check_Family (Item);
+      return R.Family_Check (Item);
    end Family_Check;
 
    procedure Family_Is_Symmetric

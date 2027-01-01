@@ -22,7 +22,7 @@ package body Ricemath_Orthopoly_Recurrence is
        else Checks.Invalid (Name, Why));
 
    --  Rust Family::check.
-   function Check_Family (Item : Base.Family) return Base.Error is
+   function Family_Check (Item : Base.Family) return Base.Error is
       A : Base.Error;
    begin
       case Item.Kind is
@@ -45,7 +45,7 @@ package body Ricemath_Orthopoly_Recurrence is
          when others          =>
             return Checks.No_Error;
       end case;
-   end Check_Family;
+   end Family_Check;
 
    --  Jacobi beta(k), same operation order as Rust.
    function Jacobi_Beta (A, B : Real; K : Natural) return Real is
@@ -161,7 +161,7 @@ package body Ricemath_Orthopoly_Recurrence is
    is
       Order  : constant Base.Error :=
         Checks.Check_Order ("k", Checks.Count (K));
-      Family : constant Base.Error := Check_Family (Item);
+      Family : constant Base.Error := Family_Check (Item);
    begin
       if not Checks.Is_Ok (Order) then
          return (Success => False, Failure => Order);
@@ -186,7 +186,7 @@ package body Ricemath_Orthopoly_Recurrence is
          then Slice
          elsif not Checks.Is_Ok (Length)
          then Length
-         else Check_Family (Item));
+         else Family_Check (Item));
       if Checks.Is_Ok (Result) then
          for K in 0 .. Alpha'Length - 1 loop
             declare
