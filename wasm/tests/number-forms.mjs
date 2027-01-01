@@ -8,7 +8,7 @@ const o = await load(await readFile(process.argv[2]));
 const rows = (await readFile(new URL('../../docs/number-forms.tsv', import.meta.url), 'utf8')).trimEnd().split('\n');
 const header = rows.shift().split('\t');
 const table = rows.map(line => Object.fromEntries(line.split('\t').map((v, i) => [header[i], v])));
-const examples = JSON.parse(await readFile(new URL('./number-form-examples.json', import.meta.url), 'utf8'));
+const { default: examples } = await import("./number-form-examples.mjs");
 const page = await readFile(new URL('../js/README.md', import.meta.url), 'utf8');
 const camel = name => name.replace(/_([a-z])/g, (_, c) => c.toUpperCase())
   .replace(/^gauss(Lobatto|Radau)Legendre$/, 'gauss$1Legendre');
@@ -41,7 +41,7 @@ test('Given the number-form list, when checked, then every form is callable or r
         assert.ok(example, base + ': missing table example');
         const args = column === 'f32' ? example.single : example.ratio.map(input);
         const actual = fn(...args);
-        const want = o.f64[base](...(column === 'f32' ? example.wide : example.plain));
+        const want = o.f64[base](...(column === 'f32' ? rounded(example.wide) : example.plain));
         assert.deepEqual(actual, column === 'f32' ? rounded(want) : want, precision + '.' + base + ending);
       }
     }
