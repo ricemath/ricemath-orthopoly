@@ -17,9 +17,6 @@ class InvalidParameterError(ValueError):
         super().__init__(f"Invalid C parameter: {argument!r}")
 
 
-# Associated Legendre, spherical harmonic and Zernike calls: only the scalar ones are bound here;
-# the table, wavefront, fit and index calls are listed as skipped (docs/matlab.md names them).
-NEW_FAMILIES = ("assoc_legendre", "complex_spherical", "real_spherical", "zernike")
 KIND = {"size_t": "n", "ptrdiff_t": "i", "int32_t": "i", "double": "d"}
 
 COPYRIGHT = "% Copyright (c) 2026 Kevin J. Rice\n"
@@ -34,9 +31,9 @@ def adapters(
     """Emit one adapter per precision from scalar C argument types."""
     code = []
     for precision, suffix in (("double", ""), ("float", "_f32")):
-        adapter = name + suffix
+        adapter = name if "_to_" in name else name + suffix
         code.append(
-            f"static int32_t call_{adapter}(const double *in, double *results, "
+            f"static int32_t call_{name + suffix}(const double *in, double *results, "
             "rm_orthopoly_error *detail) {"
         )
         for t, n in outputs:
@@ -67,18 +64,45 @@ def measured_adapters(name: str, reals: int, outputs: int) -> list[str]:
         "double *g, uint32_t *note, rm_orthopoly_error *detail)"
     )
     return [
-        (f"static int32_t measured_{name}{head} {{\n"
-        f"    return rm_orthopoly_{name}_propagate(n, v, s, NULL, ov, os, note, g, detail);\n}}"),
-        (f"static int32_t measured_{name}_f32{head} {{\n"
-        f"    float fv[{reals}], fs[{reals}], fov[{outputs}], fos[{outputs}], fg[{grad}];\n"
-        f"    for (int i = 0; i < {reals}; ++i) {{ fv[i] = (float)v[i]; fs[i] = (float)s[i]; }}\n"
-        f"    const int32_t status = rm_orthopoly_{name}_propagate_f32(n, fv, fs, NULL, fov, fos, "
-        "note, fg, detail);\n"
-        f"    for (int i = 0; i < {outputs}; ++i) {{ ov[i] = (double)fov[i]; "
-        "os[i] = (double)fos[i]; }\n"
-        f"    for (int i = 0; i < {grad}; ++i) {{ g[i] = (double)fg[i]; }}\n"
-        "    return status;\n}"),
+        (
+            f"static int32_t measured_{name}{head} {{\n"
+            f"    return rm_orthopoly_{name}_propagate(n, v, s, NULL, ov, os, note, g, detail);\n}}"
+        ),
+        (
+            f"static int32_t measured_{name}_f32{head} {{\n"
+            f"    float fv[{reals}], fs[{reals}], fov[{outputs}], fos[{outputs}], fg[{grad}];\n"
+            f"    for (int i = 0; i < {reals}; ++i) {{ fv[i] = (float)v[i]; "
+            "fs[i] = (float)s[i]; }\n"
+            f"    const int32_t status = rm_orthopoly_{name}_propagate_f32"
+            "(n, fv, fs, NULL, fov, fos, "
+            "note, fg, detail);\n"
+            f"    for (int i = 0; i < {outputs}; ++i) {{ ov[i] = (double)fov[i]; "
+            "os[i] = (double)fos[i]; }\n"
+            f"    for (int i = 0; i < {grad}; ++i) {{ g[i] = (double)fg[i]; }}\n"
+            "    return status;\n}"
+        ),
     ]
+
+
+def slice_value(
+    ctype: str,
+    name: str,
+    inputs: list[tuple[str, str]],
+    vectors: list[str],
+    outputs: list[str],
+) -> str:
+    """Map a C argument to a scalar, inferred length or gateway buffer."""
+    storage = {"detail": "detail", "work": "(double *)s->work", "nwork": "s->work_count"}
+    if name in storage:
+        return storage[name]
+    if name in vectors:
+        return f"(const double *)s->vectors[{vectors.index(name)}]"
+    if name in outputs:
+        return f"(double *)s->outputs[{outputs.index(name)}]"
+    names = [n for _, n in inputs]
+    if name not in names:
+        return "s->count" if vectors else "s->length"
+    return f"({ctype})s->scalars[{names.index(name)}]"
 
 
 def slice_adapter(
@@ -88,7 +112,14 @@ def slice_adapter(
     """Derive slice lengths, scratch storage and outputs from the C contract."""
     vectors = [n for t, n in args if t.startswith("const")]
     inputs = [(t, n) for t, n in args if t.startswith("const") or "*" not in t]
-    inputs = [(t, n) for t, n in inputs if not (vectors and n in {"n", "len"})]
+    fit = name == "zernike_fit"
+    triangle = name.startswith("assoc_legendre") and name.endswith("_all")
+    inferred = {"n", "len", "npoints", "nwork"}
+    if not fit:
+        inferred.add("ncoeffs")
+    inputs = [(t, n) for t, n in inputs if not (vectors and n in inferred)]
+    if triangle:
+        inputs = [(t, n) for t, n in inputs if n != "len"]
     outputs = [
         n for t, n in args if "*" in t and not t.startswith("const") and n not in {"detail", "work"}
     ]
@@ -98,20 +129,8 @@ def slice_adapter(
     for precision, suffix in (("double", ""), ("float", "_f32")):
         call = []
         for t, n in args:
-            if n == "detail":
-                value = "detail"
-            elif n in vectors:
-                value = f"(const {precision} *)s->vectors[{vectors.index(n)}]"
-            elif n == "work":
-                value = f"({precision} *)s->work"
-            elif n in outputs:
-                value = f"({precision} *)s->outputs[{outputs.index(n)}]"
-            elif n in {"n", "len"} and vectors:
-                value = "s->count"
-            else:
-                index = [v for _, v in inputs].index(n)
-                value = f"({t.replace('double', precision)})s->scalars[{index}]"
-            call.append(value)
+            value = slice_value(t, n, inputs, vectors, outputs)
+            call.append(value.replace("double", precision))
         code.append(
             f"static int32_t slice_{name}{suffix}(const slice_data *s, "
             "rm_orthopoly_error *detail) {\n"
@@ -121,13 +140,43 @@ def slice_adapter(
         "v" if t.startswith("const") else {"size_t": "n", "int32_t": "i", "double": "d"}[t]
         for t, _ in inputs
     )
-    length_index = next((i for i, (_, n) in enumerate(inputs) if n in {"n", "len", "m"}), -1)
+    length_index = next(
+        (i for i, (_, n) in enumerate(inputs) if n in {"n", "len", "m", "lmax", "ncoeffs"}), -1
+    )
+    scalar = series or (name.startswith("zernike_") and not fit)
+    work = 3 if fit else 2 if discrete else int(any(n == "work" for _, n in args))
     labels = ", ".join(f'"{n}"' for n in outputs)
     entry = (
         f'    {{"{name}", "{kinds}", {{{labels}}}, slice_{name}, slice_{name}_f32, '
-        f"{len(outputs)}, {length_index}, {int(series)}, {2 if discrete else 1}}}"
+        f"{len(outputs)}, {length_index}, {int(scalar)}, {work}, {int(triangle)}}}"
     )
     return code, entry, inputs, outputs
+
+
+def add_work_length(
+    files: dict[str, str], code: list[str], entries: list[str], names: list[str]
+) -> None:
+    """Expose the size-returning C workspace query as a checked double result."""
+    name = "zernike_fit_work_len"
+    code.append(
+        "static int32_t call_zernike_fit_work_len(const double *in, double *results, "
+        "rm_orthopoly_error *detail) {\n"
+        "    (void)detail;\n"
+        "    const size_t length = rm_orthopoly_zernike_fit_work_len((size_t)in[0]);\n"
+        "    if (length > 9007199254740991ULL) { return RM_ORTHOPOLY_ORDER_TOO_LARGE; }\n"
+        "    results[0] = (double)length;\n    return 0;\n}"
+    )
+    entries.append(
+        '    {"zernike_fit_work_len", "n", 1, {"out"}, '
+        "call_zernike_fit_work_len, call_zernike_fit_work_len}"
+    )
+    names.append(name)
+    files[f"+ricemath/+orthopoly/{name}.m"] = (
+        f"function result = {name}(ncoeffs)\n"
+        "% ZERNIKE_FIT_WORK_LEN Number of real elements needed by the C fit workspace.\n"
+        + COPYRIGHT
+        + f"    result = ricemath_orthopoly_call('{name}', false, ncoeffs);\nend\n"
+    )
 
 
 def generate() -> tuple[dict[str, str], list[str], list[str]]:
@@ -142,12 +191,6 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
     names = ["version", "max_order", "status_name"]
     for name, signature in re.findall(r"int32_t rm_orthopoly_(\w+)\(([^;]+)\);", header):
         if name.endswith("_f32"):
-            continue
-        if name.startswith(NEW_FAMILIES) and (
-            f"rm_orthopoly_{name}_f32(" not in header or name.endswith(("_all", "_fit"))
-            or any(word in name for word in ("wavefront", "rms"))
-        ):
-            skipped.append(name)
             continue
         args: list[tuple[str, str]] = []
         for argument in signature.split(","):
@@ -191,15 +234,26 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
         )
         if is_slice:
             help_inputs += "%   Slice lengths are inferred; n, m or len sizes the output columns.\n"
+            help_inputs += {
+                "zernike_fit": "%   ncoeffs sizes the result; gateway manages workspace.\n",
+                "assoc_legendre_p_all": "%   Packed index (l,m): l*(l+1)/2+m+1.\n",
+                "assoc_legendre_p_orthonormal_all": "%   Packed index (l,m): l*(l+1)/2+m+1.\n",
+                "assoc_legendre_p_schmidt_all": "%   Packed index (l,m): l*(l+1)/2+m+1.\n",
+            }.get(name, "")
         files[f"+ricemath/+orthopoly/{name}.m"] = (
             f"function result = {name}({usage})\n% {name.upper()} C library binding.\n"
             f"%   result = ricemath.orthopoly.{name}({usage})\n{help_inputs}"
             f"%   Output: {', '.join(fields)}; multiple fields form a struct.\n"
-            "%   Single inputs select f32. Errors: ricemath:orthopoly:<C status name>.\n"
+            + (
+                "%   Index results are double. Errors: ricemath:orthopoly:<C status name>.\n"
+                if "_to_" in name
+                else "%   Single inputs select f32. Errors: ricemath:orthopoly:<C status name>.\n"
+            )
             + COPYRIGHT
             + f"    result = ricemath_orthopoly_call('{name}', {str(is_slice).lower()}, "
             + f"{usage});\nend\n"
         )
+    add_work_length(files, code, entries, names)
     for name in names[:3]:
         arg = "status" if name == "status_name" else ""
         tail = ", status" if arg else ""

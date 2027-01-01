@@ -2590,6 +2590,14 @@ These functions are in the Rust module `ricemath_orthopoly::zernike`. They descr
 
 In WebAssembly and JavaScript each function has a member of `o.f64` and `o.f32` with the name in camel case (`zernikeRadial`, `zernikeWithGradient`, `zernikeFit`, `zernikeOsaToNm`). The normalisation and the index order are the optional last argument (`{ norm: "unit" | "orthonormal", order: "osa" | "noll" }`), and a result with several values is an object (`{ value, dx, dy }`, `{ n, m }`). `zernikeFit` makes its own working memory. Each member has a section with an example in [the JavaScript page](../../wasm/js/README.md). In Excel each function has a section with an example in [the Excel page](../excel.md): the names are `ZERNIKE_RADIAL`, `ZERNIKE_WITH_GRADIENT`, `ZERNIKE_FIT` and so on, the normalisation (0 unit, 1 orthonormal) and the index order (0 OSA, 1 Noll) are optional last numbers, and a result with several values is a row. `zernike_fit_work_len` has no Excel function: the call makes its own work memory.
 
+In MATLAB and Octave these functions use the C names without the `rm_orthopoly_` prefix,
+inside `ricemath.orthopoly`. Wavefronts and fits accept coefficient and sample vectors;
+`zernike_fit` manages its workspace. Index conversions return a scalar index or a struct
+with `n` and `m`; gradients return a struct with `value`, `dx` and `dy`. The three
+`assoc_legendre_p_all`, `assoc_legendre_p_orthonormal_all` and
+`assoc_legendre_p_schmidt_all` functions return packed columns. Calls and layout are in
+[the MATLAB binding reference](../../matlab/README.md).
+
 #### zernike_radial
 
 **In plain words:** Tells you the radial part of a Zernike term at the radius `rho`. Use it when you need the profile along the radius only.
