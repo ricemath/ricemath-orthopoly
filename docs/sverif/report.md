@@ -912,7 +912,8 @@ lowest open grade with the packet base and date.
 - `python3 -I tools/check_pages.py`: check_pages: ok.
 
 The final default SVERIF run passes 46 tests, 0 failed, 0 ignored (10.42 s).
-The no-default-features run also passes 46 tests (10.71 s). The new grade test
+The no-default-features run also passes 46 tests (10.71 s), and the SIMD run
+passes 46 tests (11.49 s). The new grade test
 runs in under 0.01 s. Focused validation additionally records:
 
 | Command (repository root unless noted) | Observed result |
@@ -928,6 +929,13 @@ runs in under 0.01 s. Focused validation additionally records:
 | `rustfmt --check --edition 2024 tests/sverif.rs` | Exit 0. |
 | `python3 -I tools/lint/check_lints.py` | lint standard v1: ok, 5 baseline exceptions; no exception added. |
 | `git diff --check` | Exit 0. |
+
+The targeted cgo run passes (0.007 s), including unknown-family status 9:
+
+```sh
+# From go/, with CGO_ENABLED=1 and the local/cache environment described below:
+go test -p 2 -tags ricemath_capi -count=1 -run 'Test(BindingErrorContracts|Errors|UnknownFamilyStatus)$' ./cgo
+```
 
 Go contract selection (from `go/`):
 
