@@ -497,7 +497,6 @@ fn fresh_gauss_orders_both_precisions() {
     fresh_gauss::<f32>();
 }
 
-<<<<<<< HEAD
 fn binding_report_marker(name: &str, header: &str) -> String {
     if let Some(suffix) = ["_ratio", "_i64"]
         .into_iter()
@@ -533,7 +532,9 @@ fn number_form_audit_requires_plain_declaration() {
         ),
     ] {
         assert_eq!(binding_report_marker(name, header), expected);
-=======
+    }
+}
+
 // Check one report row against the ten binding dispositions and the Excel exports.
 fn check_binding_row(name: &str, base: &str, row: &str, functions: &str, udfs: &str) {
     let cells: Vec<_> = row.split('|').map(str::trim).collect();
@@ -558,7 +559,7 @@ fn check_binding_row(name: &str, base: &str, row: &str, functions: &str, udfs: &
             cells[column], expected,
             "{name}: wrong {binding} disposition"
         );
->>>>>>> f8a67dec3347a30151e38611d58735c966ea2044
+
     }
 }
 
