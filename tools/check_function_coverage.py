@@ -322,6 +322,24 @@ def self_test() -> None:
         (root / "ada" / "src" / "p.ads").write_text("   procedure A;\n")
         errs = [e for e in check(root, none) if e.startswith("ada:")]
         assert errs == ["ada: missing function rm_orthopoly_b has no reason entry"], errs
+        # Given a generic Ada API, both C precisions require its declaration.
+        header = root / "capi" / "include" / "a.h"
+        header.write_text(
+            "int rm_orthopoly_zernike(void);\n"
+            "int rm_orthopoly_zernike_f32(void);\n"
+        )
+        ada = root / "ada" / "src" / "p.ads"
+        ada.write_text("   function Zernike return Integer;\n")
+        expected = header_names(root)
+        assert language_names(root, "ada") == expected, "generic covers both precisions"
+        stale = {"ada": {name: "obsolete deferral" for name in expected}}
+        errs = [e for e in check(root, stale) if e.startswith("ada:")]
+        assert len(errs) == 2 and all("stale reason for" in e for e in errs), errs
+        ada.write_text("   -- No Zernike declaration.\n")
+        errs = [e for e in check(root, {}) if e.startswith("ada:")]
+        assert errs == [
+            f"ada: missing function {name} has no reason entry" for name in sorted(expected)
+        ], errs
     print("check_function_coverage: self-test passed")
 
 
