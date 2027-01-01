@@ -261,7 +261,7 @@ def self_test() -> int:
         if "GATE GREEN (SCOPED)" not in short:
             errors.append(f"{lang}: it does not print GATE GREEN (SCOPED)")
     rust, left = shorten(text, {RUST})
-    if not valid(rust) or any(language(t) for t in left) is False and False:
+    if not valid(rust):
         errors.append("tests only: the shell cannot read the shorter gate")
     if not any(language(t) for t in left):
         errors.append("tests only: no language step is left out")
