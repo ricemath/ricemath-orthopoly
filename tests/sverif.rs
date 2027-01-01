@@ -511,6 +511,7 @@ fn binding_replays_have_inventory_guards_and_named_gaps() {
         read("excel/src/legendre_zernike.ts")
     );
     let udfs = read("excel-xll/src/udf_list.h");
+    assert!(report.contains("| MATLAB | Office.js | XLL |"));
     let mut declarations = 0;
     for line in header.lines().filter(|line| !line.starts_with("/*")) {
         if let Some(start) = line.find("rm_orthopoly_") {

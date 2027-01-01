@@ -105,6 +105,8 @@ error: invalid input x: must be finite
 Each function has its own section below. The table is an index: click a name to go to its section.
 Each section works for `f32` and `f64`. In a call, `T` means one of these two types.
 
+The plain name takes `f64`, or `f32` when `T` is `f32`: `legendre_p(2, 0.5)` gives `-0.125`, and `legendre_p(2, 0.5_f32)` gives `-0.125` as an `f32`. This release has no separate `_f32` function; the `f32` column of `docs/number-forms.tsv` names the forms of each function. `name_u` takes measured numbers with their uncertainty and gives an uncertain result; `legendre_p_u` is one example. `name_ratio` takes integers and exact ratios: `legendre_p_ratio(2, (1, 2))` gives `-0.125`. The ratio is rounded one time to `f64`, so the result is exact when the value is an `f64` number. A 64-bit integer that `f64` cannot hold, such as `9_007_199_254_740_993_i64`, is an error, not a rounded value. The file `docs/number-forms.tsv` has the list of the forms of all functions.
+
 - [Evaluate Legendre, Chebyshev, Hermite, Laguerre, Gegenbauer (ultraspherical) and Jacobi polynomials and derivatives](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/guide/evaluate-orthogonal-polynomials.md).
 - [Calculate monic recurrence coefficients for classical families](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/guide/compute-monic-recurrence-coefficients.md).
 - [Calculate Gaussian quadrature nodes and weights, including Radau and Lobatto rules](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/guide/compute-gaussian-quadrature.md).

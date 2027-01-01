@@ -1,0 +1,10 @@
+function result = zernike_nm_to_noll(n, m)
+% ZERNIKE_NM_TO_NOLL C library binding.
+%   result = ricemath.orthopoly.zernike_nm_to_noll(n, m)
+%   n: real array, dimensionless (size_t).
+%   m: real array, dimensionless (ptrdiff_t).
+%   Output: j; multiple fields form a struct.
+%   Index results are double. Errors: ricemath:orthopoly:<C status name>.
+% Copyright (c) 2026 Kevin J. Rice
+    result = ricemath_orthopoly_call('zernike_nm_to_noll', false, n, m);
+end

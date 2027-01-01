@@ -190,7 +190,8 @@ Excel columns: separate inventories for `excel/` (`excel/tests/replay.test.ts`) 
 | `rm_orthopoly_laguerre_l_with_derivative`, `rm_orthopoly_laguerre_l_all`, `rm_orthopoly_gen_laguerre_l`, `rm_orthopoly_gen_laguerre_l_with_derivative` | R | R | R | N | R | R | R | R | R | R |
 | `rm_orthopoly_gen_laguerre_l_all`, `rm_orthopoly_gegenbauer_c`, `rm_orthopoly_gegenbauer_c_with_derivative`, `rm_orthopoly_gegenbauer_c_all` | R | R | R | N | R | R | R | R | R | R |
 | `rm_orthopoly_jacobi_p`, `rm_orthopoly_jacobi_p_with_derivative`, `rm_orthopoly_jacobi_p_all` | R | R | R | N | R | R | R | R | R | R |
-| `rm_orthopoly_family_check`, `rm_orthopoly_family_support`, `rm_orthopoly_family_is_symmetric` | R | R | R | N | R | R | N | R | N | R |
+| `rm_orthopoly_family_check`, `rm_orthopoly_family_is_symmetric` | R | R | R | N | R | R | N | R | R | R |
+| `rm_orthopoly_family_support` | R | R | R | N | R | R | N | R | N | R |
 | `rm_orthopoly_recurrence_coefficients` | R | R | R | N | R | R | R | R | R | R |
 | `rm_orthopoly_recurrence_table`, `rm_orthopoly_chebyshev_series`, `rm_orthopoly_legendre_series`, `rm_orthopoly_gauss_legendre` | R | R | R | R | R | R | R | R | R | R |
 | `rm_orthopoly_gauss_chebyshev_t`, `rm_orthopoly_gauss_chebyshev_u`, `rm_orthopoly_gauss_lobatto_legendre`, `rm_orthopoly_gauss_radau_legendre` | R | R | R | R | R | R | R | R | R | R |

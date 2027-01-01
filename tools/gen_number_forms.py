@@ -502,7 +502,9 @@ def ratio_test(f: Function, args: list[str], formula: str) -> list[str]:
         plain += ".unwrap()" * checked
         return [f"        number::agrees({call}, {plain});"]
     first = f.reals()[0].name
-    lines = [f"        assert_eq!({call}, {plain if checked else f'Ok({plain})'});"]
+    # A unit result with its own error type is nested inside the ratio result, so it needs `Ok`.
+    nested = checked and "<(), " in f.result
+    lines = [f"        assert_eq!({call}, {plain if checked and not nested else f'Ok({plain})'});"]
     big = call_args(f, args, "ratio", first)
     if BIG not in big:
         return lines
@@ -525,8 +527,12 @@ def tests_of(f: Function, row: dict[str, str]) -> str:
     for p, arg in zip(f.params, args, strict=True):
         if p.kind == "out":
             size = arg.rsplit(";", 1)[-1].strip(" ]")
-            names = f"(mut {p.name}_f64, mut {p.name}_f32)"
-            lines += [f"        let {names} = ([0.0; {size}], [0.0; {size}]);"]
+            # Declare the `_f32` buffer only when the `_f32` test below uses it.
+            if row["f32"] == "rounded":
+                decl = f"([0.0; {size}], [0.0; {size}])"
+                lines += [f"        let (mut {p.name}_f64, mut {p.name}_f32) = {decl};"]
+            else:
+                lines += [f"        let mut {p.name}_f64 = [0.0; {size}];"]
     if row["f32"] == "rounded":
         lines += f32_test(f, args)
     if row["ratio"] != "-":
