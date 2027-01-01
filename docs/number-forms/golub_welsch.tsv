@@ -1,2 +1,2 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-gauss_from_recurrence	yes	native	-	-	-		&[0.5], &[1.0], &mut [0.0; 1], &mut [0.0; 1], &mut [0.0; 1]	uncertain: to do; ratio: generated output tests fail warnings-as-errors because unused f32 buffers are emitted; integer: same generated test limitation
+gauss_from_recurrence	yes	native	-	-	-		&[0.5], &[1.0], &mut [0.0; 1], &mut [0.0; 1], &mut [0.0; 1]	uncertain: list input, use Monte Carlo of the caller; ratio: generated output tests fail warnings-as-errors because unused f32 buffers are emitted; integer: same generated test limitation
