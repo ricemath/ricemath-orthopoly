@@ -8,3 +8,4 @@ The initial declaration test failed as expected. Generated exports compile; the 
 Boundary tests pass except a pre-existing native f32 arithmetic-overflow behavior; that behavior remains unchanged. Narrowed the new test to out-of-range input rejection and fixed raw-pointer lint findings.
 All 60 generated ratio/integer example tests and boundary tests pass. Existing C fixture replay passes for f32 and f64. Shared language coverage and header-reading generator checks pass; adding scalar f32 example coverage and completing dependent checks.
 All affected header-reading generators pass their --check mode, and PHP plus shared language coverage pass. I am verifying Java, Kotlin, Swift and C# coverage and the final Rust/lint checks.
+The generated suite now has 90 scalar examples across f32, ratio and i64. Java coverage passes; mw-test cannot dispatch Rust correctly on this machine (--collect-only), so focused cargo tests provide the execution evidence.
