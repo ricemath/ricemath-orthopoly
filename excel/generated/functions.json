@@ -932,6 +932,68 @@
       }
     },
     {
+      "id": "FAMILY_CHECK",
+      "name": "FAMILY_CHECK",
+      "description": "Check that the parameters of an orthogonal family are valid.",
+      "parameters": [
+        {
+          "name": "code",
+          "description": "Family number: 0 Legendre, 1 Chebyshev T, 2 Chebyshev U, 3 Hermite H, 4 Hermite He, 5 Laguerre, 6 Gegenbauer, 7 Jacobi.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Optional dimensionless first parameter: alpha (5, 7) or lambda (6).",
+          "type": "number",
+          "dimensionality": "scalar",
+          "optional": true
+        },
+        {
+          "name": "b",
+          "description": "Optional dimensionless beta of Jacobi.",
+          "type": "number",
+          "dimensionality": "scalar",
+          "optional": true
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FAMILY_IS_SYMMETRIC",
+      "name": "FAMILY_IS_SYMMETRIC",
+      "description": "Check whether the weight of an orthogonal family is symmetric about zero.",
+      "parameters": [
+        {
+          "name": "code",
+          "description": "Family number: 0 Legendre, 1 Chebyshev T, 2 Chebyshev U, 3 Hermite H, 4 Hermite He, 5 Laguerre, 6 Gegenbauer, 7 Jacobi.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Optional dimensionless first parameter: alpha (5, 7) or lambda (6).",
+          "type": "number",
+          "dimensionality": "scalar",
+          "optional": true
+        },
+        {
+          "name": "b",
+          "description": "Optional dimensionless beta of Jacobi.",
+          "type": "number",
+          "dimensionality": "scalar",
+          "optional": true
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
       "id": "RECURRENCE_COEFFICIENTS",
       "name": "RECURRENCE_COEFFICIENTS",
       "description": "Give the monic recurrence coefficients of one orthogonal family.",
