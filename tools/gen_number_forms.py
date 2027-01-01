@@ -529,10 +529,8 @@ def tests_of(f: Function, row: dict[str, str]) -> str:
             size = arg.rsplit(";", 1)[-1].strip(" ]")
             # Declare the `_f32` buffer only when the `_f32` test below uses it.
             if row["f32"] == "rounded":
-                lines += [
-                    f"        let (mut {p.name}_f64, mut {p.name}_f32) = "
-                    f"([0.0; {size}], [0.0; {size}]);"
-                ]
+                decl = f"([0.0; {size}], [0.0; {size}])"
+                lines += [f"        let (mut {p.name}_f64, mut {p.name}_f32) = {decl};"]
             else:
                 lines += [f"        let mut {p.name}_f64 = [0.0; {size}];"]
     if row["f32"] == "rounded":
