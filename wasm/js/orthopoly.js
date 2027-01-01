@@ -503,7 +503,8 @@ function addNumberForms(target, wide) {
   };
   /** @param {unknown} value @param {(v: unknown) => number} convert @returns {unknown} */
   const numeric = (value, convert) => {
-    if (Array.isArray(value) || ArrayBuffer.isView(value)) {
+    if (Array.isArray(value) || ArrayBuffer.isView(value) ||
+        (typeof value === "object" && value !== null && "length" in value)) {
       return Array.from(/** @type {ArrayLike<unknown>} */ (value), convert);
     }
     if (typeof value === "object" && value !== null && !("num" in value)) {

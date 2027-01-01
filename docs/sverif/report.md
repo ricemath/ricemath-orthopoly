@@ -178,7 +178,9 @@ The statement table above is the current disposition; partial checks remain open
 The `*_ratio` and `*_i64` rows apply only when the plain C declaration exists.
 U = not covered by the fixture replay. C number forms instead have example agreement
 tests in `capi/tests/number_forms_generated.rs` and conversion error tests in
-`capi/tests/number_forms.rs`. The other bindings defer these forms:
+`capi/tests/number_forms.rs`. JavaScript number forms have example agreement and
+conversion-error checks in `wasm/tests/number-forms.mjs`; they are outside fixture
+replay (U). The other bindings defer these forms:
 the forms of this language come with its own task.
 
 C (`capi/tests/replay.rs`), WASM (`wasm/tests/replay.mjs`), ctypes (`python/tests/test_replay.py`), PyO3 (`python/pyo3/tests/test_replay.py`), Perl (`perl/t/02-part2.t`, `perl/t/03-part3.t`) and MATLAB (`matlab/tests/test_replay.m`) use Rust transcript/status or bit comparisons. Go fixture O/X/P: `go/eval_test.go`, `go/recurrence_test.go`, `go/rules_test.go`, `go/gauss_classical_test.go`, `go/golub_welsch_test.go`, `go/discrete_test.go`. Go cgo uses TestAgreement in `go/cgo/orthopolycgo_test.go` for its 17 exported numerical functions.
@@ -189,7 +191,7 @@ Excel columns: separate inventories for `excel/` (`excel/tests/replay.test.ts`) 
 
 | C declaration (also `_f32` where exported) | C | WASM | Go | Go cgo | ctypes | PyO3 | Perl | MATLAB | Excel Office.js | Excel XLL |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `*_ratio`, `*_i64` | U | N | N | N | N | N | N | N | N | N |
+| `*_ratio`, `*_i64` | U | U | N | N | N | N | N | N | N | N |
 | `rm_orthopoly_legendre_p`, `rm_orthopoly_legendre_p_with_derivative`, `rm_orthopoly_legendre_p_all`, `rm_orthopoly_chebyshev_t` | R | R | R | N | R | R | R | R | R | R |
 | `rm_orthopoly_chebyshev_t_with_derivative`, `rm_orthopoly_chebyshev_t_all`, `rm_orthopoly_chebyshev_u`, `rm_orthopoly_chebyshev_u_with_derivative` | R | R | R | N | R | R | R | R | R | R |
 | `rm_orthopoly_chebyshev_u_all`, `rm_orthopoly_hermite_h`, `rm_orthopoly_hermite_h_with_derivative`, `rm_orthopoly_hermite_h_all` | R | R | R | N | R | R | R | R | R | R |

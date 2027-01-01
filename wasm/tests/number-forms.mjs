@@ -76,6 +76,8 @@ test('Given rounded ratio forms, when integers lose bits, then they are refused'
     assert.throws(() => r.legendrePF32(1, 1e40), OrthopolyError);
     assert.throws(() => r.hermiteHF32(40, 10), OrthopolyError);
     assert.throws(() => r.chebyshevSeriesF32([1e40], 0.5), OrthopolyError);
+    assert.equal(r.chebyshevSeriesRatio({ 0: 1n, 1: 2n, length: 2 }, 0n), 1);
+    assert.equal(r.chebyshevSeriesF32({ 0: 1, 1: 2, length: 2 }, 0), 1);
     assert.equal(r.legendrePRatio(1, { num: -(1n << 63n), den: -(1n << 63n) }), 1);
     assert.equal(r.legendrePF32(1, 0.1), Math.fround(0.1));
   }
