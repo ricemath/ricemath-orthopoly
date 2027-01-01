@@ -754,20 +754,34 @@ books need a copy from the owner.
 
 | Citation in item docs | Files under src/ | Read in this audit |
 |---|---|---|
-| 18.9.1 | chebyshev.rs, gegenbauer.rs, hermite.rs, jacobi.rs, laguerre.rs, legendre.rs, recur.rs, series.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
+| 18.9.1 | batch.rs, chebyshev.rs, gegenbauer.rs, hermite.rs, jacobi.rs, laguerre.rs, legendre.rs, recur.rs, series.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
+| 18.9.15 | jacobi.rs, legendre.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
+| 18.9.19 | chebyshev.rs, gegenbauer.rs, legendre.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
 | 18.9.2 | jacobi.rs, recurrence.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
+| 18.9.21 | chebyshev.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
+| 18.9.23 | laguerre.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
+| 18.9.25 | hermite.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
+| 18.9.27 | hermite.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
+| 3.5.18 | discrete.rs, gauss_classical.rs, golub_welsch.rs, recurrence.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
+| 3.5.20 | discrete.rs, gauss_classical.rs, golub_welsch.rs, recurrence.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
 | 3.5.21 | gauss_legendre.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
 | 3.5.22 | gauss_chebyshev.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
+| 3.5.23 | gauss_chebyshev.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
 | 3.5.23–3.5.24 | gauss_chebyshev.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
+| 3.5.24 | gauss_chebyshev.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
+| 3.5.26 | gauss_classical.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
 | 3.5.26–3.5.28 | gauss_classical.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
-| 3.5.30 | discrete.rs, recurrence.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
+| 3.5.27 | gauss_classical.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
+| 3.5.28 | gauss_classical.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
+| 3.5.30 | discrete.rs, gauss_classical.rs, golub_welsch.rs, recurrence.rs, uncertain.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
+| 3.5.31 | discrete.rs, gauss_classical.rs, golub_welsch.rs, recurrence.rs, uncertain.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
 | Clenshaw (1955) | series.rs | unread (text not available); locator missing |
 | Gautschi (2004) | discrete.rs | unread (text not available); locator missing |
 | Golub and Welsch (1969) | gauss_classical.rs | unread (text not available); locator missing |
 | Golub–Welsch | gauss_classical.rs, golub_welsch.rs | unread (text not available); locator missing |
 | Gragg and Harrod (1984) | discrete.rs | unread (text not available); locator missing |
-| Table 18.3.1 | family.rs, recurrence.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
-| Table 18.9.1 | chebyshev.rs, gegenbauer.rs, hermite.rs, jacobi.rs, laguerre.rs, legendre.rs, series.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
+| Table 18.3.1 | chebyshev.rs, family.rs, gegenbauer.rs, hermite.rs, jacobi.rs, laguerre.rs, legendre.rs, recurrence.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
+| Table 18.9.1 | batch.rs, chebyshev.rs, gegenbauer.rs, hermite.rs, jacobi.rs, laguerre.rs, legendre.rs, series.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
 | no source text was read | gauss_lobatto.rs | unread: the docs name no source, locator missing |
 
 ## Recheck 3 (2026-12-09)
