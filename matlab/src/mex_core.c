@@ -16,23 +16,26 @@ typedef struct {
     invoke f32;
 } binding;
 typedef struct {
-    double scalars[5];
-    const void *vectors[2];
-    void *outputs[2];
+    double scalars[6];
+    const void *vectors[3];
+    void *outputs[3];
     void *work;
     size_t count;
+    size_t length;
+    size_t work_count;
 } slice_data;
 typedef int32_t (*slice_invoke)(const slice_data *, rm_orthopoly_error *);
 typedef struct {
     const char *name;
     const char *kinds;
-    const char *labels[2];
+    const char *labels[3];
     slice_invoke f64;
     slice_invoke f32;
     int fields;
     int length_index;
     int scalar_output;
     int work_factor;
+    int triangle;
 } slice_binding;
 typedef int32_t (*measured_invoke)(size_t, const double *, const double *, double *, double *,
                                    double *, uint32_t *, rm_orthopoly_error *);
@@ -81,7 +84,7 @@ static void store(const mxArray *output, size_t index, double value) {
 static void evaluate(const binding *entry, mxArray **result, int nrhs, const mxArray **prhs) {
     if ((size_t)(nrhs - 1) != strlen(entry->kinds) || nrhs < 2 || nrhs > 6 ||
         entry->fields < 1 || entry->fields > 3) { invalid(); return; }
-    const int single = validate_shapes(nrhs, prhs);
+    const int single = validate_shapes(nrhs, prhs) && strchr(entry->kinds, 'd') != NULL;
     const mxArray *shape = prhs[1];
     const size_t count = mxGetNumberOfElements(shape);
     const mxClassID precision = single ? mxSINGLE_CLASS : mxDOUBLE_CLASS;
@@ -168,41 +171,61 @@ static void *copy_vector(const mxArray *input, int single, size_t item_size) {
 }
 static void slice_outputs(const slice_binding *entry, slice_data *data, mxArray **result,
                           size_t length, mxClassID precision) {
-    mxArray *outputs[2] = {NULL, NULL};
-    for (int field = 0; field < entry->fields && field < 2; ++field) {
+    mxArray *outputs[3] = {NULL, NULL, NULL};
+    for (int field = 0; field < entry->fields && field < 3; ++field) {
         outputs[field] = mxCreateNumericMatrix(entry->scalar_output ? 1 : (mwSize)length,
                                                1, precision, mxREAL);
         data->outputs[field] = mxGetData(outputs[field]);
     }
     *result = outputs[0];
-    if (entry->fields == 2) {
-        const char *labels[2] = {entry->labels[0], entry->labels[1]};
-        *result = mxCreateStructMatrix(1, 1, 2, labels);
-        for (int field = 0; field < 2; ++field) {
+    if (entry->fields > 1) {
+        const char *labels[3] = {entry->labels[0], entry->labels[1], entry->labels[2]};
+        *result = mxCreateStructMatrix(1, 1, entry->fields, labels);
+        for (int field = 0; field < entry->fields && field < 3; ++field) {
             mxSetFieldByNumber(*result, 0, field, outputs[field]);
         }
     }
 }
-static void evaluate_slice(const slice_binding *entry, mxArray **result,
-                           int nrhs, const mxArray **prhs) {
-    if ((size_t)(nrhs - 1) != strlen(entry->kinds) || nrhs > 6) { invalid(); return; }
-    slice_data data = {0};
-    const int single = slice_inputs(entry, &data, nrhs, prhs);
-    const size_t length = entry->length_index < 0 ? data.count :
-                         (size_t)data.scalars[entry->length_index];
+static void slice_sizes(const slice_binding *entry, slice_data *data) {
+    size_t length = entry->length_index < 0 ? data->count :
+                         (size_t)data->scalars[entry->length_index];
     const rm_orthopoly_error detail_empty = {0};
     if (!entry->scalar_output && length > rm_orthopoly_max_order() + 1) {
         slice_status(RM_ORTHOPOLY_ORDER_TOO_LARGE, &detail_empty);
     }
-    if (entry->work_factor == 2 && (length == 0 || length > data.count)) {
+    if (entry->work_factor == 2 && (length == 0 || length > data->count)) {
         slice_status(RM_ORTHOPOLY_LENGTH_MISMATCH, &detail_empty);
     }
-    const size_t work_count = entry->work_factor == 2 ? data.count : length;
-    if (work_count > SIZE_MAX / (2 * sizeof(double))) { invalid(); }
+    if (entry->triangle) {
+        if (length > rm_orthopoly_max_order() || length + 2 > SIZE_MAX / (length + 1)) {
+            slice_status(RM_ORTHOPOLY_ORDER_TOO_LARGE, &detail_empty);
+        }
+        length = (length + 1) * (length + 2) / 2;
+    }
+    data->length = length;
+    data->work_count = 0;
+    if (entry->work_factor == 3) {
+        data->work_count = rm_orthopoly_zernike_fit_work_len(length);
+    } else if (entry->work_factor == 2) {
+        if (data->count > SIZE_MAX / 2) { invalid(); }
+        data->work_count = 2 * data->count;
+    } else if (entry->work_factor == 1) {
+        data->work_count = length;
+    }
+    if (data->work_count >= SIZE_MAX / sizeof(double) || length >= SIZE_MAX / sizeof(double)) {
+        invalid();
+    }
+}
+static void evaluate_slice(const slice_binding *entry, mxArray **result,
+                           int nrhs, const mxArray **prhs) {
+    if ((size_t)(nrhs - 1) != strlen(entry->kinds) || nrhs > 7) { invalid(); return; }
+    slice_data data = {0};
+    const int single = slice_inputs(entry, &data, nrhs, prhs);
+    slice_sizes(entry, &data);
     const mxClassID precision = single ? mxSINGLE_CLASS : mxDOUBLE_CLASS;
     const size_t item_size = single ? sizeof(float) : sizeof(double);
-    slice_outputs(entry, &data, result, length, precision);
-    void *vectors[2] = {NULL, NULL};
+    slice_outputs(entry, &data, result, data.length, precision);
+    void *vectors[3] = {NULL, NULL, NULL};
     int vector = 0;
     for (int arg = 1; arg < nrhs; ++arg) {
         if (entry->kinds[arg - 1] != 'v') { continue; }
@@ -210,12 +233,13 @@ static void evaluate_slice(const slice_binding *entry, mxArray **result,
         data.vectors[vector] = vectors[vector];
         ++vector;
     }
-    data.work = mxCalloc(work_count * (size_t)entry->work_factor + 1, item_size);
+    data.work = mxCalloc(data.work_count + 1, item_size);
     rm_orthopoly_error detail = {0};
     const int32_t status = (single ? entry->f32 : entry->f64)(&data, &detail);
     mxFree(data.work);
     mxFree(vectors[0]);
     mxFree(vectors[1]);
+    mxFree(vectors[2]);
     slice_status(status, &detail);
 }
 
