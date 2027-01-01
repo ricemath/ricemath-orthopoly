@@ -5,3 +5,5 @@ The latest recheck has only F4/D6.2 open; citation texts are absent offline, wit
 Started the focused SVERIF suite; next record the source blocker and request permitted DLMF copies.
 mw-test failed before running Rust tests because it passed unsupported --collect-only to cargo; direct focused cargo test is running.
 Added per-finding dispositions and per-citation unread reasons; prepared one request for three permitted DLMF sections.
+Focused cargo SVERIF: 44 passed, 0 failed, 0 ignored (7.70 s). Fresh oracle check: 54 rows match with no collisions.
+Recorded focused evidence in the report; F4/D6.2 remains unresolved until permitted source copies arrive.

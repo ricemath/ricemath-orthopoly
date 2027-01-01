@@ -25,7 +25,7 @@ No grade is assigned by this repair task.
 | F3 | repaired by R3-1 | D6.1/D6.4: `public_item_docs_match_audit` in `tests/sverif.rs`. |
 | F4 / D6.2 | cannot be closed in this offline checkout yet | No DLMF, paper or book text exists under `docs/sources/`. The citation table below preserves the unread status and reason for every entry. `NEEDS_INPUT.json` requests the three permitted DLMF sections together. A successful numerical test cannot prove that a source was read. |
 | F5 | repaired by R3-1 | D6.3: `public_item_docs_match_audit` in `tests/sverif.rs`. |
-| F6 | repaired by R3-5 | D6.6: `binding_scope_docs_match_present_tree` in `tests/sverif.rs`. |
+| F6 | repaired by R3-5 | D6.6: `binding_folders_are_named_in_plan_and_readme` in `tests/sverif.rs`. |
 | Binding GAPs | repaired by the R3 rows | Recheck 3 closes them; D5.1-D5.16 and the binding replay matrix in `report.md` identify the binding tests. |
 
 ### F4: source-by-source reason

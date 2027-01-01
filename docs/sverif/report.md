@@ -795,3 +795,27 @@ README.md or Cargo.toml.
 - No C, D or F finding and no wrong computed value. The grade is the grade of the one open finding.
 
 SVERIF: B 2026-12-09 f52111e8
+
+
+## Open-findings repair attempt (2026-12-31)
+
+Recheck 3 leaves only F4/D6.2 open. `docs/sverif/followups.md` now records each
+finding's disposition and every unread citation's reason. No citation read status,
+locator, formula, tolerance or computed result was changed. No source text was
+available to read in this offline checkout; `NEEDS_INPUT.json` requests DLMF
+sections 18.3, 18.9 and 3.5, already permitted by `PROVENANCE.md`. Papers and books
+remain unread with missing locators. F4/D6.2 remains unresolved pending source reads.
+
+Focused validation in this attempt:
+
+- `nice -n 10 cargo test --offline --locked -j 2 --test sverif`: 44 passed,
+  0 failed, 0 ignored; test execution 7.70 s.
+- `python3 -I tools/sverif/fresh_points.py --check`: 54 retained rows match
+  oracle digits; no fixture collisions; precision 60, mpmath 1.3.0, NumPy 2.3.5,
+  SciPy 1.16.3. Maximum SciPy discrepancy divided by magnitude:
+  2.0354088784794536e-16.
+- `mw-test tests/sverif.rs` could not run the tests: its collection stage passed
+  `--collect-only` to Cargo, which rejects that argument. The direct Cargo command
+  above supplies the focused Rust result.
+- No ignored test needed enabling. The full gate is deferred to the factory under
+  this session's explicit instruction; no new full-gate result is claimed.
