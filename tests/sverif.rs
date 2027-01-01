@@ -74,10 +74,12 @@ fn fresh<T: Float>() {
     );
     let text = std::fs::read_to_string(path).unwrap();
     let mut lines = text.lines();
-    assert!(lines
-        .next()
-        .unwrap()
-        .starts_with("# generator: tools/sverif/fresh_points.py"));
+    assert!(
+        lines
+            .next()
+            .unwrap()
+            .starts_with("# generator: tools/sverif/fresh_points.py")
+    );
     lines.next();
     let e = eps::<T>();
     let mut failures = Vec::new();
@@ -751,11 +753,7 @@ fn fl(n: usize) -> f64 {
 }
 
 fn sign(n: usize) -> f64 {
-    if n % 2 == 0 {
-        1.0
-    } else {
-        -1.0
-    }
+    if n % 2 == 0 { 1.0 } else { -1.0 }
 }
 
 fn dvalue<T: Float>(f: &str, n: usize, a: f64, b: f64, x: f64) -> f64 {
@@ -1345,7 +1343,7 @@ fn solver_validation<T: Edge>() {
         }
     }
     ck(r(&[nan; 3], &[nan; 3], 3, 3, 3), abad()); // alpha before beta
-                                                  // recurrence_table: empty alpha, then beta length, then family
+    // recurrence_table: empty alpha, then beta length, then family
     let (alpha, beta) = (-o, -o);
     let (fam, leg) = (Family::Jacobi { alpha, beta }, Family::Legendre);
     ck(recurrence_table::<T>(leg, &mut [], &mut []), empty("alpha"));
