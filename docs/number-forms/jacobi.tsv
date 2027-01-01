@@ -1,4 +1,4 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
 jacobi_p	yes	native	yes	rounded	yes		1, 0.0, 0.0, 1.0_f64	
 jacobi_p_with_derivative	yes	native	yes	rounded	yes		1, 0.0, 0.0, 1.0_f64	
-jacobi_p_all	yes	native	-	-	-		0.0, 0.0, 0.5, &mut [0.0; 3]	uncertain: to do; ratio: generated output tests fail warnings-as-errors because unused f32 buffers are emitted; integer: same generated test limitation
+jacobi_p_all	yes	native	-	-	-		0.0, 0.0, 0.5, &mut [0.0; 3]	uncertain: bulk form of jacobi_p, use jacobi_p_u for each element; ratio: generated output tests fail warnings-as-errors because unused f32 buffers are emitted; integer: same generated test limitation
