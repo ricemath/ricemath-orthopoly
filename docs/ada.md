@@ -2346,17 +2346,35 @@ Instantiate `Ricemath_Orthopoly_Family (Base)`. Shape parameters have no units.
 
 **Ada call:** `Family_Check (Item)` returns `Base.Error`.
 
+**Units:** Shape parameters and support endpoints have no units.
+
+**Errors:** `Invalid_Input` names alpha, beta or lambda when its parameter rule fails.
+
+**Example:** `Pkg.Family_Check ((Kind => Base.Legendre))` returns an `Okay` error record.
+
 ### Family_Support
 
 **In plain words:** Tells you the range where the weight of the family lives. Use it to know where the nodes of a rule will fall.
 
 **Ada call:** `Family_Support (Item, Lower, Upper, Result)` writes the endpoints, including infinities for unbounded intervals.
 
+**Units:** Shape parameters and support endpoints have no units.
+
+**Errors:** No parameter errors; the family kind determines the result.
+
+**Example:** `Pkg.Family_Support ((Kind => Base.Legendre), Lower, Upper, Result)` writes -1 and 1.
+
 ### Family_Is_Symmetric
 
 **In plain words:** Tells you if the polynomials of the family are mirror images about zero. Use it to know if the nodes of a rule come in pairs of equal size and opposite sign.
 
 **Ada call:** `Family_Is_Symmetric (Item, Symmetric, Result)` writes a Boolean.
+
+**Units:** Shape parameters and support endpoints have no units.
+
+**Errors:** No parameter errors; the family kind determines the result.
+
+**Example:** `Pkg.Family_Is_Symmetric ((Kind => Base.Legendre), Symmetric, Result)` writes `True`.
 
 ## Zernike polynomials and wavefronts
 
@@ -2383,11 +2401,23 @@ Coefficient arrays must be nonempty, within the order limit, and finite.
 
 **Ada call:** `Zernike_Radial (N, M, Rho) → Base.Value_Result`.
 
+**Units:** Coordinates are fractions of the disc radius, angles are radians, and slopes are per disc radius. Wavefront results have the units of their coefficients.
+
+**Errors:** `Order_Too_Large` for an excessive order or coefficient count; `Invalid_Input` for bad modes or nonfinite or out-of-domain coordinates. Wavefront sums also reject empty or nonfinite coefficients.
+
+**Example:** `Z.Zernike_Radial (0, 0, 0.5)` returns value 1.
+
 ### Zernike_Radial_With_Derivative
 
 **In plain words:** Returns the radial polynomial and its derivative in rho.
 
 **Ada call:** `Zernike_Radial_With_Derivative (N, M, Rho) → Base.Derivative_Result`.
+
+**Units:** Coordinates are fractions of the disc radius, angles are radians, and slopes are per disc radius. Wavefront results have the units of their coefficients.
+
+**Errors:** `Order_Too_Large` for an excessive order or coefficient count; `Invalid_Input` for bad modes or nonfinite or out-of-domain coordinates. Wavefront sums also reject empty or nonfinite coefficients.
+
+**Example:** `Z.Zernike_Radial_With_Derivative (0, 0, 0.5)` returns value 1 and derivative 0.
 
 ### Zernike
 
@@ -2395,11 +2425,23 @@ Coefficient arrays must be nonempty, within the order limit, and finite.
 
 **Ada call:** `Zernike (N, M, Rho, Theta, Norm) → Base.Value_Result`.
 
+**Units:** Coordinates are fractions of the disc radius, angles are radians, and slopes are per disc radius. Wavefront results have the units of their coefficients.
+
+**Errors:** `Order_Too_Large` for an excessive order or coefficient count; `Invalid_Input` for bad modes or nonfinite or out-of-domain coordinates. Wavefront sums also reject empty or nonfinite coefficients.
+
+**Example:** `Z.Zernike (1, 1, 0.5, 0.0, Z.Unit)` returns value 0.5.
+
 ### Zernike_With_Gradient
 
 **In plain words:** Returns one mode and its Cartesian slopes, including at the centre.
 
 **Ada call:** `Zernike_With_Gradient (N, M, X, Y, Norm) → Gradient_Result`.
+
+**Units:** Coordinates are fractions of the disc radius, angles are radians, and slopes are per disc radius. Wavefront results have the units of their coefficients.
+
+**Errors:** `Order_Too_Large` for an excessive order or coefficient count; `Invalid_Input` for bad modes or nonfinite or out-of-domain coordinates. Wavefront sums also reject empty or nonfinite coefficients.
+
+**Example:** `Z.Zernike_With_Gradient (1, 1, 0.5, 0.25, Z.Unit)` returns value 0.5 and slopes 1 and 0.
 
 ### Zernike_Nm_To_Osa
 
@@ -2407,11 +2449,23 @@ Coefficient arrays must be nonempty, within the order limit, and finite.
 
 **Ada call:** `Zernike_Nm_To_Osa (N, M) → Index_Result`.
 
+**Units:** Orders and indices are integer counts.
+
+**Errors:** `Order_Too_Large` for an order above `Base.Max_Order`; `Invalid_Input` for an invalid mode or Noll index zero.
+
+**Example:** `Z.Zernike_Nm_To_Osa (1, -1)` returns index 1.
+
 ### Zernike_Nm_To_Noll
 
 **In plain words:** Converts a radial and azimuthal order to a one-based Noll index.
 
 **Ada call:** `Zernike_Nm_To_Noll (N, M) → Index_Result`.
+
+**Units:** Orders and indices are integer counts.
+
+**Errors:** `Order_Too_Large` for an order above `Base.Max_Order`; `Invalid_Input` for an invalid mode or Noll index zero.
+
+**Example:** `Z.Zernike_Nm_To_Noll (1, 1)` returns index 2.
 
 ### Zernike_Osa_To_Nm
 
@@ -2419,11 +2473,23 @@ Coefficient arrays must be nonempty, within the order limit, and finite.
 
 **Ada call:** `Zernike_Osa_To_Nm (J) → Mode_Result`.
 
+**Units:** Orders and indices are integer counts.
+
+**Errors:** `Order_Too_Large` for an order above `Base.Max_Order`; `Invalid_Input` for an invalid mode or Noll index zero.
+
+**Example:** `Z.Zernike_Osa_To_Nm (1)` returns N = 1 and M = -1.
+
 ### Zernike_Noll_To_Nm
 
 **In plain words:** Converts a one-based Noll index to radial and signed azimuthal orders. Index zero is invalid.
 
 **Ada call:** `Zernike_Noll_To_Nm (J) → Mode_Result`.
+
+**Units:** Orders and indices are integer counts.
+
+**Errors:** `Order_Too_Large` for an order above `Base.Max_Order`; `Invalid_Input` for an invalid mode or Noll index zero.
+
+**Example:** `Z.Zernike_Noll_To_Nm (2)` returns N = 1 and M = 1.
 
 ### Zernike_Wavefront
 
@@ -2431,11 +2497,23 @@ Coefficient arrays must be nonempty, within the order limit, and finite.
 
 **Ada call:** `Zernike_Wavefront (Coeffs, Order, Norm, Rho, Theta) → Base.Value_Result`.
 
+**Units:** Coordinates are fractions of the disc radius, angles are radians, and slopes are per disc radius. Wavefront results have the units of their coefficients.
+
+**Errors:** `Order_Too_Large` for an excessive order or coefficient count; `Invalid_Input` for bad modes or nonfinite or out-of-domain coordinates. Wavefront sums also reject empty or nonfinite coefficients.
+
+**Example:** For `Coeffs = [1.0]`, `Z.Zernike_Wavefront (Coeffs, Z.Osa, Z.Unit, 0.5, 0.0)` returns 1.
+
 ### Zernike_Wavefront_With_Gradient
 
 **In plain words:** Sums a wavefront and its Cartesian slopes.
 
 **Ada call:** `Zernike_Wavefront_With_Gradient (Coeffs, Order, Norm, X, Y) → Gradient_Result`.
+
+**Units:** Coordinates are fractions of the disc radius, angles are radians, and slopes are per disc radius. Wavefront results have the units of their coefficients.
+
+**Errors:** `Order_Too_Large` for an excessive order or coefficient count; `Invalid_Input` for bad modes or nonfinite or out-of-domain coordinates. Wavefront sums also reject empty or nonfinite coefficients.
+
+**Example:** For `Coeffs = [1.0]`, `Z.Zernike_Wavefront_With_Gradient (Coeffs, Z.Osa, Z.Unit, 0.5, 0.0)` returns 1 with zero slopes.
 
 ### Zernike_Fit_Work_Len
 
@@ -2443,17 +2521,35 @@ Coefficient arrays must be nonempty, within the order limit, and finite.
 
 **Ada call:** `Zernike_Fit_Work_Len (Ncoeffs) → Natural`.
 
+**Units:** Input and result count array elements.
+
+**Errors:** None; a size that cannot fit saturates at `Natural'Last`.
+
+**Example:** `Z.Zernike_Fit_Work_Len (6)` returns 49.
+
 ### Zernike_Fit
 
 **In plain words:** Fits coefficients to samples with streaming QR least squares and caller-owned workspace.
 
 **Ada call:** `Zernike_Fit (Order, Norm, Xs, Ys, Values, Coeffs, Work, Result)`.
 
+**Units:** Coordinates are fractions of the disc radius; coefficients have the units of sample values.
+
+**Errors:** `Length_Mismatch` for unequal sample lengths or short work; `Empty_Slice` for empty inputs; `Order_Too_Large` for excessive lengths; `Invalid_Input` for bad points, nonfinite values, too few samples or deficient rank.
+
+**Example:** With `Xs = [0.0]`, `Ys = [0.0]`, `Values = [2.0]`, one coefficient and four work entries, `Z.Zernike_Fit (Z.Osa, Z.Unit, Xs, Ys, Values, Coeffs, Work, Result)` writes coefficient 2.
+
 ### Zernike_Rms
 
 **In plain words:** Returns the disc RMS with piston excluded.
 
 **Ada call:** `Zernike_Rms (Coeffs, Order, Norm) → Base.Value_Result`.
+
+**Units:** The result has the units of the input coefficients.
+
+**Errors:** `Empty_Slice`, `Order_Too_Large` or `Invalid_Input` for empty, excessive or nonfinite coefficients.
+
+**Example:** For `Coeffs = [1.0]`, `Z.Zernike_Rms (Coeffs, Z.Osa, Z.Unit)` returns 0.
 
 ### Zernike_Rms_Total
 
@@ -2472,3 +2568,10 @@ For example, with a package instance named `Z`,
 `Z.Zernike (1, 1, 0.5, 0.0, Z.Unit)` returns the x tilt value 0.5;
 `Z.Zernike_With_Gradient (1, 1, 0.5, 0.25, Z.Unit)` returns that
 value and slopes 1 and 0.
+
+**Units:** The result has the units of the input coefficients.
+
+**Errors:** `Empty_Slice`, `Order_Too_Large` or `Invalid_Input` for empty, excessive or nonfinite coefficients.
+
+**Example:** For `Coeffs = [1.0]`, `Z.Zernike_Rms_Total (Coeffs, Z.Osa, Z.Unit)` returns 1.
+
