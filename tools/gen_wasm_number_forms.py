@@ -155,7 +155,7 @@ def list_count(arg: object) -> int:
     """Read the length of an example output slice, rejecting scalar literals."""
     if not isinstance(arg, list):
         message = f"expected an example output slice, got {arg!r}"
-        raise ValueError(message)
+        raise TypeError(message)
     return len(arg)
 
 
