@@ -171,8 +171,6 @@ The index lists each free function that [the crate root](https://github.com/rice
 - [`recurrence_table`](#recurrence_table): returns alpha, beta (recurrence units above); inputs Family, equal output slices. Indices 0 through len − 1.
 - [`chebyshev_series`](#chebyshev_series): returns sum c_k T_k(x) (coefficient units); inputs finite coeffs (result units), x (dimensionless). Clenshaw summation; c_0 is not halved.
 - [`legendre_series`](#legendre_series): returns sum c_k P_k(x) (coefficient units); inputs finite coeffs (result units), x (dimensionless). Clenshaw summation.
-- [`chebyshev_series_u`](#chebyshev_series_u): returns the sum and standard deviation (coefficient units); inputs measured coefficients, measured x (dimensionless), work slice. Independent first-order propagation.
-- [`legendre_series_u`](#legendre_series_u): returns the sum and standard deviation (coefficient units); inputs measured coefficients, measured x (dimensionless), work slice. Independent first-order propagation.
 - [`Family::check`](#familycheck): returns nothing (`()`); inputs the family. Checks the shape parameters.
 - [`Family::support`](#familysupport): returns low and high end (dimensionless); inputs the family. Gives the range of the weight.
 - [`Family::is_symmetric`](#familyis_symmetric): returns `bool`; inputs the family. Tells if the family is symmetric about zero.
