@@ -142,7 +142,10 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
     names = ["version", "max_order", "status_name"]
     for name, signature in re.findall(r"int32_t rm_orthopoly_(\w+)\(([^;]+)\);", header):
         # The ratio and integer forms of this language come with its own task.
-        if name.endswith(("_f32", "_ratio", "_i64")):
+        if name.endswith("_f32") or (
+            name.endswith(("_ratio", "_i64"))
+            and f"rm_orthopoly_{name.rsplit("_", 1)[0]}(" in header
+        ):
             continue
         if name.startswith(NEW_FAMILIES) and (
             f"rm_orthopoly_{name}_f32(" not in header or name.endswith(("_all", "_fit"))
