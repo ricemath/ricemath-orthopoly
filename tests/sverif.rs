@@ -507,6 +507,7 @@ fn binding_replays_have_inventory_guards_and_named_gaps() {
     let header = read("capi/include/ricemath_orthopoly.h");
     let functions = read("excel/src/functions.ts");
     let udfs = read("excel-xll/src/udf_list.h");
+    assert!(report.contains("| MATLAB | Office.js | XLL |"));
     let mut declarations = 0;
     for line in header.lines().filter(|line| !line.starts_with("/*")) {
         if let Some(start) = line.find("rm_orthopoly_") {
@@ -521,22 +522,30 @@ fn binding_replays_have_inventory_guards_and_named_gaps() {
                 let cells: Vec<_> = row.split('|').map(str::trim).collect();
                 assert_eq!(
                     cells.len(),
-                    12,
-                    "{name}: expected nine binding dispositions (both precisions)"
+                    13,
+                    "{name}: expected ten binding dispositions (both precisions)"
                 );
                 assert!(
-                    cells[2..10]
+                    cells[2..12]
                         .iter()
                         .all(|cell| ["R", "N", "U"].contains(cell)),
                     "{name}: unknown binding disposition"
                 );
-                // The Excel cell must agree with what both add-ins export.
+                // Each add-in's disposition must agree with its own exports.
                 let short = base.strip_prefix("rm_orthopoly_").unwrap();
                 let office = functions.contains(&format!("export function {short}("));
                 let xll = udfs.contains(&format!("UDF({short},"));
-                assert_eq!(office, xll, "{name}: the Excel add-ins differ");
-                let expected = if office { "R" } else { "N" };
-                assert_eq!(cells[10], expected, "{name}: wrong Excel disposition");
+                let disposition = ["N", "R"];
+                assert_eq!(
+                    cells[10],
+                    disposition[usize::from(office)],
+                    "{name}: wrong Office.js disposition"
+                );
+                assert_eq!(
+                    cells[11],
+                    disposition[usize::from(xll)],
+                    "{name}: wrong XLL disposition"
+                );
                 declarations += 1;
             }
         }

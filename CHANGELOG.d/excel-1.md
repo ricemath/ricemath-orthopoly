@@ -1,0 +1,2 @@
+- Excel Office.js: add FAMILY_CHECK and FAMILY_IS_SYMMETRIC with replay coverage; document infinite-support and worksheet-managed scratch-buffer exceptions, closing four language gaps.
+- Audit Office.js and XLL exports separately so the family query replays have independent, checked coverage dispositions.
