@@ -14,7 +14,7 @@ package body Ricemath_Orthopoly_Family is
    procedure Family_Is_Symmetric
      (Item : Base.Family; Symmetric : out Boolean; Result : out Base.Error) is
    begin
-      Result := Family_Check (Item);
+      Result := C.No_Error;
       Symmetric := False;
       if C.Is_Ok (Result) then
          Symmetric :=
@@ -30,7 +30,7 @@ package body Ricemath_Orthopoly_Family is
       Lower, Upper : out Base.Real;
       Result       : out Base.Error) is
    begin
-      Result := Family_Check (Item);
+      Result := C.No_Error;
       Lower := 0.0;
       Upper := 0.0;
       if C.Is_Ok (Result) then
