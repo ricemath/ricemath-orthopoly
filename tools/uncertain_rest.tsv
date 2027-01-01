@@ -1,0 +1,14 @@
+#set crate ricemath_orthopoly
+#set use crate::assoc_legendre::Phase crate::zernike::Normalisation
+assoc_legendre::assoc_legendre_p	3; 1; 0.3; {crate}::assoc_legendre::Phase::CondonShortley	-; -; 0.001; -
+assoc_legendre::assoc_legendre_p_orthonormal	3; 1; 0.3; {crate}::assoc_legendre::Phase::Omitted	-; -; 0.001; -
+assoc_legendre::assoc_legendre_p_schmidt	3; 1; 0.3; {crate}::assoc_legendre::Phase::Omitted	-; -; 0.001; -
+assoc_legendre::assoc_legendre_p_with_dtheta	3; 1; 0.9; {crate}::assoc_legendre::Phase::CondonShortley	-; -; 0.005; -
+assoc_legendre::assoc_legendre_p_orthonormal_with_dtheta	3; 1; 0.9; {crate}::assoc_legendre::Phase::Omitted	-; -; 0.005; -
+assoc_legendre::assoc_legendre_p_schmidt_with_dtheta	3; 1; 0.9; {crate}::assoc_legendre::Phase::Omitted	-; -; 0.005; -
+assoc_legendre::complex_spherical_harmonic	3; 1; 0.9; 0.4; {crate}::assoc_legendre::Phase::CondonShortley	-; -; 0.005; 0.005; -
+assoc_legendre::real_spherical_harmonic	3; 1; 0.9; 0.4; {crate}::assoc_legendre::Phase::CondonShortley	-; -; 0.005; 0.005; -
+chebyshev::chebyshev_u	4; 0.3	-; 0.001
+zernike::zernike_radial	4; 2; 0.6	-; -; 0.002
+zernike::zernike_radial_with_derivative	4; 2; 0.6	-; -; 0.002
+zernike::zernike	4; 2; 0.6; 0.5; {crate}::zernike::Normalisation::Unit	-; -; 0.002; 0.002; -
