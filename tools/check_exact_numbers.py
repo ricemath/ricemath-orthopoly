@@ -17,7 +17,6 @@ from pathlib import Path
 
 SCOPE = "tools/exact_scope.txt"
 SUFFIX = re.compile(r"_?(?:f32|f64|[iu](?:8|16|32|64|128|size))")
-MARKS = ("cited", "exact-ok")
 
 
 def block_comment_end(text: str, i: int) -> int:
@@ -118,7 +117,8 @@ def decimals(line: str) -> list[str]:
     while i < len(line):
         ch = line[i]
         if ch.isalpha() or ch == "_":
-            i = re.compile(r"\w+").match(line, i).end()
+            word = re.compile(r"\w+").match(line, i)
+            i = word.end() if word else i + 1
         elif ch.isdigit():
             after_dot = i > 0 and line[i - 1] == "." and line[i - 2 : i] != ".."
             end, is_dec, _ = scan_number(line, i, after_dot=after_dot)
