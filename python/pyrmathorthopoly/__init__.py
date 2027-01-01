@@ -42,4 +42,7 @@ _public = (
     | {"Family": Family}
     | _extra
 )
+from ._number_forms import _install
+
+_install(_public)
 globals().update(_public, __version__=_backend.__version__, __all__=[*_names, "__version__"])
