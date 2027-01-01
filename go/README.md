@@ -99,7 +99,7 @@ n 1048577 1048576
 
 ## Associated Legendre functions, spherical harmonics and Zernike terms
 
-These functions follow the C library. `Phase` is `CondonShortley` or `Omitted`. `Normalisation` is `NormUnit` or `NormOrthonormal`. `IndexOrder` is `OrderOsa` or `OrderNoll`. Each one returns an error for an input out of its range, and the replay tests read `testdata/fixtures/assoc_legendre.tsv` and `testdata/fixtures/zernike.tsv`.
+These functions follow the C library. `Phase` is `CondonShortley` or `Omitted`. `Normalisation` is `NormUnit` or `NormOrthonormal`. `IndexOrder` is `OrderOsa` or `OrderNoll`. Each one returns an error for an input out of its range.
 
 | Function | In short |
 | --- | --- |
