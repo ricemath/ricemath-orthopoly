@@ -2108,6 +2108,76 @@ fn source(path: &str) -> String {
     std::fs::read_to_string(root.join(path)).unwrap()
 }
 
+// Given the latest finding and citation tables, when offline follow-ups are read,
+// then every finding has evidence or a blocker, and every unread DLMF citation
+// names the page and comparison needed to finish the independent source read.
+#[test]
+fn open_findings_have_actionable_offline_dispositions() {
+    let followups = source("docs/sverif/followups.md");
+    let report = source("docs/sverif/report.md");
+    for finding in ["F1", "F2", "F3", "F4 / D6.2", "F5", "F6", "Binding GAPs"] {
+        let marker = format!("| {finding} |");
+        let row = followups
+            .lines()
+            .find(|line| line.starts_with(&marker))
+            .unwrap_or_else(|| panic!("{finding}: missing disposition"));
+        let cells: Vec<_> = row.split('|').map(str::trim).collect();
+        assert_eq!(cells.len(), 5, "{finding}: malformed disposition");
+        assert!(!cells[3].is_empty(), "{finding}: missing proof or reason");
+        if finding == "F4 / D6.2" {
+            assert!(cells[2].contains("cannot be closed"));
+        } else {
+            assert!(cells[2].contains("repaired"));
+        }
+    }
+    let citations = report
+        .split("| Citation in item docs | Files under src/ | Read in this audit |")
+        .nth(1)
+        .unwrap();
+    let mut count = 0;
+    for row in citations
+        .lines()
+        .skip(2)
+        .take_while(|line| line.starts_with('|'))
+    {
+        let cells: Vec<_> = row.split('|').map(str::trim).collect();
+        let label = cells[1];
+        let marker = format!("| {label} |");
+        let disposition = followups
+            .lines()
+            .find(|line| line.starts_with(&marker))
+            .unwrap_or_else(|| panic!("{label}: missing citation blocker"));
+        assert!(cells[3].contains("unread"), "{label}: source read changed");
+        assert!(
+            disposition.contains("unread:"),
+            "{label}: missing unread reason"
+        );
+        let section = if label.starts_with("3.5.") {
+            Some("3.5")
+        } else if label.starts_with("18.9.") || label == "Table 18.9.1" {
+            Some("18.9")
+        } else if label == "Table 18.3.1" {
+            Some("18.3")
+        } else {
+            None
+        };
+        if let Some(section) = section {
+            assert!(
+                disposition.contains(&format!("https://dlmf.nist.gov/{section}")),
+                "{label}: missing DLMF page address"
+            );
+            assert!(
+                disposition.contains("compare"),
+                "{label}: missing comparison"
+            );
+        }
+        count += 1;
+    }
+    assert!(count > 0, "citation audit table is empty");
+    assert!(!followups.contains("NEEDS_INPUT.json"));
+    assert!(!followups.contains("requested."));
+}
+
 fn core_files() -> Vec<String> {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let mut files = Vec::new();

@@ -755,20 +755,34 @@ books need a copy from the owner.
 
 | Citation in item docs | Files under src/ | Read in this audit |
 |---|---|---|
-| 18.9.1 | chebyshev.rs, gegenbauer.rs, hermite.rs, jacobi.rs, laguerre.rs, legendre.rs, recur.rs, series.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
+| 18.9.1 | batch.rs, chebyshev.rs, gegenbauer.rs, hermite.rs, jacobi.rs, laguerre.rs, legendre.rs, recur.rs, series.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
+| 18.9.15 | jacobi.rs, legendre.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
+| 18.9.19 | chebyshev.rs, gegenbauer.rs, legendre.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
 | 18.9.2 | jacobi.rs, recurrence.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
+| 18.9.21 | chebyshev.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
+| 18.9.23 | laguerre.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
+| 18.9.25 | hermite.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
+| 18.9.27 | hermite.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
+| 3.5.18 | discrete.rs, gauss_classical.rs, golub_welsch.rs, recurrence.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
+| 3.5.20 | discrete.rs, gauss_classical.rs, golub_welsch.rs, recurrence.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
 | 3.5.21 | gauss_legendre.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
 | 3.5.22 | gauss_chebyshev.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
+| 3.5.23 | gauss_chebyshev.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
 | 3.5.23–3.5.24 | gauss_chebyshev.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
+| 3.5.24 | gauss_chebyshev.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
+| 3.5.26 | gauss_classical.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
 | 3.5.26–3.5.28 | gauss_classical.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
-| 3.5.30 | discrete.rs, recurrence.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
+| 3.5.27 | gauss_classical.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
+| 3.5.28 | gauss_classical.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
+| 3.5.30 | discrete.rs, gauss_classical.rs, golub_welsch.rs, recurrence.rs, uncertain.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
+| 3.5.31 | discrete.rs, gauss_classical.rs, golub_welsch.rs, recurrence.rs, uncertain.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
 | Clenshaw (1955) | series.rs | unread (text not available); locator missing |
 | Gautschi (2004) | discrete.rs | unread (text not available); locator missing |
 | Golub and Welsch (1969) | gauss_classical.rs | unread (text not available); locator missing |
 | Golub–Welsch | gauss_classical.rs, golub_welsch.rs | unread (text not available); locator missing |
 | Gragg and Harrod (1984) | discrete.rs | unread (text not available); locator missing |
-| Table 18.3.1 | family.rs, recurrence.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
-| Table 18.9.1 | chebyshev.rs, gegenbauer.rs, hermite.rs, jacobi.rs, laguerre.rs, legendre.rs, series.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
+| Table 18.3.1 | chebyshev.rs, family.rs, gegenbauer.rs, hermite.rs, jacobi.rs, laguerre.rs, legendre.rs, recurrence.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
+| Table 18.9.1 | batch.rs, chebyshev.rs, gegenbauer.rs, hermite.rs, jacobi.rs, laguerre.rs, legendre.rs, series.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
 | no source text was read | gauss_lobatto.rs | unread: the docs name no source, locator missing |
 
 ## Recheck 3 (2026-12-09)
@@ -796,3 +810,44 @@ README.md or Cargo.toml.
 - No C, D or F finding and no wrong computed value. The grade is the grade of the one open finding.
 
 SVERIF: B 2026-12-09 f52111e8
+
+
+## Open-findings repair attempt (2026-12-31)
+
+Recheck 3 leaves only F4/D6.2 open. `docs/sverif/followups.md` now records each
+finding's disposition and every unread citation's reason. No citation read status,
+locator, formula, tolerance or computed result was changed. No source text was
+available to read in this offline checkout. This task forbids page fetches. The
+follow-up table lists the permitted DLMF section addresses and the comparisons
+needed for each inherited citation label. Papers and books remain unread with
+missing locators and source-specific reasons. No fetch is pending. F4/D6.2 remains
+unresolved pending source reads; independent numerical checks cannot replace them.
+
+The citation table above was refreshed through `citations_table()` in
+`tools/sverif/fresh_points.py`, including current derivative and recurrence
+citations. Its 29 labels are all covered by the follow-up table. No added label
+is marked independently read.
+
+Focused validation in this attempt:
+
+- `nice -n 10 cargo test --offline --locked -j 2 --test sverif`: 45 passed,
+  0 failed, 0 ignored.
+- The added `open_findings_have_actionable_offline_dispositions` test failed
+  before repair with `18.9.1: missing DLMF page address`, then passed. Refreshing
+  the citation inventory exposed `18.9.15: missing citation blocker`; adding
+  the corresponding follow-ups made it pass again. The test runs in under 0.01 s.
+- `python3 -I tools/sverif/fresh_points.py --audit --check`: report holds the
+  current D1.28 name map and D6.2 citation table.
+- `nice -n 10 cargo clippy --offline --locked -j 2 --test sverif -- -D warnings`:
+  passed. `rustfmt --check --edition 2024 tests/sverif.rs`,
+  `python3 -I tools/check_pages.py`, `python3 -I tools/lint/check_lints.py`
+  and `git diff --check` passed.
+- `python3 -I tools/sverif/fresh_points.py --check`: 54 retained rows match
+  oracle digits; no fixture collisions; precision 60, mpmath 1.3.0, NumPy 2.3.5,
+  SciPy 1.16.3. Maximum SciPy discrepancy divided by magnitude:
+  2.0354088784794536e-16.
+- `mw-test tests/sverif.rs` could not run the tests: its collection stage passed
+  `--collect-only` to Cargo, which rejects that argument. The direct Cargo command
+  above supplies the focused Rust result.
+- No ignored test needed enabling. The full gate is deferred to the factory under
+  this session's explicit instruction; no new full-gate result is claimed.
