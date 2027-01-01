@@ -537,7 +537,10 @@ fn binding_replays_have_inventory_guards_and_named_gaps() {
                 let xll = udfs.contains(&format!("UDF({short},"));
                 for (column, exported, binding) in [(10, office, "Office.js"), (11, xll, "XLL")] {
                     let expected = if exported { "R" } else { "N" };
-                    assert_eq!(cells[column], expected, "{name}: wrong {binding} disposition");
+                    assert_eq!(
+                        cells[column], expected,
+                        "{name}: wrong {binding} disposition"
+                    );
                 }
                 declarations += 1;
             }
