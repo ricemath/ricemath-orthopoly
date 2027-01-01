@@ -2574,4 +2574,3 @@ value and slopes 1 and 0.
 **Errors:** `Empty_Slice`, `Order_Too_Large` or `Invalid_Input` for empty, excessive or nonfinite coefficients.
 
 **Example:** For `Coeffs = [1.0]`, `Z.Zernike_Rms_Total (Coeffs, Z.Osa, Z.Unit)` returns 1.
-

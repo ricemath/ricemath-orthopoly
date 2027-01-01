@@ -11,9 +11,11 @@ package body Zernike_Tests is
 
    generic
       type Real is digits <>;
-   procedure Check_Replay;
+   package Replay_Check is
+      procedure Run;
+   end Replay_Check;
 
-   procedure Check_Replay is
+   package body Replay_Check is
       package Base is new Ricemath_Orthopoly (Real);
       package Z is new Ricemath_Orthopoly_Zernike (Base);
       package F is new Ricemath_Orthopoly_Floats (Real);
@@ -222,7 +224,8 @@ package body Zernike_Tests is
          Assert
            (E.Kind = Ricemath_Orthopoly_Errors.Invalid_Input, "invalid point");
       end Guards;
-   begin
+      procedure Run is
+      begin
       --  Given oracle rows, when evaluated in either precision, then the
       --  Rust documented reference bounds hold for values and derivatives.
       for Row in 1 .. Row_Count (Item) loop
@@ -238,7 +241,7 @@ package body Zernike_Tests is
    procedure Replay (T : in out Test) is
       pragma Unreferenced (T);
    begin
-      F32;
-      F64;
+      F32.Run;
+      F64.Run;
    end Replay;
 end Zernike_Tests;
