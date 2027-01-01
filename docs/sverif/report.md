@@ -179,9 +179,9 @@ C (`capi/tests/replay.rs`), WASM (`wasm/tests/replay.mjs`), ctypes (`python/test
 
 GAP: utility functions: they are outside numerical replay; contract tests prove them. In the three utility rows of the table, R means a contract or unit test covers the name. Proving files: C `capi/tests/sverif_contracts.rs`; WASM `wasm/tests/smoke.mjs`; Go `go/orthopoly_test.go`, `go/contracts_test.go`; ctypes `python/tests/test_contracts.py`; PyO3 `python/pyo3/tests/test_contracts.py`; Perl `perl/t/00-dist.t`; MATLAB `matlab/tests/test_errors.m`.
 
-Excel columns separately audit Office.js (`excel/tests/replay.test.ts`) and XLL (`excel-xll/tests/replay.c`). Both replay f64 only, so R does not cover the `_f32` declarations. N = the named add-in does not export the function. Office.js replays `family_check` and `family_is_symmetric`; XLL exports neither. `family_support` cannot return infinite support endpoints in numeric worksheet cells, and `zernike_fit_work_len` is internal to the worksheet-managed scratch buffer (see `docs/language-coverage.md`). Limits for both add-ins: no general f32 worksheet form, status/version/max_order utilities, caller-owned work arrays or raw pointers. The Office.js table here covers `excel/src/functions.ts`; the separate `excel/src/legendre_zernike.ts` adapters replay in `excel/tests/legendre_zernike.test.ts`.
+Excel columns: separate inventories for `excel/` (`excel/tests/replay.test.ts`) and `excel-xll/` (`excel-xll/tests/replay.c`, `excel-xll/tests/gap_replay.c`, `excel-xll/tests/gaps.h`). Both replay f64 only, so R does not cover the `_f32` declarations. N = that add-in does not export the function. The XLL harness checks family and version helpers against the C API and replays the associated Legendre and Zernike fixtures. Limits: the XLL replay runs only where the gate has the Windows cross compiler, target and wine; its recurrence functions take parameter-free families only.
 
-| C declaration (also `_f32` where exported) | C | WASM | Go | Go cgo | ctypes | PyO3 | Perl | MATLAB | Office.js | XLL |
+| C declaration (also `_f32` where exported) | C | WASM | Go | Go cgo | ctypes | PyO3 | Perl | MATLAB | Excel Office.js | Excel XLL |
 |---|---|---|---|---|---|---|---|---|---|---|
 | `rm_orthopoly_legendre_p`, `rm_orthopoly_legendre_p_with_derivative`, `rm_orthopoly_legendre_p_all`, `rm_orthopoly_chebyshev_t` | R | R | R | N | R | R | R | R | R | R |
 | `rm_orthopoly_chebyshev_t_with_derivative`, `rm_orthopoly_chebyshev_t_all`, `rm_orthopoly_chebyshev_u`, `rm_orthopoly_chebyshev_u_with_derivative` | R | R | R | N | R | R | R | R | R | R |
@@ -190,8 +190,8 @@ Excel columns separately audit Office.js (`excel/tests/replay.test.ts`) and XLL 
 | `rm_orthopoly_laguerre_l_with_derivative`, `rm_orthopoly_laguerre_l_all`, `rm_orthopoly_gen_laguerre_l`, `rm_orthopoly_gen_laguerre_l_with_derivative` | R | R | R | N | R | R | R | R | R | R |
 | `rm_orthopoly_gen_laguerre_l_all`, `rm_orthopoly_gegenbauer_c`, `rm_orthopoly_gegenbauer_c_with_derivative`, `rm_orthopoly_gegenbauer_c_all` | R | R | R | N | R | R | R | R | R | R |
 | `rm_orthopoly_jacobi_p`, `rm_orthopoly_jacobi_p_with_derivative`, `rm_orthopoly_jacobi_p_all` | R | R | R | N | R | R | R | R | R | R |
-| `rm_orthopoly_family_check`, `rm_orthopoly_family_is_symmetric` | R | R | R | N | R | R | N | R | R | N |
-| `rm_orthopoly_family_support` | R | R | R | N | R | R | N | R | N | N |
+| `rm_orthopoly_family_check`, `rm_orthopoly_family_is_symmetric` | R | R | R | N | R | R | N | R | R | R |
+| `rm_orthopoly_family_support` | R | R | R | N | R | R | N | R | N | R |
 | `rm_orthopoly_recurrence_coefficients` | R | R | R | N | R | R | R | R | R | R |
 | `rm_orthopoly_recurrence_table`, `rm_orthopoly_chebyshev_series`, `rm_orthopoly_legendre_series`, `rm_orthopoly_gauss_legendre` | R | R | R | R | R | R | R | R | R | R |
 | `rm_orthopoly_gauss_chebyshev_t`, `rm_orthopoly_gauss_chebyshev_u`, `rm_orthopoly_gauss_lobatto_legendre`, `rm_orthopoly_gauss_radau_legendre` | R | R | R | R | R | R | R | R | R | R |
@@ -199,34 +199,33 @@ Excel columns separately audit Office.js (`excel/tests/replay.test.ts`) and XLL 
 | `rm_orthopoly_gauss_gegenbauer`, `rm_orthopoly_gauss_jacobi`, `rm_orthopoly_gauss_from_recurrence`, `rm_orthopoly_stieltjes` | R | R | R | R | R | R | R | R | R | R |
 | `rm_orthopoly_lanczos` | R | R | R | R | R | R | R | R | R | R |
 | `rm_orthopoly_status_name` | R | N | N | N | N | N | N | R | N | N |
-| `rm_orthopoly_version` | R | R | R | N | R | R | R | R | N | N |
-| `rm_orthopoly_max_order` | R | R | R | N | R | R | N | R | N | N |
-| `rm_orthopoly_complex_spherical_harmonic` | R | N | N | N | R | N | R | N | N | N |
-| `rm_orthopoly_real_spherical_harmonic` | R | N | N | N | R | N | R | N | N | N |
-| `rm_orthopoly_assoc_legendre_p` | R | N | N | N | R | N | R | N | N | N |
-| `rm_orthopoly_assoc_legendre_p_with_dtheta` | R | N | N | N | R | N | R | N | N | N |
-| `rm_orthopoly_assoc_legendre_p_all` | R | N | N | N | R | N | R | N | N | N |
-| `rm_orthopoly_assoc_legendre_p_orthonormal` | R | N | N | N | R | N | R | N | N | N |
-| `rm_orthopoly_assoc_legendre_p_orthonormal_with_dtheta` | R | N | N | N | R | N | R | N | N | N |
-| `rm_orthopoly_assoc_legendre_p_orthonormal_all` | R | N | N | N | R | N | R | N | N | N |
-| `rm_orthopoly_assoc_legendre_p_schmidt` | R | N | N | N | R | N | R | N | N | N |
-| `rm_orthopoly_assoc_legendre_p_schmidt_with_dtheta` | R | N | N | N | R | N | R | N | N | N |
-| `rm_orthopoly_assoc_legendre_p_schmidt_all` | R | N | N | N | R | N | R | N | N | N |
-| `rm_orthopoly_zernike_radial` | R | N | N | N | R | N | R | N | N | N |
-| `rm_orthopoly_zernike_radial_with_derivative` | R | N | N | N | R | N | R | N | N | N |
-| `rm_orthopoly_zernike` | R | N | N | N | R | N | R | N | N | N |
-| `rm_orthopoly_zernike_with_gradient` | R | N | N | N | R | N | R | N | N | N |
-| `rm_orthopoly_zernike_wavefront` | R | N | N | N | R | N | R | N | N | N |
-| `rm_orthopoly_zernike_wavefront_with_gradient` | R | N | N | N | R | N | R | N | N | N |
-| `rm_orthopoly_zernike_fit` | R | N | N | N | R | N | R | N | N | N |
-| `rm_orthopoly_zernike_rms` | R | N | N | N | R | N | R | N | N | N |
-| `rm_orthopoly_zernike_rms_total` | R | N | N | N | R | N | R | N | N | N |
-| `rm_orthopoly_zernike_fit_work_len` | R | N | N | N | R | N | R | N | N | N |
-| `rm_orthopoly_zernike_osa_to_nm` | R | N | N | N | R | N | R | N | N | N |
-| `rm_orthopoly_zernike_noll_to_nm` | R | N | N | N | R | N | R | N | N | N |
-| `rm_orthopoly_zernike_nm_to_osa` | R | N | N | N | R | N | R | N | N | N |
-| `rm_orthopoly_zernike_nm_to_noll` | R | N | N | N | R | N | R | N | N | N |
-
+| `rm_orthopoly_version` | R | R | R | N | R | R | R | R | N | R |
+| `rm_orthopoly_max_order` | R | R | R | N | R | R | N | R | N | R |
+| `rm_orthopoly_complex_spherical_harmonic` | R | N | N | N | R | N | R | N | R | R |
+| `rm_orthopoly_real_spherical_harmonic` | R | N | N | N | R | N | R | N | R | R |
+| `rm_orthopoly_assoc_legendre_p` | R | N | N | N | R | N | R | N | R | R |
+| `rm_orthopoly_assoc_legendre_p_with_dtheta` | R | N | N | N | R | N | R | N | R | R |
+| `rm_orthopoly_assoc_legendre_p_all` | R | N | N | N | R | N | R | N | R | R |
+| `rm_orthopoly_assoc_legendre_p_orthonormal` | R | N | N | N | R | N | R | N | R | R |
+| `rm_orthopoly_assoc_legendre_p_orthonormal_with_dtheta` | R | N | N | N | R | N | R | N | R | R |
+| `rm_orthopoly_assoc_legendre_p_orthonormal_all` | R | N | N | N | R | N | R | N | R | R |
+| `rm_orthopoly_assoc_legendre_p_schmidt` | R | N | N | N | R | N | R | N | R | R |
+| `rm_orthopoly_assoc_legendre_p_schmidt_with_dtheta` | R | N | N | N | R | N | R | N | R | R |
+| `rm_orthopoly_assoc_legendre_p_schmidt_all` | R | N | N | N | R | N | R | N | R | R |
+| `rm_orthopoly_zernike_radial` | R | N | N | N | R | N | R | N | R | R |
+| `rm_orthopoly_zernike_radial_with_derivative` | R | N | N | N | R | N | R | N | R | R |
+| `rm_orthopoly_zernike` | R | N | N | N | R | N | R | N | R | R |
+| `rm_orthopoly_zernike_with_gradient` | R | N | N | N | R | N | R | N | R | R |
+| `rm_orthopoly_zernike_wavefront` | R | N | N | N | R | N | R | N | R | R |
+| `rm_orthopoly_zernike_wavefront_with_gradient` | R | N | N | N | R | N | R | N | R | R |
+| `rm_orthopoly_zernike_fit` | R | N | N | N | R | N | R | N | R | R |
+| `rm_orthopoly_zernike_rms` | R | N | N | N | R | N | R | N | R | R |
+| `rm_orthopoly_zernike_rms_total` | R | N | N | N | R | N | R | N | R | R |
+| `rm_orthopoly_zernike_fit_work_len` | R | N | N | N | R | N | R | N | N | R |
+| `rm_orthopoly_zernike_osa_to_nm` | R | N | N | N | R | N | R | N | R | R |
+| `rm_orthopoly_zernike_noll_to_nm` | R | N | N | N | R | N | R | N | R | R |
+| `rm_orthopoly_zernike_nm_to_osa` | R | N | N | N | R | N | R | N | R | R |
+| `rm_orthopoly_zernike_nm_to_noll` | R | N | N | N | R | N | R | N | R | R |
 Binding adapters compare numeric statuses, not exception names/Display. For every present binding the following dispositions apply; separate error unit tests do not establish replay coverage:
 
 | Status | Replay coverage or named gap |

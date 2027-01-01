@@ -497,6 +497,33 @@ fn fresh_gauss_orders_both_precisions() {
     fresh_gauss::<f32>();
 }
 
+// Check one report row against the ten binding dispositions and the Excel exports.
+fn check_binding_row(name: &str, base: &str, row: &str, functions: &str, udfs: &str) {
+    let cells: Vec<_> = row.split('|').map(str::trim).collect();
+    assert_eq!(
+        cells.len(),
+        13,
+        "{name}: expected ten binding dispositions (both precisions)"
+    );
+    assert!(
+        cells[2..12]
+            .iter()
+            .all(|cell| ["R", "N", "U"].contains(cell)),
+        "{name}: unknown binding disposition"
+    );
+    // Each Excel column must agree with its own add-in exports.
+    let short = base.strip_prefix("rm_orthopoly_").unwrap();
+    let office = functions.contains(&format!("export function {short}("));
+    let xll = udfs.contains(&format!("UDF({short},"));
+    for (column, exported, binding) in [(10, office, "Excel Office.js"), (11, xll, "Excel XLL")] {
+        let expected = if exported { "R" } else { "N" };
+        assert_eq!(
+            cells[column], expected,
+            "{name}: wrong {binding} disposition"
+        );
+    }
+}
+
 // Given each binding's replay source, when its inventory guard is inspected,
 // then the report accounts for every C declaration and status, including gaps.
 #[test]
@@ -505,9 +532,13 @@ fn binding_replays_have_inventory_guards_and_named_gaps() {
     let read = |path: &str| std::fs::read_to_string(root.join(path)).unwrap();
     let report = read("docs/sverif/report.md");
     let header = read("capi/include/ricemath_orthopoly.h");
-    let functions = read("excel/src/functions.ts");
+    let functions = format!(
+        "{}\n{}",
+        read("excel/src/functions.ts"),
+        read("excel/src/legendre_zernike.ts")
+    );
     let udfs = read("excel-xll/src/udf_list.h");
-    assert!(report.contains("| MATLAB | Office.js | XLL |"));
+    assert!(report.contains("| MATLAB | Excel Office.js | Excel XLL |"));
     let mut declarations = 0;
     for line in header.lines().filter(|line| !line.starts_with("/*")) {
         if let Some(start) = line.find("rm_orthopoly_") {
@@ -519,33 +550,7 @@ fn binding_replays_have_inventory_guards_and_named_gaps() {
                     .lines()
                     .find(|row| row.starts_with("| ") && row.contains(&marker))
                     .unwrap_or_else(|| panic!("unaccounted binding function {name}"));
-                let cells: Vec<_> = row.split('|').map(str::trim).collect();
-                assert_eq!(
-                    cells.len(),
-                    13,
-                    "{name}: expected ten binding dispositions (both precisions)"
-                );
-                assert!(
-                    cells[2..12]
-                        .iter()
-                        .all(|cell| ["R", "N", "U"].contains(cell)),
-                    "{name}: unknown binding disposition"
-                );
-                // Each add-in's disposition must agree with its own exports.
-                let short = base.strip_prefix("rm_orthopoly_").unwrap();
-                let office = functions.contains(&format!("export function {short}("));
-                let xll = udfs.contains(&format!("UDF({short},"));
-                let disposition = ["N", "R"];
-                assert_eq!(
-                    cells[10],
-                    disposition[usize::from(office)],
-                    "{name}: wrong Office.js disposition"
-                );
-                assert_eq!(
-                    cells[11],
-                    disposition[usize::from(xll)],
-                    "{name}: wrong XLL disposition"
-                );
+                check_binding_row(name, base, row, &functions, &udfs);
                 declarations += 1;
             }
         }
