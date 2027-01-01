@@ -1,0 +1,1 @@
+- Generate JavaScript F32 and Ratio forms from the shared table, with bigint validation, declarations, examples and coverage tests.
