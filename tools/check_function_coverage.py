@@ -332,9 +332,10 @@ def self_test() -> None:
         ada.write_text("   function Zernike return Integer;\n")
         expected = header_names(root)
         assert language_names(root, "ada") == expected, "generic covers both precisions"
-        stale = {"ada": {name: "obsolete deferral" for name in expected}}
+        stale = {"ada": dict.fromkeys(expected, "obsolete deferral")}
         errs = [e for e in check(root, stale) if e.startswith("ada:")]
-        assert len(errs) == 2 and all("stale reason for" in e for e in errs), errs
+        assert len(errs) == 2, errs
+        assert all("stale reason for" in e for e in errs), errs
         ada.write_text("   -- No Zernike declaration.\n")
         errs = [e for e in check(root, {}) if e.startswith("ada:")]
         assert errs == [
