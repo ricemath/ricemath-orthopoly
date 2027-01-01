@@ -1298,7 +1298,7 @@ A series sum adds many polynomials of one family, each times its own factor. It 
 
 **Sources:** NIST Digital Library of Mathematical Functions (DLMF), `eq. 18.9.1, Table 18.9.1; read 2026-11-29` (formula; read directly); A note on the summation of Chebyshev series, `missing` (see-also; not read). Method notes: [docs/methods/series.md](../methods/series.md#chebyshev_series). Status: complete.
 
-**Uncertain form:** `chebyshev_series` takes plain numbers only. It has no uncertain form.
+**Uncertain form:** `uncertain::chebyshev_series_u` takes independent measured coefficients, a measured point and a caller work slice. It returns the plain value bit for bit and a first-order standard deviation in coefficient units; derivatives and variance use `f64`, with the standard deviation rounded to the input type.
 
 ### legendre_series
 
@@ -1326,7 +1326,7 @@ A series sum adds many polynomials of one family, each times its own factor. It 
 
 **Sources:** NIST Digital Library of Mathematical Functions (DLMF), `eq. 18.9.1, Table 18.9.1; read 2026-11-29` (formula; read directly); A note on the summation of Chebyshev series, `missing` (see-also; not read). Method notes: [docs/methods/series.md](../methods/series.md#legendre_series). Status: complete.
 
-**Uncertain form:** `legendre_series` takes plain numbers only. It has no uncertain form.
+**Uncertain form:** `uncertain::legendre_series_u` takes independent measured coefficients, a measured point and a caller work slice. It returns the plain value bit for bit and a first-order standard deviation in coefficient units; derivatives and variance use `f64`, with the standard deviation rounded to the input type.
 
 ## Discrete measures
 
