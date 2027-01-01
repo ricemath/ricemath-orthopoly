@@ -149,3 +149,90 @@ def test_plain_route_preserves_backend() -> None:
     wrapped = _wrap("legendre_p", original, {}, CATALOG["legendre_p"])
     assert wrapped(2, 0.5) is seen
     assert seen == [(2, 0.5)]
+
+
+def _tokens(text: str) -> list[str]:
+    """Split the Rust example at top-level commas only."""
+    parts, depth = [""], 0
+    for char in text:
+        depth += (char in "[({") - (char in "])}")
+        if char == "," and depth == 0:
+            parts.append("")
+        else:
+            parts[-1] += char
+    return [part.strip() for part in parts if part.strip()]
+
+
+def _value(text: str) -> object:
+    """Translate a catalog input or output buffer into a Python input."""
+    text = text.replace("_f64", "")
+    if text.startswith("&"):
+        inner = text[text.index("[") + 1 : text.rindex("]")]
+        if ";" in inner:
+            item, count = inner.split(";")
+            return [float(item)] * int(count)
+        return [float(item) for item in inner.split(",")]
+    if "::" in text:
+        return {
+            "Phase::Omitted": 1,
+            "Phase::CondonShortley": 0,
+            "IndexOrder::Osa": 0,
+            "IndexOrder::Noll": 1,
+            "Normalisation::Unit": 0,
+            "Normalisation::Orthonormal": 1,
+        }[text]
+    return float(text) if "." in text else int(text)
+
+
+def _list_example(row: dict[str, str]) -> list:
+    """Adapt the shared caller-output example to the existing Python signature."""
+    name = row["function"]
+    tokens = _tokens(row["example"])
+    args = [_value(token) for token in tokens]
+    if name.startswith("recurrence_"):
+        return [op.Family.LEGENDRE, 2, 0.0, 0.0]
+    if name in {"gauss_from_recurrence", "stieltjes", "lanczos"}:
+        return args[:2] + ([len(args[2])] if name != "gauss_from_recurrence" else [])
+    if name == "zernike_fit":
+        return [*args[:5], len(args[5])]
+    inputs = [a for t, a in zip(tokens, args, strict=True) if not t.startswith("&mut")]
+    outputs = [a for t, a in zip(tokens, args, strict=True) if t.startswith("&mut")]
+    if name.startswith("gauss_"):
+        return [*inputs, len(outputs[0]) if outputs else 2]
+    if name.endswith("_all") and not name.startswith("assoc_"):
+        return [*inputs, len(outputs[0])]
+    return inputs
+
+
+def _flatten(value: object) -> list[float]:
+    """Flatten a binding's tuple of arrays for numeric comparisons."""
+    if isinstance(value, list | tuple):
+        return [v for item in value for v in _flatten(item)]
+    return [float(value)]
+
+
+@pytest.mark.parametrize(
+    "row",
+    [
+        row
+        for row in ROWS
+        if CATALOG.get(row["function"], {}).get("f32") and not CATALOG[row["function"]]["ratio"]
+    ],
+    ids=lambda row: row["function"],
+)
+def test_each_list_and_rule_form(row: dict[str, str]) -> None:
+    """Given each list or rule example, when f32 runs, then it agrees with plain."""
+    name, args = row["function"], _list_example(row)
+    plain = getattr(op, name)(*args)
+    single = getattr(op, name + "_f32")(*args)
+    assert _flatten(single) == pytest.approx(_flatten(plain), rel=2e-5, abs=2e-6)
+    numpy = pytest.importorskip("numpy")
+    sig = inspect.signature(getattr(op, name))
+    reals = {"lam" if n == "lambda" else n for n in CATALOG[name]["reals"]}
+    lists = set(CATALOG[name]["lists"])
+    singles = [
+        numpy.float32(a) if n in reals else [numpy.float32(v) for v in a] if n in lists else a
+        for n, a in zip(sig.parameters, args, strict=True)
+    ]
+    if reals or lists:
+        assert getattr(op, name)(*singles) == single

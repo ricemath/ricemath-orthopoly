@@ -10,7 +10,7 @@ from fractions import Fraction
 from functools import wraps
 from typing import Any
 
-from ._errors import check
+from ._errors import OrthopolyError, check
 from ._native import LIB, Detail
 from ._number_catalog import CATALOG
 
@@ -45,7 +45,7 @@ def _single(value: object) -> float:
     return result
 
 
-def _ratio_call(name: str, entry: dict, bound: inspect.BoundArguments) -> object:
+def _ratio_call(name: str, entry: dict, bound: inspect.BoundArguments, public: dict) -> object:
     """Call the generated scalar C ratio ABI with separate output storage."""
     types = {
         "size_t": ct.c_size_t,
@@ -82,7 +82,15 @@ def _ratio_call(name: str, entry: dict, bound: inspect.BoundArguments) -> object
     prototype = ct.CFUNCTYPE(ct.c_int32, *(types[kind] for kind, _ in entry["params"]))
     native = prototype((f"rm_orthopoly_{name}_ratio", LIB))
     native(*arguments)
-    check(detail)
+    try:
+        check(detail)
+    except OrthopolyError as error:
+        error_type = public.get(type(error).__name__, type(error))
+        if error_type is type(error):
+            raise
+        converted = error_type(str(error))
+        vars(converted).update(vars(error))
+        raise converted from None
     values = tuple(out.value for out in outputs)
     return values[0] if len(values) == 1 else values
 
@@ -139,7 +147,7 @@ def _wrap(name: str, original: Callable, public: dict[str, Any], entry: dict) ->
             if not entry["ratio"]:
                 message = f"{base} has no ratio form; see Number types"
                 raise TypeError(message)
-            return _ratio_call(base, entry, bound)
+            return _ratio_call(base, entry, bound, public)
         if exact:
             _convert(bound, real_names, list_names, _mixed)
         return original(*bound.args, **bound.kwargs)
