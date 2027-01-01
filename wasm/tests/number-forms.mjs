@@ -25,14 +25,14 @@ const input = value => {
   return value;
 };
 
-test('Given the number-form list, when checked, then every form is callable or reasoned', () => {
+function verifyForms(api) {
   for (const row of table) {
     const base = camel(row.function);
     for (const [column, ending] of [['f32', 'F32'], ['ratio', 'Ratio']]) {
       for (const precision of ['f64', 'f32']) {
-        const fn = o[precision][base + ending];
+        const fn = api[precision][base + ending];
         if (row[column] === '-') { assert.equal(fn, undefined, base + ending); continue; }
-        if (!o[precision][base]) {
+        if (!api[precision][base]) {
           assert.ok(page.includes('`' + row.function + '`'), row.function + ': missing reason');
           continue;
         }
@@ -45,6 +45,17 @@ test('Given the number-form list, when checked, then every form is callable or r
         assert.deepEqual(actual, column === 'f32' ? rounded(want) : want, precision + '.' + base + ending);
       }
     }
+  }
+}
+
+test('Given the number-form list, when checked, then every form is callable or reasoned', () => verifyForms(o));
+
+test('Given a missing generated form, when coverage runs, then it fails', () => {
+  for (const precision of ['f64', 'f32']) for (const name of ['legendrePF32', 'legendrePRatio']) {
+    const saved = o[precision][name];
+    delete o[precision][name];
+    try { assert.throws(() => verifyForms(o), new RegExp(name)); }
+    finally { o[precision][name] = saved; }
   }
 });
 
@@ -64,6 +75,8 @@ test('Given rounded ratio forms, when integers lose bits, then they are refused'
     assert.equal(r.jacobiPRatio(1, 0n, { num: 0n, den: 1n }, { num: 1n, den: 2n }), 0.5);
     assert.throws(() => r.legendrePF32(1, 1e40), OrthopolyError);
     assert.throws(() => r.hermiteHF32(40, 10), OrthopolyError);
+    assert.throws(() => r.chebyshevSeriesF32([1e40], 0.5), OrthopolyError);
+    assert.equal(r.legendrePRatio(1, { num: -(1n << 63n), den: -(1n << 63n) }), 1);
     assert.equal(r.legendrePF32(1, 0.1), Math.fround(0.1));
   }
 });

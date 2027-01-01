@@ -3348,7 +3348,7 @@ If a call fails or a result looks wrong, [open an issue](https://github.com/rice
 
 This part is for people who build or change the package.
 
-- The package has three files: `orthopoly.js` (the wrapper), `orthopoly.wasm` (the module) and `orthopoly.d.ts` (the types). The wrapper copies arrays into the memory of the module and copies the results out. It does no calculation.
+- The package has three files: `orthopoly.js` (the wrapper), `orthopoly.wasm` (the module) and `orthopoly.d.ts` (the types). The wrapper copies arrays into the memory of the module and copies the results out. The numerical routines run in WebAssembly; number-form inputs are converted in JavaScript.
 - The full description of the module interface, the build and the tests is in https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/wasm.md
 - This page is built by `wasm/tests/build_readme.mjs`. The tool takes the plain words, the limits and the method of each function from `docs/pages/functions.md`, the types from `orthopoly.d.ts`, and the output of each example from a real run.
 - The test `wasm/tests/readme.mjs` runs each example of this page and compares its output with the block after it. It also checks that each function of the type declarations has a section.
