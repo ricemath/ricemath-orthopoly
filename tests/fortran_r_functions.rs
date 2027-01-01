@@ -138,21 +138,17 @@ fn r_functions_complete() {
         let base = base.as_str();
         let r_fn = format!("op_{base}");
         let info = ["version", "max_order", "status_name", "note_text"].contains(&base);
-<<<<<<< HEAD
         let deferred_form = ["_ratio", "_i64"].iter().any(|suffix| {
             n.strip_suffix(suffix)
                 .is_some_and(|base| names.iter().any(|name| name == base))
         }) && absent
             .contains("the forms of this language come with its own task");
-        let listed = deferred_form || absent.contains(base) || ns.contains(&r_fn) || info;
-=======
         let bound = special.contains(&format!("{n}("));
-        let listed = absent.contains(base)
+        let listed = deferred_form || absent.contains(base)
             || ns.contains(&r_fn)
             || info
             || bound
             || r_alias_exported(base, &coverage, &ns);
->>>>>>> f8a67dec3347a30151e38611d58735c966ea2044
         assert!(listed, "{n}");
     }
 }

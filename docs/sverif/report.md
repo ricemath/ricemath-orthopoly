@@ -187,55 +187,9 @@ GAP: utility functions: they are outside numerical replay; contract tests prove 
 
 Excel columns: separate inventories for `excel/` (`excel/tests/replay.test.ts`) and `excel-xll/` (`excel-xll/tests/replay.c`, `excel-xll/tests/gap_replay.c`, `excel-xll/tests/gaps.h`). Both replay f64 only, so R does not cover the `_f32` declarations. N = that add-in does not export the function. The XLL harness checks family and version helpers against the C API and replays the associated Legendre and Zernike fixtures. Limits: the XLL replay runs only where the gate has the Windows cross compiler, target and wine; its recurrence functions take parameter-free families only.
 
-<<<<<<< HEAD
-| C declaration (also `_f32` where exported) | C | WASM | Go | Go cgo | ctypes | PyO3 | Perl | MATLAB | Excel |
-|---|---|---|---|---|---|---|---|---|---|
-| `*_ratio`, `*_i64` | U | N | N | N | N | N | N | N | N |
-| `rm_orthopoly_legendre_p`, `rm_orthopoly_legendre_p_with_derivative`, `rm_orthopoly_legendre_p_all`, `rm_orthopoly_chebyshev_t` | R | R | R | N | R | R | R | R | R |
-| `rm_orthopoly_chebyshev_t_with_derivative`, `rm_orthopoly_chebyshev_t_all`, `rm_orthopoly_chebyshev_u`, `rm_orthopoly_chebyshev_u_with_derivative` | R | R | R | N | R | R | R | R | R |
-| `rm_orthopoly_chebyshev_u_all`, `rm_orthopoly_hermite_h`, `rm_orthopoly_hermite_h_with_derivative`, `rm_orthopoly_hermite_h_all` | R | R | R | N | R | R | R | R | R |
-| `rm_orthopoly_hermite_he`, `rm_orthopoly_hermite_he_with_derivative`, `rm_orthopoly_hermite_he_all`, `rm_orthopoly_laguerre_l` | R | R | R | N | R | R | R | R | R |
-| `rm_orthopoly_laguerre_l_with_derivative`, `rm_orthopoly_laguerre_l_all`, `rm_orthopoly_gen_laguerre_l`, `rm_orthopoly_gen_laguerre_l_with_derivative` | R | R | R | N | R | R | R | R | R |
-| `rm_orthopoly_gen_laguerre_l_all`, `rm_orthopoly_gegenbauer_c`, `rm_orthopoly_gegenbauer_c_with_derivative`, `rm_orthopoly_gegenbauer_c_all` | R | R | R | N | R | R | R | R | R |
-| `rm_orthopoly_jacobi_p`, `rm_orthopoly_jacobi_p_with_derivative`, `rm_orthopoly_jacobi_p_all` | R | R | R | N | R | R | R | R | R |
-| `rm_orthopoly_family_check`, `rm_orthopoly_family_support`, `rm_orthopoly_family_is_symmetric` | R | R | R | N | R | R | N | R | N |
-| `rm_orthopoly_recurrence_coefficients` | R | R | R | N | R | R | R | R | R |
-| `rm_orthopoly_recurrence_table`, `rm_orthopoly_chebyshev_series`, `rm_orthopoly_legendre_series`, `rm_orthopoly_gauss_legendre` | R | R | R | R | R | R | R | R | R |
-| `rm_orthopoly_gauss_chebyshev_t`, `rm_orthopoly_gauss_chebyshev_u`, `rm_orthopoly_gauss_lobatto_legendre`, `rm_orthopoly_gauss_radau_legendre` | R | R | R | R | R | R | R | R | R |
-| `rm_orthopoly_gauss_hermite`, `rm_orthopoly_gauss_hermite_e`, `rm_orthopoly_gauss_laguerre`, `rm_orthopoly_gauss_gen_laguerre` | R | R | R | R | R | R | R | R | R |
-| `rm_orthopoly_gauss_gegenbauer`, `rm_orthopoly_gauss_jacobi`, `rm_orthopoly_gauss_from_recurrence`, `rm_orthopoly_stieltjes` | R | R | R | R | R | R | R | R | R |
-| `rm_orthopoly_lanczos` | R | R | R | R | R | R | R | R | R |
-| `rm_orthopoly_status_name` | R | N | N | N | N | N | N | R | N |
-| `rm_orthopoly_version` | R | R | R | N | R | R | R | R | N |
-| `rm_orthopoly_max_order` | R | R | R | N | R | R | N | R | N |
-| `rm_orthopoly_complex_spherical_harmonic` | R | N | N | N | R | N | R | N | N |
-| `rm_orthopoly_real_spherical_harmonic` | R | N | N | N | R | N | R | N | N |
-| `rm_orthopoly_assoc_legendre_p` | R | N | N | N | R | N | R | N | N |
-| `rm_orthopoly_assoc_legendre_p_with_dtheta` | R | N | N | N | R | N | R | N | N |
-| `rm_orthopoly_assoc_legendre_p_all` | R | N | N | N | R | N | R | N | N |
-| `rm_orthopoly_assoc_legendre_p_orthonormal` | R | N | N | N | R | N | R | N | N |
-| `rm_orthopoly_assoc_legendre_p_orthonormal_with_dtheta` | R | N | N | N | R | N | R | N | N |
-| `rm_orthopoly_assoc_legendre_p_orthonormal_all` | R | N | N | N | R | N | R | N | N |
-| `rm_orthopoly_assoc_legendre_p_schmidt` | R | N | N | N | R | N | R | N | N |
-| `rm_orthopoly_assoc_legendre_p_schmidt_with_dtheta` | R | N | N | N | R | N | R | N | N |
-| `rm_orthopoly_assoc_legendre_p_schmidt_all` | R | N | N | N | R | N | R | N | N |
-| `rm_orthopoly_zernike_radial` | R | N | N | N | R | N | R | N | N |
-| `rm_orthopoly_zernike_radial_with_derivative` | R | N | N | N | R | N | R | N | N |
-| `rm_orthopoly_zernike` | R | N | N | N | R | N | R | N | N |
-| `rm_orthopoly_zernike_with_gradient` | R | N | N | N | R | N | R | N | N |
-| `rm_orthopoly_zernike_wavefront` | R | N | N | N | R | N | R | N | N |
-| `rm_orthopoly_zernike_wavefront_with_gradient` | R | N | N | N | R | N | R | N | N |
-| `rm_orthopoly_zernike_fit` | R | N | N | N | R | N | R | N | N |
-| `rm_orthopoly_zernike_rms` | R | N | N | N | R | N | R | N | N |
-| `rm_orthopoly_zernike_rms_total` | R | N | N | N | R | N | R | N | N |
-| `rm_orthopoly_zernike_fit_work_len` | R | N | N | N | R | N | R | N | N |
-| `rm_orthopoly_zernike_osa_to_nm` | R | N | N | N | R | N | R | N | N |
-| `rm_orthopoly_zernike_noll_to_nm` | R | N | N | N | R | N | R | N | N |
-| `rm_orthopoly_zernike_nm_to_osa` | R | N | N | N | R | N | R | N | N |
-| `rm_orthopoly_zernike_nm_to_noll` | R | N | N | N | R | N | R | N | N |
-=======
 | C declaration (also `_f32` where exported) | C | WASM | Go | Go cgo | ctypes | PyO3 | Perl | MATLAB | Excel Office.js | Excel XLL |
 |---|---|---|---|---|---|---|---|---|---|---|
+| `*_ratio`, `*_i64` | U | N | N | N | N | N | N | N | N | N |
 | `rm_orthopoly_legendre_p`, `rm_orthopoly_legendre_p_with_derivative`, `rm_orthopoly_legendre_p_all`, `rm_orthopoly_chebyshev_t` | R | R | R | N | R | R | R | R | R | R |
 | `rm_orthopoly_chebyshev_t_with_derivative`, `rm_orthopoly_chebyshev_t_all`, `rm_orthopoly_chebyshev_u`, `rm_orthopoly_chebyshev_u_with_derivative` | R | R | R | N | R | R | R | R | R | R |
 | `rm_orthopoly_chebyshev_u_all`, `rm_orthopoly_hermite_h`, `rm_orthopoly_hermite_h_with_derivative`, `rm_orthopoly_hermite_h_all` | R | R | R | N | R | R | R | R | R | R |
@@ -279,7 +233,6 @@ Excel columns: separate inventories for `excel/` (`excel/tests/replay.test.ts`) 
 | `rm_orthopoly_zernike_noll_to_nm` | R | N | N | N | R | N | R | N | R | R |
 | `rm_orthopoly_zernike_nm_to_osa` | R | N | N | N | R | N | R | N | R | R |
 | `rm_orthopoly_zernike_nm_to_noll` | R | N | N | N | R | N | R | N | R | R |
->>>>>>> f8a67dec3347a30151e38611d58735c966ea2044
 Binding adapters compare numeric statuses, not exception names/Display. For every present binding the following dispositions apply; separate error unit tests do not establish replay coverage:
 
 | Status | Replay coverage or named gap |
