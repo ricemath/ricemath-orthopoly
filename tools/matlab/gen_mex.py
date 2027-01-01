@@ -141,6 +141,10 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
     slice_entries = []
     names = ["version", "max_order", "status_name"]
     for name, signature in re.findall(r"int32_t rm_orthopoly_(\w+)\(([^;]+)\);", header):
+        # The forms of this language come with its own task.
+        if name.endswith(("_ratio", "_i64")):
+            skipped.append(name)
+            continue
         if name.endswith("_f32"):
             continue
         if name.startswith(NEW_FAMILIES) and (

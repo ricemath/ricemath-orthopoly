@@ -134,8 +134,14 @@ fn header_declares_all_exports() {
     let header = include_str!("../include/ricemath_orthopoly.h");
     let mut expected = expected_exports();
     // The orthopoly special-function exports live in capi/src/special.rs; every name there is exported.
-    let special = include_str!("../src/special.rs");
-    for word in special.split(|c: char| !(c.is_ascii_alphanumeric() || c == '_')) {
+    let sources = [
+        include_str!("../src/special.rs"),
+        include_str!("../src/number_forms_generated.rs"),
+    ];
+    for word in sources
+        .iter()
+        .flat_map(|source| source.split(|c: char| !(c.is_ascii_alphanumeric() || c == '_')))
+    {
         if word.starts_with("rm_orthopoly_") {
             expected.insert(word);
         }

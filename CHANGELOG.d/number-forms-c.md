@@ -1,0 +1,1 @@
+- Generate checked C ratio and integer forms from the shared number-form list, with coverage tests and documented binding exceptions.

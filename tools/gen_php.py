@@ -155,6 +155,9 @@ def parse_header(rel: str) -> tuple[list[tuple[str, str]], list[Func]]:
     funcs = []
     pat = r"^([\w ]+?[ *]+)(rm_orthopoly_\w+)\((.*?)\);"
     for m in re.finditer(pat, text, re.MULTILINE | re.DOTALL):
+        # The forms of this language come with its own task.
+        if m.group(2).endswith(("_ratio", "_i64")):
+            continue
         raw = [p for p in m.group(3).split(",") if p.strip() and p.strip() != "void"]
         funcs.append(Func(m.group(2), m.group(1).strip(), [parse_param(p) for p in raw], origin))
     return types, funcs
