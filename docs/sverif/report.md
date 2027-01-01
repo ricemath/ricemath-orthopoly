@@ -3,6 +3,9 @@
 Recheck 1 base: 9bb6fb1a4962386365d982cc791664aee4afd471. Date 2026-12-06. Grade B.
 Recheck 2 base: 5a4d3f27bcef3da3d2b29b01f0b7c583c4065203. Date 2026-12-08. Grade B. See "Recheck 2" at the end.
 
+Current disposition: Recheck 4 (2027-01-01) at the end supersedes earlier findings and
+grade lines. Earlier SKIPPED/no claims are historical unless repeated in this table.
+
 ## Statements
 
 | Id | Result | Evidence |
@@ -93,17 +96,17 @@ Recheck 2 base: 5a4d3f27bcef3da3d2b29b01f0b7c583c4065203. Date 2026-12-08. Grade
 | D5.15 | yes | R2-4: `python/pyo3/tests/test_replay.py` test_batch_selectors_agree_with_scalars (0/1/3 lanes, int and Family selectors, scalar bit agreement, both precisions) and test_batch_selector_and_payload_errors (unknown/non-int selectors, counts, lane status payload, series BatchLengthError, coeffs dtype BufferError, out unchanged); batch_kernel selector values in `python/pyo3/tests/test_batch.py`; with test_transcript_batch and `python/pyo3/tests/test_batch.py` test_batch_errors/test_empty_batch_validation (dtype, stride, length, empty buffers) |
 | D5.16 | yes | R2-4: replay matrix below: `capi/tests/replay.rs`, `wasm/tests/replay.mjs`, `python/tests/test_replay.py`, `python/pyo3/tests/test_replay.py`, `go/cgo/orthopolycgo_test.go`, `perl/t/02-part2.t`, `perl/t/03-part3.t`, `matlab/tests/test_replay.m` and the Go fixture tests; absent cgo groups are N |
 | D6.1 | yes | R3-1: `public_item_docs_match_audit` in tests/sverif.rs; every fallible public function has an `# Errors` section, and `batch_kernel` has one that states it is infallible |
-| D6.2 | SKIPPED | R3-4 (2026-12-08): no DLMF page, paper or book could be read (no network in this run; no copy in the repository), so no locator is recorded as read; each citation of the item docs is marked unread in "R3-4 citation reads (D6.2)" |
+| D6.2 | SKIPPED | Recheck 4: F4 remains an open grade-B limit. All 29 citation labels are unread in this audit; no permitted source text exists in docs/sources/. The oracle and citation inventory checks pass but do not prove source reads. See the final findings and followups.md. |
 | D6.3 | yes | R3-1: `public_item_docs_match_audit` in tests/sverif.rs; every public function names its f32 policy in its own doc |
 | D6.4 | yes | R3-1: `public_item_docs_match_audit` in tests/sverif.rs; all 59 public core items have an example in their own doc, and the doctests run in the gate |
 | D6.5 | yes | R3-2: table "R3-2: D6.5 edge comparison" below has one row per item; tests/sverif.rs `d6_5_bounded_rules_one_node_and_range_both_precisions`, `d6_5_f32_orders_through_20_and_one_node_solver_both_precisions` and `d6_5_overflow_and_one_point_edges_both_precisions` pass in f64 and f32 |
 | D6.6 | yes | R3-5: `PLAN.md` "Scope of release 0.1" names capi/, wasm/, go/, python/, perl/, matlab/, excel/ and excel-xll/, and "Later, not in 0.1" names none of them; `README.md` names each; the D5 replay table has an Excel column; `tests/sverif.rs` binding_folders_are_named_in_plan_and_readme and binding_replays_have_inventory_guards_and_named_gaps |
-| D7.1 | yes | check_fixtures: 14 files match MANIFEST; generator/families route flow and headers inspected: 60-digit O, scipy X, no core call in oracle definitions |
+| D7.1 | yes | Recheck 4: check_fixtures: 18 files match MANIFEST; generator/families route flow and headers inspected: 60-digit O, scipy X, no core call in oracle definitions |
 | D7.2 | yes | R2-6 map in "D7.2-D7.4 route and bound audit": every public routine in f64 and f32 has fixture O and P assertions through tests/common; X (scipy) exists for the nine evaluators and nine Gauss rules; routes without scipy (Lobatto, Radau, recurrence, series, discrete, Golub-Welsch) name their independent alternative, not scipy |
 | D7.3 | yes | R2-6: five tests in tests/sverif.rs shift oracle values to 1.5 times each declared bound (value, derivative scale, node, relative small weight, moment, alpha, beta, series) and observe rejection; 0.5 times is accepted; no tolerance changed |
 | D7.4 | yes | R2-6: all 24 tests of tests/sverif.rs timed one by one (largest 25.40 s, new tests at most 2.77 s); zero ignored or skipped tests in tests/*.rs, so no ignore needs an open finding |
 | D7.5 | yes | 54 retained inputs rechecked absent after f32/f64 rounding; 60-digit O values match recorded digits. Recheck dependencies differ from original pins; see oracle note |
-| D7.6 | yes | run-local gate exits 0; final output line GATE GREEN; default/no_std/SIMD, QEMU and all present binding stages pass |
+| D7.6 | historical PASS; current gate pending | Earlier rechecks recorded GATE GREEN. Recheck 4 runs focused checks only under the session rule; the factory must run tools/gate.sh on the final head. No current full-gate pass is claimed. |
 
 ## Findings (recheck 1)
 
@@ -859,3 +862,106 @@ Focused validation in this attempt:
   above supplies the focused Rust result.
 - No ignored test needed enabling. The full gate is deferred to the factory under
   this session's explicit instruction; no new full-gate result is claimed.
+
+
+## Recheck 4 (2027-01-01)
+
+Packet base: 63a0a132086facbbc50ad4717c48190d8fa4eb60. The inspected checkout
+also contains the launcher-merged open-findings repair. This recheck changes only
+verification tests, this report, follow-ups, the change-log part and worker notes.
+It changes no numerical code, source citation, fixture, tolerance or task plan.
+
+### Findings and grade
+
+| Finding | Status | Grade | Recheck evidence |
+|---|---|---|---|
+| F1 | closed | - | `cargo test --offline --locked -j 2 --test sverif`: fresh numerical, boundary, property and all three `d6_5_` checks pass. D2.11's written formula comparison remains in “R3-3: line-by-line method audit”; the independent `fresh_points.py --check` recomputation passes. |
+| F2 | closed | - | `python3 -I tools/sverif/fresh_points.py --audit --check` verifies the D1.28 upstream name map against the installed pinned documentation inventory. Scope gaps remain explicitly named rather than claimed as implemented. |
+| F3 | closed | - | `public_item_docs_match_audit` passes in `tests/sverif.rs`, checking own Errors sections and examples against the item audit. |
+| F4 | open limit | B | D6.2 remains unread: the 29-label generated citation table and `open_findings_have_actionable_offline_dispositions` agree with the source-specific blockers in followups.md. No permitted DLMF, paper or book text is present under docs/sources/; no source was fetched or independently read. |
+| F5 | closed | - | `public_item_docs_match_audit` passes, including the f32 policy in each audited function's own documentation. |
+| F6 | closed | - | `binding_folders_are_named_in_plan_and_readme` passes against the present PLAN.md and README.md, including both Excel surfaces. |
+| Binding GAPs | closed | - | `binding_contract_matrix_names_existing_tests` and `binding_replays_have_inventory_guards_and_named_gaps` pass. The focused binding commands below recheck the executable contracts rather than accepting the repair label. |
+
+The only open finding is F4, grade B, so the overall grade remains B. It is a
+verification limit, not a demonstrated numerical defect. DLMF is permitted by
+PROVENANCE.md but unavailable offline. Papers/books require a permitted copy;
+the denylisted implementations and paid standards cannot substitute for them.
+This task records the limit as instructed and does not invent locators or claim
+that numerical agreement establishes source provenance.
+
+### Retries of SKIPPED and no statements
+
+The statement table has one current SKIPPED statement, D6.2. Its 29 generated
+citation labels still say unread; `--audit --check` confirms that none was lost
+from the report. The only files under docs/sources/ are CI template material,
+which supplies none of the required mathematical source texts.
+Historical SKIPPED claims for D1.28, D2.11, D6.1, D6.3-D6.6 and missing oracle
+modules are superseded by the evidence in this recheck. The R2 “no” item-doc
+cells are checked against current item docs by `public_item_docs_match_audit`;
+they are not outstanding failures. Both Python imports and the oracle retry
+run with the default isolated interpreter, so no fallback interpreter is needed.
+
+### Focused execution evidence
+
+The baseline SVERIF suite passes: 45 passed, 0 failed, 0 ignored (12.04 s).
+The new `final_recheck_grade_matches_open_findings` first failed with
+`missing final recheck` before these report edits. It checks that every finding
+is listed, closures name executable evidence, and the last grade line is the
+lowest open grade with the packet base and date.
+
+- `python3 -I -c 'import mpmath'`: exit 0.
+- `python3 -I tools/sverif/fresh_points.py --check`: 54 retained rows match oracle
+  digits; no fixture collisions; precision 60, mpmath 1.3.0, NumPy 2.3.5,
+  SciPy 1.16.3. Maximum SciPy discrepancy/magnitude: 2.0354088784794536e-16.
+- `python3 -I tools/sverif/fresh_points.py --audit --check`: report holds the
+  current D1.28 name map and D6.2 citation table.
+- `python3 -I tools/check_fixtures.py`: 18 files match tests/fixtures/MANIFEST.
+- `python3 -I tools/check_pages.py`: check_pages: ok.
+
+The final default SVERIF run passes 46 tests, 0 failed, 0 ignored (10.42 s).
+The no-default-features run also passes 46 tests (10.71 s), and the SIMD run
+passes 46 tests (11.49 s). The new grade test
+runs in under 0.01 s. Focused validation additionally records:
+
+| Command (repository root unless noted) | Observed result |
+|---|---|
+| `nice -n 10 cargo test --offline --locked -j 2 -p ricemath-orthopoly-capi --test sverif_contracts --test mutants_1_error_detail` | 5 contract tests and 2 overflow-detail tests pass, both precisions. |
+| `nice -n 10 cargo test --offline --locked -j 2 --doc` | 126 passed, 0 failed, 0 ignored. |
+| `node wasm/tests/smoke.mjs target/wasm32-unknown-unknown/release/ricemath_orthopoly_wasm.wasm` | wasm smoke: 40695 checks passed; module built from this checkout. |
+| From `go/`: selected Go contracts (command below) | Pass, 0.004 s; includes out-of-range Family.Check. |
+| `PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_ORTHOPOLY_LIB="$PWD/target/release/libricemath_orthopoly_capi.so" python3 -m pytest -q -p no:cacheprovider python/tests/test_contracts.py` | 2 passed, 0.05 s. |
+| `RICEMATH_ORTHOPOLY_LIB="$PWD/target/release/libricemath_orthopoly_capi.so" RICEMATH_ORTHOPOLY_RESULTS="$PWD/target/sverif-fixture-results.tsv" prove -I perl/lib perl/t/02-part2.t` | 231 tests pass; includes Perl limit payload. |
+| `octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); assert(test('matlab/tests/test_errors.m', 'quiet'));"` | Exit 0, including single-precision payloads; Octave prints its shutdown execution_exception diagnostic after success. |
+| `nice -n 10 cargo clippy --offline --locked -j 2 --test sverif -- -D warnings` | Exit 0. |
+| `rustfmt --check --edition 2024 tests/sverif.rs` | Exit 0. |
+| `python3 -I tools/lint/check_lints.py` | lint standard v1: ok, 5 baseline exceptions; no exception added. |
+| `git diff --check` | Exit 0. |
+
+The targeted cgo run passes (0.007 s), including unknown-family status 9:
+
+```sh
+# From go/, with CGO_ENABLED=1 and the local/cache environment described below:
+go test -p 2 -tags ricemath_capi -count=1 -run 'Test(BindingErrorContracts|Errors|UnknownFamilyStatus)$' ./cgo
+```
+
+Go contract selection (from `go/`):
+
+```sh
+go test -p 2 -count=1 -run 'Test(BindingErrorContracts|FamilyContracts|CheckOutOfRangeKind)$' .
+```
+
+Native bindings use the C release library built from this checkout. The replay
+transcript is generated by `cargo run --offline --locked -j 2 --quiet --release
+-p ricemath-orthopoly-wasm --example fixture_results`, not a hand-entered fixture.
+Go runs use local toolchains, disabled module downloads, two workers and a
+writable target cache. Perl uses the installed dependency environment.
+`mw-test tests/sverif.rs` fails collection because the wrapper passes
+`--collect-only` to Cargo; the direct Cargo runs above are the Rust proof.
+
+D7.6 is explicitly pending for the final head. The session prohibits a whole-gate
+run because it exceeds the available validation budget. The factory must run
+`tools/gate.sh` and observe exit 0 and final line `GATE GREEN`; prior gate results
+are historical evidence only. No gate step or check has been weakened.
+
+SVERIF: B 2027-01-01 63a0a132086facbbc50ad4717c48190d8fa4eb60

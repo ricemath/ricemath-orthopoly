@@ -2918,3 +2918,56 @@ fn d6_5_overflow_and_one_point_edges_both_precisions() {
     d6_5_overflow_f64();
     d6_5_overflow_f32();
 }
+
+// Given the final recheck, when its findings and grade are read, then the last
+// line reports the lowest open grade and closed rows name reproducible evidence.
+#[test]
+fn final_recheck_grade_matches_open_findings() {
+    let report = source("docs/sverif/report.md");
+    let section = report
+        .split("## Recheck 4 (2027-01-01)")
+        .nth(1)
+        .expect("missing final recheck");
+    let table = section
+        .split("| Finding | Status | Grade | Recheck evidence |")
+        .nth(1)
+        .expect("missing final findings table");
+    let mut lowest = 0;
+    let mut findings = Vec::new();
+    for row in table
+        .lines()
+        .skip(2)
+        .take_while(|line| line.starts_with('|'))
+    {
+        let cells: Vec<_> = row.split('|').map(str::trim).collect();
+        assert_eq!(cells.len(), 6, "malformed finding: {row}");
+        assert!(!findings.contains(&cells[1]), "duplicate finding");
+        findings.push(cells[1]);
+        match cells[2] {
+            "closed" => {
+                assert_eq!(cells[3], "-");
+                assert!(cells[4].contains('`'), "missing executable evidence");
+            }
+            "open limit" => {
+                let rank = ["A", "B", "C", "D", "F"]
+                    .iter()
+                    .position(|grade| *grade == cells[3])
+                    .expect("invalid finding grade");
+                lowest = lowest.max(rank);
+                assert!(cells[4].contains("D6.2"));
+                assert!(cells[4].contains("unread"));
+            }
+            _ => panic!("invalid finding status: {row}"),
+        }
+    }
+    assert_eq!(
+        findings,
+        ["F1", "F2", "F3", "F4", "F5", "F6", "Binding GAPs"]
+    );
+    let last: Vec<_> = report.lines().last().unwrap().split_whitespace().collect();
+    assert_eq!(last.len(), 4);
+    assert_eq!(last[0], "SVERIF:");
+    assert_eq!(last[1], ["A", "B", "C", "D", "F"][lowest]);
+    assert_eq!(last[2], "2027-01-01");
+    assert_eq!(last[3], "63a0a132086facbbc50ad4717c48190d8fa4eb60");
+}
