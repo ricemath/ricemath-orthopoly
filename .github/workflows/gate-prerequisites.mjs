@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { chmodSync, copyFileSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, copyFileSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -10,8 +10,13 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const tools = ['aarch64-linux-gnu-gcc', 'c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck',
   'gnat', 'gprbuild', 'gprls', 'gnatformat', 'gnatcheck', 'gnatprove', 'AUnit',
   'g++', 'gcc', 'go', 'gofumpt', 'goimports', 'golangci-lint', 'maturin', 'node',
-  'dotnet', 'javac', 'java', 'javadoc', 'python3', 'qemu-aarch64', 'R', 'Rscript', 'ruff', 'rustup', 'staticcheck', 'tsc'];
-const targets = ['aarch64-unknown-linux-gnu', 'thumbv7em-none-eabihf', 'wasm32-unknown-unknown'];
+  'dotnet', 'javac', 'java', 'javadoc', 'python3', 'qemu-aarch64', 'R', 'Rscript', 'ruff', 'rustup', 'rustc', 'staticcheck', 'tsc',
+  'gfortran', 'fpm', 'cobc', 'perl', 'podchecker', 'perlcritic', 'perltidy', 'prove', 'make',
+  'mkoctfile', 'octave', 'mh_style', 'mh_lint', 'mh_metric', 'eslint', 'prettier',
+  'x86_64-w64-mingw32-gcc', 'wine', 'bash', 'sh', 'git', 'find', 'sort', 'sed', 'grep',
+  'awk', 'cat', 'cmp', 'cp', 'diff', 'dirname', 'basename', 'env', 'head', 'tail', 'mkdir', 'mktemp',
+  'mv', 'tar', 'readlink', 'realpath', 'nice', 'rm', 'ls', 'cut', 'touch'];
+const targets = ['aarch64-unknown-linux-gnu', 'thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
 
 function checkWorkflowPins(folder) {
   let files;
@@ -58,22 +63,42 @@ if (process.argv[2] === '--check-workflows') {
     assert.match(`${setup}sudo apt-get install -y gnat\n`, toolInstall);
   });
 
-  function prerequisiteCase({ missingTool, missingTarget, rustupFails = false, missingHeader = false, missingPytest = false }) {
+  function prerequisiteCase({ missingTool, missingTarget, rustupFails = false, missingHeader = false,
+    missingPytest = false, missingTools = [], missingModule, aunitFails = false,
+    aunitFallback = false, gnatcheckPlace = false, missingMsrv = false, missingJs = false, presentLanguages = [] } = {}) {
     const folder = mkdtempSync(join(tmpdir(), 'gate-prerequisites-'));
     try {
       const bin = join(folder, 'bin');
       mkdirSync(bin);
       if (!missingHeader) writeFileSync(join(folder, 'Python.h'), '');
       mkdirSync(join(folder, 'tools'));
-      copyFileSync(join(root, 'tools/gate.sh'), join(folder, 'tools/gate.sh'));
-      symlinkSync('/usr/bin/dirname', join(bin, 'dirname'));
+      for (const language of presentLanguages) {
+        mkdirSync(join(folder, language));
+        writeFileSync(join(folder, language, 'gate.sh'), '');
+      }
+      // Run the real prerequisite prefix only: no build or gate step is executed.
+      const prefix = readFileSync(join(root, 'tools/gate.sh'), 'utf8').split('\n# A review names')[0];
+      writeFileSync(join(folder, 'tools/gate.sh'), `${prefix}\nprintf 'PREREQUISITES OK\\n'\n`);
+      writeFileSync(join(folder, 'Cargo.toml'), 'rust-version = "1.85"\n');
+      if (!missingJs) {
+        for (const name of ['typescript-eslint', '@types/node']) {
+          mkdirSync(join(folder, '.local/share/ricemath-js-tools/node_modules', name), { recursive: true });
+        }
+      }
       for (const tool of tools) {
-        if (tool === missingTool) continue;
+        if (tool === missingTool || missingTools.includes(tool) || (tool === 'AUnit' && aunitFallback)) continue;
         let body = 'exit 0';
-        if (tool === 'python3') body = `if [[ $2 == *sysconfig* ]]; then printf '%s\\n' \"${folder}\"; else exit ${missingPytest ? 1 : 0}; fi`;
-        if (tool === 'cargo') body = 'echo "unexpected cargo invocation" >&2\nexit 73';
-        if (tool === 'rustup') body = rustupFails ? 'exit 9' : `printf '%s\\n' ${targets.filter((target) => target !== missingTarget).join(' ')}`;
-        const path = join(bin, tool);
+        const module = missingModule || (missingPytest ? 'pytest' : 'absent_module');
+        if (tool === 'python3') body = `if [[ $2 == *sysconfig* ]]; then printf '%s\\n' "${folder}"; elif [[ $2 == *"import ${module}"* ]]; then exit 1; else exit 0; fi`;
+        if (tool === 'cargo') body = 'if [[ $2 == --version ]]; then exit 0; fi\necho "unexpected cargo invocation" >&2\nexit 73';
+        if (tool === 'perl') body = `[[ $2 != *"use ${module};"* ]]`;
+        if (tool === 'Rscript') body = `[[ $2 != *"'${module}'"* ]]`;
+        if (tool === 'AUnit' && aunitFails) body = 'exit 1';
+        if (tool === 'gprls' && aunitFallback) body = 'echo /usr/share/ada/adainclude/aunit/aunit.ads';
+        if (tool === 'rustup') body = rustupFails ? 'exit 9' : `if [[ $1 == toolchain ]]; then ${missingMsrv ? 'exit 0' : 'echo 1.85.0-x86_64-unknown-linux-gnu'}; else printf '%s\\n' ${targets.filter((target) => target !== missingTarget).join(' ')}; fi`;
+        const place = tool === 'gnatcheck' && gnatcheckPlace ? join(folder, '.local/opt/gnatcheck/gate-bin') : bin;
+        mkdirSync(place, { recursive: true });
+        const path = join(place, tool);
         writeFileSync(path, `#!/bin/bash\n${body}\n`);
         chmodSync(path, 0o755);
       }
@@ -87,52 +112,81 @@ if (process.argv[2] === '--check-workflows') {
 
   function expectFailure(result, message) {
     assert.equal(result.status, 1, result.stderr);
-    assert.ok(result.stderr.includes(`gate: ERROR: ${message}`), result.stderr);
+    assert.ok(result.stderr.includes(`MISSING TOOL: ${message}`), result.stderr);
     assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|GATE GREEN|unexpected cargo invocation/);
   }
 
   for (const tool of tools) {
     test(`missing tool ${tool} fails before cargo`, () => {
-      expectFailure(prerequisiteCase({ missingTool: tool }), `required tool ${tool} is not installed`);
+      expectFailure(prerequisiteCase({ missingTool: tool }), tool);
     });
   }
   for (const target of targets) {
     test(`missing target ${target} fails before cargo`, () => {
-      expectFailure(prerequisiteCase({ missingTarget: target }), `required Rust target ${target} is not installed (rustup target add ${target})`);
+      expectFailure(prerequisiteCase({ missingTarget: target }), `Rust target ${target}`);
     });
   }
   test('rustup failure is reported before cargo', () => {
-    expectFailure(prerequisiteCase({ rustupFails: true }), 'cannot list installed Rust targets');
+    expectFailure(prerequisiteCase({ rustupFails: true }), 'Rust target aarch64-unknown-linux-gnu');
   });
   test('missing Python header fails before cargo', () => {
-    expectFailure(prerequisiteCase({ missingHeader: true }), 'required Python header Python.h is missing');
+    expectFailure(prerequisiteCase({ missingHeader: true }), 'Python.h');
   });
   test('missing pytest fails before cargo', () => {
-    expectFailure(prerequisiteCase({ missingPytest: true }), 'required Python module pytest is missing');
+    expectFailure(prerequisiteCase({ missingPytest: true }), 'Python module pytest');
   });
+  test('present language compilers are included in the aggregate failure', () => {
+    const result = prerequisiteCase({ presentLanguages: ['kotlin', 'php', 'swift'], missingTool: 'cc' });
+    for (const tool of ['kotlinc', 'php', 'swift', 'cc']) expectFailure(result, tool);
+  });
+  test('all missing programs are reported in one run', () => {
+    const result = prerequisiteCase({ missingTools: ['cc', 'mkoctfile', 'wine'] });
+    for (const tool of ['cc', 'mkoctfile', 'wine']) expectFailure(result, tool);
+  });
+  for (const options of [{}, { gnatcheckPlace: true }, { aunitFallback: true }]) {
+    test(`complete prerequisites pass without builds: ${JSON.stringify(options)}`, () => {
+      const result = prerequisiteCase(options);
+      assert.equal(result.status, 0, result.stderr);
+      assert.match(result.stdout, /PREREQUISITES OK/);
+    });
+  }
+  test('an unusable AUnit is missing', () => {
+    expectFailure(prerequisiteCase({ aunitFails: true }), 'AUnit');
+  });
+  for (const [module, label] of [['setuptools', 'Python module'], ['wheel', 'Python module'],
+    ['FFI::Platypus 2.00', 'Perl module'], ['Test2::V0', 'Perl module'], ['testthat', 'R package']]) {
+    test(`missing module ${module} fails before builds`, () => {
+      expectFailure(prerequisiteCase({ missingModule: module }), `${label} ${module}`);
+    });
+  }
+  test('missing MSRV fails before builds', () => {
+    expectFailure(prerequisiteCase({ missingMsrv: true }), 'Rust toolchain 1.85.0');
+  });
+  test('missing JavaScript packages fail before builds', () => {
+    const result = prerequisiteCase({ missingJs: true });
+    expectFailure(result, 'JavaScript package typescript-eslint');
+    expectFailure(result, 'JavaScript package @types/node');
+  });
+  for (const [folder, tool] of [['kotlin', 'kotlinc'], ['php', 'php'], ['swift', 'swift'], ['vb', 'dotnet']]) {
+    test(`${folder} rejects a missing compiler in its standalone script`, () => {
+      const line = readFileSync(join(root, folder, 'gate.sh'), 'utf8').split('\n')
+        .find((text) => text.startsWith(`command -v ${tool} `));
+      assert.ok(line);
+      const result = spawnSync('/bin/bash', ['-c', `${line}\nexit 73`], {
+        env: { PATH: '/nonexistent' }, encoding: 'utf8', timeout: 1000,
+      });
+      expectFailure(result, tool);
+    });
+  }
   test('gate has no missing-tool skip paths', () => {
     const gate = readFileSync(join(root, 'tools/gate.sh'), 'utf8');
     assert.doesNotMatch(gate, /\bhave(?:_go)?\b|qemu-aarch64-static/);
-    const skips = gate.split('\n').filter((line) => line.includes('SKIPPED'));
-    assert.equal(skips.length, 10);
-    assert.match(skips[0], /if \[ -z "\$C_FILES" \]; then echo "SKIPPED: no C files"/);
-    // The four optional MATLAB compilation steps may skip when their tool is missing.
-    const matlabSkips = [
-      /SKIPPED: mkoctfile is not installed/,
-      /SKIPPED: clang-tidy is not installed/,
-      /SKIPPED: cppcheck is not installed/,
-      /SKIPPED: octave or mkoctfile is not installed/,
-    ];
-    matlabSkips.forEach((pattern, index) => assert.match(skips[index + 1], pattern));
-    // The five XLL steps may skip when their tool or Rust target is missing.
-    const xllSkips = [
-      /SKIPPED: \$XLL_CC is not installed/,
-      /SKIPPED: Rust target \$XLL_TARGET is not installed/,
-      /SKIPPED: clang-tidy is not installed/,
-      /SKIPPED: cppcheck is not installed/,
-      /SKIPPED: wine is not installed/,
-    ];
-    xllSkips.forEach((pattern, index) => assert.match(skips[index + 5], pattern));
+    const scripts = ['tools/gate.sh', 'tools/lint.sh', 'kotlin/gate.sh', 'php/gate.sh', 'swift/gate.sh', 'vb/gate.sh',
+      ...readdirSync(join(root, 'tools/gate.d')).filter((name) => name.endsWith('.sh')).map((name) => `tools/gate.d/${name}`)];
+    for (const script of scripts) {
+      assert.ok(!/SKIPPED|NOT RUN/.test(readFileSync(join(root, script), 'utf8')), `${script} has a skipped check`);
+    }
+    assert.doesNotMatch(gate, /python:maturin|python:build/);
     const lint = readFileSync(join(root, 'tools/lint.sh'), 'utf8');
     assert.match(lint, /need mh_style mh_lint mh_metric \|\| return 1/);
     assert.doesNotMatch(lint, /SKIPPED/);

@@ -7,8 +7,103 @@ export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH:$HOME/.local/rlang/bin:$HOM
 if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then
   export PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"
 fi
+JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
+export PATH="$JS_TOOLS/node_modules/.bin:$HOME/perl5/bin:$PATH"
+export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 export GPR_PROJECT_PATH="/usr/share/gpr${GPR_PROJECT_PATH:+:$GPR_PROJECT_PATH}"
-cd "$(dirname "$0")/.."
+GATE_DIR=${BASH_SOURCE[0]%/*}
+[ "$GATE_DIR" != "${BASH_SOURCE[0]}" ] || GATE_DIR=.
+cd "$GATE_DIR/.."
+fail() { printf 'gate: ERROR: %s\n' "$*" >&2; exit 1; }
+# Check the complete list before any build; report every missing prerequisite together.
+check_tools() {
+  local tool name found sources installed py_inc line msrv missing=0
+  for tool in "$@"; do
+    found=0
+    name="$tool"
+    case "$tool" in
+      target:*)
+        name="Rust target ${tool#target:}"
+        if command -v rustup >/dev/null 2>&1; then
+          installed=$(rustup target list --installed 2>/dev/null) || installed=
+          case $'\n'"$installed"$'\n' in *$'\n'"${tool#target:}"$'\n'*) found=1 ;; esac
+        fi ;;
+      python:*)
+        name="Python module ${tool#python:}"
+        if command -v python3 >/dev/null 2>&1; then
+          python3 -c "import ${tool#python:}" >/dev/null 2>&1 && found=1
+        fi ;;
+      perl:*)
+        name="Perl module ${tool#perl:}"
+        if command -v perl >/dev/null 2>&1; then
+          perl -e "use ${tool#perl:}; 1" >/dev/null 2>&1 && found=1
+        fi ;;
+      r:*)
+        name="R package ${tool#r:}"
+        if command -v Rscript >/dev/null 2>&1; then
+          Rscript -e "quit(status = if (requireNamespace('${tool#r:}', quietly = TRUE)) 0 else 1)" >/dev/null 2>&1 && found=1
+        fi ;;
+      js:*)
+        name="JavaScript package ${tool#js:}"
+        [ -d "$JS_TOOLS/node_modules/${tool#js:}" ] && found=1 ;;
+      Python.h)
+        if command -v python3 >/dev/null 2>&1; then
+          py_inc=$(python3 -c 'import sysconfig; print(sysconfig.get_paths()["include"])') || py_inc=
+          [ -f "$py_inc/Python.h" ] && found=1
+        fi ;;
+      rustfmt|clippy)
+        if command -v cargo >/dev/null 2>&1; then
+          if [ "$tool" = rustfmt ]; then
+            cargo fmt --version >/dev/null 2>&1 && found=1
+          else
+            cargo clippy --version >/dev/null 2>&1 && found=1
+          fi
+        fi ;;
+      msrv)
+        msrv=
+        while IFS= read -r line; do
+          if [[ "$line" =~ ^rust-version\ =\ \"([^\"]+)\" ]]; then msrv="${BASH_REMATCH[1]}.0"; break; fi
+        done < Cargo.toml
+        name="Rust toolchain $msrv"
+        if command -v rustup >/dev/null 2>&1; then
+          installed=$(rustup toolchain list 2>/dev/null) || installed=
+          case $'\n'"$installed" in *$'\n'"$msrv-"*) found=1 ;; esac
+        fi ;;
+      AUnit)
+        if command -v AUnit >/dev/null 2>&1; then
+          AUnit >/dev/null 2>&1 && found=1
+        elif command -v gprls >/dev/null 2>&1; then
+          sources=$(gprls -P aunit -v -s 2>/dev/null) || sources=
+          [[ "$sources" == */aunit/* ]] && found=1
+        fi ;;
+      /usr/aarch64-linux-gnu) [ -d "$tool" ] && found=1 ;;
+      *) command -v "$tool" >/dev/null 2>&1 && found=1 ;;
+    esac
+    if [ "$found" -eq 0 ]; then
+      printf 'MISSING TOOL: %s\n' "$name" >&2
+      missing=1
+    fi
+  done
+  return "$missing"
+}
+require_tool() { check_tools "$@" || exit 1; }
+require_target() { check_tools "target:$1" || exit 1; }
+
+# Only packages present in this checkout need their language tools.
+LANGUAGE_TOOLS=()
+[ ! -f kotlin/gate.sh ] || LANGUAGE_TOOLS+=(kotlinc)
+[ ! -f php/gate.sh ] || LANGUAGE_TOOLS+=(php)
+[ ! -f swift/gate.sh ] || LANGUAGE_TOOLS+=(swift)
+
+require_tool "${LANGUAGE_TOOLS[@]}" aarch64-linux-gnu-gcc c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint gnat gprbuild gprls gnatformat gnatcheck gnatprove AUnit maturin node dotnet javac java javadoc python3 qemu-aarch64 R Rscript ruff rustup rustc staticcheck tsc \
+  gfortran fpm cobc perl podchecker perlcritic perltidy prove make mkoctfile octave \
+  mh_style mh_lint mh_metric eslint prettier x86_64-w64-mingw32-gcc wine \
+  bash sh git find sort sed grep awk cat cmp cp diff dirname basename env head tail mkdir mktemp mv tar readlink realpath nice rm ls cut touch \
+  python:pytest python:setuptools python:wheel python:pip python:venv Python.h \
+  'perl:FFI::Platypus 2.00' perl:Test2::V0 perl:Perl::Tidy r:testthat r:codetools \
+  js:typescript-eslint js:@types/node rustfmt clippy msrv /usr/aarch64-linux-gnu \
+  target:aarch64-unknown-linux-gnu target:thumbv7em-none-eabihf target:wasm32-unknown-unknown target:x86_64-pc-windows-gnu
+
 # A review names the base commit of the change: the steps of the languages that the change does not
 # touch are left out first. When a step of this shorter gate fails, the whole gate decides.
 if [ "$#" -eq 0 ] && [ -n "${SKYBUILD_REVIEW_BASE:-}" ]; then
@@ -22,44 +117,6 @@ if [ "$#" -eq 0 ] && [ -n "${SKYBUILD_REVIEW_BASE:-}" ]; then
 fi
 export CARGO_NET_OFFLINE=true
 J="-j 2"
-
-fail() { printf 'gate: ERROR: %s\n' "$*" >&2; exit 1; }
-require_tool() {
-  if [ "$1" = AUnit ]; then
-    if command -v AUnit >/dev/null 2>&1; then
-      AUnit >/dev/null 2>&1 || fail "required tool AUnit is not installed"
-    else
-      local sources
-      sources=$(gprls -P aunit -v -s 2>/dev/null) || fail "required tool AUnit is not installed"
-      [[ "$sources" == */aunit/* ]] || fail "required tool AUnit is not installed"
-    fi
-  else
-    command -v "$1" >/dev/null 2>&1 || fail "required tool $1 is not installed"
-  fi
-}
-require_target() {
-  local installed
-  installed=$(rustup target list --installed) || fail "cannot list installed Rust targets"
-  case $'\n'"$installed"$'\n' in
-    *$'\n'"$1"$'\n'*) ;;
-    *) fail "required Rust target $1 is not installed (rustup target add $1)" ;;
-  esac
-}
-
-for tool in aarch64-linux-gnu-gcc c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint gnat gprbuild gprls gnatformat gnatcheck gnatprove AUnit maturin node dotnet javac java javadoc python3 qemu-aarch64 R Rscript ruff rustup staticcheck tsc; do
-  require_tool "$tool"
-done
-for target in aarch64-unknown-linux-gnu thumbv7em-none-eabihf wasm32-unknown-unknown; do
-  require_target "$target"
-done
-PY_INC=$(python3 -c 'import sysconfig; print(sysconfig.get_paths()["include"])') || fail "required Python header Python.h is missing"
-[ -f "$PY_INC/Python.h" ] || fail "required Python header Python.h is missing"
-python3 -c 'import pytest' 2>/dev/null || fail "required Python module pytest is missing"
-python3 -c 'import setuptools' 2>/dev/null || fail "required Python module setuptools is missing"
-python3 -c 'import wheel' 2>/dev/null || fail "required Python module wheel is missing"
-[ -d /usr/aarch64-linux-gnu ] || fail "required sysroot /usr/aarch64-linux-gnu is missing"
-cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is not installed"
-cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
 
 step() { printf '\n== %s\n' "$*"; }
 
@@ -273,7 +330,7 @@ try:
         found = shutil.which(tool)
         if found is None:
             if tool in ("cargo", "rustc", "cc"):
-                raise SystemExit(f"package test: required tool {tool} is missing")
+                raise SystemExit(f"MISSING TOOL: {tool}")
             continue
         os.symlink(found, os.path.join(bin_dir, tool))
     for tool in ("python3", "node", "git"):
@@ -323,10 +380,9 @@ MSRV=$(sed -n 's/^rust-version = "\([0-9.]*\)"$/\1/p' Cargo.toml)
 MSRV_TOOLCHAIN="${MSRV}.0"
 if rustup toolchain list | grep -q "^${MSRV_TOOLCHAIN}-"; then
   RUSTUP_TOOLCHAIN="$MSRV_TOOLCHAIN" CARGO_TARGET_DIR=target/msrv cargo check --offline --locked --release --workspace --lib
-elif [ "${CI:-false}" = true ]; then
-  fail "Rust $MSRV_TOOLCHAIN toolchain is required in CI"
 else
-  echo "NOT RUN: Rust $MSRV_TOOLCHAIN toolchain is not installed"
+  printf 'MISSING TOOL: Rust toolchain %s\n' "$MSRV_TOOLCHAIN" >&2
+  exit 1
 fi
 
 step "cargo clippy -D warnings"
@@ -339,7 +395,7 @@ step "every public function has Usage, Examples, See also (and Errors) rustdoc s
 python3 -I tools/lint/check_fn_docs.py
 step "C lint v1"
 C_INC="-I capi/include"; C_HEADERS="capi/include/*.h"; C_FILES=$(find capi -name '*.c' 2>/dev/null | sort)
-if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"
+if [ -z "$C_FILES" ]; then echo "No C files in this checkout"
 else
   W="-Wall -Wextra -Wpedantic -Werror"
   cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
@@ -442,7 +498,7 @@ diff -u target/capi/example.expected "$PKG_TMP/example.actual"
 unset PKG_CONFIG_PATH
 
 step "Fortran: module builds over the C library; tests replay the fixtures; example output as in fortran/README.md"
-for ftool in gfortran fpm; do type -P "$ftool" >/dev/null || fail "required tool $ftool is not installed"; done
+for ftool in gfortran fpm; do require_tool "$ftool"; done
 FORTRAN_LIB="$PWD/target/release"
 (
   cd fortran
@@ -460,7 +516,7 @@ test -s target/capi/fortran-demo.expected
 diff -u target/capi/fortran-demo.expected target/capi/fortran-demo.actual
 
 step "COBOL: tests of cobol/tests build over the C library and replay the fixtures; examples print their recorded output"
-type -P cobc >/dev/null || fail "required tool cobc is not installed"
+require_tool cobc
 mkdir -p target/cobol
 for cobsrc in cobol/tests/*.cob; do
   cobname=$(basename "$cobsrc" .cob)
@@ -637,8 +693,8 @@ PERL_FILES=$(find perl \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name M
 for tool in perl podchecker perlcritic perltidy prove; do
   require_tool "$tool"
 done
-perl -e 'use FFI::Platypus 2.00; 1' 2>/dev/null || fail "required Perl module FFI::Platypus 2.00 is missing"
-perl -e 'use Test2::V0; 1' 2>/dev/null || fail "required Perl module Test2::V0 is missing"
+perl -e 'use FFI::Platypus 2.00; 1' 2>/dev/null || { printf 'MISSING TOOL: Perl module FFI::Platypus 2.00\n' >&2; exit 1; }
+perl -e 'use Test2::V0; 1' 2>/dev/null || { printf 'MISSING TOOL: Perl module Test2::V0\n' >&2; exit 1; }
 step "Perl: perl -c and podchecker (perl/)"
 for f in $PERL_FILES; do perl -Iperl/lib -c "$f"; done
 for f in $(find perl -name '*.pm' | sort); do
@@ -677,29 +733,20 @@ if grep -rnE 'mh:ignore_style|pragma Justify' matlab --include='*.m' | grep -vE 
   fail "MATLAB lint exceptions need a reason"
 fi
 step "MATLAB: MEX gateway C lint"
-if ! command -v mkoctfile >/dev/null 2>&1; then echo "SKIPPED: mkoctfile is not installed"
-else
-  M_INC="-Icapi/include -Imatlab/src -Imatlab/generated"
-  M_SYS=$(mkoctfile -p OCTINCLUDEDIR)
-  M_WARN="-Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla"
-  gcc -std=c99 $M_WARN -fanalyzer $M_INC -isystem "$M_SYS" -c matlab/src/mex_core.c -o /dev/null
-  if command -v clang-tidy >/dev/null 2>&1; then
-    clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $M_WARN $M_INC -isystem "$M_SYS"
-  else echo "SKIPPED: clang-tidy is not installed"; fi
-  if command -v cppcheck >/dev/null 2>&1; then
-    cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $M_INC -I "$M_SYS" --config-exclude="$M_SYS" matlab/src/mex_core.c
-  else echo "SKIPPED: cppcheck is not installed"; fi
-fi
+require_tool mkoctfile
+M_INC="-Icapi/include -Imatlab/src -Imatlab/generated"
+M_SYS=$(mkoctfile -p OCTINCLUDEDIR)
+M_WARN="-Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla"
+gcc -std=c99 $M_WARN -fanalyzer $M_INC -isystem "$M_SYS" -c matlab/src/mex_core.c -o /dev/null
+clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $M_WARN $M_INC -isystem "$M_SYS"
+cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $M_INC -I "$M_SYS" --config-exclude="$M_SYS" matlab/src/mex_core.c
 step "MATLAB: mkoctfile --mex build and Octave tests"
-if ! command -v octave >/dev/null 2>&1 || ! command -v mkoctfile >/dev/null 2>&1; then
-  echo "SKIPPED: octave or mkoctfile is not installed"
-else
-  cargo build --offline --locked $J --release -p ricemath-orthopoly-capi
-  mkdir -p target/matlab
-  CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_orthopoly_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_orthopoly_mex.mex
-  cargo run --offline --locked $J --quiet -p ricemath-orthopoly-wasm --example fixture_results > target/matlab/fixture_results.tsv
-  RICEMATH_ORTHOPOLY_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
-fi
+require_tool octave mkoctfile
+cargo build --offline --locked $J --release -p ricemath-orthopoly-capi
+mkdir -p target/matlab
+CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_orthopoly_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_orthopoly_mex.mex
+cargo run --offline --locked $J --quiet -p ricemath-orthopoly-wasm --example fixture_results > target/matlab/fixture_results.tsv
+RICEMATH_ORTHOPOLY_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
 
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
 PATH="$JS_TOOLS/node_modules/.bin:$PATH"
@@ -707,8 +754,6 @@ PATH="$JS_TOOLS/node_modules/.bin:$PATH"
 for tool in eslint prettier tsc; do
   require_tool "$tool"
 done
-[ -d "$JS_TOOLS/node_modules/typescript-eslint" ] || fail "required package typescript-eslint is missing under $JS_TOOLS"
-[ -d "$JS_TOOLS/node_modules/@types/node" ] || fail "required package @types/node is missing under $JS_TOOLS"
 
 step "Excel: functions.json matches the JSDoc"
 if [ -f excel/tools/addin.mjs ]; then node excel/tools/addin.mjs functions-json --check; fi
@@ -746,9 +791,10 @@ if [ -f excel/tools/addin.mjs ]; then node excel/tools/addin.mjs build target/ex
 XLL_CC=x86_64-w64-mingw32-gcc
 XLL_TARGET=x86_64-pc-windows-gnu
 xll_available() {
-  if ! command -v "$XLL_CC" >/dev/null 2>&1; then echo "SKIPPED: $XLL_CC is not installed"; return 1; fi
-  if ! rustup target list --installed | grep -qx "$XLL_TARGET"; then echo "SKIPPED: Rust target $XLL_TARGET is not installed"; return 1; fi
+  require_tool "$XLL_CC"
+  require_target "$XLL_TARGET"
 }
+
 XLL_FLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer -Icapi/include -Iexcel-xll/src"
 step "XLL: capi static library (windows-gnu)"
 if xll_available; then
@@ -769,22 +815,16 @@ if xll_available; then
   XLL_SYS=$("$XLL_CC" -print-sysroot)
   XLL_INCLUDE="${XLL_SYS%/}/usr/x86_64-w64-mingw32/include"
   if [ ! -d "$XLL_INCLUDE" ]; then XLL_INCLUDE=/usr/x86_64-w64-mingw32/include; fi
-  if command -v clang-tidy >/dev/null 2>&1; then
-    clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c -- --target=x86_64-w64-mingw32 -std=c11 -Icapi/include -Iexcel-xll/src -isystem "$XLL_INCLUDE"
-  else echo "SKIPPED: clang-tidy is not installed"; fi
-  if command -v cppcheck >/dev/null 2>&1; then
-    cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -D_WIN64 -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c
-  else echo "SKIPPED: cppcheck is not installed"; fi
+  clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c -- --target=x86_64-w64-mingw32 -std=c11 -Icapi/include -Iexcel-xll/src -isystem "$XLL_INCLUDE"
+  cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -D_WIN64 -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c
 fi
 step "XLL: UDF harness under wine"
 if xll_available; then
-  if command -v wine >/dev/null 2>&1; then
-    cargo run --offline --locked $J --quiet -p ricemath-orthopoly-wasm --example fixture_results > target/xll/fixture_results.tsv
-    WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_orthopoly.xll target/xll/fixture_results.tsv tests/fixtures
-  else echo "SKIPPED: wine is not installed"; fi
+  cargo run --offline --locked $J --quiet -p ricemath-orthopoly-wasm --example fixture_results > target/xll/fixture_results.tsv
+  WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_orthopoly.xll target/xll/fixture_results.tsv tests/fixtures
 fi
 
-Rscript -e 'quit(status = if (requireNamespace("testthat", quietly = TRUE)) 0 else 1)' || fail "required R package testthat is missing"
+Rscript -e 'quit(status = if (requireNamespace("testthat", quietly = TRUE)) 0 else 1)' || { printf 'MISSING TOOL: R package testthat\n' >&2; exit 1; }
 step "R: package build and testthat (r/)"
 cargo build --offline --locked $J --release -p ricemath-orthopoly-capi
 mkdir -p target/r

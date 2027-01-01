@@ -30,7 +30,7 @@ files() { # files FOLDER PATTERN...: the files of the repository below the folde
 
 need() { # need TOOL...: a missing tool is an error
     for tool in "$@"; do
-        command -v "$tool" >/dev/null 2>&1 || { echo "lint: required tool $tool is not installed" >&2; return 1; }
+        command -v "$tool" >/dev/null 2>&1 || { echo "MISSING TOOL: $tool" >&2; return 1; }
     done
 }
 
@@ -140,8 +140,8 @@ lint_matlab() {
 
 lint_excel() {
     need tsc eslint node || return 1
-    [ -d "$JS_TOOLS/node_modules/typescript-eslint" ] || { echo "lint: package typescript-eslint is missing under $JS_TOOLS" >&2; return 1; }
-    [ -d "$JS_TOOLS/node_modules/@types/node" ] || { echo "lint: package @types/node is missing under $JS_TOOLS" >&2; return 1; }
+    [ -d "$JS_TOOLS/node_modules/typescript-eslint" ] || { echo "MISSING TOOL: JavaScript package typescript-eslint" >&2; return 1; }
+    [ -d "$JS_TOOLS/node_modules/@types/node" ] || { echo "MISSING TOOL: JavaScript package @types/node" >&2; return 1; }
     tsc -p excel/tsconfig.json --noEmit || return 1
     # shellcheck disable=SC2046
     tsc --strict --noEmit --target ES2022 --module NodeNext --erasableSyntaxOnly --rewriteRelativeImportExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess --types node --typeRoots "$JS_TOOLS/node_modules/@types" $(files excel 'tests/*.test.ts') || return 1
