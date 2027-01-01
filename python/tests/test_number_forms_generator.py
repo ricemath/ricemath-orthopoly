@@ -40,13 +40,15 @@ def test_python_generator_rejects_stale_or_missing_forms(tmp_path: Path) -> None
         """Run the isolated standard-library generator and return its status."""
         if check:
             return subprocess.run(
-                [sys.executable, "-I", str(generator), "--check"],
+                [sys.executable, "-I", "tools/gen_python_number_forms.py", "--check"],
+                cwd=tmp_path,
                 capture_output=True,
                 check=False,
                 timeout=10,
             ).returncode
         return subprocess.run(
-            [sys.executable, "-I", str(generator)],
+            [sys.executable, "-I", "tools/gen_python_number_forms.py"],
+            cwd=tmp_path,
             capture_output=True,
             check=False,
             timeout=10,
