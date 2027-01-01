@@ -7,7 +7,7 @@ fn assoc_legendre_p_ratio_example() {
     let mut form_out = 0.0;
     // SAFETY: each output has its own valid scalar storage.
     let status = unsafe {
-        rm_orthopoly_assoc_legendre_p(2, 0, 0.5, 0, &mut plain_out, core::ptr::null_mut())
+        rm_orthopoly_assoc_legendre_p(2, 0, 0.5, 0, &raw mut plain_out, core::ptr::null_mut())
     };
     assert_eq!(status, 0);
     // SAFETY: each output has its own valid scalar storage.
@@ -17,7 +17,7 @@ fn assoc_legendre_p_ratio_example() {
             0,
             RmRatio { num: 1, den: 2 },
             0,
-            &mut form_out,
+            &raw mut form_out,
             core::ptr::null_mut(),
         )
     };
@@ -30,12 +30,12 @@ fn assoc_legendre_p_i64_example() {
     let mut form_out = 0.0;
     // SAFETY: each output has its own valid scalar storage.
     let status = unsafe {
-        rm_orthopoly_assoc_legendre_p(2, 0, 0.0, 0, &mut plain_out, core::ptr::null_mut())
+        rm_orthopoly_assoc_legendre_p(2, 0, 0.0, 0, &raw mut plain_out, core::ptr::null_mut())
     };
     assert_eq!(status, 0);
     // SAFETY: each output has its own valid scalar storage.
     let status = unsafe {
-        rm_orthopoly_assoc_legendre_p_i64(2, 0, 0, 0, &mut form_out, core::ptr::null_mut())
+        rm_orthopoly_assoc_legendre_p_i64(2, 0, 0, 0, &raw mut form_out, core::ptr::null_mut())
     };
     assert_eq!(status, 0);
     assert_eq!(plain_out, form_out);
@@ -51,7 +51,7 @@ fn assoc_legendre_p_orthonormal_ratio_example() {
             0,
             0.3,
             1,
-            &mut plain_out,
+            &raw mut plain_out,
             core::ptr::null_mut(),
         )
     };
@@ -63,7 +63,7 @@ fn assoc_legendre_p_orthonormal_ratio_example() {
             0,
             RmRatio { num: 3, den: 10 },
             1,
-            &mut form_out,
+            &raw mut form_out,
             core::ptr::null_mut(),
         )
     };
@@ -81,7 +81,7 @@ fn assoc_legendre_p_orthonormal_i64_example() {
             0,
             0.0,
             1,
-            &mut plain_out,
+            &raw mut plain_out,
             core::ptr::null_mut(),
         )
     };
@@ -93,7 +93,7 @@ fn assoc_legendre_p_orthonormal_i64_example() {
             0,
             0,
             1,
-            &mut form_out,
+            &raw mut form_out,
             core::ptr::null_mut(),
         )
     };
@@ -106,7 +106,14 @@ fn assoc_legendre_p_schmidt_ratio_example() {
     let mut form_out = 0.0;
     // SAFETY: each output has its own valid scalar storage.
     let status = unsafe {
-        rm_orthopoly_assoc_legendre_p_schmidt(2, 0, 0.5, 1, &mut plain_out, core::ptr::null_mut())
+        rm_orthopoly_assoc_legendre_p_schmidt(
+            2,
+            0,
+            0.5,
+            1,
+            &raw mut plain_out,
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(status, 0);
     // SAFETY: each output has its own valid scalar storage.
@@ -116,7 +123,7 @@ fn assoc_legendre_p_schmidt_ratio_example() {
             0,
             RmRatio { num: 1, den: 2 },
             1,
-            &mut form_out,
+            &raw mut form_out,
             core::ptr::null_mut(),
         )
     };
@@ -129,12 +136,26 @@ fn assoc_legendre_p_schmidt_i64_example() {
     let mut form_out = 0.0;
     // SAFETY: each output has its own valid scalar storage.
     let status = unsafe {
-        rm_orthopoly_assoc_legendre_p_schmidt(2, 0, 0.0, 1, &mut plain_out, core::ptr::null_mut())
+        rm_orthopoly_assoc_legendre_p_schmidt(
+            2,
+            0,
+            0.0,
+            1,
+            &raw mut plain_out,
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(status, 0);
     // SAFETY: each output has its own valid scalar storage.
     let status = unsafe {
-        rm_orthopoly_assoc_legendre_p_schmidt_i64(2, 0, 0, 1, &mut form_out, core::ptr::null_mut())
+        rm_orthopoly_assoc_legendre_p_schmidt_i64(
+            2,
+            0,
+            0,
+            1,
+            &raw mut form_out,
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(status, 0);
     assert_eq!(plain_out, form_out);
@@ -152,8 +173,8 @@ fn assoc_legendre_p_with_dtheta_ratio_example() {
             1,
             0.0,
             1,
-            &mut plain_value,
-            &mut plain_dtheta,
+            &raw mut plain_value,
+            &raw mut plain_dtheta,
             core::ptr::null_mut(),
         )
     };
@@ -165,8 +186,8 @@ fn assoc_legendre_p_with_dtheta_ratio_example() {
             1,
             RmRatio { num: 0, den: 1 },
             1,
-            &mut form_value,
-            &mut form_dtheta,
+            &raw mut form_value,
+            &raw mut form_dtheta,
             core::ptr::null_mut(),
         )
     };
@@ -187,8 +208,8 @@ fn assoc_legendre_p_with_dtheta_i64_example() {
             1,
             0.0,
             1,
-            &mut plain_value,
-            &mut plain_dtheta,
+            &raw mut plain_value,
+            &raw mut plain_dtheta,
             core::ptr::null_mut(),
         )
     };
@@ -200,8 +221,8 @@ fn assoc_legendre_p_with_dtheta_i64_example() {
             1,
             0,
             1,
-            &mut form_value,
-            &mut form_dtheta,
+            &raw mut form_value,
+            &raw mut form_dtheta,
             core::ptr::null_mut(),
         )
     };
@@ -222,8 +243,8 @@ fn assoc_legendre_p_orthonormal_with_dtheta_ratio_example() {
             0,
             1.0,
             1,
-            &mut plain_value,
-            &mut plain_dtheta,
+            &raw mut plain_value,
+            &raw mut plain_dtheta,
             core::ptr::null_mut(),
         )
     };
@@ -235,8 +256,8 @@ fn assoc_legendre_p_orthonormal_with_dtheta_ratio_example() {
             0,
             RmRatio { num: 1, den: 1 },
             1,
-            &mut form_value,
-            &mut form_dtheta,
+            &raw mut form_value,
+            &raw mut form_dtheta,
             core::ptr::null_mut(),
         )
     };
@@ -257,8 +278,8 @@ fn assoc_legendre_p_orthonormal_with_dtheta_i64_example() {
             0,
             1.0,
             1,
-            &mut plain_value,
-            &mut plain_dtheta,
+            &raw mut plain_value,
+            &raw mut plain_dtheta,
             core::ptr::null_mut(),
         )
     };
@@ -270,8 +291,8 @@ fn assoc_legendre_p_orthonormal_with_dtheta_i64_example() {
             0,
             1,
             1,
-            &mut form_value,
-            &mut form_dtheta,
+            &raw mut form_value,
+            &raw mut form_dtheta,
             core::ptr::null_mut(),
         )
     };
@@ -292,8 +313,8 @@ fn assoc_legendre_p_schmidt_with_dtheta_ratio_example() {
             0,
             1.0,
             1,
-            &mut plain_value,
-            &mut plain_dtheta,
+            &raw mut plain_value,
+            &raw mut plain_dtheta,
             core::ptr::null_mut(),
         )
     };
@@ -305,8 +326,8 @@ fn assoc_legendre_p_schmidt_with_dtheta_ratio_example() {
             0,
             RmRatio { num: 1, den: 1 },
             1,
-            &mut form_value,
-            &mut form_dtheta,
+            &raw mut form_value,
+            &raw mut form_dtheta,
             core::ptr::null_mut(),
         )
     };
@@ -327,8 +348,8 @@ fn assoc_legendre_p_schmidt_with_dtheta_i64_example() {
             0,
             1.0,
             1,
-            &mut plain_value,
-            &mut plain_dtheta,
+            &raw mut plain_value,
+            &raw mut plain_dtheta,
             core::ptr::null_mut(),
         )
     };
@@ -340,8 +361,8 @@ fn assoc_legendre_p_schmidt_with_dtheta_i64_example() {
             0,
             1,
             1,
-            &mut form_value,
-            &mut form_dtheta,
+            &raw mut form_value,
+            &raw mut form_dtheta,
             core::ptr::null_mut(),
         )
     };
@@ -363,8 +384,8 @@ fn complex_spherical_harmonic_ratio_example() {
             0.7,
             0.2,
             0,
-            &mut plain_re,
-            &mut plain_im,
+            &raw mut plain_re,
+            &raw mut plain_im,
             core::ptr::null_mut(),
         )
     };
@@ -377,8 +398,8 @@ fn complex_spherical_harmonic_ratio_example() {
             RmRatio { num: 7, den: 10 },
             RmRatio { num: 1, den: 5 },
             0,
-            &mut form_re,
-            &mut form_im,
+            &raw mut form_re,
+            &raw mut form_im,
             core::ptr::null_mut(),
         )
     };
@@ -400,8 +421,8 @@ fn complex_spherical_harmonic_i64_example() {
             0.0,
             0.0,
             0,
-            &mut plain_re,
-            &mut plain_im,
+            &raw mut plain_re,
+            &raw mut plain_im,
             core::ptr::null_mut(),
         )
     };
@@ -414,8 +435,8 @@ fn complex_spherical_harmonic_i64_example() {
             0,
             0,
             0,
-            &mut form_re,
-            &mut form_im,
+            &raw mut form_re,
+            &raw mut form_im,
             core::ptr::null_mut(),
         )
     };
@@ -435,7 +456,7 @@ fn real_spherical_harmonic_ratio_example() {
             0.7,
             0.2,
             0,
-            &mut plain_out,
+            &raw mut plain_out,
             core::ptr::null_mut(),
         )
     };
@@ -448,7 +469,7 @@ fn real_spherical_harmonic_ratio_example() {
             RmRatio { num: 7, den: 10 },
             RmRatio { num: 1, den: 5 },
             0,
-            &mut form_out,
+            &raw mut form_out,
             core::ptr::null_mut(),
         )
     };
@@ -467,7 +488,7 @@ fn real_spherical_harmonic_i64_example() {
             0.0,
             0.0,
             0,
-            &mut plain_out,
+            &raw mut plain_out,
             core::ptr::null_mut(),
         )
     };
@@ -480,7 +501,7 @@ fn real_spherical_harmonic_i64_example() {
             0,
             0,
             0,
-            &mut form_out,
+            &raw mut form_out,
             core::ptr::null_mut(),
         )
     };
@@ -492,14 +513,15 @@ fn chebyshev_t_ratio_example() {
     let mut plain_out = 0.0;
     let mut form_out = 0.0;
     // SAFETY: each output has its own valid scalar storage.
-    let status = unsafe { rm_orthopoly_chebyshev_t(3, 0.5, &mut plain_out, core::ptr::null_mut()) };
+    let status =
+        unsafe { rm_orthopoly_chebyshev_t(3, 0.5, &raw mut plain_out, core::ptr::null_mut()) };
     assert_eq!(status, 0);
     // SAFETY: each output has its own valid scalar storage.
     let status = unsafe {
         rm_orthopoly_chebyshev_t_ratio(
             3,
             RmRatio { num: 1, den: 2 },
-            &mut form_out,
+            &raw mut form_out,
             core::ptr::null_mut(),
         )
     };
@@ -511,11 +533,12 @@ fn chebyshev_t_i64_example() {
     let mut plain_out = 0.0;
     let mut form_out = 0.0;
     // SAFETY: each output has its own valid scalar storage.
-    let status = unsafe { rm_orthopoly_chebyshev_t(3, 0.0, &mut plain_out, core::ptr::null_mut()) };
+    let status =
+        unsafe { rm_orthopoly_chebyshev_t(3, 0.0, &raw mut plain_out, core::ptr::null_mut()) };
     assert_eq!(status, 0);
     // SAFETY: each output has its own valid scalar storage.
     let status =
-        unsafe { rm_orthopoly_chebyshev_t_i64(3, 0, &mut form_out, core::ptr::null_mut()) };
+        unsafe { rm_orthopoly_chebyshev_t_i64(3, 0, &raw mut form_out, core::ptr::null_mut()) };
     assert_eq!(status, 0);
     assert_eq!(plain_out, form_out);
 }
@@ -530,8 +553,8 @@ fn chebyshev_t_with_derivative_ratio_example() {
         rm_orthopoly_chebyshev_t_with_derivative(
             3,
             1.0,
-            &mut plain_value,
-            &mut plain_derivative,
+            &raw mut plain_value,
+            &raw mut plain_derivative,
             core::ptr::null_mut(),
         )
     };
@@ -541,8 +564,8 @@ fn chebyshev_t_with_derivative_ratio_example() {
         rm_orthopoly_chebyshev_t_with_derivative_ratio(
             3,
             RmRatio { num: 1, den: 1 },
-            &mut form_value,
-            &mut form_derivative,
+            &raw mut form_value,
+            &raw mut form_derivative,
             core::ptr::null_mut(),
         )
     };
@@ -561,8 +584,8 @@ fn chebyshev_t_with_derivative_i64_example() {
         rm_orthopoly_chebyshev_t_with_derivative(
             3,
             1.0,
-            &mut plain_value,
-            &mut plain_derivative,
+            &raw mut plain_value,
+            &raw mut plain_derivative,
             core::ptr::null_mut(),
         )
     };
@@ -572,8 +595,8 @@ fn chebyshev_t_with_derivative_i64_example() {
         rm_orthopoly_chebyshev_t_with_derivative_i64(
             3,
             1,
-            &mut form_value,
-            &mut form_derivative,
+            &raw mut form_value,
+            &raw mut form_derivative,
             core::ptr::null_mut(),
         )
     };
@@ -586,14 +609,15 @@ fn chebyshev_u_ratio_example() {
     let mut plain_out = 0.0;
     let mut form_out = 0.0;
     // SAFETY: each output has its own valid scalar storage.
-    let status = unsafe { rm_orthopoly_chebyshev_u(2, 0.5, &mut plain_out, core::ptr::null_mut()) };
+    let status =
+        unsafe { rm_orthopoly_chebyshev_u(2, 0.5, &raw mut plain_out, core::ptr::null_mut()) };
     assert_eq!(status, 0);
     // SAFETY: each output has its own valid scalar storage.
     let status = unsafe {
         rm_orthopoly_chebyshev_u_ratio(
             2,
             RmRatio { num: 1, den: 2 },
-            &mut form_out,
+            &raw mut form_out,
             core::ptr::null_mut(),
         )
     };
@@ -605,11 +629,12 @@ fn chebyshev_u_i64_example() {
     let mut plain_out = 0.0;
     let mut form_out = 0.0;
     // SAFETY: each output has its own valid scalar storage.
-    let status = unsafe { rm_orthopoly_chebyshev_u(2, 0.0, &mut plain_out, core::ptr::null_mut()) };
+    let status =
+        unsafe { rm_orthopoly_chebyshev_u(2, 0.0, &raw mut plain_out, core::ptr::null_mut()) };
     assert_eq!(status, 0);
     // SAFETY: each output has its own valid scalar storage.
     let status =
-        unsafe { rm_orthopoly_chebyshev_u_i64(2, 0, &mut form_out, core::ptr::null_mut()) };
+        unsafe { rm_orthopoly_chebyshev_u_i64(2, 0, &raw mut form_out, core::ptr::null_mut()) };
     assert_eq!(status, 0);
     assert_eq!(plain_out, form_out);
 }
@@ -624,8 +649,8 @@ fn chebyshev_u_with_derivative_ratio_example() {
         rm_orthopoly_chebyshev_u_with_derivative(
             2,
             1.0,
-            &mut plain_value,
-            &mut plain_derivative,
+            &raw mut plain_value,
+            &raw mut plain_derivative,
             core::ptr::null_mut(),
         )
     };
@@ -635,8 +660,8 @@ fn chebyshev_u_with_derivative_ratio_example() {
         rm_orthopoly_chebyshev_u_with_derivative_ratio(
             2,
             RmRatio { num: 1, den: 1 },
-            &mut form_value,
-            &mut form_derivative,
+            &raw mut form_value,
+            &raw mut form_derivative,
             core::ptr::null_mut(),
         )
     };
@@ -655,8 +680,8 @@ fn chebyshev_u_with_derivative_i64_example() {
         rm_orthopoly_chebyshev_u_with_derivative(
             2,
             1.0,
-            &mut plain_value,
-            &mut plain_derivative,
+            &raw mut plain_value,
+            &raw mut plain_derivative,
             core::ptr::null_mut(),
         )
     };
@@ -666,8 +691,8 @@ fn chebyshev_u_with_derivative_i64_example() {
         rm_orthopoly_chebyshev_u_with_derivative_i64(
             2,
             1,
-            &mut form_value,
-            &mut form_derivative,
+            &raw mut form_value,
+            &raw mut form_derivative,
             core::ptr::null_mut(),
         )
     };
@@ -680,8 +705,9 @@ fn gegenbauer_c_ratio_example() {
     let mut plain_out = 0.0;
     let mut form_out = 0.0;
     // SAFETY: each output has its own valid scalar storage.
-    let status =
-        unsafe { rm_orthopoly_gegenbauer_c(1, 1.0, 1.0, &mut plain_out, core::ptr::null_mut()) };
+    let status = unsafe {
+        rm_orthopoly_gegenbauer_c(1, 1.0, 1.0, &raw mut plain_out, core::ptr::null_mut())
+    };
     assert_eq!(status, 0);
     // SAFETY: each output has its own valid scalar storage.
     let status = unsafe {
@@ -689,7 +715,7 @@ fn gegenbauer_c_ratio_example() {
             1,
             RmRatio { num: 1, den: 1 },
             RmRatio { num: 1, den: 1 },
-            &mut form_out,
+            &raw mut form_out,
             core::ptr::null_mut(),
         )
     };
@@ -701,12 +727,13 @@ fn gegenbauer_c_i64_example() {
     let mut plain_out = 0.0;
     let mut form_out = 0.0;
     // SAFETY: each output has its own valid scalar storage.
-    let status =
-        unsafe { rm_orthopoly_gegenbauer_c(1, 1.0, 1.0, &mut plain_out, core::ptr::null_mut()) };
+    let status = unsafe {
+        rm_orthopoly_gegenbauer_c(1, 1.0, 1.0, &raw mut plain_out, core::ptr::null_mut())
+    };
     assert_eq!(status, 0);
     // SAFETY: each output has its own valid scalar storage.
     let status =
-        unsafe { rm_orthopoly_gegenbauer_c_i64(1, 1, 1, &mut form_out, core::ptr::null_mut()) };
+        unsafe { rm_orthopoly_gegenbauer_c_i64(1, 1, 1, &raw mut form_out, core::ptr::null_mut()) };
     assert_eq!(status, 0);
     assert_eq!(plain_out, form_out);
 }
@@ -722,8 +749,8 @@ fn gegenbauer_c_with_derivative_ratio_example() {
             1,
             1.0,
             1.0,
-            &mut plain_value,
-            &mut plain_derivative,
+            &raw mut plain_value,
+            &raw mut plain_derivative,
             core::ptr::null_mut(),
         )
     };
@@ -734,8 +761,8 @@ fn gegenbauer_c_with_derivative_ratio_example() {
             1,
             RmRatio { num: 1, den: 1 },
             RmRatio { num: 1, den: 1 },
-            &mut form_value,
-            &mut form_derivative,
+            &raw mut form_value,
+            &raw mut form_derivative,
             core::ptr::null_mut(),
         )
     };
@@ -755,8 +782,8 @@ fn gegenbauer_c_with_derivative_i64_example() {
             1,
             1.0,
             1.0,
-            &mut plain_value,
-            &mut plain_derivative,
+            &raw mut plain_value,
+            &raw mut plain_derivative,
             core::ptr::null_mut(),
         )
     };
@@ -767,8 +794,8 @@ fn gegenbauer_c_with_derivative_i64_example() {
             1,
             1,
             1,
-            &mut form_value,
-            &mut form_derivative,
+            &raw mut form_value,
+            &raw mut form_derivative,
             core::ptr::null_mut(),
         )
     };
@@ -781,14 +808,15 @@ fn hermite_h_ratio_example() {
     let mut plain_out = 0.0;
     let mut form_out = 0.0;
     // SAFETY: each output has its own valid scalar storage.
-    let status = unsafe { rm_orthopoly_hermite_h(2, 1.0, &mut plain_out, core::ptr::null_mut()) };
+    let status =
+        unsafe { rm_orthopoly_hermite_h(2, 1.0, &raw mut plain_out, core::ptr::null_mut()) };
     assert_eq!(status, 0);
     // SAFETY: each output has its own valid scalar storage.
     let status = unsafe {
         rm_orthopoly_hermite_h_ratio(
             2,
             RmRatio { num: 1, den: 1 },
-            &mut form_out,
+            &raw mut form_out,
             core::ptr::null_mut(),
         )
     };
@@ -800,10 +828,12 @@ fn hermite_h_i64_example() {
     let mut plain_out = 0.0;
     let mut form_out = 0.0;
     // SAFETY: each output has its own valid scalar storage.
-    let status = unsafe { rm_orthopoly_hermite_h(2, 1.0, &mut plain_out, core::ptr::null_mut()) };
+    let status =
+        unsafe { rm_orthopoly_hermite_h(2, 1.0, &raw mut plain_out, core::ptr::null_mut()) };
     assert_eq!(status, 0);
     // SAFETY: each output has its own valid scalar storage.
-    let status = unsafe { rm_orthopoly_hermite_h_i64(2, 1, &mut form_out, core::ptr::null_mut()) };
+    let status =
+        unsafe { rm_orthopoly_hermite_h_i64(2, 1, &raw mut form_out, core::ptr::null_mut()) };
     assert_eq!(status, 0);
     assert_eq!(plain_out, form_out);
 }
@@ -818,8 +848,8 @@ fn hermite_h_with_derivative_ratio_example() {
         rm_orthopoly_hermite_h_with_derivative(
             2,
             1.0,
-            &mut plain_value,
-            &mut plain_derivative,
+            &raw mut plain_value,
+            &raw mut plain_derivative,
             core::ptr::null_mut(),
         )
     };
@@ -829,8 +859,8 @@ fn hermite_h_with_derivative_ratio_example() {
         rm_orthopoly_hermite_h_with_derivative_ratio(
             2,
             RmRatio { num: 1, den: 1 },
-            &mut form_value,
-            &mut form_derivative,
+            &raw mut form_value,
+            &raw mut form_derivative,
             core::ptr::null_mut(),
         )
     };
@@ -849,8 +879,8 @@ fn hermite_h_with_derivative_i64_example() {
         rm_orthopoly_hermite_h_with_derivative(
             2,
             1.0,
-            &mut plain_value,
-            &mut plain_derivative,
+            &raw mut plain_value,
+            &raw mut plain_derivative,
             core::ptr::null_mut(),
         )
     };
@@ -860,8 +890,8 @@ fn hermite_h_with_derivative_i64_example() {
         rm_orthopoly_hermite_h_with_derivative_i64(
             2,
             1,
-            &mut form_value,
-            &mut form_derivative,
+            &raw mut form_value,
+            &raw mut form_derivative,
             core::ptr::null_mut(),
         )
     };
@@ -874,14 +904,15 @@ fn hermite_he_ratio_example() {
     let mut plain_out = 0.0;
     let mut form_out = 0.0;
     // SAFETY: each output has its own valid scalar storage.
-    let status = unsafe { rm_orthopoly_hermite_he(2, 1.0, &mut plain_out, core::ptr::null_mut()) };
+    let status =
+        unsafe { rm_orthopoly_hermite_he(2, 1.0, &raw mut plain_out, core::ptr::null_mut()) };
     assert_eq!(status, 0);
     // SAFETY: each output has its own valid scalar storage.
     let status = unsafe {
         rm_orthopoly_hermite_he_ratio(
             2,
             RmRatio { num: 1, den: 1 },
-            &mut form_out,
+            &raw mut form_out,
             core::ptr::null_mut(),
         )
     };
@@ -893,10 +924,12 @@ fn hermite_he_i64_example() {
     let mut plain_out = 0.0;
     let mut form_out = 0.0;
     // SAFETY: each output has its own valid scalar storage.
-    let status = unsafe { rm_orthopoly_hermite_he(2, 1.0, &mut plain_out, core::ptr::null_mut()) };
+    let status =
+        unsafe { rm_orthopoly_hermite_he(2, 1.0, &raw mut plain_out, core::ptr::null_mut()) };
     assert_eq!(status, 0);
     // SAFETY: each output has its own valid scalar storage.
-    let status = unsafe { rm_orthopoly_hermite_he_i64(2, 1, &mut form_out, core::ptr::null_mut()) };
+    let status =
+        unsafe { rm_orthopoly_hermite_he_i64(2, 1, &raw mut form_out, core::ptr::null_mut()) };
     assert_eq!(status, 0);
     assert_eq!(plain_out, form_out);
 }
@@ -911,8 +944,8 @@ fn hermite_he_with_derivative_ratio_example() {
         rm_orthopoly_hermite_he_with_derivative(
             2,
             1.0,
-            &mut plain_value,
-            &mut plain_derivative,
+            &raw mut plain_value,
+            &raw mut plain_derivative,
             core::ptr::null_mut(),
         )
     };
@@ -922,8 +955,8 @@ fn hermite_he_with_derivative_ratio_example() {
         rm_orthopoly_hermite_he_with_derivative_ratio(
             2,
             RmRatio { num: 1, den: 1 },
-            &mut form_value,
-            &mut form_derivative,
+            &raw mut form_value,
+            &raw mut form_derivative,
             core::ptr::null_mut(),
         )
     };
@@ -942,8 +975,8 @@ fn hermite_he_with_derivative_i64_example() {
         rm_orthopoly_hermite_he_with_derivative(
             2,
             1.0,
-            &mut plain_value,
-            &mut plain_derivative,
+            &raw mut plain_value,
+            &raw mut plain_derivative,
             core::ptr::null_mut(),
         )
     };
@@ -953,8 +986,8 @@ fn hermite_he_with_derivative_i64_example() {
         rm_orthopoly_hermite_he_with_derivative_i64(
             2,
             1,
-            &mut form_value,
-            &mut form_derivative,
+            &raw mut form_value,
+            &raw mut form_derivative,
             core::ptr::null_mut(),
         )
     };
@@ -967,8 +1000,9 @@ fn jacobi_p_ratio_example() {
     let mut plain_out = 0.0;
     let mut form_out = 0.0;
     // SAFETY: each output has its own valid scalar storage.
-    let status =
-        unsafe { rm_orthopoly_jacobi_p(1, 0.0, 0.0, 1.0, &mut plain_out, core::ptr::null_mut()) };
+    let status = unsafe {
+        rm_orthopoly_jacobi_p(1, 0.0, 0.0, 1.0, &raw mut plain_out, core::ptr::null_mut())
+    };
     assert_eq!(status, 0);
     // SAFETY: each output has its own valid scalar storage.
     let status = unsafe {
@@ -977,7 +1011,7 @@ fn jacobi_p_ratio_example() {
             RmRatio { num: 0, den: 1 },
             RmRatio { num: 0, den: 1 },
             RmRatio { num: 1, den: 1 },
-            &mut form_out,
+            &raw mut form_out,
             core::ptr::null_mut(),
         )
     };
@@ -989,12 +1023,13 @@ fn jacobi_p_i64_example() {
     let mut plain_out = 0.0;
     let mut form_out = 0.0;
     // SAFETY: each output has its own valid scalar storage.
-    let status =
-        unsafe { rm_orthopoly_jacobi_p(1, 0.0, 0.0, 1.0, &mut plain_out, core::ptr::null_mut()) };
+    let status = unsafe {
+        rm_orthopoly_jacobi_p(1, 0.0, 0.0, 1.0, &raw mut plain_out, core::ptr::null_mut())
+    };
     assert_eq!(status, 0);
     // SAFETY: each output has its own valid scalar storage.
     let status =
-        unsafe { rm_orthopoly_jacobi_p_i64(1, 0, 0, 1, &mut form_out, core::ptr::null_mut()) };
+        unsafe { rm_orthopoly_jacobi_p_i64(1, 0, 0, 1, &raw mut form_out, core::ptr::null_mut()) };
     assert_eq!(status, 0);
     assert_eq!(plain_out, form_out);
 }
@@ -1011,8 +1046,8 @@ fn jacobi_p_with_derivative_ratio_example() {
             0.0,
             0.0,
             1.0,
-            &mut plain_value,
-            &mut plain_derivative,
+            &raw mut plain_value,
+            &raw mut plain_derivative,
             core::ptr::null_mut(),
         )
     };
@@ -1024,8 +1059,8 @@ fn jacobi_p_with_derivative_ratio_example() {
             RmRatio { num: 0, den: 1 },
             RmRatio { num: 0, den: 1 },
             RmRatio { num: 1, den: 1 },
-            &mut form_value,
-            &mut form_derivative,
+            &raw mut form_value,
+            &raw mut form_derivative,
             core::ptr::null_mut(),
         )
     };
@@ -1046,8 +1081,8 @@ fn jacobi_p_with_derivative_i64_example() {
             0.0,
             0.0,
             1.0,
-            &mut plain_value,
-            &mut plain_derivative,
+            &raw mut plain_value,
+            &raw mut plain_derivative,
             core::ptr::null_mut(),
         )
     };
@@ -1059,8 +1094,8 @@ fn jacobi_p_with_derivative_i64_example() {
             0,
             0,
             1,
-            &mut form_value,
-            &mut form_derivative,
+            &raw mut form_value,
+            &raw mut form_derivative,
             core::ptr::null_mut(),
         )
     };
@@ -1073,14 +1108,15 @@ fn laguerre_l_ratio_example() {
     let mut plain_out = 0.0;
     let mut form_out = 0.0;
     // SAFETY: each output has its own valid scalar storage.
-    let status = unsafe { rm_orthopoly_laguerre_l(2, 1.0, &mut plain_out, core::ptr::null_mut()) };
+    let status =
+        unsafe { rm_orthopoly_laguerre_l(2, 1.0, &raw mut plain_out, core::ptr::null_mut()) };
     assert_eq!(status, 0);
     // SAFETY: each output has its own valid scalar storage.
     let status = unsafe {
         rm_orthopoly_laguerre_l_ratio(
             2,
             RmRatio { num: 1, den: 1 },
-            &mut form_out,
+            &raw mut form_out,
             core::ptr::null_mut(),
         )
     };
@@ -1092,10 +1128,12 @@ fn laguerre_l_i64_example() {
     let mut plain_out = 0.0;
     let mut form_out = 0.0;
     // SAFETY: each output has its own valid scalar storage.
-    let status = unsafe { rm_orthopoly_laguerre_l(2, 1.0, &mut plain_out, core::ptr::null_mut()) };
+    let status =
+        unsafe { rm_orthopoly_laguerre_l(2, 1.0, &raw mut plain_out, core::ptr::null_mut()) };
     assert_eq!(status, 0);
     // SAFETY: each output has its own valid scalar storage.
-    let status = unsafe { rm_orthopoly_laguerre_l_i64(2, 1, &mut form_out, core::ptr::null_mut()) };
+    let status =
+        unsafe { rm_orthopoly_laguerre_l_i64(2, 1, &raw mut form_out, core::ptr::null_mut()) };
     assert_eq!(status, 0);
     assert_eq!(plain_out, form_out);
 }
@@ -1110,8 +1148,8 @@ fn laguerre_l_with_derivative_ratio_example() {
         rm_orthopoly_laguerre_l_with_derivative(
             2,
             1.0,
-            &mut plain_value,
-            &mut plain_derivative,
+            &raw mut plain_value,
+            &raw mut plain_derivative,
             core::ptr::null_mut(),
         )
     };
@@ -1121,8 +1159,8 @@ fn laguerre_l_with_derivative_ratio_example() {
         rm_orthopoly_laguerre_l_with_derivative_ratio(
             2,
             RmRatio { num: 1, den: 1 },
-            &mut form_value,
-            &mut form_derivative,
+            &raw mut form_value,
+            &raw mut form_derivative,
             core::ptr::null_mut(),
         )
     };
@@ -1141,8 +1179,8 @@ fn laguerre_l_with_derivative_i64_example() {
         rm_orthopoly_laguerre_l_with_derivative(
             2,
             1.0,
-            &mut plain_value,
-            &mut plain_derivative,
+            &raw mut plain_value,
+            &raw mut plain_derivative,
             core::ptr::null_mut(),
         )
     };
@@ -1152,8 +1190,8 @@ fn laguerre_l_with_derivative_i64_example() {
         rm_orthopoly_laguerre_l_with_derivative_i64(
             2,
             1,
-            &mut form_value,
-            &mut form_derivative,
+            &raw mut form_value,
+            &raw mut form_derivative,
             core::ptr::null_mut(),
         )
     };
@@ -1166,8 +1204,9 @@ fn gen_laguerre_l_ratio_example() {
     let mut plain_out = 0.0;
     let mut form_out = 0.0;
     // SAFETY: each output has its own valid scalar storage.
-    let status =
-        unsafe { rm_orthopoly_gen_laguerre_l(2, 1.0, 1.0, &mut plain_out, core::ptr::null_mut()) };
+    let status = unsafe {
+        rm_orthopoly_gen_laguerre_l(2, 1.0, 1.0, &raw mut plain_out, core::ptr::null_mut())
+    };
     assert_eq!(status, 0);
     // SAFETY: each output has its own valid scalar storage.
     let status = unsafe {
@@ -1175,7 +1214,7 @@ fn gen_laguerre_l_ratio_example() {
             2,
             RmRatio { num: 1, den: 1 },
             RmRatio { num: 1, den: 1 },
-            &mut form_out,
+            &raw mut form_out,
             core::ptr::null_mut(),
         )
     };
@@ -1187,12 +1226,14 @@ fn gen_laguerre_l_i64_example() {
     let mut plain_out = 0.0;
     let mut form_out = 0.0;
     // SAFETY: each output has its own valid scalar storage.
-    let status =
-        unsafe { rm_orthopoly_gen_laguerre_l(2, 1.0, 1.0, &mut plain_out, core::ptr::null_mut()) };
+    let status = unsafe {
+        rm_orthopoly_gen_laguerre_l(2, 1.0, 1.0, &raw mut plain_out, core::ptr::null_mut())
+    };
     assert_eq!(status, 0);
     // SAFETY: each output has its own valid scalar storage.
-    let status =
-        unsafe { rm_orthopoly_gen_laguerre_l_i64(2, 1, 1, &mut form_out, core::ptr::null_mut()) };
+    let status = unsafe {
+        rm_orthopoly_gen_laguerre_l_i64(2, 1, 1, &raw mut form_out, core::ptr::null_mut())
+    };
     assert_eq!(status, 0);
     assert_eq!(plain_out, form_out);
 }
@@ -1208,8 +1249,8 @@ fn gen_laguerre_l_with_derivative_ratio_example() {
             2,
             1.0,
             1.0,
-            &mut plain_value,
-            &mut plain_derivative,
+            &raw mut plain_value,
+            &raw mut plain_derivative,
             core::ptr::null_mut(),
         )
     };
@@ -1220,8 +1261,8 @@ fn gen_laguerre_l_with_derivative_ratio_example() {
             2,
             RmRatio { num: 1, den: 1 },
             RmRatio { num: 1, den: 1 },
-            &mut form_value,
-            &mut form_derivative,
+            &raw mut form_value,
+            &raw mut form_derivative,
             core::ptr::null_mut(),
         )
     };
@@ -1241,8 +1282,8 @@ fn gen_laguerre_l_with_derivative_i64_example() {
             2,
             1.0,
             1.0,
-            &mut plain_value,
-            &mut plain_derivative,
+            &raw mut plain_value,
+            &raw mut plain_derivative,
             core::ptr::null_mut(),
         )
     };
@@ -1253,8 +1294,8 @@ fn gen_laguerre_l_with_derivative_i64_example() {
             2,
             1,
             1,
-            &mut form_value,
-            &mut form_derivative,
+            &raw mut form_value,
+            &raw mut form_derivative,
             core::ptr::null_mut(),
         )
     };
@@ -1267,14 +1308,15 @@ fn legendre_p_ratio_example() {
     let mut plain_out = 0.0;
     let mut form_out = 0.0;
     // SAFETY: each output has its own valid scalar storage.
-    let status = unsafe { rm_orthopoly_legendre_p(2, 0.5, &mut plain_out, core::ptr::null_mut()) };
+    let status =
+        unsafe { rm_orthopoly_legendre_p(2, 0.5, &raw mut plain_out, core::ptr::null_mut()) };
     assert_eq!(status, 0);
     // SAFETY: each output has its own valid scalar storage.
     let status = unsafe {
         rm_orthopoly_legendre_p_ratio(
             2,
             RmRatio { num: 1, den: 2 },
-            &mut form_out,
+            &raw mut form_out,
             core::ptr::null_mut(),
         )
     };
@@ -1286,10 +1328,12 @@ fn legendre_p_i64_example() {
     let mut plain_out = 0.0;
     let mut form_out = 0.0;
     // SAFETY: each output has its own valid scalar storage.
-    let status = unsafe { rm_orthopoly_legendre_p(2, 0.0, &mut plain_out, core::ptr::null_mut()) };
+    let status =
+        unsafe { rm_orthopoly_legendre_p(2, 0.0, &raw mut plain_out, core::ptr::null_mut()) };
     assert_eq!(status, 0);
     // SAFETY: each output has its own valid scalar storage.
-    let status = unsafe { rm_orthopoly_legendre_p_i64(2, 0, &mut form_out, core::ptr::null_mut()) };
+    let status =
+        unsafe { rm_orthopoly_legendre_p_i64(2, 0, &raw mut form_out, core::ptr::null_mut()) };
     assert_eq!(status, 0);
     assert_eq!(plain_out, form_out);
 }
@@ -1304,8 +1348,8 @@ fn legendre_p_with_derivative_ratio_example() {
         rm_orthopoly_legendre_p_with_derivative(
             2,
             1.0,
-            &mut plain_value,
-            &mut plain_derivative,
+            &raw mut plain_value,
+            &raw mut plain_derivative,
             core::ptr::null_mut(),
         )
     };
@@ -1315,8 +1359,8 @@ fn legendre_p_with_derivative_ratio_example() {
         rm_orthopoly_legendre_p_with_derivative_ratio(
             2,
             RmRatio { num: 1, den: 1 },
-            &mut form_value,
-            &mut form_derivative,
+            &raw mut form_value,
+            &raw mut form_derivative,
             core::ptr::null_mut(),
         )
     };
@@ -1335,8 +1379,8 @@ fn legendre_p_with_derivative_i64_example() {
         rm_orthopoly_legendre_p_with_derivative(
             2,
             1.0,
-            &mut plain_value,
-            &mut plain_derivative,
+            &raw mut plain_value,
+            &raw mut plain_derivative,
             core::ptr::null_mut(),
         )
     };
@@ -1346,8 +1390,8 @@ fn legendre_p_with_derivative_i64_example() {
         rm_orthopoly_legendre_p_with_derivative_i64(
             2,
             1,
-            &mut form_value,
-            &mut form_derivative,
+            &raw mut form_value,
+            &raw mut form_derivative,
             core::ptr::null_mut(),
         )
     };
@@ -1360,8 +1404,9 @@ fn zernike_radial_ratio_example() {
     let mut plain_out = 0.0;
     let mut form_out = 0.0;
     // SAFETY: each output has its own valid scalar storage.
-    let status =
-        unsafe { rm_orthopoly_zernike_radial(2, 0, 0.5, &mut plain_out, core::ptr::null_mut()) };
+    let status = unsafe {
+        rm_orthopoly_zernike_radial(2, 0, 0.5, &raw mut plain_out, core::ptr::null_mut())
+    };
     assert_eq!(status, 0);
     // SAFETY: each output has its own valid scalar storage.
     let status = unsafe {
@@ -1369,7 +1414,7 @@ fn zernike_radial_ratio_example() {
             2,
             0,
             RmRatio { num: 1, den: 2 },
-            &mut form_out,
+            &raw mut form_out,
             core::ptr::null_mut(),
         )
     };
@@ -1381,12 +1426,14 @@ fn zernike_radial_i64_example() {
     let mut plain_out = 0.0;
     let mut form_out = 0.0;
     // SAFETY: each output has its own valid scalar storage.
-    let status =
-        unsafe { rm_orthopoly_zernike_radial(2, 0, 0.0, &mut plain_out, core::ptr::null_mut()) };
+    let status = unsafe {
+        rm_orthopoly_zernike_radial(2, 0, 0.0, &raw mut plain_out, core::ptr::null_mut())
+    };
     assert_eq!(status, 0);
     // SAFETY: each output has its own valid scalar storage.
-    let status =
-        unsafe { rm_orthopoly_zernike_radial_i64(2, 0, 0, &mut form_out, core::ptr::null_mut()) };
+    let status = unsafe {
+        rm_orthopoly_zernike_radial_i64(2, 0, 0, &raw mut form_out, core::ptr::null_mut())
+    };
     assert_eq!(status, 0);
     assert_eq!(plain_out, form_out);
 }
@@ -1402,8 +1449,8 @@ fn zernike_radial_with_derivative_ratio_example() {
             2,
             0,
             0.5,
-            &mut plain_value,
-            &mut plain_derivative,
+            &raw mut plain_value,
+            &raw mut plain_derivative,
             core::ptr::null_mut(),
         )
     };
@@ -1414,8 +1461,8 @@ fn zernike_radial_with_derivative_ratio_example() {
             2,
             0,
             RmRatio { num: 1, den: 2 },
-            &mut form_value,
-            &mut form_derivative,
+            &raw mut form_value,
+            &raw mut form_derivative,
             core::ptr::null_mut(),
         )
     };
@@ -1435,8 +1482,8 @@ fn zernike_radial_with_derivative_i64_example() {
             2,
             0,
             0.0,
-            &mut plain_value,
-            &mut plain_derivative,
+            &raw mut plain_value,
+            &raw mut plain_derivative,
             core::ptr::null_mut(),
         )
     };
@@ -1447,8 +1494,8 @@ fn zernike_radial_with_derivative_i64_example() {
             2,
             0,
             0,
-            &mut form_value,
-            &mut form_derivative,
+            &raw mut form_value,
+            &raw mut form_derivative,
             core::ptr::null_mut(),
         )
     };
@@ -1461,8 +1508,9 @@ fn zernike_ratio_example() {
     let mut plain_out = 0.0;
     let mut form_out = 0.0;
     // SAFETY: each output has its own valid scalar storage.
-    let status =
-        unsafe { rm_orthopoly_zernike(2, 0, 1.0, 0.3, 0, &mut plain_out, core::ptr::null_mut()) };
+    let status = unsafe {
+        rm_orthopoly_zernike(2, 0, 1.0, 0.3, 0, &raw mut plain_out, core::ptr::null_mut())
+    };
     assert_eq!(status, 0);
     // SAFETY: each output has its own valid scalar storage.
     let status = unsafe {
@@ -1472,7 +1520,7 @@ fn zernike_ratio_example() {
             RmRatio { num: 1, den: 1 },
             RmRatio { num: 3, den: 10 },
             0,
-            &mut form_out,
+            &raw mut form_out,
             core::ptr::null_mut(),
         )
     };
@@ -1484,12 +1532,14 @@ fn zernike_i64_example() {
     let mut plain_out = 0.0;
     let mut form_out = 0.0;
     // SAFETY: each output has its own valid scalar storage.
-    let status =
-        unsafe { rm_orthopoly_zernike(2, 0, 1.0, 0.0, 0, &mut plain_out, core::ptr::null_mut()) };
+    let status = unsafe {
+        rm_orthopoly_zernike(2, 0, 1.0, 0.0, 0, &raw mut plain_out, core::ptr::null_mut())
+    };
     assert_eq!(status, 0);
     // SAFETY: each output has its own valid scalar storage.
-    let status =
-        unsafe { rm_orthopoly_zernike_i64(2, 0, 1, 0, 0, &mut form_out, core::ptr::null_mut()) };
+    let status = unsafe {
+        rm_orthopoly_zernike_i64(2, 0, 1, 0, 0, &raw mut form_out, core::ptr::null_mut())
+    };
     assert_eq!(status, 0);
     assert_eq!(plain_out, form_out);
 }
@@ -1509,9 +1559,9 @@ fn zernike_with_gradient_ratio_example() {
             0.5,
             0.25,
             0,
-            &mut plain_value,
-            &mut plain_dx,
-            &mut plain_dy,
+            &raw mut plain_value,
+            &raw mut plain_dx,
+            &raw mut plain_dy,
             core::ptr::null_mut(),
         )
     };
@@ -1524,9 +1574,9 @@ fn zernike_with_gradient_ratio_example() {
             RmRatio { num: 1, den: 2 },
             RmRatio { num: 1, den: 4 },
             0,
-            &mut form_value,
-            &mut form_dx,
-            &mut form_dy,
+            &raw mut form_value,
+            &raw mut form_dx,
+            &raw mut form_dy,
             core::ptr::null_mut(),
         )
     };
@@ -1551,9 +1601,9 @@ fn zernike_with_gradient_i64_example() {
             0.0,
             0.0,
             0,
-            &mut plain_value,
-            &mut plain_dx,
-            &mut plain_dy,
+            &raw mut plain_value,
+            &raw mut plain_dx,
+            &raw mut plain_dy,
             core::ptr::null_mut(),
         )
     };
@@ -1566,9 +1616,9 @@ fn zernike_with_gradient_i64_example() {
             0,
             0,
             0,
-            &mut form_value,
-            &mut form_dx,
-            &mut form_dy,
+            &raw mut form_value,
+            &raw mut form_dx,
+            &raw mut form_dy,
             core::ptr::null_mut(),
         )
     };

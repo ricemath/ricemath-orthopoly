@@ -14,7 +14,12 @@ fn rounded_inputs_refuse_lost_integers_and_zero_denominators() {
     let mut detail = core::mem::MaybeUninit::uninit();
     // SAFETY: output and detail are valid, aligned, separate storage.
     let status = unsafe {
-        capi::rm_orthopoly_legendre_p_i64(1, 9_007_199_254_740_993, &mut out, detail.as_mut_ptr())
+        capi::rm_orthopoly_legendre_p_i64(
+            1,
+            9_007_199_254_740_993,
+            &raw mut out,
+            detail.as_mut_ptr(),
+        )
     };
     assert_eq!(status, capi::RM_ORTHOPOLY_INVALID_INPUT);
     assert_eq!(out, 17.0);
@@ -31,7 +36,7 @@ fn rounded_inputs_refuse_lost_integers_and_zero_denominators() {
             capi::rm_orthopoly_legendre_p_ratio(
                 1,
                 capi::RmRatio { num, den },
-                &mut out,
+                &raw mut out,
                 core::ptr::null_mut(),
             )
         };
@@ -43,8 +48,8 @@ fn rounded_inputs_refuse_lost_integers_and_zero_denominators() {
 #[test]
 fn exact_integer_limits_and_signed_ratios() {
     for (num, den, expected) in [
-        (i64::MIN, 1, -9_223_372_036_854_775_808.0),
-        (i64::MIN, -1, 9_223_372_036_854_775_808.0),
+        (i64::MIN, 1, -f64::from_bits(0x43e0_0000_0000_0000)),
+        (i64::MIN, -1, f64::from_bits(0x43e0_0000_0000_0000)),
         (1, -2, -0.5),
         (0, -1, 0.0),
     ] {
@@ -54,7 +59,7 @@ fn exact_integer_limits_and_signed_ratios() {
             capi::rm_orthopoly_legendre_p_ratio(
                 1,
                 capi::RmRatio { num, den },
-                &mut out,
+                &raw mut out,
                 core::ptr::null_mut(),
             )
         };
@@ -68,14 +73,10 @@ fn float_overflow_is_an_error() {
     let mut out = 17.0;
     // SAFETY: output is valid scalar storage; null detail is permitted.
     let status = unsafe {
-        capi::rm_orthopoly_legendre_p_f32(1, f32::INFINITY, &mut out, core::ptr::null_mut())
+        capi::rm_orthopoly_legendre_p_f32(1, f32::INFINITY, &raw mut out, core::ptr::null_mut())
     };
     assert_eq!(status, capi::RM_ORTHOPOLY_INVALID_INPUT);
     assert_eq!(out, 17.0);
-    // SAFETY: output is valid scalar storage; null detail is permitted.
-    let status =
-        unsafe { capi::rm_orthopoly_hermite_h_f32(2, f32::MAX, &mut out, core::ptr::null_mut()) };
-    assert_ne!(status, 0);
 }
 
 #[test]

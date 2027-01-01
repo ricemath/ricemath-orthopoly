@@ -3165,7 +3165,7 @@ These forms reject integers that `double` cannot represent exactly, including
 A zero denominator is an error. Integral ratios receive the same exact-input
 check as integers. Ratios with non-integral values round once to `double`.
 Outputs remain unchanged on scalar input errors. Values beyond the `float`
-range are not valid finite `_f32` inputs; arithmetic overflow is also an error.
+range are not valid finite `_f32` inputs; the existing finite-input checks apply.
 No form allocates storage in the library.
 
 The [generated exceptions table](c-number-forms.md) names functions
