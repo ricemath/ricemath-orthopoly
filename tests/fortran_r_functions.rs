@@ -168,8 +168,10 @@ fn gate_runs_fortran_tests() {
 #[test]
 fn edge_inputs_in_fortran_tests() {
     // Given the Fortran tests, when read, then they replay fixtures and cover error inputs.
-    assert!(read("fortran/test/test_fixtures.f90")
-        .to_lowercase()
-        .contains("fixtures"));
+    assert!(
+        read("fortran/test/test_fixtures.f90")
+            .to_lowercase()
+            .contains("fixtures")
+    );
     assert_ne!(read("fortran/test/test_errors.f90"), "");
 }
