@@ -56,8 +56,13 @@ fn uncertainty_scope_covers_public_functions() -> Fallible {
     let doc = fs::read_to_string(root.join("docs/uncertainty-scope.md"))?;
     for key in signatures(root)?
         .keys()
-        // The `uncertain` module holds the new uncertain forms, not plain functions.
-        .filter(|key| key.starts_with("rust|") && !key.starts_with("rust|uncertain::"))
+        // These modules hold uncertainty forms rather than plain functions.
+        .filter(|key| {
+            key.starts_with("rust|")
+                && !["uncertain", "uncertain_rest", "uncertain_zernike"]
+                    .iter()
+                    .any(|module| key.starts_with(&format!("rust|{module}::")))
+        })
     {
         let name = key.strip_prefix("rust|").ok_or("Rust key")?;
         let prefix = format!("| `{name}` | ");
@@ -102,5 +107,19 @@ fn libm_is_pinned_to_the_one_version_in_every_manifest() -> Fallible {
         }
     }
     assert!(checked >= 1, "no manifest names libm");
+    Ok(())
+}
+
+#[test]
+fn generated_and_handwritten_uncertainty_signatures_are_inventoried() -> Fallible {
+    // Given path-based and ordinary modules, when inventoried, then both retain their public names.
+    let actual = signatures(Path::new(env!("CARGO_MANIFEST_DIR")))?;
+    for key in [
+        "rust|uncertain_rest::assoc_legendre_p_u",
+        "rust|uncertain_rest::zernike_u",
+        "rust|uncertain_zernike::zernike_wavefront_u",
+    ] {
+        assert!(actual.contains_key(key), "missing signature: {key}");
+    }
     Ok(())
 }
