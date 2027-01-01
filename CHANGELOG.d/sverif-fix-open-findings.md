@@ -1,0 +1,1 @@
+- Record the disposition and source-specific blockers for the remaining independent-check citation finding; request permitted DLMF text copies for an offline continuation without claiming a source read.
