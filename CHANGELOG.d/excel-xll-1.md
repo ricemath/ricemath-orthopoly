@@ -1,0 +1,2 @@
+- Added Excel XLL adapters for associated Legendre functions, spherical harmonics, Zernike evaluation and fitting, and family and version helpers; documented all 30 functions and added regression coverage.
+- Audit Excel Office.js and XLL exports in separate coverage columns, with strict checks for each add-in inventory.

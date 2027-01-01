@@ -201,3 +201,45 @@ test_that("R replays the recurrence rows and rejects invalid input", {
   expect_error(op_recurrence_coefficients_propagate("jacobi", 1, 0.5, 0.25, -1, 0), class = "ricemath_orthopoly_bad_std_dev")
   expect_error(op_recurrence_coefficients_u("laguerre", 2, Lin(0.5, -1)), class = "ricemath_orthopoly_bad_std_dev")
 })
+
+# Given the oracle gradient rows, when the numeric derivative propagation API runs,
+# then every family returns both values, standard deviations and gradients.
+test_that("numeric derivative propagation replays every family", {
+  seen <- character(0)
+  for (row in reference_rows()) {
+    if (startsWith(row$name, "recurrence_")) next
+    a <- split_args(row$inputs)
+    r <- suppressWarnings(op_eval_derivative_propagate(
+      row$name, row$n, a$x, a$params, std_x = STD,
+      std_params = rep(STD, length(a$params))))
+    field <- if (row$output == "value") "value" else "derivative"
+    got <- r[[field]]
+    expect_identical(got$value, unname(op_eval_derivative(row$name, row$n, a$x, a$params)[field]))
+    expect_equal(unname(got$gradient), row$grad, tolerance = 1e-8)
+    expect_equal(got$std_dev, sqrt(sum((row$grad * STD)^2)), tolerance = 1e-8)
+    expect_identical(names(got$gradient), c(ricemathorthopoly:::.names[[row$name]], "x"))
+    seen <- union(seen, row$name)
+  }
+  expect_setequal(seen, names(ricemathorthopoly:::.names))
+})
+
+test_that("numeric derivative propagation validates inputs and correlations", {
+  call <- function(...) op_eval_derivative_propagate("jacobi_p", 3, 0.3, c(0.5, 1), ...)
+  independent <- call(std_x = 0.01, std_params = c(0.02, 0.03))
+  corr <- matrix(c(1, 0.4, -0.2, 0.4, 1, 0.1, -0.2, 0.1, 1), 3)
+  linked <- call(std_x = 0.01, std_params = c(0.02, 0.03), corr = corr)
+  for (field in c("value", "derivative")) {
+    g <- linked[[field]]$gradient * c(0.02, 0.03, 0.01)
+    expect_equal(linked[[field]]$std_dev, sqrt(sum(g * as.vector(corr %*% g))))
+    expect_identical(linked[[field]]$value, independent[[field]]$value)
+    expect_identical(call()[[field]]$std_dev, 0)
+  }
+  expect_error(call(std_x = -1), class = "ricemath_orthopoly_bad_std_dev")
+  expect_error(call(std_params = 0.1), class = "ricemath_orthopoly_type_error")
+  expect_error(call(corr = diag(2)), class = "ricemath_orthopoly_error")
+  expect_error(call(corr = matrix(2, 3, 3)), class = "ricemath_orthopoly_bad_correlation")
+  expect_error(op_eval_derivative_propagate("legendre_p", -1, 0), class = "ricemath_orthopoly_error")
+  expect_error(op_eval_derivative_propagate("legendre_p", Lin(2, 0.1), 0), class = "ricemath_orthopoly_type_error")
+  near <- op_eval_derivative_propagate("gen_laguerre_l", 2, 0.3, -0.95, std_params = 0.1)
+  expect_true(any(vapply(near, function(f) bitwAnd(f$note, 255L) == 1L, NA)))
+})

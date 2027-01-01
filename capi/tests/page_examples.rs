@@ -111,6 +111,10 @@ fn page_has_a_section_for_each_function_of_the_header() {
         std::fs::read_to_string(root.join("capi/include/ricemath_orthopoly.h")).expect("header");
     let mut count = 0;
     for l in header.lines() {
+        // Generated forms share the plain function's section and Number types.
+        if l.contains("_ratio(") || l.contains("_i64(") {
+            continue;
+        }
         let Some(rest) = l.split("rm_orthopoly_").nth(1) else {
             continue;
         };

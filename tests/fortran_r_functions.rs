@@ -42,6 +42,57 @@ fn read(p: &str) -> String {
     fs::read_to_string(root().join(p)).unwrap()
 }
 
+fn r_alias_exported(short: &str, coverage: &str, namespace: &str) -> bool {
+    coverage.lines().any(|line| {
+        let cells: Vec<_> = line.split('|').map(str::trim).collect();
+        if cells.len() != 5 || cells[1] != "r" || cells[2] != short {
+            return false;
+        }
+        let Some(call) = cells[3].strip_prefix("the name is `") else {
+            return false;
+        };
+        let Some((name, _)) = call.split_once('(') else {
+            return false;
+        };
+        namespace
+            .split(|c: char| !(c.is_alphanumeric() || c == '_'))
+            .any(|export| export == name)
+    })
+}
+
+#[test]
+fn r_alias_requires_exact_function_and_export() {
+    // Given alias rows, when checked, then only the exact R row with an exported name counts.
+    let row = "| r | chebyshev_t_with_derivative | the name is `op_eval_derivative(fn, n, x)` |";
+    let namespace = "export(op_eval_derivative)";
+    assert!(r_alias_exported(
+        "chebyshev_t_with_derivative",
+        row,
+        namespace
+    ));
+    assert!(!r_alias_exported("chebyshev_t", row, namespace));
+    assert!(!r_alias_exported(
+        "chebyshev_t_with_derivative_u",
+        row,
+        namespace
+    ));
+    assert!(!r_alias_exported(
+        "chebyshev_t_with_derivative",
+        row,
+        "export(op_eval_derivative_extra)"
+    ));
+    assert!(!r_alias_exported(
+        "chebyshev_t_with_derivative",
+        &row.replace("| r |", "| go |"),
+        namespace
+    ));
+    assert!(!r_alias_exported(
+        "chebyshev_t_with_derivative",
+        &row.replace("the name is", "not written:"),
+        namespace
+    ));
+}
+
 #[test]
 fn fortran_functions_complete() {
     // Given the C headers, when compared with the Fortran module, then each name is bound or reasoned.
@@ -50,16 +101,22 @@ fn fortran_functions_complete() {
     let names = c_names();
     assert!(names.len() > 150, "{}", names.len());
     assert!(readme.contains(NO_FORTRAN_U_REASON));
-    for n in names {
+    for n in &names {
         let short = n.strip_prefix("rm_orthopoly_").unwrap();
         let bound = src.contains(&format!("name='{n}'")) || src.contains(&format!("name=\"{n}\""));
         let base = short
             .replace("_f32_u", "_u")
             .replace("_propagate_f32", "_propagate");
-        let reasoned = (short.ends_with("_u")
-            || short.ends_with("_propagate")
-            || short.ends_with("_propagate_f32"))
-            && readme.contains(&base);
+        let deferred_form = ["_ratio", "_i64"].iter().any(|suffix| {
+            n.strip_suffix(suffix)
+                .is_some_and(|base| names.iter().any(|name| name == base))
+        }) && readme
+            .contains("the forms of this language come with its own task");
+        let reasoned = deferred_form
+            || (short.ends_with("_u")
+                || short.ends_with("_propagate")
+                || short.ends_with("_propagate_f32"))
+                && readme.contains(&base);
         assert!(bound || reasoned, "{n}");
     }
 }
@@ -69,16 +126,30 @@ fn r_functions_complete() {
     // Given the C headers, when compared with the R package, then each name is reasoned or an R function.
     let readme = read("r/README.md");
     let ns = read("r/NAMESPACE");
+    let special = read("r/src/special.c");
+    let coverage = read("docs/language-coverage.md");
     assert!(readme.contains(NO_R_REASON));
     let at = readme.find("Not in this language:").unwrap();
     let absent = &readme[at..];
-    for n in c_names() {
+    let names = c_names();
+    for n in &names {
         let short = n.strip_prefix("rm_orthopoly_").unwrap();
         let base = short.replace("_f32", "");
         let base = base.as_str();
         let r_fn = format!("op_{base}");
         let info = ["version", "max_order", "status_name", "note_text"].contains(&base);
-        let listed = absent.contains(base) || ns.contains(&r_fn) || info;
+        let deferred_form = ["_ratio", "_i64"].iter().any(|suffix| {
+            n.strip_suffix(suffix)
+                .is_some_and(|base| names.iter().any(|name| name == base))
+        }) && absent
+            .contains("the forms of this language come with its own task");
+        let bound = special.contains(&format!("{n}("));
+        let listed = deferred_form
+            || absent.contains(base)
+            || ns.contains(&r_fn)
+            || info
+            || bound
+            || r_alias_exported(base, &coverage, &ns);
         assert!(listed, "{n}");
     }
 }

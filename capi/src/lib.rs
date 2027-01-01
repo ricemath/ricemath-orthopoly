@@ -9,9 +9,13 @@
 pub mod measured;
 pub mod special;
 pub use special::*;
+pub mod number_forms;
+mod number_forms_generated;
 pub mod uncertain;
 use core::ffi::c_char;
 use core::panic::AssertUnwindSafe;
+pub use number_forms::RmRatio;
+pub use number_forms_generated::*;
 use ricemath_orthopoly::{Error, Family, Float};
 use std::panic::catch_unwind;
 macro_rules! codes {

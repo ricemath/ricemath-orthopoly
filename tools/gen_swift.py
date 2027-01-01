@@ -104,6 +104,9 @@ def read_headers() -> list[CFunc]:
     for kind, name in HEADERS:
         text = re.sub(r"/\*.*?\*/", "", (INC / name).read_text(encoding="utf-8"), flags=re.DOTALL)
         for ret, fname, args in FN_RE.findall(text):
+            # The forms of this language come with its own task.
+            if fname.endswith(("_ratio", "_i64")) and fname.rsplit("_", 1)[0] + "(" in text:
+                continue
             if ret != "int32_t":
                 continue
             plist = [] if args.strip() == "void" else [parse_param(a) for a in args.split(",")]

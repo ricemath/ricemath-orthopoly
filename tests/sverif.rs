@@ -497,6 +497,71 @@ fn fresh_gauss_orders_both_precisions() {
     fresh_gauss::<f32>();
 }
 
+fn binding_report_marker(name: &str, header: &str) -> String {
+    if let Some(suffix) = ["_ratio", "_i64"]
+        .into_iter()
+        .find(|suffix| name.ends_with(suffix))
+    {
+        let plain = name.strip_suffix(suffix).unwrap();
+        assert!(
+            header.contains(&format!("int32_t {plain}(")),
+            "{name}: number form has no plain C declaration"
+        );
+        format!("`*{suffix}`")
+    } else {
+        format!("`{}`", name.strip_suffix("_f32").unwrap_or(name))
+    }
+}
+
+// Given number forms, when matched to the audit, then only declared plain
+// functions can use a form row, and other suffixes retain their own name.
+#[test]
+fn number_form_audit_requires_plain_declaration() {
+    let header = "int32_t rm_orthopoly_legendre_p(size_t n, double x);";
+    for suffix in ["_ratio", "_i64"] {
+        let name = format!("rm_orthopoly_legendre_p{suffix}");
+        assert_eq!(binding_report_marker(&name, header), format!("`*{suffix}`"));
+        assert!(std::panic::catch_unwind(|| binding_report_marker(&name, "")).is_err());
+    }
+    for (name, expected) in [
+        ("rm_orthopoly_legendre_p_f32", "`rm_orthopoly_legendre_p`"),
+        ("rm_orthopoly_unknown", "`rm_orthopoly_unknown`"),
+        (
+            "rm_orthopoly_legendre_p_exact",
+            "`rm_orthopoly_legendre_p_exact`",
+        ),
+    ] {
+        assert_eq!(binding_report_marker(name, header), expected);
+    }
+}
+
+// Check one report row against the ten binding dispositions and the Excel exports.
+fn check_binding_row(name: &str, base: &str, row: &str, functions: &str, udfs: &str) {
+    let cells: Vec<_> = row.split('|').map(str::trim).collect();
+    assert_eq!(
+        cells.len(),
+        13,
+        "{name}: expected ten binding dispositions (both precisions)"
+    );
+    assert!(
+        cells[2..12]
+            .iter()
+            .all(|cell| ["R", "N", "U"].contains(cell)),
+        "{name}: unknown binding disposition"
+    );
+    // Each Excel column must agree with its own add-in exports.
+    let short = base.strip_prefix("rm_orthopoly_").unwrap();
+    let office = functions.contains(&format!("export function {short}("));
+    let xll = udfs.contains(&format!("UDF({short},"));
+    for (column, exported, binding) in [(10, office, "Excel Office.js"), (11, xll, "Excel XLL")] {
+        let expected = if exported { "R" } else { "N" };
+        assert_eq!(
+            cells[column], expected,
+            "{name}: wrong {binding} disposition"
+        );
+    }
+}
+
 // Given each binding's replay source, when its inventory guard is inspected,
 // then the report accounts for every C declaration and status, including gaps.
 #[test]
@@ -505,47 +570,25 @@ fn binding_replays_have_inventory_guards_and_named_gaps() {
     let read = |path: &str| std::fs::read_to_string(root.join(path)).unwrap();
     let report = read("docs/sverif/report.md");
     let header = read("capi/include/ricemath_orthopoly.h");
-    let functions = read("excel/src/functions.ts");
+    let functions = format!(
+        "{}\n{}",
+        read("excel/src/functions.ts"),
+        read("excel/src/legendre_zernike.ts")
+    );
     let udfs = read("excel-xll/src/udf_list.h");
-    assert!(report.contains("| MATLAB | Office.js | XLL |"));
+    assert!(report.contains("| MATLAB | Excel Office.js | Excel XLL |"));
     let mut declarations = 0;
     for line in header.lines().filter(|line| !line.starts_with("/*")) {
         if let Some(start) = line.find("rm_orthopoly_") {
             let tail = &line[start..];
             if let Some((name, _)) = tail.split_once('(') {
                 let base = name.strip_suffix("_f32").unwrap_or(name);
-                let marker = format!("`{base}`");
+                let marker = binding_report_marker(name, &header);
                 let row = report
                     .lines()
                     .find(|row| row.starts_with("| ") && row.contains(&marker))
                     .unwrap_or_else(|| panic!("unaccounted binding function {name}"));
-                let cells: Vec<_> = row.split('|').map(str::trim).collect();
-                assert_eq!(
-                    cells.len(),
-                    13,
-                    "{name}: expected ten binding dispositions (both precisions)"
-                );
-                assert!(
-                    cells[2..12]
-                        .iter()
-                        .all(|cell| ["R", "N", "U"].contains(cell)),
-                    "{name}: unknown binding disposition"
-                );
-                // Each add-in's disposition must agree with its own exports.
-                let short = base.strip_prefix("rm_orthopoly_").unwrap();
-                let office = functions.contains(&format!("export function {short}("));
-                let xll = udfs.contains(&format!("UDF({short},"));
-                let disposition = ["N", "R"];
-                assert_eq!(
-                    cells[10],
-                    disposition[usize::from(office)],
-                    "{name}: wrong Office.js disposition"
-                );
-                assert_eq!(
-                    cells[11],
-                    disposition[usize::from(xll)],
-                    "{name}: wrong XLL disposition"
-                );
+                check_binding_row(name, base, row, &functions, &udfs);
                 declarations += 1;
             }
         }
@@ -2101,6 +2144,76 @@ fn fresh_discrete_measures_both_precisions() {
 fn source(path: &str) -> String {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     std::fs::read_to_string(root.join(path)).unwrap()
+}
+
+// Given the latest finding and citation tables, when offline follow-ups are read,
+// then every finding has evidence or a blocker, and every unread DLMF citation
+// names the page and comparison needed to finish the independent source read.
+#[test]
+fn open_findings_have_actionable_offline_dispositions() {
+    let followups = source("docs/sverif/followups.md");
+    let report = source("docs/sverif/report.md");
+    for finding in ["F1", "F2", "F3", "F4 / D6.2", "F5", "F6", "Binding GAPs"] {
+        let marker = format!("| {finding} |");
+        let row = followups
+            .lines()
+            .find(|line| line.starts_with(&marker))
+            .unwrap_or_else(|| panic!("{finding}: missing disposition"));
+        let cells: Vec<_> = row.split('|').map(str::trim).collect();
+        assert_eq!(cells.len(), 5, "{finding}: malformed disposition");
+        assert!(!cells[3].is_empty(), "{finding}: missing proof or reason");
+        if finding == "F4 / D6.2" {
+            assert!(cells[2].contains("cannot be closed"));
+        } else {
+            assert!(cells[2].contains("repaired"));
+        }
+    }
+    let citations = report
+        .split("| Citation in item docs | Files under src/ | Read in this audit |")
+        .nth(1)
+        .unwrap();
+    let mut count = 0;
+    for row in citations
+        .lines()
+        .skip(2)
+        .take_while(|line| line.starts_with('|'))
+    {
+        let cells: Vec<_> = row.split('|').map(str::trim).collect();
+        let label = cells[1];
+        let marker = format!("| {label} |");
+        let disposition = followups
+            .lines()
+            .find(|line| line.starts_with(&marker))
+            .unwrap_or_else(|| panic!("{label}: missing citation blocker"));
+        assert!(cells[3].contains("unread"), "{label}: source read changed");
+        assert!(
+            disposition.contains("unread:"),
+            "{label}: missing unread reason"
+        );
+        let section = if label.starts_with("3.5.") {
+            Some("3.5")
+        } else if label.starts_with("18.9.") || label == "Table 18.9.1" {
+            Some("18.9")
+        } else if label == "Table 18.3.1" {
+            Some("18.3")
+        } else {
+            None
+        };
+        if let Some(section) = section {
+            assert!(
+                disposition.contains(&format!("https://dlmf.nist.gov/{section}")),
+                "{label}: missing DLMF page address"
+            );
+            assert!(
+                disposition.contains("compare"),
+                "{label}: missing comparison"
+            );
+        }
+        count += 1;
+    }
+    assert!(count > 0, "citation audit table is empty");
+    assert!(!followups.contains("NEEDS_INPUT.json"));
+    assert!(!followups.contains("requested."));
 }
 
 fn core_files() -> Vec<String> {

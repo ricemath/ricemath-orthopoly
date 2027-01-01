@@ -1,0 +1,1 @@
+- Correct the offline independent-check follow-ups: give every unread DLMF citation its page address and required comparison, refresh the generated citation inventory, retain paper/book blockers, and remove stale pending-fetch claims. Add a regression that fails when the actionable citation dispositions are missing; no numerical result or citation read status changes.
