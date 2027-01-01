@@ -9,11 +9,13 @@ use num_core::measured::{Measured, Uncertain};
 
 /// [`assoc_legendre_p`](crate::assoc_legendre::assoc_legendre_p) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences
+/// that are checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite
+/// or is different on the two sides.
 ///
 /// # Usage
 /// ```
@@ -49,11 +51,13 @@ pub fn assoc_legendre_p_u<T: Float>(
 
 /// [`assoc_legendre_p_orthonormal`](crate::assoc_legendre::assoc_legendre_p_orthonormal) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences
+/// that are checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite
+/// or is different on the two sides.
 ///
 /// # Usage
 /// ```
@@ -89,11 +93,13 @@ pub fn assoc_legendre_p_orthonormal_u<T: Float>(
 
 /// [`assoc_legendre_p_schmidt`](crate::assoc_legendre::assoc_legendre_p_schmidt) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences
+/// that are checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite
+/// or is different on the two sides.
 ///
 /// # Usage
 /// ```
@@ -129,11 +135,13 @@ pub fn assoc_legendre_p_schmidt_u<T: Float>(
 
 /// [`assoc_legendre_p_with_dtheta`](crate::assoc_legendre::assoc_legendre_p_with_dtheta) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences
+/// that are checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite
+/// or is different on the two sides.
 ///
 /// # Usage
 /// ```
@@ -174,11 +182,13 @@ pub fn assoc_legendre_p_with_dtheta_u<T: Float>(
 
 /// [`assoc_legendre_p_orthonormal_with_dtheta`](crate::assoc_legendre::assoc_legendre_p_orthonormal_with_dtheta) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences
+/// that are checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite
+/// or is different on the two sides.
 ///
 /// # Usage
 /// ```
@@ -226,11 +236,13 @@ pub fn assoc_legendre_p_orthonormal_with_dtheta_u<T: Float>(
 
 /// [`assoc_legendre_p_schmidt_with_dtheta`](crate::assoc_legendre::assoc_legendre_p_schmidt_with_dtheta) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences
+/// that are checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite
+/// or is different on the two sides.
 ///
 /// # Usage
 /// ```
@@ -272,11 +284,13 @@ pub fn assoc_legendre_p_schmidt_with_dtheta_u<T: Float>(
 
 /// [`complex_spherical_harmonic`](crate::assoc_legendre::complex_spherical_harmonic) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences
+/// that are checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite
+/// or is different on the two sides.
 ///
 /// # Usage
 /// ```
@@ -319,11 +333,13 @@ pub fn complex_spherical_harmonic_u<T: Float>(
 
 /// [`real_spherical_harmonic`](crate::assoc_legendre::real_spherical_harmonic) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences
+/// that are checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite
+/// or is different on the two sides.
 ///
 /// # Usage
 /// ```
@@ -361,11 +377,13 @@ pub fn real_spherical_harmonic_u<T: Float>(
 
 /// [`chebyshev_u`](crate::chebyshev::chebyshev_u) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences
+/// that are checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite
+/// or is different on the two sides.
 ///
 /// # Usage
 /// ```
@@ -396,11 +414,13 @@ pub fn chebyshev_u_u<T: Float>(n: usize, x: Measured<T>) -> Result<Uncertain<T>,
 
 /// [`zernike_radial`](crate::zernike::zernike_radial) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences
+/// that are checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite
+/// or is different on the two sides.
 ///
 /// # Usage
 /// ```
@@ -435,11 +455,13 @@ pub fn zernike_radial_u<T: Float>(
 
 /// [`zernike_radial_with_derivative`](crate::zernike::zernike_radial_with_derivative) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences
+/// that are checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite
+/// or is different on the two sides.
 ///
 /// # Usage
 /// ```
@@ -479,11 +501,13 @@ pub fn zernike_radial_with_derivative_u<T: Float>(
 
 /// [`zernike`](crate::zernike::zernike) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences
+/// that are checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite
+/// or is different on the two sides.
 ///
 /// # Usage
 /// ```
