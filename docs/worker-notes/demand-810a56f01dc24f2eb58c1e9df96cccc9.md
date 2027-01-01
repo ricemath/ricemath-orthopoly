@@ -3,3 +3,4 @@ I will preserve the existing API and fixtures and fix only task-related gaps.
 I will run focused C tests, generator checks and required lint checks; the factory runs the full gate.
 The C API already exposes native f32 calls but has no ratio or integer forms. I am checking the shared list and generator interfaces before adding generated exports.
 Generated scalar ratio and integer exports now use checked conversions; list and structured exceptions are generated on the C page. Next: generator execution, boundary tests and dependent-language checks.
+- 2027-01-01T02:22:21Z launcher: no commit for 60 s; 212 s elapsed. Files changed so far: capi/include/ricemath_orthopoly.h, capi/src/lib.rs, capi/src/number_forms.rs, capi/src/number_forms_generated.rs, capi/tests/number_forms.rs, capi/tests/number_forms_generated.rs, docs/c-number-forms.md, docs/worker-notes/demand-810a56f01dc24f2eb58c1e9df96cccc9.md, tools/gen_c_number_forms.py.
