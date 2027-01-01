@@ -97,6 +97,25 @@ true true
 n 1048577 1048576
 ```
 
+## Associated Legendre functions, spherical harmonics and Zernike terms
+
+These functions follow the C library. `Phase` is `CondonShortley` or `Omitted`. `Normalisation` is `NormUnit` or `NormOrthonormal`. `IndexOrder` is `OrderOsa` or `OrderNoll`. Each one returns an error for an input out of its range.
+
+| Function | In short |
+| --- | --- |
+| `AssocLegendreP`, `AssocLegendrePOrthonormal`, `AssocLegendrePSchmidt` | Tell you the associated Legendre function of degree `l` and order `m` at `x` in [-1, 1], in the plain, orthonormal or Schmidt form. |
+| `AssocLegendrePWithDtheta`, `AssocLegendrePOrthonormalWithDtheta`, `AssocLegendrePSchmidtWithDtheta` | Tell you the value and the slope in the angle `theta` in [0, pi]. |
+| `AssocLegendrePAll`, `AssocLegendrePOrthonormalAll`, `AssocLegendrePSchmidtAll` | Fill a list with every degree up to `lmax` and every order; the place of `l`, `m` is `l*(l+1)/2+m`. |
+| `ComplexSphericalHarmonic`, `RealSphericalHarmonic` | Tell you the spherical harmonic of degree `l` and order `m` (`m` can be negative) at `theta`, `phi`. |
+| `Zernike`, `ZernikeWithGradient` | Tell you the Zernike term of degree `n` and order `m` at `rho`, `theta`, or at `x`, `y` with its slope. |
+| `ZernikeRadial`, `ZernikeRadialWithDerivative` | Tell you the radial part at `rho`, and its slope. |
+| `ZernikeOsaToNm`, `ZernikeNmToOsa`, `ZernikeNollToNm`, `ZernikeNmToNoll` | Change between the OSA or Noll index and the degree and order. |
+| `ZernikeWavefront`, `ZernikeWavefrontWithGradient` | Add the terms of a coefficient list at a point, and give the slope. |
+| `ZernikeFit`, `ZernikeFitWorkLen` | Find the coefficients from points by least squares, and tell the length of the work list. |
+| `ZernikeRms`, `ZernikeRmsTotal` | Tell you the root mean square of the wavefront without or with the piston term. |
+
+`Family.Check`, `Family.Support` and `Family.IsSymmetric` are the methods of a `Family`; they are `family_check`, `family_support` and `family_is_symmetric` of the C library.
+
 ## Functions
 
 Every function is generic over the type `T`, which is `float32` or `float64`. Each family has three forms: one value (`LegendreP`), the value and the slope (`LegendrePWithDerivative`), and a whole slice of orders (`LegendrePAll`). Click a name to go to its section.
