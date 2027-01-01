@@ -2,6 +2,25 @@
 //! Every generated form agrees with the plain C export.
 use ricemath_orthopoly_capi::*;
 #[test]
+fn assoc_legendre_p_f32_example() {
+    let mut plain_out = 0.0;
+    let mut form_out = 0.0;
+    // SAFETY: each output has its own valid scalar storage.
+    let status = unsafe {
+        rm_orthopoly_assoc_legendre_p(2, 0, 0.5, 0, &raw mut plain_out, core::ptr::null_mut())
+    };
+    assert_eq!(status, 0);
+    // SAFETY: each output has its own valid scalar storage.
+    let status = unsafe {
+        rm_orthopoly_assoc_legendre_p_f32(2, 0, 0.5, 0, &raw mut form_out, core::ptr::null_mut())
+    };
+    assert_eq!(status, 0);
+    assert!(
+        (plain_out - f64::from(form_out)).abs()
+            <= 512.0 * f64::from(f32::EPSILON) * plain_out.abs().max(1.0)
+    );
+}
+#[test]
 fn assoc_legendre_p_ratio_example() {
     let mut plain_out = 0.0;
     let mut form_out = 0.0;
@@ -39,6 +58,39 @@ fn assoc_legendre_p_i64_example() {
     };
     assert_eq!(status, 0);
     assert_eq!(plain_out, form_out);
+}
+#[test]
+fn assoc_legendre_p_orthonormal_f32_example() {
+    let mut plain_out = 0.0;
+    let mut form_out = 0.0;
+    // SAFETY: each output has its own valid scalar storage.
+    let status = unsafe {
+        rm_orthopoly_assoc_legendre_p_orthonormal(
+            0,
+            0,
+            0.3,
+            1,
+            &raw mut plain_out,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, 0);
+    // SAFETY: each output has its own valid scalar storage.
+    let status = unsafe {
+        rm_orthopoly_assoc_legendre_p_orthonormal_f32(
+            0,
+            0,
+            0.3,
+            1,
+            &raw mut form_out,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, 0);
+    assert!(
+        (plain_out - f64::from(form_out)).abs()
+            <= 512.0 * f64::from(f32::EPSILON) * plain_out.abs().max(1.0)
+    );
 }
 #[test]
 fn assoc_legendre_p_orthonormal_ratio_example() {
@@ -101,6 +153,39 @@ fn assoc_legendre_p_orthonormal_i64_example() {
     assert_eq!(plain_out, form_out);
 }
 #[test]
+fn assoc_legendre_p_schmidt_f32_example() {
+    let mut plain_out = 0.0;
+    let mut form_out = 0.0;
+    // SAFETY: each output has its own valid scalar storage.
+    let status = unsafe {
+        rm_orthopoly_assoc_legendre_p_schmidt(
+            2,
+            0,
+            0.5,
+            1,
+            &raw mut plain_out,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, 0);
+    // SAFETY: each output has its own valid scalar storage.
+    let status = unsafe {
+        rm_orthopoly_assoc_legendre_p_schmidt_f32(
+            2,
+            0,
+            0.5,
+            1,
+            &raw mut form_out,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, 0);
+    assert!(
+        (plain_out - f64::from(form_out)).abs()
+            <= 512.0 * f64::from(f32::EPSILON) * plain_out.abs().max(1.0)
+    );
+}
+#[test]
 fn assoc_legendre_p_schmidt_ratio_example() {
     let mut plain_out = 0.0;
     let mut form_out = 0.0;
@@ -159,6 +244,47 @@ fn assoc_legendre_p_schmidt_i64_example() {
     };
     assert_eq!(status, 0);
     assert_eq!(plain_out, form_out);
+}
+#[test]
+fn assoc_legendre_p_with_dtheta_f32_example() {
+    let mut plain_value = 0.0;
+    let mut form_value = 0.0;
+    let mut plain_dtheta = 0.0;
+    let mut form_dtheta = 0.0;
+    // SAFETY: each output has its own valid scalar storage.
+    let status = unsafe {
+        rm_orthopoly_assoc_legendre_p_with_dtheta(
+            1,
+            1,
+            0.0,
+            1,
+            &raw mut plain_value,
+            &raw mut plain_dtheta,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, 0);
+    // SAFETY: each output has its own valid scalar storage.
+    let status = unsafe {
+        rm_orthopoly_assoc_legendre_p_with_dtheta_f32(
+            1,
+            1,
+            0.0,
+            1,
+            &raw mut form_value,
+            &raw mut form_dtheta,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, 0);
+    assert!(
+        (plain_value - f64::from(form_value)).abs()
+            <= 512.0 * f64::from(f32::EPSILON) * plain_value.abs().max(1.0)
+    );
+    assert!(
+        (plain_dtheta - f64::from(form_dtheta)).abs()
+            <= 512.0 * f64::from(f32::EPSILON) * plain_dtheta.abs().max(1.0)
+    );
 }
 #[test]
 fn assoc_legendre_p_with_dtheta_ratio_example() {
@@ -231,6 +357,47 @@ fn assoc_legendre_p_with_dtheta_i64_example() {
     assert_eq!(plain_dtheta, form_dtheta);
 }
 #[test]
+fn assoc_legendre_p_orthonormal_with_dtheta_f32_example() {
+    let mut plain_value = 0.0;
+    let mut form_value = 0.0;
+    let mut plain_dtheta = 0.0;
+    let mut form_dtheta = 0.0;
+    // SAFETY: each output has its own valid scalar storage.
+    let status = unsafe {
+        rm_orthopoly_assoc_legendre_p_orthonormal_with_dtheta(
+            0,
+            0,
+            1.0,
+            1,
+            &raw mut plain_value,
+            &raw mut plain_dtheta,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, 0);
+    // SAFETY: each output has its own valid scalar storage.
+    let status = unsafe {
+        rm_orthopoly_assoc_legendre_p_orthonormal_with_dtheta_f32(
+            0,
+            0,
+            1.0,
+            1,
+            &raw mut form_value,
+            &raw mut form_dtheta,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, 0);
+    assert!(
+        (plain_value - f64::from(form_value)).abs()
+            <= 512.0 * f64::from(f32::EPSILON) * plain_value.abs().max(1.0)
+    );
+    assert!(
+        (plain_dtheta - f64::from(form_dtheta)).abs()
+            <= 512.0 * f64::from(f32::EPSILON) * plain_dtheta.abs().max(1.0)
+    );
+}
+#[test]
 fn assoc_legendre_p_orthonormal_with_dtheta_ratio_example() {
     let mut plain_value = 0.0;
     let mut form_value = 0.0;
@@ -301,6 +468,47 @@ fn assoc_legendre_p_orthonormal_with_dtheta_i64_example() {
     assert_eq!(plain_dtheta, form_dtheta);
 }
 #[test]
+fn assoc_legendre_p_schmidt_with_dtheta_f32_example() {
+    let mut plain_value = 0.0;
+    let mut form_value = 0.0;
+    let mut plain_dtheta = 0.0;
+    let mut form_dtheta = 0.0;
+    // SAFETY: each output has its own valid scalar storage.
+    let status = unsafe {
+        rm_orthopoly_assoc_legendre_p_schmidt_with_dtheta(
+            0,
+            0,
+            1.0,
+            1,
+            &raw mut plain_value,
+            &raw mut plain_dtheta,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, 0);
+    // SAFETY: each output has its own valid scalar storage.
+    let status = unsafe {
+        rm_orthopoly_assoc_legendre_p_schmidt_with_dtheta_f32(
+            0,
+            0,
+            1.0,
+            1,
+            &raw mut form_value,
+            &raw mut form_dtheta,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, 0);
+    assert!(
+        (plain_value - f64::from(form_value)).abs()
+            <= 512.0 * f64::from(f32::EPSILON) * plain_value.abs().max(1.0)
+    );
+    assert!(
+        (plain_dtheta - f64::from(form_dtheta)).abs()
+            <= 512.0 * f64::from(f32::EPSILON) * plain_dtheta.abs().max(1.0)
+    );
+}
+#[test]
 fn assoc_legendre_p_schmidt_with_dtheta_ratio_example() {
     let mut plain_value = 0.0;
     let mut form_value = 0.0;
@@ -369,6 +577,49 @@ fn assoc_legendre_p_schmidt_with_dtheta_i64_example() {
     assert_eq!(status, 0);
     assert_eq!(plain_value, form_value);
     assert_eq!(plain_dtheta, form_dtheta);
+}
+#[test]
+fn complex_spherical_harmonic_f32_example() {
+    let mut plain_re = 0.0;
+    let mut form_re = 0.0;
+    let mut plain_im = 0.0;
+    let mut form_im = 0.0;
+    // SAFETY: each output has its own valid scalar storage.
+    let status = unsafe {
+        rm_orthopoly_complex_spherical_harmonic(
+            0,
+            0,
+            0.7,
+            0.2,
+            0,
+            &raw mut plain_re,
+            &raw mut plain_im,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, 0);
+    // SAFETY: each output has its own valid scalar storage.
+    let status = unsafe {
+        rm_orthopoly_complex_spherical_harmonic_f32(
+            0,
+            0,
+            0.7,
+            0.2,
+            0,
+            &raw mut form_re,
+            &raw mut form_im,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, 0);
+    assert!(
+        (plain_re - f64::from(form_re)).abs()
+            <= 512.0 * f64::from(f32::EPSILON) * plain_re.abs().max(1.0)
+    );
+    assert!(
+        (plain_im - f64::from(form_im)).abs()
+            <= 512.0 * f64::from(f32::EPSILON) * plain_im.abs().max(1.0)
+    );
 }
 #[test]
 fn complex_spherical_harmonic_ratio_example() {
@@ -445,6 +696,41 @@ fn complex_spherical_harmonic_i64_example() {
     assert_eq!(plain_im, form_im);
 }
 #[test]
+fn real_spherical_harmonic_f32_example() {
+    let mut plain_out = 0.0;
+    let mut form_out = 0.0;
+    // SAFETY: each output has its own valid scalar storage.
+    let status = unsafe {
+        rm_orthopoly_real_spherical_harmonic(
+            0,
+            0,
+            0.7,
+            0.2,
+            0,
+            &raw mut plain_out,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, 0);
+    // SAFETY: each output has its own valid scalar storage.
+    let status = unsafe {
+        rm_orthopoly_real_spherical_harmonic_f32(
+            0,
+            0,
+            0.7,
+            0.2,
+            0,
+            &raw mut form_out,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, 0);
+    assert!(
+        (plain_out - f64::from(form_out)).abs()
+            <= 512.0 * f64::from(f32::EPSILON) * plain_out.abs().max(1.0)
+    );
+}
+#[test]
 fn real_spherical_harmonic_ratio_example() {
     let mut plain_out = 0.0;
     let mut form_out = 0.0;
@@ -509,6 +795,23 @@ fn real_spherical_harmonic_i64_example() {
     assert_eq!(plain_out, form_out);
 }
 #[test]
+fn chebyshev_t_f32_example() {
+    let mut plain_out = 0.0;
+    let mut form_out = 0.0;
+    // SAFETY: each output has its own valid scalar storage.
+    let status =
+        unsafe { rm_orthopoly_chebyshev_t(3, 0.5, &raw mut plain_out, core::ptr::null_mut()) };
+    assert_eq!(status, 0);
+    // SAFETY: each output has its own valid scalar storage.
+    let status =
+        unsafe { rm_orthopoly_chebyshev_t_f32(3, 0.5, &raw mut form_out, core::ptr::null_mut()) };
+    assert_eq!(status, 0);
+    assert!(
+        (plain_out - f64::from(form_out)).abs()
+            <= 512.0 * f64::from(f32::EPSILON) * plain_out.abs().max(1.0)
+    );
+}
+#[test]
 fn chebyshev_t_ratio_example() {
     let mut plain_out = 0.0;
     let mut form_out = 0.0;
@@ -541,6 +844,43 @@ fn chebyshev_t_i64_example() {
         unsafe { rm_orthopoly_chebyshev_t_i64(3, 0, &raw mut form_out, core::ptr::null_mut()) };
     assert_eq!(status, 0);
     assert_eq!(plain_out, form_out);
+}
+#[test]
+fn chebyshev_t_with_derivative_f32_example() {
+    let mut plain_value = 0.0;
+    let mut form_value = 0.0;
+    let mut plain_derivative = 0.0;
+    let mut form_derivative = 0.0;
+    // SAFETY: each output has its own valid scalar storage.
+    let status = unsafe {
+        rm_orthopoly_chebyshev_t_with_derivative(
+            3,
+            1.0,
+            &raw mut plain_value,
+            &raw mut plain_derivative,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, 0);
+    // SAFETY: each output has its own valid scalar storage.
+    let status = unsafe {
+        rm_orthopoly_chebyshev_t_with_derivative_f32(
+            3,
+            1.0,
+            &raw mut form_value,
+            &raw mut form_derivative,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, 0);
+    assert!(
+        (plain_value - f64::from(form_value)).abs()
+            <= 512.0 * f64::from(f32::EPSILON) * plain_value.abs().max(1.0)
+    );
+    assert!(
+        (plain_derivative - f64::from(form_derivative)).abs()
+            <= 512.0 * f64::from(f32::EPSILON) * plain_derivative.abs().max(1.0)
+    );
 }
 #[test]
 fn chebyshev_t_with_derivative_ratio_example() {
@@ -605,6 +945,23 @@ fn chebyshev_t_with_derivative_i64_example() {
     assert_eq!(plain_derivative, form_derivative);
 }
 #[test]
+fn chebyshev_u_f32_example() {
+    let mut plain_out = 0.0;
+    let mut form_out = 0.0;
+    // SAFETY: each output has its own valid scalar storage.
+    let status =
+        unsafe { rm_orthopoly_chebyshev_u(2, 0.5, &raw mut plain_out, core::ptr::null_mut()) };
+    assert_eq!(status, 0);
+    // SAFETY: each output has its own valid scalar storage.
+    let status =
+        unsafe { rm_orthopoly_chebyshev_u_f32(2, 0.5, &raw mut form_out, core::ptr::null_mut()) };
+    assert_eq!(status, 0);
+    assert!(
+        (plain_out - f64::from(form_out)).abs()
+            <= 512.0 * f64::from(f32::EPSILON) * plain_out.abs().max(1.0)
+    );
+}
+#[test]
 fn chebyshev_u_ratio_example() {
     let mut plain_out = 0.0;
     let mut form_out = 0.0;
@@ -637,6 +994,43 @@ fn chebyshev_u_i64_example() {
         unsafe { rm_orthopoly_chebyshev_u_i64(2, 0, &raw mut form_out, core::ptr::null_mut()) };
     assert_eq!(status, 0);
     assert_eq!(plain_out, form_out);
+}
+#[test]
+fn chebyshev_u_with_derivative_f32_example() {
+    let mut plain_value = 0.0;
+    let mut form_value = 0.0;
+    let mut plain_derivative = 0.0;
+    let mut form_derivative = 0.0;
+    // SAFETY: each output has its own valid scalar storage.
+    let status = unsafe {
+        rm_orthopoly_chebyshev_u_with_derivative(
+            2,
+            1.0,
+            &raw mut plain_value,
+            &raw mut plain_derivative,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, 0);
+    // SAFETY: each output has its own valid scalar storage.
+    let status = unsafe {
+        rm_orthopoly_chebyshev_u_with_derivative_f32(
+            2,
+            1.0,
+            &raw mut form_value,
+            &raw mut form_derivative,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, 0);
+    assert!(
+        (plain_value - f64::from(form_value)).abs()
+            <= 512.0 * f64::from(f32::EPSILON) * plain_value.abs().max(1.0)
+    );
+    assert!(
+        (plain_derivative - f64::from(form_derivative)).abs()
+            <= 512.0 * f64::from(f32::EPSILON) * plain_derivative.abs().max(1.0)
+    );
 }
 #[test]
 fn chebyshev_u_with_derivative_ratio_example() {
@@ -701,6 +1095,25 @@ fn chebyshev_u_with_derivative_i64_example() {
     assert_eq!(plain_derivative, form_derivative);
 }
 #[test]
+fn gegenbauer_c_f32_example() {
+    let mut plain_out = 0.0;
+    let mut form_out = 0.0;
+    // SAFETY: each output has its own valid scalar storage.
+    let status = unsafe {
+        rm_orthopoly_gegenbauer_c(1, 1.0, 1.0, &raw mut plain_out, core::ptr::null_mut())
+    };
+    assert_eq!(status, 0);
+    // SAFETY: each output has its own valid scalar storage.
+    let status = unsafe {
+        rm_orthopoly_gegenbauer_c_f32(1, 1.0, 1.0, &raw mut form_out, core::ptr::null_mut())
+    };
+    assert_eq!(status, 0);
+    assert!(
+        (plain_out - f64::from(form_out)).abs()
+            <= 512.0 * f64::from(f32::EPSILON) * plain_out.abs().max(1.0)
+    );
+}
+#[test]
 fn gegenbauer_c_ratio_example() {
     let mut plain_out = 0.0;
     let mut form_out = 0.0;
@@ -736,6 +1149,45 @@ fn gegenbauer_c_i64_example() {
         unsafe { rm_orthopoly_gegenbauer_c_i64(1, 1, 1, &raw mut form_out, core::ptr::null_mut()) };
     assert_eq!(status, 0);
     assert_eq!(plain_out, form_out);
+}
+#[test]
+fn gegenbauer_c_with_derivative_f32_example() {
+    let mut plain_value = 0.0;
+    let mut form_value = 0.0;
+    let mut plain_derivative = 0.0;
+    let mut form_derivative = 0.0;
+    // SAFETY: each output has its own valid scalar storage.
+    let status = unsafe {
+        rm_orthopoly_gegenbauer_c_with_derivative(
+            1,
+            1.0,
+            1.0,
+            &raw mut plain_value,
+            &raw mut plain_derivative,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, 0);
+    // SAFETY: each output has its own valid scalar storage.
+    let status = unsafe {
+        rm_orthopoly_gegenbauer_c_with_derivative_f32(
+            1,
+            1.0,
+            1.0,
+            &raw mut form_value,
+            &raw mut form_derivative,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, 0);
+    assert!(
+        (plain_value - f64::from(form_value)).abs()
+            <= 512.0 * f64::from(f32::EPSILON) * plain_value.abs().max(1.0)
+    );
+    assert!(
+        (plain_derivative - f64::from(form_derivative)).abs()
+            <= 512.0 * f64::from(f32::EPSILON) * plain_derivative.abs().max(1.0)
+    );
 }
 #[test]
 fn gegenbauer_c_with_derivative_ratio_example() {
@@ -804,6 +1256,23 @@ fn gegenbauer_c_with_derivative_i64_example() {
     assert_eq!(plain_derivative, form_derivative);
 }
 #[test]
+fn hermite_h_f32_example() {
+    let mut plain_out = 0.0;
+    let mut form_out = 0.0;
+    // SAFETY: each output has its own valid scalar storage.
+    let status =
+        unsafe { rm_orthopoly_hermite_h(2, 1.0, &raw mut plain_out, core::ptr::null_mut()) };
+    assert_eq!(status, 0);
+    // SAFETY: each output has its own valid scalar storage.
+    let status =
+        unsafe { rm_orthopoly_hermite_h_f32(2, 1.0, &raw mut form_out, core::ptr::null_mut()) };
+    assert_eq!(status, 0);
+    assert!(
+        (plain_out - f64::from(form_out)).abs()
+            <= 512.0 * f64::from(f32::EPSILON) * plain_out.abs().max(1.0)
+    );
+}
+#[test]
 fn hermite_h_ratio_example() {
     let mut plain_out = 0.0;
     let mut form_out = 0.0;
@@ -836,6 +1305,43 @@ fn hermite_h_i64_example() {
         unsafe { rm_orthopoly_hermite_h_i64(2, 1, &raw mut form_out, core::ptr::null_mut()) };
     assert_eq!(status, 0);
     assert_eq!(plain_out, form_out);
+}
+#[test]
+fn hermite_h_with_derivative_f32_example() {
+    let mut plain_value = 0.0;
+    let mut form_value = 0.0;
+    let mut plain_derivative = 0.0;
+    let mut form_derivative = 0.0;
+    // SAFETY: each output has its own valid scalar storage.
+    let status = unsafe {
+        rm_orthopoly_hermite_h_with_derivative(
+            2,
+            1.0,
+            &raw mut plain_value,
+            &raw mut plain_derivative,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, 0);
+    // SAFETY: each output has its own valid scalar storage.
+    let status = unsafe {
+        rm_orthopoly_hermite_h_with_derivative_f32(
+            2,
+            1.0,
+            &raw mut form_value,
+            &raw mut form_derivative,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, 0);
+    assert!(
+        (plain_value - f64::from(form_value)).abs()
+            <= 512.0 * f64::from(f32::EPSILON) * plain_value.abs().max(1.0)
+    );
+    assert!(
+        (plain_derivative - f64::from(form_derivative)).abs()
+            <= 512.0 * f64::from(f32::EPSILON) * plain_derivative.abs().max(1.0)
+    );
 }
 #[test]
 fn hermite_h_with_derivative_ratio_example() {
@@ -900,6 +1406,23 @@ fn hermite_h_with_derivative_i64_example() {
     assert_eq!(plain_derivative, form_derivative);
 }
 #[test]
+fn hermite_he_f32_example() {
+    let mut plain_out = 0.0;
+    let mut form_out = 0.0;
+    // SAFETY: each output has its own valid scalar storage.
+    let status =
+        unsafe { rm_orthopoly_hermite_he(2, 1.0, &raw mut plain_out, core::ptr::null_mut()) };
+    assert_eq!(status, 0);
+    // SAFETY: each output has its own valid scalar storage.
+    let status =
+        unsafe { rm_orthopoly_hermite_he_f32(2, 1.0, &raw mut form_out, core::ptr::null_mut()) };
+    assert_eq!(status, 0);
+    assert!(
+        (plain_out - f64::from(form_out)).abs()
+            <= 512.0 * f64::from(f32::EPSILON) * plain_out.abs().max(1.0)
+    );
+}
+#[test]
 fn hermite_he_ratio_example() {
     let mut plain_out = 0.0;
     let mut form_out = 0.0;
@@ -932,6 +1455,43 @@ fn hermite_he_i64_example() {
         unsafe { rm_orthopoly_hermite_he_i64(2, 1, &raw mut form_out, core::ptr::null_mut()) };
     assert_eq!(status, 0);
     assert_eq!(plain_out, form_out);
+}
+#[test]
+fn hermite_he_with_derivative_f32_example() {
+    let mut plain_value = 0.0;
+    let mut form_value = 0.0;
+    let mut plain_derivative = 0.0;
+    let mut form_derivative = 0.0;
+    // SAFETY: each output has its own valid scalar storage.
+    let status = unsafe {
+        rm_orthopoly_hermite_he_with_derivative(
+            2,
+            1.0,
+            &raw mut plain_value,
+            &raw mut plain_derivative,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, 0);
+    // SAFETY: each output has its own valid scalar storage.
+    let status = unsafe {
+        rm_orthopoly_hermite_he_with_derivative_f32(
+            2,
+            1.0,
+            &raw mut form_value,
+            &raw mut form_derivative,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, 0);
+    assert!(
+        (plain_value - f64::from(form_value)).abs()
+            <= 512.0 * f64::from(f32::EPSILON) * plain_value.abs().max(1.0)
+    );
+    assert!(
+        (plain_derivative - f64::from(form_derivative)).abs()
+            <= 512.0 * f64::from(f32::EPSILON) * plain_derivative.abs().max(1.0)
+    );
 }
 #[test]
 fn hermite_he_with_derivative_ratio_example() {
@@ -996,6 +1556,25 @@ fn hermite_he_with_derivative_i64_example() {
     assert_eq!(plain_derivative, form_derivative);
 }
 #[test]
+fn jacobi_p_f32_example() {
+    let mut plain_out = 0.0;
+    let mut form_out = 0.0;
+    // SAFETY: each output has its own valid scalar storage.
+    let status = unsafe {
+        rm_orthopoly_jacobi_p(1, 0.0, 0.0, 1.0, &raw mut plain_out, core::ptr::null_mut())
+    };
+    assert_eq!(status, 0);
+    // SAFETY: each output has its own valid scalar storage.
+    let status = unsafe {
+        rm_orthopoly_jacobi_p_f32(1, 0.0, 0.0, 1.0, &raw mut form_out, core::ptr::null_mut())
+    };
+    assert_eq!(status, 0);
+    assert!(
+        (plain_out - f64::from(form_out)).abs()
+            <= 512.0 * f64::from(f32::EPSILON) * plain_out.abs().max(1.0)
+    );
+}
+#[test]
 fn jacobi_p_ratio_example() {
     let mut plain_out = 0.0;
     let mut form_out = 0.0;
@@ -1032,6 +1611,47 @@ fn jacobi_p_i64_example() {
         unsafe { rm_orthopoly_jacobi_p_i64(1, 0, 0, 1, &raw mut form_out, core::ptr::null_mut()) };
     assert_eq!(status, 0);
     assert_eq!(plain_out, form_out);
+}
+#[test]
+fn jacobi_p_with_derivative_f32_example() {
+    let mut plain_value = 0.0;
+    let mut form_value = 0.0;
+    let mut plain_derivative = 0.0;
+    let mut form_derivative = 0.0;
+    // SAFETY: each output has its own valid scalar storage.
+    let status = unsafe {
+        rm_orthopoly_jacobi_p_with_derivative(
+            1,
+            0.0,
+            0.0,
+            1.0,
+            &raw mut plain_value,
+            &raw mut plain_derivative,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, 0);
+    // SAFETY: each output has its own valid scalar storage.
+    let status = unsafe {
+        rm_orthopoly_jacobi_p_with_derivative_f32(
+            1,
+            0.0,
+            0.0,
+            1.0,
+            &raw mut form_value,
+            &raw mut form_derivative,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, 0);
+    assert!(
+        (plain_value - f64::from(form_value)).abs()
+            <= 512.0 * f64::from(f32::EPSILON) * plain_value.abs().max(1.0)
+    );
+    assert!(
+        (plain_derivative - f64::from(form_derivative)).abs()
+            <= 512.0 * f64::from(f32::EPSILON) * plain_derivative.abs().max(1.0)
+    );
 }
 #[test]
 fn jacobi_p_with_derivative_ratio_example() {
@@ -1104,6 +1724,23 @@ fn jacobi_p_with_derivative_i64_example() {
     assert_eq!(plain_derivative, form_derivative);
 }
 #[test]
+fn laguerre_l_f32_example() {
+    let mut plain_out = 0.0;
+    let mut form_out = 0.0;
+    // SAFETY: each output has its own valid scalar storage.
+    let status =
+        unsafe { rm_orthopoly_laguerre_l(2, 1.0, &raw mut plain_out, core::ptr::null_mut()) };
+    assert_eq!(status, 0);
+    // SAFETY: each output has its own valid scalar storage.
+    let status =
+        unsafe { rm_orthopoly_laguerre_l_f32(2, 1.0, &raw mut form_out, core::ptr::null_mut()) };
+    assert_eq!(status, 0);
+    assert!(
+        (plain_out - f64::from(form_out)).abs()
+            <= 512.0 * f64::from(f32::EPSILON) * plain_out.abs().max(1.0)
+    );
+}
+#[test]
 fn laguerre_l_ratio_example() {
     let mut plain_out = 0.0;
     let mut form_out = 0.0;
@@ -1136,6 +1773,43 @@ fn laguerre_l_i64_example() {
         unsafe { rm_orthopoly_laguerre_l_i64(2, 1, &raw mut form_out, core::ptr::null_mut()) };
     assert_eq!(status, 0);
     assert_eq!(plain_out, form_out);
+}
+#[test]
+fn laguerre_l_with_derivative_f32_example() {
+    let mut plain_value = 0.0;
+    let mut form_value = 0.0;
+    let mut plain_derivative = 0.0;
+    let mut form_derivative = 0.0;
+    // SAFETY: each output has its own valid scalar storage.
+    let status = unsafe {
+        rm_orthopoly_laguerre_l_with_derivative(
+            2,
+            1.0,
+            &raw mut plain_value,
+            &raw mut plain_derivative,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, 0);
+    // SAFETY: each output has its own valid scalar storage.
+    let status = unsafe {
+        rm_orthopoly_laguerre_l_with_derivative_f32(
+            2,
+            1.0,
+            &raw mut form_value,
+            &raw mut form_derivative,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, 0);
+    assert!(
+        (plain_value - f64::from(form_value)).abs()
+            <= 512.0 * f64::from(f32::EPSILON) * plain_value.abs().max(1.0)
+    );
+    assert!(
+        (plain_derivative - f64::from(form_derivative)).abs()
+            <= 512.0 * f64::from(f32::EPSILON) * plain_derivative.abs().max(1.0)
+    );
 }
 #[test]
 fn laguerre_l_with_derivative_ratio_example() {
@@ -1200,6 +1874,25 @@ fn laguerre_l_with_derivative_i64_example() {
     assert_eq!(plain_derivative, form_derivative);
 }
 #[test]
+fn gen_laguerre_l_f32_example() {
+    let mut plain_out = 0.0;
+    let mut form_out = 0.0;
+    // SAFETY: each output has its own valid scalar storage.
+    let status = unsafe {
+        rm_orthopoly_gen_laguerre_l(2, 1.0, 1.0, &raw mut plain_out, core::ptr::null_mut())
+    };
+    assert_eq!(status, 0);
+    // SAFETY: each output has its own valid scalar storage.
+    let status = unsafe {
+        rm_orthopoly_gen_laguerre_l_f32(2, 1.0, 1.0, &raw mut form_out, core::ptr::null_mut())
+    };
+    assert_eq!(status, 0);
+    assert!(
+        (plain_out - f64::from(form_out)).abs()
+            <= 512.0 * f64::from(f32::EPSILON) * plain_out.abs().max(1.0)
+    );
+}
+#[test]
 fn gen_laguerre_l_ratio_example() {
     let mut plain_out = 0.0;
     let mut form_out = 0.0;
@@ -1236,6 +1929,45 @@ fn gen_laguerre_l_i64_example() {
     };
     assert_eq!(status, 0);
     assert_eq!(plain_out, form_out);
+}
+#[test]
+fn gen_laguerre_l_with_derivative_f32_example() {
+    let mut plain_value = 0.0;
+    let mut form_value = 0.0;
+    let mut plain_derivative = 0.0;
+    let mut form_derivative = 0.0;
+    // SAFETY: each output has its own valid scalar storage.
+    let status = unsafe {
+        rm_orthopoly_gen_laguerre_l_with_derivative(
+            2,
+            1.0,
+            1.0,
+            &raw mut plain_value,
+            &raw mut plain_derivative,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, 0);
+    // SAFETY: each output has its own valid scalar storage.
+    let status = unsafe {
+        rm_orthopoly_gen_laguerre_l_with_derivative_f32(
+            2,
+            1.0,
+            1.0,
+            &raw mut form_value,
+            &raw mut form_derivative,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, 0);
+    assert!(
+        (plain_value - f64::from(form_value)).abs()
+            <= 512.0 * f64::from(f32::EPSILON) * plain_value.abs().max(1.0)
+    );
+    assert!(
+        (plain_derivative - f64::from(form_derivative)).abs()
+            <= 512.0 * f64::from(f32::EPSILON) * plain_derivative.abs().max(1.0)
+    );
 }
 #[test]
 fn gen_laguerre_l_with_derivative_ratio_example() {
@@ -1304,6 +2036,23 @@ fn gen_laguerre_l_with_derivative_i64_example() {
     assert_eq!(plain_derivative, form_derivative);
 }
 #[test]
+fn legendre_p_f32_example() {
+    let mut plain_out = 0.0;
+    let mut form_out = 0.0;
+    // SAFETY: each output has its own valid scalar storage.
+    let status =
+        unsafe { rm_orthopoly_legendre_p(2, 0.5, &raw mut plain_out, core::ptr::null_mut()) };
+    assert_eq!(status, 0);
+    // SAFETY: each output has its own valid scalar storage.
+    let status =
+        unsafe { rm_orthopoly_legendre_p_f32(2, 0.5, &raw mut form_out, core::ptr::null_mut()) };
+    assert_eq!(status, 0);
+    assert!(
+        (plain_out - f64::from(form_out)).abs()
+            <= 512.0 * f64::from(f32::EPSILON) * plain_out.abs().max(1.0)
+    );
+}
+#[test]
 fn legendre_p_ratio_example() {
     let mut plain_out = 0.0;
     let mut form_out = 0.0;
@@ -1336,6 +2085,43 @@ fn legendre_p_i64_example() {
         unsafe { rm_orthopoly_legendre_p_i64(2, 0, &raw mut form_out, core::ptr::null_mut()) };
     assert_eq!(status, 0);
     assert_eq!(plain_out, form_out);
+}
+#[test]
+fn legendre_p_with_derivative_f32_example() {
+    let mut plain_value = 0.0;
+    let mut form_value = 0.0;
+    let mut plain_derivative = 0.0;
+    let mut form_derivative = 0.0;
+    // SAFETY: each output has its own valid scalar storage.
+    let status = unsafe {
+        rm_orthopoly_legendre_p_with_derivative(
+            2,
+            1.0,
+            &raw mut plain_value,
+            &raw mut plain_derivative,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, 0);
+    // SAFETY: each output has its own valid scalar storage.
+    let status = unsafe {
+        rm_orthopoly_legendre_p_with_derivative_f32(
+            2,
+            1.0,
+            &raw mut form_value,
+            &raw mut form_derivative,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, 0);
+    assert!(
+        (plain_value - f64::from(form_value)).abs()
+            <= 512.0 * f64::from(f32::EPSILON) * plain_value.abs().max(1.0)
+    );
+    assert!(
+        (plain_derivative - f64::from(form_derivative)).abs()
+            <= 512.0 * f64::from(f32::EPSILON) * plain_derivative.abs().max(1.0)
+    );
 }
 #[test]
 fn legendre_p_with_derivative_ratio_example() {
@@ -1400,6 +2186,25 @@ fn legendre_p_with_derivative_i64_example() {
     assert_eq!(plain_derivative, form_derivative);
 }
 #[test]
+fn zernike_radial_f32_example() {
+    let mut plain_out = 0.0;
+    let mut form_out = 0.0;
+    // SAFETY: each output has its own valid scalar storage.
+    let status = unsafe {
+        rm_orthopoly_zernike_radial(2, 0, 0.5, &raw mut plain_out, core::ptr::null_mut())
+    };
+    assert_eq!(status, 0);
+    // SAFETY: each output has its own valid scalar storage.
+    let status = unsafe {
+        rm_orthopoly_zernike_radial_f32(2, 0, 0.5, &raw mut form_out, core::ptr::null_mut())
+    };
+    assert_eq!(status, 0);
+    assert!(
+        (plain_out - f64::from(form_out)).abs()
+            <= 512.0 * f64::from(f32::EPSILON) * plain_out.abs().max(1.0)
+    );
+}
+#[test]
 fn zernike_radial_ratio_example() {
     let mut plain_out = 0.0;
     let mut form_out = 0.0;
@@ -1436,6 +2241,45 @@ fn zernike_radial_i64_example() {
     };
     assert_eq!(status, 0);
     assert_eq!(plain_out, form_out);
+}
+#[test]
+fn zernike_radial_with_derivative_f32_example() {
+    let mut plain_value = 0.0;
+    let mut form_value = 0.0;
+    let mut plain_derivative = 0.0;
+    let mut form_derivative = 0.0;
+    // SAFETY: each output has its own valid scalar storage.
+    let status = unsafe {
+        rm_orthopoly_zernike_radial_with_derivative(
+            2,
+            0,
+            0.5,
+            &raw mut plain_value,
+            &raw mut plain_derivative,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, 0);
+    // SAFETY: each output has its own valid scalar storage.
+    let status = unsafe {
+        rm_orthopoly_zernike_radial_with_derivative_f32(
+            2,
+            0,
+            0.5,
+            &raw mut form_value,
+            &raw mut form_derivative,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, 0);
+    assert!(
+        (plain_value - f64::from(form_value)).abs()
+            <= 512.0 * f64::from(f32::EPSILON) * plain_value.abs().max(1.0)
+    );
+    assert!(
+        (plain_derivative - f64::from(form_derivative)).abs()
+            <= 512.0 * f64::from(f32::EPSILON) * plain_derivative.abs().max(1.0)
+    );
 }
 #[test]
 fn zernike_radial_with_derivative_ratio_example() {
@@ -1504,6 +2348,25 @@ fn zernike_radial_with_derivative_i64_example() {
     assert_eq!(plain_derivative, form_derivative);
 }
 #[test]
+fn zernike_f32_example() {
+    let mut plain_out = 0.0;
+    let mut form_out = 0.0;
+    // SAFETY: each output has its own valid scalar storage.
+    let status = unsafe {
+        rm_orthopoly_zernike(2, 0, 1.0, 0.3, 0, &raw mut plain_out, core::ptr::null_mut())
+    };
+    assert_eq!(status, 0);
+    // SAFETY: each output has its own valid scalar storage.
+    let status = unsafe {
+        rm_orthopoly_zernike_f32(2, 0, 1.0, 0.3, 0, &raw mut form_out, core::ptr::null_mut())
+    };
+    assert_eq!(status, 0);
+    assert!(
+        (plain_out - f64::from(form_out)).abs()
+            <= 512.0 * f64::from(f32::EPSILON) * plain_out.abs().max(1.0)
+    );
+}
+#[test]
 fn zernike_ratio_example() {
     let mut plain_out = 0.0;
     let mut form_out = 0.0;
@@ -1542,6 +2405,57 @@ fn zernike_i64_example() {
     };
     assert_eq!(status, 0);
     assert_eq!(plain_out, form_out);
+}
+#[test]
+fn zernike_with_gradient_f32_example() {
+    let mut plain_value = 0.0;
+    let mut form_value = 0.0;
+    let mut plain_dx = 0.0;
+    let mut form_dx = 0.0;
+    let mut plain_dy = 0.0;
+    let mut form_dy = 0.0;
+    // SAFETY: each output has its own valid scalar storage.
+    let status = unsafe {
+        rm_orthopoly_zernike_with_gradient(
+            1,
+            1,
+            0.5,
+            0.25,
+            0,
+            &raw mut plain_value,
+            &raw mut plain_dx,
+            &raw mut plain_dy,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, 0);
+    // SAFETY: each output has its own valid scalar storage.
+    let status = unsafe {
+        rm_orthopoly_zernike_with_gradient_f32(
+            1,
+            1,
+            0.5,
+            0.25,
+            0,
+            &raw mut form_value,
+            &raw mut form_dx,
+            &raw mut form_dy,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, 0);
+    assert!(
+        (plain_value - f64::from(form_value)).abs()
+            <= 512.0 * f64::from(f32::EPSILON) * plain_value.abs().max(1.0)
+    );
+    assert!(
+        (plain_dx - f64::from(form_dx)).abs()
+            <= 512.0 * f64::from(f32::EPSILON) * plain_dx.abs().max(1.0)
+    );
+    assert!(
+        (plain_dy - f64::from(form_dy)).abs()
+            <= 512.0 * f64::from(f32::EPSILON) * plain_dy.abs().max(1.0)
+    );
 }
 #[test]
 fn zernike_with_gradient_ratio_example() {

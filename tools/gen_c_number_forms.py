@@ -190,7 +190,7 @@ def render() -> dict[str, str]:
                     exceptions.append(
                         f"| `{name}` | f32 | Present C binding has no float adapter. |"
                     )
-                elif supported and reals:
+                elif supported and reals and row["ratio"] != "-":
                     tests += example_test(name, row, params, form)
                 continue
             if not supported or not reals:
