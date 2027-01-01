@@ -8,6 +8,7 @@ import subprocess
 import sys
 from fractions import Fraction
 from pathlib import Path
+from typing import SupportsFloat, cast
 
 import pyrmathorthopoly as op
 import pytest
@@ -163,7 +164,7 @@ def _tokens(text: str) -> list[str]:
     return [part.strip() for part in parts if part.strip()]
 
 
-def _value(text: str) -> object:
+def _value(text: str) -> float | list[float]:
     """Translate a catalog input or output buffer into a Python input."""
     text = text.replace("_f64", "")
     if text.startswith("&"):
@@ -192,15 +193,17 @@ def _list_example(row: dict[str, str]) -> list:
     if name.startswith("recurrence_"):
         return [op.Family.LEGENDRE, 2, 0.0, 0.0]
     if name in {"gauss_from_recurrence", "stieltjes", "lanczos"}:
-        return args[:2] + ([len(args[2])] if name != "gauss_from_recurrence" else [])
+        return args[:2] + (
+            [len(cast("list[float]", args[2]))] if name != "gauss_from_recurrence" else []
+        )
     if name == "zernike_fit":
-        return [*args[:5], len(args[5])]
+        return [*args[:5], len(cast("list[float]", args[5]))]
     inputs = [a for t, a in zip(tokens, args, strict=True) if not t.startswith("&mut")]
     outputs = [a for t, a in zip(tokens, args, strict=True) if t.startswith("&mut")]
     if name.startswith("gauss_"):
-        return [*inputs, len(outputs[0]) if outputs else 2]
+        return [*inputs, len(cast("list[float]", outputs[0])) if outputs else 2]
     if name.endswith("_all") and not name.startswith("assoc_"):
-        return [*inputs, len(outputs[0])]
+        return [*inputs, len(cast("list[float]", outputs[0]))]
     return inputs
 
 
@@ -208,7 +211,7 @@ def _flatten(value: object) -> list[float]:
     """Flatten a binding's tuple of arrays for numeric comparisons."""
     if isinstance(value, list | tuple):
         return [v for item in value for v in _flatten(item)]
-    return [float(value)]
+    return [float(cast("SupportsFloat", value))]
 
 
 @pytest.mark.parametrize(

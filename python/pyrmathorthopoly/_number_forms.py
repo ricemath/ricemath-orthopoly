@@ -8,7 +8,7 @@ import sys
 from collections.abc import Callable
 from fractions import Fraction
 from functools import wraps
-from typing import Any
+from typing import Any, SupportsFloat
 
 from ._errors import OrthopolyError, check
 from ._native import LIB, Detail
@@ -35,7 +35,7 @@ def _checked_float(value: Fraction | float) -> float:
     return result
 
 
-def _single(value: object) -> float:
+def _single(value: SupportsFloat) -> float:
     """Reject a finite value that overflows the single precision input range."""
     number = _checked_float(value) if isinstance(value, int | Fraction) else float(value)
     result = ct.c_float(number).value
@@ -152,7 +152,6 @@ def _wrap(name: str, original: Callable, public: dict[str, Any], entry: dict) ->
             _convert(bound, real_names, list_names, _mixed)
         return original(*bound.args, **bound.kwargs)
 
-    dispatch.__signature__ = signature
     return dispatch
 
 
