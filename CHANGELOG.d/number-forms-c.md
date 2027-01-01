@@ -1,1 +1,2 @@
 - Generate checked C ratio and integer forms from the shared number-form list, with coverage tests and documented binding exceptions.
+- Keep COBOL, Fortran and R page coverage checks aware of deferred C ratio and integer forms, requiring the plain C declaration and the page's reason.
