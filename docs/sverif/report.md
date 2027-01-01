@@ -185,8 +185,9 @@ C (`capi/tests/replay.rs`), WASM (`wasm/tests/replay.mjs`), ctypes (`python/test
 
 GAP: utility functions: they are outside numerical replay; contract tests prove them. In the three utility rows of the table, R means a contract or unit test covers the name. Proving files: C `capi/tests/sverif_contracts.rs`; WASM `wasm/tests/smoke.mjs`; Go `go/orthopoly_test.go`, `go/contracts_test.go`; ctypes `python/tests/test_contracts.py`; PyO3 `python/pyo3/tests/test_contracts.py`; Perl `perl/t/00-dist.t`; MATLAB `matlab/tests/test_errors.m`.
 
-Excel column: one column for both add-ins, `excel/` (`excel/tests/replay.test.ts`) and `excel-xll/` (`excel-xll/tests/replay.c`). Both replay f64 only, so R does not cover the `_f32` declarations. N = neither add-in has the function. Limits: the XLL replay runs only where the gate has the Windows cross compiler, target and wine; it has no per-function inventory guard; its recurrence functions take parameter-free families only.
+Excel columns: separate inventories for `excel/` (`excel/tests/replay.test.ts`) and `excel-xll/` (`excel-xll/tests/replay.c`, `excel-xll/tests/gap_replay.c`, `excel-xll/tests/gaps.h`). Both replay f64 only, so R does not cover the `_f32` declarations. N = that add-in does not export the function. The XLL harness checks family and version helpers against the C API and replays the associated Legendre and Zernike fixtures. Limits: the XLL replay runs only where the gate has the Windows cross compiler, target and wine; its recurrence functions take parameter-free families only.
 
+<<<<<<< HEAD
 | C declaration (also `_f32` where exported) | C | WASM | Go | Go cgo | ctypes | PyO3 | Perl | MATLAB | Excel |
 |---|---|---|---|---|---|---|---|---|---|
 | `*_ratio`, `*_i64` | U | N | N | N | N | N | N | N | N |
@@ -232,6 +233,53 @@ Excel column: one column for both add-ins, `excel/` (`excel/tests/replay.test.ts
 | `rm_orthopoly_zernike_noll_to_nm` | R | N | N | N | R | N | R | N | N |
 | `rm_orthopoly_zernike_nm_to_osa` | R | N | N | N | R | N | R | N | N |
 | `rm_orthopoly_zernike_nm_to_noll` | R | N | N | N | R | N | R | N | N |
+=======
+| C declaration (also `_f32` where exported) | C | WASM | Go | Go cgo | ctypes | PyO3 | Perl | MATLAB | Excel Office.js | Excel XLL |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `rm_orthopoly_legendre_p`, `rm_orthopoly_legendre_p_with_derivative`, `rm_orthopoly_legendre_p_all`, `rm_orthopoly_chebyshev_t` | R | R | R | N | R | R | R | R | R | R |
+| `rm_orthopoly_chebyshev_t_with_derivative`, `rm_orthopoly_chebyshev_t_all`, `rm_orthopoly_chebyshev_u`, `rm_orthopoly_chebyshev_u_with_derivative` | R | R | R | N | R | R | R | R | R | R |
+| `rm_orthopoly_chebyshev_u_all`, `rm_orthopoly_hermite_h`, `rm_orthopoly_hermite_h_with_derivative`, `rm_orthopoly_hermite_h_all` | R | R | R | N | R | R | R | R | R | R |
+| `rm_orthopoly_hermite_he`, `rm_orthopoly_hermite_he_with_derivative`, `rm_orthopoly_hermite_he_all`, `rm_orthopoly_laguerre_l` | R | R | R | N | R | R | R | R | R | R |
+| `rm_orthopoly_laguerre_l_with_derivative`, `rm_orthopoly_laguerre_l_all`, `rm_orthopoly_gen_laguerre_l`, `rm_orthopoly_gen_laguerre_l_with_derivative` | R | R | R | N | R | R | R | R | R | R |
+| `rm_orthopoly_gen_laguerre_l_all`, `rm_orthopoly_gegenbauer_c`, `rm_orthopoly_gegenbauer_c_with_derivative`, `rm_orthopoly_gegenbauer_c_all` | R | R | R | N | R | R | R | R | R | R |
+| `rm_orthopoly_jacobi_p`, `rm_orthopoly_jacobi_p_with_derivative`, `rm_orthopoly_jacobi_p_all` | R | R | R | N | R | R | R | R | R | R |
+| `rm_orthopoly_family_check`, `rm_orthopoly_family_is_symmetric` | R | R | R | N | R | R | N | R | R | R |
+| `rm_orthopoly_family_support` | R | R | R | N | R | R | N | R | N | R |
+| `rm_orthopoly_recurrence_coefficients` | R | R | R | N | R | R | R | R | R | R |
+| `rm_orthopoly_recurrence_table`, `rm_orthopoly_chebyshev_series`, `rm_orthopoly_legendre_series`, `rm_orthopoly_gauss_legendre` | R | R | R | R | R | R | R | R | R | R |
+| `rm_orthopoly_gauss_chebyshev_t`, `rm_orthopoly_gauss_chebyshev_u`, `rm_orthopoly_gauss_lobatto_legendre`, `rm_orthopoly_gauss_radau_legendre` | R | R | R | R | R | R | R | R | R | R |
+| `rm_orthopoly_gauss_hermite`, `rm_orthopoly_gauss_hermite_e`, `rm_orthopoly_gauss_laguerre`, `rm_orthopoly_gauss_gen_laguerre` | R | R | R | R | R | R | R | R | R | R |
+| `rm_orthopoly_gauss_gegenbauer`, `rm_orthopoly_gauss_jacobi`, `rm_orthopoly_gauss_from_recurrence`, `rm_orthopoly_stieltjes` | R | R | R | R | R | R | R | R | R | R |
+| `rm_orthopoly_lanczos` | R | R | R | R | R | R | R | R | R | R |
+| `rm_orthopoly_status_name` | R | N | N | N | N | N | N | R | N | N |
+| `rm_orthopoly_version` | R | R | R | N | R | R | R | R | N | R |
+| `rm_orthopoly_max_order` | R | R | R | N | R | R | N | R | N | R |
+| `rm_orthopoly_complex_spherical_harmonic` | R | N | N | N | R | N | R | N | R | R |
+| `rm_orthopoly_real_spherical_harmonic` | R | N | N | N | R | N | R | N | R | R |
+| `rm_orthopoly_assoc_legendre_p` | R | N | N | N | R | N | R | N | R | R |
+| `rm_orthopoly_assoc_legendre_p_with_dtheta` | R | N | N | N | R | N | R | N | R | R |
+| `rm_orthopoly_assoc_legendre_p_all` | R | N | N | N | R | N | R | N | R | R |
+| `rm_orthopoly_assoc_legendre_p_orthonormal` | R | N | N | N | R | N | R | N | R | R |
+| `rm_orthopoly_assoc_legendre_p_orthonormal_with_dtheta` | R | N | N | N | R | N | R | N | R | R |
+| `rm_orthopoly_assoc_legendre_p_orthonormal_all` | R | N | N | N | R | N | R | N | R | R |
+| `rm_orthopoly_assoc_legendre_p_schmidt` | R | N | N | N | R | N | R | N | R | R |
+| `rm_orthopoly_assoc_legendre_p_schmidt_with_dtheta` | R | N | N | N | R | N | R | N | R | R |
+| `rm_orthopoly_assoc_legendre_p_schmidt_all` | R | N | N | N | R | N | R | N | R | R |
+| `rm_orthopoly_zernike_radial` | R | N | N | N | R | N | R | N | R | R |
+| `rm_orthopoly_zernike_radial_with_derivative` | R | N | N | N | R | N | R | N | R | R |
+| `rm_orthopoly_zernike` | R | N | N | N | R | N | R | N | R | R |
+| `rm_orthopoly_zernike_with_gradient` | R | N | N | N | R | N | R | N | R | R |
+| `rm_orthopoly_zernike_wavefront` | R | N | N | N | R | N | R | N | R | R |
+| `rm_orthopoly_zernike_wavefront_with_gradient` | R | N | N | N | R | N | R | N | R | R |
+| `rm_orthopoly_zernike_fit` | R | N | N | N | R | N | R | N | R | R |
+| `rm_orthopoly_zernike_rms` | R | N | N | N | R | N | R | N | R | R |
+| `rm_orthopoly_zernike_rms_total` | R | N | N | N | R | N | R | N | R | R |
+| `rm_orthopoly_zernike_fit_work_len` | R | N | N | N | R | N | R | N | N | R |
+| `rm_orthopoly_zernike_osa_to_nm` | R | N | N | N | R | N | R | N | R | R |
+| `rm_orthopoly_zernike_noll_to_nm` | R | N | N | N | R | N | R | N | R | R |
+| `rm_orthopoly_zernike_nm_to_osa` | R | N | N | N | R | N | R | N | R | R |
+| `rm_orthopoly_zernike_nm_to_noll` | R | N | N | N | R | N | R | N | R | R |
+>>>>>>> f8a67dec3347a30151e38611d58735c966ea2044
 Binding adapters compare numeric statuses, not exception names/Display. For every present binding the following dispositions apply; separate error unit tests do not establish replay coverage:
 
 | Status | Replay coverage or named gap |
@@ -761,20 +809,34 @@ books need a copy from the owner.
 
 | Citation in item docs | Files under src/ | Read in this audit |
 |---|---|---|
-| 18.9.1 | chebyshev.rs, gegenbauer.rs, hermite.rs, jacobi.rs, laguerre.rs, legendre.rs, recur.rs, series.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
+| 18.9.1 | batch.rs, chebyshev.rs, gegenbauer.rs, hermite.rs, jacobi.rs, laguerre.rs, legendre.rs, recur.rs, series.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
+| 18.9.15 | jacobi.rs, legendre.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
+| 18.9.19 | chebyshev.rs, gegenbauer.rs, legendre.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
 | 18.9.2 | jacobi.rs, recurrence.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
+| 18.9.21 | chebyshev.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
+| 18.9.23 | laguerre.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
+| 18.9.25 | hermite.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
+| 18.9.27 | hermite.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
+| 3.5.18 | discrete.rs, gauss_classical.rs, golub_welsch.rs, recurrence.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
+| 3.5.20 | discrete.rs, gauss_classical.rs, golub_welsch.rs, recurrence.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
 | 3.5.21 | gauss_legendre.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
 | 3.5.22 | gauss_chebyshev.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
+| 3.5.23 | gauss_chebyshev.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
 | 3.5.23–3.5.24 | gauss_chebyshev.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
+| 3.5.24 | gauss_chebyshev.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
+| 3.5.26 | gauss_classical.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
 | 3.5.26–3.5.28 | gauss_classical.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
-| 3.5.30 | discrete.rs, recurrence.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
+| 3.5.27 | gauss_classical.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
+| 3.5.28 | gauss_classical.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
+| 3.5.30 | discrete.rs, gauss_classical.rs, golub_welsch.rs, recurrence.rs, uncertain.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
+| 3.5.31 | discrete.rs, gauss_classical.rs, golub_welsch.rs, recurrence.rs, uncertain.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
 | Clenshaw (1955) | series.rs | unread (text not available); locator missing |
 | Gautschi (2004) | discrete.rs | unread (text not available); locator missing |
 | Golub and Welsch (1969) | gauss_classical.rs | unread (text not available); locator missing |
 | Golub–Welsch | gauss_classical.rs, golub_welsch.rs | unread (text not available); locator missing |
 | Gragg and Harrod (1984) | discrete.rs | unread (text not available); locator missing |
-| Table 18.3.1 | family.rs, recurrence.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
-| Table 18.9.1 | chebyshev.rs, gegenbauer.rs, hermite.rs, jacobi.rs, laguerre.rs, legendre.rs, series.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
+| Table 18.3.1 | chebyshev.rs, family.rs, gegenbauer.rs, hermite.rs, jacobi.rs, laguerre.rs, legendre.rs, recurrence.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
+| Table 18.9.1 | batch.rs, chebyshev.rs, gegenbauer.rs, hermite.rs, jacobi.rs, laguerre.rs, legendre.rs, series.rs | unread (no network in this run); spec author's read date 2026-11-29 only |
 | no source text was read | gauss_lobatto.rs | unread: the docs name no source, locator missing |
 
 ## Recheck 3 (2026-12-09)
@@ -802,3 +864,44 @@ README.md or Cargo.toml.
 - No C, D or F finding and no wrong computed value. The grade is the grade of the one open finding.
 
 SVERIF: B 2026-12-09 f52111e8
+
+
+## Open-findings repair attempt (2026-12-31)
+
+Recheck 3 leaves only F4/D6.2 open. `docs/sverif/followups.md` now records each
+finding's disposition and every unread citation's reason. No citation read status,
+locator, formula, tolerance or computed result was changed. No source text was
+available to read in this offline checkout. This task forbids page fetches. The
+follow-up table lists the permitted DLMF section addresses and the comparisons
+needed for each inherited citation label. Papers and books remain unread with
+missing locators and source-specific reasons. No fetch is pending. F4/D6.2 remains
+unresolved pending source reads; independent numerical checks cannot replace them.
+
+The citation table above was refreshed through `citations_table()` in
+`tools/sverif/fresh_points.py`, including current derivative and recurrence
+citations. Its 29 labels are all covered by the follow-up table. No added label
+is marked independently read.
+
+Focused validation in this attempt:
+
+- `nice -n 10 cargo test --offline --locked -j 2 --test sverif`: 45 passed,
+  0 failed, 0 ignored.
+- The added `open_findings_have_actionable_offline_dispositions` test failed
+  before repair with `18.9.1: missing DLMF page address`, then passed. Refreshing
+  the citation inventory exposed `18.9.15: missing citation blocker`; adding
+  the corresponding follow-ups made it pass again. The test runs in under 0.01 s.
+- `python3 -I tools/sverif/fresh_points.py --audit --check`: report holds the
+  current D1.28 name map and D6.2 citation table.
+- `nice -n 10 cargo clippy --offline --locked -j 2 --test sverif -- -D warnings`:
+  passed. `rustfmt --check --edition 2024 tests/sverif.rs`,
+  `python3 -I tools/check_pages.py`, `python3 -I tools/lint/check_lints.py`
+  and `git diff --check` passed.
+- `python3 -I tools/sverif/fresh_points.py --check`: 54 retained rows match
+  oracle digits; no fixture collisions; precision 60, mpmath 1.3.0, NumPy 2.3.5,
+  SciPy 1.16.3. Maximum SciPy discrepancy divided by magnitude:
+  2.0354088784794536e-16.
+- `mw-test tests/sverif.rs` could not run the tests: its collection stage passed
+  `--collect-only` to Cargo, which rejects that argument. The direct Cargo command
+  above supplies the focused Rust result.
+- No ignored test needed enabling. The full gate is deferred to the factory under
+  this session's explicit instruction; no new full-gate result is claimed.

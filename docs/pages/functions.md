@@ -1397,6 +1397,8 @@ A discrete measure is a finite list of points, each with a mass. These two funct
 
 `Family` names one of the families. Its methods help you check a family before you use it.
 
+In the Office.js Excel add-in, `ORTHOPOLY.FAMILY_CHECK(code, a, b)` returns 1 when the shape parameters are valid, and `ORTHOPOLY.FAMILY_IS_SYMMETRIC(code, a, b)` returns 1 or 0 for symmetry. See the [Excel family check](../excel.md#family_check) and [symmetry query](../excel.md#family_is_symmetric) for the family codes. The support query has no numeric worksheet equivalent because unbounded families require infinite endpoints.
+
 ### Family::check
 
 **In plain words:** Tells you if the shape parameters of a family are allowed. Use it before you build a rule.

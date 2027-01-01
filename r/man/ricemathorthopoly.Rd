@@ -2,6 +2,7 @@
 \alias{ricemathorthopoly}
 \alias{op_eval}
 \alias{op_eval_derivative}
+\alias{op_eval_derivative_propagate}
 \alias{op_eval_all}
 \alias{op_series}
 \alias{op_gauss}
@@ -24,6 +25,8 @@ classical orthogonal polynomials. Each function calls the ricemath-orthopoly C l
 \usage{
 op_eval(fn, n, x, params = numeric(0))
 op_eval_derivative(fn, n, x, params = numeric(0))
+op_eval_derivative_propagate(fn, n, x, params = numeric(0), std_x = 0,
+  std_params = rep(0, length(params)), corr = NULL)
 op_eval_all(fn, len, x, params = numeric(0))
 op_series(kind = c("chebyshev", "legendre"), coeffs, x)
 op_gauss(rule, n, params = numeric(0))
@@ -46,6 +49,8 @@ op_status_name(status)
   \item{len}{number of orders or recurrence pairs, from 0 to len - 1.}
   \item{x}{one number.}
   \item{params}{alpha for gen_laguerre_l; lambda for gegenbauer_c; alpha and beta for jacobi_p.}
+  \item{std_x, std_params}{standard deviations of x and the shape parameters.}
+  \item{corr}{NULL for independent inputs, or a correlation matrix in parameter order followed by x.}
   \item{kind}{series kind.}
   \item{coeffs}{series coefficients.}
   \item{rule}{legendre, chebyshev_t, chebyshev_u, lobatto_legendre, radau_legendre, hermite,
