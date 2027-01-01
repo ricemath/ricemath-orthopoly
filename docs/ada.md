@@ -2342,19 +2342,19 @@ Instantiate `Ricemath_Orthopoly_Family (Base)`. Shape parameters have no units.
 
 ### Family_Check
 
-**In plain words:** Checks finite Laguerre and Jacobi parameters above -1, and Gegenbauer lambda above -1/2 and unequal to zero.
+**In plain words:** Tells you if the shape parameters of a family are allowed. Use it before you build a rule.
 
 **Ada call:** `Family_Check (Item)` returns `Base.Error`.
 
 ### Family_Support
 
-**In plain words:** Reports the interval where the family weight lives.
+**In plain words:** Tells you the range where the weight of the family lives. Use it to know where the nodes of a rule will fall.
 
 **Ada call:** `Family_Support (Item, Lower, Upper, Result)` writes the endpoints, including infinities for unbounded intervals.
 
 ### Family_Is_Symmetric
 
-**In plain words:** Reports whether the family weight is even. Jacobi is symmetric when alpha equals beta; Laguerre is asymmetric.
+**In plain words:** Tells you if the polynomials of the family are mirror images about zero. Use it to know if the nodes of a rule come in pairs of equal size and opposite sign.
 
 **Ada call:** `Family_Is_Symmetric (Item, Symmetric, Result)` writes a Boolean.
 

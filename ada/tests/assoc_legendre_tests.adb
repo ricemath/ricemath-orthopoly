@@ -41,9 +41,9 @@ package body Assoc_Legendre_Tests is
    begin
       for Phase in A.Phase loop
          declare
-            S    : constant Long_Float := Sign (Phase, M);
+            S                  : constant Long_Float := Sign (Phase, M);
             Plain, Ortho, Schm : Long_Float;
-            Got  : array (1 .. 3) of Long_Float;
+            Got                : array (1 .. 3) of Long_Float;
          begin
             if Is_Value then
                Got :=
@@ -53,10 +53,10 @@ package body Assoc_Legendre_Tests is
             else
                Got :=
                  [A.Assoc_Legendre_P_With_Dtheta (L, M, Arg, Phase).Derivative,
-                  A.Assoc_Legendre_P_Orthonormal_With_Dtheta
-                    (L, M, Arg, Phase).Derivative,
-                  A.Assoc_Legendre_P_Schmidt_With_Dtheta
-                    (L, M, Arg, Phase).Derivative];
+                  A.Assoc_Legendre_P_Orthonormal_With_Dtheta (L, M, Arg, Phase)
+                    .Derivative,
+                  A.Assoc_Legendre_P_Schmidt_With_Dtheta (L, M, Arg, Phase)
+                    .Derivative];
             end if;
             for K in Got'Range loop
                if Field (Item, Row, Column_Name (K)) /= "NA" then
@@ -90,14 +90,15 @@ package body Assoc_Legendre_Tests is
          for M in 0 .. L loop
             Assert
               (Values (L * (L + 1) / 2 + M)
-               = A.Assoc_Legendre_P_Orthonormal
-                   (L, M, 0.3, A.Condon_Shortley).Value,
+               = A.Assoc_Legendre_P_Orthonormal (L, M, 0.3, A.Condon_Shortley)
+                   .Value,
                "all equals single");
          end loop;
       end loop;
       A.Assoc_Legendre_P_All (Lmax, 0.3, A.Omitted, Values, Failed);
-      Assert (Values (4) = A.Assoc_Legendre_P (2, 1, 0.3, A.Omitted).Value,
-              "plain all");
+      Assert
+        (Values (4) = A.Assoc_Legendre_P (2, 1, 0.3, A.Omitted).Value,
+         "plain all");
       A.Assoc_Legendre_P_Schmidt_All (Lmax, 0.3, A.Omitted, Values, Failed);
       Assert
         (Values (4) = A.Assoc_Legendre_P_Schmidt (2, 1, 0.3, A.Omitted).Value,
@@ -106,10 +107,12 @@ package body Assoc_Legendre_Tests is
       Assert
         (A.Assoc_Legendre_P (3, 4, 0.5, A.Omitted).Failure.Name = "m"
          and A.Assoc_Legendre_P (3, 1, 1.5, A.Omitted).Failure.Name = "x"
-         and A.Assoc_Legendre_P_With_Dtheta
-               (3, 1, 4.0, A.Omitted).Failure.Name = "theta"
+         and A.Assoc_Legendre_P_With_Dtheta (3, 1, 4.0, A.Omitted).Failure.Name
+             = "theta"
          and A.Assoc_Legendre_P (Base.Max_Order + 1, 0, 0.5, A.Omitted)
-             .Failure.Kind = Ricemath_Orthopoly_Errors.Order_Too_Large,
+               .Failure
+               .Kind
+             = Ricemath_Orthopoly_Errors.Order_Too_Large,
          "errors");
       A.Assoc_Legendre_P_All (Lmax, 0.3, A.Omitted, Values (0 .. 3), Failed);
       Assert
@@ -120,8 +123,7 @@ package body Assoc_Legendre_Tests is
       A.Complex_Spherical_Harmonic
         (0, 0, 0.7, 0.2, A.Condon_Shortley, Re, Im, Failed);
       Assert
-        (abs (Re - 0.282_094_791_773_878_14) < 1.0e-15 and Im = 0.0,
-         "y00");
+        (abs (Re - 0.282_094_791_773_878_14) < 1.0e-15 and Im = 0.0, "y00");
       --  Given Y_l^-m, when evaluated, then it is (-1)^m conj (Y_l^m).
       declare
          Pr, Pi_V, Nr, Ni : Long_Float;
@@ -134,7 +136,8 @@ package body Assoc_Legendre_Tests is
            (abs (Nr - Pr) < 1.0e-14 and abs (Ni + Pi_V) < 1.0e-14, "conj");
          Assert
            (abs (A.Real_Spherical_Harmonic (3, 2, 0.9, 1.1, A.Omitted).Value
-                 - 1.414_213_562_373_095_1 * Pr) < 1.0e-14,
+                 - 1.414_213_562_373_095_1 * Pr)
+            < 1.0e-14,
             "real");
       end;
       Assert

@@ -20,9 +20,9 @@ package body Ricemath_Orthopoly_Assoc_Legendre is
       E : Integer;
    end record;
 
-   Big   : constant Real := 2.0 ** 64;
+   Big   : constant Real := 2.0**64;
    Small : constant Real := 1.0 / Big;
-   Hi    : constant Real := 2.0 ** 40;
+   Hi    : constant Real := 2.0**40;
    Lo    : constant Real := 1.0 / Hi;
 
    function Unscale (V : Real; E : Integer) return Real;
@@ -99,25 +99,27 @@ package body Ricemath_Orthopoly_Assoc_Legendre is
       return
         (F.Sqrt ((L2 + 1.0) * (L2 - 1.0) / ((Lf + Mf) * Dn)),
          F.Sqrt
-           ((L2 + 1.0) * (Lf + Mf - 1.0) * (Dn - 1.0)
+           ((L2 + 1.0)
+            * (Lf + Mf - 1.0)
+            * (Dn - 1.0)
             / ((L2 - 3.0) * (Lf + Mf) * Dn)));
    end Coef;
 
    --  Runs the recurrence of order M from M to L_End; calls Sink.
    procedure Column
-     (Sc           : Scheme;
-      Sg           : Phase;
-      M, L_End     : Natural;
-      X, S         : Real;
-      Dg           : Diagonal;
-      Sink         : not null access procedure (L : Natural; Q, D : Real));
+     (Sc       : Scheme;
+      Sg       : Phase;
+      M, L_End : Natural;
+      X, S     : Real;
+      Dg       : Diagonal;
+      Sink     : not null access procedure (L : Natural; Q, D : Real));
    procedure Column
-     (Sc           : Scheme;
-      Sg           : Phase;
-      M, L_End     : Natural;
-      X, S         : Real;
-      Dg           : Diagonal;
-      Sink         : not null access procedure (L : Natural; Q, D : Real))
+     (Sc       : Scheme;
+      Sg       : Phase;
+      M, L_End : Natural;
+      X, S     : Real;
+      Dg       : Diagonal;
+      Sink     : not null access procedure (L : Natural; Q, D : Real))
    is
       Sgn            : constant Real :=
         (if Sg = Condon_Shortley and then M mod 2 = 1 then -1.0 else 1.0);
@@ -128,10 +130,7 @@ package body Ricemath_Orthopoly_Assoc_Legendre is
       procedure Emit (L : Natural; Q, D : Real) is
          Fct : constant Real :=
            (if Sc = Schmidt
-            then
-              Sgn
-              * F.Sqrt
-                  ((if M = 0 then 2.0 else 4.0) / Real (2 * L + 1))
+            then Sgn * F.Sqrt ((if M = 0 then 2.0 else 4.0) / Real (2 * L + 1))
             else Sgn);
       begin
          Sink (L, Unscale (Q, E) * Fct, Unscale (D, E) * Fct);
@@ -157,9 +156,9 @@ package body Ricemath_Orthopoly_Assoc_Legendre is
       end;
       for L in M + 2 .. L_End loop
          declare
-            C      : constant Pair := Coef (Sc, L, M);
-            Q2     : constant Real := C.Q * X * Q1 - C.D * Q0;
-            D2     : constant Real := C.Q * (X * D1 - S * Q1) - C.D * D0;
+            C  : constant Pair := Coef (Sc, L, M);
+            Q2 : constant Real := C.Q * X * Q1 - C.D * Q0;
+            D2 : constant Real := C.Q * (X * D1 - S * Q1) - C.D * D0;
          begin
             Q0 := Q1;
             D0 := D1;
@@ -182,7 +181,7 @@ package body Ricemath_Orthopoly_Assoc_Legendre is
    function Single
      (Sc : Scheme; Sg : Phase; L, M : Natural; X, S : Real) return Pair
    is
-      Dg  : Diagonal := Start (Sc);
+      Dg       : Diagonal := Start (Sc);
       Out_Pair : Pair := (0.0, 0.0);
 
       procedure Pick (K : Natural; Q, D : Real);
@@ -294,8 +293,7 @@ package body Ricemath_Orthopoly_Assoc_Legendre is
          return (Success => False, Failure => Err);
       end if;
       return
-        (Success => True,
-         Value   => Single (Sc, Sg, L, M, X, Sine_Of (X)).Q);
+        (Success => True, Value => Single (Sc, Sg, L, M, X, Sine_Of (X)).Q);
    end Value;
 
    function With_Dtheta
@@ -343,8 +341,7 @@ package body Ricemath_Orthopoly_Assoc_Legendre is
       end Store;
    begin
       Result :=
-        Checks.Check_Order
-          ("lmax", Ricemath_Orthopoly_Errors.Count (Lmax));
+        Checks.Check_Order ("lmax", Ricemath_Orthopoly_Errors.Count (Lmax));
       if Checks.Is_Ok (Result) then
          Result := Check_X (X);
       end if;
@@ -353,8 +350,9 @@ package body Ricemath_Orthopoly_Assoc_Legendre is
            Checks.Check_Len
              ("out",
               Values'Length,
-              Natural (Long_Long_Integer'Min
-                         (Want, Long_Long_Integer (Natural'Last))));
+              Natural
+                (Long_Long_Integer'Min
+                   (Want, Long_Long_Integer (Natural'Last))));
       end if;
       if not Checks.Is_Ok (Result) then
          return;
@@ -382,18 +380,15 @@ package body Ricemath_Orthopoly_Assoc_Legendre is
    is (Value (Schmidt, Sign, L, M, X));
 
    function Assoc_Legendre_P_With_Dtheta
-     (L, M : Natural; Theta : Real; Sign : Phase)
-      return Base.Derivative_Result
+     (L, M : Natural; Theta : Real; Sign : Phase) return Base.Derivative_Result
    is (With_Dtheta (Plain, Sign, L, M, Theta));
 
    function Assoc_Legendre_P_Orthonormal_With_Dtheta
-     (L, M : Natural; Theta : Real; Sign : Phase)
-      return Base.Derivative_Result
+     (L, M : Natural; Theta : Real; Sign : Phase) return Base.Derivative_Result
    is (With_Dtheta (Ortho, Sign, L, M, Theta));
 
    function Assoc_Legendre_P_Schmidt_With_Dtheta
-     (L, M : Natural; Theta : Real; Sign : Phase)
-      return Base.Derivative_Result
+     (L, M : Natural; Theta : Real; Sign : Phase) return Base.Derivative_Result
    is (With_Dtheta (Schmidt, Sign, L, M, Theta));
 
    procedure Assoc_Legendre_P_All
@@ -428,15 +423,15 @@ package body Ricemath_Orthopoly_Assoc_Legendre is
 
    --  P, cos (|m| phi), sin (|m| phi) of a harmonic.
    procedure Parts
-     (L      : Natural;
-      M      : Integer;
-      Theta  : Real;
-      Phi    : Real;
-      Sign   : Phase;
+     (L       : Natural;
+      M       : Integer;
+      Theta   : Real;
+      Phi     : Real;
+      Sign    : Phase;
       P, C, S : out Real;
-      Result : out Base.Error)
+      Result  : out Base.Error)
    is
-      Ma   : constant Natural := abs M;
+      Ma    : constant Natural := abs M;
       X, Sn : Real;
    begin
       P := 0.0;
@@ -484,11 +479,8 @@ package body Ricemath_Orthopoly_Assoc_Legendre is
    end Complex_Spherical_Harmonic;
 
    function Real_Spherical_Harmonic
-     (L     : Natural;
-      M     : Integer;
-      Theta : Real;
-      Phi   : Real;
-      Sign  : Phase) return Base.Value_Result
+     (L : Natural; M : Integer; Theta : Real; Phi : Real; Sign : Phase)
+      return Base.Value_Result
    is
       P, C, S : Real;
       Err     : Base.Error;

@@ -54,6 +54,31 @@ package body Family_Tests is
          else (Base.Jacobi, 0.25, -0.25));
    end Family_Of;
 
+   procedure Guards;
+   procedure Guards is
+      Lo, Hi    : Long_Float;
+      E         : Base.Error;
+      Symmetric : Boolean;
+   begin
+      Assert
+        (Fam.Family_Check ((Base.Laguerre, -1.0)).Name = "alpha",
+         "excluded alpha");
+      Assert
+        (Fam.Family_Check ((Base.Gegenbauer, 0.0)).Name = "lambda",
+         "excluded lambda");
+      Assert
+        (Fam.Family_Check ((Base.Jacobi, 0.0, -1.0)).Name = "beta",
+         "excluded beta");
+      Assert
+        (Fam.Family_Check ((Base.Laguerre, Fixture_Reader.Number ("NaN"))).Kind
+         = Ricemath_Orthopoly_Errors.Invalid_Input,
+         "NaN");
+      Fam.Family_Is_Symmetric ((Base.Jacobi, 0.5, 0.5), Symmetric, E);
+      Assert (Symmetric, "equal Jacobi parameters");
+      Fam.Family_Support ((Base.Laguerre, -1.0), Lo, Hi, E);
+      Assert (Lo = 0.0 and Hi = Base.Infinity, "support does not validate");
+   end Guards;
+
    procedure Replay (T : in out Test) is
       pragma Unreferenced (T);
       File      : Ada.Text_IO.File_Type;
@@ -101,22 +126,6 @@ package body Family_Tests is
       end loop;
       Ada.Text_IO.Close (File);
       Assert (Count = 24, "all family support pins");
-      Assert
-        (Fam.Family_Check ((Base.Laguerre, -1.0)).Name = "alpha",
-         "excluded alpha");
-      Assert
-        (Fam.Family_Check ((Base.Gegenbauer, 0.0)).Name = "lambda",
-         "excluded lambda");
-      Assert
-        (Fam.Family_Check ((Base.Jacobi, 0.0, -1.0)).Name = "beta",
-         "excluded beta");
-      Assert
-        (Fam.Family_Check ((Base.Laguerre, Fixture_Reader.Number ("NaN"))).Kind
-         = Ricemath_Orthopoly_Errors.Invalid_Input,
-         "NaN");
-      Fam.Family_Is_Symmetric ((Base.Jacobi, 0.5, 0.5), Symmetric, E);
-      Assert (Symmetric, "equal Jacobi parameters");
-      Fam.Family_Support ((Base.Laguerre, -1.0), Lo, Hi, E);
-      Assert (Lo = 0.0 and Hi = Base.Infinity, "support does not validate");
+      Guards;
    end Replay;
 end Family_Tests;
