@@ -802,9 +802,11 @@ SVERIF: B 2026-12-09 f52111e8
 Recheck 3 leaves only F4/D6.2 open. `docs/sverif/followups.md` now records each
 finding's disposition and every unread citation's reason. No citation read status,
 locator, formula, tolerance or computed result was changed. No source text was
-available to read in this offline checkout; `NEEDS_INPUT.json` requests DLMF
-sections 18.3, 18.9 and 3.5, already permitted by `PROVENANCE.md`. Papers and books
-remain unread with missing locators. F4/D6.2 remains unresolved pending source reads.
+available to read in this offline checkout. This task forbids page fetches. The
+follow-up table lists the permitted DLMF section addresses and the comparisons
+needed for each inherited citation label. Papers and books remain unread with
+missing locators and source-specific reasons. No fetch is pending. F4/D6.2 remains
+unresolved pending source reads; independent numerical checks cannot replace them.
 
 Focused validation in this attempt:
 

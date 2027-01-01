@@ -1,1 +1,1 @@
-- Record the disposition and source-specific blockers for the remaining independent-check citation finding; request permitted DLMF text copies for an offline continuation without claiming a source read.
+- Correct the offline independent-check follow-ups: give every unread DLMF citation its page address and required comparison, retain paper/book blockers, and remove stale pending-fetch claims. Add a regression that fails when the actionable citation dispositions are missing; no numerical result or citation read status changes.

@@ -2121,7 +2121,11 @@ fn open_findings_have_actionable_offline_dispositions() {
         .nth(1)
         .unwrap();
     let mut count = 0;
-    for row in citations.lines().skip(2).take_while(|line| line.starts_with('|')) {
+    for row in citations
+        .lines()
+        .skip(2)
+        .take_while(|line| line.starts_with('|'))
+    {
         let cells: Vec<_> = row.split('|').map(str::trim).collect();
         let label = cells[1];
         let marker = format!("| {label} |");
@@ -2130,7 +2134,10 @@ fn open_findings_have_actionable_offline_dispositions() {
             .find(|line| line.starts_with(&marker))
             .unwrap_or_else(|| panic!("{label}: missing citation blocker"));
         assert!(cells[3].contains("unread"), "{label}: source read changed");
-        assert!(disposition.contains("unread:"), "{label}: missing unread reason");
+        assert!(
+            disposition.contains("unread:"),
+            "{label}: missing unread reason"
+        );
         let section = if label.starts_with("3.5.") {
             Some("3.5")
         } else if label.starts_with("18.9.") || label == "Table 18.9.1" {
@@ -2145,7 +2152,10 @@ fn open_findings_have_actionable_offline_dispositions() {
                 disposition.contains(&format!("https://dlmf.nist.gov/{section}")),
                 "{label}: missing DLMF page address"
             );
-            assert!(disposition.contains("compare"), "{label}: missing comparison");
+            assert!(
+                disposition.contains("compare"),
+                "{label}: missing comparison"
+            );
         }
         count += 1;
     }
