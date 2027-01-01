@@ -513,7 +513,19 @@ fn binding_replays_have_inventory_guards_and_named_gaps() {
             let tail = &line[start..];
             if let Some((name, _)) = tail.split_once('(') {
                 let base = name.strip_suffix("_f32").unwrap_or(name);
-                let marker = format!("`{base}`");
+                let form = ["_ratio", "_i64"]
+                    .into_iter()
+                    .find(|suffix| name.ends_with(suffix));
+                let marker = if let Some(suffix) = form {
+                    let plain = name.strip_suffix(suffix).unwrap();
+                    assert!(
+                        header.contains(&format!("int32_t {plain}(")),
+                        "{name}: number form has no plain C declaration"
+                    );
+                    format!("`*{suffix}`")
+                } else {
+                    format!("`{base}`")
+                };
                 let row = report
                     .lines()
                     .find(|row| row.starts_with("| ") && row.contains(&marker))
